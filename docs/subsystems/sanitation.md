@@ -77,7 +77,7 @@ the reason rows under `platform/content/reasons/relief/`.
 ⭐ **One decision, on the body** — `excretionPlanFor({ where, only })`
 (async): not a producer → `does-not`;
 nothing due → `not-due`; `here` → the floor; `in <vessel>` → the vessel (the
-bowel only into an open one of at least `body.relief.potLitres`, else
+bowel only into an open one of at least `body.relief.potLiters`, else
 `wont-do`; holding anything but its own kind → `not-empty`; full →
 `vessel-full`); bare → a `Toilet` in the body's own container, else
 `use-stall` when the place holds a `Booth` with a toilet, else the

@@ -62,7 +62,7 @@ const SCHEMA = join(HERE, "..", "src", "mud", "lib", "command", "command.schema.
 /**
  * ⭐ Categories whose verbs are never the body's (sleep D4): the shell, the
  * author's tools, the system's own verbs, the stream, and the character's
- * own record (`charactergen` — enrolment, your chronicle and traits).
+ * own record (`charactergen` — enrollment, your chronicle and traits).
  */
 export const SLEEP_EXEMPT_CATEGORIES: readonly string[] = [
   "shell", "author", "system", "stream", "charactergen",

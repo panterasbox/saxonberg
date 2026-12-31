@@ -83,7 +83,7 @@ const YIELD_PATH = '/stuff/thing/_test/tapped-thing';
 /**
  * ⚠ `EngagedMixin` is load-bearing in this fixture. Without it
  * `engageAct` takes its no-engagement branch and runs the completion
- * SYNCHRONOUSLY — which is correct behaviour for a host that cannot be
+ * SYNCHRONOUSLY — which is correct behavior for a host that cannot be
  * engaged, and makes every assertion about "nothing yet" vacuous. The
  * first version of this file was missing it.
  */
@@ -167,7 +167,7 @@ const MASS_TAP: TapSpec[] = [
     key: 'stuff',
     yieldRow: YIELD_PATH,
     perGameDay: 2,
-    behaviour: 'continuous',
+    behavior: 'continuous',
     windowDays: 0,
   },
 ];
@@ -373,7 +373,7 @@ describe('the take as an act', () => {
         key: 'stuff',
         yieldRow: YIELD_PATH,
         perGameDay: 2,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 4,
         // A band this world is never in.
         window: { kind: 'weather', daylightFrom: 0.999, daylightTo: 1, minK: 0, maxK: 1000 },
@@ -399,7 +399,7 @@ describe('the take as an act', () => {
         key: 'stuff',
         yieldRow: '/stuff/idea/material/_test/nonexistent',
         perGameDay: 2,
-        behaviour: 'continuous',
+        behavior: 'continuous',
         windowDays: 0,
         yieldShape: 'volume',
       },
@@ -416,7 +416,7 @@ describe('the take as an act', () => {
         key: 'stuff',
         yieldRow: YIELD_PATH,
         perGameDay: 1,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 10,
         yieldShape: 'count',
       },
@@ -446,7 +446,7 @@ describe('the take as an act', () => {
   });
 
   it('⚠ a host that cannot be ENGAGED takes it at once', async () => {
-    // Correct behaviour, and worth pinning because it is what made the
+    // Correct behavior, and worth pinning because it is what made the
     // first version of this file's "nothing yet" assertions vacuous: a
     // giver with no `EngagedMixin` has no hands to occupy, so the act
     // lands immediately rather than not at all.

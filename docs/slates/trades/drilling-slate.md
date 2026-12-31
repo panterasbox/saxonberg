@@ -11,13 +11,13 @@
 > node); the fluid leg is derived from the **arch**, so the spring sits
 > on the rim and the flat over the crest and *the place the ground tells
 > you about is not the place to dig*; the barrel is
-> `separation: fractions` — *you cannot distil crude and choose not to
+> `separation: fractions` — *you cannot distill crude and choose not to
 > make the light ends.* Drive 24/24.
 > **Left:** ⛔ **`cap`/`plug`** — an uncapped well leaks and there is no
 > act that stops it, not even a refusal (the liability the polity gets to
 > price) · **secondary recovery** (wants the
 > [pump](./pump-slate.md) first) · ⚠⚠ **the crew's RATE**, measured at
-> one metre per two-hand game-day and an order of magnitude light —
+> one meter per two-hand game-day and an order of magnitude light —
 > `SAMPLE_CAP_S` credits a clock jump once rather than replaying it, and
 > which number is wrong is a balance question. See § Tail.
 > **Size:** a tail — each remaining piece is small or rides another
@@ -170,7 +170,7 @@ always drilled or can it be mined?* The answer reshapes the vertical.
 - **`AirTank` ships** ([respiration.md](../../subsystems/respiration.md))
   — a worn gas vessel with a fill gauge.
 - **The damps ship** — `blackdamp` and `stinkdamp` as working atmospheres,
-  with the canary reading the odourless one.
+  with the canary reading the odorless one.
 
 ⚠ **And the tell: firedamp is NOT among them.** The mine models the
 suffocating damp and the stinking damp and omits **the explosive one** —
@@ -275,7 +275,7 @@ blocked behind drilling** and could go much sooner.
 `AirTank` treats gas as **incompressible bulk** (interior fill
 *fraction*). Real gas storage is a **pressure** question, not a volume
 one. The abstraction is probably legitimate — *it still costs somebody the
-vessel and the labour* — but once gas is a **traded commodity**, *"how
+vessel and the labor* — but once gas is a **traded commodity**, *"how
 much is in there"* gets asked in a way a fill fraction cannot answer
 honestly. Inherit this on purpose or not at all.
 
@@ -338,7 +338,7 @@ already has a home.
    (MR !292) and shipped it as **rows any pack writes** — a `Reading`
    channel at `<root>/idea/reading/<channel>`, competence resolving
    detail and never access, the instrument as a ceiling, and the seeded
-   bracket already modelling *"a number you cannot fully trust."*
+   bracket already modeling *"a number you cannot fully trust."*
    ⭐ So this is **this slate's** question now, and the mechanism for
    answering it is built: the deep field is a reading channel whose
    bracket widens with depth. No other build owes it anything.
@@ -394,7 +394,7 @@ should sit on:
 
 | factor | readable? | how | cost |
 |---|---|---|---|
-| **structure** — is there a trap | ✅ **yes**, with a bracket | instrumented surface readings projected down | labour, instruments, competence, travel |
+| **structure** — is there a trap | ✅ **yes**, with a bracket | instrumented surface readings projected down | labor, instruments, competence, travel |
 | **charge** — is the trap full | ⛔ **no channel exists** | only the hole | the whole well |
 
 ### ⭐⭐ Why this permanently fixes the dilemma
@@ -426,7 +426,7 @@ It intersects the lode's plane with `z = 0` and reports the surface trace
 and the perpendicular distance to it. ⭐ **That is anticlinal theory** —
 inferring a subsurface trap from the dip and strike you can measure at an
 outcrop — which is precisely the technique that found the first fields
-(the structural-trap idea circulated from the 1840s and was formalised as
+(the structural-trap idea circulated from the 1840s and was formalized as
 anticlinal theory in the 1880s). And `errorDeg` is literally the *"how wrong is it allowed to be"*
 parameter, already a function argument.
 
@@ -457,7 +457,7 @@ Which gives two independent channels, neither sufficient:
 - **you need both**, and plenty of charged country has no seep.
 
 ⭐ Perfectly consistent with the spine's sample-price law: the seep is free
-to read, so it is **scenery** and nobody specialises in it; the structure
+to read, so it is **scenery** and nobody specializes in it; the structure
 is expensive, so it is a **career** — the surveyor. Nothing had to be
 tuned to make that come out right.
 
@@ -521,7 +521,7 @@ paid.
 Not design questions — two code checks and one content question, flagged
 so the requirements pass starts with them rather than discovering them:
 
-1. ⚠⚠ **Does `Deposit` generalise to a FLUID reservoir, or does a
+1. ⚠⚠ **Does `Deposit` generalize to a FLUID reservoir, or does a
    reservoir want its own row kind?** The class already carries a **water
    table**, so a fluid horizon is represented — but a lode is a *plane
    with grade bands* and a reservoir is *a volume with a contact and a
@@ -568,7 +568,7 @@ expected — `trade-quarrying` ships the whole saltern:
 And the hearth's own header states the economics this rung plugs into:
 
 > *"the fuel is what somebody else wanted… salt's three sources are three
-> genuinely different cost structures — capital and labour at a rock-salt
+> genuinely different cost structures — capital and labor at a rock-salt
 > face, patience on the saltings, **fuel** here — and where a person lives
 > decides which one they use. The fuel competition was already designed as
 > part of the wood contest: the charcoal burner and the smelter want the
@@ -604,7 +604,7 @@ worse than that, and the result reframes the build:
 | fraction | consumer | verified state |
 |---|---|---|
 | **kerosene** | lamps, street lighting, the civic bill | ✅ a consumer **with no producer** (`lamp-oil`'s own row calls its crafted route pending) |
-| **paraffin wax** | candles | ✅ ⭐ and free: `candle.yaml` is **one row generalised over its wax**, material stamped at the dip, bed recharged by `adoptMaterialFuel()`. A **drop-in third wax, zero code** — so drilling *disrupts chandlery* |
+| **paraffin wax** | candles | ✅ ⭐ and free: `candle.yaml` is **one row generalized over its wax**, material stamped at the dip, bed recharged by `adoptMaterialFuel()`. A **drop-in third wax, zero code** — so drilling *disrupts chandlery* |
 | **lubricants** | machine wear | ⛔ **nothing.** One incidental mention in a winemaking press; no mechanism consumes a lubricant |
 | **asphalt** | paved roads | ⛔ **nothing.** `logistics.md` has no paving, no surface, no macadam |
 | **gasoline** | the engine | ⛔ **nothing**, and deliberately — vehicles are Decided #4's out-of-scope |
@@ -622,7 +622,7 @@ warned about, run backwards. A fraction with no consumer is an
 Three consequences worth building on:
 
 - ⭐⭐ **Joint production is the lesson.** You cannot choose to make only
-  kerosene; distil crude and the light ends come out whether you want them
+  kerosene; distill crude and the light ends come out whether you want them
   or not. The cuts rung already models this — ordered spans over the volume
   drawn, **not a menu** — so the engine states the lesson by construction.
 - ⭐⭐⭐ **The refinery's margin is set by the ONE fraction it can sell,
@@ -722,7 +722,7 @@ rod, one hoe, one hand in the hive. Drilling needs a derrick raised, a
 beam worked continuously and a cut/bail cycle running for weeks **before
 anybody knows anything.**
 
-⛔ But modelled as **collaboration** that is dead content — gated on how
+⛔ But modeled as **collaboration** that is dead content — gated on how
 many players are online simultaneously, which on a small server means
 nobody ever drills. (The same hazard the inquiry slate names as its risk
 2.) So:
@@ -745,7 +745,7 @@ roster tick that relocates and covers.
   its last entry.
 - ⭐⭐ **It mirrors foraging exactly.** Foraging: no capital, your own time,
   alone. Drilling: all capital, other people's time, a crew. **The two ends
-  of the RGO ladder are the two ends of the labour axis** — which
+  of the RGO ladder are the two ends of the labor axis** — which
   retroactively justifies designing the pair together.
 - ⭐ **It gives the firm a reason to exist.** A partnership to spread the
   risk of a dry hole is why oil produced corporate forms, and Business
@@ -794,9 +794,9 @@ without a pump.
 
 ### ⚠⚠ The crew's RATE — measured, unexplained, deliberately untuned
 
-**Two roustabouts on shift, a full game day, one metre.** Against
+**Two roustabouts on shift, a full game day, one meter.** Against
 `CREW_SWINGS_PER_HOUR = 120` × 2 hands × 24 h and
-`SWINGS_PER_METRE_REF = 6` that is an order of magnitude light, and
+`SWINGS_PER_METER_REF = 6` that is an order of magnitude light, and
 lining is **not** the gate (the Rejection deposit authors no
 `waterTable`, so the default −45 puts the liner threshold at 45 m).
 

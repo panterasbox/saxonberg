@@ -59,7 +59,7 @@ settings:
   - key: light.sky.colorK
     value: "5800"
 
-  # The minimum colour depth (deepest single-channel absorption, 0..1) at
+  # The minimum color depth (deepest single-channel absorption, 0..1) at
   # which `look` tells you the room's light is tinted. A faint cast is not
   # worth a sentence; a stained pane lands well past 0.25. Playtest dial.
   - key: light.tintLegibleAt

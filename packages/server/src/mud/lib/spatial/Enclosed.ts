@@ -87,7 +87,7 @@
  * a list, `'none'`, or `null` — and that is a contract with the repair
  * build's building upkeep, which seeds its layer state from it.
  *
- * ⛔ A {@link StoreySpec} lives on a `Structure` and says only which
+ * ⛔ A {@link LevelSpec} lives on a `Structure` and says only which
  * places stand on which. A structure is never made of anything: every
  * material belongs to a place.
  *
@@ -114,7 +114,7 @@ import type { Quantity } from '../quantity';
 export interface EnclosureSpec {
   /** A `Material` template path — what the wall or fence is made of. */
   material?: string;
-  /** How thick, in metres. Defaults to `enclosure.defaultThicknessM`. */
+  /** How thick, in meters. Defaults to `enclosure.defaultThicknessM`. */
   thicknessM?: number;
 }
 
@@ -131,12 +131,12 @@ export type EnclosurePartSpec = PartSpec;
 export type RoofSpec = PartSpec;
 
 /**
- * ⭐ One storey of a structure — **relations only.** Membership is the
- * longest storey `extent` prefix; `on` names the storey this one stands
- * on (absent: the ground). Whether a storey is enclosed is never authored
+ * ⭐ One level of a structure — **relations only.** Membership is the
+ * longest level `extent` prefix; `on` names the level this one stands
+ * on (absent: the ground). Whether a level is enclosed is never authored
  * on it: it is read off its member places' own walls and roof.
  */
-export interface StoreySpec {
+export interface LevelSpec {
   key: string;
   extent: string;
   on?: string;

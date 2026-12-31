@@ -17,7 +17,7 @@ data:
   # `lint:light-sources` clause (g), 2026-09-24.
   lit: false
   mass: 14
-  # The kit's pot: a twelve-litre charge, so a little over two litres of
+  # The kit's pot: a twelve-liter charge, so a little over two liters of
   # hearts. Enough to learn on and not enough to supply a bar.
   interiorCapacity: 12
   # ⚠ `burnTemperatureK: 358` and NOT the 800 K default. The pot's working
@@ -27,7 +27,7 @@ data:
   # ⭐⭐ **The fuel reserve, without which none of this exists.** `FireLogic`
   # refuses to ignite a burner whose `fuelRemaining()` is zero (reason
   # `not-flammable`), and `reachableHeatForImpl` counts only burners that
-  # are lit AND fuelled — so a still with no reserve could not be lit, and
+  # are lit AND fueled — so a still with no reserve could not be lit, and
   # 351 K was never in reach. Three recipes named this tool and declined
   # `insufficient-heat` for the whole life of the pack, invisibly, because
   # the counter's spirit came off the faucet rows instead.
@@ -42,6 +42,6 @@ data:
   # `stoke` fills, and the vessel's size is a POWER rather than a
   # percentage-per-minute of nothing. What it reaches depends on what
   # is in it.
-  # The same, a quarter the size: a parlour still you stoke by the handful.
+  # The same, a quarter the size: a parlor still you stoke by the handful.
   maxBurnPowerW: 4000
   fuelCapacityKg: 12

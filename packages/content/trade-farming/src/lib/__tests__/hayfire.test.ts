@@ -103,7 +103,7 @@ describe('a rick', () => {
     expect(wet.coreTemperatureK()).toBeGreaterThan(hot);
   });
 
-  it('the band between safe and dangerous is where JUDGEMENT lives', () => {
+  it('the band between safe and dangerous is where JUDGMENT lives', () => {
     // Nothing rounds moisture to a boolean. A marginal rick warms and
     // settles; a wet one does not.
     const marginal = rick((SAFE_MOISTURE + DANGEROUS_MOISTURE) / 2);

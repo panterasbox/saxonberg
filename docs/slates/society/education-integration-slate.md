@@ -62,8 +62,8 @@ questions hiding inside *"education costs money":*
 > **curates** which licensed content the world activates. It holds **only
 > if the direction stays one-way**: the legislature's *zorkmid budget*
 > decides *which* catalogue is switched on (the polity chooses what is
-> taught); the *real* licence is paid out-of-band by the platform.
-> **"The polity prioritises the catalogue," never "zorkmids buy the
+> taught); the *real* license is paid out-of-band by the platform.
+> **"The polity prioritizes the catalogue," never "zorkmids buy the
 > content."** Blur it and you have breached the college-slate firewall
 > (*"real money never buys in-game advantage"*).
 
@@ -105,7 +105,7 @@ grind.
 - college-slate: treats the lab purely as **assessment.**
 
 > ⭐⭐⭐ **Fuse them. The vocational classroom IS a crafting venue** (the
-> Dave's-Bar four-tuple: inputs, tools, recipes, supervised labour).
+> Dave's-Bar four-tuple: inputs, tools, recipes, supervised labor).
 > Supervised practice produces real — lower-grade, provenance-stamped —
 > goods. **The student earns *while* learning; the lab section is a
 > workshop with an exam attached.**
@@ -127,7 +127,7 @@ Part 4's external payer.
 
 ## Part 3 — Knot 2: teacher pay bottoms out in "who funds the school"
 
-The user's phrase — *"earn or some kinda subsidisation"* — maps exactly
+The user's phrase — *"earn or some kinda subsidization"* — maps exactly
 onto vocations.md's four payment shapes:
 
 | Lane | Who pays | Needs | Status |
@@ -140,7 +140,7 @@ onto vocations.md's four payment shapes:
 - **Wage runs today**: teaching is employment (a Position on the
   University business, shifts + roster) — *if the school has revenue.* A
   player-master selling sections lives here too.
-- **Treasury is the honest "subsidisation"** — free public education —
+- **Treasury is the honest "subsidization"** — free public education —
   and it is blocked on the **fiscal cycle** (tax → budget → appropriate →
   disburse), which vocations.md already flags as *"not one gap among four
   — the gap that unlocks an entire class of work,"* the public teacher
@@ -173,7 +173,7 @@ Two honest external payers are already designed:
 
 ⚠ **Sponsorship's two costs, both already fenced by credit-slate:**
 
-- It attaches a **purpose** to education (train labour for the sponsor),
+- It attaches a **purpose** to education (train labor for the sponsor),
   which can distort learning-for-its-own-sake. A feature at the vertical
   scale (education majors *want* a placement) but watch the mission.
 - The income-share / indenture shape brushes the **13th module** — so it
@@ -277,7 +277,7 @@ for "the teacher."** The party is not picking teacher *instead of* healer
 — it is getting a healer who also makes everyone else better. Additive,
 so "who'd want one" never bites.
 
-### Read 2 — ⭐⭐ teaching crystallises into a native archetype that is unusually strong *here*
+### Read 2 — ⭐⭐ teaching crystallizes into a native archetype that is unusually strong *here*
 
 Because of a decision already made: **saxonberg does not surface stats.**
 No *"fire resistance: 40%,"* no quality numbers, no damage readouts — the
@@ -287,7 +287,7 @@ Three contributions, all diegetic, **none a stat buff**:
 
 | Contribution | What it is | Rides |
 |---|---|---|
-| ⭐ **Legibility (the diagnostic)** | reads the real physics the world will not show as numbers — *"layered armour, a thrust slides off — it needs a crushing blow"; "not fire, a phase threshold — hit it with cold."* The epistemic-advantage thesis **as a party role**: in a game with no weakness-tooltip, the loremaster **is** the tooltip, earned. **Resists wiki-automation** for the same reason the exams do — the live situation is world-sampled and unique, so it cannot be pre-answered, only *read.* | vocations' epistemic gate; college-slate world-sampling |
+| ⭐ **Legibility (the diagnostic)** | reads the real physics the world will not show as numbers — *"layered armor, a thrust slides off — it needs a crushing blow"; "not fire, a phase threshold — hit it with cold."* The epistemic-advantage thesis **as a party role**: in a game with no weakness-tooltip, the loremaster **is** the tooltip, earned. **Resists wiki-automation** for the same reason the exams do — the live situation is world-sampled and unique, so it cannot be pre-answered, only *read.* | vocations' epistemic gate; college-slate world-sampling |
 | ⭐ **Conferral (the force multiplier)** | does not buff the party — **teaches** it. The mid-fight *"brace against the charge — like this"* leaves each teammate permanently, actually better: a real **deed / competence event, not an aura.** The applied-hours loop running *inside the party.* | advancement **conferrals** |
 | ⭐ **Command (the coordinator)** | pedagogical leadership in field-tactics clothing — the Warlord who positions everyone | the **command Discipline** + formations |
 
@@ -320,7 +320,7 @@ math*). The design constraint, unresolved:
 > **A field conferral must leave a real, durable competence gain in the
 > *taught* character — a Transcript deed they keep — not a timed modifier
 > on the teacher's presence.** The teacher's contribution is that the
-> party is *permanently better educated*, realised through the taught
+> party is *permanently better educated*, realized through the taught
 > member's own subsequent honest actions — never a number the teacher
 > radiates.
 

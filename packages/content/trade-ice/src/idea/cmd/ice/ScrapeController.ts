@@ -35,7 +35,7 @@ export default class ScrapeController extends IceActController<'scrape'> {
     }
   }
   protected doneWords(facts: ScrapeDone): string {
-    return `You scrape the snow off a patch of the ice, about ${Math.round(facts.areaM2)} square metres of it, down to the black.`;
+    return `You scrape the snow off a patch of the ice, about ${Math.round(facts.areaM2)} square meters of it, down to the black.`;
   }
   protected peersLine(actor: Stuff) {
     return Mml.compose`${Mml.actor(actor)} scrapes the snow off a patch of the ice.`;

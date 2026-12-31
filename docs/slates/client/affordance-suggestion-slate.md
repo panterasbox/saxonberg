@@ -111,7 +111,7 @@ did **not** close.
   most needs to ask "what would satisfy you" of, because they are the
   ones that depend on the viewer.
 - **A disabled row still carries only a sentence**, not a structured
-  reason. The synthesised check knows exactly which mixin was missing;
+  reason. The synthesized check knows exactly which mixin was missing;
   it discards that and returns prose. Cheap to add when a client wants
   it.
 

@@ -15,7 +15,7 @@
  * ## Where a use lives, and why not on the zone
  *
  * On `ParcelRecord`, in the gated `parcels` collection — **never** on
- * the editable `domain` zone template. Land use *gates behaviour* (a bed
+ * the editable `domain` zone template. Land use *gates behavior* (a bed
  * refuses ground whose use forbids cultivation), which makes it access-check
  * data, and access-check data on editable content is forgeable: a content
  * author could rezone their own land. This is the same rule that retired the
@@ -35,7 +35,7 @@
  * asks what that parcel permits.** "Nobody has zoned this" is not the same
  * statement as "this is zoned against you", and conflating them turns every
  * unclaimed acre into red tape — the hermit test: *a shack and a garden in
- * an unparcelled forest must work with zero numbers.* So `landUseOf`
+ * an unparceled forest must work with zero numbers.* So `landUseOf`
  * answers `wild` for uncovered ground and the GATE lets it through, while
  * covered-and-unzoned stays refused. Same principle as the acreage check
  * degrading on unmeasured land: measure nothing, police nothing. See
@@ -48,10 +48,10 @@
  * band. That is the whole of "constrained by zoning" — one check when a
  * lot is minted, not an ongoing simulation.
  *
- * **The band is GROUND area, and multi-storey does not enlarge it.** A
- * four-storey residential lot offers more floor but stands on the same
- * dirt; if a `storeys` factor lands on the record, the band must keep
- * reading `area` and not `area × storeys`, or a modest tower is refused
+ * **The band is GROUND area, and multi-story does not enlarge it.** A
+ * four-story residential lot offers more floor but stands on the same
+ * dirt; if a `levels` factor lands on the record, the band must keep
+ * reading `area` and not `area × levels`, or a modest tower is refused
  * for being a large lot.
  *
  * **A district is not a lot, and is not checked against these numbers.**

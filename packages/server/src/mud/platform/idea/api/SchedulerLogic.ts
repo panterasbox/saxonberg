@@ -91,7 +91,7 @@ function resolveRegistry(): SchedulerRegistry {
  * The introspection helpers `getEngagements` / `getEngagementBySlot`
  * read directly off the actor (no Registry touch); the test seams use
  * the non-lazy `lookupRegistry()` so they no-op when nothing is seeded
- * (matching the prior Api behaviour).
+ * (matching the prior Api behavior).
  *
  * The `FromModule` gate is applied **per public method**, not at the
  * class level — see {@link MaterialLogic} for why.

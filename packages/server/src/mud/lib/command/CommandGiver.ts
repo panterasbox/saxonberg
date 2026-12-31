@@ -333,7 +333,7 @@ const EMOTE_VIEW = 'platform/cmd/social/speech/emote.yaml';
  * Assemble + fire the single dispatch-response envelope for a completed
  * dispatch (the finish tail extracted from `executeCommand`). Runs the
  * framework-failure prose sweep, then sends the typed-note envelope +
- * `prompt-refresh`. Behaviour-preserving for the sync path; for an async
+ * `prompt-refresh`. Behavior-preserving for the sync path; for an async
  * command the detached body calls this in its `finally` so the one
  * (late) envelope carries the body's accumulated notes + final status.
  */

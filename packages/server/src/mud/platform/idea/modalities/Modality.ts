@@ -11,10 +11,10 @@
  * ⭐ Three copies of nothing. Their rows name this twin now, and the
  * prose that was their only content lives in the rows, which is where a
  * fact about *this* modality belongs. The `platform/idea/Biome` shape,
- * for the same reason `Biome` has it: a base with no behaviour to add
+ * for the same reason `Biome` has it: a base with no behavior to add
  * is a ROW, not a class.
  *
- * ⚠ **A modality with behaviour of its own is still a subclass.** The
+ * ⚠ **A modality with behavior of its own is still a subclass.** The
  * four that override `signalAt` keep their files; the test is whether
  * the class body is empty, not whether the concept is simple. See
  * CLAUDE.md § Instanceable Lives in `platform/<branch>/`.

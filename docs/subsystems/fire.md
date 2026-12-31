@@ -108,7 +108,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   white ~1500. A kiln's spy-hole (`analyze temperature`), a glass gather on
   the pipe and a lit burner's glow seen in the dark (`look`, by the
   burner's own held heat) all speak it; only a light with no hot body (a
-  lamp, a worked flame) is worded by its authored colour temperature
+  lamp, a worked flame) is worded by its authored color temperature
   (ceramics review R2-B3).
 - **Consumption end-state (D4).** Fuel drains → the material transforms to its
   `charMaterialPath` (ash/char, embers cooling via passive `Thermal`); a
@@ -126,9 +126,9 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   zero work in empty rooms, no offline-arson grief). Each burning object drains
   its fuel + **radiates heat** (`depositHeat`) into co-located
   combustibles and, **through OPEN boundaries only** (a closed/locked door is a
-  firebreak — the `Sealable` read), into the adjacent scope's; a neighbour
+  firebreak — the `Sealable` read), into the adjacent scope's; a neighbor
   catches iff the delivered heat crossed its wetness-adjusted ignition point,
-  so a wet neighbour resists — emergent from the energy balance. A lone
+  so a wet neighbor resists — emergent from the energy balance. A lone
   `Burning` reconciles-on-read for `analyze`; the tick is the authoritative
   spread driver.
 - **The oxygen leg + complete/incomplete (D5).** ⭐⭐ **The air DERIVES
@@ -140,7 +140,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   floor, the cold store and the Crowsfoot floor each *meant* to displace
   their own air and silently did not — and the one room that worked did so
   because somebody remembered the line. A scope's medium now carries
-  CONTENTS (litres per litre, keyed by `Material` path) beside its
+  CONTENTS (liters per liter, keyed by `Material` path) beside its
   identity tag, and `airShare` is `1 − contentsSum`; ventilation is
   `airChangesPerHour()` — `Infinity` under the sky, else
   `exterior × achPerOpening + interior × achInterior + achLeak`. So a shut
@@ -199,8 +199,8 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   `Fitting`/`Station` resolved one wave earlier. Two consumers is not
   three, so a portable twin is declined until something forces it.
 - **The furnace family (D8).** `BurnerMixin` generalizes the Campfire pin — a
-  `Combustible`-fuelled appliance holding a `burnTemperatureK × bellows`
-  temperature while lit + fuelled, releasing to embers on burnout, and
+  `Combustible`-fueled appliance holding a `burnTemperatureK × bellows`
+  temperature while lit + fueled, releasing to embers on burnout, and
   **heating the Meltables in its scope** (`heatContents`) toward that
   temperature. **`Campfire` is refactored onto it byte-identically** (pin 800
   K, guarded by its own suite). `Firebox`/`Kiln`/`Oven` compose it with different
@@ -223,10 +223,10 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   fixture in the literal sense: **no content row ever named it**, in the
   whole life of the class, and nothing but its own test imported it. Its
   per-class `isBurning()` lit-gate is the thing `BurnerMixin` took over
-  (see *A fuelled appliance now casts light only while it burns*, below),
+  (see *A fueled appliance now casts light only while it burns*, below),
   which is what left it with nothing of its own.
   ⭐ **A candle is a `Lamp` row today** — `BurnerMixin(LightSource(
-  Reserved(Thermal(Good))))`, which is a fuelled thing that
+  Reserved(Thermal(Good))))`, which is a fueled thing that
   lights, burns its reserve and gates its flux on being lit. The general
   store's torch is already one. What no class offers is the wax pool, and
   that was deferred on the Candle too: the flame pins the whole body hot,
@@ -423,13 +423,13 @@ room's fixtures and lights it fixture-side, as a wall sconce does. The ten
 place lanterns (the warming huts, Hollow Mere, the creamery floor and
 cellar, the silk house, the Hesper's hold, the ropewalk, the diving shop,
 the colorman's, the lavoir) were sconce rows that burned nothing; they
-extend the commons `lantern` kind and ship **full (half a litre) and lit**,
+extend the commons `lantern` kind and ship **full (half a liter) and lit**,
 burning about a pint a night at the class's 300 W, and go dark when the oil
 is gone — and the place stays dark until somebody refills and lights it
 (G2: no bigger tank, no stopgap). ⚠ The four-hour guard above means a soak
 run rarely sees one go out.
 
-### ⚠⚠ A fuelled appliance now casts light only while it burns
+### ⚠⚠ A fueled appliance now casts light only while it burns
 
 `LightSourceMixin` emits its authored flux unconditionally, and
 lit-gating was done per class — `isOn()` on `ColdLight`, and
@@ -466,20 +466,20 @@ prose** (*"the firebox swept and ready"*) and their own class docstring
 
 `platform/cmd/device/fire.yaml`, `verbs: [fire]`, afforded on
 **`BurnerMixin.commandContributions.peers`**. Since the ceramics build (W0)
-it is **`fire [<kiln>] [--draught <word>] [for <hold>]`** and it decides
+it is **`fire [<kiln>] [--damper <word>] [for <hold>]`** and it decides
 nothing about the charge:
 
-1. `--draught wide|open|half|low|banked` (an OPTION, so it can never swallow
+1. `--damper wide|open|half|low|banked` (an OPTION, so it can never swallow
    the kiln — `fire kiln` and `fire in retort` bind as before; the `burn`
    synonym is deleted)
    sets the air;
 2. it refuses `no-charge` and `not-lit` (⚠ *unlit is COLD, not cool*);
 3. it stamps `kineticRecord.firedBy` on every body in the chamber (and one level
-   into a mould standing in it), and holds the chamber at heat — a sealed-down, watched step on the
+   into a mold standing in it), and holds the chamber at heat — a sealed-down, watched step on the
    attention slot, a minute's effort however long the hold;
 4. at the end the chamber SETTLES (`Burner.settleFiring(by)`): each body
    reads itself, the rungs its heat-work reached are applied by its own
-   material, casts handed to moulds are awaited, and the Disciplines those
+   material, casts handed to molds are awaited, and the Disciplines those
    rungs earned are credited to the firer; the hold is stamped as a dry heat
    (`recordHeat`) on every Soilable from the ACTUAL peak and time above,
    off each body's record.
@@ -530,15 +530,15 @@ minted. Charcoal, coke, ash, the tars, pitch and coal gas live in
 `base-library` now (R4: commons name only commons).
 
 - **The clamp** (`CharcoalPit`, `Container(Firebox)`) is a heap at ~720 K
-  whose row draught (0.45 → completeness ≈ 0.53) keeps it STARVED; its row
+  whose row draft (0.45 → completeness ≈ 0.53) keeps it STARVED; its row
   lays 40 kg of hazel down the chimney, which `char` lights. At 0.45 hazel
   chars through in about two and a half days; at 0.3 the heap runs ~30 K
   cooler and three days only reach brands; opened past ≈ 0.51 a flame can
   burn in it and the wood catches — ash in the grate. `char` sets the
-  draught, lights, stamps `firedBy`, holds a three-day watch and settles;
+  draft, lights, stamps `firedBy`, holds a three-day watch and settles;
   the threshold table (`outcomeFor`, `yieldFor`) and the three template
   rows it minted from are gone.
-- **The retort** is SHUT: its row draught 0.3 (≈ 0.35) keeps the charge
+- **The retort** is SHUT: its row draft 0.3 (≈ 0.35) keeps the charge
   starved while the firebox still holds ≈ 1260 K on charcoal, so `fire in
   retort for 3 hours` chars wood and cokes coal, and the transition's
   volatiles go by the one vapor route (`BiomeApi.vent`, matter-model-overlaps
@@ -546,7 +546,7 @@ minted. Charcoal, coke, ash, the tars, pitch and coal gas live in
   condenser on its head → the gasometer on the condenser, each link asking
   `VolatileReceiverMixin` of what stands on it (the pack's predicate, never a
   `typeof` probe); what none of them took goes on to the air of the room — a
-  retort keeps no air of its own, it is all pipe. `draught wide` on a retort
+  retort keeps no air of its own, it is all pipe. `damper wide` on a retort
   is a retort fired open: the charge catches.
 - **The clamp keeps its smoke while it burns** (D16): a lit chamber keeps
   what leaves its charge as its own air (less `fire.chamber.leakShare`), and
@@ -558,13 +558,13 @@ minted. Charcoal, coke, ash, the tars, pitch and coal gas live in
 - `heldTemperatureKFor(body)` — the heat this fire holds for one body
   (default `getHeldTemperatureK()`); `Thermal.heatSourceK()` asks it, so a
   clamp can be hotter in its fire channels than at its skin.
-- `receiveVolatiles(vapor, litres)` — ⭐ the first rungs of the ONE vapor
+- `receiveVolatiles(vapor, liters)` — ⭐ the first rungs of the ONE vapor
   route (`BiomeApi.vent`, matter-model-overlaps D16), asked of the chamber
-  holding whatever vaporizes: the litres it TAKES. Default: a LIT chamber
+  holding whatever vaporizes: the liters it TAKES. Default: a LIT chamber
   keeps them as its own air, all but `fire.chamber.leakShare` (0.1) that
   escapes into the room at once; an unlit one takes none. A retort
   overrides it to hand them to its head.
-- `chamberVapors` — the chamber's air: litres by VAPOR row (salt thrown in
+- `chamberVapors` — the chamber's air: liters by VAPOR row (salt thrown in
   at ~1350 K is `salt-vapor`, a firing's tar is its tar). A transition's
   `vapor:` map, keyed by the same vapor rows, reads it at a rung (the
   clay's stoneware firing: salt vapor → a salt glaze). ⭐ When the fire
@@ -596,7 +596,7 @@ build's risk 7, which had widened rather than closed. The cause was one
 field: a burner's fuel was a `'fuel'` `Reserve` carrying a **percentage
 of nothing**. ⛔ It could not say what the fire was burning, nothing could
 put more in, and a row authored it once — so **a forge arrived
-pre-fuelled and could never be fed again, and no fire in the game could
+pre-fueled and could never be fed again, and no fire in the game could
 run twice.**
 
 Fuel is a **BED** now: `fuelBed` is kilograms keyed by `Material` path,
@@ -611,23 +611,23 @@ ceiling. From those three everything else derives —
   honest heats; ash moved off the fuel class to `Alkali` and does not
   burn);
 - **duration** from the mass in the bed;
-- **completeness** as `clamp01(draught × airShare / completeAirShare)`,
-  which is what makes the draught and the room's air *one lever seen from
+- **completeness** as `clamp01(damper × airShare / completeAirShare)`,
+  which is what makes the draft and the room's air *one lever seen from
   two sides*;
 - **light** from soot, because ⭐⭐ **luminosity is incandescent soot** — a
   clean flame is dim and a sooty one is bright, so one dial moves heat,
   light and exhaust together and opening the vents makes a fire hotter,
   cleaner and **dimmer**;
-- **exhaust** as CO₂ (`exhaust.litresPerKg`) plus, when the burn is
+- **exhaust** as CO₂ (`exhaust.litersPerKg`) plus, when the burn is
   incomplete, smoke — which is what the oxygen leg reads on the next
   tick, closing the loop: the fire fills the room, the room starves the
   fire.
 
 Three verbs carry it, afforded by the burner itself in both
 `environment` and `peers`: **`stoke`** (lay fuel in the bed — and it is
-all-or-nothing, so an item heavier than the bed is refused), **`draught`**
+all-or-nothing, so an item heavier than the bed is refused), **`damper`**
 (the air dial: `wide`/`open`/`half`/`low`/`banked` as SUBCOMMANDS, with a
-bare `draught` reading where it stands), and **`cover`** (bank it under
+bare `damper` reading where it stands), and **`cover`** (bank it under
 its own ash — *couvre-feu*, which is why the word is not `bank`).
 
 ⚠ **What a row must now say.** `maxBurnPowerW` and `fuelCapacityKg` both
@@ -709,9 +709,9 @@ cracks it at broken (a `crack` flaw — it holds nothing).
 `Hob.fuelSlot()` (`Oven`'s until thing-rows W5 moved it to the rung under
 both an oven and a hearth) answers with the interior of a **sealed vessel of
 something that burns, standing ON it**. Everything else follows from the
-burner substrate with no further code: fuel mass off the slot's litres
+burner substrate with no further code: fuel mass off the slot's liters
 and the material's density, energy off its heat of combustion,
-`consumeFuel` debiting litres, and `stoke` refusing `'no-bed'` while a
+`consumeFuel` debiting liters, and `stoke` refusing `'no-bed'` while a
 tank is coupled — *the fire is on the pipe; take the bladder off to burn
 wood.* A row opts in with `placements: [on]`.
 
@@ -777,7 +777,7 @@ combustible here and smokes as before; a heap of oily rags catches. See
 
 ## History — matter-model overlaps (MR !644, 2026-11-20)
 
-`chamberVapors` became the chamber's AIR — litres keyed by vapor row;
+`chamberVapors` became the chamber's AIR — liters keyed by vapor row;
 `addChamberVapor` went and the Burner's default `receiveVolatiles` keeps
 nine tenths when lit and enclosing. Going out, a flued chamber vents to the
 sky and an unflued one into the room (`BiomeApi.vent`). Salt glazing is a

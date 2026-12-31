@@ -1,4 +1,4 @@
-# Casting a bar — pouring a molten pool into a mould and letting it
+# Casting a bar — pouring a molten pool into a mold and letting it
 # freeze. ⚠ The freeze itself is the SHIPPED thermal path
 # (`ThermalApi.reconcilePhase`), and it is bidirectional: heat the bar
 # again and it runs back to a pool. Honest in both directions.

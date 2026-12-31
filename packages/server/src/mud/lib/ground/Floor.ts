@@ -182,7 +182,7 @@ function snowDial(key: string, fallback: number): number {
   }
 }
 
-/** A depth in metres, banded. */
+/** A depth in meters, banded. */
 function snowBandOf(depthM: number): SnowBand {
   if (depthM >= snowDial(AppSettingKeys.climateSnowBandDeepM, 1.0)) return 'deep';
   if (depthM >= snowDial(AppSettingKeys.climateSnowBandKneeM, 0.5)) return 'knee-deep';
@@ -342,12 +342,12 @@ export interface Floor {
   /** The one derived sentence `look` appends, or `null` when it has none. */
   groundPhrase(): string | null;
   /**
-   * ⭐ Metres of snow lying on this floor (the climate build). Derived on
+   * ⭐ Meters of snow lying on this floor (the climate build). Derived on
    * read from the weather the place has had — `WeatherApi.snowCoverAt`,
-   * the same function the river's snowpack reads — and memoised per
+   * the same function the river's snowpack reads — and memoized per
    * weather segment. `0` indoors, off grade, with weather inactive, or
    * while the place's site is still resolving (that answer is NOT
-   * memoised, so the next read has the real one).
+   * memoized, so the next read has the real one).
    */
   getSnowDepthM(): number;
   /** The depth, as a body standing in it would put it. */
@@ -389,7 +389,7 @@ export interface Floor {
   supports(occupant: Stuff): boolean;
   /** What this floor must bear to hold `occupant`: its body and all it carries, kg. */
   supportLoadKgOf(occupant: Stuff): number;
-  /** Square metres of open water in this floor (0 on ordinary ground). */
+  /** Square meters of open water in this floor (0 on ordinary ground). */
   openWaterAreaM2(): number;
   /**
    * Drop `occupant` into the water this floor stops bearing (or that they
@@ -453,7 +453,7 @@ function dialStrOrNull(key: string): string | null {
 }
 
 /**
- * Classify a material's tags into one of the five recognised classes.
+ * Classify a material's tags into one of the five recognized classes.
  * `null` when nothing matches — which folds to `contrived`.
  */
 function classifyTags(tags: readonly string[]): GroundMaterialClass | null {
@@ -687,7 +687,7 @@ export function FloorMixin<
     /**
      * ⭐ D8: on grade iff the room is sky-exposed **or** sits below datum.
      * A street and a field are on grade; a mine gallery and a cellar are
-     * on grade; an indoor ground-floor room, an upper storey, a holodeck
+     * on grade; an indoor ground-floor room, an upper level, a holodeck
      * circle and the Lounge are not.
      *
      * An unattached floor answers `false` — it is not anywhere, so
@@ -697,7 +697,7 @@ export function FloorMixin<
       if (this.onGrade !== null) return this.onGrade;
       const host = this.hostOf();
       if (!host) return false;
-      // ⭐ A storey standing on another (a roof terrace) has the roof of
+      // ⭐ A level standing on another (a roof terrace) has the roof of
       // the place below for a floor: nothing continues beneath it. The
       // ONLY change the construction makes here — every other floor keeps
       // the derivation below byte-for-byte.
@@ -1252,7 +1252,7 @@ export function FloorMixin<
       } catch {
         sky = false;
       }
-      // ⚠ Not memoised (found by the climate drive): the first read of a
+      // ⚠ Not memoized (found by the climate drive): the first read of a
       // floor happens as its room MATERIALIZES, before the room's biome
       // resolves, so "not under the sky" was cached for a whole six-hour
       // segment and a snowfield read bare. The check is two cheap sync
@@ -1263,7 +1263,7 @@ export function FloorMixin<
         return;
       }
       if (!MixinApi.isAtmospheric(place)) return;
-      // ⚠ Unresolved place: answer 0 and do NOT memoise, so the read after
+      // ⚠ Unresolved place: answer 0 and do NOT memoize, so the read after
       // the walks land has the real depth (the soil tri-state's lesson —
       // unknown must never be cached as bare).
       if (!place.isClimateSiteResolved() || !place.isWeatherLocalityResolved()) {

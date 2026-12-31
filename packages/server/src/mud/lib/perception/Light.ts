@@ -23,7 +23,7 @@
  */
 
 import { Quantity } from '../quantity';
-import { Colour } from './Colour';
+import { Color } from './Color';
 
 /**
  * Abstract color tag — string alias for the stained-glass /
@@ -67,11 +67,11 @@ export interface LightDataShape {
   colorTemperature?: string | Quantity<'K'> | null;
   sources?: readonly LightSourceRef[];
   /**
-   * The light's HUE — a subtractive {@link Colour}, white by default and
+   * The light's HUE — a subtractive {@link Color}, white by default and
    * orthogonal to `colorTemperature` (a blackbody's warmth is not a
-   * stained pane's green). Absent = `Colour.UNDYED`.
+   * stained pane's green). Absent = `Color.UNDYED`.
    */
-  colour?: Colour;
+  color?: Color;
 }
 
 /** Maximum number of contributing sources tracked on a single Light. */
@@ -313,7 +313,7 @@ export class Light {
     );
   }
 
-  /** The zero-light singleton. Its colour is `UNDYED` (white). */
+  /** The zero-light singleton. Its color is `UNDYED` (white). */
   public static readonly ZERO: Light = new Light(
     Quantity.of(0, 'lux'),
     null,
@@ -323,15 +323,15 @@ export class Light {
   /**
    * Public construct-with-defaults helper. Accepts numeric lux or a
    * `Quantity<'lux'>` for intensity; tag-string, Quantity<'K'>, or
-   * null for color temperature. `colour` is the hue (default
-   * `Colour.UNDYED`) and is the LAST, optional parameter so no existing
+   * null for color temperature. `color` is the hue (default
+   * `Color.UNDYED`) and is the LAST, optional parameter so no existing
    * call site changes.
    */
   public static of(
     intensity: number | Quantity<'lux'>,
     colorTemperature: string | Quantity<'K'> | null = null,
     source?: LightSourceRef,
-    colour: Colour = Colour.UNDYED
+    color: Color = Color.UNDYED
   ): Light {
     const intensityQ = coerceLux(intensity);
     const colorTempQ = Light.coerceColorTemperature(colorTemperature);
@@ -339,12 +339,12 @@ export class Light {
       intensityQ.rawValue() === 0 &&
       colorTempQ === null &&
       !source &&
-      colour === Colour.UNDYED
+      color === Color.UNDYED
     ) {
       return Light.ZERO;
     }
     const sources: LightSourceRef[] = source ? [source] : [];
-    return new Light(intensityQ, colorTempQ, sources, colour);
+    return new Light(intensityQ, colorTempQ, sources, color);
   }
 
   /**
@@ -372,34 +372,34 @@ export class Light {
     const sources: LightSourceRef[] = data.sources
       ? Array.from(data.sources)
       : [];
-    const colour = data.colour ?? Colour.UNDYED;
+    const color = data.color ?? Color.UNDYED;
     if (
       intensityQ.rawValue() === 0 &&
       colorTempQ === null &&
       sources.length === 0 &&
-      colour === Colour.UNDYED
+      color === Color.UNDYED
     ) {
       return Light.ZERO;
     }
-    return new Light(intensityQ, colorTempQ, sources, colour);
+    return new Light(intensityQ, colorTempQ, sources, color);
   }
 
   public readonly intensity: Quantity<'lux'>;
   public readonly colorTemperature: Quantity<'K'> | null;
   public readonly sources: readonly LightSourceRef[];
-  /** The light's hue — white by default; coloured by passage through a filter. */
-  public readonly colour: Colour;
+  /** The light's hue — white by default; colored by passage through a filter. */
+  public readonly color: Color;
 
   protected constructor(
     intensity: Quantity<'lux'>,
     colorTemperature: Quantity<'K'> | null,
     sources: readonly LightSourceRef[],
-    colour: Colour = Colour.UNDYED
+    color: Color = Color.UNDYED
   ) {
     this.intensity = intensity;
     this.colorTemperature = colorTemperature;
     this.sources = sources;
-    this.colour = colour;
+    this.color = color;
   }
 
   /**
@@ -418,18 +418,18 @@ export class Light {
       Light.mixColorTemperature(merged) ??
       this.colorTemperature ??
       other.colorTemperature;
-    // ⭐ Two EMITTERS add their colours (a red window and a blue window
+    // ⭐ Two EMITTERS add their colors (a red window and a blue window
     // on one floor give high-r, low-g, high-b), flux-weighted so the
     // brighter source pulls the hue — the opposite of {@link filter},
-    // where a single pane MULTIPLIES. Normalised back to a pure hue.
+    // where a single pane MULTIPLIES. Normalized back to a pure hue.
     const i1 = this.intensity.rawValue();
     const i2 = other.intensity.rawValue();
-    const colour = Colour.normalised(
-      this.colour.r * i1 + other.colour.r * i2,
-      this.colour.g * i1 + other.colour.g * i2,
-      this.colour.b * i1 + other.colour.b * i2,
+    const color = Color.normalized(
+      this.color.r * i1 + other.color.r * i2,
+      this.color.g * i1 + other.color.g * i2,
+      this.color.b * i1 + other.color.b * i2,
     );
-    return new Light(intensity, colorTemp, merged, colour);
+    return new Light(intensity, colorTemp, merged, color);
   }
 
   /**
@@ -447,22 +447,22 @@ export class Light {
       flux: s.flux * factor,
     }));
     // Attenuation is a neutral dimming — it keeps the hue. (A pane that
-    // dims AND colours is {@link filter}, not this.)
-    return new Light(intensity, this.colorTemperature, sources, this.colour);
+    // dims AND colors is {@link filter}, not this.)
+    return new Light(intensity, this.colorTemperature, sources, this.color);
   }
 
   /**
-   * ⭐⭐ Pass this light THROUGH a filter of colour `c` — the subtractive
-   * MULTIPLY that a stained pane does. The new hue is `this.colour.over(c)`
-   * normalised, and the intensity falls by how much total light the
-   * filter lets through (`over.lightness() / this.colour.lightness()`),
+   * ⭐⭐ Pass this light THROUGH a filter of color `c` — the subtractive
+   * MULTIPLY that a stained pane does. The new hue is `this.color.over(c)`
+   * normalized, and the intensity falls by how much total light the
+   * filter lets through (`over.lightness() / this.color.lightness()`),
    * sources scaling in lockstep. A clear filter (`UNDYED`) is the
-   * identity. Contrast {@link add}, where two emitters' colours sum.
+   * identity. Contrast {@link add}, where two emitters' colors sum.
    */
-  public filter(c: Colour): Light {
+  public filter(c: Color): Light {
     if (this === Light.ZERO || this.intensity.rawValue() === 0) return this;
-    const over = this.colour.over(c);
-    const base = this.colour.lightness();
+    const over = this.color.over(c);
+    const base = this.color.lightness();
     const factor = base > 0 ? over.lightness() / base : 0;
     if (factor <= 0) return Light.ZERO;
     const intensity = this.intensity.scale(factor);
@@ -471,13 +471,13 @@ export class Light {
       colorTemperature: s.colorTemperature,
       flux: s.flux * factor,
     }));
-    return new Light(intensity, this.colorTemperature, sources, over.normalise());
+    return new Light(intensity, this.colorTemperature, sources, over.normalize());
   }
 
   /** Return a copy with the hue overridden. */
-  public withColour(colour: Colour): Light {
-    if (colour === this.colour) return this;
-    return new Light(this.intensity, this.colorTemperature, this.sources, colour);
+  public withColor(color: Color): Light {
+    if (color === this.color) return this;
+    return new Light(this.intensity, this.colorTemperature, this.sources, color);
   }
 
   /** Return a copy with the color temperature overridden. */
@@ -493,7 +493,7 @@ export class Light {
     ) {
       return this;
     }
-    return new Light(this.intensity, c, this.sources, this.colour);
+    return new Light(this.intensity, c, this.sources, this.color);
   }
 
   /** JSON serialization shape for tests / debugging. */
@@ -501,7 +501,7 @@ export class Light {
     intensity: { value: number; unit: 'lux' };
     colorTemperature: { value: number; unit: 'K' } | null;
     sources: LightSourceRef[];
-    colour: string;
+    color: string;
   } {
     return {
       intensity: this.intensity.toJSON(),
@@ -509,18 +509,18 @@ export class Light {
         ? this.colorTemperature.toJSON()
         : null,
       sources: this.sources.map((s) => ({ ...s })),
-      colour: this.colour.toHex(),
+      color: this.color.toHex(),
     };
   }
 
   /**
-   * ⭐ **Flux-weighted mean colour temperature** of a set of sources —
-   * the colour a mixed room actually reads as.
+   * ⭐ **Flux-weighted mean color temperature** of a set of sources —
+   * the color a mixed room actually reads as.
    *
    * `K = Σ(Kᵢ · fluxᵢ) / Σ fluxᵢ`
    *
    * `null` when nothing contributes a temperature (every source is
-   * colourless, or there is no light at all), which callers read as
+   * colorless, or there is no light at all), which callers read as
    * *"leave the ambient alone"* rather than as black.
    *
    * @internal ⚠ it was a module-private function HERE and a

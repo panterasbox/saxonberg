@@ -12,7 +12,7 @@ data:
   shortDescription: Mr Pruitt the doorman
   register: proper
   longDescription: |
-    A tall grey man in a frock coat by the archway, hands folded, who has looked at your boots before you have finished coming in.
+    A tall gray man in a frock coat by the archway, hands folded, who has looked at your boots before you have finished coming in.
   archetype: doorman
   competence:
     - { discipline: guarding, asserting: novice }

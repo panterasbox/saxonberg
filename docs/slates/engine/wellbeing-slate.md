@@ -48,7 +48,7 @@ a gauge, the move the measurement doctrine warns against.
 
 *"People don't opt into tastes, they're born with some of them — babies refuse
 certain foods and it's not the same which — some of our tastes change over
-time. But everyone has them and they're modelled nowhere."*
+time. But everyone has them and they're modeled nowhere."*
 
 A **taste profile** on every body, from the real science:
 
@@ -77,7 +77,7 @@ the dish's **derived tastes and aromas** (the palate already derives them;
 - ⭐ **alliesthesia** (Cabanac, 1971) — pleasure depends on **internal
   state**: food is delicious when hungry and cloying when full, cold water
   wonderful when overheated, a hot drink when cold. *Hunger is the best sauce*,
-  literally — **pleasure is the body signalling usefulness**, derivable from
+  literally — **pleasure is the body signaling usefulness**, derivable from
   metabolism and thermal state;
 - ⭐ **sensory-specific satiety** — the fifth slice of the same cake is less
   pleasant while a *different* food still tastes good: **the real reason people
@@ -128,7 +128,7 @@ as you live well).
    stranger as one; NPC regard and prices follow.
 
 **For NPCs** pleasure lands fully — **demand** (they buy what they like and
-return to the cook), **regard** (they remember who fed them well), **behaviour**
+return to the cook), **regard** (they remember who fed them well), **behavior**
 (a brain's urgency).
 
 **The doctrine guards:**
@@ -151,7 +151,7 @@ return to the cook), **regard** (they remember who fed them well), **behaviour**
    the real deficiency diseases, each slow, legible and rescuable, never a
    death-check: **scurvy** (no fresh food — the sailor's disease and the
    maritime cargo of citrus), **beriberi** (polished rice), **pellagra** (maize
-   without **nixtamalization** — a technique that saves you), **goitre**
+   without **nixtamalization** — a technique that saves you), **goiter**
    (iodine, inland — the sea's salt fixes it), night blindness, rickets. A realm
    eating only bread sickens slowly; **trade and cuisine become medicine**.
 2. ⭐ **Food is social** — eating together builds **regard** between diners;
@@ -172,7 +172,7 @@ give every part of the chain a reason), then **2**, then **4**.
 The sleep slate holds the owner's design — **logout is sleep**; one **wake
 reconcile** integrates the away time as a night spent where and how you lay
 down; rest quality from the surface, how kept, what you wore and the room's
-heat; pyjamas as consequences; absence never starves (needs plateau). This
+heat; pajamas as consequences; absence never starves (needs plateau). This
 adds **what a good night GIVES**, from **Borbély's two-process model**:
 
 - **sleep pressure** builds while awake and discharges in sleep (felt
@@ -181,7 +181,7 @@ adds **what a good night GIVES**, from **Borbély's two-process model**:
   quality** — wellbeing's largest **relief** (fatigue and soreness gone) and
   strongest **afterglow**, fading as pressure builds through the day; felt
   through the five channels;
-- ⭐⭐ **sleep consolidates learning** — skills practised in the day are
+- ⭐⭐ **sleep consolidates learning** — skills practiced in the day are
   consolidated in sleep (people perform better next morning without more
   practice), so **advancement's day banks fully after a good night** and less
   after a bad one;

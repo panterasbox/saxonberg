@@ -1,6 +1,6 @@
 /**
  * ⭐ Parts that change (organism-biology D7): a severed part is a thing in
- * the world (a corpse of its subtree); a claw regrows at the moult unless
+ * the world (a corpse of its subtree); a claw regrows at the molt unless
  * the stump was burned; a burn aimed at a stump seals it and lands on what
  * is there; a row may author a body already missing a part.
  */
@@ -23,18 +23,18 @@ import type { Trauma } from '../../../platform/idea/Condition';
 const FLESH = '/stuff/idea/material/tissue/flesh';
 let seq = 0;
 
-function crab(moult = 60): Creature {
+function crab(molt = 60): Creature {
   const id = seq++;
   const plan = makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-crab-${id}`);
   setFlatParts(plan, [
     { key: 'body.torso', parent: null, tissues: [{ tissuePath: FLESH, share: 0.8 }] },
-    { key: 'body.claw.left', parent: 'body.torso', severable: true, regrows: 'moult', tissues: [{ tissuePath: FLESH, share: 0.1 }] },
+    { key: 'body.claw.left', parent: 'body.torso', severable: true, regrows: 'molt', tissues: [{ tissuePath: FLESH, share: 0.1 }] },
     { key: 'body.claw.right', parent: 'body.torso', severable: true, tissues: [{ tissuePath: FLESH, share: 0.1 }] },
   ]);
   const sp = makeStuffAtPath(() => {
     const s = new Fauna();
     s._bodyPlanPath = plan.getTemplatePath();
-    s.setMoultEveryDays(moult);
+    s.setMoltEveryDays(molt);
     return s;
   }, `/stuff/idea/species/_test/crab-${id}`);
   const c = makeStuff(() => new Creature());
@@ -57,7 +57,7 @@ describe('parts that change', () => {
     WorldClockApi._resetForTesting();
   });
 
-  it('⭐ a claw lost before the moult comes back after it', () => {
+  it('⭐ a claw lost before the molt comes back after it', () => {
     const c = crab();
     c.setAge(10);
     c.severPart('body.claw.left');

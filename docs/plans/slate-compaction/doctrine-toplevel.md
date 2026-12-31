@@ -23,7 +23,7 @@ from the market's side.
 
 | inserted at | heading | source | from ledger |
 |---|---|---|---|
-| Part 1, after *Silence on worth* | `### Absorbed from aluminium-can-slate — the required pairing: the can and the blood` | aluminium-can § 7.5 | doctrine-7 |
+| Part 1, after *Silence on worth* | `### Absorbed from aluminum-can-slate — the required pairing: the can and the blood` | aluminum-can § 7.5 | doctrine-7 |
 | Part 1, before the *earlier draft* paragraph | `### Absorbed from enforcement-slate — the two layers, intrinsic vs. social` (the user-quote parenthetical folded into prose; the `honesty`-write paragraph — unbuilt — stays in the slate) | enforcement § The two layers | doctrine-5 |
 | Tier A, after the *what these have in common* paragraph | `#### Absorbed from enforcement-slate — the evidence firewall (why A15)` (the witnesses/instruments/confession bullets and the attunement equilibrium — unbuilt — stay) | enforcement § The evidence firewall | doctrine-5 |
 

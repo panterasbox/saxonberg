@@ -49,7 +49,7 @@ semester, and it is the judgment a new author gets wrong.
 > ⚠⚠ The corpus has the monument to getting it wrong: **the Africa cabal
 > does not exist.** Its only surviving record is a planning package in
 > somebody else's sewer directory — a surface city map with sixteen
-> labelled institutions, a 21-room sewer plan *"for aligning purposes"*,
+> labeled institutions, a 21-room sewer plan *"for aligning purposes"*,
 > and **one room built.**
 
 ## 2. The seven kinds, with what it actually costs
@@ -156,7 +156,7 @@ entries, ~45 appear in work anyone will do.
 
 - ⭐ **Tier 0 is where quality lives** — `Detailed` is the only measurable
   craft signal in 45,000 files (§ 7).
-- ⭐⭐ **Tier 3 is where the labour savings live.** `timeguess` priced 18
+- ⭐⭐ **Tier 3 is where the labor savings live.** `timeguess` priced 18
   shops at 4.5 of 9 months, *"a week apiece, which includes coding up the
   items to be sold"* — tier 3 is the whole of that sentence.
 - ⭐ **Tier 5's lesson is not to learn it.** Know it exists and look it
@@ -180,7 +180,7 @@ mechanism side.
 
 ## 6. Teach by substitution — the reflex they arrive with
 
-⭐⭐⭐ The organising question is not *"what do we have to teach"* but
+⭐⭐⭐ The organizing question is not *"what do we have to teach"* but
 **"what will they reach for that we have taken away, and what is the
 answer?"** The census is brutal here: **4,472 files add a bespoke verb**
 — more files than there are monsters — and every memorable mechanic in
@@ -195,7 +195,7 @@ area ends up 41% hollow.**
 | `set("descs", keyword→prose)` | `Detailed` — ⭐ the one reflex that transfers nearly 1:1, so teach it early as the bridge |
 | `day_long` + `night_long` + two light levels per room | zone field inheritance over real time/weather/light. ⚠ **A strict upgrade that will feel like a loss** — they give up authoring the exact night sentence, and that must be sold, not announced |
 | `MonsterCode` + `set_chat` | `Cast`/`Extra`, brains, dialogue — ⭐ and teach **the ask**, since only 5% of their NPCs could be asked anything |
-| `ArmorCode` with a number on it | materials × construction × response grids; layered armour emerges |
+| `ArmorCode` with a number on it | materials × construction × response grids; layered armor emerges |
 | a shop, a week apiece | tier 3 |
 | a quest | they wrote **48 in 45,380 files**. The census says they did not need them |
 | a transit fiction to justify an off-genre area | ⭐ **the Smurf probe** — build it from materials, construction, textiles, employment and a locality, or admit the models do not reach |
@@ -226,7 +226,7 @@ the corpus:
   talent.
 - ⚠⚠ **The checklist city.** Mean pairwise institution overlap **0.39**;
   they derived their building list by looking at each other. Gnomelands is
-  memorable partly because **you cannot buy armour there.** ⭐ *So
+  memorable partly because **you cannot buy armor there.** ⭐ *So
   distinctiveness is subtraction* — and ⚠⚠ the hazard is ours:
   `settlement-model.md`'s sixteen needs are a demand model that **our own
   map entry calls "also the archetype list."** Taught as a building list,
@@ -265,8 +265,8 @@ Three artifacts ship:
 
 ## 9. One course: W101 — Build a Place
 
-⚠ A curriculum organised by **subsystem** is a manual wearing a course's
-clothes. Organised by **the thing you are making** it is a studio course
+⚠ A curriculum organized by **subsystem** is a manual wearing a course's
+clothes. Organized by **the thing you are making** it is a studio course
 — which is how these authors actually worked, incrementally on one area
 for months. Eight topics, each a layer of one place you keep returning
 to, every lesson ending with *your* place changed. That lands on a
@@ -299,7 +299,7 @@ Wizardry is a program and W101 is one course in it. ⭐⭐⭐ **Order the rest b
 grade it** — 101 fully machine-graded, the middle mixed, the top pure
 crit, the capstone graded by reception over time. That is not tidiness:
 **it is the cost curve.** Thousands take 101 for free; only the few who
-reach the top consume human or model judgment, and the enrolment funnel
+reach the top consume human or model judgment, and the enrollment funnel
 and the spend curve are the same shape.
 
 Above the place course: **systems** (the second column we have no doctrine
@@ -366,7 +366,7 @@ exotic extra, it is the main event.
 | the lab | ⭐ **the sandbox**, shipped and isolated — and the finding that the sandbox needs *tighter* resource limits than prod is exactly a student bench being metered |
 | homework | a template that boots. Engine-graded, pass/fail |
 | applied hours | `authoring_events` — the deed mode, from work you would do anyway |
-| lesson one | ⭐ already designed — [onboarding-slate](../client/onboarding-slate.md)'s "authoring climax", the dorm customisation on-ramp, with Dr. Limen already a model-backed brain on campus |
+| lesson one | ⭐ already designed — [onboarding-slate](../client/onboarding-slate.md)'s "authoring climax", the dorm customization on-ramp, with Dr. Limen already a model-backed brain on campus |
 
 ### ⭐⭐⭐ The four roles, and the allocation rule
 
@@ -381,7 +381,7 @@ exotic extra, it is the main event.
   [automata-slate](../engine/automata-slate.md) already has modes as slotted
   `Slottable` Ideas, and mode cartridges are already named as an
   intermediate good in the wizard supply chain. The university ships a
-  tutor cartridge, issued on enrolment. ⚠ And it attaches to **the
+  tutor cartridge, issued on enrollment. ⚠ And it attaches to **the
   student** — an automaton sees exactly what its own player sees, so a
   general-purpose TA looking over other students' shoulders is not the
   shape; attaching it to the student makes the asymmetry problem vanish.
@@ -412,7 +412,7 @@ Derivable from ledgers that already exist (`authoring_events`, reception).
 
 **⭐⭐ 2 — expression.** The course's entire promise is *the thing you
 wished existed, you can make*. ⚠ Risk: a measured practice becomes an
-optimised practice — mitigated only by the mirror-not-gate rule (§ 7).
+optimized practice — mitigated only by the mirror-not-gate rule (§ 7).
 
 **⚠ 3a — immersion.** A classroom about authoring is the meta-layer at
 its most exposed. ⛔ And it is where **§ 7.1 of the Discipline slate
@@ -422,7 +422,7 @@ wizardry as one subject. **They are separate departments.**
 **⭐ 3b — participation.** *The world has an author-shaped hole*; a course
 is how you advertise the vacancy.
 
-**⚠ 4 — values.** The grading institution and the licence-admitting
+**⚠ 4 — values.** The grading institution and the license-admitting
 institution must not be the same one (§ 13.2). And the detail-density
 mirror is a gauge converting an undecidable (*is this good?*) into a
 calculable (*is this finished?*) — ⚠ **honest only while it stays a
@@ -448,7 +448,7 @@ entrenchment tier. All three have homes; none is written.
    best location row, at **four answered of fourteen promised (29%),
    below the ancestor's 41% mean.**
 2. ⚠ **Who admits to the apex?** If the university teaches the course
-   *and* admits to the licence that gates the substrate, that is capture.
+   *and* admits to the license that gates the substrate, that is capture.
    ⭐ Lean: **the university grades, an office admits, the chronicle is
    the appeal** — how every licensed profession works.
 3. ⚠ **Still open, and sharpened by the rubric** (§ 10.6): the course's

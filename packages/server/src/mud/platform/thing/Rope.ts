@@ -125,7 +125,7 @@ const THROWS_UNCOILED_M = 5;
 
 const SECONDS_PER_GAME_DAY = 86_400;
 
-/** What a practised hand's dressing keeps of a knot, by band (D7). */
+/** What a practiced hand's dressing keeps of a knot, by band (D7). */
 const DRESSING: Record<CompetenceBandName, number> = {
   untrained: 0.8,
   novice: 0.8,
@@ -193,7 +193,7 @@ function nowSeconds(): number | null {
 
 /** `10`, `10 m`, `10 meters` → 10; anything else → null. */
 function parseMeters(text: string): number | null {
-  const m = /^(\d+(?:\.\d+)?)\s*(m|meters?|metres?)?$/i.exec(text.trim());
+  const m = /^(\d+(?:\.\d+)?)\s*(m|meters?)?$/i.exec(text.trim());
   if (!m) return null;
   const n = Number.parseFloat(m[1]!);
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -413,7 +413,7 @@ export default class Rope extends TieableMixin(
 
   /**
    * ⭐ A rope's room is its own cylinder, `π(d/2)²·L` (size and carrying
-   * D2) — the fibre and the air laid between its strands.
+   * D2) — the fiber and the air laid between its strands.
    */
   public override getVolumeM3(): number | null {
     const r = this.diameterMm / 2000;

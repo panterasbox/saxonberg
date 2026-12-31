@@ -76,7 +76,7 @@ no pressure policy) shipped as stated — `residency.md § The load half`
 ⚠⚠ **The never-fault rule.** The pets build tried "a room, on load, asks
 the index who stands in it" (D21) and reversed it the next day: 439
 indexed point queries at boot, the room scan wearing a different face.
-The moment somebody wants *"the neighbour walks onto the lane, so load
+The moment somebody wants *"the neighbor walks onto the lane, so load
 the lane's cats"*, the design has become demand paging and a third face
 of the same scan. **A gate should say so**: no `onCreate`, no
 `materialize`, no traversal may call `standUpKeyed` or read `placedIn`
@@ -140,7 +140,7 @@ The property slate's Layer B: **count heartbeats, not instructions**. A
 cadenced brain is the expensive thing, and its cost depletes *the
 parcel's allowance*. A pinned cat is a cadenced brain standing on
 somebody's ground. So the pin on the object is a **request**, and three
-parties agree before it is honoured:
+parties agree before it is honored:
 
 1. **The object** opts in — `pinsResidency()`, the class saying *I emit
    while unobserved*.
@@ -156,7 +156,7 @@ floor. That is Tier C's *allowance cascade* — the same lever as zoning,
 and the same doctrine: *zoning exists because of density, not order*.
 
 **The commons.** A cat pinned in an unowned public lane draws on the
-treasury-subsidised commons allowance (the Dave's-Bar deficit-mint
+treasury-subsidized commons allowance (the Dave's-Bar deficit-mint
 precedent, `reserve mint` governor-gated). *How many stray pets does the
 town carry* becomes a municipal budget line, which is where it belongs.
 
@@ -191,7 +191,7 @@ and it is honest for launch scale; it is not the design. The lapse is:
   cold, and never mid-scene;
 - the row's `pin` stays written — a lapsed pin is a fact about the
   *owner's tier* and the *parcel's policy*, not about the good, and the
-  next promotion re-honours it without a write.
+  next promotion re-honors it without a write.
 
 ## 7. The keyless good in a public room — the gap the pin does not close
 
@@ -216,7 +216,7 @@ remembers where it spawns*, and *storage is the absence of a placement*.
    standing-activity read the polity can already see (more meaningful,
    and a measurement consumer § 3 forbids)? The user raised it; not
    decided.
-2. **Where the pin is honoured** — the roll (boot-time, all owners) vs
+2. **Where the pin is honored** — the roll (boot-time, all owners) vs
    per-owner at their promotion. Ship both; the roll is bounded by
    *active* owners once § 3 lands.
 3. **Is a `pin` on the chattel row the right index long-term**, or does

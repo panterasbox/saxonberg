@@ -13,7 +13,7 @@
  *
  * The gig substrate's `Condition` refuses `Stackable` outright — *"a
  * merging stack has no stable identity"* — and supply needs are
- * overwhelmingly fungible: litres of gin, kilos of ore. A gig for
+ * overwhelmingly fungible: liters of gin, kilos of ore. A gig for
  * "twenty bottles" is unpostable. So the consignment is a **discrete,
  * chattel-stamped crate**, and the bill of lading is what says what is
  * in it. No new condition template, no vocabulary edit, no engine seam.
@@ -55,7 +55,7 @@ import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRo
 
 /** The platform's document kind for a filed bill. */
 export const BILL_OF_LADING_KIND = 'bill-of-lading';
-/** The platform's document kind for a bailee's acknowledgement. */
+/** The platform's document kind for a bailee's acknowledgment. */
 export const WAREHOUSE_RECEIPT_KIND = 'warehouse-receipt';
 
 /** The branch under a business where its bills live. */
@@ -89,7 +89,7 @@ export interface BillOfLading {
   /** AT WHAT DECLARED VALUE — minor units. Zero = undeclared. */
   declaredValueMinor: number;
   /**
-   * ⭐ The consecutive node pairs the carriage actually travelled, as
+   * ⭐ The consecutive node pairs the carriage actually traveled, as
    * `"<from>|<to>"`. **Edge traffic is a count over these**, and there
    * is no traffic counter stored anywhere in the realm (D18/AC16a):
    * the road and the reporting are one system read two ways.
@@ -108,7 +108,7 @@ export interface BillOfLading {
  */
 export type CarriagePath = 'ship' | 'gig' | 'brain';
 
-/** A bailee's acknowledgement that it holds named goods for a depositor. */
+/** A bailee's acknowledgment that it holds named goods for a depositor. */
 export interface WarehouseReceipt {
   receiptId: string;
   /** What is held, and whose it is. */

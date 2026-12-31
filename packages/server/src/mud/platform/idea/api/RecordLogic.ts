@@ -292,7 +292,7 @@ async function admitted(
  * Lives at `/platform/idea/api/record` (a `Stuff` singleton with no backing
  * `Template`); `RecordApi`'s public statics forward here via
  * `StuffApi.singletonSync`. Owns the `player_frames` collection, the
- * `recall` reads over it and its two neighbours, and the nightly reset.
+ * `recall` reads over it and its two neighbors, and the nightly reset.
  *
  * ## The buffered writer
  *
@@ -350,7 +350,7 @@ export class RecordLogic extends ApiLogic {
      * `payload` — its consumers re-resolve on connect, and storing it
      * would make the highest-volume write unbounded in row size. So a
      * body-less frame stores a row that **can never be rendered**: on
-     * backfill it comes back as a bare coloured bar in the transcript.
+     * backfill it comes back as a bare colored bar in the transcript.
      *
      * Found by driving. It was not a cosmetic share either — measured
      * live, **32 of 75 stored rows (43%) were body-less**, so nearly

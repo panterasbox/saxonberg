@@ -90,7 +90,7 @@ interface WentIn {
   readonly makeup: readonly CompositionEntry[] | undefined;
   /** What was dissolved in it, and the liters that is spread through. */
   readonly payload: BulkPayload | null;
-  readonly litres: number;
+  readonly liters: number;
   /** What lived in it, and what that had made, by the weight it counts for. */
   readonly lived: { kg: number; load: number; pathogens: PathogenLoads; formed: readonly ToxinTag[] | undefined };
 }
@@ -122,10 +122,10 @@ export class Batch {
 
   // ---------- what goes in ----------
 
-  /** `litres` out of a vessel. */
-  public pour(slot: BulkSlot, material: Material | null, litres: number): void {
+  /** `liters` out of a vessel. */
+  public pour(slot: BulkSlot, material: Material | null, liters: number): void {
     this.settleHeat(slot.getHolder());
-    const kg = material?.kilogramsIn(litres) ?? 0;
+    const kg = material?.kilogramsIn(liters) ?? 0;
     const payload = slot.getPayload();
     this.went.push({
       kind: 'bulk',
@@ -133,9 +133,9 @@ export class Batch {
       kg,
       makeup: payload?.makeup,
       payload: payload ?? null,
-      litres,
+      liters,
       lived: {
-        kg: this.loadKg(kg, litres),
+        kg: this.loadKg(kg, liters),
         load: new Freshness(slot).load(),
         pathogens: new Contamination(slot).loads(),
         formed: payload?.formedToxins,
@@ -192,7 +192,7 @@ export class Batch {
             // The banked pour remembers what its source was made of.
             makeup: c.makeup,
             payload: c.imparted ?? null,
-            litres: keptL,
+            liters: keptL,
             lived: { ...lived, kg: this.loadKg(material?.kilogramsIn(c.measureL) ?? 0, c.measureL) },
           },
     );
@@ -204,8 +204,8 @@ export class Batch {
   }
 
   /** A pour nobody can weigh counts as water, so no load is dropped for want of a number. */
-  private loadKg(kg: number, litres: number): number {
-    return kg > 0 ? kg : Math.max(0, litres);
+  private loadKg(kg: number, liters: number): number {
+    return kg > 0 ? kg : Math.max(0, liters);
   }
 
   /** What a carried thing is made of. ⭐ Cooked into a dish, a cured cut brings its salt ({@link Moist.withSaltTakenUp}). */
@@ -221,9 +221,9 @@ export class Batch {
     imparted: Readonly<ImpartedMatter> | undefined,
     material: Material | null,
     kg: number,
-  ): Pick<WentIn, 'payload' | 'litres'> {
-    if (!imparted?.dissolvedToxins && !imparted?.dissolvedAromatics) return { payload: null, litres: 0 };
-    return { payload: imparted, litres: material?.litresIn(kg) ?? kg };
+  ): Pick<WentIn, 'payload' | 'liters'> {
+    if (!imparted?.dissolvedToxins && !imparted?.dissolvedAromatics) return { payload: null, liters: 0 };
+    return { payload: imparted, liters: material?.litersIn(kg) ?? kg };
   }
 
   // ---------- what it comes to ----------
@@ -300,8 +300,8 @@ export class Batch {
     this.base = {
       ...rest,
       ...this.dissolved([
-        { payload: held, litres: heldL },
-        { payload: this.base, litres: madeL },
+        { payload: held, liters: heldL },
+        { payload: this.base, liters: madeL },
       ]),
     };
   }
@@ -324,14 +324,14 @@ export class Batch {
   }
 
   /**
-   * ⭐ What `litres` of the fat it was fried in tastes of afterward: a
+   * ⭐ What `liters` of the fat it was fried in tastes of afterward: a
    * little of everything fried. Onions in it, and next week's potatoes know.
    */
-  public flavorLeftIn(fat: Material, litres: number, makeup: readonly CompositionEntry[] | undefined): readonly CompositionEntry[] {
+  public flavorLeftIn(fat: Material, liters: number, makeup: readonly CompositionEntry[] | undefined): readonly CompositionEntry[] {
     const food = this.joined()
       .filter((p) => p.material !== fat)
       .map((p) => ({ ...p, kg: p.kg * LEFT_IN_THE_FAT }));
-    return this.throughStages(MaterialApi.foldMakeup([{ material: fat, kg: fat.kilogramsIn(litres), makeup }, ...food]));
+    return this.throughStages(MaterialApi.foldMakeup([{ material: fat, kg: fat.kilogramsIn(liters), makeup }, ...food]));
   }
 
   // ---------- where it lands ----------
@@ -343,10 +343,10 @@ export class Batch {
    * lands, as every calorimetric pour. Without it a stew straight off the fire
    * was the temperature of the room, and in a cold kitchen it was stone cold.
    */
-  public warm(dish: Stuff, litres: number): void {
+  public warm(dish: Stuff, liters: number): void {
     const offAtK = this.held().at(-1)?.heatK ?? 0;
     if (this.material === null || !(offAtK > 0) || !MixinApi.isThermal(dish)) return;
-    dish.mixPour(litres, this.material, Math.min(offAtK, FOOD_HOTTEST_K), 'ladled');
+    dish.mixPour(liters, this.material, Math.min(offAtK, FOOD_HOTTEST_K), 'ladled');
   }
 
   /**
@@ -385,7 +385,7 @@ export class Batch {
     if (aromas.length > 0) payload.dissolvedAromatics = this.added(payload.dissolvedAromatics, aromas);
     if (makeup.length > 0) payload.makeup = makeup.map((e) => ({ ...e }));
     else delete payload.makeup;
-    // ⭐ Who made it. A dish reaches a body as `(material, litres, payload)`;
+    // ⭐ Who made it. A dish reaches a body as `(material, liters, payload)`;
     // the eater never sees the bowl, so the vessel's own stamp cannot answer.
     if (this.maker) payload.maker = this.maker;
     payload.grade = this.grade.getBand();
@@ -515,14 +515,14 @@ export class Batch {
    * one would come out reading clean.
    */
   private dissolved(
-    inputs: readonly Pick<WentIn, 'payload' | 'litres'>[],
+    inputs: readonly Pick<WentIn, 'payload' | 'liters'>[],
   ): Pick<BulkPayload, 'dissolvedToxins' | 'dissolvedAromatics'> {
     let folded: BulkPayload | null = null;
-    let litres = 0;
+    let liters = 0;
     for (const i of inputs) {
-      if (!(i.litres > 0)) continue;
-      folded = BulkableApi.blendPayloads(i.payload, i.litres, folded, litres);
-      litres += i.litres;
+      if (!(i.liters > 0)) continue;
+      folded = BulkableApi.blendPayloads(i.payload, i.liters, folded, liters);
+      liters += i.liters;
     }
     return {
       ...(folded?.dissolvedToxins ? { dissolvedToxins: folded.dissolvedToxins } : {}),
@@ -540,11 +540,11 @@ export class Batch {
   private impartedTo(piece: Stuff): ImpartedMatter {
     const { spoilage, base } = this;
     if (spoilage === null) return {};
-    const wentL = this.went.reduce((sum, w) => sum + w.litres, 0);
+    const wentL = this.went.reduce((sum, w) => sum + w.liters, 0);
     const density = MixinApi.isTangible(piece) ? (piece.getMaterial()?.getDensity().rawValue() ?? 0) : 0;
-    const litres = MixinApi.isTangible(piece) && density > 0 ? (piece.getMass().rawValue() / density) * 1000 : wentL;
+    const liters = MixinApi.isTangible(piece) && density > 0 ? (piece.getMass().rawValue() / density) * 1000 : wentL;
     const spread = <T extends Concentrate>(tags: readonly T[] | undefined): T[] =>
-      (tags ?? []).map((t) => ({ ...t, amount: litres > 0 ? (t.amount * wentL) / litres : t.amount }));
+      (tags ?? []).map((t) => ({ ...t, amount: liters > 0 ? (t.amount * wentL) / liters : t.amount }));
     return {
       formedToxins: spoilage.formed,
       dissolvedToxins: spread(base.dissolvedToxins),

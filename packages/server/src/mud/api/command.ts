@@ -686,7 +686,7 @@ export type OnExcessPolicy = 'top' | 'take-all' | 'prompt' | 'truncate' | 'error
  * scope walk.
  *
  * - `'take'` — bind the admissible ones silently. **The default**, and
- *   it is exactly today's behaviour, so declaring the policy changes
+ *   it is exactly today's behavior, so declaring the policy changes
  *   nothing until an author asks it to.
  * - `'warn'` — bind them AND emit a `candidates-filtered` note naming
  *   what was dropped. This is the one that teaches: *"the painting
@@ -933,7 +933,7 @@ export interface FieldDefinition {
    *   answered. The command line splits it, on its own words. Positionals only.
    * - `struct` — structured-input-only blob (`Record<string, unknown>`).
    *   Cannot be bound from text — `msh` returns a clear error if a
-   *   verb's positional or option of this type appears in tokenised
+   *   verb's positional or option of this type appears in tokenized
    *   input. Used by widget/editor clients via
    *   `assembleFromStructured`. Validated against the optional
    *   `schema` (JSON Schema) before user-defined validators fire.
@@ -985,7 +985,7 @@ export interface FieldDefinition {
 
   /**
    * Policy when a candidate matched the player's word but failed this
-   * slot's `requires:`. Default `'take'` — today's behaviour.
+   * slot's `requires:`. Default `'take'` — today's behavior.
    * See {@link OnFilteredPolicy}.
    */
   onFiltered?: OnFilteredPolicy;
@@ -1031,7 +1031,7 @@ export interface FieldDefinition {
    *
    * The YAML/spec record accepts `string | string[]`. After
    * `CommandDefinition` construction, the runtime value is always
-   * `string[] | undefined` — `normaliseShape` coerces a bare string
+   * `string[] | undefined` — `normalizeShape` coerces a bare string
    * into a singleton array, so consumers don't have to branch.
    *
    * The array form is the explicit fallback chain — a verb that
@@ -1123,7 +1123,7 @@ export interface PositionalDefinition extends FieldDefinition {
  *
  * ⭐ **A slot states what it takes; it does not import a function that
  * says no.** Every object-typed field carries this, and the framework
- * synthesises the check — see {@link CommandApi.resolveValidator}'s
+ * synthesizes the check — see {@link CommandApi.resolveValidator}'s
  * sibling, `resolveCommandValidators`, which prepends a validator built
  * from the declaration.
  *
@@ -1164,7 +1164,7 @@ export interface PositionalDefinition extends FieldDefinition {
  *   - **relation** — `canReach`, `mustBeInInventory`: needs the viewer.
  *   - **state** — is it already open, currently lit, out of charge:
  *     changes moment to moment, and a menu must not freeze it into a
- *     greyed-out row.
+ *     grayed-out row.
  *
  * A slot may declare `requires:` **and** carry validators; that is the
  * normal shape for anything with a condition beyond composition —
@@ -1699,7 +1699,7 @@ export class CommandApi {
    * `commandContributions` static: that static is a *static*, so on a
    * class composing two capability mixins the outermost declaration
    * SHADOWS the inner ones on the class object — while dispatch walks
-   * the chain and unions. A scroll composing `Marked` and `Labelled`
+   * the chain and unions. A scroll composing `Marked` and `Labeled`
    * affords both `read` and `label`; reading the static would see only
    * one of them and be wrong about the other.
    */

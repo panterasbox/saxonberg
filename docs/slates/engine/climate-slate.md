@@ -55,7 +55,7 @@ changes. That is the first consumer, and it is the test that
 ## ⭐⭐⭐ The realm has TWO climates, and they disagree by nine Kelvin
 
 The decisive finding of the 2026-10-08 pass. Climate is not greenfield.
-It has been modelled twice, by two builds that never compared numbers.
+It has been modeled twice, by two builds that never compared numbers.
 
 **Copy one — the biome/weather field.** A 295 K universe baseline plus a
 global solar term. Winter night bottoms near 281 K. Nothing freezes.
@@ -73,9 +73,9 @@ with `water.season.meanK.winter = 272` and
 `water.snow.lapseRateKPerKm = 6.5`.
 
 So **the catchment's winter is 272 K at sea level** — below freezing
-before altitude takes another 6.5 K per kilometre — while the room you
+before altitude takes another 6.5 K per kilometer — while the room you
 are standing in beside that river reads 285 K on the same game-day.
-The snowpack banks metres of water-equivalent on a mountain whose
+The snowpack banks meters of water-equivalent on a mountain whose
 occupants are in shirtsleeves.
 
 ⚠⚠ **And this is already producing an incoherent world in a shipped
@@ -240,14 +240,14 @@ seen a number below 276.
 | system | what a real winter does to it |
 |---|---|
 | **thermal** | ⭐⭐ the Newton-cooling couple starts mattering: an unheated interior goes cold, a thermos earns its keep, `reconcilePhase` finally has a reason to freeze something. ⚠ `Coolbox` exists and has never been needed |
-| **spoilage** | `f_T` collapses — ⭐ **winter IS the preservation technology**, and a cellar becomes a thing you want rather than a flavour |
+| **spoilage** | `f_T` collapses — ⭐ **winter IS the preservation technology**, and a cellar becomes a thing you want rather than a flavor |
 | **freshness / water activity** | drying stalls (`stallBelowK: 273` is already authored on three profiles and has never fired) |
 | **soil** | moisture stops moving; the `Winter` reconcile exists and is under-exercised |
 | **husbandry** | `cold` becomes a real limiting factor rather than a theoretical one |
 | **metabolism** | ⚠⚠ the naked-Cast-starves finding gets worse: an unfed body in a 265 K night is a dead body, and the dials are already ~10× off |
 | **exertion** | wind chill, and a reason to own a coat |
 | **textiles** | ⭐ the `clo` ladder and the covering model finally have a load case. Wool's `insulating` tag starts paying |
-| **watershed** | snowpack and the melt freshet are modelled and have never run |
+| **watershed** | snowpack and the melt freshet are modeled and have never run |
 | **taps** | maple's freeze–thaw opener — this slate's first consumer |
 
 ---
@@ -265,7 +265,7 @@ because each orphan looked like one build's loose end.
 | `Coolbox` | nothing is cold |
 | `stallBelowK: 273` on three drying profiles | nothing is cold |
 | `reconcilePhase` freeze | no ambient driver |
-| snowpack + the melt freshet | modelled, never run |
+| snowpack + the melt freshet | modeled, never run |
 | husbandry's `cold` limiting factor | theoretical |
 | textiles' `clo` ladder, wool's `insulating` | no load case |
 | **`vitamin-c`** (a metabolism slow stock that *empties on a dial*) | nothing makes citrus scarce |
@@ -364,7 +364,7 @@ accident. Make it deliberate.
 **The warming house.** Not a tavern — a civic room the town heats so
 forty households need not each heat their own, because heating one room
 is cheaper and **the thermal system already does that arithmetic**. A
-polar town's social centre exists for a thermodynamic reason, and the
+polar town's social center exists for a thermodynamic reason, and the
 room has a demographic: who is in it at three in the morning is the
 people who cannot afford their own fire.
 
@@ -433,14 +433,14 @@ fewer in"* August. What is left is content on top.
 ⭐⭐ **The river is an integral, and that is the whole lesson.** Flow is
 `precipitationBetween` over a 180-day window with a pack that banks below
 freezing and releases on degree-days — so **the water in the river fell
-six months ago and fifteen hundred metres up, and nothing about today
+six months ago and fifteen hundred meters up, and nothing about today
 tells you anything.** It rained yesterday and the river is low; it is
 clear and warm and the river is in flood. The correct instrument is a
 *season* and an *altitude*. The teachable fact is not "rivers rise in
 spring" but that a watershed is **storage with a lag**, and the lag is
 what every downstream decision is about.
 
-⭐⭐⭐ **The mild winter catastrophe — the centrepiece.** A warm winter
+⭐⭐⭐ **The mild winter catastrophe — the centerpiece.** A warm winter
 means precipitation falls as **rain instead of snow**, so it arrives
 *now* instead of in May. The pack never builds. **January floods, and
 then August has nothing coming off the mountain.** A pleasant winter ruins
@@ -519,7 +519,7 @@ also exists.
 What makes it unusual is that it is **scheduled**: everyone knows the
 fight is in six weeks, the arithmetic is public, nobody is surprised.
 Most events are ambushes; this one is an appointment, which buys
-anticipation, manoeuvring and ritual that a surprise cannot have.
+anticipation, maneuvering and ritual that a surprise cannot have.
 
 **Somebody turns your water off, in person.** Curtailment is not a system
 message, it is a **ditch rider** — a job with a route, who closes
@@ -598,7 +598,7 @@ consequence. There is no other place in this design where that is true.
 
 And the pair maps onto the instrumentation ladder exactly. The
 **glacier** is the crude public read — anyone sees the ice is a hundred
-metres back from the old survey marker, no instrument, no competence. The
+meters back from the old survey marker, no instrument, no competence. The
 **core** is the precise instrumented read — a station, a bench, a
 chemistry discipline, a number per year. One truth, two rungs, novice and
 expert looking at the same fact.
@@ -718,7 +718,7 @@ Smaller, and each one a row or a place rather than a system.
 - **Polar night reorganizes a town's day.** Shifts park off-shift cast
   offstage; unlit interiors are pitch black. Three months of darkness
   means the town runs on **clock-time rather than daylight**, and the
-  lamp-oil civic bill becomes a budget line rather than flavour. The
+  lamp-oil civic bill becomes a budget line rather than flavor. The
   lights going out is a **governance failure**.
 - **Latitude as strategic geography.** Extreme latitude is where you put
   what you want far from everyone — a prison, a quarantine, a test range,
@@ -755,7 +755,7 @@ Smaller, and each one a row or a place rather than a system.
 - **Hot springs.** One warm place in a frozen realm: liquid water, a
   bath, the only greenhouse, the only ground that grows in February. A
   resource that **is a location** — the reach/`Shore` shape — and the most
-  contested square metre in the region.
+  contested square meter in the region.
 - **For whaling specifically:** the ice edge is where the whales are, and
   **the ice edge moves**. A seasonal passage that opens and closes is an
   `Expanse` whose traversability is a function of climate — and being

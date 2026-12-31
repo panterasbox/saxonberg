@@ -8,7 +8,7 @@ identical layout, so the set reads as a series in a playlist sidebar.
 DESIGN
   * Ground is Old Glory Blue #002868 — the same value the rings mark hard-codes
     as its casing, which is what the brand doc requires (docs/design/brand/README.md:
-    "the casing colour must match whatever is behind the mark").
+    "the casing color must match whatever is behind the mark").
   * The rings are EXTRACTED FROM background.png (the flag), not re-drawn from
     saxonberg-rings-white.svg. Both are correct Borromean, but the SVG's casing
     is 2.55x the ink stroke, which at thumbnail scale opens gaps wide enough to

@@ -65,10 +65,10 @@ counter, and a worn garment tears into rags.
 
 1. **Beat.** The stamper, driven by the millrace, beats the rags into
    pulp in the vat.
-2. **Form.** `dip mould in vat` lifts a wet sheet on the mould's wire. How
+2. **Form.** `dip mold in vat` lifts a wet sheet on the mold's wire. How
    even it comes out depends on the vatman's hand. Its color comes from the
    water in the vat.
-3. **Couch and press.** `couch mould` turns the sheet out onto the post,
+3. **Couch and press.** `couch mold` turns the sheet out onto the post,
    and turning the press squeezes the water out. A sheet left unpressed
    cockles as it dries and will never lie flat.
 4. **Dry.** Hang it in the loft until it is dry. Until then it is too wet

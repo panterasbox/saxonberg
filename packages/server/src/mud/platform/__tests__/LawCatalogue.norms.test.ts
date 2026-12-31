@@ -217,7 +217,7 @@ describe("normAt — the house rules over a place (D144)", () => {
     });
   }
 
-  it("a malformed house rule is said once and expects nothing; its neighbours still read", async () => {
+  it("a malformed house rule is said once and expects nothing; its neighbors still read", async () => {
     stored = [
       doc("/test/terminus/law/bad", rules([norm({ upkeep: "spotless" })])),
       doc(SUMP_RULES, sumpRules()),

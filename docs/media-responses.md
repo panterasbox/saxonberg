@@ -49,7 +49,7 @@ asks *"can these platforms keep up?"*
 - Long: *"The market overall has moved to much, much shorter play cycles
   over the last two decades."*
 - The article on UO's founding novelty: *"a world that could change
-  whilst they weren't playing."*
+  while they weren't playing."*
 
 **How each lands on Saxonberg:**
 

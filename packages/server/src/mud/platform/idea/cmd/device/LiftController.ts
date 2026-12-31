@@ -3,7 +3,7 @@
  * device (`LoadDevice`), at the weight you chose.
  *
  * ⭐ **The load you choose is the whole of the choice.** The world's
- * work (the sack, the pick, the plough) comes at the weight the world
+ * work (the sack, the pick, the plow) comes at the weight the world
  * set, and a body that has outgrown it stops getting stronger from it;
  * the bar is where a person picks a heavier one. Three refusals, each
  * honest about WHICH thing said no: the device's own range

@@ -53,7 +53,7 @@ inalienable floor), [sandbox.md](../../subsystems/sandbox.md),
 > wizard has left the framework by definition.**
 
 Call-security, the proxy, the code-naming gate — all of it is a
-**coordination device**, not a defence, against someone who can write
+**coordination device**, not a defense, against someone who can write
 TypeScript. It prevents accidents, constrains protowizards, and makes
 intent legible. **It does not prevent a wizard.**
 
@@ -105,7 +105,7 @@ The duty attaches to **the capability, never the title** — which keeps
 the axes orthogonal exactly as access.md already has them, and produces
 two consequences worth stating:
 
-- ⭐⭐ **There is no "acting in my official capacity" defence.** A PM who
+- ⭐⭐ **There is no "acting in my official capacity" defense.** A PM who
   snoops cannot answer *"I was doing ops."* The duty is personal and
   constant. **That forecloses the commonest real-world excuse.**
 - **It binds upward.** The founder, the PM and the ops officer are bound
@@ -148,7 +148,7 @@ impersonates customers because **that is the job**. The control was never
 > ⭐⭐⭐ **Not WHETHER, but WHY — and did you say so.**
 
 **HIPAA is the exact model:** you may read a chart for treatment, payment
-or operations; reading your neighbour's is a firing offence. **Same act,
+or operations; reading your neighbor's is a firing offense. **Same act,
 different purpose** — declared, not inferred.
 
 ## ⭐⭐ Break-glass already is the corpus's vocabulary

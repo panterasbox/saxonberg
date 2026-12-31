@@ -7,7 +7,7 @@
  *
  * Peat is what this is for: a kiln fired with turf puts phenols into the green
  * malt, they survive the mash and come over the still late, and they blend by
- * volume when whiskies are vatted. So a choice at the malting changes where the
+ * volume when whiskeys are vatted. So a choice at the malting changes where the
  * right answer lies at the cut. A cask does the same from the other direction
  * through `MaturingMixin`'s `imparts`.
  *
@@ -28,7 +28,7 @@ import { AROMA_PATH_SHAPE } from '../perception/Aroma';
 import { PerceptionApi } from '../../api/perception';
 
 /**
- * An aroma compound's concentration in this matter, mg per litre. `type`
+ * An aroma compound's concentration in this matter, mg per liter. `type`
  * names an {@link Aroma} row: the setters and `lint:aromas` refuse a word with
  * no row, because a typo would otherwise fail closed and silent — the matter
  * would simply never smell of anything.
@@ -36,7 +36,7 @@ import { PerceptionApi } from '../../api/perception';
 export interface AromaTag extends Concentrate {
   /** The compound: an aroma, by path. */
   type: string;
-  /** mg per litre of this matter. */
+  /** mg per liter of this matter. */
   amount: number;
 }
 
@@ -78,7 +78,7 @@ export class DissolvedAromatics {
 
   /**
    * Stamp the set outright. An empty set removes the field rather than
-   * storing `[]`, so matter nothing flavoured stays byte-identical to a
+   * storing `[]`, so matter nothing flavored stays byte-identical to a
    * payload from before this existed.
    */
   stamp(tags: readonly AromaTag[]): void {
@@ -106,9 +106,9 @@ export class DissolvedAromatics {
 declare module "../bulk/Bulkable" {
   interface BulkPayload {
     /**
-     * Aroma compounds **per litre** of this matter, mg/L. Blend by volume
+     * Aroma compounds **per liter** of this matter, mg/L. Blend by volume
      * on every pour, every recipe output and every grind. Absent on
-     * matter nothing flavoured — which is almost everything.
+     * matter nothing flavored — which is almost everything.
      */
     dissolvedAromatics?: AromaTag[];
   }

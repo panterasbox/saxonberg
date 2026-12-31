@@ -13,9 +13,9 @@
  *
  * Two halves, because either alone is weak:
  *
- *   - behavioural — a real verb resolves identically in every mode;
+ *   - behavioral — a real verb resolves identically in every mode;
  *   - structural  — nothing in the command tree so much as READS the
- *     mode. The behavioural half only covers the verbs it drives; the
+ *     mode. The behavioral half only covers the verbs it drives; the
  *     structural half is what catches a gate added to verb #300.
  */
 
@@ -83,7 +83,7 @@ const MODE_READERS_ALLOWED = [
    * criterion: the mode's own mixin asks the mode *how to render its
    * snapshot* and *which cards to open*, which is the mode doing
    * exactly what it owns. Neither asks whether an action is
-   * permitted, and the behavioural half below still proves a verb
+   * permitted, and the behavioral half below still proves a verb
    * resolves identically in every mode.
    */
   'lib/connection/SaxonbergClient.ts',
@@ -186,7 +186,7 @@ describe('a cockpit mode gates nothing', () => {
   });
 
   /*
-   * Behavioural. The same verb, the same world, every mode — same
+   * Behavioral. The same verb, the same world, every mode — same
    * answer. If a mode ever became a gate, the resolve would start
    * diverging across this loop.
    */

@@ -357,7 +357,7 @@ A fourth candidate — *nobody can hold title to it*,
 
 ⭐⭐ **So membership is a JUDGMENT**, and the design puts the judgment
 where it is visible rather than pretending a predicate exists. What is
-derived is the *behaviour* (one read site), the *totality*, and the
+derived is the *behavior* (one read site), the *totality*, and the
 *growth*: `lint:boundary-roles` holds today's `commons` count as a
 measured ceiling and refuses a padded one, so widening the boundary is
 a visible reviewed act instead of a line in a boot function. The gate
@@ -479,7 +479,7 @@ and the security layer knows nothing about exits.
 ⚠ **The source, never the destination.** An exit has two ends and the
 far one may sit in somebody else's extent; the source means *you own
 the door on your side of the wall*, and keeps the hook from becoming a
-way to reach into a neighbouring parcel. It is the same end
+way to reach into a neighboring parcel. It is the same end
 `getDiscoveryKey` already keys on.
 
 ⚠ A host that throws is treated as absent — one rung of an
@@ -1170,7 +1170,7 @@ only useful question is *which walk reached across*.
 ## Death inside a circle (2026-07-31)
 
 Replaces the old `SandboxApi.respawnWireBody` bullet — that method had no
-production caller and its behaviour (re-mint a fresh vessel, leave the
+production caller and its behavior (re-mint a fresh vessel, leave the
 player inside) is now wrong. It is deleted.
 
 A vessel's death is **real inside the circle and discarded with it**, which

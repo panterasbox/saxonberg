@@ -1,7 +1,7 @@
 # Crowded rooms
 
-> **Status: PARTIAL** — the crowded-rooms build (MR !598, 2026-11-18) shipped `say` under 250 ms at thirty (p95 110 ms), the room's own reading never writing, exact subscription dispatch with a row memo, hidden cards pausing, an idle world at 0.17 of a core (accepted by the owner against 0.15), and the restart → [mql-subscription.md](../../subsystems/mql-subscription.md), [perception.md](../../subsystems/perception.md), [card-surface.md](../../subsystems/card-surface.md), [mould.md](../../subsystems/mould.md), [behavior.md](../../subsystems/behavior.md)
-> **Left:** **a login or an arrival into a full room** — login p95 2.28 s (target 2 s), logins into a full square p95 3.45 s, 19 freeze samples over 100 ms during the arrivals, a mould's looks 2.3× alone (all accepted as recorded misses, owner 2026-11-18) · the call-security tax under everything (halved in the crowd by MR !610; idle is now the cast, not the gate) · the re-used-world `getContainerChain` defect · a clock on `tools/soak`
+> **Status: PARTIAL** — the crowded-rooms build (MR !598, 2026-11-18) shipped `say` under 250 ms at thirty (p95 110 ms), the room's own reading never writing, exact subscription dispatch with a row memo, hidden cards pausing, an idle world at 0.17 of a core (accepted by the owner against 0.15), and the restart → [mql-subscription.md](../../subsystems/mql-subscription.md), [perception.md](../../subsystems/perception.md), [card-surface.md](../../subsystems/card-surface.md), [mold.md](../../subsystems/mold.md), [behavior.md](../../subsystems/behavior.md)
+> **Left:** **a login or an arrival into a full room** — login p95 2.28 s (target 2 s), logins into a full square p95 3.45 s, 19 freeze samples over 100 ms during the arrivals, a mold's looks 2.3× alone (all accepted as recorded misses, owner 2026-11-18) · the call-security tax under everything (halved in the crowd by MR !610; idle is now the cast, not the gate) · the re-used-world `getContainerChain` defect · a clock on `tools/soak`
 > **Size:** a build
 
 ## ⭐ The next ceiling — a body arriving in a full room (after crowded-rooms, 2026-11-18)
@@ -18,7 +18,7 @@ What missed, **accepted by the owner as recorded misses**:
 | thirty log in (at the avenue block) | p95 2.28 s (max 5.1 s) | < 2 s |
 | five log in INTO the full square | p95 3.45 s | < 2 s |
 | no freeze while they arrive | 19 of 207 `/healthz` samples over 100 ms (max 850 ms); the server's own loop 14, p99 52 ms | 0 |
-| a mould looked at in the crowd | p95 446 ms vs 196 ms alone | ≤ 1.5× alone |
+| a mold looked at in the crowd | p95 446 ms vs 196 ms alone | ≤ 1.5× alone |
 | (reported) a hundred | login p95 3.6 s; `say` p95 163 ms; 73 of 261 over 100 ms (max 8.4 s) | — |
 
 **All one shape: a body's first projection into a crowd.** A login (or an
@@ -27,7 +27,7 @@ sensor in the place (Scene render was 10.7% of the crowd at W0 and was not
 cut), the newcomer's row described for every viewer's room card (the memo
 cannot help — it is new to every card), every card on the place re-resolved
 (31 × ~2 ms after W8, then the drain's 2× rest), and the newcomer's own first
-`here` card — one unit of N rows. The mould's looks miss because they share
+`here` card — one unit of N rows. The mold's looks miss because they share
 those frames.
 
 **After call-security-performance (MR !610, 2026-11-18)** — its quiet-box
@@ -116,8 +116,8 @@ whether the code or the box made it so.
   can bring (c) under 100 ms.
 - **An empty world costs ~60% of a core on NPC labor.** Every number above sits on
   top of it. Nobody has measured how much of the crowd's headroom that alone spends.
-- **`MouldMixin.getContents` runs `reconcileSetting()`** (a write) under a light
-  walk (a read), 0.75–1.05 s in D27's profiles. Listed there for the mould slate;
+- **`MoldMixin.getContents` runs `reconcileSetting()`** (a write) under a light
+  walk (a read), 0.75–1.05 s in D27's profiles. Listed there for the mold slate;
   named here so it is not lost.
 
 ## The costs accepted to get this far (lens 3a)
@@ -168,6 +168,6 @@ Every row is one the plan must account for: reused, generalized, or
 | a card's liveness following attention | `CardRegistry` (client-surface D4: the newest holds the subscription; pinning keeps it) | **generalize** — attention today is server-side recency; "on screen" is a client fact the server lacks |
 | the client telling the server what it holds | navigation-server W1's one subscription protocol (in flight, build-2) | **reuse, sequenced** — the seen/unseen signal should ride that protocol, not a new envelope |
 | NPC background work | the one deliberation beat per agent (`lib/behavior/BehaviorBeat.ts`, `Behaved`), `lint:idle-cadence` | **reuse** — cut the cost per beat; content's authored cadences untouched |
-| a read that writes | `lib/mould/Mould.ts` calls `reconcileSetting()` inside its contents read (lines ~581, ~599) | **fix** — the reconcile moves out of the read path |
-| the crowd drive and its record | `packages/wire` `runCrowd`, `crowd.dirty` + `crowd.soak` wire files, `/healthz` loop sampling | **reuse** — add the card, mould, restart and N=100 phases and the box-load record |
+| a read that writes | `lib/mold/Mold.ts` calls `reconcileSetting()` inside its contents read (lines ~581, ~599) | **fix** — the reconcile moves out of the read path |
+| the crowd drive and its record | `packages/wire` `runCrowd`, `crowd.dirty` + `crowd.soak` wire files, `/healthz` loop sampling | **reuse** — add the card, mold, restart and N=100 phases and the box-load record |
 | a quiet-box run | none | genuinely new as a *procedure* (stop sibling worlds, record load), not as code — searched `tools/` for a load gate |

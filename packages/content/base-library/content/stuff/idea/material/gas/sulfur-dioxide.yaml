@@ -17,4 +17,4 @@ data:
   toxicity:
     - type: sulfurDioxide
       amount: 40
-  tags: [gas, fume, oxidiser, sulfur-fume]
+  tags: [gas, fume, oxidizer, sulfur-fume]

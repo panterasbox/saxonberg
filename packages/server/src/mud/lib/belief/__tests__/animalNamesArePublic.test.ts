@@ -7,7 +7,7 @@
  * *persona*, and a named animal reads as itself to everybody.
  *
  * ⭐ This is not a detail: it is the second route a lost animal gets
- * home. A neighbour who has never met Mouse can still see "Mouse" on the
+ * home. A neighbor who has never met Mouse can still see "Mouse" on the
  * lane and tell you where it is. *It has a name, and names are public.*
  */
 

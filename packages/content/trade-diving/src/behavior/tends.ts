@@ -3,7 +3,7 @@
  * (underwater C4).
  *
  * A tender holds a diver's line on the quay and reads it. Two tugs: haul
- * them up. And a diver who has stopped signalling and gone limp on the
+ * them up. And a diver who has stopped signaling and gone limp on the
  * line is hauled up too — the tender's whole job is noticing that the
  * line has gone quiet in the wrong way. The tender hauls with the same
  * verb a player types (`pull line`), a band at a time.

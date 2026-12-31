@@ -33,7 +33,7 @@ hopefully pay off later … the point is that even without content, we can still
 
 ## 1. ⭐ PM bounties — a fifth income stream **[DECIDED]**
 
-Ad-hoc requests from the PM the community can fulfil: a **treasury appropriation turned into an escrowed gig** on the
+Ad-hoc requests from the PM the community can fulfill: a **treasury appropriation turned into an escrowed gig** on the
 board — markets-slate's *public spending is the primary faucet into player hands, with a reason attached to every coin*,
 on the shipped board, escrow and appropriation. ⛔ **Never to the PM's own company** (the founding appropriation's
 self-dealing line). The income streams are then the Arrival Note, wages, gigs, tips and bounties.

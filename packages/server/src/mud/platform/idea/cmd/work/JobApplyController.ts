@@ -263,7 +263,7 @@ export default class JobApplyController extends JobControllerBase<ApplyModel> {
       case 'band':
         return (
           `They ask for a ${verdict.wanted} hand at ${verdict.discipline}; ` +
-          `you are ${verdict.held}. Practising lifts it.`
+          `you are ${verdict.held}. Practicing lifts it.`
         );
       default:
         return `Not this time. They ask ${opening.wants()}.`;

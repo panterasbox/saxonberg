@@ -172,7 +172,7 @@ describe('RespirationMixin — carried-air supply (scuba)', () => {
       BulkableApi.transfer(
         source.getBulk('interior'),
         tank.getBulk('interior'),
-        { kind: 'measure', litres: 6, mode: 'lenient' },
+        { kind: 'measure', liters: 6, mode: 'lenient' },
       ),
     );
     expect(tank.getBulk('interior').getAmount().rawValue()).toBeGreaterThan(0);

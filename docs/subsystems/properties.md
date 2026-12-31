@@ -73,7 +73,7 @@ on `fieldMeta` and have no prop equivalent:
    Stuff.
 3. **`stackIdentity`** — stack-merge identity is declared in `fieldMeta`.
 
-`LabelledMixin` is three accessors and no logic, yet it carries a setter
+`LabeledMixin` is three accessors and no logic, yet it carries a setter
 invariant the Hydrator routes through, contributes the `label` verb, is
 narrowed on by the recognition face (`describeFor`), vetoes stack merges, and is authorable.
 **A mixin is a TYPE; a prop is a VALUE.**

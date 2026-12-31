@@ -4,7 +4,7 @@
 # ElectricityLogic's conductive graph behind EnergizedMixin.conduct /
 # currentThrough / shockContact; the SustainedShock condition). Census:
 # docs/slates/society/principle-census.md § Electricity — "Ohm's law shock",
-# "Wet skin conducts" and "Armour inversion", folded here as one law: all
+# "Wet skin conducts" and "Armor inversion", folded here as one law: all
 # three are the resistance in I = V/R.
 title: Ohm's Law
 instrument: natural

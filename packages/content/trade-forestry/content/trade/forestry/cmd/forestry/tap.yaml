@@ -29,7 +29,7 @@ help: |
   What comes out is almost water. Two per cent sugar for birch, four for
   maple, which is why sugaring is a boiling trade: fill a pan, light the
   arch, and stand there. A full pan of birch sap makes about
-  three-quarters of a litre of syrup.
+  three-quarters of a liter of syrup.
 examples:
   - cmd: tap birch with auger
     note: Bore a hole and drive a spile in

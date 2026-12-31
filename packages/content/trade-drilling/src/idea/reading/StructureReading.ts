@@ -109,7 +109,7 @@ export default class StructureReading extends GroundChannel {
       return;
     }
 
-    const at = this.ground.metresAt(place);
+    const at = this.ground.metersAt(place);
     const where = `${Math.round(at[0])},${Math.round(at[1])}`;
     const lines: string[] = [];
     for (const s of structures) {
@@ -243,7 +243,7 @@ export default class StructureReading extends GroundChannel {
     // as well as a charged one forever, so the only evidence a trap is
     // dry is somebody's wasted wages — and until this read existed the
     // register was write-only and that evidence reached no player.
-    // Found by driving: the log was filed for every metre and nothing
+    // Found by driving: the log was filed for every meter and nothing
     // in the game could ever look at it.
     const book = await this.boreBookAt(place);
     for (const note of book) lines.push(note);
@@ -377,12 +377,12 @@ export default class StructureReading extends GroundChannel {
  * what the trap could hold at its best and `thicknessHereM` is what it
  * could hold *under your feet*, and the gap between them is the whole
  * reason to walk to the crest before raising a derrick. A player who
- * reads *forty metres of closure, and three of it here* and bores anyway
+ * reads *forty meters of closure, and three of it here* and bores anyway
  * has made a decision rather than suffered an outcome.
  *
  * ⚠ The thickness is given in words rather than as a figure, because it
  * is a derived consequence of two bracketed numbers and quoting it to
- * the metre would claim a precision the survey has not got.
+ * the meter would claim a precision the survey has not got.
  */
 function describe(s: Structure): string {
   const depth = `${Math.round(s.readingDepthM)} m ± ${Math.round(s.errorM)} m`;

@@ -44,7 +44,7 @@ import { DerivedStandingCache } from '../../standing/DerivedStandingCache';
  * assertion about the growth CURVE (drain rate, wilt ramp, step cap, death
  * latch) go on saying exactly what it said, which is the point of a
  * storage move: the fixtures move, the assertions do not. The bed's own
- * drain/competition behaviour is proven separately in GardenBed.test.ts.
+ * drain/competition behavior is proven separately in GardenBed.test.ts.
  */
 class GrowFixture extends GrowingMixin(ReservedMixin(Good)) {
   /** Test lever for the light window (no perception substrate here). */
@@ -109,11 +109,11 @@ class GrowFixture extends GrowingMixin(ReservedMixin(Good)) {
     return end > 0 ? (startF + endF) / 2 : (startF * (start / draw)) / 2;
   }
 
-  protected override waterTheSoil(litres: number): number {
+  protected override waterTheSoil(liters: number): number {
     const reserve = this.getReserve(SOIL_MOISTURE_RESERVE_KEY);
     if (!reserve) return 0;
     const headroom = reserve.capacity.rawValue() - reserve.current.rawValue();
-    const applied = Math.min(litres, Math.max(0, headroom));
+    const applied = Math.min(liters, Math.max(0, headroom));
     if (applied <= 0) return 0;
     this.adjustReserve(SOIL_MOISTURE_RESERVE_KEY, Quantity.of(applied, 'L'));
     return applied;
@@ -158,7 +158,7 @@ function profile(over: Partial<GrowthProfileData> = {}): GrowthProfileData {
   return {
     moistureHappyAt: 0.35,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.15,
+    litersPerGameDay: 0.15,
     luxHappyAt: 0, // 0/0 ramp reads 1 — light-indifferent
     luxDarkAt: 0,
     rootDemand: { seedling: 0.1, young: 0.3, established: 0.8, mature: 2 },
@@ -263,7 +263,7 @@ describe('GrowingMixin — the growth model', () => {
   });
 
   it('starving light alone caps vigor and names light as limiting', () => {
-    const f = fixture({ litresPerGameDay: 0, luxHappyAt: 25, luxDarkAt: 1 });
+    const f = fixture({ litersPerGameDay: 0, luxHappyAt: 25, luxDarkAt: 1 });
     f.luxOverride = 0; // pitch dark, water plentiful
     f.getVigor();
     setNow(3 * DAY);
@@ -272,7 +272,7 @@ describe('GrowingMixin — the growth model', () => {
   });
 
   it('a root-bound plant names root, stalls, and never dies of it', () => {
-    const f = fixture({ litresPerGameDay: 0 });
+    const f = fixture({ litersPerGameDay: 0 });
     f.rootOverride = 0.05; // half the seedling demand (0.1)
     f.getVigor();
     setNow(40 * DAY);
@@ -285,7 +285,7 @@ describe('GrowingMixin — the growth model', () => {
   });
 
   it('with rootRoom() null the root axis never limits (the bare fixture)', () => {
-    const f = fixture({ litresPerGameDay: 0 });
+    const f = fixture({ litersPerGameDay: 0 });
     f.getVigor();
     setNow(20 * DAY);
     expect(f.getLimitingFactor()).toBeNull();
@@ -293,7 +293,7 @@ describe('GrowingMixin — the growth model', () => {
   });
 
   it('good care advances all four stages and latches flowering once', () => {
-    const f = fixture({ litresPerGameDay: 0 });
+    const f = fixture({ litersPerGameDay: 0 });
     f.getVigor();
     setNow(35 * DAY);
     expect(f.getGrowthStage()).toBe('young');
@@ -309,7 +309,7 @@ describe('GrowingMixin — the growth model', () => {
   });
 
   it('flowering clears when vigor falls back, and a new episode re-latches', () => {
-    const f = fixture({ litresPerGameDay: 0 });
+    const f = fixture({ litersPerGameDay: 0 });
     f.getVigor();
     setNow(200 * DAY);
     expect(f.isFlowering()).toBe(true);
@@ -364,7 +364,7 @@ describe('GrowingMixin — the growth model', () => {
     const f = makeStuff(() => new CountingFixture());
     installMoisture(f);
     // A trickle ET: every step drains (counts), but a year cannot kill it.
-    f.setProfile(profile({ litresPerGameDay: 1e-9 }));
+    f.setProfile(profile({ litersPerGameDay: 1e-9 }));
     f.getVigor();
     setNow(12 * 360 * DAY); // twelve game years of absence
     f.getVigor();
@@ -395,7 +395,7 @@ describe('GrowingMixin — the growth model', () => {
   });
 
   it('the augmenter reports SIZE, condition and cause — in that order', () => {
-    const f = fixture({ litresPerGameDay: 0 });
+    const f = fixture({ litersPerGameDay: 0 });
     f.getVigor();
     const aug = (
       f as unknown as {
@@ -468,7 +468,7 @@ describe('GrowingMixin — the growth model', () => {
     // its liking (light-indifferent here), read every game hour.
     const f = makeStuff(() => new GrowFixture());
     installMoisture(f, 0.35);
-    f.setProfile(profile({ litresPerGameDay: 0.08 }));
+    f.setProfile(profile({ litersPerGameDay: 0.08 }));
     f.getVigor();
     const HOUR = 3600;
     let dryAt: number | null = null;
@@ -727,7 +727,7 @@ describe('GrowingMixin — field population seams', () => {
 
   it('⭐ a labeled stem ripens WITH its stand under moderate stress; a pot plant under the same stress stalls', async () => {
     // Light at 0.4 of happy: under the good mark (0.6), well above death.
-    const stressed = { litresPerGameDay: 0, luxHappyAt: 1000, luxDarkAt: 0 };
+    const stressed = { litersPerGameDay: 0, luxHappyAt: 1000, luxDarkAt: 0 };
     const stand = makeStuffAtPathOf(
       fixture({ ...stressed, seedRateKgPerM2: 0.015, yieldKgPerM2: 0.3 }),
     );

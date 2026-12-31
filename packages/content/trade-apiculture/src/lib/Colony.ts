@@ -388,7 +388,7 @@ export function ColonyMixin<TBase extends MixinConstructor<ColonyBase>>(
      *
      * `coupling` is below 1 because a cluster is not the whole interior:
      * the bees heat themselves, not the box, and the entrance's leak is
-     * folded in here rather than modelled as an opening.
+     * folded in here rather than modeled as an opening.
      *
      * ⚠ **No far-past guard**, deliberately, exactly as the taps have
      * none: a kept colony's clock runs while its keeper is away, and

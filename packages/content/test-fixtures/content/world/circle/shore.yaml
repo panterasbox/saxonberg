@@ -26,6 +26,6 @@ data:
     mere:
       keywords: [mere, water, ice, circlemere]
       description: |
-        A wide shallow mere on the upland, grey water under a grey sky.
+        A wide shallow mere on the upland, gray water under a gray sky.
   waters:
     mere: circlemere:mere

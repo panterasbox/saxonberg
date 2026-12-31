@@ -57,7 +57,7 @@ data:
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [19, 24] }
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 7] }
-  # ⭐ The blood bank's par — moved OFF the practice (D11). 2 litres kept.
+  # ⭐ The blood bank's par — moved OFF the practice (D11). 2 liters kept.
   parLines:
     - { category: blood, level: 2, unit: L }
   banksAt: goodkin

@@ -190,12 +190,12 @@ This exposes a bias in the slate above: **the Bill of Rights is CIVIC,
 and a player's daily life is ECONOMIC.** A rights series made only of
 speech, process and franchise describes a life nobody in this game leads.
 
-> ⭐⭐ **Video W — "Work."** Who may practise a trade · who sets wages ·
+> ⭐⭐ **Video W — "Work."** Who may practice a trade · who sets wages ·
 > can you be fired, and must there be cause · **may workers combine** ·
 > company scrip · debt, and what happens when you cannot pay.
 
-⭐⭐ **Guilds are unions.** In a vocational game the guild *is* the labour
-organisation, and *"may workers combine"* is a real state-constitutional
+⭐⭐ **Guilds are unions.** In a vocational game the guild *is* the labor
+organization, and *"may workers combine"* is a real state-constitutional
 question. That connection is free and it is the video's spine.
 
 ## ⭐⭐⭐ The beat that is genuinely novel
@@ -228,7 +228,7 @@ vocational game needs.
 | ⭐ **corporations articles** | charter limits; what a corpo may be |
 | **banking articles** | live, given [currency-slate](../../slates/society/currency-slate.md) |
 | ⭐⭐ **education clauses** | *"thorough and efficient"* — straight into the education vertical |
-| **labour articles** | hours, safety, organising |
+| **labor articles** | hours, safety, organizing |
 | **anti-monopoly** | corpos |
 | **public lands / commons** | `/compact`, parcels |
 | **debt limits on the state** | may the polity borrow? |
@@ -236,7 +236,7 @@ vocational game needs.
 
 ## Statutory bodies with direct analogues
 
-⭐⭐ **labour law** (the big one) · ⭐⭐ **occupational licensing** (live —
+⭐⭐ **labor law** (the big one) · ⭐⭐ **occupational licensing** (live —
 psychology as a credence good *demands* it) · ⭐⭐ **bankruptcy** ·
 **tort/negligence** (`accountability_events`) · **UCC/commercial**
 (contracts shipped) · **antitrust** · **consumer protection** ·
@@ -295,7 +295,7 @@ law, not a contract — a third thing.
 
 Enormous for a world where localities sell land: it gives a seller policy
 power **without the polity acquiring any**, and it is the missing tool
-for a locality that wants to collectivise *by conveyance* rather than by
+for a locality that wants to collectivize *by conveyance* rather than by
 law.
 
 ⭐ **Liens** come with it — a claim against property surviving transfer,

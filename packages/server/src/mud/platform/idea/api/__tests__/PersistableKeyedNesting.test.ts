@@ -7,7 +7,7 @@
  * template nested in one host would COLLAPSE into one on restore. The ref
  * entry now carries the nested host's per-instance key when it has one; a
  * keyed ref clones a fresh shell and materializes its `(scope, key)`
- * record. Keyless behaviour — and every record written before the change —
+ * record. Keyless behavior — and every record written before the change —
  * is unchanged (backward compatibility is a hard requirement; live data
  * exists). Harness mirrors persistence-spine.test.ts.
  */
@@ -214,25 +214,25 @@ describe("keyed nested hosts — the collapse this wave prevents", () => {
   });
 
   it("⭐⭐ two rooms' records both referring to one keyed host: the second RESOLVES it and moves it — never a second mint, never a throw", async () => {
-    // A chest carried from the parlour to the study between the parlour's
+    // A chest carried from the parlor to the study between the parlor's
     // capture and its next one: both records hold `{ref, key}` for it.
     // Before, the second materialize minted a second shell and
     // `assertUniqueKey` threw, aborting that room's whole restore.
     cloneFactories = { "/obj/keyedchest": () => new KeyedChest() };
-    const parlour = makeStuffAtPath(() => new Room(), "/world/parlour");
+    const parlor = makeStuffAtPath(() => new Room(), "/world/parlor");
     const study = makeStuffAtPath(() => new Room(), "/world/study");
     const chest = makeStuffAtPath(() => new KeyedChest(), "/obj/keyedchest");
     chest.setLabel("heirloom");
-    ContainmentApi.move(chest, parlour);
+    ContainmentApi.move(chest, parlor);
     await PersistableApi.capture(chest, "key-h");
-    await PersistableApi.capture(parlour); // parlour's record: has the chest
+    await PersistableApi.capture(parlor); // parlor's record: has the chest
     ContainmentApi.move(chest, study);
     await PersistableApi.capture(study); // study's record: has the chest too
 
-    evict(parlour);
+    evict(parlor);
     evict(study);
-    const parlour2 = makeStuffAtPath(() => new Room(), "/world/parlour");
-    await PersistableApi.materialize(parlour2);
+    const parlor2 = makeStuffAtPath(() => new Room(), "/world/parlor");
+    await PersistableApi.materialize(parlor2);
     const study2 = makeStuffAtPath(() => new Room(), "/world/study");
     await expect(PersistableApi.materialize(study2)).resolves.not.toThrow();
 
@@ -241,7 +241,7 @@ describe("keyed nested hosts — the collapse this wave prevents", () => {
     expect(live[0]!.getLabel()).toBe("heirloom");
     // Last record to materialize wins the argument; the other heals on capture.
     expect(live[0]!.getContainer()).toBe(study2);
-    expect(parlour2.getContents()).toHaveLength(0);
+    expect(parlor2.getContents()).toHaveLength(0);
   });
 
   it("a keyless ref still resolves to the single live instance (no regression)", async () => {

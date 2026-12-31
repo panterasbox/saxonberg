@@ -121,7 +121,7 @@ Generation is a site fact, not a policy choice: the city is where it is
 ⭐⭐ **And it is load-bearing beyond lighting.** Refining mana costs energy
 (the [mana pack](../engine/mana-economy-design-pack.md)), so cheap hydro is what lets
 **Terminus refine mana it does not produce** — raw material in from the
-frontier, refined mana out. That is the aluminium relationship (smelters
+frontier, refined mana out. That is the aluminum relationship (smelters
 locate at cheap hydro and import their ore), and it turns a lighting decision
 into the city's industrial identity.
 
@@ -238,7 +238,7 @@ this build inherits a market to price rather than a number to invent.
 
 ⚠ Deliberately not half-built by the envelope build: a lamp-oil good with
 one producer and no chain behind it is a worse fiction than an honest
-placeholder, and the placeholder is labelled as one at
+placeholder, and the placeholder is labeled as one at
 `PublicLightingFunding.supplier` and in
 [civics.md](../../subsystems/civics.md).
 

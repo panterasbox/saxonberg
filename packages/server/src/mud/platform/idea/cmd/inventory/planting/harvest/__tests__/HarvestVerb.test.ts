@@ -95,7 +95,7 @@ function carrotProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.3,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.12,
+    litersPerGameDay: 0.12,
     luxHappyAt: 120,
     luxDarkAt: 15,
     rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 },
@@ -483,7 +483,7 @@ describe('harvest <plant>', () => {
     expect(noteReasons(ctx)).toContain('not-a-plant');
   });
 
-  it('credits horticulture — the practised leaf', async () => {
+  it('credits horticulture — the practiced leaf', async () => {
     const { giver, room, bed } = scene();
     const plant = ripe(bed);
     const ctrl = makeStuff(() => new HarvestController());
@@ -530,7 +530,7 @@ describe('harvest <plant>', () => {
     expect(tree.isDestroyed()).toBe(false);
     expect(bed.occupiedSlotCount()).toBe(1); // it keeps its place
     expect(tree.isHarvestable()).toBe(false); // the window closed
-    // A routine pick is honest labor, never a levelling mill.
+    // A routine pick is honest labor, never a leveling mill.
     expect(deeds[0]!.difficulty).toBe('easy');
     expect(deeds[0]!.discipline).toBe('horticulture');
   });

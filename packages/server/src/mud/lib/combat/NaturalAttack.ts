@@ -225,7 +225,7 @@ export class NaturalAttack {
    * wolf.
    */
   static difficultyFor(profile: NaturalProfile): Difficulty {
-    // Neutral body (a rat, a housecat, an unarmoured human fist) → the
+    // Neutral body (a rat, a housecat, an unarmored human fist) → the
     // bottom of the ladder: winning teaches nothing and losing costs
     // nothing, which is the honest reading of both.
     // The ladder, calibrated against the shipped curve (`reachRank` is 0

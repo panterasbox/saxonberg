@@ -21,7 +21,7 @@
 **Captured 2026-08-04**, out of *"Dave's Bar is going to be one of the first
 full verticals to ship."*
 
-> **User: "right now we've only modelled the ends of the supply chain.
+> **User: "right now we've only modeled the ends of the supply chain.
 > Farming is more or less there and the bar itself is more or less there,
 > but everything in between we haven't really designed, and if we don't want
 > a magic economy I think we need it to go live."**

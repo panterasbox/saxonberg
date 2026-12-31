@@ -19,17 +19,17 @@
 > | | blocked on | note |
 > |---|---|---|
 > | **leatherwork and tanning** | a hide faucet (ranching, or a butchery) | ⭐ Not a scope cut but a DEPENDENCY. `trade-tailoring` already holds the `leather-jerkin` recipe, correct and unmakeable. `cut`/`sew` take hide the day it exists |
-> | **wool, and everything on its left edge** | ranching | ⭐ The launch story is *flax gives you woven cloth; wool gives you everything else* — felt, fulling, knitting, and saturated colour, because wool takes a metal mordant directly where cellulose needs tannin. Wool's arrival is a real event, not a second row |
-> | **cotton** | nothing | its own lesson (the gin, the mills, slavery). ⚠ Silk was listed here as *"a second cellulose fibre"* — wrong: it is protein. Silk → [silk-slate](./silk-slate.md) |
+> | **wool, and everything on its left edge** | ranching | ⭐ The launch story is *flax gives you woven cloth; wool gives you everything else* — felt, fulling, knitting, and saturated color, because wool takes a metal mordant directly where cellulose needs tannin. Wool's arrival is a real event, not a second row |
+> | **cotton** | nothing | its own lesson (the gin, the mills, slavery). ⚠ Silk was listed here as *"a second cellulose fiber"* — wrong: it is protein. Silk → [silk-slate](./silk-slate.md) |
 > | **synthetics, mills, mass production** | demand | ⭐ The substrate CAN carry them (audited): kevlar needs no new construction form, the tool ladder already starts at rung zero, and a mill is a high `rate` plus a production brain. ⚠⚠ The jenny is what flips the bottleneck, not the wheel — the bench prints the rate it has to beat |
-> | **patterned weaving** (stripes, checks) | the loom holding two yarn colours | the yarn-dye stage's payoff, deferred |
-> | **piece bleaching** (laying the woven cloth out) | a durative gauge on a discrete object — a mixin, therefore kernel | ⚠ What ships bleaches the FIBRE, which is historically real and narrower than the picture |
+> | **patterned weaving** (stripes, checks) | the loom holding two yarn colors | the yarn-dye stage's payoff, deferred |
+> | **piece bleaching** (laying the woven cloth out) | a durative gauge on a discrete object — a mixin, therefore kernel | ⚠ What ships bleaches the FIBER, which is historically real and narrower than the picture |
 > | **player-designable patterns as artifacts** (named, sold, licensed) | — | a pattern here is a Recipe |
 > | **magic garments** | — | the machinery composes today; it is content, and magic-items' next wave's |
 > | **hair dye** | lineage phase 1's appearance substrate | dyeing here is cloth only |
 > | **the tannery's nuisance siting** | leatherwork | ⚠ The textile chain IS the nuisance-trade chain, and the tannery stank worst |
 
-> This slate owns **fibre → cloth → garment**, and the four trades that
+> This slate owns **fiber → cloth → garment**, and the four trades that
 > make it: textiles, leatherwork, dyeing, tailoring. It also owns the
 > kernel wave that makes a garment a real object instead of a
 > description.
@@ -91,7 +91,7 @@ shares the code with textiles`. Made literal:
                     cut → sew → garment
                            ▲
                            │
-                    trade-DYEING  ── colour, a customer of BOTH
+                    trade-DYEING  ── color, a customer of BOTH
                                      (and later, of hair)
 ```
 
@@ -215,7 +215,7 @@ already owns.
 
 *"Chemical transformation is real and affordable in small amounts. A
 caster can rearrange bonds."* **A mordant is a metal ion chelating a dye
-to a fibre** — bond rearrangement at gram scale. So dyeing is the single
+to a fiber** — bond rearrangement at gram scale. So dyeing is the single
 step in this chain where `transform` is *scientifically* within budget.
 
 ⚠ But `lib/magic/PriceList.ts` prices `transform` **three orders of
@@ -323,7 +323,7 @@ build the mechanism without the lesson.
 
 *Shipped and measured — spin : weave is 6× by hand, 2× with the wheel,
 and the wheel does not flip it → textiles.md § Throughput at bed scale;
-the fibre's chemistry is a load-bearing `cellulose` tag → textiles.md
+the fiber's chemistry is a load-bearing `cellulose` tag → textiles.md
 § Dye, wash and fade.*
 
 ### Lens 2 · Creative expression — one architectural hole
@@ -357,12 +357,12 @@ make them, and the majority gets no named improvement loop.
 ⭐ **There is one, and it is the best kind — it just needs stating.**
 Knowing that wet linen is a heat sink and oiled wool is not is **player
 knowledge, not a character stat.** It cannot be granted, bought, or
-power-levelled; you learn it by being cold. The design already supports
+power-leveled; you learn it by being cold. The design already supports
 it completely. Naming it as a goal is what makes it get *tuned* for —
 which means the consequences of dressing wrong must be legible enough to
 learn from and forgiving enough to survive.
 
-⚠ **And the solvability risk needs its defence written down.** If clo
+⚠ **And the solvability risk needs its defense written down.** If clo
 derives from physics there is a correct outfit for a given biome, and a
 wiki will publish it. [lineage-slate](../society/lineage-slate.md) already answers
 this exact shape — *"a wiki can tell you the best body for a given life;
@@ -396,7 +396,7 @@ genuinely bad, collapses the whole question back to a solved one.
    does not ship.*
 5. *Resolved — `stature` is a scalar → race.md § Size.*
 6. **Does felting need `full`, or is felting its own verb?** Fulling
-   woven wool and felting loose fibre are different acts that share a
+   woven wool and felting loose fiber are different acts that share a
    mechanism (heat + agitation + moisture). One verb or two.
 7. **What produces `hide` before ranching?** Leatherwork's faucet is an
    animal. Hunting? Butchery of an existing Creature? Or does
@@ -411,7 +411,7 @@ genuinely bad, collapses the whole question back to a solved one.
    rows → textiles.md § The covering vocabulary.*
 10. ⭐ **What is a pattern?** A recipe, an authored document, or
     player-designable content that can be named, sold and inherited? The
-    largest creative-expression surface in the build, currently unmodelled.
+    largest creative-expression surface in the build, currently unmodeled.
 11. ⚠ **When does the apron actually light up?** Textiles ships the
     deposit *routing* and the pre-registered event; the gauge is the
     room-condition build's. So the apron is designed, seamed and inert

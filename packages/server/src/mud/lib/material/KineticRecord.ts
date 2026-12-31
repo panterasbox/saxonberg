@@ -9,7 +9,7 @@
  * ({@link KineticRecordData}); this value class wraps a COPY of it, does
  * the bookkeeping, and hands a copy back (`toData()`). Thermal keeps the
  * driver — integrating its own trajectory — and the consequences on the
- * host (its mass, grade, material, prose, the mould seam).
+ * host (its mass, grade, material, prose, the mold seam).
  */
 import type { KineticChange, KineticProgress, KineticRecordData } from './Kinetics';
 import { Grade } from '../craft/Grade';

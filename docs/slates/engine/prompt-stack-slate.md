@@ -88,7 +88,7 @@ expiry, modal prompts and multi-Interactive sync all shipped as
 [prompt.md § What ships unused or deferred](../../subsystems/prompt.md#what-ships-unused-or-deferred).
 The three-way `demanding`/`passive`/`toast` priority spectrum this
 slate proposed shipped as a boolean `foreground` instead; `toast`
-— push nothing to the stack, just scroll an acknowledgement — never
+— push nothing to the stack, just scroll an acknowledgment — never
 shipped and nothing has asked for it.)
 
 ---

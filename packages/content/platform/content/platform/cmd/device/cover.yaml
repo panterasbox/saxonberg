@@ -23,7 +23,7 @@
 #     recorded as the fallback if `cover` is ever regretted. It was
 #     rejected only because it couples two unrelated subsystems' views.
 #
-# `banked` survives as the value on the draught scale, so the vocabulary
+# `banked` survives as the value on the draft scale, so the vocabulary
 # stays in the prose and the help.
 verbs: [cover]
 category: device
@@ -36,11 +36,11 @@ help: |
   A covered fire draws almost no air: it burns at a twentieth of its
   rate, sheds embers instead of light, and is still in when you come
   back. That is all banking is — the air control at its floor — so
-  `draught banked` does the same thing in two words.
+  `damper banked` does the same thing in two words.
 
   The name is the curfew bell's: *couvre-feu*, cover the fire.
 
-  Use `draught wide` to bring it back up.
+  Use `damper wide` to bring it back up.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresEmbodied

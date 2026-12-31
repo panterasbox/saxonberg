@@ -51,7 +51,7 @@ the rest is `usr/` homedirs, `obj/`, `lib/` and the driver):
 | `ObjectCode` / `ThingCode` / `NewThingCode` | 1,652 / 690 / 408 | Things |
 | `MonsterMove` | 1,284 | a wandering brain |
 | `DoorCode` | 614 | a Boundary |
-| `SwampRoom` | 525 | a biome-specialised room |
+| `SwampRoom` | 525 | a biome-specialized room |
 | **`MonsterAsk`** | **214** | an NPC you can interrogate |
 
 ⭐ **Roughly five rooms per NPC, and 55% of NPCs talk — but only 5% can
@@ -94,7 +94,7 @@ And what it has instead:
 | `day_light` | 13,547 | per-room light level |
 | `night_light` | 4,865 | …and a different one after dark |
 | `night_long` | **1,851** | ⚠ only **~11%** write distinct night prose |
-| `day_color` | 2,592 | per-room colour |
+| `day_color` | 2,592 | per-room color |
 | `set_id_long` / `set_id_short` | 180 / 208 | identification-gated description |
 
 ⚠⚠ **An instrument note, because it nearly produced a false finding.**
@@ -144,7 +144,7 @@ rate, areas of 100+ rooms:
 
 ⚠⚠ **Culhaven is 560 rooms at 8%** — and it is the area with the best
 design document in the corpus (`doc/city.doc`: a class-divided city, a
-two-tier rumour economy, a guild hierarchy as consignment, a loan shark
+two-tier rumor economy, a guild hierarchy as consignment, a loan shark
 with player-fillable bounty contracts). Nargolia overall is 8% / 7% /
 21%: **the cabal with the most elaborate governance paperwork has the
 emptiest rooms.** Gnomelands is 89%, and its README opens *"I knew
@@ -215,8 +215,8 @@ extra_init() { add_action("enter", "enter"); }
 3. ⭐⭐ **The detail rewards the look with the way onward.** Examining the
    dune reveals the mine shaft. The density is not decoration; it is
    where the next thing is hidden.
-4. **Colour and light are authored per room, per time of day** — and the
-   *short name itself* carries a colour.
+4. **Color and light are authored per room, per time of day** — and the
+   *short name itself* carries a color.
 5. **The room registers itself into a coordinate overlay** —
    `desert.c->add_room(THISO, 3, 2)` — so a room graph and a grid coexist.
 6. **The room adds its own verb** (`enter`), which 4,472 files do.

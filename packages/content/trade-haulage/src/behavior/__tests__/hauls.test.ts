@@ -26,7 +26,7 @@ const COUNTER = '/world/street/thing/merchant-counter';
 interface Thing {
   path: string;
   keywords: string[];
-  litres?: number;
+  liters?: number;
   container: Room | Carter | Thing | null;
   contents?: Thing[];
 }
@@ -61,8 +61,8 @@ function stuffOf(t: Thing): unknown {
           ? thingStuff(t.container)
           : roomStuff(t.container as Room),
     getContents: () => (t.contents ?? []).map(thingStuff),
-    hasInteriorBulk: () => t.litres !== undefined,
-    getBulkAmount: () => ({ rawValue: () => t.litres ?? 0 }),
+    hasInteriorBulk: () => t.liters !== undefined,
+    getBulkAmount: () => ({ rawValue: () => t.liters ?? 0 }),
     getMaterial: () => ({ hasTag: (tag: string) => tag === 'gin' && t.path === GIN }),
     __thing: t,
   };
@@ -104,7 +104,7 @@ const carterStuff = {
     if (c === 'teleport court' && world.teleports) moveCarter(COURT);
     if (c === 'buy gin' && world.stockOnCounter > 0) {
       world.stockOnCounter -= 1;
-      world.carter.inv.push({ path: GIN, keywords: ['gin', 'bottle'], litres: 0.75, container: world.carter });
+      world.carter.inv.push({ path: GIN, keywords: ['gin', 'bottle'], liters: 0.75, container: world.carter });
     }
     const put = /^put (\S+) on bench$/.exec(c);
     if (put) {
@@ -138,7 +138,7 @@ function ctx() {
   } as never;
 }
 
-function gig(litres: number) {
+function gig(liters: number) {
   return {
     contractId: 'abcdef1234567890',
     n: 3,
@@ -151,7 +151,7 @@ function gig(litres: number) {
         template: 'supply',
         item: { kind: 'category', category: 'gin', unit: 'L' },
         destinationPath: BENCH,
-        count: litres,
+        count: liters,
       },
     },
   };
@@ -168,7 +168,7 @@ beforeEach(() => {
   bar.contents.push({ path: BENCH, keywords: ['bench'], container: bar });
   // The counter, and one bottle on it (what the carter reads).
   const counter: Thing = { path: COUNTER, keywords: ['tube'], container: rooms.get(SHOP)!, contents: [] };
-  counter.contents!.push({ path: GIN, keywords: ['gin', 'bottle'], litres: 0.75, container: counter });
+  counter.contents!.push({ path: GIN, keywords: ['gin', 'bottle'], liters: 0.75, container: counter });
   rooms.get(SHOP)!.contents.push(counter);
   world = { carter: { room: rooms.get(COURT)!, inv: [] }, stockOnCounter: 10, teleports: true, vehicle: true };
   // A vehicle beside him affords `journey` (the transport pack's marker).

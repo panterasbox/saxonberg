@@ -1,4 +1,4 @@
-# Forge — a bellows-fed smithing furnace. Charcoal-fuelled, its base held
+# Forge — a bellows-fed smithing furnace. Charcoal-fueled, its base held
 # temperature (1300 K) is hot but shy of iron's 1811 K melting point; working
 # the bellows scales it by 1.6 (→ 2080 K), so smelting heat is reachable ONLY
 # with the bellows — the forge's reasoned mechanic. Lit with `light`.
@@ -16,7 +16,7 @@ data:
   lit: false
   # ⭐⭐ The darkness sweep (fire build). `emittedIntensity` is a CEILING
   # now, not the reading: luminosity is incandescent soot, so a solid-fuel
-  # flame at full draught sheds `fire.light.sootyFloor` (0.6) of it and a
+  # flame at full draft sheds `fire.light.sootyFloor` (0.6) of it and a
   # starved one climbs back toward it. Every burner's authored figure is
   # scaled by 1/0.6 so a well-run fire lights its room exactly as brightly
   # as it did before — and a badly-run one now lights it MORE, which is

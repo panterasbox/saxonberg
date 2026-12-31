@@ -2,7 +2,7 @@
  * ⭐⭐ Breathing DERIVES from organs (organism-biology D10, W8) — the plan's
  * `breathing`, `respires` and `lungVolumeL` retired. A body breathes, per
  * medium, the best intake over its present breathing organs; a body with
- * parts and no such organ does not respire; an unmodelled body (no parts)
+ * parts and no such organ does not respire; an unmodeled body (no parts)
  * breathes air as a person does. The voice and the ports stay the plan's.
  */
 
@@ -18,7 +18,7 @@ let seq = 0;
 const plan = (): BodyPlan => makeStuffAtPath(() => new BodyPlan(), `/stuff/idea/species/BodyPlan/_test-breath-${seq++}`);
 
 describe('breathing — derived from organs (D10)', () => {
-  it('an unmodelled body breathes air, as a person does', () => {
+  it('an unmodeled body breathes air, as a person does', () => {
     const bp = makeStuff(() => new BodyPlan());
     expect(bp.getBody().breathableMedia()).toEqual(['air']);
     expect(bp.getBody().breathing()).toEqual([{ medium: 'air', apparatus: 'lungs', intake: 1 }]);

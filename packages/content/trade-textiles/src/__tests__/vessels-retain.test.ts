@@ -22,7 +22,7 @@
  * ⚠ Nothing caught this: the pack's other tests construct a vessel's
  * contents directly rather than pouring into one, so the transfer path
  * — the only path a player has — was never exercised. Hence a test
- * that asserts the property rather than the behaviour: a vessel whose
+ * that asserts the property rather than the behavior: a vessel whose
  * job is holding liquid must be at least `liquidTight`.
  */
 

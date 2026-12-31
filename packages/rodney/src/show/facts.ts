@@ -13,7 +13,7 @@ export interface Fact {
 }
 
 export const FACTS: Fact[] = [
-  { trade: "Glass", text: "Its color comes from the iron in the sand — dirtier sand makes a greener bottle.", strong: true, source: "glass.md § Colour is a grade", verbs: ["gob", "shape", "reheat", "glaze"] },
+  { trade: "Glass", text: "Its color comes from the iron in the sand — dirtier sand makes a greener bottle.", strong: true, source: "glass.md § Color is a grade", verbs: ["gob", "shape", "reheat", "glaze"] },
   { trade: "Glass", text: "A blown gather cools as you work it; dawdle and it sets and is lost to scrap.", strong: false, source: "glass.md § The hot-work window", verbs: ["gob", "shape", "reheat"] },
   { trade: "Glass", text: "One green shard in the remelt pot tints the whole batch — recycled glass only gets greener.", strong: false, source: "glass.md § Cullet goes one way", verbs: ["gob"] },
   { trade: "Glass", text: "A stained window really tints the light in the room it's set in.", strong: false, source: "glass.md § Kernel seams", verbs: ["glaze"] },
@@ -59,9 +59,9 @@ export const FACTS: Fact[] = [
   { trade: "Curing", text: "Salt stops the rot but kills nothing — a cured ham from dirty meat is still poison next winter.", strong: false, source: "spoilage.md § Curing preserves the contamination", verbs: ["cure"] },
   { trade: "Butchery", text: "A hard-working shoulder wants a slow braise and a loin a fast sear — swap them and it costs you.", strong: false, source: "butchery.md § The cooking law", verbs: ["butcher", "cook"] },
   { trade: "Distilling", text: "The first drops off the still are poison — you decide by smell where to start and stop keeping.", strong: false, source: "fractionation.md § The read", verbs: ["distill"] },
-  { trade: "Whiskey", text: "The same spirit in a plain cask and in a charred cask becomes two different whiskies.", strong: false, source: "maturation.md § imparts", verbs: [] },
+  { trade: "Whiskey", text: "The same spirit in a plain cask and in a charred cask becomes two different whiskeys.", strong: false, source: "maturation.md § imparts", verbs: [] },
   { trade: "Mead", text: "A crock left open catches wild yeast from the air; one sealed from the start never ferments.", strong: false, source: "maturation.md § Two spontaneous profiles", verbs: [] },
-  { trade: "Dyeing", text: "Yellow weld over blue woad makes green — dyes mix like real dyes, not like screen pixels.", strong: true, source: "textiles.md § The colour is subtractive", verbs: ["dye"] },
+  { trade: "Dyeing", text: "Yellow weld over blue woad makes green — dyes mix like real dyes, not like screen pixels.", strong: true, source: "textiles.md § The color is subtractive", verbs: ["dye"] },
   { trade: "Tailoring", text: "Gain or lose weight and your clothes stop fitting — they let out only as far as the seams allow.", strong: false, source: "trade-tailoring README", verbs: ["tailor", "fit"] },
   { trade: "Ranching", text: "Hay baled wet can heat up and burn the barn down weeks later.", strong: true, source: "ranching.md § Hazard", verbs: [] },
   { trade: "Ranching", text: "Leave a full clutch under a hen and she stops laying; take the eggs and she starts again.", strong: false, source: "ranching.md § The feedback law", verbs: [] },
@@ -74,7 +74,7 @@ export const FACTS: Fact[] = [
   { trade: "Medicine", text: "A bleeding patient's blood pressure looks normal right up until it crashes.", strong: false, source: "harm.md § Circulation", verbs: ["assess", "bandage", "transfuse"] },
   { trade: "Medicine", text: "A dwarf can take a human's blood; an elf can't.", strong: false, source: "blood.md § The type", verbs: ["transfuse", "bleed"] },
   { trade: "Combat", text: "Onlookers push a fight to break up — a taproom brawl ends, an alley fight doesn't.", strong: false, source: "combat.md § Onlookers", verbs: ["attack", "kill", "fight"] },
-  { trade: "Stealth", text: "Hiding in a hi-vis vest goes worse than hiding in grey.", strong: false, source: "stealth.md § What you are wearing", verbs: ["hide", "sneak"] },
+  { trade: "Stealth", text: "Hiding in a hi-vis vest goes worse than hiding in gray.", strong: false, source: "stealth.md § What you are wearing", verbs: ["hide", "sneak"] },
   { trade: "Magic", text: "A teleport wand set to a mountaintop holds fewer charges than one set to a valley.", strong: true, source: "magic.md § relocate", verbs: ["cast", "zap"] },
   { trade: "Magic", text: "A firebolt is real heat — whatever catches fire then burns by ordinary fire rules.", strong: false, source: "magic.md", verbs: ["cast"] },
   { trade: "Shops", text: "A store that's short of something pays more when you sell it one.", strong: false, source: "retail.md § The house buys", verbs: ["buy", "sell", "consign"] },

@@ -43,7 +43,7 @@ export interface IgniteOutcome {
 }
 
 /**
- * ⭐ The colour a hot surface glows, seen close (a kiln's spy-hole, a gather
+ * ⭐ The color a hot surface glows, seen close (a kiln's spy-hole, a gather
  * on the pipe, a bar in the forge): the words a potter, a glassblower and a
  * smith share. `null` below Draper's point (~800 K), where nothing glows.
  */

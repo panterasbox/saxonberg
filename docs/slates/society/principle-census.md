@@ -83,18 +83,18 @@
 ## Electricity (platform)
 - **Ohm's law shock** — Ohm's law — electricity
 - **Wet skin conducts** — skin impedance — electricity
-- **Armour inversion** — series resistance — electricity; fire
+- **Armor inversion** — series resistance — electricity; fire
 
 ## The body (platform)
 - **Coupled recovery** — energy balance — metabolism
 - **Widmark BAC** — Widmark; zero-order elimination — metabolism
 - **The dose makes the poison** — Paracelsus — metabolism
-- **Drinking restores plasma, not red cells** — dilutional anaemia — metabolism
+- **Drinking restores plasma, not red cells** — dilutional anemia — metabolism
 - **Detraining** — detraining — metabolism
 - **Aerobic threshold** — aerobic threshold — exertion
 - **Work makes heat** — muscle efficiency — exertion
 - **Overload training** — progressive overload — exertion
-- **Haemorrhagic shock** — ATLS classes — harm
+- **Hemorrhagic shock** — ATLS classes — harm
 - **Breath is an oxygen store** — O₂ consumption — respiration
 - **The urge can lie** — shallow-water blackout — respiration
 - **Cold shock** — cold shock response — respiration
@@ -138,9 +138,9 @@
 - **Green ware dries against the air** — drying shrinkage — platform — ceramics
 - **Glass hot-work window** — working range — trade-glass — glass
 - **Cullet goes one way toward green** — iron impurity — trade-glass — glass
-- **Chvorinov's rule** — Chvorinov's rule — platform `lib/mould` — mould
-- **Cast shrinkage** — thermal expansion — platform — mould
-- **Percolation leaching** — leaching — platform; trade-potash — mould; potash
+- **Chvorinov's rule** — Chvorinov's rule — platform `lib/mold` — mold
+- **Cast shrinkage** — thermal expansion — platform — mold
+- **Percolation leaching** — leaching — platform; trade-potash — mold; potash
 - **Smelt yield is chemistry** — stoichiometry — trade-smelting — mining
 
 ## Water, air and earth

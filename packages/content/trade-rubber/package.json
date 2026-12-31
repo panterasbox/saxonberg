@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The rubber trade \u2014 latex and dandelion rubber, the sulfur cure, the moulds, and the goods that keep water and current out.",
+  "description": "The rubber trade \u2014 latex and dandelion rubber, the sulfur cure, the molds, and the goods that keep water and current out.",
   "dependencies": {
     "@saxonberg/content-base-library": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",

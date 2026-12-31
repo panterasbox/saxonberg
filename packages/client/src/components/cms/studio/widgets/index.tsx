@@ -229,7 +229,7 @@ export const QuantityWidget: React.FC<WidgetProps> = ({
 /**
  * Ref types that are catalogue DATA, not content-template classes — a path
  * picker over the content tree wouldn't find them, so the widget degrades to
- * a labelled text input for these (never breaks).
+ * a labeled text input for these (never breaks).
  */
 const CATALOGUE_DATA_REF_TYPES = new Set([
   "Material",
@@ -361,7 +361,7 @@ export const ReferencePickerWidget: React.FC<WidgetProps> = ({
 }) => {
   const [browsing, setBrowsing] = React.useState(false);
   // A catalogue-data ref (Material, Biome, …) isn't a content template — the
-  // tree browser can't find it, so degrade to the labelled text input.
+  // tree browser can't find it, so degrade to the labeled text input.
   const browsable =
     !descriptor.refType || !CATALOGUE_DATA_REF_TYPES.has(descriptor.refType);
   return (

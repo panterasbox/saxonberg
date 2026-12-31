@@ -1,5 +1,5 @@
 /**
- * MiningActController — the shared base for the mine's labour acts
+ * MiningActController — the shared base for the mine's labor acts
  * (`hew`, `drift`, `sink`, `raise`, `shore`, `drain`).
  *
  * Holds exactly what they share, and since controller-liquidity W9 that is
@@ -14,7 +14,7 @@
  * precedent.
  *
  * ⚠⚠ **None of these acts carries a deed gate, and that is a decision.**
- * They are LABOUR, not craft (see `Working`).
+ * They are LABOR, not craft (see `Working`).
  */
 
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';

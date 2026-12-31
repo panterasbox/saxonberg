@@ -8,7 +8,7 @@
 # straight to the knife.
 #
 # It is also why the retting pit on the mill floor stays a PLAYER's
-# tool. Retting is the one stage in this chain whose craft is judgement
+# tool. Retting is the one stage in this chain whose craft is judgment
 # — ready at a fortnight, RUINED four days later — and handing that to
 # an NPC's cadence would be handing away the only decision preparation
 # has. The hand scutches, spins and weaves; the pit waits for a person.
@@ -32,8 +32,8 @@ data:
   # ⚠ NOT `stricks` — `line` answers to `strick`, and a bale that
   # answers to it too puts the wrong thing under the spinner's hand.
   longDescription: |
-    Waist-high and bound twice with cord, the stems gone grey-brown and gone soft at the joint where the water got into them. It smells of pond. Pull a stem and the woody core cracks away from the fibre in your fingers, which is the whole point and the whole test.
-  # ⭐ Linen — the retting PRODUCT, the material carrying the `fibre`
+    Waist-high and bound twice with cord, the stems gone gray-brown and gone soft at the joint where the water got into them. It smells of pond. Pull a stem and the woody core cracks away from the fiber in your fingers, which is the whole point and the whole test.
+  # ⭐ Linen — the retting PRODUCT, the material carrying the `fiber`
   # tag that `scutch` gates on. Not `flax-straw`: straw is what goes
   # INTO a pit, and the scutch refusal for it is one of the better lines
   # in the trade ("It wants a pit and a fortnight before it wants a

@@ -249,7 +249,7 @@ per-region frostbite is still open, tracked at `physiology-slate § Part
    own physics (a pulse vs steady-state loss). **Still open** — the
    deeper reconciliation this question's own text deferred:
    - *Leans:* the fold is per-blow and per-site and should stay so
-     (armour is layered and local); `clo` is body-wide and steady-state.
+     (armor is layered and local); `clo` is body-wide and steady-state.
      The honest join is that **both derive from the same fabric
      properties** — loft, density, conductivity — so a wool coat that is
      warm to stand in is also warm against a frost bolt, *by

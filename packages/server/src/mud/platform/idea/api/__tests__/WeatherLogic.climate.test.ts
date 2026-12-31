@@ -45,19 +45,19 @@ const year = (s: ClimateSite): number[] =>
 
 const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-/** The centre day of the coldest 30-day window, wrapping the year. */
-function coldestWindowCentre(days: number[]): number {
+/** The center day of the coldest 30-day window, wrapping the year. */
+function coldestWindowCenter(days: number[]): number {
   let best = Number.POSITIVE_INFINITY;
-  let centre = 0;
+  let center = 0;
   for (let i = 0; i < YEAR; i++) {
     let sum = 0;
     for (let k = 0; k < 30; k++) sum += days[(i + k) % YEAR]!;
     if (sum < best) {
       best = sum;
-      centre = (i + 15) % YEAR;
+      center = (i + 15) % YEAR;
     }
   }
-  return centre;
+  return center;
 }
 
 const range = (days: number[]): number => Math.max(...days) - Math.min(...days);
@@ -88,7 +88,7 @@ describe('the climate expression — one temperature from four levers', () => {
     });
 
     it('lags the sun: the coldest month comes 20–45 days after the solstice', () => {
-      const lag = coldestWindowCentre(days()) - WINTER_SOLSTICE;
+      const lag = coldestWindowCenter(days()) - WINTER_SOLSTICE;
       expect(lag).toBeGreaterThanOrEqual(20);
       expect(lag).toBeLessThanOrEqual(45);
     });
@@ -103,8 +103,8 @@ describe('the climate expression — one temperature from four levers', () => {
   });
 
   it('a coast lags later than a continent, but not by more than 20 days', () => {
-    const inland = coldestWindowCentre(year(site(42, 1)));
-    const coast = coldestWindowCentre(year(site(42, 0)));
+    const inland = coldestWindowCenter(year(site(42, 1)));
+    const coast = coldestWindowCenter(year(site(42, 0)));
     expect(coast).toBeGreaterThan(inland);
     expect(coast - inland).toBeLessThanOrEqual(20);
   });

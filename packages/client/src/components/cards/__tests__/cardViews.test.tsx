@@ -248,7 +248,7 @@ describe("rename happens IN the strip", () => {
  * ⚠⚠ **An editor belongs to the view the strip is highlighting.**
  *
  * Switching to another view used to leave the previous one's editor open
- * beneath it — an unlabelled panel of kind toggles plus `rename` and
+ * beneath it — an unlabeled panel of kind toggles plus `rename` and
  * `delete`, acting on a view no longer shown as active. Same failure as
  * two cards sharing one pin command, and worse, because one of the
  * controls is `delete`. Found by driving.

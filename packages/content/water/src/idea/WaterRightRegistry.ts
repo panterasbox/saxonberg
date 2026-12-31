@@ -96,7 +96,7 @@ export interface WaterRight {
   /** What it is for. */
   use: WaterUse;
   /**
-   * Cubic metres per second the holder may take.
+   * Cubic meters per second the holder may take.
    *
    * A **rate**, not a total, because that is the quantity a river has
    * and the quantity an intake takes. The per-window quota below is what
@@ -134,7 +134,7 @@ export interface WaterRight {
 /** What one right actually got out of a reach. */
 export interface Allocation {
   right: WaterRight;
-  /** Cubic metres per second served. */
+  /** Cubic meters per second served. */
   servedM3S: number;
   /** What it asked for and did not get. */
   shortfallM3S: number;

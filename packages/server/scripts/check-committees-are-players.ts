@@ -1,5 +1,5 @@
 /**
- * check-committees-are-players — ⭐ **no group that holds title enrols an
+ * check-committees-are-players — ⭐ **no group that holds title enrolls an
  * NPC** (economic bootstrap, retrofit gate 1; doctrine 2 of the
  * requirements' retrofit section).
  *
@@ -7,7 +7,7 @@
  *
  * A committee IS whoever holds parcel title, and title is claimed in the
  * pack manifests for a `{ group }` holder. A manifest may also author a
- * group's `members[]` — the installer's owner-conferred enrolment (the
+ * group's `members[]` — the installer's owner-conferred enrollment (the
  * NPC-only fence admits exactly the pack's own NPC rows). Put together,
  * the two let a pack seat an NPC on a committee by data alone, which is
  * how Walter (the letting agent) and Katie (the dorm manager) sat on the
@@ -128,7 +128,7 @@ function main(): void {
         `whose appointing authority is that committee (Walter at Mayfield ` +
         `Holdings, Katie at Duncan Hall's college) — never a seat on it.\n`,
     );
-    for (const s of seats) console.error(`  ${s.pack}: group '${s.group}' enrols ${s.member}`);
+    for (const s of seats) console.error(`  ${s.pack}: group '${s.group}' enrolls ${s.member}`);
     process.exit(1);
   }
   console.log(`lint:committees-are-players — ${seats.length} NPC seat(s) (ceiling ${NPC_COMMITTEE_CEILING})`);

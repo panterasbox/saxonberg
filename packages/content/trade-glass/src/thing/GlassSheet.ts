@@ -227,7 +227,7 @@ export default class GlassSheet extends GlassSheetBase {
 
   /**
    * ⭐ **Set this pane in `window`** (the `glaze` verb's act): the window
-   * takes the pane's own derived transmittance — a green pane colours the
+   * takes the pane's own derived transmittance — a green pane colors the
    * room green — and the pane is consumed into it. ⚠ A window already
    * glazed refuses (`Window.canGlaze`, C14); it was overwritten in silence.
    */

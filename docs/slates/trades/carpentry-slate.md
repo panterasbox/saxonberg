@@ -19,7 +19,7 @@
 > (the **sawdust** half, by kerf, is the ice build's →
 > [ice-trade-slate § 6](./ice-trade-slate.md)).
 > **Size:** a build — `trade-carpentry` is its pack; forestry, smithing
-> and shopkeeping are its neighbours.
+> and shopkeeping are its neighbors.
 
 Opened 2026-10-14 out of the assembly review. The owner's question:
 
@@ -168,7 +168,7 @@ Three linked questions:
 - **The pit saw takes two.** The top-sawyer guides; the pit-man pulls.
   Alone, the rate halves (or the saw will not cut — a fork); with a
   second person engaged, it runs at the row's figure, and the wage is
-  real. This is a labour market the economy can grow without a script —
+  real. This is a labor market the economy can grow without a script —
   the [employment](../../subsystems/employment.md) call already exists.
 
 ### E. The lathe — carve's next rung (lens 5)
@@ -185,7 +185,7 @@ the sawmill already makes). ⭐ The continuity test: **it answers
 The assembly substrate makes this mostly rows:
 
 - **Joint rows** a joiner makes: mortise-and-tenon, dovetail, lap,
-  dowelled, nailed — each with a competence band, an instrument (chisel,
+  doweled, nailed — each with a competence band, an instrument (chisel,
   saw) and a reversibility. Pegged and glued ship already.
 - **Furniture** as bills: the table, the stool, the chest, the
   wardrobe — the assembly plan deferred them because a `Fitting` claim
@@ -230,7 +230,7 @@ is still undesigned:
 
 ### I. Wood movement beyond cupping — deliberately small
 
-Twist, bow and checking are real and **not worth modelling** beyond what
+Twist, bow and checking are real and **not worth modeling** beyond what
 ships (seasoning already checks wood dried too hot). Expression is
 inelastic: a player can act on *green vs seasoned*, *riven vs sawn*,
 *flat vs cupped*. A fourth axis they cannot see or remedy is

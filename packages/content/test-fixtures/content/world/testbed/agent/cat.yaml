@@ -9,7 +9,7 @@ data:
   primaryKeyword: cat
   keywords: [cat, thin, stray]
   longDescription: >-
-    A thin grey cat, watching the square.
+    A thin gray cat, watching the square.
   handling: 0.25
   behaviors:
     - brain: /lib/behavior/follows

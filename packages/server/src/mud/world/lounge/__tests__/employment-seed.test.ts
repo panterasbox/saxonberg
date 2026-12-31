@@ -1,7 +1,7 @@
 /**
  * Employment seed integrity + wiring — validates the authored Business seed
  * (`business.yaml`) and that its roster actually drives on-shift state and
- * the order-fulfilment capability. Reads the real seed data (so a bad edit
+ * the order-fulfillment capability. Reads the real seed data (so a bad edit
  * is caught here, not at spawn) and runs it through the engine end to end.
  */
 
@@ -173,7 +173,7 @@ describe("Dave's Bar — Business seed drives the engine", () => {
     expect(ambrose.getEmployment(BUSINESS)?.status).toBe(
       'off-shift',
     );
-    // The order-fulfilment selection: only the on-shift bartender serves.
+    // The order-fulfillment selection: only the on-shift bartender serves.
     expect(tolla.isFulfilling()).toBe(true);
     expect(ambrose.isFulfilling()).toBe(false);
   });

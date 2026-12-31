@@ -69,7 +69,7 @@ rewrite. A fused pot-and-plant object would have been thrown away.
 ```ts
 // platform/thing/Plant.ts — NOT a host since persistence-model (D3): it
 // rides its pot's, bed's or place's record
-SampledMixin(LabelledMixin(SlottableMixin(GrowingMixin(
+SampledMixin(LabeledMixin(SlottableMixin(GrowingMixin(
   ReservedMixin(OrganismMixin(ThermalMixin(Good)))))))
 
 // obj/PlantPot.ts — the Slotted host + the soil holder. NOT a host.
@@ -153,7 +153,7 @@ smallest scale that can demonstrate it. This is the exact expression
 phase 4's field evaluates over six inputs.
 
 **Water** is the plant's own root-zone `moisture` reserve — a
-`ReservedMixin` reserve in litres, theme `cultivation`, authored directly in
+`ReservedMixin` reserve in liters, theme `cultivation`, authored directly in
 the template's `data`. It drains by evapotranspiration (accelerated by the
 host's own Thermal reading) and refills through `waterPlant`.
 
@@ -251,7 +251,7 @@ a **closed `Sealable`** — a sealed container is an honest dark.
 > instead, so the cause line describes where the plant is *now* rather
 > than the window that just ended.
 
-**Root room** is the third factor, and one curve gives two behaviours with
+**Root room** is the third factor, and one curve gives two behaviors with
 no special-casing:
 
 ```
@@ -269,7 +269,7 @@ satRoot = clamp(potSoilVolume / profile.rootDemand[stage], husbandry.rootFloor, 
 
 **Unpotted reads `satRoot = 1`.** Not being in a pot is not a *root*
 constraint; an unpotted plant is already in trouble via **water**, since
-nothing holds moisture for it, and modelling it twice would double-punish.
+nothing holds moisture for it, and modeling it twice would double-punish.
 The mixin gets the volume through one protected host seam,
 `rootRoom(): number | null`, defaulting to `null` — `GrowingMixin` never
 learns what a pot is.
@@ -285,9 +285,9 @@ marshaller. Authored on the **plant template's `data`**.
 |---|---|
 | `moistureHappyAt` | root-zone fraction at/above which water satisfaction is 1 |
 | `moistureWiltAt` | fraction at/below which it is 0 |
-| `litresPerGameDay` | transpiration at neutral warmth |
+| `litersPerGameDay` | transpiration at neutral warmth |
 | `luxHappyAt` / `luxDarkAt` | the light ramp's ends |
-| `rootDemand` | litres of soil each stage's roots demand |
+| `rootDemand` | liters of soil each stage's roots demand |
 | `daysToStage` | cumulative well-kept game-days per stage |
 
 > **This migrates onto `Species` in phase 5.** It does not live there today
@@ -445,10 +445,10 @@ of them are **placeholders for a running game**.
 | `husbandry.band.{thriving,healthy,stressed}At` | 0.8 / 0.55 / 0.3 | the band ladder |
 | `husbandry.warmth{Factor,ReferenceK}` | 0.03 / 295 | transpiration accelerant |
 
-Behaviour the shipped literals produce: a peace lily (0.08 L a game day) in its
+Behavior the shipped literals produce: a peace lily (0.08 L a game day) in its
 full 0.35 L starter pot, never watered (`Growing.test.ts`):
 
-| behaviour | lands at |
+| behavior | lands at |
 |---|---|
 | the pot runs dry | ~4½ game days |
 | → `stressed` | within a game day of that |
@@ -620,8 +620,8 @@ Two Discipline rows ship, opening the Catalog's **first agricultural branch**
 
 | key | channel | ISCED-F | role |
 |---|---|---|---|
-| `agriculture` | knowledge | `081` | the narrow-field spine node; nothing practises it |
-| `horticulture` | skill | `0812` | the practised leaf — `specializes: [agriculture]` |
+| `agriculture` | knowledge | `081` | the narrow-field spine node; nothing practices it |
+| `horticulture` | skill | `0812` | the practiced leaf — `specializes: [agriculture]` |
 
 `agriculture` is minted ahead of its siblings on purpose: it is the home
 farming's crop rows, ranching's animal husbandry and stewardship's land care
@@ -654,7 +654,7 @@ Two properties make this a practice rather than an odometer:
 - **The easy end cannot be farmed, by the estimator's own maths.** A trivial
   success is *unsurprising* and barely moves the BKT estimate, and the
   transit rate is an inverted-U peaking at `hard`. So spamming waterings is a
-  levelling-mill the model already forbids; there is no bespoke guard here
+  leveling-mill the model already forbids; there is no bespoke guard here
   because none is needed.
 
 > ⚠ **One tension worth naming.** Because difficulty tracks how far gone the
@@ -806,7 +806,7 @@ latched, which is exactly how a plant persisted before these fields
 existed behaves.
 
 ⚠ `settleCycle()` and the death branch release the latch. The seam was
-pre-authorised: `fruitFillDays`' own docstring named the set moment as
+pre-authorized: `fruitFillDays`' own docstring named the set moment as
 the home for alternate bearing.
 
 ## ⭐⭐ Ground is a bed by containment, and the area crop (cover build, 2026-10-28)
@@ -831,7 +831,7 @@ optional third:
 | field | meaning |
 |---|---|
 | `seedRateKgPerM2` | the seed a hand broadcast spends — and the marker: no rate, *planted one at a time* |
-| `yieldKgPerM2` | what a square metre gives in a PERFECT season (wheat 0.25, about 2.5 t/ha; barley 0.27; cane 10) |
+| `yieldKgPerM2` | what a square meter gives in a PERFECT season (wheat 0.25, about 2.5 t/ha; barley 0.27; cane 10) |
 | `yieldDeclinePerCycle` | the share a ratoon loses each cycle (cane 0.12); absent = 0 |
 
 The standing crop at ripeness is `area × yieldKgPerM2 × vigor ×
@@ -926,14 +926,14 @@ row names it).
 
 ⭐ Both acts are the PLANT's since controller-liquidity W7c —
 `Plant.samplePiece` (the `Sampleable` protocol) and `Plant.labelBy` (the
-`Labelled` act), over one `standAt` read; the controllers bind and word.
+`Labeled` act), over one `standAt` read; the controllers bind and word.
 ⚠ `at` on a label names only a part of a field now: a label with "at" in
 it is quoted (`label vial "meet at noon"`).
 
 **The labeled plant.** `label <crop> [text] at <field>` mints an UNCUT
 individual at the part (`_fromStand`), keyworded by its label (a
 bare `label` names it after the labeler — label with text). It has a
-**root zone** of its own (`installRootZone()` — about a litre and a
+**root zone** of its own (`installRootZone()` — about a liter and a
 nitrogen reserve, seeded at the bed's fractions): `water`/`feed` aimed at
 it reach the zone alone; the zone relaxes toward the ground's MEAN
 moisture with a two-day constant (nitrogen ten), so a plant watered daily

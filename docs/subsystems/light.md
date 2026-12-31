@@ -1,6 +1,6 @@
 # Light Subsystem
 
-How the world's light is modelled, propagates, and is perceived.
+How the world's light is modeled, propagates, and is perceived.
 Saxonberg is a text MUD, not a renderer — light here is an abstract
 quantity that flows between rooms through `Boundary` substrate
 (windows, doors, future portals), gets attenuated by each way's
@@ -75,7 +75,7 @@ Sibling docs cover related ground without overlap:
 | `bandFor(lux)` | helper in `Light.ts` | Map a lux numeric to a `LightBand` via the registered tag-table. Sits next to `LIGHT_BANDS`. |
 | `Adornable` | mixin | Container-side surface for non-portable attached Stuff (sconces, the floor). Composed onto `Location` and `ExitableVessel`. `addFixture` / `removeFixture` / `getFixtures` plus the typed walk `getFixtureLightSources()`. |
 | `Adornment` | mixin | Host-side back-reference (`adornedTo`) and not-portable invariant. Concrete users: content fixtures (the lounge's `NeonSign`), the floor, the wall sconce (`SconceLamp` = `Adornment(ColdLight)`), and since thing-rows W5 the `Lamp` — a lantern can be hung. |
-| `Boundary` | `lib/boundary/Boundary` + `platform/thing/Boundary` twin | The edge object of a way: two weak sides (the exits), a channel table (`channels: {open, shut}`) read by `transmissivityInto(channel, side)`, and `colourInto(side)` for the light's colour. The twin composes `Sealable`. See [boundary.md § Boundary Substrate](./boundary.md#boundary-substrate). |
+| `Boundary` | `lib/boundary/Boundary` + `platform/thing/Boundary` twin | The edge object of a way: two weak sides (the exits), a channel table (`channels: {open, shut}`) read by `transmissivityInto(channel, side)`, and `colorInto(side)` for the light's color. The twin composes `Sealable`. See [boundary.md § Boundary Substrate](./boundary.md#boundary-substrate). |
 | `Window` | concrete `Boundary` subclass | `SoilableMixin(platform Boundary)`: passes light, sight, sound and smell, never a body. `baseTransmissivity`, one-way overrides, glazing / `colorTint`, grime. Shutters via `Sealable.open`. The glazier's hut's west window is the first row; see [boundary.md § Window](./boundary.md#window). |
 | `Door` | concrete `Boundary` subclass | `LockableMixin(platform Boundary)`: all five channels 1 open, 0 shut by default. A closed door blocks light, not just movement. |
 | `BoundaryApi` | static API | `attach(boundary, ...sides)`, `detach(...sides)`, `mintKeyway()`. |
@@ -280,14 +280,14 @@ refused. A pair keeps the read in its caller's frame.
 
 Legs (d) and (e) — light arriving from **another scope**, through a
 boundary or a doorless exit — are **capped together at the brightest
-neighbour's illuminance**. A scope's own light (ambient, contents,
+neighbor's illuminance**. A scope's own light (ambient, contents,
 fixtures, what you carry) sums normally.
 
 *Three windows onto a 45-lux afternoon give you an afternoon, not three
 of them.*
 
 ⚠⚠ **Why.** `EXIT_TAU` is `1.0` — *no extra dimming on exit traversal* —
-so the leg added each neighbour's ENTIRE flux and divided by the
+so the leg added each neighbor's ENTIRE flux and divided by the
 **receiver's** area, and a room in a chain of bright rooms came out
 brighter than every room lighting it. At midday
 `delight-road/crossroads`, which authors **600 lumens over 400 m²** (1.5
@@ -302,7 +302,7 @@ midnight, so a build about the sun had its daylight half untested live.
 
 ### ⚠⚠ Light is RESIDENT-dependent, and we say so plainly
 
-A neighbour contributes light only while it is **loaded**. Rooms lazy-load
+A neighbor contributes light only while it is **loaded**. Rooms lazy-load
 and the cold tail self-evicts ([residency.md](./residency.md)), so the
 lux where you stand can change because something one hop away was paged
 in or reaped — with nothing in the fiction having moved.
@@ -310,15 +310,15 @@ in or reaped — with nothing in the fiction having moved.
 **This is a property of the architecture, not a bug, and it is not worked
 around.** Two honest consequences, stated rather than hidden:
 
-- a room can get brighter when a neighbour loads, and dimmer when one is
+- a room can get brighter when a neighbor loads, and dimmer when one is
   evicted;
-- the cap above is computed over the neighbours that are **resident at
+- the cap above is computed over the neighbors that are **resident at
   that moment**, so it moves with them.
 
 ⭐ It is survivable precisely because the effect is bounded: the cap means
-a neighbour can only ever bring you *up to* its own illuminance, never
+a neighbor can only ever bring you *up to* its own illuminance, never
 past it, so paging cannot produce a reading that no room in the
-neighbourhood could justify. A player who notices will read it as the
+neighborhood could justify. A player who notices will read it as the
 light changing as the world settles around them, which is close enough to
 true.
 
@@ -332,7 +332,7 @@ the room still describes itself.
 The rule behind it: **staring at the sun is blinding; stacking ten
 thousand torches in a room breaks the simulation but must not blind
 you.** Too-bright-to-see is an old MUD flourish worth keeping as
-*flavour*, and it must never take the room and its exits away — which is
+*flavor*, and it must never take the room and its exits away — which is
 what would turn a degenerate build into a player who cannot leave.
 
 ⚠ With the cap above, ordinary daylight cannot reach `blinding` at all,
@@ -365,7 +365,7 @@ instant instead meant **a lily on a sunny windowsill starved of light
 because its owner watered it in the evening.**
 
 ⚠ The peak is found by scanning the day and then refining across the
-winning sample's neighbours. Without the refinement the grid straddles
+winning sample's neighbors. Without the refinement the grid straddles
 solar noon and under-reports by ~0.2% — and a peak that a `signalAt`
 reading can exceed is not a peak.
 
@@ -392,7 +392,7 @@ walkFluxAt(loc, depth, visited) -> { flux, sources }:
             fx.getEmittedColorTemperature()?.rawValue())
 
   if MixinApi.isExitable(loc):
-    ways = loc.getObviousNeighbours({ through: 'all' })
+    ways = loc.getObviousNeighbors({ through: 'all' })
 
     for { exit, dest } in ways:                         // (d) through each way's boundary
       boundary = exit.getBoundary()
@@ -400,7 +400,7 @@ walkFluxAt(loc, depth, visited) -> { flux, sources }:
       tau = boundary.transmissivityInto('light', exit)  //   open/shut table, glazing, grime
       if tau > 0:
         sub = walkFluxAt(dest, depth+1, visited)
-        merge(acc, sub, tau, boundary.colourInto(exit)) // flux scales by tau, tinted
+        merge(acc, sub, tau, boundary.colorInto(exit)) // flux scales by tau, tinted
 
     for { exit, dest } in ways:                         // (e) through each open way
       if exit.getBoundary(): continue                   //   (taken in (d))
@@ -441,7 +441,7 @@ future `onBoundaryStateChanged`.
 
 ### Why a way is taken once — (d) or (e), never both
 
-Both legs iterate the same list of ways (`getObviousNeighbours
+Both legs iterate the same list of ways (`getObviousNeighbors
 ({ through: 'all' })`), so each neighbor is reached once: a way with
 a boundary flows through the boundary's own fraction (an open door
 1, glass its glazing, a shut door 0); an open way flows at
@@ -514,7 +514,7 @@ one:
 
 - ⭐ **Daylight's color is the sky's** (place-rows build, 2026-12-01).
   `getAmbientColorTemperature()` answers the realm setting
-  `light.sky.colorK` (5800 K — *cold and blue, the colour of a north
+  `light.sky.colorK` (5800 K — *cold and blue, the color of a north
   window* in `analyze light`) whenever `isSkyLit()`, whatever the row
   stored, so the window-lit room and the yard outside read the same
   light. Only a `glow`, an unsourced calibrated interior, or a subclass
@@ -600,7 +600,7 @@ places; each place's `Exit` is a SIDE of it (`exit.getBoundary()`,
 `boundary.sideOf` / `otherSide`). What it lets through is a channel
 table on its row (`channels: { open, shut }`, values 0..1 per
 channel), read by `transmissivityInto(channel, side)`; the light walk
-asks it for `'light'` and for `colourInto(side)`. The substrate —
+asks it for `'light'` and for `colorInto(side)`. The substrate —
 sides, the table, `BoundaryApi.attach` / `detach`, the kinds as rows
 — is [boundary.md § Boundary Substrate](./boundary.md#boundary-substrate);
 this doc covers only what light does with it.
@@ -624,8 +624,8 @@ room.
 ## `Window`
 
 > ⭐ **The glass build authored the first windows** (2026-10), and the
-> `glaze` act writes a blown pane's derived colour onto a window so it
-> colours the light it lets into the room. See [glass.md](./glass.md).
+> `glaze` act writes a blown pane's derived color onto a window so it
+> colors the light it lets into the room. See [glass.md](./glass.md).
 > Since the boundary build (2026-11) the glazier's hut has one window
 > into a place — the west window onto the hillside (the hut moved to
 > (1,2)); a window onto the sky is enclosure glass, not a boundary
@@ -641,15 +641,15 @@ State (all persisted as scalars):
 - `baseTransmissivity: number` (default 1.0) — symmetric pass-through factor when open.
 - `aToBOverride: number | null` — one-way override for what flows from side A.
 - `bToAOverride: number | null` — one-way override for what flows from side B.
-- `colorTint: ColorTag | null` — the authored stained-glass colour word.
+- `colorTint: ColorTag | null` — the authored stained-glass color word.
 - `glazeR/glazeG/glazeB: number | null` — the per-channel transmittance the
   `glaze` act writes when a blown pane is set in the window (glass build);
-  overrides `colorTint`. `lightTransmittance(): Colour` resolves glazing,
+  overrides `colorTint`. `lightTransmittance(): Color` resolves glazing,
   then the authored word, then clear, and the light walk MULTIPLIES it into
-  what passes (`transmittanceColour`, read through `colourInto(side)`), so a
-  stained window colours the room on the far side. `Light` carries a
-  `colour` (hue, white by default, orthogonal to `colorTemperature`); two
-  windows' colours ADD.
+  what passes (`transmittanceColor`, read through `colorInto(side)`), so a
+  stained window colors the room on the far side. `Light` carries a
+  `color` (hue, white by default, orthogonal to `colorTemperature`); two
+  windows' colors ADD.
 - `open: boolean` (from `Sealable`, predicate `isOpen()`) — shutter state.
 
 `transmissivity(channel, from, to)` for the four glass channels:
@@ -677,7 +677,7 @@ See [boundary.md § Doors](./boundary.md#doors).
 
 A vessel's synthesized `in` / `out` carry no boundary: its own
 `Sealable` is its door. A shut vessel drops its `out` from
-`getObviousNeighbours`, so a wardrobe with its door open reads room
+`getObviousNeighbors`, so a wardrobe with its door open reads room
 ambient inside, a shut one reads ZERO, and moving it to a different
 room changes what `out` reaches with nothing to migrate. (Before the
 boundary build the vessel-door was a `DoorBearingMixin` field plus a
@@ -881,13 +881,13 @@ prop at **that** spot and every other place keeps the property.
 - ~~Time-of-day / world clock / outdoor ambient computation.~~ **Shipped
   in the envelope build** — see above.
 - ~~Fire mechanics — `Combustible`, `Lightable`, `Burning` all
-  deferred.~~ Shipped (the combustion build); a fuelled light is
+  deferred.~~ Shipped (the combustion build); a fueled light is
   `platform/thing/Lamp`, a `BurnerMixin` over a `LightSource`. ⭐ Since
   thing-rows W5 a `Lamp` can be HUNG (`Adornment`) and the ten places lit
   by a hung lantern (the `/stuff/thing/kind/lantern` kind: the warming huts and
   Hollow Mere's shanties, the creamery floor and cellar, the silk house,
   the Hesper's hold, the ropewalk, the diving shop, the colorman's, the
-  lavoir) are lit by one that ships full (half a litre) and lit, burns
+  lavoir) are lit by one that ships full (half a liter) and lit, burns
   about sixteen game hours at 300 W, and leaves its place dark until
   somebody fills and lights it. ⚠ A burner spends no fuel across a jump
   longer than four game hours (`BurnerMixin.reconcileBurnerFuel`'s
@@ -984,7 +984,7 @@ it, swapping `CelestialApi.skyFactorNow()` for `skyFactorDailyPeak()`.
 ⭐ Only the **sky leg** moves — a lamp reads the same either way,
 because a lamp does not have a day.
 
-⚠ **The generalisable shape, and it is not about light.** Whenever a
+⚠ **The generalizable shape, and it is not about light.** Whenever a
 constant becomes a curve, every reader that was written against the
 constant is now answering a *different question than it asks* — and it
 does so silently, because the number is still a plausible number. When
@@ -996,5 +996,5 @@ wants **now** or **typically**.
 first cut scanned the day on a fixed grid, straddled solar noon and
 under-reported by 0.2% — so `signalAt` at midday came out *above*
 `peakSignalAt`. A peak a reading can exceed is not a peak; the fix is a
-refinement pass across the winning sample's neighbours, and the unit
+refinement pass across the winning sample's neighbors, and the unit
 test that compares the two is what has to exist.

@@ -256,7 +256,7 @@ MQL anatomy queries.
 
 See [body.md](./body.md) for the anatomy. What VitalsMixin carries of it:
 the **delta** (`bodyPartDeltas` — a part `missing`, `lostAtAgeDays`,
-`sealed`; the sever and the moult's regrowth), the **form**
+`sealed`; the sever and the molt's regrowth), the **form**
 (`formStage` and `reconcileForm` — a body that changes plans keeps its
 state), the **seasons** (`reconcilePhenology`, called from the thermal
 reconcile), **`operable`** (the one place `operate` is decided —

@@ -93,7 +93,7 @@ describe('the card and the terminal are one payload, rendered once', () => {
       ['book', 'illustration', 'illustration-set', 'log', 'news', 'notifications', 'receipt', 'settings', 'stock', 'subject', 'survey', 'which', 'who', 'wiki'].sort(),
     );
 
-    // …and the rest declare it, which is what the filter honours.
+    // …and the rest declare it, which is what the filter honors.
     const declared = CARD_IDS.filter((id) => CARDS[id].noProse === true);
     expect(declared.sort()).toEqual(
       ['cms', 'git', 'map', 'prompt', 'stream', 'studio', 'terminal'].sort(),

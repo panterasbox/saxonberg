@@ -11,7 +11,7 @@ data:
   shortDescription: compass housing
   longDescription: >-
     A shallow turned bowl of yellow metal with a hinged lid, a steel pivot
-    pin standing up from the centre of its floor and a bezel round its
+    pin standing up from the center of its floor and a bezel round its
     rim for a crystal.
   mass: 0.3
   _materialPath: /stuff/idea/material/element/copper

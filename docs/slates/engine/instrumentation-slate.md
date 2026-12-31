@@ -307,7 +307,7 @@ rare case"* falls out — the body declares almost nothing.
 
 ⭐ **And the pack/platform split stops being a policy.** It is just where
 the instrument lives: platform ships the raw-physics instruments and their
-channels; a pack ships specialised ones. **No platform edit, no subcommand
+channels; a pack ships specialized ones. **No platform edit, no subcommand
 contribution, no kernel change.**
 
 ### The line between a channel and a bespoke verb
@@ -356,7 +356,7 @@ field, large payoff:
 
 | Question | Routes |
 |---|---|
-| ore grade | vision (colour) · an assay scale |
+| ore grade | vision (color) · an assay scale |
 | chemistry | smell · taste · a gas analyzer |
 | a weapon's balance | **touch** (heft) |
 | rot | smell · vision |
@@ -452,7 +452,7 @@ wave M7**, and doing so retires that plan's risk R4.
   **Answered: not a balance concern.** User: *"if some species are
   'better' that's fine. that was the case on the MUDs I used to play but
   people still picked the lower powered races."* Asymmetric capability
-  between species is fine; players pick for identity, not optimisation.
+  between species is fine; players pick for identity, not optimization.
   ⚠ The species doctrine's *"difference that ranks is essentialism"* is
   about **characterization** — never ship a species that reads as the dumb
   one — **not about capability spreads.** The two are different problems.

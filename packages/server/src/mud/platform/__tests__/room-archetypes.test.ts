@@ -9,7 +9,7 @@
  *
  * Read as a set they are four *different kinds of answer* — function
  * (bedroom), bundle (kitchen), presence (bathroom), audience (living) —
- * which is what justified modelling all four instead of shipping one room
+ * which is what justified modeling all four instead of shipping one room
  * class with four prose strings.
  */
 
@@ -189,7 +189,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
     expect(kitchen.data?.props).toEqual([
       "/stuff/thing/firebox/range",
       // The opening the kitchen's daylight comes in by, as a real pane —
-      // the range's soot greys it (cleanliness D19).
+      // the range's soot grays it (cleanliness D19).
       "/stuff/thing/fixture/window",
       "/stuff/thing/fixture/fitting/counter",
       "/stuff/thing/fixture/larder",
@@ -211,7 +211,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
       "/stuff/thing/cutlery/table-knife",
       // ⭐⭐ **Firewood, and the fire build is why it has to be here.** A
       // burner's fuel is a BED somebody fills now — before it, a `%`
-      // Reserve the row authored once meant a range arrived pre-fuelled
+      // Reserve the row authored once meant a range arrived pre-fueled
       // and could never be fed again. So every room with a fire somebody
       // is expected to light needs fuel they can pick up, and nine rooms
       // did not. ⚠ LAST in the list: order matters here (the counter is
@@ -226,7 +226,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
 
   it("the larder's lid is load-bearing — seeded OPEN so the gather walk reaches it", () => {
     // The craft gather walk descends one level into OPEN room containers;
-    // closed, the same larder is storage. Shipped behaviour the archetype
+    // closed, the same larder is storage. Shipped behavior the archetype
     // now depends on, so it is pinned here.
     expect(read("stuff/thing/fixture/larder.yaml").data?.open).toBe(true);
   });

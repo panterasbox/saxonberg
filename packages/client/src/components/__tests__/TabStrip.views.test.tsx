@@ -130,7 +130,7 @@ describe("⚠ creating one", () => {
  * The shipped views were a second mechanism: immutable, and selecting
  * one re-applied its filter from code so any edit vanished on the next
  * click. These pin the fix — a view that arrived pre-made is
- * indistinguishable, in behaviour, from one you composed.
+ * indistinguishable, in behavior, from one you composed.
  */
 describe("⚠⚠ a shipped view is just a view", () => {
   function withViews(active: string) {
@@ -159,7 +159,7 @@ describe("⚠⚠ a shipped view is just a view", () => {
 
   it("⭐ selecting one does NOT overwrite an edit you made to it", () => {
     /*
-     * The behaviour that made them feel un-editable: `applyPreset` wrote
+     * The behavior that made them feel un-editable: `applyPreset` wrote
      * the shipped filter back on every select, so tuning `Chat` and
      * clicking away lost the change silently.
      */
@@ -272,7 +272,7 @@ describe("⚠⚠ the unfiltered view", () => {
         { id: "b", topic: "shell.diagnostic", body: "" },
       ] as never,
       clientState: {
-        // A stale, edited `All` row — honouring it would make the
+        // A stale, edited `All` row — honoring it would make the
         // locked view quietly filter.
         "console.tabs": [
           { name: "All", muted: [], facets: { weight: ["chatter"] } },

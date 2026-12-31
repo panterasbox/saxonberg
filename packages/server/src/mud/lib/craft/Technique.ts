@@ -16,7 +16,7 @@
  * than a fact about bar tools — so a cheese-making pack could not have
  * `pressed` without a kernel MR.
  *
- * The effects are honest numbers, not flavour text: shaking with ice
+ * The effects are honest numbers, not flavor text: shaking with ice
  * chills harder and dilutes more than stirring, and aerates (cloudy); a
  * built drink is neither chilled nor diluted by the working itself (the
  * ice in the glass does that over time — see
@@ -33,7 +33,7 @@ export type Technique = string;
 export interface TechniqueEffect {
   /** Kelvin removed from the fill temperature by the working. */
   chillK: number;
-  /** Litres of water folded in by the working (dilution). */
+  /** Liters of water folded in by the working (dilution). */
   dilutionL: number;
   /** Whether the working folds air in (reads "cloudy"). */
   aerated: boolean;

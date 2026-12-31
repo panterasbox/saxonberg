@@ -41,7 +41,7 @@ export interface ChannelTable {
 }
 
 /**
- * The size of the hole a boundary fills, in metres. Inside a zone it must
+ * The size of the hole a boundary fills, in meters. Inside a zone it must
  * fit the shared face of the two cells (`Location.addExit`); across zones
  * it is free.
  */

@@ -64,7 +64,7 @@ post to it is refused); a subject's name is its path.
 |---|---|---|
 | `forbidden` | plain | the **name**, for everyone, hood or no hood |
 | `forbidden` | `--anon` | the **name** too — declined, and the poster is told |
-| `permitted` | plain | the ordinary concise identity (today's behaviour) |
+| `permitted` | plain | the ordinary concise identity (today's behavior) |
 | `permitted` | `--anon` | a short **handle** — *"a weaver"* |
 
 `chat anonymity <subject> permit|forbid`, its holder's (the pen at the

@@ -412,11 +412,11 @@ drive and the walk only if it touches what they exercise** (owner, 2026-12-11:
 why?"* — first-hour re-drove three times, for a `Store` fallback, a roster
 station and a pocket-merge fix, none of which the testbed drive goes through) —
 judge it with the impact line ([build § *Merging master*](../build/SKILL.md)),
-the same judgement `/merge` § 1b makes, written in the plan at the moment of the
+the same judgment `/merge` § 1b makes, written in the plan at the moment of the
 merge. Never re-drive by reflex: master moves several times a day while four
 builds land, and a rule of "any source re-drives" backs every build up behind
 every other (owner, 2026-12-05: *"are you even looking at the content that's
-being merged in?"*). Write the judgement on the record line (`judged: …`), so
+being merged in?"*). Write the judgment on the record line (`judged: …`), so
 `/merge` shows why the record stands. The suite record is fingerprinted, so a
 changed fingerprint wants either a run or a waiver line — see § 5's *what
 could the suite catch?* (The which build, 2026-11-24, is the other side: persistence-

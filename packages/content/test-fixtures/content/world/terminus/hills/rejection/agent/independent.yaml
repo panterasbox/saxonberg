@@ -1,5 +1,5 @@
 # ⭐ The man on the fringe — and, like the co-op's hewer, he is not
-# colour.
+# color.
 #
 # **Supply must not be a function of concurrency.** The iron rung is only
 # an economy if iron ore is at the counter on a night when nobody is
@@ -9,7 +9,7 @@
 # ⚠ He is not privileged. Every act in the beat is a forced LITERAL verb:
 # bad ground refuses him, a worked-out face refuses him, and the only
 # reason he gets iron and the co-op's man gets copper is that he is
-# standing eighty-six metres further along the strike.
+# standing eighty-six meters further along the strike.
 #
 # ⭐ He asks SIX where the co-op asks nine, and that is the fringe's whole
 # economics in one number: his ore is richer by formula (goethite is
@@ -34,7 +34,7 @@ data:
   longDescription: >-
     Older than the men at the pithead and burnt browner, working his own
     cut with no hurry in him at all. His hands and his cuffs are the same
-    rust colour as the rock. He looks up when you arrive, decides you are
+    rust color as the rock. He looks up when you arrive, decides you are
     not the recorder, and goes back to it.
   props:
     - /trade/mining/thing/pick

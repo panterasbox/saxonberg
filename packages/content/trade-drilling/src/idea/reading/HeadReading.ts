@@ -78,7 +78,7 @@ export default class HeadReading extends GroundChannel {
     // ⚠ In PASCALS, with the shipped `atmosphere` measure channel doing
     // the rendering. The `Unit` vocabulary is the kernel's and closed,
     // and `'atm'` is not in it — adding a unit so that one pack's
-    // channel could print its favourite scale would be a kernel
+    // channel could print its favorite scale would be a kernel
     // vocabulary edit for a presentation preference. `Pa` is already
     // there, the barometer already renders it as an atmosphere, and the
     // conversion is a constant.

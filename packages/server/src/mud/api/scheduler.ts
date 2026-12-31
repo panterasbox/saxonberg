@@ -225,7 +225,7 @@ export class SchedulerApi {
    *    pair across two homes would be the worse read.
    *
    * ⚠ The confusable part is that `Engagement` carries `onStart`,
-   * `onAbort` and (durative) `onComplete`, so it looks behaviour-bearing.
+   * `onAbort` and (durative) `onComplete`, so it looks behavior-bearing.
    * **Those are hooks the scheduler CALLS; this is the scheduler being
    * TOLD to run the transition.** Different direction, different owner.
    */

@@ -28,7 +28,7 @@
  *
  * ## ⭐⭐ Improvement is capital formation, and it reverts
  *
- * Converting labour into a durable asset is the most tangible instance of
+ * Converting labor into a durable asset is the most tangible instance of
  * capital anyone will meet — and D58's decay is what stops it being a
  * one-way ratchet. Stop cutting the drains and the field goes wet; stop
  * grubbing and the scrub comes back. That gives upkeep something to be
@@ -48,7 +48,7 @@
  * `GroundCharacter.improvementCost`, so stony ground costs stone-picking,
  * wet ground costs ditching and sour ground costs lime — and two plots of
  * different character demand measurably different work to reach the same
- * state. The player pays the difference in **labour** rather than reading
+ * state. The player pays the difference in **labor** rather than reading
  * it off a yield modifier, which is the whole of D55.
  *
  * ## ⭐⭐ Why this is the KERNEL's, and not farming's
@@ -84,12 +84,12 @@ import type { Stuff } from '../stuff/Stuff';
 const SECONDS_PER_GAME_DAY = 86_400;
 
 /**
- * ⭐⭐ **What a piece of ground owes in labour**, job by job, in one
+ * ⭐⭐ **What a piece of ground owes in labor**, job by job, in one
  * currency.
  *
  * Every figure is *units of work*, the same units `bankWork` banks — so
  * two plots of different character demand measurably different work to
- * reach the same state, and the player pays the difference in **labour**
+ * reach the same state, and the player pays the difference in **labor**
  * rather than reading it off a yield modifier.
  *
  * ⚠ It lives here rather than beside the model that computes it, because
@@ -194,9 +194,9 @@ const REVERT_PER_GAME_DAY: Readonly<Record<ImprovementJob, number>> = {
 
 /** The method surface reclamation speaks. */
 export interface Improvable {
-  /** Labour banked against one job, in the same units its cost is in. */
+  /** Labor banked against one job, in the same units its cost is in. */
   workDoneOn(job: ImprovementJob): number;
-  /** Bank labour against a job. Returns the progress fraction after. */
+  /** Bank labor against a job. Returns the progress fraction after. */
   bankWork(job: ImprovementJob, amount: number, cost: ImprovementCost): number;
   /** Progress on one job, `[0, 1]`, reconciled. */
   progressOn(job: ImprovementJob, cost: ImprovementCost): number;
@@ -217,7 +217,7 @@ export interface Improvable {
   /**
    * ⭐ One spreading of lime (controller-liquidity W8, C48): ONE dose of
    * `agent` is consumed — one piece off a stack, never the stack — and
-   * `amount` of labour is banked against the liming. Returns the progress
+   * `amount` of labor is banked against the liming. Returns the progress
    * after.
    */
   spreadLime(agent: Stuff, amount: number, cost: ImprovementCost): Promise<number>;
@@ -326,7 +326,7 @@ export function ImprovableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
       improvementStamp: { persistent: true, clock: 's' },
     };
 
-    /** Labour banked per job. Absent = nothing done. */
+    /** Labor banked per job. Absent = nothing done. */
     public improvementWork: Record<string, number> = {};
 
     /** Game-seconds stamp of the last reversion reconcile; `0` = never. */
@@ -489,7 +489,7 @@ export function ImprovableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
   };
 }
 
-/** The labour one job requires on this ground — the ground's own price. */
+/** The labor one job requires on this ground — the ground's own price. */
 function requiredForImprovement(job: ImprovementJob, cost: ImprovementCost): number {
   switch (job) {
     case 'clearing':

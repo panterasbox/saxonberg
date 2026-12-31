@@ -12,7 +12,7 @@
  *  - `waterStateAt` reports every word of `WATER_PARAMETERS`: the
  *    Holloway soft and acid, the Kestrel hard, the confluence
  *    flow-weighted between the Kestrel and the Delight;
- *  - the limiter is NAMED, in words, at the practised band;
+ *  - the limiter is NAMED, in words, at the practiced band;
  *  - a draw lowers the level and is recovered over the half-life; a read
  *    writes nothing; a `stocks:` node overrides fit;
  *  - the register verifies prefix and kind on every read.
@@ -329,7 +329,7 @@ describe('⭐⭐ the fishery derives — no table for the confluence, none for t
     void trout;
   });
 
-  it('the read is banded by competence: nothing untrained, presence at novice, names at competent, the apex named only when practised', async () => {
+  it('the read is banded by competence: nothing untrained, presence at novice, names at competent, the apex named only when practiced', async () => {
     installRows();
     catalogue();
     species('mullet', MULLET);
@@ -342,9 +342,9 @@ describe('⭐⭐ the fishery derives — no table for the confluence, none for t
     expect(competent).toMatch(/mullet/);
     expect(competent).toMatch(/something large/);
     expect(competent).not.toMatch(/sturgeon/);
-    const practised = reg.readFor(s, 'proficient').join(' ');
-    expect(practised).toMatch(/royal fish/);
-    expect(practised).toMatch(/sturgeon/);
+    const practiced = reg.readFor(s, 'proficient').join(' ');
+    expect(practiced).toMatch(/royal fish/);
+    expect(practiced).toMatch(/sturgeon/);
   });
 
   it('⭐ a draw lowers the level, is written, and recovers over the half-life', async () => {

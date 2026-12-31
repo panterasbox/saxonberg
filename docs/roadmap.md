@@ -58,7 +58,7 @@ that shapes every slate.
 > fluid leg (full closure over the crest, nothing at the rim, so *the
 > place the ground tells you about is not the place to dig*), a bore as
 > a POINT rather than a place, and `separation: cuts | fractions` —
-> *you cannot distil crude and choose not to make the light ends.* See
+> *you cannot distill crude and choose not to make the light ends.* See
 > [drilling.md](./subsystems/drilling.md).
 > ⚠ Its review round moved `hire`/`dismiss` OUT of the trade and into
 > the kernel's employment verbs, where every house in the realm can
@@ -124,7 +124,7 @@ the radial → [affordance-verb-slate](./slates/engine/affordance-verb-slate.md)
 Thirty people in the square: `say` p95 110 ms (2.7 s before), all at once
 1.5 s (5 s), login p95 2.3 s (15 s); an empty world idles at 0.17 of a core
 (0.81; accepted against 0.15). The room's own reading never changes the
-world (a mould sets on the clock whoever looks); a body read no longer
+world (a mold sets on the clock whoever looks); a body read no longer
 integrates the body; a card re-resolves only what changed and a hidden card
 costs nothing. Left — a login or an arrival into a full room →
 [crowded-rooms-slate § The next ceiling](./slates/tech-debt/crowded-rooms-slate.md).
@@ -149,7 +149,7 @@ same bad answer: **a number somebody typed.**
 - **Fire is answerable for what it consumes** — a lantern you light goes
   out, and a hearth you stop feeding stops warming. ✅ **And it can be
   FED** (the fire build, 2026-10): fuel is a bed somebody stokes, so a
-  forge no longer arrives pre-fuelled and unfeedable, and what is in the
+  forge no longer arrives pre-fueled and unfeedable, and what is in the
   bed decides the heat, the light, the smoke and what the smoke tastes
   of. → [fire.md](./subsystems/fire.md)
 - **Cold is a cost, not a death sentence** — the body's cold branch was
@@ -174,9 +174,9 @@ gained **`costume:`** as a third designation and `PopulatesMixin` became
 **`StagedMixin`** to pair with the `Offstage` room off-shift cast already
 wait in; and a browser walk **at solar noon** — the hour the wire drive
 can never reach, because it boots at midnight — found that an opening was
-passing its neighbour's whole flux, so a chain of bright rooms made each
+passing its neighbor's whole flux, so a chain of bright rooms made each
 other `blinding`. Light from another scope is capped at the brightest
-neighbour's illuminance now.
+neighbor's illuminance now.
 
 ## Foundation (shipped)
 
@@ -914,7 +914,7 @@ slate flags them as separate projects):
 - ~~**Mobile cockpit**~~ — **shipped**. The chrome half landed
   2026-08-12 (Build C, client-rebuild Wave 1); the **play surface**
   landed with waves 2.5 + 4: one card per thing you look at, stacking
-  and ageing, one strip of named views, the radial and the prompt
+  and aging, one strip of named views, the radial and the prompt
   strip, all at both form factors. See
   [card-surface.md](./subsystems/card-surface.md) and
   [client-shell.md](./subsystems/client-shell.md).

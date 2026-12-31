@@ -211,7 +211,7 @@ describe("the internal heat load", () => {
   });
 
   it("⭐⭐ heat made OVER a long act is shed while working — only the excess is carried", () => {
-    // A nine-hour moulding day at ~260 W, a quarter of it work: ~6.3 MJ. It
+    // A nine-hour molding day at ~260 W, a quarter of it work: ~6.3 MJ. It
     // used to land at once — over 20 K of core — and kill (drive A, run 23).
     const c = person();
     c.reconcileThermalRegulation();

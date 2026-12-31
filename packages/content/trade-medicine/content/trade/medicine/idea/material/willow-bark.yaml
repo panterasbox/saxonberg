@@ -3,7 +3,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/herbs, strength: 60 }]
   name: willow bark
   keywords: [willow, bark, herb]
-  appearance: strips of grey willow bark
+  appearance: strips of gray willow bark
   density: 650
   # A strip of it bends round a finger and tears along its length, which is how
   # it comes off the tree and why baskets are tied with it.

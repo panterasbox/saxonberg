@@ -1,5 +1,5 @@
 /**
- * Anaesthesia + analgesia reads (clinical-medicine D10): a `sedation`
+ * Anesthesia + analgesia reads (clinical-medicine D10): a `sedation`
  * effect at/above its stage takes a body `unconscious`; an `analgesia`
  * effect reports its relief. Both are READS over active afflictions'
  * signatures — never integrated.
@@ -16,7 +16,7 @@ import {
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const ANAESTHESIA = '/platform/idea/Condition/metabolism/anaesthesia';
+const ANESTHESIA = '/platform/idea/Condition/metabolism/anesthesia';
 const ANALGESIA = '/platform/idea/Condition/metabolism/analgesia';
 
 function installConditionSeed(path: string, signature: unknown[]): void {
@@ -29,16 +29,16 @@ function installConditionSeed(path: string, signature: unknown[]): void {
 describe('sedation / analgesia reads', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
-    installConditionSeed(ANAESTHESIA, [{ kind: 'sedation', atStage: 2 }]);
+    installConditionSeed(ANESTHESIA, [{ kind: 'sedation', atStage: 2 }]);
     installConditionSeed(ANALGESIA, [{ kind: 'analgesia', relief: 0.6 }]);
   });
   afterEach(() => StuffApi.clearAll());
 
-  it('anaesthesia at stage 2 reads unconscious; stage 1 is conscious', () => {
+  it('anesthesia at stage 2 reads unconscious; stage 1 is conscious', () => {
     const c = makeStuff(() => new Creature());
     c.afflict({
       kind: 'affliction',
-      templatePath: ANAESTHESIA,
+      templatePath: ANESTHESIA,
       stage: 1,
       elapsed: 0,
     });

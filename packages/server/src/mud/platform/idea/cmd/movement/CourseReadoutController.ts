@@ -1,6 +1,6 @@
 /**
  * CourseReadoutController — bare `course`: your course and where you are
- * BY RECKONING, labelled as such, with how uncertain that is; on a river,
+ * BY RECKONING, labeled as such, with how uncertain that is; on a river,
  * her course and where she lies on its line (over {@link
  * CourseControllerBase}). It never says where you truly are.
  */
@@ -50,7 +50,7 @@ export default class CourseReadoutController extends CourseControllerBase {
     return this.tell(context, lines.join('\n'));
   }
 
-  /** The zero-arg readout: the course and the RECKONED position, labelled. */
+  /** The zero-arg readout: the course and the RECKONED position, labeled. */
   private async readout(context: CommandContext, craft: Craft, giver: Stuff): Promise<void> {
     const course = craft.getCourse();
     const reckoned = craft.reckonedNow();

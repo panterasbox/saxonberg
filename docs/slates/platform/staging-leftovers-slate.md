@@ -99,10 +99,10 @@ not a deletion.
   **whatever the couple opts into through real substrates** (joint account,
   shared residence, joint title), **each on its own consent terms**. Another
   city may not recognize it; that is story material, not a bug.
-- **The prisons are two institutions.** A city gaol is content for
+- **The prisons are two institutions.** A city jail is content for
   characters: short, with exits designed for fun. If the real system
   sentences a player to a creator's prison island, that is *the Compact
-  contracting with content as a venue*, not the city's gaol
+  contracting with content as a venue*, not the city's jail
   ([prison-slate](../society/prison-slate.md)).
 
 ### 1.6 Still open

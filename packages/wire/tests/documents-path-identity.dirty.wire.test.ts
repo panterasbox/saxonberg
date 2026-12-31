@@ -269,7 +269,7 @@ suite('documents: the path is the identity', () => {
     await s.cmd('put pump in well');
     const pumped = await say(s, 'pump "deep well"');
     // By design the refusal names the depth in words and never the ceiling.
-    expect(pumped).toMatch(/water stands \d+ metres down/);
+    expect(pumped).toMatch(/water stands \d+ meters down/);
     expect(pumped).not.toMatch(/air|atmospher|pressure|vacuum/i);
   });
 

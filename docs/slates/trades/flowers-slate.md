@@ -15,14 +15,14 @@
 > **Status: design surface, unbuilt, no phase gate passed.** Spun out of the
 > farmstead *(retired artifact)* design pass
 > (2026-09-03), which put flowers into the *industrial* economy — clover as
-> nitrogen and forage and bee plant (D43), saffron as the labour-intensive
+> nitrogen and forage and bee plant (D43), saffron as the labor-intensive
 > smallholder crop (D44), pollination as a positive externality (D35), and
 > textiles' three dyestuffs already shipped. Everything **social** about
 > flowers was deliberately left out of that build and lives here.
 >
 > **This slate is not really about flowers.** Flowers are the cleanest
-> exemplar of a category the game has never modelled: **goods whose entire
-> value is what they mean.** Jewellery, heirlooms, trophies, medals and
+> exemplar of a category the game has never modeled: **goods whose entire
+> value is what they mean.** Jewelry, heirlooms, trophies, medals and
 > relics are the same shape. Design it once, on the case where it is most
 > obviously true.
 
@@ -63,7 +63,7 @@ a costly action is credible precisely because it is costly), and the
 **handicap principle** (Zahavi, 1975 — the waste *is* the message).
 
 > ⭐⭐ **The unification, carried over from farmstead D44.** A flower evolved
-> as a costly signal to an insect: colour, scent and nectar are all an
+> as a costly signal to an insect: color, scent and nectar are all an
 > advertisement, and their expense is what makes them believable. Humans then
 > use the identical object as a costly signal **to each other.** The
 > mechanism does not need translating — it is the same mechanism, aimed at a
@@ -135,7 +135,7 @@ Every vocation so far passes the demand test by pointing at an unmet material
 need: somebody wants bread, cloth, ore. A florist passes it **only if the
 culture decided flowers matter.**
 
-That is worth building deliberately rather than apologising for:
+That is worth building deliberately rather than apologizing for:
 
 - It is a real distinction — **derived demand versus constructed demand** —
   and no other trade in the game can teach it.
@@ -151,10 +151,10 @@ That is worth building deliberately rather than apologising for:
 ## Breeding ornamentals — where novelty itself is the value
 
 The third consumer of the shared `Genome` layer, after crops and livestock —
-and the one that selects on **form and colour** rather than yield.
+and the one that selects on **form and color** rather than yield.
 
 The economics invert: for grain, a better variety is worth more because it
-*produces* more. For an ornamental, **a new colour is worth more because
+*produces* more. For an ornamental, **a new color is worth more because
 nobody else has it.** Value from scarcity of the thing itself rather than from
 what it does — which is the positional good again, arriving from the genetics
 side.
@@ -190,9 +190,9 @@ the message, one more time.
 
 A polity that zones for lawns is **choosing amenity over production**, and
 *"you may not keep hens in this district"* is a live argument with two genuine
-sides — the neighbour who wants a quiet street and the household that wanted
+sides — the neighbor who wants a quiet street and the household that wanted
 eggs. Land use is already declared on the parcel record and already gates
-behaviour, so this is a fight the existing substrate can host without inventing
+behavior, so this is a fight the existing substrate can host without inventing
 anything.
 
 That also makes the lawn the **cheapest possible entry point** to this whole
@@ -228,7 +228,7 @@ which is the whole platform doing exactly what it claims to do.
 
 > ⚠ **Get the history right, because the honest version is the better
 > lesson.** The popular story of ruined Dutchmen leaping into canals is
-> largely 19th-century moralising; Anne Goldgar's archival work found the real
+> largely 19th-century moralizing; Anne Goldgar's archival work found the real
 > economic damage was modest and concentrated among a small circle of dealers.
 > *The myth outgrew the record* — and a game whose thesis is about honest
 > measurement should teach the gap between the two rather than reproduce the
@@ -246,7 +246,7 @@ build; a bubble that inflates the money supply is not a lesson, it is a bug.
 - **No shipped meanings table** (above). The engine records the act.
 - **No `+regard` for giving a flower.** A costly signal works because it is
   voluntary and unrewarded by the system; paying you for it converts a gesture
-  into a transaction and kills the thing being modelled.
+  into a transaction and kills the thing being modeled.
 - **No stat effect, no buff, no consumable.** Uselessness is the feature.
 - **Nothing may *require* a flower.** No gated quest, no recipe that needs
   one. The moment a flower is instrumentally necessary it stops being a
@@ -268,7 +268,7 @@ build; a bubble that inflates the money supply is not a lesson, it is a bug.
   [provenance](../../subsystems/provenance.md), or neither?
 - How does the futures leg respect money conservation? **Blocking.**
 - Do ornamentals wait on the genome or take parentage-seeding? *(Lean: seed.)*
-- Does this generalize now — jewellery, heirlooms, trophies — or after flowers
+- Does this generalize now — jewelry, heirlooms, trophies — or after flowers
   prove the shape? *(Lean: after. Two instances is where a pattern is named.)*
 
 ## Scope guardrails

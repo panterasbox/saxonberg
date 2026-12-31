@@ -22,7 +22,7 @@
  * third input beside the material class and `onGrade`, and the surface
  * puddle as a fourth for the one kind that reads it (`mire`).
  *
- * ## Why the TAGS stay open and only the RECOGNISED SET is closed
+ * ## Why the TAGS stay open and only the RECOGNIZED SET is closed
  *
  * `Material.tags` is an open `string[]` (the doc comment at
  * `Material.ts:1113` claiming otherwise is about the corrosion channel's
@@ -44,7 +44,7 @@ export const GROUND_KINDS = [
   'rock',
   /** Stone or gravel laid and dressed by somebody — a street, a forge. */
   'set-paving',
-  /** Mineral, not on grade — a flagged upper storey, a stone deck. */
+  /** Mineral, not on grade — a flagged upper level, a stone deck. */
   'slab',
   /** Bare earth, dry. */
   'earth',
@@ -90,7 +90,7 @@ export type GroundMaterialClass =
   | 'ice';
 
 /**
- * Material tag → the class the fold reads it as. The **recognised set**;
+ * Material tag → the class the fold reads it as. The **recognized set**;
  * `Material.tags` itself stays open, which is what lets a pack invent a
  * material with no kernel list edit.
  */

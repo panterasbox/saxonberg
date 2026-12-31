@@ -12,5 +12,5 @@ data:
   _materialPath: /stuff/idea/material/alloy/bronze
   mass: 80
   fixedInPlace: true
-  litresPerSpell: 30
+  litersPerSpell: 30
   spellSeconds: 20

@@ -60,7 +60,7 @@ describe('`get X from <another body>` — what you perceive anywhere on them', (
     const letter = tool('letter', 0.01, [0.2, 0.1, 0.001]);
     ContainmentApi.move(letter, coat, 'inner pocket');
     expect(letter.getContainer()).toBe(coat);
-    // Senseless — a body that cannot resist (the drive's anaesthesia).
+    // Senseless — a body that cannot resist (the drive's anesthesia).
     vi.spyOn(them as unknown as { searchRefusal(): null }, 'searchRefusal').mockReturnValue(null);
     // The search found it: this searcher perceives it (the find is belief's).
     vi.spyOn(PerceptionApi, 'perceives').mockImplementation((_v, t) => t.stuffId === letter.stuffId || t.stuffId === coat.stuffId);

@@ -216,7 +216,7 @@ actually care?"*
 This is the finding, and it is a better test than the mixin sentence:
 
 > Schell's #97 Expression works by **enumerating expression slots** —
-> Monopoly's twelve playing pieces, colouring dirt onto a character
+> Monopoly's twelve playing pieces, coloring dirt onto a character
 > card, *"a clothes shopping interface in the Sims."* A designer decides
 > how many knobs the player gets.
 >
@@ -278,14 +278,14 @@ charm has no lens in our six. Left as an open question (Part 5).
 
 ⚠ **The GTA exemplar undersells the design and teaches the wrong
 lesson.** The mayor of an RP server is not changing how GTA Online runs.
-GTA's roleplay is **theatre on top of a sim that does not care**; every
+GTA's roleplay is **theater on top of a sim that does not care**; every
 institution in it is staged by players because the game has no opinion
 about whether anyone is mayor. Two corrections follow:
 
 1. Even on its own terms the argument is half told. The GTA RP scene did
    not emerge from the simulation alone — it emerged on **servers with
    admin teams, whitelists, character applications and written rules.**
-   The honest sim made the behaviour *possible*; a polity made it
+   The honest sim made the behavior *possible*; a polity made it
    *durable*. ⭐ That is a better argument for the Compact than any in
    the governance docs, because it makes governance **a prerequisite for
    immersion** rather than a civics feature.
@@ -339,7 +339,7 @@ decision**. Same rule in another voice: *you can't farm a god* —
 > ones you would make in real life?**
 
 That inverts the standard gamification move: normally the game exists to
-*change* behaviour; here the **gap is the signal**, and the game's job is
+*change* behavior; here the **gap is the signal**, and the game's job is
 to make it legible rather than to close it.
 
 ⚠⚠ **It only works if lens 1 holds.** #8's argument is that the mind
@@ -358,7 +358,7 @@ makes you hoard tells you nothing about whether you hoard.
 
 **C4c. ⭐⭐ Incentives are neutral; the dials belong to two parties; the
 two dials do not have the same reach.** The platform should not be
-opinionated about which behaviours are good. The dials are set by
+opinionated about which behaviors are good. The dials are set by
 (1) the player, for what they want to work on, and (2) the legislature,
 for what it wants at scale. Both are moral questions, so only players
 can answer them — individually or in aggregate. This is
@@ -370,20 +370,20 @@ independently, which is evidence the doctrine is right.
 > The polity's dial **stops at the fiction's edge.** Only the subject's
 > own dial is licensed to cross it.
 
-A legislature incentivising behaviour **in the world** is the product
+A legislature incentivizing behavior **in the world** is the product
 working. A sensor reading your real life and interrupting — *"normally
 you'd do this, are you sure?"* — is licensed **only by a goal you set
 for yourself**; the same interruption driven by what a majority wants
-from your behaviour is not governance, it is coercion by people who are
+from your behavior is not governance, it is coercion by people who are
 not you, and no vote makes it otherwise. The interrupt therefore
 inherits the judging-a-person requirements pointed **inward**: the
 criterion must be readable by the person it is about and revocable by
 them, because they are the only one who authored it.
 
 ⚠ **And non-opinionated has a price:** the platform must be able to
-incentivise something its authors disapprove of. If it cannot — if
+incentivize something its authors disapprove of. If it cannot — if
 there is a quiet clamp — the dials are decorative and tier C is
-theatre. Either players can answer the moral question wrong, or they are
+theater. Either players can answer the moral question wrong, or they are
 not answering it.
 
 **C4d. ⭐⭐ Stewardship is lens 4's worked example, and it already
@@ -438,12 +438,12 @@ exercised.** #34's lead-in states lens 1's failure mode better than
 lens 1 does: *"It is easy to fool yourself into thinking your game is
 about one skill, when other skills are actually more important"* — a
 game you thought was about quick decisions turns out to be about
-memorising which enemies appear when. ⭐ **That is the smelt**: the
+memorizing which enemies appear when. ⭐ **That is the smelt**: the
 recipe version would have *claimed* metallurgy and *exercised* recall.
 The doc frames this as a flaw you would spot; Schell frames it as
 self-deception you will not, and supplies the diagnostic. A craft can
 honestly exercise three Disciplines while the dominant skill is
-menu-memorisation.
+menu-memorization.
 
 **C6b. Restate derivability in #48's vocabulary.** *Innate complexity*
 (rules with "unless," "except," "but") vs. *emergent complexity*. Then:
@@ -451,8 +451,8 @@ menu-memorisation.
 > **Innate complexity is what you have to look up. Emergent complexity
 > is what you can derive.**
 
-And his neighbouring pair is the better prize: **"artificial balancing"**
-(adding rules until the behaviour comes out right) vs. **"natural
+And his neighboring pair is the better prize: **"artificial balancing"**
+(adding rules until the behavior comes out right) vs. **"natural
 balancing"** (the effect arises from the interactions). That is *model
 honestly, no fudge anywhere*, except it names the **tempting technique**
 rather than the bad outcome — useful in review, because nobody writes
@@ -490,7 +490,7 @@ only what was actually cut.
 
 **#84 The Lens of the World is about *transmedia* worlds** — multiple
 gateways, franchise coherence, *"How is my world better than the real
-world? …Is my world centred on a single story, or could many stories
+world? …Is my world centered on a single story, or could many stories
 happen here?"* If the entry is about worldbuilding coherence (which is
 what the README's blurb says), its footnote cites a lens that does not
 say what the entry needs. **Read before building anything on it.**
@@ -544,9 +544,9 @@ judged. ⚠ That is odd, because
 [positioning.md](./positioning.md) now rests the whole
 *"why not Unity"* argument on **outputs coexisting** — if coexistence
 is the differentiator, the interaction question ought to be first-class
-and is not. Related: power-level mismatch between neighbouring content
+and is not. Related: power-level mismatch between neighboring content
 (the lightsaber next to a locality whose NPCs have no comparable
-armour), which is [#37](./lenses/37-fairness.md)'s even-contest problem
+armor), which is [#37](./lenses/37-fairness.md)'s even-contest problem
 arriving between *authors* rather than between players.
 
 ⭐ **And the thing that makes both tractable:** a contradiction requires
@@ -593,7 +593,7 @@ Progress*), and its real question is *"What progress is visible, and
 what progress is hidden? Can I find a way to reveal what is hidden?"*
 **We do not refuse it — the mirror is our answer to it.** So
 `measurement.md` does not ban visible progress; it bans **ambient**
-progress. Push vs. pull. That distinction is the whole levelling
+progress. Push vs. pull. That distinction is the whole leveling
 conversation in one line.
 
 ⚠ And #92's warning applies to us, not just to Schell: *do not get used
@@ -677,7 +677,7 @@ frames may carry each other rather than fight.
 7. **R2** — read `the-world.md` against #84 before anything else is
    built on it.
 8. **R3** — new entries, in the order the builds summon them. #25 and
-   #46 are the two the levelling conversation will want first.
+   #46 are the two the leveling conversation will want first.
 
 Part 5 is **not** work; it is a list of things to decide in conversation
 before they get decided by default.

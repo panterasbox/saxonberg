@@ -10,7 +10,7 @@
  * Steps (requirements § The drive): 1 the idle world · 2 thirty arrive ·
  * 3 one speaks · 4 in turn, then at once · 5 no freeze (the worker-thread
  * `/healthz` sampler across 2–4 and 6–9) · 6 a card you can see · 7 a card
- * you cannot see · 8 a mould in the crowd · 9 thirty leave · 10 a restart ·
+ * you cannot see · 8 a mold in the crowd · 9 thirty leave · 10 a restart ·
  * 11 one hundred, reported.
  */
 import { describe as suite, it, expect } from 'vitest';
@@ -65,11 +65,11 @@ const say = (line: string): void => {
   QUIET ? 'the crowded-rooms timing drive (quiet box)' : 'the crowded-rooms timing drive — SKIPPED: set WIRE_QUIET=1 on a quiet box (docs/testing.md)',
   () => {
     let thirty: CrowdRecord | null = null;
-    /** The mould's looks by one player alone in the plaza: "empty-room time". */
+    /** The mold's looks by one player alone in the plaza: "empty-room time". */
     let emptyLookP95 = 0;
 
     /** Ten looks at and ten into a hoop dropped by `s`, each timed. */
-    async function mouldLooks(s: Session): Promise<number[]> {
+    async function moldLooks(s: Session): Promise<number[]> {
       await hand(s, '/trade/dairying/thing/hoop');
       await s.cmd('drop hoop');
       const looks: number[] = [];
@@ -109,13 +109,13 @@ const say = (line: string): void => {
       // player alone in the plaza ("empty-room time", the requirement's own
       // words). Taken here, before anyone else logs in.
       const alone = await Session.open(uniqueHandle('timing-alone'), { startLocation: CROWD_PLACE });
-      emptyLookP95 = p95(await mouldLooks(alone));
+      emptyLookP95 = p95(await moldLooks(alone));
       await alone.cmd('get hoop');
       alone.close();
       say(`8 (baseline): look at / into the hoop alone p95 ${Math.round(emptyLookP95)} ms`);
     }, 800_000);
 
-    it('2–9 — thirty arrive, speak, watch a card, look at a mould, leave', async () => {
+    it('2–9 — thirty arrive, speak, watch a card, look at a mold, leave', async () => {
       thirty = await runCrowd('timing-30', {
         size: 30,
         during: async (crowd) => {
@@ -169,11 +169,11 @@ const say = (line: string): void => {
           await watcher.cmd(`client-card restore ${hereKey}`);
           walker.close();
 
-          // ── 8: a mould in the crowd — look at it and into it, timed. ──
-          const looks = await mouldLooks(crowd[1]!);
+          // ── 8: a mold in the crowd — look at it and into it, timed. ──
+          const looks = await moldLooks(crowd[1]!);
           say(`8: look at / into the hoop in the crowd p95 ${Math.round(p95(looks))} ms (alone: ${Math.round(emptyLookP95)} ms)`);
           // "In empty-room time": within half again of the same looks alone.
-          expect.soft(p95(looks), '8: a mould looked at in empty-room time').toBeLessThanOrEqual(Math.max(1, emptyLookP95) * 1.5);
+          expect.soft(p95(looks), '8: a mold looked at in empty-room time').toBeLessThanOrEqual(Math.max(1, emptyLookP95) * 1.5);
 
           // ── the five logins into the FULL square. ──
           const into: number[] = [];

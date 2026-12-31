@@ -5,7 +5,7 @@
  * A fixed charged shell that refills to capacity unless somebody cut it
  * or closed it. ⭐ That is the honest minimum: *the mains is abundant by
  * construction*, and where the city's line mana comes from is explicitly
- * off-stage. Modelling a generation economy here would be inventing a
+ * off-stage. Modeling a generation economy here would be inventing a
  * subsystem to answer a question nobody in the fiction is asking.
  *
  * Two authored booleans, and they are the two of the six supply words a

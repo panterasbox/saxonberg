@@ -250,7 +250,7 @@ The direction maps onto how air travel actually splits:
 - **A mass-based cost doesn't depend on which world you're on**, so interdimensional travel can use
   the same working: a point for unifying on one fabric. Unifying is the lean, not a requirement.
 - **The money and mana arrangement stays as shipped** (the fare to the carrier; mana from the
-  terminal's own supply or the traveller's, by the traveller's choice). It is complicated, and open
+  terminal's own supply or the traveler's, by the traveler's choice). It is complicated, and open
   to revisiting.
 
 ### The network is reliable; precision is for casting
@@ -351,7 +351,7 @@ and plan for it."*
 > ticket** (owner, 12-10: *"we wanted tickets for this"*): arriving **on a ticket** records the stop; a pass ride cannot
 > reach a stop the pass does not have, so arriving by the network otherwise records nothing new. See
 > `docs/subsystems/fasttravel.md` § *The board, the quote and the ticket*. **Still open:** `route` showing a TPA hop's
-> needs (`FastTravel.quoteRide` is the read to call); a read-ahead for a channeled ride (whether the traveller can fuel
+> needs (`FastTravel.quoteRide` is the read to call); a read-ahead for a channeled ride (whether the traveler can fuel
 > it is decided only by trying); the fare reform's three parts and the supply owner's mana (§ *Whose mana* — the board
 > shows today's four); `procure card` folding under `tpa` at the ticket window (then `TicketClerk` affords nothing and
 > goes).

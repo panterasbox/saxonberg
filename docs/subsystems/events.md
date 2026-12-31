@@ -365,7 +365,7 @@ no separate "custom event index" — registration is uniform.
 
 `EventRegistry.defaultPropAccess` is overridden to deny everything,
 which closes the auto-init bypass: PropertiedMixin's `setProp`
-auto-initialises unknown props by calling `initProp(prop)` with no
+auto-initializes unknown props by calling `initProp(prop)` with no
 options, which falls back to `defaultPropAccess`. With deny-all
 defaults, that path produces an inaccessible prop — only the
 EventApi-mediated path (which calls `initProp` with a real
@@ -622,7 +622,7 @@ composed mixin layers are part of the shadow's *type contract* but
 NOT its *intercept set*. A shadow that composes `Containable` to
 satisfy the type interface but only declares its own `onMoved`
 intercepts only `onMoved`; the inherited `setContainer` from
-ContainableMixin doesn't enrol.
+ContainableMixin doesn't enroll.
 
 This was a behavior change from an earlier rule that walked the
 prototype chain for mixin marker layers and added every method on

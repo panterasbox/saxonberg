@@ -37,7 +37,7 @@ import type { EngagementStartedNote } from "@saxonberg/types";
 /**
  * What `eat` did — or why not. ⭐ The act is the EATER's (review: a
  * controller does input and output, and an alternate `eat` controller — or
- * a brain feeding an animal — must get the same behaviour); the verb only
+ * a brain feeding an animal — must get the same behavior); the verb only
  * words this.
  */
 export type EatOutcome =
@@ -113,7 +113,7 @@ export interface Eating {
 }
 
 /** What they asked for, and the room it takes: a measure of it, or what `portionsKg` weighs, and never more than there is. */
-function kilosAsked(much: Exclude<HelpingAsked, { kind: 'several' }>, portionsKg: number, heldKg: number, material: Material): { kg: number; litres: number } {
+function kilosAsked(much: Exclude<HelpingAsked, { kind: 'several' }>, portionsKg: number, heldKg: number, material: Material): { kg: number; liters: number } {
   const density = material.getDensity().rawValue() || 1000;
   const weighs = much.kind === 'portions'
     ? portionsKg
@@ -121,7 +121,7 @@ function kilosAsked(much: Exclude<HelpingAsked, { kind: 'several' }>, portionsKg
       ? much.measure.to('kg').rawValue()
       : (much.measure.to('L').rawValue() * density) / 1000;
   const kg = Math.min(weighs, heldKg);
-  return { kg, litres: (kg / density) * 1000 };
+  return { kg, liters: (kg / density) * 1000 };
 }
 
 export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -194,7 +194,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       return new Helping(
         {
           ...named.facts,
-          litres: sum((f) => f.litres),
+          liters: sum((f) => f.liters),
           kg: sum((f) => f.kg),
           hostKg: sum((f) => f.hostKg),
           named: said,
@@ -237,7 +237,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       return new Helping({
         food,
         fromDish: false,
-        litres: bite.litres,
+        liters: bite.liters,
         kg: bite.kg,
         hostKg: bite.kg,
         named: said,
@@ -262,9 +262,9 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
         ? CraftingApi.recipes().getRecipe(payload.recipeId)?.getPortionKg() ?? 0
         : 0;
       const density = material.getDensity().rawValue() || 1000;
-      const sitting = statedKg > 0 ? (statedKg / density) * 1000 : METABOLIC_DEFAULTS.EAT_PORTION_LITRES;
+      const sitting = statedKg > 0 ? (statedKg / density) * 1000 : METABOLIC_DEFAULTS.EAT_PORTION_LITERS;
       const there = slot.getAmount().rawValue();
-      const litres =
+      const liters =
         much?.kind === 'measure'
           ? (kilosAsked(much, 0, (there * density) / 1000, material).kg / density) * 1000
           : Math.min(sitting, there);
@@ -273,8 +273,8 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       return new Helping({
         food: dish,
         fromDish: true,
-        litres,
-        kg: (litres * density) / 1000,
+        liters,
+        kg: (liters * density) / 1000,
         hostKg: slot.getMassKg(),
         named: GrammarApi.phrase(`${vessel} of ${noun}`).indefinite(),
         noun,
@@ -282,7 +282,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
         foodName: dish.getPresentation(),
         gone: `The ${vessel} is empty.`,
         ofWhole: false,
-        all: litres >= there,
+        all: liters >= there,
         maker: payload?.maker ?? '',
         dish: this.dishIn(dish),
       });
@@ -329,8 +329,8 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
     ): Promise<EatOutcome> {
       const self = this as unknown as Stuff & Metabolic;
       const share = atOnce ? 1 : 1 / helping.bites();
-      const { eaten, food, foodName, fromDish, litres, named, noun } = helping.facts;
-      if (self.roomFor('solid') < litres * share - 1e-9) return { ok: false, reason: 'too-full', facts: { food: `the ${noun}` } };
+      const { eaten, food, foodName, fromDish, liters, named, noun } = helping.facts;
+      if (self.roomFor('solid') < liters * share - 1e-9) return { ok: false, reason: 'too-full', facts: { food: `the ${noun}` } };
       // The one read of it, whole: how it tastes, and what it teaches.
       const palate = MixinApi.isPalate(self) ? self : null;
       const savor = palate?.takeMouthful(food) ?? null;

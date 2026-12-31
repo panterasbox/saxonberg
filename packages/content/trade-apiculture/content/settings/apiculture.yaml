@@ -19,7 +19,7 @@ settings:
   # What an untimed exit costs the walk.
   - key: apiculture.defaultEdgeMinutes
     value: "5"
-  # Clover-equivalent square metres one flowering plant is worth.
+  # Clover-equivalent square meters one flowering plant is worth.
   - key: apiculture.bloomM2PerPlant
     value: "6"
   # What one hive wants to itself. Two hives on 600 m² of bloom each get
@@ -33,7 +33,7 @@ settings:
   # ---- the winter ----
   # How much of the box's heat loss the cluster actually pays for. Below 1
   # because the bees heat themselves, not the woodwork; the entrance's own
-  # leak is folded in here rather than modelled as an opening.
+  # leak is folded in here rather than modeled as an opening.
   - key: apiculture.coupling
     value: "0.35"
   # Joules per kilogram of honey — roughly 3 kcal/g, which is right.

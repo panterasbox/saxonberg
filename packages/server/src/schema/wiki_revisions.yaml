@@ -11,7 +11,7 @@ purpose: |
   document cap, and a page READ would otherwise pay for a history nobody
   asked for.
 
-  `{pageId, rev}` is the materialisation of the compare-and-swap token the
+  `{pageId, rev}` is the materialization of the compare-and-swap token the
   edit path uses.
 invariants:
   - >-
@@ -27,7 +27,7 @@ indexes:
   - keys: { pageId: 1, rev: -1 }
     unique: true
     why: |
-      The compare-and-swap token, materialised. Unique because two rows at
+      The compare-and-swap token, materialized. Unique because two rows at
       one rev is a lost edit that history nevertheless records — the worst
       kind of data loss, the sort that leaves a receipt.
   - keys: { author: 1 }

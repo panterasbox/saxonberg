@@ -99,11 +99,11 @@ tragedy** — you can decide to strip a patch, and that is a legitimate decision
 with a cost you bear.
 
 **Game breaks that, and the break is the whole reason this is a separate
-slate.** Because the animals move, *your neighbour's hunting depletes your
+slate.** Because the animals move, *your neighbor's hunting depletes your
 deer*. You cannot fence it, you cannot husband it privately, and restraint by
 one party is a gift to everyone else. That is the tragedy of the commons
 proper — the version foraging deliberately avoids — and it is why real game
-regimes are always **collective**: close seasons, bag limits, licences,
+regimes are always **collective**: close seasons, bag limits, licenses,
 gamekeepers, or a lord who owns the deer outright.
 
 So the two slates are complements, not duplicates: **forage teaches that
@@ -231,7 +231,7 @@ use them in different measure."*
   (a preserve, a royal forest, wardens and poachers) · a collector, noble or museum (the trophy, the
   specimen) · a temple or order (destroy the abomination — or pay you *not* to kill the sacred beast) ·
   a grieving family (revenge, from savings) · a farmers' mutual fund (the seed of insurance) · a
-  caravan or haulier (protection through a range; passes are trade routes) · a rival (a private bounty,
+  caravan or hauler (protection through a range; passes are trade routes) · a rival (a private bounty,
   a race for one purse).
 - **In parts:** refiners and enchanters · the black market (a protected beast poached) · live capture
   (menagerie, arena, a mount, a kept beast) · farming a captured bound beast for its charge (an ethics

@@ -70,6 +70,7 @@
     "lint:dossiers": "tsx scripts/check-dossiers.ts",
     "lint:drive-scripts": "tsx scripts/check-drive-scripts.ts",
     "lint:deploy-needs": "tsx scripts/check-deploy-needs.ts",
+    "lint:american-spelling": "tsx scripts/check-american-spelling.ts",
     "lint:wire-content": "tsx scripts/check-wire-content.ts",
     "lint:family": "tsx scripts/lint-family.ts",
     "lint:biome": "tsx scripts/check-biome.ts",

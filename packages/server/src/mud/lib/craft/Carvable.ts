@@ -6,7 +6,7 @@
  * `carve` is one act — cutting away to a form with an edge: a haft out of
  * a billet, a foot turned on a leather-hard pot, a pattern out of a blank.
  * The verb is dumb; the TARGET plans. A green pot plans its own trim
- * (`GreenwareMixin`), a mould its riser (`MouldMixin`), a board or a blank
+ * (`GreenwareMixin`), a mold its riser (`MoldMixin`), a board or a blank
  * a founder's pattern (carpentry's `PatternStockMixin`); a piece of wood
  * carved by a recipe word is the platform's generic recipe path (a carving
  * recipe: one item, an edge).
@@ -67,7 +67,7 @@ export type CarveRefusal =
   | ActRefusal<'fired', { act: 'trim' | 'stamp' }>
   | ActRefusal<'too-soft', { act: 'trim' | 'stamp' }>
   | ActRefusal<'too-dry', { act: 'trim' | 'stamp' }>
-  // a mould's riser
+  // a mold's riser
   | ActRefusal<'no-cavity'>
   | ActRefusal<'has-riser'>
   // a founder's pattern

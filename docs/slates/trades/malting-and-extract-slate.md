@@ -38,7 +38,7 @@ gap between those two answers is this slate.
 ## ⭐⭐ The finding: we built the drunk half
 
 Every product of the chain as it stands converts starch → sugar →
-**alcohol**: wash, new-make, whiskey, blended whisky, ale, lager, and the
+**alcohol**: wash, new-make, whiskey, blended whiskey, ale, lager, and the
 wine / vermouth / gin next door.
 
 ⭐⭐⭐ **That is a values gap, not a content gap.** A world in which the
@@ -77,7 +77,7 @@ two trades.** And then:
 | customer | can it self-serve? |
 |---|---|
 | **Crowsfoot (distillery)** | ⛔ **completely** — floor + kiln + quern + the seat, all shipped by the whiskey build |
-| **the brewery** | ⛔ **not at all** — mash tun, standpipe, board, two vats, barm. No floor, no kiln, **no mill**; its seat fulfils `fermenting` only |
+| **the brewery** | ⛔ **not at all** — mash tun, standpipe, board, two vats, barm. No floor, no kiln, **no mill**; its seat fulfills `fermenting` only |
 
 So **the brewery is a captive customer with no supplier**, served entirely
 by `/trade/distribution/thing/malt-sack` on a par sweep. ⭐ That row's own
@@ -99,7 +99,7 @@ own gate; recorded here, not proposed.
 
 `amylase` appears in exactly two prose comments
 (`MaturationProfile.ts`, `malting.yaml`) and nowhere in any mechanism.
-⚠ And the whiskey build **modelled the consequence and skipped the
+⚠ And the whiskey build **modeled the consequence and skipped the
 cause**: `grain-wash-mash` takes *"a little malt grist for the enzymes"*
 as an authored slot with nothing behind it.
 
@@ -170,12 +170,12 @@ alcohol-only chain is the bigger betrayal: a malthouse that cannot make a
 malted milk is not a malthouse.
 
 **3b participation.** ⛔ **Weakest.** There is no seat anywhere but the
-distillery's hand, which fulfils three trades — *every NPC doing two jobs
+distillery's hand, which fulfills three trades — *every NPC doing two jobs
 is a vacancy we deleted.* The maltster is named in `vocations.md` and
 nothing stands there.
 
 **4 values.** ⭐⭐ The lens that found the real gap. Two decisions with no
-derivable right answer: what counts as "amber" (colour has a real unit,
+derivable right answer: what counts as "amber" (color has a real unit,
 °L/EBC, so this is the familiar *number vs band* question — the no-gauge
 rules say the player reads bands); and ⭐⭐⭐ **whether the grain economy
 has a non-alcoholic branch at all**, which is a question about who the
@@ -195,7 +195,7 @@ trade.
 **7 governance.** ⭐ Does not bite structurally, but there is a real hook:
 **malt was excised at the maltings**, historically, because the kiln is
 the countable chokepoint — you can hide barley, you cannot hide a kiln.
-A locality-revenue mechanism with a reason attached rather than a flavour
+A locality-revenue mechanism with a reason attached rather than a flavor
 tax. Recorded, not scoped.
 
 ---

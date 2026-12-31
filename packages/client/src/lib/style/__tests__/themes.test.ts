@@ -6,7 +6,7 @@
  * `ink` and `marble` are exempt from the strict audit — the posture is
  * unchanged from the retired `default` theme (the two civic grounds are
  * the ordinary reading themes and not every distinction needs a
- * non-colour cue), only the subject was renamed. The high-contrast
+ * non-color cue), only the subject was renamed. The high-contrast
  * theme MUST pass, because it is the theme that exists to be the test.
  */
 
@@ -116,7 +116,7 @@ describe('Ink and Marble — basic shape', () => {
         // baked into the renderer. The theme tables are present for
         // future divergence but stay empty so per-word markers don't get
         // erased by frame-level claims. Neither font-by-register nor the
-        // colour ground adds topic/element entries — both are SIBLING
+        // color ground adds topic/element entries — both are SIBLING
         // fields — so this invariant is unaffected by either.
         expect(theme.element).toEqual({});
         expect(theme.topic).toEqual({});

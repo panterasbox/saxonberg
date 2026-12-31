@@ -23,7 +23,7 @@ data:
   ph: 6.4
   # One serving: 35 g dry, the label's figure.
   servingKg: 0.035
-  nutrients: [carb, protein, fibre]
+  nutrients: [carb, protein, fiber]
   smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 6 }]
   # What heat does to it: see the soft-tissue kind.
   # ⭐ A pulse is slow: at the boil an eighth of the pace of a carrot, so ten

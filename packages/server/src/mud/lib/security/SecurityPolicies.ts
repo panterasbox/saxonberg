@@ -214,7 +214,7 @@ function FromTemplate(glob: string): SecurityPolicy {
  * module-private free function called from a permitted method IS
  * admitted, because it is running as that method — which is how a logic
  * singleton's `fooImpl` qualifies. By the same rule an NPC brain's
- * `act()` is attributed to the behaviour tick that called it and can
+ * `act()` is attributed to the behavior tick that called it and can
  * never qualify, and a timer callback sits on a synthetic root frame and
  * never qualifies either. If you need a frame, re-enter through your own
  * Api static: the static's frame names the Api class, and the logic

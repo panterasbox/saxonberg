@@ -36,7 +36,7 @@ stored, broken down, and sold when the price is unknown.
 | # | Criterion | Why it bites |
 |---|---|---|
 | 1 | **Unmet demand** | somebody needs it and **cannot self-serve** |
-| 2 | ⭐⭐ **A gated capability** | competence, an instrument, a licence, or access. **If anyone can do it, it is a chore, not a job.** |
+| 2 | ⭐⭐ **A gated capability** | competence, an instrument, a license, or access. **If anyone can do it, it is a chore, not a job.** |
 | 3 | **A repeatable loop** | not a one-off errand |
 | 4 | ⭐ **Income that is PAID, not MINTED** | a vocation funded by the central bank is a **subsidy**. Real work is paid by another player or by an NPC business with an actual budget. |
 | 5 | **A failure mode** | you can do it *badly*, or it is not a skill |
@@ -110,7 +110,7 @@ what you have already thought about.
 Start from **"what does a player need that no vocation provides?"**
 This is what surfaced the **appraiser**.
 
-⭐ **Demand is now MODELLED, for one good.** The grain chain's `eats`
+⭐ **Demand is now MODELED, for one good.** The grain chain's `eats`
 brain (`lib/behavior/eats.ts`) is the first NPC customer: two named
 people buy bread every morning and their purse chooses the loaf — a
 demand curve you can watch. What it leaves for this register: **the
@@ -165,8 +165,8 @@ Per entry: **what gates it**, **who pays**, **which subsystem it rides**.
 | **salvager** | designed | **assay** + yard | materials buyers |
 | **smelter** | **shipped** ([mining](./subsystems/mining.md)) | premises (industrial zoning) + charcoal | ingot buyers — ⭐ *buys its ore out of REVENUE, which is what removed the deferred CB-lending dependency* |
 | **miller** | **shipped** ([crafting](./subsystems/crafting.md) · `trade-milling`) | premises + a FALL of water | trade — ⭐⭐ *the capital ladder that buys back your TIME rather than a rate: a quern holds your `hands` for the whole grind and a water mill holds nothing of yours. Paid in KIND (the multure), which is how a mill pays for premises with no coin changing hands* |
-| **baker** | **shipped** ([crafting](./subsystems/crafting.md) · `trade-baking`) | premises + an oven + a leaven | ⭐ *the first shopfront to come off the general store — and the first trade with a modelled CUSTOMER: the `eats` brain buys bread every morning and its purse chooses which loaf* |
-| tanner | **shipped** ([butchery](./subsystems/butchery.md) · `trade-tanning`) | premises (industrial zoning) + `leatherwork` | trade — ⭐⭐ *one verb, and it is a JUDGEMENT rather than a transform: the decision is when to pull the hide out, too early and it is thin, too late and the bark has eaten the grain. The pit tells you in words, never a number* |
+| **baker** | **shipped** ([crafting](./subsystems/crafting.md) · `trade-baking`) | premises + an oven + a leaven | ⭐ *the first shopfront to come off the general store — and the first trade with a modeled CUSTOMER: the `eats` brain buys bread every morning and its purse chooses which loaf* |
+| tanner | **shipped** ([butchery](./subsystems/butchery.md) · `trade-tanning`) | premises (industrial zoning) + `leatherwork` | trade — ⭐⭐ *one verb, and it is a JUDGMENT rather than a transform: the decision is when to pull the hide out, too early and it is thin, too late and the bark has eaten the grain. The pit tells you in words, never a number* |
 
 ### Tertiary — move, store, sell
 
@@ -177,7 +177,7 @@ Per entry: **what gates it**, **who pays**, **which subsystem it rides**.
 | warehouseman | designed | premises + **bailee duty** | depositors |
 | **forwarder** | designed | *no premises* — pure broker | shippers |
 | shopkeeper | **shipped** | premises + stock | customers |
-| pawnbroker | designed | capital + licence | borrowers |
+| pawnbroker | designed | capital + license | borrowers |
 | auctioneer | designed ([auction](./slates/society/auction-slate.md)) | venue + **reputation** | commission |
 | **broker / trader** | **GAP** | information | spread |
 | **loan officer / credit assessor** | designed ([insurance § banking](./slates/society/insurance-slate.md)) | **judgment** | the bank |
@@ -199,15 +199,15 @@ Per entry: **what gates it**, **who pays**, **which subsystem it rides**.
 | medic | **next build** (mortality) | Discipline | patients |
 | journalist | designed ([press](./slates/society/journalism-slate.md)) | credibility | readers / patrons |
 | **appraiser** | **GAP** | **certified instrument** | fee per assay |
-| navigator / cartographer | designed | maps + competence | travellers |
+| navigator / cartographer | designed | maps + competence | travelers |
 | guard / escort | designed | combat | caravans |
 | advocate | designed ([cooperative](./slates/society/cooperative-slate.md)) | competence | clients / the state |
 | **teacher** | **GAP — see below** | competence in the subject | students / institution |
 | **veterinarian** | **designed** ([insurance § the vet](./slates/society/insurance-slate.md)) | Discipline + **observation without self-report** | stock owners / companions — ⭐ *the only vocation that can shut the freight network* |
 | **meat inspector** | designed | certified competence | the locality — *condemnation is a `directive`* |
 | **farrier** | **shipped** (wearables, 2026-12 — the testbed's: `forge horseshoe`, `fit horseshoe to <body>`, `order shoeing for <body>`, [footing](./subsystems/footing.md) § *Hooves*) | ⚠ **a crafting branch, not medicine** | horse owners, and anybody who stands on hooves; no shipped working horse needs it yet |
-| **innkeeper** | **designed** — *condition met 2026-07-31* ([npc-behavior § schedules](./slates/engine/npc-behavior-slate.md)) | capital + reputation (**not craft**) | travellers |
-| **ostler** (master, posting stable) | **designed** ([insurance § the ostler](./slates/society/insurance-slate.md)) | **husbandry** + fleet judgment | travellers — ⭐ *road capacity is stable capacity* |
+| **innkeeper** | **designed** — *condition met 2026-07-31* ([npc-behavior § schedules](./slates/engine/npc-behavior-slate.md)) | capital + reputation (**not craft**) | travelers |
+| **ostler** (master, posting stable) | **designed** ([insurance § the ostler](./slates/society/insurance-slate.md)) | **husbandry** + fleet judgment | travelers — ⭐ *road capacity is stable capacity* |
 | *stable-hand* | — | *wage* | ⚠ **texture, not a vocation** — the bottom rung of the ostler's ladder |
 | ~~notary~~ | ⭐ **REJECTED 2026-07-31** | — | **the substrate already attests** — the register's first honest NO ([insurance § the notary](./slates/society/insurance-slate.md)) |
 | **scrivener** | designed | **drafting judgment** | parties to an instrument — *a badly drafted clause executes exactly as written* |
@@ -230,7 +230,7 @@ column of this register is paid differently:
 |---|---|---|
 | **trade** | customers, per transaction | shopkeeper, appraiser |
 | **wage** | an employer with a budget | roadmender, gatekeeper |
-| **treasury** | the polity, from tax and appropriation | constable, inspector, gaoler |
+| **treasury** | the polity, from tax and appropriation | constable, inspector, jailer |
 | **duty (unpaid)** | nobody — it is an *obligation*, not a job | **jury service** |
 
 The fourth exists so the register stays honest: **a duty is not a
@@ -239,14 +239,14 @@ never be listed as work.
 
 ### ⭐⭐⭐ And the treasury column is BLOCKED on one unbuilt system
 
-Every public servant below — constable, inspector, gaoler, firefighter,
+Every public servant below — constable, inspector, jailer, firefighter,
 clerk, public teacher — is paid **from the treasury**, which requires
 **tax → budget → appropriate → disburse** (Art. VIII §4).
 
 > **The fiscal cycle is not one of four government gaps. It is the gap
 > that unlocks an entire class of work.**
 
-Until it exists, public service can only be modelled as **offices held**
+Until it exists, public service can only be modeled as **offices held**
 (appointed by the Prime Minister, unpaid) rather than **posts worked**.
 
 ### ⭐ Office vs. post — the distinction the substrate already makes
@@ -269,11 +269,11 @@ right per row is most of the civic design.
 | constable | designed ([policing](./slates/society/policing-slate.md)) | post | training + warrant | *most police work is order and service, not crime* |
 | **detective / investigator** | designed ([deduction](./slates/world/deduction-slate.md)) | post | competence | *"check the yard's book"* is its shipped-substrate act |
 | commissioner | designed | **office** | appointment | the charter → policy hook |
-| **gaoler / warden** | designed ([prison](./slates/society/prison-slate.md)) | post | licence | the custody book |
+| **jailer / warden** | designed ([prison](./slates/society/prison-slate.md)) | post | license | the custody book |
 | **bailiff** | **GAP** | post | warrant | court enforcement, distinct from policing |
 | judge / juror | designed ([cooperative](./slates/society/cooperative-slate.md)) | **duty** | sortition + tenure | ⚠ **a duty, not a vocation** |
 | advocate / public defender | designed | post or trade | competence | client-paid *or* treasury-paid |
-| **court clerk / registrar of the Roll** | **GAP** | post | licence | somebody maintains the Roll and the docket |
+| **court clerk / registrar of the Roll** | **GAP** | post | license | somebody maintains the Roll and the docket |
 | inspector (roads, scrap, weights) | designed | post | certified instrument | **the `directive` instrument forces this role into existence** |
 | **weighmaster** | **GAP** | post | certified instrument | named in the depot design |
 | **customs officer** | **GAP** | post | warrant | the Gate; tariffs; ⭐ **and the vocation of the concealment substrate — the one who finds what is hidden** |
@@ -284,7 +284,7 @@ right per row is most of the civic design.
 | **surveyor (insurance)** | designed | certified instrument | ⭐ **the insurer is a private regulator** — prevention becomes a discount |
 | **sanitarian / public health** | **GAP** | post | competence | quarantine, contagion; the disease thread |
 | **coroner** | **GAP** | office | competence | ⭐ `causeOfDeath` is a **stamped field** — somebody should *determine* it. Feeds the accountability ledger. |
-| **registrar (births, deaths, names)** | **GAP** | post | licence | ⭐ the **chronicle**'s vocation |
+| **registrar (births, deaths, names)** | **GAP** | post | license | ⭐ the **chronicle**'s vocation |
 | **archivist / librarian** | **GAP** | post | competence | the integrity branch's human face; the Museum |
 | **assessor / tax collector** | **GAP** | post | warrant | blocked with the fiscal cycle |
 | **postmaster** | designed ([delivery](./slates/trades/delivery-slate.md)) | post | the provider | the post office you can walk into |
@@ -338,17 +338,17 @@ exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade
 | **carpenter · joiner** | **shipped** ([assembly](./subsystems/assembly.md) · `trade-carpentry`) | **`carpentry`** Discipline + tools | ⭐⭐ *a haft on a pick-head is the same assembly shape as a chair* — and since the repair build (2026-10-17) a split haft is a carpenter's mend: an expert smith with no carpentry brings a worn haft back only to serviceable |
 | ⭐ **tinker** | **shipped** (repair, 2026-10-17 — `terminus` wharfside) | a seat on a ROUND (roster slots with stations) | anyone on his road — ⭐ *the mender who comes to you*: iron well where there is a fire, wood and leather only well enough, and he says which before he takes your coin |
 | ⭐ **cobbler** | **shipped** (repair, 2026-10-17 — the testbed's, `/world/testbed/cobbler`) | **`leatherwork`** novice — a piece-rate seat a player can hold | wearers, per mend — ⭐ *the seat pays by the pair, so the wage lands the moment a mend is paid for*; the same seat makes boots and shoes to one person's foot (the cordwainer; wearables, 2026-12, `commission` in [retail](./subsystems/retail.md)) |
-| **stevedore / docker** | **GAP** | employment | ⭐ **Wharfside already has a dockers' hall**; the labour half of the depot |
+| **stevedore / docker** | **GAP** | employment | ⭐ **Wharfside already has a dockers' hall**; the labor half of the depot |
 | **icehouse keeper / ice cutter** | **GAP** | premises + thermal read | ⭐⭐ **THIS IS THERMAL'S MISSING VOCATION** — and it is what makes the refrigeration arc possible before machines |
 | tanner | **shipped** — see § Secondary | premises (industrial zoning) | the classic nuisance trade, and ⭐ the LULU zone is what expresses its unity with the chandler rather than a shared package |
 | **charcoal burner / collier** | **shipped** ([mining](./subsystems/mining.md)) | skill | ⭐⭐ *a judgment craft with a real downside — too much air and the charge goes to ash, too little and you draw half-burnt brands, and you can lose a whole burn.* Fuel for everything above, and the mine's timber comes off the same stand — *which is the FORESTER's since the forestry build; the collier is its customer* |
-| **gunsmith · powder maker** | designed ([ranged](./slates/engine/ranged-slate.md)) | licence | credential-gated |
+| **gunsmith · powder maker** | designed ([ranged](./slates/engine/ranged-slate.md)) | license | credential-gated |
 | **shipwright · ship-breaker** | **GAP** | premises | the breaker is a LULU |
 | **quarrier** | **GAP** | land + tools | mining's sibling |
 | **almanac-maker / weather-reader** | **designed** ([insurance § the almanac-maker](./slates/society/insurance-slate.md)) | ⭐ **a TIME SERIES** (years of records — not skill or capital) | farmers — *a tighter planting window*; ⭐⭐ **owns DATA where the ratings agency owns a METHOD** |
 | **herald / identifier** | **GAP** | competence | ⭐ **belief's missing vocation** — identity verification as a trade |
 | **monument mason** | **GAP** | Discipline | ⭐ the **necropolis**; the chronicle made physical |
-| ⭐⭐ **knacker · chandler** | **shipped** ([butchery](./subsystems/butchery.md) · `trade-chandlery`; the knacker is a VENUE AND A SEAT in the LULU zone, not a pack) | premises (industrial) — ⚠ **and NO Discipline**, deliberately | ⭐⭐⭐ *the only genuinely new trade the settlement pass produced, and it shipped as the carcass chain's fat leg.* One input, three outputs: carcass → suet → **tallow** → candles + (soap, deferred); → hide → **the tanner** → leather; → bone → the field. ⭐⭐ The candle is **one recipe with an empty `outputMaterial`**, so beeswax and tallow dip two different candles out of the same command — which is what retired the old beeswax-welded row squatting under the beekeeper's Discipline. ⚠ `chandlery` is **not minted as a Discipline**: dipping is trivial and what is hard is *which fat you bought*, a market judgement rather than a craft one — so a chandler is a trader who dips. Glue from bone and soap stay GAPS with destinations ([rendering-slate](./slates/trades/rendering-slate.md)) |
+| ⭐⭐ **knacker · chandler** | **shipped** ([butchery](./subsystems/butchery.md) · `trade-chandlery`; the knacker is a VENUE AND A SEAT in the LULU zone, not a pack) | premises (industrial) — ⚠ **and NO Discipline**, deliberately | ⭐⭐⭐ *the only genuinely new trade the settlement pass produced, and it shipped as the carcass chain's fat leg.* One input, three outputs: carcass → suet → **tallow** → candles + (soap, deferred); → hide → **the tanner** → leather; → bone → the field. ⭐⭐ The candle is **one recipe with an empty `outputMaterial`**, so beeswax and tallow dip two different candles out of the same command — which is what retired the old beeswax-welded row squatting under the beekeeper's Discipline. ⚠ `chandlery` is **not minted as a Discipline**: dipping is trivial and what is hard is *which fat you bought*, a market judgment rather than a craft one — so a chandler is a trader who dips. Glue from bone and soap stay GAPS with destinations ([rendering-slate](./slates/trades/rendering-slate.md)) |
 
 ### Maintain & dispose
 
@@ -360,7 +360,7 @@ exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade
 | gatekeeper | designed | employment | the trust (**wage**) |
 | **lamplighter** | **GAP — the demand is real now** (thing-rows G2, G4: the ten hung lanterns and the three laundry coppers burn their fuel out and stay dark or cold until somebody refills, lights or stokes them) | none | the house or the locality (**wage**) |
 | **scavenger** | designed ([sanitation](./slates/trades/sanitation-slate.md)) | **none — the entry-level vocation** | scrap buyers (**trade**) |
-| municipal collector | designed | licence | the locality (**treasury**) |
+| municipal collector | designed | license | the locality (**treasury**) |
 
 ## ⭐⭐⭐ Teaching — the vocation is not blocked; the CONTENT is
 
@@ -488,7 +488,7 @@ where "someone should clean your house" is a no.
 
 **So one vocation survives, not a family: the steward.** Gate: the Discipline
 (the causal read) **plus capacity**. Ladder: your own home is not a job → a
-neighbour's stores while they travel → several holdings → the absent owner's
+neighbor's stores while they travel → several holdings → the absent owner's
 estate. Failure modes are real and both are the gate's own shadow — misread
 the binding constraint, or over-commit capacity and let a client's stores
 spoil. *Estate manager* is the top rung of that ladder, never a separate row.
@@ -509,7 +509,7 @@ deleting it; the reason is the useful part.
 
 - ⭐⭐⭐ **The fiscal cycle is the highest-leverage unbuilt system in the
   register** — it is not one gap among four, it is what pays an entire
-  column. Every constable, inspector, gaoler, firefighter, clerk and
+  column. Every constable, inspector, jailer, firefighter, clerk and
   public teacher waits on it.
 - ~~The largest single civic hole is the fire brigade~~ — **designed
   2026-07-31** ([fire § The fire

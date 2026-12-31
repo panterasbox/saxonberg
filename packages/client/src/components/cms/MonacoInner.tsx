@@ -73,9 +73,9 @@ export interface MonacoInnerProps {
  * value exists — and refuse to emit anything that is not a literal
  * `#rrggbb`.
  *
- * ⭐ **A colour that will not resolve is OMITTED, not defaulted.** The
+ * ⭐ **A color that will not resolve is OMITTED, not defaulted.** The
  * obvious repair was a table of fallback hexes, and `noHexLiterals`
- * rejects it — correctly: a literal here is a colour that cannot repaint
+ * rejects it — correctly: a literal here is a color that cannot repaint
  * when the theme changes, which is the whole reason the palette became
  * `var()` in the first place. `inherit: true` means an unspecified key
  * takes `vs-dark`'s own value, so omitting is both safe and the only

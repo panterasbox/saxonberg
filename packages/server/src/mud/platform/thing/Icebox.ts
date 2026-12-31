@@ -23,7 +23,7 @@
  * of reach, out of the `peers` scope, out of sight and out of the
  * gather walk — every one of those reads the same lid. To keep food you
  * open it, put the food in, and shut it; to cook from it you open it.
- * That is a real icebox, and it is shipped behaviour: this class adds
+ * That is a real icebox, and it is shipped behavior: this class adds
  * no site.
  *
  * ⭐ **Fixed in place.** A chest-sized box on legs full of ice is not a

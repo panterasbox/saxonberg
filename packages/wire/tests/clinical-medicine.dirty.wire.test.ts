@@ -4,7 +4,7 @@
  * Tests build state; this USES it. It proves the blood loop (test → bleed
  * → transfuse, matched / saline / incompatible), the foreign body sprung
  * from CONTENT (the delve step-dart), the prescribe → administer → operate
- * flow with anaesthesia, suturing + the calendar, and the nurse/doctor
+ * flow with anesthesia, suturing + the calendar, and the nurse/doctor
  * boundary — all typeable over the wire against a booted world.
  *
  * ⚠ `.dirty.`: it springs the delve corridor-1 step-dart (a one-shot),
@@ -45,7 +45,7 @@ function afforded(said: string): boolean {
   return !s.includes("don't understand") && !s.includes('unknown');
 }
 
-async function practise(s: Session, discipline: string, n: number): Promise<void> {
+async function practice(s: Session, discipline: string, n: number): Promise<void> {
   for (let i = 0; i < n; i++) {
     await s.cmd(`practice ${discipline} hard success`);
   }
@@ -61,8 +61,8 @@ beforeAll(async () => {
   patient = await Session.open(uniqueHandle('clinicpt'), {
     startLocation: WARD,
   });
-  await practise(doctor, 'medicine', 8);
-  await practise(nurse, 'nursing', 8);
+  await practice(doctor, 'medicine', 8);
+  await practice(nurse, 'nursing', 8);
   // ⚠ An instrument affords its verb only to whoever CARRIES it (the
   // `environment` bucket flows up the containment chain, not to a sibling
   // in the room). So the clinicians pick up their kit first.
@@ -169,10 +169,10 @@ suite('the foreign body — sprung from CONTENT', () => {
 });
 
 suite('the prescribe → administer → operate flow', () => {
-  it('⭐⭐ a doctor prescribes an anaesthetic; a nurse administers it; the patient goes under', async () => {
-    const rx = (await (await doctor.cmd('prescribe patient anaesthesia')).said()).toLowerCase();
+  it('⭐⭐ a doctor prescribes an anesthetic; a nurse administers it; the patient goes under', async () => {
+    const rx = (await (await doctor.cmd('prescribe patient anesthesia')).said()).toLowerCase();
     expect(afforded(rx), `prescribe: ${rx}`).toBe(true);
-    // The nurse administers from the ward's grey-draught vial.
+    // The nurse administers from the ward's gray-draught vial.
     const adm = (await (await nurse.cmd('dose patient with vial')).said()).toLowerCase();
     expect(afforded(adm), `administer: ${adm}`).toBe(true);
   }, 120_000);
@@ -228,10 +228,10 @@ suite('autarky: harvest → steep', () => {
     const walk = await patient.cmd('go north');
     expectOk(walk);
     const look = (await (await patient.cmd('look')).said()).toLowerCase();
-    expect(/greywort|wardmoss|willow|garden/.test(look), `garden: ${look}`).toBe(true);
-    const harvest = (await (await patient.cmd('harvest greywort')).said()).toLowerCase();
+    expect(/graywort|wardmoss|willow|garden/.test(look), `garden: ${look}`).toBe(true);
+    const harvest = (await (await patient.cmd('harvest graywort')).said()).toLowerCase();
     expect(afforded(harvest), `harvest: ${harvest}`).toBe(true);
-    const steep = (await (await patient.cmd('steep greywort in pot')).said()).toLowerCase();
+    const steep = (await (await patient.cmd('steep graywort in pot')).said()).toLowerCase();
     expect(afforded(steep), `steep: ${steep}`).toBe(true);
   }, 120_000);
 });

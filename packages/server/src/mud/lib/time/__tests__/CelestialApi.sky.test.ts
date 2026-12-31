@@ -107,7 +107,7 @@ describe('the moon — S1, the moonlight floor', () => {
     // moment of a full-moon night" does NOT test the phase term: the
     // moon's ALTITUDE varies between those nights by more than the phase
     // does, and the first draft of this test failed for that reason
-    // rather than for a bug. So normalise the altitude out and compare
+    // rather than for a bug. So normalize the altitude out and compare
     // the phase term alone.
     const peak = (lo: number, hi: number): number => {
       let best = 0;

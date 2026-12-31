@@ -8,6 +8,6 @@ data:
   tastes: [{ type: sweet, amount: 3 }, { type: bitter, amount: 0.02 }]
   # A tablespoon.
   servingKg: 0.009
-  nutrientAmounts: { water: 47000, fat: 497000, protein: 177000, fibre: 118000, sugar: 3000, carb: 113000 }
+  nutrientAmounts: { water: 47000, fat: 497000, protein: 177000, fiber: 118000, sugar: 3000, carb: 113000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum, tissueType: seed }
   tags: [food, sesame, oilseed]

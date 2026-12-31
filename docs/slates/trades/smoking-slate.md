@@ -134,7 +134,7 @@ machine (1881, which made cigarettes cheap — [machines](../engine/machines-sla
   [tap](../../subsystems/taps.md) (a yield scored from a living plant).
 - **Coffee and tea** (stimulants, plantation crops) → their own slate.
 - **Plantation tobacco and unfree labor** — named as [sugar](./sugar-slate.md) named it,
-  linking the [unfree labor](../society/unfree-labour-slate.md) register; the smallholding is the
+  linking the [unfree labor](../society/unfree-labor-slate.md) register; the smallholding is the
   ordinary case.
 
 ## 11. The lens pass

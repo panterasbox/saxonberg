@@ -474,6 +474,6 @@ describe('what a palate reads of the making (matter-model-overlaps D2)', () => {
   it('a recipe’s batch reads its grade only to a palate proficient in the recipe’s discipline', () => {
     const body = mouth();
     vi.spyOn(CraftingApi, 'blendDiscipline').mockReturnValue('distilling');
-    expect(detailsOf(body, batch({ grade: 'poor', recipeId: 'vat-whisky' })).gradeBand).toBeNull();
+    expect(detailsOf(body, batch({ grade: 'poor', recipeId: 'vat-whiskey' })).gradeBand).toBeNull();
   });
 });

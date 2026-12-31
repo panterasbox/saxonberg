@@ -115,10 +115,10 @@ export interface EnergyInflictSpec {
    *
    * This is the whole of what makes a firearm different from a sword in
    * this engine. A sword thrust and a musket ball can carry comparable
-   * energy; what differs is the area it arrives over, and armour answers
+   * energy; what differs is the area it arrives over, and armor answers
    * pressure rather than energy. So mail that turns a thrust fails
    * against a round, and plate that turns a round outright fails against
-   * a bigger one — without a single "armour-piercing" flag anywhere.
+   * a bigger one — without a single "armor-piercing" flag anywhere.
    *
    * ⚠ Absent means `1`, so every shipped producer is byte-identical.
    * Derived by `DeliveryProfile`, never authored.

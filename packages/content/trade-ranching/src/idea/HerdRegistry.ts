@@ -1058,7 +1058,7 @@ export default class HerdRegistry extends RegistrarMixin(Idea) {
     return { ok: true, animal, herd };
   }
 
-  /** Materialise head `index` — seeded, never drawn. */
+  /** Materialize head `index` — seeded, never drawn. */
   private async mintHead(
     herd: HerdRecord,
     index: number,

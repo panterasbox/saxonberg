@@ -294,7 +294,7 @@ function checkTemplate(
   // ⚠ The `*Logic` singletons are the repo's one deliberate
   // template-vs-class naming exception: the row is named for the FEATURE
   // (`/platform/idea/api/worldclock`) and the class for the LOGIC
-  // (`WorldClockLogic`), so a leaf's capitalisation is not derivable from
+  // (`WorldClockLogic`), so a leaf's capitalization is not derivable from
   // its path. Found immediately by adding this check — two live, correct
   // gates failed on `Worldclock` vs `WorldClock`. A case-insensitive
   // match in the resolved directory still catches a wrong PATH, which is

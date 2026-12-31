@@ -31,7 +31,7 @@ Every inspection result today is built from:
    - Freshness (vessel contents): "It smells faintly off."
    - Materials-response: "Protection — edge ●○○○ · point ●○○○ · …" / "Delivery — …";
      "Playstyle — reach short ○○○○ · guard good ●●●○ · balance light · one-handed"
-   - NutritionLabel: "Nutrition: carb 6360000mg, protein 748600mg, fibre 86000mg" (raw mg, noise)
+   - NutritionLabel: "Nutrition: carb 6360000mg, protein 748600mg, fiber 86000mg" (raw mg, noise)
    - Agent body (Attired impression, exertion's mirror, vitals marks): "Dressed plainly." ·
      "In good flesh." · "Missing the left hand." · "A pale scar marks the left forearm."
    - Location: forestry stand "Oak stands here — about twelve trees' worth, old, planted by

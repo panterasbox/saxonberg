@@ -9,9 +9,9 @@ prepare ──▶ spin ──▶ fabricate ──▶ finish
  of this stage, never its name   fulling is wool's
 ```
 
-## ⭐ The chain begins at *fibre-exists-as-a-material*
+## ⭐ The chain begins at *fiber-exists-as-a-material*
 
-`spin` takes a **fibre material**. Where that material came from — a
+`spin` takes a **fiber material**. Where that material came from — a
 retting pit, a scouring vat, a gin, a retort — is upstream and none of
 this pack's business. That one decision is what lets wool, cotton and
 one day a synthetic plug into the same chain without a line changing
@@ -30,7 +30,7 @@ pack treats "retting" as the name of a stage. Wool **scours**, cotton
 over its own material. Likewise the finishing stage: bleaching is
 linen's instance, fulling is wool's, and **`full` does not ship** —
 fulling works because wool scales interlock, linen cannot be fulled, and
-the same scales are why plant fibres do not felt at all.
+the same scales are why plant fibers do not felt at all.
 
 The `felted` fabric row ships **unreachable** (the `chalcopyrite`
 precedent) so the vocabulary is honest rather than a promise in prose.
@@ -47,7 +47,7 @@ reads the shipped dials and measures one bolt:
 | weave | 0.5 h | 0.5 h |
 | spin:weave | **6×** | **2×** |
 
-Six is dead centre of the historical band — it took five to ten spinners
+Six is dead center of the historical band — it took five to ten spinners
 to keep one hand-loom weaver supplied. ⚠⚠ **The wheel therefore closes
 the gap threefold and does NOT flip it**, and the bench says so rather
 than the durations being fitted until it does. That is the history: the
@@ -56,7 +56,7 @@ wheel did not solve the spinning shortage. The machine that did was the
 a gap of six.
 
 ⚠ Retting is reported separately: ~14 game-days **elapsed**, zero
-attended. A wait is not labour.
+attended. A wait is not labor.
 
 ## Zero verbs where the world does the work
 
@@ -64,7 +64,7 @@ Preparation and finishing both ship with **no verb at all**.
 `MaturingMixin` runs the pit's clock; the bleaching green is the same
 shape applied to weather. What you do is judge the moment — and the pit
 has a four-day grace before the rot goes into the cellulose and the
-fibre is ruined for good.
+fiber is ruined for good.
 
 ## What the trade's three verbs decide
 
@@ -110,6 +110,6 @@ store where they already shop.
 
 ⚠⚠ **Read the wage column: spinner 3, weaver 5.** The bottleneck job is
 the worst-paid one. That is the uncomfortable historical fact and
-precisely why mechanising spinning was so profitable and so disruptive.
+precisely why mechanizing spinning was so profitable and so disruptive.
 **Do not "fix" it upward** — the wage table teaches the same lesson as
 the bench, from a second direction.

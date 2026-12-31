@@ -9,7 +9,7 @@ parts:
   - key: milk
     yieldRow: /stuff/idea/material/food/ewe-milk
     perGameDay: 1.2
-    behaviour: expire
+    behavior: expire
     windowDays: 0.6
     yieldShape: volume
     restDays: 3

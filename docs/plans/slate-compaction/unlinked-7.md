@@ -61,7 +61,7 @@ shipped (`ranching.md § The herdbook`), renown / chain-of-title /
 - the status block (re-stamped) · the framing paragraph · *See also* (every linked slate exists: auction · legal-code · credit · reputation · identification)
 - `## ⭐⭐⭐ The frame — a warranty is a clause verified after delivery` · `## Three kinds of thing a seller says` · `## The remedy ladder — and D48 is why it matters` · `## ⭐⭐ The polity question — caveat emptor, or an implied warranty?` · `## ⭐ It creates the demand for instrumentation` · `## The sharpest case is not agricultural` (BUC ships — `magic-items.md`; nothing sells it *as* uncursed) · `## Open questions` 1–6, all open · `## Scope guardrails`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The problem it exists to solve, and every cure is already in the game` — Akerlof's lemons + *every other cure informs the buyer; a warranty binds the seller*; the thesis of the slate, not a build item
 - `## ⚠⚠ The design rule that keeps it honest` — *the engine must never decide whether you lied* (the measurement doctrine applied to speech). Also a binding constraint on the build, so it stays in the slate either way; a candidate for `measurement.md`'s no-gauge rules once the build lands
 
@@ -137,7 +137,7 @@ declared nowhere** — `Employed.institution` declares it
 ### Kept (UNBUILT)
 - the status block (re-stamped) · `## Open questions` Q3 (*should R2.4 collections fold into the same declaration* — this IS the six-unhook tail; `§ Known gaps` says each must convert atomically because slot 3 runs after 2.5) · `## Cross-references` (all three live; the `MortalArc` note is still true — `lib/vitals/MortalArc.ts` holds no object handle, not re-verified beyond the doc)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - none (the one doctrine paragraph is the graduated why above)
 
 ### Uncertain — kept
@@ -189,7 +189,7 @@ declared nowhere** — `Employed.institution` declares it
 
 ### Status block
 - Status: PARTIAL → PARTIAL (the tail is real: five undeclared sites + six unhooks; not rounded to ABSORBED)
-- Left: *four undeclared instance-ref sites (`SandboxCrossingExit.crossing`, the `ExitableVessel` caches, `LoungeWarren._reapTimers`, the `DormWarren` maps) · the six held-side R2.4 unhooks · the identity axis, declared nowhere* → *the undeclared instance-ref sites still guarding by hand (`SandboxCrossingExit.crossing` · the `ExitableVessel` caches · `LoungeWarren._reapTimers` · the warren maps, now `CirculationWarren._holdingsByKey` / `_circulationByNode` / `_entriesByKey` and `HoldingWarren._roomsByKey`) · the six held-side R2.4 unhooks folded into declarations (open question below)* — the identity-axis item dropped: it is declared (`Employed.institution`), and the doc says the axis carries no runtime behaviour by design, so there is no work
+- Left: *four undeclared instance-ref sites (`SandboxCrossingExit.crossing`, the `ExitableVessel` caches, `LoungeWarren._reapTimers`, the `DormWarren` maps) · the six held-side R2.4 unhooks · the identity axis, declared nowhere* → *the undeclared instance-ref sites still guarding by hand (`SandboxCrossingExit.crossing` · the `ExitableVessel` caches · `LoungeWarren._reapTimers` · the warren maps, now `CirculationWarren._holdingsByKey` / `_circulationByNode` / `_entriesByKey` and `HoldingWarren._roomsByKey`) · the six held-side R2.4 unhooks folded into declarations (open question below)* — the identity-axis item dropped: it is declared (`Employed.institution`), and the doc says the axis carries no runtime behavior by design, so there is no work
 - Size: a tail → a tail
 
 ---
@@ -223,7 +223,7 @@ grew. One status block only.
 - the status block (re-stamped) · the two framing paragraphs · *Related* · *Institutional sibling* (`policing-slate.md` exists)
 - `## The enforcement-mode vocabulary (closed set)` (the table, the barricade blockquote, *posted law is a hard build requirement*) · `## The evidence firewall` · `## Testimony — reports are claims, never queries` (all of it: the three categories, the lie discriminator, the scope rail, the four costs, the meta rail) · `## Open questions (for requirements)` 1–5, all open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The enforcement-mode vocabulary` → *the speed-camera doctrine* paragraph (*prevention reads as physics; automated punishment reads as tyranny; witnessed process reads as law*) — the governing analogy; also the design's rationale, so it stays with the vocabulary either way
 - `## The evidence firewall` → the first paragraph (*the kernel's omniscience serves exactly two masters*) and *a crime genuinely unseen is genuinely unproven* — doctrine that `concealment.md` half-states (honest fog) but not as a rule about diegetic law; candidate for `measurement.md`'s layer-3 list or `accountability.md § Why`
 - `## The two layers — intrinsic vs. social` — the split (*what you are* vs *what others know*; *the intrinsic layer is never admissible in the social layer*). The members table is accurate about shipped ledgers; the rule itself is stated in no doc (`trait.md`, `belief.md`, `measurement.md` — none has *intrinsic* / *admissible*). The section's one build item (*a lie moves your `honesty` axis the moment you tell it*) is unbuilt and is in `Left`. Candidate home: `measurement.md § The three layers` or `trait.md § Why`
@@ -236,7 +236,7 @@ grew. One status block only.
 
 ### Status block
 - Status: UNBUILT → UNBUILT (re-verified clause added)
-- Left: *the enforcement-mode vocabulary … as a committee-picked field · the evidence firewall · testimony as claims never queries, and the lie discriminator · the intrinsic vs social two-layer split* → *+ posted law on the land (the border notice) · the barricade as `wall`'s physical form (owned by freight-slate) · credibility derived from the claims record + false accusation as an offence · (the two-layer split's) unadjudicated `honesty` write* (the body wins: the border notice is a *hard build requirement* in the body and Q4/Q5 hang on it; the barricade blockquote and the four costs were unrepresented)
+- Left: *the enforcement-mode vocabulary … as a committee-picked field · the evidence firewall · testimony as claims never queries, and the lie discriminator · the intrinsic vs social two-layer split* → *+ posted law on the land (the border notice) · the barricade as `wall`'s physical form (owned by freight-slate) · credibility derived from the claims record + false accusation as an offense · (the two-layer split's) unadjudicated `honesty` write* (the body wins: the border notice is a *hard build requirement* in the body and Q4/Q5 hang on it; the barricade blockquote and the four costs were unrepresented)
 - Size: a build → a build
 
 ---
@@ -265,7 +265,7 @@ status block only; the file grew by three lines because `Left` grew.
 - the status block (re-stamped) · the two framing paragraphs · *Related*
 - `## The design, in one sentence` · `## Where it lives, and how it resolves` (incl. the 2026-08-04 correction — per-institution law, the pack-provisioning mitigation, the rejected glob alternative) · `## The invariant that makes it safe` · `## Nearest-wins — and why that still cannot widen` · `## Self-amendment` · `## The escape hatch, stated honestly` · `## Scope — and what this deliberately is not` · `## Footguns and mitigations` · `## Consumers` · `## Open questions (for requirements)` 1–5, all open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Where it lives` → *the loss aligns with doctrine rather than fighting it* (hierarchy is DECLARED, never assumed — `legal-code-slate`'s rule) — an argument, embedded in an unbuilt section; not cut
 
 ### Uncertain — kept
@@ -314,7 +314,7 @@ cuts.
 - the status block (re-stamped) · the framing paragraph + the user quote · *Related* (⚠ `cockpit-layouts.md` is a dead link on arrival — no such doc; `cockpit.md` is the live one. Not a cut, so left; flagged)
 - `# Part 3 — Publish the STATE, not the NUMBER` (the recommendation + the connection-origin precedent) · `# Part 4 — Legitimate uses` (client-side smoothing — the chip *renders* RTT, nothing smooths on it; ops diagnostics; party) · `# Open questions` 1–5, all open (Q4's *LEANED* is a lean, not a resolution)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `# Part 1 — The rule, and what it does not say` — *a rule about FORMULAS, not about telemetry; measure freely, never let it reach a formula* + publishing as the transparency counterpart
 - `# Part 2 — The hazard that is not obvious` + `## The distinction that does the work` — *ping is a proxy for geography, geography for infrastructure wealth*; *latency is a fact about your CONNECTION, not your CHARACTER* (player-scoped · never a world fact · opt-in and ephemeral). Both are the design's constraints as well as its philosophy; candidates for `measurement.md`'s layer-3 list (*what the platform may count*) once anything publishes
 - Part 3's *bands over numbers is the house rule* blockquote — already `measurement.md`'s no-gauge rule; kept inside the unbuilt recommendation
@@ -373,7 +373,7 @@ leak went.
 - the status block (re-stamped) · the framing paragraph (the !231 provenance)
 - `## The inventory (complete, 2026-09-03)` and all four subsections (see Uncertain for the moved row) · `## ⭐⭐ The settings keyspace — the sharp end` · `## What makes it stick` · `## Sequencing` W0–W4 · `## Open questions` 1–5, all open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The rule, as stated by the user` — *wizardness is TypeScript access, that is all it is* + *everything else is authority, and authority comes from the seat*. `access.md` carries the code-trust axis and *a missing authority is not a grant*; the slate's statement is the sharper form and is the rule the whole slate enforces. The second paragraph (*the failure mode this slate is really about — the seat is missing, not that a wizard should do it*) is the why; a candidate for `access.md § Why` / `antipatterns.md` once W0 lands, and it is literally the comment now sitting on `AccessLogic.isAgentOf`
 
 ### Uncertain — kept
@@ -420,7 +420,7 @@ lines because `Left` grew.
 - the status block (re-stamped) · the second status block (⚠ NOT cut: its status clause is the first sentence of the one paragraph that says what the slate holds vs what the bible holds — splitting a paragraph is below the granularity allowed; same call as tradition-slate in unlinked-1) · *See also* · *Markers*
 - `## The altar — object and class` · `## What altars do — the rite-instrument` · `## Sacrifice — the mechanic` · `## Altar taxonomy — patron & alignment` · `## The exemplar — the prophet's wilderness altar` (+ the OPEN valence fork) · `## Open (residual)` — all five still open · the retire-when line
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Sentient sacrifice — the forbidden` — personhood-not-species as the evil line; *never a player affordance*; the consent hinge. Banked in `story-bible.md § Sacrifice` / `§ Evil` (the slate says so); the one mechanics consequence (*never a player affordance*) is the constraint any build inherits
 - `## The Ordinance mirror — the Feed as the anti-altar` — *the altar is the consent the Ordinance deletes*. Banked in `story-bible.md § The Ordinance`
 - `## Sacrifice — the mechanic` → *the load-bearing guardrail: recognition, never reward* — also the build's constraint; kept in place and put in `Left` with the fork it governs
@@ -478,7 +478,7 @@ decides. Three cuts.
 - `## Deferred / content` — one list, one paragraph: three of four items are `alignment-slate § Deferred` (the roster; favor / access; favor's manifestation) but *the interdependent-roles / co-op party design (the DRG mechanics)* is owned by nobody, so the list stays whole
 - `## Connections` — verbatim (the `[[capability-magic]]` / `[[game-stands-alone]]` wikilinks are dead on arrival; not a cut, left)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Alignment` → *Harm lives OFF the alignment grid* + the DRG bullets + *"no evil players" and "a DRG-quality community" are the same design* (65–81) — a community-health thesis (conflict points outward; interdependence; camaraderie rituals). The lead sentence is absorbed by `alignment-slate § The political axis`, but the paragraph's body is not, and paragraph granularity keeps it whole. See Uncertain
 
 ### Uncertain — kept
@@ -518,7 +518,7 @@ lifetime ×2 · connection-quality · alignment-religion); altar's second
 block kept because its status clause opens the one framing paragraph
 (tradition-slate's precedent). Handoffs: **2** (both reference-lifetime →
 `ref-shapes.md`: the *why declare* paragraph; the wrapper / `WeakRef` /
-decorator rejections). Doctrine labelled in six slates for the
+decorator rejections). Doctrine labeled in six slates for the
 coordinator's one pass. No file outside the eight slates + this ledger was
 touched (the `ranching-slate.md` / `subsystems/ranching.md` / `plans/slate-compaction/ranching.md`
 changes in the working tree belong to another batch).

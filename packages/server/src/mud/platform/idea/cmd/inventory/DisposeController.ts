@@ -3,7 +3,7 @@
  * D20): refuse goes on the midden, where it rots down for the field.
  *
  * ⭐ The heap BECOMES compost on the midden: its kilograms go into the
- * midden's heap as litres of compost — the same bulk `fill` takes a sack
+ * midden's heap as liters of compost — the same bulk `fill` takes a sack
  * of and `feed` works into a field. So what the house sweeps out and the
  * byre mucks out, the field takes back, by the shipped verbs.
  *

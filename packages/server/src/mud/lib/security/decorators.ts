@@ -327,7 +327,7 @@ function _markTestOnly(
  * wins; mixin defaults are fallback.
  */
 export function ShadowSecurity(spec: SecurityPolicy | ShadowSecuritySpec) {
-  const normalised: ShadowSecuritySpec = isPolicy(spec)
+  const normalized: ShadowSecuritySpec = isPolicy(spec)
     ? { attach: spec, detach: spec }
     : spec;
   return function (
@@ -336,7 +336,7 @@ export function ShadowSecurity(spec: SecurityPolicy | ShadowSecuritySpec) {
     _descriptor: PropertyDescriptor
   ): void {
     const cls = (target as { constructor: object }).constructor;
-    SecurityApi._setShadowSecurity(cls, propertyKey, normalised);
+    SecurityApi._setShadowSecurity(cls, propertyKey, normalized);
   };
 }
 

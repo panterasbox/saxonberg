@@ -58,7 +58,7 @@ beforeEach(() => {
  *
  * `equip` runs a `DressingStep` per layer — the claim lands at the
  * step's completion, not at dispatch — which is the whole point of the
- * verb (you cannot armour up in an ambush). A test that calls
+ * verb (you cannot armor up in an ambush). A test that calls
  * `execute()` and reads the stack on the next line is asserting against
  * a garment that is still going on.
  *

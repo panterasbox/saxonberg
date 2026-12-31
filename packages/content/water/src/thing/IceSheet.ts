@@ -93,7 +93,7 @@ const HOLE_M2 = 0.1;
 interface SweepTool {
   getSweepM2?(): number;
   getGridM?(): number;
-  getDraught?(): string;
+  getDraft?(): string;
 }
 
 /** `groove`'s done facts: the grid scored, its spacing. */
@@ -346,7 +346,7 @@ export default class IceSheet extends IceSheetBase implements Cuttable {
   public markPatch(actor: Stuff, tool: Stuff, raw: string | null): ActDone<GrooveDone, GrooveRefusal> {
     if (!this.supports(actor)) return { ok: false, reason: 'not-on-ice' };
     const t = tool as unknown as SweepTool;
-    if (t.getDraught?.() === 'horse' && !this.hasDraftAnimal()) {
+    if (t.getDraft?.() === 'horse' && !this.hasDraftAnimal()) {
       return { ok: false, reason: 'no-horse' };
     }
     // ⭐ One grid on a sheet (the review): a new mark REPLACES a standing
@@ -370,7 +370,7 @@ export default class IceSheet extends IceSheetBase implements Cuttable {
     const fromIce = this.iceOf(from);
     if (fromIce === null || fromIce.thicknessM <= OPEN_BELOW_M) return refuse('open');
     const grid = t.getGridM?.() ?? 0.3;
-    const area = Math.min(from.areaM2, t.getDraught?.() === 'horse' ? 100 : 20);
+    const area = Math.min(from.areaM2, t.getDraft?.() === 'horse' ? 100 : 20);
     this.split(from, 'marked', area, { gridM: grid, bareFromS: from.bareFromS });
     void this.captureSelf();
     return { ok: true, facts: { gridCm: Math.round(grid * 100) } };

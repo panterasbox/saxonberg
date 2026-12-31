@@ -9,7 +9,7 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/baseline
   longDescription: |
-    A shelf of wet grey rock on the left bank, where the gorge walls give up at last. Twenty paces on, the river goes over the edge of the world in one long green lip and is gone, and the sound of it comes up through the rock into your feet. A path goes down beside the drop, cut in steps, worn by everything anybody ever carried round it.
+    A shelf of wet gray rock on the left bank, where the gorge walls give up at last. Twenty paces on, the river goes over the edge of the world in one long green lip and is gone, and the sound of it comes up through the rock into your feet. A path goes down beside the drop, cut in steps, worn by everything anybody ever carried round it.
   coords: { x: 0, y: 0, z: 0 }
   waters:
     river: "kestrel:falls-0.3"

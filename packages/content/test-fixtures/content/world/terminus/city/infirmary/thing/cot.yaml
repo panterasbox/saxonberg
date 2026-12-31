@@ -17,7 +17,7 @@ data:
   shortDescription: low cot
   keywords: [cot, bed, bunk, low]
   longDescription: |
-    A low wooden cot with a straw tick and a folded grey blanket at its foot, the frame rubbed pale where hands have gripped it.
+    A low wooden cot with a straw tick and a folded gray blanket at its foot, the frame rubbed pale where hands have gripped it.
   slots:
     - name: surface
       accepts: PosturedMixin

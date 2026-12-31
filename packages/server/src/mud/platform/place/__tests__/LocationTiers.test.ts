@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 
 /**
- * ⚠ The instanceable faces must INHERIT the grid's behaviour, not
+ * ⚠ The instanceable faces must INHERIT the grid's behavior, not
  * re-list its mixins. Two identical compositions produce two classes
  * that differ only in what they OVERRIDE, and the override that matters
  * is `Location.addExit` — the cardinal-only-intra-zone rule.

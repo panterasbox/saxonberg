@@ -181,7 +181,7 @@ that is RIGHT rather than collateral: the enroll machine's questions are
 prompts on a connection with a human behind it. Not
 `SaxonbergClientMixin` — that tier holds *our* client's vocabulary, and a
 prompt is a connection fact any client has. The precedent for conferring
-at this tier is `cockpit`; the behavioural analogue is `EngagedMixin`
+at this tier is `cockpit`; the behavioral analogue is `EngagedMixin`
 conferring `cancel`.
 
 Per-prompt cancel (the X button on a specific prompt) stays on the
@@ -428,7 +428,7 @@ The slate also proposed a three-way push priority (`demanding` /
 `passive` / `toast`). Shipped as a boolean `PromptOpts.foreground`
 instead: `true` (default) seizes the input slot, `false` joins the
 waiting queue. `toast` — not even on the stack, a scrolling
-acknowledgement — never shipped; nothing has asked for it.
+acknowledgment — never shipped; nothing has asked for it.
 
 ### ⚠⚠ Two cancels, and they are different acts
 

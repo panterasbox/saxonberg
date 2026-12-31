@@ -6,7 +6,7 @@ extends: /stuff/idea/material/organic/horn
 data:
   name: keratin
   keywords: [keratin, hoof, claw, beak]
-  appearance: hard grey-brown keratin, with growth lines across it
+  appearance: hard gray-brown keratin, with growth lines across it
   lightAbsorption: 400
   hardness: 55
   tags: ["tissue", "animal", "keratin", "horn", "once-living"]

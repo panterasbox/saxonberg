@@ -7,7 +7,7 @@
  * suspended in it by mass, and perhaps a thinner. Its color is the
  * pigments' colors weighted by how much of each there is and how well each
  * hides; how well it covers is their hiding power; how it stands the sun is
- * its least lightfast pigment; how thick a coat a litre lays is the share
+ * its least lightfast pigment; how thick a coat a liter lays is the share
  * of it that stays behind when it sets. A second paint is a pigment row.
  *
  * The makeup rides the liquid's payload (`BulkPayload.paint`, declared
@@ -18,7 +18,7 @@
  */
 
 import type Material from './Material';
-import { Colour } from '../perception/Colour';
+import { Color } from '../perception/Color';
 import type { ColorTag } from '../perception/Light';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
@@ -36,7 +36,7 @@ export interface PaintMakeup {
   binder: string;
   /** The pigments, shares summing to `1` (empty: the binder alone). */
   pigments: PaintPigment[];
-  /** The share of a litre that stays on the wall when it sets, `0..1`. */
+  /** The share of a liter that stays on the wall when it sets, `0..1`. */
   solidsFraction: number;
   /** A thinner stirred in (turpentine), if any. */
   thinner?: string;
@@ -69,11 +69,11 @@ export class Paint {
   /**
    * ⭐ The color of a coat of this: each pigment's color weighted by its
    * share × hiding power — an opaque pigment dominates a mix (a little
-   * lampblack greys a lot of chalk) — or the binder's own body when there
+   * lampblack grays a lot of chalk) — or the binder's own body when there
    * is no pigment in it (a lime is white).
    */
-  public colour(faded = 0): Colour {
-    const base = this.binderColour();
+  public color(faded = 0): Color {
+    const base = this.binderColor();
     let r = 0;
     let g = 0;
     let b = 0;
@@ -90,12 +90,12 @@ export class Paint {
       weight += w;
     }
     if (!(weight > 0)) return base;
-    return Colour.of(r / weight, g / weight, b / weight);
+    return Color.of(r / weight, g / weight, b / weight);
   }
 
   /** The nearest named color — what a look calls it. */
   public colorTag(faded = 0): ColorTag {
-    return this.colour(faded).nearestTag();
+    return this.color(faded).nearestTag();
   }
 
   /**
@@ -129,16 +129,16 @@ export class Paint {
     return (binder && MixinApi.hasCoating(binder) ? binder.getCoatWord() : null) ?? 'painted';
   }
 
-  /** Litres it takes to lay a set coat `thicknessM` thick over `areaM2`. */
-  public litresFor(areaM2: number, thicknessM: number): number {
+  /** Liters it takes to lay a set coat `thicknessM` thick over `areaM2`. */
+  public litersFor(areaM2: number, thicknessM: number): number {
     const solids = Math.max(0.05, this.makeup.solidsFraction);
     return (Math.max(0, areaM2) * Math.max(0, thicknessM) * 1000) / solids;
   }
 
-  /** The set thickness `litres` lays over `areaM2`. */
-  public thicknessFor(litres: number, areaM2: number): number {
+  /** The set thickness `liters` lays over `areaM2`. */
+  public thicknessFor(liters: number, areaM2: number): number {
     if (!(areaM2 > 0)) return 0;
-    return (Math.max(0, litres) * Math.max(0.05, this.makeup.solidsFraction)) / areaM2 / 1000;
+    return (Math.max(0, liters) * Math.max(0.05, this.makeup.solidsFraction)) / areaM2 / 1000;
   }
 
   /**
@@ -166,9 +166,9 @@ export class Paint {
     return m && MixinApi.hasCoating(m) ? m.getPigment() : null;
   }
 
-  private binderColour(): Colour {
+  private binderColor(): Color {
     const own = this.pigmentOf(this.binder());
-    return own ? Colour.of(own.transmitR, own.transmitG, own.transmitB) : Colour.UNDYED;
+    return own ? Color.of(own.transmitR, own.transmitG, own.transmitB) : Color.UNDYED;
   }
 
   private materialAt(path: string): Material | null {

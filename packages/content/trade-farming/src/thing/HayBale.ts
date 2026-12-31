@@ -17,7 +17,7 @@
  *
  * ⭐ And the threshold is the real one. Under about 20 % moisture a bale is
  * safe indefinitely; over about 25 % it is dangerous; the band between is
- * where judgement lives. A bale is not combustible here, so it smokes and
+ * where judgment lives. A bale is not combustible here, so it smokes and
  * chars and the fire is left to the barn (the kernel mixin ignites only a
  * combustible heap).
  */

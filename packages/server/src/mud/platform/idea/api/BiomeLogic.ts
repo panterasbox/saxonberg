@@ -577,8 +577,8 @@ export class BiomeLogic extends ApiLogic {
   @CallSecurity(BiomeApiCallers)
   public vent(matter: VentMatter): VentResult {
     const out: VentResult = { chamber: 0, room: 0, sky: 0 };
-    const { from, material, litres } = matter;
-    if (!(litres > 0) || typeof material !== 'string' || material === '') return out;
+    const { from, material, liters } = matter;
+    if (!(liters > 0) || typeof material !== 'string' || material === '') return out;
     // The act's door: the vapor's row loads with what made it, so a read of
     // the air (smell, humidity) can peek it. Never rejects (the
     // `ensureConstituent` contract); a row that will not stand warns there.
@@ -586,7 +586,7 @@ export class BiomeLogic extends ApiLogic {
       .ensureCited([material])
       ?.catch((err: unknown) => console.warn(`BiomeApi.vent: '${material}' did not load`, err));
     const holder = MixinApi.isContainable(from) ? (from.getContainer() as unknown as Stuff | null) : null;
-    let left = litres;
+    let left = liters;
     // (1)–(2) The chamber holding it: its head, else its own air.
     if (holder !== null && MixinApi.isBurner(holder)) {
       const taken = Math.max(0, Math.min(left, holder.receiveVolatiles(material, left)));
@@ -607,7 +607,7 @@ export class BiomeLogic extends ApiLogic {
           // its floor to a quarter steam and the boiler could not breathe).
           // The air holds water vapor only up to what saturates it at its
           // temperature, less what its own humidity already holds; the rest
-          // condenses on the walls and the louvre and is gone from the air.
+          // condenses on the walls and the louver and is gone from the air.
           const row = MaterialApi.materials().peek(material);
           let toAir = left;
           if (row !== null && row.hasTag(WATER_VAPOR_TAG)) {
@@ -935,11 +935,11 @@ async function pressureFromElevation(
   seaLevel: Quantity<'Pa'>,
 ): Promise<{ value: Quantity<'Pa'>; zonePath: string | null } | null> {
   // ⭐ Geography D13 (the owner, Q7): the air reads a place's TOTAL height
-  // — its zone's ground plus its storey — so a tower top is thinner air
+  // — its zone's ground plus its level — so a tower top is thinner air
   // than the street. The ground and its water stay on `elevationFor`.
   const ground = await ZoneApi.elevationFor(scope);
-  const storey = scope.isPlace() ? scope.heightAboveGroundM() : 0;
-  const elevation = ground === null && storey === 0 ? null : (ground ?? 0) + storey;
+  const level = scope.isPlace() ? scope.heightAboveGroundM() : 0;
+  const elevation = ground === null && level === 0 ? null : (ground ?? 0) + level;
   if (elevation === null || !Number.isFinite(elevation) || elevation === 0) {
     return null;
   }
@@ -1388,11 +1388,11 @@ async function resolveEnvelopeTemperature(
     host.envelopeOutsideK = await outsideKFor(scope);
     // ⭐ (D7) One hop to the rooms of the same building this one shares a
     // face with: resolve each one's outside if it has none, and bring it
-    // current once, so the neighbour temperature this room reads is
-    // current to this read. Never recursive — a neighbour's own reconcile
+    // current once, so the neighbor temperature this room reads is
+    // current to this read. Never recursive — a neighbor's own reconcile
     // reads THIS room's last value, and the reentry set holds.
     for (const face of host.exposure().interiorFaces()) {
-      const n = face.neighbour;
+      const n = face.neighbor;
       if (!n || !MixinApi.isAtmospheric(n)) continue;
       if (envelopeResolving.has(n.stuffId) || !n.envelopeApplies()) continue;
       envelopeResolving.add(n.stuffId);
@@ -1400,7 +1400,7 @@ async function resolveEnvelopeTemperature(
         if (n.envelopeOutsideK === null) n.envelopeOutsideK = await outsideKFor(n);
         n.reconcileEnvelope();
       } catch {
-        // a neighbour that fails to resolve is skipped
+        // a neighbor that fails to resolve is skipped
       } finally {
         envelopeResolving.delete(n.stuffId);
       }
@@ -1764,11 +1764,11 @@ function biomeDial(key: string, fallback: number): number {
  * is inherited from the place around it; what the air CARRIES is a
  * quantity in a volume, and a quantity cannot be inherited — summing a
  * coach's smoke with the smoke of the street it stands in would count the
- * same litres twice and let a sealed vessel breathe the room.
+ * same liters twice and let a sealed vessel breathe the room.
  *
  * So: walk outward, and the first `Atmospheric` ancestor with a derivable
  * VOLUME is the medium you are in. That is the same discriminator
- * `addAtmosphereContent` uses to decide where litres may go, so contents
+ * `addAtmosphereContent` uses to decide where liters may go, so contents
  * can only ever be read from a scope they could have been put into.
  * A scope with no volume (a plain `Location`) is not a place
  * and passes through; nothing in the chain means `[]`, the plain air of a

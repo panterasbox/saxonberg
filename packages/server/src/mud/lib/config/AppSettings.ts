@@ -55,7 +55,7 @@ export const AppSettingKeys = {
 
   /**
    * Reactions — at/above this many reactions on one act, the per-emote
-   * fan-out line is suppressed in favour of the batched counter. See
+   * fan-out line is suppressed in favor of the batched counter. See
    * docs/subsystems/reactions.md.
    */
   reactionsThreshold: "reactions.threshold",
@@ -315,7 +315,7 @@ export const AppSettingKeys = {
    * **covering locality** (its own treasury) rather than the realm, when the
    * locality holds a treasury of its own; the remainder goes to the realm.
    * A `config` dial the polity can move (governance tier C). `0` (or unset)
-   * sends the whole tax to the realm — envelope's behaviour. See
+   * sends the whole tax to the realm — envelope's behavior. See
    * docs/subsystems/banking.md.
    */
   bankingLocalTaxShare: "banking.localTaxShare",
@@ -591,7 +591,7 @@ export const AppSettingKeys = {
    * gate's mana came from, because the operator resells its own supply
    * at its cost basis. A line-fed gate is cheap; a frontier post
    * running on bought cells is dear (`tpa.manaRate.cell`), and the
-   * traveller can see which is which by looking at the terminal.
+   * traveler can see which is which by looking at the terminal.
    * *Calibrate at launch.*
    */
   tpaManaRateMains: "tpa.manaRate.mains",
@@ -750,7 +750,7 @@ export const AppSettingKeys = {
   residencySpawnMode: "residency.spawn.mode",
   /** Residency — spawn-sweep cadence, game-seconds. *Calibrate at launch.* */
   residencySpawnIntervalS: "residency.spawn.intervalS",
-  /** Residency — how much a region's declared `favours` material tag
+  /** Residency — how much a region's declared `favors` material tag
    * multiplies a candidate's draw weight. Shifts WHICH item fills a
    * region's stock, never how much of it there is (that is the item's
    * `regionTarget`, overridden by the zone's `stocks`).
@@ -1002,10 +1002,10 @@ export const AppSettingKeys = {
   electricityBodyDryResistanceOhms: "electricity.body.dryResistanceOhms",
   /** Electricity — the factor a wet body's resistance drops by (~100×). */
   electricityBodyWetFactor: "electricity.body.wetFactor",
-  /** Electricity — nominal body path geometry L/A (per metre); with flesh
+  /** Electricity — nominal body path geometry L/A (per meter); with flesh
    * conductivity (~0.2 S/m) → the ~100 kΩ dry-skin anchor. */
   electricityBodyGeometryFactor: "electricity.body.geometryFactor",
-  /** Electricity — nominal contact/edge path geometry L/A (per metre), the
+  /** Electricity — nominal contact/edge path geometry L/A (per meter), the
    * series resistance a material's conductivity resolves to at a node. */
   electricityContactGeometryFactor: "electricity.contact.geometryFactor",
   /** Electricity — ceiling clamp on a contact/series resistance (Ω), so an
@@ -1084,7 +1084,7 @@ export const AppSettingKeys = {
    * it you can buy back.
    *
    * A `grazes` only shoves — it never caps — so trading light blows stays a
-   * contest of pressure and armour buys a margin in that contest rather
+   * contest of pressure and armor buys a margin in that contest rather
    * than immunity. `ceilingFloor` bounds a body full of wounds, so a long
    * fight cannot arithmetically reach zero recovery.
    *
@@ -1212,16 +1212,16 @@ export const AppSettingKeys = {
   /** Poise the closer spends attempting to close the gap. */
   combatReachCloseCost: "combat.reach.closeCost",
   /** Poise/energy edge the longer weapon strikes with while the foe is at
-   * `reach` (and the shorter weapon is penalised). */
+   * `reach` (and the shorter weapon is penalized). */
   combatReachAdvantageEnergy: "combat.reach.advantageEnergy",
   /** The reach-holder's contest strength when a foe tries to close. */
   combatReachContestStrength: "combat.reach.contestStrength",
 
   /* ── the engagement band ladder (close|reach|near|far). ── */
   /** Room linear extent (m) at/above which the `near` band is affordable. */
-  combatRangeNearMetres: "combat.range.nearMetres",
+  combatRangeNearMeters: "combat.range.nearMeters",
   /** Room linear extent (m) at/above which the `far` band is affordable. */
-  combatRangeFarMetres: "combat.range.farMetres",
+  combatRangeFarMeters: "combat.range.farMeters",
   /** Poise spent opening one band of distance (withdrawal costs more than
    * an advance — leaving under pressure is the harder act). */
   combatRangeWithdrawCost: "combat.range.withdrawCost",
@@ -1397,7 +1397,7 @@ export const AppSettingKeys = {
   stealthHideCoverWeight: "stealth.hide.coverWeight",
   /** Stealth — how many concealment band-ranks a fully conspicuous (or
    * fully quiet) worn covering is worth. ⭐ A person in a hi-vis vest
-   * who hides gets a worse FLOOR than a person in grey. */
+   * who hides gets a worse FLOOR than a person in gray. */
   stealthHideCoveringWeight: "stealth.hide.coveringWeight",
   /** Stealth (hide) — score per band of darkness below neutral light (a
    * dark corner hides better). Read with a seeded-literal fallback. */
@@ -1415,7 +1415,7 @@ export const AppSettingKeys = {
   stealthHideBandSubtle: "stealth.hide.band.subtle",
   /** Stealth — the hide score BELOW which a failed hide bottoms out one
    * band worse than obvious. ⭐ The floor is no longer flat: a person in
-   * a hi-vis vest who hides is easier to see than one in grey. */
+   * a hi-vis vest who hides is easier to see than one in gray. */
   stealthHideBandConspicuous: "stealth.hide.band.conspicuous",
   stealthHideBandHidden: "stealth.hide.band.hidden",
   stealthHideBandDeep: "stealth.hide.band.deep",
@@ -1469,17 +1469,17 @@ export const AppSettingKeys = {
   footingSprainAtEnergy: "footing.sprainAtEnergy",
   /** Footing — the share of what lies on a filthy floor a bare foot takes up. */
   footingFilthShare: "footing.filthShare",
-  /** Footing — metres walked in shoes a tenth too tight before a heel blisters. */
+  /** Footing — meters walked in shoes a tenth too tight before a heel blisters. */
   footingBlisterM: "footing.blisterM",
-  /** Footing — metres of the roughest ground that take the skin off a soft bare sole. */
+  /** Footing — meters of the roughest ground that take the skin off a soft bare sole. */
   footingRawSoleM: "footing.rawSoleM",
-  /** Footing — metres barefoot over ice or snow before a foot is frostbitten. */
+  /** Footing — meters barefoot over ice or snow before a foot is frostbitten. */
   footingChillM: "footing.chillM",
   /** Footing — how bad a blister, a raw sole or a frozen foot is when it comes. */
   footingFootWoundEnergy: "footing.footWoundEnergy",
   /** Footing — game hours in which half of what a foot has been rubbed is over. */
   footingRubHalfLifeHours: "footing.rubHalfLifeHours",
-  /** Footing — metres barefoot over the roughest ground that make a sole as hard as it gets. */
+  /** Footing — meters barefoot over the roughest ground that make a sole as hard as it gets. */
   footingCallusM: "footing.callusM",
   /** Footing — game days in shoes in which half a callus is gone. */
   footingCallusHalfLifeDays: "footing.callusHalfLifeDays",
@@ -1487,9 +1487,9 @@ export const AppSettingKeys = {
   footingCallusHardAt: "footing.callusHardAt",
   /** Footing — how hard (MPa) a foot's own outside must be to be a sole already. */
   footingNaturalSoleHardness: "footing.naturalSoleHardness",
-  /** Footing — metres of the roughest ground a shoe's sole lasts, per MPa of its hardness. */
+  /** Footing — meters of the roughest ground a shoe's sole lasts, per MPa of its hardness. */
   footingSoleLifeM: "footing.soleLifeM",
-  /** Footing — metres of the roughest ground that wear a whole unshod hoof to nothing. */
+  /** Footing — meters of the roughest ground that wear a whole unshod hoof to nothing. */
   footingHornM: "footing.hornM",
   /** Footing — game days in which half of what a hoof has lost grows back. */
   footingHornHalfLifeDays: "footing.hornHalfLifeDays",
@@ -1497,7 +1497,7 @@ export const AppSettingKeys = {
   footingHornShortAt: "footing.hornShortAt",
   /** Footing — how bad the bruise is that a thrown shoe or a short hoof leaves. */
   footingHoofBruiseEnergy: "footing.hoofBruiseEnergy",
-  /** Footing — metres of the roughest ground in which a horseshoe works off its nails. */
+  /** Footing — meters of the roughest ground in which a horseshoe works off its nails. */
   footingShoeSeatM: "footing.shoeSeatM",
   /* ─────────────────── care↔speed movement axis ─────────────────── */
   /**
@@ -1614,7 +1614,7 @@ export const AppSettingKeys = {
    * read over game-time with NO far-past guard (food rots over the whole
    * absence) and no linkdead freeze. The rate is
    * `μ_max · f_T(T) · f_aw(a_w)`; the per-material half (activation energy,
-   * water activity) is tabulated on the `Material`, never dialled here.
+   * water activity) is tabulated on the `Material`, never dialed here.
    * See docs/subsystems/spoilage.md.
    */
   /** Spoilage — the maximum specific growth rate (per game-hour) at the
@@ -1740,11 +1740,11 @@ export const AppSettingKeys = {
   /** Husbandry — the step cap a long absence is integrated within (dt
    * grows to compensate — a step cap, never a time cap). */
   husbandryMaxSteps: "husbandry.maxSteps",
-  /** Husbandry — square metres one bare-handed `harvest` or `sow` works
+  /** Husbandry — square meters one bare-handed `harvest` or `sow` works
    * on an area crop, when no tool says otherwise (cover build D3). The
    * tool's `swathM2` replaces it. */
   husbandryHandSwathM2: "husbandry.handSwathM2",
-  /** Husbandry — square metres one `sow` act broadcasts by hand. */
+  /** Husbandry — square meters one `sow` act broadcasts by hand. */
   husbandrySowHandM2: "husbandry.sowHandM2",
   /** Husbandry — vigor relaxation time constant (game-seconds): the e-fold
    * toward the limiting satisfaction. Sets the neglect fuse's slope. */
@@ -1792,7 +1792,7 @@ export const AppSettingKeys = {
   husbandryGradeMasterfulAt: "husbandry.grade.masterfulAt",
 
   /* ────────────────────────── storm (weather Wave 2) ────────────────────────── */
-  /** Storm — Floor surface-bulk puddle litres accrued per rain segment. */
+  /** Storm — Floor surface-bulk puddle liters accrued per rain segment. */
   stormPuddleAccrualLitersPerSegment: "storm.puddle.accrualLitersPerSegment",
   /** Storm — fraction of a puddle that evaporates per non-rain segment
    * (scaled by resolved warmth / dryness). */
@@ -1867,7 +1867,7 @@ export const AppSettingKeys = {
    * writes `plumbing:` only to say something else.
    */
   plumbingDefaultRun: "plumbing.defaultRun",
-  /** Enclosure — how thick it is, in metres, when unauthored. */
+  /** Enclosure — how thick it is, in meters, when unauthored. */
   enclosureDefaultThicknessM: "enclosure.defaultThicknessM",
   /**
    * ⭐ Envelope — the still-air films clinging to both faces of a wall,
@@ -1886,7 +1886,7 @@ export const AppSettingKeys = {
   envelopeOpeningUPerM3: "envelope.openingUPerM3",
   /**
    * Envelope — how deep into the fabric answers within the hour, in
-   * metres. The thermal skin: a stone hall holds the day because of
+   * meters. The thermal skin: a stone hall holds the day because of
    * this term, and it is the one playtest dial in the heat half.
    */
   envelopeActiveDepthM: "envelope.activeDepthM",
@@ -1934,9 +1934,9 @@ export const AppSettingKeys = {
   /** Light — the color of daylight, Kelvin (place-rows build). ONE value
    * for the realm: every place lit by the sky — a yard, a window-lit
    * room — answers this, and no row states its own. 5800 reads "cold and
-   * blue, the colour of a north window" in `analyze light`. */
+   * blue, the color of a north window" in `analyze light`. */
   lightSkyColorK: "light.sky.colorK",
-  /** Light — the minimum colour DEPTH (0..1) at which `look` says a room's
+  /** Light — the minimum color DEPTH (0..1) at which `look` says a room's
    * light is tinted. Below this a faint cast is not worth a sentence; a
    * stained pane clears it easily. Read by `LookController`. */
   lightTintLegibleAt: "light.tintLegibleAt",
@@ -1988,7 +1988,7 @@ export const AppSettingKeys = {
    * polar air holds little water, so the high Arctic is a desert. */
   climatePrecipPolarFactor: "climate.precipPolarFactor",
   /** Climate — fresh snow's depth per depth of water it holds: 10 cm of
-   * snow is about a centimetre of rain. */
+   * snow is about a centimeter of rain. */
   climateSnowDensityRatio: "climate.snowDensityRatio",
   /** Climate — the snow depths (m) at which a floor's snow reads a
    * dusting, ankle-deep, knee-deep and deep. Knee-deep and over masks
@@ -2065,7 +2065,7 @@ export const AppSettingKeys = {
   /** Fire — the temperature (K) an air-starved (incomplete) fire holds;
    * cooler than complete combustion (the ventilation lesson). */
   fireFlameTemperatureIncompleteK: "fire.flameTemperatureIncompleteK",
-  /* ── the burner: fuel, draught, power, heat, light (the fire build) ── */
+  /* ── the burner: fuel, draft, power, heat, light (the fire build) ── */
   /** Fire — watts a kilogram of fuel can deliver. ⭐ The DURATION term: a
    * small charge in a big forge burns at the charge's rate, so a heavy log
    * outlasts kindling of the same wood with no "fire size" field anywhere. */
@@ -2087,23 +2087,23 @@ export const AppSettingKeys = {
   fireLightCleanFloor: "fire.light.cleanFloor",
   /** Fire — the same for a SOLID or LIQUID fuel, whose flame is a cloud of
    * particles and is luminous even burning well. A wood fire is always
-   * yellow; only how yellow is up to the draught. */
+   * yellow; only how yellow is up to the draft. */
   fireLightSootyFloor: "fire.light.sootyFloor",
   /** Fire — the fraction of a vessel's maximum power at which it is
    * throwing its full authored light. ⭐ Below it a fire is EMBERS: how
    * much light there is depends on how much fire there is. */
   fireLightFullSizeFraction: "fire.light.fullSizeFraction",
-  /** Fire — the draught floor. ⭐⭐ BANKING IS THIS NUMBER: you can shut a
+  /** Fire — the draft floor. ⭐⭐ BANKING IS THIS NUMBER: you can shut a
    * fire down but not off, so *bank it, leave, come back to it still in* is
    * arithmetic rather than a mechanism. */
-  fireDraughtBanked: "fire.draught.banked",
+  fireDamperBanked: "fire.damper.banked",
   /** Fire — the ash share of a burner's capacity at which its grate
-   * begins to choke the draught (cleanliness). */
+   * begins to choke the draft (cleanliness). */
   fireAshChokeStartShare: "fire.ash.chokeStartShare",
   /** Fire — the ash share of capacity at which the grate is fully choked. */
   fireAshChokeFullShare: "fire.ash.chokeFullShare",
-  /** Fire — the draught multiplier a fully choked grate leaves. */
-  fireAshChokedDraught: "fire.ash.chokedDraught",
+  /** Fire — the draft multiplier a fully choked grate leaves. */
+  fireAshChokedDraft: "fire.ash.chokedDraft",
   /** Fire — the mass (kg) of one raked heap of ash (potash D4): a grate's
    * ash comes out as countable heaps, the last one the remainder. */
   fireAshHeapKg: "fire.ash.heapKg",
@@ -2122,7 +2122,7 @@ export const AppSettingKeys = {
   fireFlammableIgnitesAt: "fire.flammable.ignitesAt",
   /** Fire — joules a flash delivers to everything in the scope at exactly
    * the ignition fraction; it scales with how rich the mixture was. ⭐ Into
-   * the one HEAT channel, so armour inversion applies and a mail shirt is
+   * the one HEAT channel, so armor inversion applies and a mail shirt is
    * no help. */
   fireFlammableFlashEnergy: "fire.flammable.flashEnergy",
   /** Fire — the fraction at which a lit flame visibly wears a cap in a
@@ -2156,7 +2156,7 @@ export const AppSettingKeys = {
   /** Thermal — ⭐ how much of the wet-bulb gap a wet body's evaporation
    * carries away (ceramics M8): the weeping jar, the wet shirt. */
   thermalEvaporationEfficiency: "thermal.evaporation.efficiency",
-  /** Thermal — litres per hour per litre held that a porous unglazed
+  /** Thermal — liters per hour per liter held that a porous unglazed
    * vessel weeps through its body, per unit of porosity (ceramics D6). */
   thermalEvaporationSeepLPerHourPerL: "thermal.evaporation.seepLPerHourPerL",
   /** Cordage — a rope fiber's tenacity, MPa per MJ·m⁻³ of its material's toughness (D6). */
@@ -2173,12 +2173,12 @@ export const AppSettingKeys = {
   cordageFallFactor: "cordage.fallFactor",
   /** Metabolism — the lead a bare grind of a lead-tagged stock raises into the grinder (paint D14). */
   metabolismLeadDustDose: "metabolism.leadDustDose",
-  /** Metabolism — the lead per litre of lead paint brushed on, through the hands (paint D14). */
+  /** Metabolism — the lead per liter of lead paint brushed on, through the hands (paint D14). */
   metabolismLeadSkinDosePerL: "metabolism.leadSkinDosePerL",
   /** Crafting — relative humidity at or over which a glue line takes the damp (paint D11). */
   craftingGlueDampRh: "crafting.glueDampRh",
-  /** Crafting — litres of glue one glued joint takes (paint D11). */
-  craftingGlueLitresPerJoint: "crafting.glueLitresPerJoint",
+  /** Crafting — liters of glue one glued joint takes (paint D11). */
+  craftingGlueLitersPerJoint: "crafting.glueLitersPerJoint",
   /** Structure — game-days a bare building's fabric takes from sound to worn (paint D5; was residence's). */
   structureWeatherDaysToWorn: "structure.weather.daysToWorn",
   /** Structure — the wet film one brushed coat of paint lays, m (paint D9). */
@@ -2218,7 +2218,7 @@ export const AppSettingKeys = {
   /** Flaws — ⭐ L/h a hole lets through at a meter of head and a meter of
    * hull: a vessel's scale is one, a hull's her length (D4). */
   flawsLeakHoledLPerHour: "flaws.leak.holedLPerHour",
-  /** Flaws — the litres a leaking vessel is down to when it is EMPTY: the
+  /** Flaws — the liters a leaking vessel is down to when it is EMPTY: the
    * dregs it runs out at, and the moment its one wake is armed for (D9). */
   flawsLeakDregsL: "flaws.leak.dregsL",
   /** Impact — ⭐ the share of a brittle body's toughness × volume that a
@@ -2257,29 +2257,29 @@ export const AppSettingKeys = {
   /** Green ware — two pieces joined with slip whose dryness differs by more
    * than this crack where they meet as they dry (ceramics W4). */
   greenJoinMismatch: "green.joinMismatch",
-  /** Mould — ⭐ Chvorinov's misrun (ceramics S14): the superheat (K) a
+  /** Mold — ⭐ Chvorinov's misrun (ceramics S14): the superheat (K) a
    * pour needs per unit of the cast's area-to-volume, in K·cm, against a
-   * sand mould; a mould that draws heat faster (its effusivity ÷ sand's)
+   * sand mold; a mold that draws heat faster (its effusivity ÷ sand's)
    * needs proportionally more. */
-  mouldMisrunKcm: "mould.misrunKcm",
-  /** Mould — the thermal effusivity √(kρc) of moulding sand, the
-   * reference a mould's own chill is taken against. */
-  mouldSandEffusivity: "mould.sandEffusivity",
-  /** Mould — a mould wetter than this BLOWS under a hot pour: the steam
+  moldMisrunKcm: "mold.misrunKcm",
+  /** Mold — the thermal effusivity √(kρc) of molding sand, the
+   * reference a mold's own chill is taken against. */
+  moldSandEffusivity: "mold.sandEffusivity",
+  /** Mold — a mold wetter than this BLOWS under a hot pour: the steam
    * ruins the cast and throws metal at the pourer (ceramics S12). */
-  mouldBlowWetness: "mould.blowWetness",
-  /** Mould — what a blown mould throws at the pourer's hands, on the heat
+  moldBlowWetness: "mold.blowWetness",
+  /** Mold — what a blown mold throws at the pourer's hands, on the heat
    * channel's contact scale (`Touch.contactBurnEnergy`, 0.5 … 1; the key
    * keeps its historical `J`). */
-  mouldBlowBurnJ: "mould.blowBurnJ",
-  /** Mould — wetness a freshly rammed sand mould holds (green sand). */
-  mouldRammedWetness: "mould.rammedWetness",
-  /** Mould — newtons per kg a dry plastic charge resists pressing with;
+  moldBlowBurnJ: "mold.blowBurnJ",
+  /** Mold — wetness a freshly rammed sand mold holds (green sand). */
+  moldRammedWetness: "mold.rammedWetness",
+  /** Mold — newtons per kg a dry plastic charge resists pressing with;
    * scaled by (1 − moisture)², so wet clay gives easily (ceramics S16). */
-  mouldPressNPerKg: "mould.pressNPerKg",
-  /** Mould — beyond the drain set's reference load, moisture falls as
+  moldPressNPerKg: "mold.pressNPerKg",
+  /** Mold — beyond the drain set's reference load, moisture falls as
    * load^(−this): a screw press makes a firmer cheese than a stone. */
-  mouldOverpressExponent: "mould.overpressExponent",
+  moldOverpressExponent: "mold.overpressExponent",
 
   /** Fire — air changes per hour a scope gets per open EXTERIOR opening (a
    * doorway onto the outside). */
@@ -2290,15 +2290,15 @@ export const AppSettingKeys = {
   /** Fire — air changes per hour a shut scope leaks anyway. Nothing is
    * airtight; a cellar with the trapdoor down still breathes, slowly. */
   fireAirAchLeak: "fire.air.achLeak",
-  /** Fire — litres of carbon dioxide a fire puts into its scope per kg of
+  /** Fire — liters of carbon dioxide a fire puts into its scope per kg of
    * fuel burnt (every fire, complete or not — this is the conservation leg). */
   /** Fire — the share of a vapor offered to a lit chamber that escapes into
    * the room at once rather than staying as the chamber's air (D16). */
   fireChamberLeakShare: "fire.chamber.leakShare",
-  fireExhaustLitresPerKg: "fire.exhaust.litresPerKg",
-  /** Fire — litres of SMOKE per kg burnt, additionally, while combustion is
+  fireExhaustLitersPerKg: "fire.exhaust.litersPerKg",
+  /** Fire — liters of SMOKE per kg burnt, additionally, while combustion is
    * incomplete. ⭐ Soot is what an air-starved fire makes instead of heat. */
-  fireExhaustSmokeLitresPerKg: "fire.exhaust.smokeLitresPerKg",
+  fireExhaustSmokeLitersPerKg: "fire.exhaust.smokeLitersPerKg",
   /** Fire — the Material a fire's soot is made of. */
   fireExhaustSmokeMaterial: "fire.exhaust.smokeMaterial",
   /** Fire — the Material a fire's clean exhaust is made of. */
@@ -2447,9 +2447,9 @@ export const AppSettingKeys = {
   magicDreadDecayPerSec: "magic.dread.decayPerSec",
   /** Magic — emitted flux (lumens) of the glowlight bound orb. */
   magicGlowlightLumens: "magic.glowlight.lumens",
-  /** Magic — litres of water the conjure-water effect transfers when the
+  /** Magic — liters of water the conjure-water effect transfers when the
    * spell seed omits an amount. */
-  magicConjureWaterLitres: "magic.conjure.waterLitres",
+  magicConjureWaterLiters: "magic.conjure.waterLiters",
 
   /* ──────────────────────── instrumentation ──────────────────────── */
   /**
@@ -2534,11 +2534,11 @@ export const AppSettingKeys = {
    * hold and still be that recipe: a half measure is a martini, a thimble
    * is a taste (ceramics re-plan R1-D2). */
   craftingProportionMinScale: "crafting.proportion.minScale",
-  /** Nutrition — litres of a material that make one serving when its row
+  /** Nutrition — liters of a material that make one serving when its row
    * authors no `servingKg` (at the material's density). The unit every
    * toxin dose is per (ceramics re-plan R1-D1); read through
    * `Material.servingKgOf`. */
-  nutritionServingLitres: "nutrition.servingLitres",
+  nutritionServingLiters: "nutrition.servingLiters",
   /** Eating — the most one `eat` takes off a solid food, kg. */
   eatingPortionKg: "eating.portionKg",
   /** Eating — what `taste` takes of anything, kg. */
@@ -2601,7 +2601,7 @@ export const AppSettingKeys = {
   waterSnowRateMmPerHour: "water.rate.snow",
 
   /** Water — fraction of precipitation that reaches a channel rather
-   * than evaporating or soaking away. The rest is not modelled: this
+   * than evaporating or soaking away. The rest is not modeled: this
    * build's non-goal is mass conservation at watershed scale — the sky
    * supplies and the sea absorbs. */
   waterRunoffCoefficient: "water.runoffCoefficient",
@@ -2610,7 +2610,7 @@ export const AppSettingKeys = {
    * damped hydrograph instead of a channel that empties in a dry week. */
   waterBaseflowWindowDays: "water.baseflowWindowDays",
 
-  /** Water — atmospheric lapse rate (K per kilometre of altitude). What
+  /** Water — atmospheric lapse rate (K per kilometer of altitude). What
    * makes ALTITUDE the thing that banks snow. */
   waterSnowLapseRateKPerKm: "water.snow.lapseRateKPerKm",
   /** Water — degree-day melt factor: mm of water-equivalent released
@@ -2643,15 +2643,15 @@ export const AppSettingKeys = {
    * WEAK: a draw gives at most {@link waterWeakDrawL}. The top floor of a
    * house on a low tank. Arithmetic, not a band of feeling. */
   waterWeakHeadM: "water.weakHeadM",
-  /** Water supply — the pressure a PUMPED main holds its line at, as metres
+  /** Water supply — the pressure a PUMPED main holds its line at, as meters
    * of head over the ground it serves (a gravity main gives its source's
-   * elevation instead). Twenty metres is two bar: three storeys. */
+   * elevation instead). Twenty meters is two bar: three stories. */
   waterMainPressureHeadM: "water.mainPressureHeadM",
-  /** Water supply — the most a weak tap gives in one draw, litres. */
+  /** Water supply — the most a weak tap gives in one draw, liters. */
   waterWeakDrawL: "water.weakDrawL",
-  /** Construction — the height of one storey, metres: a tap on the loft
-   * stands this much higher than one on the ground floor per storey. */
-  constructionStoreyHeightM: "construction.storeyHeightM",
+  /** Construction — the height of one level, meters: a tap on the loft
+   * stands this much higher than one on the ground floor per level. */
+  constructionLevelHeightM: "construction.levelHeightM",
 
   /* ─────────────────────────── textiles ─────────────────────────── */
   /**
@@ -2710,29 +2710,29 @@ export const AppSettingKeys = {
    */
   equipBaseMs: "equip.baseMs",
   equipMsPerKg: "equip.msPerKg",
-  /** Textiles — fraction of remaining colour a FULLY UNBOUND dye loses
+  /** Textiles — fraction of remaining color a FULLY UNBOUND dye loses
    * per wash. Scaled by `1 − fastness`, so a well-mordanted piece keeps
    * nearly all of it and an un-mordanted one washes straight out. */
   textilesDyeWashLoss: "textiles.dye.washLoss",
   /** Textiles — how much the BOND itself weakens per wash. Why even
    * good work eventually needs redoing. */
   textilesDyeBondLoss: "textiles.dye.bondLoss",
-  /** Textiles — application strength below which a colour no longer
+  /** Textiles — application strength below which a color no longer
    * reads at all, and the thing is undyed again. */
   textilesDyeLegibleAt: "textiles.dye.legibleAt",
-  /** Textiles — the water temperature (K) at or above which a fibre
+  /** Textiles — the water temperature (K) at or above which a fiber
    * garment shrinks in the wash (cleanliness D10). */
   textilesWashShrinkAboveK: "textiles.wash.shrinkAboveK",
-  /** Textiles — the cut a hot wash shrinks a fibre garment to (× each). */
+  /** Textiles — the cut a hot wash shrinks a fiber garment to (× each). */
   textilesWashHotShrink: "textiles.wash.hotShrink",
   /** Textiles — the cut a FELTED garment shrinks to (× each): boiled wool
    * does not come back. */
   textilesWashFeltShrink: "textiles.wash.feltShrink",
-  /** Textiles — the share of the colour an unfast dye loses in a wash that
+  /** Textiles — the share of the color an unfast dye loses in a wash that
    * goes onto whatever else is in the water with it. */
   textilesWashBleedFraction: "textiles.wash.bleedFraction",
   /** Textiles — wear done by a wash the cleanser's chemistry eats the
-   * fibre in (a harsh bleach on linen, lye on wool, vitriol on cotton). */
+   * fiber in (a harsh bleach on linen, lye on wool, vitriol on cotton). */
   textilesWashRotDose: "textiles.wash.rotDose",
 
   /* ────────────────────────── body (the stocks) ────────────────────────── */
@@ -2752,7 +2752,7 @@ export const AppSettingKeys = {
   /** Body — the time constant (active game-days) muscle relaxes back
    * toward its seed with no overload. Idleness detrains; absence does not. */
   bodyLeanDetrainDays: "body.leanDetrainDays",
-  /** Body — muscle catabolised (`%`-points per active game-day) while
+  /** Body — muscle catabolized (`%`-points per active game-day) while
    * satiation sits at or below the flesh-deficit line: a starving body
    * burns its lean too. */
   bodyLeanCatabolismPerDay: "body.leanCatabolismPerDay",
@@ -2795,7 +2795,7 @@ export const AppSettingKeys = {
    * (sanitation D4). Off, no body fills and the verb says *You don't do
    * that.* — a private copy's switch. */
   bodyReliefMode: "body.relief.mode",
-  /** Body — a 70 kg body's bladder, litres; capacity scales with mass (D1). */
+  /** Body — a 70 kg body's bladder, liters; capacity scales with mass (D1). */
   bodyReliefBladderL: "body.relief.bladderL",
   /** Body — a 70 kg body's bowel, kg; capacity scales with mass (D1). */
   bodyReliefBowelKg: "body.relief.bowelKg",
@@ -2804,10 +2804,10 @@ export const AppSettingKeys = {
   bodyReliefKidneyShare: "body.relief.kidneyShare",
   /** Body — the kidney's share asleep, as a factor (D2): it halves. */
   bodyReliefAsleepFactor: "body.relief.asleepFactor",
-  /** Body — litres of water a gram of absorbed alcohol draws into the
+  /** Body — liters of water a gram of absorbed alcohol draws into the
    * bladder out of hydration (D2, the diuretic). */
   bodyReliefAlcoholLPerGram: "body.relief.alcoholLPerGram",
-  /** Body — litres of water a point of absorbed caffeine draws into the
+  /** Body — liters of water a point of absorbed caffeine draws into the
    * bladder out of hydration (D2, the diuretic). */
   bodyReliefCaffeineLPerPoint: "body.relief.caffeineLPerPoint",
   /** Body — the fill (% of capacity) at which you *could use a restroom* (D5). */
@@ -2818,10 +2818,10 @@ export const AppSettingKeys = {
   bodyReliefNowPct: "body.relief.nowPct",
   /** Body — game hours a body holds at *need to go now* before the limit (D5). */
   bodyReliefHoldH: "body.relief.holdH",
-  /** Body — the smallest open vessel, litres, a bowel goes into (D6): a
+  /** Body — the smallest open vessel, liters, a bowel goes into (D6): a
    * chamber pot, a bucket, a pail; a cup, glass or bottle takes the bladder
    * only. */
-  bodyReliefPotLitres: "body.relief.potLitres",
+  bodyReliefPotLiters: "body.relief.potLiters",
 
   /* ────────────────────────── exertion (work → the body) ────────────────────────── */
   /**
@@ -3049,7 +3049,7 @@ export const AppSettingKeys = {
   /** What pests add to an open food's spoilage rate, per hour, while the
    * floor has them (cleanliness D17). */
   cleanlinessPestsRatePerHour: "cleanliness.pests.ratePerHour",
-  /** The severity a board, knife or hand short of sanitised puts on the
+  /** The severity a board, knife or hand short of sanitized puts on the
    * food it touches (cleanliness D14). */
   kitchenSurfaceInoculum: "kitchen.surfaceInoculum",
   /** Cleanliness — the row a hearth's raked-out ash is minted as. */
@@ -3450,8 +3450,8 @@ export const AppSettingTiers: Readonly<
   combatReachCloseCost: "B",
   combatReachAdvantageEnergy: "B",
   combatReachContestStrength: "B",
-  combatRangeNearMetres: "B",
-  combatRangeFarMetres: "B",
+  combatRangeNearMeters: "B",
+  combatRangeFarMeters: "B",
   combatRangeWithdrawCost: "B",
   magicSpellEnvelope: "B",
   combatRangeThrownEnvelope: "B",
@@ -3673,10 +3673,10 @@ export const AppSettingTiers: Readonly<
   fireLightCleanFloor: "B",
   fireLightSootyFloor: "B",
   fireLightFullSizeFraction: "B",
-  fireDraughtBanked: "B",
+  fireDamperBanked: "B",
   fireAshChokeStartShare: "B",
   fireAshChokeFullShare: "B",
-  fireAshChokedDraught: "B",
+  fireAshChokedDraft: "B",
   fireAshHeapKg: "B",
   fireAshAlkaliMaterial: "B",
   fireBurnerDefaultMaxPowerW: "B",
@@ -3700,7 +3700,7 @@ export const AppSettingTiers: Readonly<
   metabolismLeadDustDose: "B",
   metabolismLeadSkinDosePerL: "B",
   craftingGlueDampRh: "B",
-  craftingGlueLitresPerJoint: "B",
+  craftingGlueLitersPerJoint: "B",
   structureWeatherDaysToWorn: "B",
   structurePaintCoatThicknessM: "B",
   structureCoatThinM: "B",
@@ -3730,19 +3730,19 @@ export const AppSettingTiers: Readonly<
   fireLiningWearPerHour: "B",
   fireLiningBurntBelow: "B",
   greenJoinMismatch: "B",
-  mouldMisrunKcm: "B",
-  mouldSandEffusivity: "B",
-  mouldBlowWetness: "B",
-  mouldBlowBurnJ: "B",
-  mouldRammedWetness: "B",
-  mouldPressNPerKg: "B",
-  mouldOverpressExponent: "B",
+  moldMisrunKcm: "B",
+  moldSandEffusivity: "B",
+  moldBlowWetness: "B",
+  moldBlowBurnJ: "B",
+  moldRammedWetness: "B",
+  moldPressNPerKg: "B",
+  moldOverpressExponent: "B",
   fireAirAchPerOpening: "B",
   fireAirAchInterior: "B",
   fireAirAchLeak: "B",
   fireChamberLeakShare: "B",
-  fireExhaustLitresPerKg: "B",
-  fireExhaustSmokeLitresPerKg: "B",
+  fireExhaustLitersPerKg: "B",
+  fireExhaustSmokeLitersPerKg: "B",
   fireExhaustSmokeMaterial: "B",
   fireExhaustCarbonDioxideMaterial: "B",
   respirationContaminantBurdenPerBreath: "B",
@@ -3784,7 +3784,7 @@ export const AppSettingTiers: Readonly<
   magicOverchannelClearThreshold: "B",
   magicDreadDecayPerSec: "B",
   magicGlowlightLumens: "B",
-  magicConjureWaterLitres: "B",
+  magicConjureWaterLiters: "B",
   instrumentWearPerReading: "B",
   craftingBrokenThreshold: "B",
   craftingBrokenDeliveryFloor: "B",
@@ -3810,7 +3810,7 @@ export const AppSettingTiers: Readonly<
   craftingIceKg: "B",
   craftingProportionTolerance: "B",
   craftingProportionMinScale: "B",
-  nutritionServingLitres: "B",
+  nutritionServingLiters: "B",
   eatingPortionKg: "B",
   eatingTasteKg: "B",
   eatingScaldingK: "B",
@@ -3885,7 +3885,7 @@ export const AppSettingTiers: Readonly<
   bodyReliefNeedPct: "B",
   bodyReliefNowPct: "B",
   bodyReliefHoldH: "B",
-  bodyReliefPotLitres: "B",
+  bodyReliefPotLiters: "B",
   exertionBaseSustainableW: "B",
   exertionJoulesPerEndurancePct: "B",
   exertionTraverseNominalS: "B",
@@ -3989,13 +3989,13 @@ export const AppSettingTiers: Readonly<
   potashLyeSoapFromKgPerL: "B",
   potashLyeStrongFromKgPerL: "B",
   potashLyeHardnessWastePerDgh: "B",
-  // Water supply: the outlet's head, the storey's height and the default
+  // Water supply: the outlet's head, the level's height and the default
   // pipe are physics and an authoring default — the code's (B).
   plumbingDefaultRun: "B",
   waterWeakHeadM: "B",
   waterWeakDrawL: "B",
   waterMainPressureHeadM: "B",
-  constructionStoreyHeightM: "B",
+  constructionLevelHeightM: "B",
   // Moderation (moderation-go-live): every dial is the code's (B) — the
   // Prime Minister's `config`; `mod dial` moves the automod dials only
   // inside `moderation.automod.bounds`, and logs it.

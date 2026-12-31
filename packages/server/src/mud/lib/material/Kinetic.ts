@@ -88,8 +88,8 @@ export function KineticMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
      * ⭐ **How this matter sets by losing water** (dairy D9b) — curd drains
      * its whey in a hoop and becomes cheese, faster and drier under a weight.
      * `null` for every material that does not (the default; freezing is the
-     * other set process, and it is `meltingPoint`'s). Read only by a mould's
-     * `reconcileSetting`: the MATERIAL says how it sets, the MOULD says what
+     * other set process, and it is `meltingPoint`'s). Read only by a mold's
+     * `reconcileSetting`: the MATERIAL says how it sets, the MOLD says what
      * shape it takes.
      */
     private _drainSetting: DrainSetting | null = null;

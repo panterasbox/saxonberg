@@ -5,7 +5,7 @@
  * A brick's size is read off the brick itself: its volume (mass ÷ its
  * material's density) in the statute's own proportion (length : width :
  * depth as the standard declares them), so a brick struck from an
- * oversize mould — or fired from a clay that shrank less — reads OFF
+ * oversize mold — or fired from a clay that shrank less — reads OFF
  * STANDARD, and the reading says by how much in the standard's own unit.
  * The polity is the innermost one over the place that declares
  * `brick-length` / `brick-width` / `brick-depth`; a gauger's reading is of
@@ -73,7 +73,7 @@ export default class SizeReading extends StatuteReading {
     // read off it is blurred by the reader's hand (the seeded bracket).
     const stdVolume = std.length * std.width * std.depth * per * per * per;
     const trueLength = std.length * Math.cbrt(volume / stdVolume);
-    const length = this.observe(trueLength, band, this.seedFor(actor, subject, param)).centre;
+    const length = this.observe(trueLength, band, this.seedFor(actor, subject, param)).center;
     const standing = this.standing(length, std.length);
     const words = (n: number): string => (Math.round(n * 4) / 4).toString();
     const line =

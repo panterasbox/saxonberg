@@ -10,7 +10,7 @@ import { answerAge, mintSession, enterWorld, routeSignIn, runCommand, uniqueHand
  *
  *   1  `rodney start in 1m`, then `rodney live`: *Live. Chapter 1 at … — "the week".*
  *   2  `rodney mark`: the stream time and the window
- *   3  a labelled mark and a cut, both in `rodney log`
+ *   3  a labeled mark and a cut, both in `rodney log`
  *   7  `rodney ticker` lists the crawl; Rodney's crawl closes on the door line
  *   8  a newcomer arrives from the stream: welcomed on the crawl, the
  *      conversion goal panel one higher
@@ -153,7 +153,7 @@ test.describe('the broadcast — the walk', () => {
       await runCommand(f, 'rodney mark');
       await waitFor(f, /Marked \d+:\d\d:\d\d (\(recording \d+:\d\d:\d\d\) )?— the window \d+:\d\d:\d\d to \d+:\d\d:\d\d, in "the glass trade"\./);
 
-      // 3 — a labelled mark and a cut, both in the log.
+      // 3 — a labeled mark and a cut, both in the log.
       await runCommand(f, 'rodney mark the kiln cracks');
       await waitFor(f, /Marked \d+:\d\d:\d\d "the kiln cracks" — \d+:\d\d:\d\d to \d+:\d\d:\d\d, in "the glass trade"\./);
       await runCommand(f, 'rodney cut');

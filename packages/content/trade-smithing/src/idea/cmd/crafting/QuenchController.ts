@@ -75,7 +75,7 @@ export default class QuenchController extends ManualBuildController<QuenchModel>
   protected static beginWords(b: QuenchBegin, piece: Stuff): Composed {
     return b.manner === 'finish'
       ? Mml.compose`You plunge ${Mml.thing(piece)} into the slack tub with a hiss of steam.`
-      : Mml.compose`You bring ${Mml.thing(piece)} up to colour and hold it over the slack tub.`;
+      : Mml.compose`You bring ${Mml.thing(piece)} up to color and hold it over the slack tub.`;
   }
 
   protected static beginPeerWords(b: QuenchBegin, giver: Stuff, piece: Stuff): Composed {
@@ -108,12 +108,12 @@ export default class QuenchController extends ManualBuildController<QuenchModel>
         };
       case 'hardened':
         return {
-          self: Mml.compose`The tub boils and goes quiet. ${Mml.thing(piece)} comes out grey and dead-looking, and a file skates off it where it bit before — the carbon has been caught where it stood. It is hard now, and it will stay hard until the fire takes it back.`,
+          self: Mml.compose`The tub boils and goes quiet. ${Mml.thing(piece)} comes out gray and dead-looking, and a file skates off it where it bit before — the carbon has been caught where it stood. It is hard now, and it will stay hard until the fire takes it back.`,
           peers: Mml.compose`${Mml.actor(giver)} quenches ${Mml.thing(piece)}; the tub boils.`,
         };
       case 'cracked':
         return {
-          self: Mml.compose`It goes into the water and comes apart in your tongs with a sound like a dropped plate. Two pieces, a clean grey fracture down the middle, and both of them exactly as useless as the whole one was. Cast iron does not take a quench; it takes offence.`,
+          self: Mml.compose`It goes into the water and comes apart in your tongs with a sound like a dropped plate. Two pieces, a clean gray fracture down the middle, and both of them exactly as useless as the whole one was. Cast iron does not take a quench; it takes offense.`,
           peers: Mml.compose`Something cracks in ${Mml.actor(giver)}'s slack tub, loudly.`,
         };
       default: {

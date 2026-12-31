@@ -9,7 +9,7 @@
  * regenerate for free — the body rebuilds it by spending satiation and
  * hydration, rate-limited and posture-gated.* Until now it had exactly
  * one consumer, which means its generalization has no second data point
- * to check itself against. So this file pins the behaviour that must
+ * to check itself against. So this file pins the behavior that must
  * survive generalization, in the terms the shipped implementation
  * actually works in:
  *
@@ -24,7 +24,7 @@
  *    buying nothing.
  * 7. The **far-past** and **linkdead** guards drop the gap entirely.
  *
- * Every assertion here is about the SHIPPED single-consumer behaviour.
+ * Every assertion here is about the SHIPPED single-consumer behavior.
  * If generalizing to N consumers breaks one of these, the
  * generalization is wrong.
  */

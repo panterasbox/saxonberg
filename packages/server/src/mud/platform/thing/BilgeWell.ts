@@ -12,7 +12,7 @@
  *    rule: a row is born with one (`props: [/stuff/thing/bilge-pump]`).
  *  - {@link LiftSource} — the water stands her hull's depth less its own
  *    height below the deck; what stands is her bilge, reconciled now; a
- *    lift is `ship.pumpOut(litres)`; and it goes over the side, so the
+ *    lift is `ship.pumpOut(liters)`; and it goes over the side, so the
  *    draw point never fills (`receivableL` is unbounded).
  *
  * So `pump well` aboard is the shipped verb, one stroke a spell, and the
@@ -121,13 +121,13 @@ export default class BilgeWell extends BilgeWellBase implements LiftSource, Pump
   }
 
   /**
-   * ⭐ A stroke throws `litres` out of her bilge (`ship.pumpOut`). The hand
+   * ⭐ A stroke throws `liters` out of her bilge (`ship.pumpOut`). The hand
    * at the brake is credited with seamanship.
    */
-  public async liftInto(litres: number, by?: Stuff): Promise<number> {
+  public async liftInto(liters: number, by?: Stuff): Promise<number> {
     const ship = this.shipOf();
     if (ship === null) return 0;
-    const moved = await ship.pumpOut(litres);
+    const moved = await ship.pumpOut(liters);
     if (moved > 0 && by !== undefined && MixinApi.isAdvancing(by)) {
       await by.creditDeed({ discipline: 'seamanship', difficulty: 'easy', outcome: 'success' });
     }

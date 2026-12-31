@@ -224,7 +224,7 @@ budding field-rooms, the tend loop, weather-driven growth.
 - **sun→ambient light** — genuinely net-new; `setAmbientFlux` has zero non-test
   callers and nothing derives room light from the sun. Farming owns it.
   `Lamp.ts` is the pattern.
-- **the time-parameterised weather resolve** — ~2 lines, because every internal
+- **the time-parameterized weather resolve** — ~2 lines, because every internal
   weather function already takes a time and only the public entry reads the
   clock. Three consumers want it; settle it here.
 
@@ -376,7 +376,7 @@ natural home above:
 | the maturation driver | **phase 5** |
 | `Species` schema fields | **phase 5** |
 | the accept/refuse hook | **phase 5** |
-| the time-parameterised weather resolve | **phase 4** |
+| the time-parameterized weather resolve | **phase 4** |
 | quarantine as a power | **phase 6–7** |
 | the diagnosis surface | **phase 7** |
 | a production brain | **phase 8** — ⭐ shipped early (farming Stage A: `/trade/farming/behavior/farms`) |
@@ -397,7 +397,7 @@ pure data, and it unblocks builds without competing with them:
 - the first `plantae` species rows (`seeds/lib/species/` holds only `wolf.yaml`)
 - the **agricultural Disciplines** — ~~39 ship and **none are agricultural**~~
   **partly done (phase 1):** `agriculture` (the ISCED-F narrow-field spine
-  node) and `horticulture` (the practised plant leaf) now ship, so the branch
+  node) and `horticulture` (the practiced plant leaf) now ship, so the branch
   is open and the remaining rows have a parent. Farming's crop rows,
   ranching's animal husbandry and stewardship's land care are still to author
 - preservation recipes · pet/livestock species rows
@@ -407,7 +407,7 @@ concurrent builds would independently rediscover the same convention flaws — a
 might diverge on them, which is exactly what the far-past-guard bug looks like
 across documents rather than branches.
 
-**Never interlace.** Alternating slices maximises context-switching, delays any
+**Never interlace.** Alternating slices maximizes context-switching, delays any
 complete loop, and violates the standing *never half-grown — complete each
 system* rule.
 

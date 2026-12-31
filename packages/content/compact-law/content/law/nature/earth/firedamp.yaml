@@ -16,7 +16,7 @@ enactment:
     - docs/subsystems/fire.md § flammableLimit
 departs:
   - The gas behind a face recharges by a half-life, not by the rock's real desorption.
-  - A flash burns all of the gas at once and harms only those in the place; there is no explosion travelling through the workings.
+  - A flash burns all of the gas at once and harms only those in the place; there is no explosion traveling through the workings.
 articles:
   - id: "1"
     title: The law

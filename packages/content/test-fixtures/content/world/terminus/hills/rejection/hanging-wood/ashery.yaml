@@ -18,7 +18,7 @@ data:
   # An open clearing, the canopy cut well back off the smoke.
   ambientIntensity: 4500
   longDescription: |
-    A clearing west of the big oaks, grey underfoot for twenty yards in every direction, where the ash has been carried and spilled and trodden in for years. A broad pit ringed with blackened stones takes up the middle of it, and a squat brick kiln stands at the far side. A lean-to of rough boards stands against the trees to the west, smoke curling out from under its eaves.
+    A clearing west of the big oaks, gray underfoot for twenty yards in every direction, where the ash has been carried and spilled and trodden in for years. A broad pit ringed with blackened stones takes up the middle of it, and a squat brick kiln stands at the far side. A lean-to of rough boards stands against the trees to the west, smoke curling out from under its eaves.
 
     Everything here smells of wet ash and lye, and there is not a green thing growing within a cart's length of the pit.
   coords: { x: -1, y: 2, z: 0 }
@@ -42,6 +42,6 @@ data:
     - /world/terminus/hills/rejection/agent/ash-burner
   details:
     ground:
-      keywords: [ground, grey, floor]
+      keywords: [ground, gray, floor]
       description: |
-        Grey and soft and packed, with black flecks of char in it, trodden into ridges between the pit and the lean-to.
+        Gray and soft and packed, with black flecks of char in it, trodden into ridges between the pit and the lean-to.

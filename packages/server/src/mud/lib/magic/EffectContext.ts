@@ -94,7 +94,7 @@ export class EffectContexts {
 
   /**
    * A cast: one object plays all three roles, so this collapses to the
-   * shipped behaviour exactly. **The reachability check must stay a
+   * shipped behavior exactly. **The reachability check must stay a
    * no-op for casts**, which it does because `origin === caster`.
    */
   public static forCast(

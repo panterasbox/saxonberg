@@ -15,7 +15,7 @@ data:
   tastes: [{ type: umami, amount: 1.8 }, { type: sweet, amount: 6 }]
   waterActivity: 0.99
   nutrients: [water, protein]
-  nutrientAmounts: { water: 924000, sugar: 20000, fibre: 10000, protein: 31000, fat: 3000, vitamin-c: 21 }
+  nutrientAmounts: { water: 924000, sugar: 20000, fiber: 10000, protein: 31000, fat: 3000, vitamin-c: 21 }
   # Mushrooms, 6.0 to 6.7 (the FDA table).
   ph: 6.4
   biologicalSource: { speciesPath: /stuff/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus, tissueType: cap }

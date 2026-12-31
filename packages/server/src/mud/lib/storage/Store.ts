@@ -466,7 +466,7 @@ export function StoreMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       }
     }
 
-    /** Recognise faces restored with the host (after a restart) by key. */
+    /** Recognize faces restored with the host (after a restart) by key. */
     private adoptFaces(): void {
       for (const c of this.storeContents()) {
         if (this._faces.has(c.stuffId)) continue;

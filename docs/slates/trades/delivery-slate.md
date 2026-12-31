@@ -307,7 +307,7 @@ directions resolve with no grouping relation at all:
 **So: an anchor claims a NODE.** The other two readings are unnecessary:
 
 - **prefix-claiming is redundant** — step 3 is *already* longest-prefix
-  match, so a node-marking anchor gets prefix behaviour from the walk. There
+  match, so a node-marking anchor gets prefix behavior from the walk. There
   is no catchment field to design, which is what § *The unifying mechanic*
   already said: two kinds of mark on one tree, one nearest-ancestor walk.
 - **a pointer on the Location stores what the walk derives**, against an

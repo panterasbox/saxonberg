@@ -240,7 +240,7 @@ suite('paint — the blocking drive', () => {
     await hand(s, ROD);
     const v = await say(s, 'measure paint cottage');
     expect(v, v).toMatch(/square meters/i);
-    expect(v, v).toMatch(/litres/i);
+    expect(v, v).toMatch(/liters/i);
   }, 300_000);
 
   it('6. inside, `analyze rooms` reads the same building', async () => {

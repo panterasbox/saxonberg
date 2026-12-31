@@ -7,8 +7,8 @@
  * ⭐ Everything it does derives:
  *  - **Flow and throw are the outlet's HEAD.** Water leaves a nozzle as
  *    through an orifice, `Q = Cd·A·√(2gh)`, and is thrown about as far as
- *    half its head, up to the rose's reach: twenty metres of main throws it
- *    eight metres round; a district tank's three dribbles it a metre and a
+ *    half its head, up to the rose's reach: twenty meters of main throws it
+ *    eight meters round; a district tank's three dribbles it a meter and a
  *    half. A ditch has no head at all — a sprinkler on one needs a pump.
  *  - **It draws on the outlet's own supply**, at its rank's share in a
  *    shortage: a tank it runs from goes down.
@@ -45,7 +45,7 @@ const NOZZLE_CD = 0.62;
 const G = 9.81;
 /** What the soil keeps of what lands from overhead (the inlet's own share). */
 const OVERHEAD_KEEP = 0.85;
-/** How far a spray carries, per metre of head, before the rose's reach caps it. */
+/** How far a spray carries, per meter of head, before the rose's reach caps it. */
 const THROW_PER_HEAD_M = 0.5;
 
 /** ⭐ What a look tells: whether a hose is coupled, and whether it is running. */
@@ -108,7 +108,7 @@ export default class Sprinkler extends SprinklerBase {
     return this.getHose()?.getOutlet() ?? null;
   }
 
-  /** Litres a second it throws at `headM` of head, at a rank's `share`. */
+  /** Liters a second it throws at `headM` of head, at a rank's `share`. */
   public flowLps(headM: number, share = 1): number {
     if (!(headM > 0)) return 0;
     const r = this.nozzleMm / 2000;
@@ -172,17 +172,17 @@ export default class Sprinkler extends SprinklerBase {
    * take their share by the sky each catches, the ground the rest; what the
    * soil cannot hold stands on it, and whatever is in the spray gets wet.
    */
-  private letFall(patch: Stuff, litres: number, throwM: number, salinityPpt: number): void {
-    if (!(litres > 0)) return;
+  private letFall(patch: Stuff, liters: number, throwM: number, salinityPpt: number): void {
+    if (!(liters > 0)) return;
     const self = this as unknown as Stuff;
     const throwArea = Math.PI * throwM * throwM;
     const ground = MixinApi.isSoil(patch) ? patch : null;
     const groundArea = ground !== null ? Math.max(0, ground.soilCatchmentAreaM2()) : 0;
     const covered = groundArea > 0 ? Math.min(throwArea, groundArea) : throwArea;
     if (!(covered > 0)) return;
-    const depthMm = litres / covered; // a litre on a square metre is a millimetre
+    const depthMm = liters / covered; // a liter on a square meter is a millimeter
     const contents = MixinApi.isContainer(patch) ? (patch.getContents() as Stuff[]) : [];
-    let left = litres;
+    let left = liters;
     for (const s of contents) {
       if (s === self || !(left > 0) || !MixinApi.isSoil(s)) continue;
       const area = s.soilCatchmentAreaM2();
@@ -205,10 +205,10 @@ export default class Sprinkler extends SprinklerBase {
   }
 
   /** Into a ground's soil, standing on it what it cannot take, with its salt. */
-  private credit(soil: Stuff, litres: number, salinityPpt: number): void {
-    if (!MixinApi.isSoil(soil) || !(litres > 0)) return;
-    if (salinityPpt > 0) soil.addSoilSalt((litres * salinityPpt) / 1000);
-    const took = soil.waterSoil(litres);
-    if (litres - took > 0 && soil.soilAcceptsPonding()) soil.pond(litres - took);
+  private credit(soil: Stuff, liters: number, salinityPpt: number): void {
+    if (!MixinApi.isSoil(soil) || !(liters > 0)) return;
+    if (salinityPpt > 0) soil.addSoilSalt((liters * salinityPpt) / 1000);
+    const took = soil.waterSoil(liters);
+    if (liters - took > 0 && soil.soilAcceptsPonding()) soil.pond(liters - took);
   }
 }

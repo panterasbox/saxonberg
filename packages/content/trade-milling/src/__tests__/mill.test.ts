@@ -12,7 +12,7 @@
  *     water mill holds nothing of yours, so you can walk away from one
  *     and not the other.
  *
- * ⚠ And the fourth thing, which is a row check rather than a behaviour:
+ * ⚠ And the fourth thing, which is a row check rather than a behavior:
  * this pack does NOT depend on `content-water`. A mill reads its power
  * by duck-typing a room sibling, so a realm with no water pack still
  * installs and a mill with no wheel says it will not turn.
@@ -246,7 +246,7 @@ function sacksIn(where: Stuff): Package[] {
 
 /**
  * A sack as the milling rows author one: a `Package` of the `sack` kind,
- * twenty-five litres (thing-rows W4 — it was the retired `Sack` class).
+ * twenty-five liters (thing-rows W4 — it was the retired `Sack` class).
  */
 function sackRow(): Package {
   const s = new Package();
@@ -290,7 +290,7 @@ beforeEach(async () => {
   material(BRAN, 'bran', ['food', 'bran', 'feed'], 250, {
     carb: 210000,
     protein: 155000,
-    fibre: 430000,
+    fiber: 430000,
   });
   // The two sack rows the controller clones.
   for (const [path, mat] of [
@@ -595,7 +595,7 @@ describe('the grind itself', () => {
 
   it('⭐ a grind KEEPS what the sack carried — smoke survives the stones', async () => {
     // ⛔ `fill()` cloned a fresh sack and stamped only the plan's own
-    // composition and water, so any per-litre concentration on the feed
+    // composition and water, so any per-liter concentration on the feed
     // was dropped on the floor. Peated malt is the case that found it:
     // the entire point of kilning over turf is that the phenols reach
     // the glass, and they could not get past the millstones.
@@ -728,6 +728,6 @@ function payloadOf(s: Package): string {
   return JSON.stringify({
     makeup: p?.makeup,
     water: p?.water,
-    litres: slot.getAmount().rawValue(),
+    liters: slot.getAmount().rawValue(),
   });
 }

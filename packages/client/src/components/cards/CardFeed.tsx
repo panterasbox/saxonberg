@@ -75,7 +75,7 @@ const Header = styled.header`
   color: ${tokens.color.sectionLabel};
 `;
 
-/** The direction note. Lower-case and unemphasised — a fact, not a label. */
+/** The direction note. Lower-case and unemphasized — a fact, not a label. */
 const Direction = styled.span`
   font-family: ${tokens.font.mono};
   letter-spacing: normal;

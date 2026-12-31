@@ -15,7 +15,7 @@
 > set and tax RAM + CPU; object *assets* are archive and their reads cost
 > egress — different resources, not different prices), and ⭐ **RAM's
 > measurability is back open**, because a per-**template** heap sample
-> amortised over thousands of instances is affordable where § 4's
+> amortized over thousands of instances is affordable where § 4's
 > per-object walk is not. That slate also supplies the attribution model
 > this one assumed: **existence in a state**, rated per template and
 > charged per identity.
@@ -118,7 +118,7 @@ and belongs beside the record-integrity rules, not beside CPU's formula.
 > measurement *per sweep*, and that still holds. But
 > [attribution-slate § 3](../platform/attribution-slate.md) observes that **the
 > unaffordable thing was the GRANULARITY, not the measurement** — a
-> sampled heap figure per **template**, amortised over every instance, is
+> sampled heap figure per **template**, amortized over every instance, is
 > affordable, and the count is free because the registry already has it.
 > ⭐⭐⭐ **RESOLVED there: RAM is RATEABLE OFFLINE, not measurable
 > online.** One heap snapshot on a staging box against a representative
@@ -184,7 +184,7 @@ what makes exhaustion a texture change instead of a content outage.
 Metering a *player's* consumption builds precisely the per-person dossier
 [measurement.md](../../measurement.md) A3 forbids — a tracked quantity
 about a citizen, derived from nothing, retained. The resolution is already
-in the land slate and generalises to every channel:
+in the land slate and generalizes to every channel:
 
 > **Consumption attaches to places and things, never to citizens.**
 > Entitlement is derived-on-read from standing × demand × activity;
@@ -258,7 +258,7 @@ polity.
 ### ⚠ What the chamber analysis does NOT license
 
 A chamber's native interest is a **prediction about pressure**, not a
-licence to decide on its behalf, and not a claim about individuals. The
+license to decide on its behalf, and not a claim about individuals. The
 chambers are three tallies over one crowd — every member holds all three.
 *"Consumers want speed"* means a bill that trades depth for speed will
 tally well in the consumer column; it does not mean players are the speed

@@ -1,7 +1,7 @@
 /**
  * Errors raised by the call-security framework.
  *
- * Centralised so consumers can catch them without depending on the file that
+ * Centralized so consumers can catch them without depending on the file that
  * raised them. All extend `Error` and carry small structured payloads beyond
  * the message string.
  */

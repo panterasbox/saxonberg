@@ -132,7 +132,7 @@ export interface CoatLayer extends EnclosureSpec {
  */
 export interface WallContents {
   material: Material;
-  litres: number;
+  liters: number;
   payload: BulkPayload | null;
 }
 
@@ -165,8 +165,8 @@ export type CoatRefusal =
   /** Nothing in the pot (`empty`), or what is in it runs off (`runs-off`). */
   | ActRefusal<'not-paint', { source: Stuff; why: 'empty' | 'runs-off' }>
   | ActRefusal<'nothing-to-cover'>
-  /** Not enough in the pot; `litres` is what the coat would take. */
-  | ActRefusal<'source-too-low', { source: Stuff; litres: number }>
+  /** Not enough in the pot; `liters` is what the coat would take. */
+  | ActRefusal<'source-too-low', { source: Stuff; liters: number }>
   /** The pot ran dry while the coat went on. */
   | ActRefusal<'pot-ran-dry'>;
 
@@ -468,8 +468,8 @@ function nameOf(m: Material | null): string {
  * a glazed crock read exactly as a bare one (the ceramics drive C, run 37;
  * run 36 had passed only because "froze wet" matched).
  */
-/** Litres of glue a label takes. */
-const PASTE_LITRES = 0.005;
+/** Liters of glue a label takes. */
+const PASTE_LITERS = 0.005;
 /** A pasted label's glue film, m. */
 const PASTE_FILM_M = 0.00005;
 /** Wet past this (the `wet` band), a weak glue lets go. */
@@ -558,7 +558,7 @@ export function FacedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
      * @hook One brushed coat (paint D9). A brush lays a wet film
      * `structure.paint.coatThicknessM` thick over {@link coatAreaM2}; what
      * stays when it sets is that film × the paint's solids. The pot gives
-     * up exactly that many litres; a pot with less coats nothing.
+     * up exactly that many liters; a pot with less coats nothing.
      */
     public async coatPlanFor(req: CoatRequest): Promise<CoatPlan | CoatRefusal> {
       const self = this as unknown as Stuff & Faced;
@@ -577,10 +577,10 @@ export function FacedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         return { ok: false, reason: 'nothing-to-cover' };
       }
       const film = dial(AppSettingKeys.structurePaintCoatThicknessM, 0.00005);
-      const litres = area * film * 1000;
+      const liters = area * film * 1000;
       const held = src.getBulkAmount('interior').rawValue();
-      if (held + 1e-9 < litres) {
-        return { ok: false, reason: 'source-too-low', facts: { source: src, litres } };
+      if (held + 1e-9 < liters) {
+        return { ok: false, reason: 'source-too-low', facts: { source: src, liters } };
       }
       const makeup = src.getBulk('interior').getPayload()?.paint;
       const solids = makeup?.solidsFraction ?? Math.min(0.9, Math.max(0.1, (MixinApi.hasSolution(material) ? material.getSolidsKgPerL() : 0) || 0.4));
@@ -602,19 +602,19 @@ export function FacedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
             return { ok: true, facts: { kind: 'gone' } };
           }
           const have = src.getBulkAmount('interior').rawValue();
-          if (have + 1e-9 < litres) return { ok: false, reason: 'pot-ran-dry' };
+          if (have + 1e-9 < liters) return { ok: false, reason: 'pot-ran-dry' };
           // ⭐ Walk the weather UP TO NOW first, so the rain of last week
           // does not fall on a coat laid today.
           self.reconcileWeather();
-          src.setBulkAmount('interior', Quantity.of(have - litres, 'L'));
+          src.setBulkAmount('interior', Quantity.of(have - liters, 'L'));
           const soil = MixinApi.isSoilable(self) ? Math.max(self.soilAt('outside'), self.soilAt('')) : 0;
           self.layCoat('outside', path, setM, soil, makeup);
           // ⭐ Lead paint on the brush is lead on the hands (paint D14): the
-          // body takes a dose by the litre; a glove halves it.
+          // body takes a dose by the liter; a glove halves it.
           if (makeup !== undefined && leadIn(makeup) && MixinApi.isMetabolic(giver)) {
             const gloved =
               MixinApi.isAttired(giver) && giver.handSites().some((h) => giver.outermostAt(h) !== null);
-            giver.addToxinBurden('lead', litres * dial(AppSettingKeys.metabolismLeadSkinDosePerL, 0.6) * (gloved ? 0.5 : 1));
+            giver.addToxinBurden('lead', liters * dial(AppSettingKeys.metabolismLeadSkinDosePerL, 0.6) * (gloved ? 0.5 : 1));
           }
           return { ok: true, facts: { kind: 'coated', what } };
         },
@@ -692,7 +692,7 @@ export function FacedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     @CallSecurity(SecurityPolicies.FromMixin(Mixins.Bulkable))
     public exchangeWith(contents: WallContents, dtS: number): BulkPayload {
       const payload: BulkPayload = { ...(contents.payload ?? {}) };
-      if (!(dtS > 0) || !(contents.litres > 0)) return payload;
+      if (!(dtS > 0) || !(contents.liters > 0)) return payload;
       const days = dtS / GAME_DAY_S;
       const { material } = contents;
       // ── the leach: the inside's outermost material, by the contents' acid.
@@ -843,7 +843,7 @@ export function FacedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         return { ok: false, reason: 'not-glue' };
       }
       const have = pot.getBulkAmount('interior').rawValue();
-      if (have + 1e-9 < PASTE_LITRES) {
+      if (have + 1e-9 < PASTE_LITERS) {
         return { ok: false, reason: 'source-too-low' };
       }
       if (!MixinApi.isMarked(sheet)) {
@@ -853,7 +853,7 @@ export function FacedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // A coat's words are read off the wall by anyone, and a coat says no
       // language: a sheet in one of its own is pasted up without them.
       const words = sheet.getMarkLanguage() === '' ? sheet.getMarkText().trim() : '';
-      pot.setBulkAmount('interior', Quantity.of(have - PASTE_LITRES, 'L'));
+      pot.setBulkAmount('interior', Quantity.of(have - PASTE_LITERS, 'L'));
       this.layCoat('outside', held.getTemplatePath() ?? '', PASTE_FILM_M, 0);
       const top = this.getCoats('outside')[0];
       if (top !== undefined && words !== '') top.marks = words;

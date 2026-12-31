@@ -1,7 +1,7 @@
 /**
  * MadeFromMixin — ⭐ **whose a made thing is, from what it was made of**:
  * the owner of the inputs (`StuffApi.clone`'s `madeFrom`), or the maker a
- * PROCESS declares (a pot's cake, a mould's cast — the communal-oven rule,
+ * PROCESS declares (a pot's cake, a mold's cast — the communal-oven rule,
  * where `null` means nobody, never whoever happened to be looking). Read
  * once, on the good's first arrival, by the chattel logic's derived title;
  * the title it yields is what persists. These two slots are not persisted.
@@ -48,7 +48,7 @@ export interface MadeFrom {
   getMadeFromOwner(): ChattelOwner | null;
   /**
    * ⭐ A PROCESS mint declares whose its output is — a pot's cake, a
-   * mould's cast, a firing's lump — from what went into it (the
+   * mold's cast, a firing's lump — from what went into it (the
    * communal-oven rule), and `null` means NOBODY: never whoever happened to
    * be looking when it set. Read once, on arrival, like `recordMadeFrom`.
    */
@@ -82,7 +82,7 @@ export function MadeFromMixin<TBase extends MixinConstructor<Stuff>>(
     public _madeByProcess = false;
 
     // ⚠ A declared maker titles a fresh good, so only a process mint may
-    // declare one — a mould setting its cast (a firing hands the mould
+    // declare one — a mold setting its cast (a firing hands the mold
     // its owner through `castInto`), or a plumbed room standing up its own
     // pipe run, which is NOBODY's (controller-liquidity W15: the drive found
     // the bar's run titled to whoever ordered the drink that first read
@@ -92,12 +92,12 @@ export function MadeFromMixin<TBase extends MixinConstructor<Stuff>>(
     // meltable piece saying it of ITSELF as it sets out of a pour
     // (`Meltable.setFrom`: somebody's milk frozen is still theirs).
     // ⭐ And only of a thing not yet placed anywhere (controllers-are-io
-    // D25): a class merely declaring the mould marker can name the maker
+    // D25): a class merely declaring the mold marker can name the maker
     // of what it just minted, never of a good already in the world.
     @CallSecurity(
       SecurityPolicies.AllOf(
         SecurityPolicies.AnyOf(
-          SecurityPolicies.FromMixin(Mixins.Mould),
+          SecurityPolicies.FromMixin(Mixins.Mold),
           SecurityPolicies.FromMixin(Mixins.Plumbed),
           SecurityPolicies.FromMixin(Mixins.Portioned),
           SecurityPolicies.AllOf(SecurityPolicies.FromMixin(Mixins.Meltable), SecurityPolicies.SelfOnly),

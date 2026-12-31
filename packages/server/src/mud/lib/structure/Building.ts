@@ -2,7 +2,7 @@
  * Building — ⭐ **a structure with an OUTSIDE** (paint review, 2026-11-02).
  *
  * A {@link Structure} is *these places are one thing* — membership, the
- * entrance, storeys, the landing, whether it can be seen from the sea. A
+ * entrance, levels, the landing, whether it can be seen from the sea. A
  * ship is one, and so (until the mountain slate) is the peak of Waponi Woo.
  * A BUILDING is the structure whose outside is kept: a coat painted on it
  * from where it meets the weather ({@link FacedMixin}), and a fabric under

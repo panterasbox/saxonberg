@@ -9,7 +9,7 @@
  * 2. **`governs` is min, `serves` is mean.** One brain, so losing it loses
  *    the capacity; two legs, so losing one is a hobble.
  * 3. **byte-parity at the threshold the boolean rule used** — a 0.5
- *    fracture greys the slot exactly as it did before.
+ *    fracture grays the slot exactly as it did before.
  */
 
 import "../../../../test-bootstrap";
@@ -231,7 +231,7 @@ describe('the function axis — the slot consumers', () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  it('⭐ byte-parity: a 0.5 fracture greys the slot exactly as before', () => {
+  it('⭐ byte-parity: a 0.5 fracture grays the slot exactly as before', () => {
     const c = person();
     expect(c.isSlotImpairedByCondition('hand:left')).toBe(false);
     const f = wound('fracture', 'body.arm.left.hand', 0.5);

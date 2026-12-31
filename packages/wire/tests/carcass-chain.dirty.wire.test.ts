@@ -427,7 +427,7 @@ async function ensureDaylight(s: Session): Promise<void> {
  * that sweep has not fired yet. So a cold world has shops that are
  * stocked only in principle.
  *
- * ⭐ That is **not** a defect to fix here — it is the honest behaviour of
+ * ⭐ That is **not** a defect to fix here — it is the honest behavior of
  * a world that has only just started, and a `sold-out` answer is the
  * shop telling the truth. What is wrong is a drive that assumes a cold
  * shop is a stocked one. The retry is one game day, which is what the
@@ -1000,7 +1000,7 @@ suite('⭐⭐ 11–12. tan the hide against the pit it stands in', () => {
     if (!/hide|skin/.test(inHand)) {
       expect(
         inHand,
-        'the hide butchered off the ewe should have travelled to the ' +
+        'the hide butchered off the ewe should have traveled to the ' +
           'tannery; a conjured one would make this checkpoint a lie',
       ).toMatch(/hide|skin/);
     }
@@ -1191,7 +1191,7 @@ suite('⭐⭐⭐ 14–16. the candle — one act, and the fat decides', () => {
     // ⚠⚠ The original search was for `colony|swarm` and never for
     // **`nuc`** — a beekeeper's word for a starter colony — so the grep
     // that produced *"no supply"* could not see the one line that
-    // supplies it, under a comment calling itself *"ONE labelled faucet:
+    // supplies it, under a comment calling itself *"ONE labeled faucet:
     // the bees themselves."* An absence found by grep is only as good as
     // the vocabulary of the grep.
     //

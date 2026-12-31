@@ -181,19 +181,19 @@ Two quantities get called *area*, and only one is conserved.
   sub-lot, so there is no structure/non-structure distinction — and a
   building's **footprint needs no field**: it *is* that building parcel's
   own `area`.
-- **Floor** — `ParcelRecord.storeys`, default 1. `subdivide` conserves
-  children against `area × storeys`.
+- **Floor** — `ParcelRecord.levels`, default 1. `subdivide` conserves
+  children against `area × levels`.
 
 ### The space account — the numbers you actually read
 
-`area × storeys` is a **ceiling**, and a ceiling on its own is useless:
+`area × levels` is a **ceiling**, and a ceiling on its own is useless:
 nobody plans against a maximum. What matters is how much of it is spoken
 for and how much is left, and both are **measurable the moment children
 exist**, because every child declares its area at `subdivide`.
 
 `ParcelApi.spaceOf(extent)` returns all four, derived on read, none stored:
 
-| tier | `allocated` | `unallocated` | `utilisation` |
+| tier | `allocated` | `unallocated` | `utilization` |
 |---|---|---|---|
 | a **lot** | its buildings' footprints | the **yard** | **site coverage** |
 | a **building** | its units' floor area | **common area** — corridors, cores, stairs | **efficiency** |
@@ -210,9 +210,9 @@ regulation, and regulation belongs to the legislature, not the engine.
 
 `ParcelApi.workableAreaOf` is the `unallocated` half on its own.
 
-Multi-storey is why: a 300 m² footprint at four storeys offers ~1200 m² of
+Multi-story is why: a 300 m² footprint at four stories offers ~1200 m² of
 interior, so a rule written against ground area alone refuses apartments on
-the second floor. `storeys` rather than a `grossFloorArea` field because
+the second floor. `levels` rather than a `grossFloorArea` field because
 the row **already encodes floors** — `slotOfExtent` parses a trailing
 `f<floor>-r<pos>`, built for the dorm.
 
@@ -344,7 +344,7 @@ Warren wires) and lists the bundle's fixtures by reference.
 > rooms and cite the generic bathroom. The four archetypes are content
 > the world now instantiates, and `analyze rooms` reads them back
 > ([holding.md](./holding.md)). The warning is kept because the SPINE
-> behaviour it documents is unchanged and still catches people: a bare
+> behavior it documents is unchanged and still catches people: a bare
 > `clone` of an archetype row still gives you prose and no fixtures, and
 > still correctly so.
 >
@@ -357,7 +357,7 @@ Warren wires) and lists the bundle's fixtures by reference.
 >
 > Verified in a live world: cloning `/stuff/place/room/bathroom` and walking in
 > gives the room's **prose** and **no fixtures at all**. That is correct
-> spine behaviour, not a defect — but the consequence is sharper than
+> spine behavior, not a defect — but the consequence is sharper than
 > "Wave 6 is deferred": **the four archetypes are content that nothing in
 > the world currently instantiates.** The fixtures work individually (a
 > cloned tub accepts `lie`, a cloned toilet flushes where its premises
@@ -370,7 +370,7 @@ food, cleanliness to items and bodies — none of them to the room.
 
 ### The LOD ladder
 
-A fixture is modelled to the depth at which the world actually reads it,
+A fixture is modeled to the depth at which the world actually reads it,
 and no deeper. The bathroom carried all three rungs at once — toilet
 (prose), basin (real water), tub (a real affordance) — until the sanitation
 build read the toilet: a body that needs to go reads it, so it became a
@@ -384,11 +384,11 @@ fills the cockpit embed from anywhere, so a TV object would model nothing.
 
 The one authored decision with teeth. A kitchen is the only room where you
 deliberately run a fire indoors, so it authors a finite `air` reserve:
-`FireLogic` computes `ventilated = isSkyExposed || openNeighbours > 0`, and
+`FireLogic` computes `ventilated = isSkyExposed || openNeighbors > 0`, and
 a lit range behind a closed door burns **incomplete** — smoke and carbon
 monoxide, an un-breathable medium, and the fire self-smothers.
 
-Forgiving by construction: any open neighbour ventilates. Deleting the
+Forgiving by construction: any open neighbor ventilates. Deleting the
 block restores `airReserveOf → null` → open air, nothing else touched.
 
 ## The posted designation

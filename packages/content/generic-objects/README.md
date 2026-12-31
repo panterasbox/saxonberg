@@ -10,7 +10,7 @@ Recipes are authored knowledge, not Stuff templates: `category` on each
 input slot is the Material tag the chosen input must carry;
 `outputTemplate` is a real cloneable template; `outputMaterial` is an
 optional authored substance (empty ⇒ the blend derives — identity + prose
-ride the recipe, macros sum from the drawn inputs). Amounts are litres for
+ride the recipe, macros sum from the drawn inputs). Amounts are liters for
 bulk slots, `count` for item slots. A file with an empty `inputSlots` or
 no `outputTemplate` fails the pack at `read`.
 

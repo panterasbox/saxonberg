@@ -510,7 +510,7 @@ Forging a frame is the same threat model as forging a module-id: an
 attacker who can plant a frame whose `target` is an admin Avatar, or
 whose `kind` is `Root`, sidesteps every policy.
 
-Defence: stack-walk the immediate caller's file URL on entry; reject
+Defense: stack-walk the immediate caller's file URL on entry; reject
 if the URL doesn't match the framework allowlist:
 
 ```typescript
@@ -606,7 +606,7 @@ halves are supported:
   gateable shape.
 - **Caller** is the static Api class. `resolveModuleId`'s function branch
   (`if (typeof caller === 'function') return ModuleApi.lookup(caller)`)
-  treats a static-method synthesised frame's class as a first-class
+  treats a static-method synthesized frame's class as a first-class
   caller identity, and `decorateApiClass`'s static wrapper runs the
   forwarder body with frame **target = the Api class**. So when
   `MaterialApi.compositionOf()` calls `logic().compositionOf(...)`, the
@@ -1155,7 +1155,7 @@ caller.**
   logic singleton keep its work in free functions.
 - ⚠ …but only its **immediate** dispatched caller. A helper called from
   `knockViaHelper` runs as `knockViaHelper`, not as anything further up.
-- An **NPC brain's `act()`** is attributed to the behaviour tick that
+- An **NPC brain's `act()`** is attributed to the behavior tick that
   called it, so a brain can never hold one of these gates — which is why
   the `maintains` brain reads a pack catalogue instead.
 - A **timer or network callback** sits on a synthetic `Root` frame,
@@ -1735,7 +1735,7 @@ otherwise — that would allow the two sides to drift out of sync.
 
 A Shadow's intercept set is whatever **methods** it explicitly declares
 in its own class body, plus any `@Shadowing`-decorated methods.
-Composition alone does NOT auto-enrol the composed mixin's methods —
+Composition alone does NOT auto-enroll the composed mixin's methods —
 they're part of the shadow's *type contract*, not its *intercept
 set*. **Accessor pairs (`get foo()` / `set foo()`) are also excluded**:
 accessors are host-internal implementation tools (invariant
@@ -1757,7 +1757,7 @@ class CountingShadow extends Shadow {
 // intercept set, ShadowApi.attach throws 'no surface'.
 class BareShadow extends NamedMixin(Shadow) {}
 
-// Only override is an accessor — accessors don't enrol, so the
+// Only override is an accessor — accessors don't enroll, so the
 // intercept set is empty and attach throws 'no surface'.
 class AccessorOnlyShadow extends NamedMixin(Shadow) {
   override get fullName(): string { return 'IGNORED'; }
@@ -1770,12 +1770,12 @@ a method in the class body, or use `@Shadowing('hostMethod')` to
 remap a differently-named local method onto a host method. Methods
 inherited through composition are reachable on the shadow (mixin
 defaults still run on the shadow's state when called) but they don't
-enrol into the intercept chain on the host. Accessors and field
-declarations don't enrol either.
+enroll into the intercept chain on the host. Accessors and field
+declarations don't enroll either.
 
 Two reasons for these rules:
 
-1. **Witness mixins make auto-enrolment unworkable.** A shadow that
+1. **Witness mixins make auto-enrollment unworkable.** A shadow that
    composes `Containable` to react to `onMoved` would otherwise
    auto-intercept `setContainer` / `getContainer` / etc. as
    no-op-defaults, masking the host's real behavior. Explicit
@@ -1838,7 +1838,7 @@ the security gate (after the destroyed-object guard and entry policy):
 
 1. Look up shadows: `_shadowsFor(proxy, method)`. Empty → just push
    the host's frame and call `next()` (raw method runs).
-2. If shadows exist, dispatch via `_withDispatch` which initialises
+2. If shadows exist, dispatch via `_withDispatch` which initializes
    ALS dispatch state:
    ```typescript
    { host, methodName, shadows, originalArgs, bypassNext: false }
@@ -2586,7 +2586,7 @@ there to gate.** Neither buys anything: both are `@internal` helpers
 under the Public fallback, and nothing anywhere reads a
 `ShadowApi._shadowsFor` frame.
 
-The framework paying its own toll is not defence in depth; it is the
+The framework paying its own toll is not defense in depth; it is the
 toll booth queueing for itself.
 
 #### BAD

@@ -12,9 +12,9 @@ const LETTER: Record<Platform, string> = {
 };
 
 /**
- * The platform glyph — a small chip in the platform's colour. ⚠ It carries a
- * white rim because some platform colours are red, and red never touches blue
- * (DESIGN-SYSTEM § Colour).
+ * The platform glyph — a small chip in the platform's color. ⚠ It carries a
+ * white rim because some platform colors are red, and red never touches blue
+ * (DESIGN-SYSTEM § Color).
  */
 export default function ServiceGlyph({ service, size = 22 }: { service: Platform; size?: number }) {
   return (

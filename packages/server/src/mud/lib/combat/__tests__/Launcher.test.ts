@@ -5,7 +5,7 @@
  * That sentence is the whole of the tech curve. A sword's energy comes
  * out of the swing and no technique makes it hit harder than a person can
  * swing; a bow stores the draw, a musket stores chemistry. The energy
- * stops being a fact about the wielder — which is why armour has to start
+ * stops being a fact about the wielder — which is why armor has to start
  * answering pressure rather than effort.
  */
 

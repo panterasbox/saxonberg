@@ -144,7 +144,7 @@ So **`enactment.process` is a first-class honest field, and
 `founding` is a legitimate value.** The record says *"in force since
 the founding; not enacted by vote"* — no fabricated deliberation, no
 lie, and **the same force as any ordinary law**. The fiction's
-process is *modelled*, never *faked*.
+process is *modeled*, never *faked*.
 
 It also hands a young legislature a genuinely meaningful first act:
 **repealing received law.**

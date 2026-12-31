@@ -53,7 +53,7 @@ function connection(holder: Person) {
 
 /** The process edge — `Server`'s signal handler, a class the mud loader never stamped. */
 class Signal {}
-/** A signalled stop, as the process boundary asks for it (`NetworkBoundary`). */
+/** A signaled stop, as the process boundary asks for it (`NetworkBoundary`). */
 function signal(request: Parameters<typeof AppApi.planStop>[0]): void {
   ExecutionContextApi.runRoot(Signal, "signal", () => AppApi.planStop(request), { acting: { boundary: "signal" } });
 }

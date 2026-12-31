@@ -29,7 +29,7 @@ See also — the chain: [fishing](./fishing-slate.md) (the driver) ·
 [crafting](./crafting-slate.md) (the preserving branch) ·
 [economy](../society/economy-slate.md) (**Law 2** — read it first) ·
 [disease](../engine/disease-slate.md) (**the same equation** — see below) ·
-[food-safety](./food-safety-slate.md) (the endeavour half, shipped;
+[food-safety](./food-safety-slate.md) (the endeavor half, shipped;
 its `f_pH` attach point absorbed here 2026-09-21). Substrates:
 [metabolism.md](../../subsystems/metabolism.md) (the toxicity socket
 + `ptomaine`) · [weather.md](../../subsystems/weather.md) (**the wetness
@@ -133,7 +133,7 @@ trade=mechanism / locality=expression split, one level down.
 ## The agricultural year falls out **[the best consequence]**
 
 Because the rate is temperature-modulated and temperature is seasonal, the year
-organises itself with nothing scripted:
+organizes itself with nothing scripted:
 
 | Season | Production | Keeping |
 |---|---|---|
@@ -146,7 +146,7 @@ organises itself with nothing scripted:
 
 Emergent rather than authored — the inversion falls out of a temperature-driven
 rate against [farming § Winter](./farming-slate.md)'s 7.5-real-day, globally
-synchronised season.
+synchronized season.
 
 **It also solves the fridge problem.** If cold storage were cheap year-round,
 everyone digs a cellar and spoilage is over. But a cellar is nearly free in

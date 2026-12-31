@@ -1,4 +1,4 @@
-title: Mould form
+title: Mold form
 traits:
   shipped: { dir: forms }
   catalogued: { by: /platform/idea/catalogue/FormCatalogue, load: per-path }

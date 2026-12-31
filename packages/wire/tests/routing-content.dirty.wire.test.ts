@@ -116,7 +116,7 @@ suite('routing — the drive (content)', () => {
     await s.cmd('look');
     const out = await say(s, 'map terminus');
     // It must not have grown the whole realm. The yard's own
-    // neighbourhood, and nothing from the far side of the pass.
+    // neighborhood, and nothing from the far side of the pass.
     expect(out).not.toMatch(/kestrel|ferrow|hush-mouth/i);
   });
 

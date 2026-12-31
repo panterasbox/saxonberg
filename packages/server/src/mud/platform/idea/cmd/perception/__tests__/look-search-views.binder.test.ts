@@ -16,7 +16,7 @@
  *
  * ⚠ The wire drive asserted it and PASSED VACUOUSLY: its not-found pattern
  * knew the *can't see it* family and not the *can't parse it* one, so the
- * one refusal it could actually receive was the one it could not recognise.
+ * one refusal it could actually receive was the one it could not recognize.
  * That pattern is widened too.
  */
 

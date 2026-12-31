@@ -50,7 +50,7 @@ function material(path: string, laysCoat: boolean): Material {
 }
 
 /** A glaze tub — the bath that plans a coat dip (`GlazeTub`, B101). */
-function vessel(holding?: { path: string; litres: number }): GlazeTub {
+function vessel(holding?: { path: string; liters: number }): GlazeTub {
   const v = makeStuff(() => new GlazeTub());
   v.interiorBulk = true;
   v.setInteriorCapacity(Quantity.of(20, 'L'));
@@ -58,7 +58,7 @@ function vessel(holding?: { path: string; litres: number }): GlazeTub {
   v.setMaterial(material(BODY, false));
   if (holding) {
     v.setBulkMaterial('interior', material(holding.path, holding.path === GLAZE));
-    v.setBulkAmount('interior', Quantity.of(holding.litres, 'L'));
+    v.setBulkAmount('interior', Quantity.of(holding.liters, 'L'));
   }
   ContainmentApi.move(v, room);
   return v;
@@ -96,7 +96,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('dip — the bath plans it', () => {
   it('⭐ a glaze bath lays a WET coat on the inside only, when told inside', async () => {
     const crock = vessel();
-    const bucket = vessel({ path: GLAZE, litres: 8 });
+    const bucket = vessel({ path: GLAZE, liters: 8 });
     const ctx = await dip(crock, [bucket], 'inside');
     expect(refused(ctx)).toBeUndefined();
     await completeStep(120_000);
@@ -110,7 +110,7 @@ describe('dip — the bath plans it', () => {
 
   it('⭐ a bath with less left than a skin coats nothing — and keeps what it had (B101)', async () => {
     const crock = vessel();
-    const bucket = vessel({ path: GLAZE, litres: 0.001 });
+    const bucket = vessel({ path: GLAZE, liters: 0.001 });
     const ctx = await dip(crock, [bucket], 'inside');
     expect(refused(ctx)).toBe('bath-too-low');
     expect(crock.getCoats('inside')).toHaveLength(0);
@@ -119,7 +119,7 @@ describe('dip — the bath plans it', () => {
 
   it('a bare `dip crock` coats every face it has', async () => {
     const crock = vessel();
-    const bucket = vessel({ path: GLAZE, litres: 8 });
+    const bucket = vessel({ path: GLAZE, liters: 8 });
     await dip(crock, [bucket]);
     await completeStep(120_000);
     expect(crock.getCoats('inside')).toHaveLength(1);
@@ -128,7 +128,7 @@ describe('dip — the bath plans it', () => {
 
   it('a water bath will not lay a coat, and says so', async () => {
     const crock = vessel();
-    const tub = vessel({ path: WATER, litres: 8 });
+    const tub = vessel({ path: WATER, liters: 8 });
     expect(refused(await dip(crock, [tub]))).toBe('lays-no-coat');
     expect(crock.getCoats('outside')).toHaveLength(0);
   });
@@ -141,12 +141,12 @@ describe('dip — the bath plans it', () => {
 
   it('a face word that is not a face is refused, naming the two', async () => {
     const crock = vessel();
-    const bucket = vessel({ path: GLAZE, litres: 8 });
+    const bucket = vessel({ path: GLAZE, liters: 8 });
     expect(refused(await dip(crock, [bucket], 'sideways'))).toBe('bad-face');
   });
 
   it('the thing dipped is never its own bath', async () => {
-    const crock = vessel({ path: GLAZE, litres: 2 });
+    const crock = vessel({ path: GLAZE, liters: 2 });
     expect(refused(await dip(crock, [crock]))).toBe('nothing-to-dip-in');
   });
 });

@@ -33,7 +33,7 @@ data:
   # 'spade' here"*. Daylight numbers are the Hinkley stop's.
   # ⭐ **Lux is lumen over AREA, and a farm is big.** The shipped outdoor
   # convention is the Hinkley stop's 600 lumen — but that room's zone
-  # runs 6-metre cells, and this one runs 20-metre cells, so the same
+  # runs 6-meter cells, and this one runs 20-meter cells, so the same
   # number lands 3 lux here against its 66 and everything still reads as
   # "something". 40 000 lumen over ~400 m² is about 100 lux: a bright
   # overcast day, and comfortably clear of the threshold where a person

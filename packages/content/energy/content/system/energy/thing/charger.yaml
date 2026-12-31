@@ -8,7 +8,7 @@ data:
   shortDescription: phone charger
   keywords: [charger, "phone charger", pad]
   longDescription: >
-    A flat pad of grey composite the size of a saucer, a braided lead
+    A flat pad of gray composite the size of a saucer, a braided lead
     trailing from it to the wall, and a small light set into one edge.
   _materialPath: /stuff/idea/material/glass/glass
   mass: 0.2

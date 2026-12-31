@@ -10,7 +10,7 @@
 class: /platform/idea/Condition
 data:
   name: overchannel-strain
-  # ⭐ Overchannelling leaves you unable to do what you know how to
+  # ⭐ Overchanneling leaves you unable to do what you know how to
   # do — a band of expressed skill, fading as the strain decays.
   signature:
     - { kind: expression, bands: 1 }

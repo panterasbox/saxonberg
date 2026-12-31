@@ -3,7 +3,7 @@
 # This is the room the trade is actually about. There is no spring here,
 # no crust, no stain, nothing to taste and nothing in the prose that
 # would tell a player to stop: the free evidence is all back at the
-# hollow. What is here is forty metres of closure under the beds, and the
+# hollow. What is here is forty meters of closure under the beds, and the
 # only thing in the game that will say so is an instrument in the hands
 # of somebody who knows what to do with it.
 #
@@ -50,7 +50,7 @@ data:
     # fire does what the sun cannot, and the bittern is poured off into the
     # tub when the crop is raked out.
     - { template: /trade/quarrying/thing/salt-pan, on: /trade/quarrying/thing/brine-hearth }
-  # ⭐⭐⭐ **The labour pool stands AT THE WORK**, and the requirement's
+  # ⭐⭐⭐ **The labor pool stands AT THE WORK**, and the requirement's
   # own words are the reason: *a bore crew is hired at the bore, out of
   # whoever has walked up to it.* They were in the Dry for one revision
   # — which is the MINE's changing shack, a different business's

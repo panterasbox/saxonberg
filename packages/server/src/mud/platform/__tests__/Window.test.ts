@@ -12,7 +12,7 @@ import {
   makeStuff,
   seedKernelContentStore,
 } from '../../lib/security/__tests__/test-setup';
-import { Colour } from '../../lib/perception/Colour';
+import { Color } from '../../lib/perception/Color';
 
 describe('Window', () => {
   beforeEach(() => {
@@ -165,7 +165,7 @@ describe('Window.lightTransmittance — glaze, tint, shut (W0)', () => {
     expect(c.b).toBe(1);
   });
 
-  it('an authored colorTint colours the light by its palette word', async () => {
+  it('an authored colorTint colors the light by its palette word', async () => {
     const w = await StuffApi.create(() => new Window());
     w.open();
     w.setColorTint('green');
@@ -176,7 +176,7 @@ describe('Window.lightTransmittance — glaze, tint, shut (W0)', () => {
     const w = await StuffApi.create(() => new Window());
     w.open();
     w.setColorTint('green');
-    w.setGlazing(Colour.of(1, 0.1, 0.1)); // red glass set over a green-tinted row
+    w.setGlazing(Color.of(1, 0.1, 0.1)); // red glass set over a green-tinted row
     expect(w.lightTransmittance().nearestTag()).toBe('red');
     expect(w.getGlazing()).not.toBeNull();
   });
@@ -185,15 +185,15 @@ describe('Window.lightTransmittance — glaze, tint, shut (W0)', () => {
     const w = await StuffApi.create(() => new Window());
     w.open();
     w.setColorTint('green');
-    w.setGlazing(Colour.of(1, 0.1, 0.1));
+    w.setGlazing(Color.of(1, 0.1, 0.1));
     w.setGlazing(null);
     expect(w.getGlazing()).toBeNull();
     expect(w.lightTransmittance().nearestTag()).toBe('green');
   });
 
-  it('a SHUT window imparts no colour (it passes no light)', async () => {
+  it('a SHUT window imparts no color (it passes no light)', async () => {
     const w = await StuffApi.create(() => new Window());
-    w.setGlazing(Colour.of(1, 0.1, 0.1));
+    w.setGlazing(Color.of(1, 0.1, 0.1));
     // Window starts closed.
     const c = w.lightTransmittance();
     expect(c.r).toBe(1);
@@ -201,10 +201,10 @@ describe('Window.lightTransmittance — glaze, tint, shut (W0)', () => {
     expect(c.b).toBe(1);
   });
 
-  it('transmittanceColour answers the glazing', async () => {
+  it('transmittanceColor answers the glazing', async () => {
     const w = await StuffApi.create(() => new Window());
     w.open();
-    w.setGlazing(Colour.of(1, 0.1, 0.1));
-    expect(w.transmittanceColour('A', 'B').nearestTag()).toBe('red');
+    w.setGlazing(Color.of(1, 0.1, 0.1));
+    expect(w.transmittanceColor('A', 'B').nearestTag()).toBe('red');
   });
 });

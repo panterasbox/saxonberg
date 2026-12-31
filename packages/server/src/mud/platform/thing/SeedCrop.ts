@@ -7,7 +7,7 @@
  * still food and still milled. Eat it or sow it is the oldest decision on
  * a farm, and it is made with the one good. Cut cane is the same shape: a
  * field is planted by laying lengths of stalk in the furrow, so the bundle
- * a cutter carries to the mill is what a planter lays in a fresh-ploughed
+ * a cutter carries to the mill is what a planter lays in a fresh-plowed
  * piece (cover build D15).
  *
  * ⚠ Not every crop: an apple or a turnip is eaten, not sown. A row is a

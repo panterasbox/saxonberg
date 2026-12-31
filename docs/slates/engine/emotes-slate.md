@@ -7,7 +7,7 @@
 > [reactions.md](../../subsystems/reactions.md)
 > ⭐ **Meaning (acts, manners, consent, witnesses):** [expressive-acts-slate](./expressive-acts-slate.md).
 > **Left:** the Layer-2 client render toggle (`social.emote.render`
-> honoured, per channel and per source) · ⭐ Layer 2b illustrated emotes and
+> honored, per channel and per source) · ⭐ Layer 2b illustrated emotes and
 > the meme (an `illustration` per emote, hosted; the meme classification sets
 > the play frame; sent by verb only, never a picker; text art) · Layer 3 honorary / entitlement
 > gating (the `requires` predicate seam) · channel / remote-audience

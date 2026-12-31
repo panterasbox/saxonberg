@@ -5,7 +5,7 @@
  * `scrapePlan`; one
  * host each, so a method and not a protocol — controller-liquidity D14),
  * and words what comes back. The sheet decides: it refuses an actor it is
- * not holding up, a patch that is open, a plough with no horse. A base
+ * not holding up, a patch that is open, a plow with no horse. A base
  * class only.
  */
 
@@ -60,11 +60,11 @@ export abstract class IceActController<V extends IceVerb> extends CommandControl
 
   async execute(model: IceActModel, context: CommandContext): Promise<void> {
     const actor = context.commandGiver as unknown as Stuff;
-    // ⭐ A hand tool before a draught one: a cutter holding both a hand
-    // marker and the plough marks by hand, rather than being refused for
+    // ⭐ A hand tool before a draft one: a cutter holding both a hand
+    // marker and the plow marks by hand, rather than being refused for
     // having no horse (the pre-merge audit).
     const able = (model.tool?.stuff ?? []).filter((t) => MixinApi.isTool(t) && t.hasCapability(this.capability()));
-    const tool = (able.find((t) => !(t instanceof IceMarker) || t.getDraught() === 'hand') ?? able[0]) as Stuff | undefined;
+    const tool = (able.find((t) => !(t instanceof IceMarker) || t.getDraft() === 'hand') ?? able[0]) as Stuff | undefined;
     if (!tool) {
       return this.refuse(context, ICE_TOPIC, 'You have nothing to do that with.', 'no-tool');
     }

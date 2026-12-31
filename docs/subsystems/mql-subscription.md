@@ -226,7 +226,7 @@ alias or an explicit list. Three cards ship:
 |---|---|---|---|
 | `inspect` | `$focus` | `many` | `'detail'` |
 | `location` | `here` | `one` | `'ref'` |
-| `self` | `me` | `one` | `['playStanding','makeStanding','renown','practisingCompetence','bodyState']` |
+| `self` | `me` | `one` | `['playStanding','makeStanding','renown','practicingCompetence','bodyState']` |
 
 `self` is the **widget shelf's** one subscription
 ([client-shell.md § The widget shelf](./client-shell.md)) — the shelf's
@@ -266,7 +266,7 @@ rested on it.
 
 **The wire contract for a band is a NAME, not a value object.**
 `playStanding` and `makeStanding` return `{ band: 'nascent' }`, matching
-`practisingCompetence`'s already-plain `CompetenceBandName`. They used
+`practicingCompetence`'s already-plain `CompetenceBandName`. They used
 to return the `Band` instance, which `JSON.stringify` rendered as
 `{ band: { name: '…' } }` — a shape nobody designed, no test asserted as
 a contract, and which invited a client to depend on a value class's
@@ -432,7 +432,7 @@ gated cross-cutting renders → the mixin that owns the gate.
 `Avatar.subscribableFields` carries `playStanding`, `makeStanding` and
 `renown` — as **structured values** rather than a sentence.
 
-The competence figures — `practisingCompetence` and the whole-projection
+The competence figures — `practicingCompetence` and the whole-projection
 `competenceDigest` — live on **`AdvancementMixin`**, per the rule stated
 two lines above. They were on `Avatar` and were moved: a descriptor
 gated on a mixin belongs to that mixin, and declaring them on the
@@ -472,7 +472,7 @@ implementation here would drift from it.
 
 ### ⚠ `read` is sync, and that is load-bearing
 
-`practisingCompetence` reads a ledger whose Api is async
+`practicingCompetence` reads a ledger whose Api is async
 (`actor.competenceBands()`). **Do not widen `read` to return a
 promise.** `SubscriptionApi.projectFields` is
 sync, and `ContainerMixin`'s own `contents` descriptor calls it from
@@ -921,7 +921,7 @@ whole tree today:
 | `Focused` | `focus` |
 | `LoadBearing` | `borneBurden`, `carryCapacity`, `loadRatio` |
 | `Branded` | `brand`, `corpo` |
-| `Advancement` | `practisingCompetence`, `competenceDigest` |
+| `Advancement` | `practicingCompetence`, `competenceDigest` |
 | `Avatar` | `playStanding`, `makeStanding`, `renown` |
 | `Party` | `name`, `memberIds`, `captainId`, `combatSide`, `durable`, `formationPath` |
 | `AirTank` | `airGauge` |
@@ -929,7 +929,7 @@ whole tree today:
 Of the readings the art wants, exactly **two** are declared (`mass`,
 and the `LoadBearing` trio behind MANIFEST's *Carried*). Temperature,
 the working window, fuel, condition, stock, shift state, cellar temp,
-bulk-in-litres and nested-vessel count are all absent — not because the
+bulk-in-liters and nested-vessel count are all absent — not because the
 substrate cannot compute them (it can; they are ordinary reads on
 `Thermal`, `Combustible`, `Durable`, `Bulkable`, `Employed`) but
 because **no mixin has declared them subscribable**.

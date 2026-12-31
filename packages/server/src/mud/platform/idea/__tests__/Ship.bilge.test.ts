@@ -52,7 +52,7 @@ const CRATE = '/test/ship/crate';
 
 const DAY = 86_400;
 const T0 = 1_000_000;
-/** A 9 m smack: litres a second by band (the shipped grain × her length). */
+/** A 9 m smack: liters a second by band (the shipped grain × her length). */
 const WEATHERED_LPS = 9 * 0.0005;
 const WORN_LPS = 9 * 0.004;
 const CAPACITY_L = 9 * 3 * 0.7 * 1.8 * 1000;

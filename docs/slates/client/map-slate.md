@@ -132,14 +132,14 @@ part.** See [location-graph-slate](../engine/location-graph-slate.md).
   adapter reads **live templates**, or waits on the changeset model.
 - ⛔⛔ **Live Stuff cannot answer a whole-world map.** Everything is
   lazy-loaded, so runtime state is only *what players have visited and
-  what has not been reaped.* Good enough for a player-centred minimap;
+  what has not been reaped.* Good enough for a player-centered minimap;
   useless for a zone view, a route, or a publish gate.
 
 **So there are three sources, and the third is the one that makes the
 whole-world modes possible:**
 
 - **Editor / authoring** — **templates**, read live (no overlay exists).
-- **Game minimap** — **live Stuff**, player-centred, discovery-filtered.
+- **Game minimap** — **live Stuff**, player-centered, discovery-filtered.
 - ⭐⭐⭐ **Everything else** — the **persisted location-graph index**: a
   derived projection of every location and its exits, keyed on
   `getIdentityPath()`, indexed by zone and by reverse edge, with a
@@ -222,7 +222,7 @@ cause is structural rather than a skill gap:
 ```
 
 Rooms at `0.8` with a `0.2` gutter so connectors read; `<line>` between
-cell centres; **8-way diagonals free.** Resizing the card is one attribute.
+cell centers; **8-way diagonals free.** Resizing the card is one attribute.
 
 ### Four reasons SVG beats canvas here — and the last is near-disqualifying
 
@@ -353,7 +353,7 @@ And then:
 
 - **hover / focus** → `<title>` plus a detail strip: *"recorded 40 days ago
   · Faradhi · by sight · awareness 5"*
-- ⭐⭐⭐ **a provenance overlay toggle** → the whole map recolours by age or
+- ⭐⭐⭐ **a provenance overlay toggle** → the whole map recolors by age or
   by source. **Provenance is one of the overlays, not permanent clutter.**
 - ⚠ **Conflicts are always on.** A badge on the cell — because **a stale
   claim is information and a contradiction is a hazard**, and those deserve
@@ -477,7 +477,7 @@ surface."*
 > adding a check.**
 
 ⚠ **What the state vocabulary needs added:** the destination (so an arm can
-be labelled), `blocked` / locked / covenant-refused as distinct from
+be labeled), `blocked` / locked / covenant-refused as distinct from
 *absent*, and whether an exit **crosses a zone** (so it routes to the list
 rather than the rose). All of it reads off the index.
 
@@ -749,7 +749,7 @@ modeled; marked from the subsystem docs, not checked in code):
 
 - **Structures:** footprints over street cells ✅ · ⭐ the face or landing
   you are at and what you can do to it ◐ · faces as edges on the cell they
-  are reachable from ◐ · storeys, roofs, covered vs open sky ✅ · windows
+  are reachable from ◐ · levels, roofs, covered vs open sky ✅ · windows
   ◐ · façade paint and building condition ✅ · doors locked / yours / which
   key ✅ · tapped rooms ✅ · a holding's gate ring ✅ · planned warren
   streets not yet walked ✅ · lots for sale or rent ◐ · construction under
@@ -850,7 +850,7 @@ side of it. What that gives the map:
   (`/platform/idea/exits/track`, `Exit.spansOpenGround()`). In sparse
   country (Rejection's outlying claims, Hearts Delight's lanes, Waponi's
   volcano) rooms stand **several cells apart on purpose, and coords are
-  metres**. A track's far place lies on its bearing (within 22.5°), it may
+  meters**. A track's far place lies on its bearing (within 22.5°), it may
   climb, no room stands on the line between, and nothing hangs in it. So:
   - the map draws **a long link across empty ground** along its bearing;
   - zones are not all one room per tight cell — **sparse zones are
@@ -965,13 +965,13 @@ the game's content as you explore*:
    tooltip (lean). Traffic at sea is a name, a bearing and a range only.
 5. **The structure** — three situations ([construction.md](../../subsystems/construction.md)):
    **inside** — *The Counting-house · ground floor of 3 · out: south* (name
-   and description, the storey you are on and what stands on what, the way
+   and description, the level you are on and what stands on what, the way
    to its entrance, height, landmark, its outside's condition, persistent or
    staged); **outside, at a landing** — *Beside: the Counting-house (door
    N) · the cottage* (per structure: which face you can reach from here, its
    outside's condition, the way in, height); **aboard ship** — her decks as
-   storeys, the gangway, where she is made fast, whether she is leaking.
-   ⭐ *Floor N of M* comes from **storeys**, never `z`. The owner's name is
+   levels, the gangway, where she is made fast, whether she is leaking.
+   ⭐ *Floor N of M* comes from **levels**, never `z`. The owner's name is
    the structure card's; the nav card says only persistent or staged (how
    long your map of its inside stays true). Click: `look` at it. Trade
    verbs that bind at a landing (`paint`, `survey`) are not offered here.
@@ -1015,7 +1015,7 @@ the game's content as you explore*:
    something); hazards you have found here; your knowledge of it — first
    walked, last seen, sources, conflicts; staged or persistent; crowding as
    a count. Not its description, contents, people or illustration (the
-   inspection card's), nor its position or storey (above). Click: bring its
+   inspection card's), nor its position or level (above). Click: bring its
    inspection card forward.
 8. **You** — your person as a navigator: *You · walking · light load · lamp
    lit*. Pace and endurance; load — what you can climb or swim with and

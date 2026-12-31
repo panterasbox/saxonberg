@@ -5,6 +5,6 @@ data:
   smells: [{ aroma: /base-library/aromas/food/flesh/raw-meat, strength: 80 }]
   name: intestine
   keywords: [intestine, gut, organ]
-  appearance: a grey length of gut, lying in loops
+  appearance: a gray length of gut, lying in loops
   density: 1040
   toughness: 2

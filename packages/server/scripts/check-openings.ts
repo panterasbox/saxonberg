@@ -1,5 +1,5 @@
 /**
- * check-openings — ⭐⭐ **an opening is a judgement about a PERSON, so the
+ * check-openings — ⭐⭐ **an opening is a judgment about a PERSON, so the
  * criterion must be nameable and the sign must be reachable.**
  *
  * Lens 6's governance limb: when a mechanism judges a person, name the
@@ -57,7 +57,7 @@
  * Plus: `confers:` must never come back (the retired seam), and
  * `fulfills` / `purchases` / `headcount` must be the types they claim.
  *
- * Ceiling 0. Self-enrols: `lint:family` derives its roster from
+ * Ceiling 0. Self-enrolls: `lint:family` derives its roster from
  * package.json.
  */
 
@@ -572,9 +572,9 @@ for (const row of rows) {
       if (operating.length === 0) {
         say(
           row,
-          `position '${key}' fulfils but this house names no ` +
+          `position '${key}' fulfills but this house names no ` +
             `\`operatingLocations\`.\n    ⚠ \`isFulfilling\` is ` +
-            `employer-bounded — a house with no premises fulfils NOWHERE, ` +
+            `employer-bounded — a house with no premises fulfills NOWHERE, ` +
             `silently.`,
         );
         continue;
@@ -597,7 +597,7 @@ for (const row of rows) {
         if (!stands || houseRooms.has(stands)) continue;
         say(
           row,
-          `position '${key}' fulfils and its roster holds ` +
+          `position '${key}' fulfills and its roster holds ` +
             `'${assignee}', who stands in '${stands}' — a room this house ` +
             `does not operate.\n    ⚠ They would stand there on shift ` +
             `serving nobody, silently.`,

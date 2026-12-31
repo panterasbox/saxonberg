@@ -25,7 +25,7 @@ content over a mechanism that already exists, with no code of its own.
 - **Nothing indexes who is dying.** The only realm-wide read is
   `StuffApi.findByMixin`, which covers loaded bodies only and is gated behind
   the `RegistryWideReaders` ratchet. Load-on-use wants a maintained index
-  instead: add at `beginDying`, drop at stabilise, relieve or die.
+  instead: add at `beginDying`, drop at stabilize, relieve or die.
 - **Dialogue has no dynamic text.** Tree-dialogue `say` lines are static.
   Naming someone needs a `DialogueEffectRegistry` effect (the
   `bank-circle` precedent in `BankCounter.ts`) or a witness brain.

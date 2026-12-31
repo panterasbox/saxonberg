@@ -13,11 +13,11 @@ class: /platform/thing/Package
 data:
   shortDescription: "can"
   keywords: [can, tin, empty]
-  longDescription: "A 330 mL aluminium can — drawn in one piece, lined, the lid seamed on. It weighs almost nothing."
+  longDescription: "A 330 mL aluminum can — drawn in one piece, lined, the lid seamed on. It weighs almost nothing."
   # The VESSEL KIND — the tie between this row and every product
   # that is this vessel filled (an emptied one counts and reads as this).
   category: can
-  _materialPath: /stuff/idea/material/element/aluminium
+  _materialPath: /stuff/idea/material/element/aluminum
   interiorCapacity: 0.33
   closure: sealed
   open: true

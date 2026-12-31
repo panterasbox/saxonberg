@@ -29,7 +29,7 @@ scoped by them**) · [fire](../../subsystems/fire.md) ·
 
 ---
 
-## Part 0 — What the fridge actually was, and why it generalises
+## Part 0 — What the fridge actually was, and why it generalizes
 
 The fridge pack is worth reading as a **template** rather than a one-off. Four
 things made it work, and all four are reusable:
@@ -84,7 +84,7 @@ built and already has the fields:
 | outdoor conditions | [weather](../../subsystems/weather.md) + `SkyExposed` |
 
 **Passive tier:** thermal mass and `barrier` — a stone room holds temperature,
-a draughty one does not. **Active tier:** a fire in the grate, then a furnace.
+a drafty one does not. **Active tier:** a fire in the grate, then a furnace.
 
 ⭐ **Law-2 is already clean here and for a reason worth keeping**: fire ticks
 are **presence-gated**, so a hearth burns no fuel while you are away, and a
@@ -137,7 +137,7 @@ not a new concept in this codebase — **it is a shipped input with no source:**
 - `feed.yaml` + `FeedController` ship the **`feed`** verb.
 - `COMPOST_TAG = 'compost'` is a real bulk material tag.
 - The controller resolves *"a carried bulk source of compost"* and converts
-  litres into **percentage points of nitrogen** on a bed's reserve.
+  liters into **percentage points of nitrogen** on a bed's reserve.
 - [smallholding](../../subsystems/smallholding.md): *"harvesting **exports**
   nitrogen; `feed` puts it back."*
 
@@ -280,7 +280,7 @@ fish); refrigeration is **expensive, fast, and preserves the thing as it is.**
    wants to be outdoors, and putting it in the kitchen makes a smell problem
    nobody asked for.
 2. **How much compost does a household actually produce?** If a kitchen's
-   scraps fertilise a whole smallholding, farming loses its input economy.
+   scraps fertilize a whole smallholding, farming loses its input economy.
    *Lean: a household heap feeds a household garden and no more* — the scale
    should be honest, which also means a real farm buys or keeps stock.
 3. **Does preservation change what a food *is*, or only how long it lasts?**

@@ -13,7 +13,7 @@ everything in the game world.
 
 ## The Template Class
 
-Templates are modelled as a `Document` subclass — like `User` and
+Templates are modeled as a `Document` subclass — like `User` and
 `AccountLink`, a Template is a record (plain persisted data, **not** a
 Stuff), not a game-world entity. It is the data a game-world Stuff is
 *cloned from*, never a live entity itself. `Template` itself is
@@ -340,7 +340,7 @@ difference and nothing else.
    assignment is invisible to it, so the row lines it makes dead are never
    found. Mechanics only, on classes of three or more rows, and only when
    the class's whole **subtree** agrees — an initializer reaches every
-   subclass, so `Locker` (whose `CheckRack` is movable) and `Mould` (whose
+   subclass, so `Locker` (whose `CheckRack` is movable) and `Mold` (whose
    ceramics cone holds no bulk) keep their row lines. An array or object
    is never a derivable default; it goes on a kind. ⭐ A bare
    `platform/thing/Thing` is **fixed in place** by its initializer: a
@@ -514,7 +514,7 @@ See [access.md § The code-trust lockdown](./access.md).
     2026-10-01). See [lifecycle.md](./lifecycle.md).
 
 If any of those throws, the object is unregistered before the error
-propagates. Half-initialised objects never linger in the registry.
+propagates. Half-initialized objects never linger in the registry.
 
 Order is load-bearing, in two ways. **Register fires before the content
 step** so that anything resolving the in-flight object by `stuffId`
@@ -1040,7 +1040,7 @@ where templates aren't right:
 - **`StuffApi.createSync(factory)` (sync)** — same sentinel-flip + Proxy
   wrap + register guarantees as `create`, but no content step and no
   `onCreate` await. **Throws if the constructed Stuff OVERRIDES
-  `onCreate`** — silently skipping it would yield a half-initialised
+  `onCreate`** — silently skipping it would yield a half-initialized
   object. ⚠⚠ The comparison is `raw.onCreate !== Stuff.prototype.onCreate`
   on the **raw target, before `ProxyApi.wrap`**: the proxy's get trap
   returns a fresh interception wrapper for every callable access, so a

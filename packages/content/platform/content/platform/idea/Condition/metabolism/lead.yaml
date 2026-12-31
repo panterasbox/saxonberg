@@ -25,7 +25,7 @@ data:
     clearanceRate: 0.01
     potency: 1
     bands:
-      # The painter's colic: the belly cramps, the gums grey, the hands
+      # The painter's colic: the belly cramps, the gums gray, the hands
       # tremble — long before anything is acute.
       - { threshold: 2, severity: 1 }
       - { threshold: 5, severity: 2 }

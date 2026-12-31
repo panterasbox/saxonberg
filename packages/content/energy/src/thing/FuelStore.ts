@@ -6,14 +6,14 @@
  * not a chest: no chattel identity, `fixedInPlace`) that keeps casks of lamp
  * oil in a public-works yard. At each dusk the locality's settle hands it the
  * night's candidate streets in seniority order and asks it to
- * {@link lightStreets}; it burns `fuelPerStreetNight` litres per street it can
+ * {@link lightStreets}; it burns `fuelPerStreetNight` liters per street it can
  * cover, in that order, until the casks run dry — so a town that has not
  * bought enough oil watches its junior streets stand cold, the way a short
  * treasury already darkens them.
  *
  * ⭐ It implements the kernel's `StreetLightingSupply` (the goods leg the
  * street-lighting bill was missing) and `SupplyReporting` (so `analyze` reads
- * its litres and nights of oil). The kernel never imports it — the locality
+ * its liters and nights of oil). The kernel never imports it — the locality
  * resolves it by `StuffApi.singleton` and narrows by shape.
  *
  * ⚠ `Holder` already carries `Detailed` / `Containable` / `Tangible` (via
@@ -37,8 +37,8 @@ import type {
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
-/** Litres per street-night when the covering locality declares none. */
-const DEFAULT_LITRES_PER_STREET = 2;
+/** Liters per street-night when the covering locality declares none. */
+const DEFAULT_LITERS_PER_STREET = 2;
 
 /** The tag a cask's interior must carry to count as burnable oil. */
 const OIL_TAG = 'lamp-oil';
@@ -55,12 +55,12 @@ export default class FuelStore
   implements StreetLightingSupply, SupplyReporting
 {
   /**
-   * Litres burned per street per night, resolved once from the covering
+   * Liters burned per street per night, resolved once from the covering
    * locality's `_publicLighting.fuelPerStreetNight` at `onCreate`
    * (transient — re-resolved every boot). The single source of truth is the
    * locality's funding; this is a cache so the settle does not re-resolve.
    */
-  private _litresPerStreet: number = DEFAULT_LITRES_PER_STREET;
+  private _litersPerStreet: number = DEFAULT_LITERS_PER_STREET;
 
   static fieldMeta: FieldMeta = {};
 
@@ -81,26 +81,26 @@ export default class FuelStore
         } | null
       )?.getPublicLightingFunding?.();
       const per = funding?.fuelPerStreetNight;
-      if (typeof per === 'number' && per > 0) this._litresPerStreet = per;
+      if (typeof per === 'number' && per > 0) this._litersPerStreet = per;
     } catch {
       // Keep the default — a store whose locality cannot be resolved still
       // burns oil at the fallback rate rather than serving nothing.
     }
   }
 
-  /** Total litres of lamp oil across the casks this store holds. */
-  public getLitresOnHand(): number {
+  /** Total liters of lamp oil across the casks this store holds. */
+  public getLitersOnHand(): number {
     let total = 0;
     for (const item of this.getContents()) {
-      const litres = this.oilLitresIn(item);
-      if (litres > 0) total += litres;
+      const liters = this.oilLitersIn(item);
+      if (liters > 0) total += liters;
     }
     return total;
   }
 
-  /** Litres burned per covered street-night (resolved from the locality). */
-  public getLitresPerStreet(): number {
-    return this._litresPerStreet;
+  /** Liters burned per covered street-night (resolved from the locality). */
+  public getLitersPerStreet(): number {
+    return this._litersPerStreet;
   }
 
   // ── StreetLightingSupply ──
@@ -109,12 +109,12 @@ export default class FuelStore
     paths: readonly string[],
     _nowS: number,
   ): Promise<readonly string[]> {
-    const per = this._litresPerStreet;
+    const per = this._litersPerStreet;
     if (per <= 0) return paths; // no draw set — degenerate, light them all
-    const coverable = Math.floor(this.getLitresOnHand() / per);
+    const coverable = Math.floor(this.getLitersOnHand() / per);
     const n = Math.min(paths.length, Math.max(0, coverable));
     if (n <= 0) return [];
-    this.drainLitres(n * per);
+    this.drainLiters(n * per);
     return paths.slice(0, n);
   }
 
@@ -135,15 +135,15 @@ export default class FuelStore
   // ── SupplyReporting ──
 
   public async supplyReport(_nowS: number): Promise<SupplyReport> {
-    const litres = this.getLitresOnHand();
-    const per = this._litresPerStreet;
-    const nights = per > 0 ? Math.floor(litres / per) : 0;
-    const state: SupplyState | null = per > 0 && litres < per ? 'dry' : null;
+    const liters = this.getLitersOnHand();
+    const per = this._litersPerStreet;
+    const nights = per > 0 ? Math.floor(liters / per) : 0;
+    const state: SupplyState | null = per > 0 && liters < per ? 'dry' : null;
     return {
       label: "the town's oil store",
       state,
       lines: [
-        `${Math.round(litres)} L of lamp oil on hand`,
+        `${Math.round(liters)} L of lamp oil on hand`,
         per > 0
           ? `about ${nights} street-night${nights === 1 ? '' : 's'} of supply`
           : 'no nightly draw is set',
@@ -169,21 +169,21 @@ export default class FuelStore
         }
       ).getDetail?.call(this, id, senseOrParent, parent) ?? null;
     if (id !== 'oil' && id !== 'casks' && id !== 'store') return base;
-    const litres = this.getLitresOnHand();
-    const per = this._litresPerStreet;
-    const nights = per > 0 ? Math.floor(litres / per) : 0;
+    const liters = this.getLitersOnHand();
+    const per = this._litersPerStreet;
+    const nights = per > 0 ? Math.floor(liters / per) : 0;
     const live =
-      litres <= 0
+      liters <= 0
         ? 'The store is dry — not a drop of oil left.'
-        : `About ${Math.round(litres)} litres of lamp oil stand racked here — ` +
+        : `About ${Math.round(liters)} liters of lamp oil stand racked here — ` +
           `roughly ${nights} more night${nights === 1 ? '' : 's'} of lamps.`;
     return base ? `${base} ${live}` : live;
   }
 
   // ── internals ──
 
-  /** Litres of burnable lamp oil held as interior bulk by `item`, or 0. */
-  private oilLitresIn(item: Stuff): number {
+  /** Liters of burnable lamp oil held as interior bulk by `item`, or 0. */
+  private oilLitersIn(item: Stuff): number {
     if (!MixinApi.isBulkable(item) || !item.hasInteriorBulk()) return 0;
     const material = item.getBulkMaterial('interior');
     if (!material?.hasTag(OIL_TAG)) return 0;
@@ -191,15 +191,15 @@ export default class FuelStore
   }
 
   /**
-   * Burn `need` litres out of the casks, largest-drawn-first (empty one
+   * Burn `need` liters out of the casks, largest-drawn-first (empty one
    * before opening the next). The oil is consumed — no destination. The
    * casks stay; an emptied one is a cask again, ready to refill.
    */
-  private drainLitres(need: number): void {
+  private drainLiters(need: number): void {
     let remaining = need;
     for (const item of this.getContents()) {
       if (remaining <= 0) break;
-      const have = this.oilLitresIn(item);
+      const have = this.oilLitersIn(item);
       if (have <= 0) continue;
       const take = Math.min(have, remaining);
       if (MixinApi.isBulkable(item)) {

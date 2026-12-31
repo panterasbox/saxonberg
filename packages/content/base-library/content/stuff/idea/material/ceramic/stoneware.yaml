@@ -1,4 +1,4 @@
-# Stoneware — clay fired until it vitrifies: dense, grey, nearly impervious,
+# Stoneware — clay fired until it vitrifies: dense, gray, nearly impervious,
 # and it RINGS. Holds water without a glaze, which is why a sourdough
 # starter lives in a stoneware crock. ⚠ Brittle under a sudden heat — its
 # glassy body cannot take a cook fire (the thermal-shock read, W2).
@@ -6,7 +6,7 @@ extends: /stuff/idea/material/kind/fired-ceramic
 data:
   name: stoneware
   keywords: [stoneware, pottery, clay, fired]
-  appearance: dense grey stoneware that rings when tapped
+  appearance: dense gray stoneware that rings when tapped
   density: 2300
   electricalConductivity: 1.0e-7
   waterAbsorptionCapacity: 1.5

@@ -96,7 +96,7 @@ export interface LightingSpec {
    * ⭐ A STREET's place in the order the town lights them, lowest first —
    * read only where the town runs the service (`PublicLightingMixin`). **The
    * preference is recorded in ADVANCE**, which is what makes going short a
-   * matter of arithmetic rather than a judgement about anybody at the moment
+   * matter of arithmetic rather than a judgment about anybody at the moment
    * of refusal — the watershed's rule for a quota, applied to a service. A
    * premises' lights have no place in the town's order and state none.
    */

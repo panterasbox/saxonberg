@@ -32,17 +32,17 @@ export const CLEANSER_ACTIONS = [
   "solvent",
   "absorbent",
   "abrasive",
-  "oxidiser-slow",
-  "oxidiser",
+  "oxidizer-slow",
+  "oxidizer",
 ] as const;
 export type CleanserAction = (typeof CLEANSER_ACTIONS)[number];
 
-/** A non-corrosive damage a cleanser does to a fibre. ⭐ Burning and
+/** A non-corrosive damage a cleanser does to a fiber. ⭐ Burning and
  * rotting are NOT authored here — they derive from the agent material's
- * `corrosiveTo` ∩ the fibre's tags, so they can never disagree with it. */
+ * `corrosiveTo` ∩ the fiber's tags, so they can never disagree with it. */
 export interface CleanserDamage {
   /** A material tag on the washed thing (`glass`, `protein`). */
-  fibreTag: string;
+  fiberTag: string;
   effect: "felts" | "scratches" | "yellows";
   /** Only at or above this water temperature. */
   aboveK: number | null;
@@ -60,7 +60,7 @@ export interface CleanserDescriptor {
   hardWaterPenalty: boolean;
   /** Softens the wash water (washing soda). */
   softens: boolean;
-  /** How much one wash uses — a count off a stack, or litres off a bulk. */
+  /** How much one wash uses — a count off a stack, or liters off a bulk. */
   consumesPerWash: number;
   /** 0..1 — how hard it is on skin (D23). */
   skinHarshness: number;

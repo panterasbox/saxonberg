@@ -10,7 +10,7 @@
 > ([mortal-vessel-slate](../engine/mortal-vessel-slate.md)), the logout rule
 > ([carrying-a-person-slate](../engine/carrying-a-person-slate.md)).
 > **Left:** passage — a presence banishment never covers the way out · the comms floor — exclusion
-> never touches the aether, a gaol included · play never spent without consent — the sentence menu,
+> never touches the aether, a jail included · play never spent without consent — the sentence menu,
 > the custody limit, only a seat's custody surviving logout · rescue — exclusion never gates aid to
 > the dying · sanctions on characters, never accounts · each as a wall in the substrate, with the
 > refusal naming the guarantee
@@ -43,8 +43,8 @@ the floor by meeting it.
 | # | the wall |
 |---|---|
 | P1 passage | a presence banishment's extent excludes the way out to the nearest public route home; the banished may cross, never stop |
-| P2 comms | an exclusion or a sentence can never name the aether; a gaol's cell keeps the carrier's reach |
-| P3 play | a gaol term counts only online and only when the convict chose it from the menu; custody past the limit releases; only a seat's custody survives logout |
+| P2 comms | an exclusion or a sentence can never name the aether; a jail's cell keeps the carrier's reach |
+| P3 play | a jail term counts only online and only when the convict chose it from the menu; custody past the limit releases; only a seat's custody survives logout |
 | P4 rescue | no exclusion gates `treat`, `carry` or the clinic for someone in the dying window |
 | P5 characters | no local declaration may name an account |
 | P8 labor | no register may name a player |
@@ -55,7 +55,7 @@ P6 (death) and P7 (a defendant for every NPC) are kept by their own builds.
 ## 3. The judgment cases **[LEAN]**
 
 For the Compact court: whether a long presence banishment from a crossroads, passage intact, is still
-too much · whether a gaol's conditions defeat P3 in spirit · whether an off-grid place is a person's
+too much · whether a jail's conditions defeat P3 in spirit · whether an off-grid place is a person's
 home (P2's *where you live*).
 
 ## 4. The lens pass

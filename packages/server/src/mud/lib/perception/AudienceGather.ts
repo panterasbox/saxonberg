@@ -112,7 +112,7 @@ interface Carry {
  * first hop through it would be attributed to. ⚠ `direction` is
  * **sticky**: only the FIRST hop names a direction, because what a
  * listener two rooms away reports is the way the sound came INTO their
- * neighbourhood, not the last doorway it crossed.
+ * neighborhood, not the last doorway it crossed.
  */
 function gatherLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
   const out: Array<Leg<Stuff & Container>> = [];
@@ -120,10 +120,10 @@ function gatherLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
   if (!MixinApi.isExitable(loc)) return out;
   // ⚠ This walk's guard list was always SHORTER than the modalities': it
   // never checked `hasSpatialDestination`, `isContainer` or `isDestroyed`.
-  // Routing the legs through `ExitableMixin.getObviousNeighbours` gives it
+  // Routing the legs through `ExitableMixin.getObviousNeighbors` gives it
   // all five — an exit that names no room, or a room reaped mid-walk, no
   // longer reaches this walk at all.
-  const ways = loc.getObviousNeighbours({ through: 'all' });
+  const ways = loc.getObviousNeighbors({ through: 'all' });
 
   // (b) Through a boundary — a shut door passes 0 and is dropped. The way
   // is the side, so it names its own direction (boundary build: the anchor
@@ -151,7 +151,7 @@ function gatherLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
  *
  * ⭐⭐ **This is the push-down case, and it is why the skeleton has an
  * `enter` hook at all.** The three modalities fold a signal UP from
- * their neighbours; this one carries a level DOWN and emits at each
+ * their neighbors; this one carries a level DOWN and emits at each
  * room it reaches. `Scene` consumes the result **in order** and
  * filters by threshold, so the emission order is the contract —
  * pre-order, which is what `enter` gives.
@@ -172,7 +172,7 @@ function walkOutward(
   const walk = new Traversal<Stuff & Container, AudienceArrival[], Carry>({
     order: 'depth-first',
     keyOf: (node) => (node as unknown as Stuff).stuffId,
-    neighbours: gatherLegs,
+    neighbors: gatherLegs,
     bound: { hops: MAX_HOPS },
     visited,
     descend: (carry, leg) => ({

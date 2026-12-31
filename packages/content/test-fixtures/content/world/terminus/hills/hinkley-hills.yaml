@@ -10,7 +10,7 @@ data:
   name: Hinkley Hills
   cellSize: 6.0
   # ⭐ 130 m, and the whole of the suburb's water problem is in that
-  # number. It is a hundred metres above the city on the basin's edge,
+  # number. It is a hundred meters above the city on the basin's edge,
   # which means it is a HEAD problem rather than a rights problem: the
   # river is below it, not above it, so a main from the Kestrel would
   # have to be pumped up here forever. That is why it has a standpipe.

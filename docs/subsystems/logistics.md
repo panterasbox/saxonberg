@@ -17,7 +17,7 @@ whether or not anyone is participating in it*:
 | pack | root | what |
 |---|---|---|
 | **`transport`** | `/system/transport` | the ways. A road and a river exist with nobody employed by them. |
-| **`trade-haulage`** | `/trade/haulage` | the hauling. Practised by somebody, and quittable. |
+| **`trade-haulage`** | `/trade/haulage` | the hauling. Practiced by somebody, and quittable. |
 
 ---
 
@@ -135,7 +135,7 @@ carter (`/world/eternal-city/trade-court/agent/carter`, on the Trade Court) uses
 buy the bar's short lines at the street's trade-only counters on his
 carrier's account and put them on the bar's receiving bench. A supply order
 is bought **to its measure** (units of whatever answers the category until
-he holds the litres asked) and delivered onto the fixture it names. The
+he holds the liters asked) and delivered onto the fixture it names. The
 derived lane above retires `gates:`.
 
 ## The Route: nodes plus a stop set
@@ -271,7 +271,7 @@ automaton pulling a cart does not die at the reins.
 ⭐⭐ **`VehicularMixin` is what makes them one kind.** A wagon, a barge
 and a coach are three unrelated compositions — `Haulable` and
 deliberately not `Mobile`; a `Drivable` vessel that steers itself; a
-sealed carriage — and identical to a traveller: something you take
+sealed carriage — and identical to a traveler: something you take
 somewhere. The pack's own mixin (`/system/transport/lib/Vehicular`)
 carries the `journey` affordance, the residency veto, and the marker
 `MixinApi.isActive` narrows on.
@@ -382,7 +382,7 @@ sewer the same tree inverted — so direction is intrinsic and the shape
 is a tree. Freight has **no source**: every node is both origin and
 destination, every edge is bidirectional, and the whole is a full
 origin-destination matrix — a multi-commodity flow, not a single-source
-one, so it must not be modelled as hub-and-spoke. It *organizes itself*
+one, so it must not be modeled as hub-and-spoke. It *organizes itself*
 into hub-and-spoke for an economic reason, never a topological one: N
 origins and N destinations need N² direct routes or 2N through a hub,
 and the hub costs a detour and buys load factor. ⭐ The switch is
@@ -430,7 +430,7 @@ reporting spine blind to most freight in the realm.
 
 ### The warehouse receipt
 
-A bailee's acknowledgement, and a **document of title**: you transfer the
+A bailee's acknowledgment, and a **document of title**: you transfer the
 receipt instead of moving anything.
 
 ⚠⚠ **It is a RECORD, and there is deliberately no object.** It shipped
@@ -504,7 +504,7 @@ depot.
 | to take it yourself | `journey to <stop>` | no market — your time, your rig, your risk |
 | a carrier to take it, for a posted tariff | `ship <goods> to <place>` | a **freight company**: you hand over custody, get a bill of lading, and pay the rate on the board |
 | *anyone* to take it, for a price you set | `job post deliver … for <n>` | a **spot market**: escrow up front, first to satisfy it is paid |
-| *anyone* to bring you N of something | `job post supply <n> <kind> … for <n>` · `supply <n> litres\|kilos\|pieces of <category>` | the same spot market, denominated in QUANTITY — by row, or by what the house actually wants (`pieces` is the counted category, stacks included: a fungible good can only be ordered this way) |
+| *anyone* to bring you N of something | `job post supply <n> <kind> … for <n>` · `supply <n> liters\|kilos\|pieces of <category>` | the same spot market, denominated in QUANTITY — by row, or by what the house actually wants (`pieces` is the counted category, stacks included: a fungible good can only be ordered this way) |
 | somebody in a seat, ongoing | `house appoint <who> to <position> at <org>` | **employment** — a wage, a roster, a chart |
 
 ⚠ `job` and `house appoint` are the pair most often confused, and the names
@@ -529,7 +529,7 @@ and *"be nice to Tolla"* are not, and are refused rather than
 half-supported.
 
 ⭐⭐ **`supply` is why there is no extraction template**, and the
-reasoning generalises. *"Go mine ten iron ore"* looks like a condition
+reasoning generalizes. *"Go mine ten iron ore"* looks like a condition
 about mining; it is not. Verifying that YOU mined it needs provenance on
 every lump — expensive — and it is bad economics besides, because it
 would forbid filling the contract by **buying**, which is a legitimate
@@ -540,7 +540,7 @@ collapse into one predicate the engine can count.
 ⭐⭐⭐ **And a contract says what the BUSINESS wants, not what the author
 imagined it arriving in.** A supply condition may bind a *category and a
 unit* — `6 L of gin` — instead of a template path, and the tally then
-MEASURES rather than counts: six litres is six litres whether it comes
+MEASURES rather than counts: six liters is six liters whether it comes
 in one demijohn or eight bottles.
 
 ⚠⚠ That is a player-agency fix, and the bug it replaces is the sharp
@@ -550,7 +550,7 @@ version of a mistake this build made twice. A business is denominated in
 first when `exemplarFor` read a bottle's *vessel kind* as its par
 category and no bulk line ever matched, then when a gig bound a template
 path so *eight of that exact row* was the only way to satisfy it. A
-player who brought one demijohn holding six litres had done the job in
+player who brought one demijohn holding six liters had done the job in
 every sense the bar cares about, and the engine counted zero. ⭐ The
 matcher now lives in ONE place (`CategoryMeasure`), and the par sheet,
 the keeper's exemplar scan, the carter's crate finder and the contract
@@ -763,7 +763,7 @@ the water, no new mechanism, no weather of its own.
 ⭐ It reads the river through the kernel's `LineFrame` — the frame its
 `crossesAt: {frame, cite}` names (`locate` · `waterAt` · `handIn`,
 river W16) — never by shape: a ford whose river is not there is simply
-always passable. It memoises on the
+always passable. It memoizes on the
 catalogue's own **six-game-hour weather segment**, so a ford and
 `measure` cannot disagree about the same water at the same moment.
 
@@ -776,7 +776,7 @@ gate refuses, in the exit's own words; conditional by class — `static conditio
 
 - **`SnowboundExit`** (`_closesAboveM`, default 0.5 m) reads the snow
   lying on the floor of the place it starts from (`getSnowDepthM`
-  through `MixinApi.isFloor` — the floor is kernel) and shuts while it is deeper. Memoised per
+  through `MixinApi.isFloor` — the floor is kernel) and shuts while it is deeper. Memoized per
   weather segment. *"The way is under snow — deeper than your knee…"*
 - **`IceCrossingExit`** (`_crossesReach`, `_bearsMarginKg`) is the
   ford's INVERSE: a road the ice OPENS. Across iff the sheet on the reach
@@ -862,7 +862,7 @@ Two substrate fields, and the second is not optional:
   room. `materialize()` always returned `Stuff & Container`; the only
   thing binding archetypes to locations was one constant.
 - **`roomsScope`** (`surveyScope` until controller-liquidity W17, when
-  the `survey` verb became `analyze rooms`) — `space` (today's behaviour)
+  the `survey` verb became `analyze rooms`) — `space` (today's behavior)
   · `corridor` (the rooms of the way you stand on, at once) · `off-room`
   (never reported from a room). ⚠ Without it, five new industry-less
   archetypes would print on **every `analyze rooms` in the game**, in
@@ -993,7 +993,7 @@ What changed, decision by decision:
   second edge set that was supposed to trigger promotion had already
   arrived ten times over.
 
-⚠ **The behaviour swap worth knowing about:** a flooded ford is now in
+⚠ **The behavior swap worth knowing about:** a flooded ford is now in
 the lane. The old compile asked each crossing to refresh itself and
 skipped a closed one, so a lane recompiled in spring did not contain
 the ford; the index is a projection of authored rows and cannot know
@@ -1096,7 +1096,7 @@ over. ⭐ **Decided at review (2026-09-04):**
    rig, aboard a barge — and whether the gate reads as the cart being
    heavy or as the game saying no. That playtest is the deciding
    evidence and it has not been run.
-3. ✅ **Accept it** — the shipped behaviour. `journey` is a convenience
+3. ✅ **Accept it** — the shipped behavior. `journey` is a convenience
    (one command, passengers, a readable trip, a vehicle really in every
    room) and freight speed is not a hard constraint.
 

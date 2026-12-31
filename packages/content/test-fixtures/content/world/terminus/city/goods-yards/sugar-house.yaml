@@ -6,4 +6,4 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Sugar House
   cellSize: 3.0
-  favours: [sugar]
+  favors: [sugar]

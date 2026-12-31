@@ -9,7 +9,7 @@
 > surface — weather is "very nearly imperceptible") · forecasting's
 > missing stakes (nothing consumes a forecast; no skill differentiation;
 > no inferential bridge) · the economic family coupling (correlated
-> risk + its hedges, seasonal labour)
+> risk + its hedges, seasonal labor)
 > **Size:** a wave
 
 ---
@@ -29,7 +29,7 @@ pass — the conveyance / path-constraint family).
 *Graduated (doctrine-homing pass, 2026-09-21) → [weather.md § Why the
 dealbreakers bind every consumer](../../subsystems/weather.md). The
 operational restatement for the family consumers stays below (§ The rule
-every family consumer must honour).*
+every family consumer must honor).*
 
 ---
 
@@ -60,7 +60,7 @@ conductivity), never a decision.
 
 > **Weather is the only thing in the world that fails everyone simultaneously.**
 > Every other scarcity is individual — your field, your herd, your stock. That
-> is what makes it the *synchronising* force, and much of what will make a
+> is what makes it the *synchronizing* force, and much of what will make a
 > shared world feel shared rather than parallel.
 
 ### Correlated risk — and where the hedges are
@@ -75,7 +75,7 @@ diversification** — no unaffected region to import from. The hedges are:
 
 - **Temporal — [preservation](../trades/preservation-slate.md).** Store across
   the season you cannot grow in. *The* hedge, and why preservation is
-  load-bearing rather than flavour.
+  load-bearing rather than flavor.
 - **Sectoral — [mining](../trades/mining-slate.md).** That slate already states
   it: *"**Underground = not `SkyExposed`** — no weather; the surface adit is the
   boundary where weather ends."* **The mine is the counter-cyclical industry.**
@@ -84,21 +84,21 @@ diversification** — no unaffected region to import from. The hedges are:
 > `leanOf` → `pickWeighted`) is BUILT, not deferred — see weather.md's
 > Wave-2 precedence section. What remains missing is the *authoring* (no
 > seed sets a lean) — and note a lean is a weather-**type** distribution
-> bias only: it does not shift temperature or season, so it buys flavour
+> bias only: it does not shift temperature or season, so it buys flavor
 > (a rainy moor) but not the geographic hedge below, which needs
 > per-region latitude (celestial's deferred planetary anchor).
 
-### Seasonal labour — the untouched loop
+### Seasonal labor — the untouched loop
 
-Farming and ranching have violently **seasonal** labour demand (the harvest
-spike); winter is when that labour is idle; **mining absorbs it**, being the one
+Farming and ranching have violently **seasonal** labor demand (the harvest
+spike); winter is when that labor is idle; **mining absorbs it**, being the one
 production system weather cannot touch. A real migration cycle riding entirely
 shipped substrate — contracts, employment, the gig board — and the
 least-explored consequence of having built weather at all.
 
 ---
 
-## ⚠ The blocking gap — no time-parameterised resolve
+## ⚠ The blocking gap — no time-parameterized resolve
 
 **Resolved (shipped).** `WeatherApi.precipitationBetween(t0, t1, locality)` /
 `segmentsBetween(...)` are exactly this design: one async locality+pin
@@ -132,7 +132,7 @@ aether, which is how you would learn one you did not derive yourself.
 
 ---
 
-## The rule every family consumer must honour
+## The rule every family consumer must honor
 
 Restating **Dealbreaker 2** operationally, because five systems are about to
 consume weather:

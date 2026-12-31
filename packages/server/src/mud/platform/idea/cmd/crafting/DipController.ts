@@ -106,7 +106,7 @@ export default class DipController extends ManualBuildController<DipModel> {
         f.kind === 'coat'
           ? Mml.compose`${Mml.actor(giver)} dips ${Mml.thing(f.target)} into ${Mml.thing(f.bath)}.`
           : f.kind === 'sheet'
-            ? Mml.compose`${Mml.actor(giver)} dips a mould into ${Mml.thing(f.bath)} and lifts it, streaming.`
+            ? Mml.compose`${Mml.actor(giver)} dips a mold into ${Mml.thing(f.bath)} and lifts it, streaming.`
             : null,
       onRefused: (r) => DipController.refusalWords(r),
       onDone: (f) => DipController.doneWords(f, giver),
@@ -134,10 +134,10 @@ export default class DipController extends ManualBuildController<DipModel> {
         return Mml.compose`${Mml.thing(r.facts.bath)} has stiffened — there is no gathering from it cold. Work the bellows and fire it again.`;
       case 'cannot-engage':
         return Mml.compose`You cannot give this your attention just now.`;
-      case 'not-a-mould':
-        return Mml.compose`You lift sheets out of ${Mml.thing(r.facts.bath)} on a paper mould, not ${Mml.thing(r.facts.mould)}.`;
-      case 'mould-full':
-        return Mml.compose`There is a wet sheet on ${Mml.thing(r.facts.mould)} already — couch it first.`;
+      case 'not-a-mold':
+        return Mml.compose`You lift sheets out of ${Mml.thing(r.facts.bath)} on a paper mold, not ${Mml.thing(r.facts.mold)}.`;
+      case 'mold-full':
+        return Mml.compose`There is a wet sheet on ${Mml.thing(r.facts.mold)} already — couch it first.`;
       case 'no-pulp':
         return Mml.compose`There is not enough stuff in ${Mml.thing(r.facts.bath)} to lift a sheet. The stamper makes it.`;
       case 'vat-ran-short':
@@ -159,7 +159,7 @@ export default class DipController extends ManualBuildController<DipModel> {
       case 'gather':
         return Mml.compose`You lower the pipe into ${Mml.thing(f.bath)}.`;
       case 'sheet':
-        return Mml.compose`You dip ${Mml.thing(f.mould)} into ${Mml.thing(f.bath)} and lift it level, shaking the wire so the fibres lie every way at once.`;
+        return Mml.compose`You dip ${Mml.thing(f.mold)} into ${Mml.thing(f.bath)} and lift it level, shaking the wire so the fibers lie every way at once.`;
       default: {
         const never: never = f;
         return never;

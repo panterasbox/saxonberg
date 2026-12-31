@@ -13,7 +13,7 @@
 # frontage sells (`lots/road-segment.yaml`), and Hinkley Court branches
 # off the second reach.
 #
-# The unbuilt neighbouring lots are `details:` PROSE, not nine empty
+# The unbuilt neighboring lots are `details:` PROSE, not nine empty
 # rooms. Their emptiness is the story — a subdivision drawn for a hundred
 # families that got one — and prose tells it better than a hundred
 # identical rooms would, at a hundredth the cost. Room-spec rule: prose is
@@ -62,7 +62,7 @@ data:
     lots:
       keywords: [lots, lot, stakes, string, survey, grass]
       description: |
-        Lot 3, lot 4, lot 5, on up the slope — numbers stencilled on stakes with string run between them, sagging where the posts have leaned. The survey was done properly and at some expense. Nothing has been built on any of them.
+        Lot 3, lot 4, lot 5, on up the slope — numbers stenciled on stakes with string run between them, sagging where the posts have leaned. The survey was done properly and at some expense. Nothing has been built on any of them.
 
         Whoever paid for this expected a hundred families. They got one road, one gate, and a great deal of grass.
     house:
@@ -70,6 +70,6 @@ data:
       description: |
         A low white house set back behind a wire fence, with a gate in it that has been oiled recently. Not large and not new, but kept: somebody lives there and means to go on doing it.
     road:
-      keywords: [road, surface, kerb]
+      keywords: [road, surface, curb]
       description: |
-        Properly made, with a kerb and a camber, and swept clean by nothing but wind. It runs up the slope and stops where the survey stopped.
+        Properly made, with a curb and a camber, and swept clean by nothing but wind. It runs up the slope and stops where the survey stopped.

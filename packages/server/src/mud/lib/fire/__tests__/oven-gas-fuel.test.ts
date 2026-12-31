@@ -6,7 +6,7 @@
  * The claims, in order of how load-bearing they are:
  *
  *  1. A sealed vessel of something that burns, standing ON an oven, IS
- *     its fuel tank: `fuelRemaining` reads its litres against the
+ *     its fuel tank: `fuelRemaining` reads its liters against the
  *     material's density, `fuelEnergyJ` reads its heat of combustion,
  *     and the bed is ignored while it is coupled.
  *  2. ⚠⚠ **The bed is untouched.** Uncoupling restores it exactly, which
@@ -105,8 +105,8 @@ function oven(): Stuff & Burner {
   return o as unknown as Stuff & Burner;
 }
 
-/** A sealed bladder holding `litres` of `material`. */
-function bladder(material: FuelGas, litres: number): Stuff & Bulkable {
+/** A sealed bladder holding `liters` of `material`. */
+function bladder(material: FuelGas, liters: number): Stuff & Bulkable {
   const f = makeStuff(() => new Flask());
   (f as unknown as { interiorBulk: boolean }).interiorBulk = true;
   (f as unknown as { interiorCapacity: Quantity<'L'> | null }).interiorCapacity =
@@ -115,7 +115,7 @@ function bladder(material: FuelGas, litres: number): Stuff & Bulkable {
   f.setOpen(false);
   const slot = f.getBulk('interior');
   slot.setMaterial(material);
-  slot.setAmount(Quantity.of(litres, 'L'));
+  slot.setAmount(Quantity.of(liters, 'L'));
   return f as unknown as Stuff & Bulkable;
 }
 

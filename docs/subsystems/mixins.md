@@ -697,8 +697,8 @@ direction (its implied directions cycle across 24 mixins, and
 stripped), so a reorder that would change a look's line order is refused
 and marked; **`CreatureBase` held** (its canonical order would change three
 `cleanupOnDestruct` walks for every body, the Soilable/Thermal rebase and a
-body's look-line order); `MouldBase` (a declared cycle broken by Assembled
-outside Mould); `PlaceBase` (Adornable composes Slotted inside itself).
+body's look-line order); `MoldBase` (a declared cycle broken by Assembled
+outside Mold); `PlaceBase` (Adornable composes Slotted inside itself).
 Destruct and capture/restore of Container + Slotted and Durable + Container
 holders are pinned in both orders by test. **One order for description
 lines** is the owner's open product question
@@ -1035,7 +1035,7 @@ in a deliberately specific way. The rule has two halves.
 **Composition gives the shadow type-shape, not intercept surface.**
 A shadow that does `class FooShadow extends NamedMixin(Shadow) {}` is
 type-compatible with `Named` — it has `name`, `surname`, `fullName`
-on its own state. But composition alone does NOT enrol any of those
+on its own state. But composition alone does NOT enroll any of those
 methods into the shadow's intercept set on the host.
 `ShadowApi.attach` looks at the shadow's *own class body* — own
 properties of `shadow.constructor.prototype` minus `constructor`,
@@ -1064,7 +1064,7 @@ class TraceShadow extends Shadow {
 ```
 
 **Why the rule is "explicit declaration only".** The earlier rule
-auto-enroled every method a composed mixin contributed. That
+auto-enrolled every method a composed mixin contributed. That
 collapses badly with Witness mixins (the `canX` / `onX` optional
 hooks `ContainmentApi.move` and friends fire). A shadow that
 composed `Containable` purely to react to `onMoved` would
@@ -1391,7 +1391,7 @@ contribute or whether one wins.
 - [events.md § Witness pattern](./events.md#witness-pattern) — optional
   `canX` / `onX` hooks declared on existing mixin interfaces; the
   rationale for why composing-a-mixin-on-a-shadow no longer
-  auto-enrols every method.
+  auto-enrolls every method.
 
 ## History
 

@@ -7,7 +7,7 @@ consumer-influence thesis (`engagement × renown`). The governing stance:
 **measure, don't assign** — renown is an *output you observe*, never an
 *input you set*. This subsystem ships the substrate (the signal log, the
 per-scope aggregate, the read API, two signal generators); it wires **no
-consumer** — governance influence, NPC behaviour, and disguise/notoriety
+consumer** — governance influence, NPC behavior, and disguise/notoriety
 read `RenownApi.renownOf` later.
 
 Successor to reactions: it consumes the purpose-built `ReactionFiredEvent`
@@ -299,7 +299,7 @@ framework, the backend, `api/hot-reload`, the facade, and tests). See
 
 ## Deferred (seams left open)
 
-Consumers (governance influence, NPC behaviour, disguise/notoriety,
+Consumers (governance influence, NPC behavior, disguise/notoriety,
 the guard-persuasion resolution where susceptibility + renown + regard
 meet); the **eigenvector recursion** (`source` retained → a pure
 recompute-time upgrade, no migration); true **engagement-effect** sampling

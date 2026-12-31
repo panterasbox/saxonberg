@@ -6,7 +6,7 @@
 # ⚠ **Rendered DRY, and deliberately.** Wet rendering is real — you can
 # render in water to stop the fat browning — but a recipe declaring
 # `medium: water` sums its bulk draw into the output volume, so half a
-# litre of water in would come out as half a litre of extra tallow. That
+# liter of water in would come out as half a liter of extra tallow. That
 # is a conservation lie for a nicety, so the shipped recipe renders the
 # way a cook with one pot actually does it: low and dry.
 name: Render Tallow

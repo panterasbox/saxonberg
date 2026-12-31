@@ -37,8 +37,8 @@
  * this script watches them.
  *
  * Deliberately NOT checked, here or in `lint:boundary-roles`: whether
- * an exemption is *justified*. That is a human judgement made at
- * review — and the judgement is now recorded beside the class it is
+ * an exemption is *justified*. That is a human judgment made at
+ * review — and the judgment is now recorded beside the class it is
  * about, with a census ratchet forcing the conversation when the count
  * grows.
  */

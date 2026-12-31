@@ -36,7 +36,7 @@ fractions:
     upTo: 0.3
     character: >-
       The fruit arrives properly now, round and warm, with the wine
-      still recognisable inside the spirit.
+      still recognizable inside the spirit.
     gradeBand: fine
     toxins:
       - { type: methanol, amount: 40 }

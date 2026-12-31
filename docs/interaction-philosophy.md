@@ -405,7 +405,7 @@ and ours would be a dry skin on a very deep one.
 > difference between work and play is one of attitude… the feedback it
 > gives is so powerful that it **changes work into play**.”* **Our economy
 > is work** — trades, shifts, wages, hauling — so **a dry interface over
-> an economy of labour is a job.** If the product is *learning as the side
+> an economy of labor is a job.** If the product is *learning as the side
 > effect of a life you are choosing to lead*, the feedback is what
 > converts the work into the life.
 

@@ -106,7 +106,7 @@ type RegulationHost = Stuff &
 
 /**
  * ⭐ The longest a living body waits between thermal wakes (organism-biology
- * D17) — one game hour, the mould's `MOULD_SET_STEP_S` shape. It bounds what
+ * D17) — one game hour, the mold's `MOLD_SET_STEP_S` shape. It bounds what
  * the crossing projection holds still (the room, the weather, the reserves).
  * A constant, not a dial.
  */
@@ -338,7 +338,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       // A made body keeps no heat budget (see `regulatesHeat`).
       if (!this.regulatesHeat()) return;
       // ⭐⭐ A body sheds its work's heat WHILE it works. A durative act is
-      // charged as ONE exertion, so all of a nine-hour moulding day's heat
+      // charged as ONE exertion, so all of a nine-hour molding day's heat
       // used to land at once — some 7 MJ, over 20 K of core in an instant —
       // and the brickmaker died of hyperthermia in mild spring fog (the
       // ceramics drive A, run 23). Over `overS` the body sweats off what it
@@ -528,9 +528,9 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       const material = MaterialApi.materials().peek(layer.material);
       if (!material) return 0;
       const loft = layer.loft ?? 0;
-      const kFibre = material.getThermalConductivity().rawValue();
+      const kFiber = material.getThermalConductivity().rawValue();
       const kVoid = MixinApi.hasPorosity(material) ? material.wetProperty(K_AIR, K_WATER, wetness) : K_AIR;
-      const kEff = kFibre * (1 - loft) + kVoid * loft;
+      const kEff = kFiber * (1 - loft) + kVoid * loft;
       return kEff > 0 ? depth / kEff / M2K_PER_W_PER_CLO : 0;
     }
 
@@ -549,7 +549,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
      * `Thermal`/`Metabolic`/`Vitals`/`Reserved` (inner) while `Container`/
      * `Containable` wrap it from *outside*, so no single static `Base`
      * type captures the full intersection — only the runtime proxy
-     * unifies it. Centralised here so the assertion lives in one place.
+     * unifies it. Centralized here so the assertion lives in one place.
      */
     private get regHost(): RegulationHost {
       return this as unknown as RegulationHost;
@@ -746,7 +746,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
      * re-trigger the reconcile). The `super.getVitalSign` cast is the
      * mixin-super idiom — `Base` is generic, so the inherited method
      * isn't visible to the type system; it resolves to `VitalsMixin`'s
-     * implementation at runtime. Centralised here so it lives in exactly
+     * implementation at runtime. Centralized here so it lives in exactly
      * one place.
      */
     private innerVitalSign(sign: VitalSign): Quantity<Unit> {

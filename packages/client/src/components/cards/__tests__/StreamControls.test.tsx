@@ -1,7 +1,7 @@
 /**
  * The stream controls card (broadcast-ready D10): every control is a real
  * `rodney …` command that previews what it sends; the picker is fed by
- * the reason rows; a privacy reason is labelled as having no timer.
+ * the reason rows; a privacy reason is labeled as having no timer.
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";

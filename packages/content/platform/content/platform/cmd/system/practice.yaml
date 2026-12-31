@@ -12,7 +12,7 @@ help: |
   Scaffolding for drives, in a test world only. Records a single
   learning-event deed on your own Transcript for a Discipline, so the
   derive-on-read Competence estimator has evidence to fold — the staged
-  twin of practising for real.
+  twin of practicing for real.
 
   `practice <discipline> [difficulty] [outcome]`
 

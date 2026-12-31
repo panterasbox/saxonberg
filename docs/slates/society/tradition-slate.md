@@ -179,7 +179,7 @@ A worked scene. Nothing here is new machinery except where marked ✨.
    and pay you for the shortcut.** No one was punished. Somebody was
    simply first.
 9. **The argument.** The wiki carries the dispute over *why* the
-   correlation holds — favour or ecology. **The world never rules on
+   correlation holds — favor or ecology. **The world never rules on
    that**, because the mechanism is exposed nowhere. Forums host the
    aftermath; they never adjudicate.
 

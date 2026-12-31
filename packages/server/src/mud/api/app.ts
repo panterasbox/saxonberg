@@ -447,7 +447,7 @@ export class AppApi {
 
   /**
    * ⭐ **The box's door to the same countdown**: a stop the process was
-   * signalled to make. Armed, it runs the countdown (ten minutes unless the
+   * signaled to make. Armed, it runs the countdown (ten minutes unless the
    * request names a shorter one; at once with nobody connected); unarmed,
    * `inMs: 0` runs the zero sequence at once. A second request while one is
    * counting is ignored unless it is sooner; one at zero is always ignored.

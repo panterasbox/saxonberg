@@ -7,7 +7,7 @@
  *
  * The rule the recipe doc already states for every other arm is
  * *`outputMaterial` empty ⇒ the output material comes from the matched
- * input.* The item arm has always honoured it (a steel bar makes a steel
+ * input.* The item arm has always honored it (a steel bar makes a steel
  * knife); the **bulk** arm threw instead, so the only way to ship a candle
  * was to weld one material onto the recipe — and then to ship a second
  * recipe for the other feedstock, which is two recipes for one act.
@@ -84,8 +84,8 @@ function registerMaterial(path: string, name: string, tags: string[]): void {
   }, path);
 }
 
-/** A pot standing in the room with `litres` of `materialPath` in it. */
-function potOf(materialPath: string, litres: number, path: string): CraftVessel {
+/** A pot standing in the room with `liters` of `materialPath` in it. */
+function potOf(materialPath: string, liters: number, path: string): CraftVessel {
   const pot = makeStuffAtPath(() => new CraftVessel(), path);
   (pot as unknown as { interiorBulk: boolean }).interiorBulk = true;
   pot.setInteriorCapacity(Quantity.of(2, 'L'));
@@ -93,7 +93,7 @@ function potOf(materialPath: string, litres: number, path: string): CraftVessel 
     'interior',
     StuffApi.findByTemplatePath(materialPath) as unknown as Material,
   );
-  pot.setInteriorAmount(Quantity.of(litres, 'L'));
+  pot.setInteriorAmount(Quantity.of(liters, 'L'));
   ContainmentApi.move(pot, room);
   return pot;
 }

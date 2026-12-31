@@ -13,7 +13,7 @@
 # road meets the valley's own ground. A corridor zone carrying one number
 # would be false at both ends.
 #
-# Cells are 20 m — a road room is a stretch of country, not a parlour.
+# Cells are 20 m — a road room is a stretch of country, not a parlor.
 class: /platform/idea/zone/CartesianZone
 data:
   name: The Delight Road

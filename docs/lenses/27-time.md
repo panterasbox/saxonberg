@@ -118,7 +118,7 @@ And *how* you are relieved depends on what kind of obligation it is:
 | **either** | ⭐⭐ **automate the discharge** | your body eats from your own pack |
 
 ⭐⭐ **The third option is the interesting one and it is not built.** It
-is the same shape as *disengage or flee from combat*, generalised: your
+is the same shape as *disengage or flee from combat*, generalized: your
 character **acts on standing instructions** rather than the world
 suspending itself around them.
 
@@ -196,7 +196,7 @@ Metabolism and conditions are handled; the doorbell is not a death by
 starvation. What still runs is **combat** and **the dying clock**, both
 on purpose — and **durative activities**, which nobody has ruled on.
 
-⭐⭐ **The candidate answer is player-authored disconnect behaviour**, and
+⭐⭐ **The candidate answer is player-authored disconnect behavior**, and
 it is a better answer than a blanket freeze: *what should my character
 do if my connection drops?* **Disengage or flee** is the obvious one for
 combat, and it preserves *you can't rage-quit a fight* while removing
@@ -209,7 +209,7 @@ fire, set down the tool, come off shift). Unbuilt, and squarely doable.
 the whole game, which is a much smaller bill than this entry's first
 draft implied. ⭐ Note the altitude: *who is excluded by an
 uninterruptible system* is answered differently by every game on the
-substrate, which is an argument for making disconnect behaviour
+substrate, which is an argument for making disconnect behavior
 **authorable** rather than picking one policy.
 
 ⚠ **We have almost no races.** Nearly every temporal pressure here is a
@@ -257,7 +257,7 @@ opinion about stopping.
    gym. Three consumers is the project's own threshold for promoting a
    mechanism — **headless agent benches may be a platform capability
    rather than three separate builds.**
-2. ⭐⭐ **Build player-authored disconnect behaviour.** The freeze
+2. ⭐⭐ **Build player-authored disconnect behavior.** The freeze
    already covers metabolism and conditions; what remains is combat,
    dying and the durative acts, and the answer is not a blanket pause
    but **the character acting on standing instructions** — disengage,

@@ -128,7 +128,7 @@ progress bar would, while looking literary enough to pass review.
 
 ## Implications
 
-1. ⭐⭐⭐ **Say plainly that the gap is communication, so the levelling
+1. ⭐⭐⭐ **Say plainly that the gap is communication, so the leveling
    conversation does not build more ledger.** We do not need another
    measurement; we need the ones we have to reach the person they are
    about. Building a tenth ledger would be the most natural wrong move

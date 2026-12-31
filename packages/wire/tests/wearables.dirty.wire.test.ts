@@ -50,7 +50,7 @@ const CUSTOMER = '/world/testbed/cobbler/agent/customer';
 const SHOES = '/stuff/thing/clothes/canvas-shoes';
 const BOOTS = '/stuff/thing/armor/leather-boots';
 const SOCKS = '/stuff/thing/clothes/wool-socks';
-/** An average human's height and foot, metres: a size M and a 3. */
+/** An average human's height and foot, meters: a size M and a 3. */
 const AVERAGE = [1.75, 0.266] as const;
 
 /** Put something on, or take it off, and everything that was said of it. */

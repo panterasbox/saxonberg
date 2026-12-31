@@ -178,7 +178,7 @@ describe('what a hand can tell apart', () => {
     expect(rowAt('/stuff/idea/material/food/cereal/grist').tags).not.toContain(grist);
     const pale = recipe('trade-malting', 'kiln-pale-malt');
     expect(pale.getMaxHeatK()).toBeLessThan(recipe('trade-malting', 'kiln-malt').getRequiresHeatK());
-    // The malt kiln at half draught: three quarters of its heat, and a quarter for the air it still gets.
+    // The malt kiln at half damper: three quarters of its heat, and a quarter for the air it still gets.
     const kilnK = rowAt('/trade/malting/thing/malt-kiln').burnTemperatureK as number;
     const half = kilnK * (0.75 + 0.25 * (0.5 / 0.85));
     expect(half).toBeGreaterThan(pale.getRequiresHeatK());

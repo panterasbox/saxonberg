@@ -30,7 +30,7 @@ export default class WhichController extends CommandController<WhichModel> {
     return `${s.name} ${s.place}`;
   }
 
-  /** One source's line, and a line per greyed verb with its reason. */
+  /** One source's line, and a line per grayed verb with its reason. */
   private static groupLines(g: WhichGroup): string[] {
     const lines = [`  ${g.verbs.map((v) => v.verb).join(', ')} — ${WhichController.sourcePhrase(g.source)}`];
     for (const v of g.verbs) {

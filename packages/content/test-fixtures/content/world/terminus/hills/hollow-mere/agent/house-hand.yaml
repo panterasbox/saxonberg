@@ -9,7 +9,7 @@ data:
   register: proper
   longDescription: |
     A broad young man with a shovel and arms like the beams of the house, wet to the elbows with meltwater.
-  archetype: labourer
+  archetype: laborer
   competence:
     - { discipline: ice-harvesting, asserting: competent }
   # ⭐ Stays in the story off shift (cast-in-winter D17): its own visit

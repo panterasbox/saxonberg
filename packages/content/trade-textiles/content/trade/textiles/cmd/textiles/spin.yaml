@@ -1,9 +1,9 @@
 verbs: [spin]
 category: textiles
 controller: /trade/textiles/idea/cmd/textiles/SpinController
-description: "Draw fibre into yarn at a chosen count"
+description: "Draw fiber into yarn at a chosen count"
 help: |
-  `spin <line>` draws fibre into thread. `--count <n>` sets the yarn
+  `spin <line>` draws fiber into thread. `--count <n>` sets the yarn
   count — hanks to the pound, so **higher is finer**.
 
   ⭐ How fine you can go is what skill in this trade buys, and reaching

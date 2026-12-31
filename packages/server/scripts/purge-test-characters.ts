@@ -34,7 +34,7 @@
  * — that is how the suite gets in-world authority without a test-only
  * backend seam. It carries the synthetic email but NOT the `e2e-`
  * handle, so rule 1 excludes it. It is also named in `NEVER_PURGE` for
- * defence in depth, because deleting it would quietly break every
+ * defense in depth, because deleting it would quietly break every
  * authority-dependent spec.
  *
  * Anything failing either rule is skipped and reported, never deleted.

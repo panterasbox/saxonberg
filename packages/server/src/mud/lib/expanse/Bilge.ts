@@ -3,7 +3,7 @@
  *
  * A ship and a boat both take water through their hulls, and before this
  * each kept its own `bilgeL`/`bilgeStamp` and its own integrator. What they
- * share is exactly this: litres in her as of a stamp, a leak integrated from
+ * share is exactly this: liters in her as of a stamp, a leak integrated from
  * the stamp to now (never sampled), what her hull can hold, water taken
  * out of her (pumped, bailed) — and ⭐⭐ WHAT comes in, which is one read for
  * both (matter-model-overlaps D4, {@link Bilge.hullLeakLps}): her SEAMS (her
@@ -41,7 +41,7 @@ export const SEAM_BANDS: ReadonlyArray<readonly [number, string]> = [
 ];
 
 /**
- * ⭐ What a hull lets in by how far her seams have opened (grain): litres a
+ * ⭐ What a hull lets in by how far her seams have opened (grain): liters a
  * second per meter of her length, each a setting (`ship.leak.<band>`). A
  * sound hull is tight; a worn one weeps at every seam. Retuned against
  * *nothing fails over a weekend away* (the arithmetic is in
@@ -67,21 +67,21 @@ function seamDial(key: string, fallback: number): number {
 }
 
 export interface Bilge {
-  /** Litres in her as last integrated (the stamp's). */
+  /** Liters in her as last integrated (the stamp's). */
   bilgeAtStamp(): number;
   /** Game-seconds the bilge was last integrated to; `0` = never. */
   getBilgeStamp(): number;
-  /** Litres in her at `nowS`, projected from the stamp — no write. */
+  /** Liters in her at `nowS`, projected from the stamp — no write. */
   bilgeAt(nowS: number): number;
   /** Bring the bilge up to `nowS` and keep it. */
   integrateBilge(nowS: number): void;
-  /** Take up to `litres` out of what is in her as integrated; returns what came out. */
-  takeBilge(litres: number): number;
+  /** Take up to `liters` out of what is in her as integrated; returns what came out. */
+  takeBilge(liters: number): number;
   /** Set what is in her as of a stamp — the host's own re-reckoning (a boat lifted out; a staged bilge). */
-  resetBilge(litres: number, stampS: number): void;
+  resetBilge(liters: number, stampS: number): void;
   /** What her hull holds, L — past it, no more comes in. */
   bilgeCapacityL(): number;
-  /** Litres that came in between two game-seconds, or `null` when she cannot know. */
+  /** Liters that came in between two game-seconds, or `null` when she cannot know. */
   leakedBetween(fromS: number, toS: number): number | null;
   /**
    * ⭐⭐ What comes in through her hull, L/s (matter-model-overlaps D4) —
@@ -108,7 +108,7 @@ export function BilgeMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       bilgeStamp: { persistent: true, clock: 's' },
     };
 
-    /** ⭐ Litres in her as of `bilgeStamp`. */
+    /** ⭐ Liters in her as of `bilgeStamp`. */
     protected bilgeL = 0;
     /** Game-seconds her bilge was last brought up to; `0` = never. */
     protected bilgeStamp = 0;
@@ -140,21 +140,21 @@ export function BilgeMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         return;
       }
       if (!(nowS > from)) return;
-      const litres = this.leakedBetween(from, nowS);
-      if (litres === null) return;
-      this.bilgeL = Math.min(this.bilgeCapacityL(), this.bilgeL + Math.max(0, litres));
+      const liters = this.leakedBetween(from, nowS);
+      if (liters === null) return;
+      this.bilgeL = Math.min(this.bilgeCapacityL(), this.bilgeL + Math.max(0, liters));
       this.bilgeStamp = nowS;
     }
 
-    public takeBilge(litres: number): number {
-      const moved = Math.min(Math.max(0, Number(litres) || 0), this.bilgeL);
+    public takeBilge(liters: number): number {
+      const moved = Math.min(Math.max(0, Number(liters) || 0), this.bilgeL);
       if (!(moved > 0)) return 0;
       this.bilgeL -= moved;
       return moved;
     }
 
-    public resetBilge(litres: number, stampS: number): void {
-      this.bilgeL = Math.min(this.bilgeCapacityL(), Math.max(0, Number(litres) || 0));
+    public resetBilge(liters: number, stampS: number): void {
+      this.bilgeL = Math.min(this.bilgeCapacityL(), Math.max(0, Number(liters) || 0));
       this.bilgeStamp = Math.max(0, Number(stampS) || 0);
     }
 
@@ -189,7 +189,7 @@ export function BilgeMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     }
 
     /**
-     * @hook Litres that came in through her hull between `fromS` and `toS`.
+     * @hook Liters that came in through her hull between `fromS` and `toS`.
      * Default: at what her hull lets in now ({@link hullLeakLps}) — a hull
      * with no length lets nothing in. A ship integrates band by band over
      * her shell's line; a boat only while she is afloat.

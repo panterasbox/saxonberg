@@ -1,7 +1,7 @@
 /**
  * ⭐ A weapon's shape is LONG (B104): its impression carries its length, so
  * a cast of it is judged by Chvorinov as a blade and not as a cube. (The
- * mould used to duck-read `getLength()` as a number — it is a Quantity —
+ * mold used to duck-read `getLength()` as a number — it is a Quantity —
  * so every sword read as a cube.)
  */
 import '../../../../../test-bootstrap';

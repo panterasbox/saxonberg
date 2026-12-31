@@ -7,7 +7,7 @@
  * without threading a context parameter through every signature.
  *
  * Frames are pushed by the Proxy on entry to a guarded method and popped
- * on exit. The framework recognises a small vocabulary of *frame kinds*
+ * on exit. The framework recognizes a small vocabulary of *frame kinds*
  * — `Root`, `Constructor`, `Command` and so on — that mark the meaning
  * of specific frames so stack walkers can find them without
  * string-matching method names. Most frames carry no kind; only the
@@ -57,7 +57,7 @@ import type { AgentMark } from '../lib/identity/AccessToken';
 // The same reasoning applies to `ModuleApi`.
 
 /**
- * Recognised frame-kind labels. Each value tags a frame whose role
+ * Recognized frame-kind labels. Each value tags a frame whose role
  * is known to a stack walker somewhere in the framework. New kinds:
  * add a const entry, write the helper that walks for it, and update
  * the doc comment.
@@ -285,7 +285,7 @@ function _linkFrame(frame: CallFrame, parent: FrameNode | null): FrameNode {
  * genuinely need the whole stack pay for it (`getCallStack`,
  * `getCommandStack`, `dumpCallStack`) — none of them is on a hot path.
  */
-function _materialise(node: FrameNode | undefined): CallFrame[] {
+function _materialize(node: FrameNode | undefined): CallFrame[] {
   if (!node) return [];
   const out: CallFrame[] = [];
   for (let n: FrameNode | null = node; n !== null; n = n.parent) {
@@ -339,7 +339,7 @@ function _pushFrame<T>(
   return _als.run(_linkFrame(frame, under), fn);
 }
 
-/* ────────────────── Caller authorisation ──────────────────
+/* ────────────────── Caller authorization ──────────────────
  *
  * `run`, `runRoot`, and `tagCurrentFrame` mutate the call stack — the
  * core trust surface every policy keys off. Forging a frame is the
@@ -347,7 +347,7 @@ function _pushFrame<T>(
  * attacker who can plant a frame whose `target` is an admin Avatar,
  * or whose `kind` is `Root`, sidesteps every policy.
  *
- * Defence: stack-walk the immediate caller's file URL on entry,
+ * Defense: stack-walk the immediate caller's file URL on entry,
  * reject if the URL doesn't match the framework allowlist below.
  * Same mechanism `ModuleApi.stamp` uses, same trust boundary.
  *
@@ -764,7 +764,7 @@ export class ExecutionContextApi {
    * Always returns an array (empty if no context).
    */
   public static getCallStack(): CallStack {
-    return _materialise(_als.getStore());
+    return _materialize(_als.getStore());
   }
 
   /**
@@ -785,7 +785,7 @@ export class ExecutionContextApi {
   /**
    * Stamp the top-of-stack frame with `kind`. Used by method bodies
    * that want to declare "this frame, the one the proxy already
-   * pushed for me, has a recognised role." Throws `SecurityError`
+   * pushed for me, has a recognized role." Throws `SecurityError`
    * when called outside any frame context — tagging nothing is
    * almost certainly a bug, fail loud.
    *
@@ -1256,7 +1256,7 @@ export class ExecutionContextApi {
     context: CommandContext;
     forced: boolean;
   }> {
-    const stack = _materialise(_als.getStore());
+    const stack = _materialize(_als.getStore());
     const out: { context: CommandContext; forced: boolean }[] = [];
     for (const frame of stack) {
       if (frame.kind !== FrameKind.Command) continue;
@@ -1447,7 +1447,7 @@ export class ExecutionContextApi {
    * human-formatted; do not parse this output.
    */
   public static dumpCallStack(): string {
-    const stack = _materialise(_als.getStore());
+    const stack = _materialize(_als.getStore());
     if (stack.length === 0) return '<empty call stack>';
     return stack
       .map((f, i) => {

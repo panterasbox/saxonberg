@@ -8,7 +8,7 @@
 # residence is worth having before condition or decoration exist.
 #
 # This is the one archetype expected to earn a class eventually — the
-# mirror's instrumented bedroom is behaviour its contents cannot carry.
+# mirror's instrumented bedroom is behavior its contents cannot carry.
 # Until then it is a row, and promoting it is a one-line `class:` edit.
 class: /platform/place/PersistentRoom
 data:

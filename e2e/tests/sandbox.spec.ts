@@ -242,7 +242,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
         timeout: 20_000,
       });
 
-      // The implant travelled (baseline mint, not a copy of your gear).
+      // The implant traveled (baseline mint, not a copy of your gear).
       await sendAndSee(page, 'inventory', page.getByText(/aether implant/i).first());
 
       // And it WORKS: tuning in is the verb-level ESP gate.
@@ -540,7 +540,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
     //
     // Two round trips, because the first exit is what breaks it and the
     // second proves it is not a one-shot.
-    const traveller = await openWorldAs(browser, 'wire-round-a', {
+    const traveler = await openWorldAs(browser, 'wire-round-a', {
       startLocation: ALCOVE,
     });
     const watcher = await openWorldAs(browser, 'wire-round-b', {
@@ -548,9 +548,9 @@ test.describe('sandbox: the wardrobe crossing', () => {
     });
     try {
       await sendAndSee(
-        traveller.page,
+        traveler.page,
         'look',
-        whereHeading(traveller.page, ALCOVE_HEADING)
+        whereHeading(traveler.page, ALCOVE_HEADING)
       );
       await sendAndSee(
         watcher.page,
@@ -567,13 +567,13 @@ test.describe('sandbox: the wardrobe crossing', () => {
       }).toPass({ timeout: 20_000 });
 
       for (let trip = 0; trip < 2; trip++) {
-        await runCommand(traveller.page, 'go wardrobe');
+        await runCommand(traveler.page, 'go wardrobe');
         await expect(
-          whereHeading(traveller.page, CIRCLE_HEADING)
+          whereHeading(traveler.page, CIRCLE_HEADING)
         ).toBeVisible({ timeout: 20_000 });
-        await runCommand(traveller.page, 'go out');
+        await runCommand(traveler.page, 'go out');
         await expect(
-          whereHeading(traveller.page, ALCOVE_HEADING)
+          whereHeading(traveler.page, ALCOVE_HEADING)
         ).toBeVisible({ timeout: 20_000 });
       }
 
@@ -583,7 +583,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
       // avatars linger until the grace window and the residency sweep
       // reap them) — "exactly 2" was never going to hold.
       //
-      // The regression is precisely a decrement: the traveller
+      // The regression is precisely a decrement: the traveler
       // unregistered themselves by walking home.
       await expect(async () => {
         await runCommand(watcher.page, 'who');
@@ -592,7 +592,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
         expect(now!).toBeGreaterThanOrEqual(before!);
       }).toPass({ timeout: 20_000 });
     } finally {
-      await traveller.close();
+      await traveler.close();
       await watcher.close();
     }
   });

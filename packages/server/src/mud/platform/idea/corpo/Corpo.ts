@@ -61,7 +61,7 @@ export default class Corpo extends Idea {
   public sector: string = "";
   /** Culture / ethos — the load-bearing slot (e.g. `'the Ruthless Optimizer'`). */
   public ethos: string = "";
-  /** Visual / brand aesthetic (e.g. `'brutalist grey, a wordmark not a logo'`). */
+  /** Visual / brand aesthetic (e.g. `'brutalist gray, a wordmark not a logo'`). */
   public aesthetic: string = "";
   /** The player temperament this corpo magnetizes (e.g. `'pragmatists'`). */
   public temperament: string = "";

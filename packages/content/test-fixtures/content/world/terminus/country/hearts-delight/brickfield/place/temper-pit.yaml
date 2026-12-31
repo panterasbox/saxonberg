@@ -1,5 +1,5 @@
 # The temper pit — ⭐ where clay is brought to the WINDOW (ceramics S3): a
-# brick-lined pit of water beside the moulding shed. A heap of weathered
+# brick-lined pit of water beside the molding shed. A heap of weathered
 # clay goes in with a few shovels of sand or breeze, and somebody gets in
 # and treads it (`knead pit`) until it is one even mass — leaner by exactly
 # the sand that went in, wet enough to throw, stiff enough to stand.
@@ -19,9 +19,9 @@ data:
     worked: false
     onGrade: true
   longDescription: |
-    A patch of yard trodden to slurry around a square brick-lined pit, its edges slick with clay to the knee. A heap of grey-black cinders and a heap of sand stand by it, and a couple of pails.
+    A patch of yard trodden to slurry around a square brick-lined pit, its edges slick with clay to the knee. A heap of gray-black cinders and a heap of sand stand by it, and a couple of pails.
 
-    West is the weathering ground; east, the open door of the moulding shed.
+    West is the weathering ground; east, the open door of the molding shed.
   coords: { x: 1, y: 0, z: 0 }
   props:
     - /world/terminus/country/hearts-delight/brickfield/thing/temper-pit
@@ -36,6 +36,6 @@ data:
       media: [ground]
       edgeMinutes: 1
     east:
-      destination: /world/terminus/country/hearts-delight/brickfield/place/moulding-shed
+      destination: /world/terminus/country/hearts-delight/brickfield/place/molding-shed
       media: [ground]
       edgeMinutes: 1

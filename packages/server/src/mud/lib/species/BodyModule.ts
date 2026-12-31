@@ -64,7 +64,7 @@ export interface ModulePart {
   /** As `BodyPart.integument` — overrides the module's own for this part. */
   integument?: Integument;
   /** As `BodyPart.regrows`. */
-  regrows?: 'moult';
+  regrows?: 'molt';
   /** As `BodyPart.breathes` (D10). */
   breathes?: BreathingSpec[];
   /** As `BodyPart.senses` (D11). */
@@ -141,7 +141,7 @@ export class BodyModule {
         if (Array.isArray(v) && v.length > 0) part[f] = v.map(String);
       }
       if (raw.severable === true) part.severable = true;
-      if (raw.regrows === 'moult') part.regrows = 'moult';
+      if (raw.regrows === 'molt') part.regrows = 'molt';
       if (Array.isArray(raw.senses) && raw.senses.length > 0) {
         part.senses = (raw.senses as Record<string, unknown>[]).map((o) => {
           if (!(SENSE_CHANNELS as readonly string[]).includes(o.modality as string)) {

@@ -51,14 +51,14 @@ warren which building it is in** (`Warren.structureOf`, a hook the holding
 answers from its buildings' room instances; `Place.structureNow` asks it
 first, then the location graph by identity path). ⭐ A structure answers
 its outside as facts — `Structure.readOutside()` (coat, band, cause, area,
-litres, and `weatherSurface()`: *wall and roof*, a ship's *hull*) — and
+liters, and `weatherSurface()`: *wall and roof*, a ship's *hull*) — and
 three reads word them (controller-liquidity W17, when the owner retired
 the `survey` verb): `look <building>` says the coat and the condition
 word; **`analyze condition <building>`** says WHY (*the paint has gone;
 the weather is at what was under it*), to every band; **`measure paint
 <building>`** (a `Reading` row, `PaintReading` — an instrument rung, a
 rule or a gauging rod, unbanded) says the job: the area to the weather
-and the litres one coat takes. `RoomsReading` (`analyze rooms`) asks
+and the liters one coat takes. `RoomsReading` (`analyze rooms`) asks
 the structure a room is part of for the shell line. So `analyze rooms`
 in a field reads no fabric and `maintain` there finds nothing to keep. By path, only
 the main building (the first named) answers, at the holding's own extent —
@@ -167,7 +167,7 @@ a paint is runny, so `knead` refuses it — W19) (`PaintPot.payloadFor`). An egg
 `paint <thing> [with <pot>] [using <brush>]` — a brush in hand affords it
 (`platform/thing/Brush`, a static on a class). The TARGET plans the coat
 (`Faced.coatPlanFor`): a wet film `structure.paint.coatThicknessM` over its
-area, exactly that many litres from the pot (a pot with less coats
+area, exactly that many liters from the pot (a pot with less coats
 nothing), the weather walked to now first. `write <words> on <board> with
 <pot>` letters the words as a coat (`CoatLayer.marks`): anyone reads them,
 until the weather takes the coat and the words with it.
@@ -175,7 +175,7 @@ until the weather takes the coat and the words with it.
 ## 5. Glue — the glued joint takes a real glue
 
 A joint document may say `takes: glue` (`glued`). `fit`'s raise arm draws glue from
-an open vessel in reach (`crafting.glueLitresPerJoint`) and marks it on the
+an open vessel in reach (`crafting.glueLitersPerJoint`) and marks it on the
 joints; the GLUE decides (`Material.adhesive`): the line sets by the glue's
 air rule and is weak until it has; a knock before it sets costs more; the
 damp slackens it by what the glue does not resist (a hide line lets go in a

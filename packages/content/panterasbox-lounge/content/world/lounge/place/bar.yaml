@@ -44,7 +44,7 @@ data:
   keywords: ["dave's", "dave's bar"]
   register: proper
   longDescription: |
-    A narrow, warm room that smells of citrus peel and old wood. The bar itself is a single slab of something dark and scarred, lit from beneath so the bottles ranked behind it throw long colored shadows up the wall. Stools wait in a patient row. Behind the taps a chalkboard menu has been wiped and rewritten so many times it's gone soft and grey. Neon signs and brass tap handles wash the far wall in an amber haze — a wall crowded with framed photographs, a chipped mug on a high shelf, and a few curling, signed dollar bills.
+    A narrow, warm room that smells of citrus peel and old wood. The bar itself is a single slab of something dark and scarred, lit from beneath so the bottles ranked behind it throw long colored shadows up the wall. Stools wait in a patient row. Behind the taps a chalkboard menu has been wiped and rewritten so many times it's gone soft and gray. Neon signs and brass tap handles wash the far wall in an amber haze — a wall crowded with framed photographs, a chipped mug on a high shelf, and a few curling, signed dollar bills.
 
     The lounge is back through the doorway to the south. A narrower one, to the east, lets out the smell of the kitchen.
   # Examine-on-demand (the barfly look-closely layer). The room `look`
@@ -132,7 +132,7 @@ data:
   # hydration too. Each cast member is an NPC template + behavior data;
   # the `shifts` brain sorts them by the game clock — whoever's on shift
   # stays, the rest step out back. The staff are ordinary `Cast` — what
-  # lets the one on shift fulfil an `order` is the house's `fulfills`
+  # lets the one on shift fulfill an `order` is the house's `fulfills`
   # SEAT, not anything they compose.
   props:
     # Everything not named below — the back-bar and the well, the six tools
@@ -143,7 +143,7 @@ data:
     # The WORKS BOARD and the RECEIVING BENCH — the bar's OWN (front-page
     # D34): a gig keys on the board's and the bench's paths, so the bar's
     # orders are the bar's. The head bartender posts what the rail is short of without
-    # leaving her own bar — the keeper stopped travelling, she did not
+    # leaving her own bar — the keeper stopped traveling, she did not
     # start walking.
     #
     # An order lands on the bench rather than the back-bar, and that is

@@ -441,7 +441,7 @@ anywhere:
 
 The claim in one pair: **a steel breastplate sheds lye and is eaten by an
 acid whose row says `corrosiveTo: [metal]`**, and no amount of steel
-changes either answer. For corrosion the armour question is not *how much
+changes either answer. For corrosion the armor question is not *how much
 is there* but *what is it made of* — which is why it needed its own
 `InflictSpec` variant: the agent's chemistry cannot ride an energy
 scalar.
@@ -554,7 +554,7 @@ freezing while wet (ceramics.md § green ware) — never broken into sherds.
     read the one number. An unmended crack through the wall leaks by the
     one hole rule (`Flawed.flawLeakLPerHour`, summed in
     `Bulkable.leakLPerHour` — a glaze stops the pores, never the crack) and
-    spoils a mould's cavity (it casts a lump).
+    spoils a mold's cavity (it casts a lump).
   - **a fault in the making** — `misrun`, `shrinkage`: a CEILING on the
     grade (`gradeAfterFaults`: at most poor, at most fair), derived on read
     from the stored made band — a ceiling, never a drop, so a grade read

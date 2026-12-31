@@ -14,7 +14,7 @@
  * on the same mechanism and with no edit here.
  */
 
-import { GroundWorkController, GROUND_TOPIC, LABOUR_PER_ACT } from './GroundWorkController';
+import { GroundWorkController, GROUND_TOPIC, LABOR_PER_ACT } from './GroundWorkController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import type { GroundReading } from './GroundWorkController';
@@ -71,7 +71,7 @@ export default class GrubController extends GroundWorkController {
   ): Promise<void> {
     const giver = context.commandGiver;
     const { ground, bill } = reading;
-    const after = ground.bankWork('clearing', LABOUR_PER_ACT, bill);
+    const after = ground.bankWork('clearing', LABOR_PER_ACT, bill);
     const spoils = await ground.improvementSpoils('clearing');
 
     const done = after >= 1;

@@ -14,7 +14,7 @@
 > Titmuss paid-donor lever · the floor fee as a receivable (→ credit) ·
 > epoch-gated typing · ⭐ post-mortem body/organ donation as a standing
 > directive
-> **Size:** a wave — each rides the build that owns its neighbour
+> **Size:** a wave — each rides the build that owns its neighbor
 > (screening with disease/labs, the receivable with credit).
 > ⭐ **Sole home for the transfusion design since 2026-09-15** — absorbed
 > physiology-slate § Part 7e (see the section of that name below).
@@ -32,7 +32,7 @@
 > ⭐⭐ **What the consequence build hands this one (2026-09-08).**
 > the consequence build (MR!254, plan retired at its sweep) considered folding
 > transfusion in and **the user ruled it stays separate** — this slate
-> keeps its whole scope. Three things changed in its favour:
+> keeps its whole scope. Three things changed in its favor:
 >
 > - ⭐ **A sharper motivation than the gap above states.** That build's
 >   **D21** caps hydration's plasma restore at a *fraction* of the species
@@ -151,7 +151,7 @@ compatible, you die.* Every "no" should be a "yes, but worse."
 ⚠ **Real ABO is a hierarchy** — O− strictly better as a donor, AB+
 strictly better as a recipient. Ported naively across species that is a
 **rank**, and the species slate is explicit that hierarchy is the hazard
-and *incomparability* is the defence. A universal-donor species becomes
+and *incomparability* is the defense. A universal-donor species becomes
 structurally the most valuable person in the room, which also implies
 something genuinely grim about that population.
 
@@ -445,7 +445,7 @@ subscription.** Carry into requirements as a real risk.
 
 ### ⭐⭐⭐ Where CONSENT finally lands
 
-Transfusion forces it, but it generalises — **treatment is something done
+Transfusion forces it, but it generalizes — **treatment is something done
 TO a body.** Real medicine already has the elegant rule:
 
 > **IMPLIED CONSENT IN AN EMERGENCY.** A dying body may be treated by
@@ -467,7 +467,7 @@ poisoner's vocation, mechanically.**
 > ⛔ **The standing donor CARD was built and then CUT (2026-10-05).** The
 > blood-economy build shipped `PersonaMixin.donorCard` + a `transfusionConsent`
 > ladder + a `donor` verb, and we cut the whole apparatus before merge: it
-> modelled a decision that is not one. Registration was free and
+> modeled a decision that is not one. Registration was free and
 > non-binding (so being "a donor" was not a weighable choice), and a
 > standing `wont` directive against life-saving blood is a near-universally
 > irrational pre-commitment — lens 4 wants a gauge that turns an
@@ -480,7 +480,7 @@ poisoner's vocation, mechanically.**
 > ⭐ **Where a standing directive DOES belong — a future slate.** The
 > original ask was **post-mortem body/organ donorship**, and *that* has a
 > real matrix: death, re-embodiment, and the corpse (a forensic Creature)
-> are all modelled, so "what happens to my body when I die" is a genuine,
+> are all modeled, so "what happens to my body when I die" is a genuine,
 > consequential pre-commitment a person cannot make in the moment. Design
 > it against `mortality.md`'s corpse + `reembody`, not against transfusion.
 
@@ -586,17 +586,17 @@ and the time scale makes it urgent:
 
 The review raised a design hazard from real-world blood donation: **you
 give once and the "blood people" never leave you alone.** Two findings for
-this slate to honour when it builds the sector:
+this slate to honor when it builds the sector:
 
 - **The "blood people" are an ORG, not a hardcoded NPC caste.** A blood
   service is a `Business`/`Office` over the shipped substrate — a bank
   that holds a typed stock, positions that draw/screen/dispense, a
   founder-default holder — sited at the infirmary and, later, a dedicated
-  centre. There is no new "recruiter" primitive; whoever holds the seat
-  is who asks. This keeps the blood sector modellable with the same
+  center. There is no new "recruiter" primitive; whoever holds the seat
+  is who asks. This keeps the blood sector modelable with the same
   economy substrate every other trade uses (it is **separate from
   medical** — not scoped in the clinical-medicine build).
-- ⭐ **The no-badgering constraint is a design rule, not a flavour note.**
+- ⭐ **The no-badgering constraint is a design rule, not a flavor note.**
   A donor is never spammed. Any "come give again" summons must be
   **opt-in and bounded** — a standing request a player can decline once
   and be left alone, or a board posting they choose to read — never an

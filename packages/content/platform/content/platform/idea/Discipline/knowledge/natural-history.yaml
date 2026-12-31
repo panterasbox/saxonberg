@@ -2,11 +2,11 @@
 # marks. One Discipline for now (the owner, 2026-12-13: *"one discipline
 # for now, split later"*); botany, zoology and mycology `specialize` it when
 # a trade needs the depth. ⭐ It GENERALIZES where familiarity cannot: a
-# mark's `skill` is the band that reads it unaided, so a practised eye names
+# mark's `skill` is the band that reads it unaided, so a practiced eye names
 # a creature it has never met. It grows by telling unfamiliar kinds apart
 # (one exercise a kind a game day, `BeliefStoreMixin.noteSeen`) and, like
 # all competence, never fades on a clock (G12). A field of study — known,
-# not practised — so it is the knowledge kind's.
+# not practiced — so it is the knowledge kind's.
 extends: /platform/idea/Discipline/kind/knowledge
 data:
   key: natural-history

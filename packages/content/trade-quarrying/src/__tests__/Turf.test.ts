@@ -44,7 +44,7 @@ let peatRow: SolidFuel | null = null;
 /**
  * The shipped peat row, as a live SolidFuel.
  *
- * ⚠ Memoised per test: a second `makeStuffAtPath` at the same path leaves TWO
+ * ⚠ Memoized per test: a second `makeStuffAtPath` at the same path leaves TWO
  * instances in the index, and every later `findByTemplatePath` throws
  * *"expected singleton, found 2"* — a failure with nothing to do with the
  * claim under test.

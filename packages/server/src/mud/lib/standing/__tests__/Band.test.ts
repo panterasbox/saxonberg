@@ -1,6 +1,6 @@
 /**
  * Band — the stock-agnostic scalar → qualitative-tier mapping. Covers the
- * boundary behaviour of `fromScalar`, the built-in fallback, and that a
+ * boundary behavior of `fromScalar`, the built-in fallback, and that a
  * band carries no stock knowledge (the same value maps the same regardless
  * of which stock produced the scalar).
  */
@@ -24,7 +24,7 @@ describe('Band.fromScalar', () => {
     expect(Band.fromScalar(-100).name).toBe('dormant');
   });
 
-  it('honours custom (unsorted) thresholds', () => {
+  it('honors custom (unsorted) thresholds', () => {
     const custom: BandThreshold[] = [
       { name: 'pillar', min: 10 },
       { name: 'dormant', min: 0 },

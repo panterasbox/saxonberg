@@ -1,11 +1,11 @@
-# A coagulating pan — ⭐ a dairy `Mould` (rubber build): pour latex
+# A coagulating pan — ⭐ a dairy `Mold` (rubber build): pour latex
 # into it and leave it a day, and the latex coagulates and gives up its
 # serum the way curd gives up its whey — the same drain set, the same
 # hook — leaving a sheet of raw rubber IN the pan until you take it out.
 #
 # ⚠ It sets only in a pan: a cup of latex left standing stays latex. And
-# no press: the pan sets unloaded (a pressed pan is moulding's).
-extends: /trade/rubber/thing/kind/mould
+# no press: the pan sets unloaded (a pressed pan is molding's).
+extends: /trade/rubber/thing/kind/mold
 data:
   shortDescription: coagulating pan
   keywords: [pan, "coagulating pan", tray, "latex pan"]

@@ -5,7 +5,7 @@
 # enforced.
 #
 # `industry` is deliberately null: winemaking shares the `fermenting`
-# discipline with brewing (the practised-leaf ruling), so deriving the
+# discipline with brewing (the practiced-leaf ruling), so deriving the
 # floor from the discipline's recipes would drag the brewer's mash tun
 # into the winery. The tools are authored as residue instead (the
 # room-archetype precedent).

@@ -11,6 +11,6 @@ data:
   toughness: 0.7
   # Half water, behind wax.
   waterActivity: 0.9
-  nutrientAmounts: { water: 500000, fibre: 139000, carb: 257000, protein: 40000, fat: 44000, vitamin-c: 250 }
+  nutrientAmounts: { water: 500000, fiber: 139000, carb: 257000, protein: 40000, fat: 44000, vitamin-c: 250 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis, tissueType: leaf }
   tags: [food, produce, herb, bay]

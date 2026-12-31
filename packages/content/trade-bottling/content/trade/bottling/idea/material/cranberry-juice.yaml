@@ -26,4 +26,4 @@ data:
   # A glass. It boils as the water it mostly is.
   servingKg: 0.25
   boilingPoint: 373
-  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /stuff/idea/material/gas/water-vapor

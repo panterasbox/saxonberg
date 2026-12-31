@@ -113,7 +113,7 @@ function main(): void {
 
   const files = templateRoots().flatMap((r) => [...walkYaml(r)]);
   // ⚠⚠ **The second silent failure a weapon row can have.** `exercises`
-  // names the Disciplines fighting with this thing practises, and the
+  // names the Disciplines fighting with this thing practices, and the
   // credit walk simply adds whatever it finds to the exercised set. A
   // typo names a Discipline that does not exist: the transcript gets a
   // row for it, `bandsFor` groups it, nothing ever resolves it, and the

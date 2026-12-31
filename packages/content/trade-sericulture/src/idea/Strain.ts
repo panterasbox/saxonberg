@@ -1,7 +1,7 @@
 /**
  * Strain — ⭐ what a race of silkworm IS, as reference data.
  *
- * A strain is the facts a breeder would quote: the colour of the cocoon
+ * A strain is the facts a breeder would quote: the color of the cocoon
  * it spins, how many broods it makes a year (a one-brood race will not
  * hatch until its eggs have wintered), how heavy a shell it spins on
  * average and how much that varies, and how much of a difference from
@@ -34,7 +34,7 @@ export default class Strain extends SingletonMixin(Idea) {
   static fieldMeta: FieldMeta = {
     key: { persistent: true, authorable: true },
     label: { persistent: true, authorable: true },
-    colour: { persistent: true, authorable: true },
+    color: { persistent: true, authorable: true },
     broods: { persistent: true, authorable: true },
     heritability: { persistent: true, authorable: true },
     meanShellMg: { persistent: true, authorable: true },
@@ -45,8 +45,8 @@ export default class Strain extends SingletonMixin(Idea) {
   public key = '';
   /** What a keeper calls it (*the valley gold*). */
   public label = '';
-  /** The cocoon's colour, as a word: gold, white, green. */
-  public colour = 'white';
+  /** The cocoon's color, as a word: gold, white, green. */
+  public color = 'white';
   /** Broods a year: `1` must winter its eggs before they will hatch. */
   public broods = 2;
   /** `h²` — the share of a selection differential the next lot inherits. */
@@ -71,11 +71,11 @@ export default class Strain extends SingletonMixin(Idea) {
     this.label = value ?? '';
   }
 
-  getColour(): string {
-    return this.colour;
+  getColor(): string {
+    return this.color;
   }
-  setColour(value: string): void {
-    this.colour = value || 'white';
+  setColor(value: string): void {
+    this.color = value || 'white';
   }
 
   getBroods(): number {

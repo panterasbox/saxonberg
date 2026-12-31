@@ -18,7 +18,7 @@
  *     `edibility` and nutrients, so `eat` works with no new consumer.
  *   - **The maker is never a parameter.** `CraftedMixin`'s rule is that
  *     the maker derives from the execution context; the harvest verb
- *     honours it, so you cannot hand someone else's name to a crop.
+ *     honors it, so you cannot hand someone else's name to a crop.
  *
  * What a crop does NOT carry is an *owner*. `CraftedMixin` stamps who
  * grew it; chattel-title stamps who owns it, and those are different

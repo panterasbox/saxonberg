@@ -439,7 +439,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
 
   const piesNow = (): Promise<string[]> =>
     ev(`${at(WARREN)}.getMembers().flatMap((r) => r.getContents()).filter((t) => /-pizza$/.test(t.getTemplatePath() ?? '')).map((t) => t.getPresentation() + ' ' + t.getPortionsLeft())`);
-  /** Litres or pieces of each line that have not turned, `kitchen/rail`. */
+  /** Liters or pieces of each line that have not turned, `kitchen/rail`. */
   const larder = (): Promise<Record<string, string>> =>
     ev(
       `((has) => Object.fromEntries(${JSON.stringify([...KITCHEN_LINES, 'olive'])}.map((k) => [k, has(${at(KITCHEN)}, k) + '/' + has(${at(BAR)}, k)])))` +
@@ -848,7 +848,7 @@ suite.skipIf(!isOwnedTestWorld())('the season: the larder and the pig (S2, S3)',
     await say(s, 'open window');
     await say(s, `stoke log into #${oven}`);
     await say(s, `light #${oven}`);
-    await say(s, `draught #${oven} banked`);
+    await say(s, `damper #${oven} banked`);
     await advanceWorldClock('40 minutes');
     await hand(s, SALT);
     await hasMade(s, 'ham');

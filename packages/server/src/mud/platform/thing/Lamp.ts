@@ -3,7 +3,7 @@
  *
  * ⭐ A lamp is a small furnace with a light on it, and composing it that
  * way is the whole design. `BurnerMixin` already owns everything a
- * fuelled light needs and owns it once: the fuel that drains against
+ * fueled light needs and owns it once: the fuel that drains against
  * game time, reconcile-on-read so an unattended lamp burns down
  * correctly with nobody watching, the burnout edge that sets `lit=false`
  * and restamps, `light`/`douse` through `FireApi`, and the gate that
@@ -21,7 +21,7 @@
  * A lantern is filled, not stoked. `BurnerMixin.fuelSlot()` is a
  * protected hook that answers `null` by default — matter goes on a grate
  * — and this class answers with its own bulk interior, so `fill lantern
- * from cask` is the whole fuelling act and `stoke lantern` is refused as
+ * from cask` is the whole fueling act and `stoke lantern` is refused as
  * `no-bed`.
  *
  * ⚠ It is a HOOK and not an `isBulkable` test at the call site, because
@@ -42,7 +42,7 @@
  * which no content row anywhere named and nothing could reach. The
  * envelope build retired it: a town's lamps are a **property of the
  * street** (`PublicLightingMixin`) and prose beside it, because nobody
- * binds a street lamp and minting one identical fuelled object per
+ * binds a street lamp and minting one identical fueled object per
  * street would be forty-one fuel reserves reconciling to produce the
  * same number. This class is the other half of that split — the light
  * somebody actually picks up, fills and runs out of.
@@ -106,7 +106,7 @@ function lampDial(key: string, fallback: number): number {
  *
  * ⭐ The wick's power (`maxBurnPowerW`, on the class below) is sized so a
  * full lantern burns roughly a game night, which is what the prose below
- * has always promised: half a litre
+ * has always promised: half a liter
  * of lamp oil is 410 g at 43 MJ/kg ≈ 17.6 MJ, and 300 W spends that in
  * ~16 game hours at full wick. A lamp filled at dusk is guttering by
  * dawn — which is the reason a town buys street lighting rather than
@@ -160,7 +160,7 @@ export default class Lamp extends LampBase {
   public override lit = false;
   public override burnTemperatureK: number = LAMP.BURN_TEMPERATURE_K;
   /**
-   * The wick's power at full draught (W) — see the dials above: a pint a
+   * The wick's power at full draft (W) — see the dials above: a pint a
    * night. ⚠ A LITERAL, so `lint:light-sources` (h) reads it as the class
    * default (the hung lanterns state no power of their own).
    */

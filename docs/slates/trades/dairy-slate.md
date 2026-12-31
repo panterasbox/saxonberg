@@ -8,14 +8,14 @@
 > **✅ Built (the dairy build, 2026-10)** — the trade, the Delight's dairy
 > farm and co-op creamery, Rejection's goats: see
 > [dairying.md](../../subsystems/dairying.md) and
-> [mould.md](../../subsystems/mould.md). **Still Left** (dairying.md §
+> [mold.md](../../subsystems/mold.md). **Still Left** (dairying.md §
 > Deferred): staffing the twice-a-day tap · NPC buyers · whey to pigs ·
 > calving as the lactation's cause · fluid milk and the separator (cold
 > chain) · salt in the hoop, rind care, `BulkPayload.peakK`. The text
 > below is the original capture.
 
 > **Status (before the build): UNBUILT** — the *tap* ships: `milk` verb, `ProducingMixin`, the
-> milk material and its expire-behaviour lactation
+> milk material and its expire-behavior lactation
 > ([ranching.md § The taps](../../subsystems/ranching.md)). **Nothing
 > consumes milk** — verified, zero recipes take it.
 > ⭐ **A sink arrived 2026-10-06 that needs no cheese:** malted milk, in
@@ -59,7 +59,7 @@ And the material row already states the thesis and the fix:
 
 > *"⭐ It is where dairy becomes a BUSINESS rather than a store cupboard.
 > ⚠ It keeps for hours. That single fact is why every dairying culture
-> invented cheese, butter and yoghurt, and it is why milk lands on the
+> invented cheese, butter and yogurt, and it is why milk lands on the
 > shipped fermentation substrate rather than in a sack: **what you do with
 > milk you have to do today.**"*
 
@@ -83,10 +83,10 @@ So dairying becomes the **first genuine forcing function for employment** —
 not an opportunity to hire, a requirement. The substrate is shipped:
 positions, rosters, shifts, wages, and the hired-hand cadence with its
 utilization penalty that [ranching-slate](./ranching-slate.md) already
-designs. It is also just true: dairying is historically where family labour,
-and then wage labour, concentrated, for exactly this reason.
+designs. It is also just true: dairying is historically where family labor,
+and then wage labor, concentrated, for exactly this reason.
 
-The shipped softening then does the right job — milk's tap behaviour is
+The shipped softening then does the right job — milk's tap behavior is
 **expire**, and neglect means *"she dries off for that lactation — a large
 **slope**, not a cliff."* Missing milkings costs yield gradually, so the
 punishment for being human is **money**, not a dead animal.
@@ -240,7 +240,7 @@ first. **Nobody has to invent demand for a health inspector.**
    cheesemaker into a milkman.
 6. **Economy & governance** — **produces** milk, cheese, butter, cream, whey
    (→ pig feed), and **employment**; **consumes** feed, fuel for the kill
-   step, vessels, cellar space, and labour. **Who pays:** whoever buys the
+   step, vessels, cellar space, and labor. **Who pays:** whoever buys the
    cheese — and, distinctively, the dairy **pays wages**, because it cannot
    staff itself. **Demand existed first** in the strongest possible sense:
    the supply already ships and nothing takes it. **Who can be wronged:** the
@@ -260,7 +260,7 @@ first. **Nobody has to invent demand for a health inspector.**
    `trade-dairying`? The trade-is-the-process rule suggests the latter, since
    the cheesemaker need not keep the cow.
 4. **The goat** (`capra`) — ship it here?
-5. **Yoghurt and soured milk** — one more profile row each, or out of scope?
+5. **Yogurt and soured milk** — one more profile row each, or out of scope?
 6. **Does `ProducingMixin` get promoted before or during this build?** See
    [rgo-unification-slate](../tech-debt/rgo-unification-slate.md).
 

@@ -7,7 +7,7 @@ name: Arming Sword
 keywords: [sword, arming-sword]
 inputSlots:
   # ⭐ A blade taken out of an old hilt comes back a band worse in an
-  # unpractised hand — and must still be re-hiltable (the heirloom).
+  # unpracticed hand — and must still be re-hiltable (the heirloom).
   - { slot: blade, category: metal, minGrade: poor, kind: item, count: 1 }
   - { slot: guard, category: metal, minGrade: poor, kind: item, count: 1 }
   - { slot: grip, category: wood, minGrade: poor, kind: item, count: 1 }

@@ -74,7 +74,7 @@ export async function paintBanner(face: BannerFace): Promise<CanvasTexture> {
     if (ctx.measureText(text).width <= maxWidth) break;
   }
   const wordY = mark ? markTop + markSize + H * 0.1 : H * 0.36;
-  // Letter-spacing trails the last glyph; nudge right by half of it to centre.
+  // Letter-spacing trails the last glyph; nudge right by half of it to center.
   ctx.fillText(text, W / 2 + size * 0.095, wordY);
 
   // A short rule under the wordmark.

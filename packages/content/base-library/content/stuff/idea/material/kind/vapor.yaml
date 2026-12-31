@@ -1,0 +1,9 @@
+# The VAPOR kind — what an open liquid, or salt on a hot kiln, gives off.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its 3 members share; a member that burns names its own class.
+abstract: true
+class: /platform/idea/material/Gas
+data:
+  tags: [gas, vapor]

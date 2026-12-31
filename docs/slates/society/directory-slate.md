@@ -411,7 +411,7 @@ that person published, and hiding a field removes it everywhere.**
 ### Provenance — how you came to know of them
 
 *"Hopefully we could theoretically trace that back … how did my buddy find out about Biff? … what if
-you found out about Biff from a wiki or just a fuckin google search? I'm not concerned with modelling
+you found out about Biff from a wiki or just a fuckin google search? I'm not concerned with modeling
 any externality as anything but an externality."*
 
 Every entry records its basis, as far as the game witnessed it:

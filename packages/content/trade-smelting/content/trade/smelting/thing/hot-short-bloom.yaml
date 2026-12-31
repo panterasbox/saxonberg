@@ -14,7 +14,7 @@ data:
   keywords: [bloom, iron, "hot-short"]
   shortDescription: hot-short bloom
   longDescription: >-
-    A spongy mass of iron, grey and porous, with a faint yellow sheen where it
+    A spongy mass of iron, gray and porous, with a faint yellow sheen where it
     has been broken. It rings dull.
   _materialPath: /stuff/idea/material/alloy/sulfurous-iron
   mass: 2

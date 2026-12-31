@@ -22,4 +22,4 @@ data:
   # A squeeze: 30 g. It boils as the water it mostly is.
   servingKg: 0.03
   boilingPoint: 373
-  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /stuff/idea/material/gas/water-vapor

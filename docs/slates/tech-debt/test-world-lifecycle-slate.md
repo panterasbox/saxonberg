@@ -107,7 +107,7 @@ re-pathed documents go back to their old keys.
   the runner's second include root all work unchanged; a pack drive imports
   `@saxonberg/wire/harness`. The scaffold has no lit room on the free side of
   a locked door, no carryable lamp (envelope hands trade-mining's safety
-  lamp), and an unfuelled forge — stage what a drive needs, or add the piece
+  lamp), and an unfueled forge — stage what a drive needs, or add the piece
   to the fixture pack when two drives want it.
 - **Kernel findings build 1's drive surfaced and did NOT fix** (each worked
   around in the drive, said at the site; each wants its owner's build):

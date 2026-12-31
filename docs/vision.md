@@ -14,6 +14,19 @@
 
 Saxonberg transforms the pursuit of knowledge into an immersive multiplayer role-playing experience, set within a richly simulated **virtual university environment**. More than just a collection of online course pages, Saxonberg recreates the broader **university experience** – the bustling campus, diverse locations, social interactions, and academic challenges – as the core **narrative** framework. It's a web-based game world deeply interwoven with a dynamic adaptive learning platform, crafting a compelling journey where academic achievement and engaging gameplay fuel one another. Inspired by the interactive depth of text-based MUDs, Saxonberg establishes a unique synergy: mastery of learning platform content unlocks character abilities and drives the personal story forward within this academic setting, while in-game exploration and collaboration provide rich context and motivation for learning, ultimately fostering superior educational **outcomes**.
 
+**What the platform underneath is for** (2026-12-31; the owner: *"yeah that's it"*):
+
+A world that never stops, made from the inside by the people living in it.
+
+- You see something wrong, you fix it while you are standing there, and everybody around you sees it change.
+- Making things is part of playing. Building, reviewing, running a bar and just showing up all count.
+- The people in it govern it. The rules are laws they can read and change, and the code enforces them.
+- What they make belongs to them, and nobody has to leave the world to work on it.
+
+So it is not a game with editing tools beside it. **Changing the world while it is running is the product.** Where something
+forces the world to stop, that is a thing to mend, and never a reason to design around it
+([releases-slate § 0](./slates/platform/releases-slate.md)).
+
 **The Saxonberg Experience:**
 
 - **Learning as Adventure (Outcome-Focused Gamification & Alignment):** Within the Saxonberg university setting, academic progress becomes the engine of adventure. As students delve into the learning platform's subject taxonomy – mastering courses, chapters, exams, and projects – they don't just gain knowledge; they specialize. This specialization directly translates into unique in-game skills and roles, forming the basis of Saxonberg's class system. For example, a biology student might gain the ability to identify rare herbs found on campus grounds or in the surrounding wilderness, while a chemistry student learns to brew potent potions from them in the campus labs, and an economics student might excel at managing the resulting trade in the student union. This tight **alignment** between academic focus and in-game capability ensures that gameplay directly reinforces learning goals and encourages meaningful, collaborative role-play within the university narrative.

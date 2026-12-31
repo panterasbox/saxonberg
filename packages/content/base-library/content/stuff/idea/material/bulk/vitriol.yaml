@@ -1,6 +1,6 @@
 # ⭐ Vitriol — the corrosion channel's second agent, and its first LIQUID.
 #
-# Oil of vitriol: what an alchemist distils and what will strip the skin
+# Oil of vitriol: what an alchemist distills and what will strip the skin
 # from a hand and the temper from a blade. Where quicklime is the dry
 # industrial caustic a medieval world has lying about, vitriol is the
 # wet one an alchemist keeps in a stoppered flask — which is exactly what
@@ -9,7 +9,7 @@
 # ⭐⭐ **Its `corrosiveTo` eats METAL as well as flesh** — the deliberate
 # contrast with lime, which spares metal entirely. That single difference
 # is the whole "acid eats the breastplate AND burns the arm under it"
-# interop case: a steel layer is armour against lime and NO armour against
+# interop case: a steel layer is armor against lime and NO armor against
 # vitriol, and the covering fold reads exactly that off this one list.
 class: /platform/idea/material/Acid
 data:

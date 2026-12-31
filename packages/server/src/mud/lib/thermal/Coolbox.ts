@@ -59,7 +59,7 @@ import { Quantity } from '../quantity';
 export interface Coolbox {
   /**
    * ⭐ Extra heat-exchange resistance (K/W) the box's walls lend to the
-   * coldest thing inside it. Authorable per row: a five-centimetre
+   * coldest thing inside it. Authorable per row: a five-centimeter
    * softwood chest is the default, a straw-packed one is more, a tin
    * box is less.
    */
@@ -88,7 +88,7 @@ export interface Coolbox {
 }
 
 /**
- * The wall R of a five-centimetre softwood box — the default, and the
+ * The wall R of a five-centimeter softwood box — the default, and the
  * shape of every other `effectiveR` term (K/W).
  */
 const DEFAULT_INSULATION_R = 4.0;

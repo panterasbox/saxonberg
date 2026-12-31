@@ -23,7 +23,7 @@ data:
   # Dim — under the canopy. 1500 lm over 100 m² is 15 lux.
   ambientIntensity: 1500
   longDescription: |
-    The ride runs up the slope under the trees, bare earth in the middle and leaf-litter to either side, the canopy closed overhead so that the light comes down green and in pieces. Standards stand along both edges of it, oak and ash and smooth grey beech, big enough that two men could not link hands round the biggest, and between them the hazel comes up in the gaps. Higher up, where the soil thins, a few Scots pine stand dark among the broadleaves.
+    The ride runs up the slope under the trees, bare earth in the middle and leaf-litter to either side, the canopy closed overhead so that the light comes down green and in pieces. Standards stand along both edges of it, oak and ash and smooth gray beech, big enough that two men could not link hands round the biggest, and between them the hazel comes up in the gaps. Higher up, where the soil thins, a few Scots pine stand dark among the broadleaves.
 
     It is quiet in the way a wood is quiet, which is to say full of small sounds.
   coords: { x: 0, y: 1, z: 0 }

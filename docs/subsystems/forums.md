@@ -967,7 +967,7 @@ nearest subject above it that the viewer may read), audience (`public` ·
   roots that have any, so a subjects snapshot never reads every argument
   entry, nor every thread (the /finalize audit, P36; sweep-2 K17). A seal leaves the count (a sealed entry still
   stands in the tree); a move carries it with the root. The rail badge and
-  the rows it summarises cannot disagree; a count by another rule is
+  the rows it summarizes cannot disagree; a count by another rule is
   exactly how they would.
 - ⭐ **The audience is the path's readers** (`AccessApi.readersOf`), the
   same answer `title readers` gives — never a second record of who reads.
@@ -1243,7 +1243,7 @@ Two renames and one client catch-up, all in one branch:
   (board organizer) and `rules-of-order`/`free` (chat procedure) became
   one axis asked of both. **No migration** — see § The four surfaces for
   why the reset policy makes one unnecessary, and why that reasoning
-  generalises.
+  generalizes.
 - **The client learned the Subject model.** It had known only boards;
   `ForumSubscriptionScope` gained a `subjects` kind (and, with the floor
   build, a board scope names its organizer beside the subject's path).
@@ -1251,7 +1251,7 @@ Two renames and one client catch-up, all in one branch:
   silently-dropped subscription scope, the Argument tab re-rendering
   Popularity, an empty ordered board wearing popularity chrome, and a
   command reply with nowhere to land. Each is written up at its cause
-  above; the generalisation is in [testing.md](../testing.md).
+  above; the generalization is in [testing.md](../testing.md).
 
 ### The floor build — subjects at paths (2026-12)
 

@@ -4,10 +4,10 @@
  * ⭐⭐ **The doctrine: one traversal, or none.** This repo had eleven
  * hand-written walks over the world's shape — a frontier, a visited
  * set and a bound each. That is not eleven implementations of one
- * thing; it is **eleven behaviours**, and four of them were
+ * thing; it is **eleven behaviors**, and four of them were
  * order-dependent in ways a player can perceive. The three perception
  * modalities and the audience gather each thread one mutable `visited`
- * set through a depth-first recursion, so neighbour order decides
+ * set through a depth-first recursion, so neighbor order decides
  * which room is charged at which depth, the dB a listener hears, and
  * the compass direction printed beside it. Nobody chose that; it is
  * what a copy does.
@@ -16,13 +16,13 @@
  * the visited set, the bounds, the recursion order and the expansion
  * count. Hazard guards, atmosphere refusal, `published`, mode
  * admission, cost caps — every one of those lives in the **caller's**
- * `neighbours` or `descend`. A skeleton that knew about doors would be
+ * `neighbors` or `descend`. A skeleton that knew about doors would be
  * the twelfth walk with extra steps.
  *
  * ⚠ **The skeleton is deliberately SYNCHRONOUS.** The perception
  * walks' entry points are sync (`signalAt` returns a `Light`), and
  * making the walk async would change their call shape across every
- * consumer. Async callers materialise their graph first and then walk
+ * consumer. Async callers materialize their graph first and then walk
  * it synchronously — which is also exactly the shape hierarchical
  * search wants (load a zone's nodes async, walk them sync).
  *
@@ -34,11 +34,11 @@
  * is what holds this; see `routing-plan.md` § Risks 12.
  *
  * Generic over the node type `N`, the fold result `R`, and the carry
- * `C` — so a containment walk is one `neighbours` function away
+ * `C` — so a containment walk is one `neighbors` function away
  * (deferred; `routing-requirements.md` § Non-goals).
  */
 
-/** One step to a neighbour. `edge` is the caller's own edge value. */
+/** One step to a neighbor. `edge` is the caller's own edge value. */
 export interface Leg<N> {
   node: N;
   dir?: string | null;
@@ -74,14 +74,14 @@ export interface TraversalSpec<N, R, C = void> {
   /** The visited identity — a `stuffId`, a template path, a node ref. */
   keyOf(node: N): string;
   /**
-   * ORDERED neighbours. ⚠ The order IS behaviour for a depth-first
+   * ORDERED neighbors. ⚠ The order IS behavior for a depth-first
    * walk; the caller's own guards belong here.
    */
-  neighbours(node: N, depth: number): readonly Leg<N>[];
+  neighbors(node: N, depth: number): readonly Leg<N>[];
   bound: Bound;
   /**
    * Transform the carry along a leg. Return `null` to **refuse the
-   * leg** — a cost cap, a mode the traveller does not admit, a
+   * leg** — a cost cap, a mode the traveler does not admit, a
    * boundary that does not conduct.
    */
   descend?(carry: C, leg: Leg<N>, depth: number): C | null;
@@ -93,7 +93,7 @@ export interface TraversalSpec<N, R, C = void> {
   enter?(node: N, depth: number, carry: C): R | 'halt' | undefined;
   /**
    * Post-order: this node's own contribution, plus its children's
-   * results **in neighbour order**. Runs on every node the walk
+   * results **in neighbor order**. Runs on every node the walk
    * entered, leaves included (`children = []`).
    */
   fold(
@@ -102,7 +102,7 @@ export interface TraversalSpec<N, R, C = void> {
     carry: C,
     children: readonly { leg: Leg<N>; result: R }[]
   ): R;
-  /** `cheapest-first` only: the leg's cost on the axis being minimised. */
+  /** `cheapest-first` only: the leg's cost on the axis being minimized. */
   cost?(leg: Leg<N>): number;
   /** Caller-threaded, when a walk shares one visited set across calls. */
   visited?: Set<string>;
@@ -135,7 +135,7 @@ export class Traversal<N, R, C = void> {
     if (spec.order === 'cheapest-first' && !spec.cost) {
       throw new Error(
         'Traversal: a cheapest-first walk needs a `cost(leg)` — there is ' +
-          'no axis to minimise without one.'
+          'no axis to minimize without one.'
       );
     }
   }
@@ -237,7 +237,7 @@ export class Traversal<N, R, C = void> {
     if (early !== undefined) return early;
 
     const children: { leg: Leg<N>; result: R }[] = [];
-    for (const leg of spec.neighbours(node, depth)) {
+    for (const leg of spec.neighbors(node, depth)) {
       const next = spec.descend
         ? spec.descend(carry, leg, depth + 1)
         : (carry as C);
@@ -328,7 +328,7 @@ export class Traversal<N, R, C = void> {
       last = spec.fold(entry.node, entry.depth, entry.carry, []);
       folded = true;
 
-      for (const leg of spec.neighbours(entry.node, entry.depth)) {
+      for (const leg of spec.neighbors(entry.node, entry.depth)) {
         if (state.visited.has(spec.keyOf(leg.node))) continue;
         const next = spec.descend
           ? spec.descend(entry.carry, leg, entry.depth + 1)

@@ -113,7 +113,7 @@ integrity story). Name the substrate for the chain, not for blood.
 
 ## ⭐⭐ 2026-09-25 — the fridge needs chambers, and that is its own substrate
 
-Raised while designing beekeeping and recognised as the same problem: **a fresh
+Raised while designing beekeeping and recognized as the same problem: **a fresh
 compartment and a freezer are two temperatures on one appliance**, and the
 envelope build put `envelopeTemperatureK` on **`AtmosphericMixin`**, which is
 **per host**. So one Stuff cannot hold two setpoints, and a refrigerator is
@@ -220,7 +220,7 @@ freezing temperature. Two honest shapes, and the choice is a real one:
 | shape | what it means | cost |
 |---|---|---|
 | **a colder winter** | the solar term's floor drops below 273 for part of the year, realm-wide | touches every thermal consumer at once — bodies, crops, livestock, stored food |
-| ⭐ **a cold PLACE** | a region (upland, northern reach) whose climate lean crosses 273 while Terminus does not | localised, rides the shipped climate-lean seam, and makes the ice trade a **place** with a cartage problem — which is what the real trade was |
+| ⭐ **a cold PLACE** | a region (upland, northern reach) whose climate lean crosses 273 while Terminus does not | localized, rides the shipped climate-lean seam, and makes the ice trade a **place** with a cartage problem — which is what the real trade was |
 
 The second is almost certainly right: it keeps the blast radius small, it
 makes the iceman's cost structure honest (ice is cheap at the lake and dear
@@ -258,7 +258,7 @@ rest, ahead of foraging, orderable freely against drilling.
 ## From storage-and-ice (MR !378, 2026-10-18) — natural-ice contamination
 
 The cold chain's purity rung: sewage-fouled river ice and the 1890s
-typhoid scare that handed the trade to plant ice (`mould.md § Deferred`:
+typhoid scare that handed the trade to plant ice (`mold.md § Deferred`:
 *the pool's payload onto a non-food cast*). Attach: the cut stamps
 nothing of the water today; the seam is `IceSheet.cutBlock` reading the
 reach's `waterStateAt` contamination (watershed.md § Contamination) onto

@@ -92,10 +92,10 @@ export abstract class LivestockTapController extends TapActController {
           }
           if (d.kept < d.drawn - 0.05) {
             return {
-              self: Mml.compose`You milk her out and the pail fills before she is done; ${LivestockTapController.round1(d.drawn - d.kept)} litres go on the straw. ${handling()}.`,
+              self: Mml.compose`You milk her out and the pail fills before she is done; ${LivestockTapController.round1(d.drawn - d.kept)} liters go on the straw. ${handling()}.`,
             };
           }
-          return { self: Mml.compose`You milk her right out — ${LivestockTapController.round1(d.kept)} litres, and she stands for it. ${handling()}.` };
+          return { self: Mml.compose`You milk her right out — ${LivestockTapController.round1(d.kept)} liters, and she stands for it. ${handling()}.` };
         }
         if (d.key === 'wool') {
           return {

@@ -194,7 +194,7 @@ producers are the harm sources **that know consent**:
   [spoilage.md](./spoilage.md) and [metabolism.md](./metabolism.md).
 
   ⚠ The maker rides the **payload**, not the vessel. A dish reaches a body
-  as `(material, litres, payload)` and the eater never sees the bowl, so
+  as `(material, liters, payload)` and the eater never sees the bowl, so
   the vessel's own `CraftedMixin` stamp could not answer for it.
 
   ⚠⚠ **And until 2026-10-03 one of the two producer paths never put it

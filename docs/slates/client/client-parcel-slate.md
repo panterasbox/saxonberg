@@ -107,7 +107,7 @@ platform, shipped.** The client committee needs a second instance of a
 working shape, not a new one.
 
 ## 5. ⚠⚠ Git is NOT a competing jurisdiction — the correction that
-reorganised this slate
+reorganized this slate
 
 Two wrong framings were tried before this one, and the record is worth
 keeping because both are natural:

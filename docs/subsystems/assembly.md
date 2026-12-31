@@ -18,7 +18,7 @@ First consumers: the miner's **pick** (the shipped `pick` recipe,
 unedited — its `head` and `haft` slots are already two parts), then the
 **wood column** (`trade-forestry` rives, the new `trade-carpentry` saws
 and carves, the new `trade-coopering` raises casks) and an exemplar span
-chosen for the joint vocabulary: armchair and bed, lantern, plough, bow,
+chosen for the joint vocabulary: armchair and bed, lantern, plow, bow,
 spear/mace/warhammer/flail, shield, boots, the surveyor's compass, the
 drop spindle, the hive frame, the smoker.
 
@@ -145,7 +145,7 @@ Discipline, which must exist when the row ships** (`lint:bills` arm 5):
 | `trade-coopering` | `slack-hooped` novice · `hooped` competent · `tight-hooped` proficient (tool `driving`) |
 
 ⭐ `pegged` and the three hoopings being shipped by the trades that
-practise them is the proof that a new way of joining is a row with no
+practice them is the proof that a new way of joining is a row with no
 engine change.
 
 ⭐ **Knots are joints too** (cordage D7): `bowline`, `clove-hitch`,
@@ -185,7 +185,7 @@ edge and name and mends are the host's own fields, `fit x to it` refuses
 
 | class | composition | parts or one piece |
 |---|---|---|
-| `platform/thing/Tool` | `AssembledMixin(NamedMixin(KeenMixin(CraftedMixin(ToolMixin(DurableMixin(ConstructedMixin(Good)))))))` | pick, felling axe, froe, drawknife, croze, inshave, plough · every other tool one piece |
+| `platform/thing/Tool` | `AssembledMixin(NamedMixin(KeenMixin(CraftedMixin(ToolMixin(DurableMixin(ConstructedMixin(Good)))))))` | pick, felling axe, froe, drawknife, croze, inshave, plow · every other tool one piece |
 | `platform/thing/Part` | `Tool`'s stack less `ToolMixin`: `AssembledMixin(NamedMixin(KeenMixin(CraftedMixin(DurableMixin(ConstructedMixin(Good))))))` | ⭐ a made piece of something larger that is not itself a tool — an axe head, a blade, a whorl, a length of pipe, a boot upper (thing-rows; these rows were `Tool`s stating `capabilities: []`). A loose head fells nothing; fitted, the whole is the tool and keeps the head's edge and name (the line state below). Every part row is one piece today |
 | `equipment/Weapon` (→ `Launcher`) | `Wieldable(Slottable(Keen(Assembled(Named(Crafted(Durable(Constructed(Good))))))))` — Keen OUTSIDE (it reads outward to edged lines) | spear/mace/warhammer/flail, hunting bow · dagger, sword-as-shipped one piece |
 | `equipment/Garment` | `Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good)))))))` | leather boots · every other garment |
@@ -203,8 +203,8 @@ edge and name and mends are the host's own fields, `fit x to it` refuses
 never merges with a sound one) but NOT the mixin: a stave is stock, it
 goes INTO a whole. ⛔ Not on `Good`, `Thing`, `Fitting`, `Chest`,
 `WaterFixture`, `Package`, `Provision`, `CraftVessel` (a recipe FILLS a
-glass, it does not make one), the moulds (no recipe makes one yet —
-the moulding build's one line), and the hive rows stay billless on
+glass, it does not make one), the molds (no recipe makes one yet —
+the molding build's one line), and the hive rows stay billless on
 purpose (a hive is a box you put frames IN; `lint:bills` refuses a bill on
 it).
 
@@ -309,7 +309,7 @@ Everything downstream reads those and nothing else:
 | `Lamp` | `getEmittedFlux()` × `lamp.crackedGlassFlux` (0.35) per failed `facing` pane — the room is darker; the ONE funnel for what a pane does to the light |
 | `Furniture` | `getRestQuality()` scales by structural condition; a failed cushion leaves you on the bare frame (`chair.bareFrameRest`, 0.5) |
 | an instrument | `Reading.ceilingOf` already reads `getCondition()` — a damaged compass reads coarser for free |
-| the plough | the bout wears the share; ploughing refuses naming a failed part |
+| the plow | the bout wears the share; plowing refuses naming a failed part |
 
 ### ⭐ Green work warps; flat-sawn work cups
 
@@ -451,7 +451,7 @@ Trade verbs for rung-1/2 transformations, not assembly's budget:
 `STOCK_FORMS = riven · sawn · hewn`, with `isCovering()`/`isWeapon()`
 false so every existing guard holds. `integrityFor(channel)`: riven is
 the reference (1.0); sawn `blunt 0.7, shock 0.7, point 0.85` (the saw cut
-across the fibres); hewn `blunt 0.85, shock 0.85`.
+across the fibers); hewn `blunt 0.85, shock 0.85`.
 
 ⭐ **The tangible arm carries both wood axes, weakest link** (D16): the
 output's stock form is the weakest (by shock integrity) of its own row's
@@ -602,7 +602,7 @@ First composer: `trade-carpentry`'s **`LoftedSawmill`** =
 `ChamberedMixin(Sawmill)` (the `sawmill` row; `chambers: [{key: loft,
 template: drying-loft}]`). ⚠ Not on `Sawmill` — the pit saw is a blade
 and would have had an empty compartment. The loft is an indoor, warm,
-dry, draughty `Chamber` row: rain never reaches it. ⛔ **No shipped verb
+dry, drafty `Chamber` row: rain never reaches it. ⛔ **No shipped verb
 places a PERSON in a compartment** (`put` is inventory-only; nothing
 `enter`s), and none was invented — the goods half shipped; the person
 half is the slate's.
@@ -689,9 +689,9 @@ check and the joint's discipline credit, and `FitReplaced.interchangeable`
 lets the verb say so — *"cast to the same pattern as the one it replaces, it
 drops straight into the old joint."* Derived from the provenance; there is
 no authored flag (an authored `interchangeable` joint flag stays this doc's
-tail). A two-piece mould is itself an assembly — the platform `Mould`
-composes `Assembled`, so a mould with a `bill` of two halves is worn and
-mended at its joint, and every bill-less mould reads *It is one piece*.
+tail). A two-piece mold is itself an assembly — the platform `Mold`
+composes `Assembled`, so a mold with a `bill` of two halves is worn and
+mended at its joint, and every bill-less mold reads *It is one piece*.
 
 ## Decay on a line (decomposition, 2026-11-28)
 

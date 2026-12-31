@@ -98,7 +98,7 @@ export class Propel implements SustainedEngagement {
   private readonly water: ReachWarren;
   /** The wind she sails on, m/s; `null` when her people drive her. */
   private readonly windMps: number | null;
-  /** Metres made toward the next stroke's worth. */
+  /** Meters made toward the next stroke's worth. */
   private progress = 0;
   private ended = false;
   private busy = false;

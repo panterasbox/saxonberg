@@ -231,7 +231,7 @@ export default class AssessController extends CommandController<AssessModel> {
     //
     // A wound inside a cavity is not visible and cannot be judged by
     // looking. The shipped competence rule already says a novice reads
-    // *"bleeding badly"* and a practised eye reads the site; this is that
+    // *"bleeding badly"* and a practiced eye reads the site; this is that
     // rule one clause wider:
     //
     //   - **untrained / novice on someone else** — nothing at all. There
@@ -360,7 +360,7 @@ export default class AssessController extends CommandController<AssessModel> {
     // `assess` listed wounds and never listed PARTS, so a player had no
     // way to see that they now have a brain, a spine and a liver, no way
     // to read a function band, and — the reachability gap AC 8 names — no
-    // way to confirm that three layers of armour are all being counted.
+    // way to confirm that three layers of armor are all being counted.
     // The covering stack is `coveringAt`, which is already the one
     // outside-in walk the resist fold uses, so what is printed here is
     // literally what a blow will go through.

@@ -78,7 +78,7 @@ layered outside-in stack all shipped — see
   (armor mass → `LoadBearingMixin` → drains the endurance reserve → caps
   poise recovery; the plate knight's guard wears down from 25kg, not an
   arbitrary penalty). And *armor protects affordances* (armoring the sword
-  arm prevents the disarm/impair trauma that would grey its gambits).
+  arm prevents the disarm/impair trauma that would gray its gambits).
 
 ---
 
@@ -229,7 +229,7 @@ conductivity · electrical conductivity · water absorption · hardness ·
 toughness. **There is no elasticity and no impermeability-under-deformation**
 — which is rubber's entire distinguishing property, with nowhere to live.
 
-⚠ **And containment under pressure is essentially unmodelled.** `bulk.md` and
+⚠ **And containment under pressure is essentially unmodeled.** `bulk.md` and
 `thermal.md` mention pressure **zero times**; `SealableMixin` is a binary
 open/closed latch for doors and windows. **A gasket only matters where
 containment can FAIL**, so the property axis without the failure mode buys
@@ -237,7 +237,7 @@ nothing.
 
 ⭐ **Why it is worth the kernel change: rubber is the missing property for FOUR
 shipped subsystems at once** — insulation ([electricity](../../subsystems/electricity.md)),
-seals ([watershed](../../subsystems/watershed.md)'s conduits), tyres
+seals ([watershed](../../subsystems/watershed.md)'s conduits), tires
 ([conveyance](../../subsystems/conveyance.md)), waterproofing
 ([textiles](../../subsystems/textiles.md)). It is not a product; it is a
 property those systems have been quietly doing without. That is why one tapped
@@ -279,7 +279,7 @@ case — the one `electricity.md` teaches counterplay with — is served **today
 
 > ⭐ **So the gap is narrower and sharper than "an elasticity axis": it is the
 > CONTAINMENT FAILURE MODE.** A gasket only matters where containment can fail,
-> and pressure is still unmodelled (`bulk.md` and `thermal.md` mention it zero
+> and pressure is still unmodeled (`bulk.md` and `thermal.md` mention it zero
 > times; `SealableMixin` is a binary door latch). A number for springiness buys
 > nothing until something can leak.
 

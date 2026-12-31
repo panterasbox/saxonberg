@@ -48,7 +48,7 @@ class ClimbZoneLocation extends ClimbableLoc {}
  * ⭐ A test that manufactures what the world lacks HIDES the lack. These
  * cases stay, because a unit test of the enablement walk is a legitimate
  * thing to have and a synthetic host is the right way to write one — but
- * they are relabelled so nobody reads them as evidence about the realm
+ * they are relabeled so nobody reads them as evidence about the realm
  * again. ⚠ **Neither mode has a real host, and both views are declared**
  * — `fly` on `base-class-narrowing-slate` (no air exit, no flying
  * species) and `swim` on `navigable-water-slate`, which owns how a

@@ -7,7 +7,7 @@ import { openWorldAs, sendAndSee } from './helpers';
  * > suite alone: hover a clickable identity tag, read the status bar,
  * > click, and confirm the command sent is the command previewed.*
  *
- * ⭐ **The claim under test is an equality, not two behaviours.** § 3.5:
+ * ⭐ **The claim under test is an equality, not two behaviors.** § 3.5:
  * *every click sends a command, and the interface shows which.* A test
  * that checked "hover shows something" and "click sends something"
  * separately would pass against an interface that showed one string and

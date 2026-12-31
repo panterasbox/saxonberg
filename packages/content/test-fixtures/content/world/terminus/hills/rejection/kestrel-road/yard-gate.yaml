@@ -63,7 +63,7 @@ data:
     wall:
       keywords: [wall, spoil-stone, stone, gateway]
       description: |
-        Dressed blocks of the same grey country rock the tips are made of, laid dry and standing chest high, running away in both directions until it stops being worth building. It keeps nothing out. It says where the yard begins.
+        Dressed blocks of the same gray country rock the tips are made of, laid dry and standing chest high, running away in both directions until it stops being worth building. It keeps nothing out. It says where the yard begins.
     road:
       # ⚠ NO direction words — see the crossroads' note: a detail
       # keyworded `north` beats the exit and the walk stops dead.

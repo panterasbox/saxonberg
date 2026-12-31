@@ -11,7 +11,7 @@
  *  - made of parts (`Assembled`), so `fit handle to jug` binds;
  *  - nameable by its maker (`Named` — the shelf of a player's own pots);
  *  - a composition (`Composition` — the clay's own make-up carried into the
- *    piece, which its crack risk, fired colour and grog read);
+ *    piece, which its crack risk, fired color and grog read);
  *  - worn and broken (`Durable`).
  *
  * The same jug comes out of the kiln it went in: firing changes its

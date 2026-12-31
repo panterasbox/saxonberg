@@ -319,7 +319,7 @@ describe('the cook is named however the food got to the plate', () => {
   const OTHER = '/platform/agent/Avatar/another-cook';
   const STEW = '/stuff/idea/material/_test/mealblame-stew';
 
-  function vessel(litres: number, payload: BulkPayload | null): Receptacle {
+  function vessel(liters: number, payload: BulkPayload | null): Receptacle {
     const stew =
       StuffApi.findByTemplatePath<Food>(STEW) ??
       makeStuffAtPath(() => {
@@ -332,10 +332,10 @@ describe('the cook is named however the food got to the plate', () => {
     const v = makeStuff(() => new Receptacle());
     (v as unknown as { interiorBulk: boolean }).interiorBulk = true;
     v.setInteriorCapacity(Quantity.of(5, 'L'));
-    if (litres > 0) {
+    if (liters > 0) {
       const slot = BulkableApi.slotFor(v, undefined)!;
       slot.setMaterial(stew as never);
-      slot.setAmount(Quantity.of(litres, 'L'));
+      slot.setAmount(Quantity.of(liters, 'L'));
       if (payload) slot.setPayload(payload);
     }
     return v;

@@ -368,7 +368,7 @@ describe('libations annexes — the serving recipes and the zone', () => {
       // ⭐ Asked what it IS, not named: a recipe that names the substance it
       // makes is production (a mash, a must, crushed ice, a pressed juice); a
       // serve pours a blend with none. And a thing raised from parts
-      // (farming's plough), or a dish, is no pour.
+      // (farming's plow), or a dish, is no pour.
       return !raw.outputMaterial && !['tangible', 'edible'].includes(String(raw.outputApplication));
     };
     const inTrades = [...ANNEXES, 'trade-distilling', 'trade-hospitality'].flatMap((p) =>
@@ -408,7 +408,7 @@ describe('libations annexes — the serving recipes and the zone', () => {
     expect(MixinApi.isChattel(c)).toBe(true);
   });
 
-  it("⭐ Veshko's yard stands deep on Volk and the rail — the STOCK's pars say so; the zone keeps its favours", async () => {
+  it("⭐ Veshko's yard stands deep on Volk and the rail — the STOCK's pars say so; the zone keeps its favors", async () => {
     // The zone's census `stocks:` table retired in the scan sweep's
     // review: how many stand in the yard is the stock's own fact.
     const zoneRow = byPath.get(VESHKO)!;
@@ -418,7 +418,7 @@ describe('libations annexes — the serving recipes and the zone', () => {
     expect(parOf('/goods/cuisine/thing/drink/spirit-bottle/gin')).toBe(18);
     const z = makeStuff(() => new CartesianZone());
     stampTemplatePathForTest(z, VESHKO);
-    z.setFavours(zoneRow.data.favours as string[]);
-    expect(await z.lookupField<string[]>('favours')).toEqual(['spirit']);
+    z.setFavors(zoneRow.data.favors as string[]);
+    expect(await z.lookupField<string[]>('favors')).toEqual(['spirit']);
   });
 });

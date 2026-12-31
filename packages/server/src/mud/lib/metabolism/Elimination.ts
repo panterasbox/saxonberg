@@ -4,10 +4,10 @@
  * Metabolism had no output: water and food went in, reserves rose and fell,
  * and nothing left but by `vomit`. This is the other end. A body whose kind
  * produces waste (`WasteMixin` on its species, D4) keeps two stocks in
- * physical units — the **bladder** in litres and the **bowel** in kg — and
+ * physical units — the **bladder** in liters and the **bowel** in kg — and
  * fills them on metabolism's own slice, so every freeze metabolism already
- * honours (linkdead, out of the story, the night's slices, a world held
- * still) is honoured here for free. There is no second clock.
+ * honors (linkdead, out of the story, the night's slices, a world held
+ * still) is honored here for free. There is no second clock.
  *
  * ⭐ **Stocks, not reserves** (D1). A reserve would appear in every reserve
  * reader and inherit the floor-effect cascades; a bladder is not a pool the
@@ -102,7 +102,7 @@ const WASTE_PATH = '/stuff/idea/material/organic/waste';
 const URINE_DIRT = DirtKinds.URINE;
 const FECES_DIRT = DirtKinds.FECES;
 
-/** Dirt per litre of urine on a floor, and per kg of the bowel (D6): a
+/** Dirt per liter of urine on a floor, and per kg of the bowel (D6): a
  * bladder's worth reads *urine-stained*, a bowel's *fouled*. */
 const URINE_LOAD_PER_L = 0.6;
 const FECES_LOAD_PER_KG = 1.5;
@@ -150,7 +150,7 @@ export type ExcretionReason =
 /** The facts a refusal's row words: the vessel's name, its article. */
 export type ExcretionRefusal = ActRefusal<ExcretionReason, Readonly<Record<string, string>>>;
 
-/** How hydrated the body was, by the colour of what it passed (D7). */
+/** How hydrated the body was, by the color of what it passed (D7). */
 export type UrineRead = 'pale' | 'yellow' | 'dark';
 
 /** What going did — the controller words this and nothing else. */
@@ -221,11 +221,11 @@ export interface Elimination {
   /** ⭐ Gone unseen: the stocks to zero, nothing deposited anywhere — an
    * off-stage return, a role's fresh body, a staged feed. */
   emptyUnseen(): void;
-  /** What the bladder holds, litres. */
+  /** What the bladder holds, liters. */
   getBladderL(): number;
   /** What the bowel holds, kg. */
   getBowelKg(): number;
-  /** The water a gut infection drains by the bowel, litres. */
+  /** The water a gut infection drains by the bowel, liters. */
   getBowelWaterL(): number;
   /** The residue still in the gut, on its way to the bowel, kg. */
   getGutTransitKg(): number;
@@ -362,10 +362,10 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
 
     // ---------- the fill, on metabolism's slice ----------
 
-    /** Litres into the bladder, held to what it holds. */
-    private fillBladder(litres: number): void {
-      if (!(litres > 0)) return;
-      this.bladderL = Math.min(this.bladderCapL(), this.bladderL + litres);
+    /** Liters into the bladder, held to what it holds. */
+    private fillBladder(liters: number): void {
+      if (!(liters > 0)) return;
+      this.bladderL = Math.min(this.bladderCapL(), this.bladderL + liters);
     }
 
     /** Hydration's level, % of capacity, off storage (no reconcile). */
@@ -379,10 +379,10 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       return (this as unknown as Reserved).reserves['hydration']?.currentValue ?? 0;
     }
 
-    /** Litres per hydration point — the water route's own yield. */
-    private litresPerPoint(): number {
-      const yieldPerLitre = this.routeTag('water')?.yieldPerLitre ?? 0;
-      return yieldPerLitre > 0 ? 1 / yieldPerLitre : 0;
+    /** Liters per hydration point — the water route's own yield. */
+    private litersPerPoint(): number {
+      const yieldPerLiter = this.routeTag('water')?.yieldPerLiter ?? 0;
+      return yieldPerLiter > 0 ? 1 / yieldPerLiter : 0;
     }
 
     /**
@@ -420,7 +420,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       const hydBefore = this.hydrationPoints();
       const volBefore = this.solidVolume + this.liquidVolume;
       super.absorbDigestion(stepMin);
-      const perPoint = this.litresPerPoint();
+      const perPoint = this.litersPerPoint();
       // Drink more and you go more: what the reserve could not hold.
       const waterIn = Math.max(0, waterBefore - (pools['water'] ?? 0));
       const held = Math.max(0, this.hydrationPoints() - hydBefore);
@@ -471,7 +471,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       const line = METABOLIC_DEFAULTS.RECOVERY_HYDRATION_THROTTLE_PCT;
       if (pct < line) share *= Math.max(0, pct) / line;
       if ((this as unknown as EliminationHost).isSleeping()) share *= dial(AppSettingKeys.bodyReliefAsleepFactor, 0.5);
-      this.fillBladder(drained * share * this.litresPerPoint());
+      this.fillBladder(drained * share * this.litersPerPoint());
     }
 
     /**
@@ -482,14 +482,14 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
      */
     protected override routeIntake(
       material: Material,
-      litres: number,
+      liters: number,
       payload: BulkPayload | null = null,
       hostKg?: number,
       share?: number,
     ): void {
-      super.routeIntake(material, litres, payload, hostKg, share);
+      super.routeIntake(material, liters, payload, hostKg, share);
       if (!this.producesWaste()) return;
-      const kg = (litres * material.getDensity().rawValue()) / 1000;
+      const kg = (liters * material.getDensity().rawValue()) / 1000;
       if (!(kg > 0)) return;
       this.gutTransitKg += kg * this.residueShareOf(material, payload);
     }
@@ -537,9 +537,9 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       return this.isCramping() || this.bowelKg >= DUE_SHARE * this.bowelCapKg();
     }
 
-    /** The smallest vessel a bowel goes into, litres (`body.relief.potLitres`). */
-    private potLitres(): number {
-      return dial(AppSettingKeys.bodyReliefPotLitres, 1.5);
+    /** The smallest vessel a bowel goes into, liters (`body.relief.potLiters`). */
+    private potLiters(): number {
+      return dial(AppSettingKeys.bodyReliefPotLiters, 1.5);
     }
 
     public async excretionPlanFor(req: ExcretionRequest): Promise<ExcretionPlan | ExcretionRefusal> {
@@ -572,7 +572,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       }
       const capL = vessel.getBulkCapacity('interior')?.rawValue() ?? 0;
       const open = !MixinApi.isSealable(vessel) || vessel.isOpen();
-      const potSized = open && capL >= this.potLitres();
+      const potSized = open && capL >= this.potLiters();
       // ⭐ A cup takes the bladder only (the sheet): asked for the bowel, or
       // with nothing else due, it won't do; with both due, the bowel stays.
       if (bowel && !potSized) {
@@ -659,7 +659,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       return new CarriedLoads(out);
     }
 
-    /** The body's own water, as the colour of what it passed (D7). */
+    /** The body's own water, as the color of what it passed (D7). */
     private urineRead(): UrineRead {
       const pct = this.hydrationPct();
       return pct > 60 ? 'pale' : pct >= 30 ? 'yellow' : 'dark';
@@ -978,7 +978,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       super.drainReserveByEffect(effect, pct);
       if (effect.via !== 'bowel' || effect.reserve !== 'hydration' || !this.producesWaste()) return;
       const drained = Math.max(0, before - this.hydrationPoints());
-      if (drained > 0) this.bowelWaterL += drained * this.litresPerPoint();
+      if (drained > 0) this.bowelWaterL += drained * this.litersPerPoint();
     }
 
     /** ⭐ Vomit clears what had not yet gone through (D3). */

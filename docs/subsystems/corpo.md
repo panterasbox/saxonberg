@@ -30,7 +30,7 @@ also makes other people's, the **capital** is Costco's.
 
 | axis | what it is | in the model |
 |---|---|---|
-| **a trade** | a **process** — grow, ferment, distil, cook, bottle | a pack (*pack = a trade*) |
+| **a trade** | a **process** — grow, ferment, distill, cook, bottle | a pack (*pack = a trade*) |
 | **a brand** | a **mark** — a label with an `owner` | a `Brand` row; content-only; anyone's |
 | **a corpo** | **capital** — it owns businesses | an organization; a corpo distillery is a `Business` with `parentOrganization` |
 
@@ -39,7 +39,7 @@ style: Volk is the well rail, made in volume, everywhere; premium is
 independent *by count*; and a corpo *buying* an independent brand — the
 label stays, the capital changes — falls out of the split as a future
 mechanic for free. **No per-corpo mixins**: a mixin that only sets a key is
-what a template row does (`brand:`); ethos behaviour belongs on the
+what a template row does (`brand:`); ethos behavior belongs on the
 corpo's business (pricing, the approval vector) or on the material, never
 on the bottle. The corpo packs stay data packs.
 

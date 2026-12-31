@@ -156,7 +156,7 @@ export class ContractApi {
    *
    * ⚠ A guard's product is **presence with free hands**, not protection:
    * whether a theft was deterred is counterfactual and whether you were
-   * attentive is not a modelled fact. What the engine can verify is that
+   * attentive is not a modeled fact. What the engine can verify is that
    * you were there — so it looks, rather than asking you to say so.
    *
    * ⭐ There is deliberately **no `watch` verb**. Typing a word never made

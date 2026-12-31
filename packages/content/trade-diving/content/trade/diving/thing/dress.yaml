@@ -1,4 +1,4 @@
-# A diving dress (underwater C3) — the rubberised canvas suit of a standard
+# A diving dress (underwater C3) — the rubberized canvas suit of a standard
 # dress, watertight to the neck where the helmet bolts on. It keeps the
 # water off and the cold out, for a while.
 class: /platform/thing/equipment/Garment
@@ -6,8 +6,8 @@ data:
   shortDescription: diving dress
   keywords: [dress, "diving dress", suit, canvas]
   longDescription: >-
-    A one-piece suit of rubberised twill, stiff and smelling of rubber,
-    with vulcanised cuffs and a copper corselet ring at the neck.
+    A one-piece suit of rubberized twill, stiff and smelling of rubber,
+    with vulcanized cuffs and a copper corselet ring at the neck.
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": [torso, arms, legs]
   _materialPath: /stuff/idea/material/textile/rubberized-cloth

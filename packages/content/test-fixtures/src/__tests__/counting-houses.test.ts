@@ -228,7 +228,7 @@ describe("Goodkin — the new-player money arc", () => {
     await expect(
       asOwner(alice, () => counter.withdraw(BankingApi.money(25))),
     ).rejects.toThrow(/limit/);
-    // Halloran enrols Alice into the Circle → the raised cap applies.
+    // Halloran enrolls Alice into the Circle → the raised cap applies.
     expect(await BankingApi.enrollCircle(ALICE, "goodkin")).toBe(true);
     await asOwner(alice, () => counter.withdraw(BankingApi.money(25)));
     expect(asSystem(() => BankingApi.balanceOf(acct)).minor).toBe(7500);

@@ -27,7 +27,7 @@ data:
   degradation: { corrosion: { perYear: 0.04, product: rust } }
   name: bloom iron
   keywords: [bloom, "bloom iron", sponge]
-  appearance: grey spongy bloom iron, black with slag
+  appearance: gray spongy bloom iron, black with slag
   density: 6000
   specificHeat: 470
   thermalConductivity: 40

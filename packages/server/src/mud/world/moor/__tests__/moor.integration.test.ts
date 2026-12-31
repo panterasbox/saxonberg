@@ -1,8 +1,8 @@
 /**
  * The Weeping Moor — the spine-invariant end-to-end. The whole build hangs on
- * one claim: **authored and modelled rain are indistinguishable downstream.**
+ * one claim: **authored and modeled rain are indistinguishable downstream.**
  * This drives the real weather boundary fan-out over two scopes — an authored
- * indoor scope-pinned rain (the weeping chamber) and a modelled procgen storm
+ * indoor scope-pinned rain (the weeping chamber) and a modeled procgen storm
  * (the heath) — and proves a body in each accrues the **same** wetness and
  * each Floor fills the **same** puddle. Source-indifference, demonstrated.
  */
@@ -61,7 +61,7 @@ function installFreshWater(): void {
   }, '/stuff/idea/material/bulk/water');
 }
 
-/** A SkyExposed (modelled-weather-eligible) room. */
+/** A SkyExposed (modeled-weather-eligible) room. */
 function skyRoom(): TestRoom {
   const biome = makeStuffAtPath(() => {
     const b = new SkyExposedBiome();
@@ -73,7 +73,7 @@ function skyRoom(): TestRoom {
   return room;
 }
 
-/** An indoor (no-sky) room — its weather is authored, not modelled. */
+/** An indoor (no-sky) room — its weather is authored, not modeled. */
 function indoorRoom(): TestRoom {
   const biome = makeStuffAtPath(() => {
     const b = new Biome();
@@ -150,7 +150,7 @@ describe('The Weeping Moor — the spine invariant', () => {
     const chamberBody = await occupy(chamber);
     expect(BiomeApi.isSkyExposed(chamber)).toBe(false); // no sky, yet it rains
 
-    // Modelled: an outdoor SkyExposed heath, procgen forced to rain.
+    // Modeled: an outdoor SkyExposed heath, procgen forced to rain.
     const heath = skyRoom();
     const heathFloor = dryFloor(heath);
     const heathBody = await occupy(heath);
@@ -170,7 +170,7 @@ describe('The Weeping Moor — the spine invariant', () => {
     expect(chamberFloor.getBulkMaterial('surface')?.getName()).toBe('water');
   });
 
-  it('the authored resolve tags its provenance (authored, not modelled)', async () => {
+  it('the authored resolve tags its provenance (authored, not modeled)', async () => {
     const chamber = indoorRoom();
     (chamber as unknown as { setWeatherPin(p: unknown): void }).setWeatherPin({
       type: 'rain',

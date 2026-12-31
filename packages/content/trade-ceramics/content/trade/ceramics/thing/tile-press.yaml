@@ -1,5 +1,5 @@
 # A tile press (ceramics S16) — a screw press: an oak frame and an iron
-# spindle with a bar through it. Set a charged tile mould on the bed and
+# spindle with a bar through it. Set a charged tile mold on the bed and
 # `turn press`: each turn bears down harder, and the tile comes out pressed.
 class: /platform/thing/ScrewPress
 data:

@@ -65,7 +65,7 @@ describe('the sap chain — the rows agree', () => {
     });
 
     it(`⭐ ${t}: the sap SOURS and the syrup keeps — the hurdle is real`, () => {
-      // The reason a sugarer boils the same day they tap, modelled
+      // The reason a sugarer boils the same day they tap, modeled
       // rather than asserted.
       expect(Number(data(SAP(t)).waterActivity)).toBeGreaterThan(0.95);
       expect(Number(data(SYRUP(t)).waterActivity)).toBeLessThan(0.8);

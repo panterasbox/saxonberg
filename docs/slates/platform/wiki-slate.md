@@ -267,7 +267,7 @@ a writer).*
   computed by running the subsystem), so a complete wiki cannot devalue
   the machine-graded credential and **no spoiler gating is required for
   integrity.** The human-graded half (essay, viva) relies on the
-  ordinary defences instead. The two concerns are orthogonal — spoiler
+  ordinary defenses instead. The two concerns are orthogonal — spoiler
   tiers stay a *play-experience* feature, which is what they were
   always for.
 

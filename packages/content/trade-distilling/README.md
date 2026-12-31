@@ -35,7 +35,7 @@ ethos and a position:
 | producer | what it is | rows |
 |---|---|---|
 | **Veshko's yard** (`/corpo/veshko`) | the volume distillery — the Ruthless Optimizer | the six **unbranded rail** pours (gin, vodka, whiskey, light + dark rum, tequila) **and** Volk |
-| **Hollis's floor** (`/corpo/hollis`) | mass retail; distils **nothing** | Old Hollis, Hollis Cane — Hollis's mark on Veshko's liquid |
+| **Hollis's floor** (`/corpo/hollis`) | mass retail; distills **nothing** | Old Hollis, Hollis Cane — Hollis's mark on Veshko's liquid |
 | **Crowsfoot** | the small house across town | its premium gin **and** the four botanical specialties — bitters, orange and bitter liqueur, aperitivo |
 | *(the cash-and-carry)* | the distributor — brokers, produces nothing | — |
 

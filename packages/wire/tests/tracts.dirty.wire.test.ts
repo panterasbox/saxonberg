@@ -35,7 +35,7 @@ import {
 
 export const DIRTY_REASON =
   'buys two valley farmsteads and a Hinkley lot with issued coin (none ' +
-  'can be sold back), marks fields on one, ploughs it and sows it';
+  'can be sold back), marks fields on one, plows it and sows it';
 
 declareFile({
   file: 'tracts.dirty.wire.test.ts',
@@ -227,17 +227,17 @@ suite.skipIf(!isOwnedTestWorld())('the valley farmstead — tracts and fields', 
     p = await goTo(farmer, STORE);
     await doing(p, 'buy "seed wheat"');
     p.close();
-    // ⭐ The farmstead's plough lies at the bench's headland: the wheat
-    // field is ploughed by the farmer, for real.
+    // ⭐ The farmstead's plow lies at the bench's headland: the wheat
+    // field is plowed by the farmer, for real.
     const gate = gateOf(lot);
     p = await goTo(farmer, VALLEY_LANE);
     await doing(p, `go ${gate}`);
     await doing(p, 'go up');
     let said = '';
-    for (let i = 0; i < 6 && !/ploughed for the season/i.test(said); i++) {
+    for (let i = 0; i < 6 && !/plowed for the season/i.test(said); i++) {
       said = (await act(p, 'plow at the "wheat field"')).said + ' ' + (await read(p, 'look at the "wheat field"'));
     }
-    expect(said, 'the wheat field is ploughed').toMatch(/ploughed for the season/i);
+    expect(said, 'the wheat field is plowed').toMatch(/plowed for the season/i);
     const sown = await act(p, 'plant wheat --at "the wheat field"');
     expect(refusedFor(sown.r), sown.said).toBeNull();
     expect(await read(p, 'look')).toMatch(/stand of wheat grows/i);

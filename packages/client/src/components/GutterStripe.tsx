@@ -74,8 +74,8 @@ const PopoverButton = styled.button`
  * FNV-1a 24-bit hash of the family path → hue, so every leaf in a
  * family shares a hue cluster.
  *
- * ⭐ The **only computed colour in the client**, and the one place a
- * colour is not simply a token read. The hue must stay computed — it is
+ * ⭐ The **only computed color in the client**, and the one place a
+ * color is not simply a token read. The hue must stay computed — it is
  * derived from the topic string and there is no table that could hold
  * 360 of them — but the saturation and lightness are a *calibration*,
  * hand-tuned so the result is legible against the ground. Those two
@@ -86,7 +86,7 @@ const PopoverButton = styled.button`
  * space-separated HSL form takes custom properties directly, so the
  * hue stays computed here and the calibration comes from the active
  * ground's `--sx-stripe-s` / `--sx-stripe-l`. This is why
- * `noHexLiterals.test.ts` permits a colour function whose arguments
+ * `noHexLiterals.test.ts` permits a color function whose arguments
  * include a `var(` — a pattern permission, not a file allowlist.
  */
 export function colorForTopic(family: string): string {

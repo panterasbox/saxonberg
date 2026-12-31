@@ -139,9 +139,9 @@ export class CommandLineApi {
 
   /**
    * Apply tokenizer escape processing to a verbatim source slice. Used
-   * by the matcher to materialise a greedy field's value: the matcher
+   * by the matcher to materialize a greedy field's value: the matcher
    * slices the original input from the end of the last consumed token
-   * through end-of-input, then runs this to honour outside-quote escapes
+   * through end-of-input, then runs this to honor outside-quote escapes
    * (`\<ws>`, `\\`, `\"`, `\|`). Quotes inside the slice are LITERAL — no
    * quote stripping, no inside-quote escapes (per spec §2.4).
    */

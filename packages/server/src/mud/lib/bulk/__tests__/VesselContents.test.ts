@@ -65,7 +65,7 @@ function installBank(): void {
   MagicApi.descriptorBanks().remember(
     POTION_BANK,
     MagicApi.descriptorBanks().parse(
-      { primary: ['crimson'], secondary: ['iridescent'], primaryAxis: 'colour', secondaryAxis: 'clarity' },
+      { primary: ['crimson'], secondary: ['iridescent'], primaryAxis: 'color', secondaryAxis: 'clarity' },
       POTION_BANK,
     ),
   );

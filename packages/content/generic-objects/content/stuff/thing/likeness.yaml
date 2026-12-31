@@ -1,4 +1,4 @@
-# A likeness (ceramics M9) — ⭐ what a mould casts when the impression was
+# A likeness (ceramics M9) — ⭐ what a mold casts when the impression was
 # taken of a living face: a mask of how somebody looked. It is a LIKENESS
 # and never a disguise — it confers nothing to anybody's belief about who
 # is wearing or holding it, and the world does not mistake it for them.
@@ -7,7 +7,7 @@ data:
   shortDescription: likeness
   keywords: [likeness, mask, "death mask", "life mask", face]
   longDescription: >-
-    The shape of a face, eyes shut, every line of it caught where the mould
+    The shape of a face, eyes shut, every line of it caught where the mold
     took it.
   _materialPath: /stuff/idea/material/rock/gypsum
   mass: 0.5

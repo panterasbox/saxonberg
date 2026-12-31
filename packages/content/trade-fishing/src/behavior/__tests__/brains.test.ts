@@ -116,7 +116,7 @@ describe('reads-water', () => {
     expect(line).toBe('Nothing in it. Nothing.');
   });
 
-  it('the holds line carries the species read at the practised band', async () => {
+  it('the holds line carries the species read at the practiced band', async () => {
     const line = await readsWater.lineFor(fisher as unknown as Stuff, { lines: { holds: 'Eels run on the ebb. {{read}}' } });
     expect(line).toBe('Eels run on the ebb. Plenty of eel in this water.');
   });

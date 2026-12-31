@@ -141,7 +141,7 @@ function reachable(start: string, admits: (e: ExitSpec) => boolean): Set<string>
   const walk = new Traversal<string, Set<string>, void>({
     order: 'breadth-first',
     keyOf: (path) => path,
-    neighbours: (here) => {
+    neighbors: (here) => {
       const row = ROWS.get(here);
       if (!row) return [];
       const out: Array<{ node: string; dir: string }> = [];

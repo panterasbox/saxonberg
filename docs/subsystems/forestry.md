@@ -125,7 +125,7 @@ no kernel list.
 
 ```
 standingNow = min(capacity, standing + incrementPerYear × growthFactor × yearsSinceStamp)
-growthFactor = clampUnit(soilMoistureFraction() / 0.35)   — null (unmodelled) = 1
+growthFactor = clampUnit(soilMoistureFraction() / 0.35)   — null (unmodeled) = 1
 ```
 
 The moisture factor is the Field's own drought curve for a sward. ⚠ It
@@ -143,7 +143,7 @@ Nothing but the increment and planting puts a tree back.
 on the mixin class — on a LOCATION host, *the people standing in it are
 its inventory* (`api/command.ts`), so `inventory` is what puts `fell` in a
 player's commands. Never `environment`/`peers` (those reach the zone and
-the neighbours). `bucketFilenames` unions the chain, so `Wood` declares
+the neighbors). `bucketFilenames` unions the chain, so `Wood` declares
 none of its own.
 
 **The reading** (`markupAugmenters` on the mixin, rendered into the
@@ -239,7 +239,7 @@ rives at all is **`Material.cleavability`** (0–1, authored on every wood
 row: oak 0.9, ash 0.85, hazel/pine 0.8, willow 0.75, beech/yew 0.6, birch
 0.55, maple 0.45, elm 0.1 — elm's interlocked grain is why it was the
 wood for hubs and keels). Below `RIVE_FLOOR` (0.3) the verb refuses and
-says why (*the fibres interlock, and nothing follows them — saw it, or
+says why (*the fibers interlock, and nothing follows them — saw it, or
 burn it*); between the floor and
 `CLEAN_CLEAVE` (0.8) it yields fewer billets from the same length. The
 grain form the billet carries is the input to the carpentry chain's
@@ -319,7 +319,7 @@ partial-yield rule would change every polycarp, and is the slate's).
 **The charcoal arithmetic**, stated in each panel row's header and pinned
 by `coppice.test.ts` from the rows: six stools × eight lengths a game
 year = 48 lengths = six burns (8 a burn) = twelve baskets (2 a burn at a
-draught of 0.45) = **six smelts per panel per game year** (2 a smelt);
+draft of 0.45) = **six smelts per panel per game year** (2 a smelt);
 three panels in the realm make eighteen. *Not a number to raise when
 somebody runs out.*
 

@@ -1,5 +1,5 @@
 # The pot still — the distiller's station, run daily since the
-# fermentation build (W6): the distil/compound recipes name its `still`
+# fermentation build (W6): the distill/compound recipes name its `still`
 # capability, and the Still class is its own furnace (ignite it and
 # 351 K is in reach).
 class: /trade/distilling/thing/Still
@@ -18,9 +18,9 @@ data:
   lit: false
   capabilities: [still]
   mass: 240
-  # The pot. The house still takes a sixty-litre charge, which on the
-  # wash schedule yields near eleven litres of hearts — comfortably more
-  # than the Lounge's six-litre par line wants.
+  # The pot. The house still takes a sixty-liter charge, which on the
+  # wash schedule yields near eleven liters of hearts — comfortably more
+  # than the Lounge's six-liter par line wants.
   interiorCapacity: 60
   # ⚠ `burnTemperatureK: 358` and NOT the 800 K default. The pot's working
   # heat is a little over ethanol's boiling point and a long way under
@@ -29,7 +29,7 @@ data:
   # ⭐⭐ **The fuel reserve, without which none of this exists.** `FireLogic`
   # refuses to ignite a burner whose `fuelRemaining()` is zero (reason
   # `not-flammable`), and `reachableHeatForImpl` counts only burners that
-  # are lit AND fuelled — so a still with no reserve could not be lit, and
+  # are lit AND fueled — so a still with no reserve could not be lit, and
   # 351 K was never in reach. Three recipes named this tool and declined
   # `insufficient-heat` for the whole life of the pack, invisibly, because
   # the counter's spirit came off the faucet rows instead.

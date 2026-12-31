@@ -26,7 +26,7 @@ where he gets them.
 > secret? **The secret is: don't look to other jugglers for inspiration —
 > look everywhere else.**"*
 >
-> A looping pattern, arms spiralling, occasional pirouettes — *"I learned
+> A looping pattern, arms spiraling, occasional pirouettes — *"I learned
 > that one watching **a ballet** in New York."* Balls popping up and down
 > under fluttering hands — *"I learned that from **a flock of geese** I saw
 > take off from a lake up in Maine."* A weird mechanical movement where the
@@ -99,7 +99,7 @@ Which does something no other entry in this deck does to its lens:
 > everywhere else* is where the subject matter already is.
 >
 > **The lens collapses into the genre**, and that is why it reads as the
-> favourite one: it is the lens that most directly licenses the thing
+> favorite one: it is the lens that most directly licenses the thing
 > already being done.
 
 ### ⚠⚠ But a lens that is automatically satisfied has no teeth
@@ -136,7 +136,7 @@ the distinction matters:**
 
 > ⭐⭐⭐ **The lens says do not take your moves from other jugglers. It does
 > not say juggling is not part of your life.** *"The little story that
-> plays out was my favourite thing"* is **an experience somebody had**, and
+> plays out was my favorite thing"* is **an experience somebody had**, and
 > an experience had while playing a game is still an experience. That is
 > question 1, answered legitimately.
 >
@@ -162,14 +162,14 @@ The inversion is the precise part:
 
 | | direction |
 |---|---|
-| **gamification, as practised** | take game **mechanics** and apply them to life — points for exercise, streaks for habits |
+| **gamification, as practiced** | take game **mechanics** and apply them to life — points for exercise, streaks for habits |
 | ⭐⭐⭐ **Schell's thesis** | the skill of making a good **game** *is* the skill of making a good **life** — the same **design**, not the same mechanisms |
 
 > **We refuse the first and are built on the second**, and the docs already
 > say so without naming the distinction: `measurement.md`'s no-gauge rules,
 > **B5** (no variable-ratio reinforcement), the overjustification guard,
 > and [`64`](./64-juiciness.md)'s *a dry interface over an economy of
-> labour is a job.* ⭐ Every one of those refuses **mechanisms** while
+> labor is a job.* ⭐ Every one of those refuses **mechanisms** while
 > keeping the **method.**
 
 ### ⭐⭐⭐ And the proof is our own rubric
@@ -204,7 +204,7 @@ against:
 > actually, what's unique is our particular synthesis** of all these
 > different ideas."*
 
-That is *"they all get their tricks from each other."* And the defence —
+That is *"they all get their tricks from each other."* And the defense —
 **synthesis** — is real: [`30`](./30-emergence.md) carries it as a rule
 (*borrow to the depth the combination needs, not the depth the source
 went*), and Schell's own body text licenses it (*"each can build on
@@ -247,7 +247,7 @@ question:
 That is the half of this lens the salvaged line left out, and it is the
 half with teeth. **Subject matter arrives for free and feels like
 inspiration.** A design that mistakes the two produces content that is
-accurate, well-modelled, pedagogically sound, and dead — the
+accurate, well-modeled, pedagogically sound, and dead — the
 textbook-shaped failure, which is precisely the thing the vertical pitch
 exists to avoid.
 
@@ -272,10 +272,10 @@ and the result is this lens's thesis with numbers on it.
 
 ```
 temple 81% · bank 76% · inn 71% · weapons 71% ·
-armoury 67% · general 67% · market 62%          ← the checklist
+armory 67% · general 67% · market 62%          ← the checklist
                                                    derived by authors
 library 29% · magic 19% · … pawn 10% ·             LOOKING AT EACH OTHER
-jeweller 10% · casino 5%                        ← where the distinctiveness
+jeweler 10% · casino 5%                        ← where the distinctiveness
                                                    was, and nobody went
 ```
 
@@ -288,10 +288,10 @@ jeweller 10% · casino 5%                        ← where the distinctiveness
 > what.***
 
 ⭐⭐ And the control case is the one area the owner remembered three
-decades later, unprompted, by its author's name: **no temple, no armoury,
-no weapons shop, no general store, no market** — a bakery, a jeweller and
+decades later, unprompted, by its author's name: **no temple, no armory,
+no weapons shop, no general store, no market** — a bakery, a jeweler and
 a library, three of the four rarest institutions in 45,000 files.
-**You cannot buy armour there.** Its density is why it is *good*; **its
+**You cannot buy armor there.** Its density is why it is *good*; **its
 missing checklist is why it is itself.**
 
 ## ⚠⚠ What it says about how this deck is being written

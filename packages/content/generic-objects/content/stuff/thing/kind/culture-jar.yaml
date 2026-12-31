@@ -9,7 +9,7 @@
 #
 # It states what every culture jar shares: it is a `Vat` (the culture
 # matures in it), its VESSEL KIND, and that it is its own interior, two
-# litres unless a crock says otherwise.
+# liters unless a crock says otherwise.
 abstract: true
 class: /platform/thing/Vat
 data:

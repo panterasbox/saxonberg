@@ -38,7 +38,7 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 
 const SILKWORM_ROW = '/trade/sericulture/agent/silkworm';
-/** A live rearing wakes at least this often (organism-biology D10, the mould's cap). */
+/** A live rearing wakes at least this often (organism-biology D10, the mold's cap). */
 const REARING_WAKE_S = 3600;
 
 /** `look tray` — the rearing in words, after the tray's own description. */
@@ -100,7 +100,7 @@ export default class RearingTray extends RearingMixin(ThermalMixin(ContainerMixi
 
   /**
    * ⭐ A live rearing wakes itself on the game clock, at most an hour apart
-   * (D10, the mould's shape — its temperature drifts): the wake brings the
+   * (D10, the mold's shape — its temperature drifts): the wake brings the
    * clock current and refreshes the exemplar, so a tray nobody looks at
    * still hatches into a worm you can pick up. No event bus (a unit world):
    * no wake.
@@ -153,7 +153,7 @@ export default class RearingTray extends RearingMixin(ThermalMixin(ContainerMixi
       case 'eggs':
         return 'tray of silkworm eggs';
       case 'feeding':
-        return this.isMoulting() ? 'tray of sleeping silkworms' : 'tray of silkworms';
+        return this.isMolting() ? 'tray of sleeping silkworms' : 'tray of silkworms';
       case 'wandering':
         return 'tray of wandering silkworms';
       case 'spinning':

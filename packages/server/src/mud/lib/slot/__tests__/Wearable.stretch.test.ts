@@ -136,7 +136,7 @@ describe('⭐ stretch takes up a misfit', () => {
     expect(elastic.looseness).toBe(0);
   });
 
-  it('the form decides how far the fibre gives: knit more than woven, felt nothing', () => {
+  it('the form decides how far the fiber gives: knit more than woven, felt nothing', () => {
     const wool = material('wool', 30);
     const knit = trousers(wool, fabricPath('knit')).stretchAllowance();
     const woven = trousers(wool, fabricPath('woven')).stretchAllowance();

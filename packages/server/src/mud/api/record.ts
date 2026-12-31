@@ -163,7 +163,7 @@ export class RecordApi {
    *
    * The reconnect backfill reads this. ⚠ It is what turns the client
    * buffer from *the only copy* into a **cache**, which is a change to
-   * the meaning of an existing behaviour rather than a new one — see
+   * the meaning of an existing behavior rather than a new one — see
    * `ConnectionEstablishedPayload.frameBackfill`.
    */
   public static async recent(limit = 300): Promise<StoredFrameRecord[]> {

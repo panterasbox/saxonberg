@@ -211,7 +211,7 @@ describe('⭐ the cut — a through-sawn board CUPS as it dries; a quartered one
     const dowel = board('sawn', 1, false, false);
     expect(dowel.isCupped()).toBe(false);
     const look = dowel.getMarkupLong(yard);
-    expect(look).toMatch(/It was sawn: the saw ran across its fibres/);
+    expect(look).toMatch(/It was sawn: the saw ran across its fibers/);
     expect(look).not.toMatch(/cupped/);
   });
 

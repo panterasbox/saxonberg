@@ -139,7 +139,7 @@ re-armed by its setter) at the computable moment it runs out
 ## ⭐⭐ The wall's exchange — one model, two sources (M7; matter-model-overlaps D11)
 
 What a vessel's inside wall does to what it holds is ONE call,
-`Faced.exchangeWith({ material, litres, payload }, dtS)`, which returns the
+`Faced.exchangeWith({ material, liters, payload }, dtS)`, which returns the
 contents' new payload. `BulkableMixin.reconcileFaceExchange` keeps only the
 clock (on an interior slot's read, at most once a game-minute, stamped
 `faceCheckedS` on the payload), the call and the writes — plus the leak,
@@ -194,7 +194,7 @@ slot's read (`getBulkAmount`/`getBulkPayload`, at most once a game-minute)
 and is stamped `faceCheckedS` on the payload. It reads the holder's inside
 `outermost` material, multiplies by the contents' **acid attack** and the
 days elapsed, and adds the result to `payload.dissolvedToxins`. That is
-metabolism's own per-litre field, so drinking it doses the drinker with no
+metabolism's own per-liter field, so drinking it doses the drinker with no
 new code.
 
 ⭐ **The attack is the contents' pH** (`Material.ph`, `acidAttack()`, B109 —
@@ -217,7 +217,7 @@ run the same exchange: what differs is the wall's material and its coats.
 
 The pores' term of the one leak: a vessel holding a LIQUID whose wall
 `isPermeable` (neither face sealed, a porous body) loses `porosity × thermal.evaporation.seepLPerHourPerL` (0.02)
-litres per hour per litre held into its own `wet()`. So its outside stays wet.
+liters per hour per liter held into its own `wet()`. So its outside stays wet.
 `ThermalMixin.evaporativeDepressionK(airK)` = wetness × (T_air − T_wetbulb) ×
 `thermal.evaporation.efficiency` (0.8) — and a vessel that is WEEPING counts its
 surface fully wet, because the film is there as long as it weeps. It is taken

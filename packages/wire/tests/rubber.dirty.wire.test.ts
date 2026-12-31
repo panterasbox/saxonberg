@@ -447,10 +447,10 @@ suite('⭐⭐ 14–17 — sulfur, heat and time decide what comes out (AC 2, 3)'
     const milled = await say(s, 'get ~here:i:tub:i:stock');
     expect(milled, `get stock: ${milled}`).toMatch(/stock|compound|rubber/i);
     // ⚠ `put` takes from your hands into something standing in the room:
-    // charge the mould on the floor, THEN carry it into the oven.
-    await say(s, 'put stock in boot-mould');
-    await say(s, 'get boot-mould');
-    await say(s, 'put boot-mould in oven');
+    // charge the mold on the floor, THEN carry it into the oven.
+    await say(s, 'put stock in boot-mold');
+    await say(s, 'get boot-mold');
+    await say(s, 'put boot-mold in oven');
     if (bellows) await say(s, 'pump oven');
     const fired = await say(s, `fire oven for ${hold}`);
     expect(fired, `fire: ${fired}`).not.toMatch(/nothing in|matches no|stone cold|is empty/i);
@@ -458,21 +458,21 @@ suite('⭐⭐ 14–17 — sulfur, heat and time decide what comes out (AC 2, 3)'
     await new Promise((r) => setTimeout(r, 8_000));
     await s.drainProse();
     // ⚠ `get` has no `from`: the whole tail is one greedy object list, so
-    // `get boots from boot-mould` took every pair in reach. Name the
+    // `get boots from boot-mold` took every pair in reach. Name the
     // inside with MQL's chain (`~here:i` is the room's THINGS; a bare
     // `~here:x` would be a detail of the room).
-    await say(s, 'get ~here:i:oven:i:boot-mould');
-    await say(s, 'drop boot-mould');
-    // ⭐ A cure that never reached its rung leaves the STOCK in the mould —
+    await say(s, 'get ~here:i:oven:i:boot-mold');
+    await say(s, 'drop boot-mold');
+    // ⭐ A cure that never reached its rung leaves the STOCK in the mold —
     // nothing was cast, because the piece never became rubber.
     if (!expectCast) {
       await s.drainProse();
-      const stock = await examine(s, '~here:i:boot-mould:i:stock');
-      await say(s, 'get ~here:i:boot-mould:i:stock');
+      const stock = await examine(s, '~here:i:boot-mold:i:stock');
+      await say(s, 'get ~here:i:boot-mold:i:stock');
       await say(s, 'drop stock');
       return stock;
     }
-    const got = await say(s, 'get ~here:i:boot-mould:i:boots');
+    const got = await say(s, 'get ~here:i:boot-mold:i:boots');
     expect(got, `get boots: ${got}`).toMatch(/boots/i);
     await s.drainProse();
     return examine(s, 'me:i:boots');
@@ -483,7 +483,7 @@ suite('⭐⭐ 14–17 — sulfur, heat and time decide what comes out (AC 2, 3)'
     expect(read).toMatch(/compounded|weeping|tacky/i);
   }, 600_000);
 
-  it('15 — a weighed 3 % charge, half an hour at 430 K: rubber, in the boot mould\'s shape', async () => {
+  it('15 — a weighed 3 % charge, half an hour at 430 K: rubber, in the boot mold\'s shape', async () => {
     const read = await cure(3, 1, '30 minutes', 1800);
     expect(read).toMatch(/rubber/i);
     expect(read).not.toMatch(/raw rubber|weeping|ebonite|burnt/i);

@@ -208,7 +208,7 @@ describe('food held out to a person', () => {
     vi.spyOn(p, 'getConsciousness').mockReturnValue('asleep');
     await offer(from, food, p);
     vi.mocked(p.getConsciousness).mockReturnValue('conscious');
-    p.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITRES);
+    p.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITERS);
     await offer(from, food, p);
     expect(refused).toEqual(['offer-cannot-eat', 'offer-full']);
     // ⭐ In the offerer's words for them: a stranger's name is not given away.

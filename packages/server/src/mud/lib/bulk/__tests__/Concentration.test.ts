@@ -3,7 +3,7 @@
  * got a sibling and a third call site.
  *
  * ⚠ **Every number here is worked out by hand in the test**, never read
- * off the implementation — the subtractive-colour lesson: a blend you did
+ * off the implementation — the subtractive-color lesson: a blend you did
  * not compute yourself is a blend you are asserting from the code you are
  * checking.
  *

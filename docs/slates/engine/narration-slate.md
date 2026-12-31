@@ -291,7 +291,7 @@ their parents better than parents read themselves** — highest-exposure
 observers, over a lifetime, with no stake. So the lineage gallery's
 Disposition column showing the *parents* is not a leak; it is the
 best-founded measurement on that screen. What must not appear is the
-same data **labelled as the child's own equilibrium**.
+same data **labeled as the child's own equilibrium**.
 
 ⭐ The residue is one word, not a rule: *say what they are; never label
 it your position.* Knowing you were raised by guarded people is an

@@ -4,7 +4,7 @@ Pass: slate cluster-merge (after compaction), per
 `.claude/skills/compact-slate/SKILL.md` § The cluster-merge pass.
 Branch `design/slate-cluster-merge`, 2026-09-21.
 
-**Scope: duplicated OPEN design only.** Thematic neighbours are not a
+**Scope: duplicated OPEN design only.** Thematic neighbors are not a
 cluster; a file that merely cites another is touched only to re-point a
 link.
 
@@ -43,7 +43,7 @@ model this extends*). Not a stub.
 
 ## Finding
 
-The cluster is **four thematic neighbours around one canonical, not four
+The cluster is **four thematic neighbors around one canonical, not four
 duplicates of it.** Every open item in the four secondaries is the
 secondary's own subject — reach across exits, MQL scope per modality,
 language comprehension, secret-gating — and appears nowhere in the senses
@@ -94,7 +94,7 @@ reach or danger-sense design.
   § Part D; `look` is the arrival verb. The point (arrival is one room
   too late) survives the rename; the verb name does not.
 - `ranged.md` § Cross-room fire already states *sight may cross a vista;
-  combat may not* — a shipped constraint pattern 1 will have to honour.
+  combat may not* — a shipped constraint pattern 1 will have to honor.
   Noted, not inserted (senses/ranged docs are not in my write list and
   it is a constraint on an UNBUILT item, not a graduation).
 

@@ -13,7 +13,7 @@ data:
   smells: [{ aroma: /base-library/aromas/works/sulfur, strength: 300 }]
   burning: [{ aroma: /base-library/aromas/works/sulfur, strength: 20000 }]
   name: sulfur
-  keywords: [sulfur, sulphur, brimstone]
+  keywords: [sulfur, brimstone]
   appearance: bright yellow crystalline sulfur
   density: 2070
   specificHeat: 710
@@ -23,7 +23,7 @@ data:
   # ⭐ Burnt, it fills a shut room with sulfur dioxide — the bleacher's
   # fume for wool (cleanliness D22).
   combustionProducts:
-    - { material: /stuff/idea/material/gas/sulfur-dioxide, litresPerKg: 700 }
+    - { material: /stuff/idea/material/gas/sulfur-dioxide, litersPerKg: 700 }
   autoignitionTemperature: 505
   hardness: 20
   toughness: 1

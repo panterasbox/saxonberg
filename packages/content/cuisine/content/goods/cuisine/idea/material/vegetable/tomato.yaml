@@ -12,7 +12,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/vegetables/tomato, strength: 40 }, { aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 5 }]
   tastes: [{ type: sweet, amount: 26 }, { type: sour, amount: 4.5 }, { type: umami, amount: 2 }]
   waterActivity: 0.99
-  nutrientAmounts: { water: 945000, sugar: 26000, carb: 1000, fibre: 12000, protein: 9000, fat: 2000, vitamin-c: 137 }
+  nutrientAmounts: { water: 945000, sugar: 26000, carb: 1000, fiber: 12000, protein: 9000, fat: 2000, vitamin-c: 137 }
   # Tomatoes, 4.3 to 4.9 (the FDA table).
   ph: 4.5
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum, tissueType: fruit }

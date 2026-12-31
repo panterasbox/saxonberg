@@ -19,7 +19,7 @@ data:
   tastes: [{ type: sweet, amount: 200 }]
   name: clover nectar
   keywords: [nectar, clover]
-  appearance: thin colourless nectar
+  appearance: thin colorless nectar
   density: 1050
   specificHeat: 3800
   thermalConductivity: 0.5

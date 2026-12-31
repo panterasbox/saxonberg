@@ -16,7 +16,7 @@
  * precedent — the affordance is named once on the substrate, never
  * copied onto every row). `steepsInto` names the extract Material path;
  * v1 the solvent is water (the controller checks it) and the output is
- * fixed by the steepable, so the substrate generalises now and the
+ * fixed by the steepable, so the substrate generalizes now and the
  * solvent-dependent output lands later.
  *
  * Domain-layer privacy: TypeScript modifiers (the proxy-receiver rule);

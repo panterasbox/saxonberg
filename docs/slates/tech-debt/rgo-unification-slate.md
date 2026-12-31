@@ -85,10 +85,10 @@ distinct."*
 
 `ProducingMixin` lives at `packages/content/trade-ranching/src/lib/Producing.ts`
 — a pack lib. A **tap** is a recurring, non-lethal draw on a living thing's
-surplus, rate-limited by the organism's condition, with a neglect behaviour.
-`ranching.md § The taps` already ships three behaviours:
+surplus, rate-limited by the organism's condition, with a neglect behavior.
+`ranching.md § The taps` already ships three behaviors:
 
-| | behaviour | neglect |
+| | behavior | neglect |
 |---|---|---|
 | **milk** | expire | she dries off for that lactation — a slope, not a cliff |
 | **eggs** | accrue | they spoil in the nest past what a clutch holds |
@@ -337,7 +337,7 @@ is the institution the technology requires.**
 | rung | what moves the water | command area set by | institution required | the reservoir |
 |---|---|---|---|---|
 | **flood recession** | nothing — **the planting moves** | the flood's reach | a **calendar** | the river, **visible** |
-| **gravity ditch** | the contour | **topography** | a **labour commons** (the annual clean-out) | the river, **visible** |
+| **gravity ditch** | the contour | **topography** | a **labor commons** (the annual clean-out) | the river, **visible** |
 | **pump (surface)** | energy | **money** | optional | the river, **visible** |
 | **pump (ground)** | energy | money | **none** | ⚠⚠ **an aquifer — invisible, recharge ≈ 0** |
 | **drip / pivot** | energy + control | money | none | both, metered |
@@ -352,7 +352,7 @@ is the institution the technology requires.**
 - ⭐⭐⭐ **The pump breaks the tyranny of contour — and dissolves the
   commons.** Command area stops being set by topography and starts being
   set by money; and because a pump serves ONE farm, **you no longer need
-  your neighbours.** *The gravity ditch forced cooperation; the pump lets
+  your neighbors.** *The gravity ditch forced cooperation; the pump lets
   you defect* — and **the institution was the thing keeping the water
   allocated.** (Historically exact: acequia systems ran four centuries;
   the centrifugal pump ended cooperative water management in one
@@ -369,8 +369,8 @@ is the institution the technology requires.**
   water argument factual for everybody, and **a well has no gauge.**
 - ⭐⭐ At the **modern** rung, efficiency becomes maximally destructive:
   drip is ~95% efficient, so there is **almost no return flow**, and every
-  downstream user living on his neighbour's waste is destroyed by his
-  neighbour's environmental improvement. **The most efficient irrigation
+  downstream user living on his neighbor's waste is destroyed by his
+  neighbor's environmental improvement. **The most efficient irrigation
   is the most legally destructive**, and it arrives dressed as
   conservation. (See
   [navigable-water-slate](../world/navigable-water-slate.md) § 5c.)
@@ -378,7 +378,7 @@ is the institution the technology requires.**
 ✅ **The lens-5 test passes cleanly**: at every rung the verb is the
 same — divert, deliver, water — and `Conduit` already covers
 gravity-versus-pumped as **one object** (*"which one you have is the sign
-of `headM`"*). Nothing is rewritten; it is re-parameterised.
+of `headM`"*). Nothing is rewritten; it is re-parameterized.
 
 ⭐⭐⭐ **But *who is holding the obsolete half* has a NEW KIND of
 answer:** the four recorded instances (the ferryman, the whaler, the
@@ -392,7 +392,7 @@ up until it is not. Promoted to
 
 ### ⭐⭐ The through-line: an industrial RGO exists to LIFT a medieval limit
 
-| family | the limit it lifts | is the limit modelled today? |
+| family | the limit it lifts | is the limit modeled today? |
 |---|---|---|
 | nitrates · phosphate · guano | soil nitrogen | ✅ soil.md's four reserves + muck → midden → field |
 | oil · gas | draft animals and muscle | ⏳ `design/energy` in flight |
@@ -433,7 +433,7 @@ excludable end. Already named; no work.
 > **Medieval RGOs before foraging. Late-stage RGOs gated ON foraging** — not
 > the other way around.
 
-> ⚠⚠ **Scoped, 2026-10-08:** *"late-stage"* over-generalised. The rule
+> ⚠⚠ **Scoped, 2026-10-08:** *"late-stage"* over-generalized. The rule
 > holds for a late-stage RGO whose stock is **derived**; **drilling's is
 > seeded**, which is the dry hole's own honesty argument, so drilling was
 > never in this rule's scope. See § *The 09-25 priority vs. the 10-08
@@ -514,7 +514,7 @@ is already in flight.**
 | **plastics / synthetic polymers** | **derived** material properties — computed from a process rather than authored | ⭐⭐⭐ **primitive, the biggest** |
 | **plantation crops** — coffee · tea · cocoa · tobacco · cotton · spices · sugar | **nothing** | ⚠ **a PLACE, not a primitive** |
 | **underwater** | spatial work only (bands as zones, depth as a zone field, derived up/down, `noDefaultFloor`) — **no new processes** | **spatial, not economic** |
-| tungsten · chromium · aluminium · non-ferrous ores · gold · gems · cement · potash · saltpetre · furs | nothing — a better tool rung is the shipped instrument ladder (two rungs per verb as rows), a better edge or armor is the `materials-response` grid, and cement is `burn-lime` + clay | **ROWS — batch anytime** |
+| tungsten · chromium · aluminum · non-ferrous ores · gold · gems · cement · potash · saltpetre · furs | nothing — a better tool rung is the shipped instrument ladder (two rungs per verb as rows), a better edge or armor is the `materials-response` grid, and cement is `burn-lime` + clay | **ROWS — batch anytime** |
 | spectrum · compute | an allocation with **no place** — closer to banking's quota/license than to a field | rows + a registry; defer |
 | **magic reagents from creatures** | the consent / accountability ledger applied **to the resource itself** | small primitive, and a real ethics vertical |
 | **magic tailings / residue** | a negative externality on a field — the exact mirror of bees | small; conservation already demands the waste go somewhere |
@@ -526,14 +526,14 @@ electrical conductivity · water absorption · hardness · toughness. **There is
 no elasticity and no impermeability-under-deformation** — which is rubber's
 entire distinguishing property, with nowhere to live.
 
-And ⚠ **containment under pressure is essentially unmodelled**: `bulk.md` and
+And ⚠ **containment under pressure is essentially unmodeled**: `bulk.md` and
 `thermal.md` mention pressure **zero times**, and `SealableMixin` is a binary
 open/closed latch for doors and windows. A gasket only matters where
 containment can *fail*.
 
 ⭐ Hence the realm: rubber is the missing property for **four shipped
 subsystems at once** — insulation (electricity), seals (watershed's conduits),
-tyres (conveyance), waterproofing (textiles). It is not a product; it is a
+tires (conveyance), waterproofing (textiles). It is not a product; it is a
 property those systems have been doing without. Recorded in
 [materials-response-slate](../engine/materials-response-slate.md).
 
@@ -590,7 +590,7 @@ Three worth naming:
   any good"* — it names a good with **no material row and no producer**. Not a
   conservation hole (the currency is deliberately not gold-backed, which that
   doc is emphatic about), but the doc references something that does not exist.
-- ⭐ **Saltpetre** was **farmed from dung heaps** (nitre beds), so it couples
+- ⭐ **Saltpetre** was **farmed from dung heaps** (niter beds), so it couples
   straight to ranching's muck → midden → field return leg: a medieval RGO
   manufactured from manure.
 - ⭐ **Potash** is wood ash — a **forestry byproduct** that is simultaneously
@@ -618,10 +618,10 @@ directly:
 
 ## Open questions
 
-1. Does the tap promotion carry the three **neglect behaviours** as a closed
+1. Does the tap promotion carry the three **neglect behaviors** as a closed
    vocabulary, or does a pack declare its own?
 2. Does honey's "surplus you may take, and the colony dies if you take more"
-   fit the tap, or is it a fourth behaviour?
+   fit the tap, or is it a fourth behavior?
 3. Who owns the sweetener vocabulary — the commons (`/stuff`), or a
    `sweetener` category on the recipe side only?
 4. Does the pin walk's home want to be the same module as the field
@@ -702,7 +702,7 @@ what separates them.**
 
 The 09-25 rule holds for any late-stage RGO whose stock is **derived**.
 Drilling isn't one, so it is not an exception to the rule — it was never
-in the rule's scope, and the word "late-stage" over-generalised.
+in the rule's scope, and the word "late-stage" over-generalized.
 
 And item 4 above (⏸ the derived-field interface · HELD) needs foraging
 **designed**, not **built**. Once its shape is on paper the interface can

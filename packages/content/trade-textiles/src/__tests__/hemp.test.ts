@@ -37,7 +37,7 @@ function line(): TextileStock {
 describe("hemp line (cordage D14)", () => {
   it("⭐ line worked from hemp is hemp, in its material and its words", () => {
     const s = line();
-    s.adoptFibre(hemp);
+    s.adoptFiber(hemp);
     expect(s.getMaterial()).toBe(hemp);
     expect(s.getShortDescription()).toBe("hank of hemp line");
     expect(s.getKeywords()).toContain("hemp");
@@ -45,7 +45,7 @@ describe("hemp line (cordage D14)", () => {
 
   it("flax line worked from flax stays flax line", () => {
     const s = line();
-    s.adoptFibre(linen);
+    s.adoptFiber(linen);
     expect(s.getShortDescription()).toBe("hank of flax line");
   });
 

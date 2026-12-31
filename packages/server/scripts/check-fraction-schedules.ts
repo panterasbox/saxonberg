@@ -22,7 +22,7 @@
  * Not a missing-everything row — those fail loudly. The dangerous case
  * is a `'fractions'` row missing **one** `material`: that span would
  * quietly be handed out as the schedule's `productMaterial`, which in a
- * refinery means **a cask labelled kerosene full of gasoline.** It would
+ * refinery means **a cask labeled kerosene full of gasoline.** It would
  * surface at the completion of a pour, with nobody watching, long after
  * the author had moved on.
  *
@@ -44,7 +44,7 @@
  * **reordering the YAML would fix it** — a validation that depends on
  * authoring whitespace.
  *
- * `lint:family` derives its roster from package.json, so this enrols
+ * `lint:family` derives its roster from package.json, so this enrolls
  * itself.
  */
 
@@ -120,7 +120,7 @@ for (const file of walkYamlFiles(CONTENT)) {
           detail:
             `'${key}' declares 'fractions' and span '${spanKey}' names no ` +
             `material. ⚠⚠ That span would be handed out as the schedule's ` +
-            `productMaterial — in a refinery, a cask labelled one thing ` +
+            `productMaterial — in a refinery, a cask labeled one thing ` +
             `full of another, at the completion of a pour, with nobody ` +
             `watching. A column separates one substance into DIFFERENT ` +
             `substances, so every span has to say what it is.`,

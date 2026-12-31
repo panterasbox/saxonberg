@@ -367,7 +367,7 @@ the model it demands):
   holder's own `quit` and the absence-driven `vacated`. A labor market
   with no exit has exactly as many jobs as it has ever had; the openings a
   world ships are the only openings it will ever have. That makes
-  firing-for-cause (above) load-bearing rather than flavour, and it is the
+  firing-for-cause (above) load-bearing rather than flavor, and it is the
   first thing the next labor build should close.
 
 - ✅ **CLOSED 2026-10-01 (MR !316): a producer can now be her own maker.**

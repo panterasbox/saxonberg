@@ -13,6 +13,6 @@ data:
   waterActivity: 0.45
   # A juniper berry is not a fruit you eat for its own sake (mg per kg).
   nutrients: ["water"]
-  nutrientAmounts: {water: 500000, fibre: 100000}
+  nutrientAmounts: {water: 500000, fiber: 100000}
   tags: ["solid", "food", "produce", "juniper", "berry", "berries"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/cupressaceae/juniperus/communis, tissueType: cone }

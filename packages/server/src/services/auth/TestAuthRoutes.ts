@@ -644,7 +644,7 @@ export class TestAuthRoutes {
         res.status(400).json({
           error:
             "test-ship wants {ship: '/row/path', at?: {node: '/path'} | {frame: '/path', cite: '…'}, " +
-            'hull?: band, bilgeL?: litres, sleptDays?: days, settling?: true} — none of them stands her up where she lies',
+            'hull?: band, bilgeL?: liters, sleptDays?: days, settling?: true} — none of them stands her up where she lies',
         });
         return;
       }

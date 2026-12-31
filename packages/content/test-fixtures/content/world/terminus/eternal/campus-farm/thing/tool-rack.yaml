@@ -5,7 +5,7 @@
 # FURNISHING: laid down once at the room's birth and deliberately never
 # topped up, because the same mechanism fills a crate with grapefruits
 # and a content edit is not a faucet. So the first person to pocket the
-# spade, kit, scythe and plough owned the college's entire tool set, and
+# spade, kit, scythe and plow owned the college's entire tool set, and
 # nobody else could work here ever again. Two runs of the live drive
 # found it — the second one arrived to an empty yard.
 #
@@ -31,4 +31,4 @@ data:
     - /trade/farming/thing/spade
     - /trade/farming/thing/soil-kit
     - /trade/farming/thing/scythe
-    - /trade/farming/thing/plough
+    - /trade/farming/thing/plow

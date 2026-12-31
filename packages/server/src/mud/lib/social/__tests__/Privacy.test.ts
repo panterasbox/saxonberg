@@ -155,7 +155,7 @@ describe('the reads ask their subject', () => {
     expect(() => TestHarnessApi.actAs(s, () => a.competenceDigestCached())).toThrow(
       expect.objectContaining({ reason: 'competence-kept-private' }),
     );
-    expect(() => TestHarnessApi.actAs(s, () => a.practisingCompetenceCached())).toThrow(
+    expect(() => TestHarnessApi.actAs(s, () => a.practicingCompetenceCached())).toThrow(
       expect.objectContaining({ reason: 'competence-kept-private' }),
     );
     await expect(TestHarnessApi.actAs(s, () => a.competenceBands())).rejects.toMatchObject({

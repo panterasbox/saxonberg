@@ -14,7 +14,7 @@ electricity activation, thermal wet-collapse, Floor puddles, lightning
 strikes, cloud light-dimming, and derived cloud forms. The governing
 invariant: **every consumer reads the ONE resolved state
 (`WeatherApi.resolveWeatherFor`), never the procgen field directly** — so
-authored and modelled rain are indistinguishable downstream. See the
+authored and modeled rain are indistinguishable downstream. See the
 Wave 2 section below.
 
 The defining property: **weather stores no state.**
@@ -183,7 +183,7 @@ and `water.snow.lapseRateKPerKm`. ⭐ **Calibration pins**
 default site averages ≈ 285 K, winter quarter ≈ 274, summer ≈ 297, the
 coldest clear dawn ≥ 268 K, the coldest month 20–45 days after the
 solstice. ⚠ Polar summers run warm (no ice-albedo term) — an accepted
-abstraction. The memos quantise latitude to ½° and continentality to
+abstraction. The memos quantize latitude to ½° and continentality to
 0.1, keyed by day of year (bounded by construction).
 
 **Under the sky the temperature is derived.** `BiomeLogic`'s temperature
@@ -360,9 +360,9 @@ returns a `PrecipitationIntegral` of `{liquid, frozen, coveredS}` — the
 liquid/frozen split is what lets snow accumulate rather than soak in.
 
 Two consumers, one definition, and neither is in it: a **soil bed**
-multiplies the millimetres by its own area, a **river reach** by its
+multiplies the millimeters by its own area, a **river reach** by its
 catchment area. Replay any window and you get the same answer to the last
-millimetre, which is what lets a place that has not been read for a
+millimeter, which is what lets a place that has not been read for a
 season integrate the whole absence on its first read back. The walk is
 capped at `PRECIPITATION_MAX_SEGMENTS` (120) so an unbounded gap costs
 bounded work; when the cap bites it walks the window's **tail** and says
@@ -387,7 +387,7 @@ a student could check against the world.
   it persists (`rain → rain 2 · overcast 4 · storm 2 · clear 2`); the
   season leans are gentle (`rain` spring 1.1 · summer 1.2 · fall 1.2 ·
   winter 0.6; winter `snow` 1.5, down from 4, which at the new rate
-  buried a sea-level valley at 42° under metres a winter).
+  buried a sea-level valley at 42° under meters a winter).
 
 Measured over three game years at an **unleaned** temperate locality
 (`terminus/hearts-delight`, site 42° · 35 m · continentality 0.5):
@@ -420,12 +420,12 @@ and the wet share of segments under 15%.
 ⚠ **A scope-tier pin does not reach the integral.** The walk is keyed by
 `Locality`, so it sees a Locality-tier `WeatherPin` (every segment forced
 to the pinned type) but is blind to a per-scope pin (one room overriding
-within an otherwise-modelled Locality) — a deliberate boundary, not an
+within an otherwise-modeled Locality) — a deliberate boundary, not an
 oversight, because a per-scope pin would need a per-scope walk. See
 [watershed.md](./watershed.md).
 
 `segmentsBetween` is the same walk without the summing, for a consumer
-that needs more than millimetres: the watershed builds its **snowpack**
+that needs more than millimeters: the watershed builds its **snowpack**
 on it, because whether snow accumulates or melts depends on the segment's
 season and the catchment's altitude through a lapse rate and a degree-day
 model. ⭐ Weather answers *what the weather was, segment by segment*;
@@ -526,7 +526,7 @@ cloudForm }`.
 1. **Authored pin** — `{ type, mode }` (`WeatherPin`), authored at two
    tiers: a whole `Locality` (`Locality._weatherPin`, covers its address
    subtree) or a single scope (`AtmosphericMixin._weatherPin`, one room
-   overriding within an otherwise-modelled Locality). Resolved by one
+   overriding within an otherwise-modeled Locality). Resolved by one
    shared sync upward walk (`resolveWeatherPin`: innermost-container-
    outward reading `_weatherPin`, then the covering Locality). Two
    **modes**: `frozen` (fully static — the type's profile deviation
@@ -741,7 +741,7 @@ the player-facing prose stays **honestly hedged** ("high wisps — a front
 no consequence (light / wetness / electricity) reads the cloud *form* —
 those read the resolved type / cloud-coverage (the one-resolve invariant).
 Surfaced through `analyze weather` (which also renders provenance) and
-`WeatherApi.skyReadFor` (presage-aware only for a genuinely modelled sky);
+`WeatherApi.skyReadFor` (presage-aware only for a genuinely modeled sky);
 a dedicated `look up` prose surface is a small follow-up (the same
 sync-perception / async-resolve barrier as light — it wants a cached-stamp
 seam).
@@ -753,7 +753,7 @@ seam).
 heath) and a scope-tier **frozen rain** pin (an *indoor* weeping chamber,
 no sky) + authored humidity, each with an initially-dry surface-bulk
 `Floor`. The integration test carries the **spine invariant** end-to-end:
-an authored indoor-rain scope and a modelled procgen-storm scope produce
+an authored indoor-rain scope and a modeled procgen-storm scope produce
 the **same** wetness accrual and the **same** puddle. Fixtures via
 `adornments:`; no imperative construction; reachable by teleport (no
 inbound exit — the treeline / substation content-standup precedent).

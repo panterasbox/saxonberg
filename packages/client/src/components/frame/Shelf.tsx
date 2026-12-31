@@ -5,7 +5,7 @@
  * ⭐⭐ **This is where the honesty convention stops being a primitive
  * and becomes a posture.** Of the nine rows in the catalogue, **three
  * have a live server read and six do not** — so the shelf is mostly
- * hatched by construction. That is not a shortfall to apologise for; it
+ * hatched by construction. That is not a shortfall to apologize for; it
  * is the convention working. A shelf showing nine confident numbers
  * would be lying about six of them, and the whole claim of this product
  * is that its figures are real.
@@ -36,7 +36,7 @@
  * is the `contrast.test.ts` totality-gate pattern: a row must be
  * classified, the categories are three strings in one table, and a test
  * asserts they are pairwise distinct. A per-row free-text reason decays
- * into the generic one the first time somebody copies a neighbouring
+ * into the generic one the first time somebody copies a neighboring
  * line — which is the decay the acceptance criterion defends against.
  *
  * ## Pinning is a command
@@ -143,7 +143,7 @@ export const SHELF_CATALOGUE: readonly ShelfRow[] = [
   {
     id: "skill",
     label: "SKILL",
-    desc: "the competence you are practising",
+    desc: "the competence you are practicing",
     source: "live",
   },
   {
@@ -336,14 +336,14 @@ export function figureFor(
         : { state: "live", value: formatRenown(value) };
     }
     case "skill": {
-      const c = figures?.practisingCompetence;
+      const c = figures?.practicingCompetence;
       if (c === undefined) {
         // Absent ≠ null: the transcript fold had not landed when this
         // record was projected, and a later poke will bring it.
         return { state: "empty", reason: "the transcript fold has not landed yet" };
       }
       if (c === null) {
-        return { state: "empty", reason: "nothing being practised" };
+        return { state: "empty", reason: "nothing being practiced" };
       }
       return { state: "live", value: `${c.discipline} · ${c.band}` };
     }

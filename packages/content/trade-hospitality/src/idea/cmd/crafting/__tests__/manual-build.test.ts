@@ -217,7 +217,7 @@ describe("pour as an engaged activity", () => {
     expect(shaker.getContributions()).toHaveLength(1);
     // ⭐ The contribution carries the material's AUTHORED TAGS, which is
     // what a recipe slot matches on. It used to carry a `category`
-    // synthesised from the material's first keyword — see
+    // synthesized from the material's first keyword — see
     // docs/antipatterns.md § Keywords Where You Mean Identity.
     expect(shaker.getContributions()[0]).toMatchObject({ gradeBand: "fine" });
     expect(shaker.getContributions()[0]!.tags).toContain("gin");

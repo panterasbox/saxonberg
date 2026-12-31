@@ -201,8 +201,8 @@ const ONE_PUMP_LPS = 0.6;
 
 /** The bilge she has as it stands now, for a reading. */
 export interface BilgeState {
-  /** Litres in her bilge. */
-  litres: number;
+  /** Liters in her bilge. */
+  liters: number;
   /** The water's height above her keel, m. */
   heightM: number;
   /** Her hull's depth, keel to deck, m. */
@@ -475,7 +475,7 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
 
   /* ───────────── the hull clock and the bilge ───────────── */
 
-  // ⭐ Her bilge's litres and stamp are `BilgeMixin`'s (the
+  // ⭐ Her bilge's liters and stamp are `BilgeMixin`'s (the
   // boat's and hers are one substrate); where it comes in is hers below.
 
   /**
@@ -509,7 +509,7 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
     return h.lengthM * h.beamM * BLOCK * this.hullDepthM() * 1000;
   }
 
-  /** Litres in her bilge as last reconciled (sync — a reading reconciles first). */
+  /** Liters in her bilge as last reconciled (sync — a reading reconciles first). */
   public bilgeNowL(): number {
     return this.bilgeL;
   }
@@ -525,7 +525,7 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
    * LINE since the bilge's stamp — band by band, never sampled, so a long
    * absence fills her at every rate she weathered through. Her warren asks
    * this before it reconciles or restores her shell (`ShipWarren`), so the
-   * stamp never falls behind the shell's. Returns her litres.
+   * stamp never falls behind the shell's. Returns her liters.
    */
   public async reconcileBilge(): Promise<number> {
     this.getCondition(); // integrates the bilge first, then the weather
@@ -549,7 +549,7 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
    * HERS (merge of paint): she knows it whether or not her rooms stand.
    */
   public override leakedBetween(from: number, nowS: number): number | null {
-    let litres = 0;
+    let liters = 0;
     const line = this.hullLine();
     const k = line.perSecond;
     const at = (t: number): number =>
@@ -570,19 +570,19 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
       const a = cuts[i]!;
       const b = cuts[i + 1]!;
       if (!(b > a)) continue;
-      litres += this.hullLeakLps(at((a + b) / 2)) * (b - a);
+      liters += this.hullLeakLps(at((a + b) / 2)) * (b - a);
     }
-    return litres;
+    return liters;
   }
 
   /**
-   * ⭐ Pump her: up to `litres` out of her bilge and over the side —
+   * ⭐ Pump her: up to `liters` out of her bilge and over the side —
    * the bilge well's lift. Returns what came out; refuses nothing (an
    * empty bilge gives nothing back).
    */
-  public async pumpOut(litres: number): Promise<number> {
+  public async pumpOut(liters: number): Promise<number> {
     await this.reconcileBilge();
-    const moved = this.takeBilge(litres);
+    const moved = this.takeBilge(liters);
     if (!(moved > 0)) return 0;
     this.persistMooring();
     await this.noteFlood();
@@ -590,12 +590,12 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
   }
 
   /**
-   * ⭐ Stage her bilge: `litres` in her as of `stampS` — the
+   * ⭐ Stage her bilge: `liters` in her as of `stampS` — the
    * staged twin of a bilge that filled there. A test world's staging only.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
-  public stageBilge(litres: number, stampS: number): void {
-    this.resetBilge(litres, stampS);
+  public stageBilge(liters: number, stampS: number): void {
+    this.resetBilge(liters, stampS);
     // ⭐ The water decides, not the staging: a
     // settled ship staged down near her floors is still ON the mud until
     // she is read — `noteFlood` floats her when her draft clears the
@@ -609,7 +609,7 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
     await this.reconcileBilge();
     const band = await this.hullBand();
     return {
-      litres: this.bilgeL,
+      liters: this.bilgeL,
       heightM: this.bilgeHeightNowM(),
       depthM: this.hullDepthM(),
       leakLps: this.hullLeakLps(),
@@ -627,7 +627,7 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
     const st = await this.bilgeState();
     const h = st.heightM;
     const level =
-      st.litres < 5
+      st.liters < 5
         ? 'Her well is dry.'
         : h < 0.05
           ? 'There is a little water sloshing at the bottom of her well.'

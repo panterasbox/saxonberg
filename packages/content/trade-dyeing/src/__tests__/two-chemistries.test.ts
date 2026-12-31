@@ -23,7 +23,7 @@ const DYEING = join(here, "..", "..", "content", "trade", "dyeing");
 
 interface ShadeAvatar {
   mordant: string;
-  colour: string;
+  color: string;
   fastness: number;
 }
 interface DyestuffRow {
@@ -116,17 +116,17 @@ describe("two chemistries, and the rows say which", () => {
     // One of those facts that reads like a discovered secret the first
     // time somebody uses it on purpose.
     const madder = dyestuffs().find((d) => d.key === "madder")!;
-    expect(madder.shades.find((s) => s.mordant === "alum")!.colour).toMatch(/red/);
-    expect(madder.shades.find((s) => s.mordant === "iron")!.colour).toMatch(/maroon/);
+    expect(madder.shades.find((s) => s.mordant === "alum")!.color).toMatch(/red/);
+    expect(madder.shades.find((s) => s.mordant === "iron")!.color).toMatch(/maroon/);
     const weld = dyestuffs().find((d) => d.key === "weld")!;
-    expect(weld.shades.find((s) => s.mordant === "alum")!.colour).toMatch(/yellow/);
-    expect(weld.shades.find((s) => s.mordant === "iron")!.colour).toMatch(/olive/);
+    expect(weld.shades.find((s) => s.mordant === "alum")!.color).toMatch(/yellow/);
+    expect(weld.shades.find((s) => s.mordant === "iron")!.color).toMatch(/olive/);
   });
 
   it("⭐⭐ TANNIN ships, because on linen it is the workhorse", () => {
     // Cellulose does not hold metal ions. Every mordant dye must offer
-    // a tannin route or a plant fibre cannot be dyed at all — which is
-    // exactly why linen was worn undyed and wool was the coloured
+    // a tannin route or a plant fiber cannot be dyed at all — which is
+    // exactly why linen was worn undyed and wool was the colored
     // cloth, and why this trade is harder now and easier when wool
     // arrives.
     // The iron mordant's material is copperas (iron(II) sulfate, a salt) —

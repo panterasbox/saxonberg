@@ -1,13 +1,13 @@
 # Cosmetics slate — giving appearance an input, so its scarcity is grown rather than declared
 
-> **Status: PARTIAL** — the dye chain (dyestuff × mordant × fibre,
+> **Status: PARTIAL** — the dye chain (dyestuff × mordant × fiber,
 > fastness, overdyeing as arithmetic, the dye-plant crops) shipped with
 > textiles → [textiles.md](../../subsystems/textiles.md); cosmetics is
 > now the second customer it was designed to be
 > **Left:** the appearance-mark carrier on a body (the `Looks` cell — a
 > cut, a dye job and a tattoo share it) · the personal-services vocation
 > + graded cuts · hair dye as the dye chain's second customer · tattoos
-> · what is changeable and what is not (eye colour never) · ⭐ **beauty**
+> · what is changeable and what is not (eye color never) · ⭐ **beauty**
 > (§ below, 2026-09-18): the canon document, the body-impression
 > augmenter (nutrition-and-fitness's `Character` body line is the attach
 > point), the viewer-side regard delta — *no face, consequences yes*
@@ -87,7 +87,7 @@ is a `DyeVat` / `WoadVat`, `mordant` then `dye` are the verbs. The
 
 # ⭐⭐⭐ The mordant — why this is a trade and not a vending machine
 
-*Shipped — the colour is `f(dyestuff, mordant, fibre)` and never a
+*Shipped — the color is `f(dyestuff, mordant, fiber)` and never a
 palette; four independent entries per dye because the metal ion is part
 of the chromophore → textiles.md § Dye, wash and fade.*
 
@@ -124,7 +124,7 @@ A haircut is not an item, so `CraftedMixin` cannot ride it directly —
 *"Bob, crafted by Sara"* is nonsense. The mark belongs on **the
 appearance field itself**: a hair slot carrying its own grade and maker.
 
-⭐ Which generalises for free. A **cut**, a **dye job** and a **tattoo**
+⭐ Which generalizes for free. A **cut**, a **dye job** and a **tattoo**
 are all *applied appearance changes*, and all three want the same three
 things: a band, a maker, a verdict. **One small carrier**, reusing
 `Grade` and the verdict render — not a second grading system.
@@ -144,12 +144,12 @@ banning socially-legible grooming too:
 > ⭐⭐⭐ **The rule protects what you did not CHOOSE, not what you
 > PRESENT.**
 
-Eye colour must never be actionable because **you were born into it** —
+Eye color must never be actionable because **you were born into it** —
 making it selectable is sorting people into camps. **A bad haircut is a
 choice**, and the world reacting to your choices is the entire point of a
 social simulation.
 
-So grooming can be socially legible while eye colour cannot. Which is
+So grooming can be socially legible while eye color cannot. Which is
 also simply true.
 
 ⚠ **Keep it descriptive.** No regard input, no NPC reaction keyed on
@@ -174,14 +174,14 @@ would examine. It is **not** a conclusion that `barber` ships — see §
 # What is changeable, and what is not
 
 ⭐ **Proposal, not settled:** hair and skin presentation are changeable;
-**eye colour is not.**
+**eye color is not.**
 
 | axis | changeable | why |
 |---|---|---|
-| hair colour | ✅ | dye |
+| hair color | ✅ | dye |
 | skin — tattoo, paint, scarification | ✅ | pigment + a different application |
-| hair style | ✅ | pure labour + judgment; no input at all |
-| **eye colour** | ❌ | nothing in the chain reaches it |
+| hair style | ✅ | pure labor + judgment; no input at all |
+| **eye color** | ❌ | nothing in the chain reaches it |
 
 Two payoffs:
 
@@ -194,7 +194,7 @@ Two payoffs:
   else is presentation, the unchangeable axis is the only one that
   carries evidence.
 
-⚠ Which is a real consequence to weigh, not free: it makes eye colour
+⚠ Which is a real consequence to weigh, not free: it makes eye color
 the one appearance axis that could be *acted on*. It must still never be
 **selectable** — no MQL predicate, never a `GroupProvider` — per
 [lineage-slate](../society/lineage-slate.md) § *describable, never selectable*.
@@ -228,9 +228,9 @@ the one appearance axis that could be *acted on*. It must still never be
    the same dyestuffs.*
 3. *Resolved — yes: cellulose needs a tannin pre-mordant, protein takes
    alum directly → textiles.md § Dye, wash and fade. Hair is keratin,
-   i.e. wool's chemistry; whether the carrier models it as a fibre is
+   i.e. wool's chemistry; whether the carrier models it as a fiber is
    its call.*
-4. *Resolved for cloth — colour fades per wash in proportion to
+4. *Resolved for cloth — color fades per wash in proportion to
    `1 − fastness` → textiles.md § Dye, wash and fade. Whether `Looks`
    drifts back toward the inherited value is the carrier's (see 7).*
 5. **Tattoos: same chain or a different one?** Ink is pigment, but
@@ -264,7 +264,7 @@ the one appearance axis that could be *acted on*. It must still never be
 Came out of the nutrition & fitness planning: *"surprised we've come all
 this way and never really talked about beauty as an abstractable
 concept."* The reason is in [lineage](../society/lineage-slate.md): **appearance
-is not modelled anywhere** — there was nothing to be beautiful. This
+is not modeled anywhere** — there was nothing to be beautiful. This
 section decides the abstraction before the `Looks` cell lands, so the
 cell is built for it. Two forks were put to the user and both are
 closed: **consequences, yes; a face, no.**
@@ -295,7 +295,7 @@ So beauty is three things, and none is new in kind:
 
 The facts a canon may read are all measured things, and most of them
 are shipping or slated: species and age stage · the **`Looks` cell**
-(eye · hair · skin — inherited, and eye colour the one thing nobody can
+(eye · hair · skin — inherited, and eye color the one thing nobody can
 dye) · the **build line** (flesh × lean — the mirror the nutrition
 build holds up) · **condition** (emaciation, the harm model's scars, a
 caustic burn) · **cleanliness** (soap) · **attire and its fit** (two
@@ -350,7 +350,7 @@ an archetype or a name bank is).
 A sim that describes beauty and pretends it moves nobody is a lie; the
 GTA property wants regard to *follow* from looking. So the canon seeds a
 **viewer-side regard delta on first impression** — a brain's, or a
-player's default — and that is *pretty privilege* modelled as what it is:
+player's default — and that is *pretty privilege* modeled as what it is:
 a bias, on the viewer, visible in the mirror, contestable, never
 confirmed as a law. The delta is one input to a regard that a hundred
 other things also move; it is not a stat and it is not destiny.

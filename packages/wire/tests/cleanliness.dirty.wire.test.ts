@@ -541,7 +541,7 @@ suite('⭐ drive 11 — sulfur burnt in a shut room sours the air (AC 11)', () =
     await say(s, 'light brazier');
     await advance('30 minutes');
     const air = await say(s, 'analyze atmosphere');
-    expect(air, `the cellar air: ${air}`).toMatch(/sulfur|sulphur|dioxide|acrid/i);
+    expect(air, `the cellar air: ${air}`).toMatch(/sulfur|dioxide|acrid/i);
     s.close();
   }, 300_000);
 });
@@ -586,7 +586,7 @@ suite('⭐ drive 14 — mill dust hangs in the mill house; swept, it settles (AC
     // anyone, and a flammable share of flour is well under that.
     for (let i = 0; i < 6; i++) await s.cmd('practice awareness hard success');
     // Three grinds close together: a long jump between them airs the
-    // dust out of the house, which is the point of a draught.
+    // dust out of the house, which is the point of a draft.
     for (let i = 0; i < 3; i++) {
       await cloneHere(MILL_HOUSE, T.wheat);
       // ⚠ `corn`, not `wheat`: the flour sacks answer to `wheat` too.
@@ -648,7 +648,7 @@ suite('⭐⭐ drive 16 — the ward: a boiled bandage, a kit in the flame (AC 18
 });
 
 suite('⭐⭐ drive 18 — the laundress at her band, and the house that pays (AC 19)', () => {
-  it('⭐ Bet names the fibre and the price; yes, and it comes back washed', async () => {
+  it('⭐ Bet names the fiber and the price; yes, and it comes back washed', async () => {
     const s = await goTo(cookHandle, LAVOIR);
     // eslint-disable-next-line no-console -- the drive's own record
     console.log(`  [drive] at the lavoir: ${await examine(s, 'here')}`);

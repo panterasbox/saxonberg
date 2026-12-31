@@ -129,7 +129,7 @@ const Chip = styled.span`
  * At the rail's full width a room plate came out ~280px tall — the
  * single biggest thing on the card, pushing the exits and contents off
  * the screen. A card is a handle for a thing, not a display of it: the
- * picture is here to make the room recognisable at a glance, which a
+ * picture is here to make the room recognizable at a glance, which a
  * band does as well as a plate.
  */
 const CardIllustration = styled.img`
@@ -386,12 +386,12 @@ export function chipLabel(mixin: string): string {
 export function orderComposition(
   composition: readonly CompositionEntry[],
 ): string[] {
-  const labelled = composition
+  const labeled = composition
     .filter((c) => c.kind !== "protocol")
     .map((c) => chipLabel(c.name));
   return [
-    ...labelled.filter((m) => !PLUMBING.has(m)),
-    ...labelled.filter((m) => PLUMBING.has(m)),
+    ...labeled.filter((m) => !PLUMBING.has(m)),
+    ...labeled.filter((m) => PLUMBING.has(m)),
   ];
 }
 
@@ -445,7 +445,7 @@ const DESCRIPTION_FIELDS: ReadonlySet<string> = new Set([
 ]);
 
 /** `mass` → `Mass`, `carryCapacity` → `Carry capacity`. */
-function humanise(field: string): string {
+function humanize(field: string): string {
   const spaced = field.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
@@ -534,7 +534,7 @@ function Measured({
       {rows.map((r) => (
         <Figure
           key={r.field}
-          label={humanise(r.field)}
+          label={humanize(r.field)}
           variant="row"
           figure={{ state: "live", value: r.text }}
         />
@@ -648,9 +648,9 @@ function Composition({ stuffId }: { stuffId?: string }): React.ReactElement | nu
   return (
     <>
       {/*
-        ⚠ Labelled, and in the same rhythm as every other section. It
+        ⚠ Labeled, and in the same rhythm as every other section. It
         used to be a bare row of chips with its own margin, which read
-        as indented next to the labelled blocks around it — the label
+        as indented next to the labeled blocks around it — the label
         was the missing thing, not the alignment.
       */}
       <Label>Interfaces</Label>
@@ -2053,7 +2053,7 @@ const WikiArticle = styled.div`
  * the card and the scrollback the same rendering.
  */
 /**
- * ⭐⭐ **A help topic is not one blob — it is labelled sections,
+ * ⭐⭐ **A help topic is not one blob — it is labeled sections,
  * indented blocks and prose, and they want three different treatments.**
  *
  * Rendered as a single preformatted run it is readable but ugly: the
@@ -2069,7 +2069,7 @@ const WikiArticle = styled.div`
  *   - an INDENTED block is syntax or examples → preformatted mono, the
  *     one place where the author's spacing is the content;
  *   - anything else is prose → reflows, because its line endings are an
- *     artefact of the medium it was written for.
+ *     artifact of the medium it was written for.
  *
  * ⚠ Each block still renders through `MmlRenderer`, so tags inside it
  * (links, names) keep working. This splits the body; it does not
@@ -2080,13 +2080,13 @@ function helpBlocks(body: string): { kind: 'label' | 'pre' | 'prose'; text: stri
   for (const raw of body.split(/\n\s*\n/)) {
     const block = raw.replace(/\s+$/, '');
     if (!block.trim()) continue;
-    for (const run of splitLabelledRuns(block)) out.push(run);
+    for (const run of splitLabeledRuns(block)) out.push(run);
   }
   return out;
 }
 
 /** One block may hold a `Label:` line and then an indented run under it. */
-function splitLabelledRuns(
+function splitLabeledRuns(
   block: string,
 ): { kind: 'label' | 'pre' | 'prose'; text: string }[] {
   const out: { kind: 'label' | 'pre' | 'prose'; text: string }[] = [];

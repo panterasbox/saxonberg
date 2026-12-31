@@ -479,7 +479,7 @@ is the same defect as the broken `office assign`.
 argument**; nothing in it consults employment. Paying someone with no
 employment record must remain *identical* to paying an employee off-book —
 that is what makes paying under the table an emergent act rather than an
-unmodellable one. **Do not couple them.**
+unmodelable one. **Do not couple them.**
 
 ## The gated Api/Logic pair
 
@@ -650,7 +650,7 @@ somewhere that house **operates** (`getOperatingLocations()` against the
 room's path and its contents' identity paths — the `resolveHouse` walk).
 
 ⭐ **Employer-bounded is the point of the third leg.** An on-shift
-bartender who walks into the smithy does not fulfil smithy orders.
+bartender who walks into the smithy does not fulfill smithy orders.
 
 ⭐ **The discipline list is the point of the second.** A venue can run
 two trades off one business — the Hearthworks runs a smith and a cook
@@ -822,7 +822,7 @@ one line per opening, so a venue with an open seat *cannot fail to
 advertise*: the notice comes off the same arithmetic that decides the seat
 is open at all. ⚠ It rides its **own uncarded scene**, not the room body —
 a body handed to `CardApi.open` is suppressed from the transcript in
-favour of a card that never renders it, which made the sign invisible in a
+favor of a card that never renders it, which made the sign invisible in a
 browser until the live drive found it. See
 [carded-prose-slate](../slates/client/carded-prose-slate.md).
 
@@ -1386,7 +1386,7 @@ contract's tally all read it. ⚠ There were FOUR copies of that question
 and two were wrong in different ways: one read a bottle's **vessel
 kind** as its par category (so no bulk line ever matched), and one bound
 a template path (so *eight of that exact row* was the only way to
-satisfy an order for six litres). A business is denominated in category
+satisfy an order for six liters). A business is denominated in category
 and unit; everything it handles is denominated in objects; the
 translation is where it kept going wrong.
 
@@ -1718,7 +1718,7 @@ hand who walks off leaves an opening that the help-wanted sign and
 (the hand's own `job quit` record), so an unloaded NPC never shows as a
 phantom vacancy.
 
-This came from the unfree-labour slate: nobody works for nothing by
+This came from the unfree-labor slate: nobody works for nothing by
 accident.
 
 ## History

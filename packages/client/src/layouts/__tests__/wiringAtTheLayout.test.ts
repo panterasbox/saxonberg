@@ -69,7 +69,7 @@ function callsHook(text: string, hook: string): boolean {
  * Wave 6's surfaces and the hook each one needs alive, keyed by the
  * layout that must call it.
  *
- * ⭐ The pattern generalises: a surface is dead unless something that
+ * ⭐ The pattern generalizes: a surface is dead unless something that
  * actually renders calls its subscription. `SubjectRail` opens the
  * `subjects` scope in its own `useSubjectRail`, so the guard is that the
  * rail is REACHED — asserted by the shell rendering it and the layout
@@ -119,7 +119,7 @@ describe('⭐ every social surface is actually mounted', () => {
  * down, and found the same way: by driving.
  *
  * The `shell.result` filter and the named-view filter lived inside
- * `CardFeed` (the DESKTOP rail), so the phone's inline stack honoured
+ * `CardFeed` (the DESKTOP rail), so the phone's inline stack honored
  * neither. The per-viewport override's whole payoff is on the phone,
  * and the phone was the path that ignored it. Both paths call
  * `visibleCards` now, and this asserts they still do.

@@ -3,7 +3,7 @@
  * subsystem.
  *
  * Single class, mirroring the `StuffApi` precedent: state and
- * behaviour co-located. Public methods (`attach`, `detach`, `clear`,
+ * behavior co-located. Public methods (`attach`, `detach`, `clear`,
  * `getShadows`, `getAllShadows`) are what callers use; the
  * framework-internal helpers (`_hostOf`, `_methodsOf`, `_dispatch`,
  * `_callDown`, `_callBypass`, `_clearAllForTesting`) are exposed with
@@ -31,7 +31,7 @@
  *     individually so `getCaller()` inside each shadow sees the
  *     previous shadow.
  *   - `callDown` walks down the dispatch stack via ALS state.
- *   - `callBypass` sets an ALS bypass marker the proxy honours.
+ *   - `callBypass` sets an ALS bypass marker the proxy honors.
  *   - lifecycle: privileged detach during `StuffApi.destruct(host)`
  *     happens AFTER `onDestruct` and BEFORE `destroy`.
  */
@@ -272,7 +272,7 @@ export class ShadowApi {
   }
 
   /**
-   * Initialise dispatch state and run `fn` inside it. The proxy calls
+   * Initialize dispatch state and run `fn` inside it. The proxy calls
    * this once when it's about to dispatch a method that has shadows.
    * @internal
    */
@@ -391,7 +391,7 @@ export class ShadowApi {
 
   /**
    * Backs `Shadow.callBypass`. Sets bypass marker, invokes the named
-   * method on the host through the proxy. The proxy honours the
+   * method on the host through the proxy. The proxy honors the
    * marker and returns the raw method bypassing both entry policy
    * and shadow chain. @internal
    */
@@ -490,7 +490,7 @@ export class ShadowApi {
    *    Accessors are host-implementation tools (invariant maintenance,
    *    sync/async splits) and are not part of the inter-stuff
    *    contract; shadows extend behavior, which lives on methods.
-   *    Methods inherited from composed mixin layers also do NOT enrol
+   *    Methods inherited from composed mixin layers also do NOT enroll
    *    — only what the shadow's own class body declares.
    * 2. `@Shadowing(hostName)` decorations on the shadow's own class —
    *    declare an interception even when the local method name

@@ -7,7 +7,7 @@
  * trade's. `WorkingMixin` composes over this and keeps the cutting.
  *
  * ⚠ The one thing worth a test of its own is the CONVERSION. A cell is a
- * room somebody cut; the deposit speaks metres, because rock does not know
+ * room somebody cut; the deposit speaks meters, because rock does not know
  * what cell size anybody chose. Getting that wrong would put a gallery in
  * the wrong stratum — silently, and consistently, which is the worst kind.
  */
@@ -57,14 +57,14 @@ describe('StrataMixin', () => {
     expect(room([3, -4, -2], stubZone(1, null)).getCell()).toEqual([3, -4, -2]);
   });
 
-  it('⭐ metresOf multiplies by the ZONE’s cellSize, on every axis', () => {
+  it('⭐ metersOf multiplies by the ZONE’s cellSize, on every axis', () => {
     const r = room([3, -4, -2], stubZone(5, null));
-    expect(r.metresOf(r.getCell())).toEqual([15, -20, -10]);
+    expect(r.metersOf(r.getCell())).toEqual([15, -20, -10]);
   });
 
-  it('a zone with no cellSize means one metre per cell', () => {
+  it('a zone with no cellSize means one meter per cell', () => {
     const r = room([3, -4, -2], { lookupField: async () => null });
-    expect(r.metresOf(r.getCell())).toEqual([3, -4, -2]);
+    expect(r.metersOf(r.getCell())).toEqual([3, -4, -2]);
   });
 
   it('no zone → no deposit, and no throw', async () => {

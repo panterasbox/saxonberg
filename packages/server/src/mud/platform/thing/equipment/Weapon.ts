@@ -49,7 +49,7 @@ import type { DeliveryForm } from '../../../lib/material/Construction';
 import type { MarkupAugmenter } from '../../../api/mml';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { FieldMeta } from '../../../lib/mixin';
-import type { ImpressionData } from '../../../lib/mould/Impression';
+import type { ImpressionData } from '../../../lib/mold/Impression';
 
 // CraftedMixin (which composes GradedMixin) replaces the bare GradedMixin:
 // a weapon can be a recipe output — its persisted `gradeBand` + grade
@@ -124,13 +124,13 @@ export default class Weapon extends WeaponBase {
   };
 
   /**
-   * ⭐⭐ **Which Disciplines fighting with this thing PRACTISES.** Discipline
+   * ⭐⭐ **Which Disciplines fighting with this thing PRACTICES.** Discipline
    * keys, authored on the row.
    *
    * Everything else about a weapon derives from its shape — reach from
    * length, balance from mass, delivery from form. **A practice does not.**
    * The sim can see that a mace and a spear deliver differently, but which
-   * *field of study* each belongs to is a fact about how people organise
+   * *field of study* each belongs to is a fact about how people organize
    * knowledge, not about mass in kilograms, so it is authored rather than
    * inferred. Until now the engine inferred it from the delivery channel —
    * `edge`/`point` → `blades` — which quietly meant a spear and a dagger
@@ -147,13 +147,13 @@ export default class Weapon extends WeaponBase {
    */
   public exercises: string[] = [];
 
-  /** The Disciplines this weapon practises (empty when unauthored). */
+  /** The Disciplines this weapon practices (empty when unauthored). */
   getExercises(): readonly string[] {
     return this.exercises;
   }
 
   /**
-   * The weapon's **length** in metres — the authored dimension reach derives
+   * The weapon's **length** in meters — the authored dimension reach derives
    * from (symmetric with `mass` on `Tangible`). A dagger ≈ 0.25, an arming
    * sword ≈ 0.9, a spear ≈ 2.4. Unset (0) → {@link WeaponProfile} defaults
    * it from the delivery form × mass, so a bare form still yields a working

@@ -1,6 +1,6 @@
 # ⭐ The SPIRIT-BOTTLE kind — a square glass spirit bottle, the still
 # house's one package: full of a spirit off the still, or empty and
-# waiting on the distil (thing-rows W9).
+# waiting on the distill (thing-rows W9).
 #
 # ABSTRACT: a kind, not a thing — every spirit bottle row extends it and
 # nothing clones it (lint:instanceable invariants 17 and 18).

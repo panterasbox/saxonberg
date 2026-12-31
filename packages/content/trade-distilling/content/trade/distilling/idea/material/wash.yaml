@@ -9,7 +9,7 @@ data:
   keywords: [wash]
   appearance: "a turbid, sour-sweet wash"
   toxicity:
-    # ~8% ABV: the dose is grams of ethanol per serving (a litre × 0.08 × 789 g/L).
+    # ~8% ABV: the dose is grams of ethanol per serving (a liter × 0.08 × 789 g/L).
     - { type: alcohol, amount: 63 }
   tags: ["liquid", "wash"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

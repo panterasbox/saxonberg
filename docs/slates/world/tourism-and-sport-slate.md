@@ -119,7 +119,7 @@ individual-preference system**, which we do not need and should not build.
 
 ### ⭐⭐⭐ And the payoff is an authoring tool
 
-> **You learn what a neighbourhood is by what its shops sell.** Nobody
+> **You learn what a neighborhood is by what its shops sell.** Nobody
 > needs a sign. **The counter is the description.**
 
 That is `content-craft.md`'s *cultural content is what players know that
@@ -141,7 +141,7 @@ content all the time"* — and:
 
 **Tourism is the mechanism by which traffic finds authored content**,
 which makes it one of the most important systems in the realm and not a
-flavour trade.
+flavor trade.
 
 ⛔⛔ **And the constraint falls straight out: it must never become a
 recommendation algorithm.** `measurement.md` is explicit that
@@ -263,7 +263,7 @@ transferable things, none of which needs a sport *system*:
 ### What sport brings that we have none of
 
 ⭐⭐⭐ **Cooperative, non-combat play.** Nearly everything in the realm is
-individual labour or adversarial. **A crew boat is eight people, one hull,
+individual labor or adversarial. **A crew boat is eight people, one hull,
 and a failure mode of being out of time** — `combat-formations`' party
 shape pointed at cooperation instead of violence. A relay, a tug-of-war, a
 team game: co-presence that is neither work nor a fight. **A real gap.**
@@ -297,7 +297,7 @@ says *"work produces goods and a body; a gym produces only the body."*
   the cut is the price of matching and pricing; what goes wrong is a
   house that sets odds on dice it controls, which A6 already forbids.
   The pari-mutuel pool is the honest house.
-- ⭐⭐ **The campus is the historically right home.** Organised sport came
+- ⭐⭐ **The campus is the historically right home.** Organized sport came
   *out of* universities — football, rowing and athletics were codified
   there — and a university is exactly where rules get **written down.**
 - **Watersports** is where the halves meet: rowing, swimming, sailing,

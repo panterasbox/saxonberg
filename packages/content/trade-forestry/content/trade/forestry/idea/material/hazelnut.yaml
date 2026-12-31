@@ -6,6 +6,6 @@ data:
   keywords: [hazelnut, hazelnuts, nut, nuts]
   appearance: "round nuts in a flaking brown skin"
   tastes: [{ type: sweet, amount: 20 }, { type: bitter, amount: 0.007 }]
-  nutrientAmounts: { water: 53000, fat: 607000, protein: 150000, fibre: 97000, sugar: 43000, carb: 27000, vitamin-c: 63 }
+  nutrientAmounts: { water: 53000, fat: 607000, protein: 150000, fiber: 97000, sugar: 43000, carb: 27000, vitamin-c: 63 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana, tissueType: seed }
   tags: [food, nut, hazelnut, oilseed]

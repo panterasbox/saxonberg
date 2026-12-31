@@ -7,7 +7,7 @@
  * staling, sugar's inversion, the fired materials').
  *
  * ⭐⭐ The dose law, printed — the table a reviewer reads (ceramics M1; the
- * rubber build's cure, generalised). A degree from dose × agent, a ladder of
+ * rubber build's cure, generalized). A degree from dose × agent, a ladder of
  * rungs, and three ways a rung can resolve — its own material, the
  * over-range material, the scorched one, or its reducing twin.
  */
@@ -300,7 +300,7 @@ describe('⭐ what sets a pool, and what the fire fuses (review R2-D3)', () => {
     expect(plaster.setsByHeat()).toBe(false);
   });
 
-  it('a dose law is heat-work — the kiln’s, never a mould’s', () => {
+  it('a dose law is heat-work — the kiln’s, never a mold’s', () => {
     expect(glaze.poolSet()).toBeNull();
     expect(glaze.setsByHeat()).toBe(true);
   });

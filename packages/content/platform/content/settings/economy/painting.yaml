@@ -11,7 +11,7 @@ settings:
     value: "0.6"
 
   # A glued joint takes a cupful of glue (paint D11).
-  - key: crafting.glueLitresPerJoint
+  - key: crafting.glueLitersPerJoint
     value: "0.02"
   # At or over this relative humidity a glue line takes the damp.
   - key: crafting.glueDampRh

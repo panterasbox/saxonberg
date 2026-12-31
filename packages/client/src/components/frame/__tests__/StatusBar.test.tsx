@@ -138,7 +138,7 @@ describe('the one-preview-surface guard', () => {
     // ⚠ An IMPORT, not a mention: `StatusBar`'s own doc comment names
     // the component it replaced, and a guard that made the replacement
     // undocumentable would be worse than the guard is good — the same
-    // call `noHexLiterals` makes about naming a colour in prose.
+    // call `noHexLiterals` makes about naming a color in prose.
     const importers = walk(srcDir).filter((file) =>
       /^\s*import\s[^\n]*GhostCommandLine/m.test(readFileSync(file, 'utf8')),
     );

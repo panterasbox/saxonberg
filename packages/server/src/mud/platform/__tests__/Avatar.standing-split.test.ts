@@ -210,7 +210,7 @@ describe('standing splits by level', () => {
    *
    * They now run one function, so agreement is structural rather than
    * maintained. This pins it anyway: the failure mode is somebody
-   * "optimising" the roster path into its own arithmetic, and the
+   * "optimizing" the roster path into its own arithmetic, and the
    * screens it breaks are the two nobody diffs against each other.
    */
   it('agrees between the host seam and the account entry point', async () => {
@@ -262,7 +262,7 @@ describe('standing splits by level', () => {
   /*
    * ⭐⭐ The property that decides SUM over max or mean: the account is
    * the subject, so how a person spreads their work across bodies must
-   * not move their figure. Max and mean both penalise minting a second
+   * not move their figure. Max and mean both penalize minting a second
    * character, which would make the level claim incoherent.
    */
   it('is unchanged by how the work is split across characters', async () => {
@@ -304,7 +304,7 @@ describe('standing splits by level', () => {
    */
   it('routes the dashboard field through the same seam the verbs use', () => {
     // ⚠ The wire carries the band NAME, not a serialized `Band` value
-    // object — `{band: 'nascent'}`, matching `practisingCompetence`'s
+    // object — `{band: 'nascent'}`, matching `practicingCompetence`'s
     // already-plain band. The assertion is exactly as strong either way.
     const viaField = as(alice, () => readField('makeStanding', alice as unknown as Stuff)) as {
       band: string;
@@ -344,7 +344,7 @@ describe('standing splits by level', () => {
    * `User`, found it unset, and quietly fell back to the per-character
    * figure with nothing saying so.
    *
-   * ⚠ This is a deliberate BEHAVIOUR CHANGE. A body with no account —
+   * ⚠ This is a deliberate BEHAVIOR CHANGE. A body with no account —
    * a guest, or a directly-constructed one — used to report a make
    * band and now reports nothing at all. That is worse-looking and more
    * honest: the band it used to print was a per-character number under
@@ -386,7 +386,7 @@ describe('standing splits by level', () => {
   it('exposes the competence digest and the notify policy', () => {
     const names = [...collectSubscribableFields(alice as unknown as Stuff).keys()];
     expect(names).toContain('competenceDigest');
-    expect(names).toContain('practisingCompetence');
+    expect(names).toContain('practicingCompetence');
   });
 
   /*
@@ -405,7 +405,7 @@ describe('standing splits by level', () => {
         }
       ).subscribableFields.map((f) => f.name);
       expect(own).not.toContain('competenceDigest');
-      expect(own).not.toContain('practisingCompetence');
+      expect(own).not.toContain('practicingCompetence');
     });
 
     it('an NPC has the same competence fields a player does', () => {
@@ -413,7 +413,7 @@ describe('standing splits by level', () => {
       stampTemplatePathForTest(dave, '/obj/npc/dave-test');
       const names = [...collectSubscribableFields(dave).keys()];
       expect(names).toContain('competenceDigest');
-      expect(names).toContain('practisingCompetence');
+      expect(names).toContain('practicingCompetence');
     });
 
     /*

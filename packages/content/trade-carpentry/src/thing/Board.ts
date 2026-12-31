@@ -5,7 +5,7 @@
  * ⭐ Its own class to make `carve` sayable, as the riven `Blank` does: a
  * board is the joiner's stock too, and a part carved from it is SAWN —
  * weaker under a jar than one carved from riven wood, because the saw cut
- * the fibres (the grain rides the carve). Until the review pass on
+ * the fibers (the grain rides the carve). Until the review pass on
  * carpentry only the blank afforded `carve`, so with a board and an edge
  * in hand the verb did not exist and that lesson was unreachable.
  *

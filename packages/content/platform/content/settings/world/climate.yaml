@@ -71,7 +71,7 @@ settings:
   - key: climate.snow.perennialMaxMm
     value: "1500"
 
-  # How a floor's snow reads, by depth in metres. Knee-deep and over masks
+  # How a floor's snow reads, by depth in meters. Knee-deep and over masks
   # the ground's own sentence — nobody can see what is under it.
   - key: climate.snow.bandM.dusting
     value: "0.02"

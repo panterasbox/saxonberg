@@ -52,8 +52,8 @@ const ACTION_WORDS: Record<CleanserAction, string> = {
   solvent: 'a spirit',
   absorbent: "chalk or fuller's earth",
   abrasive: 'a scrub with sand',
-  'oxidiser-slow': 'the sun, on the grass',
-  oxidiser: 'a bleach',
+  'oxidizer-slow': 'the sun, on the grass',
+  oxidizer: 'a bleach',
 };
 
 export default class CleanlinessReading extends Reading {

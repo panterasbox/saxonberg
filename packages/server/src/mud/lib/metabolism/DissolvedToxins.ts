@@ -13,7 +13,7 @@
  *     so: a ptomaine dose is a dose, and tipping a spoiled pot into a
  *     clean one must not divide it).
  *
- * A cut's methanol is neither. It is **mg per litre of what is in the
+ * A cut's methanol is neither. It is **mg per liter of what is in the
  * vessel** — a fact about this matter, which halves when you dilute it
  * with twice as much clean spirit and doubles the harm when you drink
  * twice as much. So it blends by volume on every pour, exactly as the
@@ -25,7 +25,7 @@
  *
  *   - a **formed** or **authored** tag contributes `amount` once per
  *     ingest (one serving, however big the sip);
- *   - a **dissolved** tag contributes `amount × litres`, because a
+ *   - a **dissolved** tag contributes `amount × liters`, because a
  *     concentration times a volume is a dose.
  *
  * ⚠ `labileAtK` means what it means everywhere else — the working
@@ -52,8 +52,8 @@ import type { ToxinTag } from './Metabolic';
 declare module '../bulk/Bulkable' {
   interface BulkPayload {
     /**
-     * Toxin doses **per litre** of this matter. Blend by volume on every
-     * pour; scale by litres consumed at the ingest. Absent on matter
+     * Toxin doses **per liter** of this matter. Blend by volume on every
+     * pour; scale by liters consumed at the ingest. Absent on matter
      * nothing concentrated — which is every payload that existed before
      * the cut.
      */
@@ -79,8 +79,8 @@ export class DissolvedToxins {
 
   /**
    * Volume-weighted blend of two concentration sets — the pour. `a` is
-   * the incoming matter (`amountA` litres applied), `b` what the
-   * destination already held (`amountB` litres).
+   * the incoming matter (`amountA` liters applied), `b` what the
+   * destination already held (`amountB` liters).
    *
    * ⚠ A type present on one side only is **diluted, not carried at
    * strength**: pouring 30 mL of 1000 mg/L foreshots into 720 mL of
@@ -110,7 +110,7 @@ export class DissolvedToxins {
   }
 
   /**
-   * The doses the working's heat did NOT destroy, per litre — the read
+   * The doses the working's heat did NOT destroy, per liter — the read
    * every consumer wants. `heatK` is the payload's `cookedAtK`.
    */
   public static surviving(

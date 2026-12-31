@@ -27,7 +27,7 @@ const GOOD = "verbs: [look]\ndescription: Look around.\ncontroller: /x/Look\n";
 
 describe("the schema half (hard)", () => {
   it("⭐ FINDS a view with a key the schema does not know", () => {
-    const r = run(tree([{ where: "platform/cmd/perception", name: "look", body: GOOD + "colour: red\n" }]));
+    const r = run(tree([{ where: "platform/cmd/perception", name: "look", body: GOOD + "color: red\n" }]));
     expect(r.schema).toHaveLength(1);
     expect(r.schema[0]!.detail).toContain("additional properties");
   });

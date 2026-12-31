@@ -11,7 +11,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/earth, strength: 3 }]
   tastes: [{ type: sweet, amount: 3 }, { type: bitter, amount: 0.14 }]
   nutrients: [carb, water, vitamin-c]
-  nutrientAmounts: { water: 793000, carb: 145000, fibre: 22000, protein: 20000, sugar: 8000, fat: 1000, vitamin-c: 197 }
+  nutrientAmounts: { water: 793000, carb: 145000, fiber: 22000, protein: 20000, sugar: 8000, fat: 1000, vitamin-c: 197 }
   # Potatoes, 5.4 to 5.9 (the FDA table).
   ph: 5.7
   servingKg: 0.15

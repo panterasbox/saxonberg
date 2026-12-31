@@ -15,12 +15,12 @@
 # ⚠ THE ONE AUTHORED DECISION WITH TEETH: the `air` reserve, copied from
 # `hearthworks/cellar.yaml`. This is the only room in the build where you
 # deliberately run a fire indoors. `FireLogic` computes
-# `ventilated = isSkyExposed || openNeighbours.length > 0`; a scope with a
+# `ventilated = isSkyExposed || openNeighbors.length > 0`; a scope with a
 # finite air budget, a lit fire and NO ventilation burns incomplete — smoke
 # and carbon monoxide, the medium turns un-breathable, respiration takes the
 # CO on as a burden, and the fire self-smothers.
 #
-# Forgiving by construction: ANY open neighbour ventilates, and a kitchen
+# Forgiving by construction: ANY open neighbor ventilates, and a kitchen
 # has a doorway. The failure mode of getting it wrong is "the stove went out
 # and the room stinks", not death by accident. Deleting the block restores
 # `airReserveOf -> null` -> open air, with nothing else touched.
@@ -76,7 +76,7 @@ data:
     - /stuff/thing/cutlery/table-knife
     # ⭐⭐ **Fuel, in reach of the fire.** The fire build made a burner's
     # fuel a BED somebody fills — before it, a `%` Reserve the row
-    # authored once meant a forge arrived pre-fuelled and could never be
+    # authored once meant a forge arrived pre-fueled and could never be
     # fed again. The consequence is systemic and this is its content
     # half: **every room with a fire somebody is expected to light needs
     # fuel they can pick up.** Nine rooms did not.

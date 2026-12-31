@@ -14,7 +14,7 @@
 
 **The roster** (quadrant · class):
 
-- **ordinary:** brown bear, grey wolf (the pack), red deer, common adder, North American beaver,
+- **ordinary:** brown bear, gray wolf (the pack), red deer, common adder, North American beaver,
   sperm whale (plus a reference entry for the real electric eel);
 - **adapted:** spring eel (invented), wyvern, basilisk;
 - **bound:** troll, werewolf (plus the curse *lycanthropy*), leshy, noonwraith, vampire (plus the
@@ -275,7 +275,7 @@ it lives*). It's a small kernel fix with no design question in it.
 ---
 
 
-Five entries: brown bear, grey wolf (the pack), red deer, adder, North American beaver.
+Five entries: brown bear, gray wolf (the pack), red deer, adder, North American beaver.
 Biology is real; where I am unsure I say so in place. Realm lore is marked **[suggestion]**.
 
 Tag key for the last section of each entry: ✅ exists in the shipped engine · ⚠ proposed
@@ -409,7 +409,7 @@ What your acts mean to it:
 
 ---
 
-### Grey wolf (the pack) — /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/lupus
+### Gray wolf (the pack) — /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/lupus
 
 - **Quadrant · class** — real · not a person · ordinary
 - *(The shipped `species/wolf.yaml` row is the existing seed; this entry is what it should
@@ -1423,7 +1423,7 @@ the curse itself.
   binds harder and the change comes on more fully in strong fields.
 - **How it behaves** — By day it is the person: tired, hungry and secretive. On the full moon it
   becomes a very large wolf, and **mass is conserved**: a 70 kg man is a 70 kg wolf, at the top of
-  the real range (grey wolves are 30–80 kg). An NPC werewolf runs a predator's brain. ⚠ **A player's
+  the real range (gray wolves are 30–80 kg). An NPC werewolf runs a predator's brain. ⚠ **A player's
   never seizes the decision** (combat's morale rule): the curse changes the body, the senses and the
   hunger, and the player still chooses. It ranges widely, hunts livestock, and comes home at dawn
   exhausted.
@@ -1759,9 +1759,9 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
   Sentient? Doubtful. It has no nervous system.
 - **What it is** — in the SRD, a transparent ooze that fills a dungeon corridor, slides over
   whatever is in its way, and digests it. Translated: **a giant multinucleate plasmodium**, a
-  slime-mould-like single "cell" with thousands of nuclei (real *Physarum* plasmodia reach square
+  slime-mold-like single "cell" with thousands of nuclei (real *Physarum* plasmodia reach square
   meters but stay millimeters thick). ⭐ **It is not a cube. It is a cast of its tunnel.** The
-  `mould` rule (the container decides the shape) gives the iconic shape for free: in a 3 m drift
+  `mold` rule (the container decides the shape) gives the iconic shape for free: in a 3 m drift
   it is a 3 m block, and in the open it slumps into a mound. Honest physics says a 3 m gel cannot
   stand on its own. The base pressure ρgh ≈ 30 kPa is far beyond a hydrogel's strength, so the
   walls carry it. Mass: 1.03 g/cm³ × volume, so a 2 m block is ~8 t and a 3 m block ~28 t. It is
@@ -1774,7 +1774,7 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
 - **How it behaves** — it feeds and it moves, slowly. The SRD's 15 ft per round is ~0.25 m/s;
   real *Physarum* manages about a centimeter an hour. It sweeps a gallery like a grazer, and
   nothing is personal. It is chemotactic: it moves up gradients of food scent, warmth and
-  **exhaled CO₂**, the way a slime mould finds oats. It does not hunt or flee. In a fight, contact
+  **exhaled CO₂**, the way a slime mold finds oats. It does not hunt or flee. In a fight, contact
   makes it recoil from salt and lye.
 - **The encounter** — you rarely notice it. It is clear and silent, and at rest it is the
   passage. ⭐ The tells are **what it carries**: a sword hanging in mid-air, a skull, coins at
@@ -1817,7 +1817,7 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
   - ✅ `pull` exists (the river pin): a friend frees the held.
   - ✅ caustic contact (`Material.corrodeOnContact`) for its acid, and `corrosiveTo` by material.
   - ✅ chattel title survives digestion, so the loot is someone's.
-  - ✅ `mould` (the container decides the shape), if a creature can borrow it.
+  - ✅ `mold` (the container decides the shape), if a creature can borrow it.
   - ⚠ a chemical-gradient and contact sensorium. Smell and touch exist, but attraction to
     exhaled CO₂ is a brain reading a field.
   - ⚠ concealment authored from transparency (an index-matched body, a band that light and a
@@ -1892,7 +1892,7 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
 - **People and it** — the venom is milked for medicine and poison. The silk is prized: the real
   2009 golden-orb silk cape, woven from silk drawn from about a million Madagascan *Trichonephila*,
   shows silk can be **drawn from a living spider** (forced reeling, as Camboué did in 1890s
-  Madagascar). *Realm-lore suggestion:* a silker's licence, and a law against killing a breeding
+  Madagascar). *Realm-lore suggestion:* a silker's license, and a law against killing a breeding
   female.
 - **What it yields** — **silk**, drawn alive as a renewable yield (the gland refills over days,
   and the rate does not depend on how often you draw), or cut from the burrow. **Venom**, milked
@@ -2091,9 +2091,9 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
 - **The encounter** — they size you up the way a predator does, but by economics: **cargo value
   × chance it is yielded** against **resistance** (armed people, an escort, armor, dogs) and
   **response time** (the distance to help, witnesses). Your ordinary acts matter: an escort,
-  visible weapons, travelling in company, a fast mount, and a whistle that summons a watch all
+  visible weapons, traveling in company, a fast mount, and a whistle that summons a watch all
   push a gang to wait for another wagon. A barricade across the lane is the ambush (freight: the
-  cargo is the target, not the passengers). Real safety advice for travellers was always:
+  cargo is the target, not the passengers). Real safety advice for travelers was always:
   travel in company, by day, and don't show your money.
 - **If it fights** — **gear derives from economy**: cudgels, knives, spears, bows, a few swords,
   firearms if the epoch has them, all cheap and sold or stolen. Armor is light, if any. Training

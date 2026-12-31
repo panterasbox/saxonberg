@@ -843,7 +843,7 @@ must be writing for itself. Nobody else can reach the transport at all.
 ### ⭐⭐ A cross-cutting register is not a new namespace
 
 The recurring ask is a global ledger — *every herd in the world*, every
-right, every licence — and the reflex is a root like `/herds`. ⚠ That
+right, every license — and the reflex is a root like `/herds`. ⚠ That
 fails criterion 5 immediately: **nobody holds title to it, so nobody can
 write it.**
 

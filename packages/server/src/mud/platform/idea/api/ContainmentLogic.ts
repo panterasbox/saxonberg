@@ -412,7 +412,7 @@ function placeOn(
  * ⭐ Every site that stamps a placement pair says so the same way
  * (crowded-rooms N4): the thing announces its own placement, and each host
  * whose placed set changed — the one it left and the one it is on — says
- * that. Whatever the host is; a host that banks on a change (a mould)
+ * that. Whatever the host is; a host that banks on a change (a mold)
  * decides inside its own `placedChanged`.
  */
 function announcePlacement(

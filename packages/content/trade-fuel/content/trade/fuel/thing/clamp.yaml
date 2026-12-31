@@ -1,7 +1,7 @@
 # A charcoal clamp — a heap of cordwood stacked around a chimney, turfed
 # over and fired.
 #
-# ⭐ Its ONE dial is `draught`. What a burn comes out as is not on this
+# ⭐ Its ONE dial is `damper`. What a burn comes out as is not on this
 # row any more (ceramics ruling A): the cordwood's own material chars below
 # the flaming dial, catches above it, and gets only to brands if the heap
 # runs too cool.
@@ -19,11 +19,11 @@ data:
   # ⭐ 0.45 → completeness ≈ 0.53, below `fire.air.flamingCompleteness`
   # (0.6): the heap is STARVED, so the wood chars and never catches. Open
   # it past ≈ 0.51 and a flame can burn in it — the lost burn.
-  draught: 0.45
+  damper: 0.45
   # ⭐ A charring heap, not a forge: ~720 K at the vents' ceiling, which the
   # starved fire holds at ≈ 635 K (held = ceiling × (0.75 + 0.25 ×
   # completeness)). Hazel chars through in about two and a half days there;
-  # at draught 0.3 the heap runs ~30 K cooler and three days only reach
+  # at draft 0.3 the heap runs ~30 K cooler and three days only reach
   # brands.
   burnTemperatureK: 720
   bellowsMultiplier: 1.0

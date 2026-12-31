@@ -14,7 +14,7 @@ data:
   profile:
     moistureHappyAt: 0.45
     moistureWiltAt: 0.15
-    litresPerGameDay: 0.14
+    litersPerGameDay: 0.14
     luxHappyAt: 80
     luxDarkAt: 8
     coldStopK: 276

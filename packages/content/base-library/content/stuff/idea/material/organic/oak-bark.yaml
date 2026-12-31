@@ -23,7 +23,7 @@ data:
   # `lint:descriptors` three times: `inside` is a detail on a ring,
   # `ridged` and `split` are reserved descriptors. Short and plain is the
   # safe register for a material.
-  appearance: grey bark, tea-brown where it tears
+  appearance: gray bark, tea-brown where it tears
   density: 600
   specificHeat: 1400
   thermalConductivity: 0.11

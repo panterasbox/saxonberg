@@ -159,7 +159,7 @@ conferred capability. `getConferredMixinNames()` is exactly what it says:
 
 > **Place-derivation only works where there is a venue.**
 
-A courier, a travelling salesman, a broker negotiating off-site, a
+A courier, a traveling salesman, a broker negotiating off-site, a
 contractor working on someone else's parcel — none of them give
 `ensureOperatorAt(venuePath)` anything to resolve.
 

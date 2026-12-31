@@ -64,13 +64,13 @@ function candidate(
 
 describe('AC32 — rarity DERIVES from the grid cell', () => {
   it('a dearer cell is rarer, and the ordering is the science\'s', () => {
-    const cheap = PriceList.labourFor('perceive', 'arcana');
-    const middling = PriceList.labourFor('create', 'fire');
-    const dear = PriceList.labourFor('control', 'mind');
+    const cheap = PriceList.laborFor('perceive', 'arcana');
+    const middling = PriceList.laborFor('create', 'fire');
+    const dear = PriceList.laborFor('control', 'mind');
     expect(cheap).toBeLessThan(middling);
     expect(middling).toBeLessThan(dear);
 
-    // Spawn weight is the INVERSE of stored labour — a cheap working is
+    // Spawn weight is the INVERSE of stored labor — a cheap working is
     // common because it was cheap to make.
     expect(PriceList.spawnWeightFor([{ verb: 'perceive', noun: 'arcana' }]))
       .toBeGreaterThan(
@@ -82,8 +82,8 @@ describe('AC32 — rarity DERIVES from the grid cell', () => {
     // Material transformation is priced out by ~10⁶ (chemical bonds in
     // eV against nuclear binding in MeV). It seeds the tree and has no
     // v1 spell; the price list says so rather than a comment doing it.
-    const transform = PriceList.labourFor('transform', 'earth');
-    const anythingElse = PriceList.labourFor('control', 'storm');
+    const transform = PriceList.laborFor('transform', 'earth');
+    const anythingElse = PriceList.laborFor('control', 'storm');
     expect(transform).toBeGreaterThan(anythingElse * 5);
   });
 
@@ -94,12 +94,12 @@ describe('AC32 — rarity DERIVES from the grid cell', () => {
     ] as const;
     // The honest reading: making it required clearing the HARDEST bar,
     // not the average one.
-    expect(PriceList.labourForFootprint(cells)).toBe(
-      PriceList.labourFor('control', 'mind'),
+    expect(PriceList.laborForFootprint(cells)).toBe(
+      PriceList.laborFor('control', 'mind'),
     );
-    expect(PriceList.labourForFootprint(cells)).not.toBe(
-      (PriceList.labourFor('perceive', 'arcana') +
-        PriceList.labourFor('control', 'mind')) /
+    expect(PriceList.laborForFootprint(cells)).not.toBe(
+      (PriceList.laborFor('perceive', 'arcana') +
+        PriceList.laborFor('control', 'mind')) /
         2,
     );
   });
@@ -416,7 +416,7 @@ describe('AC35 — every potion declares a route', () => {
       // (throwing, breakage, splash) defers whole to the ranged build.
       // A potion that states no route is `oral`, the engine default — a row
       // states only what is its own (agent-rows).
-      expect(['oral', 'contact', 'vapour']).toContain(doc.data?.route ?? 'oral');
+      expect(['oral', 'contact', 'vapor']).toContain(doc.data?.route ?? 'oral');
     }
   });
 });

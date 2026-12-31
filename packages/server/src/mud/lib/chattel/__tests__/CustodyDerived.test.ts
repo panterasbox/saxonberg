@@ -161,7 +161,7 @@ describe("custody derived by the movement primitive", () => {
     const alice = makeStuffAtPath(() => new Person(), ALICE);
     const yard = room("/test/Yard");
     const g = good();
-    // ⚠ Test seam: `recordMadeBy` is the mould's alone (its gate), so the
+    // ⚠ Test seam: `recordMadeBy` is the mold's alone (its gate), so the
     // fields it writes are set directly — the state a cast of nobody's
     // pool arrives in.
     const raw = g as unknown as { _madeByProcess: boolean; _madeFromOwner: null };

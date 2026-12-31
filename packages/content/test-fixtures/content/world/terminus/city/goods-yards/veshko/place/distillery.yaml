@@ -23,7 +23,7 @@ data:
   keywords: [distillery, floor, yard, veshko]
   register: definite
   longDescription: |
-    A hangar of a floor: column stills in a row behind a chain-link fence, forklifts, and pallets of grey-labelled Volk under sodium light. Everything is stencilled.
+    A hangar of a floor: column stills in a row behind a chain-link fence, forklifts, and pallets of gray-labeled Volk under sodium light. Everything is stenciled.
   # ⭐ No ambient of its own: this room is LIT BY SPILL from
   # the yard, through a doorway that stands open. The light walk
   # already carries daylight one hop at full strength, so the room is
@@ -48,7 +48,7 @@ data:
     # ⭐ The works board, ON the floor — and it is for PEOPLE.
     #
     # ⚠ It shipped with a different reason: the hand was going to post
-    # what wanted moving instead of travelling. The hand WALKS instead
+    # what wanted moving instead of traveling. The hand WALKS instead
     # (D11's literal reading, once the floor had a door), so nothing on
     # this board is posted by an NPC. It is where the outfit's own
     # proprietor posts carriage, and it is what a hauler standing here

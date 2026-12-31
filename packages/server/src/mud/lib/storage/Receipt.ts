@@ -1,5 +1,5 @@
 /**
- * StoreReceipt — ⭐ **a bailee's acknowledgement that it holds goods for a
+ * StoreReceipt — ⭐ **a bailee's acknowledgment that it holds goods for a
  * depositor, on printed terms** (storage-and-ice D6). Written as the
  * EXISTING `warehouse-receipt` document kind under the bailee business's
  * own branch (`<business>/warehouse-receipts/<id>`), so the closed

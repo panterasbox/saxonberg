@@ -362,7 +362,7 @@ function main(): void {
   /*
    * The other direction, reported and NOT gated: a phrase for a mixin
    * nothing requires is dead copy. Harmless, and deleting it is a
-   * judgement call — a phrase may be sitting there for a constraint
+   * judgment call — a phrase may be sitting there for a constraint
    * about to be written — so this informs rather than refuses.
    */
   const usedMixins = new Set(constrained.flatMap((f) => f.named));

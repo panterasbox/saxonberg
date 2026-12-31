@@ -71,7 +71,7 @@ describe('branched (roads, a court, an authored lane)', () => {
     expect(plan.nodeOfSlot('lot-17')).toBeNull(); // past the plat
   });
 
-  it('orders slots road-by-segment and honours the cap', () => {
+  it('orders slots road-by-segment and honors the cap', () => {
     expect(plan.nextFreeSlot(new Set(), 40)).toBe('lot-1');
     expect(plan.nextFreeSlot(new Set(['lot-1']), 40)).toBe('lot-2');
     expect(plan.nextFreeSlot(new Set(['lot-1']), 1)).toBeNull();

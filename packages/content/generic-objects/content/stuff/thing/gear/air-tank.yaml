@@ -8,7 +8,7 @@ data:
   shortDescription: air tank
   keywords: [tank, air]
   longDescription: >
-    A scuffed aluminium diving cylinder on a webbing harness, fitted with
+    A scuffed aluminum diving cylinder on a webbing harness, fitted with
     a regulator. A gauge on the manifold reads the air remaining.
   mass: 8
   interiorBulk: true

@@ -1,27 +1,27 @@
-# ⭐ Couch a sheet (paper W2) — turn the mould over onto the post and press
+# ⭐ Couch a sheet (paper W2) — turn the mold over onto the post and press
 # it down, so the wet sheet lets go of the wire and lies on the felt. The
-# mould affords it; the post is the press's bed unless you name another.
+# mold affords it; the post is the press's bed unless you name another.
 verbs: [couch]
 category: papermaking
 controller: ../../idea/cmd/papermaking/CouchController
-description: "Couch the wet sheet off a paper mould onto the post"
+description: "Couch the wet sheet off a paper mold onto the post"
 help: |
-  At the vat: `dip mould in vat` lifts a wet sheet on the mould's wire;
-  `couch mould` turns it over onto the post — the felt on the press bed —
+  At the vat: `dip mold in vat` lifts a wet sheet on the mold's wire;
+  `couch mold` turns it over onto the post — the felt on the press bed —
   and the sheet lets go. Dip, couch, dip, couch: the post builds up sheet on
   sheet. Then `turn press` squeezes the water out of the whole post, and
   the sheets go up to dry. A sheet that dries without pressing cockles.
 
-  `couch mould on <board>` couches onto something else you name.
+  `couch mold on <board>` couches onto something else you name.
 examples:
-  - cmd: couch mould
-  - cmd: couch mould on press
+  - cmd: couch mold
+  - cmd: couch mold on press
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
   - /lib/command/validators/requiresEmbodied
 args:
-  - name: mould
+  - name: mold
     type: object
     required: true
     scope: ["~inventory", "~reachable"]

@@ -10,7 +10,7 @@
  *     nitrogen goes. There is no `use` enum to assert against, and its
  *     absence is the point.
  *  2. ⭐ **Residual and recovery** (D9): below its residual a sward has
- *     spent its root reserves and the regrowth RATE is penalised until it
+ *     spent its root reserves and the regrowth RATE is penalized until it
  *     rebuilds — not a second stock, and never a dead field.
  *  3. **Understocking is a mistake too.** Grass that gets ahead of the
  *     herd stops paying: growth falls away as the sward closes over, so

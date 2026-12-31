@@ -17,7 +17,7 @@
  * around a room with your own eyes). The two are not variations on each
  * other and must never be merged.
  *
- * Scope-specific behaviour lives in `RecordApi`, not here: `frames` is
+ * Scope-specific behavior lives in `RecordApi`, not here: `frames` is
  * the caller's own store and is owner-derived, while `wiki` and
  * `forums` are shared corpora carrying their own visibility rules.
  */

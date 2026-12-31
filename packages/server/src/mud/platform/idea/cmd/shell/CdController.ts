@@ -141,7 +141,7 @@ export default class CdController extends CommandController<CdModel> {
       }
     }
 
-    // Honour mirror mode: when `workspace.tree === 'mirror'` and the
+    // Honor mirror mode: when `workspace.tree === 'mirror'` and the
     // call didn't pin a specific tree via `-c` / `-s`, the cwd write
     // fans out to both trees. Single-tree flags use raw setCwd to
     // override.

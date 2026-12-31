@@ -12,7 +12,7 @@ data:
   # Lit — the canopy opened for the coppice.
   ambientIntensity: 3500
   longDescription: |
-    West of the ride the wood has been worked: a cant of hazel stools in rough rows, cut to the knuckle and standing at the same height because of it, with a few oaks and ashes left standing over them for timber the way a coppice with standards is meant to be. The tops and brash of the last cut are heaped at the edge, going grey.
+    West of the ride the wood has been worked: a cant of hazel stools in rough rows, cut to the knuckle and standing at the same height because of it, with a few oaks and ashes left standing over them for timber the way a coppice with standards is meant to be. The tops and brash of the last cut are heaped at the edge, going gray.
 
     This is where the yard's cordwood comes from, and has for longer than the yard.
   coords: { x: -1, y: 1, z: 0 }
@@ -41,4 +41,4 @@ data:
     brash:
       keywords: [brash, tops, heap, edge]
       description: |
-        The tops off the last cut, heaped at the edge of the cant and going grey. Nobody wants them and nobody has burned them.
+        The tops off the last cut, heaped at the edge of the cant and going gray. Nobody wants them and nobody has burned them.

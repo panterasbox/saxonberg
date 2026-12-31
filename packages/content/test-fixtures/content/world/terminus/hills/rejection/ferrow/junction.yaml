@@ -1,5 +1,5 @@
 # ⭐ A JUNCTION — where ways meet, and where the ground has the most to
-# hold up. The span cost in `stabilityAt` is per open neighbour, so a
+# hold up. The span cost in `stabilityAt` is per open neighbor, so a
 # four-way junction in slate genuinely wants timber and the same junction
 # in granite does not. The prose says which without saying the number.
 class: /trade/mining/place/MineRoom
@@ -18,7 +18,7 @@ data:
     - "The seam comes through the junction and goes out the far side."
     - "There is ore in three directions here, and one of them is somebody else's ground."
   airPhrases:
-    - "Two draughts meet here and neither wins."
+    - "Two drafts meet here and neither wins."
     - "The air is better at the crossing than in any of the ways off it."
     - "Nothing moves. Four ways in and no air out of any of them."
   groundPhrases:

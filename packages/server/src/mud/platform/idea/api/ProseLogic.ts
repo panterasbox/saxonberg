@@ -30,7 +30,7 @@ const ProseApiCallers = SecurityPolicies.FromModule('/api/prose#ProseApi');
  * opaque compiled handle, and the Mml-typed render surface — and reaches
  * back through `ProseApi` for compile / render / registerFilter.
  *
- * **Reload caveat.** The memoised engine is module state in a
+ * **Reload caveat.** The memoized engine is module state in a
  * hot-reloadable module, so `dest /platform/idea/api/prose` builds a fresh engine
  * and any filter installed through `ProseApi.registerFilter` is gone
  * (before the engine moved here it lived in the non-reloadable

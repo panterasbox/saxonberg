@@ -64,7 +64,7 @@ food-safety names is real and documented:
 1. `# Hearth & larder design pack — the kitchen as a real place` (title)
 2. status block
 3. See also
-4. `## Part 0 — What the fridge actually was, and why it generalises`
+4. `## Part 0 — What the fridge actually was, and why it generalizes`
 5. `## Part 1 — ⭐ The hearth: a room that answers to what is burning in it`
 6. `### It is the fridge with the sign flipped`
 7. `## Part 2 — The larder: what this pack adds, and what it must NOT re-design`
@@ -93,12 +93,12 @@ Written row by row as each section was resolved.
 |---|---|---|---|
 | 10a | `## Part 4 — Designed to the format` → table row `✳ Preservation recipes — dry · salt · smoke · pickle; each extends a Freshness clock — rides crafting + spoilage` (l.193) | DUPLICATE (three of the four shipped; the fourth is the canonical's) | dry/salt/smoke: `trade-cooking/…/cmd/crafting/{cure,dry}.yaml` + `CuredMixin` → `spoilage.md § The water state` (already cut from this file's Part 2 at compaction); pickle: `preservation-slate.md § ⭐ Terms, not methods` (the `f_pH` lever, *"pickling as a MaturationProfile row + one read"*). Row replaced by a pointer row |
 | 10b | `## Part 4` → table row `✳ restQuality gains room temperature — a second input beside bedding — update` (l.194) | MOVED, verbatim | `room-condition-design-pack.md § Part 3 — Designed to the format` → `### Absorbed from hearth-and-larder-design-pack — restQuality gains room temperature` (the row, under the same table header, plus a pointer to hearth Part 1 for the mechanism). The `restQuality` aggregation is room-condition's item (its Part 3 row *"✳ restQuality aggregation"* + open Q1 *"the restQuality curve"*); room temperature was an input it lacked. Row replaced by a pointer row. ⚠ The Part 1 sentence *"— and `restQuality` gains a second input beside bedding cleanliness"* (l.99–100) stays: it is one clause of the *What reads it* paragraph and paragraphs are not split; it now reads as the mechanism the moved row points back to |
-| 4 | `## Part 0 — What the fridge actually was, and why it generalises` | KEPT (framing) | The pack's own spine — the four *template* bullets and *"why one build and not three"* say what THIS pack is for. The bullets summarise `fridge-design-pack.md § Part 3` / `§ Part 7` (passive tier first · atmospheric container · icehouse keeper · a clock given a counter) as a citation, not as a second copy of the design; the fridge pack remains the only place cold storage is designed. Mutual citation — untouched |
+| 4 | `## Part 0 — What the fridge actually was, and why it generalizes` | KEPT (framing) | The pack's own spine — the four *template* bullets and *"why one build and not three"* say what THIS pack is for. The bullets summarize `fridge-design-pack.md § Part 3` / `§ Part 7` (passive tier first · atmospheric container · icehouse keeper · a clock given a counter) as a citation, not as a second copy of the design; the fridge pack remains the only place cold storage is designed. Mutual citation — untouched |
 | 5 | `## Part 1 — ⭐ The hearth: a room that answers to what is burning in it` | KEPT | The pack's own subject (thermal.md's named Wave-2 indoor room-ambient follow-on); no other file in the cluster designs it. ⚠ Overlap for the coordinator, not merged: `fridge-design-pack.md § Part 3B` (*"ClimateControl is the whole kitchen … hot twin → oven/range/heater"*) reaches the same READ (a room's ambient answers to a heat source in it) by a different mechanism (a new `ClimateControl` setpoint mixin) than Part 1 (fire's shipped combustion driver + thermal mass/`barrier`). Two mechanisms for one read; requirements should pick one |
 | 6 | `### It is the fridge with the sign flipped` | KEPT | Part 1's substrate table + the frozen-pipes refusal; its `restQuality` clause is the mechanism behind row 10b (see there) |
 | 7 | `## Part 2 — The larder: what this pack adds, and what it must NOT re-design` | KEPT | The pack's own: the room and the *machine devalues the craft* economic story + the victualler. The shipped-mechanism note at its head was already the compaction pass's pointer to `spoilage.md` |
 | 8 | `## Part 3 — ⭐⭐⭐ The compost heap: closing a loop that is already open at one end` | KEPT | The pack's own; no `CompostingMixin` / `turn` anywhere; `feed` + `COMPOST_TAG` still the consumer without a producer |
-| 9 | `### The loop, and every link exists but one` | KEPT | as 8. Its input row *"[room-condition] debris"* is a citation of the room-condition pack (which routes debris to a bin / public litter, not a heap) — a detail for the room-condition build to honour, left where it is |
+| 9 | `### The loop, and every link exists but one` | KEPT | as 8. Its input row *"[room-condition] debris"* is a citation of the room-condition pack (which routes debris to a bin / public litter, not a heap) — a detail for the room-condition build to honor, left where it is |
 | 10 | `## Part 4 — Designed to the format` (minus rows 10a, 10b) | KEPT | the pack's own work table + items 4–7. ⚠ Stale but out of this pass's scope: item 7's *"Preservation is the largest of the three and wants the crafting-recipe branch fire.md already defers"* and item 6's *"Spoilage is the hard prerequisite"* describe a state that shipped (compaction left them; a later sweep may cut) |
 | 11 | `## Part 5 — ⚠ Dangers` | KEPT | 1–3 are the pack's own; danger 4 (*preservation as busywork* — cheap/slow/changes the food vs expensive/fast/preserves as is) is the craft/machine trade of Part 2, not a preservation-mechanism duplicate |
 | 12 | `## Part 6 — Pedagogy` | KEPT | the pack's own; the *food microbiology* bullet is a one-line pedagogy claim, not a restatement of preservation's terms doctrine |
@@ -146,10 +146,10 @@ duplicated open design in either direction, so nothing moved in or out.
 
 ## Canonical — `preservation-slate.md` — 194 → 211 lines · Status PARTIAL → PARTIAL
 
-Insertions (verbatim from food-safety, under a labelled heading):
+Insertions (verbatim from food-safety, under a labeled heading):
 
 - `§ ⭐ Terms, not methods` → `#### Absorbed from food-safety-slate — the f_pH attach point` (after the two-consequences list, before *Completeness, concretely*) — 13 lines: a 7-line italic provenance note (naming `spoilage.md § ⚠⚠ Fermentation is the one collision to watch` and the `FermentProfile` → `MaturationProfile` rename) + the 3-line bullet verbatim
-- See-also → one labelled `food-safety` line (the slate did not link its own child) — 2 lines
+- See-also → one labeled `food-safety` line (the slate did not link its own child) — 2 lines
 
 No existing sentence edited or removed.
 
@@ -159,7 +159,7 @@ No existing sentence edited or removed.
 
 ## Canonical — `room-condition-design-pack.md` — 314 → 342 lines · Status UNBUILT → UNBUILT
 
-Insertions (verbatim from the secondaries, each under a labelled heading):
+Insertions (verbatim from the secondaries, each under a labeled heading):
 
 - `§ Part 1` → `### Absorbed from food-safety-slate — Hands` (after the pests paragraph, before `### Every deposit and every clear carries an ACTOR`) — 13 lines: a 6-line provenance note + the 4-line bullet verbatim
 - `§ Part 3` → `### Absorbed from hearth-and-larder-design-pack — restQuality gains room temperature` (directly after the *New / updated mixins* table) — 11 lines: a 5-line provenance note + the table row verbatim under its own header
@@ -183,7 +183,7 @@ No existing sentence edited or removed.
 ## Links re-pointed
 
 None needed — no file was deleted. The See-also additions above are new
-labelled lines, not re-points.
+labeled lines, not re-points.
 
 ## Uncertain / for the coordinator
 

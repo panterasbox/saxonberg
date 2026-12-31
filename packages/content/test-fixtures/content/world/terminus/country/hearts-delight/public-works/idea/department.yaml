@@ -5,7 +5,7 @@
 #
 # A Business with one seat — the Warden of the Ways, `purchases: true` (dealt
 # the house card at hire, so `restocks` buys casks AS the department). Its
-# `parLines` name lamp oil in litres from the cash-and-carry distributor; the
+# `parLines` name lamp oil in liters from the cash-and-carry distributor; the
 # warden posts the shortfall on the works board, and the carter or a player
 # fills it. Private supply, public service, the board the appeal.
 class: /platform/idea/Business

@@ -7,7 +7,7 @@
 > — `Condition.contagion` is still `null` with no consumer · the
 > between-room push tick + the per-room contaminant map · care-is-immunity
 > across every host (the husbandry coupling, and the room-condition /
-> hygiene half, both unbuilt) · quarantine (promote `openNeighboursOf`) ·
+> hygiene half, both unbuilt) · quarantine (promote `openNeighborsOf`) ·
 > the outbreak investigation · the four un-misery rules · the per-object
 > work table (absorbed Part 1) · the epidemiology pedagogy + wrong-about
 > hooks (absorbed Part 5) · the thin medic vertical / `resolution.by`
@@ -302,7 +302,7 @@ answer.
 
 ### A free quarantine mechanic
 
-`openNeighboursOf` (the ventilation/adjacency primitive) already skips an exit
+`openNeighborsOf` (the ventilation/adjacency primitive) already skips an exit
 whose door is sealed and shut. Its own comment: **"a closed or locked door is a
 firebreak."** Identical semantics for contagion — **a closed door is a
 quarantine barrier**, with nothing to build.
@@ -324,7 +324,7 @@ source you can find.** Patient zero is discoverable — which makes an epidemic 
 *(Superseded by the code: the growth term shipped; `treat` now sees
 afflictions (`TreatController.ts`); harm.md itself records the
 `ConditionApi` correction this audit filed. Still true today:
-`ContagionSpec` has zero consumers, `openNeighboursOf` is module-private
+`ContagionSpec` has zero consumers, `openNeighborsOf` is module-private
 in `FireLogic.ts`, and nothing carries host range.)*
 
 ---
@@ -370,7 +370,7 @@ carrying a `PathogenBehavior` (a growing `toxinBehavior`) + a `ContagionSpec`.
 |---|---|---|
 | ✳ **Growth term on `ToxinBehavior`** | add `growth`/`K` fields → `dLoad/dt = growth·load·(1−load/K)·f(resist) − clearance`; toxin becomes a strict subset | **extend (shared with spoilage)** |
 | ⭐ **`ContagionSpec` filled in** | routes, infectivity, infectiousWindow, hostRange, reservoir (Part 3) | **new data + one consumer** |
-| ⭐ **Between-host spread driver** | a **push-tick over rooms** copying `FireLogic`'s one-hop attenuated neighbour walk (reconcile-on-read can't carry spread) | **new (promote `openNeighboursOf`)** |
+| ⭐ **Between-host spread driver** | a **push-tick over rooms** copying `FireLogic`'s one-hop attenuated neighbor walk (reconcile-on-read can't carry spread) | **new (promote `openNeighborsOf`)** |
 | ✳ **`Resists.factor` ← host condition** | the care-derived condition score becomes the live susceptibility term (Part 4) | **wire (shape ships)** |
 | ✳ **Per-room contaminant map** | `_atmosphere` is a single tag today; airborne disease needs a parallel `_contaminants: Record<string,number>` (the `airReserveOf` precedent) | **new (room-scoped state)** |
 
@@ -380,7 +380,7 @@ carrying a `PathogenBehavior` (a growing `toxinBehavior`) + a `ContagionSpec`.
 
 **4. Verbs & affordances.** `assess` (read `observableSigns` — noticing is the
 skill, gated by the `medicine` Discipline); quarantine is **free** (a closed
-door is already a firebreak → a contagion barrier, `openNeighboursOf`); the
+door is already a firebreak → a contagion barrier, `openNeighborsOf`); the
 medic's `treat`/cure is the thin vertical (Part 7). No new core verb.
 
 **5. Persisted fields.** The load scalar + clock stamp on the `AfflictionRecord`
@@ -432,7 +432,7 @@ and the clinical layer is the [health-vertical](../trades/health-vertical-slate.
   vomit/antidote loop; the `heartRate`/death seams. Gated on **Condition-live**.
 - **Biome / respiration** — the airborne env→body loop (shipped for smoke),
   needing the per-room contaminant map.
-- **Fire** — the propagation *shape* to copy (and `openNeighboursOf` to promote).
+- **Fire** — the propagation *shape* to copy (and `openNeighborsOf` to promote).
 - **Belief / chronicle** — an outbreak's investigation records; a survivor's
   immunity as identity memory.
 
@@ -445,7 +445,7 @@ and the clinical layer is the [health-vertical](../trades/health-vertical-slate.
    `progression.law: logistic`, not on `ToxinBehavior` →
    [spoilage.md](../../subsystems/spoilage.md) § In the body.
 2. **Spread → a push-tick over rooms** (Fire's one-hop attenuated walk); promote
-   `openNeighboursOf` rather than copying it a third time.
+   `openNeighborsOf` rather than copying it a third time.
 3. **Airborne → a per-room contaminant map** (`_contaminants`), the `airReserveOf`
    precedent — because `_atmosphere` is a single tag.
 4. **Host range → the `Clade` tree**; default containment, authored crossing.

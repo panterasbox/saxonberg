@@ -7,9 +7,9 @@
  * `stop` row, and the next boot reads it — `crash: false`. A boot whose
  * newest row is not a `stop` would read `crash: true`.
  *
- * W5 — dependent reload: a real mixin (`lib/mould/Mould`, a set of six
+ * W5 — dependent reload: a real mixin (`lib/mold/Mold`, a set of six
  * files) is edited on disk and reloaded with every file that imports it
- * (`testharness reload-set`); a mould handed after the reload answers with
+ * (`testharness reload-set`); a mold handed after the reload answers with
  * the new code, and one handed before it keeps the old. The file is put
  * back afterwards; the running world keeps the edited copy until it stops.
  *
@@ -156,9 +156,9 @@ suite('live ops — W1: the version and the ledger', () => {
   }, 2_400_000);
 });
 
-/** The mixin W0 named: six files reach it (itself, the kernel `Mould`, a hoop, a pot, a cone, a pan). */
-const MOULD = fileURLToPath(new URL('../../server/src/mud/lib/mould/Mould.ts', import.meta.url));
-const PLASTER_MOULD = '/trade/ceramics/thing/mould/plaster-mould';
+/** The mixin W0 named: six files reach it (itself, the kernel `Mold`, a hoop, a pot, a cone, a pan). */
+const MOLD = fileURLToPath(new URL('../../server/src/mud/lib/mold/Mold.ts', import.meta.url));
+const PLASTER_MOLD = '/trade/ceramics/thing/mold/plaster-mold';
 
 suite('live ops — W5: dependent reload', () => {
   it('a mixin reloads with every file that imports it: new objects get the new code, standing ones keep the old', async () => {
@@ -169,9 +169,9 @@ suite('live ops — W5: dependent reload', () => {
       expect(r.status, `eval on #${id}: ${said}`).toBe('ok');
       return Number(/-?\d+(\.\d+)?$/.exec(said.split('\n').at(-1) ?? '')?.[0]);
     };
-    const original = readFileSync(MOULD, 'utf8');
+    const original = readFileSync(MOLD, 'utf8');
     try {
-      const standing = await hand(w, PLASTER_MOULD);
+      const standing = await hand(w, PLASTER_MOLD);
       const before = await pour(standing);
       expect(Number.isFinite(before)).toBe(true);
 
@@ -180,18 +180,18 @@ suite('live ops — W5: dependent reload', () => {
         'public getPourDurationS(): number {\n      return this.pourDurationS + 1000;',
       );
       expect(edited, 'the edit found its line').not.toBe(original);
-      writeFileSync(MOULD, edited);
+      writeFileSync(MOLD, edited);
 
-      const r = await w.cmd(`testharness reload-set packages/server/src/mud/lib/mould/Mould.ts`);
+      const r = await w.cmd(`testharness reload-set packages/server/src/mud/lib/mold/Mold.ts`);
       const said = (await r.said()).trim();
       expect(r.status, said).toBe('ok');
-      expect(said).toMatch(/^Reloaded 6 file\(s\) as generation \d+ in \d+ ms: Mould\.ts, /);
+      expect(said).toMatch(/^Reloaded 6 file\(s\) as generation \d+ in \d+ ms: Mold\.ts, /);
 
-      const fresh = await hand(w, PLASTER_MOULD);
-      expect(await pour(fresh), 'a mould made after the reload runs the new mixin').toBe(before + 1000);
-      expect(await pour(standing), 'a mould standing before the reload keeps the old').toBe(before);
+      const fresh = await hand(w, PLASTER_MOLD);
+      expect(await pour(fresh), 'a mold made after the reload runs the new mixin').toBe(before + 1000);
+      expect(await pour(standing), 'a mold standing before the reload keeps the old').toBe(before);
     } finally {
-      writeFileSync(MOULD, original);
+      writeFileSync(MOLD, original);
       w.close();
     }
   }, 300_000);

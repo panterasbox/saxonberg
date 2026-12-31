@@ -1,5 +1,5 @@
 # The foundry's yard door (ceramics W7) — a heavy plank door on strap
-# hinges between the moulding floor and the casting yard, keyed to the
+# hinges between the molding floor and the casting yard, keyed to the
 # founder's key. ⭐ Its keyway is a SHAPE: a key's wards pressed into wax and
 # cast in brass turn it as surely as the key does (M9).
 extends: /platform/thing/boundaries/door

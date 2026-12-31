@@ -98,7 +98,7 @@ Eleven decisions, all taken in conversation. Detail follows.
 | **D3** | There is **no tech ladder — there is a cost surface**. Anachronism is deliberate and stratified by economic position. |
 | **D4** | **Rail and the TPA are incumbents you buy passage on.** The player-operable rungs are back / cart / wagon / barge, permanently. |
 | **D5** | Locations and containers are the **quantum layer**; modes are **lane graphs** over the same nodes; a vehicle is a `Mobile ExitableVessel` — a room that moves. |
-| | ⚠ **D5 SCOPE, 2026-10-09** — D5 was written for **D4's list (back / cart / wagon / barge)** and is right there: **one space**. It is **not** a ship ruling, and was generalised past its evidence once. A **many-spaced** craft is a `Ship` (a Structure) whose rooms are her `ShipWarren` ([ship.md](../subsystems/ship.md)) → [navigable-water-slate](../world/navigable-water-slate.md) § 7a. The test is *does it have more than one space?* |
+| | ⚠ **D5 SCOPE, 2026-10-09** — D5 was written for **D4's list (back / cart / wagon / barge)** and is right there: **one space**. It is **not** a ship ruling, and was generalized past its evidence once. A **many-spaced** craft is a `Ship` (a Structure) whose rooms are her `ShipWarren` ([ship.md](../subsystems/ship.md)) → [navigable-water-slate](../world/navigable-water-slate.md) § 7a. The test is *does it have more than one space?* |
 | **D6** | **Consign ships first.** Drive, ride and teleport are the same machinery seen from other ends. |
 | **D7** | **Duration is priced in vulnerability, not convenience.** |
 | **D8** | The border is **derived**; the checkpoint is **placed**. Customs powers are **enacted, never defaulted**. Inspection belongs to the enforcement build. |
@@ -227,7 +227,7 @@ the smallholder cannot get.
 
 | | contributes |
 |---|---|
-| **Banished / Farthest Frontier** | ⭐ **the labourer walks, and that walk is the cost.** The whole optimization is *put the barn nearer the field.* |
+| **Banished / Farthest Frontier** | ⭐ **the laborer walks, and that walk is the cost.** The whole optimization is *put the barn nearer the field.* |
 | **Manor Lords** | ⭐ **the ox is scarce capital with a queue on it.** Not everyone has a cart. |
 | **Foundation** | roads emerge from paths — let use cut the network |
 | **Transport Fever** | ⭐ **you configure lines; you never drive.** The verb is scheduling. |
@@ -278,9 +278,9 @@ been: not a wall, a funnel. You build the bridge, then you stand on it.
 > standing.**
 
 The cost of evasion is the detour, the terrain, and what you can carry on
-your back instead of in a wagon — all already modelled. And it makes the
+your back instead of in a wagon — all already modeled. And it makes the
 checkpoint's *siting* meaningful: a post on the only bridge is powerful,
-a post on an open moor is theatre.
+a post on an open moor is theater.
 
 ## The four powers, and they are separable
 
@@ -672,7 +672,7 @@ layer 1: **the record is a claim about the world, not the world.**
 ⚠ **Which is exactly why it cannot ship in the logistics build.** A
 record-versus-reality mechanic needs something to *cause* divergence, and
 in that build's scope spoilage is a non-goal, theft-at-scale is not
-modelled, and counting is not fallible. **A stocktake that always
+modeled, and counting is not fallible. **A stocktake that always
 balances is inert content.** The divergence and the gap ship together or
 not at all.
 
@@ -685,7 +685,7 @@ ship and none of them covers this:
 
 | mechanism | meters |
 |---|---|
-| `Bulkable.interiorCapacity` | continuous matter, nullable litres — ⭐ already correct for grain, ore and liquid |
+| `Bulkable.interiorCapacity` | continuous matter, nullable liters — ⭐ already correct for grain, ore and liquid |
 | `SlotSpec.capacity` | fitted items per slot, a count |
 | encumbrance | what a **body** can bear |
 
@@ -839,7 +839,7 @@ Everything else (Hinkley Hills, newbie-wilds, Terminus departure terminals A–C
 
 **⭐ The light on a terminal's name says what kind it is (DECIDED — the owner, 2026-11-16).** Today
 the name's color carries two axes at once: direction (blue arrival, red departure, purple both)
-and status (amber, grey) ([fasttravel.md](../../subsystems/fasttravel.md)). Adding cargo would make
+and status (amber, gray) ([fasttravel.md](../../subsystems/fasttravel.md)). Adding cargo would make
 three. So:
 
 | the light | means |

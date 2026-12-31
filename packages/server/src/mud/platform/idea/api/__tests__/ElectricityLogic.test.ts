@@ -63,7 +63,7 @@ function makeRoom(): Place {
 }
 
 /** Attach a Floor with a conductive (or dry) surface pool to the room. */
-function floodFloor(room: Place, pool: Material | null, litres: number): Floor {
+function floodFloor(room: Place, pool: Material | null, liters: number): Floor {
   const floor = makeStuff(() => {
     const f = new Floor();
     f.surfaceBulk = true;
@@ -72,7 +72,7 @@ function floodFloor(room: Place, pool: Material | null, litres: number): Floor {
   (room as unknown as { addFixture(f: unknown): boolean }).addFixture(floor);
   if (pool) {
     floor.setBulkMaterial('surface', pool);
-    floor.setBulkAmount('surface', Quantity.of(litres, 'L'));
+    floor.setBulkAmount('surface', Quantity.of(liters, 'L'));
   }
   return floor;
 }

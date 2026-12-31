@@ -142,7 +142,7 @@ async function take(s: Session, what: string): Promise<void> {
   expect(said, `get ${what}: ${said}`).toMatch(/You (get|take|pick up)/i);
 }
 
-async function practise(s: Session, discipline: string, n: number): Promise<void> {
+async function practice(s: Session, discipline: string, n: number): Promise<void> {
   for (let i = 0; i < n; i++) await s.cmd(`practice ${discipline} hard success`);
 }
 
@@ -203,7 +203,7 @@ suite('decomposition — the world’s own decayed goods', () => {
     const novice = await say(m, 'analyze soundness "old pick" with knife');
     expect(novice).toMatch(/The haft is soft\./);
     expect(novice).not.toMatch(/punky/);
-    await practise(m, 'appraisal', 10);
+    await practice(m, 'appraisal', 10);
     const competent = await say(m, 'analyze soundness "old pick" with knife');
     expect(competent).toMatch(/punky: sound outside, rotten within/);
     // Two hands: the knife goes down, the lamp will take its hand.

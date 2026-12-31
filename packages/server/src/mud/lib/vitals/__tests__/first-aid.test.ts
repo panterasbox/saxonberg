@@ -55,7 +55,7 @@ class Flask extends BulkableMixin(Good) {
 }
 const WATER = '/stuff/idea/material/_test/first-aid-water';
 
-/** A flask holding half a litre of water. */
+/** A flask holding half a liter of water. */
 function flask(): Flask {
   const water =
     StuffApi.findByTemplatePath<Material>(WATER) ??

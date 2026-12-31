@@ -923,7 +923,7 @@ invisible.
 The cockpit's mode axis (`chat · play · watch · build · govern`) is a
 declared intent, not a measurement: a player can sit in `play` while
 away from the keyboard, or work in `build` while glancing at the
-terminal rail constantly. So the division of labour is fixed:
+terminal rail constantly. So the division of labor is fixed:
 
 | Question | Answered by |
 |---|---|

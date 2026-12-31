@@ -456,7 +456,7 @@ describe('⚠⚠ the spoiler gate DELETES, it does not flag', () => {
  * equip views behind nothing at all).
  *
  * ⭐ These are facts about the FILES, deliberately — the same shape as
- * `trade-cooking`'s `kitchen-affordances` test. Behaviour can be made to
+ * `trade-cooking`'s `kitchen-affordances` test. Behavior can be made to
  * work with a helper; the claim here is that the wiring exists.
  */
 describe('⚠⚠ every equip view has something that affords it', () => {

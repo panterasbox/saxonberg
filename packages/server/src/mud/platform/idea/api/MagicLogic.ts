@@ -163,7 +163,7 @@ export interface PrepareOutcome {
  * Whose mass moves, and between which two places — the request shape
  * `MagicApi.relocationCost` takes.
  *
- * ⭐ A request object rather than `(traveller, to)`, deliberately.
+ * ⭐ A request object rather than `(traveler, to)`, deliberately.
  * `MagicApi` is on `check-object-verbs`' `EXEMPT_APIS`, so a
  * subject-first static would pass the gate — and leaning on an
  * exemption to add NEW surface is exactly the drift the gate exists to
@@ -173,8 +173,8 @@ export interface PrepareOutcome {
  */
 export interface RelocationSpec {
   /** Whose mass moves — self only; the caster is always one endpoint. */
-  readonly traveller: Stuff;
-  /** Where from; defaults to the traveller's current scene. */
+  readonly traveler: Stuff;
+  /** Where from; defaults to the traveler's current scene. */
   readonly from?: Stuff | null;
   /** Where to. */
   readonly to: Stuff;
@@ -567,8 +567,8 @@ function placeOf(s: Stuff): (Stuff & Container) | null {
  *
  * ⚠ Distinct from {@link placeOf}, and the distinction is a real trap:
  * a Creature composes `ContainerMixin` (it has an inventory), so
- * `placeOf(traveller)` answers *the traveller* and every Δh comes out
- * zero. A traveller's endpoint is where they ARE; a destination's is
+ * `placeOf(traveler)` answers *the traveler* and every Δh comes out
+ * zero. A traveler's endpoint is where they ARE; a destination's is
  * what it DENOTES.
  */
 function standsIn(s: Stuff): (Stuff & Container) | null {
@@ -588,11 +588,11 @@ function standsIn(s: Stuff): (Stuff & Container) | null {
  * authored `cost` prices the survey, and this prices the lift.
  *
  * - `Δh` between TOTAL heights (`ZoneApi.elevationFor`, the ground, plus
- *   the place's storey — geography D13), the ground walking out to the outermost
+ *   the place's level — geography D13), the ground walking out to the outermost
  *   container. An unzoned endpoint contributes **0** — documented as
  *   "level", not as an error: a place nobody gave an elevation is not a
  *   place that is expensive to reach.
- * - `m` is the traveller's own mass plus what they are carrying, the
+ * - `m` is the traveler's own mass plus what they are carrying, the
  *   two halves of the encumbrance gauge. You pay to lift your pack.
  * - `g` is the destination biome's real gravity, not a constant.
  * - **Downhill is free, never a refund** — the `max(0, …)`. Energy you
@@ -601,25 +601,25 @@ function standsIn(s: Stuff): (Stuff & Container) | null {
  * Returns τ (`1 τ ≡ 1 kJ`, so joules ÷ 1000).
  */
 async function relocationCostImpl(spec: RelocationSpec): Promise<number> {
-  // ⚠ The traveller's endpoint is where they STAND (a body is its own
-  // Container, so `placeOf` would answer "the traveller"); a named
+  // ⚠ The traveler's endpoint is where they STAND (a body is its own
+  // Container, so `placeOf` would answer "the traveler"); a named
   // `from` is a destination-shaped mark and denotes itself.
-  const fromScene = spec.from ? placeOf(spec.from) : standsIn(spec.traveller);
+  const fromScene = spec.from ? placeOf(spec.from) : standsIn(spec.traveler);
   const toScene = placeOf(spec.to);
   if (!fromScene || !toScene) return 0;
 
   // ⭐ Geography D13 (the owner, Q7): the climb is between TOTAL heights —
-  // the zone's ground plus the storey — so a stair costs what it climbs.
+  // the zone's ground plus the level — so a stair costs what it climbs.
   const totalOf = async (scene: Stuff): Promise<number | null> => {
     const ground = await ZoneApi.elevationFor(scene);
-    const storey = scene.isPlace() ? scene.heightAboveGroundM() : 0;
-    return ground === null && storey === 0 ? null : (ground ?? 0) + storey;
+    const level = scene.isPlace() ? scene.heightAboveGroundM() : 0;
+    return ground === null && level === 0 ? null : (ground ?? 0) + level;
   };
   const [h1, h2] = await Promise.all([totalOf(fromScene), totalOf(toScene)]);
   const deltaH = h1 === null || h2 === null ? 0 : h2 - h1;
   if (deltaH <= 0) return 0;
 
-  const t = spec.traveller;
+  const t = spec.traveler;
   let massKg = MixinApi.isTangible(t) ? t.getMass().rawValue() : 0;
   if (MixinApi.isLoadBearing(t)) massKg += t.getBorneBurden().rawValue();
   if (!Number.isFinite(massKg) || massKg <= 0) return 0;
@@ -649,7 +649,7 @@ async function relocationCostImpl(spec: RelocationSpec): Promise<number> {
  * teleport costs more for the same reason a hazy firebolt does.
  */
 async function costOf(
-  traveller: Stuff,
+  traveler: Stuff,
   spell: SpellDescriptor,
   target?: Stuff,
 ): Promise<number> {
@@ -666,7 +666,7 @@ async function costOf(
   if (spell.costModel?.kind !== 'potential') return flat;
   const to = await relocationDestination(spell, target);
   if (!to) return flat;
-  return flat + (await relocationCostImpl({ traveller, to }));
+  return flat + (await relocationCostImpl({ traveler, to }));
 }
 
 /**
@@ -805,7 +805,7 @@ async function resolveCastImpl(
   }
 
   // The effect context — for a cast, one object plays origin, actor and
-  // source, so this collapses to exactly the shipped behaviour. The tag
+  // source, so this collapses to exactly the shipped behavior. The tag
   // names the caster as BOTH specifier and firer, which is the honest
   // reading: they specified it and they fired it.
   const potency = await potencyFactor(caster, spell);
@@ -835,7 +835,7 @@ async function resolveCastImpl(
 
   if (overchanneled) {
     reports.push(
-      'The working takes more than you had — the world greys at the edges.',
+      'The working takes more than you had — the world grays at the edges.',
     );
   }
 
@@ -879,16 +879,16 @@ async function resolveCastImpl(
 /**
  * **The item trigger** — the second door onto the same executors.
  *
- * Three things it deliberately does NOT do, each of them a modelled
+ * Three things it deliberately does NOT do, each of them a modeled
  * omission rather than an oversight:
  *
  * 1. **No band gate and no cast time.** Those are the
  *    {@link CastingProfile} — the caster-assuming half — and an item
  *    ignores the profile *wholesale* (D3). The maker passed the gate at
- *    manufacture; the user is spending stored labour, not competence.
+ *    manufacture; the user is spending stored labor, not competence.
  *    This is the whole of *"a novice using a master-made wand genuinely
  *    outperforms that novice casting."*
- * 2. **No Transcript credit.** Firing a wand is not practising the art —
+ * 2. **No Transcript credit.** Firing a wand is not practicing the art —
  *    the specification is pre-formed, and nothing was learned. Competence
  *    derives from deeds only, so crediting here would write evidence the
  *    character did not earn (the derive-don't-track constraint, and
@@ -981,7 +981,7 @@ async function dischargeImpl(
   // ⚠ Through `costOf`, not `spell.cost`. Under `costModel: potential`
   // the authored number is only the FLOOR — the survey component — so a
   // flat read here would UNDERCHARGE every use of a teleport-bearing
-  // item. The traveller is `actor` (the wielder, never the shell), and
+  // item. The traveler is `actor` (the wielder, never the shell), and
   // the destination is the item's own survey.
   const committedTau =
     (await costOf(actor, spell, target)) *
@@ -1150,7 +1150,7 @@ async function suppressionAtDeepImpl(
  *
  * **The self-effect fallback is `ctx.actor`, never `ctx.origin`.** For a
  * cast the two are the same object, so this reads identically to the
- * shipped behaviour; for an item they differ, and getting it wrong
+ * shipped behavior; for an item they differ, and getting it wrong
  * silently retargets a spell at the wand. See requirements D1.
  */
 async function executeEffect(
@@ -1366,7 +1366,7 @@ async function executeOne(
  * Move the ACTOR to the working's destination — the item's authored
  * survey (`to`) when it has one, else the mark you named.
  *
- * The traveller is `ctx.actor` and nothing else can make it otherwise.
+ * The traveler is `ctx.actor` and nothing else can make it otherwise.
  * Arrival is the shipped `Mobile.teleport` — the polished path, with its
  * announcements and auto-look — because relocation is a new TRIGGER for
  * movement, never a new mechanism for it.
@@ -1376,8 +1376,8 @@ async function execRelocate(
   landsOn: Stuff | null | undefined,
   effect: RelocateEffect,
 ): Promise<string> {
-  const traveller = ctx.actor;
-  if (!MixinApi.isMobile(traveller) || !MixinApi.isContainable(traveller)) {
+  const traveler = ctx.actor;
+  if (!MixinApi.isMobile(traveler) || !MixinApi.isContainable(traveler)) {
     return 'Nothing here can be moved that way.';
   }
   const mark = await relocationDestination(
@@ -1388,11 +1388,11 @@ async function execRelocate(
   if (!dest) {
     return 'The place will not hold still enough to arrive in.';
   }
-  if (dest === standsIn(traveller)) {
+  if (dest === standsIn(traveler)) {
     return 'You are already there.';
   }
   try {
-    traveller.teleport(dest);
+    traveler.teleport(dest);
   } catch (err) {
     if (
       err instanceof Error &&
@@ -1731,7 +1731,7 @@ async function execMove(
  * (requirements D6):
  *
  * - A **cast** — source is the caster, so the caster takes it. This is a
- *   deliberate behaviour change to the shipped `shove`, which previously
+ *   deliberate behavior change to the shipped `shove`, which previously
  *   pushed off nothing at all and conserved no momentum.
  * - A **focus** — supplies specification only, so the *user* pays and
  *   the user is displaced. A focus that shoves recoils onto you.
@@ -1769,7 +1769,7 @@ async function execConjure(
     }
     return `${conjured.getPresentation()} takes shape out of nothing.`;
   }
-  // Bulk conjuration — real litres from a transient unbounded source.
+  // Bulk conjuration — real liters from a transient unbounded source.
   const materialPath = e.bulkMaterial!.startsWith('/')
     ? e.bulkMaterial!
     : `/stuff/idea/material/bulk/${e.bulkMaterial}`;
@@ -1789,8 +1789,8 @@ async function execConjure(
         ? BulkableApi.slotFor(target, undefined)
         : BulkableApi.floorSurfaceNear(ctx.origin);
     if (!to) return 'There is nothing here to hold it.';
-    const litres =
-      (e.litres ?? dial(AppSettingKeys.magicConjureWaterLitres, 1)) *
+    const liters =
+      (e.liters ?? dial(AppSettingKeys.magicConjureWaterLiters, 1)) *
       ctx.potency;
     // ⭐⭐ **The acid working.** A conjured caustic AT a body burns it on
     // contact — the substance-contact corrosion seam, honest per the
@@ -1802,10 +1802,10 @@ async function execConjure(
     const burned =
       target !== undefined &&
       MixinApi.hasAcidity(material) &&
-      material.corrodeOnContact(target, { energy: Math.min(4, 1 + litres) });
+      material.corrodeOnContact(target, { energy: Math.min(4, 1 + liters) });
     const result = BulkableApi.transfer(from, to, {
       kind: 'measure',
-      litres,
+      liters,
       mode: 'lenient',
     });
     if (burned) {
@@ -2198,7 +2198,7 @@ const CARRIER_WALK_CAP = 8;
  * reach anything.
  *
  * The walk steps out through **Organisms only**. That is what keeps the
- * two shipped behaviours intact: a caster inside a vessel (an entered
+ * two shipped behaviors intact: a caster inside a vessel (an entered
  * wardrobe) still delivers *into the vessel*, because a vessel is not a
  * body; and a wand set down on the floor still delivers into the room,
  * because its container already is one. A wand at the bottom of a

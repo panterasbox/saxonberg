@@ -1,0 +1,14 @@
+# glove mold — a rubber works' mold (rubber build): ⭐ a dairy `Mold` row.
+# Load it with raw rubber and sulfur, stand it in the oven, and `fire`
+# the oven: the charge comes out in this mold's shape — rubber-gloves — and the
+# mold keeps it until you take it out. Reusable; it wears by a cast.
+# ⭐ `discipline: chemistry` is deliberately the MENDING trade of what it
+# casts: a molded good is one piece, and its mending is a chemist's.
+extends: /trade/rubber/thing/kind/mold
+data:
+  shortDescription: glove mold
+  keywords: [mold, glove-mold, "glove mold"]
+  longDescription: >-
+    A pair of bronze hand-forms in a hinged case, fingers spread, for casting gloves round.
+  castTemplate: /trade/rubber/thing/rubber-gloves
+  mass: 4

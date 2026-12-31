@@ -124,7 +124,7 @@ function forwardingTargets(body: Avatar): Iterable<Interactive> {
  * surface answers for you and nobody else.
  *
  * A module-private function rather than a method: it is a policy the
- * descriptors share, not behaviour the Avatar offers.
+ * descriptors share, not behavior the Avatar offers.
  */
 function standingSubject(stuff: Stuff, viewer: Stuff): string | undefined {
   if (viewer?.stuffId !== stuff.stuffId) return undefined;
@@ -309,7 +309,7 @@ export default abstract class Avatar extends AvatarBase {
       // than on the perception mixin that writes it.
       'platform/cmd/perception/map.yaml',
       // ⭐⭐ `route` sits beside `map` for exactly the same reason, and
-      // it is the reason rather than the neighbourhood that matters:
+      // it is the reason rather than the neighborhood that matters:
       // both read the PLAYER's own document under `/home/<self>`, and
       // `Perceiver` is composed on NPCs too. An NPC may keep a map —
       // a cartographer should — and gets no verb, because NPCs do not
@@ -374,7 +374,7 @@ export default abstract class Avatar extends AvatarBase {
       "platform/cmd/perception/measure.yaml",
       "platform/cmd/perception/readings.yaml",
       // ⭐ Taking a piece of something is an act anybody can do with
-      // their hands. What it costs is the carrying and the judgement of
+      // their hands. What it costs is the carrying and the judgment of
       // WHICH piece — never a permission and never a tool.
       "platform/cmd/inventory/sample.yaml",
       // The engine's own diagnostics, beside `affordances` and `errors`
@@ -527,7 +527,7 @@ export default abstract class Avatar extends AvatarBase {
         // The wire carries a band NAME, not a serialized value object.
         // `Band`'s one public member is `name`, so `JSON.stringify`
         // would emit `{band: {name}}` — a shape nobody designed and no
-        // test asserts as a contract. `practisingCompetence` already
+        // test asserts as a contract. `practicingCompetence` already
         // puts its band on the wire as a plain string; this matches it.
         return { band: standing.standing.band.name };
       },

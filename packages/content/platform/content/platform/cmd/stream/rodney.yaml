@@ -40,7 +40,7 @@ examples:
   - cmd: rodney pin agenda
     note: Hold the agenda panel in the lower third
   - cmd: rodney mark the kiln cracks
-    note: Mark a clippable moment in the broadcast log, labelled
+    note: Mark a clippable moment in the broadcast log, labeled
   - cmd: rodney ticker Free pizza in the lounge until 9
     note: Put your own line on the crawl
   - cmd: rodney alert sub --unlinked
@@ -124,7 +124,7 @@ subcommands:
       that moment in the stream and the recording.
   mark:
     controller: /platform/idea/cmd/stream/rodney/RodneyMarkController
-    description: "Mark a clippable moment, optionally labelled (`rodney mark the kiln cracks`)"
+    description: "Mark a clippable moment, optionally labeled (`rodney mark the kiln cracks`)"
     help: |
       Mark a moment worth a clip: a window from 60 seconds before the press
       to 15 seconds after, timed in the stream and in OBS's local recording.

@@ -38,8 +38,8 @@ Thing base is `Wet(Visible(Detailed(Perceptible(Tangible(Containable(Stuff))))))
 `smell|listen|taste|feel <thing>` (non-thermal) → header + `getMarkupLong(actor, {filter:[channel]})`.
 Because untagged prose survives the strip and most augmenters ignore `opts.filter`, **these verbs replay the whole
 `look` long, minus only the few filter-aware lines** (Freshness/WaterActivity/ThermalDose: vision|smell only;
-Kinetic: per-change `senses`; Soilable: marks→vision, odour→smell). Empty result → `You don't perceive anything notable about {name}.`
-- `SmellController`/`ListenController` override only the *location* branch (room odour / sound modality).
+Kinetic: per-change `senses`; Soilable: marks→vision, odor→smell). Empty result → `You don't perceive anything notable about {name}.`
+- `SmellController`/`ListenController` override only the *location* branch (room odor / sound modality).
 - **`FeelController` (78–123): any `Thermal` target short-circuits to ONE line**: `{Shown} feels {band}.` with band from
   surface K: cold <273, cool <290, comfortable <305, warm <320, hot <345, else scalding (Touch.ts) — the long is never read.
   Scalding also inflicts a hand burn.
@@ -71,7 +71,7 @@ and otherwise tagged `source:'subject'`. Buckets (S/api/command.ts 300–333): `
 `peers` → room-mates, `inventory` → things inside it, `self` → itself only.
 Relevant contributors found: Tangible `throw` (env+peers); Bulkable `fill pour spill drink sip` (env+peers); Assembled
 `fit repair salvage name` (env+peers); Wearable `wear remove equip unequip` (env + inventory, **not peers**); Wieldable
-`wield unwield equip unequip` (env + inventory); Labelled `label` (env+peers); Vitals `treat undress dose tend` (**self
+`wield unwield equip unequip` (env + inventory); Labeled `label` (env+peers); Vitals `treat undress dose tend` (**self
 only**); Container `inventory get drop put give` (**self only**). No other mixin on these five classes declares
 `commandContributions`. `analyze`/`measure` are Avatar self verbs (Avatar.ts 314–315); `butcher` comes from a ButcherBlock's
 peers bucket (trade-cooking ButcherBlock.ts 52) → `actor`-sourced.
@@ -85,30 +85,30 @@ peers bucket (trade-cooking ButcherBlock.ts 52) → `actor`-sourced.
 
 ---
 
-## 1. The vial — `blue-vial.yaml` (identifiable) vs `grey-draught-vial.yaml` (not) vs `potion-of-mana.yaml`
+## 1. The vial — `blue-vial.yaml` (identifiable) vs `gray-draught-vial.yaml` (not) vs `potion-of-mana.yaml`
 
 ### 1a. Chain & mixins
 | row | class | effective mixins (verified) |
 |---|---|---|
 | `content/generic-objects/content/stuff/thing/items/blue-vial.yaml` (`unreachable: awaiting:magic-items-slate`) | `/platform/thing/IdentifiableThing` = `IdentifiableMixin(Good)` (S/platform/thing/IdentifiableThing.ts) | Containable, Tangible, Perceptible†, **Detailed**\*†, **Visible**\*†, **Wet**\*, Concealable, **Chattel**\*, Identifiable |
-| `content/trade-medicine/.../thing/grey-draught-vial.yaml` | `/platform/thing/Receptacle` = `Assembled(Durable(Thermal(Bulkable(Good))))` | Thing+Good set, **Bulkable**\*†, Thermal, **Durable**\*, **Assembled**\* |
+| `content/trade-medicine/.../thing/gray-draught-vial.yaml` | `/platform/thing/Receptacle` = `Assembled(Durable(Thermal(Bulkable(Good))))` | Thing+Good set, **Bulkable**\*†, Thermal, **Durable**\*, **Assembled**\* |
 | `content/arcane-library/.../thing/magic/potion-of-mana.yaml` (also `unreachable`) | `/system/arcana/thing/Potion` extends Receptacle (content/arcana/src/thing/Potion.ts: glass, interior 0.25 L, keywords reset to `[flask, vial, potion, draught]`, primary `potion`) | same as Receptacle; **its interior material** `mana-draught` is `PotionMaterial = Potable(Identifiable(Arcane(ConsumableMaterial)))` |
 
 (\* = has `markupAugmenters`; † = declares `subscribableFields`; Containable/Tangible/Stuff also declare subscribable fields.)
 Census helper agreed with all three sets.
 
-**Only blue-vial is itself Identifiable.** grey-draught is plain. potion-of-mana is identifiable *through its contents*
+**Only blue-vial is itself Identifiable.** gray-draught is plain. potion-of-mana is identifiable *through its contents*
 (the flask isn't; the material is) — the richer case, because its material has `descriptorClass: potion`.
 
 ### 1b. Authored data
 - blue-vial: `shortDescription: blue potion`, `register: indefinite`, `keywords: [potion, blue]`,
   long *"A small stoppered vial of faintly luminous blue liquid. Whatever it is, it doesn't say."*,
   `identifiedName: a potion of healing`. **No `descriptorClass`**, no material, no mass, no illustration.
-- grey-draught: short `stoppered vial of grey-draught`, long *"A small stoppered vial of cloudy grey infusion, labelled GREY-DRAUGHT."*,
-  interior 0.25 L of `/trade/medicine/idea/material/grey-draught` (material `appearance: a cloudy grey infusion`, toxicity anaesthesia 4). No vessel material/mass.
+- gray-draught: short `stoppered vial of gray-draught`, long *"A small stoppered vial of cloudy gray infusion, labeled GRAY-DRAUGHT."*,
+  interior 0.25 L of `/trade/medicine/idea/material/gray-draught` (material `appearance: a cloudy gray infusion`, toxicity anesthesia 4). No vessel material/mass.
 - potion-of-mana: short `stoppered glass flask`, long *"A squat glass flask with a waxed stopper. Whatever is in it is thick, and clings to the glass when tilted."*,
   interior 0.25 L `mana-draught` (`descriptorClass: potion`, `identifiedName: a mana draught`, `selfIdentifying: false`).
-  Bank `content/arcana/content/descriptor-banks/potion.yaml`: colour × clarity (azure, crimson, viridian… × limpid, turbid, effervescent…),
+  Bank `content/arcana/content/descriptor-banks/potion.yaml`: color × clarity (azure, crimson, viridian… × limpid, turbid, effervescent…),
   `unidentifiedLong` + `unidentifiedDetails.surface`.
 
 ### 1c. `look`
@@ -127,7 +127,7 @@ A small stoppered vial of faintly luminous blue liquid. Whatever it is, it doesn
   class's identityPath, MagicLogic.ts ~2030): header **`a potion of healing`** (the `identifiedName` verbatim — it carries
   its own article); **long unchanged** (identical either way). Misidentified (cursed scroll, `execMisidentify`): header shows
   the believed decoy name (first other Identifiable's `identifiedName`), long stays the authored one.
-- If the item carried a player `label` — n/a: IdentifiableThing does not compose Labelled.
+- If the item carried a player `label` — n/a: IdentifiableThing does not compose Labeled.
 
 **potion-of-mana** (flask not identifiable; contents are):
 ```
@@ -141,7 +141,7 @@ It is one piece.
 ```
 - `bulkContentsAugmenter` (Bulkable.ts 1012–1058): `getContentsDescriptionFor` (835–860) → material is Identifiable →
   `material.describeFor(viewer)` → unidentified: `{a|an} {descriptor} potion` where descriptor is the generation's draw from
-  the colour×clarity bank (exact word order from `Appearance.renderFor` not verified); prior-generation record →
+  the color×clarity bank (exact word order from `Appearance.renderFor` not verified); prior-generation record →
   `… — you once knew {old descriptor} to mean a mana draught`; identified → **`It holds a mana draught.`**
   Empty slot: says nothing unless `isVesselKind` with a category (`The {kind} is empty.`) — neither vial row has one,
   so **a drained flask still reads "Whatever is in it is thick…"**.
@@ -150,12 +150,12 @@ It is one piece.
 - The potion bank's `unidentifiedLong` ("{A} {descriptor} draught, filling its vessel to about the shoulder…") is **never
   shown** for a flask: `getLongFor` only overrides on an Identifiable *host*, and the host is the flask.
 
-**grey-draught**: same shape → `…labelled GREY-DRAUGHT.` + `It holds a cloudy grey infusion.` + `It is one piece.`
+**gray-draught**: same shape → `…labeled GRAY-DRAUGHT.` + `It holds a cloudy gray infusion.` + `It is one piece.`
 
 ### 1d. Other senses
 - blue-vial (not Thermal): `smell/listen/taste/feel blue` all print header + the full authored long (nothing is sense-tagged).
   `listen potion` → "A small stoppered vial of faintly luminous blue liquid…" — noise.
-- Receptacle vials are Thermal → `feel vial` → `A stoppered vial of grey-draught feels comfortable.` (room temp) — the only
+- Receptacle vials are Thermal → `feel vial` → `A stoppered vial of gray-draught feels comfortable.` (room temp) — the only
   sense that isn't a replay. `smell/listen/taste` → full long incl. `It holds …` and `It is one piece.`
 - `sense` = look long without `──` lines.
 
@@ -214,7 +214,7 @@ cut square across the top. It is the sort of bread people who can afford it buy.
 <thing>a white loaf</thing>
 
 A high pale loaf, the crust thin and even, cut square across the top. It is the sort of bread people who can afford it buy.
-Nutrition: carb 6360000mg, protein 748600mg, fibre 86000mg
+Nutrition: carb 6360000mg, protein 748600mg, fiber 86000mg
 
 The crumb is fine and very white.
 ```
@@ -230,7 +230,7 @@ Per augmenter:
 - WaterActivity (WaterActivity.ts 161–175, 426–464): default moisture 1/solute 0 → silent. Dries only when air reaches it
   (on a shelf/rack/ground, not in a pack): `It has been partly dried.` (<0.85) / `It has been thoroughly dried.` (≤0.5); salting adds `lightly|heavily salted`. vision|smell.
 - NutritionLabel (NutritionLabel.ts 35–75, 90–124): composition non-empty → `BlendLabel.amountsOf` sums `material.nutrientAmounts × servings`
-  (flour carb 810000/protein 92000; bran carb 210000/protein 155000/fibre 430000) → values above (computed; exact in IEEE).
+  (flour carb 810000/protein 92000; bran carb 210000/protein 155000/fiber 430000) → values above (computed; exact in IEEE).
   Appended with **a single `\n`** (not a paragraph), **no filter gate**, no unit/"per" context: a 0.8 kg loaf claims 6.36 million mg of carbohydrate.
 - Loaf crumb (Loaf.ts): bran share 0.2/8.0 = 0.025 < 0.06 → `The crumb is fine and very white.` (other bands: `pale, with a faint fleck` <0.15, `brown and speckled through` <0.24, `dark and coarse, the bran plain in it`). No filter gate.
 - Chattel on a baker's counter: `…buy. The shop asks {price}.` glued onto the first paragraph (it runs *before* the label lines).
@@ -278,9 +278,9 @@ Raw-mg nutrition dump with no basis; touch-sensed staling unreachable; taste bli
 ## 3. Plain linen shirt — `content/trade-tailoring/content/trade/tailoring/thing/shirt.yaml`
 
 ### 3a. Chain & mixins
-`/platform/thing/equipment/Garment` = `Labelled(Soilable(Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good)))))))))`
+`/platform/thing/equipment/Garment` = `Labeled(Soilable(Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good)))))))))`
 (S/platform/thing/equipment/Garment.ts). Fold order: Detailed\* → Visible\* → Wet\* → Chattel\* → **Dyed\*** → **Constructed\*** → **Durable\*** → Graded/Crafted →
-**Assembled\*** → Slottable → Wearable → **Soilable\*** (Garment overrides `soilLookLine`, 326–331) → Labelled. Census agrees.
+**Assembled\*** → Slottable → Wearable → **Soilable\*** (Garment overrides `soilLookLine`, 326–331) → Labeled. Census agrees.
 Subscribable: base set only.
 
 ### 3b. Authored
@@ -298,11 +298,11 @@ Protection — edge ●○○○ · point ●○○○ · blunt ●○○○ · 
 It is one piece.
 ```
 (pip counts illustrative; the real cells come from `MaterialApi.previewBand(channel, linen, woven, grade, condition, clo)` — not statically computable here.)
-- Dyed (Dyed.ts 358–389): `getColorMix()` null → silent. Dyed → `<color …>Dyed {nearestTag}.</color>`; faded below 2×legible → `Dyed {tag}, and washing out.`; too dark to make out marks → `Too dim to tell what colour it is.` No filter gate.
+- Dyed (Dyed.ts 358–389): `getColorMix()` null → silent. Dyed → `<color …>Dyed {nearestTag}.</color>`; faded below 2×legible → `Dyed {tag}, and washing out.`; too dark to make out marks → `Too dim to tell what color it is.` No filter gate.
 - Constructed (Constructed.ts 108–170): woven is a covering → `Protection — {channel} {pips}` over edge, point, blunt, heat, cold, corrosion + `shock {pips}` from conductivity. No filter gate.
 - Durable: `It is worn.` (condition <0.8) / `It is badly worn.` / `It is broken.` + `It has been mended by {name}.`
 - Assembled: `It is one piece.` (no bill; `sew` doesn't record parts unless inputs were assembled, CraftingLogic.ts 2460–2480).
-- Soilable (Soilable.ts 797–821; Garment 326–331): marks → `It is {band}, {adjectives}.` (`a little {adj}` when merely marked; bands marked/soiled/filthy; adjectives from DirtKind rows: sweat-stained, muddy, bloodied, greasy, floury, sooty…), odour ≥10 ppm → `It smells of {identity}.` / `It reeks of …` (≥100 ppm; e.g. *stale sweat*, *old blood*, *dung*), sun-bleach ≥0.25 → `The sun has yellowed it.` Marks gated to vision, odour to smell.
+- Soilable (Soilable.ts 797–821; Garment 326–331): marks → `It is {band}, {adjectives}.` (`a little {adj}` when merely marked; bands marked/soiled/filthy; adjectives from DirtKind rows: sweat-stained, muddy, bloodied, greasy, floury, sooty…), odor ≥10 ppm → `It smells of {identity}.` / `It reeks of …` (≥100 ppm; e.g. *stale sweat*, *old blood*, *dung*), sun-bleach ≥0.25 → `The sun has yellowed it.` Marks gated to vision, odor to smell.
 - Wet: damp/wet/soaked line. A Garment's `look` first runs `reconcileAiring` (line drying, sun yellowing, fume).
 
 States:
@@ -311,7 +311,7 @@ States:
   ⚠ "It is worn." (wear-condition) reads as "being worn" on a garment.
 
 ### 3d. Other senses
-Not Thermal → `feel shirt` falls through to the base → full long **including Dyed colour, Protection pips, condition, "one piece"**, minus soil marks and odour (touch ≠ vision/smell). `smell shirt` → everything except marks, plus `It smells of stale sweat.` `taste/listen` similar to feel. No sense reports fit, warmth (clo) or texture.
+Not Thermal → `feel shirt` falls through to the base → full long **including Dyed color, Protection pips, condition, "one piece"**, minus soil marks and odor (touch ≠ vision/smell). `smell shirt` → everything except marks, plus `It smells of stale sweat.` `taste/listen` similar to feel. No sense reports fit, warmth (clo) or texture.
 
 ### 3e. Card
 displayName `a plain linen shirt`; long as look; bulkMaterial linen (not rendered); **"Mass 0.25 kg"**; no clo/fit/dye/soil fields. Not a Container → no Here list.
@@ -325,7 +325,7 @@ Carried (env bucket): `throw`, `fit`, `repair`, `salvage`, `name`, `wear`, `remo
 | fit | only the moment you put it on | `analyze figure` reads the *person*, not the shirt |
 | clo / warmth | **never** (docstring says the card needs it; no descriptor) | — |
 | dye depth/fade | look (vision-agnostic in code) | — |
-| soil kinds/odour/set stains | look + smell; room smell modality emits soil odour | `analyze cleanliness` (sites, set stains, last wash, fit-for-wound) |
+| soil kinds/odor/set stains | look + smell; room smell modality emits soil odor | `analyze cleanliness` (sites, set stains, last wash, fit-for-wound) |
 | condition/mends | look line | `analyze condition` (mend count, roughest hand, grade "X work") |
 | sun yellowing | look | — |
 | grade (`fair`) | only in `analyze condition` | — |
@@ -333,7 +333,7 @@ Carried (env bucket): `throw`, `fit`, `repair`, `salvage`, `name`, `wear`, `remo
 | label | replaces name: `{label} (…)` | — |
 
 ### 3h. Gaps & noise
-Protection pip line on a shirt; "It is one piece." on every garment; "It is worn." ambiguity; colour/pips leak into feel/smell/taste; fit and warmth never inspectable; maker invisible.
+Protection pip line on a shirt; "It is one piece." on every garment; "It is worn." ambiguity; color/pips leak into feel/smell/taste; fit and warmth never inspectable; maker invisible.
 
 ---
 
@@ -344,7 +344,7 @@ Protection pip line on a shirt; "It is one piece." on every garment; "It is worn
 Fold: Detailed\* → Visible\* → Wet\* → Chattel\* → **Constructed\*** → **Durable\*** → Graded/Crafted → Named → **Assembled\*** → Keen → Slottable → Wieldable → **Weapon\***. Subscribable: base set (+Named? Named.ts declares subscribableFields — name-driven displayName). Keen has **no** augmenter.
 
 ### 4b. Authored
-short `belt knife`, long *"A plain single-edged working knife, full-tang, its grip wrapped in cord. The sort of blade a smith makes early and a traveller carries forever."*,
+short `belt knife`, long *"A plain single-edged working knife, full-tang, its grip wrapped in cord. The sort of blade a smith makes early and a traveler carries forever."*,
 keywords `[knife, belt-knife, blade, belt]`, `constructionForm: bladed`, `gradeBand: fair`, `mass: 0.2`, `length: 0.2`, `slotClaims biped: [hand:right]`, `exercises: [blades]`. **No material** — the forge flows the ingot's material and *consumed mass* onto the clone (`CraftingLogic.applyTangibleOutput`, 1833+).
 
 ### 4c. `look knife`
@@ -412,7 +412,7 @@ A pale scar marks the left forearm.
 ── In it: a plain linen shirt, a belt knife, a purse and a white loaf, and 3 more things — `inventory body`.
 ```
 - Header tag is **`npc`** (Organism, no Interactive). Label = `getPresentation()` of the body *at death*, viewer-blind — for a named persona this is very likely their **name** ("the body of Ada"), shown to every viewer regardless of recognition (the corpse itself is not a Persona, so describeCore never consults recognition).
-- Organism age (Organism.ts 132–144): aged/senescent animal → `It is grey about the muzzle and slow to rise.` / `It is very old.` (age frozen at `diedAt`, set when `lifecycleState` becomes dead).
+- Organism age (Organism.ts 132–144): aged/senescent animal → `It is gray about the muzzle and slow to rise.` / `It is very old.` (age frozen at `diedAt`, set when `lifecycleState` becomes dead).
 - Vitals (Vitals.ts 697–728): `Missing {the left hand, …}.`; worst scar `A pale scar marks the {site}.` **Open wounds/trauma, cause and wound map have no look line.**
 - Attired impression: `wornStack()` — the loadout was *moved* into the corpse, not slotted, so nothing is worn → silent.
 - Postmortem decay stage (fresh <1 h, stale, decomposed, spent ≥3 h game time; DECAY_STAGE_SEC 3600, MortalArc.ts 64): **no look line.** It appears only in the `distinguishing` form — disambiguation prompts and targeting keywords: `the body of a ewe, stale` (RecognitionLogic.ts 296–350), so `butcher decomposed` works but `look body` never says it.
@@ -420,7 +420,7 @@ A pale scar marks the left forearm.
 
 ### 5d. Other senses
 - `feel body` → Thermal: **`The body of a ewe feels warm.`** fresh (≈310 K) drifting to `comfortable` / `cool` (algor mortis, passive drift) — the one plain-sense clock.
-- `smell body` → the full long (+ missing parts, scars). **Decay has no smell**: no Freshness on Corpse, Postmortem has no augmenter, and the room smell modality only emits Soilable odours and SmellSources (SmellModality.ts 150–176); a Corpse is neither. A week-dead body smells of nothing.
+- `smell body` → the full long (+ missing parts, scars). **Decay has no smell**: no Freshness on Corpse, Postmortem has no augmenter, and the room smell modality only emits Soilable odors and SmellSources (SmellModality.ts 150–176); a Corpse is neither. A week-dead body smells of nothing.
 - `taste/listen body` → full long.
 
 ### 5e. Card
@@ -441,7 +441,7 @@ Subject verbs: **`throw` only** (Tangible). Vitals' `treat/undress/dose/tend` an
 | loadout | `── In it:` / card Here list | `inventory body` |
 
 ### 5h. Gaps & noise
-Long promises "whatever happened is written on it" but wounds/decay aren't; decay unsmellable; `npc` tag on a thing; probable name leak in the minted short; clothes listed as "In it"; "Holds yes" row; `throw` as the body's only affordance; the "grey about the muzzle and slow to rise" line can attach to a dead animal.
+Long promises "whatever happened is written on it" but wounds/decay aren't; decay unsmellable; `npc` tag on a thing; probable name leak in the minted short; clothes listed as "In it"; "Holds yes" row; `throw` as the body's only affordance; the "gray about the muzzle and slow to rise" line can attach to a dead animal.
 
 ---
 

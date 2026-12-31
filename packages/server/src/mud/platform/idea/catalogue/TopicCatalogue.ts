@@ -15,7 +15,7 @@
  * it sends the client its snapshot. Never booted.
  *
  * Resolution is three-tier (unchanged): an authored descriptor; else the
- * nearest authored ancestor's, labelled with the leaf; else a derived
+ * nearest authored ancestor's, labeled with the leaf; else a derived
  * default — which is an authoring omission and records a diagnostic once
  * per key. A synchronous read while the dictionary is cold throws
  * `DocumentNotResidentError` (unreachable through `Scene.send`).

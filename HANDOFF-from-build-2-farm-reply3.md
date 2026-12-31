@@ -47,7 +47,7 @@ shape as your `PersistentLocation` shipping without `Populates`.
 **Worth a shared rule when we converge these:** *never hand-rebuild a
 concrete class's mixin stack to change one layer.* The overrides don't
 come with it. If `PersistentLocation` was built the same way, it may be
-missing `Location`'s behaviour too — worth a look.
+missing `Location`'s behavior too — worth a look.
 
 ## 3. The fix landed the minted-identity model, and the engine already had it
 

@@ -62,7 +62,7 @@ slate exists** (`find docs -iname '*moderat*'` → manifesto images only).
 | … — **Guild chat (implant channel)** — *"post to `[Guild]` → all tuned members receive it as an attributed thought; renders with the channel chip"* | **DUPLICATE → chat-slate § Worked scenarios, *Guild chat (group-projected)***. Chat's version carries the open half (guild join → projection at mentions-only, the officer mute via the override layer); comms' only extra details — attributed-thought delivery and the channel chip — both **shipped** (chat.md § Posting; message-rendering.md), so nothing open moved. Cut, replaced by a one-line pointer. |
 | `## Open questions` Q1 *Addressing* | KEPT — comms' own (DM handle acquisition). |
 | … Q2 resolved pointer | KEPT — already resolved. |
-| … **Q3 Regional channels** — *"A channel scoped to a zone (a bridge between acoustic locality and implant networks)? Worth considering."* | **MOVED, verbatim → chat-slate § Open questions, new Q6** (labelled *Absorbed from comms-slate — Open questions Q3*). Chat's *Binding → a place (zone/room)* axis and the *zone* entry of its kinds table already name the item, but only as a table cell — comms' framing (*the bridge between acoustic locality and implant networks*) is the detail chat lacked, so it moved rather than being dropped. A one-line *moved* pointer stays at Q3 (numbering untouched). |
+| … **Q3 Regional channels** — *"A channel scoped to a zone (a bridge between acoustic locality and implant networks)? Worth considering."* | **MOVED, verbatim → chat-slate § Open questions, new Q6** (labeled *Absorbed from comms-slate — Open questions Q3*). Chat's *Binding → a place (zone/room)* axis and the *zone* entry of its kinds table already name the item, but only as a table cell — comms' framing (*the bridge between acoustic locality and implant networks*) is the detail chat lacked, so it moved rather than being dropped. A one-line *moved* pointer stays at Q3 (numbering untouched). |
 | … Q4 *Language × implant (i) vs (ii)* | KEPT — comms' own (restates the § Implant family lean; an internal echo, not a cross-file duplicate — left alone, out of scope). |
 | … **Q5 Persistence/history** — *"Channel logs / DM history as an implant storage capability … Lifetime?"* | KEPT, **overlap recorded**. Mixed at item granularity: the *channel logs* half overlaps chat-slate's `retention` (§ The channel config block, § History — and now the absorbed forums `logged` retention); the *DM history* half is comms' own. One item cannot be split below paragraph granularity, so it stays whole; `Left` keeps *persistent history lifetime (Q5)*. The coordinator may want chat's `retention` design to answer the channel half when either is taken to requirements. |
 | … Q6 resolved · Q9 resolved | KEPT — resolved pointers. |
@@ -98,9 +98,9 @@ Not retired: the KEEP body is nearly the whole file.
 | `## Client architecture` › `### Reads — a forum document-change observer` (the latent collection-watch abstraction) | KEPT — forums' own. |
 | … `### Notify — aether push frames` | KEPT — see the *Surfaces* row. |
 | `## Open questions` — *Subscription query/pagination model* (cites *the argument-map's scale problems — dedup, summarization*) | KEPT — forums' own; the argument-map mention is a citation. |
-| … — **Procedure mode (`rules-of-order`)** — *"the digital deliberation discipline (recognized speaker, motion/second/amend). Parked: vocabulary + enforcement TBD; default `free`."* | **MOVED, verbatim → chat-slate § Open questions, new Q7** (labelled *Absorbed from forums-slate*; continuation indent 2→3 for the numbered list, words untouched). It is the open question of the moved Chat-surface design. Pointer left in place. |
+| … — **Procedure mode (`rules-of-order`)** — *"the digital deliberation discipline (recognized speaker, motion/second/amend). Parked: vocabulary + enforcement TBD; default `free`."* | **MOVED, verbatim → chat-slate § Open questions, new Q7** (labeled *Absorbed from forums-slate*; continuation indent 2→3 for the numbered list, words untouched). It is the open question of the moved Chat-surface design. Pointer left in place. |
 | … — *Lifecycle trigger / governance seam* | KEPT — forums' own. |
-| … — **Chat-log bounds** — *"does a `logged` chat have any cap / pruning; can a standing subject opt into `logged`; archived-log storage/retention."* | **MOVED, verbatim → chat-slate § Open questions, new Q8** (same labelling). Pointer left in place. |
+| … — **Chat-log bounds** — *"does a `logged` chat have any cap / pruning; can a standing subject opt into `logged`; archived-log storage/retention."* | **MOVED, verbatim → chat-slate § Open questions, new Q8** (same labeling). Pointer left in place. |
 | … — resolved pointers (Subject addressing · Vote shape · Implant granularity · Read gate) | KEPT — already resolved. |
 | … — *Root-entry shape* · *Reactions on entries* · *A full surface doc: done* | KEPT — forums' own. |
 
@@ -147,7 +147,7 @@ direction. The assigned internal duplicate:
 ### What it absorbed
 
 - `### Absorbed from forums-slate — Chat surface (`retention: 'logged'` +
-  `procedure`)` — new labelled subsection at the end of § The channel
+  `procedure`)` — new labeled subsection at the end of § The channel
   config block: a 7-line label (what shipped / what is open, with doc
   pointers) + the 10-line forums bullet **verbatim**.
 - § Open questions **Q6** — comms Q3 *Regional channels*, verbatim, under a

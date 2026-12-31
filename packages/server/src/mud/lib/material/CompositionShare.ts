@@ -3,7 +3,7 @@
  * composition (the dairy build, D3).
  *
  * ⭐ Why it exists: cream is the fat that rose, and curd is the fat and
- * the protein the rennet caught, so how much of a litre of milk ends up as
+ * the protein the rennet caught, so how much of a liter of milk ends up as
  * cream or curd is a fact about the MILK, not the process. A literal
  * `leesFraction` per profile would need one profile per species; a share
  * evaluated against the material's own `nutrientAmounts` gives ewe's milk

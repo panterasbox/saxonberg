@@ -204,7 +204,7 @@ export class Reserve {
       // threshold over. Starts EMPTY: a fresh body is untrained, which is
       // the honest baseline and what makes the first run break.
       wind: seeded(0, null),
-      // ⭐ The years clock. Full on a fresh body (the enrol diet was
+      // ⭐ The years clock. Full on a fresh body (the enroll diet was
       // varied), drained by the metabolism slice over `body.vitaminCDrainDays`
       // of ACTIVE play, refilled by the `vitamin-c` tag. Its floor is the
       // one new condition this build ships, and it rides the shipped

@@ -15,7 +15,7 @@ could not get past it.
 > aggregate, that's fine for players but for NPCs you need a way to write
 > some single document that tells you everything you need to know about
 > the npc's history and what things *would* aggregate to if real records
-> were modelled."**
+> were modeled."**
 
 **Read first:**
 [cast-archetype-slate](./cast-archetype-slate.md) — ⭐⭐⭐ **this slate is

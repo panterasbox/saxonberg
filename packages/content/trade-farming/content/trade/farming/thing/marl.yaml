@@ -3,7 +3,7 @@
 # Digging marl from a pit and spreading it on light land was THE land
 # improvement of its era, and marl pits are still visible in the corners
 # of old fields. It carries lime and clay together, it is brutally
-# labour-intensive, and it lands exactly on D55: ground quality is the
+# labor-intensive, and it lands exactly on D55: ground quality is the
 # cost of improvement. This is how a player buys their way up the
 # seeded-character ladder — by digging.
 #
@@ -17,7 +17,7 @@ data:
   shortDescription: barrowload of marl
   keywords: [marl, clay, calcareous-clay, barrowload]
   longDescription: >-
-    Pale grey-white clay, greasy to the touch and studded with the
+    Pale gray-white clay, greasy to the touch and studded with the
     broken shells of something that lived here a very long time ago. It
     dries to a crumbly white and works into the ground over a winter.
   _materialPath: /stuff/idea/material/mineral/marl

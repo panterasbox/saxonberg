@@ -2,9 +2,9 @@
 #
 # ⭐⭐ THE CELLULOSE ENABLER, and on linen it is not one option of four — it is the workhorse. Cellulose does not hold metal ions; tannin gives the metal something to bind to. It is what makes linen dyeable at all, and it becomes optional the day wool arrives.
 #
-# ⚠ A mordant is not a dye. It carries no colour of its own; it is what
-# a colour BINDS TO, which is why the skill in this trade is
-# front-loaded: you commit to a colour family in the first bath, before
+# ⚠ A mordant is not a dye. It carries no color of its own; it is what
+# a color BINDS TO, which is why the skill in this trade is
+# front-loaded: you commit to a color family in the first bath, before
 # you can see anything at all.
 class: /platform/idea/material/Herb
 data:

@@ -4,6 +4,6 @@ class: /platform/thing/Rug
 data:
   shortDescription: rag rug
   keywords: [rug, mat, "rag rug"]
-  longDescription: A braided rug of old rag strips in faded colours.
+  longDescription: A braided rug of old rag strips in faded colors.
   _materialPath: /stuff/idea/material/textile/wool
   mass: 3

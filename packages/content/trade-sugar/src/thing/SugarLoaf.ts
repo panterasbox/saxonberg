@@ -33,14 +33,14 @@ const NIP_MS = 20_000;
 const PARTS = ['head', 'middle', 'foot'] as const;
 
 /** What sugar of a band looks like. */
-function colourOf(band: string): string {
+function colorOf(band: string): string {
   if (band === 'masterful' || band === 'exceptional') return 'white';
   if (band === 'fine') return 'pale';
   if (band === 'fair') return 'brown';
   return 'muscovado';
 }
 
-/** `look` reads the loaf's colour, head to foot. */
+/** `look` reads the loaf's color, head to foot. */
 function loafAugmenter(
   text: string,
   host: Stuff,
@@ -73,7 +73,7 @@ export default class SugarLoaf extends PercolatingMixin(
 
   /** Game-days the claying water takes to reach the foot (W4). */
   public clayDays = 10;
-  /** Litres of water a lump of wet clay gives up into the loaf. */
+  /** Liters of water a lump of wet clay gives up into the loaf. */
   public clayWaterL = 2;
 
   static fieldMeta: FieldMeta = {
@@ -115,22 +115,22 @@ export default class SugarLoaf extends PercolatingMixin(
   }
 
   /**
-   * ⭐ What the loaf is, in a sentence: a cane loaf's colour head to foot
+   * ⭐ What the loaf is, in a sentence: a cane loaf's color head to foot
    * (claying is a cane-sugar act), or — a cone of something else set in the
-   * same mould, maple strike seeded in a sugar cone — its own material and
+   * same mold, maple strike seeded in a sugar cone — its own material and
    * how it looks. Found by the drive: a maple loaf read "muscovado from head
    * to foot", which it can never be.
    */
   public materialLine(): string {
     const mat = MixinApi.isTangible(this) ? this.getMaterial() : null;
-    if (mat === null || mat.hasTag('loaf-sugar')) return `It is ${this.colourLine()}.`;
+    if (mat === null || mat.hasTag('loaf-sugar')) return `It is ${this.colorLine()}.`;
     const look = mat.getAppearance();
     return look ? `It is ${mat.getName()}: ${look}.` : `It is ${mat.getName()}.`;
   }
 
-  /** The loaf in words: its colour, head to foot. */
-  public colourLine(): string {
-    const [head, middle, foot] = this.getBands().map(colourOf);
+  /** The loaf in words: its color, head to foot. */
+  public colorLine(): string {
+    const [head, middle, foot] = this.getBands().map(colorOf);
     if (head === foot && head === middle) return `${head} from head to foot`;
     return `${head} at the head, ${middle} through the middle and ${foot} at the foot`;
   }
@@ -168,9 +168,9 @@ export default class SugarLoaf extends PercolatingMixin(
     const kg = self.getMass().rawValue() * CLAY_WASHES * (to - from);
     self.setMass(Quantity.of(Math.max(0, self.getMass().rawValue() - kg), 'kg'));
     const molasses = MaterialApi.materials().need(this.drainsTo);
-    const litres = (kg / molasses.getDensity().rawValue()) * 1000;
-    if (!(litres > 0)) return;
-    BulkableApi.drip({ off: self, material: molasses, litres, payload: null });
+    const liters = (kg / molasses.getDensity().rawValue()) * 1000;
+    if (!(liters > 0)) return;
+    BulkableApi.drip({ off: self, material: molasses, liters, payload: null });
   }
 
   public override async cutPlan(req: CutRequest): Promise<CutAnswer> {
@@ -215,7 +215,7 @@ async function nipLoaf(loaf: Stuff & SugarLoaf, actor: Stuff): Promise<ActDone<C
     if (into && MixinApi.isContainer(into) && MixinApi.isContainable(piece)) {
       ContainmentApi.move(piece, into);
     }
-    pieces.push({ part: PARTS[i]!, color: colourOf(bands[i]!) });
+    pieces.push({ part: PARTS[i]!, color: colorOf(bands[i]!) });
   }
   StuffApi.destruct(loaf);
   return { ok: true, facts: { kind: 'loaf', pieces } };

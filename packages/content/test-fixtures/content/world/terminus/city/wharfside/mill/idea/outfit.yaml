@@ -3,9 +3,9 @@
 #   spinner 3 · weaver 5
 #
 # **The bottleneck job is the worst-paid one.** That is the
-# uncomfortable historical fact, and it is precisely WHY mechanising
+# uncomfortable historical fact, and it is precisely WHY mechanizing
 # spinning was both so profitable and so socially disruptive: the step
-# that took the most labour was the step done by the people with the
+# that took the most labor was the step done by the people with the
 # least standing.
 #
 # ⚠ **Do not "fix" it upward for fairness.** The wage table teaches the
@@ -98,7 +98,7 @@ data:
             stock: /world/terminus/city/wharfside/mill/thing/silk-stock
             shelf: /world/terminus/city/general-store/counter
             batch: 2
-            # ⭐ The labour bench's figure (silk W6): the cocoons plus the
+            # ⭐ The labor bench's figure (silk W6): the cocoons plus the
             # reeler's hours at her wage, per bolt — about twice linen's.
             defaultAsk: 84
   rosterSlots:

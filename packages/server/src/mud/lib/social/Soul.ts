@@ -44,7 +44,7 @@ export interface EmoteOptions {
    * The `commandId` of a prior act this emote is reacting to. When set,
    * the emote rides the reaction layer: it is tallied against that act,
    * may toggle, and — at/above the volume threshold — has its diegetic
-   * fan-out suppressed in favour of the batched counter. Absent for an
+   * fan-out suppressed in favor of the batched counter. Absent for an
    * ordinary emote. See docs/subsystems/reactions.md.
    */
   inReactionTo?: string;

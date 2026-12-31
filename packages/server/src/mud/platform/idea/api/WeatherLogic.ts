@@ -435,18 +435,18 @@ function resolveWeatherPin(
  *
  * ⭐ **This is the build's spine, and it is designed once for two
  * consumers.** A bed multiplies the liquid figure by its land area to
- * get litres into soil; a reach multiplies it by its catchment area to
- * get inflow. Writing it around one of them and generalising later is
+ * get liters into soil; a reach multiplies it by its catchment area to
+ * get inflow. Writing it around one of them and generalizing later is
  * exactly the trap the requirements exist to avoid, so the walk knows
  * about neither: it answers "how much fell here, between then and now",
- * in millimetres, and hands back the frozen half separately.
+ * in millimeters, and hands back the frozen half separately.
  *
  * **Why it can be exact.** `weatherAt` is a pure function of
  * `(time, locality)` — no stored state, no tick — so the type of every
  * six-hour segment between two instants is computable now. The window is
  * therefore not sampled or approximated: each segment contributes its
  * own rate times its own overlap with the window, and the same window
- * integrated twice gives the same answer to the last millimetre. That
+ * integrated twice gives the same answer to the last millimeter. That
  * property is what lets a place integrate an absence of arbitrary length
  * on its first read back.
  *
@@ -456,7 +456,7 @@ function resolveWeatherPin(
  * never rains at all. Both pin modes force the type; `alive` only
  * animates a magnitude the integral does not read.
  *
- * ⚠ A **scope-tier** pin (one room in an otherwise-modelled locality) is
+ * ⚠ A **scope-tier** pin (one room in an otherwise-modeled locality) is
  * NOT visible here: this walk is keyed by locality, and a per-scope pin
  * would need a per-scope walk. That is a deliberate boundary, not an
  * oversight — see `docs/subsystems/watershed.md`.
@@ -487,18 +487,18 @@ function precipitationRateOf(type: WeatherType): number {
  *
  * ⭐ **This is the build's spine, and it is designed once for two
  * consumers.** A bed multiplies the liquid figure by its land area to
- * get litres into soil; a reach multiplies it by its catchment area to
- * get inflow. Writing it around one of them and generalising later is
+ * get liters into soil; a reach multiplies it by its catchment area to
+ * get inflow. Writing it around one of them and generalizing later is
  * exactly the trap the requirements exist to avoid, so the walk knows
  * about neither: it answers "how much fell here, between then and now",
- * in millimetres, and hands back the frozen half separately.
+ * in millimeters, and hands back the frozen half separately.
  *
  * **Why it can be exact.** `weatherAt` is a pure function of
  * `(time, locality)` — no stored state, no tick — so the type of every
  * six-hour segment between two instants is computable now. The window is
  * therefore not sampled or approximated: each segment contributes its
  * own rate times its own overlap with the window, and the same window
- * integrated twice gives the same answer to the last millimetre. That
+ * integrated twice gives the same answer to the last millimeter. That
  * property is what lets a place integrate an absence of arbitrary length
  * on its first read back.
  *
@@ -508,7 +508,7 @@ function precipitationRateOf(type: WeatherType): number {
  * never rains at all. Both pin modes force the type; `alive` only
  * animates a magnitude the integral does not read.
  *
- * ⚠ A **scope-tier** pin (one room in an otherwise-modelled locality) is
+ * ⚠ A **scope-tier** pin (one room in an otherwise-modeled locality) is
  * NOT visible here: this walk is keyed by locality, and a per-scope pin
  * would need a per-scope walk. That is a deliberate boundary, not an
  * oversight — see `docs/subsystems/watershed.md`.
@@ -554,7 +554,7 @@ function integratePrecipitation(
  *
  * Callback-shaped rather than array-returning because the integral runs
  * on every soil reconcile and allocating a hundred descriptor objects to
- * throw them away would be the wrong trade; the materialising variant
+ * throw them away would be the wrong trade; the materializing variant
  * builds its array on top.
  *
  * Returns the game-seconds actually walked — less than the window iff
@@ -867,7 +867,7 @@ function cloudFormFor(
 
 /**
  * A derived sky reading for `look up` / `analyze weather` (Phase H). The
- * cloud form is presage-aware **only for a genuinely modelled sky** (procgen
+ * cloud form is presage-aware **only for a genuinely modeled sky** (procgen
  * / climate-leaned): an authored pin or the biome baseline reports its base
  * form with no procgen presage. Reads the near-term forecast trend over the
  * `weather.skyForecastSegments` window (forecasting is free from
@@ -880,11 +880,11 @@ function computeSkyRead(
   site: ClimateSite | null = null,
   lean: ClimateLean | null = leanOf(locality),
 ): SkyRead {
-  const modelled =
+  const modeled =
     resolved.provenance === 'procgen' ||
     resolved.provenance === 'climate-leaned';
   const currentType = resolved.sample.type;
-  if (!modelled) {
+  if (!modeled) {
     return {
       currentType,
       cloudForm: resolved.cloudForm,
@@ -1033,7 +1033,7 @@ function climateDials(): ClimateDials {
 
 /**
  * The seasonal memos. Pure-function memos (the `seasonCache`
- * precedent), bounded by construction: latitude is quantised to half a
+ * precedent), bounded by construction: latitude is quantized to half a
  * degree (≤ 361 keys), continentality to a tenth (≤ 11), and the season
  * repeats yearly, so every key is `(latitude, [continentality,] day of
  * year)`. They depend on the dials, so a change of dial (an operator's
@@ -1053,12 +1053,12 @@ function syncClimateMemos(d: ClimateDials): void {
   climateMemoSignature = sig;
 }
 
-/** Latitude quantised to half a degree — the memo's key and its value. */
+/** Latitude quantized to half a degree — the memo's key and its value. */
 function latitudeKey(latitudeDeg: number): number {
   return Math.round(Math.max(-90, Math.min(90, latitudeDeg)) * 2);
 }
 
-/** Continentality quantised to a tenth. */
+/** Continentality quantized to a tenth. */
 function continentalityKey(c: number): number {
   return Math.round(Math.max(0, Math.min(1, c)) * 10);
 }
@@ -1828,7 +1828,7 @@ export class WeatherLogic extends ApiLogic {
     let minK = Number.POSITIVE_INFINITY;
     let maxK = Number.NEGATIVE_INFINITY;
     // Hourly: the diurnal term and a segment change both resolve at an
-    // hour, and 24 samples of a memoised expression cost nothing.
+    // hour, and 24 samples of a memoized expression cost nothing.
     for (let h = 0; h < 24; h++) {
       const k = temperatureAtSite(site, locality, t0 + h * 3600, d);
       if (k < minK) minK = k;

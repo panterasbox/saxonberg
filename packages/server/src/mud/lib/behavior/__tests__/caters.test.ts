@@ -455,12 +455,12 @@ describe('caters', () => {
         m.setTags([tag]);
         return m;
       }, `/test/caters/${tag}`);
-    const holding = (tag: string, litres: number): Receptacle => {
+    const holding = (tag: string, liters: number): Receptacle => {
       const v = makeStuff(() => new Receptacle());
       v.setInteriorCapacity(Quantity.of(5, 'L'));
       ContainmentApi.move(v as never, kitchen as never);
       v.setBulkMaterial('interior', stuff(tag));
-      v.setBulkAmount('interior', Quantity.of(litres, 'L'));
+      v.setBulkAmount('interior', Quantity.of(liters, 'L'));
       return v;
     };
     const trough = holding('dough', 0.1);
@@ -475,7 +475,7 @@ describe('caters', () => {
       pantry = true;
     };
     const c = ctx();
-    c.config.prepares = [{ want: 'dough', by: 'bake dough', litres: 0.4 }];
+    c.config.prepares = [{ want: 'dough', by: 'bake dough', liters: 0.4 }];
     c.config.leaven = { into: 'dough', from: 'levain', amount: '20ml' };
     await beat(c);
     expect(stew.typed).toContain(`pour #${crock.stuffId} into #${trough.stuffId} --amount 20ml`);

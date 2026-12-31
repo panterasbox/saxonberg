@@ -6,7 +6,7 @@
  *
  *  1. ⭐ `productionFactor()` is `spiles × vigor`, so an untapped tree
  *     gives NOTHING, a second spile doubles the run, and a bad year
- *     slows it — three behaviours, no extra mechanism.
+ *     slows it — three behaviors, no extra mechanism.
  *  2. ⭐⭐ `maxSpiles()` is the GIRTH: a seedling takes none, an
  *     established stem one, a mature one two. The refusal is a fact
  *     about this tree that a player can see, not a cooldown.
@@ -56,7 +56,7 @@ const SAP: TapSpec[] = [
     key: 'sap',
     yieldRow: '/stuff/idea/material/food/birch-sap',
     perGameDay: 3,
-    behaviour: 'accrue',
+    behavior: 'accrue',
     windowDays: 4,
     yieldShape: 'volume',
     window: {
@@ -130,7 +130,7 @@ function tree(stage = 'mature'): SapStandard {
     p.setProfile({
       moistureHappyAt: 0.25,
       moistureWiltAt: 0.05,
-      litresPerGameDay: 0.35,
+      litersPerGameDay: 0.35,
       luxHappyAt: 20,
       luxDarkAt: 3,
       rootDemand: { seedling: 0.5, young: 3, established: 8, mature: 16 },

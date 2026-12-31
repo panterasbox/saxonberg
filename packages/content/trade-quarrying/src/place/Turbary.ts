@@ -5,18 +5,18 @@
  * Peat is ground that is nearly all organic matter, with a finite depth.
  *
  *  - **Cutting** removes depth. Turves come off the bank and the bank gets
- *    shallower, and nothing puts it back: the ten centimetres a bog makes in
+ *    shallower, and nothing puts it back: the ten centimeters a bog makes in
  *    a century is not a game-time quantity.
- *  - ⭐⭐ **Draining** oxidises and subsides it. You lose the fuel and gain
+ *  - ⭐⭐ **Draining** oxidizes and subsides it. You lose the fuel and gain
  *    **the best arable ground there is** — which is what the fens are. So the
  *    choice is *the fuel or the field, and not both*, and neither answer is
  *    wrong.
  *
- * ⚠⚠ **And whoever drains upslope destroys a neighbour's turbary without ever
+ * ⚠⚠ **And whoever drains upslope destroys a neighbor's turbary without ever
  * entering their land.** That externality is real in the fiction and **absent
  * from the mechanism** in this build: nothing in the shipped watershed couples
  * a ditch in one room to the water table of another, so the bank is drained by
- * ditching the bank itself, which anybody standing on it may do (labour is not
+ * ditching the bank itself, which anybody standing on it may do (labor is not
  * title-gated — the farming rule). ⭐ The honest ship is the externality
  * *without* the remedy, **said out loud**, and the remedy owed to the
  * watershed's rights records where an appropriation can already be contested.
@@ -50,10 +50,10 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import { OpenWorkingMixin } from '../lib/OpenWorking';
 
 /**
- * Metres of peat a fully drained moss loses per game-day, at full drainage.
+ * Meters of peat a fully drained moss loses per game-day, at full drainage.
  *
- * ⭐ Slow, and it has to be: a real drained fen subsides a centimetre or two a
- * year for decades. In game days, 0.004 m/day is a metre of peat in about 250 game days of maintained drains —
+ * ⭐ Slow, and it has to be: a real drained fen subsides a centimeter or two a
+ * year for decades. In game days, 0.004 m/day is a meter of peat in about 250 game days of maintained drains —
  * a season's work destroying a generation's fuel, which is the right shape for
  * the lesson and is exactly what happened to the fens.
  */
@@ -74,7 +74,7 @@ export default class Turbary extends TurbaryBase {
   };
 
   /**
-   * Metres of peat that have oxidised away because the drains work.
+   * Meters of peat that have oxidized away because the drains work.
    *
    * ⭐ Separate from `floorDepthM`, and the separation is the point:
    * `floorDepthM` is what somebody **cut**, and this is what **went** while
@@ -94,8 +94,8 @@ export default class Turbary extends TurbaryBase {
   private _subsiding = false;
 
   /**
-   * How much peat is left, in metres: what the column says minus what was cut
-   * minus what oxidised. ⭐ Reconciles on read, so a bank nobody has looked at
+   * How much peat is left, in meters: what the column says minus what was cut
+   * minus what oxidized. ⭐ Reconciles on read, so a bank nobody has looked at
    * for a game month has still been subsiding all that time.
    */
   public async peatRemainingM(): Promise<number> {
@@ -137,7 +137,7 @@ export default class Turbary extends TurbaryBase {
       // there — so progress on `draining` IS the rate.
       //
       // ⭐⭐ **And both quantities move over the same window**, in opposite
-      // directions: the peat oxidises while the drains silt up. Reading only
+      // directions: the peat oxidizes while the drains silt up. Reading only
       // the END of the window credits an abandoned moss with **zero**
       // subsidence for a month in which its drains were working; reading only
       // the START credits it with a month of full-rate oxidation through drains

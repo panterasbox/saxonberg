@@ -76,8 +76,8 @@ export function EdibilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
      * ⭐ **What one serving of this material is, in kg** — the unit every
      * dose on this row ({@link toxicity}) is per (ceramics re-plan R1-D1),
      * and what a counted serving of it weighs. `0` = unauthored,
-     * and the serving derives as the `nutrition.servingLitres` dial (a
-     * quarter litre) at this material's density — read it through
+     * and the serving derives as the `nutrition.servingLiters` dial (a
+     * quarter liter) at this material's density — read it through
      * `Material.servingKgOf`, never here, so the default lives in one
      * place.
      *
@@ -92,13 +92,13 @@ export function EdibilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
     /**
      * ⭐ **The basic tastes this substance carries** — a closed five-word
      * vocabulary (`sweet` · `salty` · `sour` · `bitter` · `umami`), the
-     * physiology's own list and not a flavour-note bank.
+     * physiology's own list and not a flavor-note bank.
      *
      * ⚠ It is deliberately NOT prose. What a dish tastes *like* is derived
      * from what went into it, projected through the taster's own palate:
      * a novice cook gets the dominant tastes, someone competent picks out
      * the ingredients, and an expert reads the grade. Authoring a
-     * "flavour string" per dish is the retired per-dish-material
+     * "flavor string" per dish is the retired per-dish-material
      * anti-pattern wearing a different hat — see
      * [docs/subsystems/spoilage.md] and `crafting.md`.
      *

@@ -132,7 +132,7 @@ the slate said 43 packs, the doc says 39; there are **47**.
   > Which makes the constitutional move a *parcel operation*:
   >
   > > ⭐⭐⭐ **An independent judiciary is `subdivide /world/terminus/law` +
-  > > `transfer` to the court.** The arrangement is not modelled, declared or
+  > > `transfer` to the court.** The arrangement is not modeled, declared or
   > > special-cased — it is two calls that already exist, and every downstream
   > > gate follows automatically because they all read the same trie.
   >
@@ -219,7 +219,7 @@ is no longer true; and `trade-ranching` shipped (the farmstead build), so
 
 ### Uncertain — kept
 - `### The archetype substrate ships` → *"But `needs` is a closed six … no word for ground, water, or sun"* — contradicted by `Archetype.ts`: `cultivation: bed | field` (read through `ParcelApi.cultivationScaleAt`) is the word for ground, `lightLux` for sun, and `bulkSource: water` was always the word for water. Kept verbatim because V6's `yields` half is still open; requirements should restate V6 as *`yields` only*
-- `### Holes visible by inspection already` — the table is half stale: barley (`hordeum vulgare`) and flax (`linum usitatissimum`) ship in `trade-farming`; `malt` is still produced by no recipe (three `mash` recipes consume it; `distribution` ships the sack as the *honestly-labelled imported-input faucet*); apricot/plum still absent (`prunus/avium.yaml` only)
+- `### Holes visible by inspection already` — the table is half stale: barley (`hordeum vulgare`) and flax (`linum usitatissimum`) ship in `trade-farming`; `malt` is still produced by no recipe (three `mash` recipes consume it; `distribution` ships the sack as the *honestly-labeled imported-input faucet*); apricot/plum still absent (`prunus/avium.yaml` only)
 - `## 8. Ranching ships first` → the decision + the nitrogen paragraphs — `trade-ranching` ships (livestock, ox, byre, `HerdRegistry`, the `return` verb) but I found no manure row anywhere in `packages/content` (only `compost`), so whether the nitrogen faucet actually closed is unverified; `soil.md` l.88 names manure as the inflow. The valley design (rings, the co-op, the fence, the range) is unbuilt content — `hearts-delight` ships a bench field and no grazing
 - `## 6c` → job 3 (a receipt as collateral) — the receipt is a record with no `withdraw` and no lender; `logistics.md` names `withdraw <receipt>` as *the missing seam*. Overlaps `freight-slate.md` and `policing-slate.md` for the cluster pass
 - `## 9. Decisions` V9 and V11 describe things that have since shipped; kept because the decisions list is spine

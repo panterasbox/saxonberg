@@ -1,7 +1,7 @@
 /**
  * SampledMixin — ⭐⭐⭐ **where this piece of matter was taken from.**
  *
- * Three fields and no behaviour. A sample is not a special kind of
+ * Three fields and no behavior. A sample is not a special kind of
  * object: it is a perfectly ordinary lump of ore or portion of food with
  * a provenance stamp on it, which is why the bench can assay the real
  * material and the report can say where it came from.

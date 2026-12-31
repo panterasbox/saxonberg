@@ -308,12 +308,12 @@ determines the experienced world.**
 
 ### What ships (cleanliness B57) — verified by opening files
 
-- **Dirt has a nose.** `DirtKind.odour` (identity + ppm per unit load) on
+- **Dirt has a nose.** `DirtKind.odor` (identity + ppm per unit load) on
   sweat (*stale sweat*), manure (*dung*), milk (*sour milk*), blood (*old
-  blood*), grease (*rancid fat*); `Soilable.soilOdour()` derives an
+  blood*), grease (*rancid fat*); `Soilable.soilOdor()` derives an
   emission from the loads, and a body (`Creature`) adds its worn layers.
 - **The room carries it.** `SmellModality`'s contents leg reads that
-  derived odour beside every `SmellSource`'s stored emission; the signal
+  derived odor beside every `SmellSource`'s stored emission; the signal
   is ppm + a dominant identity + a capped **source list** — attribution
   already exists (`smell` says *what*, and can say *from whom*).
 - **A player can tell.** `smell <thing>` (*it smells of stale sweat*,
@@ -331,10 +331,10 @@ determines the experienced world.**
 ### ⭐ The physics that decides most of it — ADAPTATION
 
 You cannot smell yourself for long, and a tanner cannot smell the tannery:
-olfactory receptors adapt to a steady odour in minutes. So **an observer
-does not perceive an odour identity it carries itself** (or carried within
+olfactory receptors adapt to a steady odor in minutes. So **an observer
+does not perceive an odor identity it carries itself** (or carried within
 the adaptation window). Derivable, no table: subtract the observer's own
-`soilOdour()` identities (and its room's steady ones) from what it
+`soilOdor()` identities (and its room's steady ones) from what it
 perceives. Consequences, all emergent:
 
 - the farmhand does not mind the dung on you; the bathhouse attendant
@@ -362,7 +362,7 @@ perceives. Consequences, all emergent:
      (`hunting`, the scent-trail half of this slate).
    - *title* — what a locality finds offensive, authored by its people.
 3. ⭐ **Governance (lens 7) — it judges a PERSON.** Name the criterion
-   (*the odour, past this ppm, that this observer is not adapted to*), the
+   (*the odor, past this ppm, that this observer is not adapted to*), the
    appeal (**wash** — and the refusal must say so, or it is not honest:
    *"a refusal is only honest if something lifts it"* — the bathhouse is
    what lifts it), and the tier (a role's default is grain; a polity's
@@ -372,7 +372,7 @@ perceives. Consequences, all emergent:
    wash), and there is a **perfumer**-shaped hole in the vocations register:
    masking is a trade (rosewater, lavender, musk — a still the distilling
    pack already ships). Was the demand there first? Now it is.
-5. **Dirt identities as rows** — the odour identities shipped as FREE
+5. **Dirt identities as rows** — the odor identities shipped as FREE
    TEXT on the dirt rows. `vocabularies-to-rows-slate` decides the aroma
    vocabulary becomes rows; dirt's identities should join it then, not
    become a second list.

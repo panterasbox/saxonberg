@@ -6,7 +6,7 @@
  *
  * ⭐ **It `extends Cast` now** (the base-class narrowing, 2026-09-30). It
  * re-composed `CastMixin(NPC)` by hand beside `platform/agent/Cast`,
- * which IS that chain — behaviour-identical either way, since `hasMixin`
+ * which IS that chain — behavior-identical either way, since `hasMixin`
  * reads the chain, but the composition panel's by-class listing now
  * shows honest lineage instead of a fourth spelling of one thing.
  *
@@ -40,7 +40,7 @@
  * The loadout PATHS are content (templates under his own zone); this class
  * only carries the equip *mechanism*. He never *uses* the gear as intended
  * (never sits, never opens the thermos) — that is
- * behaviour authored on the seed, not code here.
+ * behavior authored on the seed, not code here.
  */
 
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";

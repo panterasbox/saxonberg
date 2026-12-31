@@ -189,7 +189,7 @@ export const WEATHER_PROFILES: Record<WeatherType, WeatherTypeProfile> = {
 export interface ClimateSite {
   /** Signed degrees from the equator; negative is the southern hemisphere. */
   latitudeDeg: number;
-  /** Metres above sea level. */
+  /** Meters above sea level. */
   elevationM: number;
   /** 0 = maritime … 1 = continental. */
   continentality: number;
@@ -229,12 +229,12 @@ export interface SnowCover {
   packMm: number;
   /** Water-equivalent that melted off over the melt window, mm. */
   meltMm: number;
-  /** How deep it lies: `packMm × climate.snowDensityRatio`, in metres. */
+  /** How deep it lies: `packMm × climate.snowDensityRatio`, in meters. */
   depthM: number;
   /**
    * No melt-out within the walk-back bound: the pack is reported at the
    * cap (`climate.snow.perennialMaxMm`) — firn and glaciers are not
-   * modelled, and a reading says *perennial* rather than a number.
+   * modeled, and a reading says *perennial* rather than a number.
    */
   perennial: boolean;
   /** The melt window's length, s. */
@@ -262,7 +262,7 @@ export interface SnowStep {
 /* ─────────────────────────── the precipitation integral ─────────────────────────── */
 
 /**
- * How hard each weather type precipitates, in **millimetres of liquid
+ * How hard each weather type precipitates, in **millimeters of liquid
  * water equivalent per hour**. The one new number the watershed build
  * asks of weather.
  *
@@ -447,7 +447,7 @@ export const ANCHOR_CANDIDATES: WeatherTransition[] = [
  * rainfall calibration (B42) the rain leans are gentle — spring 1.1,
  * summer 1.2, fall 1.2, winter 0.6 — and winter's snow is 1.5: at 0.8 mm/h
  * of water a snowfall is a real one, and the old 4× buried a sea-level
- * valley at 42° under metres of snow a winter.
+ * valley at 42° under meters of snow a winter.
  */
 export const SEASON_BIAS: Record<Season, Partial<Record<WeatherType, number>>> =
   {
@@ -500,7 +500,7 @@ export const WEATHER_DEFAULTS = {
    * `precipitationBetween` walk will ever sum, counted back from the END
    * of the window.
    *
-   * ⚠ **The cap is part of the integral, not a later optimisation.**
+   * ⚠ **The cap is part of the integral, not a later optimization.**
    * The walk is exact over an arbitrary absence, and "arbitrary"
    * includes a place nobody has touched since the epoch: uncapped, a
    * first read after a long dormancy replays every segment since
@@ -538,7 +538,7 @@ export type WeatherPinMode = 'frozen' | 'alive';
  * this weather." One declarative `{ type, mode }` field, authored on both
  * the `Locality` tier (covers its address subtree) and the scope tier
  * (`AtmosphericMixin`, a single room overriding within an otherwise-
- * modelled Locality), resolved by one shared upward walk. Higher-precedence
+ * modeled Locality), resolved by one shared upward walk. Higher-precedence
  * than the {@link ClimateLean}; the model never overrides it (D).
  */
 export interface WeatherPin {
@@ -632,7 +632,7 @@ export type WeatherProvenance =
  * The single resolved atmospheric state every Wave-2 consumer reads
  * (wetness / thermal / electricity / light / `analyze`), folding
  * **authored pin → procgen (climate-lean-shaped) → biome** in precedence.
- * Indifferent to whether the weather is authored or modelled — an authored
+ * Indifferent to whether the weather is authored or modeled — an authored
  * always-rainy room and a procgen storm produce the same `precipitationHere`
  * downstream (the spine invariant). Nobody calls `weatherAt`/`deviationFor`
  * directly except the resolver and the biome fold.

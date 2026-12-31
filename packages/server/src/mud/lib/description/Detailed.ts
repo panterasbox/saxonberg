@@ -285,7 +285,7 @@ export function DetailedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * content. (A `Marshaller` would also have worked; the doc on
      * `lib/persistence/Marshaller.ts` names variable-key maps as its
      * case. It is the wrong fix here because the field should not have
-     * been travelling through persistence at all.)
+     * been traveling through persistence at all.)
      *
      * ⚠ If a runtime detail mutator ever gains a real caller, this
      * decision reverses — and then it needs a `Marshaller`, not a bare
@@ -748,7 +748,7 @@ export function DetailedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // checkpoint until it was fixed, which is how a drive earns its
       // keep.
       //
-      // ⭐ Normalised HERE because this is the one door every reader goes
+      // ⭐ Normalized HERE because this is the one door every reader goes
       // through — `resolveParent`, `getParentDetails` and the augmenters
       // all call it — so there is exactly one place to be right. The
       // repair is idempotent and in-place, so a host pays for it once.
@@ -998,7 +998,7 @@ function wrapDetailKeysAugmenter(
   // the SCROLL has an authored `hand` detail. The anchor alone answers
   // the question: this thing has a part called that. Lensing the key
   // list closes it, and lets the identified case keep the anchor, which
-  // is the behaviour worth having.
+  // is the behavior worth having.
   return wrapDetailKeywords(
     text,
     host as Detailed & { getLong?: () => string },

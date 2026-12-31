@@ -26,7 +26,7 @@
  * failure. `--advisory` restores the count-only mode for local
  * burn-down work.
  *
- * ⚠ What it cannot see: a subject passed SECOND (`pour(litres, vessel)`),
+ * ⚠ What it cannot see: a subject passed SECOND (`pour(liters, vessel)`),
  * and a subject hidden in a type that names itself a `…Spec` or `…Request`
  * (the plumbing suffixes). A local `type X = Stuff & …` is read through,
  * and so is a function held in a static field.

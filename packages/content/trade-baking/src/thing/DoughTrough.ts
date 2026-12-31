@@ -2,7 +2,7 @@
  * DoughTrough — where dough is made, and where it proofs.
  *
  * `ManualBuildMixin(Vat)`. Two jobs in one object, and they are the same
- * object for a reason a kitchen would recognise: you mix the dough in
+ * object for a reason a kitchen would recognize: you mix the dough in
  * the trough and then you leave it in the trough, because moving a wet
  * dough is a nuisance and nobody does it.
  *

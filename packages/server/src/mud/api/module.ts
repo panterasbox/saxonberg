@@ -48,7 +48,7 @@ import { SecurityApi } from './security';
 
 /**
  * Canonical module-id string. Form: `<path>#<exportName>` for named
- * exports; bare `<path>` for default exports. Path is normalised to the
+ * exports; bare `<path>` for default exports. Path is normalized to the
  * mud-rooted absolute form with a leading slash (`/api/stuff` rather than
  * the file URL `file:///…/src/mud/api/stuff.ts`) so a module id is the
  * same shape as the clone-namespace template path it parallels
@@ -59,9 +59,9 @@ import { SecurityApi } from './security';
 type ModuleId = string;
 
 /**
- * Roots that the URL normaliser strips. The first match wins; order
+ * Roots that the URL normalizer strips. The first match wins; order
  * matters when one root is a prefix of another — the `mud/`-rooted
- * hints come first so a mudlib file normalises to a `mud`-relative,
+ * hints come first so a mudlib file normalizes to a `mud`-relative,
  * leading-slashed id (`/platform/idea/cmd/…`, `/api/…`, `/lib/…`) rather than a
  * `src`-relative one (`mud/platform/…`). This makes a module id **identical in
  * shape** to the clone-namespace template path it parallels
@@ -118,8 +118,8 @@ export class ModuleApi {
    * The capability-pack source table: an absolute `src/` directory
    * (forward-slashed, trailing slash) → the namespace root it backs
    * (`/arcana`). Consulted BEFORE `SOURCE_ROOT_HINTS` by the URL
-   * normaliser, longest directory first, so a pack file
-   * `…/packages/content/arcana/src/thing/Wand.ts` normalises to
+   * normalizer, longest directory first, so a pack file
+   * `…/packages/content/arcana/src/thing/Wand.ts` normalizes to
    * `/system/arcana/thing/Wand` — the same string as its template path, which
    * is what keeps `FromModule` gates on pack controllers readable.
    * Populated by pack discovery (`PackApi.registerSources`); a pack
@@ -156,17 +156,17 @@ export class ModuleApi {
 
   /**
    * The module-id a file URL (or absolute path) stamps as — the same
-   * normalisation `stamp` applies: a registered pack `src/` first
+   * normalization `stamp` applies: a registered pack `src/` first
    * (`/system/arcana/thing/Wand`), then the kernel roots (`/lib/…`, `/api/…`).
    * A file under neither returns its extension-stripped path, which
    * matches no policy glob.
    */
   public static moduleIdOfUrl(url: string): string {
-    return ModuleApi.#normaliseUrl(url);
+    return ModuleApi.#normalizeUrl(url);
   }
 
   /**
-   * Stamp every entry in `exports` with `declaredUrl` (normalised).
+   * Stamp every entry in `exports` with `declaredUrl` (normalized).
    * Called once per module by the source transform's appended snippet.
    *
    * Rejects (silently — no throw) if `declaredUrl` doesn't match the
@@ -190,12 +190,12 @@ export class ModuleApi {
       // C++ binding) wouldn't get stamped; not a v1 concern.
       return;
     }
-    if (ModuleApi.#normaliseUrl(callerUrl) !== ModuleApi.#normaliseUrl(declaredUrl)) {
+    if (ModuleApi.#normalizeUrl(callerUrl) !== ModuleApi.#normalizeUrl(declaredUrl)) {
       // Caller is lying about its URL. Stamp denied.
       return;
     }
 
-    const moduleBase = ModuleApi.#normaliseUrl(declaredUrl);
+    const moduleBase = ModuleApi.#normalizeUrl(declaredUrl);
     for (const [exportName, value] of Object.entries(exports)) {
       if (typeof value !== 'function') continue;
       // First-stamp-wins. Hot reload re-evaluates the module and
@@ -449,12 +449,12 @@ export class ModuleApi {
    *
    * Files outside known roots return the absolute path with extension
    * stripped — they'll typically be `node_modules` or scripts and won't
-   * match any policy glob, which is the right behaviour.
+   * match any policy glob, which is the right behavior.
    */
-  static #normaliseUrl(rawUrl: string): string {
+  static #normalizeUrl(rawUrl: string): string {
     // Force forward slashes first — `import.meta.url` is already
     // forward-slash, but stack-walked URLs on Windows arrive
-    // backslashed. Normalising up-front means the source-root match
+    // backslashed. Normalizing up-front means the source-root match
     // and final id are platform-independent.
     let s = rawUrl.replace(/\\/g, '/');
     if (s.startsWith('file://')) s = s.slice('file://'.length);

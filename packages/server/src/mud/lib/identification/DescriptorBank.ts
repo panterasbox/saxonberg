@@ -23,7 +23,7 @@
  * The arithmetic forces it (requirements D32). A class with N item types
  * needs N descriptors live, **2N** during a transition window, and
  * roughly **N × (reuseDelay + 1)** overall — about **80** at N = 20. No
- * flat list of colours supplies that without descending into *pale blue*
+ * flat list of colors supplies that without descending into *pale blue*
  * versus *light blue*, which is the point at which descriptors stop
  * being distinguishable and start being annoying.
  *
@@ -34,7 +34,7 @@
  *
  * | Class | Axis A | Axis B |
  * |---|---|---|
- * | Potions | colour | clarity |
+ * | Potions | color | clarity |
  * | Wands | ornament | proportion |
  * | Rings | band form | marking |
  * | Amulets | shape | marking |
@@ -72,7 +72,7 @@
 
 /** The two axes of one bank, resolved. */
 export interface DescriptorAxes {
-  /** Axis A — the primary distinguishing word (colour, ornament, …). */
+  /** Axis A — the primary distinguishing word (color, ornament, …). */
   primary: string[];
   /** Axis B — the qualifier (clarity, proportion, marking, …). Empty for scrolls. */
   secondary: string[];
@@ -111,7 +111,7 @@ export class DescriptorBank {
    * ⚠ **It must claim no material.** The lint proves the descriptor
    * *axes* disjoint from the materials vocabulary for parser reasons;
    * this prose is never parsed, so it escapes that check — but the
-   * modelling reason still binds. A wand *is* brass or ash, truly and
+   * modeling reason still binds. A wand *is* brass or ash, truly and
    * per instance, and class-level prose that says "of pale ash" is
    * simply false on the brass one. Describe shape and workmanship;
    * material stays orthogonal and stays honest.
@@ -125,7 +125,7 @@ export class DescriptorBank {
    * resolution the derived name does, so the two cannot disagree.
    * Empty = no generic prose,
    * and the item falls back to its authored long description (the
-   * pre-existing behaviour, and still correct for a class whose long
+   * pre-existing behavior, and still correct for a class whose long
    * description gives nothing away).
    */
   public unidentifiedLong: string = '';

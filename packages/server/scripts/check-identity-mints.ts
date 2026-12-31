@@ -50,7 +50,7 @@
  * `check-person-keys` scan root. `src/backend/` is outside it (a test
  * seam there mints through the same formula and carries a marker for
  * the reader, uncounted). Standalone script, not an ESLint rule, for
- * the same reason as `check-person-keys`. CI-gating; self-enrols,
+ * the same reason as `check-person-keys`. CI-gating; self-enrolls,
  * because `lint:family` derives its roster from `package.json`.
  */
 

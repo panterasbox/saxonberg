@@ -8,7 +8,7 @@
  * `redactSource` silently rewrites bodies it was only meant to
  * filter).
  *
- * The chat dialect's own behaviour is pinned in `mml.corpus.test.ts`.
+ * The chat dialect's own behavior is pinned in `mml.corpus.test.ts`.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -237,7 +237,7 @@ describe('Mml.isKnownTag / componentCandidate — the D-8 split', () => {
   it('a name that could escape its directory is NOT a candidate', () => {
     // The component name becomes a module basename, so these are the
     // ones that matter: they must fail the charset rule, not be
-    // sanitised downstream.
+    // sanitized downstream.
     for (const t of ['../secret', 'a/b', 'a.b', '/abs', 'a_b', '3', '', 'a b']) {
       expect(Mml.componentCandidate(t)).toBe(false);
     }
@@ -283,7 +283,7 @@ describe('parseTree / serialize round-trip (R-8)', () => {
     }
   });
 
-  it('normalises a non-canonical body rather than corrupting it', () => {
+  it('normalizes a non-canonical body rather than corrupting it', () => {
     // `&apos;` decodes to `'`, which `escapeText` deliberately does not
     // re-escape. The output differs from the input by design; what
     // must hold is that it means the same thing and is then stable.

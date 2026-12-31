@@ -105,7 +105,7 @@ pre-emptively · and the slated **source-scoped invocation** —
 
 ⭐ That last is worth noticing as design: **it surfaces the architecture
 in the syntax**, and it is learnable precisely because it mirrors how
-affordance actually works. The player is not memorising a disambiguator;
+affordance actually works. The player is not memorizing a disambiguator;
 they are saying which thing they are using.
 
 ### ⭐⭐ The palette is *more* expressive, for what players actually express
@@ -198,7 +198,7 @@ wish a player faced.*
    alternative? A trade whose verbs are all basic is a **procedure**,
    and that is a lens 1 and lens 4 finding arriving through lens 2's
    door.
-2. ⭐⭐ **Write the refusal answer down as the medium's defence.** *A
+2. ⭐⭐ **Write the refusal answer down as the medium's defense.** *A
    parser says "I don't understand"; a palette says what would lift the
    refusal* is the one-line reply to the best argument against text
    games, and it currently exists only as an implementation detail of

@@ -5,7 +5,7 @@ description: "Fire the working bound into a charged item"
 help: |
   Point a charged item and let it go. What fires is whatever was
   bound into it at manufacture — you are spending the maker's
-  stored labour, not your own competence, which is why a wand can
+  stored labor, not your own competence, which is why a wand can
   do a working you could never cast.
 
   Every wand affords `zap`, and only `zap`. There is no separate

@@ -10,7 +10,7 @@
  *
  * ## The four bands, and why four
  *
- * ⭐ Each rung is a **distinct arbiter behaviour** — that is the test a
+ * ⭐ Each rung is a **distinct arbiter behavior** — that is the test a
  * band vocabulary has to pass, and it is why there is no fifth:
  *
  * | band | what the arbiter does with it |

@@ -56,7 +56,7 @@
  * it is a one-off build-time fetch and creates no runtime dependency.
  *
  * Mounted once in `main.tsx`; the app has no other global-style sink.
- * (The custom-property colour ground is emitted imperatively by
+ * (The custom-property color ground is emitted imperatively by
  * `lib/style/useGround`, deliberately *not* as a second
  * `createGlobalStyle` — see that module.)
  */
@@ -74,15 +74,15 @@ export const GlobalFonts = createGlobalStyle`
      (dropdowns, menus rendered outside a font-set ancestor) would fall
      back to the browser default serif.
 
-     ⚠ The base COLOUR belongs here for the same reason, and its absence
+     ⚠ The base COLOR belongs here for the same reason, and its absence
      was a live defect the civic browser drive surfaced: nothing set a
-     root colour, so every element inheriting its colour resolved to the
+     root color, so every element inheriting its color resolved to the
      browser default BLACK. On a dark ground that is the card-rail tabs
      at 1.6:1, and in high-contrast — the theme whose entire purpose is
      legibility — 1.21:1. Invisible to the unit suite, because jsdom has
      no cascade worth the name; obvious the moment a browser painted it.
      One declaration fixes every inheriting element at once, and is what
-     makes "chrome colour resolves from the active theme" true rather
+     makes "chrome color resolves from the active theme" true rather
      than true-of-the-components-that-remembered. */
   body {
     font-family: ${FACE_STACKS.chrome};

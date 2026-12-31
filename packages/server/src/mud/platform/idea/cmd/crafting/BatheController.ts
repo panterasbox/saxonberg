@@ -103,7 +103,7 @@ export default class BatheController extends WashController {
   }
 }
 
-/** The litres a vessel holds right now, or 0. */
+/** The liters a vessel holds right now, or 0. */
 function bathVolumeL(c: Stuff): number {
   if (!MixinApi.isBulkable(c)) return 0;
   const slot = BulkableApi.slotFor(c, undefined);

@@ -12,7 +12,7 @@
 ## The lens
 
 Christopher Alexander — the architect, *The Timeless Way of Building* —
-argued that well-made places have a quality you can recognise and
+argued that well-made places have a quality you can recognize and
 cannot name. Things that have it feel **alive · whole · comfortable ·
 free · exact · egoless · eternal**, and are **free from inner
 contradictions.** He catalogued **fifteen structural properties** that
@@ -37,7 +37,7 @@ does it have? Could it have more? And where does the design feel like
 >
 > Of the fifteen he dwells on **gradients** (qualities that change
 > gradually) · **echoes** (unifying repetition — a boss with something
-> in common with his minions) · **the void** (a still centre held
+> in common with his minions) · **the void** (a still center held
 > against surrounding clutter: a church, the human heart, a boss in a
 > large hollow room) · **simplicity and inner calm** (few rules,
 > emergent, well balanced) · **not-separateness** · and **roughness**.
@@ -198,7 +198,7 @@ same line roughness draws, arriving from a different property.
    carves, carves do not scale, so an even sprinkle is unaffordable.
 4. ⭐ **State the egoless/personal split.** The substrate is nobody's;
    the content is everybody's. That resolves his fourth question in the
-   governance thesis's favour rather than leaving the two at odds.
+   governance thesis's favor rather than leaving the two at odds.
 5. **⚠ #92 Inner Contradiction has no entry.** It is one of Alexander's
    eight aspects that Schell promoted to a lens of its own, so it belongs
    beside this one — but the entry was written and deleted the same day

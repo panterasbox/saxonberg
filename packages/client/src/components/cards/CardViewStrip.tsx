@@ -128,7 +128,7 @@ export function CardViewStrip(): React.ReactElement {
       {/*
        * ⚠⚠ **Selecting a view closes any other view's editor.** Without
        * this, switching to `All` left the previous view's editor open
-       * beneath it: an unlabelled panel of kind toggles plus `rename`
+       * beneath it: an unlabeled panel of kind toggles plus `rename`
        * and `delete`, acting on a view the strip was no longer
        * highlighting. That is the same failure as two cards sharing one
        * pin command — *a control that does not act on the thing it

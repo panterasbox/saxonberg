@@ -164,7 +164,7 @@ describe("⭐ a new document is of the kind its folder makes", () => {
     await expect(write(TEXT, body({ title: "Bad", parts: [{ id: 2 }, { id: 1 }] }))).rejects.toMatchObject({
       code: "invalid", message: expect.stringMatching(/numbers run upward/),
     });
-    await expect(write(TEXT, body({ title: "Bad", colour: "red" }))).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/unknown key 'colour'/) });
+    await expect(write(TEXT, body({ title: "Bad", color: "red" }))).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/unknown key 'color'/) });
     await expect(write(TEXT, "title: A Quiet Word")).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/a text is saved as JSON/) });
     expect(scripts).toEqual([]);
   });

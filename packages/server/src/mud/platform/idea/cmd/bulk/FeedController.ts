@@ -168,7 +168,7 @@ export default class FeedController extends CommandController<FeedModel> {
   protected static doneWords(f: AmendDone, giver: Stuff): { self: Composed; peers: Composed } | null {
     if (f.kind !== 'fed') return null;
     const appearance = CraftingApi.blendAppearance(f.payload, f.material) || 'compost';
-    const amount = FeedController.amountPhrase(f.litres, f.material?.getDensity().rawValue() ?? 0);
+    const amount = FeedController.amountPhrase(f.liters, f.material?.getDensity().rawValue() ?? 0);
     return {
       self: f.zone
         ? Mml.compose`You work ${amount} of ${appearance} into the soil around ${Mml.thing(f.zone)}.`
@@ -183,9 +183,9 @@ export default class FeedController extends CommandController<FeedModel> {
    * How much went in, by weight when the matter has a density (*7 kg*) and
    * by volume when it has none.
    */
-  protected static amountPhrase(litres: number, densityKgPerM3: number): string {
+  protected static amountPhrase(liters: number, densityKgPerM3: number): string {
     const unit = densityKgPerM3 > 0 ? 'kg' : 'L';
-    const v = densityKgPerM3 > 0 ? (litres * densityKgPerM3) / 1000 : litres;
+    const v = densityKgPerM3 > 0 ? (liters * densityKgPerM3) / 1000 : liters;
     const n = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
     // ⚠ Something WAS worked in (the transfer moved it), so never "0 kg".
     if (n === 0) return `less than 0.1 ${unit}`;

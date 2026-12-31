@@ -5,8 +5,8 @@
 # `brand` that marks it as the upstream corpo's.
 class: /trade/medicine/thing/BloodUnit
 data:
-  shortDescription: labelled unit of type A blood
-  keywords: [unit, blood, bag, a, "type a blood", "labelled unit of type a blood"]
+  shortDescription: labeled unit of type A blood
+  keywords: [unit, blood, bag, a, "type a blood", "labeled unit of type a blood"]
   longDescription: >-
     A flat, sealed pouch of waxed cloth, cold to the touch, its label
     marked A. A unit of donated blood.

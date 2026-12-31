@@ -5,7 +5,7 @@ data:
   shortDescription: wool work shirt
   keywords: [shirt, "work shirt", flannel, wool]
   longDescription: >
-    A heavy shirt of grey wool flannel with long sleeves and a band collar, patched at one elbow.
+    A heavy shirt of gray wool flannel with long sleeves and a band collar, patched at one elbow.
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/woven
   mass: 0.35

@@ -255,7 +255,7 @@ test.describe('the matter-model-overlaps build, in a browser', () => {
       // skimmed strike past saturation — the state the boil leaves it in —
       // and nothing has started it (no `nucleated`).
       const cone = await hand(handle, T.cone, {
-        keywords: ['cone', 'sugar cone', 'mould', 'mmowalkcone'],
+        keywords: ['cone', 'sugar cone', 'mold', 'mmowalkcone'],
         interiorMaterial: M.strike,
         interiorAmount: 6,
         interiorPayload: { dissolvedSolidsKgPerL: 1.3, purity: 0.92, grade: 'fine' },
@@ -499,9 +499,9 @@ test.describe('the matter-model-overlaps build, in a browser', () => {
         await sayAwaiting(page, 'stoke charcoal into kiln', /You lay|stoke|feed|put|cannot|can.t/i);
       }
       await sayAwaiting(page, 'light kiln', /light|catch|kindle|cannot|can't/i);
-      // At a WIDE draught for eight hours, inside the potter's night (the
-      // wire drive's run 4 fired to earthenware at the default draught).
-      expect(await sayAwaiting(page, 'fire kiln --draught wide for 8 hours', /fire|firing|seal|settle|hold it|cannot|can.t/i)).not.toMatch(NOT_UNDERSTOOD);
+      // At a WIDE draft for eight hours, inside the potter's night (the
+      // wire drive's run 4 fired to earthenware at the default draft).
+      expect(await sayAwaiting(page, 'fire kiln --damper wide for 8 hours', /fire|firing|seal|settle|hold it|cannot|can.t/i)).not.toMatch(NOT_UNDERSTOOD);
       // Smelled within the hour: the salt goes to vapor minutes into the
       // firing and is aired out of the shop over the hours (the drive's run 2).
       await advance(handle, HOUR);

@@ -1,9 +1,9 @@
 # A hogshead — the cask an estate cures its raw sugar in (sugar W5): the
 # strike poured in sets into a block of raw sugar while the molasses drains
 # out through the holes in its floor into the pot below.
-class: /platform/thing/Mould
+class: /platform/thing/Mold
 data:
-  # A stock mould passes a batch up to fine (D3: a cast is min(batch, mould)).
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: curing hogshead
   keywords: [hogshead, cask, "curing hogshead", barrel]

@@ -423,7 +423,7 @@ a studio that licensed restrictively and went dormant leaves a dead city
 nobody may touch. With it the instance keeps it open while title sits
 reverted, and the author, on return, finds it alive — the orphan-works
 problem solved the way it should have been: the license to *keep running
-what was published* is a condition of publication, not a favour.
+what was published* is a condition of publication, not a favor.
 
 ---
 
@@ -452,7 +452,7 @@ taking TPA fares. The obvious next step is good: a locality that must
 fix the frontage or feed the dogs issues **municipal paper on the same
 registry**, bought by its residents — the citizens own the town's debt,
 which is how towns funded themselves for three centuries and the most
-direct *your money and your neighbours' money are the same money* lesson
+direct *your money and your neighbors' money are the same money* lesson
 available.
 
 ---
@@ -509,7 +509,7 @@ every new player qualifies (it is the first bank), narrow enough to feel
 like belonging. The leash is structural: your money is your vote, your
 vote is your membership, and **leaving means withdrawing your share**.
 Nobody authors the leash; the form is the leash. Circle membership *is*
-membership; the Circle parlour is where the AGM happens — a scene players
+membership; the Circle parlor is where the AGM happens — a scene players
 can be in. Members are **depositors, not staff**; the worker co-op is a
 different animal and the Independents' someday, not a corpo's.
 

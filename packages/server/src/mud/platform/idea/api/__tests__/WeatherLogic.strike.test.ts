@@ -43,14 +43,14 @@ class TestOccupant extends Good {
  * directly now (`await WeatherApi.onStormTick()`), so this only has to
  * settle the downstream effects it queued.
  *
- * ⚠⚠ It used to be the ONLY synchronisation, and that is what made this
+ * ⚠⚠ It used to be the ONLY synchronization, and that is what made this
  * file flaky for months. `onStormTick` swallowed its own promise, so the
  * test pumped 30 macrotask turns and hoped: under load the assertion ran
  * before the fan-out finished (`conduct` never called), and — the
  * nastier direction — a PREVIOUS test's fan-out could land inside the
  * NEXT test's spy window, so it saw a call it never made. One cause, two
  * contradictory symptoms, which is why the failing pair changed run to
- * run. Never synchronise on a turn count when the work can be awaited.
+ * run. Never synchronize on a turn count when the work can be awaited.
  */
 async function flush(): Promise<void> {
   for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0));

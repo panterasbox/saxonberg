@@ -7,7 +7,7 @@
  * **Why the engine ships a way back at all.** The engine's whole
  * involvement in re-embodiment is `ConditionApi.reembody`, which content
  * calls on its own terms — a temple, a clinic, a quest, someone owed a
- * favour. Being a ghost is an authoring space and this build deliberately
+ * favor. Being a ghost is an authoring space and this build deliberately
  * writes no schema over it. But a player must never be stranded because
  * the content that would have brought them back does not exist, is
  * unreachable, or was deleted: that is the same failure class as the

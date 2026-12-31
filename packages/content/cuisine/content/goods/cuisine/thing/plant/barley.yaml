@@ -26,7 +26,7 @@ data:
     saltSlopePerDsm: 5
     moistureHappyAt: 0.3
     moistureWiltAt: 0.05
-    litresPerGameDay: 0.14
+    litersPerGameDay: 0.14
     luxHappyAt: 200
     luxDarkAt: 20
     coldStopK: 278
@@ -34,7 +34,7 @@ data:
     rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 }
     daysToStage: { young: 16, established: 50, mature: 100 }
     # ⭐ The field crop is two numbers (cover build D2, field population):
-    # the seed a hand broadcasts, and what a square metre gives in a
+    # the seed a hand broadcasts, and what a square meter gives in a
     # PERFECT season. A stand gives that × its condition at the cut — the
     # seed-to-yield ratio is derived, never authored (see wheat).
     seedRateKgPerM2: 0.016

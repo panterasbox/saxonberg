@@ -21,7 +21,7 @@
  * one (`water wheat at the top end`) or the GROUND refuses it, listing
  * the parts (`resolvePartFor` — the controller only sends the line). Ground
  * with nothing sown on it is watered itself. The reply says how many
- * litres went in, and on a big stretch of ground that a can barely wets,
+ * liters went in, and on a big stretch of ground that a can barely wets,
  * says that too: the player learns what a can is worth on a field.
  *
  * The plant is its own persistence host, so the act captures it — this is
@@ -182,13 +182,13 @@ export default class WaterController extends CommandController<WaterModel> {
     if (f.kind !== 'watered') return null;
     const { plant, ground, part } = f;
     const appearance = CraftingApi.blendAppearance(f.payload, f.material) || 'water';
-    const litres = WaterController.litresPhrase(f.litres);
+    const liters = WaterController.litersPhrase(f.liters);
     const where = part ? Mml.compose` at ${Mml.thing(part)}` : Mml.compose``;
     const tipped = plant
-      ? Mml.compose`You tip ${litres} of ${appearance} into the soil around ${Mml.thing(plant)}${where}.`
+      ? Mml.compose`You tip ${liters} of ${appearance} into the soil around ${Mml.thing(plant)}${where}.`
       : part
-        ? Mml.compose`You tip ${litres} of ${appearance} into the soil at ${Mml.thing(part)}.`
-        : Mml.compose`You tip ${litres} of ${appearance} into the soil of ${Mml.thing(ground)}.`;
+        ? Mml.compose`You tip ${liters} of ${appearance} into the soil at ${Mml.thing(part)}.`
+        : Mml.compose`You tip ${liters} of ${appearance} into the soil of ${Mml.thing(ground)}.`;
     const drinks = f.standing
       ? ' The soil cannot take it all; the rest stands on top, with nowhere to go.'
       : f.drank
@@ -202,9 +202,9 @@ export default class WaterController extends CommandController<WaterModel> {
     };
   }
 
-  /** Litres in words a reader takes in at a glance: `2 L`, `0.5 L`, `12 L`. */
-  protected static litresPhrase(litres: number): string {
-    const n = litres >= 10 ? Math.round(litres) : Math.round(litres * 10) / 10;
+  /** Liters in words a reader takes in at a glance: `2 L`, `0.5 L`, `12 L`. */
+  protected static litersPhrase(liters: number): string {
+    const n = liters >= 10 ? Math.round(liters) : Math.round(liters * 10) / 10;
     // Something was poured (the transfer moved it): never "0 L".
     if (n === 0) return 'less than 0.1 L';
     return `${n.toLocaleString('en-US')} L`;

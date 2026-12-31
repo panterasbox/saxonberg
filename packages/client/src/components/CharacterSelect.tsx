@@ -941,7 +941,7 @@ export function CharacterSelect({ onSendCommand }: CharacterSelectProps) {
         <span style={{ flex: 1, minWidth: 0 }}>
           <CharacterName as="div">Make someone new</CharacterName>
           <CharacterMeta>
-            Runs the same Articles of Enrolment.
+            Runs the same Articles of Enrollment.
           </CharacterMeta>
         </span>
         <SendsAs>sends as embody</SendsAs>

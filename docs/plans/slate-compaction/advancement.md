@@ -218,7 +218,7 @@ audit finding and the inquiry parallel — content, not history — and stays.
 ### Uncertain — kept
 - Line references throughout (`harm.md:196-204`, `advancement.md:96-101`, `recordSignature :184`) are stale — `treat` is at `harm.md:522` now and `recordSignature` was retired for `creditSignature` on the mixin. The status block's pointer was re-stamped to the section rather than a line; the body's numbers stand
 - `## Hand-off` → *`analyze patient` deliberately returns candidates plural and unranked* — no `analyze patient` / `candidates` match in `harm.md`, `mortality.md` or `AnalyzeController`; the claim is unverified here (it may live in the consequence build's own doc). Kept
-- Overlaps for the cluster pass: the `predict`-gate spine ↔ `inquiry-slate`; the lab quest ↔ `college-slate`; the world medicine is practised in ↔ `health-vertical-slate`
+- Overlaps for the cluster pass: the `predict`-gate spine ↔ `inquiry-slate`; the lab quest ↔ `college-slate`; the world medicine is practiced in ↔ `health-vertical-slate`
 
 ### Handoff
 - none

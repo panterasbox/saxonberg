@@ -5,7 +5,7 @@ description: "Set and conceal a carried trap where you stand"
 help: |
   `arm` deploys a trap you're carrying — a `trap kit` — into the room
   around you, tucked out of sight. How well it's hidden is a read of
-  your **stealth** (and the cover the place affords): a practised hand
+  your **stealth** (and the cover the place affords): a practiced hand
   leaves a snare a careful searcher still walks onto.
 
   You may set traps freely on ground you hold. On shared or public

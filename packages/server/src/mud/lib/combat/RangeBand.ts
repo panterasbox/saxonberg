@@ -3,7 +3,7 @@
  * (value-object, pure/unit-tested; the `WeaponProfile`/`Poise` category).
  *
  * A band is **how engaged are these two with each other**, not how many
- * metres apart they stand. The combat design refused coordinates on
+ * meters apart they stand. The combat design refused coordinates on
  * purpose: range is a per-*pair* relationship, so bands do not compose —
  * A may be `far` from the archer while B is `close` to the archer and A
  * and B are `close` to each other, and that is the model working, not a
@@ -19,7 +19,7 @@
  * | `far`   | bow, crossbow, long gun |
  *
  * **The arena caps the ladder, and the cap is derived from an honest
- * number.** Every `Location` reports a real linear extent (metres), and
+ * number.** Every `Location` reports a real linear extent (meters), and
  * {@link RangeBand.maxForExtent} reads it: a 3 m cell affords
  * `close`/`reach` — bar fights stay knife fights, by physics — while an
  * authored 20 m outdoor cell affords `far`. Nobody authors an enum, and
@@ -48,17 +48,17 @@ export const RANGE_BANDS = ["close", "reach", "near", "far"] as const;
  */
 export type RangeState = (typeof RANGE_BANDS)[number];
 
-/** The metre thresholds the arena cap reads. */
+/** The meter thresholds the arena cap reads. */
 export interface RangeBandConfig {
   /** Room linear extent (m) at/above which `near` is affordable. */
-  nearMetres: number;
+  nearMeters: number;
   /** Room linear extent (m) at/above which `far` is affordable. */
-  farMetres: number;
+  farMeters: number;
 }
 
 export const DEFAULT_RANGE_BAND_CONFIG: RangeBandConfig = {
-  nearMetres: 6,
-  farMetres: 20,
+  nearMeters: 6,
+  farMeters: 20,
 };
 
 export class RangeBand {
@@ -100,12 +100,12 @@ export class RangeBand {
    * distance a bow needs.
    */
   static maxForExtent(
-    metres: number | null,
+    meters: number | null,
     config: RangeBandConfig = DEFAULT_RANGE_BAND_CONFIG,
   ): RangeState {
-    if (metres == null || !Number.isFinite(metres)) return "reach";
-    if (metres >= config.farMetres) return "far";
-    if (metres >= config.nearMetres) return "near";
+    if (meters == null || !Number.isFinite(meters)) return "reach";
+    if (meters >= config.farMeters) return "far";
+    if (meters >= config.nearMeters) return "near";
     return "reach";
   }
 

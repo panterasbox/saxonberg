@@ -28,9 +28,9 @@
  * the TPA reform amended it). This module is a mixin factory and the
  * types its surface speaks, and nothing else.
  *
- * ⚠ **Cells are not metres.** A cell is a room somebody cut; the deposit
- * speaks metres, because rock does not know what cell size anybody chose.
- * {@link Strata.metresOf} is the one conversion and it reads the zone's
+ * ⚠ **Cells are not meters.** A cell is a room somebody cut; the deposit
+ * speaks meters, because rock does not know what cell size anybody chose.
+ * {@link Strata.metersOf} is the one conversion and it reads the zone's
  * own `cellSize`.
  */
 
@@ -79,8 +79,8 @@ export const STRATA_MIXIN = 'StrataMixin';
 export interface Strata extends Sampleable {
   /** This room's cell — its persistence key, survey address and MQL atom. */
   getCell(): Cell;
-  /** A cell converted to metres through the zone's own `cellSize`. */
-  metresOf(cell: Cell): Point;
+  /** A cell converted to meters through the zone's own `cellSize`. */
+  metersOf(cell: Cell): Point;
   /** The deposit governing this room, resolved through the ZONE's citation. */
   getDeposit(): Promise<Deposit | null>;
   /** The deposit's seed, derived from the covering Locality's address. */
@@ -129,11 +129,11 @@ export function StrataMixin<TBase extends NestingConstructor<Stuff & Container>>
     }
 
     /**
-     * This working's position in the ground, **in metres** — the cell
+     * This working's position in the ground, **in meters** — the cell
      * times the zone's own `cellSize`. The single conversion between the
      * grid a mine is cut on and the rock it is cut through.
      */
-    public metresOf(cell: Cell): Point {
+    public metersOf(cell: Cell): Point {
       const zone = (
         this as unknown as { getZone(): unknown }
       ).getZone();
@@ -175,7 +175,7 @@ export function StrataMixin<TBase extends NestingConstructor<Stuff & Container>>
     public async sampleHere(): Promise<GroundSample | null> {
       const d = await this.getDeposit();
       if (!d) return null;
-      return d.sampleAt(this.metresOf(this.getCell()), await this.getGroundSeed());
+      return d.sampleAt(this.metersOf(this.getCell()), await this.getGroundSeed());
     }
 
     /**

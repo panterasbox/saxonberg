@@ -8,7 +8,7 @@
  * differ only in where their *behavior* lives, not in storage. Both present
  * behind one `ActiveCondition` collection on `VitalsMixin`. (The record's
  * `kind: 'affliction'` discriminant is the storage word for Kind A, kept
- * as shipped; it is not a judgement of the state.)
+ * as shipped; it is not a judgment of the state.)
  *
  * - **Kind A — named states** (diseases, poisons, infections,
  *   pregnancy, sleep): identity-bearing authored content. The instance record holds a `templatePath` +
@@ -230,7 +230,7 @@ export interface Trauma {
    * ⭐⭐ **The agent is still on you** — set by `CAUSTIC_BEHAVIOR.onset`
    * and cleared by a rinse. While it is true the wound GROWS instead of
    * healing, which is what makes a caustic different in kind from
-   * everything else in this table rather than merely in flavour.
+   * everything else in this table rather than merely in flavor.
    *
    * ⚠ A runtime process flag on the value, exactly like `bleeding` — not
    * a second condition and not a stored timer. What stops it is an act.
@@ -267,7 +267,7 @@ export interface Trauma {
    * ⭐ **How well this wound's treatment was done**, `[0, 1]` (D5) —
    * stamped by `Vitals.applyTreatment` from the treater's skill × the
    * supply. `mend` scales the TREATED heal rate by `0.5 + 0.5 ×
-   * careQuality`, so a clean bandage in a practised hand knits fast and a
+   * careQuality`, so a clean bandage in a practiced hand knits fast and a
    * filthy rag in an untrained one barely helps. Absent → treated as `1`
    * (a wound dressed by a path that does not grade the care). Read only
    * while `dressed`.
@@ -331,7 +331,7 @@ export interface Trauma {
 export const HARM_DEFAULTS = {
   /** energy → severity (magnitude-only; mechanism is NOT scored in v1). */
   SEVERITY_PER_ENERGY: 1,
-  /** Laceration bleed: blood litres lost per game-second per unit severity. */
+  /** Laceration bleed: blood liters lost per game-second per unit severity. */
   BLEED_PER_SEC: 0.002,
   /** ⭐ Foreign-body bleed (D6): fraction of the laceration rate an
    * EMBEDDED object bleeds at — it tamponades its own channel. */
@@ -344,7 +344,7 @@ export const HARM_DEFAULTS = {
   /** Below this severity a laceration has clotted (safe to undress). */
   CLOT_SEVERITY: 0.5,
   /** ⭐ Blood that leaves the body STAINS (cleanliness, review): soil
-   * load per litre on the layer over the wound — a quarter-litre soaks a
+   * load per liter on the layer over the wound — a quarter-liter soaks a
    * shirt to *filthy* (the band dials: marked 0.1 · soiled 0.4 · filthy 1). */
   BLOOD_STAIN_PER_L: 4,
   /** At or above this severity an open bleed DRIPS — a share of it lands on
@@ -452,7 +452,7 @@ export const HARM_DEFAULTS = {
   FRACTURE_HEAL_PER_SEC: 0.0015,
   BURN_HEAL_PER_SEC: 0.006,
   /**
-   * ⭐⭐ **The plasma weep** — litres per game-hour per unit of burn
+   * ⭐⭐ **The plasma weep** — liters per game-hour per unit of burn
    * severity.
    *
    * A serious burn loses fluid through the wound. It is why burn victims
@@ -543,7 +543,7 @@ export const HARM_DEFAULTS = {
    * control or supply runs THROUGH must be hurt before it starts costing
    * that other part anything, and over what range it goes to nothing.
    *
-   * A graze on the spine does not paralyse the arm; a severe spine wound
+   * A graze on the spine does not paralyze the arm; a severe spine wound
    * does. Without the tolerance every torso scratch would dim every limb,
    * which is both wrong and miserable.
    */
@@ -595,7 +595,7 @@ export const HARM_DEFAULTS = {
    * `TendingEngagement` is live (`convalescenceFactor` adds `1 + bonus`).
    * By the carer's MEDICINE competence band — the same vocabulary
    * `assess` and `treat` read. An untrained sitter helps not at all; a
-   * practised physician doubles the rate.
+   * practiced physician doubles the rate.
    */
   CARER_BONUS_BY_BAND: {
     untrained: 0,
@@ -652,7 +652,7 @@ export const HARM_DEFAULTS = {
 
   /* ── circulation: what losing blood does to the pressure ─────────────
    * ⭐⭐ **The compensated plateau is the single most important fact about
-   * haemorrhage, and it is modelled on purpose.** A patient can be
+   * hemorrhage, and it is modeled on purpose.** A patient can be
    * seriously bled and still have a normal blood pressure, right up until
    * they are not — ATLS class II holds, class III drops. A model where
    * pressure slides smoothly down with blood lost would teach the
@@ -877,7 +877,7 @@ export type ActiveCondition =
  * ⭐⭐ **What a condition DOES to a body — the effect channel.**
  *
  * `signature` shipped as `{sign, delta}[]`, persistent, authorable and
- * spoiler-levelled, on an Idea with a public accessor — and **nothing
+ * spoiler-leveled, on an Idea with a public accessor — and **nothing
  * anywhere read it**. All twenty-three shipped rows author `signature: []`
  * because there was nothing else to author. The one effect any affliction
  * had on a body was a hydration drain hard-coded inside
@@ -967,7 +967,7 @@ export type VitalEffect =
        * ⭐ **Sedation** (clinical-medicine D10) — READ, never integrated.
        * While an active affliction declares this at/above its stage,
        * `getConsciousness` returns `unconscious` (read after the dying
-       * check, before the blood read). This is how anaesthesia takes a
+       * check, before the blood read). This is how anesthesia takes a
        * patient under so a surgeon can `operate` without them thrashing.
        */
       kind: 'sedation';
@@ -1154,14 +1154,14 @@ export const NOOP_BEHAVIOR: TraumaBehavior = {
   describe: (t: Trauma): string => `${t.type} of ${t.site}`,
 };
 
-/** Read the host's current blood volume in litres. */
-function bloodLitres(host: Vitals): number {
+/** Read the host's current blood volume in liters. */
+function bloodLiters(host: Vitals): number {
   return host.getVitalSign('bloodVolume').rawValue();
 }
 
 /** Set the host's blood volume, floored at 0 (a lethal read handles death). */
-function setBloodLitres(host: Vitals, litres: number): void {
-  host.setVitalSign('bloodVolume', Quantity.of(Math.max(0, litres), 'L'));
+function setBloodLiters(host: Vitals, liters: number): void {
+  host.setVitalSign('bloodVolume', Quantity.of(Math.max(0, liters), 'L'));
 }
 
 /**
@@ -1516,7 +1516,7 @@ export const PUNCTURE_BEHAVIOR: TraumaBehavior = {
  *
  * - `resolve` is a **no-op**. Dressing is pressure on a wound you can
  *   reach, and this one is inside a cavity. `TreatController` refuses it
- *   before it ever gets here, but the behaviour has to be honest on its
+ *   before it ever gets here, but the behavior has to be honest on its
  *   own — a no-op `resolve` means nothing can accidentally arrest it.
  * - `resolution: 'surgery'`, a token **nothing offers**. That is
  *   deliberate and it is the charter for the treatment build:
@@ -1948,7 +1948,7 @@ export default class Condition extends SingletonMixin(
    * When `true`, `dose`'s active branch refuses to administer this
    * condition's active unless the giver is a licensed doctor OR holds a
    * matching `Prescription`. Authorable on any row; default `false`. Set
-   * on anaesthesia and antibiosis in v1; folk analgesia is not controlled.
+   * on anesthesia and antibiosis in v1; folk analgesia is not controlled.
    */
   protected prescriptionOnly: boolean = false;
 

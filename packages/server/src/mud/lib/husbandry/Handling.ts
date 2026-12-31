@@ -229,7 +229,7 @@ export function HandlingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       // true and the reason nobody grinds this to 1.
       const gain = HANDLING_PER_ACT * q * (1 - this.handling);
       // ⭐ The species says how far this animal can be brought. Absent a
-      // declared ceiling the old behaviour stands (anything reaches 1).
+      // declared ceiling the old behavior stands (anything reaches 1).
       const ceiling = this.speciesHandlingRange()?.ceiling ?? 1;
       this.handling = Math.min(ceiling, clamp01(this.handling + gain));
       return this.handling;

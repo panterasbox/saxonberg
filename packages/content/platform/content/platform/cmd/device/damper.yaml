@@ -1,0 +1,59 @@
+# damper — ⭐⭐ the air control, which every fire has.
+#
+# A damper, a wick, a tuyère, the ash you rake over a hearth: the thing
+# that decides how much air a fire draws, and therefore — through ONE
+# number — how hot it runs, how completely it burns, how much light it
+# sheds and what it puts into the room. Open the vents and a fire gets
+# hotter, cleaner and *dimmer*, because luminosity is incandescent soot.
+#
+# ⭐ The collier's clamp is worked with this verb too (`damper clamp
+# low`); `char <n>` retired into it (controller-liquidity W7b).
+verbs: [damper]
+category: device
+# ⭐⭐ Three shapes, two acts (controller-liquidity W7b, D13 rung 4):
+#   damper [at <fire>]            — this view, the READ
+#   damper <setting> [at <fire>]  — damper-set.yaml
+#   damper <fire> <setting>       — damper-fire.yaml
+# The setting is an enum slot on the two set shapes (it was five
+# subcommands), so `damper forge medium` is refused by the view, naming
+# the five words.
+controller: /platform/idea/cmd/device/DamperReadController
+description: "Set how much air a fire draws"
+help: |
+  Set a fire's air — `damper wide`, `damper half`, `damper low`,
+  `damper banked` — or bare `damper` to be told where it stands.
+
+  Name the fire when there is more than one: `damper wide at forge`,
+  or `damper forge wide`; `damper at forge` tells you where it stands.
+  The settings are exactly `wide` (or `open`), `half`, `low` and
+  `banked`.
+
+  ⭐ A charcoal clamp's air is this same dial: `damper clamp low`.
+  (`char <n>` set it as a figure until controller-liquidity W7b; the
+  collier's trade lights the burn and this verb works its vents.)
+
+  Wide open, a fire runs as hot and as clean as its fuel allows — and
+  shrinks to a pale flame that sheds surprisingly little light. Shut
+  down, it cools, smokes, glares yellow and starts filling the room with
+  what it is not finishing.
+
+  See also `cover`, which banks a fire in one word.
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
+# ⭐⭐ The read's fire needs its PREPOSITION. A bare word after `damper`
+# is a setting, and a read shape that took one bound it to the fire —
+# the verb silently became a read and the draft never moved (three
+# drive runs). `damper low` shape-fails here and binds a set shape.
+args:
+  - name: fire
+    type: object
+    required: false
+    prepositions: [on, at, in]
+    prepositionRequired: true
+    scope: ["~peers", "~person"]
+    default: "~reachable:[mixin.BurnerMixin]"
+    requires: BurnerMixin
+    validators:
+      - /lib/command/validators/canReach

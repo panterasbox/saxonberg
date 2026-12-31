@@ -2,7 +2,7 @@
  * `reads-air` brain (`/trade/mining/behavior/reads-air`) — **the canary,
  * and the canary is an INSTRUMENT that happens to be alive.**
  *
- * ⭐⭐ The bird's behaviour IS the reading. It sings in good air, goes
+ * ⭐⭐ The bird's behavior IS the reading. It sings in good air, goes
  * quiet as it thins, stops entirely before a person feels anything, and
  * dies. Nothing about that is decoration: it is the **only free reading
  * of the one lethal hazard in this build**, and it is free precisely so
@@ -10,7 +10,7 @@
  * something that happened to them.
  *
  * ⭐ **It is not redundant with a nose.** Stinkdamp reeks and a nose
- * catches it; **blackdamp is odourless**, and that is the historical
+ * catches it; **blackdamp is odorless**, and that is the historical
  * reason for the bird — the two senses cover different gases, and the
  * mine authors them distinctly so neither is a spare.
  *
@@ -34,7 +34,7 @@ import { Urgency } from '@saxonberg/server/mud/lib/behavior/Urgency';
 import type { TaskKind } from '@saxonberg/server/mud/lib/behavior/Urgency';
 import type { EngagementSlot } from '@saxonberg/server/mud/lib/activity/Engaged';
 
-/** The bands the bird's behaviour reports, worst first. */
+/** The bands the bird's behavior reports, worst first. */
 const BANDS: ReadonlyArray<{ below: number; line: string }> = [
   { below: 0.15, line: 'is a small still heap on the floor of its cage.' },
   { below: 0.35, line: 'has stopped moving. It sits low, beak open, and makes no sound at all.' },

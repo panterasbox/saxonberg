@@ -7,14 +7,14 @@ data:
   _address: market-street/far-end
   coords: { x: 2, y: 0, z: 0 }
   longDescription: |
-    Market Street stops here at a high blank wall of the same grey stone, the last lampposts standing a pace short of it, the end that leads nowhere. The wine and spirits merchant keeps a dark front on the north side, bottles laid necks-out behind old glass. Across from it an archway is lettered TRADE ENTRANCE, and beside the merchant a narrow alley runs back toward a low hum. A black cable on porcelain insulators comes down the street from lamppost to lamppost and branches into every shop.
+    Market Street stops here at a high blank wall of the same gray stone, the last lampposts standing a pace short of it, the end that leads nowhere. The wine and spirits merchant keeps a dark front on the north side, bottles laid necks-out behind old glass. Across from it an archway is lettered TRADE ENTRANCE, and beside the merchant a narrow alley runs back toward a low hum. A black cable on porcelain insulators comes down the street from lamppost to lamppost and branches into every shop.
 
     The merchant is to the north and the court to the south. The alley is beside the merchant. The street runs back west.
   details:
     wall:
       keywords: [wall, "blank wall", stone, end]
       description: |
-        Grey stone, high and blank, without a door, a window or a mark. The street simply ends against it.
+        Gray stone, high and blank, without a door, a window or a mark. The street simply ends against it.
     lampposts:
       keywords: [lamppost, lampposts, lamp, lamps, post, posts, globe, globes]
       description: |

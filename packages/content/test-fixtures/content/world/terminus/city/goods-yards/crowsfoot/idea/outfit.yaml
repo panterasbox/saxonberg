@@ -60,7 +60,7 @@ data:
             buyEvery: 5
             # The still leg — the hand makes the CUT, with the read it has.
             # No `recipe:` and no `runs:`: a still does not have one output,
-            # which is why `distil` retired for four fraction schedules, and
+            # which is why `distill` retired for four fraction schedules, and
             # a run is not a recipe.
             #
             # What the hand tunes is its CAUTION. `stepL` is how big a pour
@@ -81,7 +81,7 @@ data:
               vesselKeyword: bottle
               stepL: 0.4
               # The two caution dials, calibrated against the wash schedule
-              # on this house's sixty-litre pot, where the hearts run from
+              # on this house's sixty-liter pot, where the hearts run from
               # 0.03 to 0.18 of the charge:
               #
               #   startAfter 1 — throw away one 0.4 L draw after the nose

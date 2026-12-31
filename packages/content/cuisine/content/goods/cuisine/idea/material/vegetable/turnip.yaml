@@ -10,7 +10,7 @@ data:
   density: 950
   smells: [{ aroma: /base-library/aromas/food/vegetables/cabbage, strength: 60 }, { aroma: /base-library/aromas/living/earth, strength: 6 }]
   tastes: [{ type: sweet, amount: 30 }, { type: bitter, amount: 0.06 }]
-  nutrientAmounts: { water: 919000, sugar: 38000, carb: 8000, fibre: 18000, protein: 9000, fat: 1000, vitamin-c: 210 }
+  nutrientAmounts: { water: 919000, sugar: 38000, carb: 8000, fiber: 18000, protein: 9000, fat: 1000, vitamin-c: 210 }
   # Turnips, 5.3 to 5.9 (the FDA table).
   ph: 5.6
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/rapa, tissueType: root }

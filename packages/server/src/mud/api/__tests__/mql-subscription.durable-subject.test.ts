@@ -71,7 +71,7 @@ async function subscribedInteractive(
       query: 'me',
       cardinality: 'one',
       // The standing figures — the fields that carry a durableKey.
-      fields: ['renown', 'playStanding', 'practisingCompetence'],
+      fields: ['renown', 'playStanding', 'practicingCompetence'],
     }), { acting: { actor: avatar } });
   expect(opened, 'the subscription was refused at open').not.toBeNull();
   return interactive;

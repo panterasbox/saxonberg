@@ -2,7 +2,7 @@
 #
 # ⭐ This row and its sibling `spine-express` exist to prove one claim
 # for the cost of two YAML files: **express versus local is ONE LANE with
-# two stop sets.** Same lane, same nodes, same legs travelled; the only
+# two stop sets.** Same lane, same nodes, same legs traveled; the only
 # difference is where you may board and alight.
 #
 # ⚠ An authored route and a computed one are the same shape, and the

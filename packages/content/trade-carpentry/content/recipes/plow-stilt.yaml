@@ -1,0 +1,11 @@
+# A plow stilt — one of the two handles. Run by `carve`.
+name: Plow Stilt
+keywords: [plow-stilt, stilt]
+inputSlots:
+  - { slot: stock, category: wood, minGrade: poor, kind: item, count: 1 }
+toolCapabilities: [cutting]
+outputTemplate: /trade/carpentry/thing/timber/plow-stilt
+outputMaterial: ''
+outputApplication: tangible
+difficulty: easy
+discipline: carpentry

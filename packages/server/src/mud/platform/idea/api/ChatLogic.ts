@@ -59,7 +59,7 @@ const ChatSelfCallers = SecurityPolicies.AllOf(
  * Stateless by construction (no `onCreate` override). Every public
  * method resolves the `ChannelCatalogue` through the module-private
  * `requireCatalogue` free function (off-class, ungated, un-callable from
- * outside) which holds the memoised catalogue ref — so there are no
+ * outside) which holds the memoized catalogue ref — so there are no
  * intra-singleton self-calls and the plain `FromModule` gate suffices
  * per method.
  *
@@ -234,7 +234,7 @@ export class ChatLogic extends ApiLogic {
 // ---------------------------------------------------------------------------
 
 /**
- * Memoised catalogue ref. The logic singleton itself is HMR-reloaded as
+ * Memoized catalogue ref. The logic singleton itself is HMR-reloaded as
  * a whole (`dest /platform/idea/api/chat`); this cache lives at module scope and
  * resets with the module on reload.
  */

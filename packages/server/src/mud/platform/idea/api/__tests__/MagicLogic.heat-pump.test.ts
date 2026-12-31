@@ -33,7 +33,7 @@ describe('the heat-pump cost model', () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  it('is a recognised cost model', () => {
+  it('is a recognized cost model', () => {
     expect([...SPELL_COST_MODELS]).toContain('heat-pump');
   });
 

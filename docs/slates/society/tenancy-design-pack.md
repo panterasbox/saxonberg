@@ -23,7 +23,7 @@ argument this scales) · [room-condition](../engine/room-condition-design-pack.m
 call) · substrates: [parcel](../../subsystems/parcel.md) (`UseGrant`, live) ·
 [contract](../../subsystems/contract.md) (escrow) ·
 [furnishing](../../subsystems/furnishing.md) + [chattel](../../subsystems/chattel.md)
-(the structure/contents split, already modelled) ·
+(the structure/contents split, already modeled) ·
 [credit-slate](./credit-slate.md) (the property floor) ·
 [diegetic-government §8](../platform/staging-leftovers-slate.md#14-the-shelter-domicile-and-the-floor-under-eviction) (**the
 shelter** — the floor under eviction).
@@ -203,7 +203,7 @@ clause kind**. No new substrate.
 | ⭐ **Condition snapshot at grant** | the check-in inventory — one field on the tenancy | **new (small)** |
 | ⭐ **Term-bounded attribution query** | who deposited what, between `grantedAt` and now | **derived — rides room-condition's required events** |
 | ✳ **Deposit clause + escrow** | verifiable against the query | **rides [contract](../../subsystems/contract.md)** |
-| ✳ **Structure vs contents split** | landlord = parcel + fixtures; tenant = estate slice | **already modelled — no work** |
+| ✳ **Structure vs contents split** | landlord = parcel + fixtures; tenant = estate slice | **already modeled — no work** |
 | ✳ **Habitability claim** | structural neglect attributes to the holder, not the occupant | **the same query, inverted** |
 | ⛔ **A standing service charge** | — | **refused — the recurring-charge call** |
 

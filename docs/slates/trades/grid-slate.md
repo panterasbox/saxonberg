@@ -7,7 +7,7 @@
 >
 > **Status: PARTIAL** — the network is unbuilt (verified 2026-09-19:
 > `ParcelRecord` has no service field — `extent · zonePath · owner ·
-> parentParcel · grants · allowance · landUse · area · storeys · reach`;
+> parentParcel · grants · allowance · landUse · area · levels · reach`;
 > exits carry no service attribute; no `Street.ts`; no lint). The two
 > ENDS shipped: generation — `ControlStructure.generationW` computes real
 > watts and `analyze power` reads it, a `GristMill` draws
@@ -131,20 +131,20 @@ type and every level of interior detail.
 
 ## Deferred: the low-voltage INTERIOR (past the meter)
 
-⭐ **Modelling both sides of the meter teaches different things, and the
+⭐ **Modeling both sides of the meter teaches different things, and the
 interior side is real richness** — circuits, breakers, sub-metering, a room
 you can individually cut, load-balancing (ONI spends half its game here). That
 is a whole pedagogy on the LV side. **It is explicitly NOT needed for "the
 fridge comes online,"** which is the cold-chain → blood chain's actual demand.
 
 So v1 models the interior as **premises-as-a-unit** (a connected+live parcel
-powers everything inside it, zero internal modelling — what lets a single-room
+powers everything inside it, zero internal modeling — what lets a single-room
 business express broadly), and leaves a clean seam: a detailed premises MAY
 later **opt in** to internal distribution via the cascade (a sub-parcel with
 its own quota under the premises parcel — the same `subdivide` mechanism), and
 a fixture that finds no sub-circuit just resolves to the premises meter. The
-invariant lives at the meter, so the interior can be unmodelled or richly
-modelled without changing the fridge's question. ⇒ **its own deferred build.**
+invariant lives at the meter, so the interior can be unmodeled or richly
+modeled without changing the fridge's question. ⇒ **its own deferred build.**
 
 ---
 
@@ -410,7 +410,7 @@ discontinuity (voltage step-down + economic boundary + physics-model boundary
    USE, never connection** (Law 2); billing is a `payment`/`appropriate` leg
    in Compact currency (no scrip → no truck system); connect/disconnect judges
    a person → the **seniority quota** (recorded in advance) is the criterion,
-   and it is arithmetic not a judgement at the moment of refusal.
+   and it is arithmetic not a judgment at the moment of refusal.
 
 ## Per-phase highlights (full per-phase lens pass done in the scoping conversation)
 
@@ -577,7 +577,7 @@ with the precise payer/payee/goods split:
 - `settleStreetLighting` → `BankingApi.appropriate(supplier, n × costPerStreetNight)`.
   **Money only.**
 - **PAYER** = the treasury (`/compact/treasury` today, pending a locality treasury).
-- **PAYEE / `supplier`** = Terminus's **general store** — a *labelled placeholder*
+- **PAYEE / `supplier`** = Terminus's **general store** — a *labeled placeholder*
   at `PublicLightingFunding.supplier`. This is the "streetlights run by the general
   store" tell: the store is a **retailer**, so it produces nothing; the fuel chain
   (`trade-fuel` collier/clamp, extraction peat/coal) sees none of this demand —
@@ -631,7 +631,7 @@ Renaming `trade-fuel → trade-energy` would be a category error — it collapse
 *"who makes"* axis into the *"how the world works"* axis.
 
 - **`/trade/fuel` STAYS a trade.** It is the collier's craft (coppice, burn,
-  charcoal — `pack.yaml`: *"the coppice, the burn and the charcoal"*): practised,
+  charcoal — `pack.yaml`: *"the coppice, the burn and the charcoal"*): practiced,
   quittable, produces a good. It may grow siblings (an oil-presser, a gas-works),
   but "fuel" is the right name for the *production* trade — there is no
   "energy-maker" vocation, only colliers, coal-miners, oil-pressers and linemen.
@@ -664,7 +664,7 @@ shipped substrate end to end; no new primitives.**
 
 ### Budget — the city gets a treasury (not the realm)
 
-Envelope's `/compact/treasury` payer is a labelled placeholder (*"the realm
+Envelope's `/compact/treasury` payer is a labeled placeholder (*"the realm
 appropriates for Terminus's lamps"*). Fix, all shipped:
 - **A locality treasury account** — `BankingApi.ensureVenueAccount(/world/terminus, …)`
   mints one for any owner path.

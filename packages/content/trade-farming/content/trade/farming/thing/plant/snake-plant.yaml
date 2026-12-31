@@ -20,7 +20,7 @@ data:
     # water a third as fast — so it survives a gap that kills the lily.
     moistureHappyAt: 0.15
     moistureWiltAt: 0.02
-    litresPerGameDay: 0.03
+    litersPerGameDay: 0.03
     # Low-light-tolerant: a dim corner that stresses the lily suits it.
     luxHappyAt: 8
     luxDarkAt: 0.5

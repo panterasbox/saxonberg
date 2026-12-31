@@ -1,7 +1,7 @@
 /**
  * The tailoring trade's two claims, asserted where they live.
  *
- * 1. **`cut` is optimisation under waste** — a pattern is a 2D solution
+ * 1. **`cut` is optimization under waste** — a pattern is a 2D solution
  *    to a 3D problem and cloth is expensive, so `--tight` and
  *    `--generous` are a real trade against a future you cannot see.
  * 2. **The book carries no clock**, because staleness is body-change.
@@ -137,7 +137,7 @@ describe("⭐⭐ the measurement book", () => {
   });
 });
 
-describe("⭐ cut is optimisation under waste", () => {
+describe("⭐ cut is optimization under waste", () => {
   afterEach(() => StuffApi.clearAll());
 
   it("⚠⚠ a tight cut leaves NO seam allowance, and nothing makes cloth", () => {

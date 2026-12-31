@@ -51,12 +51,12 @@ async function matter(leaf: string, data: Record<string, unknown>, make: () => M
 const frozen = (over: Record<string, unknown>) => ({ meltingPoint: 273, latentHeatOfFusion: 290_000, castTemplate: GENERIC, ...over });
 
 type Pail = Stuff & Bulkable & Thermal;
-function filled<T extends Pail>(v: T, leaf: string, litres: number, airK: number, payload: BulkPayload = {}): T {
+function filled<T extends Pail>(v: T, leaf: string, liters: number, airK: number, payload: BulkPayload = {}): T {
   (v as unknown as { interiorBulk: boolean }).interiorBulk = true;
   v.setInteriorCapacity(Quantity.of(20, 'L'));
   ContainmentApi.move(v as never, shed);
   v.setBulkMaterial('interior', StuffApi.findByTemplatePath<Material>(M + leaf)!);
-  v.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  v.setBulkAmount('interior', Quantity.of(liters, 'L'));
   if (Object.keys(payload).length > 0) v.setBulkPayload('interior', payload);
   v.setLastAmbientK(airK);
   v.setStampedTemperatureK(airK);
@@ -64,7 +64,7 @@ function filled<T extends Pail>(v: T, leaf: string, litres: number, airK: number
 }
 const pail = (): CraftVessel => makeStuff(() => new CraftVessel());
 /** Everything the freeze still wants, already given up. */
-const nearly = (litres: number, latent = 290_000): BulkPayload => ({ latentRemovedJ: litres * latent * 0.9999999 });
+const nearly = (liters: number, latent = 290_000): BulkPayload => ({ latentRemovedJ: liters * latent * 0.9999999 });
 const amount = (v: Pail): number => v.getBulkAmount('interior').rawValue();
 async function sets(v: Pail): Promise<FrozenFood> {
   const before = set.length;
@@ -220,11 +220,11 @@ describe('what a block could not stand in, or would be the end of', () => {
 
   it('⚠ the cold dawn of an ordinary Terminus winter (268.5 K) takes days over a milk pail, and an hour or two over a cup', () => {
     // The plateau's own arithmetic: C·(mp − air)/τ a second, against the latent heat of all of it.
-    const hours = (litres: number): number => {
-      const v = filled(pail(), 'milk', litres, 268.5);
+    const hours = (liters: number): number => {
+      const v = filled(pail(), 'milk', liters, 268.5);
       const tau = v.getTau().rawValue();
       const wattsPerK = v.thermalCapacityJPerK() / tau;
-      return (litres * 290_000) / (wattsPerK * (272.7 - 268.5)) / 3600;
+      return (liters * 290_000) / (wattsPerK * (272.7 - 268.5)) / 3600;
     };
     const read = { cup: hours(0.25), jug: hours(1), pail: hours(10) };
     expect(read.pail).toBeGreaterThan(48);

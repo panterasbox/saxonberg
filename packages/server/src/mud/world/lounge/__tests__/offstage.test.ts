@@ -10,7 +10,7 @@
  *
  * What is left to assert HERE is the content: the row exists, it is an
  * `Offstage`, the house names it, and no cast row names a retired brain.
- * The behaviour is `EmploymentLogic.shiftMove.test.ts`'s.
+ * The behavior is `EmploymentLogic.shiftMove.test.ts`'s.
  */
 
 import '../../../../test-bootstrap';

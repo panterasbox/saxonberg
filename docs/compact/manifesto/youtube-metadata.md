@@ -229,7 +229,7 @@ Three decisions worth keeping if these are ever redone:
 
 - **The ground is Old Glory Blue `#002868`** — the same value the rings mark
   hard-codes as its casing, which is what `docs/design/brand/README.md` requires ("the
-  casing colour must match whatever is behind the mark").
+  casing color must match whatever is behind the mark").
 - **The rings are cut from `background.png`, not from
   `saxonberg-rings-white.svg`.** Both are correct Borromean, but the SVG's
   casing is 2.55× its ink stroke — at thumbnail scale that opens the crossings

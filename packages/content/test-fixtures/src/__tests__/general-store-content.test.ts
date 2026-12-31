@@ -305,7 +305,7 @@ describe("general-store content integrity", () => {
     "/platform/thing/Lump",
     "/trade/chandlery/thing/Hopper",
     "/trade/chandlery/thing/SoapKettle",
-    "/platform/thing/Mould",
+    "/platform/thing/Mold",
     // ⭐ Wood ash is a heap of a STRENGTH, not food (potash D1) — a Good
     // with a composition and a grade.
     "/trade/fuel/thing/Ash",
@@ -323,11 +323,11 @@ describe("general-store content integrity", () => {
     // ⭐ The homebrew kit's small press — a screw press, which every press
     // a recipe asks for is now (thing-rows D18): a Good underneath.
     "/platform/thing/ScrewPress",
-    // ⭐ A spare part — the plough share, a sole, a bowstring, a whorl — is a
+    // ⭐ A spare part — the plow share, a sole, a bowstring, a whorl — is a
     // `Part` (thing-rows D11): made, worn, fitted, and no tool on its own.
     "/platform/thing/Part",
     "/platform/thing/equipment/Weapon",
-    // ⭐ The injury build's armour + arms line (W-A5 / W-C1). A `Garment`
+    // ⭐ The injury build's armor + arms line (W-A5 / W-C1). A `Garment`
     // is the covering class (padded gambeson → steel breastplate, one
     // class differing by row data and material); a `Launcher` is the bow
     // and the musket (a `Weapon` that fires a projectile). Both discrete,

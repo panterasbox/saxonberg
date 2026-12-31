@@ -131,7 +131,7 @@ beforeAll(async () => {
  * Leaving the room as you found it is what makes this file repeatable
  * without a reset. ⓘ That it is NECESSARY is the finding: the tailor's
  * shop cannot outfit a second tailor, and the campus farm's yard has the
- * identical problem with its spade, scythe, kit and plough.
+ * identical problem with its spade, scythe, kit and plow.
  */
 afterAll(async () => {
   if (p) {
@@ -232,7 +232,7 @@ suite('⭐⭐ the affordance rule, in both directions', () => {
      * `inventory` bucket, and carrying a garment is carrying a wearable.
      *
      * So the four were never testing the shop at all; they were testing
-     * that the character had nothing on. That is honest behaviour and
+     * that the character had nothing on. That is honest behavior and
      * the assertion was the wrong one — but *"a dressed character
      * affords `wear` everywhere"* is a real question for whoever owns
      * embodiment, and it is written down here rather than deleted.
@@ -280,28 +280,28 @@ suite('the dyer’s floor is reachable from the mill road', () => {
      * it belongs downwind and downstream of the market — which is where
      * these two corners are.
      */
-    const traveller = await Session.open('wire-textiles-walker', {
+    const traveler = await Session.open('wire-textiles-walker', {
       startLocation: '/world/terminus/city/wharfside/bank',
     });
     try {
-      const southeast = await traveller.cmd('southeast');
+      const southeast = await traveler.cmd('southeast');
       expectOk(southeast);
       expectNoNote(southeast, 'locomotion-gate-failed');
-      const atMill = await traveller.queryOne('~here', ['displayName']);
+      const atMill = await traveler.queryOne('~here', ['displayName']);
       expect(String((atMill as { displayName?: string })?.displayName)).toMatch(
         /mill/i
       );
       // ⚠ The mill goes back NORTH, not northwest — the bank reaches it
       // southeast, and the return leg is not the mirror.
-      expectOk(await traveller.cmd('north'));
-      const southwest = await traveller.cmd('southwest');
+      expectOk(await traveler.cmd('north'));
+      const southwest = await traveler.cmd('southwest');
       expectOk(southwest);
-      const atDye = await traveller.queryOne('~here', ['displayName']);
+      const atDye = await traveler.queryOne('~here', ['displayName']);
       expect(String((atDye as { displayName?: string })?.displayName)).toMatch(
         /dye/i
       );
     } finally {
-      traveller.close();
+      traveler.close();
     }
   }, 120_000);
 });

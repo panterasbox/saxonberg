@@ -1,5 +1,5 @@
 /**
- * One loaf, three grades (sugar W2/D6): the loaf reads its colour head to
+ * One loaf, three grades (sugar W2/D6): the loaf reads its color head to
  * foot, and `cut` with nips breaks it into three pieces of their bands.
  */
 import '@saxonberg/server/test-bootstrap';
@@ -38,14 +38,14 @@ describe('a sugar loaf', () => {
 
   it('⭐ unclayed it is muscovado throughout; clayed through, white · pale · brown', () => {
     const l = loaf('fine');
-    expect(l.colourLine()).toBe('muscovado from head to foot');
+    expect(l.colorLine()).toBe('muscovado from head to foot');
     l.percolationReach = 1;
-    expect(l.colourLine()).toBe('white at the head, pale through the middle and brown at the foot');
+    expect(l.colorLine()).toBe('white at the head, pale through the middle and brown at the foot');
     l.percolationReach = 0.4;
     expect(l.getBands()).toEqual(['exceptional', 'poor', 'poor']);
   });
 
-  it('⭐ a loaf of something else (maple strike set in a sugar cone) reads its own material, never a cane colour (found by the drive)', () => {
+  it('⭐ a loaf of something else (maple strike set in a sugar cone) reads its own material, never a cane color (found by the drive)', () => {
     const l = loaf('fine');
     const maple = makeStuff(() => new SolidFood());
     maple.setName('maple sugar');

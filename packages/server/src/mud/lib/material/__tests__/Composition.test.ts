@@ -131,7 +131,7 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
     // of bread" in any nutritional sense, it is made of what went in.
     food(BREAD, 'bread', { carb: 100 });
     food(ENDOSPERM, 'flour', { carb: 1000, protein: 80 });
-    food(BRAN, 'bran', { carb: 200, protein: 150, fibre: 430 });
+    food(BRAN, 'bran', { carb: 200, protein: 150, fiber: 430 });
   });
 
   it('every Provision can be made of parts, and starts made of none', () => {
@@ -155,7 +155,7 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
     const amounts = label(l);
     expect(amounts.carb).toBeCloseTo(1000 * 0.64 + 200 * 0.16, 6);
     expect(amounts.protein).toBeCloseTo(80 * 0.64 + 150 * 0.16, 6);
-    expect(amounts.fibre).toBeCloseTo(430 * 0.16, 6);
+    expect(amounts.fiber).toBeCloseTo(430 * 0.16, 6);
   });
 
   it('⭐ the same loaf at half the mass reads half the label — the record is intensive', () => {
@@ -170,7 +170,7 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
       { materialPath: ENDOSPERM, fraction: 0.8 },
       { materialPath: BRAN, fraction: 0.2 },
     ]);
-    expect(label(l).fibre!).toBeCloseTo(whole.fibre! / 2, 6);
+    expect(label(l).fiber!).toBeCloseTo(whole.fiber! / 2, 6);
   });
 
   it('⭐⭐ a wholemeal loaf feeds you MORE than a white one of the same weight', () => {
@@ -188,7 +188,7 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
     ]);
     const w = label(white);
     const m = label(wholemeal);
-    expect(m.fibre!).toBeGreaterThan(w.fibre!);
+    expect(m.fiber!).toBeGreaterThan(w.fiber!);
     expect(m.protein!).toBeGreaterThan(w.protein!);
     // …and less starch, which is the honest trade rather than a free win.
     expect(m.carb!).toBeLessThan(w.carb!);

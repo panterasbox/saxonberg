@@ -5,7 +5,7 @@
 # to the death BY AGREEMENT — so killing him is a lawful duel, not the
 # crime that the same stroke would be against an unwilling townsperson.
 # Reached by walking west from the treeline (the spawn-override still
-# lands you at the treeline); a duelling-stone holds a knife he takes up.
+# lands you at the treeline); a dueling-stone holds a knife he takes up.
 # Carries the Last-Counted-Mile locality address like its siblings.
 class: /platform/place/Locale
 data:
@@ -17,7 +17,7 @@ data:
     y: 1
     z: 0
   longDescription: |
-    The wood drops into a hollow here and the fog pools in it like water that forgot to run downhill — waist-deep, grey, moving without wind. Sound comes muffled and wrong. The pines stand back from the low ground as if they know better than to root in it.
+    The wood drops into a hollow here and the fog pools in it like water that forgot to run downhill — waist-deep, gray, moving without wind. Sound comes muffled and wrong. The pines stand back from the low ground as if they know better than to root in it.
 
     In the middle of the hollow a flat stone sits proud of the fog, worn pale on top by long use, and a pair of matched knives lie across it — one for each hand that means to settle a thing here. The whole place has the arranged quiet of a ground that has been fought on before, and swept after, and made ready again.
 
@@ -26,9 +26,9 @@ data:
     East, the fog thins and the land climbs back toward the treeline.
   details:
     stone:
-      keywords: [stone, duelling-stone, slab, rock]
+      keywords: [stone, dueling-stone, slab, rock]
       description: |
-        A flat slab worn smooth and pale on top — a duelling-stone, the kind two people stand across when they have agreed on how the standing ends. A pair of matched knives rest on it, kept — one for each hand.
+        A flat slab worn smooth and pale on top — a dueling-stone, the kind two people stand across when they have agreed on how the standing ends. A pair of matched knives rest on it, kept — one for each hand.
     rack:
       keywords: [rack, arms, weapons, pine, whip]
       description: |
@@ -36,7 +36,7 @@ data:
     fog:
       keywords: [fog, mist, hollow]
       description: |
-        The fog sits in the low ground and does not lift, grey and slow and about waist-deep. Shapes move in it that resolve, when you look straight on, into nothing — and, once, into a gentleman who was watching you the whole time.
+        The fog sits in the low ground and does not lift, gray and slow and about waist-deep. Shapes move in it that resolve, when you look straight on, into nothing — and, once, into a gentleman who was watching you the whole time.
   exits:
     east:
       destination: /world/newbie-wilds/crossroads/treeline

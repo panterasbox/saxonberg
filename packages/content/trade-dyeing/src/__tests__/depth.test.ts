@@ -44,10 +44,10 @@ class Bath extends BulkableMixin(Good) {
 }
 
 const MADDER = '/trade/farming/idea/material/madder';
-const fibres = {
-  silk: { path: '/trade/sericulture/idea/material/silk', tags: ['fibre', 'protein'] },
-  linen: { path: '/stuff/idea/material/textile/linen', tags: ['fibre', 'cellulose'] },
-  rawSilk: { path: '/trade/sericulture/idea/material/raw-silk', tags: ['fibre', 'protein', 'gummed'] },
+const fibers = {
+  silk: { path: '/trade/sericulture/idea/material/silk', tags: ['fiber', 'protein'] },
+  linen: { path: '/stuff/idea/material/textile/linen', tags: ['fiber', 'cellulose'] },
+  rawSilk: { path: '/trade/sericulture/idea/material/raw-silk', tags: ['fiber', 'protein', 'gummed'] },
 };
 
 let room: Place;
@@ -76,10 +76,10 @@ function bath(): Bath {
   return b;
 }
 
-/** A piece of `fibre`, mordanted with alum (the pending zero-strength entry). */
-function cloth(fibre: keyof typeof fibres): Cloth {
+/** A piece of `fiber`, mordanted with alum (the pending zero-strength entry). */
+function cloth(fiber: keyof typeof fibers): Cloth {
   const c = makeStuff(() => new Cloth());
-  c.setMaterial(material(fibres[fibre].path, fibre, fibres[fibre].tags));
+  c.setMaterial(material(fibers[fiber].path, fiber, fibers[fiber].tags));
   c.applyDye({ dyestuff: '/trade/dyeing/idea/material/alum', mordant: 'alum', strength: 0 });
   ContainmentApi.move(c, dyer as never);
   return c;
@@ -106,7 +106,7 @@ beforeEach(async () => {
   StuffApi.singletonSync('/trade/dyeing/idea/DyestuffCatalogue', () => new DyestuffCatalogue()).remember(
     '/trade/dyeing/dyestuffs/madder',
     new Dyestuff('/trade/dyeing/dyestuffs/madder', MADDER, 'mordant', [
-      { mordant: 'alum', colour: 'a clear red', fastness: 0.8, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 },
+      { mordant: 'alum', color: 'a clear red', fastness: 0.8, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 },
     ]),
   );
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
@@ -146,18 +146,18 @@ describe('dye depth pays the bond penalty', () => {
 
 describe('⭐ C9 — the mordant is the bath, and a dose is spent (controller-liquidity W11)', () => {
   const ALUM = '/trade/dyeing/idea/material/alum';
-  function alumBath(litres: number): Bath {
+  function alumBath(liters: number): Bath {
     const b = makeStuff(() => new Bath());
     (b as unknown as { interiorBulk: boolean }).interiorBulk = true;
     b.setInteriorCapacity(Quantity.of(20, 'L'));
     b.setBulkMaterial('interior', material(ALUM, 'alum', ['mordant', 'mineral', 'brightening']));
-    b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    b.setBulkAmount('interior', Quantity.of(liters, 'L'));
     ContainmentApi.move(b, room as never);
     return b;
   }
   function bare(): Cloth {
     const c = makeStuff(() => new Cloth());
-    c.setMaterial(material(fibres.silk.path, 'silk', fibres.silk.tags));
+    c.setMaterial(material(fibers.silk.path, 'silk', fibers.silk.tags));
     ContainmentApi.move(c, dyer as never);
     return c;
   }

@@ -23,10 +23,10 @@ export const VOLATILE_RECEIVER_MIXIN = 'VolatileReceiverMixin';
 /** The protocol: take what you can of a volatile and say how much. */
 export interface VolatileReceiver {
   /**
-   * Take what you can of `litres` of `materialPath`; return the litres
+   * Take what you can of `liters` of `materialPath`; return the liters
    * taken. ⚠ The return is load-bearing: the link below passes the rest on.
    */
-  receive(materialPath: string, litres: number): number;
+  receive(materialPath: string, liters: number): number;
 }
 
 export function VolatileReceiverMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -36,9 +36,9 @@ export function VolatileReceiverMixin<TBase extends MixinConstructor<Stuff>>(Bas
     static _mixinRefusal = "{} doesn't take what a retort gives off";
 
     /** @hook Override on the host: what it takes. Default: nothing. */
-    public receive(materialPath: string, litres: number): number {
+    public receive(materialPath: string, liters: number): number {
       void materialPath;
-      void litres;
+      void liters;
       return 0;
     }
   };

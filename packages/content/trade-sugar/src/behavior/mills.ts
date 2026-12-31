@@ -2,7 +2,7 @@
  * mills — the estate miller's brain (sugar D18): crush what the cutters
  * brought, while it is still fresh. One bundle a beat through the edge
  * runner (`mill cane` — the `crush-cane` recipe: juice into a tub, the
- * crushed fibre left as bagasse to dry), and the tub of juice carried to
+ * crushed fiber left as bagasse to dry), and the tub of juice carried to
  * the boiling house (config `carry: { to, back, into? }` — directions, and
  * the vessel to empty it into). Every act a verb a player could type, on
  * shift only.

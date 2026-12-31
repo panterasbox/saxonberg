@@ -43,7 +43,7 @@ data:
   props:
     - /stuff/thing/firebox/Oven
     # ⭐ The opening the daylight comes in by, as a real pane: the hearth's
-    # soot greys it and the room darkens (cleanliness D19).
+    # soot grays it and the room darkens (cleanliness D19).
     - /stuff/thing/fixture/window
     - /trade/cooking/thing/cook-pot
     - /trade/cooking/thing/cookware/skillet
@@ -156,7 +156,7 @@ data:
     # chimney. They were all briefly conferred by the COOK POT, which
     # handed a saucepan the power to take a hog apart; see `CookPot.ts`.
     #
-    # ⭐⭐ Butchering is learnable where the trade is practised — a cook
+    # ⭐⭐ Butchering is learnable where the trade is practiced — a cook
     # should not have to hunt before finding out what a knife does to a
     # carcass — and a hog hands you far more meat than one sitting, which
     # is what turns preserving it from a curiosity into a decision.
@@ -182,7 +182,7 @@ data:
     - /trade/cooking/thing/hanging-carcass
     # ⭐⭐ **Fuel, in reach of the fire.** The fire build made a burner's
     # fuel a BED somebody fills — before it, a `%` Reserve the row
-    # authored once meant a forge arrived pre-fuelled and could never be
+    # authored once meant a forge arrived pre-fueled and could never be
     # fed again. The consequence is systemic and this is its content
     # half: **every room with a fire somebody is expected to light needs
     # fuel they can pick up.** Nine rooms did not.

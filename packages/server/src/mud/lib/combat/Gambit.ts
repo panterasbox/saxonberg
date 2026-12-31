@@ -53,7 +53,7 @@ export interface GambitSpec {
    * Needs a usable melee instrument — a wielded weapon (functional,
    * non-disarmed grip) or a species-declared innate attack. When neither
    * is present the gambit is ineligible (the injury-edits-the-menu
-   * behaviour: a disarmed or impaired-limb combatant loses it).
+   * behavior: a disarmed or impaired-limb combatant loses it).
    */
   needsInstrument: boolean;
   /** Disarm: the target must actually be holding a weapon. */

@@ -7,7 +7,7 @@ data:
   shortDescription: pig of lead
   keywords: [lead, pig, ingot, bar, "pig of lead", "lead pig"]
   longDescription: >-
-    A dull grey bar of lead, soft enough to mark with a thumbnail and far
+    A dull gray bar of lead, soft enough to mark with a thumbnail and far
     heavier than it looks.
   _materialPath: /stuff/idea/material/element/lead
   mass: 2

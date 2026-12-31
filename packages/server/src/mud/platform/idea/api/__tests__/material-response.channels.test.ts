@@ -191,7 +191,7 @@ describe('cold — the heat fold, run the other way', () => {
     expect(woundOf(heat)?.type).toBe('burn');
   });
 
-  it('⚠ and steel does NOT help — the armour inversion, both directions', () => {
+  it('⚠ and steel does NOT help — the armor inversion, both directions', () => {
     const steelPlate = bodied();
     wearTorso(steelPlate, thermalMat(50), 'plate');
     ConditionApi.inflict(steelPlate, {
@@ -287,7 +287,7 @@ describe('⭐⭐ ONE insulation number — the fold reads the garment\u2019s rea
   });
 
   it('⚠ an under-authored garment (clo 0) falls back to the SLAB, not to transparent', () => {
-    // A Wearable with no mass or density derives 0 clo — "unmodelled".
+    // A Wearable with no mass or density derives 0 clo — "unmodeled".
     // The honest fold reads that as "assume a typical slab of the
     // material", so a test garment of leather still turns a burn and a
     // test garment of steel still does not. The alternative — treating
@@ -330,7 +330,7 @@ describe('corrosion — the material is everything', () => {
 
   it('⭐⭐ CONSUMED — a layer the agent eats stops nothing at all', () => {
     // Leather is on lime's list. It is being dissolved, so it passes the
-    // full contact through: a hide jerkin against quicklime is not armour.
+    // full contact through: a hide jerkin against quicklime is not armor.
     const clad = bodied();
     wearTorso(clad, chemMat(['leather', 'organic'], 20), 'plate');
     ConditionApi.inflict(clad, {
@@ -376,7 +376,7 @@ describe('corrosion — the material is everything', () => {
 
   it('⭐⭐ …and the SAME plate is eaten by an acid that names metal', () => {
     // The whole claim in one pair: no amount of steel changes either
-    // answer, because for corrosion the question is not how much armour
+    // answer, because for corrosion the question is not how much armor
     // there is but what it is made of.
     const plated = bodied();
     wearTorso(plated, chemMat(['metal'], 0.2), 'plate');

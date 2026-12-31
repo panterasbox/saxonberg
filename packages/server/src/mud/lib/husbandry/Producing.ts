@@ -14,11 +14,11 @@
  * because production sits at priority 4 in the partitioning cascade and
  * the store is what is left over.
  *
- * ## The three behaviours, and why they differ
+ * ## The three behaviors, and why they differ
  *
  * ⭐⭐ **Accrual for the on-ramp, expiry for the committed** (D93):
  *
- * | | behaviour | neglect |
+ * | | behavior | neglect |
  * |---|---|---|
  * | **milk** | `expire` | she **dries off** for that lactation. ⚠ A large **slope** (D45), not a cliff — the next lactation is unaffected, so an absence costs a season and never an animal |
  * | **eggs** | `accrue` | they **spoil** in the nest past what a clutch holds |
@@ -36,20 +36,20 @@
  *
  * ## ⭐⭐⭐ The feedback law, and the three judgments it put here
  *
- * The behaviour column above says what NEGLECT costs. It does NOT say
+ * The behavior column above says what NEGLECT costs. It does NOT say
  * the thing that actually distinguishes these products, which the taps
  * build found by asking the biology instead of the table: **does the act
  * of taking feed back on the RATE?**
  *
  * | | feedback | the judgment, and where it lives |
  * |---|---|---|
- * | **milk** | ⭐ direct — lactation is demand-driven, so removal stimulates synthesis and residual suppresses it | ⚠ **none at the act, deliberately.** There is no now-vs-later in milk: a take always empties her. What the player trades is **attendance against her rate** — labour — so the standing-instruction relief is milk's whole answer, and `look` bands the window clock so the loss is visible coming (W1 deleted the plan's extra curve; see the `expire` branch of the reconcile for why it could not exist) |
+ * | **milk** | ⭐ direct — lactation is demand-driven, so removal stimulates synthesis and residual suppresses it | ⚠ **none at the act, deliberately.** There is no now-vs-later in milk: a take always empties her. What the player trades is **attendance against her rate** — labor — so the standing-instruction relief is milk's whole answer, and `look` bands the window clock so the loss is visible coming (W1 deleted the plan's extra curve; see the `expire` branch of the reconcile for why it could not exist) |
  * | **eggs** | ⭐ through a state the act PREVENTS — a hen is an indeterminate layer, so a clutch left standing makes her brood and stop | `brooding` + `fullSince`, armed by `broodAfterDays` |
  * | **wool · honey · sap** | none | nothing to decide at the act; `worst` records what the YEAR put in, read at the take |
  *
  * ⚠ An earlier draft asserted the opposite — that all of these were one
  * mechanism with different dials. They are not. Each field below is read
- * by exactly ONE behaviour, which is the shape that table demands.
+ * by exactly ONE behavior, which is the shape that table demands.
  *
  * ⭐ And the taps are kernel substrate as of the taps build: a cow
  * (ranching), a hive (apiculture) and a sap-bearing tree (forestry) have
@@ -303,7 +303,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
      * The list moved off the `Livestock` CLASS onto this mixin because
      * `Livestock` promised `milk`, `shear` and `gather` on every animal
      * in the trade whether or not it gave anything: a sheepdog offered
-     * `shear` and a plough ox offered `milk`, and each controller had to
+     * `shear` and a plow ox offered `milk`, and each controller had to
      * un-promise it at execute time. **A guard that re-narrows the host
      * set is the tell that the affordance is on the wrong host.**
      *
@@ -542,7 +542,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
           // ⭐ The temperature term reads the AIR at the host's place
           // (rubber build): a 290 kg stem's own body lags its house
           // by hours, and a tree's xylem follows the air — the reason
-          // `freeze-thaw` already reads it. Absent is unmodelled: open.
+          // `freeze-thaw` already reads it. Absent is unmodeled: open.
           const k = this.windowAirK();
           if (k !== null) {
             if (k < spec.minK) return { open: false, reason: 'cold' };
@@ -571,7 +571,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
             }
           }
           // The air's last game day at the tree's place. Weather inactive
-          // (no world, a unit test) is unmodelled, which is open.
+          // (no world, a unit test) is unmodeled, which is open.
           const now = nowSeconds();
           if (now === null || !WeatherApi.isActive()) return OPEN;
           const place = airPlaceOf(self);
@@ -700,7 +700,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
         if (!this.givesTap(tap.key)) continue;
         const state = this.tapState[tap.key];
         if (!state) continue;
-        if (tap.behaviour === 'expire') {
+        if (tap.behavior === 'expire') {
           // ⭐ Banded off the WINDOW CLOCK, which is the only number milk
           // was ever about. No stored curve — see the `expire` branch of
           // the reconcile for why there isn't one.
@@ -722,7 +722,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
               'She is overdue, and will dry off for the season if nobody comes.',
             );
           }
-        } else if (tap.behaviour === 'accrue') {
+        } else if (tap.behavior === 'accrue') {
           if (state.brooding) {
             lines.push('She is sitting tight on a clutch and has stopped laying.');
           }
@@ -832,7 +832,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
           // fraction times the part's own function.
           const open = (this.tapWindow(tap.key).open ? 1 : 0) * this.glandFactor(tap.key);
 
-          if (tap.behaviour === 'expire') {
+          if (tap.behavior === 'expire') {
             // ⚠ She dries off. The SLOPE: production stops for this
             // lactation and the next one is unaffected — an absence
             // costs a season, never an animal.
@@ -851,7 +851,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
             // ⭐⭐⭐ And that is ALL milk's mechanism is — see the
             // `expire` note in the header. The plan (D6) specified a
             // second, finer suppression curve on top of this
-            // (`TapState.vigour`, relaxing toward `1 − residual`) and
+            // (`TapState.vigor`, relaxing toward `1 − residual`) and
             // it is **unimplementable and was deleted in W1**, for a
             // reason worth recording because it is structural:
             //
@@ -866,7 +866,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
             // requirements had deliberately removed: milk's agreed
             // answer is **no judgment at the act**. A take always
             // empties her; what the player trades is ATTENDANCE against
-            // her rate — labour — and the standing-instruction relief is
+            // her rate — labor — and the standing-instruction relief is
             // the answer to that, not a curve. AC 8 (*going off is
             // visible before it is lost*) is met by `productionRead`
             // banding the clock that already exists.
@@ -881,7 +881,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
             continue;
           }
 
-          if (tap.behaviour === 'accrue') {
+          if (tap.behavior === 'accrue') {
             // Collect whenever — but a full clutch is a full clutch:
             // ⭐ she adds nothing to it (she does not pile eggs up and
             // let them rot), and past `broodAfterDays` sitting on it she
@@ -997,7 +997,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
         return { ok: false, reason: 'nothing-standing', facts: { key, driedOff: this.isDriedOff(key) } };
       }
       // ⭐⭐ Whether a vessel is needed DERIVES from the yield shape and
-      // is never a second flag: litres have to go somewhere, a count
+      // is never a second flag: liters have to go somewhere, a count
       // and a mass do not.
       const shape = tap.yieldShape ?? 'mass';
       if (shape === 'volume') {
@@ -1086,7 +1086,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * ⭐ Pour a `volume` take into the bound vessel, and return the
-     * litres actually KEPT.
+     * liters actually KEPT.
      *
      * ⚠ The surplus is spilled, not held back — a take always empties
      * the tap (there is no now-vs-later), so the vessel decides what you
@@ -1095,7 +1095,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
      * clamp the take to fit one.
      *
      * The source is a transient unbounded receptacle, which is the
-     * shipped way to put N litres of a material into a slot (the bulk
+     * shipped way to put N liters of a material into a slot (the bulk
      * conjuration path uses the same three calls). ⛔ No new Api.
      */
     protected async pourTake(
@@ -1122,7 +1122,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
         new Freshness(from).load();
         const result = BulkableApi.transfer(from, to, {
           kind: 'measure',
-          litres: units,
+          liters: units,
           mode: 'lenient',
         });
         const applied = result.applied ?? 0;
@@ -1216,7 +1216,7 @@ const UNBOUNDED_RECEPTACLE = '/platform/thing/UnboundedReceptacle';
 /**
  * How long a take occupies the hands when the spec says nothing, in
  * real ms. Grain, and shaped by what you are doing rather than by what
- * you are taking it from: litres come at the rate they come, a count is
+ * you are taking it from: liters come at the rate they come, a count is
  * picked up, a mass is cut off.
  */
 function defaultTakeMs(shape: 'mass' | 'volume' | 'count'): number {

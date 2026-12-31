@@ -43,7 +43,7 @@ import type { TraversalGuard, TraverseOptions } from '@saxonberg/server/mud/lib/
 const SEGMENT_S = 6 * 3_600;
 
 export interface SnowboundExitOptions extends ExitOptions {
-  /** Metres of snow above which the way is shut. */
+  /** Meters of snow above which the way is shut. */
   closesAboveM?: number;
 }
 
@@ -56,7 +56,7 @@ export default class SnowboundExit extends Exit {
     _closesAboveM: { persistent: true, authorable: true },
   };
 
-  /** Metres of lying snow above which nothing gets through. Default knee-deep. */
+  /** Meters of lying snow above which nothing gets through. Default knee-deep. */
   protected _closesAboveM = 0.5;
 
   /** The weather segment the cached answer belongs to; `-1` = never read. */
@@ -112,7 +112,7 @@ export default class SnowboundExit extends Exit {
     };
   }
 
-  /** Metres of snow on a place's floor; `0` with no floor. */
+  /** Meters of snow on a place's floor; `0` with no floor. */
   private static async snowAt(place: Stuff | null): Promise<number> {
     if (!place) return 0;
     if (MixinApi.isAtmospheric(place)) {

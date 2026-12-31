@@ -1,5 +1,5 @@
 # Stage — how high a river stands against a staff gauge (water-supply D18).
-# The marks are painted; reading them to the centimetre in moving water is
+# The marks are painted; reading them to the centimeter in moving water is
 # the skill.
 class: /system/water/idea/reading/StageReading
 data:

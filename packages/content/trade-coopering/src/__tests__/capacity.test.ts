@@ -51,13 +51,13 @@ function gov(over: Partial<GovernmentDescriptor> = {}): GovernmentDescriptor {
   };
 }
 
-async function gauge(litres: number, seated: boolean, polity = gov()): Promise<{ text: string; cask: Vat }> {
+async function gauge(liters: number, seated: boolean, polity = gov()): Promise<{ text: string; cask: Vat }> {
   const cellar = makeStuff(() => new Cellar());
   cellar.setAddress('/testtown/cellar');
   const who = makeStuff(() => new Person());
   ContainmentApi.move(who, cellar);
   const cask = makeStuff(() => new Vat());
-  cask.setInteriorCapacity(Quantity.of(litres, 'L'));
+  cask.setInteriorCapacity(Quantity.of(liters, 'L'));
   ContainmentApi.move(cask, cellar);
   vi.spyOn(GovernmentApi, 'subjectTo').mockResolvedValue([polity]);
   vi.spyOn(GovernmentApi, 'holdsSeat').mockResolvedValue(seated);
@@ -116,7 +116,7 @@ describe('measure capacity — the gauge', () => {
     const { text } = await gauge(40, false, gov({ key: 'other', name: 'Otherton', standards: [{ key: 'cask', value: 40, unit: 'L' }] }));
     // Whose standard applies — Otherton's forty, not Testtown's twenty-five.
     // (An untrained hand reads a wide bracket, so on/off is not asserted.)
-    expect(text).toMatch(/forty-litre/);
+    expect(text).toMatch(/forty-liter/);
     expect(text).toMatch(/Otherton/);
   });
 });

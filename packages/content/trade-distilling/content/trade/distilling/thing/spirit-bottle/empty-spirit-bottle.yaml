@@ -1,5 +1,5 @@
 # Empty spirit bottles — a line on the still-house's stock (an empty is
-# never product): the distil and
+# never product): the distill and
 # compound recipes claim these, and the hand consigns what they fill.
 extends: /trade/distilling/thing/kind/spirit-bottle
 data:

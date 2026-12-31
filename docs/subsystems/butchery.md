@@ -266,7 +266,7 @@ would care about, and a fish needs no tool beyond a knife.
 changing an outcome somebody cares about.** A bullet sites on a muscle —
 cheap, since the wound seam already reads tissues — and the consequence
 aggregates to the **limb** through `serves`'s mean. One limp, no menu of
-limps. Nothing prohibits modelling more; nobody would care which limp they
+limps. Nothing prohibits modeling more; nobody would care which limp they
 have, and getting them to care about a limp at all is a different
 exercise (→ `recovery-slate`).
 
@@ -292,7 +292,7 @@ shipped rows:
 ⚠⚠ **Not a ratchet.** The sum is an invariant: there is no honest census
 of bodies that are 40 % nothing, so there is no ceiling to lower.
 
-`lint:census` reads a cut's `tissues` as identity refs — a misspelt muscle
+`lint:census` reads a cut's `tissues` as identity refs — a misspelled muscle
 would otherwise be **a cut with no texture and no weight**, minted happily
 with nothing saying a word.
 
@@ -318,7 +318,7 @@ and **silent**, and two of them had been red on the branch with nothing
 able to say so.
 
 ⭐⭐⭐ **The one working tannery's pit was DRY.** `tanpit.yaml` authored
-`barkKg: 100` and no liquor, so `liquorLitres()` read an empty bulk slot,
+`barkKg: 100` and no liquor, so `liquorLiters()` read an empty bulk slot,
 `tanLiquorFor` returned `null`, and **every `tan` in the realm refused
 `pit-dry`** — *"the pit is empty, bare boards and a smell that has soaked
 into them."* The solute without the solvent: a hundred kilos of bark in
@@ -328,7 +328,7 @@ refusal was a true sentence about a world nobody meant to author. ⚠ A
 warm database that had been hand-filled once hid it, which is why it took
 a freshly dropped one. Fixed by authoring `interiorMaterial` +
 `interiorAmount` beside the bark, and pinned by a row assertion that
-checks the two numbers satisfy `BARK_KG_PER_LITRE × litres` **together**
+checks the two numbers satisfy `BARK_KG_PER_LITER × liters` **together**
 rather than either alone.
 
 ⚠⚠ **The carcass drive asserted the opposite of what this build decided.**
@@ -377,5 +377,5 @@ share is ambiguous.
 than this (the **vell**, a calf's fourth stomach, the source of rennet:
 `maxAgeDays: 60` on the cow, 30 on the ewe and goat). `dressOut({…,
 ageDays})` skips it past that age; ⭐ an age the caller does not know keeps
-the line (unmodelled is open). The butcher passes the body's
+the line (unmodeled is open). The butcher passes the body's
 `getAgeDays()` (frozen at death), and `0` — no birthday — is unknown.

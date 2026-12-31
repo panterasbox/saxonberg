@@ -86,7 +86,7 @@ export default class Bell extends ThermalMixin(
     const mat = this.getMaterial();
     if (mat === null || !mat.hasTag('metal')) return super.ringSound();
     const kg = Math.max(0.05, this.getMass().rawValue());
-    // ⭐ A hand bell rings at ~80–90 dB a metre off, a church bell at 110–120:
+    // ⭐ A hand bell rings at ~80–90 dB a meter off, a church bell at 110–120:
     // 85 + 10·log₁₀(kg) gives ~82 dB for a half-kilo hand bell and ~106 dB
     // for the 120 kg curfew bell. At 60 + … the curfew bell died two places
     // short of the wharf (−20 dB a place, a 10 dB floor — the ceramics drive).

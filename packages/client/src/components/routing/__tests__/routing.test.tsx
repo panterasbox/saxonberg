@@ -78,7 +78,7 @@ describe("⚠⚠ the routing table", () => {
   it("offers NO delete on the catch-all", () => {
     useStore.setState({ clientState: { "console.routing": [] } });
     render(<RoutingTable frames={[]} />);
-    // Absent rather than disabled: a greyed-out control invites "why
+    // Absent rather than disabled: a grayed-out control invites "why
     // not?" at the moment the answer is already printed below.
     expect(screen.queryByLabelText("delete rule 1")).toBeNull();
   });

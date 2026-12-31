@@ -46,7 +46,7 @@
  *
  * *Wardrobe* was the ask, and it is taken: `lib/slot/Wardrobe.ts` is a
  * **player's saved named outfits** (`wear formal` in one command). The
- * theatre distinction is the one that resolves it — **wardrobe is the
+ * theater distinction is the one that resolves it — **wardrobe is the
  * department and its rail of sets; a costume is what a given character
  * wears in the show** — so `costume:` is the more precise word *and*
  * leaves the existing mixin more coherent rather than colliding with it.

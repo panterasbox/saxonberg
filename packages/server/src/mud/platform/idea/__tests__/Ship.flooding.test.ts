@@ -195,8 +195,8 @@ function act(who: Stuff): CommandDispatchedPayload {
   return { subjectId: who.stuffId, commandId: 'c', at: now, realAt: Date.now() };
 }
 
-/** Litres that put the water `heightM` above her keel. */
-const litresAt = (heightM: number): number => heightM * 9 * 3 * 0.7 * 1000;
+/** Liters that put the water `heightM` above her keel. */
+const litersAt = (heightM: number): number => heightM * 9 * 3 * 0.7 * 1000;
 
 describe('Ship — flooding, settling, sinking (harbors B5)', () => {
   let people: Set<Stuff>;
@@ -225,7 +225,7 @@ describe('Ship — flooding, settling, sinking (harbors B5)', () => {
     expect(deck.mediumFor(someone).immersed).toBe(false);
 
     // Knee-deep in her hold (its floor 0.3 m up her keel); her deck is dry.
-    await TestHarnessApi.stageShip(ship.getDurableHandle()!, { bilgeL: litresAt(0.8) });
+    await TestHarnessApi.stageShip(ship.getDurableHandle()!, { bilgeL: litersAt(0.8) });
     expect(hold.depthNow()).toBeCloseTo(0.5, 6);
     expect(hold.stateNow()).toBe('wading');
     expect(hold.depthNow() > 0).toBe(true);
@@ -235,7 +235,7 @@ describe('Ship — flooding, settling, sinking (harbors B5)', () => {
 
     // Chest-deep below — a smack's hold never floods over a man's head while
     // she floats (her deck is 1.5 m above its floor); her deck still dry.
-    await TestHarnessApi.stageShip(ship.getDurableHandle()!, { bilgeL: litresAt(1.79) });
+    await TestHarnessApi.stageShip(ship.getDurableHandle()!, { bilgeL: litersAt(1.79) });
     expect(hold.stateNow()).toBe('wading');
     expect(hold.floodWords()).toBe('The water is up to your chest here.');
     expect(deck.depthNow() > 0).toBe(false);
@@ -255,7 +255,7 @@ describe('Ship — flooding, settling, sinking (harbors B5)', () => {
     expect(BulkableApi.slotFor(hold as unknown as Stuff, undefined)).toBeNull();
     expect(anyHasBulkSlot({ stuff: [hold] } as never, 'water', ctx)).toMatch(/holds no water/);
     // Knee-deep in her hold: the water is there to go down into.
-    await TestHarnessApi.stageShip(ship.getDurableHandle()!, { bilgeL: litresAt(0.8) });
+    await TestHarnessApi.stageShip(ship.getDurableHandle()!, { bilgeL: litersAt(0.8) });
     expect(hold.depthNow() > 0).toBe(true);
     expect(requiresInWater(ctx)).toBeUndefined();
   });
@@ -384,7 +384,7 @@ describe('Ship — flooding, settling, sinking (harbors B5)', () => {
     await ship.pumpOut(12);
     expect(ship.isSettled()).toBe(true);
     // Pumped down until her draft (1.2) and the water in her clear 1.5 m: she floats.
-    await ship.pumpOut(ship.bilgeNowL() - litresAt(0.25));
+    await ship.pumpOut(ship.bilgeNowL() - litersAt(0.25));
     expect(ship.isSettled()).toBe(false);
   });
 

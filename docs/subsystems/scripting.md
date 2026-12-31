@@ -36,7 +36,7 @@ surface: the atoms are the verbs already on the bus, so it conducts the
 bus rather than bypassing it (above) and the command-security model
 survives unchanged. Timing is control flow for the same reason —
 `wait` / `every` / `when` make one authored procedure a coroutine the
-scheduler drives, so multi-stage behaviour is *one script*, never a set
+scheduler drives, so multi-stage behavior is *one script*, never a set
 of triggers smeared across frames. And conditions are MQL because a
 bounded, sandboxed query language already existed; reinventing one
 inside the script grammar would have been a second boundary to defend.

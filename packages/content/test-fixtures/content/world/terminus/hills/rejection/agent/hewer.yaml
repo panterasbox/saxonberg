@@ -1,4 +1,4 @@
-# ⭐ The co-op's hewer — and the reason he exists is not colour.
+# ⭐ The co-op's hewer — and the reason he exists is not color.
 #
 # **Supply must not be a function of concurrency.** A smelter whose input
 # dries up on a quiet night is not an economy, it is a demo that only
@@ -26,7 +26,7 @@ data:
   keywords: [hewer, miner, tutwork]
   shortDescription: hewer on tutwork
   longDescription: >-
-    Wiry, grey with rock dust to the eyebrows, working a face with the
+    Wiry, gray with rock dust to the eyebrows, working a face with the
     unhurried economy of somebody who intends to still be doing it at the
     end of the shift. He nods and goes back to it.
   # ⚠ No timber set on his body (size and carrying, finalize): a 40 kg set

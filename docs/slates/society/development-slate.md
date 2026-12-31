@@ -45,8 +45,8 @@ already has exact vocabulary for each boundary.
 |---|---|---|
 | **land** | the parcel's ground area | `parcel.area` — **declared** |
 | **footprint** | ground a structure stands on | ground-floor zone's cells × `cellSize²` |
-| **gross floor** | all storeys | Σ over floor zones |
-| **modelled rooms** | space you can walk in | the cells themselves |
+| **gross floor** | all levels | Σ over floor zones |
+| **modeled rooms** | space you can walk in | the cells themselves |
 
 | ratio | meaning |
 |---|---|
@@ -136,9 +136,9 @@ it in this game.
 
 ## The hermit test — no burden on authors who don't care
 
-> The hermit test itself — a shack and a garden in an unparcelled forest,
+> The hermit test itself — a shack and a garden in an unparceled forest,
 > working with zero numbers — shipped and is documented twice already:
-> `smallholding.md § Unparcelled ground is NOT policed` and
+> `smallholding.md § Unparceled ground is NOT policed` and
 > `furnishing.md`'s "Unmeasured land is not policed" line. What's still
 > open is the tooling half, below.
 
@@ -155,11 +155,11 @@ and one that does the arithmetic and lets them disagree with it.
 
 ## Entitlement vs built
 
-`storeys` (shipped in the furnishing build) sharpens under this model. The
-zone tree says what is **built**; a declared `storeys` says what is
+`levels` (shipped in the furnishing build) sharpens under this model. The
+zone tree says what is **built**; a declared `levels` says what is
 **permitted**:
 
-- **declared storeys** — the envelope you hold
+- **declared levels** — the envelope you hold
 - **built floor zones** — what you have actually put up
 - **the gap** — development potential
 
@@ -169,7 +169,7 @@ keeps working *before* any floor exists, which a derived count cannot — you
 subdivide and lease against a permit, not against poured concrete.
 
 **And it unifies the two halves.** If land caps productive draw, a building
-is *how you beat the cap*: four storeys fit four times the lettable draw on
+is *how you beat the cap*: four stories fit four times the lettable draw on
 one footprint. Which is what buildings are **for**. It also makes
 **vertical farming a coherent late unlock** — the thing that lets
 agriculture escape a constraint everything else escaped centuries ago. A
@@ -214,7 +214,7 @@ real lesson, arriving as a consequence rather than a feature.
 
 ## Corrections this slate makes to shipped code
 
-The furnishing build (MR !159) shipped `parcel.area`, `storeys` and
+The furnishing build (MR !159) shipped `parcel.area`, `levels` and
 `workableAreaOf`. One correction still wants making:
 
 1. **`subdivide`'s ceiling makes *every* child draw against the parent.**
@@ -224,6 +224,6 @@ The furnishing build (MR !159) shipped `parcel.area`, `storeys` and
    child unconditionally, with no `landUse`/productive filter, even
    though `landUse` itself has since landed on `ParcelRecord`.
 
-(The second correction — documenting `area × storeys` as a maximum, not a
+(The second correction — documenting `area × levels` as a maximum, not a
 usable figure — is done: `furnishing.md § The space account` says so
 plainly.)

@@ -61,7 +61,7 @@ export default class StrikeReading extends SurveyReading {
       return;
     }
 
-    const [x, y] = this.metresAt(place);
+    const [x, y] = this.metersAt(place);
 
     const { band, errorDeg } = await this.geologyBandOf(giver);
     const seed = await this.seedAt(place);
@@ -109,7 +109,7 @@ export default class StrikeReading extends SurveyReading {
   }
 
   /**
-   * ⚠ The colour of the stain, off the mineral rather than off this
+   * ⚠ The color of the stain, off the mineral rather than off this
    * file. It said "green" for as long as there was one ore; two minerals
    * makes that a lie, and the `Material.appearance` phrase is where the
    * word already belonged.
@@ -117,7 +117,7 @@ export default class StrikeReading extends SurveyReading {
   private async stainOf(place: Stuff & Container): Promise<string> {
     const ground = await this.groundAt(place);
     const phrase = ground?.mineral?.getAppearance() ?? '';
-    return phrase || 'a colour the country rock is not';
+    return phrase || 'a color the country rock is not';
   }
 }
 

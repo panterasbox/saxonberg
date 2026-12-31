@@ -120,7 +120,7 @@ The components:
 
   ⚠⚠ **The rim is the flag rule, not decoration.** *Red never touches
   blue; white is the separator*, and this bar's ground is navy. This is
-  the surface `--sx-red` was reserved for — the official colour is
+  the surface `--sx-red` was reserved for — the official color is
   usable at its 2.66:1 **because** it carries white separation, so it
   has to actually carry it. A first cut drew a red block with a red
   border straight onto the navy, which is precisely what the rule
@@ -134,14 +134,14 @@ The components:
   panterasbox-web's `Marks.js` does. If the source file grows its own
   rim, drop the disc and the scale.
 
-  ⭐ **The casing is structural.** Each ring carries a field-coloured
+  ⭐ **The casing is structural.** Each ring carries a field-colored
   stroke beneath its ink stroke; that is what interrupts the ring
-  passing underneath. Drop it and three same-coloured rings stack, no
+  passing underneath. Drop it and three same-colored rings stack, no
   crossing reads, and the Borromean claim — no two linked, yet all three
   hold — becomes false. Editing the paths means keeping both crossings
   of a given pair the same way round.
 
-  ⚠ Colour reaches the mark through **CSS rules on classes**, never SVG
+  ⚠ Color reaches the mark through **CSS rules on classes**, never SVG
   presentation attributes: `tokens.color.*` are `var(--sx-…)` strings,
   and a `var()` in `fill="…"` does not resolve — it silently paints
   nothing. This is the hazard `tokens.ts` warns about, in the one place
@@ -497,7 +497,7 @@ close → arm → connect → close → arm. `reconnectNow` and `disconnect`
 disarm first, since a pending attempt must never block the manual
 affordance or resurrect a session the caller just ended.
 
-⚠ **This is a behaviour change to a machine this build's requirements
+⚠ **This is a behavior change to a machine this build's requirements
 fenced off as additive-only, and it is deliberate.** The fault is
 pre-existing; what is new is that the retry countdown made it legible.
 A countdown is a promise, and reporting when the next attempt fires
@@ -697,7 +697,7 @@ can address one.
 The rule is **interleave what is causally related, switch what is
 independent**:
 
-- **Cards render inline in the feed**, in causal position. You analysed
+- **Cards render inline in the feed**, in causal position. You analyzed
   the forge; the forge's card belongs where that happened — not in a
   second column, and not in a drawer you forget exists.
 - **Named views get the strip**, because there is no causal reason a
@@ -948,7 +948,7 @@ answering.
 | `AETHER` | **live** | ✅ | `aetherState` — whether you can reach past the room, as a WORD: `tuned 80%` (a phone, its charge in tens), `tuned`, `packed`, `off`, `dead`, `not yours`, `no Messages`, `no tuner`; poked when the word changes (aether-devices D13). ⚠ Not `PHONE` — that word is this client's name for its mobile layout. See [aether-devices.md](./aether-devices.md) |
 | `PLAY` | **live** | ✅ | `playStanding` |
 | `RENOWN` | **live** | ✅ | `renown` |
-| `SKILL` | **live** | ✅ | `practisingCompetence` |
+| `SKILL` | **live** | ✅ | `practicingCompetence` |
 | `BODY` | **live** | ✅ | `bodyState` — breath · hunger · thirst as WORDS, the build beside them; poked on a band crossing (nutrition-and-fitness). See [exertion.md](./exertion.md) § Feedback |
 | `MAKE` | **live** | — | `makeStanding` |
 | `COIN` | hatched | — | `unexposed` |
@@ -994,7 +994,7 @@ The reason is derived from a **category**, not typed per row — the
 the categories are strings in one table, and a test asserts they are
 pairwise distinct — which is also what made retiring `level` a
 one-table edit rather than a hunt. A per-row free-text reason decays into the
-generic one the first time somebody copies a neighbouring line.
+generic one the first time somebody copies a neighboring line.
 
 ### ⚠⚠ `TRAIT` is permanent, not deferred
 
@@ -1028,7 +1028,7 @@ broken row's costume. `MAKE` made it concrete: it went live with the
 account roll-up, and a live row carries no reason line, so it sat under
 a bare `—` reading as **more** broken than the hatched rows around it,
 every one of which at least explained itself. Every item here is a
-button that does something — labelling one with the vocabulary of
+button that does something — labeling one with the vocabulary of
 absence describes the *figure* where the column describes the
 *affordance*. The phone's shelf screen always named its actions (`pin`
 / `to bar` / `remove`); this was the desktop half catching up.
@@ -1178,7 +1178,7 @@ claim from the sheet's side — because *"what a hover would send"* and
 *"what this tap will send, pending confirmation"* really are different
 facts. A sheet that reused the preview slice would trip the guard *and*
 be conflating two concepts; the guard catching it would be correct
-behaviour, not a false positive.
+behavior, not a false positive.
 
 ⚠ The sheet shows **one** command, because that is what an affordance
 affords today — `commandFor(node)` returns a single string. It renders
@@ -1290,12 +1290,12 @@ absence.
 The ticking is a `useEffect` interval **inside the popover, only while
 open** — never a global 1 Hz re-render of the bar.
 
-⚠ **The reconnect machine's BEHAVIOUR is untouched.** The link
+⚠ **The reconnect machine's BEHAVIOR is untouched.** The link
 vocabulary, the backoff schedule and `ReconnectBanner` are unchanged,
 and the three guard files (`connectionLink.test.ts`,
 `ConnectionIndicator.test.tsx`, `websocket.test.ts`) plus
 `ConnectionIndicator.tsx` still show **zero diffs**. If one of them ever
-needs changing, that is the signal that behaviour moved where only
+needs changing, that is the signal that behavior moved where only
 reporting should have.
 
 ### ⭐ The retry countdown — exposed, not invented
@@ -1544,7 +1544,7 @@ dropped.** The difference is whether the absence is worth advertising:
 retiring a character is a thing a player will look for and not find, so
 the disabled control with its reason is the honest answer. Rename and
 appearance answer nothing anyone asked at this screen, and a disabled
-control for an unasked question is clutter pretending to be candour.
+control for an unasked question is clutter pretending to be candor.
 
 ## Intake on a phone, and the in-world rail
 

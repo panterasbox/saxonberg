@@ -32,7 +32,7 @@ describe('the wiki verb is afforded to players', () => {
   });
 
   it('every verb Avatar affords names a real command file', () => {
-    // The generalised form of the same bug: an entry here is a string,
+    // The generalized form of the same bug: an entry here is a string,
     // and a typo'd or renamed YAML would afford nothing with no error.
     const self = Avatar.commandContributions.self ?? [];
     for (const entry of self) {

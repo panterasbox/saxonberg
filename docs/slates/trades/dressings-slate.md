@@ -13,7 +13,7 @@
   is no dressing ON anybody, so nothing soaks through and nothing is ever
   changed.
 - The dressing's quality at the moment of treatment IS its clean tier (raw
-  0.3, washed 0.6, sanitised 0.8, boiled 1); sepsis seeds from the worst of
+  0.3, washed 0.6, sanitized 0.8, boiled 1); sepsis seeds from the worst of
   the hands, the dressing short of disinfected, the instrument (D14, B23).
   A competent nurse boils a raw bandage first.
 - ⭐ An external bleed **stains** what covers the wound (B44): the innermost

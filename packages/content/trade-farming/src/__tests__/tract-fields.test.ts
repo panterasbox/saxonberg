@@ -84,7 +84,7 @@ function profile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.3,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.12,
+    litersPerGameDay: 0.12,
     luxHappyAt: 120,
     luxDarkAt: 15,
     rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 },
@@ -226,7 +226,7 @@ describe('a tract divided into fields', () => {
     expect(f.soilMoistureFraction()).toBeCloseTo(0.6, 6);
   });
 
-  it('⭐ the thin top end holds a third of the water per square metre', async () => {
+  it('⭐ the thin top end holds a third of the water per square meter', async () => {
     const f = await markedTract();
     const top = field(f, 'top-end');
     const lane = field(f, 'lane-end');

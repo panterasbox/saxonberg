@@ -152,7 +152,7 @@ suite('the chain — the fuel yard and the smelter are PLACES', () => {
    * `unknown-verb` here — and it passed, for the wrong reason: `smelt`
    * was afforded by NOTHING ANYWHERE. No class named its view, so the
    * verb was unreachable in every room in the world and the whole metal
-   * chain's centrepiece had never run in a booted game.
+   * chain's centerpiece had never run in a booted game.
    *
    * ⭐ Now a `SmeltingFurnace` affords it, and the fuel yard is one
    * passable exit from the smelter — which is exactly the reach `peers`

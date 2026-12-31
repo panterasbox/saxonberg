@@ -25,7 +25,7 @@ was whatever the house that saved you cared to charge.
 The Decree let a house keep **two** links and made it give up the
 **third**. Goodkin — like the others — chose which to shed by the ledger,
 and the giving-away was the least profitable link: a window that takes no
-money from a donor and little enough from a patient is a cost centre, not
+money from a donor and little enough from a patient is a cost center, not
 a mine. So Goodkin kept **collection** and **carting** (where the money
 was) and divested the **window**.
 
@@ -35,7 +35,7 @@ The windows went independent — bought, or simply let go, and run by
 whoever already stood behind the bars. But the signs stayed. For years
 you could walk the city and read the old house names in dead neon over
 doors those houses no longer kept: GOODKIN BLOODWORKS over a window
-Goodkin had not run since the Decree, its tubes grey, nobody paying to
+Goodkin had not run since the Decree, its tubes gray, nobody paying to
 relight them.
 
 The registrar behind the bars will tell you, if you ask and she is in

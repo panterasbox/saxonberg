@@ -1455,7 +1455,7 @@ function bfs(ref: NodeRef, succ: Map<NodeRef, NodeRef[]>): Set<NodeRef> {
   const walk = new Traversal<NodeRef, Set<NodeRef>, void>({
     order: 'breadth-first',
     keyOf: (n) => n,
-    neighbours: (n) => (succ.get(n) ?? []).map((node) => ({ node })),
+    neighbors: (n) => (succ.get(n) ?? []).map((node) => ({ node })),
     // The whole compiled graph is the bound: a feeder tree cannot be
     // larger than the node roster it was compiled from.
     bound: { nodes: succ.size + 1 },

@@ -61,7 +61,7 @@ export default class BakeController extends CraftController<BakeModel> {
     //
     // ⚠ The FIRE is read off the model — the binder resolved it, so a
     // bakehouse with two ovens is addressable. What is still decided
-    // here is whether that fire is usable: `lit`, fuelled, and a
+    // here is whether that fire is usable: `lit`, fueled, and a
     // Container. A mixin predicate cannot express "lit", and pretending
     // the arg could would be a worse lie than this narrowing.
     //
@@ -116,7 +116,7 @@ export default class BakeController extends CraftController<BakeModel> {
   }
 
   /**
-   * Is this fire an oven you can put a loaf in — lit, fuelled, and a
+   * Is this fire an oven you can put a loaf in — lit, fueled, and a
    * chamber? `null` for a campfire, a dead grate, or nothing at all.
    */
   private usableChamber(fire: Stuff | null): (Stuff & Container) | null {

@@ -712,7 +712,7 @@ async function sitsOnImpl(player: Stuff, path: string): Promise<boolean> {
   if (!PlayerApi.isAvatarStuff(player)) return false;
   // A group's uniform member key is the IDENTITY path
   // (`/platform/agent/Avatar/<playerId>` — the provider's keyspace, the
-  // `group` verb's write, the installer's NPC enrolment, and every
+  // `group` verb's write, the installer's NPC enrollment, and every
   // other reader). This read used to pass the bare playerId, which
   // matched nothing a verb ever wrote: a seated committee was invisible
   // to the committee predicate.

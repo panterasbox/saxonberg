@@ -22,7 +22,7 @@ data:
   degradation: { corrosion: { perYear: 0.05, product: rust } }
   name: hot-short iron
   keywords: [iron, "hot-short", sulfurous, bloom]
-  appearance: dull grey iron showing a sickly yellow bloom in the fracture
+  appearance: dull gray iron showing a sickly yellow bloom in the fracture
   density: 7800
   specificHeat: 450
   thermalConductivity: 50

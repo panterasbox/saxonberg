@@ -16,7 +16,7 @@
  *  - ⛔ **the still could not be lit.** Three recipes named its
  *    capability and asked for 351 K, and no still row authored a fuel
  *    reserve — so `FireLogic` refused the burner, `reachableHeatForImpl`
- *    counted no heat, and `order distil` declined `insufficient-heat` for
+ *    counted no heat, and `order distill` declined `insufficient-heat` for
  *    the whole life of the pack. Nothing observable depended on it,
  *    because the counter's spirit came off faucet rows.
  *  - ⛔ **`pour <vat> into still`** failed closed at the binder: the Still
@@ -67,11 +67,11 @@ import {
  * one-shot fuel reserve down — no refuel verb exists for any burner"*,
  * and that was a finding rather than a nuisance: a furnace burnt its
  * authored fuel once and nothing anywhere put more in. The fire build
- * shipped `stoke`, so the still is refuelled below like any other fire
+ * shipped `stoke`, so the still is refueled below like any other fire
  * and the file is dirty for its FEEDSTOCK alone.
  */
 export const DIRTY_REASON =
-  'steeps and kilns the still-house’s barley and ferments and distils a ' +
+  'steeps and kilns the still-house’s barley and ferments and distills a ' +
   'charge that nothing puts back within a run';
 
 declareFile({
@@ -446,9 +446,9 @@ suite('⭐ 0. the still-house floor is reachable and furnished', () => {
         word,
       );
     }
-    // ⛔ And `distil` is GONE — it named this still's capability and had
+    // ⛔ And `distill` is GONE — it named this still's capability and had
     // never once run, because no still authored the fuel to reach 351 K.
-    expect(book.toLowerCase()).not.toContain('distil ');
+    expect(book.toLowerCase()).not.toContain('distill ');
   }, 120_000);
 });
 
@@ -628,13 +628,13 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐⭐ 4. the cut', () => {
     expect(
       /\d/.test(characterish),
       `the still's smell carries a NUMBER: "${characterish}" — the cut is ` +
-        `a judgement, not a gauge`,
+        `a judgment, not a gauge`,
     ).toBe(false);
   }, 120_000);
 
   it('⚠⚠ nothing announces a boundary — the draw is silent either side', async () => {
     // ⭐ Two small draws into the slop bucket, and the note kinds must be
-    // identical. A message at a boundary would turn a judgement into a
+    // identical. A message at a boundary would turn a judgment into a
     // prompt, and the whole design rests on the player noticing rather
     // than being told.
     const first = await say(k, `pour ${await stillRef(k)} into slop bucket --amount 0.2L`);

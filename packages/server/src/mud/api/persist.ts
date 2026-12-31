@@ -77,7 +77,7 @@ const KEY_BYTES = 32;
 
 /**
  * Decoded 32-byte key, cached after the first successful load. Module
- * scope holds only the `null` initialiser; the load is lazy.
+ * scope holds only the `null` initializer; the load is lazy.
  */
 let cachedKey: Buffer | null = null;
 
@@ -114,7 +114,7 @@ function encryptionKey(): Buffer {
 
 /**
  * The keyed-digest key, derived from `SESSION_SECRET` on first use and
- * cached (module scope holds only the `null` initialiser). `SESSION_SECRET`
+ * cached (module scope holds only the `null` initializer). `SESSION_SECRET`
  * because it is the one secret every boot requires (`index.ts`);
  * `TOKEN_ENC_KEY` is absent from dev, CI and test worlds.
  */
@@ -185,7 +185,7 @@ function isOutage(err: unknown): boolean {
 @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
 export class PersistApi {
   /**
-   * Drop the memoised keys — `TOKEN_ENC_KEY`'s and the keyed digest's —
+   * Drop the memoized keys — `TOKEN_ENC_KEY`'s and the keyed digest's —
    * forcing the next seal, unseal or digest to re-read `process.env`.
    * Test-only seam: the keys are process-wide config, so the caches are
    * process-wide too, and a suite that mutates the env between cases has

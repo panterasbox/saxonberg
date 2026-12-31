@@ -225,7 +225,7 @@ describe('CraftingLogic.salvage', () => {
     const outcome = await salvageAs(piece);
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
-    // WHOLE: rate 1.0, not the lossy 0.5 — glass pays its entropy in colour.
+    // WHOLE: rate 1.0, not the lossy 0.5 — glass pays its entropy in color.
     expect(outcome.recoveredKg).toBeCloseTo(0.6, 9);
     expect(outcome.outputs).toHaveLength(1);
     const cast = outcome.outputs[0]!;
