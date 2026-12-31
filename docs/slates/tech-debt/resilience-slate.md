@@ -104,8 +104,7 @@ said today and is one engine change · how he acts about it is the boxed script.
 **The sandbox and the box are different walls.** The sandbox protects the world from what you do; the box protects the
 machine from what your code is. A box is never shared across the two, or what it learned inside would leak out.
 
-**What a wizard is then:** players decide what happens, wizards what can happen (new commands, new kinds of parts, the
-doors themselves) and repair of the running game. Fewer of them, and a maintenance job rather than a prize.
+**What a wizard is then:** [content-authority-slate](../platform/content-authority-slate.md) § 10.
 
 ### ⭐ One capability, many doors
 

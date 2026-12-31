@@ -82,6 +82,8 @@ signs, conditions, toxin burdens, reserves and equanimity carry no gate, so any 
 | a pack's `src/`, wherever the pack lives | a wizard | a wizard |
 | trades, systems, the engine | a wizard | a wizard |
 
+⚖ **Until the box is built.** What replaces it is § 10.
+
 So the law stands as written (Access Act 3.1, 3.4: *publishing code is a wizard's act*), and is amended for boxed scripts
 only when there is a box, never before. Anybody may still write TypeScript and send it: a wizard publishes it.
 
@@ -168,3 +170,41 @@ circulating."*
 - **A flood of generated villages:** each still needs ground and money, like anybody's.
 - **A place that breaks the rules:** the conduct code covers what you build as it covers what you say. ⚠ A place cannot be
   reported yet.
+
+## 10. ⭐⭐⭐ The path decides how code runs, and everybody is a wizard (2026-12-31) **[the owner's, as quoted]**
+
+- ⭐⭐ **The platform is never the content.** *"it shouldn't be able to do anything special that anyone else can't do. no special
+  brains, no special rooms or npcs. it's all just content running a set of interfaces the platform provides but the platform
+  is never the content, ever."* So the owner's bar and the next Terminus use the box like anybody's.
+- ⭐⭐ **No wizard flag.** *"if everything is organized under path-addressed extents like everything else, you can literally make
+  everyone a wizard and just control what paths they write/read."* One question, *do you hold this ground?*, where there
+  are two today.
+
+| ground | code there |
+|---|---|
+| `/platform` · `/lib` · `/system` · `/trade` | runs in Node: it is the engine |
+| `/world` · `/goods` · `/guild` · `/corpo` · `/home` · `/studio` | runs in a box |
+| `/culture` · `/morality` · the law | none |
+
+- ⭐⭐ **What the words mean:** *"when we use the term 'wizard' what we really mean is 'player acting as labor as opposed to
+  consumer' and 'mortal' or 'player' is them acting as consumer. but anyone can be either/both."*
+- **Nothing special for engine ground.** *"the PM already seats everyone and if seats are vacant fills them by fiat."* Which
+  institutions hold what is not decided, and nothing here waits on it. *(A fact to remember then: code in any part of the
+  engine can reach all of it.)*
+- **`eval` is everybody's**, in their own home, in a box *(follows)*.
+- **Law owed when it is built:** Access Act 3.1 to 3.5 are written around the flag.
+
+**What content has wanted code for.** The retired Terminus had 28 files of its own, about 1,600 lines, none of them a brain:
+
+| | files |
+|---|---|
+| ⭐ a command of its own (`blow`, `lease`, `tally`, `stall`), or a class whose only job was to carry one | 18 |
+| rooms that come and go | 6 |
+| a business run its own way | 2 |
+| the rest | 2 |
+
+- ⚠ **So a command is the first door to build**, and it was on no list here. A command's view is a row already; its
+  controller becomes a boxed script.
+- ⚠ *What gives you a verb* is a static on a class, so five people who were otherwise only rows needed a class each. It
+  should be a line on the row.
+- *Proposed test:* one place wants it, a script; three places want it, the platform.
