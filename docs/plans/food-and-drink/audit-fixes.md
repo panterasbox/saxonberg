@@ -35,4 +35,7 @@ back; at the next tick the house has another account first, the buyer has no car
 
 ⭐ **Two cards is right for Bev and Tolla**: their own, and the house's, for they buy for it. A purse of 0 on day 1 is right too: the house pays by the week.
 
+**Seen again after a restart** (the same world, five days on, 17:39): every one of the bar's people had the cards, the account and the money they went down with, to the penny: Tolla 48.26 z, Wren 30.15, Ambrose 18.10, Jory 6.01, Bev and Dave
+nothing. Bev had her own card and one of the house's, and not the third. So a restart doubles nothing, and what the drive saw then is what should be there.
+
 ⚠ **Master has it**: `ensureVenueAccountImpl` and `issueHouseCardImpl` are the same there. The world on the box may hold such houses already; only a content reset, or somebody moving the money, mends one that has them.
