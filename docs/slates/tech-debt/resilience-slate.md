@@ -38,6 +38,76 @@ should be retired.
 
 **So the posture is not containment. It is friction plus daylight.**
 
+### ⭐ Strangers are a different question: three pens, and WIT (2026-12-30) **[PROPOSED — in conversation, not ruled]**
+
+The owner wants to give people the pen in the alpha. That is three pens, and only the third is the wizard's:
+
+| pen | needs |
+|---|---|
+| content (rows, trees, laws) | title, which ships |
+| code reviewed before it lands | a merge request and somebody's time |
+| live code nobody reviewed | a wall |
+
+For the third: **WASM** is a sealed box, and **WIT** the list of doors cut in it (*"it defines only contracts between
+components"*), not a language. TypeScript can be packed into one. The admission above still holds for wizards. What a box
+suits is **a brain**: it looks around, picks, and issues a command any player could type, which is already checked.
+
+⚠ Every door must be right, or the hole is ours · a runaway loop is not stopped by the box, so boxes run off to the side
+with a time limit · a box cannot compose our mixins · ComponentizeJS calls itself experimental, adds about 8 MB, and its
+imports are synchronous only · `isolated-vm` is in maintenance mode · Node's own docs say `vm` and `wasi` are not for
+untrusted code. A first trial: one brain.
+
+**A script reacts to what is done; it never adds a verb** ([content-authority-slate](../platform/content-authority-slate.md) § 11).
+
+**Four doors, not one per mixin.** **Do** (a command, with the checks it already makes) · **look** (what this NPC can
+perceive, filtered as a client's view is) · **remember** · **wake me**. A boxed NPC can do whatever a player in its place
+could, and nothing else. The author never writes our side. The work is in *look*: each fact (*this cake has almonds*) must be
+offered by the system that knows it, added once by a reviewed merge request. It is the same list dialogue occasions and
+brains' senses need ([npc-behavior-slate](../engine/npc-behavior-slate.md)).
+
+**Tried 2026-12-30** (a scratch folder; Node 22.14, `jco` 1.44.0, `componentize-js` 0.25.1; the nut-allergy brain in plain
+JavaScript with one door, `look`). It works end to end:
+
+| | measured |
+|---|---|
+| packing one script | about 25 s, 11 MB |
+| first box | 90 ms |
+| each more of the same script | 13 ms, about 4 MB of memory |
+| one call that looks once | about 0.11 ms |
+| an endless loop, in a worker | the main thread kept its beat; killed in 65 ms |
+| `process`, `require`, `Buffer` inside | not there |
+
+⚠ Read from it: packing is far too slow to run on every save, so it belongs at publish, or one box should hold the engine
+and take scripts as data · 4 MB each is too much for a box per NPC on a 2 GB machine, so NPCs of a pack share one · doors
+are synchronous. A second trial should try a small interpreter (QuickJS) as the box.
+
+**Second trial, 2026-12-31: one engine, scripts handed in as text.** `quickjs-emscripten` 0.32.0 (a small JavaScript engine
+compiled to WASM, about 700 KB), Node 22.14, the same brain in TypeScript with its types stripped by Node itself.
+
+| | packed per script (above) | handed in |
+|---|---|---|
+| save to running | about 25 s | 43 ms the first time |
+| each box | 13 ms, 4 MB | 0.65 ms, 0.13 MB |
+| one call | 0.11 ms | 0.036 ms |
+| an endless loop | killed from another thread | cut off at its 50 ms limit in the same thread; the box kept its memory |
+| a crash | — | the author's own file, line and column |
+
+Inside, `process`, `require`, `fetch`, `Buffer`, timers and `WebAssembly` are all absent; the one name beyond the language is
+the door handed in. The memory limit was proved in a third trial: *out of memory*, and the box carried on. ⭐ **This is the shape to
+prefer.** It does not use WIT: a door is a function we pass in, so WIT would only be a way of writing the list down.
+
+**Runtime.** The engine has no event loop of its own. A script runs when the game calls it, against the clock. It has no
+timers, but it may `await` a door: the game settles the promise later and wakes the box *(tried; an earlier draft said it
+could not wait)*. A wait does not survive a restart. A slow script holds the game for its time limit at worst.
+
+**The worked example, a nut allergy:** the reaction is a condition row, as poisons are · *this one body reacts* cannot be
+said today and is one engine change · how he acts about it is the boxed script.
+
+**The sandbox and the box are different walls.** The sandbox protects the world from what you do; the box protects the
+machine from what your code is. A box is never shared across the two, or what it learned inside would leak out.
+
+**What a wizard is then:** [content-authority-slate](../platform/content-authority-slate.md) § 10.
+
 ### ⭐ One capability, many doors
 
 **`eval` is not a special door. It is the *weakest* one.** Every path

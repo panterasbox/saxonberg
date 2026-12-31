@@ -120,3 +120,322 @@ Beta (an outside author can build, through the game's permissions, with credit) 
 its marker (§ 5.1–2), the export (§ 5.4), packs with versions (§ 5.5), credit at the act through the MCP (§ 4.2,
 § 5.8), the use counter (§ 4.3), and § 4.4–12 ruled. Admission (§ 5.6) and the code review record (§ 5.7) are needed the first time an outside pack
 claims land or ships code. The alpha needs the MCP's reporting half — the owner's work, recorded as it happens.
+
+## 7. ⭐⭐ Every homedir as if it were git (2026-12-30) **[IN PROGRESS — the owner: "write it up but I'm not totally satisfied with it yet"]**
+
+Where it came from: the owner wants to give people the pen, and boxed scripts ([resilience-slate](../tech-debt/resilience-slate.md)
+§ *Strangers are a different question*) would let anybody write TypeScript in their sandbox. That leaves how work gets out.
+The owner's frame: *"proceed as if every homedir was a git repo or submodule or something. I'm not saying that's what we'll do
+but I think it helps figure some of this out."*
+
+### The engine: tests gate the live game, not the merge
+The owner: *"the thing that's blocking live changes is not merging it's running tests. we can't run tests on the alpha
+production box … so we should probably be running a branch on production."*
+- Work merges to master. The tests run elsewhere, never on the box. **When a commit of master passes everything, a `live`
+  branch moves up to it, and the box follows `live`** (the follower already follows whatever ref it is given).
+- *Proposed:* `live` moves whenever the tests pass, not weekly or monthly, which keeps releases-slate § 0 (no release cycle).
+- Whoever can move `live` holds a wizard's trust, whatever the office is called.
+
+### Everything written is in a pack
+The owner's question: *"should everything be a pack unless it's in the sandbox/studio?"* **Proposed: yes.** ⚠ This replaces
+§ 1's rung 2 (frontier content belonging to no pack). A pack already answers who maintains it, its license, what it needs,
+who is credited, what to undo and what survives a reset; loose content answers none of them.
+- **Written things are in packs; played things are in the world.** The chair's design is in the pack. The one you bought,
+  scratched and left by the window is just your chair.
+- **Your land comes with a pack**, so the first chair needs no paperwork.
+- **Every pack is in a git repo from the moment it is made** (§ 8).
+- ⚠ A new pack needs a reboot today (live-ops § *What a merge needs*). A pack that lives in the game must not.
+
+### The frame, term by term **[PROPOSED]**
+
+| git | here |
+|---|---|
+| a repository | a pack |
+| your clone | the pack in your sandbox. *"in your sandbox, you're always working on a pack"*, perhaps several at once |
+| a branch | a **draft**: a named set of changes to a pack |
+| a commit | a saved version |
+| a merge request | asking the holder of the land to take it |
+| the deployed version | what is published |
+
+⭐ **A draft and "going back to your sandbox" are one thing: a branch.** The owner separates maintenance (*"in place with
+maybe this system of 'drafts'"*) from an expansion (*"work on the content back in your sandbox again. so you'd have two
+copies running"*). Both are a branch of one pack. A fix lives an hour, an expansion for months. While the expansion is out,
+fixes to the published version are brought into it, as a long branch takes in master.
+
+- ⭐⭐ **A pack is relative to its root, so copies run side by side at different roots [the owner, 2026-12-30].** *"if you
+  path address things relative to a root then you can have as many copies running as you want at different roots."* This
+  replaces a proposal to lay a draft over the live game at its real paths, which the owner rejected (*"if the sandbox has
+  the real bakery doesn't that defeat the point of the sandbox?"*). See *Relative paths* below.
+- **Publishing takes the whole draft at once**, and undo is the version before. If the published thing changed underneath,
+  it says so first.
+- **Republishing is ordinary**, not a special case: it is the next version.
+
+### Relative paths **[the principle is the owner's; the three kinds are PROPOSED]**
+Counted 2026-12-30 over 6,911 pack rows: about 6,000 references to a row of the same pack and about 4,900 to a row of another
+pack, all absolute; **two** relative. So nothing can be installed anywhere but where it was written.
+
+| a reference to | is written as | so |
+|---|---|---|
+| my own pack | relative to the pack's root | the whole pack moves together |
+| another pack | that pack's name, then the path inside it | it finds whichever copy is installed here: yours in the sandbox, else the live one |
+| the world outside | **a socket the installer fills** (*my front door opens onto: ___*) | in a sandbox it opens on your foyer, live on the street, on another server wherever they like |
+
+- **What stays absolute:** land and title, which are one real place, and the engine.
+- ⚠ **A pack's `src/` cannot move this way.** Class paths and the call-security gates name absolute modules. Boxed scripts
+  name none, so they move with their pack.
+- ⚠ A pack needs **one** root. Some have several today (the lounge ships under `/world/lounge` and `/stuff/idea/lounge`);
+  [pack-reorg-slate](./pack-reorg-slate.md) is already taking the shared ones apart.
+- The conversion of a pack's own references is mechanical, and a lint can hold it. It belongs with the reorganization.
+
+### Names **[PROPOSED 2026-12-30, in conversation]**
+
+| I mean | I write |
+|---|---|
+| a row of my own pack | `./thing/oven` (from the pack's root, not the file) |
+| a row of another pack | `/pack/cuisine/thing/almond` |
+| a real place in the world | `/world/market-street`, as today |
+
+`cuisine:thing/almond` was rejected: a typed `:` already narrows in MQL (`bookcase:rose`).
+
+- **The short name is the pack's own**, mapped in its manifest: `uses: { cuisine: panterasbox/cuisine 2.x }`. The long name
+  says who made it. So nobody hands out names, a fork is swapped in by one line, and it holds across servers.
+- **What only the installer can know is asked for:** `asks: { front-door: where my front door opens }`. No install until
+  each is filled.
+- **Names are worked out at install** and the full path stored, as now. The running game never sees a short one, so the work
+  is in the installer and the files.
+- ⭐ **Nothing is private [the owner: "it's all open source didn't we decide that"].** Anybody may use, read, copy or change
+  anything in any pack. A pack may list what it **promises to keep**: renaming one of those leaves a forwarding address,
+  and removing one makes a new major version. Using something off the list works too. It may change in a later version,
+  which reaches you only when you take that version.
+
+### Who says yes **[PROPOSED; the owner has not ruled]**
+The owner: *"the game's operators can decide from there whether they go to your git repo and publish the pack into the live
+game … somewhere in all this code review needs to happen."* Proposed: **whoever holds the land decides.**
+
+| what is in the draft | who looks |
+|---|---|
+| content and boxed scripts, on your own land | you |
+| anything on land you do not hold, or needing land or powers you lack | the holder; for the realm's, the Compact |
+| engine code (a pack's `src/`) | a wizard, always, and the tests |
+
+### Open
+1. **What a new version does to what already exists.** ✅ Mostly answered by what ships (§ 9): a changed row reaches every
+   standing copy, owned ones included; a dropped row leaves the ones somebody keeps. *(An earlier draft said standing
+   objects do not change. That is true of code, not of rows.)*
+2. **Engine code in a sandbox.** Two versions of a boxed script can run side by side. Two versions of a pack's `src/` cannot
+   share one server, so that work stays on the author's own machine.
+3. Several packs in one sandbox: which are open for changes, and how one draft spans two packs.
+4. Whether your own land really needs nobody's yes.
+
+## 8. ⭐⭐ Which repos, cloned where (2026-12-30) **[the owner's, as marked; the rest PROPOSED]**
+
+The owner: *"I need to know exactly what git repos are cloned where in all this. and if we need to break anything up."* This
+answers git-workflow-slate's open question 1 (source-tree homes and the long-term repo shape).
+
+- ⭐⭐ **`/home` is a path in all three trees [the owner]**: content and documents in Mongo, source on disk, where it is
+  `packages/home/<you>`. Nothing has made one yet.
+- ⭐⭐ **A homedir is one clone of one repo [the owner]**: *"one repo for my homedir like everyone else."* The clone is
+  `/home/<you>` itself; a pack is a folder in it.
+- ⭐⭐ **Authoring takes a linked GitLab account [the owner, 2026-12-30]**: *"I'd expect anyone that wants a homedir should
+  link their gitlab account."* Playing never does: mail, maps and papers under `/home/<you>` are records and need no repo.
+  **Whether a pack takes changes only from linked accounts is its holder's choice** (*"I suppose that would be up to them"*).
+  *(Replaces a draft in which an unlinked author's repo sat on the box.)*
+- ⭐⭐ **More than one author means a studio [the owner]**: *"for projects where there's more than one author we don't use home
+  we use studio/."* So a GitLab account is a `/home`, and a GitLab group is a `/studio/<group>`.
+- **A repo is a group of people who say yes together** *(proposed)*, never one repo per pack. The Compact's packs stay with
+  the engine: one change often crosses thirty of them. A ministry with its own people could take its packs out later.
+
+```
+gitlab.com/panterasbox/saxonberg   the engine, systems, trades, law, the lounge
+gitlab.com/bobalu/<home>           daves-bar/ …
+gitlab.com/<a group>/<studio>      what they build together
+
+packages/                          on the live box
+  server/ client/ types/           the engine
+  content/<pack>/                  every live pack, ours or not, at its approved version
+  home/<you>/<pack>/               your clone, where you work
+  studio/<group>/<pack>/           a shared one
+```
+
+- **The folder a pack comes in is not where its things go.** The pack says that: `packages/content/hartwell/` fills
+  `/world/hartwell`; the copy under `/home` fills `/home/<you>/hartwell`, in your sandbox only.
+- **Not submodules.** The engine's repo would need a commit for every save. The outside clones are folders it ignores.
+  ⚠ It does not ignore them today.
+- **Only packs, and a login script, are in the repo.** Mail, maps, papers and drafts under `/home/<you>` are records in Mongo
+  and never go to git.
+- ⭐⭐ **A new home is empty but for a login script [the owner, 2026-12-31]:** *"nothing but the one thing we may want to stock for
+  them is a login script. I dunno what it would do by default but things like player settings might go in there so a player
+  makes sure certain things are always reset when they sign in if they got changed."* *Proposed:* an `msh` script of ordinary
+  commands, which every player has, GitLab or no · it arrives as a few lines with comments, the first script most people
+  read · it runs as its owner after they are in the world, and only they may write it · ⚠ a broken one says so and never
+  keeps anybody out.
+- ⚠ **In a home, `edit` must write the file and install it.** Today a content edit writes Mongo alone.
+- **Moving from a home to a studio** changes the path, and must not change who anybody is
+  ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § B).
+
+### ⭐⭐ Three trees, one folder of files (2026-12-31) **[asked by the owner; PROPOSED]**
+
+The owner: *"home dirs are actually three different directories in three different trees … the document tree which the game
+saves back to for persistence a lot in places but the player may also just write to like their logon script. and any of these
+doc tree changes may want actual real git commits in a content pack somewhere."*
+
+**What people write goes in git; what happened stays in the database** and its nightly archive. A document's kind already
+says which it is (document-store.md: `shipped`, `filed`). Counted 2026-12-31 over 100 kinds:
+
+| | kinds | such as | in git |
+|---|---|---|---|
+| shipped | 56 | scripts, recipes, laws, emotes, tropes | yes |
+| filed by the game | 35 | votes, calendars, maps, court cases | never |
+| both | 6 | edition · illustration · local-law · program · release · ship | the ones somebody wrote |
+| neither | 3 | log · subject · venue-eighty-six | no |
+
+- **On disk a home is one clone holding what is written for all three trees**: content rows, code, and shipped documents
+  (`login.msh.yaml`). The game installs the rows and the documents from it. Beside them in Mongo, with no file behind
+  them, are the filed ones. `ls` shows one home.
+- **Writing a shipped kind writes the file, installs it and commits.** Filing one touches no file.
+- **Something that happened can be kept with a pack on purpose.** A picture commissioned in the game is a record; *keep it
+  with the bar* writes it into the pack, so it goes wherever the pack goes.
+- ⚠ **A law the floor passes must commit itself.** Enactment writes the law's document in the database and nowhere else
+  (`DocumentApi.enactLaw`), while the law's pack holds the old text in git; the next merge that touches it finds two laws.
+  The vote is its reviewer.
+
+### ⭐⭐ A pack says plainly what is what (2026-12-31)
+
+The owner: *"I don't think I want our entire content pack structure based on naming conventions. we should be explicit about
+what gets filed where. Looking at this I would have no idea what's what."*
+
+**Today** the installer sorts by folder name: `src/` is code; a folder named for a document kind (`recipes/`, `msh/`, `law/`)
+holds documents; anything else under `content/` is a row. A document in the wrong folder silently becomes a row. Rows carry
+their whole path (`content/world/lounge/agent/tolla.yaml`) and documents do not (`content/msh/last-call.msh`). Counted
+2026-12-31: 3,617 of 3,844 rows say what they are (`class:` or `extends:`); **18 of 3,265 documents say their kind**.
+
+```
+daves-bar/
+  pack.yaml                          who, what it needs, its root
+  content/agent/tolla.yaml           the content tree
+  documents/martini.recipe.yaml      the document tree
+  documents/last-call.msh.yaml
+  source/agent/tolla.ts              the source tree
+```
+
+- **Three folders, one for each tree [PROPOSED]**, with the names the game uses. Every path in them is relative to the
+  pack's root.
+- ⭐⭐ **A document's kind is in its file name, and every document is YAML [the owner]:** *"I dunno if I want msh scripts having a
+  different convention than any other doc. I think we want something like last-call.msh.yaml and there's always a packet of
+  data around the script for whatever. the same would work with any document 'kind'."* The script goes in `source:`, as the
+  store already keeps it, and may then say what it is for.
+- **The kind is said once**, there and not inside. Folders under `documents/` are for people.
+- *Follows:* a wiki page is `<slug>.wiki.yaml`, with no exception for long prose.
+- ⚠ An error in a script counts lines from the script, not from the file.
+- Mechanical, and of a piece with relative paths and the pack reorganization.
+
+### When it commits **[DECIDED — the owner, 2026-12-31: "commit when I stop"]**
+
+- **Every save is written to disk**, so nothing is lost. **A commit is made when the author stops**: at a publish, at sign-out,
+  or when the work has been left alone a while. The message is written from what changed. An author may commit at any time
+  with a better one.
+- **Your own files, outside any pack** (`documents/login.msh.yaml`), are in your repo and ship to nobody. A folder with a
+  `pack.yaml` is a pack.
+
+**Working in two places [PROPOSED].** The same repo is cloned on the author's machine and in their home on the server.
+- When their repo moves and nothing is unsaved in the game, the home follows.
+- When both have moved, nothing is merged for them. The game's work goes to a branch of its own, they are told, and they
+  settle it as they like.
+- A publish names a commit, so what is live is never in doubt.
+
+### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
+*"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.
+but I want it to ship in the same pack as the lounge, which is run by the lounge committee."*
+
+- ⭐ **One pack may hold ground with different holders.** The pack is what ships; title is who says yes. *(Corrects an earlier
+  claim that a pack has one owner. A manifest already claims several extents, each with its own holder.)*
+- **So the files stay where the lounge's are**, and the owner works on them from a home like any contributor.
+- **A change is asked of whoever holds each path it touches.** One that touches both needs both.
+- ⚠ The bar's rows are mixed in with the lounge's (`/world/lounge/agent/tolla`, `/world/lounge/thing/bar-counter`). To be
+  subdivided they need ground of their own, `/world/lounge/bar/…`.
+
+### Who a commit is by
+| | author | committer | pushed by |
+|---|---|---|---|
+| from your own machine | your email | you | you |
+| in the game | `<playerId>@saxonberg.local` | Saxonberg | the game's account, which they let into that repo |
+
+Both lead to a character: the id directly, an email through the linked GitLab account (provenance.md). Whoever accepts a
+change is its reviewer, never its author. ⚠ Anybody can type anybody's email into git, and lines are votes, so an author is
+checked against the linked account that pushed. ⚠ Committing from the copy the game runs should be for emergencies only.
+
+## 9. ⭐⭐ The crossing: restart one parcel, not the game (2026-12-30) **[the frame is the owner's; the steps PROPOSED]**
+
+The owner: *"you're describing like individual lifecycle for parcels … I can shutdown just one parcel, update its content
+packs, and then stand it back up with the new code/content, the same way we'd do if there were a real shutdown except the
+game never stops."*
+
+`publish <pack>`, from a home or a studio, does one of two things, and says which before it starts:
+
+- **In place**, for what `pack sync` already carries: changed rows reach every standing copy, owned ones included; a row
+  edited live opens a conflict; a dropped row somebody keeps stays for them.
+- **A parcel restart**, for the rest: rooms that go or move, and code. ⭐ Standing objects keep the code they were made with
+  until a reboot; torn down and stood up again, they come back on the new.
+
+| the whole game (live-ops) | one parcel | ships |
+|---|---|---|
+| sign-in closes | `title offline`: every way in refuses | ✓ |
+| the countdown | the same lines, to those inside | to be scoped |
+| acts end with `restart` | theirs only | to be scoped |
+| the shutdown save | what is kept in the extent | to be scoped |
+| the process ends | the extent's rooms, people and things are destroyed | one at a time, as eviction |
+| new code and rows | that pack | `pack sync`; code reload |
+| the boot list | that pack's own `boot:` | ✓ per pack |
+| the world opens | `title publish` | ✓ |
+
+- **People inside** are walked out of the front door at zero. Somebody signed out in there wakes inside once it is back, or
+  at the entrance if their room has gone.
+- **People who live there** come back as themselves, remembering ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § B).
+- ⭐ **Hooks for the author:** the place is about to close, and it has opened. Tolla rings the bell; the new back room is a
+  grand opening. Today an object has `onCreate` and `onDestruct`, and a place has neither moment.
+- **Before it starts** it lists people as well as rows: who is inside, what they own that will change.
+- **Now, or when it is quiet**, as `reboot at quiet` is.
+- **Undo** is the same thing with the version before. What people did meanwhile stays.
+- **Who says yes:** whoever holds each path (§ 8). On your own land, you. Today only the executive may sync a pack.
+- ⚠ **Systems cannot do this.** Nobody turns off the water for one parcel. They wait for the whole game.
+
+⭐ **One routine, five uses:** publishing · trying a pack in a sandbox (the same stand-up at another root) · a place closed in
+an emergency · a receiver taking over · a version struck by the court.
+
+**Things people own change with the version**, better or worse ([content-authority-slate](./content-authority-slate.md) § 9).
+
+## 10. Asking for ground **[PROPOSED 2026-12-30, in conversation]**
+
+A pack that runs in a home still needs somewhere to stand. Today title comes from a holder who divides what they have
+(`title subdivide`, `title transfer`), or from the world by an act of the legislature each time (Title Act 0.2, Access Act
+3.5). ⚠ Title Act 0.4: nobody may look up who holds a parcel but their own, so nobody can find out whom to ask.
+
+- **The floor votes an office a budget of ground to hand out**, once (*the hill country, up to forty villages*). What would
+  change everybody's world still goes to the floor. The owner wanted room for both. Which office: the Minister of Trade is
+  the lean, since what is in the ground is theirs; not ruled.
+- **The request comes with the place.** It already runs, so whoever decides goes and walks around in it: *go look · yes ·
+  yes, but smaller · no, because …*
+- **A no gives its reason**, and the court may have it looked at again.
+- **Law owed:** who holds a parcel may be read · the budget of ground.
+
+## 11. Fixing it on the live box (2026-12-31)
+
+The owner: *"probably big builds the way we're doing now but I might start using the mcp against the live box to make fixes if
+I have a good way to make sure those changes save back to the main repo."*
+
+⚠ **Today they do not.** A content edit on the box lives in its database alone. The row then reads as *edited live*, and the
+next merge that touches it opens a conflict for somebody to settle. (Code has `git publish`.)
+
+- **A live edit is always a commit [PROPOSED]**, so there is nothing to remember. The file is written first and the row
+  installed from it, as in a home (§ 8), and the box pushes the commit to the repo the file belongs to.
+- **Content** is live at once. **The engine** is not: it goes as a merge request, through the tests, to `live` (§ 7).
+- Big builds stay as they are.
+
+**The automaton may hold the pen [the owner]:** *"we also have the automata design which is our general purpose LLM helper that
+watches your session, and it could be used for the wizard's pen as well, there's nothing that stops it other than token
+budget."* It has seen just what its person saw, so *he wouldn't say that* needs no explaining.
+[automata-slate](../engine/automata-slate.md) § 3 holds that it only ever speaks, which is what lets it be promised not to
+cheat. *Proposed:* that stands for its person as a mortal. As a wizard, it may also write a **draft**, with their pen and on
+their ground, and they say yes. Authoring runs on the author's own tokens
+([llm-economy-slate](./llm-economy-slate.md) § 5a).
+
