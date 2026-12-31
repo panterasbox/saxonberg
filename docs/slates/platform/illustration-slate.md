@@ -683,3 +683,42 @@ should be the loop's inner step, costing nothing per iteration.
   pipeline is an *instrument* on it.
 - [biome.md](../../subsystems/biome.md) — the chain resolver and
   catalogue shape § 6 copies.
+
+## ⭐⭐ Pictures from authors: made here, or brought (2026-12-31) **[DECIDED — the owner: none from outside authors to start; "people are gonna want images. there's images we generate with LLMs and then there's also BYO". The rest PROPOSED]**
+
+Two ways in, with different dangers, so they need not open together.
+
+| | made here (a pen draws it) | brought (the author's own file) |
+|---|---|---|
+| what can be wrong with it | what the words asked for | anything at all |
+| who checks the picture | the maker refuses what it will not draw; then a person looks | nobody has, until we do |
+| whose is it | ours to hang, by the maker's terms | theirs, if they say so truly |
+| what it costs | real dollars, every draft | almost nothing |
+| ships? | ✅ `illustrate commission`, in the game, for one seat | ⛔ nothing |
+
+**Made here is nearly built.** The commission asks for the Prime Minister's seat and nothing else. To open it:
+
+1. **The seat check becomes the pen check**: whoever holds the ground may commission for what stands on it, and hang it there.
+2. **An allowance**, since each draft is real money: so many a month for a place, by law. Past it, they wait or bring their own.
+   The month's total has a hard stop.
+3. **Their own pens, later.** To start, authors use ours. A pen that says *after* a living artist stays ours to rule on.
+4. **An outside author's words are read before they are drawn**, by the same check that reads a page.
+
+**Brought needs four things that do not exist**, most of them designed for the forums (forums-full-slate, images). One
+ingest serves the forums, the wiki, a player's picture and a pack:
+
+1. **The upload**: through our server, redrawn as a plain picture of a bounded size. That strips where a photograph was taken,
+   and anything hidden in the file.
+2. **The known lists.** The check for abuse images, which is the one that must be automatic. ⚠ *Correction to the forums
+   slate:* Cloudflare's free tool looks at a picture as it passes through their cache on its way to a viewer, so it finds it
+   **after** we have stored it, not before; and our bucket is not behind Cloudflare. To check before keeping, we need a
+   matching service of our own, or to hold each picture back until it has passed through once.
+3. **The label.** Every image already says how it was made. A brought one says who brought it and what they say of it: *drawn
+   by them · photographed by them · made with a named tool · used by license, from here*. Not saying is not an option.
+4. **Taking down**: from the place, the copies we keep, and the archive.
+
+**In both:** words are required (alt text), the picture belongs to a thing on the author's own ground, and the ground's holder
+approves it. For the alpha the owner sees each one.
+
+**A pack's own pictures** ride in its repo as files for the author, and are taken in through the same ingest at publish, so a
+repo is never a way round it.

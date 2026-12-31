@@ -523,6 +523,7 @@ characters stops it. Later, when places have their own reviewers who are not the
 the company's people stay out of choosing.
 
 **Before the first outside pack:** the agent registered, the page up, the author's statement in the publish, no pictures.
+No pictures to start is **[DECIDED — the owner, 2026-12-31]**; what opens them is in [illustration-slate](./illustration-slate.md) § *Pictures from authors*.
 
 ## The rules so far
 
