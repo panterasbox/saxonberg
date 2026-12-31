@@ -169,6 +169,16 @@ describe("⭐⭐ the house's opening orders (front-page D31)", () => {
     expect(gigs()).toHaveLength(4);
   });
 
+  it("⛔⛔ asked for its account by every hand at once as they stand up, a house has ONE, one advance and one set of orders", async () => {
+    const house = standUp({ advance: 170, orders: [{ category: "ale", pieces: 1 }] });
+    const asked = await Promise.all([1, 2, 3].map(() => EmploymentApi.operatingAccountOf(house)));
+    expect(new Set(asked).size).toBe(1);
+    expect([...col(Collections.BankAccounts).values()].filter((r) => r.owner === HOUSE)).toHaveLength(1);
+    expect([...col(Collections.Contracts).values()].filter((r) => (r.terms as { rung?: string } | null)?.rung === "opening")).toHaveLength(1);
+    expect(gigs()).toHaveLength(2);
+    expect(asSystem(() => BankingApi.balanceOf(asked[0]!)).minor).toBe(17000 - 3000 - 300);
+  });
+
   it("skips and SAYS an order the house cannot fund, and one its supplier sells nothing of", async () => {
     const house = standUp({
       advance: 30,

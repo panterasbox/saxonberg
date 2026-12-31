@@ -1397,7 +1397,8 @@ async function startWorkForHiredNpcImpl(
  * account at hire — the same credential kind, the same `buy`/`consign`
  * path, a different holder class. Idempotent: a card already linked to
  * that account is left alone. A business with no `banksAt` has no
- * account to link — nothing is issued.
+ * account to link — nothing is issued. ⭐ One deal at a time to one hand: the
+ * roster's tick and the hire ask together, and each found no card on it yet.
  */
 async function issueHouseCardImpl(
   organization: OrganizationStuff,
@@ -1420,10 +1421,16 @@ async function issueHouseCardImpl(
     );
     return;
   }
+  // In the hires' own queue, in the hand's turn and not the house's, which a hire holds already.
+  await DocumentApi.keptTurns(HIRE_KIND).run(`card:${actor.stuffId}`, () => dealHouseCard(organization, actor, account));
+}
+
+/** One card to one hand, unless they have it. ⚠ The clone and the move, and nothing that hires: it holds the hand's turn. */
+async function dealHouseCard(organization: OrganizationStuff, actor: Stuff, account: string): Promise<void> {
   // ⚠ The account was found across an await: a hand who died in it is a
   // corpse now, and a destroyed body answers every question with nothing;
   // one who left the seat in it is dealt nothing (#392).
-  if (actor.isDestroyed()) return;
+  if (actor.isDestroyed() || !MixinApi.isContainer(actor)) return;
   const now = MixinApi.isEmployed(actor) ? actor.getEmployment(organization.getOrganizationPath()) : undefined;
   if (now && TERMINAL.includes(now.status)) return;
   // Anywhere on the body — a card in a worn bag is still the card it was

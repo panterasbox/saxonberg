@@ -325,6 +325,24 @@ describe("⭐ the house card is dealt only to a body still standing", () => {
     expect(issue).toHaveBeenCalledTimes(1);
   });
 
+  it("⛔ asked twice at once, by the hour pass and the hire, it is dealt one", async () => {
+    const path = "/test/authority/agent/twice-buyer";
+    const buyer = person(path, "a buyer");
+    rostered(path);
+    const issue = vi.spyOn(BankingApi, "issueCard").mockImplementation((async (account: string) => {
+      // The clone is awaited: whoever asked beside it still finds no card.
+      await new Promise((r) => setTimeout(r, 5));
+      const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+      card.ensureCredential("payment").linkAccount(account);
+      ContainmentApi.move(card as never, buyer as never);
+      return card;
+    }) as never);
+    EmploymentApi.tickRoster();
+    await house.appoint(buyer as never, "buyer");
+    await settled();
+    expect(issue).toHaveBeenCalledTimes(1);
+  });
+
   it("⭐ a buyer who has left the seat is dealt nothing by the hour pass (#392)", async () => {
     const path = "/test/authority/agent/gone-buyer";
     const buyer = person(path, "a buyer");

@@ -372,6 +372,16 @@ async function openAccountImpl(
     throw new Error("BankingLogic.openAccount: no persistence connection");
   }
   const owner = actingActorKey();
+  return inOpeningTurn(owner, () => openAccountWithin(owner, bank, corpoKey, currency));
+}
+
+/** {@link openAccountImpl} in the owner's turn ({@link inOpeningTurn}). */
+async function openAccountWithin(
+  owner: string,
+  bank: string,
+  corpoKey: string,
+  currency: string,
+): Promise<string> {
   const owned = await accountsOfImpl(owner);
   // An account is single-currency, so `(bank, currency)` is the identity: a
   // holder with zorkmid and scrip accounts at one bank has two rows.
@@ -470,6 +480,16 @@ async function ensureVenueAccountImpl(
         `with a live branch)`,
     );
   }
+  return inOpeningTurn(ownerPath, () => ensureVenueAccountWithin(ownerPath, bank, corpoKey, currency));
+}
+
+/** {@link ensureVenueAccountImpl} in the owner's turn ({@link inOpeningTurn}). */
+async function ensureVenueAccountWithin(
+  ownerPath: string,
+  bank: string,
+  corpoKey: string,
+  currency: string,
+): Promise<string> {
   const owned = await accountsOfImpl(ownerPath);
   const existing = owned.find((a) => a.bank === bank) ?? owned[0];
   if (existing) return existing.accountId;
@@ -1684,7 +1704,7 @@ async function transferFeeFor(
  * — a revoked card is not a usable routing credential, so a reissued card is
  * found in its place even while the dead one is still carried.
  *
- * ⭐ Of several, the one made out to THEM first (food-and-drink R28): a purchasing
+ * ⭐ Of several, the one made out to THEM first: a purchasing
  * hand carries the house's card beside its own, and somebody else's found on the way.
  *
  * ⭐ `reader` (the Exchange build, D4): a terminal that a restricted carrier
@@ -2339,7 +2359,7 @@ async function settleRefusalFor(payer: Stuff, amount: Money, reader: Stuff | nul
 }
 
 /**
- * ⭐⭐ **A card is made out to one person** (food-and-drink R28; money-sweep Q3 for
+ * ⭐⭐ **A card is made out to one person** (money-sweep Q3 for
  * the house's) — DERIVED at the moment it is presented, never a field on the card:
  * the account knows its owner. It pays for that owner, or for somebody who buys for
  * the house that owns it (a `purchases` seat, or its proprietor — `buysFor`). A card
@@ -3120,8 +3140,20 @@ function postTransaction(
  * ⚠ Innermost, always: a section here never awaits another queue, and never
  * calls {@link postTransaction} (it would wait on itself) — it calls
  * {@link postWithin}.
+ *
+ * ⭐ **An owner's accounts are opened in it too, one at a time** ({@link inOpeningTurn}).
  */
 const postings = new SerialQueue();
+
+/**
+ * ⭐ `open` in the owner's turn. Whether they have an account is read, and their first
+ * is written, across an await: a house whose whole roster stands up at boot is asked
+ * for its account by each hand at once, and opened one for each, with its money in one
+ * and a purchasing hand's card on another. ⚠ It posts nothing, and never enters itself.
+ */
+function inOpeningTurn(owner: string, open: () => Promise<string>): Promise<string> {
+  return postings.run(`opening:${owner}`, open);
+}
 
 /**
  * The body of a posting — ONLY ever called inside a {@link postings} section

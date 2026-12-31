@@ -400,10 +400,11 @@ A price shown must be the amount that will be taken, so three reads answer
   checks, a frozen holder included; the TPA's board,
   its gate and its ticket window all ask it
   ([fasttravel.md](./fasttravel.md)).
-- **`canSettle(amount, reader?)`** stays synchronous for its callers and
-  composes the same primitives, so the two differ only on a frozen holder and
-  a house's card in the wrong hand. A person's card in another's hand answers
-  no. **`settleRefusal(amount, reader?)`** says why the answer was no: *that
+- **`canSettle(amount, reader?)`** is the same question asked for the person
+  acting, yes or no. ⛔ It never answers more easily than `settle`: while it
+  passed a house's card in the wrong hand, a caller that read the refused
+  settlement as *on the house* gave the drink, the mend or the crossing away.
+  **`settleRefusal(amount, reader?)`** says why the answer was no: *that
   card doesn't draw on an account you can spend from*, whatever is behind it
   (*short* of one card and not of another would tell a finder what its owner
   has), else short of coin.
@@ -708,7 +709,10 @@ crafting, settles a **presented Charge** at the Menu's authored `priceFor`
 (the leg chosen by `settle`'s `any` kind, its tax in the same posting);
 an unpriced recipe is served free (backward-compatible). The bar's P&L
 account is **lazily ensured** (`ensureVenueAccount`, owner = the venue's
-durable path) on first order/pnl/payroll — no boot seeder.
+durable path) on first order/pnl/payroll — no boot seeder. ⭐ An owner's accounts
+are opened **one at a time** (`inOpeningTurn`): a roster
+standing up at boot asks for its house's account once a hand, and each of three
+that found none opened one.
 
 **Law compliance** — Law 1: no good carries a readable worth. ⚠ A coin's
 `denomination` is a **number** (a piece's `valueMinor`) — read that as the

@@ -2463,6 +2463,39 @@ async function isShippedRow(path: string | null): Promise<boolean> {
  */
 async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult> {
   if (!active()) return { ok: false, reason: "offline", detail: "" };
+  const lent = await lentOnce.run(businessKey, () => signOpeningAdvance(businessKey));
+  if (!lent.ok) return lent;
+  const { business, record, treasury, borrowerAccount, principal } = lent;
+  const borrowerKey = business.getAccountPath();
+  const txId = await BankingApi.advance(treasury, borrowerAccount, principal, `opening advance ${record.contractId}`);
+  await appendEvent(record.contractId, "advanced", { counterparty: borrowerKey, txId, memo: "opening advance" });
+  await fileInstrument(record);
+  // ⭐ The house's opening orders go up with the money that funds them
+  // (front-page D31) — on the advance's own once-test, so a restart, which
+  // finds the advance already lent, posts nothing.
+  await postOpeningOrdersImpl(business, borrowerAccount);
+  return { ok: true, contractId: record.contractId, advanced: principal.minor };
+}
+
+/** What an opening advance is lent on, once its paper is signed. */
+interface SignedAdvance {
+  ok: true;
+  business: Stuff & BusinessShape;
+  record: ContractRecord;
+  treasury: string;
+  borrowerAccount: string;
+  principal: Money;
+}
+
+/**
+ * ⭐ The once-test and the paper that answers it, only ever inside the house's
+ * {@link lentOnce} section: a roster standing up asks for its house's account once a
+ * hand, and two that both found no advance were lent two. ⚠ The money and the orders come
+ * after, outside: they ask for the account again, and would wait on themselves.
+ */
+async function signOpeningAdvance(
+  businessKey: string,
+): Promise<SignedAdvance | LoanRefusal> {
   const live =
     // A relation resolved at the act (the scan sweep): not booted.
     await StuffApi.singleton(businessKey).catch(() => null);
@@ -2508,14 +2541,7 @@ async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult>
     },
   );
   await saveRecord(record);
-  const txId = await BankingApi.advance(treasury, borrowerAccount, Money.of(principalMinor, currency), `opening advance ${record.contractId}`);
-  await appendEvent(record.contractId, "advanced", { counterparty: borrowerKey, txId, memo: "opening advance" });
-  await fileInstrument(record);
-  // ⭐ The house's opening orders go up with the money that funds them
-  // (front-page D31) — on the advance's own once-test, so a restart, which
-  // finds the advance already lent, posts nothing.
-  await postOpeningOrdersImpl(business, borrowerAccount);
-  return { ok: true, contractId: record.contractId, advanced: principalMinor };
+  return { ok: true, business, record, treasury, borrowerAccount, principal: Money.of(principalMinor, currency) };
 }
 
 /**
@@ -2857,18 +2883,19 @@ async function issueNoteImpl(key: string): Promise<IssueNoteResult> {
   if (!key) return { ok: false, reason: "no-identity", detail: "" };
   // ⭐ One note per member, claimed in order (money-sweep D4): a second ask
   // waits for the first and finds it issued.
-  return arrivalNotes.run(key, () => issueNoteWithin(key));
+  return lentOnce.run(key, () => issueNoteWithin(key));
 }
 
 /**
- * The Arrival Note's issue claims, per member: two asks at once issue one.
- * The section holds across the disbursement on purpose — the record is saved
+ * What is lent once, per borrower: a member's Arrival Note, a house's opening
+ * advance ({@link signOpeningAdvance}). Two asks at once issue one. The Note's
+ * section holds across the disbursement on purpose — the record is saved
  * only after the coin is in hand — and never enters itself; the ledger's
  * queue inside it is innermost (SerialQueue's rule).
  */
-const arrivalNotes = new SerialQueue();
+const lentOnce = new SerialQueue();
 
-/** {@link issueNoteImpl}'s body — only ever inside the member's {@link arrivalNotes} section. */
+/** {@link issueNoteImpl}'s body — only ever inside the member's {@link lentOnce} section. */
 async function issueNoteWithin(key: string): Promise<IssueNoteResult> {
   // The member, resident: an Avatar by its player id, else whatever is
   // registered at the key (a fixture).
