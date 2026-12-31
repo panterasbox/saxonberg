@@ -93,7 +93,7 @@ compiled to WASM, about 700 KB), Node 22.14, the same brain in TypeScript with i
 | a crash | — | the author's own file, line and column |
 
 Inside, `process`, `require`, `fetch`, `Buffer`, timers and `WebAssembly` are all absent; the one name beyond the language is
-the door handed in. ⚠ The memory limit was set and not proved: the time limit tripped first. ⭐ **This is the shape to
+the door handed in. The memory limit was proved in a third trial: *out of memory*, and the box carried on. ⭐ **This is the shape to
 prefer.** It does not use WIT: a door is a function we pass in, so WIT would only be a way of writing the list down.
 
 **Runtime.** The engine has no event loop of its own. A script runs only when the game calls it, inside that one call, and

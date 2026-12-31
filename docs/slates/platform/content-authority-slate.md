@@ -253,3 +253,26 @@ script has the pen its author has, and nobody else's:
 | other scripts of the same pack | the same author's | shared freely |
 | reading a script | open source | everybody |
 
+### ⭐⭐⭐ A script is a class that extends one of ours (2026-12-31) **[the shape PROPOSED, and tried; the demand is the owner's]**
+
+The owner, on moving the lounge's warren out of the platform: *"'place that grows and shrinks' handwaves a lot of what
+intelligence the lounge is actually leveraging … you're still gonna need a warren in the lounge pack on top of it extending
+it or whatever."*
+
+So content does write classes. The platform puts its **author-facing bases** in the box, and a pack extends one:
+
+| | holds |
+|---|---|
+| `Warren` (platform) | all that touches the game: make a room, wire the way, move somebody |
+| `LoungeWarren extends Warren` (the lounge's pack) | the intelligence: who goes where, which room is next and on which wall, when to close one |
+
+- The author overrides what they care about and calls `this.…`; the base's methods are the doors.
+- The base decides what may be reached. A class in the box adds no mixin and no verb (above), and the live object is still a
+  platform class named by the row.
+- ⭐ **The bases an author may extend are the platform, as an author sees it.** ⚠ That list is not drawn up.
+
+**Tried 2026-12-31** (scratch folder, the box of resilience-slate's second trial): a TypeScript `LoungeWarren` with the
+shipped rules (seat the least full, open at ten, close under three after a wait) and three kinds of room. 34 arrivals filled
+four rooms in 7.6 ms; an emptied one closed. The memory limit, unproved before, refused a script that ate memory, and the
+same box went on seating people.
+
