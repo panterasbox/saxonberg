@@ -27,7 +27,7 @@
  * clock. None of it is produced again.
  */
 
-import { describe as suite, it, expect, afterAll } from 'vitest';
+import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import {
   Session,
   declareFile,
@@ -36,6 +36,8 @@ import {
   expectOk,
   advanceWorldClock,
   worldClockNow,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -87,32 +89,16 @@ async function moved(s: Session, from: string, seconds = 120): Promise<boolean> 
   return false;
 }
 
+/**
+ * Daylight, by the hour: the day shifts start at six, and the water between
+ * places has no lamps. ⭐ The season itself is STAGED before the first body is
+ * made (`stageSeason` in the file's `beforeAll`): late spring, days 60–100 of
+ * the 360-day year, the snowmelt in the river and the pools open. Climbed in
+ * six-hour jumps it was 240 settles, and spent the step's limit (#386, #387).
+ */
 async function morning(): Promise<void> {
-  // ⭐ Late spring (days 60–100 of the 360-day year): the snowmelt is in the
-  // river and the pools are open — the drive swims and steams in it.
-  // ⚠ Few, large jumps to the season's first morning (soak run cc6de0972):
-  // climbed in 5-day steps, a fresh world took 10–38 s to settle each, the
-  // step overran its budget and the abandoned climb kept jumping into the
-  // steps after it. A jump past a game day is a span — this is a soak file, and
-  // the harness sends the soak flag under `pnpm wire:soak`. The drive's
-  // first call comes before any drive body is made, so nobody lives
-  // through the gap unfed.
   const DAY = 86_400;
-  const now = await worldClockNow();
-  const day = Math.floor(now / DAY) % 360;
-  if (day < 60 || day > 100) {
-    const toDay = (60 - day + 360) % 360;
-    // ⚠ In fortnights, not one jump: a jump of a month or more blocks the
-    // world's event loop and never returns (#137); a fortnight did.
-    let left = Math.ceil(toDay * DAY + 8 * 3600 - (now % DAY));
-    while (left > 0) {
-      const step = Math.min(left, 14 * DAY);
-      await advanceWorldClock(`${step} seconds`);
-      left -= step;
-    }
-    return;
-  }
-  const t = now % DAY;
+  const t = (await worldClockNow()) % DAY;
   if (t >= 8 * 3600 && t <= 13 * 3600) return;
   const hours = Math.ceil(((8 * 3600 - t + DAY) % DAY) / 3600);
   for (let h = hours; h > 0; h -= 5) await advanceWorldClock(`${Math.min(5, h)} hours`);
@@ -134,6 +120,9 @@ async function outfitted(handle: string, goods: string[]): Promise<Session> {
   return t;
 }
 
+/** The season first: nobody of the drive's is made until it is staged. */
+beforeAll(() => stageSeason(60, 100), SEASON_STAGE_TIMEOUT_MS);
+
 afterAll(() => {
   for (const s of open) s.close();
 });
@@ -146,7 +135,6 @@ suite('stage B — bodies in moving water', () => {
     // ford read "running briskly, shallow enough to wade" in every season).
     // The swept branch is unit-tested (`Ford.test.ts`); the Delight never
     // flooding is a content finding recorded on the MR.
-    // The season first: nobody of the drive's is made until it has turned.
     await morning();
     const handle = uniqueHandle('rbf');
     const s = await session(handle, FORD);
@@ -163,7 +151,7 @@ suite('stage B — bodies in moving water', () => {
     expect(await moved(s, at, 10)).toBe(true);
     const there = await look(s);
     expect(there, there).toMatch(/milestone/i);
-  }, 2_400_000); // the season climb (morning) runs in this step
+  }, 2_400_000);
 
   it('8. floating in moving water is feet first; standing in a fast riffle jams a foot', async () => {
     // ⭐ At the put-in: snowmelt over rock, fast enough to take a foot. The

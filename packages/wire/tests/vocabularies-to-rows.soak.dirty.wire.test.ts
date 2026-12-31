@@ -66,7 +66,20 @@ suite('smell and taste, on the clock', () => {
     await s.cmd('drop me:i:loaf');
     s.close();
     await advanceWorldClock('14 days');
-    const next = await Session.open(uniqueHandle('next'), { startLocation: LOBBY });
+    const next = await Session.open(uniqueHandle('next'), { startLocation: LOBBY, ...WIZARD });
+    // ⚠ (#188) Printed, not asserted: on 12-14 the next room smelled of grain
+    // and of a corpse's decay, never of rot. Whether the loaf dried past the
+    // point where anything grows on it, froze, or was carried off decides
+    // whose the red is, and only these reads can say.
+    for (const line of [
+      'look ~here:i:loaf',
+      'eval --parcel /world/terminus --on ~here:i:loaf --all return JSON.stringify({ band: this.getFreshnessBand(), load: this.getMicrobialLoad(), water: this.getWaterState() })',
+      'measure temperature',
+      'analyze atmosphere',
+      'analyze aroma',
+    ]) {
+      console.info(`[vocabularies soak] 35 lobby · ${line.slice(0, 60)} → ${(await say(next, line).catch((e: unknown) => String(e))).slice(0, 400)}`);
+    }
     await next.cmd('go south');
     expect(await say(next, 'analyze aroma')).toMatch(/of rot/);
     next.close();

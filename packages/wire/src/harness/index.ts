@@ -93,6 +93,8 @@ export {
   offBoxPath,
   stageLoss,
   stageClockAt,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   backdateCopies,
   stageIndex,
   indexNames,

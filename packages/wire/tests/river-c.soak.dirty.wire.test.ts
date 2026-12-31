@@ -33,7 +33,7 @@
  * leaves them on the Kestrel and moves the clock. None of it is produced again.
  */
 
-import { describe as suite, it, expect, afterAll } from 'vitest';
+import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import {
   Session,
   declareFile,
@@ -42,6 +42,8 @@ import {
   expectOk,
   advanceWorldClock,
   worldClockNow,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -88,15 +90,14 @@ async function water(s: Session): Promise<string> {
   return squash(await s.prose('look here'));
 }
 
+/**
+ * Daylight, by the hour: the day shifts start at six, and the water between
+ * places has no lamps. ⭐ The season itself is STAGED before the first body is
+ * made (`stageSeason` in the file's `beforeAll`): late spring, days 60–100 of
+ * the 360-day year, the snowmelt in the river and the pools open. Climbed in
+ * six-hour jumps it was 240 settles, and spent the step's limit (#386, #387).
+ */
 async function morning(): Promise<void> {
-  // ⭐ Late spring (days 60–100 of the 360-day year): the snowmelt is in the
-  // river and the pools are open — the drive swims and steams in it.
-  for (let i = 0; i < 40; i++) {
-    const day = Math.floor((await worldClockNow()) / 86_400) % 360;
-    if (day >= 60 && day <= 100) break;
-    await advanceWorldClock('5 days');
-    await advanceWorldClock('5 days');
-  }
   const DAY = 86_400;
   const t = (await worldClockNow()) % DAY;
   if (t >= 8 * 3600 && t <= 13 * 3600) return;
@@ -130,6 +131,9 @@ async function afloat(s: Session, boat: string): Promise<void> {
 async function boatAt(s: Session): Promise<string> {
   return JSON.stringify(await s.query('me:e:e', { fields: 'ref' }).catch(() => null));
 }
+
+/** The season first: nobody of the drive's is made until it is staged. */
+beforeAll(() => stageSeason(60, 100), SEASON_STAGE_TIMEOUT_MS);
 
 afterAll(() => {
   for (const s of open) s.close();

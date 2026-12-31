@@ -41,6 +41,8 @@ import {
   advanceWorldClock,
   advanceLiving,
   toWarmSeason,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   plain,
   dress,
   dressFounder,
@@ -103,7 +105,53 @@ function refusedFor(r: CommandResult): string | null {
   return note?.reason ?? null;
 }
 
-async function run(s: Session, line: string): Promise<{ said: string; r: CommandResult }> {
+/**
+ * ⭐⭐ What a person carries comes back from a sign-in as NEW objects (#291).
+ * `goTo` is a sign-out and a sign-in, the body's record is read back, and a
+ * crock carried to the square has another runtime id there: the filterer's
+ * crock, the potter's bowls and the novice's mug were all asked for by ids
+ * that no longer named anything (*"You don't have any '#3hvJ…' to drop"*).
+ * The drive keeps the FIRST id it knew a piece by, everywhere; these two maps
+ * carry it to the piece as it is now, and `run`, `examine`, `detailOf` and
+ * `idsIn` do the translating.
+ */
+const liveId = new Map<string, string>();
+const firstId = new Map<string, string>();
+const asLive = (text: string): string =>
+  text.replace(/#([A-Za-z0-9_-]{10,})/g, (_, id: string) => `#${liveId.get(id) ?? id}`);
+const asFirst = (id: string): string => firstId.get(id) ?? id;
+
+type CarriedRow = { id: string; looks: string };
+/** What is carried, each with how it reads — how a piece is known again on the far side of a sign-in. */
+async function carriedRows(s: Session): Promise<CarriedRow[]> {
+  const rows = (await s.query('me:I', { fields: 'detail' }).catch(() => [])) as {
+    stuffId?: string;
+    displayName?: unknown;
+    longDescription?: unknown;
+  }[];
+  return rows
+    .filter((x) => x.stuffId)
+    .map((x) => ({ id: x.stuffId!, looks: `${String(x.displayName ?? '')}|${squash(plain(String(x.longDescription ?? '')))}` }));
+}
+
+/** Pair what was carried with what is carried now: by its looks, else by its place in the same list. */
+function rename(was: readonly CarriedRow[], now: readonly CarriedRow[]): void {
+  const taken = new Set<string>();
+  was.forEach((old, i) => {
+    if (now.some((x) => x.id === old.id)) return void taken.add(old.id);
+    const same =
+      now.find((x) => !taken.has(x.id) && x.looks === old.looks) ??
+      (now.length === was.length && now[i] && !taken.has(now[i]!.id) ? now[i] : undefined);
+    if (!same) return;
+    taken.add(same.id);
+    const first = asFirst(old.id);
+    liveId.set(first, same.id);
+    firstId.set(same.id, first);
+  });
+}
+
+async function run(s: Session, typed: string): Promise<{ said: string; r: CommandResult }> {
+  const line = asLive(typed);
   const r = await s.cmd(line);
   const said = squash(plain(await r.said()));
   // eslint-disable-next-line no-console -- the drive's own record
@@ -151,7 +199,7 @@ async function act(s: Session, line: string, gameTime?: string): Promise<{ said:
 }
 
 async function examine(s: Session, keyword: string): Promise<string> {
-  const rows = await s.query(keyword, { fields: 'detail' }).catch(() => []);
+  const rows = await s.query(asLive(keyword), { fields: 'detail' }).catch(() => []);
   const text = rows
     .map((r) => {
       const row = r as { displayName?: unknown; longDescription?: unknown };
@@ -196,15 +244,34 @@ async function freeHands(s: Session): Promise<void> {
   for (const id of await idsIn(s, 'me:i:held')) await say(s, `drop #${id}`);
 }
 
-/** The same person somewhere else (inventory travels). */
+/**
+ * Set one piece down by id, from wherever it is on the body. ⚠ `drop` lets go
+ * of what a hand holds; a small piece thrown with the clay in both hands goes
+ * to a pocket, where it never dried — the practiced mug was still soft when
+ * the jug on the board was leather-hard (#291). Already down is down.
+ */
+async function setDown(s: Session, id: string | undefined): Promise<string> {
+  if (!id) return '';
+  if (!(await idsIn(s, 'me:i:held')).has(id)) {
+    if (!(await idsIn(s, 'me:I')).has(id)) return '';
+    await say(s, `ready #${id}`);
+  }
+  return say(s, `drop #${id}`);
+}
+
+/** The same person somewhere else (inventory travels, under new ids — `rename`). */
 async function goTo(s: Session, where: string): Promise<Session> {
   const handle = s.handle;
+  const was = s.isOpen() ? await carriedRows(s) : (carriedAtClose.get(handle) ?? []);
   s.close();
   const next = await Session.open(handle, { startLocation: where });
   sessions.push(next);
   await next.drainProse();
+  rename(was, await carriedRows(next));
   return next;
 }
+/** What a session closed by hand was carrying, for the `goTo` that opens it again. */
+const carriedAtClose = new Map<string, CarriedRow[]>();
 
 async function mint(where: string, path: string, count = 1): Promise<void> {
   const gov = await Session.open('founder', { startLocation: where });
@@ -392,20 +459,22 @@ async function throwPiece(s: Session, key: string, form: string): Promise<{ id: 
 /** A piece's detail prose, by id, wherever it is. */
 async function detailOf(s: Session, id: string | undefined): Promise<string> {
   if (!id) return '';
-  const rows = (await s.query(`#${id}`, { fields: 'detail' }).catch(() => [])) as { longDescription?: unknown }[];
+  const rows = (await s.query(asLive(`#${id}`), { fields: 'detail' }).catch(() => [])) as { longDescription?: unknown }[];
   return String(rows[0]?.longDescription ?? '');
 }
 
 /** The ids `query` lists — what is in reach there. */
 async function idsIn(s: Session, query: string): Promise<Set<string>> {
   const rows = (await s.query(query, { fields: 'ref' }).catch(() => [])) as { stuffId?: string }[];
-  return new Set(rows.map((r) => r.stuffId ?? '').filter((x) => x !== ''));
+  return new Set(rows.map((r) => asFirst(r.stuffId ?? '')).filter((x) => x !== ''));
 }
 
 beforeAll(async () => {
   // ⭐ A potter makes in the working season: wet ware on an unheated shop
   // floor bursts in a frost (run 31's jug and bowls, in A's winter).
-  await toWarmSeason();
+  // ⭐ (12-28) Staged: sixty days climbed six hours at a time were most of an
+  // hour of this hook, and no checkpoint reads them.
+  await stageSeason(60, 100);
   await toHour(8, 14);
   novice = await funded('novice', SHOP);
   potter = await funded('potter', SHOP);
@@ -416,8 +485,11 @@ beforeAll(async () => {
   // ⭐ The practiced potter is practiced by the shipped harness; the
   // novice is left alone. That difference is all of 15 and 24.
   for (let i = 0; i < 40; i++) await potter.cmd('practice pottery hard success');
+  // …and reads a thermometer closely (21): an untrained reader's 301 K ± 6 K
+  // and 305 K ± 6 K are the same temperature, and the drive compared them.
+  for (let i = 0; i < 40; i++) await potter.cmd('practice awareness hard success');
   await potter.drainProse();
-}, 3_600_000);
+}, SEASON_STAGE_TIMEOUT_MS + 900_000);
 
 afterAll(() => {
   for (const s of sessions) s?.close();
@@ -474,6 +546,8 @@ suite('⭐ 15 — throw at your band', () => {
     ] as const) {
       await throwPiece(potter, key, form);
     }
+    // Ten pieces at an hour each end after dark, when a look reads "something".
+    await toHour(8, 15);
     expect(await withMe(potter)).toMatch(/crock/i);
     expect(made['crock']?.length ?? 0, 'the two crocks, by id').toBe(2);
   }, 3_600_000);
@@ -486,9 +560,9 @@ suite('⭐ 16 — trim, join, mark (leather-hard only)', () => {
     // trimming wants a hand for the mug and one for the jug.
     await freeHands(potter);
     await freeHands(novice);
-    for (const id of Object.values(made).flat()) await potter.cmd(`drop #${id}`);
+    for (const id of Object.values(made).flat()) await setDown(potter, id);
     await potter.drainProse();
-    await say(novice, `drop #${novicesMug}`);
+    await setDown(novice, novicesMug);
     const jug = madeOf('jug');
     const lh = await until(potter, `#${jug}`, /leather-hard/i, '6 hours', 40);
     expect(lh, 'the jug at leather-hard').toMatch(/leather-hard/i);
@@ -497,6 +571,8 @@ suite('⭐ 16 — trim, join, mark (leather-hard only)', () => {
     // (run 22).
     const mine = { stuffId: madeOf('mug') };
     expect(mine.stuffId, 'the potter\'s own mug').toBeDefined();
+    // It firms on its own clock, a thinner wall than the jug's.
+    expect(await until(potter, `#${mine.stuffId}`, /leather-hard|bone-dry/i, '2 hours', 24), 'the mug firm enough to trim').toMatch(/leather-hard/i);
     await say(potter, `get #${mine!.stuffId}`);
     // ⚠ An engaged act: the foot is turned when the trimming is DONE, so
     // jump past it (run 27 read the mug while the tool was still on it).
@@ -539,7 +615,7 @@ suite('⭐ 16 — trim, join, mark (leather-hard only)', () => {
       await say(potter, `impress stamp on #${id}`);
       await say(potter, `drop #${id}`);
     }
-    for (const id of Object.values(made).flat()) await potter.cmd(`drop #${id}`);
+    for (const id of Object.values(made).flat()) await setDown(potter, id);
     await potter.drainProse();
   }, 3_600_000);
 
@@ -648,6 +724,8 @@ suite('⭐ 17 — bisque fire, with cones in the spy-hole', () => {
     await act(potter, 'fire kiln for 10 hours', '10 hours');
     await say(potter, 'douse kiln');
     await advance('1 day'); // cooled — a kiln opened hot dunts (18)
+    // By daylight: in the dark the piece in your own hand reads as its name.
+    await toHour(8, 14);
     await say(potter, `get #${madeOf('jug')} from kiln`);
     const bisque = await examine(potter, `#${madeOf('jug')}`);
     expect(bisque, 'the bisque jug').toMatch(/porous|terracotta|earthenware|fired/i);
@@ -703,7 +781,12 @@ suite('⭐ 18 — glaze', () => {
     for (const id of made['crock'] ?? []) {
       // A sound one, in hand: a burst or slumped piece takes no glaze (run 36).
       if (!(await idsIn(potter, 'me:I:crock')).has(id)) continue;
-      if (!/burst|slumped/i.test(await detailOf(potter, id))) crocks.push(id);
+      // ⚠ (#291) And not CRACKED: both crocks came out of a kiln fired ten
+      // hours, doused and left shut a day reading "It is cracked", were glazed
+      // all the same, and 19's vinegar ran straight through them. If they are
+      // cracked again this is the step to say so.
+      const reads = await examine(potter, `#${id}`);
+      if (!/burst|slumped|crack/i.test(reads)) crocks.push(id);
     }
     expect(crocks.length, 'two sound bisque crocks in hand').toBeGreaterThanOrEqual(2);
     ashpot = crocks[0]!;
@@ -797,8 +880,8 @@ suite('⭐ 19 — lead leaches', () => {
     // ⚠ Setup by the founder: vinegar is a winemaker's spoiled wine, and
     // the drive only needs a sour liquid in two crocks — the LEACH is the act.
     expect(leadpot && ashpot, 'the two glazed crocks from 18').toBeTruthy();
-    await say(potter, `drop #${ashpot}`);
-    await say(potter, `drop #${leadpot}`);
+    await setDown(potter, ashpot);
+    await setDown(potter, leadpot);
     // ⚠ The vinegar is SETUP, handed in a pail (the row's own
     // `interiorMaterial`, as a data overlay) and poured by the potter: the
     // founder's eval is parcel-bound and holds no authority over the
@@ -841,8 +924,10 @@ suite('⭐ 21 — the weeping jar', () => {
     // jumps a day at a time (`advanceLiving`), and both come back where
     // they were (`goTo`).
     const potterAt = SHOP;
-    potter.close();
-    novice.close();
+    for (const s of [potter, novice]) {
+      carriedAtClose.set(s.handle, await carriedRows(s));
+      s.close();
+    }
     await toWarmSeason();
     potter = await goTo(potter, potterAt);
     novice = await goTo(novice, SHOP);
@@ -948,15 +1033,17 @@ suite('⭐ 22 — the filter (W8)', () => {
     else expect(crock, 'and a crock for it to stand in').toMatch(/you buy/i);
     // ⚠ What a stall hands over may land at the buyer's feet rather than in
     // hand — the crock stayed in the square when the filterer walked on (run
-    // 27: `put filter in crock` saw no crock). Picked up before leaving.
-    await say(w, 'get crock');
-    await say(w, 'get filter');
+    // 27: `put filter in crock` saw no crock). Picked up before leaving, if it
+    // is not in hand already (a second one was asked for, #291).
+    for (const thing of ['crock', 'filter']) {
+      if ((await idsIn(w, `me:I:${thing}`)).size === 0) await say(w, `get 1 ${thing}`);
+    }
     expect(await held(w), 'the crock goes with the filterer').toMatch(/crock/i);
     // ⭐ By id from here: the yard already holds the potter's crocks and
     // filters, and bare names bound the FIRST — the filter poured into was
     // not the one standing in the crock, and both read empty (finalize).
     const idOf = async (q: string): Promise<string> =>
-      String(((await w.query(q, { fields: 'ref' }).catch(() => [])) as { stuffId?: string }[])[0]?.stuffId ?? '');
+      String([...(await idsIn(w, q))][0] ?? '');
     const crockId = await idOf('me:I:crock');
     const filterId = await idOf('me:I:filter');
     expect(crockId && filterId, 'the filterer holds a crock and a filter').toBeTruthy();
@@ -987,7 +1074,7 @@ suite('⭐ 22 — the filter (W8)', () => {
       contents?: { primaryKeyword?: string }[];
       longDescription?: string;
     }[];
-    const crock = rows.find((r) => r.stuffId === crockIn.get(room));
+    const crock = rows.find((r) => asFirst(r.stuffId ?? '') === crockIn.get(room));
     if (!crock?.stuffId) return null;
     const look = String(crock.longDescription ?? '');
     const chem = await say(w, `analyze chemistry #${crock.stuffId}`);
@@ -1076,20 +1163,20 @@ suite('⭐ 23 — breakage and mending', () => {
     // the word).
     expect(novicesMug, 'the novice\'s thick mug').toBeDefined();
     const mug = `#${novicesMug}`;
-    await say(potter, `drop "${mug}"`).catch(() => '');
-    await say(novice, `get "${mug}"`);
+    await setDown(potter, novicesMug);
+    if (!(await idsIn(novice, 'me:I')).has(novicesMug!)) await say(novice, `get "${mug}"`);
     // Stone: the market square's granite setts.
     potter = await goTo(potter, SQUARE);
     novice = await goTo(novice, SQUARE);
-    const dropped = await say(potter, `drop #${stoneBowl}`);
+    const dropped = await setDown(potter, stoneBowl);
     expect(dropped).toMatch(/drop|bowl|shatter|break/i);
     expect(await examine(potter, '~here:i:sherds'), 'the bowl on stone').toMatch(/sherd|shard|broken/i);
-    await say(novice, `drop "${mug}"`);
+    await setDown(novice, novicesMug);
     expect(await examine(novice, mug), 'the thick mug on stone').toMatch(/mug/i);
     await say(novice, `get "${mug}"`);
     // Earth: the weathering ground's trodden clay.
     potter = await goTo(potter, YARD);
-    await say(potter, `drop #${earthBowl}`);
+    await setDown(potter, earthBowl);
     expect(await examine(potter, `#${earthBowl}`), 'the thin bowl on earth').toMatch(/bowl/i);
     expect(await examine(potter, '~here:i:sherds')).not.toMatch(/sherd/i);
     await say(potter, `get #${earthBowl}`);
@@ -1100,6 +1187,8 @@ suite('⭐ 23 — breakage and mending', () => {
     // named piece in your own hand cannot be bound (run 34's glaze, at night).
     await toHour(8, 14);
     potter = await goTo(potter, SQUARE);
+    // The earth bowl waits here: the sherds are a handful, and so is the grog.
+    await freeHands(potter);
     await say(potter, 'get sherds');
     potter = await goTo(potter, MILL);
     const ground = await act(potter, 'mill sherds', '30 minutes');
@@ -1119,7 +1208,7 @@ suite('⭐ 23 — breakage and mending', () => {
     }[]).find((r) => /crack|dunt/i.test(String(r.longDescription ?? '')));
     // ⭐ Seen, or else heard: 18b's hot opening left its dunts hidden in
     // bisque, and the ear is what found them.
-    const piece = cracked?.stuffId ?? dunted[0];
+    const piece = cracked?.stuffId ? asFirst(cracked.stuffId) : dunted[0];
     expect(piece, 'a cracked or dunted piece from the hot kiln').toBeDefined();
     // ⚠ (size and carrying) 18b set its hot ware down on the shop's board,
     // two hands being two: fetched from there for the tinker, the earth
@@ -1309,6 +1398,13 @@ suite('⭐ 25 — the stall', () => {
     // ⚠ Not `stall:i`: a consigned piece is a line on the stall's stock, not
     // a thing in it, and the read listed nothing (run 37). What the buyer
     // gets is the record — the potter's own pot, by its maker.
+    // ⚠ Coin (#291): the wallet pays through a phone, and a phone carried for
+    // weeks is flat — "nothing to pay with". Drawn at the bank, for both shops.
+    novice = await goTo(novice, BANK_HALL);
+    await freeHands(novice);
+    expectOk(await novice.cmd('bank withdraw 60'));
+    // Into a pocket: the hands are emptied again at the stall.
+    await say(novice, 'put coins in "breast pocket"');
     novice = await goTo(novice, SQUARE);
     // ⭐ The maker's mark is as the VIEWER knows it (ceramics.md): a stranger
     // reads "Made by a human" (soak repair). The potter introduces

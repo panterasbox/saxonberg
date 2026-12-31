@@ -35,6 +35,17 @@ async function say(s: Session, line: string, ms = 600): Promise<string> {
   return squash(`${await r.said()} ${await s.listen(ms).catch(() => '')}`);
 }
 
+/**
+ * ⭐ Everything a fresh session has been told since it arrived. The renewal is
+ * tried ONCE, on the person's own act (HasLine.renewDue), and signing in ends
+ * with a `look` of the harness's — so the line has been said before the
+ * drive's first command, and `say` drains it away (#243).
+ */
+async function sinceArrival(s: Session): Promise<string> {
+  const later = await s.listen(2_000).catch(() => '');
+  return squash(`${s.arrival()} ${s.allFrames().map((f) => String(f.body ?? '')).join(' ')} ${later}`);
+}
+
 async function balanceOf(s: Session): Promise<number> {
   const m = /(\d+)\s*z/.exec(await say(s, 'bank balance'));
   expect(m).toBeTruthy();
@@ -57,17 +68,21 @@ suite.skipIf(!isOwnedTestWorld())('S1 · a subscription runs its term', () => {
     A.close();
     await advanceWorldClock('31 days');
     A = await Session.open(A.handle, { startLocation: BANK });
+    const told = `${await sinceArrival(A)} ${await say(A, 'power')}`;
+    expect(told).toMatch(/Your Plus subscription renewed: 10z/);
+    expect(told).not.toMatch(/lapsed/);
     expect(await say(A, 'apps')).toMatch(/Plus/);
     expect(await balanceOf(A), 'one renewal, no double charge').toBe(20);
-    expect(await say(A, 'power')).not.toMatch(/lapsed/);
-  }, 900_000);
+    // ⚠ A month is 124 lived jumps: room for a loaded box.
+  }, 2_700_000);
 
   it('emptied: the next term lapses instead', async () => {
-    await say(A, 'bank withdraw 20');
+    const drew = await say(A, 'bank withdraw 20');
+    expect(await balanceOf(A), `the account is empty before the month away — the teller said: ${drew}`).toBe(0);
     A.close();
     await advanceWorldClock('31 days');
     A = await Session.open(A.handle, { startLocation: BANK });
-    expect(await say(A, 'power')).toMatch(/Your Plus subscription lapsed/);
+    expect(`${await sinceArrival(A)} ${await say(A, 'power')}`).toMatch(/Your Plus subscription lapsed/);
     expect(await say(A, 'apps')).toMatch(/Plus \(lapsed/);
-  }, 900_000);
+  }, 2_700_000);
 });

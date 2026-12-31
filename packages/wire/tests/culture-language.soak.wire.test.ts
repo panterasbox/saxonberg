@@ -4,8 +4,9 @@
  * the soak lane after merge (`pnpm wire:soak culture-language`), never
  * before one.
  *
- * - **S1** — the clock runs to 1 Ingot on its own (a weekday one, so the
- *   head bartender's open is hers): `calendar` shows *Today is First Cut
+ * - **S1** — the clock runs into 1 Ingot on its own, from two days before (the
+ *   date is staged to the eve of the eve; 1 Ingot is a weekday, so the head
+ *   bartender's open is hers): `calendar` shows *Today is First Cut
  *   (Ninefold Hold).*, and at her shift's start Tolla lights the lamp, reads
  *   the count and gives the toast; at its end she takes the lamp down.
  *   Staged twin: blocking step 12 (the day staged; `testharness beat`).
@@ -36,6 +37,8 @@ import {
   advanceWorldClock,
   worldClockNow,
   stage,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   isOwnedTestWorld,
 } from '../src/harness';
 
@@ -103,8 +106,13 @@ function behindTheBar(look: string): string[] {
 let wiz: Session;
 
 beforeAll(async () => {
+  // ⭐ Two days short of 1 Ingot, STAGED before anybody is made: climbed from
+  // the year's first day it was 840 six-hour jumps, and S1 ran out its two
+  // hours on the way (12-26). Two days, so the roster has turned over and the
+  // cast has slept and eaten by its own clock before the day itself comes.
+  await stageSeason(208, 210, 12);
   wiz = await Session.open(uniqueHandle('cls-wiz'), { startLocation: BAR, wizard: true, committees: ['/world/lounge'] });
-}, 300_000);
+}, SEASON_STAGE_TIMEOUT_MS + 300_000);
 
 afterAll(() => {
   if (wiz?.isOpen()) wiz.close();
@@ -125,7 +133,10 @@ suite.skipIf(!isOwnedTestWorld())('culture-language · span', () => {
       await p.drainProse();
       // Her shift begins at 06:00 with the player in the room.
       await advanceWorldClock('1 hour');
-      const heard = squash(await p.listen(15_000, { sinceDrain: true }));
+      // She keeps the day on her own beat, not on the stroke of six: listen
+      // for it, up to two minutes. Nothing here prompts her.
+      let heard = squash(await p.listen(10_000, { sinceDrain: true }));
+      for (let i = 0; i < 11 && !heard.includes('Gromm tarn'); i++) heard += ` ${squash(await p.listen(10_000, { sinceDrain: true }))}`;
       log(`S1: at the shift's start → ${heard.slice(0, 500)}`);
       expect(heard).toContain('Tolla Ninthall lights a lamp and sets it on the back bar.');
       expect(heard).toContain('Tolla Ninthall reads a count aloud in the hold tongue.');
@@ -135,7 +146,8 @@ suite.skipIf(!isOwnedTestWorld())('culture-language · span', () => {
       // To her shift's end: she takes it down.
       await p.drainProse();
       await advanceWorldClock('8 hours');
-      const ended = squash(await p.listen(10_000, { sinceDrain: true }));
+      let ended = squash(await p.listen(10_000, { sinceDrain: true }));
+      for (let i = 0; i < 11 && !ended.includes('takes it down'); i++) ended += ` ${squash(await p.listen(10_000, { sinceDrain: true }))}`;
       log(`S1: at the shift's end → ${ended.slice(0, 300)}`);
       expect(ended).toContain('Tolla Ninthall puts out the lamp and takes it down.');
       expect((await p.cmd('look lamp')).status).not.toBe('ok');

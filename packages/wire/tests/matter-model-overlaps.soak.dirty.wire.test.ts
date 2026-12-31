@@ -36,6 +36,7 @@ import {
   plain,
   expectOk,
   hand,
+  tire,
   pinWeather,
   unpinWeather,
   advanceWorldClock,
@@ -45,7 +46,7 @@ import {
 } from '../src/harness';
 
 export const DIRTY_REASON =
-  'matures, empties and re-fires a cask at Crowsfoot and the Hearthworks ' +
+  'matures, empties and re-fires a cask at the Hearthworks ' +
   'smithy, buys raw sugar and lime and boils the Sugar House copper to ' +
   'blackstrap, leaves green bricks on the weathering ground and the hacks, ' +
   'and moves the world clock by months';
@@ -83,7 +84,6 @@ const REJ = '/world/terminus/hills/rejection';
 const SEATS = [TERMINUS, HD, REJ, '/world/terminus/city/hearthworks'];
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
-const CROWSFOOT = '/world/terminus/city/goods-yards/crowsfoot/place/floor';
 const SMITHY = '/world/terminus/city/hearthworks/place/smithy';
 const SH = '/world/terminus/city/goods-yards/sugar-house';
 const BOILING = `${SH}/place/ground/boiling-floor`;
@@ -232,7 +232,11 @@ beforeAll(async () => {
 
 suite.skipIf(!isOwnedTestWorld())('⭐⭐ S1 — a cask over three fills', () => {
   it('S1. [span · staged] a new oak cask filled, matured and refilled three times: what it gives falls each fill, what it remembers rises; re-fired, it gives again', async () => {
-    let s = await newPlayer('mmos1', CROWSFOOT);
+    // ⭐ At the smithy from the first fill (#327): the cask weighs fifty
+    // kilograms and nobody carries one to the forge since size and carrying,
+    // so it is matured beside the fire that will char it.
+    let s = await newPlayer('mmos1', SMITHY);
+    await say(s, 'put jar in "breast pocket"');
     await hand(s, T.gasAnalyzer);
     // (staged) A new oak cask, never fired, holding new-make — and two pails
     // of new-make for each refill (the still's run is the distilling drive's).
@@ -249,10 +253,12 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ S1 — a cask over three fills', () =>
       for (let p = 0; p < 2; p++) {
         const pail = await hand(s, T.pail, { interiorMaterial: NEW_MAKE, interiorAmount: 10 });
         await say(s, `pour #${pail} into #${cask}`);
+        await say(s, `drop #${pail}`);
       }
       // A season in the wood.
       await advanceLiving('60 days', [s]);
-      s = await at(s.handle, CROWSFOOT);
+      s = await at(s.handle, SMITHY);
+      await toHour(10); // a dark shop reads as nothing
       const oak = figure(await say(s, `measure aroma #${cask}`), /oak/i);
       const mem = remembered(await evalOn(s, TERMINUS, TAG.cask, `JSON.stringify(this.absorbedAromas('inside'))`));
       gives.push(oak);
@@ -274,32 +280,55 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ S1 — a cask over three fills', () =>
     // soak #173; "rises" passed before on a 0.00006 difference.)
     expect(memory[0]!, `the wall remembered nothing: ${memory.join(' → ')}`).toBeGreaterThan(0);
     expect(memory[2]!, `the wall forgot: ${memory.join(' → ')}`).toBeGreaterThanOrEqual(memory[0]!);
-    // Re-fired at the smithy: the inshave shaves it back, the fire chars it.
-    await say(s, `get #${cask}`);
-    s = await at(s.handle, SMITHY);
+    // ⭐ Spent, first (#327): only a wall with nothing left to give is re-fired
+    // (`wallGiveLeft === 0`), and the third fill still had a third of the oak
+    // in it — *"It's already sound"*. A fill is counted by the pour, so the
+    // last of it goes in short ones, as the assembly drive's 17 spends its cask.
+    const SPENT = /given its contents everything/i;
+    for (let i = 0; i < 4 && !SPENT.test(await examine(s, `#${cask}`)); i++) {
+      const splash = await hand(s, T.pail, { interiorMaterial: NEW_MAKE, interiorAmount: 10 });
+      await say(s, `pour #${splash} into #${cask}`);
+      await say(s, `drop #${splash}`);
+      await advanceLiving('1 hour', [s]);
+      await say(s, `spill #${cask}`);
+    }
+    expect(await examine(s, `#${cask}`), 'the wall is not spent').toMatch(SPENT);
+    // Re-fired: the inshave shaves it back, the fire chars it, and it wants the
+    // hand of the trade that hooped it.
+    for (let i = 0; i < 20; i++) await s.cmd('practice coopering hard success');
+    await say(s, 'drop analyzer');
     await hand(s, T.inshave);
     await say(s, 'stoke charcoal into forge');
     await say(s, 'light forge');
     const refired = await act(s, `repair #${cask}`);
     note(`  [S1] re-fired: ${refired.said}`);
     expect(await examine(s, `#${cask}`), 'the cask was not re-fired').toMatch(/charred/i);
+    await say(s, 'drop inshave');
     const pail = await hand(s, T.pail, { interiorMaterial: NEW_MAKE, interiorAmount: 10 });
-    await say(s, `drop #${cask}`);
     await say(s, `pour #${pail} into #${cask}`);
+    await say(s, `drop #${pail}`);
     await advanceLiving('30 days', [s]);
     s = await at(s.handle, SMITHY);
+    await toHour(10);
+    // The analyzer it read with was put down for the inshave.
+    await hand(s, T.gasAnalyzer);
     const after = figure(await say(s, `measure aroma #${cask}`), /oak|vanilla|char/i);
     note(`  [S1] after the re-fire: ${after} OU (third fill ${gives[2]})`);
     expect(after, 'the re-fired cask gives no more than a spent one').toBeGreaterThan(gives[2]!);
-  });
+    // Seven months and more in the wood, four and six jumps a day.
+  }, 6 * 3_600_000);
 });
 
 suite.skipIf(!isOwnedTestWorld())('⭐⭐ S2 — a curing house’s season', () => {
   it('S2. [span · player] the refiner strikes, seeds and cures loaves through his working days; the molasses struck again grows darker until it is blackstrap and will not grain', async () => {
     let s = await newPlayer('mmos2', CURING, 400);
-    // ── the refiner's days ── watched in real time (a brain acts on beats,
-    // and a jump runs none), the nights jumped. Five working days: a strike
-    // a shift, each seeded with a piece and left to cure.
+    // ── the refiner's days ── a quarter hour at a time, listened to after each
+    // (a brain acts on beats, and a jump runs none), the nights jumped. Five
+    // working days: a strike a shift, each seeded with a piece and left to
+    // cure. ⚠ (#327) Not an hour of real time any more: that was twelve game
+    // hours at the old scale and is four and a quarter at 4.25×, so the watch
+    // ended before the copper was ready — two loaves were cured and nobody
+    // heard one seeded.
     const loavesBefore = (await examine(s, '~here:i')).match(/loaf/gi)?.length ?? 0;
     let seeded = '';
     for (let day = 0; day < 5; day++) {
@@ -307,8 +336,16 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ S2 — a curing house’s season', () 
       const now = await worldClockNow();
       if (((Math.floor(now / DAY) % 7) + 7) % 7 === 6) await advanceWorldClock('24 hours');
       s = await at(s.handle, BOILING);
-      // A working window, watched: about sixty real minutes is twelve game hours.
-      const heard = await s.listen(60 * 60_000).catch(() => '');
+      // Rested, and proved awake: a sleeper hears nothing, and the nights here
+      // are jumped, not slept.
+      await tire(s.handle, 100);
+      expect((await s.cmd('look')).status, `day ${day}: the listener is awake`).toBe('ok');
+      let heard = '';
+      for (let quarter = 0; quarter < 44; quarter++) {
+        await advanceWorldClock('15 minutes');
+        heard += ` ${await s.listen(12_000, { sinceDrain: true }).catch(() => '')}`;
+      }
+      note(`  [S2] day ${day + 1} at the copper: ${squash(heard).slice(0, 400)}`);
       seeded += ' ' + squash(heard);
       await advanceLiving('12 hours', [s]);
     }
@@ -366,10 +403,13 @@ suite.skipIf(!isOwnedTestWorld())('⭐ S3 — green bricks through a wet week', 
   it('S3. [span · staged] held moisture follows exposure: the brick under the hack cover dries; the rain checks the exposed one', async () => {
     let s = await newPlayer('mmos3', WEATHERING);
     // (staged) Two green bricks off one clay: one on the open yard, one under the cover.
-    const exposed = await hand(s, T.brick, { keywords: ['brick', TAG.exposed], _materialPath: ALLUVIAL });
+    // ⭐ Half dry (#327), as the blocking twin's: a brick fresh off the table
+    // holds all the water it can, and rain has nowhere to go in it.
+    const HALF = { dryness: 0.5, _materialPath: ALLUVIAL };
+    const exposed = await hand(s, T.brick, { keywords: ['brick', TAG.exposed], ...HALF });
     await say(s, `drop #${exposed}`);
     s = await at(s.handle, HACKS);
-    const covered = await hand(s, T.brick, { keywords: ['brick', TAG.covered], _materialPath: ALLUVIAL });
+    const covered = await hand(s, T.brick, { keywords: ['brick', TAG.covered], ...HALF });
     await say(s, `put #${covered} on hack`);
     const READ = `JSON.stringify({ moisture: this.getMoisture() })`;
     const read = async (where: string, tag: string): Promise<number> => {
@@ -383,10 +423,13 @@ suite.skipIf(!isOwnedTestWorld())('⭐ S3 — green bricks through a wet week', 
       if (day % 2 === 1 && day < 7) await pinWeather('rain', WEATHERING);
       try {
         await advanceLiving('24 hours', [s]);
+        // ⚠ Read UNDER the rain that fell on it: a brick's water is worked out
+        // when it is read, over the weather as the sky tells it then, and a pin
+        // is not history — unpinned first, the day read as the procedural sky's.
+        xs.push(await read(WEATHERING, TAG.exposed));
       } finally {
         await unpinWeather(WEATHERING);
       }
-      xs.push(await read(WEATHERING, TAG.exposed));
       cs.push(await read(HACKS, TAG.covered));
     }
     note(`  [S3] exposed ${xs.map((x) => x.toFixed(3)).join(' → ')}`);
@@ -396,5 +439,5 @@ suite.skipIf(!isOwnedTestWorld())('⭐ S3 — green bricks through a wet week', 
     const rose = xs.some((x, i) => i > 0 && i % 2 === 1 && x > xs[i - 1]!);
     expect(rose, `the rain never put water back in the exposed brick: ${xs.join(' → ')}`).toBe(true);
     expect(xs[7]!, 'the exposed brick dried as fast as the covered one').toBeGreaterThan(cs[7]!);
-  });
+  }, 3_600_000);
 });

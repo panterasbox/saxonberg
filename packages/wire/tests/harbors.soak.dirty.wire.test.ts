@@ -38,6 +38,10 @@ import {
   worldClockNow,
   stageShip,
   hand,
+  dress,
+  nourish,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -98,7 +102,7 @@ async function sailFor(s: Session, node: string, raised: RegExp, landmark: RegEx
     await advanceWorldClock('4 hours');
     heard += ' ' + squash(await s.listen(7_000).catch(() => ''));
     if (raised.test(heard)) break;
-    const horizon = await s.cmd('look ~horizon').then((r) => r.said());
+    const horizon = await s.cmd('query ~horizon').then((r) => r.said());
     heard += ' ' + squash(horizon) + ' ' + squash(await s.listen(2_000).catch(() => ''));
     if (raised.test(heard)) break;
     if (landmark.test(horizon)) {
@@ -112,6 +116,10 @@ async function sailFor(s: Session, node: string, raised: RegExp, landmark: RegEx
 }
 
 beforeAll(async () => {
+  // ⭐ Late spring, before anybody is made: two of the three drives stand a
+  // person on an open deck or quay for days, and in the winter the world
+  // boots into, S2's owner was unconscious before she bought a thing (#298).
+  await stageSeason(60, 100);
   const s = await Session.open(SAILOR, { startLocation: BANK_HALL });
   open.push(s);
   expectOk(await s.cmd('bank open'));
@@ -123,7 +131,8 @@ beforeAll(async () => {
   await toHour(6);
   sailor = await Session.open(SAILOR, { startLocation: MOUTH });
   open.push(sailor);
-}, 600_000);
+  await dress(sailor);
+}, SEASON_STAGE_TIMEOUT_MS + 600_000);
 
 afterAll(() => {
   for (const s of open) s.close();
@@ -252,11 +261,24 @@ suite('S1 — the hull clock at her berth', () => {
     expectOk(await back.cmd(`go ${name.toLowerCase()}`));
     const survey = await say(back, 'analyze rooms');
     expect(survey, survey).toMatch(/fabric of the place is (worn|badly worn)/);
+    // ⭐ Her dues first (#298): forty days at the quay are owed for, and the
+    // office's hold is asked before the water under her is (`She owes 92.25
+    // zorkmids in harbor dues, and is not cleared to sail`). The way to the
+    // office is the blocking step 14's.
+    await toHour(10);
+    expectOk(await back.cmd('go ashore'));
+    for (const way of ['east', 'east', 'south']) expectOk(await back.cmd(`go ${way}`));
+    const paid = await say(back, 'pay office');
+    expect(paid, paid).toMatch(/You pay .*Nothing more is owed/);
+    for (const way of ['north', 'west', 'west']) expectOk(await back.cmd(`go ${way}`));
+    expectOk(await back.cmd(`go ${name.toLowerCase()}`));
     // ⚠ (sync with the blocking step 16, 2026-11-03) `course bar`, not
     // `course roads`: on the river a course is up, down, or a landing on it,
     // and the roads are a node of the sea (river W4).
     const held = await say(back, 'course bar');
     expect(held, held).toMatch(/settled onto the mud/);
+    // Off the quay: S2 opens this owner again after a jump to morning.
+    back.close();
   }, 7_200_000);
 });
 
@@ -272,6 +294,9 @@ suite('S2 — at anchor in deep water', () => {
     const s = await Session.open(handle, { startLocation: SHED });
     open.push(s);
     if (firstSmack === undefined) expect(await buySmack(s, left)).toMatch(new RegExp(`as the ${left}`));
+    // Twenty days on an open deck: dressed, and fed (setup).
+    await nourish(s);
+    await dress(s);
     expect(await buySmack(s, kept)).toMatch(new RegExp(`as the ${kept}`));
     // (staged) Both at the anchorage: the one left, empty and worn; the twin
     // weathered, her owner aboard. Sailing them there is step 14's.

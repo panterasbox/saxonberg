@@ -1424,6 +1424,54 @@ export function stageClockAt(gameSeconds: number): number {
   ) as number;
 }
 
+/**
+ * ⭐ **Start a season drive near its date** (soak, 2026-12-28). Brings the
+ * world to the next `hour` of day `from` of the 360-day year by STAGING the
+ * date — the world stopped, {@link stageClockAt}, the world booted again —
+ * instead of climbing to it: a soak jump goes six game hours at a time, so
+ * sixty days were 240 settles, and river-a, river-d and field-population
+ * spent their whole step limit on the way. Already inside `[from, to)`,
+ * nothing moves.
+ *
+ * Setup only, and only for days no checkpoint reads: nothing fires in the
+ * skipped interval. The span under test is still walked. It runs before any
+ * drive body is made — a body would come out of the gap starved — so an open
+ * session refuses. The default hour is before the day shifts start, so a
+ * drive that wants somebody at their post walks the last hours to them.
+ *
+ * ⚠ Give the hook that calls it room for a stop and a boot
+ * ({@link SEASON_STAGE_TIMEOUT_MS}).
+ */
+export async function stageSeason(from: number, to: number, hour = 5): Promise<void> {
+  if (!isOwnedTestWorld()) throw new Error('stageSeason: only in a world this run owns');
+  const { Session: SessionClass } = await import('./session');
+  const inWorld = SessionClass.inWorldSessions().map((s) => s.handle);
+  if (inWorld.length > 0) {
+    throw new Error(`stageSeason: close every session first (open: ${inWorld.join(', ')})`);
+  }
+  const DAY = 86_400;
+  const YEAR = 360 * DAY;
+  const now = await worldClockNow();
+  const day = Math.floor((now % YEAR) / DAY);
+  if (day >= from && day < to) return;
+  let target = Math.floor(now / YEAR) * YEAR + from * DAY + hour * 3600;
+  if (target <= now) target += YEAR;
+  // A stop takes real time, and the clock runs until it: close enough to
+  // the date that the stop could pass it, the last of it is walked.
+  if (target - now < 6 * 3600) {
+    await advanceWorldClock(`${Math.ceil(target - now)} seconds`);
+    return;
+  }
+  await stopWorld();
+  const was = stageClockAt(target);
+  // eslint-disable-next-line no-console -- the staged date, said where the run's log reads it
+  console.log(`wire: the date staged — the clock was at ${Math.round(was)} s, now ${target} s (day ${from}, ${hour}:00)`);
+  await restartWorld();
+}
+
+/** What a hook that calls {@link stageSeason} allows: a full stop grace, and the half hour the soak lane gives a boot. */
+export const SEASON_STAGE_TIMEOUT_MS = 2_400_000;
+
 /** ⚠ Staged loss: delete the rows of `collection` matching `filter` (world down). How many went. */
 export function stageLoss(collection: string, filter: Record<string, unknown>): number {
   const n = withWorldDatabase(

@@ -47,6 +47,8 @@ import {
   advanceWorldClock,
   isOwnedTestWorld,
   restartWorld,
+  stageSeason,
+  SEASON_STAGE_TIMEOUT_MS,
   dress,
 } from '../src/harness';
 import { WIRE_LOG } from '../src/runner/boot';
@@ -101,6 +103,7 @@ const T = {
   inshave: '/trade/coopering/thing/inshave',
   rod: '/trade/coopering/thing/gauging-rod',
   peg: '/trade/carpentry/thing/timber/peg',
+  cask: '/stuff/thing/vessel/cask',
   brewCask: '/trade/brewing/thing/cask',
   frame: '/trade/carpentry/thing/frame',
   plow: '/trade/farming/thing/plow',
@@ -203,9 +206,50 @@ async function goTo(handle: string, where: string): Promise<Session> {
     await dress(s);
     await cloneHere(where, GLOWCAP);
     await s.cmd('get glowcap');
+    // ⚠ (#320) And out of the hand: a board, a stack of staves and most of
+    // what the store sells here want both of them, and a purchase the hands
+    // cannot take is set down where it was bought.
+    await s.cmd('put jar in "breast pocket"');
   }
   await s.drainProse();
   return s;
+}
+
+/**
+ * ⭐ Buy `n` of `item` at `from` and set them down at `to`, `load` to a trip
+ * (#320). Two hands hold one heavy stack: thirty staves are 36 kg, and the
+ * ones the hands could not take lay on the yard's floor while the cooper read
+ * *"There isn't enough wood to make that."* `fit` takes its parts from what
+ * is in reach, so the floor will do. Returns the person, standing at `to`.
+ */
+async function haul(handle: string, item: string, n: number, from: string, to: string, load: number, word = item.split(' ').pop()!): Promise<Session> {
+  for (let left = n; ; left -= load) {
+    const at = await goTo(handle, from);
+    await buy(at, item, Math.min(load, left));
+    at.close();
+    const s = await goTo(handle, to);
+    await say(s, `drop all ${word}`);
+    if (left <= load) return s;
+    s.close();
+  }
+}
+
+/** How many of `keyword` are in reach here, stacks counted by what is in them. */
+async function countInReach(s: Session, keyword: string): Promise<number> {
+  const rows = (await s.query(`~reachable:[keyword.${keyword}]`, { fields: ['displayName', 'quantity'] })) as {
+    displayName?: unknown;
+    quantity?: unknown;
+  }[];
+  return rows.reduce((sum, row) => {
+    const q = Number(row.quantity ?? NaN);
+    return sum + (Number.isFinite(q) ? q : Number(/^(\d+)\s/.exec(String(row.displayName ?? ''))?.[1] ?? 1));
+  }, 0);
+}
+
+/** The ids of what answers to `keyword` on the ground here. */
+async function idsHere(s: Session, keyword: string): Promise<string[]> {
+  const rows = (await s.query(`~here:i:${keyword}`, { fields: 'ref' }).catch(() => [])) as { stuffId?: string }[];
+  return rows.map((x) => x.stuffId ?? '').filter((x) => x !== '');
 }
 
 async function buy(s: Session, item: string, n = 1): Promise<void> {
@@ -267,8 +311,12 @@ let menderHandle = '';
 // ⭐ The world boots at midnight, and in the dark a thing is "something" —
 // names drop out of prose and descriptions. Work by daylight.
 beforeAll(async () => {
-  await advanceWorldClock('12 hours');
-}, 120_000);
+  // ⭐ And in late spring, staged before anybody is made (#320): two people
+  // stand at the mill through the forty days, and in the winter the world
+  // boots into, the wright was dead of cold on the second night, coat and all.
+  await stageSeason(60, 100);
+  await toDaylight();
+}, SEASON_STAGE_TIMEOUT_MS + 300_000);
 
 afterAll(() => {
   smith?.close();
@@ -306,9 +354,6 @@ suite('⭐⭐ the pick is a head on a haft (drive 2, 10, 16; AC 2, 3, 10, 12)', 
     // nobody sells one: the founder clones the drive its own at the mill.
     smith = await goTo(handle, SAWMILL);
     await cloneHere(SAWMILL, T.billhook);
-    // ⚠ (soak lane, 12-24) Two hands, the jar and the pick: the jar goes into
-    // a pocket (it is day) so the billhook has a hand.
-    await say(smith, 'put jar in "breast pocket"');
     const hook = await say(smith, 'get billhook');
     expect(hook, `get billhook: ${hook}`).toMatch(/you pick up|billhook/i);
     expect(hook).not.toMatch(/can'?t|cannot|don'?t see|nothing/i);
@@ -376,42 +421,40 @@ suite('⭐ the wood column (drive 4, 16, 23 setup; AC 12, 20)', () => {
 
   it('⭐ drive 16 — buy thirty staves from a yard that makes nothing else of them', async () => {
     cooper = await newPlayer('cooper', SAWMILL);
-    // ⚠ (soak lane, 12-24) The jar into a pocket first (it is day): thirty
-    // staves want the hands, and with one hand on the jar the cooper's casks
-    // later found "not enough wood".
-    await say(cooper, 'put jar in "breast pocket"');
-    await buy(cooper, 'stave', 30);
-    const inv = await cooper.query('me:i', { fields: 'detail' });
-    expect(JSON.stringify(inv), 'staves bought').toMatch(/stave/i);
-  }, 600_000);
+    const handle = cooper.handle;
+    cooper.close();
+    // ⭐ Carried to where the cask is raised, an armful at a time, and COUNTED
+    // there: thirty bought is not thirty in reach.
+    cooper = await haul(handle, 'stave', 30, SAWMILL, COOKHOUSE, 10);
+    expect(await countInReach(cooper, 'stave'), 'staves in reach at the bench').toBeGreaterThanOrEqual(30);
+  }, 900_000);
 });
 
 suite('⭐⭐ the novice cooper (drive 9; AC 22)', () => {
   it('⭐⭐ drive 9 — refused a tight cask NAMING the band; a novice makes a BARREL', async () => {
-    const handle = cooper.handle;
-    cooper.close();
-    cooper = await goTo(handle, SMITHY);
-    await cloneHere(SMITHY, T.driver);
-    await cloneHere(SMITHY, T.croze);
+    // ⭐ At the cookhouse, beside the butt (#320), not the smithy: a barrel and
+    // a cask weigh fifty kilograms, past what anybody lifts since size and
+    // carrying, so they are raised where the water is — and that room keeps
+    // what is left in it across the forty days, which the smithy does not.
+    await cloneHere(COOKHOUSE, T.driver);
+    await cloneHere(COOKHOUSE, T.croze);
     // Enough heads and hoops for the barrel AND the cask — each row is
     // cloned once (see goTo).
-    await cloneHere(SMITHY, T.head, 4);
-    await cloneHere(SMITHY, T.hoop, 12);
+    await cloneHere(COOKHOUSE, T.head, 4);
+    await cloneHere(COOKHOUSE, T.hoop, 12);
     const refused = await say(cooper, 'fit cask');
     expect(refused, `untrained fit cask: ${refused}`).toMatch(/proficient/i);
     await practice(cooper, 'coopering', 4);
     const barrel = await say(cooper, 'fit slack-barrel');
     expect(barrel, `slack barrel: ${barrel}`).toMatch(/barrel/i);
-    await cloneHere(SMITHY, T.peg, 3);
+    expect(barrel, `slack barrel: ${barrel}`).not.toMatch(/isn't enough/i);
+    await cloneHere(COOKHOUSE, T.peg, 3);
     await say(cooper, 'get peg');
     const put = await say(cooper, 'put peg in barrel');
     expect(put, `put in barrel: ${put}`).not.toMatch(/can'?t|cannot/i);
-    // To the butt, carrying it: a barrel holds things, not water.
-    cooper.close();
-    cooper = await goTo(handle, COOKHOUSE);
+    // A barrel holds things, not water.
     const poured = (await (await cooper.cmd('fill barrel from butt')).said()).toLowerCase();
     expect(poured, `fill a barrel: ${poured}`).not.toMatch(/you fill/);
-    expectOk(await cooper.cmd('drop barrel'));
   }, 300_000);
 });
 
@@ -420,7 +463,8 @@ suite('⭐⭐ forty days later (drive 3, 4, 5, 18, 23; AC 10, 19, 25)', () => {
   beforeAll(async () => {
     await advanceWorldClock('40 days');
     await toDaylight();
-  }, 300_000);
+    // A hundred and sixty jumps, with people standing in them.
+  }, 3_600_000);
   afterAll(() => mender?.close());
 
   it('⭐⭐ drive 5 + 3 — the green haft has WARPED in place, and repair names it', async () => {
@@ -459,26 +503,22 @@ suite('⭐⭐ forty days later (drive 3, 4, 5, 18, 23; AC 10, 19, 25)', () => {
 });
 
 suite('⭐⭐ the proficient cooper (drive 6, 7, 8, 11, 17, 22; AC 6, 14, 23, 24)', () => {
-  beforeAll(toDaylight, 120_000);
+  beforeAll(toDaylight, 600_000);
   it('⭐⭐ drive 6 — a proficient cooper raises a cask, and it holds liquid', async () => {
     const handle = cooper.handle;
     cooper.close();
     cooper = await goTo(handle, SAWMILL);
     await untilRestocked(cooper, 'stave', 30);
-    await buy(cooper, 'stave', 30);
     cooper.close();
-    cooper = await goTo(handle, SMITHY);
+    cooper = await haul(handle, 'stave', 30, SAWMILL, COOKHOUSE, 10);
+    expect(await countInReach(cooper, 'stave'), 'staves in reach at the bench').toBeGreaterThanOrEqual(30);
     await practice(cooper, 'coopering', 16);
     const made = await say(cooper, 'fit cask');
     expect(made, `fit cask: ${made}`).toMatch(/cask/i);
+    expect(made, `fit cask: ${made}`).not.toMatch(/isn't enough/i);
     const looked = await examine(cooper, 'cask');
     expect(looked, `look cask: ${looked}`).toMatch(/staves/i);
     expect(looked).toMatch(/hoop/i);
-    // The driver goes too — the hoops are driven down at the butt.
-    await say(cooper, 'get driver');
-    cooper.close();
-    cooper = await goTo(handle, COOKHOUSE);
-    expectOk(await cooper.cmd('drop cask'));
     await say(cooper, 'fill cask from butt');
     const full = await examine(cooper, 'cask');
     expect(full, `filled cask: ${full}`).toMatch(/water/i);
@@ -496,7 +536,7 @@ suite('⭐⭐ the proficient cooper (drive 6, 7, 8, 11, 17, 22; AC 6, 14, 23, 24
     await new Promise((r) => setTimeout(r, 10_000)); // the repair's engagement
     const after = await examine(cooper, 'cask');
     expect(after, `tightened: ${after}`).not.toMatch(/has gone slack/i);
-  }, 300_000);
+  }, 1_800_000);
 
   it('⭐⭐ drive 17 — fill it until it gives nothing; re-fire it and it gives again', async () => {
     for (let i = 0; i < 4; i++) {
@@ -506,15 +546,13 @@ suite('⭐⭐ the proficient cooper (drive 6, 7, 8, 11, 17, 22; AC 6, 14, 23, 24
     }
     const spent = await examine(cooper, 'cask');
     expect(spent, `spent cask: ${spent}`).toMatch(/given its contents everything/i);
-    // ⭐ Re-firing wants a FIRE: the cask goes to the smithy, where the
-    // forge is stoked and lit, and the inshave shaves it back first.
-    await say(cooper, 'get cask');
-    const handle = cooper.handle;
-    cooper.close();
-    cooper = await goTo(handle, SMITHY);
-    await cloneHere(SMITHY, T.inshave);
-    await say(cooper, 'stoke charcoal into forge');
-    await say(cooper, 'light forge');
+    // ⭐ Re-firing wants a FIRE in reach — the cookhouse's oven, stoked and
+    // lit, since nobody carries the cask to the forge — and the inshave
+    // shaves it back first.
+    await cloneHere(COOKHOUSE, T.inshave);
+    await say(cooper, 'get 1 log');
+    await say(cooper, 'stoke log into oven');
+    await say(cooper, 'light oven');
     const r = await cooper.cmd('repair cask');
     await new Promise((res) => setTimeout(res, 15_000)); // the repair's engagement
     const told = (await r.said()).trim();
@@ -526,13 +564,14 @@ suite('⭐⭐ the proficient cooper (drive 6, 7, 8, 11, 17, 22; AC 6, 14, 23, 24
 
   it('⭐⭐ drive 22 — anybody measures; the gauger’s figure is of record', async () => {
     // ⭐ To the CITY: the gauger's seat is the city's, and the Hearthworks
-    // stands outside it (the realm keeps no gauger). You bring a cask to
-    // the gauger; the registry is where the city keeps its records.
+    // stands outside it (the realm keeps no gauger); the registry is where the
+    // city keeps its records. ⚠ (#320) A cask of the same row stands there
+    // for the reading: the cooper's own weighs fifty kilograms and stays put.
     const handle = cooper.handle;
     cooper.close();
     cooper = await goTo(handle, REGISTRY_OFFICE);
     await cloneHere(REGISTRY_OFFICE, T.rod);
-    expectOk(await cooper.cmd('drop cask'));
+    await cloneHere(REGISTRY_OFFICE, T.cask);
     const mine = await say(cooper, 'measure capacity cask');
     expect(mine, `cooper gauges: ${mine}`).toMatch(/not of record/i);
     await cloneHere(REGISTRY_OFFICE, GLOWCAP);
@@ -552,13 +591,23 @@ suite('⭐⭐ the proficient cooper (drive 6, 7, 8, 11, 17, 22; AC 6, 14, 23, 24
   }, 300_000);
 
   it('⭐ drive 11 — taken apart by its joints, fewer staves come back than went in', async () => {
+    // Back to the one the cooper raised.
+    const handle = cooper.handle;
+    cooper.close();
+    cooper = await goTo(handle, COOKHOUSE);
     const taken = await say(cooper, 'salvage cask');
     expect(taken, `cooper salvage: ${taken}`).toMatch(/of the thirty staves/i);
   }, 300_000);
 
   it('⭐ drive 22 — an off-standard cask says so, to anyone', async () => {
+    const handle = cooper.handle;
+    cooper.close();
+    cooper = await goTo(handle, REGISTRY_OFFICE);
+    const before = await idsHere(cooper, 'cask');
     await cloneHere(REGISTRY_OFFICE, T.brewCask);
-    const off = await say(cooper, 'measure capacity cask');
+    const brewed = (await idsHere(cooper, 'cask')).find((id) => !before.includes(id));
+    expect(brewed, 'the brewer’s cask in the office').toBeDefined();
+    const off = await say(cooper, `measure capacity #${brewed}`);
     expect(off, `off-standard: ${off}`).toMatch(/off standard/i);
   }, 300_000);
 });
@@ -568,15 +617,22 @@ suite('⭐ the exemplar span (drive 13, 20, 21; AC 5, 13)', () => {
   beforeAll(async () => {
     await toDaylight();
     const j = await newPlayer('joiner', STORE);
-    await buy(j, 'cushion', 2);
-    await buy(j, 'plow share', 2);
-    await buy(j, 'bowstring');
-    await buy(j, 'spindle shaft');
-    await buy(j, 'whorl');
-    await buy(j, 'bow');
     const handle = j.handle;
     j.close();
-    joiner = await goTo(handle, SMITHY);
+    // ⚠ (#320) Two at a time, set down at the bench: bought in one go, the
+    // cushions were left on the store's floor (*"There isn't enough textile to
+    // make that."*). ⚠ The bow by its full name — `bow` is a bowstring too.
+    for (const [item, n, word] of [
+      ['cushion', 2, 'cushion'],
+      ['plow share', 2, 'share'],
+      ['bowstring', 1, 'bowstring'],
+      ['spindle shaft', 1, 'stick'], // its one-word name
+      ['whorl', 1, 'whorl'],
+      ['shortbow', 1, 'shortbow'],
+    ] as const) {
+      joiner?.close();
+      joiner = await haul(handle, item, n, STORE, SMITHY, 2, word);
+    }
   }, 600_000);
   afterAll(() => joiner?.close());
 
@@ -600,7 +656,7 @@ suite('⭐ the exemplar span (drive 13, 20, 21; AC 5, 13)', () => {
     }
     const plow = await examine(joiner, 'plow');
     expect(plow, `plow: ${plow}`).toMatch(/beam/i);
-    const strung = await say(joiner, 'fit bowstring to bow');
+    const strung = await say(joiner, 'fit bowstring to shortbow');
     expect(strung, `restring: ${strung}`).toMatch(/fit a new bowstring/i);
   }, 300_000);
 

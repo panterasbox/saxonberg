@@ -11,7 +11,16 @@
  */
 
 import { describe as suite, it, expect } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, hand, advanceWorldClock } from '../src/harness';
+import {
+  Session,
+  SEASON_STAGE_TIMEOUT_MS,
+  advanceWorldClock,
+  declareFile,
+  hand,
+  plain,
+  stageSeason,
+  uniqueHandle,
+} from '../src/harness';
 
 export const DIRTY_REASON =
   'leaves a charged vat at the Veshko distillery and moves the world clock by days';
@@ -34,6 +43,11 @@ async function say(s: Session, line: string): Promise<string> {
 
 suite('load on use, on the clock', () => {
   it('S1. a vat left to ripen reaches its profile’s next stage with no wizard help', async () => {
+    // ⭐ High summer, by day (#299): the world boots in the cold, the floor has
+    // no fire, and the wash's own row stalls it under 283 K — *"It sits cold
+    // and sluggish"*, the vat telling the truth. A distiller's year has a
+    // season for a wash in an unheated shed.
+    await stageSeason(110, 130, 9);
     const s = await Session.open(uniqueHandle('vintner'), { startLocation: DISTILLERY });
     // ⚠ (soak, 12-21 — #299/#324) Carry a light: at the world's midnight the
     // distillery floor is dim and every look read the vat as "something".
@@ -66,5 +80,5 @@ suite('load on use, on the clock', () => {
     const done = await Session.open(handle, { startLocation: DISTILLERY });
     expect(await say(done, `look #${vat}`)).toMatch(/It lies still — the work is done/);
     done.close();
-  });
+  }, 1_800_000 + SEASON_STAGE_TIMEOUT_MS);
 });

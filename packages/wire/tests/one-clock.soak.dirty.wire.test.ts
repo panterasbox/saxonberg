@@ -29,6 +29,7 @@ import {
   plain,
   expectOk,
   hand,
+  dress,
   advanceLiving,
   toSeasonDay,
   pinWeather,
@@ -102,7 +103,12 @@ async function animal(id: string): Promise<{ state: string; dying: boolean; hydr
 }
 
 beforeAll(async () => {
-  wiz = await Session.open('founder', { startLocation: HALL, wizard: true });
+  // ⭐ Seated on the scaffold's committee, as the blocking twin's founder is:
+  // unseated, the first `clone` and `goto` were refused and neither span ever
+  // ran (#338).
+  wiz = await Session.open('founder', { startLocation: HALL, wizard: true, committees: [TESTBED] });
+  // S2 stands a spring in an open yard.
+  await dress(wiz);
   await wiz.drainProse();
 }, 300_000);
 
@@ -171,5 +177,6 @@ suite('one clock — the spans', () => {
     log('S2 harvest', said);
     expectOk(lifted);
     expect(said).toMatch(/carrot/i);
-  }, 7_200_000);
+    // Ninety days, four jumps each.
+  }, 10_800_000);
 });
