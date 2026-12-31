@@ -61,6 +61,16 @@ see [spatial.md](./spatial.md) for the move's full sequence. A hand
 `stampChattel` remains only where title is a decision, not a derivation
 (a sale, a consignment, naming an animal).
 
+⭐⭐ **A good read back from a record is not a mint.** It arrives from
+nowhere too, and it keeps the title it was saved with, none included. The
+restore says so to each good it reads back (`Chattel.readBack()`, transient,
+callable inside `PersistableLogic` alone), and `followCustody` titles nothing
+that was; so it holds whoever puts the good down and when, a kept box stood up
+by its hall as much as a mug in a pocket. What a person set out for anybody
+(`setOutBy`) is still nobody's after a restart, and somebody else's unowned
+mug does not become yours because you signed out holding it. Until 2026-12-31
+every restore ran the four rungs again, so both did change hands.
+
 ⭐ **The made-from half is `MadeFromMixin`'s** (controllers-are-io D6,
 `lib/chattel/MadeFrom.ts`): `recordMadeFrom` / `getMadeFromOwner` /
 `recordMadeBy` / `isMadeByProcess` compose on **`Good` and `Vessel`

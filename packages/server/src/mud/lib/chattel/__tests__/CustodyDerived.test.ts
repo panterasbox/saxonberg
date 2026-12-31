@@ -26,6 +26,14 @@ import type { Containable } from "../../spatial/Containable";
 import type { Chattel } from "../Chattel";
 import type { MadeFrom } from "../MadeFrom";
 import type { FieldMeta } from "../../mixin";
+import { CraftedMixin } from "../../craft/Crafted";
+import { ChattelMixin } from "../Chattel";
+import { EstateMixin } from "../Estate";
+import { PersistableMixin } from "../../persistence/Persistable";
+import { PersistableApi } from "../../../api/persistable";
+import { ChattelApi } from "../../../api/chattel";
+import { ParcelApi } from "../../../api/parcel";
+import TemplateApplier from "../../../platform/idea/TemplateApplier";
 
 class Thing1 extends Good {}
 class Room extends ContainerMixin(Idea) {
@@ -271,5 +279,119 @@ describe("⭐ set out for anybody", () => {
       await expect(dish.setOutBy(alice)).rejects.toThrow();
     });
     expect(dish.stampedOwner()).toMatchObject({ templatePath: ALICE });
+  });
+});
+
+describe("⭐⭐ a good read back from a record is not a mint", () => {
+  type Kept = Stuff & Container;
+  type Titled = Stuff & Chattel & Containable;
+  class Pie extends CraftedMixin(ChattelMixin(ContainableMixin(Idea))) {
+    static fieldMeta: FieldMeta = {};
+  }
+  class KeptRoom extends PersistableMixin(ContainerMixin(Idea)) {
+    static fieldMeta: FieldMeta = {};
+  }
+  class KeptPerson extends PersistableMixin(EstateMixin(ContainerMixin(ContainableMixin(Idea)))) {
+    static fieldMeta: FieldMeta = {};
+    override isAgent(): boolean {
+      return true;
+    }
+  }
+  /** A kept thing that is itself a good: whoever stands it up puts it down. */
+  class KeptBox extends PersistableMixin(ContainerMixin(CraftedMixin(ChattelMixin(ContainableMixin(Idea))))) {
+    static fieldMeta: FieldMeta = {};
+  }
+
+  beforeEach(() => {
+    ChattelApi._resetRegistryRefForReload();
+    vi.spyOn(ParcelApi, "ownerOf").mockResolvedValue({ kind: "group", path: "/test/groups/g" });
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) =>
+      makeStuffAtPath(() => new Pie(), path)) as unknown as typeof StuffApi.clone);
+    makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
+  });
+
+  /** A pie Alice made. */
+  const pie = (): Titled => {
+    const p = makeStuffAtPath(() => new Pie(), "/test/thing/pie");
+    p.setMaker(ALICE);
+    return p as unknown as Titled;
+  };
+
+  /** Save `host`, stop the world, and stand it up again off its record. */
+  async function restart(host: Kept, again: () => Kept): Promise<Titled[]> {
+    await PersistableApi.capture(host);
+    StuffApi.clearAll();
+    ChattelApi._resetRegistryRefForReload();
+    makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
+    const reg = makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/registry/ChattelRegistry");
+    await reg.onCreate();
+    const back = again();
+    await PersistableApi.materialize(back);
+    await settle();
+    return back.getContents() as Titled[];
+  }
+  const kitchen = (): Kept => makeStuffAtPath(() => new KeptRoom(), "/test/Kitchen") as unknown as Kept;
+  const bob = (): Kept => makeStuffAtPath(() => new KeptPerson(), "/platform/agent/Avatar/bob") as unknown as Kept;
+
+  it("a new crafted good is its maker's, and after a restart still is", async () => {
+    const room = kitchen();
+    const made = pie();
+    ContainmentApi.move(made, room);
+    await settle();
+    expect(made.stampedOwner()).toMatchObject({ templatePath: ALICE });
+    const [back] = await restart(room, kitchen);
+    expect(back!.getChattelId()).toBe(made.getChattelId());
+    expect(back!.stampedOwner()).toMatchObject({ templatePath: ALICE });
+  });
+
+  it("⭐ one its maker set out for anybody is still nobody's", async () => {
+    const alice = makeStuffAtPath(() => new Person(), ALICE);
+    const room = kitchen();
+    const made = pie();
+    ContainmentApi.move(made, room);
+    await settle();
+    await asAlice(alice, () => made.setOutBy(alice));
+    expect(made.stampedOwner()).toBeNull();
+    const [back] = await restart(room, kitchen);
+    expect((back as unknown as Pie).getMaker()).toBe(ALICE);
+    expect([back!.isStamped(), back!.stampedOwner()]).toEqual([false, null]);
+  });
+
+  it("⭐ an unowned good somebody carries is not theirs for having signed out", async () => {
+    const shelf = room("/test/Shelf") as unknown as Kept;
+    const carrier = bob();
+    const mug = makeStuffAtPath(() => new Pie(), "/test/thing/mug") as unknown as Titled;
+    ContainmentApi.move(mug, shelf);
+    await settle();
+    ContainmentApi.move(mug, carrier);
+    await settle();
+    expect(mug.stampedOwner()).toBeNull();
+    const [back] = await restart(carrier, bob);
+    expect(back!.stampedOwner()).toBeNull();
+  });
+
+  it("a good minted into those same hands is theirs, as ever", async () => {
+    const carrier = bob();
+    const mug = makeStuffAtPath(() => new Pie(), "/test/thing/mug") as unknown as Titled;
+    ContainmentApi.move(mug, carrier);
+    await settle();
+    expect(mug.stampedOwner()).toMatchObject({ templatePath: "/platform/agent/Avatar/bob" });
+  });
+
+  it("a kept good put down by whoever stood it up, after its record was read, is not a mint either", async () => {
+    const stand = (): Kept => makeStuffAtPath(() => new KeptBox(), "/test/thing/box") as unknown as Kept;
+    const box = stand();
+    (box as unknown as Pie).setMaker(ALICE);
+    await PersistableApi.capture(box);
+    StuffApi.clearAll();
+    ChattelApi._resetRegistryRefForReload();
+    makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
+    await makeStuffAtPath(() => new ChattelRegistry(), "/platform/idea/registry/ChattelRegistry").onCreate();
+    const back = stand();
+    await PersistableApi.materialize(back);
+    ContainmentApi.move(back as unknown as Stuff & Containable, room("/test/Hall") as unknown as Kept);
+    await settle();
+    expect((back as unknown as Pie).getMaker()).toBe(ALICE);
+    expect((back as unknown as Titled).stampedOwner()).toBeNull();
   });
 });
