@@ -374,6 +374,13 @@ from: it works inside, and in the live game it is only a file.
 **The rule:** *a list everybody uses has a holder, and only what the holder has let in is on it.* What you keep at home is
 yours and does nothing to anybody else.
 
+**What a change adds to the world is said at the top of it [DECIDED — the owner, 2026-12-31: *"yeah that's enough"*].**
+Publishing is the only way out of a sandbox, so that is where somebody has to notice. A reviewer can miss one line in one
+file, so the platform works it out and lists it in plain words before anybody says yes: *this recipe takes in 1 kg of iron
+and gives out 1 kg of gold.* The same for a shop's stock, a mine, a treasure, a wage: anything that puts goods or money into
+the world. Nothing is refused outright, because ore into iron looks the same to a computer as iron into gold. For the alpha
+the owner is the one who says yes.
+
 **Not settled:** what a stranger's command view may do with one of the platform's controllers.
 
 ## The rules so far
