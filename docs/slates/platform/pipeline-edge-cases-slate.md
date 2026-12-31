@@ -147,7 +147,8 @@ public, and somebody brings a case.** A column below says which.
 |---|---|---|---|---|
 | 4.1 | what is reviewed is not what is published | — | a yes names a commit, and only that commit is installed | rule |
 | 4.2 | a pack claims ground or powers it was never given | ⛔ the installer grants every claim a pack declares (Access Act 3.5, *uncodified in part*) | it is installed only onto what its holder holds; anything more is a request | rule |
-| 4.3 | a row names a class with powers of its own: a bank's counter, a register | to check: naming any published class is content today | a class's powers come from its holder's standing in the world, never from being named. Each such class is to be read for it | rule |
+| 4.3 | a row names a class with powers of its own | read 12-31: a `BankCounter` moves only what its bank holds, and mints nothing; the same looks true of the rest that were read | a class's powers come from what its holder has, never from being named | rule |
+| 4.10 | ⭐⛔ **a business that names its own loan from the treasury** | **hole, the day an outside pack is installed.** A house's row may state `openingAdvance`, and `openingAdvanceImpl` lends it, at no interest, up to all the treasury has. Its one guard is `isShippedRow`: *a pack wrote this row*. The comment says why: *"The Treasury advances a house a PACK ships (owner: house by house, by name)."* Every pack was ours | the names are the Treasury's own list, not the borrower's row. And ⚠ **every test that reads *a pack shipped it* as *it is ours* must be found and changed** | rule |
 | 4.4 | a huge pack | nothing measures it | the place's budget (content-authority-slate § 8) | rule |
 | 4.5 | somebody is inside | designed | the parcel restarts | rule |
 | 4.6 | two publishes at once | — | one at a time for a parcel, in order | rule |
@@ -198,7 +199,7 @@ they studied (advancement.md). Hard things teach and easy ones do not, so the wa
 
 | # | the case | today | how it is shut *(proposed)* | by |
 |---|---|---|---|---|
-| 8.1 | **a crowd of my own NPCs who adore you**, or loathe you | ⛔ looks open: a signal keeps who sent it, an NPC by its own row, and no rule was found that weighs one less *(read, not run)* | what a place's own people think stays in that place. Fame beyond it comes from players | rule |
+| 8.1 | **a crowd of my own NPCs who adore you**, or loathe you | ⛔ hole, read 12-31: a reaction files its giver and its subject and nothing asks whether the giver is a person; an NPC who hears you counts as being heard | what a place's own people think stays in that place. Fame beyond it comes from players | rule |
 | 8.2 | second accounts that applaud | ⛔ as 1.3 | one admirer counts once, however often | rule; case |
 | 8.3 | a place that writes your story: *She saved the city* | ⛔ the chronicle's writers are open by design, and packs write deeds as well as claims | a place writes a **claim**, in its own name: *Hartwell says she saved it.* A deed is written by what happened | rule |
 | 8.4 | it writes a lie that hurts | — | somebody can answer it on their own record, and take it to court | case |
