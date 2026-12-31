@@ -55,7 +55,7 @@ The rest of `generic-objects` is odds and ends that belong to somebody already: 
 
 ## What cuisine leaves for the next one
 
-`tools/pack-move/` holds the script: it moves rows by rule and rewrites every reference, with a dry run, and can be pointed at another
+`tools/pack-move.py` is the script: it moves rows by rule and rewrites every reference, with a dry run, and can be pointed at another
 pack. What it could not see, and a hand had to: tests that build a path from pieces, prose that names a path, and a row's `extends:`
 that crosses the new border the wrong way. Two gates hold for every pack here: `lint:goods-packs` (a trade never depends on a goods
 pack) and `lint:one-substance` (a substance is defined once).
