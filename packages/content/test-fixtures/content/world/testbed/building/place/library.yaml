@@ -1,0 +1,24 @@
+# The library — a lit reading room off the bank: a shelf of one
+# printed book of every shape, which stay on it, and a table with what may be
+# carried off, written in and torn. The stacks are under it. ⚠ TEST-ONLY.
+extends: /world/testbed/building/place/premises
+data:
+  shortDescription: testbed library
+  keywords: [library, testbed]
+  register: definite
+  longDescription: |
+    A quiet room that smells of paste and old paper, lit by a lamp hung low over the table. A bookshelf stands against the far wall with a reading table drawn up to it. The bank is to the south, and a door in the floor leads down to the stacks.
+  coords: { x: -1, y: 1, z: 0 }
+  exits:
+    south:
+      destination: /world/testbed/building/place/bank
+    down:
+      destination: /world/testbed/building/place/stacks
+      door: /world/testbed/thing/door/stacks-door
+      media: [ground]
+  props:
+    - /world/testbed/thing/reading-lamp
+    - { template: /world/testbed/thing/bookshelf, as: bookshelf }
+    - { template: /world/testbed/thing/furniture/reading-table, as: table }
+    - { template: /world/testbed/thing/book/pamphlet, on: table }
+    - { template: /platform/thing/book, on: table }

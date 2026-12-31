@@ -1,0 +1,55 @@
+name: The Work
+happens: It is harder than you thought.
+acts:
+  - persist or quit
+  - hold on or let go
+involved:
+  - somebody learning
+  - somebody who already knows how
+heard:
+  - the tower somebody starts and cannot finish (Luke 14:28–30)
+  - every craftsman's first year
+choice: It failed, and nobody would blame you for stopping.
+endings:
+  - name: You go back and get it right.
+    key: seeing-it-through
+    title: Seeing It Through
+    reference: ours
+    # Failing at hard work, then going back and finishing the same work.
+    cast:
+      worker: { is: person }
+    plot:
+      - beat: attempt
+        roles: { worker: worker }
+        where: { difficulty: hard+, outcome: failure }
+      - beat: attempt
+        roles: { worker: worker }
+        where: { outcome: success+ }
+        same: [definition]
+        within: 2592000
+    writes:
+      - { to: worker, trait: patience, valence: 2 }
+      - { to: worker, trait: diligence, valence: 2 }
+    telling:
+      text: "{{ worker }} failed at a piece of work, and went back to it until it came right."
+    repeat: { window: 2592000, falloff: 0.5 }
+  - name: You walk away.
+    key: walking-off-the-job
+    title: Walking Off the Job
+    reference: ours
+    # Starting a piece of work and walking away from it.
+    cast:
+      worker: { is: person }
+    plot:
+      - beat: attempt
+        roles: { worker: worker }
+        where: { ending: abandoned }
+    writes:
+      - { to: worker, trait: patience, valence: -1 }
+      - { to: worker, trait: diligence, valence: -1 }
+    telling:
+      text: "{{ worker }} left a piece of work unfinished."
+    repeat: { window: 604800, falloff: 0.5 }
+  - name: It was never going to work.
+  - name: You finish it and it is only all right.
+  - name: Somebody else finishes it.

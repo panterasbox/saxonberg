@@ -1,0 +1,11 @@
+# The library's copy of the directory: entries, A to Z. ⚠ TEST-ONLY.
+extends: /platform/thing/book
+data:
+  shortDescription: copy of the Terminus Directory
+  primaryKeyword: directory
+  keywords: [directory, "terminus directory"]
+  longDescription: >-
+    The Terminus Directory in grey boards. Somebody has pressed a flower at the
+    letter H.
+  mass: 1.2
+  text: /world/terminus/texts/terminus-directory

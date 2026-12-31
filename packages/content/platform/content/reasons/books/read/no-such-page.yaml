@@ -1,0 +1,7 @@
+# A page past the last, or before the first. `pages` is the count as it is
+# written (`1,180`).
+facts:
+  title: text
+  pages: text
+topic: sense.survey
+says: "{{ title }} has {{ pages }} pages."

@@ -3,11 +3,11 @@
  * (fast-travel-slate § The TPA console, item 3; eternal-city D4 – D7).
  *
  * ⭐ **The terminal is always the console** (the owner, 2026-12-12). A
- * booth is an optional ENCLOSURE: an `ExitableVessel` placed as street
- * furniture, with the ordinary `TpaTerminal` seated inside it by its own
- * `seatIn`. So a rider arrives inside the booth with no code
- * (`getArrivalRoom()` is the console's container), and a new booth
- * anywhere is two rows — the booth, and a console seated in it.
+ * booth is an optional ENCLOSURE: an `ExitableVessel` its place puts out as
+ * street furniture (`props:`), with the ordinary `TpaTerminal` standing in it
+ * because the console's row says so (`booth`). So a rider arrives inside the
+ * booth with no code (`getArrivalRoom()` is the console's container), and a
+ * new booth anywhere is two rows — the booth, and a console that names it.
  *
  * What the booth adds is its HOUSE RULE (the House Rules Act: the
  * owner's premises, the owner's rule; the machine is the staff):
@@ -29,16 +29,15 @@
  * (`FastTravelMixin.plateMaxKg`), because the freight console on a dock
  * stands free and still has a plate.
  *
- * `Singleton(Booth)`: the kernel's one-person enclosure
+ * `Singleton(Props(Booth))`: the kernel's one-person enclosure
  * (`/platform/thing/Booth` — one at a time, shut, fixed; sanitation N7
  * moved the chassis there, and a stall is the same enclosure with a
- * latch). This class adds the network's part: the clocks and the
+ * latch), born with what its row lists (a mana line). This class adds the network's part: the clocks and the
  * show-out they end in, the ask, the chime, an arrival's priority and the
  * way out's words while an arrival is inside. ⚠ A dropped connection is
  * nothing special here: the body stays where it stands, and if it came
- * by the gate the booth's own clocks still see it out (sanitation D140). Placed by `seatIn` — stood up where it sits by the
- * console it encloses (no `onCreate` of its own; `TpaTerminal.onCreate`
- * seats it) or by its place's `props:`. Its folding door is a seal, not a
+ * by the gate the booth's own clocks still see it out (sanitation D140). It
+ * is a prop of its place, like a lamppost. Its folding door is a seal, not a
  * lock: it does not lock (sanitation surface decision 16).
  */
 
@@ -50,6 +49,8 @@ import type { MixinConstructor, FieldMeta } from "@saxonberg/server/mud/lib/mixi
 import type Exit from "@saxonberg/server/mud/lib/boundary/Exit";
 import type { Mobile } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import type { Containable } from "@saxonberg/server/mud/lib/spatial/Containable";
+import type { Container } from "@saxonberg/server/mud/lib/spatial/Container";
+import { PropsMixin } from "@saxonberg/server/mud/lib/stuff/Props";
 import type { ClockHandle } from "@saxonberg/server/mud/api/worldclock";
 import { WorldClockApi } from "@saxonberg/server/mud/api/worldclock";
 import { LocomotionApi } from "@saxonberg/server/mud/api/locomotion";
@@ -68,7 +69,9 @@ const ASK = "The console chimes twice: please step out.";
 const CHIME = "The console chimes.";
 
 /** The cast restores the instance type `SingletonMixin` loses (the `Coach` precedent). */
-const TpaBoothBase = SingletonMixin(Booth as unknown as MixinConstructor<Stuff>) as unknown as typeof Booth;
+const TpaBoothBase = SingletonMixin(
+  PropsMixin(Booth as unknown as MixinConstructor<Stuff & Container>),
+) as unknown as typeof Booth;
 
 export default class TpaBooth extends TpaBoothBase {
   /** Game seconds an arrival may stay before the console asks (G2). */

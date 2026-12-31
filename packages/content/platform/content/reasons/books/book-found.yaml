@@ -1,0 +1,7 @@
+# A published text a `books find` found; `pages` is said whole (`1,180 pages`).
+facts:
+  title: text
+  genre: text
+  pages: text
+topic: shell.result
+says: "{{ title }} ({{ genre }}, {{ pages }})."

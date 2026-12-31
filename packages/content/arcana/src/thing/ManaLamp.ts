@@ -25,7 +25,6 @@ import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { ReservedMixin } from '@saxonberg/server/mud/lib/reserve/Reserved';
 import { ChargedMixin } from '@saxonberg/server/mud/lib/magic/Charged';
 import { SlottedMixin } from '@saxonberg/server/mud/lib/slot/Slotted';
-import { FixtureMixin } from '@saxonberg/server/mud/lib/stuff/Fixture';
 import { SwitchableMixin } from '@saxonberg/server/mud/lib/boundary/Switchable';
 import { LightSourceMixin } from '@saxonberg/server/mud/lib/perception/LightSource';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -39,9 +38,7 @@ const ManaLampBase = ManaPoweredMixin(
     SlottedMixin(
       ReservedMixin(
         LightSourceMixin(
-          FixtureMixin(
-            ChargedMixin(Good),
-          ),
+          ChargedMixin(Good),
         ),
       ),
     ),

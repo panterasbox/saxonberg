@@ -1,8 +1,8 @@
 # Lounge slate (working doc)
 
 > **Status: PARTIAL** — the MultiLocation Warren, the elastic lounge and
-> Dave's Bar shipped → [location.md](../../subsystems/location.md)
-> **Left:** the flavor tag-set + `route` matchmaking + `seedMember` (the
+> Dave's Bar shipped, and its rooms as kinds the warren lists → [location.md](../../subsystems/location.md)
+> **Left:** dealing and swapping the kinds of room (with the screens) · the flavor tag-set + `route` matchmaking + `seedMember` (the
 > pizza-as-consensus toy: the served pie, the ordered slice, the standing
 > order, the robot last mile + the pass + the pizza line, the published
 > menu) · start-a-table growth · the departure ceremony · the lounge
@@ -83,6 +83,46 @@ together."* The fuller designs below (the pizza-as-consensus toy, the contested 
 5. ⭐ **The Constabulary moderates the lounge** — its rooms and shared screens, like anything that happens in a place
    outside anyone's jurisdiction ([moderation-slate](../society/moderation-slate.md) § 25g); the conduct code applies to
    what a player puts on a shared screen.
+
+## ⭐⭐⭐ Kinds of room, and the lounge that changes (2026-12-28) **[DECIDED — the owner: "yeah this will work", except where marked]**
+
+The owner, on putting a small bookshelf in the lounge: *"what I dont want is a cluttered lounge, like not every room needs
+a book shelf, not every room needs a screen, or a Connect 4 game … this is going to come down to different types of lounge
+instance and we'll mint them randomly or on rotation … in the beginning the lounge might just be 1 room most of the time
+because the game's empty. that means we need to add some auto rotation."* **Supersedes** *Rooms bud and are identical for
+now*, *one screen in every room*, and § *Symmetry: UNIFORM PROPS* below.
+
+- **Every room keeps the cushioned floor and the brass table.** The ways out (Dave's door, the restroom stairs, the
+  terminal) belong to whichever room is the main one, as today.
+- **A kind of room is content**: what is in it and a few words of description. A new diversion takes no code.
+- **A kind may hold several things.** The owner is *"not as firm on this 1 diversion per room rule"*: *"most rooms want a
+  screen, to not have a screen would be the feature. for people that want quiet."*
+- **Dim, but you can read** (the owner, 2026-12-29: *"we do want the rooms to be relatively dim, it's a lounge and people
+  sleep there even, but not so dark as you can't read letters on a page"*). The lounge has a light of its own, the least that
+  print can be read by, the same in every room; no lamp makes it.
+- **A small thing of its own gives each kind character.** The reading room's is a lamp: *"that lamp is less about providing
+  light and more about just giving each variant a little character."*
+- **Dealt like a deck**: every kind comes up before one repeats, and no two open rooms are the same kind while another is
+  left.
+- **Swapping an empty lounge** is unseen: the next person walks into a different room.
+- **Swapping an occupied one**, about once a game day: a doorway opens onto the new room, the ways out move to it, and the
+  old room becomes a side room that closes by the shipped rule (under three people for a minute, who are moved along).
+  Nobody's surroundings change around them.
+- ⭐ **Built with the screens, not before** (the owner, 2026-12-28: *"yeah rotation can wait for screens, shelf in the main
+  room"*): until then there is nothing worth rotating ([screens-and-channels-slate](../client/screens-and-channels-slate.md)).
+- **The warren lists its kinds** ([location.md](../../subsystems/location.md) § *What stands in the main room*). Two today: the room
+  with the bookshelf, which opens first and is the main one, and the plain one, for side rooms. Neither is dealt or swapped yet.
+- **The bookshelf comes first, with the religion build**: one small shelf, a prop of its kind of room. Side rooms have none. It holds two books: Scripture and the Constitution (the
+  owner: *"just the two for now I think"*).
+- ⚠ **When food-and-drink joins**: its floor and table go into **both** rows, `place/lounge` and `place/side-room`; the three lines that
+  give each its light stay, and the light is read again with the new lamps (print wants 60 lux, the main room has about 65); its way of
+  closing a side room moves what is loose and never touches the main room, so the shelf is safe.
+
+**Web games, later.** The owner: *"like this big library of web games that we put in different rooms according to our whole
+lounge warren concept."* That is § *The machine* below. A live example to watch is Manticore's Harmony (alpha, December
+2026): games made with AI tools, uploaded as one HTML file or a zip, run in a frame, with an SDK for name, friends and
+saves. Its public docs describe no way to show a game on another site, to watch without playing, or for a game to report
+what happened, and the last is what our machine requires.
 
 ## ⭐⭐ The name: the operator's brand, never "Saxonberg" **[DECIDED — the owner, 2026-11-08]**
 

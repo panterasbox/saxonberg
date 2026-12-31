@@ -26,15 +26,13 @@
  *     `enteredWords`, when the row states one (a stall does; the TPA booth,
  *     whose rider reads no line saying they moved, does not).
  *
- * `Fixture(Sealable(ExitableVessel))`, `fixedInPlace`: placed by
- * its place's `props:` or seated by `seatIn`, fixed (a vessel's on-move
- * weather reset never fires).
+ * `Sealable(ExitableVessel)`, `fixedInPlace`: a prop of its place, which
+ * nobody moves (a vessel's on-move weather reset never fires).
  */
 
 import ExitableVessel from '../../lib/boundary/ExitableVessel';
 import type Exit from '../../lib/boundary/Exit';
 import { SealableMixin } from '../../lib/spatial/Sealable';
-import { FixtureMixin } from '../../lib/stuff/Fixture';
 import { Refusal } from '../../lib/errors';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { FieldMeta } from '../../lib/mixin';
@@ -43,7 +41,6 @@ import type { Containable } from '../../lib/spatial/Containable';
 import type { Mobile } from '../../lib/spatial/Mobile';
 import type { Sealable } from '../../lib/spatial/Sealable';
 import type { Exitable, EntryVeto } from '../../lib/boundary/Exitable';
-import type { Fixture } from '../../lib/stuff/Fixture';
 import { MessageApi } from '../../api/message';
 import { MixinApi } from '../../api/mixin';
 import { Mml } from '../../api/mml';
@@ -60,13 +57,12 @@ type BoothBaseShape = ExitableVessel &
   Sealable &
   Container &
   Containable &
-  Exitable &
-  Fixture & {
+  Exitable & {
     // `Atmospheric`'s witness, which every vessel composes: a subclass chains it.
     onContainableRemoved(thing: Stuff & Containable, to?: Stuff | null): void;
   };
 
-const BoothBase = SealableMixin(FixtureMixin(ExitableVessel)) as unknown as new (...args: unknown[]) => BoothBaseShape;
+const BoothBase = SealableMixin(ExitableVessel) as unknown as new (...args: unknown[]) => BoothBaseShape;
 
 export default class Booth extends BoothBase {
   /**

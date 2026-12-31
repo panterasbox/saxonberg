@@ -1,0 +1,20 @@
+# The keepers of the Book of Jeruel, at an address of their own, as
+# the Moderators' Guild is. The faith belongs to nobody's office: a COMMITTEE heads
+# it, the group that holds title to `/religion/jeruelism` (the pack's claims), and
+# whoever is on that group's roll is on it. No person is named here or anywhere.
+#
+# The committee appoints the scribe: `house appoint <who> to scribe at
+# /religion/jeruelism`. A scribe writes the scripture, `/religion/jeruelism/texts`,
+# which is all this organization itself holds; this row, and the roll of the
+# committee, are not in a scribe's reach.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: committee
+    parcel: /religion/jeruelism
+  positions:
+    - key: scribe
+      noun: scribe
+      label: keeping the Book of Jeruel
+      wageRate: 0
+  name: "the Jeruelites"

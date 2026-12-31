@@ -1,6 +1,7 @@
 # Faith slate — the seven wants Tradition does not serve
 
-> **Status: UNBUILT** — no `Tradition` row, no faith kind, no deed-tag
+> **Status: PARTIAL** — the launch faith's scripture, its committee and what a kept book adds to a chronicle ship →
+> [texts.md](../../subsystems/texts.md). Of the faith itself nothing does: no `Tradition` row, no faith kind, no deed-tag
 > registry, no fifth GroupProvider. Every substrate it names ships
 > (chronicle, trait arithmetic, belief/perception, grouping, governance).
 > **Left:** the deed-tag vocabulary + the four tags Part 1 needs
@@ -48,7 +49,8 @@ same betrays the model."*
 | **belonging** | who counts you as theirs | the religion decides, by its own rules (birth, rite, profession) |
 
 ⛔ **This retires the hidden fidelity value** (Part 1's derivation, and *Reconciled* 2). Not shown is not enough: nothing
-computes how devout anyone is. It is culture's no-degree rule applied here.
+computes how devout anyone is. It is culture's no-degree rule applied here. ⚠ No gate holds it yet: the nearest thing to a measure is
+the list of books a person keeps on their phone, and a census of who reads that list would be the gate.
 
 ⭐ **A person may be raised in a faith.** *Reconciled* 5 ruled this out because a character had no upbringing; culture's
 upbringing ships now. Being raised in it is the past, holding it is a choice: hence the lapsed, the convert, the doubter.
@@ -215,13 +217,15 @@ content in the game."* And: *"I'm just not sure I want authors making their own 
 the book, they should try and get it added to the book. I'm of the mind that there's a finite set of tropes out there to
 be discovered. I wasn't playing around when I decided to use the word 'trope'."*
 
-- **Tropes are discovered, never invented.** There is one book per realm. An author never writes a trope of their own;
+- **Tropes are discovered, never invented.** There is one kit, shared by everybody (⚠ corrected 2026-12-28: not one per
+  realm, and never something a player reads: [trope-book-slate](./trope-book-slate.md)). An author never writes a trope of their own;
   they write **tellings** of the ones in it, and propose a missing one. (Another community on its own server still ships
   its own roster: the Nazi test.)
 - Precedents: TV Tropes, which asks for several independent examples before a trope is launched; folklore's
   Aarne–Thompson–Uther index, one number for the same tale told by different peoples.
 - **Evil folklore needs no anti-tropes [ours]**: the same trope, told as a virtue.
-- For now the owner adds them as they are found. ⚠ **Open: who holds the book later**, and how a proposal is judged.
+- ~~Who holds the book later~~ → **the Prime Minister's office, which can delegate** (2026-12-28). ⚠ Open: how a proposal
+  is judged.
   Already locked: the Standing Act pins a paid trope's exact version.
 - **The launch set** is still to be decided. Proposed method: go through the scripture book by book and sort each story
   into *shipped* · *needed and detectable now* · *ahead of the game* (it stays scripture until the world catches up).

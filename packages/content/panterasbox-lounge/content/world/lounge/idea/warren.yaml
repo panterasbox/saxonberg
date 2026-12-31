@@ -9,7 +9,17 @@
 #
 # Nothing about the Warren persists beyond this definition: the instance
 # and every room it coordinates are runtime-only and reconstitute on the
-# next first-landing after a restart. No `data:` — the Warren has
-# no persistent or instruction fields to apply.
+# next first-landing after a restart.
 class: /world/lounge/idea/LoungeWarren
-data: {}
+data:
+  # ⭐ The kinds of room, in the order they open: the first is the main room.
+  # (lounge-slate § Kinds of room: more of them, dealt like a deck, come with the
+  # screens.)
+  roomKinds:
+    - /world/lounge/place/lounge
+    - /world/lounge/place/side-room
+  # ⭐ What stands in the main room, whichever kind of room that is.
+  props:
+    - /world/lounge/thing/terminal
+    - /world/lounge/thing/check-rack
+    - /world/lounge/thing/mana-main

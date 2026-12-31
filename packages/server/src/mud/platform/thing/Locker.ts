@@ -4,20 +4,16 @@
  * storeroom. Custody, never title: a good checked in stays its owner's,
  * and its owner takes it back with `rack reclaim`.
  *
- * `PersistableMixin(HeldGoodsMixin(FixtureMixin(Holder)))` — the custody
+ * `PersistableMixin(HeldGoodsMixin(Holder))` — the custody
  * base (`HeldGoodsMixin`) on a fixed holder, KEPT: what is in a locker is
  * as its holders left it after a restart, wherever the locker stands. A
  * locker in a plain room is keyed by its part name (D2), so the room can
  * restage while the locker's inside keeps. The house's check rack is a
  * locker that takes only weapons (`CheckRack`).
- *
- * `FixtureMixin` lets a locker declare `seatIn: <warren>` and follow an
- * elastic host; a locker in a fixed room leaves it unset.
  */
 
 import Holder from '../../lib/stuff/Holder';
 import { PersistableMixin } from '../../lib/persistence/Persistable';
-import { FixtureMixin } from '../../lib/stuff/Fixture';
 import { HeldGoodsMixin } from '../../lib/retail/HeldGoods';
 import type { CommandContributions } from '../../api/command';
 import type { FieldMeta } from '../../lib/mixin';
@@ -26,7 +22,7 @@ import type { Containable } from '../../lib/spatial/Containable';
 import type { VetoResult } from '../../lib/errors';
 import { MixinApi } from '../../api/mixin';
 
-const LockerBase = PersistableMixin(HeldGoodsMixin(FixtureMixin(Holder)));
+const LockerBase = PersistableMixin(HeldGoodsMixin(Holder));
 
 export default class Locker extends LockerBase {
   static fieldMeta: FieldMeta = {};
@@ -90,12 +86,6 @@ export default class Locker extends LockerBase {
       cursor = MixinApi.isContainable(cursor) ? (cursor.getContainer() as Stuff | null) : null;
     }
     return null;
-  }
-
-  /** Seat into the declared `seatIn` once registered; a no-op when unset. */
-  async onCreate(): Promise<void> {
-    await super.onCreate();
-    await this.seatSelf();
   }
 
   static commandContributions: CommandContributions = {

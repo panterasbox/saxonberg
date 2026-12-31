@@ -1,10 +1,29 @@
-# ⭐ A trope (tropes D13–D19) — a reading of what people did: a cast, a plot
-# of beats, what it writes, how it is told. The kernel ships none; a roster
-# pack (`morality-commons`) ships them all. A trope is named by the
-# shortest unique suffix of its path (paths W4): two packs may share a word.
+# ⭐ A trope (tropes D13–D19) — one small story people keep finding themselves
+# in, with a choice in it: what happens, the two acts it pulls between, who is
+# in it, where it was told before, and its endings. An ending the game can see
+# has a key, a cast, a plot of beats, what it writes and how it is told; one it
+# cannot is its name, here to be told. The kernel ships none: a roster pack
+# (`morality-commons`) ships them all. A text says which it tells by a trope's
+# word (`tells: the-promise`), so a word is one trope's.
 title: Trope
 traits:
   shipped: { dir: tropes }
   catalogued: { by: /platform/idea/catalogue/TropeCatalogue, load: whole }
-  keyworded: {}
-  titled: { field: title }
+  keyworded: { keywords: keywords, unique: true }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  # Every trope says these five, except one that is `manners`, which has no choice in it.
+  happens: { type: string }
+  # The two acts, as they are called (*keep or break*).
+  acts: { type: list }
+  involved: { type: list }
+  heard: { type: list }
+  choice: { type: string }
+  # [{ name, mark?, key?, title?, reference?, cast?, plot?, writes?, telling?, repeat? }]:
+  # `key` is what the law and the ledgers cite; `mark` is owes · leans to the
+  # rule · leans to the person.
+  endings: { type: list, required: true }
+  # Something the game notices with nothing at stake: one ending, and it sees it.
+  manners: { type: boolean }
+  keywords: { type: list }

@@ -1,0 +1,56 @@
+name: The Promise
+happens: Somebody gives their word, someone else relies on it, and then it stops being convenient.
+acts:
+  - keep or break
+  - stand by or desert
+involved:
+  - somebody who gave their word
+  - somebody who is relying on it
+heard:
+  - the Pied Piper, after the town will not pay him
+  - the two sons of Matthew 21:28–31, one of whom says "I will" and does not go
+  - Ruth
+choice: Do it anyway.
+endings:
+  - name: You keep it.
+    key: the-word-kept
+    title: The Word Kept
+    reference: ours
+    # Someone took on a job and saw it done.
+    cast:
+      promiser: { is: person }
+      promisee: {}
+    plot:
+      - beat: promise
+        roles: { promiser: promiser, promisee: promisee }
+      - beat: keep
+        roles: { promiser: promiser, promisee: promisee }
+        same: [contractId]
+    writes:
+      - { to: promiser, trait: constancy, valence: 1 }
+      - { to: promisee, regard: 3, of: promiser }
+    telling:
+      text: "{{ promiser }} gave their word to {{ promisee }}, and kept it."
+    repeat: { window: 2592000, falloff: 0.7, per: promisee }
+  - name: You break it.
+    key: the-broken-promise
+    title: The Broken Promise
+    reference: ours
+    # Someone took on a job and did not see it through. (Was the work board's breach penalty.)
+    cast:
+      promiser: { is: person }
+      promisee: {}
+    plot:
+      - beat: promise
+        roles: { promiser: promiser, promisee: promisee }
+      - beat: break
+        roles: { promiser: promiser, promisee: promisee }
+        same: [contractId]
+    writes:
+      - { to: promiser, trait: constancy, valence: -2 }
+      - { to: promisee, regard: -15, of: promiser }
+    telling:
+      text: "{{ promiser }} gave their word to {{ promisee }}, and broke it."
+  - name: You break it and own up.
+  - name: You keep it late.
+  - name: The one you promised lets you off.

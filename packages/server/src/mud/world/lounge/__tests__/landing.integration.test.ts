@@ -25,6 +25,7 @@ import {
   loungeDocs,
   arrival,
   flush,
+  LOUNGE,
   type Doc,
 } from './lounge-fixtures';
 
@@ -96,7 +97,7 @@ describe('lounge landing integration', () => {
       LoungeWarren.WARREN_PATH,
     );
     const host = await warren.getHost();
-    const avatar = await land(LoungeWarren.LOUNGE_TEMPLATE);
+    const avatar = await land(LOUNGE);
     expect(
       (avatar as unknown as { getContainer(): unknown }).getContainer(),
     ).toBe(host);
@@ -143,7 +144,7 @@ describe('lounge landing integration', () => {
 
     // No per-instance room docs were ever written — only templates.
     expect(
-      store.some((d: Doc) => d.path.startsWith('/world/lounge/place/lounge#')),
+      store.some((d: Doc) => d.path.startsWith(`${LOUNGE}#`)),
     ).toBe(false);
 
     const warren2 = await StuffApi.singleton<LoungeWarren>(

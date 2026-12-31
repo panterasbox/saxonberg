@@ -1,0 +1,5 @@
+# A kept text that was deleted, taken back, or whose place was closed: its name is all that is said of it.
+facts:
+  title: text
+topic: shell.result
+says: "{{ title }} isn't published any more."

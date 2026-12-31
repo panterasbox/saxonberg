@@ -163,7 +163,7 @@ export function LoungeMixin<
      * legitimate hard ban: the social commons). Presence-dispatched by the
      * combat engine at `openSessionImpl`'s top; returning prose refuses
      * the fight before any session is built. Rides the class, so it covers
-     * the host AND every satellite (all clones of the one Lounge template);
+     * the host AND every satellite, whatever kind of room each is;
      * the Bar and the office are other classes and stay fair game — the
      * anti-lounge split. See docs/subsystems/combat.md, location.md.
      */

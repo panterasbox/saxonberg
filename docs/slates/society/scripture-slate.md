@@ -1,12 +1,16 @@
 # Scripture slate — the launch religion's book, parable by parable
 
-> **Status: FIRST DRAFT, twenty-four chapters across six books and one psalm**, approved in conversation 2026-12-27. *The Names*, the
+> **Status: PARTIAL** — the Book of Jeruel ships, twenty-five chapters written and the rest described → [texts.md](../../subsystems/texts.md).
+> The written chapters were approved in conversation 2026-12-27, the descriptions on 2026-12-30. *The Names*, the
 > open book, is unwritten. The design is
 > [faith-slate](./faith-slate.md) §§ 7–8a: folklore rather than lore, the Compact's own story, the same people turning up
 > again and again, each story a telling of tropes in the one book. Nothing here is canon for the
-> [story bible](../../story-bible.md), and nothing is built.
-> **Left:** a read straight through · more chapters in each book · the launch set of tropes, sorted as the stories find them · the reading interface ·
-> the religion's name.
+> [story bible](../../story-bible.md).
+> **Left:** a read straight through · writing more of the described chapters · *The Names* · the realm it moves to · a text too large
+> for one edition.
+
+> **Where it ships, for now:** in the lounge's pack, at `/religion/jeruelism` (the owner, 2026-12-29: *"sort of like putting a
+> gideons bible in a motel"*). It moves when there is a realm for it, and no address changes when it does.
 
 **How a story gets written.** Its need comes from the game's own argument; the lenses pick its ending; the tropes it plays
 are named (lens 4's check). Another faith may end the same trope differently.
@@ -52,6 +56,49 @@ complete text may or may not ever be written."*
 - **[ours] A number, once used, never moves.** People will quote *Wandering 5:20*; a citation is a promise.
 - **[ours] The gaps are visible in the edition**, and the book makes no claim to be whole.
 
+## ⭐⭐⭐ Written, described, missing (2026-12-28) **[DECIDED — the owner: "yeah that's it, describe everything we haven't written"]**
+
+The owner: *"I want it to feel like that kind of holy book, not a pamphlet of a few passages."* This replaces the bare gaps
+above for our own scripture. Any part of any book is one of three things:
+
+| | what a reader sees |
+|---|---|
+| **written** | the words, verses numbered |
+| **described** | a short passage about what is on those pages, plainly not the words: italic, no verse numbers |
+| **missing** | the numbers skip, or a note says it is lost |
+
+- A torn-out page is a fourth thing, and belongs to one copy: the text is still whole.
+- **It reads thick.** Described parts take real page numbers, and a paper copy weighs what its page count says.
+- **A described stretch is one turn**, however many chapters it covers. The contents list every chapter, described ones
+  dimmer.
+- **Writing a chapter later replaces its description under the same number**: at once on a phone, never in a copy already
+  printed.
+- ⚠ **A description settles nothing important**, or it boxes in the chapter written later. Lists, measurements, laws about
+  drakes and family trees are safe, and are what a Bible is mostly made of.
+- **Our scripture describes everything unwritten, with one small piece missing** (*"just to mix things up"*). The models
+  are proven on books in the test harness, not on scripture alone.
+- The descriptions are drafted a book at a time for the owner's approval.
+
+## One interface for every book (2026-12-28) **[DECIDED — the owner: "there's one book UI for ebooks and paper books … it's just limited in some ways or another by the form of the text"; the sketch: "looks pretty good"]**
+
+Contents, turning pages and going straight to a chapter work the same on paper and on the phone. Paper is as it was
+printed, needs light and the book in reach, and has no word search; the phone is current and searches. The text decides
+what its contents list shows: books and chapters, chapters alone, entries A to Z, a notebook's own pages, or nothing for a
+pamphlet.
+
+## A text has a language (2026-12-28) **[DECIDED — the owner: "yeah language is covered, and the eaten chapter works"]**
+
+- **Every text says what language it is in**; unsaid, it is the trade tongue, which everyone reads. Our scripture is in it.
+- **Not knowing the language, you can still open the book**: how thick it is, its pages turning, and on each only what the
+  writing is (*"This is written in the hold tongue, which you can't read."*). The same on paper and phone.
+- **Yes or no**, as for speech: no half-readable pages.
+- **A translation is its own book, tied to the original**, with the same chapter and verse numbers; somebody who reads both
+  can switch between them in place. Somebody writes it; the game never makes one.
+- Proven in the test harness with a hold-tongue text and its translation.
+
+**Our one missing piece is Wandering 6**, the mage's account that Tirzah fed to the drake in Wandering 5:19 (the line is a
+draft): *Wandering 6. The account of the mage. This chapter was eaten.* The approved chapters do not change.
+
 ## Reading it (2026-12-27) **[DIRECTION — the owner: "it's in the library, though maybe you can download it to your phone"]**
 
 *"having your own book reader on your person screen is probably something people are gonna want anyway."*
@@ -63,6 +110,29 @@ complete text may or may not ever be written."*
   what it was the day it was printed (paper's own rule), so **old copies lack the passages added since**, and people may
   argue over a chapter one of them has never seen. Paper also keeps whose hand is in the margins: the toolkit's
   *commentary*.
+
+## ⭐⭐⭐ God: believed in, never explained, never confirmed (2026-12-28) **[DECIDED — the owner: "yeah that's it"; amends the next section]**
+
+The owner: *"I personally think we should have a creator I just don't know how to do it … wizards created the world but the
+wizards themselves come from a higher plane of existence and that plane of existence has a creator and its name is God."*
+And: *"I don't really believe in miracles except as a sort of god-of-the-gaps general theory … I dunno if I want that in
+this particular faith or not."*
+
+- **The faith believes in God.** The book never explains God, and the game never confirms anything.
+- **In the game, wizards made the world, and wizards are us**, so *who made the wizards?* is the real question and not a
+  fictional one. The book may ask it without pretending to know (Kings 4).
+- **A miracle is a maybe that nobody can prove.** Magic in scripture still states its thaums.
+- Precedent: the Hebrew Book of Esther never mentions God.
+
+**Something like Judaism, never Judaism.** The owner: *"I definitely don't want to specifically build out Judaism … But I
+don't mind building something-like-Judaism."* **[ours]** Its shape is the Hebrew Bible's and several of its stories are the
+Gospels'. No species or people stands in for Jews, and nothing real is borrowed as a title or an office.
+
+**The name: Jeruelism** **[DECIDED 2026-12-28 — the owner: "yeah Jeruel works"]**. Its people are **Jeruelites**, its book
+**the Book of Jeruel**, and **Jeruel** is the city by the spring, where they built the cistern and signed the page; no
+approved chapter names the city, so none changes. The owner asked for *"not Jerusalem but something that sounds like"* it,
+with an *-ism*. A real place named once in the Bible (2 Chronicles 20:16), usually read as *founded by God*. It echoes the
+New Jerusalem of Revelation 21–22, which needs no sun, has a river through it and never shuts its gates.
 
 ## ⭐⭐ No creator is named (2026-12-27) **[DECIDED — the owner]**
 
@@ -537,6 +607,21 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 - **Trope:** *The Work*. His three failures are the three the bees really have ([apiculture.md](../../subsystems/apiculture.md)):
   they abscond, they starve, and thin walls cost them the winter.
 
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 4 **[APPROVED 2026-12-28: the owner, "yeah that's it, save that chapter"]**
+
+> **1** The children used to come and look at the bees, and they asked Baruch questions, because he had been a wizard and
+> had to know.
+> **2** "Who made the sun?" they asked. "A wizard," said Baruch. "I knew him. He was up half the night."
+> **3** "Then who made the wizard?"
+> **4** Baruch looked at the hive for some time. "We used to talk about that," he said.
+> **5** "What did you decide?" "That someone had," said Baruch. "We would all have liked a word."
+> **6** "Did you ever get one?"
+> **7** The bees were coming in, one after another, and it was nearly dark.
+> **8** "I have never been sure," said Baruch.
+
+- **The God chapter** (§ *God* above). It names no trope: a chapter may tell none.
+- The chapter number is ours; the owner approved the words.
+
 ### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 5 **[APPROVED 2026-12-27: the owner, "save them"]**
 
 > **1** In the days of Hiram there was a road, and because there was a road, people were in a hurry.
@@ -941,3 +1026,34 @@ Added because everybody in the six books works and almost nobody plays.
 | **You're Better at It** *(working name)*: you are offered a share of the power and hand it back because its holder is good at it | *The Key* | ahead of the game: an offer refused is not a beat today (not surveyed) |
 | **I Told You So** *(working name)*: you were right, and it did nobody any good | *The Cistern* | ahead of the game: the engine cannot judge a warning |
 | The Slight | *The Cistern* | shipped |
+
+## A text that outgrows its edition
+
+One document holds one edition today, up to 5,000 parts, and a division takes 25 written parts at most, because a part is a file and a
+folder holds 25. Jeruel is nowhere near either. A much larger scripture would want an edition per top division, and grouping folders
+inside a division's path that a citation never shows.
+
+## Reuse ledger for the plan (2026-12-28)
+
+From a survey of the code at `3eebf88845`. The plan accounts for every row.
+
+| what the build needs | what already does it | reuse, or new |
+|---|---|---|
+| a text with numbered parts whose numbers never move | the `law` kind: articles, provisions, ids never reused, a paper template | reuse the shape; the Constitution must be readable as a text without a second copy of its words |
+| paper frozen on the day it was made | `edition`, `DocumentApi.freezeEdition`, a `Book`'s leaves bound to an edition | reuse; an edition is a flat list of pages today, so finding *Kings 14* in it is new |
+| rendering a document as pages | `DocumentApi.pagesOf` and a kind's paper template | generalize |
+| one act over paper, notebook and screen | `ReadableMixin.readFor`, `MarkedMixin` | reuse; signs, sheets and screens must not change |
+| closed to a reader who lacks the language | `scriptRefusalFor`, `LinguistMixin.knowsLanguage` | generalize from a thing's marks to a text |
+| handwriting, torn leaves | `Book.leaves`, passages with hands, `TearableMixin` | reuse |
+| an app with per-person state | `App` rows, listings, `CalendarApp`, `ClockApp` | reuse |
+| a page in the client | cards (`CardPayload`), the wiki card | reuse the card; navigation inside it is new |
+| a trope the game cannot detect | none: a `trope` row fails its whole pack without a `plot` | one document per trope with its endings in it; an ending needs a plot only when the game can see it |
+| paid tropes left undisturbed | the digest covers `cast`, `plot`, `repeat` and never the path; the law cites the key | refile freely, never rename a key |
+| a chronicle line that cites a chapter | lines are tagged `trope:<key>` | derive when read; store nothing |
+| a pen that can be handed out | parcel title, `title subdivide`, an organization with an appointing office | reuse; `/morality` has no title claim |
+| a shelf in the main room | a prop of that kind of lounge room | reuse |
+| findable only once public | `published` on a parcel | reuse |
+
+⚠ `lint:tropes` refuses any pack that names `morality-commons`, so a chapter's citation is checked by a gate of its own ·
+`lint:folders` allows 25 files in a folder · the wiki guide `who-you-become.md` says every trope can be read ·
+[paper.md](../../subsystems/paper.md) still says the kinds are a closed table, which is stale.

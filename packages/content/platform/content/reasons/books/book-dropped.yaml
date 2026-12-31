@@ -1,0 +1,6 @@
+# `books drop <title>`. `named` is the title mid-sentence.
+facts:
+  title: text
+  named: text
+topic: shell.result
+says: "You take {{ named }} off your phone."

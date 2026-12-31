@@ -1,0 +1,10 @@
+# A book in a language most people do not know. ⚠ TEST-ONLY.
+extends: /platform/thing/book
+data:
+  shortDescription: copy of the Count of the Fourth Hall
+  primaryKeyword: count
+  keywords: [count, "fourth hall"]
+  longDescription: >-
+    A narrow book bound in slate-colored hide, with a lamp tooled on the cover.
+  mass: 0.4
+  text: /world/terminus/texts/count-of-the-fourth-hall

@@ -9,29 +9,30 @@ import "../../../../test-bootstrap";
 import { describe, it, expect } from 'vitest';
 import { AetherHostedMixin } from '../AetherHosted';
 import { AetherMixin } from '../../message/Aether';
-import { AetherHostMixin, type AetherHost } from '../../augmentation/AetherHost';
+import { AetherHostMixin } from '../../augmentation/AetherHost';
 import { Idea } from '../../stuff/Idea';
-import type { Stuff } from '../../stuff/Stuff';
 import { MixinApi } from '../../../api/mixin';
+import { ProxyApi } from '../../../api/proxy';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
 class TestUpdate extends AetherHostedMixin(Idea) {}
 class TestHost extends AetherHostMixin(AetherMixin(Idea)) {}
 
 describe('AetherHostedMixin', () => {
-  it('starts unhosted; setHost records the back-ref', () => {
+  it('starts unhosted; its host records the back-ref, and clears it when it lets go', () => {
     const update = makeStuff(() => new TestUpdate());
     const host = makeStuff(() => new TestHost());
     expect(update.isAetherHosted()).toBe(false);
     expect(update.getHost()).toBeNull();
 
-    update.setHost(host as unknown as Stuff & AetherHost);
+    host.hostApp(update);
     expect(update.getHost()).toBe(host);
     expect(update.isAetherHosted()).toBe(true);
 
-    update.setHost(null);
-    expect(update.getHost()).toBeNull();
-    expect(update.isAetherHosted()).toBe(false);
+    host.unhostApp(update);
+    expect(update.isDestroyed()).toBe(true);
+    // The raw app, past the guard a destroyed one answers through.
+    expect(ProxyApi.unwrap(update).getHost()).toBeNull();
   });
 
   it('a bare Idea composes no AetherHostedMixin (unaffected)', () => {

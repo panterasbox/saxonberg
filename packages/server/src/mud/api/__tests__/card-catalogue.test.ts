@@ -23,10 +23,10 @@ import {
 describe('the card catalogue', () => {
   // + the image's label and the set (images D14).
   // − the rulebook: one reading card (cms D16).
-  it('ships exactly twenty cards, and the list and the map agree', () => {
-    expect(CARD_IDS.length).toBe(20);
-    expect(Object.keys(CARDS).length).toBe(20);
-    // + the `receipt` (standing plan W9), + `notifications` and `log` (the inbox build).
+  it('ships exactly twenty-one cards, and the list and the map agree', () => {
+    expect(CARD_IDS.length).toBe(21);
+    expect(Object.keys(CARDS).length).toBe(21);
+    // + the `receipt` (standing plan W9), + `notifications` and `log` (the inbox build), + the `book`.
     expect([...CARD_IDS].sort()).toEqual(Object.keys(CARDS).sort());
   });
 
@@ -65,9 +65,8 @@ describe('the card catalogue', () => {
     expect(pinnedAndLive).toEqual(['stock', 'notifications']);
     // + `illustration-set` (a reading, like `who`).
     // + the `receipt` (standing plan W9): a reading — unpinned, static.
-    // − the rulebook: one reading card (cms D16).
-    // + `log` (the inbox build): a reading.
-    expect(unpinnedAndStatic.length).toBe(6);
+    // − the rulebook: one reading card (cms D16). + the `book`. + `log` (the inbox build): a reading.
+    expect(unpinnedAndStatic.length).toBe(7);
     const unpinnedAndLive = CARD_IDS.filter(
       (id) => !CARDS[id].pinnedByDefault && CARDS[id].live,
     );
@@ -120,8 +119,9 @@ describe('the card catalogue', () => {
     }
     // The navigator left the payload tier (navigation-server D1): its body is a subscription.
     // − the rulebook (cms D16): its producer is the reading card's second payload.
-    expect(producers.length).toBe(11);
-    expect(new Set(producers).size).toBe(11);
+    // + the reading page.
+    expect(producers.length).toBe(12);
+    expect(new Set(producers).size).toBe(12);
   });
 
   it('⭐ one reading card: `wiki` is a singleton carrying a page or a reference entry (cms D16)', () => {
@@ -200,10 +200,12 @@ describe('the card catalogue', () => {
         `${retired} should have been retired`,
       ).toBe(false);
     }
-    // …and the union really is the twenty we expect, by name.
+    // …and the union really is the twenty-one we expect, by name.
     expect([...CARD_IDS].sort()).toEqual(
       (
         [
+          // ⭐ The page a reader has open.
+          'book',
           'cms',
           'git',
           // ⭐ An image's label and a set of them (images D14).

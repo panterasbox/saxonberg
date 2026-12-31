@@ -1,0 +1,9 @@
+# A lamp bright enough to read print by (lettering wants far more light than
+# seeing the room does). ⚠ TEST-ONLY.
+extends: /world/testbed/thing/lamp
+data:
+  shortDescription: reading lamp
+  keywords: [lamp, light, "reading lamp"]
+  longDescription: >-
+    A brass lamp hung low over the table on a chain, its shade white inside.
+  emittedIntensity: 2500

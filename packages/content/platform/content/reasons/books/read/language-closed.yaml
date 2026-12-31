@@ -1,0 +1,6 @@
+# Words in a language the reader does not know, on whatever they are written:
+# the language is named, and nothing it says.
+facts:
+  language: text
+topic: sense.survey
+says: "This is written in {{ language }}, which you can't read."

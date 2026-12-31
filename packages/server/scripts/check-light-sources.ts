@@ -252,6 +252,8 @@ export const SKYLIT_INTERIORS: readonly string[] = [
  */
 export const INHERENT_GLOWS: readonly string[] = [
   '/platform/place/sandbox/CircleFloor', // ⭐ the circle's floor IS the light. Does not follow the sun, because it is not the sun.
+  '/world/lounge/place/lounge', // a dim room at any hour, just light enough to read a page by (the owner, 2026-12-29). Where everybody wakes, so never dark, and every room of it alike (`place/kind/lounge-room`).
+  '/world/lounge/place/side-room', // the same light: a side room of the lounge is a lounge.
 ];
 
 /**

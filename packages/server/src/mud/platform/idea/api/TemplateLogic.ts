@@ -453,7 +453,7 @@ export class TemplateLogic extends ApiLogic {
     throw new TemplateError(
       `Template '${String(doc.path ?? '(unknown source)')}' authors ` +
         `'data.container'. Where a thing is is runtime state, set by ` +
-        `whoever places it: a place's props: / cast:, a seat (seatIn:), ` +
+        `whoever places it: a place's props: / cast:, ` +
         `or its creator. A producer names its goods as stock lines.`
     );
   }

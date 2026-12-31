@@ -1,0 +1,6 @@
+# Tearing a page from a book somebody keeps for its readers. `place` is where it
+# is kept, as it stands mid-sentence (`the lounge`).
+facts:
+  place: text
+topic: act.deed
+says: "It belongs to {{ place }}, and somebody else will want that page."

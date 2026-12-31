@@ -8,11 +8,13 @@ data:
   keywords: [bank, hall, testbed]
   register: definite
   longDescription: |
-    A plain banking room with a teller counter along one side, lit by a lamp. The plaza is to the east.
+    A plain banking room with a teller counter along one side, lit by a lamp. The plaza is to the east, and a doorway in the north wall opens on the library.
   coords: { x: -1, y: 0, z: 0 }
   exits:
     east:
       destination: /world/testbed/place/plaza
+    north:
+      destination: /world/testbed/building/place/library
   props:
     - /world/testbed/thing/bank-counter
     - /world/testbed/thing/lamp

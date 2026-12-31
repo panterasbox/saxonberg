@@ -7,3 +7,8 @@ description: >-
   can assert. Optional and load-bearing for nothing: no pack may require it
   (the Nazi test, tropes slate § 3.10), and a world without it
   characterizes nobody.
+requires:
+  title:
+    # ⭐ The pen over the readings: an organization of its own,
+    # answering to the Prime Minister, whose one seat hands the whole kit on.
+    - { extent: /morality, holder: { organization: /compact/executive/organization/tropes } }

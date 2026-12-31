@@ -312,9 +312,13 @@ container's slice:
 - **a place names what it holds** — `props:` / `cast:` (`StagedMixin`),
   the dominant authoring direction — and **a person what they are born
   holding** (`props:` alone, `PropsMixin` on `NPC`);
-- **a thing seats itself** — `seatIn:` (fixtures), resolved through the
-  target (`resolveLanding`), which decides how to take it: a Warren picks
-  a member room, a location takes it;
+- **a warren names what stands in its main room** — the `props:` of its own
+  row (the lounge's), beside the kinds of room it opens
+  ([location.md](./location.md) § *What stands in the main room*);
+- **a TPA console says where it stands** — `seatIn:`, the one thing that does,
+  because a route loads a console before anybody has loaded its street
+  ([fasttravel.md](./fasttravel.md)). Everything else is somebody's prop, and
+  *cannot be carried off* is `fixedInPlace`;
 - **its creator places it** — a craft output, a stock's reset making a
   line up to par, a verb.
 

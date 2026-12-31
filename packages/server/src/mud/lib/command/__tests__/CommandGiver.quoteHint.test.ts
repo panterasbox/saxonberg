@@ -115,9 +115,10 @@ describe('the dispatcher says it when nothing claims the line', () => {
 });
 
 /**
- * ⭐ W5: the sweep, over the REAL views — the ten verbs a player types most
+ * ⭐ W5: the sweep, over the REAL views — the verbs a player types most
  * with a thing's name, and `shelf reclaim`. Each refuses a bare phrase
- * with the quoted line, and binds the quoted form.
+ * with the quoted line, and binds the quoted form. (`read` takes a place after
+ * the thing, so it is the controller that knows a name was cut short: `read-book`.)
  */
 describe('W5 — the real views quote a phrase', () => {
   const CMD = join(__dirname, '..', '..', '..', '..', '..', '..', 'content', 'platform', 'content', 'platform', 'cmd');
@@ -132,7 +133,6 @@ describe('W5 — the real views quote a phrase', () => {
     ['inventory/drop.yaml', 'drop drop spindle', 'drop "drop spindle"', 'targets', 'drop spindle'],
     ['boundary/open.yaml', 'open oak door', 'open "oak door"', 'target', 'oak door'],
     ['boundary/close.yaml', 'close plain cask', 'close "plain cask"', 'target', 'plain cask'],
-    ['perception/read.yaml', 'read flock book', 'read "flock book"', 'target', 'flock book'],
     ['bulk/fill.yaml', 'fill tub from bath tap', 'fill tub from "bath tap"', 'source', 'bath tap'],
     ['retail/order.yaml', 'order old fashioned', 'order "old fashioned"', 'cocktail', 'old fashioned'],
     ['retail/shelf.yaml', 'shelf reclaim dog loaf', 'shelf reclaim "dog loaf"', 'thing', 'dog loaf'],

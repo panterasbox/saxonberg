@@ -27,6 +27,8 @@ export interface RunRequest {
   title: string;
   pages: string[];
   teaches?: EditionTeaching[];
+  /** The language of the words, by its path; absent for the common tongue. */
+  language?: string;
   copies: number;
   by: Stuff;
 }
@@ -117,6 +119,7 @@ export function PrintingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
         pages: req.pages,
         title: req.title,
         ...(req.teaches && req.teaches.length > 0 ? { teaches: req.teaches } : {}),
+        ...(req.language ? { language: req.language } : {}),
       });
       if (pot !== null && MixinApi.isBulkable(pot)) {
         pot.setBulkAmount('interior', Quantity.of(pot.getBulkAmount('interior').rawValue() - inkL, 'L'));

@@ -1,0 +1,6 @@
+# `read <book> --in <language>` where nobody has published one.
+facts:
+  title: text
+  language: text
+topic: shell.result
+says: "Nobody has put {{ title }} into {{ language }}."

@@ -1315,6 +1315,7 @@ export type CardId =
   | "illustration-set"
   /** ⭐ One standing line opened — its parts, its acts, its arithmetic (standing plan W9). */
   | "receipt"
+  | "book"
   /** ⭐ What reached you: the inbox and your phone's screen, one card (the inbox build). */
   | "notifications"
   /** ⭐ Your log of this session (`log`). */
@@ -1340,6 +1341,7 @@ export const CARD_IDS: readonly CardId[] = [
   "illustration",
   "illustration-set",
   "receipt",
+  "book",
   "notifications",
   "log",
 ];
@@ -1549,6 +1551,8 @@ export type CardPayload =
   | { kind: 'illustrationSet'; set: IllustrationSet }
   /** ⭐ One standing line opened (`standing receipt <#line>`, standing plan W9). */
   | { kind: 'receipt'; receipt: ReceiptFrame }
+  /** ⭐ A page of a text, or what is in it (`read <book>`). */
+  | { kind: 'textPage'; page: TextPageFrame }
   /** ⭐ What reached you (the inbox build); kept current by `NotificationsSource` while live. */
   | { kind: 'notifications'; answer: NotificationsAnswer }
   /** ⭐ The lines `log` printed, as data. */
@@ -1559,6 +1563,74 @@ export type CardPayload =
    * `cms` carries no target. Rides a `client`-source card.
    */
   | { kind: 'cmsTarget'; open?: CmsNodeRef; search?: string };
+
+/**
+ * ⭐ What a copy of a text has open, as ONE reader reads it (`read <book>`):
+ * the reading page, whatever the copy is — paper, a phone, anything later. It
+ * says no more than the page does: a text in a language the reader does not
+ * know arrives with its title and its page count, and no word of it.
+ *
+ * ⭐ Every button's command is here, whole. The client sends them and makes
+ * none up (`find` alone is finished by the reader, who types the words).
+ */
+export interface TextPageFrame {
+  title: string;
+  /** The part it is, level by level (*The Kings* · *chapter 14*). */
+  heading: string[];
+  /** What the part that begins here is called besides its number (a psalm's superscription), or null. */
+  called: string | null;
+  /** Its page; null for a missing part, a contents list and a search. */
+  page: number | null;
+  pages: number;
+  body: TextPageBody;
+  /** *printed 3 Ingot* · *always current*; empty for handwriting. */
+  footer: string;
+  commands: {
+    /** What asks for this again. */
+    again: string;
+    /** Back to the page, from a contents list or a search; null on a page. */
+    page: string | null;
+    /** The turn either side; null past an end. */
+    back: string | null;
+    next: string | null;
+    /** What is in it; null when there is nothing to list. */
+    contents: string | null;
+    /** What the words to look for are added to; null for a copy with no search. */
+    find: string | null;
+  };
+}
+
+export type TextPageBody =
+  /** `marked`: the line that was asked for by its number. `runs`: the same words, when some are set apart in italic. */
+  | { kind: 'lines'; lines: Array<{ id: string; text: string; runs?: Array<{ text: string; em: boolean }> }>; numbered: boolean; marked: string | null }
+  /** A part somebody has only described. */
+  | { kind: 'described'; text: string }
+  | { kind: 'missing'; note: string }
+  /** Handwriting: whose hand, and each thing it wrote. */
+  | { kind: 'hands'; hands: Array<{ whose: string; passages: string[] }> }
+  /** Nothing to read on it, and the line that says why. */
+  | { kind: 'blank' | 'torn' | 'closed'; line: string }
+  | { kind: 'contents'; entries: TextContentsRow[] }
+  /** Where some words are: the line that counts them, and each place it lists. */
+  | { kind: 'places'; line: string; places: Array<{ cite: string; excerpt: string; open: string }>; more: string };
+
+/** One part, in a contents list. */
+export interface TextContentsRow {
+  /** Its name where it stands (*chapter 14*), and in full (*The Kings, chapter 14*). */
+  name: string;
+  label: string;
+  title: string | null;
+  /** Its number, when it goes by one. */
+  number: string | null;
+  depth: number;
+  state: 'written' | 'described' | 'missing';
+  /** The page it opens at; null for a missing one. */
+  page: number | null;
+  /** It is the part the reader has open. */
+  here: boolean;
+  /** The command that opens it. */
+  open: string;
+}
 
 /**
  * ⭐ What opens the thing a notice is about: a command its reader runs as
@@ -6941,7 +7013,7 @@ export interface CmsTreeEntry {
   path: string; // backend-local canonical path
   name: string; // last segment, for display
   kind: CmsNodeKind;
-  /** A leaf's version (mcp D8); absent on a folder, and on a source file (read it for its version, #342). */
+  /** The version of the document here (mcp D8), a folder's too when one stands over it; absent on a source file (read it for its version, #342). */
   version?: string;
 }
 
@@ -6950,6 +7022,8 @@ export interface CmsTreeListing {
   backend: CmsBackend;
   path: string; // the listed node
   entries: CmsTreeEntry[];
+  /** Documents only: may the reader save something in this folder? A hint, as {@link CmsReadResult.writable} is. */
+  writable?: boolean;
 }
 
 /** Result of read — the editable body of one leaf. */

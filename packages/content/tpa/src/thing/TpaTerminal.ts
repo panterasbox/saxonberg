@@ -12,6 +12,11 @@
  * terminal can carry `look`-able features), an `onCreate` override (cascade + arm
  * the timetable on boot), and Singleton (each terminal is network-resident).
  *
+ * ⭐ **It knows where it stands** (`seatIn`, and `booth` when it is in one), and
+ * not the other way about: a route names a console by its path, wherever that is,
+ * and loading the console is what brings its place up. Everything else a place
+ * holds is the place's to list.
+ *
  * Surfaces the affordance two ways so `tpa`-shows-the-board is
  * discoverable: a default **long description** that says how to use it, and a
  * diegetic **status light** — blue arrival / red departure / purple both /
@@ -28,15 +33,14 @@ import { AppApi } from "@saxonberg/server/mud/api/app";
 import { AppSettingKeys } from "@saxonberg/server/mud/lib/config/AppSettings";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
+import type { Container } from "@saxonberg/server/mud/lib/spatial/Container";
 import Holder from "@saxonberg/server/mud/lib/stuff/Holder";
 import { FastTravelMixin } from "../lib/FastTravel";
 import { DialogueEffectRegistry, type DialogueEffectHandler } from "@saxonberg/server/mud/lib/npc/DialogueEffects";
 import { DiagnosticApi } from "@saxonberg/server/mud/api/diagnostics";
 import { Refusal } from "@saxonberg/server/mud/lib/errors";
-import TpaBooth from "./TpaBooth";
 import TeleportAuthority from "../idea/TeleportAuthority";
 import { TpaPaths } from "../lib/paths";
-import { FixtureMixin } from "@saxonberg/server/mud/lib/stuff/Fixture";
 import { SingletonMixin } from "@saxonberg/server/mud/lib/stuff/Singleton";
 import { DisplayMixin } from "@saxonberg/server/mud/lib/display/Display";
 import { PersistableMixin } from "@saxonberg/server/mud/lib/persistence/Persistable";
@@ -93,7 +97,7 @@ import {
 const TpaTerminalBase = DisplayMixin(
   PersistableMixin(
     SingletonMixin(
-      FixtureMixin( FastTravelMixin( ManaPoweredMixin( SlottedMixin( ChargedMixin( ReservedMixin(ConduitMixin(Holder)), ), ), ), ), ),
+      FastTravelMixin( ManaPoweredMixin( SlottedMixin( ChargedMixin( ReservedMixin(ConduitMixin(Holder)), ), ), ), ),
     ),
   ),
 );
@@ -168,9 +172,33 @@ export default class TpaTerminal extends TpaTerminalBase {
    */
   public bornWithCell: string = "";
 
+  /**
+   * ⭐ Where it stands: a place, or a warren, whose main room it keeps to. A row
+   * that names none stays where it is put.
+   */
+  public seatIn: string | null = null;
+
+  /** The booth it stands in there, when its place puts one out for it. */
+  public booth: string | null = null;
+
   static fieldMeta: FieldMeta = {
     bornWithCell: { persistent: true, authorable: true },
+    seatIn: { persistent: true, authorable: true, authorPicker: "Template" },
+    booth: { persistent: true, authorable: true, authorPicker: "Template" },
   };
+
+  public getSeatIn(): string | null {
+    return this.seatIn;
+  }
+  public setSeatIn(v: string | null): void {
+    this.seatIn = v || null;
+  }
+  public getBooth(): string | null {
+    return this.booth;
+  }
+  public setBooth(v: string | null): void {
+    this.booth = v || null;
+  }
 
   public getBornWithCell(): string {
     return this.bornWithCell;
@@ -203,21 +231,27 @@ export default class TpaTerminal extends TpaTerminalBase {
   }
 
   public override async onCreate(_context?: unknown): Promise<void> {
-    // Seat self into the declared target (a Warren host or a static
-    // location) via `seatIn`, then cascade the rest of the network live off
-    // this node and arm any scheduled/cycle departures. Runs after singleton
-    // cache-registration, so reentrant route lookups (and the warren's
-    // re-seat) hit the in-flight instance.
-    await this.seatSelf();
-    // ⭐ A console in a booth stands its booth up where the booth sits
-    // (eternal-city D4): a remote route load arrives here first, and the
-    // booth has no birth hook of its own to seat itself with.
-    const at = this.getContainer();
-    if (at instanceof TpaBooth && at.getContainer() === null) await at.seatSelf();
+    // Take its place, then cascade the rest of the network live off this node
+    // and arm any scheduled/cycle departures. Runs after singleton
+    // cache-registration, so reentrant route lookups (and its place standing
+    // up, which may put this console out itself) hit the in-flight instance.
+    await this.takeItsPlace();
     await this.armSupply();
     await this.armNetwork();
     this.armTimetable();
     DialogueEffectRegistry.register("tpa-ticket", TpaTerminal.TICKET_EFFECT);
+  }
+
+  /**
+   * ⭐ Bring up the place it stands in, and stand there (eternal-city D4: a route
+   * loads a console by its path, before anybody has walked to its street). Its
+   * place coming up may have put it out already, and then it is where it goes.
+   */
+  private async takeItsPlace(): Promise<void> {
+    if (this.seatIn === null) return;
+    const { container } = await ContainmentApi.resolveLanding(this.seatIn);
+    const booth = this.booth === null ? null : await StuffApi.singleton<Stuff & Container>(this.booth);
+    if (this.getContainer() === null) ContainmentApi.move(this, booth ?? container);
   }
 
   /**

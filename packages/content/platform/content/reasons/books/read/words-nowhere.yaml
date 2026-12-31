@@ -1,0 +1,6 @@
+# `read <book> --find <words>` that are not in it.
+facts:
+  words: text
+  title: text
+topic: shell.result
+says: '"{{ words }}" isn''t in {{ title }}.'

@@ -30,8 +30,7 @@ data:
     list of names, each with a number of bins against it and most of
     them crossed through.
   # ⚠ Non-carryable. `fixedInPlace` is the shipped mechanism (the
-  # refusal is `fixed-in-place`); `FixtureMixin` is self-seating and a
-  # different job.
+  # refusal is `fixed-in-place`).
   fixedInPlace: true
   mass: 180
   capabilities: [assay-scale]

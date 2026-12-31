@@ -37,6 +37,12 @@
  * already means *read the record of X* — the subject decides which
  * record, exactly as it decides which shape.
  *
+ * ## ⭐ Where a book tells it
+ *
+ * A deed the reader's own books tell the story of points to the place, one
+ * they can click. The books asked are the READER's, whoever's chronicle it is:
+ * the subject's are never asked, and nothing is written on the line.
+ *
  * Trust boundary: claim `text` is author-trusted (from `char-gen.yaml`),
  * deed `text` was rendered by `ProseApi` at mint (raw strings escaped) —
  * both are MML-safe, so each entry's `text` re-wraps via
@@ -44,6 +50,8 @@
  * is escaped (`Mml.escape`) before composition.
  */
 
+import { CallSecurity } from '../../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../../lib/security/SecurityPolicies';
 import { RecordControllerBase } from './RecordControllerBase';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MessageApi } from '../../../../api/message';
@@ -52,9 +60,15 @@ import { Mml } from '../../../../api/mml';
 import { AccountabilityApi } from '../../../../api/accountability';
 import { StuffApi } from '../../../../api/stuff';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
+import type { AetherHosted } from '../../../../lib/augmentation/AetherHosted';
+import type ChronicleEntry from '../../../../lib/chronicle/ChronicleEntry';
+import BooksApp from '../../BooksApp';
 
 /** Identity-family self readout — reuse, don't invent a topic. */
 const TOPIC = 'act.deed';
+
+/** What the matcher tags a deed it told with, before the key of the ending that closed. */
+const TROPE_TAG = 'trope:';
 
 interface ChronicleModel extends CommandModel {
   subject?: string;
@@ -94,6 +108,7 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
     this.fail(context, message, reason, TOPIC);
   }
 
+  @CallSecurity(SecurityPolicies.SelfOnly)
   private async renderChronicle(
     subject: Stuff,
     actor: Stuff,
@@ -137,7 +152,7 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
       blocks.push(Mml.strong('Deeds').toString());
       blocks.push(
         Mml.unorderedList(
-          deeds.map((d) => Mml.li(Mml.fromMarkup(d.text))),
+          await this.deedLines(deeds, actor),
         ).toString()
       );
     }
@@ -157,6 +172,21 @@ export default class ChronicleController extends RecordControllerBase<ChronicleM
 
     const rendered = Mml.fromMarkup(blocks.join('\n\n'));
     MessageApi.scene(actor).topic(TOPIC).toSelf(rendered).send();
+  }
+
+  /** Each deed, and after it where the reader's own books tell it. ⛔ For this verb alone: it says what they keep. */
+  @CallSecurity(SecurityPolicies.SelfOnly)
+  private async deedLines(deeds: readonly ChronicleEntry[], reader: Stuff): Promise<Mml[]> {
+    const endingsOf = (deed: ChronicleEntry): string[] => deed.tags.filter((t) => t.startsWith(TROPE_TAG)).map((t) => t.slice(TROPE_TAG.length));
+    const books = MixinApi.isHasLine(reader)
+      ? reader.getHostedApp((app): app is Stuff & AetherHosted & BooksApp => app instanceof BooksApp)
+      : null;
+    const told = await books?.referencesTo(new Set(deeds.flatMap(endingsOf)));
+    return deeds.map((deed) => {
+      const places = endingsOf(deed).flatMap((key) => told?.get(key) ?? []);
+      const links = places.map(({ label, open }) => Mml.link(`mudcmd:${encodeURIComponent(open)}`, Mml.strong(label)).toString());
+      return Mml.li(Mml.fromMarkup([deed.text, ...links].join(' · ')));
+    });
   }
 
   /**

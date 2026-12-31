@@ -18,9 +18,11 @@ const Sheet = styled.div`
   background: ${tokens.color.surfaceSunken};
 `;
 
-const Body = styled.div`
+const Body = styled.div<{ $page: boolean }>`
   flex: 1;
   min-height: 0;
+  /* A page of a book fills the sheet, its buttons in view above the bar. */
+  ${(p) => (p.$page ? "container-type: size; --book-page: max(14rem, calc(100cqh - 2.75rem));" : "")}
   overflow-y: auto;
   padding: ${tokens.space.sm};
 `;
@@ -52,7 +54,7 @@ export function CardSheet({
       <Close type="button" aria-label="back to the terminal" onClick={onClose}>
         done
       </Close>
-      <Body>{renderCard(card)}</Body>
+      <Body $page={card.cardId === "book"}>{renderCard(card)}</Body>
       {strip}
     </Sheet>
   );

@@ -245,6 +245,9 @@ export class PersistableApi {
    * host was seeded fresh — so a caller can tell a first provision from a
    * re-entry and wire exits, announce, or bill accordingly.
    *
+   * ⭐ The caller PLACES the host: the place its record remembers is not
+   * asked (`materialize` asks it, for somebody coming back by themselves).
+   *
    * Throws when `host` does not compose `PersistableMixin`: that is a
    * programming error at the call site, not a user-reachable path.
    */

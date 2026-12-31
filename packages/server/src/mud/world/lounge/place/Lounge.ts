@@ -1,8 +1,8 @@
 /**
- * Lounge — the lounge room. The ONE room template every live lounge
- * instance is a clone of. "Host" and "satellite" are runtime *roles* the
- * LoungeWarren assigns; there is no separate class for either. Every live
- * lounge room — the commons and every satellite — is a clone of this.
+ * Lounge — a room of the lounge. What KIND of room (the one with the
+ * bookshelf, the plain one) is a row's to say; "host" and "satellite" are
+ * runtime *roles* the LoungeWarren assigns. There is a class for neither:
+ * every live lounge room is a clone of a row on this one.
  *
  * ⭐⭐ **A grid cell, because every location plots on some coordinate
  * system.** This was authored as a deliberately non-coordinate,

@@ -4,6 +4,9 @@
   "private": true,
   "description": "The lounge \u2014 this wave only its three authored msh world scripts; rooms, NPCs and fixtures follow in wave 4.",
   "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
   "dependencies": {
     "@saxonberg/content-arcana": "workspace:*",
     "@saxonberg/content-base-library": "workspace:*",
@@ -22,5 +25,9 @@
     "@saxonberg/content-trade-hospitality": "workspace:*",
     "@saxonberg/server": "workspace:*",
     "@saxonberg/types": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^2.0.0",
+    "yaml": "^2.8.2"
   }
 }

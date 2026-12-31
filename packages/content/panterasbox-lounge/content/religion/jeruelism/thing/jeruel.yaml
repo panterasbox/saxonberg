@@ -1,0 +1,12 @@
+# A copy of the Book of Jeruel. The lounge's bookshelf lists it.
+extends: /platform/thing/book
+data:
+  shortDescription: copy of the Book of Jeruel
+  primaryKeyword: jeruel
+  keywords: [jeruel, scripture, "book of jeruel"]
+  longDescription: >-
+    A thick book in brown hide, heavier than it looks. JERUEL is stamped on the
+    spine, and the edges of the pages have gone gray in the places where people
+    open it.
+  mass: 2.4
+  text: /religion/jeruelism/texts/jeruel

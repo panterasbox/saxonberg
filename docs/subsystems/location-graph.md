@@ -539,11 +539,11 @@ from a reference content already authors, pointing AT the place:
 
 | kind | derived from | anchored at |
 |---|---|---|
-| `house` | a business's `operatingLocations`; ⭐ and its `rosterSlots` (each assignee's cast place and each `station`, so a round with no premises stands up too) | the operated room — a fixture's room when the entry is a counter (followed through `props:` / `cast:` / a room's `warren:`, then `container:`, then `seatIn:`); the hand's home and every stop |
+| `house` | a business's `operatingLocations`; ⭐ and its `rosterSlots` (each assignee's cast place and each `station`, so a round with no premises stands up too) | the operated room — a fixture's room when the entry is a counter (followed through `props:` / `cast:` / a room's `warren:`, then a console's `seatIn:`); the hand's home and every stop |
 | `structure` | a Structure row's `extent` — ⚠ except a PLAN's: a Structure row whose rooms a `warren:` mints (a ship kind) and every building a row's `buildings:` names attach nothing (harbors; a programme row is a warren, not a structure, so its `extent` attaches nothing either) | the extent |
 | `craft` | a Ship row's `expanse` / `line`; ⭐ and its `berth` (harbors P4: a ship authored made fast at a landing loads with it and puts her way aboard on it) | the sea / the river; the landing |
 | `institution` | a row's `parentExtent`; an agent's `institution` | the extent; the room that casts the agent |
-| `fixture` | a row's `seatIn` | the seat's place |
+| `stop` | a TPA console's `seatIn` | its place; a warren's is its main room, the first of its `roomKinds` |
 
 ⚠ Why derived and not authored: the build first had every room name its
 house in a `stands:` list, and review rejected it — it was the REVERSE

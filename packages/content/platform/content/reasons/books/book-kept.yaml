@@ -1,0 +1,6 @@
+# `books keep <title>`.
+facts:
+  title: text
+  named: text
+topic: shell.result
+says: "{{ title }} is on your phone."

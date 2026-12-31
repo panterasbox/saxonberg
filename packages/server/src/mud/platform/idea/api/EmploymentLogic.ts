@@ -159,9 +159,6 @@ const EmploymentBootCallers = SecurityPolicies.AnyOf(
 /** The tracked businesses, organizations and rosters — this logic's own reads. */
 const EmploymentLogicOnly = SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic');
 
-/** What a player's identity path starts with. */
-const PLAYER_IDENTITY = '/platform/agent/Avatar/';
-
 /** A Business as a live Stuff — the enumerable seeded entity. */
 type BusinessStuff = Stuff & Business;
 /** Any organization as a live Stuff — a Business, a ministry, a publisher. */
@@ -206,15 +203,6 @@ async function holdsAuthorityImpl(
         : false;
     case 'owners':
       return holdsOwnersAuthority(principal, ref.organization ?? '', depth);
-    case 'account': {
-      // ⭐ A person by a linked login (archive D52): that account's Compact
-      // character, whichever login it signed in with. A non-Avatar, or a
-      // login no account has linked, holds nothing.
-      if (!PlayerApi.isAvatarStuff(principal)) return false;
-      const account = await PlayerApi.accountOfLogin({ twitch: ref.twitch ?? null, google: ref.google ?? null });
-      const id = account?.compactCharacterId() ?? null;
-      return id !== null && id === principal.getPlayerId();
-    }
     case 'body-seat':
       // ⭐ D150: the seat's holder; while it is vacant, its caretaker (the
       // charter's — the appointing authority until the first election).
@@ -266,11 +254,6 @@ async function whoAnswersFor(ref: PrincipalRef | null, depth = 0): Promise<strin
       const told = await Promise.all(owners.map((o) => (o.kind === 'player' ? [o.path] : headOf(o.path))));
       return [...new Set(told.flat())];
     }
-    case 'account': {
-      const account = await PlayerApi.accountOfLogin({ twitch: ref.twitch ?? null, google: ref.google ?? null });
-      const id = account?.compactCharacterId() ?? null;
-      return id === null ? [] : [`${AVATAR_IDENTITY_PREFIX}${id}`];
-    }
     case 'body-seat': {
       const holder = await FloorApi.seatHolder(ref.body, ref.house);
       return holder === null ? whoAnswersFor(ref.caretaker, depth + 1) : [holder];
@@ -313,11 +296,6 @@ async function authorityCandidates(ref: PrincipalRef | null, depth = 0): Promise
       return holder !== null && MixinApi.isOrganization(holder)
         ? authorityCandidates(holder.getAppointingAuthority(), depth + 1)
         : [];
-    }
-    case 'account': {
-      const account = await PlayerApi.accountOfLogin({ twitch: ref.twitch ?? null, google: ref.google ?? null });
-      const id = account?.compactCharacterId() ?? null;
-      return id === null ? [] : [`${PLAYER_IDENTITY}${id}`];
     }
     case 'body-seat': {
       const holder = await FloorApi.seatHolder(ref.body, ref.house);
@@ -486,8 +464,6 @@ function authorityKeyOf(ref: PrincipalRef | null): string {
       return `committee:${ref.parcel}`;
     case 'owners':
       return `owners:${ref.organization ?? ''}`;
-    case 'account':
-      return `account:${ref.twitch ?? ''}/${ref.google ?? ''}`;
     case 'body-seat':
       return `body-seat:${ref.body}/${ref.house}`;
   }

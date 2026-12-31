@@ -1,0 +1,15 @@
+# The Constitution as a book: a reader's way into the law, which stays where it is
+# enacted. ⭐ Nothing is copied: its articles are read out of the law itself, so an
+# amendment is in every phone's copy at once.
+title: The Constitution of the Compact
+keywords: [constitution, compact]
+subjects: [law, government, rights]
+divisions: [article, provision]
+presents:
+  path: /compact/law/constitution
+  parts: articles
+  id: id
+  title: title
+  lines: provisions
+  lineId: id
+  lineText: text

@@ -532,8 +532,8 @@ they get their own registrar too?"* They do not. **There are two kinds of tree:*
 | `/system/<system>` (magic, water, energy, …) | a team for each | shared |
 | `/corpo/<firm>` | its committee, seated by the Registrar of Corporations | institution |
 | `/guild/<name>` | the guild itself (one exists); ⚠ `/guild` has no holder | the craft is shared, a chapter is an institution |
-| `/religion/<name>` | does not exist yet | institution |
-| `/morality` | ⚠ no pack claims title to it | see below |
+| `/religion/<name>` | its own committee (`/religion/jeruelism` is the one there is) | institution |
+| `/morality` | the keeper of the kit of tropes, `/compact/executive/organization/tropes`, seated by the Prime Minister; ⚠ handing on ONE act alone is still owed (`ParcelApi.subdivide` by path; the owner, 2026-12-30: *"yes to all"* to leaving it for later) | shared |
 
 ## The door is the court's: a charter is reviewed as code is **[DECIDED 2026-12-26 — the owner; no act says it yet]**
 
@@ -644,8 +644,8 @@ the **title's**.
    then a minister appoints a deputy (every office heads a committee, Part 9).
 2. ⚠ **Biomes and species sit oddly under Trade**, being no goods. Fine at alpha; the first thing to split off.
 3. **Morality gets no minister.** An official in charge of right and wrong is what the design avoids. ⭐ **Amended
-   2026-12-27:** within a realm there is **one book of tropes, tightly held**, and authors write tellings, never tropes
-   ([faith-slate](./faith-slate.md) § 8a). Who holds it later is open.
+   2026-12-28:** there is **one kit of tropes, tightly held and shared by everybody**, and authors write tellings, never
+   tropes. The Prime Minister's office holds its pen and can delegate it ([trope-book-slate](./trope-book-slate.md)).
 
 ---
 

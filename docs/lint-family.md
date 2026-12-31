@@ -1458,7 +1458,7 @@ the old way unwriteable.
 |---|---|---|---|
 | `lint:characterization` | AST, kernel + pack `src/`: `.imprintFromTrope(` outside `NarrativeLogic`; `RenownApi.append(` outside `NarrativeLogic`/`RenownLogic`/`TestHarnessLogic`; `.adjustRegard(`/`.setRegard(` outside `NarrativeLogic` and the belief store; and, as data, `verb: regard` dialogue effects in content rows | 0 · 0 · **2** (the named residuals: `DialogueConversation`'s `regard` effect — the lounge and Katie, until the cast's motives; `Bonded`'s hand-fed bond — mechanics, not a reading) · **16** rows (the lounge's 15, Katie's 1) | the same — may only fall |
 | `lint:discipline-by-name` | AST: `.creditDeed(`/`.creditSignature(` calls (the legacy door); `new Exercise(` outside `Exercise.from`; an `Exercise.from` whose source names its Discipline in code (a literal, or an object literal with a literal `discipline`, or the in-file initializer of one); the files building an Exercise from a definition | **91** · 0 · 0 · **13** files | the first falls with the build-2 sweep; a new `Exercise.from` file is a new definition family, said in its commit |
-| `lint:tropes` | every `trope` and `beat` document parses through the catalogues' own `parse`; every plot step on a non-detected beat names a shipped beat; every `assert` effect names a shipped beat; no `pack.yaml` or `package.json` depends on `morality-commons` | 20 tropes, 3 beats | — (a hard gate) |
+| `lint:tropes` | every `trope` and `beat` document parses through the catalogues' own `parse`; every plot step on a non-detected beat names a shipped beat; every `assert` effect names a shipped beat; no `pack.yaml` or `package.json` depends on `morality-commons`; every law's schedule entry names an ending by its key and pins its current digest; ⭐ every trope has endings, is filed under one of its two acts and has its wiki page (titled as it is, reading it live, folding nothing above level 1), or says `manners: true` and is under none; an ending with a plot has a key, and no two endings have one key; every `tells:` in a shipped text names a shipped trope | 28 tropes, 32 endings the game can see, 3 beats | — (a hard gate) |
 
 ⭐ **Why the third half matters.** A roster is one community's reading
 (tropes slate § 3.10, the Nazi test): if a load-bearing pack could require
@@ -2886,6 +2886,15 @@ Ceilings are this branch's census on 2026-12-21; the lead re-pins at merge.
 body). A syntax census can read only the argument's NAME (*a census's
 classifier must read the thing it classifies*); counting honestly needs the
 argument's TYPE, i.e. a type-checked program, which is a build of its own.
+
+## `lint:texts` — a book reads whole, and its numbers never move (2026-12)
+
+The installer checks a document by itself, and a text is several: a head and a document to each written part. So what holds only
+BETWEEN them is found here, off disk and through the game's own classes: every part a head calls written has its words, and no part
+lies under a head that does not name it; a `language:` is a shipped one, and what a head `presents:` reads through its own mapping;
+a translation has its original's parts and its line counts. ⭐ And **a number, once shipped, never moves**: against `origin/master`,
+no part's id has gone and no written part has lost a line. People quote *Judges 7:3*. ⚠ Without that ref it says so and compares
+nothing. A hard gate, no ceiling. See [texts.md](./subsystems/texts.md).
 
 ## The culture-language gates (2026-12-23)
 

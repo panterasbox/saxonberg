@@ -1,0 +1,5 @@
+# `books find` with nothing to show.
+facts:
+  words: text
+topic: shell.result
+says: 'Nothing published matches "{{ words }}".'

@@ -149,6 +149,18 @@ afterEach(() => {
 });
 
 describe('⭐ what an app keeps rides its host\'s record', () => {
+  it('⛔ an app of somebody else\'s written into the list is not theirs: it is not listed, and what it keeps is not saved with them', async () => {
+    const me = await person();
+    const her = await person('/platform/agent/Avatar/p2');
+    const hers = tallyOf(her)!;
+    for (let i = 0; i < 3; i++) hers.bump();
+    (me as unknown as { _hostedApps: Stuff[] })._hostedApps.push(hers);
+    expect(me.getHostedApps()).not.toContain(hers);
+    expect(me.hostsApp(hers)).toBe(false);
+    const again = await restart(me);
+    expect(tallyOf(again)!.getCount()).toBe(0);
+  });
+
   it('capture → materialize gives the re-cloned app its state back', async () => {
     const first = await person();
     tallyOf(first)!.bump();

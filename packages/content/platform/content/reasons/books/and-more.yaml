@@ -1,0 +1,5 @@
+# The end of a list cut short.
+facts:
+  count: number
+topic: shell.result
+says: "and {{ count }} more."

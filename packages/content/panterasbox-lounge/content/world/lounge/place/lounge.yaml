@@ -1,25 +1,13 @@
-# The lounge room — the ONE template every live lounge instance is a
-# clone of. "Host" and "satellite" are runtime roles the LoungeWarren
-# assigns; there is no separate class or template for either. The
-# universal login landing: new avatars spawn into the host instance.
-#
-# `warren:` is a construction seed (an instruction field) consumed once
-# on hydrate by `LoungeMixin.applyWarren` — the room self-registers with
-# its Warren, which OWNS the membership. There are deliberately NO
-# `exits:` here: the host-only fixture (north to Dave's Bar) and the
-# satellite hub exits are wired imperatively by the Warren onto the host,
-# not baked into every clone.
-#
-# A plain, zone-less Location (a social pocket, not a grid cell) — no
-# coordinates, no SingletonMixin (repeated clones are the whole point).
-extends: /world/lounge/place/kind/pocket-room
-class: /world/lounge/place/Lounge
+# The lounge room with the bookshelf (lounge-slate § Kinds of room). The first of the
+# warren's `roomKinds`, so the one that opens into an empty lounge and is its main
+# room: where everybody wakes.
+extends: /world/lounge/place/kind/lounge-room
 data:
-  warren: /world/lounge/idea/warren
-  shortDescription: The Lounge
-  keywords: [lounge, pantera's, box]
-  register: proper
   longDescription: |
     A low-ceilinged room that has clearly been furnished by whoever passed through and left something behind. Mismatched armchairs and a sagging couch cluster around a rug worn pale down the middle. A coffee machine ticks to itself on a side table; someone has taped a hand-lettered sign above it that just reads BE NICE.
 
     A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the restroom.
+
+    A small bookshelf leans against the wall with two books on it.
+  props:
+    - /world/lounge/thing/bookshelf/main-room

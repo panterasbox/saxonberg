@@ -962,7 +962,7 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     // The maintainer roll reads in the CMS, held by the Ministry (the Prime Minister reads it for the vacant seat).
     const roll = await read(pat, 'document', '/ops/maintainers');
     expect(roll.status, roll.text.slice(0, 300)).toBe(200);
-    expect(roll.data.roll, JSON.stringify(roll.data)).toEqual(['Bobalu_Smallberries']);
+    expect(roll.data.roll, JSON.stringify(roll.data)).toEqual(['/compact/executive/organization/engineering']);
     const seated = await say(pat, `office assign @${dana.playerId} minister-of-engineering`);
     expect(seated.text, seated.text).toMatch(/is now the Minister of Engineering, appointed by the Prime Minister\./);
     const danas = await writeText(dana, 'source', FILE, body);

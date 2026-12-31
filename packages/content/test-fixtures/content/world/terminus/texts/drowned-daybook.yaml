@@ -1,0 +1,58 @@
+# A damaged manuscript (testbed): some leaves lost, some whole, and one whose
+# ink has run so far that only what it was about can be told. It does not claim
+# to be complete, and its numbering keeps the places of what is gone.
+title: The Drowned Daybook
+author: Joss Arden, lighterman
+genre: manuscript
+keywords: [daybook, manuscript]
+complete: false
+divisions: [folio]
+subjects: [rivers, wrecks]
+parts:
+  - id: 1
+    lines:
+      - >-
+        Joss Arden, his book. Begun on the first of the thaw, aboard the lighter
+        Patience, in fair weather. If found, return to the owner. If the owner
+        is found, return him to his wife.
+      - >-
+        Took on forty sacks of barley at the Granary Steps, and a passenger, who
+        gave no name and paid in advance.
+  - id: 2
+    lines:
+      - >-
+        Water up a foot. The passenger does not sleep. He sits on the barley with
+        a box across his knees and looks behind us. I asked him what was in it,
+        and he said that it was only a book.
+      - >-
+        Moored below the alders for the night. I could hear him turning the pages.
+        He had no lamp.
+  - id: 3
+    missing: { note: This folio has been cut out with a knife. }
+  - id: 4
+    missing: { note: This folio has been cut out with a knife. }
+  - id: 5
+    lines:
+      - >-
+        so I said that I would not, for any money, and he put the lid back on, and
+        we neither of us spoke of it again. The barley has begun to sprout. In
+        March!
+      - >-
+        Every fish in the river is following us. They keep about a yard behind the
+        rudder. When I stop, they stop.
+  - id: 6
+    described:
+      pages: 2
+      text: >-
+        Two sides of close writing, all of it run together into one blue cloud. A
+        drawing of a box can still be made out near the top, with measurements,
+        and the word "warm" underlined three times.
+  - id: 7
+    lines:
+      - >-
+        Put him ashore at Low Water with his box. He thanked me and gave me his
+        hand. It was quite dry. It has been raining for six days.
+      - >-
+        The fish stayed with him.
+  - id: 8
+    missing: { note: "The last folio is gone. The stub of it is singed." }

@@ -1130,6 +1130,11 @@ the **verbatim** command; the player sends it or does not.
 still shows which command, and still *before* it goes. What changes is
 that the showing costs a tap instead of a hover.
 
+⭐ **One exception, the owner's (2026-12-30): turning the page of a book
+sends at once** (`onTurnPage`, from the phone shell to `TextPageBody`). It is
+one act made again and again in a sitting, and changes nothing but where the
+book lies open. A book's contents and its search still ask first.
+
 ⭐⭐ **The interception is at `App.handleCommandClick`, and that
 placement is the whole design.** Every affordance in the tree —
 transcript tags, shelf entries, `ViewsMenu`, the pull-down, the

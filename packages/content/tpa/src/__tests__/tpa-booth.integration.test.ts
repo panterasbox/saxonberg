@@ -43,6 +43,8 @@ import { BATTERY_SLOT } from "@saxonberg/content-arcana/src/lib/ManaPowered";
 import { FastTravelMixin, type FastTravel } from "../lib/FastTravel";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { AccessApi } from "@saxonberg/server/mud/api/access";
+import { MixinApi } from "@saxonberg/server/mud/api/mixin";
+import { Mixins } from "@saxonberg/server/mud/lib/mixin";
 import { AppApi } from "@saxonberg/server/mud/api/app";
 import { MagicApi } from "@saxonberg/server/mud/api/magic";
 import { WorldClockApi } from "@saxonberg/server/mud/api/worldclock";
@@ -529,18 +531,32 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     expect(sasha.getContainer()).toBe(yard);
   });
 
-  it("a console stood up inside its booth seats the booth where it sits", async () => {
-    const street = makeStuffAtPath(() => new Location(), STREET);
-    const booth = await StuffApi.create(() => new TpaBooth());
-    booth.setSeatIn(STREET);
-    // The landing resolves a row path to its live place; the street is live.
-    vi.spyOn(ContainmentApi, "resolveLanding").mockImplementation((async (ref: string) =>
-      ({ container: ref === STREET ? street : null, warren: null })) as never);
-    const console = makeStuffAtPath(() => new TpaTerminal(), "/world/test/booth/corner-console");
-    ContainmentApi.move(console as never, booth as never);
-    await console.onCreate();
-    expect(booth.getContainer()).toBe(street);
-    expect(await console.getArrivalRoom()).toBe(booth);
+  it("⭐ a console brings its street up and stands in its booth there, whether or not the booth lists it", async () => {
+    const BOOTH = "/world/test/booth/booth";
+    const AT = "/world/test/booth/corner-console";
+    for (const listed of [true, false]) {
+      StuffApi.clearAll();
+      const place = makeStuffAtPath(() => new Location(), STREET);
+      const booth = makeStuffAtPath(() => new TpaBooth(), BOOTH);
+      const console = makeStuffAtPath(() => new TpaTerminal(), AT);
+      console.setSeatIn(STREET);
+      console.setBooth(BOOTH);
+      // Bringing the street up is what puts its booth out on it.
+      vi.spyOn(ContainmentApi, "resolveLanding").mockImplementation((async (ref: string) => {
+        expect(ref).toBe(STREET);
+        ContainmentApi.move(booth as never, place);
+        if (listed) ContainmentApi.move(console as never, booth as never);
+        return { container: place };
+      }) as never);
+      await console.onCreate();
+      expect(booth.getContainer()).toBe(place);
+      expect(booth.getContents()).toEqual([console]);
+      expect(await console.getArrivalRoom()).toBe(booth);
+    }
+  });
+
+  it("a booth is born with what its row lists, as a stall is", () => {
+    expect(MixinApi.hasMixin(TpaBooth as never, Mixins.Props)).toBe(true);
   });
 
   it("the map names the place a booth stands in, not the booth", async () => {

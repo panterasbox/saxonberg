@@ -36,7 +36,7 @@ import React from "react";
 import styled from "styled-components";
 import type { CardId } from "@saxonberg/types";
 import { Icon, tokens } from "../ui";
-import { cardReason, readingCommand, type CardState } from "../../store/cardFeedSlice";
+import { againCommand, cardReason, type CardState } from "../../store/cardFeedSlice";
 import { CARD_LABEL } from "./useCardFeed";
 import { KIND_COLOR, KindMark } from "./KindMark";
 import { useStore } from "../../store/index";
@@ -352,7 +352,7 @@ export function Card({
   // ⭐ The reading card's history (cms D16): what ‹ Back re-sends.
   const back = card.history?.[card.history.length - 1]?.command ?? null;
   // The reading card is keyed `wiki`; asking again re-reads what it SHOWS.
-  const again = readingCommand(card.payload) ?? card.key;
+  const again = againCommand(card);
   const Own = OWN_CONTROLS[card.cardId];
   const [popNote, setPopNote] = React.useState<string | null>(null);
 

@@ -1,0 +1,4 @@
+# Reading on a phone whose Books app was uninstalled.
+facts: {}
+topic: shell.result
+says: "You don't have the Books app. `apps install books` gets it back."

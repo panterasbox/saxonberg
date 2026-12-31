@@ -77,7 +77,7 @@ export default class App extends ForkableMixin(AetherHostedMixin(Idea)) {
     SecurityPolicies.FromMixin(Mixins.HasLine, {
       where: (caller, target) => {
         const app = target as Stuff;
-        return MixinApi.isAetherHosted(app) && app.getHost()?.stuffId === (caller as Stuff).stuffId;
+        return MixinApi.isAetherHosted(app) && app.isHostedBy(caller as Stuff);
       },
     }),
   );

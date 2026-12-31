@@ -1,0 +1,6 @@
+# One of those places: what opens it, and the words around them.
+facts:
+  place: text
+  excerpt: text
+topic: shell.result
+says: "{{ place }} — {{ excerpt }}"

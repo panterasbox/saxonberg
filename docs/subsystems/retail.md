@@ -593,8 +593,8 @@ reclaim authority — a lost ticket never traps your weapon). `buy` finds
 no consignment shelf at a rack, so a checked weapon simply isn't
 buyable; `shelf reclaim` and `rack reclaim` are one act over `HeldGoodsShelf`
 (`HeldGoodsControllerBase.reclaimFrom`), each binding its own book, so it serves both a store
-shelf and a check rack. The lounge's rack rides `FixtureMixin`'s `seatIn`
-self-seat into the Warren host (the TPA-terminal precedent), so it stands
+shelf and a check rack. The lounge's warren stands its rack in the
+main room (its row's `props:`), so it is
 on the combat-free lounge side of the door to Dave's Bar.
 
 The `ConsignmentShelf` (`trade-shopkeeping/src/thing/ConsignmentShelf.ts`;

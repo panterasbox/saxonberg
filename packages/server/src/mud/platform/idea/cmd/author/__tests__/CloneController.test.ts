@@ -233,7 +233,7 @@ describe('CloneController.execute — hydrate-first', () => {
       },
       '/test/artifact'
     );
-    // Simulate the clone placing itself (a fixture's seatIn) in target
+    // Simulate the clone placing itself (a TPA console's seatIn) in target
     // BEFORE the controller gets it back from clone.
     stubClone(() => {
       ContainmentApi.move(child, target);

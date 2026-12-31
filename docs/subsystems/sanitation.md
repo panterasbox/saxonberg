@@ -285,9 +285,8 @@ above declares `amenities.restroom`, or when it is born with a toilet.
   upkeep; witnesses from `PerceptionApi.witnessesOf`),
   `EmployedMixin.judgeShift()` and `VitalsMixin` at symptom onset (`trace`).
   Seven seats on `NarrativeApi.occurred`. See [narrative.md](./narrative.md).
-- **The tropes** — nine rows for seven tropes in `morality-commons`
-  (seven in `tropes/commons/`, *Typhoid Mary* and *Fouling* beside the
-  roster's others): *Leaving It for the Next Person*, *Cleaning Up After
+- **The tropes** — nine endings in `morality-commons`
+  (of *The Mess* and *Typhoid Mary*, most of them): *Leaving It for the Next Person*, *Cleaning Up After
   Someone Else*, *Covering for Someone*, *Just Doing the Job* / *Letting It
   Go*, *Didn't Wash Your Hands* (and *…on the Job*, doubled), *Typhoid
   Mary*, *Fouling Someone's Doorstep* (a `relieve here` in another player's

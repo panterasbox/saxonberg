@@ -676,7 +676,6 @@ export const Mixins = {
   // A warren that makes copies of a zone (zone-instancing D3).
   ZoneMinting: 'ZoneMintingMixin',
   Lounge: 'LoungeMixin',
-  Fixture: 'FixtureMixin',
   // A screen: shows one source (a stream or a card) to everyone who can
   // see it. Pairing decides who drives it. See docs/subsystems/display.md.
   Display: 'DisplayMixin',

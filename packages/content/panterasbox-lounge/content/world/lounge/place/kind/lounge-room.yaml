@@ -1,0 +1,28 @@
+# What every room of the lounge is, whatever kind of room it is: its light, its
+# name, and the warren it belongs to. A kind of room says only what is in it and a
+# few words of description, and takes no code: a row that extends this one, and a
+# line in the warren's `roomKinds`.
+#
+# `warren:` is a construction seed (an instruction field) consumed once on hydrate
+# by `LoungeMixin.applyWarren` — the room self-registers with its Warren, which
+# OWNS the membership. "Main room" and "side room" are roles the warren gives a
+# room, never a class. There are deliberately NO `exits:`: the ways out of the main
+# room and the ways between rooms are wired by the warren.
+#
+# ABSTRACT: a kind, never a place. No coordinates either: the warren plots a room.
+extends: /world/lounge/place/kind/pocket-room
+abstract: true
+class: /world/lounge/place/Lounge
+data:
+  warren: /world/lounge/idea/warren
+  # ⭐ A light of its own (the owner, 2026-12-29): a lounge is dim and people sleep
+  # in it, and nobody in it should be unable to read a page (60 lux). So this is the
+  # least that does it: 25 lux over the room's 16 m², on top of the 40 that comes
+  # from the bar through the doorway. A side room has the main room's light besides
+  # its own, so more here would make a busy lounge glare.
+  ambientSource: glow
+  ambientIntensity: 400
+  ambientColorTemperature: 2700
+  shortDescription: The Lounge
+  keywords: [lounge, pantera's, box]
+  register: proper

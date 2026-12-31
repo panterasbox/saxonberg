@@ -1,0 +1,7 @@
+# `read <book> --find <words>`: how many places they are in, over a line to each.
+facts:
+  words: text
+  title: text
+  count: number
+topic: shell.result
+says: '"{{ words }}" is in {{ count }} {% if count == 1 %}place{% else %}places{% endif %} in {{ title }}:'

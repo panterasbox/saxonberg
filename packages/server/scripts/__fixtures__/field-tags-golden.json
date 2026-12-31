@@ -529,17 +529,6 @@
     ],
     "refs": {}
   },
-  "FixtureMixin": {
-    "authorable": [
-      "_seatIn",
-      "seatIn"
-    ],
-    "runtime": [],
-    "refs": {
-      "_seatIn": "Template",
-      "seatIn": "Template"
-    }
-  },
   "FlyableMixin": {
     "authorable": [
       "_axes",

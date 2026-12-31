@@ -33,12 +33,11 @@
  * cease to exist, which is not an exploit, it is a purchase the college
  * made because somebody lost its spade.
  *
- * ⭐ And a fixture, so the rack itself cannot be pocketed — which would
+ * ⭐ And fixed in place, so the rack itself cannot be pocketed — which would
  * otherwise be the obvious way around all of this.
  */
 
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
-import { FixtureMixin } from '@saxonberg/server/mud/lib/stuff/Fixture';
 import { ResettableMixin } from '@saxonberg/server/mud/lib/residency/Resettable';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -48,9 +47,11 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
 
-const ToolRackBase = ResettableMixin(FixtureMixin(Thing));
+const ToolRackBase = ResettableMixin(Thing);
 
 export default class ToolRack extends ToolRackBase {
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {
     toolRows: { persistent: true, authorable: true },
     _lent: { persistent: true, runtimeState: true },

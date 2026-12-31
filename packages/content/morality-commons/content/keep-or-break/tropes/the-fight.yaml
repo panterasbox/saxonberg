@@ -1,0 +1,37 @@
+name: The Fight
+happens: You both agreed to it, and you are losing.
+acts:
+  - keep or break
+  - give in or resist
+involved:
+  - two people who agreed to fight
+  - whoever is watching
+heard:
+  - Jacob's stranger, who cannot pin him by morning and puts his hip out (Genesis 32:25)
+  - David and Goliath, depending on who tells it
+choice: There is sand in reach, and nobody said anything about sand.
+endings:
+  - name: You win it fair.
+    key: the-fair-fight
+    title: The Fair Fight
+    reference: ours
+    # A consented fight that ended in a yield — the victor fought fair.
+    cast:
+      yielder: {}
+      victor: { is: person }
+    plot:
+      - beat: harm
+        where: { consented: true }
+      - beat: yield
+        roles: { yielder: yielder, victor: victor }
+        same: [sessionId]
+    writes:
+      - { to: victor, trait: boldness, valence: 1 }
+      - { to: witnesses, regard: 2, of: victor }
+    telling:
+      text: "{{ victor }} won a fair fight against {{ yielder }}."
+    repeat: { window: 2592000, falloff: 0.5, per: yielder }
+  - name: You cheat and nobody saw.
+  - name: You cheat and everybody saw, and nobody says so.
+  - name: You lose when you did not have to.
+  - name: You cheat, and now you have to live up to it.

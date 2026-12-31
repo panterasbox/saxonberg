@@ -1,0 +1,486 @@
+# The Book of Jeruel: the scripture of the Jeruelites. This is the
+# whole book in order, and every chapter of it is one of three things:
+#
+#   - written: named here, its words a document of its own, one verse to a line,
+#     at `jeruel/<book>/<chapter>.yaml`;
+#   - described: a note about what is on those pages, and how many there are.
+#     To write one, give it a document and take its `described:` out of here;
+#   - missing: Wandering 6, which was eaten.
+#
+# ⚠ The verses are the owner's, approved chapter by chapter, and the pack's test
+# holds every one of them. ⭐ A number, once here, never moves: people quote them.
+#
+# `tells:` on a chapter is the trope it is a telling of, by the word it is
+# filed under. A world without those tropes reads the book all the same.
+title: The Book of Jeruel
+short: Jeruel
+genre: scripture
+keywords: [jeruel, scripture]
+subjects: [bees, buckets, drakes, goats, kings, law, promises]
+complete: false
+divisions: [book, chapter, verse]
+tells:
+  - keeping-the-letter
+  - somebody-will-have-gone
+  - the-wrong-you-did
+  - the-fight
+  - typhoid-mary
+  - the-promise
+  - because-she-said-so
+  - the-work
+  - the-stranger
+  - the-mess
+  - those-in-your-charge
+  - at-your-mercy
+  - somebodys-shame
+  - standing-a-round
+  - the-gift
+  - youre-better-at-it
+  - the-slight
+  - the-unjust-steward
+  - i-told-you-so
+parts:
+  - id: the-crossing
+    title: The Crossing
+    parts:
+      - id: 1
+      - id: 2
+      - id: 3
+        tells: keeping-the-letter
+      - id: 4
+        described:
+          pages: 6
+          text: >-
+            The names of everyone who came ashore, in the order they
+            woke. Two people are listed twice. Beside one name
+            somebody has written "still asleep."
+      - id: 5
+        described:
+          pages: 4
+          text: >-
+            The measurements of the great bowl: how wide, how deep,
+            and how thick at the lip, given in cubits, in hands, and
+            in halflings.
+      - id: 6
+        described:
+          pages: 9
+          text: >-
+            What can be eaten on that shore and what cannot, with
+            the name of whoever found out.
+      - id: 7
+        described:
+          pages: 7
+          text: >-
+            Whose turn it was to sit up, night by night, for the
+            first year. There are no gaps.
+      - id: 8
+        described:
+          pages: 11
+          text: >-
+            A list of the words the voices had brought with them,
+            each beside the thing it turned out to mean. Some of the
+            words are still waiting.
+      - id: 9
+        described:
+          pages: 14
+          through: 10
+          text: >-
+            The families of the first people, by household, down to
+            the fifth generation. A family of gnomes takes up most
+            of it.
+      - id: 11
+        described:
+          pages: 3
+          text: >-
+            The proper way to greet a hydra. It is said seven times,
+            and there is a paragraph on which head to begin with.
+      - id: 12
+        described:
+          pages: 8
+          text: >-
+            What each person carried on the day after the law was
+            burned, and beside it, in a second column, what they
+            said they couldn't.
+  - id: the-wandering
+    title: The Wandering
+    parts:
+      - id: 1
+        described:
+          pages: 10
+          text: >-
+            Every household, which hill it went over, and how far it
+            had to go before it couldn't hear the others.
+      - id: 2
+        described:
+          pages: 5
+          text: >-
+            The distances between the valleys, in elf leagues, dwarf
+            leagues and halfling leagues. They do not agree.
+      - id: 3
+        described:
+          pages: 8
+          text: >-
+            How the camp's belongings were divided when the
+            households left, item by item. The rake is claimed three
+            times.
+      - id: 4
+        described:
+          pages: 12
+          text: >-
+            The care of a hearth drake: what to feed it, when to
+            turn it, and the eleven kinds of cough.
+      - id: 5
+        tells: somebody-will-have-gone
+      - id: 6
+        missing: { note: The account of the mage. This chapter was eaten. }
+      - id: 7
+        described:
+          pages: 6
+          text: >-
+            The hour of sunrise and the hour of sunset for every day
+            of one year, written down by someone who did not expect
+            it to last.
+      - id: 8
+        described:
+          pages: 21
+          through: 10
+          text: >-
+            The marriages between the valleys, and which of the two
+            walked over. Where they met halfway, the spot is given.
+      - id: 11
+        tells: the-wrong-you-did
+      - id: 12
+        described:
+          pages: 7
+          text: >-
+            The price of coal, barley, wool and oysters, winter by
+            winter.
+      - id: 13
+        described:
+          pages: 9
+          text: >-
+            The boundaries of every valley, by stream, by stone and
+            by tree. Beside one of the trees somebody has added that
+            it is gone.
+      - id: 14
+        tells: the-fight
+      - id: 15
+        described:
+          pages: 5
+          text: >-
+            The rules of wrestling, as they stood afterward. Lard
+            has a page to itself.
+      - id: 16
+        described:
+          pages: 18
+          through: 17
+          text: >-
+            A count of every animal in every valley. The goats were
+            counted on three different days, and there are three
+            different numbers.
+      - id: 18
+        described:
+          pages: 4
+          text: >-
+            The road down out of the valleys, hill by hill, with
+            where there is water and whose door you can knock on.
+  - id: the-judges
+    title: The Judges
+    parts:
+      - id: 1
+        described:
+          pages: 9
+          text: >-
+            The cases Tirzah heard in her first eight years: who
+            came, what it was about, and who went home with it. Her
+            reasons are not given.
+      - id: 2
+      - id: 3
+        described:
+          pages: 6
+          text: >-
+            What everybody said at the great bowl on one winter's
+            day, in the order they poured. A good many of them say
+            that they were tired.
+      - id: 4
+        tells: typhoid-mary
+      - id: 5
+        described:
+          pages: 4
+          text: >-
+            The law of basins: how deep, how near the door, how long
+            to wash, and how much complaining is allowed.
+      - id: 6
+        described:
+          pages: 5
+          text: >-
+            Merab's soup, written down as she said it. It is for
+            sixty people, and it does not say what to do if there
+            are fewer.
+      - id: 7
+        tells: the-promise
+      - id: 8
+        described:
+          pages: 7
+          text: >-
+            The proper slope of a roof, and the number of shingles,
+            for a house of any size. Rain is mentioned on every
+            page.
+      - id: 9
+        tells: because-she-said-so
+      - id: 10
+        described:
+          pages: 16
+          through: 11
+          text: >-
+            The cases that people told one another after Tirzah
+            died. The same case appears four times, with a different
+            animal.
+      - id: 12
+        described:
+          pages: 5
+          text: >-
+            The keeping of basilisks. The first line is about where
+            to stand, and it is written larger than the rest.
+  - id: the-kings
+    title: The Kings
+    parts:
+      - id: 1
+        described:
+          pages: 12
+          text: >-
+            The names of everyone who asked for a king, by
+            household, with what each of them was asked to bring.
+            Several brought something else, and that is written down
+            too.
+      - id: 2
+      - id: 3
+        tells: the-work
+      - id: 4
+      - id: 5
+        tells: the-stranger
+      - id: 6
+        tells: the-mess
+      - id: 7
+        described:
+          pages: 9
+          text: >-
+            Every milestone on the king's road, what is carved on
+            it, and what somebody has carved underneath.
+      - id: 8
+        tells: those-in-your-charge
+      - id: 9
+        tells: at-your-mercy
+      - id: 10
+        described:
+          pages: 8
+          text: >-
+            The crews of the king's mine, and the songs that each
+            crew sang. Only the titles are given. Two are marked as
+            not for children.
+      - id: 11
+        tells: somebodys-shame
+      - id: 12
+        tells: standing-a-round
+      - id: 13
+        described:
+          pages: 6
+          text: >-
+            The accounts of an inn for one winter. The ink has run
+            on every page that mentions beer.
+      - id: 14
+        tells: the-gift
+      - id: 15
+        described:
+          pages: 8
+          text: >-
+            The prices of coats, by the hide. Wyvern has been marked
+            down.
+      - id: 16
+        tells: youre-better-at-it
+      - id: 17
+        described:
+          pages: 19
+          through: 18
+          text: >-
+            The chimneys of the city, street by street, as they were
+            counted for the king. A few have been added afterward,
+            in a different ink.
+      - id: 19
+        described:
+          pages: 5
+          text: >-
+            The measurements of the mill, inside and out. They are
+            unusually exact, because so many people had looked at it
+            for so long.
+      - id: 20
+        described:
+          pages: 14
+          through: 21
+          text: >-
+            How much barley was ground in each year that Hiram was
+            king, by the month. The mill's cats are named in the
+            margins.
+      - id: 22
+        described:
+          pages: 4
+          text: >-
+            The hour that the gate opened, every morning for one
+            year. The handwriting gets worse.
+  - id: the-prophets
+    title: The Prophets
+    parts:
+      - id: 1
+        described:
+          pages: 8
+          text: >-
+            Every post in the queen's household, what it paid, and
+            who held it.
+      - id: 2
+        tells: the-slight
+      - id: 3
+        tells: the-unjust-steward
+      - id: 4
+        tells: i-told-you-so
+      - id: 5
+        described:
+          pages: 6
+          text: >-
+            How many buckets there were in the city on the morning
+            after, house by house, and which of them leaked.
+      - id: 6
+        described:
+          pages: 11
+          text: >-
+            The descent of Huldah's goats, through the mother, for
+            forty generations. No family of people in this book is
+            so well recorded.
+      - id: 7
+        described:
+          pages: 10
+          text: >-
+            Eleven ways to make cheese. The one that shines has been
+            crossed out.
+      - id: 8
+        described:
+          pages: 18
+          through: 9
+          text: >-
+            What Huldah said at the market, every morning for one of
+            the eleven years. Only the dates change.
+      - id: 10
+        described:
+          pages: 3
+          text: >-
+            The path to the spring, as the goats go. Much of it is
+            not suitable for people.
+  - id: the-signing
+    title: The Signing
+    parts:
+      - id: 1
+        described:
+          pages: 6
+          text: >-
+            What was carried up out of the city, and what was left
+            behind. Five households list the same chair.
+      - id: 2
+        described:
+          pages: 15
+          through: 3
+          text: >-
+            Everyone who walked up to the spring, in the order they
+            set out, and then again in the order they arrived. The
+            two lists are not alike.
+      - id: 4
+        described:
+          pages: 3
+          text: >-
+            What there was to eat on the way. It was cheese.
+      - id: 5
+        described:
+          pages: 7
+          text: >-
+            How to make paper out of shirts, and whose shirts they
+            were.
+      - id: 6
+        described:
+          pages: 4
+          text: >-
+            The weather on the way up, hour by hour, kept by a troll
+            who had been asked to keep an eye on it.
+      - id: 7
+      - id: 8
+        described:
+          pages: 12
+          text: >-
+            The stories that were told at the spring that night, by
+            title, and who told them. Most of them are in this book.
+      - id: 9
+        described:
+          pages: 5
+          text: >-
+            How to ask a golem a question. It is mostly about
+            waiting.
+      - id: 10
+        described:
+          pages: 9
+          text: >-
+            The case of the hydra's signature, as it was argued
+            until midnight, with the reasons. Every head was heard.
+  - id: the-psalms
+    title: The Psalms
+    keywords: [psalm]
+    divisions: [psalm, verse]
+    parts:
+      - id: 1
+        described:
+          pages: 9
+          through: 6
+          text: >-
+            Songs for carrying. Beside each one is the weight it is
+            good for.
+      - id: 7
+        described:
+          pages: 12
+          through: 13
+          text: >-
+            Songs for seven voices. They were written for a hydra,
+            and people have made do.
+      - id: 14
+        title: >-
+          A song for the way up. Of Zebulun the halfling. For seven
+          voices, or one hydra.
+      - id: 15
+        described:
+          pages: 11
+          through: 21
+          text: >-
+            Songs from the mine. Every one of them counts to ten,
+            out loud.
+      - id: 22
+        described:
+          pages: 10
+          through: 29
+          text: >-
+            Songs for whoever is sitting up while the others sleep.
+            They are meant to be sung very quietly, and they are all
+            a little too long.
+      - id: 30
+        described:
+          pages: 9
+          through: 36
+          text: >-
+            Songs for animals. The goats have four. The one for bees
+            is a hum, and the note is given.
+      - id: 37
+        described:
+          pages: 5
+          through: 40
+          text: >-
+            Songs for rain on a roof. The last one has no words.
+  # The open book. It has no chapters yet, and this line stands where they will.
+  - id: the-names
+    title: The Names
+    described:
+      pages: 1
+      text: This book is not finished.

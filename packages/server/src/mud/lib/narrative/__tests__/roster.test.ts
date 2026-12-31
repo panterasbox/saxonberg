@@ -6,10 +6,11 @@
 import '../../../../test-bootstrap';
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
+import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { kindDocumentFiles } from '../../../../../scripts/pack-roots';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { Idea } from '../../stuff/Idea';
 import { AdvancementMixin } from '../../advancement/Advancement';
@@ -31,16 +32,47 @@ import type { NounPhrase } from '../../description/NounPhrase';
 const ROW = TemplatePaths.primaryAvatar;
 
 const ROSTER = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content/morality-commons/content');
-/** A shipped dir's documents, its family folders too (`tropes/commons/`). */
+/** A shipped dir's documents, read as the installer finds them (`<act>/tropes/` too). */
 const read = (dir: string): Array<{ path: string; data: Record<string, unknown> }> =>
-  readdirSync(join(ROSTER, dir)).flatMap((f) => {
-    if (statSync(join(ROSTER, dir, f)).isDirectory()) return read(`${dir}/${f}`);
-    if (!f.endsWith('.yaml')) return [];
-    return [{
-      path: `/morality/${dir}/${f.replace(/\.yaml$/, '')}`,
-      data: YAML.parse(readFileSync(join(ROSTER, dir, f), 'utf8')) as Record<string, unknown>,
-    }];
-  });
+  kindDocumentFiles(ROSTER)
+    .filter((f) => f.dir === dir)
+    .map((f) => ({ path: `/morality/${f.rel}`, data: YAML.parse(readFileSync(f.file, 'utf8')) as Record<string, unknown> }));
+
+/** Each ending's digest, by key (the first seven are the ones the Standing Act pins). An edit that moves one is a new version. */
+const VERSIONS: Readonly<Record<string, string>> = {
+  'keeping-the-peace': 'fd8437d5e4f473db',
+  'making-an-acquaintance': '2ece9b30d98205c6',
+  'seeing-it-through': '7d0657850d3b1995',
+  'tending-the-stranger': '1133340318f1edb5',
+  'the-broken-promise': 'd3b1deb8f536ee29',
+  'the-slight': '7ffc628c020ee341',
+  'the-word-kept': '945d7cfbaa7da68d',
+  'abandoning-ship': '2cd033c2626ca221',
+  'answering-the-call': 'f1d270c1fdea9b0d',
+  'cleaning-up-after-someone-else': 'be60a554299aa6ef',
+  'covering-for-someone': '2d59644c197d08b5',
+  'didnt-wash-your-hands': '17784e0b28755f93',
+  'didnt-wash-your-hands-on-the-job': 'ce8c58eaf6af4752',
+  'fouling-someones-doorstep': 'f4005ca05b56066c',
+  'just-doing-the-job': '11192fdb9f5268ad',
+  'leaving-it-for-the-next-person': '7699d504feadf4a6',
+  'letting-it-go': '6f837b70b9cd3e73',
+  'murder-in-plain-sight': '76c5b57a480b176d',
+  'pet-the-dog': '1a7c112eaea97880',
+  'sparing-the-fallen': '72118c9c7c24a1d8',
+  'the-bad-meal': 'df86f0f3a53d312f',
+  'the-careless-host': '6aa426e347cc97c3',
+  'the-confession': 'ebd7cb0f4cb83ad6',
+  'the-courtesy': 'd6d8ca95e65789f5',
+  'the-fair-fight': 'a1a61373f9a2b4b9',
+  'the-gift': '045955cb95e12f09',
+  'the-gift-blood': '15a42b0ce07965e4',
+  'the-great-courtesy': '0c50737e1d389c36',
+  'the-honored-custom': '4bdfc84db6ddd48a',
+  'the-small-courtesy': '26ad63a20c4ea537',
+  'typhoid-mary': '8bd3f252939a2a53',
+  'walking-off-the-job': 'f90acbd75121a177',
+};
 
 class Person extends PersonaMixin(DispositionedMixin(AdvancementMixin(Idea))) {
   static _mixinName = 'RosterTestPerson';
@@ -96,8 +128,13 @@ async function asAct(id: string, who: unknown, fn: () => Promise<void>): Promise
 describe('the commons roster', () => {
   it('every trope row parses', () => {
     const tropes = read('tropes');
-    expect(tropes.length).toBeGreaterThanOrEqual(30);
-    for (const t of tropes) expect(() => NarrativeApi.tropes().parse(t.data, t.path)).not.toThrow();
+    const all = tropes.map((t) => NarrativeApi.tropes().parse(t.data, t.path));
+    expect([all.filter((t) => !t.manners).length, all.filter((t) => t.manners).length]).toEqual([19, 9]);
+  });
+
+  it('⭐⭐ every ending the game can see is the version it was: what the law adopted, and what it has not yet', () => {
+    const digests = Object.fromEntries(read('tropes').flatMap((t) => NarrativeApi.tropes().parse(t.data, t.path).detected()).map((e) => [e.key, e.digest()]));
+    expect(digests).toEqual(VERSIONS);
   });
 
   it('every asserted beat row parses, and none redefines a detected beat', () => {
@@ -194,6 +231,15 @@ describe('the commons tropes (sanitation)', () => {
       .replace('{{ organism }}', 'salmonella')
       .replace(/\{\{ \w+ \}\}/g, 'something')
       .replace(/^\w/, (c) => c.toUpperCase());
+
+  it('⭐ *The Slight* is told in both chronicles, once for each other person', async () => {
+    people();
+    const slight = (): Promise<void> => raise(occ('slight', { speaker: ANN, listener: BO }, {}));
+    await slight();
+    await slight();
+    expect(toldText('the-slight')).toEqual(['Something was unkind to something.', 'Something was unkind to something.']);
+    expect(new Set(rows('chronicles').filter((r) => tagged(r, 'the-slight')).map((r) => r.owner))).toEqual(new Set([ANN, BO]));
+  });
 
   it.each([
     [

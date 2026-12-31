@@ -54,6 +54,8 @@ export default class Pen extends ToolMixin(Good) {
     if (target.getWritingRoom() < copied.length) target.setWritingRoom(copied.length);
     const out = target.writeOn(by, copied);
     if (!out.ok) return out;
+    // Letters are copied by anyone; the copy is in the tongue the page was.
+    await target.setMarkLanguage(from.getMarkLanguage());
     return { ok: true, line: `You copy ${from.getPresentation()} out by hand with ${self.getPresentation()}, line by line, onto ${target.getPresentation()}.` };
   }
 }

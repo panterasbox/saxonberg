@@ -21,7 +21,14 @@ import type {
   CmsSearchResult,
   CmsTreeEntry,
 } from "@saxonberg/types";
+import { CMS_ABSENT_VERSION } from "@saxonberg/types";
 import { cmsClient, CmsClientError } from "../components/cms/cmsClient";
+
+/** The folder whose new documents are texts. */
+const TEXTS = "texts";
+
+/** The one line a new text starts with, for its author to write over. */
+const FIRST_LINE = "Write the first line here.";
 
 /** The currently-open leaf — the editor's subject. */
 export interface CmsOpenLeaf {
@@ -57,6 +64,8 @@ export interface CmsSlice {
     expanded: Record<string, boolean>;
     /** Cached children per expanded folder, keyed by `${backend}:${path}`. */
     children: Record<string, CmsTreeEntry[]>;
+    /** The listed document folders the reader may save in, by the same key. */
+    writable: Record<string, boolean>;
     /** The open leaf, or null when nothing is open. */
     open: CmsOpenLeaf | null;
     /** The editor's live draft (diverges from `open.body` while editing). */
@@ -87,12 +96,16 @@ export interface CmsSlice {
   cmsEditDraft: (text: string) => void;
   /** Persist the draft via REST write; surfaces go-live note or error. */
   cmsSave: () => Promise<void>;
+  /**
+   * Open the head of a new text called `title`, filed from `folder`: a draft,
+   * which nobody has until it is saved. False when the name will not do.
+   */
+  cmsNewText: (folder: string, title: string) => Promise<boolean>;
   /** Clear the inline error banner. */
   cmsCloseError: () => void;
-  /**
-   * Show a node in the tree: expand every folder on the way to it, select
-   * it, and open it (a leaf) or expand it (a folder).
-   */
+  /** Expand every folder on the way to a node and select it. False when one would not list. */
+  cmsShow: (backend: CmsBackend, path: string) => Promise<boolean>;
+  /** Show a node in the tree, and open it (a leaf) or expand it (a folder). */
   cmsReveal: (backend: CmsBackend, path: string) => Promise<void>;
   /** Set the search box; a non-empty query is searched, an empty one clears the results. */
   cmsSearch: (query: string) => Promise<void>;
@@ -126,6 +139,7 @@ export const createCmsSlice = (
     csrf: null,
     expanded: {},
     children: {},
+    writable: {},
     open: null,
     draft: "",
     dirty: false,
@@ -171,6 +185,7 @@ export const createCmsSlice = (
           ...s.cms,
           expanded: { ...s.cms.expanded, [key]: true },
           children: { ...s.cms.children, [key]: listing.entries },
+          writable: { ...s.cms.writable, [key]: listing.writable === true },
         },
       }));
     } catch (e) {
@@ -263,9 +278,56 @@ export const createCmsSlice = (
           notice,
         },
       }));
+      if (open.version === CMS_ABSENT_VERSION) {
+        // It is in the tree now: list again every folder on the way to it.
+        const { [cmsNodeKey(open.backend, "/")]: _root, ...rest } = get().cms.children;
+        const kept = Object.fromEntries(
+          Object.entries(rest).filter(([key]) => !`${open.backend}:${open.path}`.startsWith(`${key}/`)),
+        );
+        set((s) => ({ cms: { ...s.cms, children: kept } }));
+        await get().cmsShow(open.backend, open.path);
+      }
     } catch (e) {
       set((s) => ({ cms: { ...s.cms, saving: false, error: errMessage(e) } }));
     }
+  },
+
+  cmsNewText: async (folder, title) => {
+    const leaf = title
+      .trim()
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/['’]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    if (leaf === "") return false;
+    // ⭐ What makes a document a text is the folder it is in (`…/texts/`).
+    const shelf = folder.split("/").includes(TEXTS) ? folder : `${folder === "/" ? "" : folder}/${TEXTS}`;
+    const path = `${shelf}/${leaf}`;
+    try {
+      const there = await cmsClient.stat("document", path);
+      if (there.exists) {
+        set((s) => ({ cms: { ...s.cms, error: `There is already something at ${path}.` } }));
+        return false;
+      }
+    } catch (e) {
+      set((s) => ({ cms: { ...s.cms, error: errMessage(e) } }));
+      return false;
+    }
+    const draft = JSON.stringify({ title: title.trim(), lines: [FIRST_LINE] }, null, 2);
+    set((s) => ({
+      cms: {
+        ...s.cms,
+        open: { backend: "document", path, kind: "leaf", language: "json", body: "", version: CMS_ABSENT_VERSION, writable: true },
+        selected: null,
+        draft,
+        dirty: true,
+        error: null,
+        notice: "not saved yet",
+      },
+    }));
+    return true;
   },
 
   cmsCloseError: () =>
@@ -273,7 +335,7 @@ export const createCmsSlice = (
       s.cms.error === null ? {} : { cms: { ...s.cms, error: null } },
     ),
 
-  cmsReveal: async (backend, path) => {
+  cmsShow: async (backend, path) => {
     // Every folder on the way: the root, then each prefix above `path`.
     const segments = path.split("/").filter((seg) => seg !== "");
     const folders = ["/"];
@@ -281,17 +343,22 @@ export const createCmsSlice = (
       folders.push(`/${segments.slice(0, i).join("/")}`);
     }
     for (const folder of folders) {
-      if (!(await expandFolder(set, get, backend, folder))) return;
+      if (!(await expandFolder(set, get, backend, folder))) return false;
     }
     set((s) => ({ cms: { ...s.cms, selected: { backend, path } } }));
+    return true;
+  },
+
+  cmsReveal: async (backend, path) => {
+    if (!(await get().cmsShow(backend, path))) return;
     if (path === "/") return;
-    const parent = folders[folders.length - 1]!;
+    const parent = path.slice(0, path.lastIndexOf("/")) || "/";
     const entry = get().cms.children[cmsNodeKey(backend, parent)]?.find(
       (e) => e.path === path,
     );
     if (entry?.kind === "folder") {
       await expandFolder(set, get, backend, path);
-      return;
+      if (entry.version === undefined) return;
     }
     await get().cmsOpen(backend, path);
   },
@@ -349,6 +416,7 @@ async function expandFolder(
         ...s.cms,
         expanded: { ...s.cms.expanded, [key]: true },
         children: { ...s.cms.children, [key]: listing.entries },
+        writable: { ...s.cms.writable, [key]: listing.writable === true },
       },
     }));
     return true;

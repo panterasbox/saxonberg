@@ -192,6 +192,8 @@ describe('a card is born on the server, or not at all', () => {
         'mud/platform/idea/cmd/perception/LookController.ts:open',
         // ⭐ `map` opens the navigator (client-surface, 2026-11-01).
         'mud/platform/idea/cmd/perception/MapController.ts:open',
+        // ⭐ `read` opens a book, or a text on a phone, as a page.
+        'mud/platform/idea/cmd/perception/ReadController.ts:open',
         'mud/platform/idea/cmd/perception/SenseController.ts:open',
         'mud/platform/idea/cmd/shell/cockpit/CockpitModeController.ts:applyCardArrangement',
         // ⭐ client-surface D6/D10: a terminal is a card, opened by
@@ -258,6 +260,8 @@ describe('a card is born on the server, or not at all', () => {
      */
     expect([...declared].sort()).toEqual(
       [
+        // ⭐ The page a reader has open.
+        'book',
         'cms',
         'git',
         // ⭐ An image's label and a set of them (images D14).

@@ -1,0 +1,11 @@
+# A novel: long, in chapters, nothing numbered below them. ⚠ TEST-ONLY.
+extends: /platform/thing/book
+data:
+  shortDescription: copy of Low Water
+  primaryKeyword: novel
+  keywords: [novel, "low water"]
+  longDescription: >-
+    A thick novel in river-green cloth, its corners rubbed soft. LOW WATER, by
+    Edda Marsh, is stamped down the spine.
+  mass: 0.6
+  text: /world/terminus/texts/low-water

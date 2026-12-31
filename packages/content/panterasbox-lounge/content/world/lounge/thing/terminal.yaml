@@ -1,11 +1,11 @@
 # The lounge's TPA node — the network's eager boot root (in bootstrap.ts).
 # Both-directional, comped; routes to Market Street's two consoles and to
 # the console on Saxonberg's Square (alpha-places).
-# `seatIn` names the lounge Warren: the terminal seats ITSELF into the elastic
-# host on onCreate and registers to re-seat on host migration
-# (FixtureMixin) — which is also what makes its arrival room right with no
-# code, since `seatSelf` moves it INTO the live host and `getArrivalRoom()`
-# is `getContainer()`.
+# `seatIn` names the lounge's Warren: a route that loads the terminal by its
+# path brings the lounge up, and the terminal stands in its main room. The
+# warren lists it too (`props:`), so it comes with the main room and follows it.
+# That is also what makes its arrival room right with no code: it is IN the live
+# host, and `getArrivalRoom()` is `getContainer()`.
 #
 # The lounge arrival room is a Warren host (a runtime role) that carries no
 # stable address, so the board's covering-Locality lookup can't resolve "The

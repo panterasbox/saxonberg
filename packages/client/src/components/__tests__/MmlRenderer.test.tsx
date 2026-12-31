@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { MmlRenderer, COLOR_ALIASES } from "../MmlRenderer";
 import { DYE_COLOR_TAGS } from "@saxonberg/types";
 import { tokens } from "../ui";
@@ -570,5 +570,54 @@ describe("<when> — a real instant re-worded in the reader's zone (front-page D
     const { container } = renderRenderer(`<when at="soon" form="civic">Tue Jan 12, 6:00 PM</when>`);
     expect(container.querySelector("time")).toBeNull();
     expect(container.textContent).toBe("Tue Jan 12, 6:00 PM");
+  });
+});
+
+describe("a spoiler its author named", () => {
+  const PAGE =
+    '<spoiler level="1" label="how it can end">You keep it.</spoiler><spoiler level="1" label="where it is told">Judges 7</spoiler><spoiler level="1">a bar</spoiler>';
+
+  it("shut, it is its label and nothing else; a click opens that one alone", () => {
+    act(() => useStore.setState({ clientState: {} }));
+    const { container } = renderRenderer(PAGE);
+    expect(container.textContent).not.toContain("You keep it.");
+    fireEvent.click(screen.getByRole("button", { name: /Spoiler: how it can end/ }));
+    expect(container.textContent).toContain("You keep it.");
+    expect(container.textContent).not.toContain("Judges 7");
+    expect(screen.getByRole("button", { name: /Spoiler: where it is told/ })).toBeDefined();
+    // One with no name is the covered bar it was.
+    expect(container.querySelector('span[data-open="false"]')?.textContent).toBe("a bar");
+  });
+
+  it("open from the start for a reader who asked for them", () => {
+    act(() => useStore.setState({ clientState: { "spoiler.appetite": 1 } as never }));
+    const { container } = renderRenderer(PAGE);
+    expect(container.textContent).toContain("You keep it.Judges 7");
+    expect(screen.queryByRole("button")).toBeNull();
+    act(() => useStore.setState({ clientState: {} }));
+  });
+
+  it("⛔ a link under the cover cannot be seen or clicked", () => {
+    act(() => useStore.setState({ clientState: {} }));
+    const { container } = renderRenderer('<spoiler level="1">it tells <link href="mudcmd:wiki main:the-promise">The Promise</link></spoiler>');
+    const cover = container.querySelector('[data-open="false"]')!;
+    const link = cover.querySelector("*")!;
+    expect(link.textContent).toBe("The Promise");
+    expect(getComputedStyle(link).color).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+    expect(getComputedStyle(link).pointerEvents).toBe("none");
+    fireEvent.click(cover);
+    expect(getComputedStyle(container.querySelector('[data-open="true"] *')!).pointerEvents).not.toBe("none");
+  });
+
+  it("in an article a fold of paragraphs is a block, and opens as paragraphs", () => {
+    act(() => useStore.setState({ clientState: {} }));
+    const { container } = render(
+      <MmlRenderer article onCommandClick={vi.fn()} onCommandPreview={vi.fn()} text={'Before.\n\n<spoiler level="1">\n\nOne.\n\nTwo.\n\n</spoiler>\n\nAfter, <spoiler level="1">a word</spoiler>.'} />,
+    );
+    const [block, inline] = Array.from(container.querySelectorAll("[data-spoiler-level]"));
+    expect(block!.tagName).toBe("DIV");
+    expect(Array.from(block!.querySelectorAll("p"), (p) => p.textContent)).toEqual(["One.", "Two."]);
+    expect(inline!.tagName).toBe("SPAN");
+    expect(inline!.closest("p")!.textContent).toBe("After, a word.");
   });
 });

@@ -309,6 +309,7 @@ given card holds a subscription is per instance, above):
 | `survey` | payload `survey` | ✗ | ✓ | `analyze ground` (singleton) | the survey read |
 | `terminal` | payload `terminal` | ✗ | ✓ | `cockpit terminal <view\|#channel>` | `noProse` |
 | `settings` | client | ✗ | ✓ | `settings` (singleton) | the verb's report |
+| `book` | payload `textPage` | ✗ | ✗ | `book` (singleton, `span: 2`) | `ReadController` |
 
 ⭐ **`terminal` and `settings` are the client-surface build's.** A
 terminal is a filtered view of the one frame store with its own command
@@ -410,6 +411,21 @@ open and on touch, and **deletes it when absent** (a bare `cms` after `cms
 it takes while it flows; the CMS spans 2. `card-opened` carries it, and the
 client's packing places a spanning card across the adjacent columns whose
 tallest is shortest, never more than the area has.
+
+### ⭐ The reading page — the `book` card
+
+`read` of anything with pages opens one card, paper and phone alike, beside the
+lines it prints. It is not the `wiki` card: a wiki page is one scrolled body, a
+book has a place and pages either side, and looking something up must not shut
+the book. `TextPageFrame` carries **every button's command whole** (the client
+sends them and composes none; a search alone is finished by the reader's words),
+and says no more than the page: a closed language is a title, a page count and a
+line. The body is `TextPageBody.tsx`; its sheet has a fixed height
+(`--book-page`, set by whatever holds the card), so the buttons stay put from
+page to page. ⭐ Where it is shown is the window's to decide, never the card's
+size: two columns of the card area; over the terminal when there is no room for a
+card column (`ModeStage`); the sheet on a phone, opened each time a page is asked
+for (`PhoneShell`).
 
 ### ⭐ A payload a SOURCE keeps current — the `which` card (the which build)
 
@@ -636,7 +652,9 @@ column at `scrollTop: 0` with `scrollHeight` 854 over `clientHeight`
 583. Nothing is broken; nothing is shown either, and the player has no
 cue that scrolling is what is wanted. *Newest at the bottom* is the
 LOG's shape (above) — it wants the column pinned to the bottom as the
-transcript is, or a cue when a card lands off-screen.
+transcript is, or a cue when a card lands off-screen. ⭐ The book card is the
+one that does come to its reader: a page asked for is brought into view whole
+(*The reading page*).
 
 ## ⚠ No migration ships, and here is why
 

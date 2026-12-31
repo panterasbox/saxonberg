@@ -598,7 +598,7 @@ function main(): void {
     }
     // 14 — the RETIRED `container:` key (the scan sweep's review,
     // 2026-10-15). Where a thing is is runtime state, set by whoever
-    // places it: a place's `props:` / `cast:`, a seat (`seatIn:`), or its
+    // places it: a place's `props:` / `cast:`, or its
     // creator. As an authored field it meant "every clone of me lands
     // THERE", which routed a kind's every copy to one producer's counter.
     if (data && typeof data === 'object' && 'container' in (data as object)) {
@@ -607,7 +607,7 @@ function main(): void {
         file,
         detail:
           `authors retired \`container:\` — let the place name it ` +
-          `(props:/cast:), seat it (seatIn:), or, for a producer's goods, ` +
+          `(props:/cast:), or, for a producer's goods, ` +
           `name it as a line on the producer's stock (stockLines:)`,
       });
     }
