@@ -43,7 +43,7 @@ so version two of the smith is still the smith. In a sandbox the circle already 
 
 | # | what they do | today | gap |
 |---|---|---|---|
-| 1 | try to fix it | `edit` refuses: not their title | **no way to suggest a change**, only a GitLab account |
+| 1 | try to fix it | `edit` refuses: not their title | **no way to suggest a change** from the game (a linked GitLab account is the holder's to require) |
 | 2 | the holder takes it | — | one key, from the inbox |
 | 3 | credit | `recordAuthoring` reads who is acting | ⚠ **the holder who accepts would be recorded as the author** |
 | 4 | the bug is a money hole and the holder is asleep | `title offline` is the holder's | **nobody else may close a place in an emergency**, on the record, for a jury to look at after |

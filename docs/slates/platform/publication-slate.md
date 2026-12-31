@@ -143,8 +143,7 @@ who is credited, what to undo and what survives a reset; loose content answers n
 - **Written things are in packs; played things are in the world.** The chair's design is in the pack. The one you bought,
   scratched and left by the window is just your chair.
 - **Your land comes with a pack**, so the first chair needs no paperwork.
-- **Every pack is in a git repo from the moment it is made** (§ 8). With no GitLab account the repo sits on the box with
-  nowhere to push to. *(An earlier draft had packs that lived only in the game; dropped.)*
+- **Every pack is in a git repo from the moment it is made** (§ 8).
 - ⚠ A new pack needs a reboot today (live-ops § *What a merge needs*). A pack that lives in the game must not.
 
 ### The frame, term by term **[PROPOSED]**
@@ -237,6 +236,10 @@ answers git-workflow-slate's open question 1 (source-tree homes and the long-ter
   `packages/home/<you>`. Nothing has made one yet.
 - ⭐⭐ **A homedir is one clone of one repo [the owner]**: *"one repo for my homedir like everyone else."* The clone is
   `/home/<you>` itself; a pack is a folder in it.
+- ⭐⭐ **Authoring takes a linked GitLab account [the owner, 2026-12-30]**: *"I'd expect anyone that wants a homedir should
+  link their gitlab account."* Playing never does: mail, maps and papers under `/home/<you>` are records and need no repo.
+  **Whether a pack takes changes only from linked accounts is its holder's choice** (*"I suppose that would be up to them"*).
+  *(Replaces a draft in which an unlinked author's repo sat on the box.)*
 - ⭐⭐ **More than one author means a studio [the owner]**: *"for projects where there's more than one author we don't use home
   we use studio/."* So a GitLab account is a `/home`, and a GitLab group is a `/studio/<group>`.
 - **A repo is a group of people who say yes together** *(proposed)*, never one repo per pack. The Compact's packs stay with
@@ -282,7 +285,7 @@ but I want it to ship in the same pack as the lounge, which is run by the lounge
 
 Both lead to a character: the id directly, an email through the linked GitLab account (provenance.md). Whoever accepts a
 change is its reviewer, never its author. ⚠ Anybody can type anybody's email into git, and lines are votes, so an author is
-checked against who really pushed. ⚠ Committing from the copy the game runs should be for emergencies only.
+checked against the linked account that pushed. ⚠ Committing from the copy the game runs should be for emergencies only.
 
 ## 9. ⭐⭐ The crossing: restart one parcel, not the game (2026-12-30) **[the frame is the owner's; the steps PROPOSED]**
 
