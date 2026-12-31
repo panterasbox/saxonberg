@@ -152,7 +152,7 @@ public, and somebody brings a case.** A column below says which.
 | 4.5 | somebody is inside | designed | the parcel restarts | rule |
 | 4.6 | two publishes at once | — | one at a time for a parcel, in order | rule |
 | 4.7 | it fails half way | — | the version before stands back up, and the author is told. Nobody finds a shut door in the morning | rule |
-| 4.8 | something illegal, stolen or cruel | the conduct code covers words and people | a place can be reported like a person; a seat may close it at once, on the record, and the court looks after | case |
+| 4.8 | something illegal, stolen or cruel | the law, the conduct code, and review of what goes in ([the owner]: *"we have laws and we have code and we have review for both. what else do you need"*) | nothing new, but that a place can be reported as a person can, and a seat can close it on the record | case |
 | 4.9 | it is fine when read and changed the next day | — | on their own ground they may. What was struck may not come back by the same hand unread | case |
 
 ## 5. Running
