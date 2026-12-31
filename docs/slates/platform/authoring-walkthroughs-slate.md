@@ -209,7 +209,8 @@ come.
   both.
 
 **Promised, and paid once it stands**, as moderation is (Standing Act B.1: pledged, minted when final, capped by the week).
-- **Reviewers:** promised at the approval, paid when the version has been live a while and was not struck.
+- **Reviewers:** promised at the approval, paid when the version has been live a while and was not struck; by the size of what
+  was read, not by the place's success ([content-authority-slate](./content-authority-slate.md) § *Review juries*).
 - **Jurors:** for hearing the case, the same whichever way they vote.
 
 **Traffic.** Each further visitor in a week counts a little less than the one before, so ten people who find a small

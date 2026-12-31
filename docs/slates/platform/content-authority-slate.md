@@ -134,8 +134,7 @@ used but we're gonna need to actually assemble small juries to review things if 
 - **What they are asked** is short and the same every time: does it do what it says; does it make something from nothing; does
   it reach past its own ground; is it somebody else's work. **Not whether it is good.** Taste is the holder's and the
   visitors'. A no names which question and where.
-- **Who is in the pool.** Whoever has published or reviewed before, and has said yes to being asked. For code, people who have
-  shown they can read it. Drawn by lot from those free, leaving out the holder, whoever wrote it, whoever shares a committee
+- **Who is in the pool:** below. Drawn by lot, later, from those free, leaving out the holder, whoever wrote it, whoever shares a committee
   with them, and whoever they reviewed last week.
 - ⭐ **Writing owes reviewing, and the debt is the place's and not the person's.** A place that asks for three reviews owes
   three. Anybody on its committee may pay them, so the one who likes to read does the reading and the one who likes to write
@@ -150,8 +149,31 @@ used but we're gonna need to actually assemble small juries to review things if 
 - **Two friends trading yeses** is the obvious cheat. The lot makes it hard, and who says yes to whom is public.
 - **An agent may read for a juror and never be one.** Three people whose agents all say yes are one reviewer.
 
-⚠ **It needs about eight people before it is a jury and not a rota.** Until then the owner sits on every one, beside whoever
-else there is, and the first job for a new author who asks how to help is a review. ⚠ **It is not the court's jury**: that one
+**To begin with there is no lot [DECIDED — the owner, 2026-12-31: *"I don't really care about the randomness in the beginning.
+just let the pool start at me and grow naturally"*].** Whoever is in the pool and free takes it from a list, and a change
+needs as many yeses as the pool can give, up to two. The drawing, the rotating and the two days wait until there are enough
+people for them to mean something.
+
+**The pool, as it is and as it needs to be.** Today one question makes a juror: is the account old enough
+(`court.juryTenure`; unset, only the oldest account, which is the owner). ⚠ There is **no opt-in** (checked 2026-12-31: the
+court's `inJuryPool` asks tenure and nothing else), and jurors earn nothing. *Proposed: three questions, and no more.*
+
+| | asked how |
+|---|---|
+| **old enough?** | the knob there is now. The owner turns it down as people show up |
+| **willing?** | one switch of your own, for each of three kinds: *conduct* (the court's cases) · *places* · *code*. Off until you turn it on |
+| **able?** | conduct and places: anybody. Code: you have had code go live here and stand, or somebody already in the code pool vouched for you, by name |
+
+And one refusal at the act: not on your own case, your own place, or your own committee's.
+
+**What a juror earns [the owner: "juries should earn"; the scale PROPOSED].** So much for each, by its **size** and never by
+how the place does afterward: paid by success, nobody would read for a small place. Three sizes, worked out by the machine
+from what there is to read: a line, a room, a village. The same whichever way they vote. Paid when it is settled: for a case,
+at the verdict; for a review, once the version has stood a week. Each in a week is worth a little less than the last, under
+the weekly cap everything in Make is under. The three numbers are the Standing Act's, and the first ones are a guess to be
+corrected against what else pays an hour's work.
+
+⚠ **It is not the court's jury**: that one
 hears a complaint after, and nobody who let a version in sits on the case about it.
 
 ## 5. What a thing needs decides how it travels **[PROPOSED]**
