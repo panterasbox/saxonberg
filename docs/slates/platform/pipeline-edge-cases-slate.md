@@ -411,11 +411,11 @@ from at their price, a place an NPC walks to by the public way, a job given to s
 | ⭐⛔ **a way in**: an exit's `destination`, a terminal's `seatIn`, a ship's `berth` | puts a door in their wall. A stranger's exit into Dave's office walks past its lock, because the lock is on Dave's door and not on theirs | nobody is asked *(no such check found)* |
 | ⛔ **their locks**: a job's or a key's `keyway` | § 18.4 | nobody is asked |
 | ⛔ **their supply**: `suppliedBy`, `waterSource`, `wasteSink`, `sources`, `mainsRef`, `fillsFrom`, `powerFrom`, a bench or a bin a brain is told to use | draws their water, their power, their stock | nobody is asked |
-| ⛔ **their money**: `principal`, `payTo`, `businessPath`, `treasury` | a till that acts as their business | nobody is asked |
+| ⭐⛔ **their money**: a ground's `powerPayer`, `principal`, `payTo`, `businessPath`, `treasury` | a stranger's parcel names whose account pays its electricity; ours uses it to have the Treasury pay for Saxonberg. Or a till that acts as their business | `powerPayer` is checked only for being a path |
 | ⛔ **their people**: `cast`, a roster's `assignee`, a behavior's or a story's `who` | their character on your stage, your rota, your quest | nobody is asked |
 | ⛔ **their name**: `publisher`, `postedBy`, `makerId`, `parentOrganization`, `institution` | says it is by them, made by them, part of them | nobody is asked |
 | ⛔ **their books**: `registerPrefix`, `books`, `feedPath` | writes in their records | the plain save asks title; the registers set their own |
-| ⛔ **their ground**: a rule's `at`, an award's `at`, `places`, `extents`, `operatingLocations`, `parentParcel` | makes a rule or a claim about their place | `parentParcel` is checked at install; the rest are not |
+| ⛔ **their ground**: a rule's `at`, an award's `at`, `places`, `extents`, `operatingLocations`, `parentParcel` | makes a rule or a claim about their place, or says it is part of their parcel | nobody is asked; `parentParcel` too is checked only for being a path |
 
 **How a yes is given.** The change that names the thing asks for it, in the inbox of whoever holds it: *the Lemonade Stand
 wants a door into the lounge.* It is one line in their own files (`allows:`), so it can be read, dated and taken back. A
