@@ -227,7 +227,7 @@ suite('B — a kitchen gets somewhere cold, for the first time', () => {
     // the box does.
     // ⚠ `look here`, not bare `look`: a bare look after examining
     // something re-looks at the FOCUS, so it answered with the icebox.
-    // Shipped behaviour, and a drive that asks for the room must say so.
+    // Shipped behavior, and a drive that asks for the room must say so.
     const roomSaid = await cook.prose('look here');
     expect(roomSaid).not.toMatch(/prime cut/i);
     const boxSaid = await cook.prose('look icebox');

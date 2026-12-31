@@ -67,11 +67,11 @@ build keeps its core untouched:
   to copy and its `par` semantics is emphatically not — a counter topped
   up to par is a faucet wearing a hat."*
 
-⭐ **The three behaviours are also already right**, and they encode
+⭐ **The three behaviors are also already right**, and they encode
 exactly the axis that genuinely differs between taps — what neglect
 costs:
 
-| behaviour | neglect costs | shipped on |
+| behavior | neglect costs | shipped on |
 |---|---|---|
 | `expire` | **the season** — she dries off for that lactation | milk |
 | `accrue` | **the surplus** — past a clutch, they spoil in the nest | eggs, honey |
@@ -97,7 +97,7 @@ reading the table:
 ranching pack — so the engine already believes a tap is a **species
 fact**, not a livestock fact. Six blocks ship:
 
-| tap | `perGameDay` | `behaviour` | `windowDays` |
+| tap | `perGameDay` | `behavior` | `windowDays` |
 |---|---|---|---|
 | milk | 22 | `expire` | 0.6 |
 | honey | 0.5 | `accrue` | 400 |
@@ -463,7 +463,7 @@ weeks.
 
 ### ⚠ CORRECTED — milk has no judgment at the act, and that is the finding
 
-An earlier draft proposed *"today's litres against the length of the
+An earlier draft proposed *"today's liters against the length of the
 lactation — strip her out, or leave her and keep her in milk longer."*
 **That is backwards.**
 
@@ -474,7 +474,7 @@ complete frequent milking is what sustains and extends the lactation.
 
 > ⭐⭐⭐ **Milk is the only tap where taking more gets you more.** There
 > is no now-versus-later in it. The trade is **your attendance against
-> her rate** — which is not a judgment, it is **labour.**
+> her rate** — which is not a judgment, it is **labor.**
 
 That is *why* the dairy cow is a tyrant, and it means the right answer
 for milk is the **relief** and nothing else: the obligation is real, it
@@ -491,7 +491,7 @@ invented.
 Wool grows continuously from the follicle regardless of anything done at
 shearing time, so there is no choice at the act worth calling one. The
 real mechanism is the **break**: a stretch of poor nutrition leaves a
-weak point along *every* fibre, and the whole fleece is downgraded.
+weak point along *every* fiber, and the whole fleece is downgraded.
 
 > **Quality records her worst stretch, not her average.**
 
@@ -508,7 +508,7 @@ from shipped precedent, and worth more than making four verbs look
 alike.
 
 **Plus a second, smaller judgment that IS at the act:** shear fast and
-risk second cuts — short fibres that downgrade the clip — or shear slow
+risk second cuts — short fibers that downgrade the clip — or shear slow
 and clean. A real shearer's tradeoff.
 
 **Is a cost that lands a year later fair?** Yes, and
@@ -535,7 +535,7 @@ through the one consumable every player needs every session. That is a
 build, not a freebie. **Tapping is the medieval supply of pitch and the
 retort the industrial one**, so the two slates are an epoch pair.
 
-### The three behaviours are kept exactly as they are
+### The three behaviors are kept exactly as they are
 
 `expire` · `accrue` · `continuous` already encode the axis that genuinely
 differs — what neglect costs. ⭐ The one part of the taps that had a
@@ -544,7 +544,7 @@ design conversation is the one part this build does not touch.
 ⚠ One narrow correction inside `continuous`: unbounded *growth* is
 deliberate (*"what neglect costs is QUALITY"*), but unbounded **mass** is
 not honest — a real fleece caps around 2–5 kg and then breaks and sheds.
-Past the cap the wool is **lost**, not banked, which fits the behaviour's
+Past the cap the wool is **lost**, not banked, which fits the behavior's
 own stated intent better than accumulating does.
 
 ### Eggs become countable
@@ -602,7 +602,7 @@ rows; the bespoke case is a subclass that overrides one hook.
 
 **3a · Immersion.** The existing prose is excellent (*"half of that is
 second cuts and dung. It should have come off a year ago"*) and the
-mechanism betrays it: 22 litres arrive instantaneously, into your
+mechanism betrays it: 22 liters arrive instantaneously, into your
 pockets, with no pail. Giving the act a duration and a vessel is the
 fiction catching up to its own writing. ⚠ **The maple season is a known
 small betrayal** and it is recorded above rather than hidden.
@@ -674,7 +674,7 @@ without having been pointed at them.
   durations by the fiction's physics, which is honest and **is not the
   same as chosen**. The entry's implication 1 asks for one chain to be
   answered on purpose; ⭐ this build declines, and names the pacing-gym
-  ask it declines in favour of — the relative measurement, not the
+  ask it declines in favor of — the relative measurement, not the
   absolute.
 - ⚠ **The meaningful-choice question is Schell's territory and the deck
   has no entry for it.** Recorded as an ask: the deck wants one.

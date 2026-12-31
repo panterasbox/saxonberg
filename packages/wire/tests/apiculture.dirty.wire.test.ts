@@ -695,7 +695,7 @@ suite('⭐ honey goes on the shelf people already buy from', () => {
  *
  * The SUPPLY claim is false. Every link is a shipped row and this file
  * walks most of them: the general store sells a NUCLEUS (par 1, 45 coin,
- * under a comment calling itself *"ONE labelled faucet: the bees
+ * under a comment calling itself *"ONE labeled faucet: the bees
  * themselves"*), a hive at 12, and `rob` takes comb off it. ⚠ The
  * original search was for `colony|swarm` and never for `nuc` — a
  * beekeeper's word for a starter colony — so the grep that produced *"no

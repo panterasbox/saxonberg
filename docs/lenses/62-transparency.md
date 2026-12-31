@@ -8,7 +8,7 @@
 To check that the interface has got out of the way: **what do players
 want, and does the interface let them do it? Is it simple enough that
 with practice they use it without thinking? Do new players find it
-intuitive — and would letting them customise the controls help or hurt?
+intuitive — and would letting them customize the controls help or hurt?
 Does it work in all situations, or are there cases where it confuses?
 Can players keep using it well under stress, or do they start fumbling?
 Does anything confuse them, and where? And do they feel immersed?**
@@ -126,9 +126,9 @@ stronger than a layout convention.
 > unviolatable rather than aspirational — and `cockpit` being **one verb**
 > for the entire layout system is the same instinct at the command layer.
 
-## Q3 · Customisation — we answered *help*, three times over
+## Q3 · Customization — we answered *help*, three times over
 
-*"Would allowing players to customise the controls help or hurt?"* is
+*"Would allowing players to customize the controls help or hurt?"* is
 asked as an open question. We shipped it as doctrine:
 **per-character verb aliases** (`AliasMixin` — verb-position
 substitution with positional interpolation, so a player may genuinely
@@ -138,7 +138,7 @@ rename the controls), **settings and vars**
 
 ⚠⚠ **And the cost he does not anticipate is social.** If my `k` means
 something different from yours, **we cannot talk about the game.** A
-customised interface is unteachable by another player, and in a game
+customized interface is unteachable by another player, and in a game
 whose onboarding is substantially other people, that is a real price.
 ⭐ The mitigation already exists and is not framed this way:
 **clickables preview their command**, and a preview shows the *canonical*
@@ -170,7 +170,7 @@ what you planned for. When something surprising happens mid-fight you are
 typing against a tempo accumulator, and that is where this medium is
 weakest. It is also the one place where
 [#65](./65-primality.md)'s primality argument has real force against us:
-under stress, *recognising* beats *composing*, and we have chosen
+under stress, *recognizing* beats *composing*, and we have chosen
 composing everywhere.
 
 ## Q6 · Where is the confusion — and we can ask instead of guessing
@@ -197,10 +197,10 @@ of opacity**, and it is not a style preference:
 
 > ⭐⭐⭐ **This game is inspectable all the way down, and the Compact is
 > why.** A constitution over people who cannot see what they govern is
-> theatre. **You cannot amend Tier C if you cannot read Tier C** — so
+> theater. **You cannot amend Tier C if you cannot read Tier C** — so
 > inspectability is a *precondition of self-government*, which is **B3
 > (*any measurement the platform makes of you is one you can read*)
-> generalised from measurements to the whole machine.**
+> generalized from measurements to the whole machine.**
 
 The stack, and every layer of it is shipped or doctrinal:
 
@@ -215,7 +215,7 @@ The stack, and every layer of it is shipped or doctrinal:
 | **the roles** | wizard **by approval**, not by employment |
 
 ⭐⭐ **And the two-axis reveal model is the whole doctrine in miniature.**
-Capability is *deleted server-side, never serialised, never on the wire*;
+Capability is *deleted server-side, never serialized, never on the wire*;
 appetite is *kept and tagged* for the client to collapse. **The mechanisms
 differ because the failures differ** — a capability leak is a security
 failure, and an appetite "leak" is you deciding to look. That is the same
@@ -242,7 +242,7 @@ The parts all exist separately, and saying so is what keeps the claim
 checkable:
 
 - **MUDs shared the world** — and [#37](./37-fairness.md) records that
-  this is exactly what got them criticised, wizards being able to cheat.
+  this is exactly what got them criticized, wizards being able to cheat.
   **Our answer was constitutional rather than technical**, which is the
   difference, not the sharing.
 - **NetHack shared its source** and made spoilers a culture — the
@@ -305,9 +305,9 @@ overload warning arriving from a different door.
    · model · measurements · content · code · spoilers · roles are seven
    layers of one property, documented in seven places, and the reason they
    are all true is **the Compact needs them to be.** *A constitution over
-   people who cannot see what they govern is theatre* belongs in
+   people who cannot see what they govern is theater* belongs in
    [positioning.md](../positioning.md) next to the substrate claim — it
-   is a better answer to *“why is the engine open source”* than the licence
+   is a better answer to *“why is the engine open source”* than the license
    is.
 7. ⭐ **Keep the “nobody else does this” claim in its checkable form.**
    MUDs shared the world; NetHack shared the source; DAOs have

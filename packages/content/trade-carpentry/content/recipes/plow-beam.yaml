@@ -1,0 +1,12 @@
+# A plow beam — hewn to its curve from a heavy timber. Run by
+# `carve`; the edge does the work an adze does on a larger piece.
+name: Plow Beam
+keywords: [plow-beam]
+inputSlots:
+  - { slot: stock, category: wood, minGrade: fair, kind: item, count: 1 }
+toolCapabilities: [cutting]
+outputTemplate: /trade/carpentry/thing/timber/plow-beam
+outputMaterial: ''
+outputApplication: tangible
+difficulty: standard
+discipline: carpentry

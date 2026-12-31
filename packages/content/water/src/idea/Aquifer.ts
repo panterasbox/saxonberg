@@ -187,12 +187,12 @@ export default class Aquifer extends SingletonMixin(NamedMixin(Idea)) implements
   }
 
   /**
-   * A well (or a running pump) took `litres` at `atS`. Returns what the
+   * A well (or a running pump) took `liters` at `atS`. Returns what the
    * aquifer actually gave: nothing below its bottom.
    */
-  public recordDraw(litres: number, atS: number): number {
+  public recordDraw(liters: number, atS: number): number {
     this.reconcile(atS);
-    const m3 = Math.max(0, litres) / 1000;
+    const m3 = Math.max(0, liters) / 1000;
     const given = Math.min(m3, Math.max(0, this.capacityM3 - this.drawnM3));
     this.drawnM3 += given;
     this.fileLedger();
@@ -200,8 +200,8 @@ export default class Aquifer extends SingletonMixin(NamedMixin(Idea)) implements
   }
 
   /** Water that percolated down past a field's roots — it comes back (D15). */
-  public creditPercolation(litres: number): void {
-    this.drawnM3 = Math.max(0, this.drawnM3 - Math.max(0, litres) / 1000);
+  public creditPercolation(liters: number): void {
+    this.drawnM3 = Math.max(0, this.drawnM3 - Math.max(0, liters) / 1000);
     this.fileLedger();
   }
 

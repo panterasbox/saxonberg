@@ -25,7 +25,7 @@
  * whether its named template resolves. Those are state, and state
  * refusals are the ground's (`plantPlanFor`, `sowPlanFor`): a seed naming a missing plant is
  * misconfigured content, not a different kind of thing, and a menu must
- * not freeze that distinction into a greyed-out row. See
+ * not freeze that distinction into a grayed-out row. See
  * `docs/slates/client/affordance-suggestion-slate.md` § 3 on the
  * kind / relation / state axes.
  */

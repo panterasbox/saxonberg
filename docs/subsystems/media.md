@@ -153,7 +153,7 @@ the world (#365): it reads at most 500 rows under its path, and a path with
 more is refused (`set-too-large`, *name a narrower path*) before any row's
 class is loaded — the command and `GET /api/illustration/set` alike. Nothing retired is kept:
 the June watercolors (the Duncan Hall lobby's included), the 2026-12-11
-Deco set and the watercolor pen were deleted, not labelled (owner,
+Deco set and the watercolor pen were deleted, not labeled (owner,
 2026-12-17/18). A pen has no retired state — a pen nobody uses is
 deleted.
 
@@ -224,7 +224,7 @@ pack's. A draft still drawing ten minutes on reads as lost to a restart.
 `MEDIA_BUCKET_URL` + `MEDIA_AWS_REGION` + `MEDIA_AWS_ACCESS_KEY_ID` +
 `MEDIA_AWS_SECRET_ACCESS_KEY`; the key is kept in a `#` slot and deleted from
 `process.env`. Every other box draws **placeholder** drafts — key
-`local/<id>.svg`, no bytes, cost $0, served as a labelled stand-in by
+`local/<id>.svg`, no bytes, cost $0, served as a labeled stand-in by
 `GET /media/local/<id>.svg` — and `IMAGE_PLACEHOLDER_REFUSES` (`|`-separated
 names) makes the placeholder refuse a name, the drive's staging. Both secrets
 are `/ops` pens (`/ops/media/bucket`, `/ops/media/provider-key`).

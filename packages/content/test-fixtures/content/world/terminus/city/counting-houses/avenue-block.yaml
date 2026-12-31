@@ -17,7 +17,7 @@ class: /platform/place/Street
 data:
   # ⭐⭐ The town lights this street (envelope W5) — a PROPERTY of the
   # street, not objects on it. NOTHING IS MINTED: nobody binds a street
-  # lamp, and one identical fuelled object per street would be forty-one
+  # lamp, and one identical fueled object per street would be forty-one
   # fuel reserves reconciling to produce the same number. Whether the
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.
@@ -37,7 +37,7 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/baseline
   _address: terminus/city/counting-houses/row
   longDescription: |
-    Down the avenue from the crossing the street changes character: the swept-and-empty passage gives way to a canyon of banking halls, close-set and grand, their stone fronts carved with the marks of the five great corpo houses. This is the Counting-Houses, where Terminus keeps its money. Grey slab façades stand shoulder to shoulder — a Hollis branch loud with a painted FREE! and a jingle leaking from its doors, the hushed gold-on-black frontage of a Vionne private bank with no price in the window and no welcome either, an aevex terminal lobby all glass and no human behind it, a Veshko house like a bunker with nothing on its front but its name. And set among the grey slabs, one frontage in warm sunrise stone with its doors propped open and a mascot in the window: Goodkin, west. Across the row, south, a roller door stands half up over a cold hall of racked cases — the cash-and-carry, where the district's bartenders come to buy. Between two bank fronts a quieter turning slips away toward Mayfield Row, where the district's clerks walk home. On the corner northeast, wedged between a bank front and the turning, a narrow white door stands under a painted board: a lamp, a bowl, and the word INFIRMARY.
+    Down the avenue from the crossing the street changes character: the swept-and-empty passage gives way to a canyon of banking halls, close-set and grand, their stone fronts carved with the marks of the five great corpo houses. This is the Counting-Houses, where Terminus keeps its money. Gray slab façades stand shoulder to shoulder — a Hollis branch loud with a painted FREE! and a jingle leaking from its doors, the hushed gold-on-black frontage of a Vionne private bank with no price in the window and no welcome either, an aevex terminal lobby all glass and no human behind it, a Veshko house like a bunker with nothing on its front but its name. And set among the gray slabs, one frontage in warm sunrise stone with its doors propped open and a mascot in the window: Goodkin, west. Across the row, south, a roller door stands half up over a cold hall of racked cases — the cash-and-carry, where the district's bartenders come to buy. Between two bank fronts a quieter turning slips away toward Mayfield Row, where the district's clerks walk home. On the corner northeast, wedged between a bank front and the turning, a narrow white door stands under a painted board: a lamp, a bowl, and the word INFIRMARY.
   coords:
     x: 0
     y: 0
@@ -93,13 +93,13 @@ data:
       description: |
         The aevex lobby is all pale glass and cold light, rows of self-serve terminals and not one human face. The terms are free; you pay in data, they say, though the frontage says nothing so honest. It is the anti-Goodkin — a screen where the warm bank keeps a teller.
     veshko:
-      keywords: [veshko, bunker, grey]
+      keywords: [veshko, bunker, gray]
       description: |
-        The Veshko house is a grey bunker with its name cut into the lintel and nothing else — no jingle, no velvet, no welcome. Best rates in the district, they say, if you are worth them; cut without mercy if you are not. The most honest front on the row.
+        The Veshko house is a gray bunker with its name cut into the lintel and nothing else — no jingle, no velvet, no welcome. Best rates in the district, they say, if you are worth them; cut without mercy if you are not. The most honest front on the row.
     goodkin:
       keywords: [goodkin, sunrise, warm, mascot, doors]
       description: |
-        One frontage breaks the grey: warm sunrise stone, doors propped generously open, a smiling mascot in the window over a hand-lettered sign — GOODKIN. COME IN, YOU'RE ONE OF OURS. It is the only bank on the row that looks like it wants the newcomer, and the warmth is real. Whether it stays warmth is the thing you learn later. The doors stand open to the west.
+        One frontage breaks the gray: warm sunrise stone, doors propped generously open, a smiling mascot in the window over a hand-lettered sign — GOODKIN. COME IN, YOU'RE ONE OF OURS. It is the only bank on the row that looks like it wants the newcomer, and the warmth is real. Whether it stays warmth is the thing you learn later. The doors stand open to the west.
   # The Gazette's editor works the row — reading the chalkboards, printing
   # the index (economic bootstrap D20). A declared designation: the troupe
   # rides `cast:`, and the room is a `boot:` producer so she prints with

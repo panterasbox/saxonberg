@@ -1,10 +1,10 @@
 # The brickmaster — ⭐ the brickfield as a business (ceramics S20): a gang
-# of moulders on piece-work and a setter who builds and burns the clamps,
+# of molders on piece-work and a setter who builds and burns the clamps,
 # on rostered seats, paid out of the house's account; the house's income is
 # the brick stack. It buys breeze (the stack's import line) and digs its own
 # clay and sand.
 #
-# ⭐ `headcount: 3` on the moulders' seat with two rostered advertises a
+# ⭐ `headcount: 3` on the molders' seat with two rostered advertises a
 # place a player can take — the gang is short a pair of hands.
 class: /platform/idea/Business
 data:
@@ -20,8 +20,8 @@ data:
       wageRate: 6
       purchases: true
       fulfills: [brickmaking]
-    - key: moulder
-      noun: moulder
+    - key: molder
+      noun: molder
       label: at the tables
       wageRate: 4
       purchases: true
@@ -30,10 +30,10 @@ data:
       # ⭐ The job's standing work (agent-taxonomy W5): moved from the
       # holder's row as found; `while: held` where it ran regardless of shift.
       duties:
-        - brain: /trade/ceramics/behavior/moulds
+        - brain: /trade/ceramics/behavior/molds
           trigger: candidate
           config:
-            shed: /world/terminus/country/hearts-delight/brickfield/place/moulding-shed
+            shed: /world/terminus/country/hearts-delight/brickfield/place/molding-shed
             temper: /world/terminus/country/hearts-delight/brickfield/thing/temper-pit
             hacks: /world/terminus/country/hearts-delight/brickfield/place/hacks
             pit: /world/terminus/country/hearts-delight/brickfield/place/clay-pit
@@ -68,14 +68,14 @@ data:
       station: /world/terminus/country/hearts-delight/brickfield/place/weathering-ground
       schedule:
         - { days: [0, 1, 2, 3, 4, 5], hours: [6, 18] }
-    - positionKey: moulder
-      assignee: /world/terminus/country/hearts-delight/brickfield/agent/moulder-a
-      station: /world/terminus/country/hearts-delight/brickfield/place/moulding-shed
+    - positionKey: molder
+      assignee: /world/terminus/country/hearts-delight/brickfield/agent/molder-a
+      station: /world/terminus/country/hearts-delight/brickfield/place/molding-shed
       schedule:
         - { days: [0, 1, 2, 3, 4, 5], hours: [5, 19] }
-    - positionKey: moulder
-      assignee: /world/terminus/country/hearts-delight/brickfield/agent/moulder-b
-      station: /world/terminus/country/hearts-delight/brickfield/place/moulding-shed
+    - positionKey: molder
+      assignee: /world/terminus/country/hearts-delight/brickfield/agent/molder-b
+      station: /world/terminus/country/hearts-delight/brickfield/place/molding-shed
       schedule:
         - { days: [0, 1, 2, 3, 4, 5], hours: [5, 19] }
     - positionKey: setter
@@ -93,5 +93,5 @@ data:
     - /world/terminus/country/hearts-delight/brickfield/place/weathering-ground
     - /world/terminus/country/hearts-delight/brickfield/place/clay-pit
     - /world/terminus/country/hearts-delight/brickfield/place/temper-pit
-    - /world/terminus/country/hearts-delight/brickfield/place/moulding-shed
+    - /world/terminus/country/hearts-delight/brickfield/place/molding-shed
     - /world/terminus/country/hearts-delight/brickfield/place/hacks

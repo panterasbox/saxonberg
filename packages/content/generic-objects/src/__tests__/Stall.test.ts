@@ -239,7 +239,7 @@ describe("the stall (sanitation W4)", () => {
     expect(w.stall.isOpen()).toBe(false);
     const toRoom = (channel?: "light" | "sound" | "smell"): boolean =>
       w.stall
-        .getObviousNeighbours({ through: "all", ...(channel ? { channel } : {}) })
+        .getObviousNeighbors({ through: "all", ...(channel ? { channel } : {}) })
         .some((n) => n.dest === (w.restroom as unknown as typeof n.dest));
     expect(toRoom("light")).toBe(true);
     expect(toRoom("smell")).toBe(true);

@@ -23,7 +23,7 @@
 > **Left:** repeats other than weekly, and recurring
 > GAME entries; a player writing a game-clock date (no game-date parser);
 > other PEOPLE's calendars (an NPC's, a secretary keeping another's) and
-> write-authorisation onto a person's calendar beyond your own; the
+> write-authorization onto a person's calendar beyond your own; the
 > **carried physical-device / paper alternative** (the RP manifestation);
 > rich author tooling.
 > **Size:** a build (the thin slice rides clinical-medicine).
@@ -124,7 +124,7 @@ stays consistent and no system grows its own reminder store:
 - **events / festivals / press** — realm-wide red-letter dates broadcast to
   many calendars.
 
-⚠ **Write-authorisation is an open question** (below): letting anything write
+⚠ **Write-authorization is an open question** (below): letting anything write
 to your calendar is a spam/consent vector.
 
 ---
@@ -139,7 +139,7 @@ to your calendar is a spam/consent vector.
 3. **Immersion & roleplay** — the implant calendar (QoL) vs the carried
    paper (RP) is the axis; a forgotten appointment is a story either way.
 4. **Values & self-improvement** — keeping your commitments (you were told a
-   date; do you show up?); and the write-authorisation question (who gets to
+   date; do you show up?); and the write-authorization question (who gets to
    put things on your calendar — consent).
 5. **Technology & magic (epochs)** — paper → implant is a clean epoch marker;
    one mechanism, the medium changes.
@@ -179,7 +179,7 @@ belongs with this slate's hosted-app shape.
 
 ## Open questions (for its own requirements)
 
-1. **Write-authorisation** — who may put a date on whose calendar? (Consent /
+1. **Write-authorization** — who may put a date on whose calendar? (Consent /
    trust / a filter, or a spam vector opens.) The load-bearing values question.
 2. **Calendar vs notify boundary** — does the calendar own all scheduled
    reminders (and notify shrinks to sensed changes), or do they stay parallel?
@@ -240,7 +240,7 @@ time with it (or as a floor follow-up).
 - [comms.md](../../subsystems/comms.md) — the aether implant (the v1 surface).
 - [time.md](../../subsystems/time.md) — game-time (distinct from this).
 - [harm.md](../../subsystems/harm.md) / [vitals.md](../../subsystems/vitals.md)
-  — the notify alarm this divides labour with.
+  — the notify alarm this divides labor with.
 - [contract.md](../../subsystems/contract.md) · [employment.md](../../subsystems/employment.md)
   · [banking.md](../../subsystems/banking.md) — future writers of red-letter dates.
 - [design-lenses.md](../../design-lenses.md) — the lens pass above.

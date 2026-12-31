@@ -70,7 +70,7 @@ declareFile({
 const STORE = '/world/terminus/city/general-store/shop-floor';
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const HALL_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
-const ANAESTHESIA = '/platform/idea/Condition/metabolism/anaesthesia';
+const ANESTHESIA = '/platform/idea/Condition/metabolism/anesthesia';
 const RUCKSACK = '/trade/tanning/thing/pack/rucksack';
 // The Exchange build's content steps.
 const GATE_A = '/world/terminus/city/terminal/place/departure-gate-a';
@@ -613,7 +613,7 @@ suite('aether devices', () => {
     expect(await say(A, 'look')).toMatch(/charger/i);
   }, 300_000);
   it('16 · cannot see (staged): a dm is not shown to a mind that is out', async () => {
-    await say(A, `testharness afflict ${nameA} ${ANAESTHESIA}`);
+    await say(A, `testharness afflict ${nameA} ${ANESTHESIA}`);
     A.clearCaptures();
     await say(B, `dm ${nameA} wake up and read this`);
     expect(await heard(A, /wake up and read this/, 1_000)).not.toMatch(/wake up and read this/);

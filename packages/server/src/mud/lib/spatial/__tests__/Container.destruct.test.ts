@@ -286,7 +286,7 @@ describe('Containable.getContainer — R2.3 self-heal backstop', () => {
     // chokepoint normally prevents. R2.3 self-heal is the backstop.
     //
     // Construction: destruct a Room (the apple is NOT inside it, so
-    // the cleanup cascade doesn't touch the apple), then synthesise
+    // the cleanup cascade doesn't touch the apple), then synthesize
     // the stale ref by stamping the destroyed Room into the apple's
     // `environment` field via cast — a hypothetical bypass of the
     // setContainer chokepoint. Self-heal must detect on read and

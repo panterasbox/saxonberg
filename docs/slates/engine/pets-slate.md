@@ -307,7 +307,7 @@ Which gives the unification worth building on:
 
 The three things you read are **temperament** (traits, shipped), **current
 state** (hungry / cold / tired / just ate), and **current regard**. Opaque per
-the house rule — learned from behaviour, never from a number.
+the house rule — learned from behavior, never from a number.
 
 ### Care quality decides what it becomes — and this kills the training problem
 
@@ -323,7 +323,7 @@ Character-tier — so advancement already applies to it.**
 
 That resolves the open worry about a RimWorld/DF-style training axis: no
 parallel loyalty stat, no bespoke training meter, full substrate reuse — and it
-honours this slate's own guardrail, *reuse the bond, don't mint a stat*.
+honors this slate's own guardrail, *reuse the bond, don't mint a stat*.
 
 A well-raised dog matures into a capable working animal; a neglected one is
 skittish and useless. **Same driver, different outcome** — which is the family's
@@ -361,7 +361,7 @@ deterministic — "tomorrow is computable today"):
 
 Zero live tick; **O(1) per observation, not O(elapsed time)**; and it emits
 narration for free. It matches the seeded/deterministic-from procgen doctrine.
-Because it is reconcile-on-read, **any observer triggers it** — a neighbour
+Because it is reconcile-on-read, **any observer triggers it** — a neighbor
 walking past your house sees the animal in its correct present state, which is
 what makes the multiplayer branch below work at all.
 
@@ -390,7 +390,7 @@ reconcile(pet, t0 → t1):
 | **Wandered** | moved within its home range | it's nearby |
 | **Lost** | left somewhere distant or hostile | **findable — go look** |
 | **Feral** | bond floored | re-tame it |
-| **Someone else's favourite** | a neighbour kept feeding it | show up more |
+| **Someone else's favorite** | a neighbor kept feeding it | show up more |
 
 Two carry the design:
 
@@ -398,20 +398,20 @@ Two carry the design:
   the Sunken Delve and a poorly-bonded animal may not find its way back —
   NetHack's pets-left-behind-on-a-level stake, honestly earned. It is **lost,
   not dead and never deleted**: a findable pet is a quest hook, and the belief
-  substrate means it still recognises you when you get there.
-- **"Someone else's favourite" is the best thing this model produces.** A pet
+  substrate means it still recognizes you when you get there.
+- **"Someone else's favorite" is the best thing this model produces.** A pet
   can be taken from you by **kindness** — no theft mechanic, just another player
   who was reliably the one with food. And because **custody is chattel while
   bond is regard, and the two are already orthogonal**, the resolution is exact:
   **custody does not transfer; affection does.** You come home and your dog is
-  gladder to see the neighbour. Fully recoverable by showing up. A genuinely
+  gladder to see the neighbor. Fully recoverable by showing up. A genuinely
   poignant beat falling out of rules already written, not a scripted event.
 
 ### Absence has to be survivable — you make arrangements
 
 Condition asymptotes and bond floors, but at 84 game days for a week away, drift
 must be slow relative to absence or every pet dies of the owner having a life.
-The answer is the one real owners use: **a neighbour, a friend, a boarding
+The answer is the one real owners use: **a neighbor, a friend, a boarding
 kennel, a self-feeder.** This is the automation ladder working exactly as
 specified — **the arrangement maintains *condition* and cannot maintain
 *bond***, so you return to a healthy animal that missed you.
@@ -454,13 +454,13 @@ than a UI overlay.** Two inputs:
 **2. The land use it resolves against.** Because a farm is **one parcel**, a
 `holding` dog roams the entire farm for free — the range needs no new geometry,
 it *is* the parcel. And a `ranging` cat in a city goes out into civic space,
-which is exactly where it meets neighbours, gets fed by strangers, and becomes a
+which is exactly where it meets neighbors, gets fed by strangers, and becomes a
 nuisance.
 
 > **That makes roaming a zoning question — the leash law.** Land use can declare
 > whether unattended animals are permitted in public: a dense residential
 > district may forbid it, the frontier obviously doesn't. So **urban and rural
-> pet-keeping genuinely differ**, "someone else's favourite" gets a *place* to
+> pet-keeping genuinely differ**, "someone else's favorite" gets a *place* to
 > happen, and [stewardship](../society/stewardship-slate.md) gains a consequence beyond
 > capacity. See its land-use table.
 
@@ -540,7 +540,7 @@ are `sentient: false`:
 
 The reason the coup exists is that killing should be deliberate, telegraphed and
 answerable; what makes it weighty is not the victim's inner life but that it is
-a **chosen killing of something that belongs to someone**. That generalises past
+a **chosen killing of something that belongs to someone**. That generalizes past
 pets — killing a farmer's cow should be blameworthy too, and rustling is a real
 crime — so it is a **chattel consequence, not a pet special case**. The enabling
 fact is already on the Wave 1 list: `ChattelMixin` on the Creature stack is what
@@ -595,7 +595,7 @@ rung, same shape, added to the sibling chain.
 - **There is no combat witness topic.** Witness aliases are only `arrival` /
   `departure` / `emote` / `speech`, so "your dog reacts when you are jumped" is
   **cadence-polled** (2s in the shipped sellsword). Workable, but it is a beat
-  of delay rather than a leap to your defence — the obvious candidate if that
+  of delay rather than a leap to your defense — the obvious candidate if that
   moment should land properly.
 
 ### What bond and training do here
@@ -666,7 +666,7 @@ a person. Our stack already has the shape for it:
 
 > **Animal welfare is a locality's law, not an engine rule.** The engine
 > supplies the *facts* — condition derived and visible, harm rows recorded. The
-> **government decides what counts as an offence.**
+> **government decides what counts as an offense.**
 
 So cities differ: a frontier settlement doesn't care, Terminus has an ordinance.
 Same substrate, different politics. Enforcement machinery is the polity's and
@@ -676,19 +676,19 @@ the courts stack's business, not this slate's.
 
 Neglect has no act to record — it is an absence. It is detectable anyway,
 because **condition is derived on read and legible to anyone who looks.** A
-neglected animal is visibly neglected to a passing neighbour. No surveillance,
+neglected animal is visibly neglected to a passing neighbor. No surveillance,
 no automated audit: someone has to **notice and act**, which is how animal
 control actually works.
 
-It also gives *"someone else's favourite"* (§ *The off-screen life*) a second
-life — a neighbour who has been quietly feeding your starving dog holds both
+It also gives *"someone else's favorite"* (§ *The off-screen life*) a second
+life — a neighbor who has been quietly feeding your starving dog holds both
 **evidence and standing**.
 
 ### Hoarding is a condition, not a count
 
 Real hoarding law is about keeping more animals than you can care for, and the
 model makes that **automatically visible**: many animals, degrading condition.
-It needs no separate offence.
+It needs no separate offense.
 
 That also closes the obvious dodge — the cap is per-residence, so someone could
 spread animals across properties. Fine: **the difference between a kennel and a
@@ -697,7 +697,7 @@ read off the same derived fact.
 
 ### Abandonment already has a mechanical basis
 
-Abandoning a domesticated animal is an offence in life because **it cannot
+Abandoning a domesticated animal is an offense in life because **it cannot
 survive** — and the model already knows the difference, because
 **domesticability is the axis**. A high-domesticability lapdog has no fear
 baseline and no survival skills; a semi-wild barn cat does. Releasing one and
@@ -707,13 +707,13 @@ open *feral / release rules* question.)
 ### The guard rail
 
 > **Ordinary absence must never be a crime.** A player who logs off for a week
-> and returns to a sad dog has committed no offence — that is what arrangements
+> and returns to a sad dog has committed no offense — that is what arrangements
 > are for, and the condition curve is asymptotic by design.
 
 The primary consequence of neglect is already **relational**: the bond drifts
 and eventually the animal leaves. That is the punishment and it is the right
 one. **Legal** consequence is reserved for the egregious and the *active* —
-cruelty is an act; neglect-as-offence needs sustained extreme failure **plus a
+cruelty is an act; neglect-as-offense needs sustained extreme failure **plus a
 witness willing to report it.** This keeps the time-respect contract intact
 while still letting the world have laws worth having.
 

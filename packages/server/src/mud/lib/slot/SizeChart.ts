@@ -17,7 +17,7 @@ import type Species from '../species/Species';
 /** What a chart sizes: clothes by height and girth, shoes by the foot. */
 export type SizedKind = 'garments' | 'shoes';
 
-/** A body's measures, or what a piece was cut to: metres, and the girth index. */
+/** A body's measures, or what a piece was cut to: meters, and the girth index. */
 export interface Measures {
   readonly statureM: number;
   readonly girthIndex: number;

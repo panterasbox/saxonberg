@@ -297,7 +297,7 @@ describe('⭐⭐ a plan, named by what the places call themselves', () => {
   });
 });
 
-describe('⭐⭐ the cost is quoted in the currency the traveller pays (D4a)', () => {
+describe('⭐⭐ the cost is quoted in the currency the traveler pays (D4a)', () => {
   beforeEach(() => {
     withMap([
       claim({ place: SQUARE, name: 'the market square' }),

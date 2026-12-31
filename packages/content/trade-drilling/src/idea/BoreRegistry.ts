@@ -54,9 +54,9 @@ export const BORE_OWNER = '/trade/drilling';
 /** The singleton's own template path — its row ships with this pack. */
 export const BORE_REGISTRY_PATH = '/trade/drilling/idea/BoreRegistry';
 
-/** One metre of hole, as it was cut. */
+/** One meter of hole, as it was cut. */
 export interface BoreLine {
-  /** Game-seconds the metre was finished. */
+  /** Game-seconds the meter was finished. */
   atS: number;
   /** The depth this line records. */
   depthM: number;
@@ -66,13 +66,13 @@ export interface BoreLine {
    * What came up — a material path, or `null`.
    *
    * ⚠ `null` is a **finding**, not a gap. *Nothing at two hundred and
-   * ten metres* is the sentence the payroll bought, and it is worth
+   * ten meters* is the sentence the payroll bought, and it is worth
    * money to the next person who looks at that country.
    */
   fluid: string | null;
 }
 
-/** A filed log: whose hole, where, and every metre of it. */
+/** A filed log: whose hole, where, and every meter of it. */
 export interface BoreRecord {
   /** The wellhead's identity path. */
   wellhead: string;
@@ -80,7 +80,7 @@ export interface BoreRecord {
   claim: string;
   /** Game-seconds the hole was started. */
   since: number;
-  /** Every metre, in the order it was cut. Append-only. */
+  /** Every meter, in the order it was cut. Append-only. */
   lines: BoreLine[];
 }
 
@@ -134,7 +134,7 @@ export class BoreRegistry extends RegistrarMixin(Idea) {
   }
 
   /**
-   * ⭐⭐ **Append one metre. Nothing in this class rewrites a line.**
+   * ⭐⭐ **Append one meter. Nothing in this class rewrites a line.**
    *
    * ⚠ **Where the pen actually is**, and it is not a decorator on this
    * method. `DocumentApi.saveToRegister` is itself gated
@@ -170,7 +170,7 @@ export class BoreRegistry extends RegistrarMixin(Idea) {
       lines: [],
     };
     // ⚠ Append-only, and idempotent on the depth: a reconcile that runs
-    // twice over one metre must not file it twice.
+    // twice over one meter must not file it twice.
     if (record.lines.some((l) => l.depthM === line.depthM)) return;
     record.lines = [...record.lines, line];
     await DocumentApi.saveToRegister(

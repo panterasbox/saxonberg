@@ -104,7 +104,7 @@ unknowns. A wage is a wage; a known recipe with known inputs pays what
 it pays. Those domains cannot honestly acquire variance, and pretending
 otherwise is the resolutional roll under a new name.
 
-⭐ **The alternative to randomising the wage: don't.** A predictable
+⭐ **The alternative to randomizing the wage: don't.** A predictable
 wage is *true*, it is pedagogically honest, and it is how a player
 feels the difference between working for somebody and taking a risk.
 The question a boring wage raises is not *"how do we make this
@@ -119,12 +119,12 @@ wrong in the way this deck exists to prevent: *announce the surprising,
 not the every* is a **disposition-narration** rule, scoped to declared
 standards, which I generalized into an architecture it never claimed.
 `measurement.md` Part 6.2 is now explicit that it does not reach
-performance, precisely because generalising it gets the product
+performance, precisely because generalizing it gets the product
 backwards:
 
 > ⭐⭐ **For a game whose thesis is applied hours, habituation is the
 > outcome being sold.** You *want* the training to become unremarkable.
-> A channel that only speaks on surprise is optimised against its own
+> A channel that only speaks on surprise is optimized against its own
 > goal, and the steadiest player gets the least signal.
 
 ⭐⭐ **Altitude: this is the grain, not the law** (2026-09-29 pass,
@@ -156,7 +156,7 @@ about a routine act, and it exists to support a habit rather than to
 defeat one.
 
 ⚠ **It does not dissolve entirely.** The activity still has to be worth
-doing, and "the routine is the point" is not a licence for the routine
+doing, and "the routine is the point" is not a license for the routine
 to be dull. That is lens 3's problem, not this one's, but this lens is
 where it would be easy to pretend otherwise.
 
@@ -189,7 +189,7 @@ and it is the one an engagement problem would come for first.
 
 1. ⭐⭐ **Stop saying we refuse variable reward.** We refuse
    *resolutional* variance and take the rest from an honest world. The
-   levelling conversation should open with *our randomness is reducible
+   leveling conversation should open with *our randomness is reducible
    by skill and his is not*, not with an apology.
 2. ⭐⭐ **Run "can the player trace it?" as a gate on every derived
    reward.** It is no longer a lens preference; B3 makes an untraceable
@@ -201,7 +201,7 @@ and it is the one an engagement problem would come for first.
    for** rather than as a neutral fact or a private preference. ⚠ With
    the opt-out visible, because another game on the same substrate will
    want the opposite and should be able to have it.
-4. ⭐⭐ **The levelling question is not "what number goes up."** It is
+4. ⭐⭐ **The leveling question is not "what number goes up."** It is
    *what arrives unbidden, and is it honest?* Framing it the first way
    guarantees a gauge; framing it the second way is the actual problem
    — and routine quantitative reading is now a legitimate answer for

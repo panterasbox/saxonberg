@@ -96,7 +96,7 @@ function ctx(): CommandContext {
  * body a line lands in decides whether a player ever reads it.
  *
  * ⚠⚠ The room body is handed to `CardApi.open` as `prose` and then sent
- * marked `carded`; the client suppresses carded prose in favour of the
+ * marked `carded`; the client suppresses carded prose in favor of the
  * card, and the card is an MQL *field* projection that never renders the
  * handed prose. So a notice folded into the room body reaches the wire
  * and is invisible in a browser. The live drive found exactly that:
@@ -225,7 +225,7 @@ describe('⭐⭐ the sign is derived — a venue with an open seat cannot fail t
     expect(roomBody, 'the room described itself').toBeTruthy();
     expect(notice, 'the notice was sent').toBeTruthy();
     // ⚠ The whole point: NOT the same body. The room body is suppressed
-    // from the transcript in favour of a card that does not render it, so
+    // from the transcript in favor of a card that does not render it, so
     // a notice inside it is invisible to a player in a browser. Verified
     // live — before this split, a DOM search for "HELP WANTED" was empty.
     expect(roomBody).not.toContain('HELP WANTED');

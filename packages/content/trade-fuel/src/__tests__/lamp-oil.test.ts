@@ -7,7 +7,7 @@
  *    in a real cask (a `Package` preset), so a quantity of it can be bought,
  *    burned and counted;
  *  - `CategoryMeasure` — the tally a `supply` gig's condition and a
- *    `FuelStore` both read — sees a cask's forty litres by the `lamp-oil`
+ *    `FuelStore` both read — sees a cask's forty liters by the `lamp-oil`
  *    tag, which is what makes it a market rather than a prop.
  *
  * ⚠ Both cask rows state `_materialPath` (oak) so they carry mass: the
@@ -78,7 +78,7 @@ describe('lamp oil rows', () => {
     expect(filled.data._materialPath).toBe('/stuff/idea/material/wood/oak');
   });
 
-  it('the filled cask names lamp oil, forty litres, and the census bucket', () => {
+  it('the filled cask names lamp oil, forty liters, and the census bucket', () => {
     const filled = row('trade/fuel/thing/lamp-oil-cask.yaml');
     expect(filled.data.interiorMaterial).toBe(
       '/stuff/idea/material/bulk/lamp-oil',

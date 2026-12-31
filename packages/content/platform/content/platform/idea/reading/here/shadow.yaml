@@ -7,7 +7,7 @@ data:
   channel: shadow
   scope: [here]
   discipline: awareness
-  instrument: dialling
+  instrument: dialing
   instrumentNoun: a sundial
   eyeCeiling: novice
   improves: >-

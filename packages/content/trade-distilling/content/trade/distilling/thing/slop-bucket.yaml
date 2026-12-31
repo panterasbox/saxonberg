@@ -16,7 +16,7 @@ data:
   keywords: [bucket, pail, "slop bucket", slop, slops]
   register: definite
   longDescription: >-
-    A galvanised pail with a scratched line scored round the inside, kept
+    A galvanized pail with a scratched line scored round the inside, kept
     under the worm and emptied into the drain without anybody looking at
     it twice.
   category: slop-bucket

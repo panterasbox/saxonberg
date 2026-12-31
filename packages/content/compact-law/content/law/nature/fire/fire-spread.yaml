@@ -34,7 +34,7 @@ articles:
         text: >-
           A closed door, a window, and a blocked way pass no fire.
         enforcement: wall
-        deliberation: [openNeighboursOf — a shut door and glass are firebreaks]
+        deliberation: [openNeighborsOf — a shut door and glass are firebreaks]
       - id: "1.3"
         text: >-
           A neighbor catches when the heat it receives carries it past its

@@ -2,7 +2,7 @@
 # Sour-sweet, thin, a drink and a baker's liquid.
 extends: /stuff/idea/material/kind/dairy
 data:
-  smells: [{ aroma: /base-library/aromas/food/souring/yoghurt, strength: 100 }]
+  smells: [{ aroma: /base-library/aromas/food/souring/yogurt, strength: 100 }]
   name: "buttermilk"
   keywords: [buttermilk]
   appearance: thin, white and flecked

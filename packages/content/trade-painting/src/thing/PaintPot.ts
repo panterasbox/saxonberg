@@ -11,7 +11,7 @@
  *   binder (water and an egg are how tempera is made);
  * - **the pigments** — every solid in the pot that is one (`Material.
  *   pigment`), by mass;
- * - **the solids** — what of a litre stays on the wall: the binder's own
+ * - **the solids** — what of a liter stays on the wall: the binder's own
  *   solids, raised by the pigment's share of the mass;
  * - **a thinner** — a solvent liquid stirred in (turpentine).
  *

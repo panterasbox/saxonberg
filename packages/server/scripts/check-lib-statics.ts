@@ -127,14 +127,14 @@ const REPO_ROOT = join(MUD, '../../../..');
  * Lowering it is the sweep's whole job.
  *
  * ⭐ Glass build (W0) +2 → 337 → 339: two TYPE-level statics on the
- * `Colour` value object — `fromTag` (a palette WORD → its transmittance
- * position, the inverse of `nearestTag`) and `normalised` (a Colour from
+ * `Color` value object — `fromTag` (a palette WORD → its transmittance
+ * position, the inverse of `nearestTag`) and `normalized` (a Color from
  * raw, unclamped channel sums, scaled so the largest is 1). Both are
  * construction/lookup OF the type — the category this gate's own body
  * documents as belonging here as a value-static, not world logic that
  * wants a `*Logic` singleton. Caller audit: `fromTag` is called by
- * `Window.lightTransmittance` (author word → filter) and the colour
- * tests; `normalised` by the light walk and `Light.add` (chroma →
+ * `Window.lightTransmittance` (author word → filter) and the color
+ * tests; `normalized` by the light walk and `Light.add` (chroma →
  * hue). An Api home would be wrong for a value-object factory. The
  * ratchet still only falls from here.
  */
@@ -148,7 +148,7 @@ const REPO_ROOT = join(MUD, '../../../..');
  *     `Moisture.blend` and `Contamination.blend`/`.isClean` are
  *     already here, and a toxin concentration that blended by a different
  *     rule from the microbial load riding the same matter would be a bug
- *     waiting to be found. ⭐ The generalisation this family actually
+ *     waiting to be found. ⭐ The generalization this family actually
  *     wants is the participant hook `bulk.md` and `maturation.md` both
  *     name — the transfer primitive is at EIGHT domain insertions now —
  *     and that refactor is filed as a slate entry rather than done
@@ -232,12 +232,12 @@ const REPO_ROOT = join(MUD, '../../../..');
  */
 /**
  * ⭐ **Glass build, merged onto the whiskey-styles 339 (2026-10-08): +2 →
- * 341.** The two `Colour` TYPE-level statics (`fromTag`, `normalised`)
+ * 341.** The two `Color` TYPE-level statics (`fromTag`, `normalized`)
  * were authored against the pre-whiskey 337 (see the glass note above),
  * so on this branch the rise read 337 → 339; rebased over master's
  * independent 342 → 339 lowering, the same two statics now sit on top of
  * 339 and take it to 341. The caller audit stands: `fromTag` is reached
- * by `Window.lightTransmittance` + the colour tests, `normalised` by the
+ * by `Window.lightTransmittance` + the color tests, `normalized` by the
  * light walk + `Light.add` — a value-object factory/lookup, the category
  * this file's own doctrine admits, not world logic wanting a `*Logic`.
  */

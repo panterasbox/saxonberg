@@ -10,6 +10,6 @@ inputSlots:
 toolCapabilities: [mixing-glass]
 outputApplication: bulk
 outputTemplate: /trade/hospitality/thing/serving-vessel/rocks
-outputAppearance: a negroni the colour of a stop light
+outputAppearance: a negroni the color of a stop light
 garnish: { category: orange, count: 1 }
 ice: cubes

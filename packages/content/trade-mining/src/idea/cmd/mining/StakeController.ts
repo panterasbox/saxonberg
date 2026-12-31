@@ -4,7 +4,7 @@
  * ⭐⭐ **A claim is STAKED, not bought.** You find ground, you post a
  * notice, and the recorder writes it down: a title and no room, which is
  * what a claim IS. A surface working is staked by name (`stake pit`); a
- * block of underground by its centre cell (`stake -4,-8,-2`).
+ * block of underground by its center cell (`stake -4,-8,-2`).
  *
  * ⭐ I/O over {@link ClaimsRegister.stakePlanFor} (controller-liquidity W9,
  * Appendix A rung 1): which of the two it is, the overlap, whose the ground
@@ -63,7 +63,7 @@ export default class StakeController extends CommandController<StakeModel> {
       case 'warren-unresolvable':
         return Mml.compose`The register names diggings the recorder cannot find — ${r.facts.path}. That is a fault in the books, not in your claim; nobody can stake here until somebody fixes it.`;
       case 'no-block':
-        return Mml.compose`Which block? Name it as three numbers — the cell at its centre, like ${'-4,-8,-2'}.`;
+        return Mml.compose`Which block? Name it as three numbers — the cell at its center, like ${'-4,-8,-2'}.`;
       case 'already-claimed':
         if (r.facts.yours) {
           return r.facts.surface !== null

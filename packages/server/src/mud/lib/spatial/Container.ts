@@ -414,7 +414,7 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
         !(typeof value.height === 'number' && value.height > 0)
       ) {
         throw new TypeError(
-          `Container.mouth must be { width, height } in metres, both positive; got ${JSON.stringify(value)}.`,
+          `Container.mouth must be { width, height } in meters, both positive; got ${JSON.stringify(value)}.`,
         );
       }
       this._mouth = { width: value.width, height: value.height };
@@ -1288,13 +1288,13 @@ function interiorOf(c: Stuff & Container): Dimensions | null {
   }
   if (!MixinApi.isShaped(c)) return null;
   if (MixinApi.isBulkable(c)) {
-    const litres = c.getInteriorCapacity()?.rawValue() ?? 0;
-    if (litres > 0) {
+    const liters = c.getInteriorCapacity()?.rawValue() ?? 0;
+    if (liters > 0) {
       // The shape a container's interior takes when its own gives (a sack,
       // filled, is a block).
       const own = c.getShape();
       const shape = own.isRigid() ? own : ContainmentApi.shapes().need(Shapes.BLOCK);
-      return shape.dimensionsFor(litres / 1000);
+      return shape.dimensionsFor(liters / 1000);
     }
   }
   if (c.hasAuthoredSize()) {

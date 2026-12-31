@@ -17,7 +17,7 @@
  * since it was last home (`BondedMixin.rememberPlace`), and walks toward
  * the earliest one it can reach from here — `trail[0]` being the closest
  * thing to home it remembers. Taking the *earliest* reachable entry
- * means it takes any shortcut it recognises and never walks away from
+ * means it takes any shortcut it recognizes and never walks away from
  * home. Arriving anywhere it remembers rewinds the trail to there, so
  * walking in a circle forgets the circle.
  *

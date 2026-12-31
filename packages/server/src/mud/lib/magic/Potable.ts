@@ -4,7 +4,7 @@
  * The decision worth understanding here is *what a potion is*
  * (requirements D4). The slate had `Consumable` as orthogonal to
  * `Bulkable`; composing them instead — for potions only — buys four
- * behaviours that would otherwise be invented mechanics:
+ * behaviors that would otherwise be invented mechanics:
  *
  * - **dose** — half a flask is half a dose, and what that means is
  *   `Dose`'s job.
@@ -29,7 +29,7 @@
  * capability-mixin pattern (`RadioactivityMixin`, the material capabilities).
  *
  * ⚠ **Route is declared here; delivery is not.** Every potion says
- * whether it acts orally, on contact, or as vapour. The *delivery* half
+ * whether it acts orally, on contact, or as vapor. The *delivery* half
  * — throwing, vessel breakage, splash — defers whole to the ranged
  * build (D17), because there is no `throw` verb and no delivery model to
  * hang it on. Route lands now because retrofitting it across every
@@ -53,13 +53,13 @@ import type { Charged } from './Charged';
 const POTION_TOPIC = 'act.deed';
 
 /** How a potion gets in. The delivery model for the latter two defers. */
-export const POTION_ROUTES = ['oral', 'contact', 'vapour'] as const;
+export const POTION_ROUTES = ['oral', 'contact', 'vapor'] as const;
 
 /** A route of administration — one of {@link POTION_ROUTES}. */
 export type PotionRoute = (typeof POTION_ROUTES)[number];
 
 export interface Potable {
-  /** How this substance acts (`oral` · `contact` · `vapour`). */
+  /** How this substance acts (`oral` · `contact` · `vapor`). */
   getRoute(): PotionRoute;
   setRoute(route: string): void;
   /** The authored dose curve. */
@@ -80,7 +80,7 @@ export interface Potable {
    */
   dischargeInto(
     drinker: Stuff,
-    litres: number,
+    liters: number,
     opts?: { readonly origin?: Stuff },
   ): Promise<string[]>;
 
@@ -134,7 +134,7 @@ export function PotableMixin<TBase extends MixinConstructor<Stuff>>(
 
     public async dischargeInto(
       drinker: Stuff,
-      litres: number,
+      liters: number,
       opts?: { readonly origin?: Stuff },
     ): Promise<string[]> {
       const self = this as unknown as Stuff;
@@ -142,7 +142,7 @@ export function PotableMixin<TBase extends MixinConstructor<Stuff>>(
       if (self.getCarriedSpellPath().length === 0) return [];
 
       const spec = this.getDose();
-      const scale = Dose.scaleFor(spec, litres);
+      const scale = Dose.scaleFor(spec, liters);
       if (scale <= 0) {
         // A sub-threshold sip. Legible, not silent: the caller reports
         // that nothing happened rather than a quiet success.
@@ -160,7 +160,7 @@ export function PotableMixin<TBase extends MixinConstructor<Stuff>>(
       // which is right for DRINKING and wrong for a thrown flask, whose
       // contact payload acts at the point of impact. A caller that
       // delivered this across a gap passes the victim as the origin;
-      // absent that, behaviour is byte-identical to before.
+      // absent that, behavior is byte-identical to before.
       const out = await (self as Stuff & Arcane).dischargeAt(drinker, {
         potencyScale: scale,
         origin: opts?.origin,

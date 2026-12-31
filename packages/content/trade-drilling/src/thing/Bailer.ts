@@ -130,7 +130,7 @@ export default class Bailer extends Tool {
    * property act and the only title-gated thing in the trade, so the title
    * question is asked HERE, of the room, by `AccessApi.can`: an unstaked
    * site resolves to the town's committee and is denied, which is the
-   * refusal `stake` exists to lift. ⭐ Labour is not gated — a hired hand
+   * refusal `stake` exists to lift. ⭐ Labor is not gated — a hired hand
    * swings on the employer's claim all day; committing capital is.
    *
    * The bank is refused before anything is minted: a hole with no wage

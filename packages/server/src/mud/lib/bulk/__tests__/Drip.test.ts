@@ -53,7 +53,7 @@ function liquid(path: string): Material {
   }, path) as unknown as Material;
 }
 
-function vessel<T extends Stuff>(v: T, mat: Material | null, litres: number, capL = 10): T {
+function vessel<T extends Stuff>(v: T, mat: Material | null, liters: number, capL = 10): T {
   const b = v as unknown as {
     interiorBulk: boolean;
     setInteriorCapacity(q: Quantity<'L'>): void;
@@ -63,7 +63,7 @@ function vessel<T extends Stuff>(v: T, mat: Material | null, litres: number, cap
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(capL, 'L'));
   b.setBulkMaterial('interior', mat);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   return v;
 }
 
@@ -110,7 +110,7 @@ describe('⭐⭐ the one drip — in, then on, then the floor', () => {
     ContainmentApi.move(pot, room);
     const jug = vessel(makeStuff(() => new Jug()), liquid(WATER), 2);
     ContainmentApi.move(jug, pot, Placements.ON);
-    const out = BulkableApi.drip({ from: jug.getBulk('interior'), litres: 1.5 });
+    const out = BulkableApi.drip({ from: jug.getBulk('interior'), liters: 1.5 });
     expect(out.caught).toBeCloseTo(1.5, 9);
     expect(amount(pot)).toBeCloseTo(0.5, 9);
     expect(amount(floor, 'surface')).toBeCloseTo(1, 9);
@@ -123,7 +123,7 @@ describe('⭐⭐ the one drip — in, then on, then the floor', () => {
     ContainmentApi.move(pot, room);
     const jug = vessel(makeStuff(() => new Jug()), liquid(WATER), 2);
     ContainmentApi.move(jug, pot, Placements.ON);
-    BulkableApi.drip({ from: jug.getBulk('interior'), litres: 1 });
+    BulkableApi.drip({ from: jug.getBulk('interior'), liters: 1 });
     expect(amount(pot)).toBe(1);
     expect(floor.getBulkMaterial('surface')?.getTemplatePath()).toBe(WATER);
     expect(amount(floor, 'surface')).toBeCloseTo(1, 9);
@@ -135,7 +135,7 @@ describe('⭐⭐ the one drip — in, then on, then the floor', () => {
     floor.setBulkAmount('surface', Quantity.of(0.3, 'L'));
     const jug = vessel(makeStuff(() => new Jug()), liquid(WATER), 2);
     ContainmentApi.move(jug, room);
-    const out = BulkableApi.drip({ from: jug.getBulk('interior'), litres: 1 });
+    const out = BulkableApi.drip({ from: jug.getBulk('interior'), liters: 1 });
     expect(out.soaked).toBeCloseTo(1, 9);
     expect(out.drained).toBeCloseTo(1, 9);
     expect(amount(jug)).toBeCloseTo(1, 9);
@@ -154,7 +154,7 @@ describe('⭐⭐ the one drip — in, then on, then the floor', () => {
     ContainmentApi.move(jug, pack);
     const capKg = pack.waterCapacityKg();
     expect(capKg).toBeGreaterThan(0);
-    const out = BulkableApi.drip({ from: jug.getBulk('interior'), litres: 1 });
+    const out = BulkableApi.drip({ from: jug.getBulk('interior'), liters: 1 });
     expect(out.wetted).toBe(pack);
     expect(pack.getWetness()).toBeCloseTo(1, 6);
     // What the pack could not hold is on the floor of the place it is in.
@@ -166,7 +166,7 @@ describe('⭐⭐ the one drip — in, then on, then the floor', () => {
     const { room, floor } = roomWithFloor();
     const heap = makeStuff(() => new Pack());
     ContainmentApi.move(heap, room);
-    BulkableApi.drip({ off: heap, material: liquid(WATER), litres: 0.4, payload: { hardnessDgh: 3 } });
+    BulkableApi.drip({ off: heap, material: liquid(WATER), liters: 0.4, payload: { hardnessDgh: 3 } });
     expect(amount(floor, 'surface')).toBeCloseTo(0.4, 9);
     expect(floor.getBulkPayload('surface')?.hardnessDgh).toBe(3);
   });
@@ -175,13 +175,13 @@ describe('⭐⭐ the one drip — in, then on, then the floor', () => {
     const room = makeStuff(() => new Room()); // no floor: a band of water, the void
     const jug = vessel(makeStuff(() => new Jug()), liquid(WATER), 2);
     ContainmentApi.move(jug, room);
-    const out = BulkableApi.drip({ from: jug.getBulk('interior'), litres: 1 });
+    const out = BulkableApi.drip({ from: jug.getBulk('interior'), liters: 1 });
     expect(out.lost).toBeCloseTo(1, 9);
     expect(out.drained).toBeCloseTo(1, 9);
     expect(out.caught).toBe(0);
     expect(amount(jug)).toBeCloseTo(1, 9);
     // Standing nowhere: the same.
     const loose = vessel(makeStuff(() => new Jug()), liquid(WATER), 2);
-    expect(BulkableApi.drip({ from: loose.getBulk('interior'), litres: 2 }).lost).toBeCloseTo(2, 9);
+    expect(BulkableApi.drip({ from: loose.getBulk('interior'), liters: 2 }).lost).toBeCloseTo(2, 9);
   });
 });

@@ -65,7 +65,7 @@ describe('breeding is a photoperiod SEASON, not a date (D26)', () => {
 
   it('⭐⭐ a ewe takes in SHORT days and refuses in long ones', () => {
     // Nine hours of daylight is autumn; fifteen is midsummer. Lambing in
-    // spring is a consequence of the calendar, not a flavour decision.
+    // spring is a consequence of the calendar, not a flavor decision.
     const shortDay = makeSpecies({ daylightFrom: 0, daylightTo: 0.42, gestationDays: 150, litter: 2 });
     expect(inSeasonAt(shortDay, 9 / 24)).toBe(true);
     expect(inSeasonAt(shortDay, 15 / 24)).toBe(false);

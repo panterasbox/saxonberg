@@ -84,7 +84,7 @@ test.describe('controller liquidity, in a browser', () => {
     }
   });
 
-  test('⭐ 8 · `help` lists the new forms of notify, draught and dry', async ({ browser }) => {
+  test('⭐ 8 · `help` lists the new forms of notify, damper and dry', async ({ browser }) => {
     test.setTimeout(240_000);
     const w = await openWorldAs(browser, 'cliq-help', { startLocation: SQUARE });
     const { page } = w;
@@ -93,8 +93,8 @@ test.describe('controller liquidity, in a browser', () => {
       expect(notify).toMatch(/notify move/);
       expect(notify).toMatch(/notify show/);
       // ⚠ Wait on the page itself, not the echoed line.
-      const draught = await sayAwaiting(page, 'help draught', /banked/);
-      expect(draught).toMatch(/wide/);
+      const damper = await sayAwaiting(page, 'help damper', /banked/);
+      expect(damper).toMatch(/wide/);
       const dry = await sayAwaiting(page, 'help dry', /dry <target> with <cloth>/);
       expect(dry, 'the usage line keeps its <…> through the renderer').not.toMatch(/&lt;|&gt;/);
       expect(dry).not.toMatch(GARBLED);
@@ -109,7 +109,7 @@ test.describe('controller liquidity, in a browser', () => {
     const w = await openWorldAs(browser, 'cliq-values', { startLocation: SMITHY });
     const { page } = w;
     try {
-      const bad = await sayAwaiting(page, 'draught forge medium', /is not one of/);
+      const bad = await sayAwaiting(page, 'damper forge medium', /is not one of/);
       expect(bad).toMatch(/wide/);
       expect(bad).toMatch(/banked/);
       await page.screenshot({ path: `${SHOTS}/07-values.png`, fullPage: true });

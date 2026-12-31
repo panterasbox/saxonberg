@@ -3,8 +3,8 @@
  *
  * A live drive of the textile chain found that it did not. Retting is a
  * real slow bacterial ferment — flax straw in standing water for a
- * fortnight, pectin hydrolysed off the bast bundles, and four days past
- * ready the rot is into the cellulose and the batch is grey ruin — so
+ * fortnight, pectin hydrolyzed off the bast bundles, and four days past
+ * ready the rot is into the cellulose and the batch is gray ruin — so
  * it models on `MaturingMixin` exactly as a wine does, and the
  * textile pack ships it as a `MaturationProfile` over a `Vat`.
  *
@@ -47,7 +47,7 @@ const setNow = (s: number) => {
 
 // Globally-unique fixture paths (the Thermal harness rule).
 const STRAW = '/stuff/idea/sugarfree-test/idea/material/test-straw';
-const FIBRE = '/stuff/idea/sugarfree-test/idea/material/test-fibre';
+const FIBER = '/stuff/idea/sugarfree-test/idea/material/test-fiber';
 const RUINED = '/stuff/idea/sugarfree-test/idea/material/test-ruined';
 const PROFILE = '/stuff/idea/sugarfree-test/idea/maturation/test-ret';
 
@@ -60,19 +60,19 @@ function standFixtures(): void {
     m.setName('test straw');
     // ⭐ The whole point: tags match the profile, and there is NO sugar
     // — no `nutrients`, no `nutrientAmounts`. A stem, not a must.
-    m.setTags(['organic', 'fibre-stock', 'test-ret']);
+    m.setTags(['organic', 'fiber-stock', 'test-ret']);
     return m;
   }, STRAW);
   makeStuffAtPath(() => {
     const m = new Material();
-    m.setName('test fibre');
-    m.setTags(['fibre']);
+    m.setName('test fiber');
+    m.setTags(['fiber']);
     return m;
-  }, FIBRE);
+  }, FIBER);
   makeStuffAtPath(() => {
     const m = new Material();
-    m.setName('test ruined fibre');
-    m.setTags(['fibre', 'ruined']);
+    m.setName('test ruined fiber');
+    m.setTags(['fiber', 'ruined']);
     return m;
   }, RUINED);
   rememberProfile(() => {
@@ -83,7 +83,7 @@ function standFixtures(): void {
     p.setHappyK(295);
     p.setDamageAboveK(305);
     p.setRatePerDay(0.1); // ten days to ready — round numbers
-    p.setProductMaterial(FIBRE);
+    p.setProductMaterial(FIBER);
     p.setTurnedMaterial(RUINED);
     p.setTurnDays(4);
     return p;
@@ -105,10 +105,10 @@ function makePit(tempK = 295): Vat {
   return v;
 }
 
-function fillWithStraw(v: Vat, litres = 20): void {
+function fillWithStraw(v: Vat, liters = 20): void {
   const straw = StuffApi.findByTemplatePath<Material>(STRAW)!;
   v.setBulkMaterial('interior', straw);
-  v.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  v.setBulkAmount('interior', Quantity.of(liters, 'L'));
   // ⚠ Prime the reconcile: the FIRST read after a fill anchors the
   // batch clock and returns zero, so a test that reads only once, late,
   // measures nothing. (Live this is invisible — anything that looks at
@@ -147,7 +147,7 @@ describe('a sugar-free ferment', () => {
 
     setNow(11 * DAY);
     expect(pit.getMaturationPhase()).toBe('finished');
-    expect(pit.getBulkMaterialPath('interior')).toBe(FIBRE);
+    expect(pit.getBulkMaterialPath('interior')).toBe(FIBER);
   });
 
   it('⚠⚠ over-runs into ruin if it is left in — the one failure you cause', () => {
@@ -172,8 +172,8 @@ describe('a sugar-free ferment', () => {
 
   it('an UNMATCHED material still idles — the phase keeps its meaning', () => {
     const pit = makePit();
-    const fibre = StuffApi.findByTemplatePath<Material>(FIBRE)!;
-    pit.setBulkMaterial('interior', fibre);
+    const fiber = StuffApi.findByTemplatePath<Material>(FIBER)!;
+    pit.setBulkMaterial('interior', fiber);
     pit.setBulkAmount('interior', Quantity.of(20, 'L'));
     expect(pit.getMaturationPhase()).toBe('idle');
     expect(pit.getMaturationProfilePath()).toBe('');

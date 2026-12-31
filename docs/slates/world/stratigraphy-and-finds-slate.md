@@ -11,7 +11,7 @@
 > world obeys, not history* — so finds are never a loot table.
 > **Left:** ⭐ lore as evidence through finds and the museum · stratigraphy as a
 > reading (index fossils for the surveyor; context as information) · fossils as
-> nature's moulds and casts, seeded and exposed by digging and erosion · their uses
+> nature's molds and casts, seeded and exposed by digging and erosion · their uses
 > (survey, coprolite fertilizer, collectors, gems) · wood's afterlives by burial
 > condition (bog oak, jet, petrified wood, driftwood) · found property and treasure
 > trove
@@ -55,13 +55,13 @@ archaeology both.
   you; dug out carelessly, the information is gone — why looting destroys knowledge
   (lens 4).
 
-## 2. ⭐⭐ Fossils are nature's moulds and casts **[DECIDED]**
+## 2. ⭐⭐ Fossils are nature's molds and casts **[DECIDED]**
 
 Paleontology speaks of **mold and cast** fossils;
-[mould.md](../../subsystems/mould.md)'s rule — *the container decides the shape of
+[mold.md](../../subsystems/mold.md)'s rule — *the container decides the shape of
 what sets in it* — is the mechanism. An organism leaves a hollow in sediment and
 minerals fill it; **permineralization keeps the form and replaces the substance**
-(the [moulding slate](../trades/moulding-slate.md)'s impression).
+(the [molding slate](../trades/molding-slate.md)'s impression).
 
 **Found** as a **seeded layer** of the ground (the deposit field, *seeded, never
 drawn*), exposed:
@@ -131,7 +131,7 @@ foraging.
 
 ## 6. Lens pass
 
-1. **Pedagogy** — ⭐ stratigraphy; fossils as moulds; deep time; preservation by
+1. **Pedagogy** — ⭐ stratigraphy; fossils as molds; deep time; preservation by
    burial; context as information.
 2. **Expression** — ⭐ lore as evidence an author places; the museum label as a
    player's interpretation.

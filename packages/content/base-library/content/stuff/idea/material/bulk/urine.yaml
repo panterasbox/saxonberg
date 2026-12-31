@@ -20,7 +20,7 @@ data:
   latentHeatOfFusion: 334000
   boilingPoint: 374
   latentHeatOfVaporization: 2260000
-  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /stuff/idea/material/gas/water-vapor
   # Beer–Lambert α (1/m): faintly yellow, it dims light a little more than water.
   lightAbsorption: 2
   ph: 6

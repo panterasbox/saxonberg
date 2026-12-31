@@ -8,6 +8,6 @@ data:
   density: 300
   smells: [{ aroma: /base-library/aromas/living/cut-leaves/basil, strength: 600 }]
   tastes: [{ type: sweet, amount: 3 }, { type: bitter, amount: 0.012 }]
-  nutrientAmounts: { water: 921000, fibre: 16000, carb: 10500, sugar: 3000, protein: 31500, fat: 6400, vitamin-c: 180 }
+  nutrientAmounts: { water: 921000, fiber: 16000, carb: 10500, sugar: 3000, protein: 31500, fat: 6400, vitamin-c: 180 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum/basilicum, tissueType: leaf }
   tags: [food, produce, herb, basil]

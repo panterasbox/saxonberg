@@ -16,7 +16,7 @@ data:
   longDescription: >-
     A stone channel cut in off the river, with a plank sluice at the head
     of it that somebody has wedged half-open with a stone. The water
-    coming in is river-coloured; the water going out at the far end is
+    coming in is river-colored; the water going out at the far end is
     not.
   # ⚠ `lint:mass` is a RATCHET and it may only fall: a row whose class is
   # Tangible must say what it weighs or what it is made of, because

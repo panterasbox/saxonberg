@@ -3,7 +3,7 @@ version: 0.3.0          # reserved; nothing reads/enforces it (non-goal: version
 root: /corpo/hollis
 description: >-
   The hollis corpo — its mark, its brands, and its org chart. CAPITAL and
-  the MARK, nothing else: Hollis's bottling floor (a warehouse that distils
+  the MARK, nothing else: Hollis's bottling floor (a warehouse that distills
   nothing — Old Hollis is Veshko's whiskey, Hollis Cane is Veshko's rum)
   is a PRODUCT of the distilling trade and lives in `trade-distilling` as
   an outfit whose `parentOrganization` points here. Hollis LABELS — in the

@@ -75,14 +75,14 @@ import type { WashCleanser } from '../../lib/cleanliness/Soilable';
 import type { WashMethod } from '../../lib/cleanliness/WashPolicy';
 
 /**
- * ⭐ **The labour index dials** (D13). `LABOUR_INDEX` is how strongly a
+ * ⭐ **The labor index dials** (D13). `LABOR_INDEX` is how strongly a
  * treatment's price bends with the customer's wage × the harm's shortfall;
  * `REFERENCE_WAGE` is the wage that reads as "1×" (a typical clinic wage,
  * whole zorkmids a game-hour).
  * So a wage-`REFERENCE_WAGE` body with a fully-lost capacity pays `2× base`,
  * and an unhurt or unemployed body pays base.
  */
-const LABOUR_INDEX = 1;
+const LABOR_INDEX = 1;
 const REFERENCE_WAGE = 1.5;
 
 /**
@@ -226,7 +226,7 @@ function quoteLineFor(f: Fault): QuoteRequestLine {
 export default class Tariff extends TariffBase {
   static fieldMeta: FieldMeta = {
     services: { persistent: true, authorable: true },
-    labourIndexed: { persistent: true, authorable: true },
+    laborIndexed: { persistent: true, authorable: true },
     serviceDisciplines: { persistent: true, authorable: true },
     commissions: { persistent: true, authorable: true },
     shoeings: { persistent: true, authorable: true },
@@ -266,34 +266,34 @@ export default class Tariff extends TariffBase {
    */
   public serviceDisciplines: Record<string, string> = {};
 
-  /** The discipline a service's hand must fulfil, or undefined for any. */
+  /** The discipline a service's hand must fulfill, or undefined for any. */
   public disciplineFor(key: string): string | undefined {
     return this.serviceDisciplines[key] || undefined;
   }
 
   /**
-   * ⭐⭐ **Price a treatment by the labour it restores** (D13). When true,
+   * ⭐⭐ **Price a treatment by the labor it restores** (D13). When true,
    * `priceFor` bends a `treatment` service's price by the CUSTOMER's wage ×
    * the harm's shortfall — the clinic near the mine emerges from who walks
    * in, not from an authored surcharge. Default false (a flat tariff).
    */
-  public labourIndexed = false;
+  public laborIndexed = false;
 
-  public isLabourIndexed(): boolean {
-    return this.labourIndexed;
+  public isLaborIndexed(): boolean {
+    return this.laborIndexed;
   }
-  public setLabourIndexed(value: boolean): void {
-    this.labourIndexed = value;
+  public setLaborIndexed(value: boolean): void {
+    this.laborIndexed = value;
   }
 
   /**
-   * ⭐ The multiplier a labour-indexed treatment applies to `base`, for a
-   * given body: `1 + LABOUR_INDEX × (wage / REFERENCE_WAGE) × shortfall`.
+   * ⭐ The multiplier a labor-indexed treatment applies to `base`, for a
+   * given body: `1 + LABOR_INDEX × (wage / REFERENCE_WAGE) × shortfall`.
    * `wage` is the body's highest current position wage (0 if unemployed →
    * multiplier 1); `shortfall` is `1 − minCapacityScalar` (0 if unhurt →
    * multiplier 1). Unit-tested; `priceFor` composes it.
    */
-  public labourIndexFor(body: Stuff): number {
+  public laborIndexFor(body: Stuff): number {
     let wage = 0;
     if (MixinApi.isEmployed(body)) {
       for (const e of body.getEmployments()) {
@@ -307,24 +307,24 @@ export default class Tariff extends TariffBase {
     const shortfall = MixinApi.isVitals(body)
       ? Math.max(0, 1 - body.minCapacityScalar())
       : 0;
-    return 1 + LABOUR_INDEX * (wage / REFERENCE_WAGE) * shortfall;
+    return 1 + LABOR_INDEX * (wage / REFERENCE_WAGE) * shortfall;
   }
 
   /**
    * ⭐⭐ A treatment's price is the customer's price when the tariff is
-   * labour-indexed (D13). The customer is the acting principal (the one
+   * labor-indexed (D13). The customer is the acting principal (the one
    * who `order`s), so both the wage and the shortfall are read off them —
    * `menu` therefore quotes YOUR price. Everything else is the flat base.
    */
   public override priceFor(key: string): number | null {
     const base = super.priceFor(key);
     if (base === null) return null;
-    if (!this.labourIndexed || this.serviceFor(key) !== 'treatment') {
+    if (!this.laborIndexed || this.serviceFor(key) !== 'treatment') {
       return base;
     }
     const customer = ExecutionContextApi.getActingAuthor() as Stuff | null;
     if (!customer) return base;
-    return Math.round(base * this.labourIndexFor(customer));
+    return Math.round(base * this.laborIndexFor(customer));
   }
 
   /** The commerce surface, exactly the `Menu`'s: read it, order off it. */

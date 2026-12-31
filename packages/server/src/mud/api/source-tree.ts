@@ -5,7 +5,7 @@
  * Wraps `node:fs/promises` with a single sandbox root: every operation
  * resolves paths against the configured project's `packages/`
  * directory and refuses any path that escapes it. Directory traversal
- * (`..`) is silently honoured by Node's `path.resolve`; the sandbox
+ * (`..`) is silently honored by Node's `path.resolve`; the sandbox
  * check after resolution is what catches escape attempts.
  *
  * Exposed surface:
@@ -121,7 +121,7 @@ function logic(): SourceTreeLogic {
 
 export class SourceTreeApi {
   /**
-   * Return the absolute path to the sandbox root. Memoised.
+   * Return the absolute path to the sandbox root. Memoized.
    *
    * Discovery: walk up until we find a directory named `packages`;
    * its parent is the sandbox root. The walk stops at the filesystem
@@ -135,7 +135,7 @@ export class SourceTreeApi {
   /**
    * Read a **shipped resource** — an authored data file that lives in the
    * source tree next to (or near) the module asking for it. Synchronous:
-   * these loads happen in static initialisers, `onCreate`, and lazy
+   * these loads happen in static initializers, `onCreate`, and lazy
    * first-use paths that cannot await.
    *
    * `moduleUrl` is the caller's own `import.meta.url`. That is a language
@@ -245,8 +245,8 @@ export class SourceTreeApi {
    * Pipeline:
    *   1. `~` (alone or as a leading segment) expands to `home`.
    *   2. Relative paths resolve against `cwd`.
-   *   3. The result is normalised (collapsing `..` / `.` segments).
-   *   4. The normalised result must lie inside `getSandboxRoot()`;
+   *   3. The result is normalized (collapsing `..` / `.` segments).
+   *   4. The normalized result must lie inside `getSandboxRoot()`;
    *      otherwise throws `SourceTreeSandboxError`.
    *
    * `cwd` and `home` are themselves treated as already-sandboxed
@@ -267,7 +267,7 @@ export class SourceTreeApi {
    * filesystem sandbox check — used for the template tree where
    * paths are virtual identifiers, not OS file paths.
    *
-   * Returns a normalised absolute path beginning with `/`. The
+   * Returns a normalized absolute path beginning with `/`. The
    * absence of a sandbox means a `..` segment can resolve to a
    * shorter path, even all the way up to `/`. Callers that need a
    * specific bound enforce it themselves.
@@ -283,7 +283,7 @@ export class SourceTreeApi {
   /**
    * Convert an absolute sandbox-rooted path back to its display
    * form (`/<sub-path>`). Inverse of the leading-`/` semantics in
-   * `resolvePath` — used by controllers when echoing a normalised
+   * `resolvePath` — used by controllers when echoing a normalized
    * path back to the player.
    */
   public static toDisplayPath(absolute: string): string {

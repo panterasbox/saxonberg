@@ -7,7 +7,7 @@
  * *today*, so that when W8 (the effect channel) and W11 (the twenty-three
  * rows) turn the absent edges on, the flip is a one-line edit to a test
  * that already names the edge — rather than a new test written after the
- * fact by somebody arguing the old behaviour was never intended.
+ * fact by somebody arguing the old behavior was never intended.
  *
  * ⚠ Three of these assertions are **negative on purpose**. Each is marked
  * `ABSENT`, names the wave that flips it, and asserts the *current* truth.
@@ -19,7 +19,7 @@
  * (`Trauma.behaviors.test.ts`), the limp drain
  * (`ConditionLogic.limp-coverage.test.ts`), the in-host infection law
  * (`Vitals.infection.test.ts`), `LoadBearing` band → capacity
- * (`lib/encumbrance/__tests__/LoadBearing.gauge.test.ts`), armour wear per
+ * (`lib/encumbrance/__tests__/LoadBearing.gauge.test.ts`), armor wear per
  * blow (`CombatLogic.gearwear.test.ts`).
  */
 
@@ -100,7 +100,7 @@ describe('vitals couplings — characterization', () => {
       c.setObservableSigns(['declared']);
       // What the author said: raise the heart rate, drop the blood
       // volume, hour after hour. `signature` is persistent, authorable
-      // and spoiler-levelled — every affordance of a live field.
+      // and spoiler-leveled — every affordance of a live field.
       c.setSignature([
         { kind: 'vital', sign: 'heartRate', perHour: 40 },
         { kind: 'vital', sign: 'bloodVolume', perHour: -1 },

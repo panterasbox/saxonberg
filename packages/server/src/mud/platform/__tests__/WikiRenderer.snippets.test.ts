@@ -316,7 +316,7 @@ describe('expansion runs BEFORE the gate', () => {
     expect(out).not.toContain('smuggled');
   });
 
-  it('a snippet may RAISE a level, and that is honoured', async () => {
+  it('a snippet may RAISE a level, and that is honored', async () => {
     vi.spyOn(AccessApi, 'isWizard').mockResolvedValue(false);
     vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(false);
     vi.spyOn(AccessApi, 'can').mockResolvedValue(false);

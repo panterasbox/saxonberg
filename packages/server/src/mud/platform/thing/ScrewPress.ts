@@ -2,14 +2,14 @@
  * ScrewPress — ⭐ a press worked by a screw (ceramics S16, D25): a heavy
  * frame with a platen on a threaded spindle, and a bed things are set `on`.
  * Each turn of the bar drives the platen down harder — `newtonsPerTurn` more
- * — onto whatever mould stands on the bed, up to `maxTurns`, when the screw
+ * — onto whatever mold stands on the bed, up to `maxTurns`, when the screw
  * will go no further. `turn back press` slackens it off.
  *
- * ⭐ It loads a mould exactly as a weight put ON the mould does: the mould
+ * ⭐ It loads a mold exactly as a weight put ON the mold does: the mold
  * asks its placement host what it bears on it (`Placing.bearingLoadN`,
- * read by `MouldMixin.loadN`), so a
+ * read by `MoldMixin.loadN`), so a
  * cheese hoop on the bed drains faster and drier than a stone could press
- * it, and a tile mould charged with tempered clay is pressed — and the tile
+ * it, and a tile mold charged with tempered clay is pressed — and the tile
  * releases — the moment the screw beats the clay's stiffness.
  *
  * ⭐ **And it is a TOOL a recipe can ask for** (thing-rows D18): every
@@ -92,16 +92,16 @@ export default class ScrewPress extends TurnableMixin(
     return item.getPlacement()?.name === Placements.ON ? Math.max(0, this.pressForceN()) : 0;
   }
 
-  /** The moulds standing on the bed. */
-  private moulds(): Stuff[] {
-    return this.getPlaced(Placements.ON).filter((s) => MixinApi.isMould(s as Stuff)) as Stuff[];
+  /** The molds standing on the bed. */
+  private molds(): Stuff[] {
+    return this.getPlaced(Placements.ON).filter((s) => MixinApi.isMold(s as Stuff)) as Stuff[];
   }
 
   public override async turnBy(_actor: Stuff, back: boolean): Promise<TurnOutcome | TurnRefusal> {
-    const moulds = this.moulds();
+    const molds = this.molds();
     // ⭐ Bank the set at the OLD load before the load changes — a drain set
     // integrates its progress by the load it was under.
-    for (const m of moulds) if (MixinApi.isMould(m)) m.reconcileSetting();
+    for (const m of molds) if (MixinApi.isMold(m)) m.reconcileSetting();
     if (back) {
       if (this.turns === 0) return { ok: false, reason: 'already-slack' };
       this.turns = 0;
@@ -120,8 +120,8 @@ export default class ScrewPress extends TurnableMixin(
     let squeezed = 0;
     for (const sheet of posted) if (sheet.pressOut()) squeezed += sheet.getQuantity();
     const released: Stuff[] = [];
-    for (const m of moulds) {
-      if (!MixinApi.isMould(m)) continue;
+    for (const m of molds) {
+      if (!MixinApi.isMold(m)) continue;
       const out = await m.pressRelease();
       if (out !== null) released.push(out);
     }
@@ -129,6 +129,6 @@ export default class ScrewPress extends TurnableMixin(
       this.turns >= this.maxTurns ? 'as-tight' : this.turns > this.maxTurns / 2 ? 'hard-down' : 'snug';
     if (squeezed > 0) return { ok: true, facts: { kind: 'squeezed', tight, sheets: squeezed } };
     if (released.length > 0) return { ok: true, facts: { kind: 'released', tight, released: released[0]! } };
-    return { ok: true, facts: { kind: 'pressed', tight, mould: moulds[0] ?? null } };
+    return { ok: true, facts: { kind: 'pressed', tight, mold: molds[0] ?? null } };
   }
 }

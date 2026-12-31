@@ -239,7 +239,7 @@ describe('failure is inline, never fatal (13, 55)', () => {
 
 describe('⭐ nodes, never a raw string (56)', () => {
   it('refuses a component that returns a string', async () => {
-    // A string would bypass sanitisation entirely — `'<script>'` would
+    // A string would bypass sanitization entirely — `'<script>'` would
     // be parsed as markup rather than escaped as text. That is the
     // whole reason the contract says "returns MML nodes".
     register('bad', fixture((() => '<strong>raw</strong>') as never));
@@ -303,7 +303,7 @@ describe('⭐ components annotate; they never gate (54)', () => {
     expect((seen! as ComponentContext).pageId).toBe('page-1');
   });
 
-  it('a component’s DECLARED FLOOR is honoured (C3)', async () => {
+  it('a component’s DECLARED FLOOR is honored (C3)', async () => {
     // For a component whose very PRESENCE is a reveal.
     register(
       'secret',

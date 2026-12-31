@@ -183,7 +183,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     'institution',
     // ⭐ `projectileTemplate` (the injury build) — the ammunition a
     // launcher takes. `ShootController` matches a carried stack against
-    // it by template path, so a rowless or misspelt one is a bow that
+    // it by template path, so a rowless or misspelled one is a bow that
     // can never be loaded, refusing with "you have nothing to load it
     // with" forever and naming no cause. Read here rather than added to
     // `UNREAD_PATH_FIELDS`, because that list only ever shrinks.
@@ -242,7 +242,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // Material becomes (water → `/stuff/thing/casting/ice-block`). Resolved live at
     // the solidify edge of `reconcileBulkPhase`, and a rowless one is a
     // freeze that empties the pool and mints nothing. Read here rather than
-    // ignored, because the ref IS the behaviour.
+    // ignored, because the ref IS the behavior.
     'castTemplate',
     // ⭐ The maritime citations, every one resolved live and every one a
     // silent failure if rowless: a node's `destination` is the content
@@ -269,7 +269,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // (sherds). Resolved live at the break; a rowless one is a dropped
     // bowl that vanishes.
     'brokenTemplate',
-    // ⭐ (ceramics W7) What a consumed mould leaves when it is broken off
+    // ⭐ (ceramics W7) What a consumed mold leaves when it is broken off
     // its cast (its sand, its wax), and what a blank struck on a die
     // becomes. Resolved live at the cast and the blow.
     'breaksTo', 'strikes',
@@ -378,7 +378,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     push('drainSetting', (data.drainSetting as Record<string, unknown>).becomes);
   }
   // ⭐ (ceramics W7) The cure set's `becomes` (plaster slurry → plaster) and
-  // the chill arrows' `becomes` (cast iron → white / grey) — materials,
+  // the chill arrows' `becomes` (cast iron → white / gray) — materials,
   // resolved live at the set; a rowless one is a cast of nothing.
   if (data.cureSetting && typeof data.cureSetting === 'object') {
     push('cureSetting', (data.cureSetting as Record<string, unknown>).becomes);
@@ -431,7 +431,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   // ref it carried"*. It knows because `populates: → props:/cast:` cost
   // it 322 of 462 refs while still reporting green.
   //
-  // ⚠ Read here because a rowless or misspelt garment used to be
+  // ⚠ Read here because a rowless or misspelled garment used to be
   // silently one layer of insulation a character does not have,
   // discovered only when they froze in a winter the content pass was
   // supposed to have dressed them for. `CostumedMixin.applyCostume` now
@@ -510,7 +510,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   // and `ButcherController` hands them to `dressOut` as the claim its MASS
   // derives from.
   //
-  // ⚠⚠ So a rowless or misspelt entry is not a missing adjective — it is a
+  // ⚠⚠ So a rowless or misspelled entry is not a missing adjective — it is a
   // cut with **no texture and no weight**, minted happily, and nothing
   // anywhere says a word. Read here rather than added to
   // `UNREAD_PATH_FIELDS`, because that list only ever shrinks and this is
@@ -530,7 +530,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   // ⭐ A claims register's `surfaceWorkings:` — the book of surface
   // workings open to claim, each naming a room's own parcel extent (which
   // for an authored room IS its template path). `stake pit` resolves one
-  // live; a misspelt entry is a counter that refuses a claim on ground
+  // live; a misspelled entry is a counter that refuses a claim on ground
   // that is plainly there.
   if (Array.isArray(data.surfaceWorkings)) {
     for (const entry of data.surfaceWorkings as Array<Record<string, unknown>>) {
@@ -584,7 +584,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
    * ⭐ `biologicalSource.speciesPath` — a material that says what it
    * came FROM. The field shipped for years with every single row
    * leaving it `null`, so the census had never seen one; the textile
-   * build's fibre and dyestuff rows are the first to populate it, and
+   * build's fiber and dyestuff rows are the first to populate it, and
    * the gate caught them on the same pass — including the fact that
    * the first draft authored a bare path where the field is a
    * `{ speciesPath, tissueType }` composite.
@@ -718,7 +718,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
    * `cuts` mode a span names no material and the schedule's scalar
    * `productMaterial` (censused above) is the whole answer; in
    * `fractions` mode the scalar is EMPTY by validation and these are
-   * the only citations there are. So a misspelt one is not a missing
+   * the only citations there are. So a misspelled one is not a missing
    * product — it is a cask stamped with a path that resolves to
    * nothing, handed to somebody who asked for kerosene, at the
    * completion of a pour. The scalar's censusing would have gone on
@@ -734,8 +734,8 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   }
   /*
    * ⭐ What a material gives off (cleanliness D22): each burnt product and
-   * the vapour a volatile liquid becomes are gas ROWS the fire and the
-   * pour resolve by path — a misspelt one is a sulfur lump that fumes
+   * the vapor a volatile liquid becomes are gas ROWS the fire and the
+   * pour resolve by path — a misspelled one is a sulfur lump that fumes
    * nothing, silently.
    */
   const products = data.combustionProducts;
@@ -746,7 +746,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
       }
     }
   }
-  push('vapourMaterial', data.vapourMaterial);
+  push('vaporMaterial', data.vaporMaterial);
   // A floor's sweep heaps into this row (cleanliness D15).
   push('sweepsInto', data.sweepsInto);
   // ⭐ What a soaked-through good of a weak-wet material leaves.
@@ -765,8 +765,8 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
    *
    * ⚠ Read here rather than ignored, for the sharpest version of this
    * gate's own reason: the citation is resolved at the completion of a
-   * BAIL, several game-weeks of paid labour after the bore was sited.
-   * A rowless or misspelt `fluid:` is a trap that reads perfectly well,
+   * BAIL, several game-weeks of paid labor after the bore was sited.
+   * A rowless or misspelled `fluid:` is a trap that reads perfectly well,
    * a crew that gets paid for a month, a hole that reaches the depth the
    * survey promised — and then brings up nothing, with no author
    * anywhere able to tell that from the dry hole the trade ships on
@@ -1029,7 +1029,7 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // Addresses resolve by AddressApi's longest-prefix walk, not by
   // template lookup.
   '_address',
-  // A behaviour names a brain MODULE, not a content row.
+  // A behavior names a brain MODULE, not a content row.
   'behaviors',
   // A conduit's / a store's served EXTENT is a coverage prefix resolved
   // longest-prefix, exactly like `_address` — not a citation of a row.
@@ -1051,12 +1051,12 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // inlet cites it and brings nothing into the world.
   'inlets',
   'servesExtent',
-  // ⭐ A structure's STOREYS (rubber build) are extents too — each a
+  // ⭐ A structure's LEVELS (rubber build) are extents too — each a
   // membership prefix resolved longest-prefix, like the structure's own
-  // `extent`. A storey prefix very often names a folder no row backs
-  // (`…/place/ground` holds rooms, and is not one), and a storey whose
+  // `extent`. A level prefix very often names a folder no row backs
+  // (`…/place/ground` holds rooms, and is not one), and a level whose
   // prefix covers nothing has no members, which fails closed.
-  'storeys',
+  'levels',
   // ⭐ A mining claim's block names a parcel EXTENT — ground somebody
   // holds title to — and staking one deliberately mints *a title and no
   // room*. That is the whole difference between `stake` and `title buy`:

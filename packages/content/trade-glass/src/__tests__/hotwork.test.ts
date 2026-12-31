@@ -77,7 +77,7 @@ describe("the hot-work window", () => {
     expect(gather(980).workBand()).toBe("setting"); // just above the floor
   });
 
-  it("⭐ its colour is the one incandescence scale, not its band (R2-B3)", () => {
+  it("⭐ its color is the one incandescence scale, not its band (R2-B3)", () => {
     // A gather that runs at 1450 K glows YELLOW, as a kiln at 1450 K does;
     // one stiffening at 1050 K is cherry red, not orange.
     expect(FireApi.incandescenceOf(gather(1450).getTemperature().rawValue())).toBe("yellow");
@@ -95,7 +95,7 @@ describe("the hot-work window", () => {
     const contents = (room as unknown as { getContents(): Stuff[] }).getContents();
     const cullet = contents.find((c) => c instanceof Casting);
     expect(cullet).toBeDefined();
-    // Full mass back — glass pays its entropy in colour, not mass.
+    // Full mass back — glass pays its entropy in color, not mass.
     if (MixinApi.isTangible(cullet!)) {
       expect(cullet!.getMass().rawValue()).toBeCloseTo(0.4, 6);
     }

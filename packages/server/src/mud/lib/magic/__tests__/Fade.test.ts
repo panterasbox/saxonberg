@@ -39,7 +39,7 @@ const BASE: FadeInputs = {
   maturity: 0,
   competenceRank: 0,
   complexity: 1,
-  neighbours: 0,
+  neighbors: 0,
 };
 
 describe('Fade — the four axes (pure)', () => {
@@ -48,10 +48,10 @@ describe('Fade — the four axes (pure)', () => {
     // on NEW additions rather than on the whole repertoire, so a large
     // mature library is nearly free.
     const fresh = Fade.ratePerGameSec(BASE);
-    const practised = Fade.ratePerGameSec({ ...BASE, maturity: 4 });
+    const practiced = Fade.ratePerGameSec({ ...BASE, maturity: 4 });
     const veteran = Fade.ratePerGameSec({ ...BASE, maturity: 10 });
-    expect(practised).toBeLessThan(fresh);
-    expect(veteran).toBeLessThan(practised);
+    expect(practiced).toBeLessThan(fresh);
+    expect(veteran).toBeLessThan(practiced);
     expect(veteran).toBeGreaterThan(0); // never quite free
   });
 
@@ -77,13 +77,13 @@ describe('Fade — the four axes (pure)', () => {
 
   it('AC30 — INTERFERENCE speeds it: the repertoire limiter', () => {
     const focused = Fade.ratePerGameSec(BASE);
-    const crowded = Fade.ratePerGameSec({ ...BASE, neighbours: 6 });
+    const crowded = Fade.ratePerGameSec({ ...BASE, neighbors: 6 });
     expect(crowded).toBeGreaterThan(focused);
     // There is no slot count and nothing forbids reading every book in
     // the library — but the more you hold the hazier they all get, so
     // you settle at the repertoire you can afford. A broad generalist is
     // permanently mediocre; a specialist's few are razor-sharp.
-    const generalist = Fade.ratePerGameSec({ ...BASE, neighbours: 12 });
+    const generalist = Fade.ratePerGameSec({ ...BASE, neighbors: 12 });
     expect(generalist).toBeGreaterThan(crowded);
   });
 
@@ -97,7 +97,7 @@ describe('Fade — the four axes (pure)', () => {
       'competenceRank',
       'complexity',
       'maturity',
-      'neighbours',
+      'neighbors',
     ]);
   });
 
@@ -205,21 +205,21 @@ describe('MemorizedMixin — the held repertoire', () => {
     expect(held.maturity).toBe(1);
   });
 
-  it('AC30 — interference is counted from NEIGHBOURING grid cells', () => {
+  it('AC30 — interference is counted from NEIGHBORING grid cells', () => {
     const mind = makeStuff(() => new Mind());
     hold(mind, '/stuff/idea/magic/Spell/firebolt', 'create', 'fire');
-    expect(mind.neighbourCount('/stuff/idea/magic/Spell/firebolt')).toBe(0);
+    expect(mind.neighborCount('/stuff/idea/magic/Spell/firebolt')).toBe(0);
 
     // Shares the VERB.
     hold(mind, '/stuff/idea/magic/Spell/glowlight', 'create', 'light');
-    expect(mind.neighbourCount('/stuff/idea/magic/Spell/firebolt')).toBe(1);
+    expect(mind.neighborCount('/stuff/idea/magic/Spell/firebolt')).toBe(1);
     // Shares the NOUN.
     hold(mind, '/stuff/idea/magic/Spell/quench', 'destroy', 'fire');
-    expect(mind.neighbourCount('/stuff/idea/magic/Spell/firebolt')).toBe(2);
+    expect(mind.neighborCount('/stuff/idea/magic/Spell/firebolt')).toBe(2);
     // Shares NEITHER — the most alike things a holder could carry are
     // the ones in adjacent cells, and this is not one of them.
     hold(mind, '/stuff/idea/magic/Spell/dread', 'destroy', 'mind');
-    expect(mind.neighbourCount('/stuff/idea/magic/Spell/firebolt')).toBe(2);
+    expect(mind.neighborCount('/stuff/idea/magic/Spell/firebolt')).toBe(2);
   });
 
   it('AC30 — a crowded repertoire fades measurably faster', () => {

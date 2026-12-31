@@ -20,11 +20,11 @@
 extends: /platform/thing/paper
 class: /system/arcana/thing/Spellbook
 data:
-  shortDescription: slim grey primer
-  keywords: [primer, slim, grey]
+  shortDescription: slim gray primer
+  keywords: [primer, slim, gray]
   longDescription: >
-    A thin volume in grey board, the spine cracked from being opened flat
-    too often. Someone has pencilled corrections in the margins.
+    A thin volume in gray board, the spine cracked from being opened flat
+    too often. Someone has penciled corrections in the margins.
   identifiedName: a primer of glowlight
   descriptorClass: /system/arcana/descriptor-banks/spellbook
   teachesSpellPath: /stuff/idea/magic/Spell/glowlight

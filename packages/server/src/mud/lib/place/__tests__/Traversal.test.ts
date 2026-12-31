@@ -5,7 +5,7 @@
  * looks right: the depth gate firing before the visited mark (which is
  * observable as light and sound in the real walks), budget exhaustion
  * being distinguishable from a genuine no-way, and the cheapest-first
- * tie-break being deterministic. The real walks' behaviour is pinned
+ * tie-break being deterministic. The real walks' behavior is pinned
  * by `scripts/__tests__/golden/perception-characterization.json`; this
  * file pins the machinery those walks borrow.
  */
@@ -15,7 +15,7 @@ import { describe, it, expect } from 'vitest';
 import { Traversal } from '../Traversal';
 import type { Leg } from '../Traversal';
 
-/** A node is its own name; a graph is a name → ordered neighbour list. */
+/** A node is its own name; a graph is a name → ordered neighbor list. */
 type G = Record<string, Array<[string, number?]>>;
 
 const legsOf =
@@ -38,7 +38,7 @@ function reach(
   const t = new Traversal<string, string[], void>({
     order,
     keyOf: (n) => n,
-    neighbours: legsOf(g),
+    neighbors: legsOf(g),
     bound,
     cost: (leg) => leg.minutes ?? 1,
     fold: (n) => {
@@ -62,12 +62,12 @@ describe('the three orders', () => {
     ]);
   });
 
-  it('depth-first recurses in NEIGHBOUR ORDER and folds post-order', () => {
+  it('depth-first recurses in NEIGHBOR ORDER and folds post-order', () => {
     const order: string[] = [];
     const t = new Traversal<string, number, void>({
       order: 'depth-first',
       keyOf: (n) => n,
-      neighbours: legsOf(diamond),
+      neighbors: legsOf(diamond),
       bound: {},
       fold: (n, _d, _c, children) => {
         order.push(n);
@@ -88,7 +88,7 @@ describe('the three orders', () => {
     const t = new Traversal<string, Map<string, number>, number>({
       order: 'cheapest-first',
       keyOf: (n) => n,
-      neighbours: legsOf(g),
+      neighbors: legsOf(g),
       bound: {},
       cost: (leg) => leg.minutes ?? 1,
       descend: (carry, leg) => carry + (leg.minutes ?? 1),
@@ -118,11 +118,11 @@ describe('the three orders', () => {
         new Traversal<string, void, void>({
           order: 'cheapest-first',
           keyOf: (n) => n,
-          neighbours: () => [],
+          neighbors: () => [],
           bound: {},
           fold: () => undefined,
         }),
-    ).toThrow(/no axis to minimise/);
+    ).toThrow(/no axis to minimize/);
   });
 });
 
@@ -134,7 +134,7 @@ describe('⚠⚠ the depth gate fires BEFORE the visited mark', () => {
     const t = new Traversal<string, number, void>({
       order: 'depth-first',
       keyOf: (n) => n,
-      neighbours: legsOf(g),
+      neighbors: legsOf(g),
       bound: { hops: 2 },
       fold: (n, d, _c, children) => {
         folded.push([n, d]);
@@ -186,7 +186,7 @@ describe('enter: short-circuit and halt', () => {
     const t = new Traversal<string, number, void>({
       order: 'depth-first',
       keyOf: (n) => n,
-      neighbours: (n) => {
+      neighbors: (n) => {
         walked.push(n);
         return legsOf(g)(n);
       },
@@ -207,7 +207,7 @@ describe('enter: short-circuit and halt', () => {
     const t = new Traversal<string, number, void>({
       order: 'breadth-first',
       keyOf: (n) => n,
-      neighbours: legsOf(line),
+      neighbors: legsOf(line),
       bound: {},
       enter: (n, d) => (n === 'c' ? ('halt' as const) : undefined),
       fold: (_n, d) => d,
@@ -226,7 +226,7 @@ describe('descend: the carry, and refusing a leg', () => {
     const t = new Traversal<string, Map<string, number>, number>({
       order: 'depth-first',
       keyOf: (n) => n,
-      neighbours: legsOf(g),
+      neighbors: legsOf(g),
       bound: {},
       descend: (carry) => carry * 0.01,
       fold: (n, _d, carry) => {
@@ -246,9 +246,9 @@ describe('descend: the carry, and refusing a leg', () => {
     const t = new Traversal<string, string[], void>({
       order: 'depth-first',
       keyOf: (n) => n,
-      // Refuse a→b (a mode the traveller does not admit); c is still
+      // Refuse a→b (a mode the traveler does not admit); c is still
       // reachable directly, and ALSO would have been through b.
-      neighbours: legsOf(g),
+      neighbors: legsOf(g),
       bound: {},
       descend: (carry, leg) => (leg.node === 'b' ? null : carry),
       fold: (n) => {
@@ -274,7 +274,7 @@ describe('⚠⚠ a `void` result is a valid result, not a sentinel', () => {
     const t = new Traversal<string, void, void>({
       order: 'breadth-first',
       keyOf: (n) => n,
-      neighbours: legsOf(g),
+      neighbors: legsOf(g),
       bound: {},
       fold: (n) => {
         order.push(n);
@@ -289,7 +289,7 @@ describe('⚠⚠ a `void` result is a valid result, not a sentinel', () => {
     const t = new Traversal<string, void, void>({
       order: 'depth-first',
       keyOf: (n) => n,
-      neighbours: legsOf(g),
+      neighbors: legsOf(g),
       bound: {},
       fold: (n) => {
         order.push(n);
@@ -305,7 +305,7 @@ describe('⚠⚠ a `void` result is a valid result, not a sentinel', () => {
     const t = new Traversal<string, void, void>({
       order: 'breadth-first',
       keyOf: (n) => n,
-      neighbours: legsOf(g),
+      neighbors: legsOf(g),
       bound: {},
       visited,
       fold: (n) => {
@@ -326,7 +326,7 @@ describe('a caller-threaded visited set', () => {
       new Traversal<string, string[], void>({
         order: 'breadth-first',
         keyOf: (n) => n,
-        neighbours: legsOf(g),
+        neighbors: legsOf(g),
         bound: {},
         visited,
         fold: (n) => [n],
@@ -346,7 +346,7 @@ describe('multi-start walks', () => {
     const t = new Traversal<string, string[], void>({
       order: 'breadth-first',
       keyOf: (n) => n,
-      neighbours: legsOf(g),
+      neighbors: legsOf(g),
       bound: {},
       fold: (n) => {
         seen.push(n);
@@ -364,7 +364,7 @@ describe('multi-start walks', () => {
     const t = new Traversal<string, void, void>({
       order: 'depth-first',
       keyOf: (n) => n,
-      neighbours: () => [],
+      neighbors: () => [],
       bound: {},
       fold: () => undefined,
     });
@@ -377,7 +377,7 @@ describe('multi-start walks', () => {
     const t = new Traversal<string, void, void>({
       order: 'breadth-first',
       keyOf: (n) => n,
-      neighbours: () => [],
+      neighbors: () => [],
       bound: {},
       fold: () => undefined,
     });

@@ -3,7 +3,7 @@
  *
  * ⭐⭐ **Riving is splitting wood along its grain**, with a froe and a
  * mallet: set the blade on the end grain, strike it in, lever the handle,
- * and the wood opens along its own fibres wherever they go. Every fibre
+ * and the wood opens along its own fibers wherever they go. Every fiber
  * in what comes off runs its whole length, which is why a riven stave
  * holds liquor and a riven haft does not snap. It is the first rung of
  * the wood column after the axe.
@@ -144,7 +144,7 @@ export default class RiveController extends ManualBuildController<RiveModel> {
       case 'not-rivable':
         return Mml.compose`${Mml.thing(target)} is not a thing you rive. A froe goes into the end of a felled bole, or of a billet split off one.`;
       case 'will-not-rive':
-        return Mml.compose`${Mml.thing(target)} will not open along its grain. The froe goes in and only bruises it — the fibres of ${r.facts.woodName} interlock, and nothing follows them. Saw it, or burn it.`;
+        return Mml.compose`${Mml.thing(target)} will not open along its grain. The froe goes in and only bruises it — the fibers of ${r.facts.woodName} interlock, and nothing follows them. Saw it, or burn it.`;
       case 'bole-spent':
         return Mml.compose`There is nothing left in ${Mml.thing(target)} but the butt.`;
       case 'not-rivable-into':

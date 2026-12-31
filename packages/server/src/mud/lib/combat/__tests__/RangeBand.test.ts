@@ -90,7 +90,7 @@ describe("RangeBand.maxForExtent — the arena caps the ladder", () => {
   });
 
   it("reads its thresholds from config, not from literals", () => {
-    const tight = { nearMetres: 10, farMetres: 40 };
+    const tight = { nearMeters: 10, farMeters: 40 };
     expect(RangeBand.maxForExtent(6, tight)).toBe("reach");
     expect(RangeBand.maxForExtent(12, tight)).toBe("near");
     expect(RangeBand.maxForExtent(41, tight)).toBe("far");
@@ -105,7 +105,7 @@ describe("RangeBand.maxForExtent — the arena caps the ladder", () => {
   });
 
   it("the seeded defaults are the documented 6 / 20", () => {
-    expect(DEFAULT_RANGE_BAND_CONFIG).toEqual({ nearMetres: 6, farMetres: 20 });
+    expect(DEFAULT_RANGE_BAND_CONFIG).toEqual({ nearMeters: 6, farMeters: 20 });
   });
 });
 

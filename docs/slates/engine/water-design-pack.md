@@ -6,7 +6,7 @@
 > ladder (including its no-visible-tell ruling) all shipped 2026-09-02 →
 > [watershed.md](../../subsystems/watershed.md), which is the live
 > reference.
-> **Left:** the bathroom's modelled function (`bathe`, gated on water
+> **Left:** the bathroom's modeled function (`bathe`, gated on water
 > availability — waits on room-condition) · "running water" as a
 > residence-ladder rung feature (waits on the residence-ladder pack) ·
 > ⭐⭐ **plumbing the city** — every tap names its main, and a tap served
@@ -40,7 +40,7 @@ reintroduce the errand Part 1 protects:
 
 Two things fall out for nothing:
 
-1. **The bathroom finally has a modelled function** — room-condition's own
+1. **The bathroom finally has a modeled function** — room-condition's own
    open question 2, answered: the tub/basin is *the fixture that makes `bathe`
    available*, which is a real function without a needs-bar.
 2. ⭐ **"Running water" becomes a residence-ladder rung feature**, which is
@@ -144,7 +144,7 @@ are doing. What is left:
 4. **Taps do not feel an overdraw.** The intake lifts 0.73 of the 1.2 m³/s
    asked of it (its pump wants ~98 kW, the industrial band gives 60 —
    deliberate), and that is legible in `analyze water intake` and nowhere
-   else: a tap is on or off, because domestic demand is not modelled (this
+   else: a tap is on or off, because domestic demand is not modeled (this
    pack's own ∞-tap ruling). If an overdraw should ever reach a tap, it is
    `overdrawn` in the async report, never a sync refusal.
 5. **The Hinkley tank answers no `supplyReport`** — `analyze water tank`

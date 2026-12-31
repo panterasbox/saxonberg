@@ -95,7 +95,7 @@ anywhere in `packages/`.
 - `## Open decisions / dials` #1, 3–8 (see Uncertain for #8)
 - `## Dependencies & deferrals` (the remaining bullets) · `## Cross-references`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The thematic payoff (keep it in view)` — the who-counts-made-domestic thesis; not a backlog item
 
 ### Uncertain — kept
@@ -142,7 +142,7 @@ reference incentive (batch finding 2) and the structure/contents split.
 - `## Part 1` → *Habitability falls out of it* (no habitability claim exists)
 - `## Part 2 — Attribution is the mechanism` (hard-blocked on room-condition)
 - `## Part 3 — Why a tenant tends` (mixed table: comfort — `restQuality` ships, disease does not; the reference — SHIPPED; the deposit — unbuilt)
-- `## Part 4 — The deposit` · `## Part 5 — Eviction` (the shelter is staging content, `docs/staging/diegetic-government.md`) · `## Part 6 — The commons, one scale up` · `## Part 7 — Designed to the format` (its *structure vs contents split — already modelled* row is the Part 1 cut) · `## Part 8 — Dangers` · `## Part 9 — Pedagogy`
+- `## Part 4 — The deposit` · `## Part 5 — Eviction` (the shelter is staging content, `docs/staging/diegetic-government.md`) · `## Part 6 — The commons, one scale up` · `## Part 7 — Designed to the format` (its *structure vs contents split — already modeled* row is the Part 1 cut) · `## Part 8 — Dangers` · `## Part 9 — Pedagogy`
 - `## Open questions` Q2–Q5
 
 ### Uncertain — kept
@@ -196,7 +196,7 @@ Discipline row (`platform/idea/Discipline/agriculture.yaml` only mentions
 - `## Open questions` Q1–Q5 (see Uncertain for Q1)
 - `## ⭐ Deferred seams, salvaged` → the remaining six bullets (compute-as-energy loop · rent economics · prose-on-owned-items · co-lease · the owner-index cache · spatial-zone carve-outs — `holding.md § Deferred seams` names rent and remodel; none has code)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Part 6 — Pedagogy: personal finance, property, and citizenship`
 
 ### Uncertain — kept
@@ -265,7 +265,7 @@ only (rungs 4–5's *zoning available* / *stewardship band* gates absent).
 - `## Where to start` → items 5–7
 - `## Open questions` — all seven
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The doctrine line — zoning governs use, never self-expression` — the property slate's ruling applied; no subsystem doc states it (`grep -rn "self-expression"` over `docs/subsystems/` is empty). A candidate for `parcel.md`'s or `smallholding.md`'s *Why* — outside my list, so noted here rather than handed off as a graduation (nothing shipped to graduate)
 
 ### Uncertain — kept
@@ -329,7 +329,7 @@ Terminus terminal + newbie-wilds). No elevator (batch finding 1).
 - `### Prose & the mood-board` (no EC road names anywhere in `packages/content`)
 - `## Worked scenario — first login onto campus` · `## Open questions` Q2–Q8, Q10–Q11 · `## Build order` (see Uncertain) · `## What this slate does NOT cover` · `## Once shaped into formal requirements`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The north-star — why Eternal City` (+ its three subsections) — the un-genred / obvious-fabrication / strangeness-is-a-finish thesis. Q6 asks whether it belongs in `design-philosophy.md` (which does not mention it — `grep -i "un-genre"` is empty); the coordinator's call
 
 ### Uncertain — kept

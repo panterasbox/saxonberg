@@ -4,7 +4,7 @@
 # ⭐ What a hull lets in, by how far her seams have opened —
 # her hull is a `Durable` fabric under her coat, worn at the house's rate
 # (`structure.weather.daysToWorn`) once the coat is gone, read as
-# WATER: litres a second per meter of her length. These are the grain an
+# WATER: liters a second per meter of her length. These are the grain an
 # author may change. See docs/subsystems/ship.md.
 #
 # ⭐⭐ Sized against two requirements: *nothing fails over a

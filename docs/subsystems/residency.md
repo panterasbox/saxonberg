@@ -377,7 +377,7 @@ off residency keep-alive for the entire world. See
 decaying — "a body still lies here". At the terminal `spent` stage it stops
 objecting rather than destructing itself: **withdrawing an objection**, so
 the ordinary sweep decides, and goods on the corpse evacuate through the
-shipped container behaviour instead of dying with it. See
+shipped container behavior instead of dying with it. See
 [mortality.md](./mortality.md).
 
 Note the eviction sweep ships in **observe** mode, so a spent corpse
@@ -392,7 +392,7 @@ zone's declaration covers its descendants and a child can narrow it.
 | Field | Effect |
 |---|---|
 | `stocks` — `{censusKey: count}` | overrides an item's own `regionTarget` |
-| `favours` — material tags | multiplies draw weight for matching items |
+| `favors` — material tags | multiplies draw weight for matching items |
 | `blessingOdds` — BUC weights | **overrides an item's own generation odds, zone-wide** (see [magic-items.md](./magic-items.md) § Generation odds) |
 
 ⭐ All three are declared on **`SpatialZone`**, not on `Zone`
@@ -406,7 +406,7 @@ ancestors, so a zone that declares nothing simply walks on.
 All three were read but never hydrated before being declared — the
 Hydrator only reflects into fields it finds in the merged `fieldMeta`
 chain, so an authored value on an undeclared field is **silently
-dropped**. `stocks` and `favours` were fixed in libations;
+dropped**. `stocks` and `favors` were fixed in libations;
 `blessingOdds` had the same bug for longer and is fixed with them, which
 is what makes the documented zone-wide BUC override able to fire at all.
 Veshko's yard is the first shipped zone to author `stocks`; nothing
@@ -450,7 +450,7 @@ it one:
   its `container:` — and is drawn only there; the shipped `applyContainer`
   places the clone (so a floor bottle row naming its outfit's `Stock`
   lands in it with no new code). Live candidates without a home are
-  drawn anywhere (the v1 behaviour, kept). A zone-less producer counts in
+  drawn anywhere (the v1 behavior, kept). A zone-less producer counts in
   the unplaced region `''`, where the row's own `regionTarget` governs —
   a zone `stocks:` is the optional override.
 - **Draw until decline, per region.** One census, many placements: the
@@ -487,7 +487,7 @@ The pin is its mirror, and it is deliberately small.
 whatever needs to observe X. Nearly everything reconciles on read, so an
 unloaded thing still *ages* — a cat gets hungry, thinner, dead of it,
 all correct the moment anything looks. What an unloaded thing cannot do
-is **emit**: wander, come to a door, get fed by a neighbour, die in
+is **emit**: wander, come to a door, get fed by a neighbor, die in
 front of somebody instead of retroactively. So the set that needs to be
 resident while unobserved is exactly *objects with a brain whose events
 must happen while nobody is looking*. A chair is never in it; a cask is
@@ -556,12 +556,12 @@ load by touching a good, and no room asks for what is recorded as
 standing in it. ⚠ That last one was tried and reversed in the same
 build — `reclaimOwnedGoods` on every `Location.onCreate`,
 439 indexed point queries at boot — and it is the room scan wearing a
-different face. The day a fault is wanted ("a neighbour walks onto the
+different face. The day a fault is wanted ("a neighbor walks onto the
 lane, so load the lane's cats") the design has become a pager, and this
 section is the place that says so.
 
 **What is slated, not built** — `eager-residency-slate`: the roll admits
-every pin today. Who may honour a pin — the owner's activity tier, the
+every pin today. Who may honor a pin — the owner's activity tier, the
 parcel's compute allowance, the degradation order under pressure — is
 governance, and the property slate already holds the vocabulary.
 

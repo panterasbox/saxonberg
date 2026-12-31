@@ -6,7 +6,7 @@
 # that authors no coords is not sitting at the origin — **it is in no
 # grid at all**, and it silently inherits nothing: no address and so no
 # Locality, no `atmosphere.*` override, no celestial profile, no
-# `suppressesMagic`, no `stocks`/`favours`/`blessingOdds`. Every trade
+# `suppressesMagic`, no `stocks`/`favors`/`blessingOdds`. Every trade
 # floor in the repo was in that state, which is why every one of them
 # also read as "fine" — nothing they needed had been asked for yet.
 #

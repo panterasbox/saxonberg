@@ -10,7 +10,7 @@ data:
   shortDescription: blood fridge
   keywords: [fridge, refrigerator, blood-fridge, bloodfridge]
   longDescription: |
-    A white-enamelled cabinet wired into the ward's line, a gauge on its
+    A white-enameled cabinet wired into the ward's line, a gauge on its
     door. The fridge compartment holds the blood bank cold; a smaller
     freezer compartment sits inside it, colder still.
   # ⭐ F4: a cold store authors its own insulation — the enclosure IS the

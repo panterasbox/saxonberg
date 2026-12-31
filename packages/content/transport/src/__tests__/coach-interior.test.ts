@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ **The coach's cabin is five cubic metres of air, and the row is
+ * ⭐⭐ **The coach's cabin is five cubic meters of air, and the row is
  * what says so.**
  *
  * `AtmosphericMixin` moved from `Vessel` to `ExitableVessel` in the
@@ -60,7 +60,7 @@ describe('⭐⭐ the coach states an interior, which is what gives it air', () =
   it('⚠ interiorVolume is not interiorCapacity — a cabin is not a tank', () => {
     // `interiorCapacity` is Bulkable's liquid capacity; the barge
     // authors 12000 of it. Conflating them would give a tanker a
-    // twelve-thousand-cubic-metre cabin.
+    // twelve-thousand-cubic-meter cabin.
     expect(data().interiorCapacity).toBeUndefined();
   });
 });

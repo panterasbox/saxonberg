@@ -5,7 +5,7 @@ description: "Test a body's blood type (needs a syringe)"
 help: |
   `test <someone>` — with a syringe to hand — draws a drop and reads their
   blood type. With no target you test yourself. A type once tested is
-  known and labelled; transfusing a matched unit is safe, an unmatched one
+  known and labeled; transfusing a matched unit is safe, an unmatched one
   is not, which is why you test first.
 validators:
   - /lib/command/validators/requiresAnimate

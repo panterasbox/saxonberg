@@ -13,7 +13,7 @@ data:
   longDescription: |
     A narrow annex off the station frontage, rented by the city and not yet grown into: one long counter of dark wood, a wall of ledger shelves still mostly empty, and a brass plate by the door — REGISTRY OF THE CITY OF TERMINUS — polished brighter than anything else in the room. Behind the counter a second desk bears a smaller, sterner plate: MAGISTRATE. It is the same desk turned around.
 
-    Whatever the city knows about itself is written down here: leases and titles, convictions and pardons, the slow paperwork of a government still convincing the city it exists. The window looks west onto the arrival gate's stream of travellers, every one of them somebody's future paperwork.
+    Whatever the city knows about itself is written down here: leases and titles, convictions and pardons, the slow paperwork of a government still convincing the city it exists. The window looks west onto the arrival gate's stream of travelers, every one of them somebody's future paperwork.
   coords:
     x: 0
     y: 0
@@ -42,6 +42,6 @@ data:
       description: |
         Two brass plates: REGISTRY OF THE CITY OF TERMINUS by the door, bright with polishing, and MAGISTRATE on the turned-around desk behind the counter — the young administration's whole judiciary, sharing an elbow with its whole records office.
     window:
-      keywords: [window, gate, travellers]
+      keywords: [window, gate, travelers]
       description: |
-        A tall window onto the arrival gate. Travellers resolve out of the between all day long; the registrar has learned to tell at a glance which ones will end up in the ledgers.
+        A tall window onto the arrival gate. Travelers resolve out of the between all day long; the registrar has learned to tell at a glance which ones will end up in the ledgers.

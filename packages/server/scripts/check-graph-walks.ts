@@ -22,8 +22,8 @@
  *   2. a VISITED SET — one identifier receiving both `.has(` and
  *      `.add(`/`.set(` inside the body;
  *   3. an ADJACENCY READ — `getExits`, `getObviousExits`,
- *      `obviousExitsFor`, `getObviousNeighbours`, `.edges`,
- *      `adjacency.get`, `succ.get`, `destinationsOf`, `neighboursOf`
+ *      `obviousExitsFor`, `getObviousNeighbors`, `.edges`,
+ *      `adjacency.get`, `succ.get`, `destinationsOf`, `neighborsOf`
  *      — read off the AST, never the source text.
  *
  * All three, in one function body, is the shape — any two of them is
@@ -50,7 +50,7 @@
  * The routing core — `Traversal`, `KnowledgeGraph`, `TravelProfile`,
  * `RoutePlan` — must not be able to REACH the world index. The
  * evidence firewall (`docs/subsystems/location-graph.md`) is a
- * structural property, not a convention honoured by the careful: a
+ * structural property, not a convention honored by the careful: a
  * per-player map plans over CLAIMS, and a module that cannot import
  * the registry cannot accidentally consult it. The map writer
  * (`Cartographer`) already has this property; this check extends it
@@ -96,7 +96,7 @@ const RESIDUE_REASONS: Record<string, string> = {};
 /**
  * ⭐ **`Traversal.ts` needs no allowlist entry, and that is the right
  * answer rather than a lucky one.** The skeleton's own frontier reads
- * `spec.neighbours(node, depth)` — a callback — so it fails evidence 3
+ * `spec.neighbors(node, depth)` — a callback — so it fails evidence 3
  * and the detector never sees it. The skeleton is a *generic* walk;
  * what this gate counts is walks that know about **exits and edges**,
  * and the whole point of the migration is that only the callers know
@@ -110,7 +110,7 @@ const RESIDUE_REASONS: Record<string, string> = {};
  * requirements' survey was right to exclude it: fire spread walks
  * CONTENTS and ignition sources, never the location graph's edges, so
  * it fails evidence 3 and the detector never sees it. `Traversal` is
- * generic over its node type and a containment `neighbours` is one
+ * generic over its node type and a containment `neighbors` is one
  * function away, but that is the combustion build's decision
  * (routing-requirements § Non-goals — containment-graph walks).
  */
@@ -125,9 +125,9 @@ const ADJACENCY_CALLS = new Set<string>([
   "getExits",
   "getObviousExits",
   "obviousExitsFor",
-  "getObviousNeighbours",
+  "getObviousNeighbors",
   "destinationsOf",
-  "neighboursOf",
+  "neighborsOf",
 ]);
 
 /** `<expr>.edges`, `adjacency.get(…)`, `succ.get(…)`. */
@@ -375,7 +375,7 @@ function visitedIn(body: ts.Node): string | null {
 
 /**
  * Evidence 3 — an adjacency read, off the AST. A call to one of the
- * known neighbour readers, an `.edges` property access, or
+ * known neighbor readers, an `.edges` property access, or
  * `adjacency.get` / `succ.get`.
  */
 function adjacencyIn(body: ts.Node): string | null {

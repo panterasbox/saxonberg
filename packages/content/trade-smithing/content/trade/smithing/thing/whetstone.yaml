@@ -6,7 +6,7 @@ data:
   shortDescription: smithy whetstone
   keywords: [whetstone, stone, hone, smithy]
   longDescription: |
-    A palm-sized bar of grey granite, one face dished by years of blades.
+    A palm-sized bar of gray granite, one face dished by years of blades.
   capabilities:
     - { kind: whetstone }
   _materialPath: /stuff/idea/material/rock/granite

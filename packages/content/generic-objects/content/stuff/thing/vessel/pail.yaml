@@ -3,13 +3,13 @@
 #
 # ⭐ In the COMMONS rather than in ranching, because it has a second
 # consumer on day one: sap goes in one too, and so will anything else the
-# game ever asks you to carry ten litres of. A dairy-shaped row would
+# game ever asks you to carry ten liters of. A dairy-shaped row would
 # have had to be re-authored the first time a different trade wanted a
 # bucket.
 #
 # ⚠ No `capabilities:`. A kind is minted by a CONSUMER
 # (`lint:capabilities`), and nothing asks for `pailing` — what a pail IS
-# is an open vessel of about ten litres, which `milk`'s vessel default
+# is an open vessel of about ten liters, which `milk`'s vessel default
 # finds by `mixin.BulkableMixin` like any other.
 #
 # ⭐ It replaces ranching's `milk.yaml` "pail of milk" Provision, which

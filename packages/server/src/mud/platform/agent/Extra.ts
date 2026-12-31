@@ -18,7 +18,7 @@
  * ⚠⚠ **An ANIMAL is not an Extra**, and until the base-class narrowing
  * (2026-09-30) the newbie-wilds wolf (now `test-fixtures`') was one. This docstring had grown
  * the sentence *"An animal answers to nobody forever"* and listed *a
- * rangy grey wolf* among the roles — a line about animals living in a
+ * rangy gray wolf* among the roles — a line about animals living in a
  * class about people, there only because a wolf was standing on it. An
  * `Extra` is a role a PERSON fills; a wolf fills no post. The animal
  * rung is `platform/agent/Beast`.
@@ -56,7 +56,7 @@ export class Extra extends NPC {
    * regard" is simply false.
    *
    * Recognition is untouched: an Extra still learns who you are for the
-   * session and can greet you by name. Knowing you is a role behaviour;
+   * session and can greet you by name. Knowing you is a role behavior;
    * having a view about you is not.
    *
    * The institution-held opinion this leaves room for

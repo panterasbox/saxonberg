@@ -50,7 +50,7 @@ class TestPlant extends GrowingMixin(Good) {
 const TEMPERATE: GrowthProfileData = {
   moistureHappyAt: 0.4,
   moistureWiltAt: 0.05,
-  litresPerGameDay: 0.5,
+  litersPerGameDay: 0.5,
   luxHappyAt: 10_000,
   luxDarkAt: 200,
   rootDemand: { seedling: 1, young: 2, established: 4, mature: 8 },

@@ -176,7 +176,7 @@ A water body has **layers** — the surface, the volume below, the bed —
 and an author decides **per layer** whether it is abstract (prose and the
 record) or concrete (rooms). Every combination is legitimate: an abstract
 river with one concrete grotto beneath it; a concrete canal you pole with
-nothing modelled below; Atlantis — concrete below, an abstract sea above.
+nothing modeled below; Atlantis — concrete below, an abstract sea above.
 
 The rule that makes them interface: **every concrete water room cites its
 reach** (`_reach`, exactly as a room cites `_biomePath` or `_address`),
@@ -340,7 +340,7 @@ soil-leaching → nitrate join land in the RGO unification pass, not here.
 - `water` / `mere` prompt at the two shipped shores because a room detail
   shares the keyword; a Shore's own keyword should be reserved to it, or
   the room's `river` detail folded into the Shore.
-- A one-kilometre reach at the shipped abundances holds ~160 fish at the
+- A one-kilometer reach at the shipped abundances holds ~160 fish at the
   confluence; a 30-fish net empties it in five lifts. The requirements'
   *afternoon* wanted this scale, not the plan's 3 km.
 - Winter: with the water floored at 274 K the confluence still holds
@@ -351,7 +351,7 @@ soil-leaching → nitrate join land in the RGO unification pass, not here.
 
 ## From storage-and-ice (MR !378, 2026-10-18)
 
-- **Ice-fishing gear and behaviour** (tip-ups, shanties, the cold-water
+- **Ice-fishing gear and behavior** (tip-ups, shanties, the cold-water
   bite). Frozen water is fished only through a hole: the attach point is
   the frozen gate in `FishingController.reachFor` (the shore's
   `drawAt(key, room)`). A hole is `cut hole` with the ice saw today;

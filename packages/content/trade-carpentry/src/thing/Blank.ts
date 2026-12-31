@@ -10,7 +10,7 @@
  * your feet is an invitation to shape it; it is the best stock to carve
  * from, because a part keeps the grain it was carved from.
  *
- * ⚠ A Timber, and only a Timber: riven (the fibres run the whole length
+ * ⚠ A Timber, and only a Timber: riven (the fibers run the whole length
  * unbroken, which is why a haft is riven and not sawn), seasoning at its
  * species' rate, stackable. Nothing about it is new substrate.
  *

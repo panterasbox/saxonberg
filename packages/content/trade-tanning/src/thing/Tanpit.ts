@@ -109,8 +109,8 @@ export default class Tanpit extends CraftVessel {
     return this.barkKg;
   }
 
-  /** Litres of liquor standing in the pit. */
-  public liquorLitres(): number {
+  /** Liters of liquor standing in the pit. */
+  public liquorLiters(): number {
     const slot = BulkableApi.slotFor(this, undefined);
     if (!slot || slot.isEmpty()) return 0;
     return slot.getAmount().rawValue();
@@ -131,9 +131,9 @@ export default class Tanpit extends CraftVessel {
    * the grain — which is why a tanner in a hurry gets a hard hide.
    */
   public liquorStrength(): number {
-    const litres = this.liquorLitres();
-    if (litres <= 0) return 0;
-    return this.barkKg / (litres * TANNING.BARK_KG_PER_LITRE);
+    const liters = this.liquorLiters();
+    if (liters <= 0) return 0;
+    return this.barkKg / (liters * TANNING.BARK_KG_PER_LITER);
   }
 
   /**
@@ -143,19 +143,19 @@ export default class Tanpit extends CraftVessel {
    * crowded pit tans all of them badly with no rule of its own.
    */
   public tanLiquorFor(hideKg: number): TanLiquor | null {
-    const litres = this.liquorLitres();
-    if (litres <= 0) return null;
+    const liters = this.liquorLiters();
+    if (liters <= 0) return null;
     const totalHide = Math.max(hideKg, this.hideKgInside());
     if (totalHide <= 0) return null;
     return {
       strength: this.liquorStrength(),
-      litresPerKg: litres / totalHide,
+      litersPerKg: liters / totalHide,
       temperatureK: this.getTemperature().rawValue(),
     };
   }
 
   /**
-   * ⭐ A hide coming out is the judgement, whoever's hand it was and whatever
+   * ⭐ A hide coming out is the judgment, whoever's hand it was and whatever
    * verb moved it: the hide's own rule (`TanningMixin.onLiftedFrom`). A witness
    * hook runs inside the move and cannot be awaited, so a failure is said here.
    */
@@ -179,7 +179,7 @@ export default class Tanpit extends CraftVessel {
   public layInPlan(hide: Stuff & Containable & Tanning, by: Stuff): LayInPlan | LayInRefusal {
     if (hide.getContainer() === (this as unknown as Stuff)) return { ok: false, reason: 'already-in-pit' };
     if (hide.isTanned()) return { ok: false, reason: 'already-tanned' };
-    if (this.liquorLitres() <= 0) return { ok: false, reason: 'pit-dry' };
+    if (this.liquorLiters() <= 0) return { ok: false, reason: 'pit-dry' };
     return {
       ok: true,
       durationMs: 0,
@@ -219,7 +219,7 @@ export default class Tanpit extends CraftVessel {
    * there is no bark in it, so a player who cannot tan is told why.
    */
   public pitReport(): PitReport {
-    if (this.liquorLitres() <= 0) {
+    if (this.liquorLiters() <= 0) {
       return {
         band: 'dry',
         line: 'The pit is empty — bare boards and a smell that has soaked into them.',

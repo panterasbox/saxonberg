@@ -16,7 +16,7 @@
  * neither.
  */
 
-import { GroundWorkController, GROUND_TOPIC, LABOUR_PER_ACT } from './GroundWorkController';
+import { GroundWorkController, GROUND_TOPIC, LABOR_PER_ACT } from './GroundWorkController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
@@ -80,7 +80,7 @@ export default class LimeController extends GroundWorkController {
     const giver = context.commandGiver;
     const { ground, bill } = reading;
     // ⭐ One dose of it, not the stack (C48): the ground takes one lump.
-    const after = await ground.spreadLime(agent, LABOUR_PER_ACT, bill);
+    const after = await ground.spreadLime(agent, LABOR_PER_ACT, bill);
     MessageApi.scene(giver)
       .topic(GROUND_TOPIC)
       .toSelf(

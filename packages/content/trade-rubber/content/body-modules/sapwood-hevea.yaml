@@ -8,7 +8,7 @@ parts:
   - key: latex
     yieldRow: /stuff/idea/material/organic/latex
     perGameDay: 0.3
-    behaviour: accrue
+    behavior: accrue
     windowDays: 2
     yieldShape: volume
     window: {kind: weather, daylightFrom: 0, daylightTo: 1, minK: 291, maxK: 309}

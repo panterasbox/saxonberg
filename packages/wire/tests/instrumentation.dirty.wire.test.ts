@@ -17,7 +17,7 @@
  * asserted `look at the ground` and PASSED while the command did not
  * parse: the old pattern knew the *can't see it* family and not the
  * *can't parse it* one, so the one refusal it could actually receive was
- * the one it could not recognise. This drive is thirty-odd steps of
+ * the one it could not recognize. This drive is thirty-odd steps of
  * exactly that shape — `measure temperature the kettle` is a parse away
  * from dying at the binder — so the pattern has to know *known command
  * shape* and *too many arguments* or this file is decoration.
@@ -73,7 +73,7 @@ const SHED = '/world/terminus/hills/rejection/place/assay-shed';
 /** ⭐ The SECOND bench, in the city's goods yards. Rows only. */
 const YARDS = '/world/terminus/city/goods-yards/yard';
 
-/** See the header. A refusal this drive cannot recognise it cannot fail on. */
+/** See the header. A refusal this drive cannot recognize it cannot fail on. */
 const NOT_FOUND =
   /don't see|can't see|don't understand|nothing (here|like that)|known command shape|too many arguments/i;
 
@@ -108,7 +108,7 @@ async function say(s: Session, text: string): Promise<string> {
 }
 
 /**
- * Practise a Discipline up. `practice` is the SHIPPED competence harness
+ * Practice a Discipline up. `practice` is the SHIPPED competence harness
  * (`author/practice.yaml`) — open to any session in a test world, and the
  * plan's D18 route for a drive that needs a trained reader.
  */

@@ -1,21 +1,21 @@
 verbs: [mordant]
 category: dyeing
 controller: /trade/dyeing/idea/cmd/dyeing/MordantController
-description: "Prepare cloth in a metal bath so a colour will bind"
+description: "Prepare cloth in a metal bath so a color will bind"
 help: |
   `mordant <thing> [in <bath>]` puts cloth through the first of two
   baths. The bath is a vessel of mordant — alum, iron (copperas) or
   tannin — and a piece takes a dose of it; bare, the first such vessel
   in reach is used.
 
-  ⭐ A mordant carries no colour of its own. It is what a colour BINDS
+  ⭐ A mordant carries no color of its own. It is what a color BINDS
   TO — so the skill in this trade is front-loaded: you commit to a
-  colour family before you can see anything at all. **Alum** brightens
-  to the true colour, **iron** saddens it (madder goes maroon, weld goes
-  olive), and **tannin** is what makes a plant fibre take a metal at
+  color family before you can see anything at all. **Alum** brightens
+  to the true color, **iron** saddens it (madder goes maroon, weld goes
+  olive), and **tannin** is what makes a plant fiber take a metal at
   all.
 
-  ⚠⚠ Skip it and the colour does not hold. It washes straight out on
+  ⚠⚠ Skip it and the color does not hold. It washes straight out on
   the first launder, and there is nothing to be done about it
   afterwards.
 

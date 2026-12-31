@@ -10,7 +10,7 @@
  * void** (`platform/place/Void`, the one class that extends this bare).
  * Everything else extends `Location` or `SphericalLocation`: an authored
  * row says its `coords:`; a place a warren mints takes the cell its
- * wiring says it is in (`Location.plotBesideNeighbour`); a holding lays
+ * wiring says it is in (`Location.plotBesideNeighbor`); a holding lays
  * its rooms out on the cells their rows author, a zone of its own.
  *
  * Root for spatial containers in the world.
@@ -212,7 +212,7 @@ const PlaceBase = AddressableMixin(
 export interface ChartPoint {
   at: GeoPosition;
   owner: Stuff;
-  /** The Locality's radius in metres when the owner is one; `null` for a point of its own. */
+  /** The Locality's radius in meters when the owner is one; `null` for a point of its own. */
   radiusM: number | null;
 }
 
@@ -447,7 +447,7 @@ export default class Place extends PlaceBase {
    * - `at.zone`: its zone's IDENTITY — in a copy (a house of a lot, a ship
    *   of a kind) the copy's own minted zone, so two copies of one plan are
    *   two places on a map (zone instancing). `at.x/y/z`: its cell, written
-   *   at perception and never afterwards; `level` is its storey (`z`).
+   *   at perception and never afterwards; `level` is its level (`z`).
    *
    * @hook A moving place answers its river or sea instead. Default: as above.
    */
@@ -557,7 +557,7 @@ export default class Place extends PlaceBase {
 
   /**
    * How high this place stands above the ground its zone stands on,
-   * metres. `0` on a place with no storey of its own; a {@link Location}
+   * meters. `0` on a place with no level of its own; a {@link Location}
    * answers `z × cellSize` (the rule `SpatialZone` documents).
    */
   public heightAboveGroundM(): number {
@@ -565,7 +565,7 @@ export default class Place extends PlaceBase {
   }
 
   /**
-   * ⭐ **This place's total height above the sea**, metres: its zone's
+   * ⭐ **This place's total height above the sea**, meters: its zone's
    * `elevation` (the ground's) plus {@link heightAboveGroundM} — *z tells
    * you the height within a zone, you need the zone for the total* (the
    * owner, 2026-11-17). What an eye looks from, what the air pressure and
@@ -633,7 +633,7 @@ export default class Place extends PlaceBase {
   }
 
   /**
-   * The room's **linear extent in metres** — the one honest number the
+   * The room's **linear extent in meters** — the one honest number the
    * physical systems derive from. Light already divides by an area
    * derived from it and the atmosphere already fills a volume derived
    * from it; combat's engagement bands read it too, so a 3 m cell

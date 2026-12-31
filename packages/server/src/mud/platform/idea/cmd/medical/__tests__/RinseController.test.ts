@@ -73,7 +73,7 @@ function ensureWater(): Material {
 }
 
 /**
- * A litre of water in a plain `Receptacle`. ⚠ Not a `CraftVessel`:
+ * A liter of water in a plain `Receptacle`. ⚠ Not a `CraftVessel`:
  * `findWater` skips crafted holders (you do not wash a glass in a glass),
  * and a first draft of this fixture used one and could not find its own
  * water.

@@ -31,7 +31,7 @@ describe('the metabolic constants the grain chain must not touch', () => {
   });
 
   it('⭐ a portion is unchanged', () => {
-    expect(METABOLIC_DEFAULTS.EAT_PORTION_LITRES).toBe(0.4);
+    expect(METABOLIC_DEFAULTS.EAT_PORTION_LITERS).toBe(0.4);
   });
 
   it("a player's time-to-empty at basal rate is unchanged", () => {

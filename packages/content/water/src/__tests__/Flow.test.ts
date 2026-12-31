@@ -2,8 +2,8 @@
  * Flow, snowpack and navigability (watershed W4) — **the second
  * consumer of the precipitation integral**.
  *
- * A bed multiplies the millimetres by its land area to get litres of
- * soil moisture; a reach multiplies the SAME millimetres by its
+ * A bed multiplies the millimeters by its land area to get liters of
+ * soil moisture; a reach multiplies the SAME millimeters by its
  * catchment area to get cubic meters of river. That is the whole spine
  * of the build, and this file is the half of it that makes a diversion
  * matter.

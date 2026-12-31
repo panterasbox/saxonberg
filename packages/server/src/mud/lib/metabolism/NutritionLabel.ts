@@ -4,7 +4,7 @@
  * The education-by-reference surface: a `Material` carries the real
  * nutrient amounts + toxin doses as DATA; this mixin is the *packaging*
  * that renders them. Composed (opt-in) onto a consumable Stuff that
- * should show its label — a ration, a labelled bottle. It contributes a
+ * should show its label — a ration, a labeled bottle. It contributes a
  * `markupAugmenter` that appends the profile to the host's long
  * description, so the label shows wherever the long description renders
  * (`look`, the inspection card, …) via the same augmenter seam the bulk
@@ -104,7 +104,7 @@ interface LabelFace {
 /**
  * What a host's label describes: a served vessel labels what it *holds*
  * — the bulk slot's **blend payload** when present (the derived meal),
- * else the held Material (the labelled bottle) — falling back to the
+ * else the held Material (the labeled bottle) — falling back to the
  * host's own Tangible material (the bare ration).
  */
 function labelFaceOf(host: Stuff): LabelFace | null {

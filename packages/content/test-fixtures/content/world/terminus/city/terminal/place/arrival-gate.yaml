@@ -1,5 +1,5 @@
-# Terminus Terminal — the arrival gate. The alcove inbound travellers
-# materialise in (the arrival terminal seats here). Generic room. Carries an
+# Terminus Terminal — the arrival gate. The alcove inbound travelers
+# materialize in (the arrival terminal seats here). Generic room. Carries an
 # `_address` under the Terminus locality prefix so `resolveLocalityFor` lands
 # on the "Terminus City" Locality and the board names this destination
 # "Terminus City".
@@ -31,7 +31,7 @@ data:
   # city terminus/city / campus terminus/city/campus — the civics build).
   _address: terminus/city/arrival-gate
   longDescription: |
-    A shallow alcove off the north end of the hall, floored in a slightly newer stone than the rest, where inbound travellers resolve out of the between. A frosted-glass arch frames the concourse to the south; a wide doorway to the north opens straight onto University Avenue, and across the street the pale gates of Eternal University stand shut behind their wall.
+    A shallow alcove off the north end of the hall, floored in a slightly newer stone than the rest, where inbound travelers resolve out of the between. A frosted-glass arch frames the concourse to the south; a wide doorway to the north opens straight onto University Avenue, and across the street the pale gates of Eternal University stand shut behind their wall.
 
     A worn strip of rubber matting runs from the arrival plate to the concourse, the way generations of arrivals have already walked it.
   coords:

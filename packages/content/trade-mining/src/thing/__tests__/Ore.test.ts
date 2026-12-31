@@ -8,7 +8,7 @@
  * that pools cannot be audited lump by lump, so high-grading (pocketing
  * the rich pieces before the lot is weighed) is a theft that works
  * *because* ore pools. Stage A ships the pooling and the honest assay;
- * high-grading as an OFFENCE wants an adjudicator, which is Stage B.
+ * high-grading as an OFFENSE wants an adjudicator, which is Stage B.
  *
  * ⚠ The formula is the DELTA form, and the shipped merge order is why —
  * see `Ore.onMerged`. This suite verifies that order rather than trusting

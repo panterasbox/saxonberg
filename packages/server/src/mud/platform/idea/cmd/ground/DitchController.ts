@@ -13,12 +13,12 @@
  * ground hard to drain compound the way they compound in life.
  *
  * ⭐⭐ **This is the act the extraction build promoted the mixin for.**
- * Draining a turbary oxidises and subsides the peat: you lose the fuel and
+ * Draining a turbary oxidizes and subsides the peat: you lose the fuel and
  * gain the best arable ground there is — a choice with no dominant option,
  * on exactly the same verb that drains a field.
  */
 
-import { GroundWorkController, GROUND_TOPIC, LABOUR_PER_ACT } from './GroundWorkController';
+import { GroundWorkController, GROUND_TOPIC, LABOR_PER_ACT } from './GroundWorkController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import type { GroundReading } from './GroundWorkController';
@@ -70,7 +70,7 @@ export default class DitchController extends GroundWorkController {
   private static async finish(context: CommandContext, reading: GroundReading): Promise<void> {
     const giver = context.commandGiver;
     const { ground, bill } = reading;
-    const after = ground.bankWork('draining', LABOUR_PER_ACT, bill);
+    const after = ground.bankWork('draining', LABOR_PER_ACT, bill);
     await ground.improvementSpoils('draining');
     MessageApi.scene(giver)
       .topic(GROUND_TOPIC)

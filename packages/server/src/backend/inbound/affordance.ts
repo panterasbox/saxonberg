@@ -66,7 +66,7 @@ export const handleAffordanceResolve: InboundHandler = async (ctx, message) => {
     stuffId: payload.stuffId,
     verbs: resolution.verbs,
     composition: resolution.composition,
-    // The centre chip's middle term. Viewer-aware by the same gates
+    // The center chip's middle term. Viewer-aware by the same gates
     // the prose path uses, so the menu and the scrollback cannot call
     // one object two different things.
     kind: (target as Stuff).kindFor(viewer),

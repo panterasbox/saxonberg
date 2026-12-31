@@ -13,7 +13,7 @@
  * The split exists because **vitals are body-state, not agent-state**:
  * a corpse, an anesthetized patient, a simple animal, and a sessile
  * frog are all bodies with full vital/anatomy state and reduced or
- * zero agency. Modelling the body below the agent makes that fall out
+ * zero agency. Modeling the body below the agent makes that fall out
  * of the type hierarchy instead of being special-cased.
  *
  * Concrete on purpose — a bare `Creature` is a valid non-agent body
@@ -142,7 +142,7 @@ import type { AnyActRefusal } from '../craft/ActPlan';
 // its provenance and cannot be sold cleanly, exactly as in life.
 //
 // ⭐ Nothing was ever stamped on the person side, so this is byte-identical
-// for people: the narrowing removes a CLAIM, not a behaviour. That is the
+// for people: the narrowing removes a CLAIM, not a behavior. That is the
 // point — the claim is the author surface.
 //
 // ⚠⚠ **`BrandedMixin` was here and is not any more** (the base-class
@@ -540,7 +540,7 @@ export class Creature extends CreatureBase {
    * ⭐ A soaked body holds a FILM of water on its skin, not its flesh's
    * absorption capacity × 70 kg — the water a towel takes (B56). Skin
    * area by Meeh's law (`0.1 · m^(2/3)` m², ~1.7 m² at 70 kg) × the film
-   * per m² (`wetness.skinFilmKgPerM2`, 0.2): about a third of a litre.
+   * per m² (`wetness.skinFilmKgPerM2`, 0.2): about a third of a liter.
    */
   public override waterCapacityKg(): number {
     const massKg = this.getMass().rawValue();
@@ -660,7 +660,7 @@ export class Creature extends CreatureBase {
     return this.getReserve('wind')!;
   }
 
-  /** The years clock — full to empty over a dialled month of active play
+  /** The years clock — full to empty over a dialed month of active play
    * on a diet with no citrus in it; its floor is scurvy. */
   public getVitaminC(): Reserve {
     return this.getReserve('vitamin-c')!;

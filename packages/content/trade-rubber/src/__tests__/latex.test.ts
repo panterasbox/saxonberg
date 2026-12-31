@@ -17,7 +17,7 @@ import Species from '@saxonberg/server/mud/lib/species/Species';
 import type { TapSpec } from '@saxonberg/server/mud/lib/species/Species';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import Polymer from '@saxonberg/server/mud/platform/idea/material/Polymer';
-import Mould from '@saxonberg/server/mud/platform/thing/Mould';
+import Mold from '@saxonberg/server/mud/platform/thing/Mold';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { BulkableMixin } from '@saxonberg/server/mud/lib/bulk/Bulkable';
 import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
@@ -51,7 +51,7 @@ const DAY = 86_400;
 
 let now = 0;
 
-/** A plain cup: bulk and thermal, and NOT a mould. */
+/** A plain cup: bulk and thermal, and NOT a mold. */
 class Cup extends ThermalMixin(BulkableMixin(Good)) {}
 
 function room(airK: number): Location {
@@ -142,8 +142,8 @@ describe('⭐⭐ the latex runs on the AIR of its house', () => {
 });
 
 describe('⭐⭐ latex sets in a pan, the way curd does', () => {
-  function pan(): Mould {
-    const m = makeStuff(() => new Mould());
+  function pan(): Mold {
+    const m = makeStuff(() => new Mold());
     m.setCastTemplate(SHEET);
     (m as unknown as { interiorBulk: boolean }).interiorBulk = true;
     return m;
@@ -184,7 +184,7 @@ describe('⭐⭐ latex sets in a pan, the way curd does', () => {
     expect(p.holdsCast()).toBe(true);
   });
 
-  it('⚠ a cup of latex left standing stays latex — the set runs only in a mould', async () => {
+  it('⚠ a cup of latex left standing stays latex — the set runs only in a mold', async () => {
     const cup = makeStuff(() => new Cup());
     (cup as unknown as { interiorBulk: boolean }).interiorBulk = true;
     cup.setInteriorCapacity(Quantity.of(1, 'L'));

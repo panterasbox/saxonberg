@@ -277,7 +277,7 @@ resolveSetting<T>(host: Stuff, key: string, factor?: FormFactor): T | undefined;
 
 An entry may declare `perFactor: true`. That is **one key with an
 OPTIONAL override**, not two mandatory keys — a player who wants the
-same behaviour everywhere sets one value, and two independent keys
+same behavior everywhere sets one value, and two independent keys
 guarantee eventual silent drift.
 
 Three rungs, and the order is the whole feature:
@@ -525,7 +525,7 @@ neither.
 ### YAML scope[]
 
 `FieldDefinition.scope` accepts `string | string[]` in the YAML /
-spec record. After `CommandDefinition.normaliseShape` runs, the
+spec record. After `CommandDefinition.normalizeShape` runs, the
 runtime value is always `string[] | undefined` — downstream code
 treats it as an array, no `Array.isArray` checks needed. Each
 entry runs through `ShellApi.expandVariables` (so `$focus` and

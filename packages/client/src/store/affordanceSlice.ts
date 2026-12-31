@@ -43,7 +43,7 @@ export interface AffordanceAnswer {
    */
   composition: CompositionEntry[];
   /**
-   * What the subject IS, to this viewer — the centre chip's middle
+   * What the subject IS, to this viewer — the center chip's middle
    * term. Viewer-aware server-side (`RecognitionApi.kindOf`), so a
    * masked being reads `npc` in the menu and in the scrollback alike.
    */

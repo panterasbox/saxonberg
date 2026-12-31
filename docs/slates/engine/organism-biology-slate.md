@@ -5,7 +5,7 @@
 > source). ⭐ **The substrate shipped** in the organism-biology build (MR !652): body plans composed from
 > module documents into a `Body`; `governs`/`serves`/`sustains`; `produces` on a gland; the integument
 > (armor, insulation, the pelt); tissue rows; cut maps derived from the body; the sever as a thing,
-> sealing and moult regrowth; coat cycles; sex, stage and castration variants and the growth curve;
+> sealing and molt regrowth; coat cycles; sex, stage and castration variants and the growth curve;
 > phenology; per-stage plans; sense organs; fill; `lint:scaling`. See [body.md](../../subsystems/body.md).
 > What remains below is what that build did not take.
 > **Left:** acuity from eye size and the gland's own reserve (venom metering, the dry bite) · tattoos and

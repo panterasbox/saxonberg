@@ -3,7 +3,7 @@
  *
  * A dead body runs on game-time whether or not anyone is watching and
  * whether or not the person who used to live in it ever returns. That
- * independence is what makes forensics a discipline rather than a flavour
+ * independence is what makes forensics a discipline rather than a flavor
  * string: the cause is stamped ground truth, the readable signs rot, and
  * the gap between them is where an examiner can be wrong.
  *
@@ -193,7 +193,7 @@ describe('PostmortemMixin — the corpse clock', () => {
  * indistinguishable to a player: the same keywords (the carcass chain's
  * keyword union gave them the dead thing's name keywords too), nothing in
  * the `distinguishing` form but a worn item, and then a bare ordinal —
- * the exact *two buttons both labelled "a cane rod"* failure the fishing
+ * the exact *two buttons both labeled "a cane rod"* failure the fishing
  * drive caught.
  *
  * ⭐ It had to land on the PRESENTATION path rather than in a key, because

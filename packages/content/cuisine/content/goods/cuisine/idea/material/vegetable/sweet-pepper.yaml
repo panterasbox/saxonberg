@@ -9,7 +9,7 @@ data:
   density: 500
   smells: [{ aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 12 }]
   tastes: [{ type: sweet, amount: 42 }, { type: sour, amount: 1.2 }, { type: bitter, amount: 0.004 }]
-  nutrientAmounts: { water: 922000, sugar: 42000, fibre: 21000, protein: 10000, fat: 3000, vitamin-c: 1277 }
+  nutrientAmounts: { water: 922000, sugar: 42000, fiber: 21000, protein: 10000, fat: 3000, vitamin-c: 1277 }
   # Red peppers, 4.6 to 5.2 (the FDA table).
   ph: 4.9
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/annuum, tissueType: fruit }

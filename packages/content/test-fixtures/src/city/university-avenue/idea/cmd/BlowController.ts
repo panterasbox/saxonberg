@@ -44,7 +44,7 @@ export default class BlowController extends CommandController<BlowModel> {
       return;
     }
 
-    // Actor-facing acknowledgement; the heard event fans out to the room
+    // Actor-facing acknowledgment; the heard event fans out to the room
     // (and adjacent rooms) via Audible.emit's own Scene.
     MessageApi.scene(giver)
       .topic('act.deed')

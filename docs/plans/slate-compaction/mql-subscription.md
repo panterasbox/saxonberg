@@ -164,7 +164,7 @@ the microtask + `setImmediate` ordering instead.
 - `## Suggested build order` → item 12 (composite queries)
 - `## What this changes upstream` → the `activity.md` bullet (see Handoff)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Principle` (59–79) — *Client declares; server notifies* + three corollaries. The why is now graduated (`§ Why this shape`); the thesis itself is kept for the coordinator's home decision. ⚠ Note for that decision: the first sentence is half-contradicted by the card surface — the client no longer *declares* anything but `chrome: 'self'`; the SERVER declares cards (`card-surface.md § One birth path`). Corollaries 1 and 3 hold literally; corollary 2 is a platform thesis (`mql.md`)
 
 ### Uncertain — kept

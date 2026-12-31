@@ -60,7 +60,7 @@ function hearth(lit = true): Hearth {
 }
 
 /** A sealed bladder of a gas that burns. */
-function bladder(litres: number): Flask {
+function bladder(liters: number): Flask {
   const gas = makeStuffAtPath(() => {
     const m = new FuelGas();
     m.setName('hob-test-gas');
@@ -78,7 +78,7 @@ function bladder(litres: number): Flask {
   f.setOpen(false);
   const slot = f.getBulk('interior');
   slot.setMaterial(gas);
-  slot.setAmount(Quantity.of(litres, 'L'));
+  slot.setAmount(Quantity.of(liters, 'L'));
   return f;
 }
 

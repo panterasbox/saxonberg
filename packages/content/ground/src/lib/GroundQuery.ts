@@ -4,9 +4,9 @@
  * ⭐⭐ **The trio that had been written three times privately.** Asking
  * the ground about a place is four steps and they are always the same
  * four: resolve the deposit through the place's zone citation, convert
- * the place's cell to metres through the zone's `cellSize`, derive the
+ * the place's cell to meters through the zone's `cellSize`, derive the
  * seed from the covering Locality's address, and sample. It was written
- * in `trade-mining`'s `SurveyReading` (`depositAt`/`metresAt`/`seedAt`/
+ * in `trade-mining`'s `SurveyReading` (`depositAt`/`metersAt`/`seedAt`/
  * `groundAt`), again in `trade-farming`'s `SoilReading`, and the
  * drilling build's structural channel was about to be the fourth.
  *
@@ -25,9 +25,9 @@
  * {@link GroundPointMixin} is the third case, a thing standing **in** a
  * place, and it composes this and supplies the place.
  *
- * ⚠ **Cells are not metres.** A cell is a room somebody cut; the deposit
- * speaks metres, because rock does not know what cell size anybody
- * chose. {@link GroundQuery.metresAt} is the one conversion.
+ * ⚠ **Cells are not meters.** A cell is a room somebody cut; the deposit
+ * speaks meters, because rock does not know what cell size anybody
+ * chose. {@link GroundQuery.metersAt} is the one conversion.
  */
 
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -55,16 +55,16 @@ export interface GroundQuery {
   addressAt(place: Stuff): Promise<string>;
   /** The deposit's seed for `place`, derived from that address and stored nowhere. */
   seedAt(place: Stuff): Promise<number>;
-  /** `place`'s own cell, in zone metres — all three axes scaled. */
-  metresAt(place: Stuff): Point;
+  /** `place`'s own cell, in zone meters — all three axes scaled. */
+  metersAt(place: Stuff): Point;
   /**
-   * The point `depthM` metres below `place`'s collar.
+   * The point `depthM` meters below `place`'s collar.
    *
    * ⚠ The horizontal pair scales by the grid and the DEPTH does not: a
-   * hole is sunk and logged in metres, and the place's own `z` is
+   * hole is sunk and logged in meters, and the place's own `z` is
    * irrelevant to it.
    */
-  metresBelow(place: Stuff, depthM: number): Point;
+  metersBelow(place: Stuff, depthM: number): Point;
   /** Everything the column says at `place`'s own cell. */
   groundSampleAt(place: Stuff): Promise<GroundSample | null>;
   /** Everything the column says `depthM` below `place`. */
@@ -124,15 +124,15 @@ export function GroundQueryMixin<TBase extends MixinConstructor>(
       return Deposit.seedFor(await this.addressAt(place));
     }
 
-    public metresAt(place: Stuff): Point {
+    public metersAt(place: Stuff): Point {
       const [cell, size] = cellOf(place);
       return [cell[0] * size, cell[1] * size, cell[2] * size];
     }
 
-    public metresBelow(place: Stuff, depthM: number): Point {
+    public metersBelow(place: Stuff, depthM: number): Point {
       const [cell, size] = cellOf(place);
       // ⚠ `-Math.abs(0)` is `-0`, which renders as "-0" in a point key
-      // and a log line. Normalised here rather than at every call site.
+      // and a log line. Normalized here rather than at every call site.
       const down = depthM === 0 ? 0 : -Math.abs(depthM);
       return [cell[0] * size, cell[1] * size, down];
     }
@@ -140,7 +140,7 @@ export function GroundQueryMixin<TBase extends MixinConstructor>(
     public async groundSampleAt(place: Stuff): Promise<GroundSample | null> {
       const deposit = await this.depositAt(place);
       if (!deposit) return null;
-      return deposit.sampleAt(this.metresAt(place), await this.seedAt(place));
+      return deposit.sampleAt(this.metersAt(place), await this.seedAt(place));
     }
 
     public async groundSampleBelow(
@@ -150,7 +150,7 @@ export function GroundQueryMixin<TBase extends MixinConstructor>(
       const deposit = await this.depositAt(place);
       if (!deposit) return null;
       return deposit.sampleAt(
-        this.metresBelow(place, depthM),
+        this.metersBelow(place, depthM),
         await this.seedAt(place),
       );
     }
@@ -161,7 +161,7 @@ export function GroundQueryMixin<TBase extends MixinConstructor>(
     ): Promise<StructureReading[]> {
       const deposit = await this.depositAt(place);
       if (!deposit) return [];
-      const at = this.metresAt(place);
+      const at = this.metersAt(place);
       return deposit.structureReadingAt(
         at[0],
         at[1],
@@ -177,7 +177,7 @@ export function GroundQueryMixin<TBase extends MixinConstructor>(
       const deposit = await this.depositAt(place);
       if (!deposit) return null;
       return deposit.fluidAt(
-        this.metresBelow(place, depthM),
+        this.metersBelow(place, depthM),
         await this.seedAt(place),
       );
     }
@@ -185,7 +185,7 @@ export function GroundQueryMixin<TBase extends MixinConstructor>(
   return GroundQueryMixin as unknown as TBase & MixinCtor<GroundQuery>;
 }
 
-/** A place's integer cell and its zone's metres-per-cell. */
+/** A place's integer cell and its zone's meters-per-cell. */
 function cellOf(place: Stuff): [readonly [number, number, number], number] {
   const p = place as unknown as {
     getCoordinates?(): [number, number, number];

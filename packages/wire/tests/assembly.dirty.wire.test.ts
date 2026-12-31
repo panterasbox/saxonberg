@@ -11,7 +11,7 @@
  * until you are good enough, make a barrel instead, then a cask; let it
  * dry out and drive its hoops back down for nothing; spend it and have it
  * re-fired; have the gauger measure it; take it apart; raise a chair round
- * a frame and a cushion; re-shoe a plough twice; re-string a bow; pull a
+ * a frame and a cushion; re-shoe a plow twice; re-string a bow; pull a
  * spindle apart; and restart the world and find what you made.*
  *
  * ⚠ Every checkpoint asserts a STATE CHANGE read back off the world (a
@@ -91,7 +91,7 @@ const T = {
   peg: '/trade/carpentry/thing/timber/peg',
   brewCask: '/trade/brewing/thing/cask',
   frame: '/trade/carpentry/thing/frame',
-  plough: '/trade/farming/thing/plough',
+  plow: '/trade/farming/thing/plow',
   hideFace: '/trade/tanning/thing/hide-face',
   boss: '/trade/smithing/thing/part/shield-boss',
   rivet: '/trade/smithing/thing/part/rivet',
@@ -226,7 +226,7 @@ async function untilRestocked(s: Session, keyword: string, atLeast: number, ms =
   }
 }
 
-async function practise(s: Session, discipline: string, n: number): Promise<void> {
+async function practice(s: Session, discipline: string, n: number): Promise<void> {
   for (let i = 0; i < n; i++) await s.cmd(`practice ${discipline} hard success`);
 }
 
@@ -373,7 +373,7 @@ suite('⭐⭐ the novice cooper (drive 9; AC 22)', () => {
     await cloneHere(SMITHY, T.hoop, 12);
     const refused = await say(cooper, 'fit cask');
     expect(refused, `untrained fit cask: ${refused}`).toMatch(/proficient/i);
-    await practise(cooper, 'coopering', 4);
+    await practice(cooper, 'coopering', 4);
     const barrel = await say(cooper, 'fit slack-barrel');
     expect(barrel, `slack barrel: ${barrel}`).toMatch(/barrel/i);
     await cloneHere(SMITHY, T.peg, 3);
@@ -403,7 +403,7 @@ suite('⭐⭐ the proficient cooper (drive 6, 7, 8, 11, 17, 22; AC 6, 14, 23, 24
     await buy(cooper, 'stave', 30);
     cooper.close();
     cooper = await goTo(handle, SMITHY);
-    await practise(cooper, 'coopering', 16);
+    await practice(cooper, 'coopering', 16);
     const made = await say(cooper, 'fit cask');
     expect(made, `fit cask: ${made}`).toMatch(/cask/i);
     const looked = await examine(cooper, 'cask');
@@ -493,7 +493,7 @@ suite('⭐ the exemplar span (drive 13, 20, 21; AC 5, 13)', () => {
     await toDaylight();
     const j = await newPlayer('joiner', STORE);
     await buy(j, 'cushion', 2);
-    await buy(j, 'plough share', 2);
+    await buy(j, 'plow share', 2);
     await buy(j, 'bowstring');
     await buy(j, 'spindle shaft');
     await buy(j, 'whorl');
@@ -516,14 +516,14 @@ suite('⭐ the exemplar span (drive 13, 20, 21; AC 5, 13)', () => {
     expect(swapped).toMatch(/take the old one back/i);
   }, 300_000);
 
-  it('⭐⭐⭐ drive 20 — the plough’s share is replaced alone, twice; a bow is re-strung', async () => {
-    await cloneHere(SMITHY, T.plough);
+  it('⭐⭐⭐ drive 20 — the plow’s share is replaced alone, twice; a bow is re-strung', async () => {
+    await cloneHere(SMITHY, T.plow);
     for (let season = 0; season < 2; season++) {
-      const fitted = await say(joiner, 'fit share to plough');
+      const fitted = await say(joiner, 'fit share to plow');
       expect(fitted, `season ${season} share: ${fitted}`).toMatch(/fit a new share/i);
     }
-    const plough = await examine(joiner, 'plough');
-    expect(plough, `plough: ${plough}`).toMatch(/beam/i);
+    const plow = await examine(joiner, 'plow');
+    expect(plow, `plow: ${plow}`).toMatch(/beam/i);
     const strung = await say(joiner, 'fit bowstring to bow');
     expect(strung, `restring: ${strung}`).toMatch(/fit a new bowstring/i);
   }, 300_000);
@@ -539,7 +539,7 @@ suite('⭐ the exemplar span (drive 13, 20, 21; AC 5, 13)', () => {
 /**
  * ⭐⭐ **The cut — what the grain is FOR** (the review's lens pass on
  * carpentry). Two lessons the help had promised and the world had not
- * kept: a part carved from a sawn board is sawn (the saw cut the fibres),
+ * kept: a part carved from a sawn board is sawn (the saw cut the fibers),
  * and a through-sawn board cups as it dries — which a glue line cannot
  * forgive, so a shield-maker pays for quartered boards.
  */
@@ -553,7 +553,7 @@ suite('⭐⭐ the cut — glue wants a flat board (plan D16)', () => {
     const handle = w.handle;
     w.close();
     wright = await goTo(handle, SMITHY);
-    await practise(wright, 'smithing', 4);
+    await practice(wright, 'smithing', 4);
   }, 600_000);
   afterAll(() => wright?.close());
 

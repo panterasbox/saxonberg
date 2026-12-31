@@ -1,7 +1,7 @@
 /**
- * W7 — the sweep, where behaviour CHANGES.
+ * W7 — the sweep, where behavior CHANGES.
  *
- * Unlike W6's conversions these sites had no correct prior behaviour to
+ * Unlike W6's conversions these sites had no correct prior behavior to
  * reproduce, so each one needs its own test rather than a pin. Every
  * case below is a dangling reference that survived before this build and
  * does not now.

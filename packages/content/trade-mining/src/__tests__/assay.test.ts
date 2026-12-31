@@ -73,7 +73,7 @@ describe('AssayBench — the queue', () => {
 
   it('⚠ the queue is RUNTIME — a restart empties it, and nothing was taken', () => {
     // A queue that survived a restart would be a promise the world clock
-    // can no longer keep: the timers are gone. The honest behaviour is
+    // can no longer keep: the timers are gone. The honest behavior is
     // an empty bench with the samples still sitting on it.
     const b = bench();
     b.enqueue(batch(3));

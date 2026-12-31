@@ -40,7 +40,7 @@ pedagogical mechanism here, not a cosmetic one.
 | answer | altitude |
 |---|---|
 | the number is the truth; the word is a rendering, and rendering may not fork the type | **invariant** |
-| a real unit is a **falsifiable precision claim** — don't denominate in litres what you modelled in vibes | **invariant** |
+| a real unit is a **falsifiable precision claim** — don't denominate in liters what you modeled in vibes | **invariant** |
 | the article agrees with the identity rung | **invariant** — `lint:identity` rule 2 |
 | which form serves which venue | ⭐⭐ **the grain** — the mapping is this substrate's opinion and an author may route differently |
 | how many dimensions to overload before a player loses the thread | **this title's** |
@@ -48,7 +48,7 @@ pedagogical mechanism here, not a cosmetic one.
 ## ⭐⭐⭐ Why our design prompts it — we are the inverse of his assumption
 
 Schell assumes **many channels, each with a few dimensions**. Visuals,
-audio, haptics, a HUD, colour, animation — so his design problem is
+audio, haptics, a HUD, color, animation — so his design problem is
 *which channel carries what*, and his examples are about moving data off
 a crowded screen onto a sound.
 
@@ -163,20 +163,20 @@ reader meeting them a day apart will conflate them.
 
 `design-philosophy.md` Principle 2 says *"what we do model uses real units
 and real math… **no fudge anywhere. Lying about the physics anywhere
-weakens the pedagogical claim everywhere**"* — which is a *modelling*
+weakens the pedagogical claim everywhere**"* — which is a *modeling*
 rule. Read as a dimension decision it is sharper and it cuts the other
 way too:
 
 > ⭐⭐⭐ **A real unit is a falsifiable precision claim. A point is not.**
 > Nobody expects hitpoints to feel like injury. **Everybody expects
-> losing a pint of blood to feel like blood loss.** Choosing litres
-> writes a cheque the simulation must honour; choosing points asks for no
+> losing a pint of blood to feel like blood loss.** Choosing liters
+> writes a check the simulation must honor; choosing points asks for no
 > belief and promises none.
 
 ⚠⚠ **Which yields a warning the tree does not carry: a real unit on a
 shallow model is *worse* than a point**, because a player can catch it.
-*"50 points"* cannot be wrong. *"0.4 litres"* can. `blood.md` pays its
-cheque — ABO typing, the drawn unit's freshness, transfusion reactions,
+*"50 points"* cannot be wrong. *"0.4 liters"* can. `blood.md` pays its
+check — ABO typing, the drawn unit's freshness, transfusion reactions,
 the marrow reserve — and that is the bar the unit sets.
 
 ⭐⭐ **And it completes the numbers doctrine.** `measurement.md`'s
@@ -189,7 +189,7 @@ in two different docs, and neither names the other.
 instruments and `analyze` verbs reveal canonical units. Same engine,
 different rendering paths."* Three dimensions on one channel, selected by
 reader and instrument — **Schell's question, answered, and filed under
-modelling.**
+modeling.**
 
 ## The verdict
 
@@ -234,7 +234,7 @@ to fix in code without churn.
 
 1. ⭐⭐⭐ **Write the precision-claim rule down where units are minted** —
    `quantities.md`, beside the `Unit` catalog. *A real unit is a
-   falsifiable claim; do not denominate in litres what you modelled in
+   falsifiable claim; do not denominate in liters what you modeled in
    vibes.* It is the complement `measurement.md`'s no-gauge rule has been
    missing.
 2. ⭐⭐⭐ **Ship the `<quantity>` client renderer.** It is the only

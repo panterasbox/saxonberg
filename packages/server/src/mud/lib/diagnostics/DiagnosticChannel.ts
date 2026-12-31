@@ -24,7 +24,7 @@
  * See [diagnostics-slate.md](../../../../../docs/slates/builds/diagnostics-slate.md).
  */
 
-/** The catch-all channel for unresolved / uncategorised paths. */
+/** The catch-all channel for unresolved / uncategorized paths. */
 export const GLOBAL_CHANNEL = "global";
 
 /** Context the subscription expander needs — the author's source cwd. */

@@ -2,7 +2,7 @@
  * An in-memory `PersistenceManager` stand-in for the wiki suites.
  *
  * Deliberately a working store rather than a set of call-assertions.
- * Most of what these tests need to prove is *behaviour over several
+ * Most of what these tests need to prove is *behavior over several
  * writes* — create then edit then roll back; rename and check both
  * names still resolve; delete and check a moderator still sees it —
  * and a mock that records calls proves the registry made some calls,

@@ -12,7 +12,7 @@ import { openWorldAs, openWorldAsFounder, runCommand } from './helpers';
  *    page says *Homo robustus*;
  * 4. an everyday animal (a cat, staged) is named outright;
  * 6b. Pilot the lambret reads *something like a cat* to a newcomer until a
- *    player who knows points it out (`point pilot`); a juniper labelled *rose*
+ *    player who knows points it out (`point pilot`); a juniper labeled *rose*
  *    reads *rose*;
  * 10b. a plain channel post names its poster to a reader who never met them;
  * 15. the porter's card shows no picture and a **troll** chip, and the chip

@@ -42,7 +42,7 @@
  *     ceiling drops to 3.
  *
  * A fifth fails the build. `lint:family` derives its roster from
- * package.json, so this enrols itself.
+ * package.json, so this enrolls itself.
  */
 
 import { readFileSync } from 'fs';
@@ -113,7 +113,7 @@ console.error(
   `\n⭐ A counter is a VOCATION's instrument; it ships in \`/trade/<x>\`.\n` +
     `The kernel provides businesses, corporations, money, an economy — a\n` +
     `content pack provides a trade, and the thing somebody stands behind\n` +
-    `to practise it is the trade's.\n\n` +
+    `to practice it is the trade's.\n\n` +
     `The mechanism MAY stay kernel (\`lib/retail/Stock.ts\` is substrate the\n` +
     `price index and the credit ladder read, and nothing instances it).\n` +
     `The instanceable class a row names may not.\n\n` +

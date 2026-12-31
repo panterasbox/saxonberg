@@ -237,7 +237,7 @@ export interface Organism {
   /** The body's parents, by their sizes and by what they were born liking, or `null` when nobody recorded them. */
   bodyHeritage(): BodyHeritage | null;
   /**
-   * ⭐ A measure this body was born with, metres: stated on its row, else
+   * ⭐ A measure this body was born with, meters: stated on its row, else
    * inherited. Its kind's mean when nothing says which individual it is;
    * `null` when its kind has no such measure to read. `body` is this body's
    * own ({@link getBody}), for a caller that has it in hand.
@@ -253,7 +253,7 @@ export interface Organism {
   /** ⭐ Game-seconds this organism was born; `0` = unknown. */
   getBornAt(): number;
   setBornAt(value: number): void;
-  /** ⭐ Game-seconds it died; `0` while it lives. The dead stop ageing. */
+  /** ⭐ Game-seconds it died; `0` while it lives. The dead stop aging. */
   getDiedAt(): number;
   /** Age in GAME DAYS — `(diedAt ?? now) − bornAt`, derived, never stored. */
   getAgeDays(): number;
@@ -263,7 +263,7 @@ export interface Organism {
    * a capability. Also `null` for a species with no authored curve.
    */
   getLifeStage(): LifeStage | null;
-  /** Has it reached breeding age? `false` when unmodelled or played. */
+  /** Has it reached breeding age? `false` when unmodeled or played. */
   isMature(): boolean;
   /** Kill it if it is past its span — animals only, never a person. */
   reconcileSenescence(): void;
@@ -313,7 +313,7 @@ export type SlaughterRefusal =
  * ⭐⭐ **An old animal LOOKS old**, and that is the whole warning system.
  *
  * Band words, never a number and never a countdown: a keeper who is
- * paying attention sees the grey muzzle and has time to feel something
+ * paying attention sees the gray muzzle and has time to feel something
  * about it. ⚠ The stage is authored per species (`ageCurve.senescentAt`)
  * rather than derived from the span, so a species can be visibly old for
  * a long while, or barely at all.
@@ -325,7 +325,7 @@ export type SlaughterRefusal =
  * be a guard re-narrowing the host, and an old ewe looks old too.
  */
 const AGE_PHRASE: Partial<Record<LifeStage, string>> = {
-  aged: 'It is grey about the muzzle and slow to rise.',
+  aged: 'It is gray about the muzzle and slow to rise.',
   senescent: 'It is very old.',
 };
 
@@ -415,7 +415,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
      * ⭐⭐ **The birthday — a DATE, in game-seconds, and not a counter.**
      *
      * Age is `now − bornAt`, derived on read and stored nowhere. That is
-     * not a micro-optimisation; it is what makes the whole question
+     * not a micro-optimization; it is what makes the whole question
      * behave:
      *
      *  - ⚠ **There is nothing to farm.** An accumulating counter rewards
@@ -447,7 +447,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     public diedAt: number = 0;
 
     /**
-     * ⭐ A height and a foot somebody STATED, metres — an author's row for a
+     * ⭐ A height and a foot somebody STATED, meters — an author's row for a
      * person they measured, or a staged body. `null` (nearly everyone) = the
      * body's own, inherited and derived on every read ({@link bornMeasure});
      * a derived size is never written here.
@@ -936,10 +936,10 @@ function nowSeconds(): number {
   return WorldClockApi.getNow().rawValue();
 }
 
-/** A stated measure: a length in metres, or `null` for none. */
+/** A stated measure: a length in meters, or `null` for none. */
 function statedLength(method: string, value: number | null): number | null {
   if (value !== null && !(Number.isFinite(value) && value > 0)) {
-    throw new RangeError(`Organism.${method}: must be a length in metres or null, got ${value}`);
+    throw new RangeError(`Organism.${method}: must be a length in meters or null, got ${value}`);
   }
   return value;
 }

@@ -21,7 +21,7 @@
 # and a little vanillin, given over the wall's contact time, so a dram out
 # of this cask reads *clearly of oak, faintly of vanilla* and one out of the
 # charred cask next to it — a char coat inside — reads of vanilla and char
-# instead. Two casks, one spirit, two whiskies — and a second wood is a
+# instead. Two casks, one spirit, two whiskeys — and a second wood is a
 # row, not code.
 #
 # ⚠ This row is the PLAIN cask and `charred-cask.yaml` the toasted one.
@@ -47,5 +47,5 @@ data:
   keywords: [cask, barrel, oak, whiskey, empty, plain, "plain cask"]
   longDescription: >-
     A plain oak cask on a low stillage, hooped in black iron, the
-    bung-hole sitting up and the head stencilled with a date nobody has
+    bung-hole sitting up and the head stenciled with a date nobody has
     filled in. The staves are pale inside, raised but never fired.

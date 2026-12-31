@@ -156,7 +156,7 @@ suite('⭐⭐ 11 — taking content down is honest', () => {
    * ⭐ What the verb proves live: it REACHES (a view whose controller
    * row is missing answers `controller-error` forever while its tests
    * stay green), it is gated on TITLE rather than on wizardry, and it
-   * reads the flag. The wall's own behaviour — an exit into unpublished
+   * reads the flag. The wall's own behavior — an exit into unpublished
    * content refusing with `gate: 'unpublished'`, before the lock gate,
    * without resolving the destination — is unit-proved in
    * `Exit.unpublished`, where the far side can be made dark without

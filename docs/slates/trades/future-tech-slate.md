@@ -40,7 +40,7 @@ and that's just a governance and economic problem."*
   invent** (§ 1a: *"we're making all this stuff up"*) — the sums must add up and a story explains
   them. ⚠ **[OPEN]** whether an invented future mechanism counts against
   [arcane-science.md](../../arcane-science.md)'s budget of three invented things, which calls a
-  fourth a modelling error.
+  fourth a modeling error.
 - **Where the infinities live** — faster-than-light travel, time travel, free energy (Galt's motor in
   *Atlas Shrugged*: power drawn from the air with no fuel and no cost). None of those is on this
   rung. Faster-than-light **information** is already the aether's one exception (the second
@@ -169,7 +169,7 @@ answer, not this slate's.
 | *Stellaris* | fission → fusion → cold fusion → antimatter → zero-point → dark matter | the same, past real physics |
 | *Civilization* | fusion, nanotech, robotics, then repeatable *Future Tech* | the top rung as an open bucket |
 | GURPS tech levels | 9 microtech · 10 robotics · 11 exotic matter · 12 *anything* | the top as *anything with a story* |
-| Traveller tech levels | fusion, gravitics, the jump drive | a tech level gates what a world can build |
+| Traveler tech levels | fusion, gravitics, the jump drive | a tech level gates what a world can build |
 | the Kardashev scale | energy used by a civilization | power as the axis — our prime mover, scaled up |
 | *Atlas Shrugged* | Galt's motor | free energy as story; the withheld invention as plot |
 

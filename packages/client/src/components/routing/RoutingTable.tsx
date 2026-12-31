@@ -272,7 +272,7 @@ export function RoutingTable({ frames }: RoutingTableProps): React.ReactElement 
             <Hits data-testid={`routing-hits-${i}`}>{counts[i] ?? 0}</Hits>
             {/*
               ⚠⚠ No delete on the catch-all — and it is absent rather
-              than disabled, because a greyed-out control invites the
+              than disabled, because a grayed-out control invites the
               question "why not?" at the moment the answer is already
               printed directly below the table.
             */}

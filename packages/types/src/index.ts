@@ -121,7 +121,7 @@ export interface MessageFrame<T = unknown> {
      * the difference between a promise and a fact.** As a boolean it
      * was stamped BEFORE the card opened — so a controller that then
      * touched an existing card, or failed to open one, suppressed its
-     * own prose in favour of a card the player never saw. `look dave`
+     * own prose in favor of a card the player never saw. `look dave`
      * in Dave's Bar printed the echo and **nothing else**: the room
      * path marked the frame carded and then merely touched the room
      * card that was already open.
@@ -1253,7 +1253,7 @@ export interface PromptEnvelope {
  * transport handle that dies on reconnect — so it can name a card for
  * the length of one socket and nothing longer. Anything durable that
  * refers to a card (a saved arrangement, a pin, a future authored
- * layout) needs an identity the server issues and can still recognise
+ * layout) needs an identity the server issues and can still recognize
  * tomorrow. That is this.
  *
  * ⚠ **Naming a card is not the same as describing one.** The client
@@ -1362,7 +1362,7 @@ export const CARD_IDS: readonly CardId[] = [
  * Hatched-ness is a property of the client's wiring, not of the
  * server's capability: the server cannot know that the client declined
  * to paint `COIN`, only the client knows which of the fields it
- * receives it actually renders. Modelling that here would be a second
+ * receives it actually renders. Modeling that here would be a second
  * source of truth for something only one side observes.
  *
  * ⚠⚠ **`trait` is not in this union, and must never be added.** It is
@@ -1923,8 +1923,8 @@ export interface HorizonSection {
 export interface BuildingSection {
   v: number;
   name?: string;
-  storey?: number;
-  storeys?: number;
+  level?: number;
+  levels?: number;
   /** `{ here: true }`, or the entrance's name and the first way toward it on your map. */
   entrance?: { here: true } | { name: string; dir?: string };
   heightM?: number;
@@ -2109,7 +2109,7 @@ export interface SurveyFrame {
   solved: Array<{ parameter: string; value: string; from: number }>;
   /**
    * ⭐ **The rock you are standing on**, as this reader sees it — a
-   * colour word for anyone with eyes, the mineral's NAME only from
+   * color word for anyone with eyes, the mineral's NAME only from
    * `competent` up (the same band that makes three points a plane), and
    * a lean/fair/rich word for the grade.
    *
@@ -3000,7 +3000,7 @@ export interface WhichSource {
 
 /**
  * The verbs one source gives, with each verb's state as the radial
- * reports it (the validator's own words when greyed). Alike sources — the
+ * reports it (the validator's own words when grayed). Alike sources — the
  * same handle, place and verbs — are one group with a `count`.
  */
 export interface WhichGroup {
@@ -3064,7 +3064,7 @@ export interface WhichAsk {
 /**
  * ⭐ Your apps in `which`, in their own section headed by how your line at
  * the Exchange reaches you (the Exchange build): *Your line, through your
- * Hollis Pal*. Greyed (`dim`) with its `mark` (*dead — charge it*) when no
+ * Hollis Pal*. Grayed (`dim`) with its `mark` (*dead — charge it*) when no
  * carrier shows it — still listed, so the fix is in reach.
  */
 export interface WhichLine {
@@ -3322,11 +3322,11 @@ export interface SelfFigureRecord {
   /** Signed standing. Present only when the scope is materialized. */
   renown?: { value: number };
   /**
-   * The competence currently being practised. `null` — as distinct from
+   * The competence currently being practiced. `null` — as distinct from
    * absent — means the transcript answered and nothing is being
-   * practised.
+   * practiced.
    */
-  practisingCompetence?: { discipline: string; band: string } | null;
+  practicingCompetence?: { discipline: string; band: string } | null;
   /**
    * ⭐ The body, as WORDS — breath (`fresh`·`tired`·`winded`·`spent`),
    * hunger, thirst, and the build phrase the mirror prints. Re-resolved
@@ -4481,7 +4481,7 @@ export interface AffordanceResultEnvelope {
    */
   composition: CompositionEntry[];
   /**
-   * What the subject IS, to this viewer — the centre chip's middle
+   * What the subject IS, to this viewer — the center chip's middle
    * term (*"cast-iron anvil · thing · 6 mixins"*).
    *
    * ⚠ Viewer-aware, via the same `RecognitionApi.kindOf` gates the
@@ -5534,7 +5534,7 @@ export interface TopicDescriptor {
   description: string;
   /** Who the frame is aimed at — drives badging and notification. */
   address: TopicAddress;
-  /** Whose voice it is — drives gutter colour. */
+  /** Whose voice it is — drives gutter color. */
   actor: TopicActor;
   /** How much it matters — drives default filter levels. */
   weight: TopicWeight;
@@ -5570,7 +5570,7 @@ export interface TopicDescriptor {
 export type TopicAddress = 'direct' | 'personal' | 'ambient' | 'broadcast';
 
 /**
- * Whose voice a frame speaks in. Replaces colour-by-family, which
+ * Whose voice a frame speaks in. Replaces color-by-family, which
  * encoded which subsystem emitted the frame rather than who is
  * talking.
  */
@@ -5602,7 +5602,7 @@ export type TopicAudience = 'player' | 'author' | 'all';
 export type TopicAffordance =
   /** Still valid; re-resolve on use and expect it to work. */
   | 'live'
-  /** Was valid when emitted; grey it once the frame is not current. */
+  /** Was valid when emitted; gray it once the frame is not current. */
   | 'decays'
   /** Never goes stale — a wiki link, a press archive entry. */
   | 'permanent';
@@ -6296,7 +6296,7 @@ export interface ConnectionEstablishedPayload {
    * started empty. After it, the buffer is a **cache** over a
    * server-side rolling window.
    *
-   * ⚠ **This changes the meaning of an existing behaviour** rather than
+   * ⚠ **This changes the meaning of an existing behavior** rather than
    * adding one — `clearFrames` on disconnect stops being a data
    * question. The old path is deliberately left in place until the
    * backfill has been driven live.
@@ -6652,11 +6652,11 @@ export interface ClientStateWriteMessage {
 }
 
 /**
- * ⭐⭐ The colour words a dyed thing can be named by — the SHARED half
- * of the dye colour model.
+ * ⭐⭐ The color words a dyed thing can be named by — the SHARED half
+ * of the dye color model.
  *
- * The server folds a dye stack subtractively into a continuous colour
- * and names it by its nearest neighbour here (`lib/perception/Colour.ts`);
+ * The server folds a dye stack subtractively into a continuous color
+ * and names it by its nearest neighbor here (`lib/perception/Color.ts`);
  * the client maps each word onto one of the theme's eight tints
  * (`MmlRenderer`'s `COLOR_ALIASES`). The **positions** stay server-side,
  * because where madder-with-alum lands is physics and not wire.
@@ -6664,7 +6664,7 @@ export interface ClientStateWriteMessage {
  * ⚠⚠ It lives here because the two sides must not drift. An unlisted
  * token falls through to `neutral` **silently** in the renderer, so a
  * word added on the server and forgotten on the client would render a
- * whole textile economy grey with nothing to say so. Both ends assert
+ * whole textile economy gray with nothing to say so. Both ends assert
  * against this array, which is what turns that into a failing test
  * instead of a shrug.
  */
@@ -6673,7 +6673,7 @@ export const DYE_COLOR_TAGS = [
   'cream',
   'oatmeal',
   'fawn',
-  'grey',
+  'gray',
   'black',
   'pale blue',
   'sage',

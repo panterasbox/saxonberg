@@ -5,7 +5,7 @@
  * treatments — components reference these tokens by *role*
  * (`surface`, `fg`, `accent`, `border`), not by literal color.
  *
- * **Every colour below is a `var(--sx-…)` reference into the active
+ * **Every color below is a `var(--sx-…)` reference into the active
  * theme's `ground`** (see `styles/ground.ts`), so chrome repaints when
  * the theme changes with no component touched. The names and shape are
  * unchanged from the pre-civic table on purpose: the migration is one
@@ -17,13 +17,13 @@
  * `lib/style/__tests__/noHexLiterals.test.ts` now makes good on it.
  *
  * ⚠ A `var()` string is indistinguishable from any other string to
- * TypeScript. Do not do colour arithmetic on a token, and do not write
+ * TypeScript. Do not do color arithmetic on a token, and do not write
  * one into a non-CSS context (SVG `fill=`, canvas `fillStyle`, a string
  * compare) — both break with no type error. `styles/ground.ts` carries
  * the long form of this warning.
  *
  * ⚠⚠ **Two aliases cross over, and the crossing is deliberate.** The
- * pre-civic palette was VS Code dark, whose emphasis colour was a gold
+ * pre-civic palette was VS Code dark, whose emphasis color was a gold
  * and whose accent was a teal; the civic palette's accent is brass and
  * its `good` is verdigris. Mapping by *appearance* rather than by name
  * is what let every call site stay put:
@@ -34,7 +34,7 @@
  * ⭐ And `color.danger` resolves to `--sx-ember`, **not** `--sx-bad`.
  * That is how "red never touches blue" becomes testable rather than
  * aspirational: Ink's `bad` is Old Glory Red at 2.66:1 against the navy
- * surface — unreadable as text. `ember` is the alert-on-field colour at
+ * surface — unreadable as text. `ember` is the alert-on-field color at
  * 5.57:1. `bad`/`red` remain reserved for the seal, the flag rule and
  * the single committing action per screen, and `contrast.test.ts`
  * asserts no token here resolves to `--sx-bad`.
@@ -88,14 +88,14 @@ export const tokens = {
     /** Foreground on a saturated field (buttons, the blue canton). */
     onField: SX.white,
     /**
-     * ⭐ Old Glory Red as the **official colour**, distinct from the
+     * ⭐ Old Glory Red as the **official color**, distinct from the
      * `bad` semantic role — reserved for the seal, the flag rule and
      * the single committing action per screen. Every one of those
      * carries white separation, which is what makes it usable at 2.66:1
      * where `bad` as text would not be; `color.danger` resolves to
      * `ember` for alerts and always will.
      *
-     * ⚠ A background/border colour only. Never put text in this.
+     * ⚠ A background/border color only. Never put text in this.
      */
     seal: SX.red,
     /** The white that separates the seal from what it sits on. */
@@ -120,7 +120,7 @@ export const tokens = {
   // server's token vocabulary and the ground's in step.
   /**
    * ⭐ What class of thing a card is about (the client-surface design's
-   * kind colours): location teal, agent blue, thing brass, idea violet —
+   * kind colors): location teal, agent blue, thing brass, idea violet —
    * the ground's own roles, so every theme carries them.
    */
   kind: {
@@ -139,7 +139,7 @@ export const tokens = {
     sky: SX["tint-sky"],
     neutral: SX["tint-neutral"],
   } as Record<string, string>,
-  // Third-party platform marks. Not theme colours — somebody else's
+  // Third-party platform marks. Not theme colors — somebody else's
   // trademarks, identical in every ground. They live in the token layer
   // because the alternative is three hex literals loose in
   // `relayTemplate`, and an evasion is worse than a home.

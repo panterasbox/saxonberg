@@ -41,7 +41,7 @@
  *   - **A fact about the world** → it stays, declared in
  *     {@link CLOSED_BY_DESIGN} with the reason. `BASIC_TASTES` is five
  *     words because taste physiology genuinely has five receptor classes;
- *     that is territory, not a modelling choice. A designed ladder
+ *     that is territory, not a modeling choice. A designed ladder
  *     (`DIFFICULTIES`) is the same: a sixth rung is a design change, not
  *     content.
  *   - **A convenience** → it wants to be **ROWS**, and the shape is
@@ -142,7 +142,7 @@ export const CLOSED_BY_DESIGN: Readonly<Record<string, string>> = {
     'channel are rows (`channels:` on every boundary row).',
   BASIC_TASTES:
     'Taste physiology is genuinely closed — five receptor classes, and ' +
-    'that is territory rather than a modelling choice. ⚠ Smell is NOT ' +
+    'that is territory rather than a modeling choice. ⚠ Smell is NOT ' +
     'the same and must not borrow this reason: ~400 receptor types, no ' +
     'agreed basis set, and "primary odors" is a research programme that ' +
     'failed. Aroma words are rows for that reason.',
@@ -354,7 +354,7 @@ function main(): void {
   // ⭐⭐ **A declared exemption that matches nothing is a rubber stamp.**
   // If the scanner stops finding a vocabulary — renamed, deleted, or a
   // consult shape the detector cannot see — its entry here goes on
-  // reading as a considered judgement about live code. That is the
+  // reading as a considered judgment about live code. That is the
   // enumeration rot `lint:family` was made derived to escape, so it is
   // an error rather than a note.
   const stale = [...Object.keys(CLOSED_BY_DESIGN), ...Object.keys(MIGRATING)].filter(
@@ -366,7 +366,7 @@ function main(): void {
         `entry(ies) match nothing the scanner finds: ${stale.join(', ')}.\n\n` +
         `  An exemption for a vocabulary that is no longer there (or ` +
         `whose consult shape the detector can no longer see) reads as a ` +
-        `considered judgement about live code and is not one. Delete the ` +
+        `considered judgment about live code and is not one. Delete the ` +
         `entry, or fix the detector if the vocabulary is still gating ` +
         `content.\n`,
     );

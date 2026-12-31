@@ -2,7 +2,7 @@
  * `reads-water` brain — **the mentor reads the water aloud, from the
  * record** (fishing D16). A `trigger: engage` responder: `talk fisher`
  * builds a one-beat dialogue tree from the reach's standing at the
- * *practised* band and hands it to `DialogueConversation` exactly as
+ * *practiced* band and hands it to `DialogueConversation` exactly as
  * `tree-dialogue.open` does.
  *
  * The config carries the man's LINES, keyed by what the record says —

@@ -153,7 +153,7 @@ Subsystem doc writable by this pass: `docs/subsystems/forestry.md` only.
   `Species.sexDeterminationSystem`, the nursery ladder, form as a stamp.
   All named in `forestry.md § Deferred seams` as words only.
 - `### Gaps the plan carries knowingly` — minus the bole bullet: no age
-  structure in the record, shade asserted not modelled, browse, hauling
+  structure in the record, shade asserted not modeled, browse, hauling
   the bole.
 
 ### Uncertain — kept
@@ -179,7 +179,7 @@ Subsystem doc writable by this pass: `docs/subsystems/forestry.md` only.
 - Cluster note: `land-use-covenant-slate` names the **woodward** (lines
   116, 216, 248) but carries no estovers / housebote / haybote /
   firebote design, and `hunting-slate` is cited for shared enforcement.
-  Thematic neighbours, not duplicated open design — **nothing merged**.
+  Thematic neighbors, not duplicated open design — **nothing merged**.
 
 ### Doctrine
 

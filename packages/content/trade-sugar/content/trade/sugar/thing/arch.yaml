@@ -1,6 +1,6 @@
 # The sugar arch — the brick firebox a copper is set on. ⭐ 20 kW of
 # fire, half of it reaching the pan (`heatTransferFraction`): about
-# twenty litres of water boiled off an hour, which is a working copper's
+# twenty liters of water boiled off an hour, which is a working copper's
 # pace. Burnt at 470 K so a pan on it can reach the strike (395 K) and go
 # past it — nothing in the fire stops a boiler who is not watching.
 class: /platform/thing/Hearth

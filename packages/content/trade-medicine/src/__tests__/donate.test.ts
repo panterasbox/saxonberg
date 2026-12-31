@@ -76,7 +76,7 @@ function bag(donorId: string): Stuff {
   slot.setMaterial(seedBloodMaterial());
   slot.setAmount(Quantity.of(0.45, 'L'));
   slot.setPayload({
-    blood: { speciesPath: '', system: '', type: 'O', labelled: true, donorIdentityPath: donorId },
+    blood: { speciesPath: '', system: '', type: 'O', labeled: true, donorIdentityPath: donorId },
   });
   return b as unknown as Stuff;
 }

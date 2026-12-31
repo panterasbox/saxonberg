@@ -156,7 +156,7 @@ output budget · model floor · thinking on/off · and ⭐⭐ **readers** —
 what else it may query.
 
 > ⭐⭐ **A mode declares which readers it gets**, and that is where modes
-> stop being flavour. A **tutor** needs the help index. A **steward**
+> stop being flavor. A **tutor** needs the help index. A **steward**
 > needs your chronicle. A **navigator** needs *your discovered* portion of
 > the location graph. A **narrator** needs the biome, the ground, the
 > weather, the hour.
@@ -266,7 +266,7 @@ attention measurement.
 ⚠ **Companion flag for the warehouse:** a report saying *"idle-triggered
 consults raised session length 12%"* is exactly the finding that would
 **justify** the bad design, and *the warehouse informs the build, never
-the runtime* does nothing about **us** optimising for engagement at design
+the runtime* does nothing about **us** optimizing for engagement at design
 time. So: ⭐⭐ **session length is not a success metric.** Refuse the
 metric rather than re-fighting the conclusion.
 
@@ -294,7 +294,7 @@ frame COUNT with oldest-first eviction"*, **owner-only reads**, disposition
 
 > ⭐⭐⭐ **`reset: wipe` means *"you've carried that letter three days"* is
 > NOT answerable from the frame store.** So the overnight digest is not a
-> cost optimisation — **it is the feature's memory.**
+> cost optimization — **it is the feature's memory.**
 
 ⭐ And per the standing doctrine (*owner-scoped content with a place → a
 document*; ⚠⚠ *no new collections*), the digest is a **`StoredDocument`
@@ -351,7 +351,7 @@ the map degrades and the survey's quality is the product.
 
 ### ⛔ Two API features that look like the answer and aren't
 
-⚠ **Server-side compaction** (`compact-2026-01-12`) summarises as a
+⚠ **Server-side compaction** (`compact-2026-01-12`) summarizes as a
 *conversation* approaches the window. Our consults are short and
 **separate**; the problem is cross-day. Wrong tool.
 ⚠ **The memory tool** (`memory_20250818`) puts **the model** in charge of

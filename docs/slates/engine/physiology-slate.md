@@ -136,7 +136,7 @@ correct.**
    the alarm is a hint, never a fact.
 4. **Time is the free heal; everything else buys time** — the humane floor,
    in the physics.
-5. **Function returns fast, structure returns slow** — and **armour
+5. **Function returns fast, structure returns slow** — and **armor
    converts one into the other.**
 6. **Medicine spends money; magic spends you** — magic adds **no medical
    verbs**, only a payment method.
@@ -150,7 +150,7 @@ Boundaries, stated rather than left as silence:
 | Absent | Why |
 |---|---|
 | **contagion / immunity** | deferred on purpose — **infection ships without it** |
-| **aging** | not modelled; may matter for NPCs and the chronicle, **never for players** |
+| **aging** | not modeled; may matter for NPCs and the chronicle, **never for players** |
 | **chronic illness** | everything designed is **acute-with-resolution** |
 | **mental conditions** | ⚠ **Now its own slate → [mind-slate](./mind-slate.md)** (2026-08-02). The mind's *chronic* case is where chronic belongs — that slate deliberately reopens the boundary below |
 | **sensory injury** | `sensoryPorts` still carry **no anatomy edge** |
@@ -328,7 +328,7 @@ carve mortality already made. And it flips the problem:
 
 > **The bed's product is RECOVERY TIME.**
 
-*Beds optimise your logged-out state* was already the design and the
+*Beds optimize your logged-out state* was already the design and the
 innkeeper was already a vocation looking for a reason. **This is the
 reason.** Rough ground vs a real bed vs a clinic cot = **a rate
 multiplier on the thing you were going to do anyway** — the best shape a
@@ -548,7 +548,7 @@ architecture** rather than chosen.
 
 > **The default heal is rest and shelter.**
 
-Half-designed already — beds optimise the logged-out state, the innkeeper
+Half-designed already — beds optimize the logged-out state, the innkeeper
 exists, metabolism handles nutrition. **Recovery is diegetic downtime, not
 a consumable.**
 
@@ -571,7 +571,7 @@ resource spend, exactly what painkillers and stimulants really do, and the
 natural home for **tolerance** — a curve, not a punishment.
 
 ⚠ **Chemistry, never morality.** Dose-response and tolerance are physics;
-the game does not editorialise in either direction.
+the game does not editorialize in either direction.
 
 ### ⭐⭐⭐ Buffs: change what is POSSIBLE, not what is OPTIMAL
 
@@ -769,7 +769,7 @@ keeps recurring.
 > function of your state at logout + the time away (restful or not); the
 > shipped far-past freeze was never the design. Carried by
 > [sleep.md](../../subsystems/sleep.md), which also holds rest quality from what
-> you wear and why pyjamas matter.
+> you wear and why pajamas matter.
 
 **(User: sleep is currently ~"necessarily logged out", but it need not be
 — getting into bed WITHOUT logging out to heal is legit. So: what is the
@@ -812,12 +812,12 @@ it out… some basic comms need to be present all the time or the player is
 just stranded."* An earlier pass here had messages merely QUEUE while you
 slept — receive-only. That is the design being corrected.)**
 
-**Anaesthesia is unconsciousness. Sleep is not.** The sleeping brain is
+**Anesthesia is unconsciousness. Sleep is not.** The sleeping brain is
 highly active and **filtering, not off**: you wake to your own name at
 conversational volume and sleep through louder noise that means nothing.
 It processes sound, forms memories, runs experiences all night.
 
-So the state the earlier pass modelled **does not exist** — and once that
+So the state the earlier pass modeled **does not exist** — and once that
 is corrected, live comms need no justification at all.
 
 #### ⭐⭐⭐⭐ The Vocal/Aether split already does all the work
@@ -849,7 +849,7 @@ works. Hooking the internet to dreams is exactly the mystification the
 
 **Same rate logged in or out.** The body does not know whether anyone is
 watching ⇒ **no idling incentive, no penalty for leaving.** Staying
-connected becomes **a choice about presence, never an optimisation.**
+connected becomes **a choice about presence, never an optimization.**
 
 ### ⭐⭐⭐ So the reason to sleep logged in is a clean trade
 
@@ -929,7 +929,7 @@ only*):
 
 The remote fight is about **the shared screen**, never about access to the
 medium — so the whole remote/seizure design holds intact. In-fiction
-dressing stays available as flavour where it is fun (*"cute, not
+dressing stays available as flavor where it is fun (*"cute, not
 load-bearing"*); **it just can never become a gate.**
 
 ### ⭐⭐⭐⭐ Which gives the inn a real product
@@ -967,7 +967,7 @@ unfair, and it gives stealth its **highest-stakes check.**
 
 ## Part 7e — Blood loss, transfusion, and consent (2026-08-02)
 
-`bloodVolume` is a first-class `Quantity` in litres with per-species
+`bloodVolume` is a first-class `Quantity` in liters with per-species
 baseline and survivable floor, drained by hemorrhage, and
 **exsanguination is already a 120 s dying cause.** *Nothing restores it.*
 
@@ -981,11 +981,11 @@ baseline and survivable floor, drained by hemorrhage, and
 
 Blood regenerates slowly in reality, which at 12× **with offline
 healing** is fine — it behaves like the **structure** axis (§ Part 4b):
-**stabilised in minutes, weak for days.** The *functional-long-before-
+**stabilized in minutes, weak for days.** The *functional-long-before-
 healed* pattern showing up in a shipped vital sign, for free.
 
 *(A fast-volume / slow-carriage split — fluids restore volume, red cells
-restore oxygen carriage — is more accurate still. **Over-modelling for
+restore oxygen carriage — is more accurate still. **Over-modeling for
 v1**; noted as a refinement.)*
 
 ### ⭐ The rest of this Part moved to blood-slate (2026-09-15)
@@ -1010,7 +1010,7 @@ v1**; noted as a refinement.)*
 *Time is the free heal; everything else buys time* — so treatment prices
 against the hours it returns:
 
-> **A treatment is worth the LABOUR IT RESTORES.**
+> **A treatment is worth the LABOR IT RESTORES.**
 
 Not a balance heuristic — **the human-capital approach to valuing health
 interventions**, i.e. real health economics, and teachable. A splint that
@@ -1020,7 +1020,7 @@ returns you to work two days early is worth up to two days' wages.
 
 So clinics price by clientele, and **the clinic near the mine is a
 different business from the clinic downtown** — location-driven
-specialisation for free, and **slightly uncomfortable in exactly the way
+specialization for free, and **slightly uncomfortable in exactly the way
 real health economics is.**
 
 ### ⭐⭐⭐⭐ Which is what "time is free" was really for
@@ -1032,7 +1032,7 @@ Priced treatment + an empty purse still recovers. Slowly, but it recovers.
 **Nobody dies of poverty; they heal at the unassisted rate.** A humane
 floor built into the *physics* rather than bolted on as a rule — which
 makes the interesting question **available** to the legislature instead of
-unavoidable: *should care be subsidised, and by how much?*
+unavoidable: *should care be subsidized, and by how much?*
 
 **The pizza line at a serious scale** — a free floor, a paid accelerator,
 and an argument about where the line sits.
@@ -1058,7 +1058,7 @@ moral question but a **line-drawing** question, on a real continuum with
 > **Drug scheduling is the purest "where do you draw the line" law
 > available.**
 
-And because the pharmacology is modelled, the debate **cites evidence
+And because the pharmacology is modeled, the debate **cites evidence
 rather than vibes**: a locality banning a painkiller gets **more suffering
 and fewer poisonings**, both visible in the record. Two localities with
 different rules = **a natural experiment somebody can go read** — the same
@@ -1161,7 +1161,7 @@ what is happening, never with how many exist.**
 
 ### ⭐⭐ Offline healing covers NPCs too — and that is what stops depopulation
 
-The linkdead-freeze divergence (§ Part 4b) generalises: **nobody watching
+The linkdead-freeze divergence (§ Part 4b) generalizes: **nobody watching
 means healing runs.** An injured NPC nobody attends **recovers** rather
 than quietly dying, so **the world does not erode.**
 
@@ -1258,7 +1258,7 @@ alcohol plus anything is a bad idea) — and it arrives **the moment the
 liver exists.**
 
 > ⭐⭐ **THE LIVER IS WHAT MAKES SUBSTANCES INTERACT.** One organ, and the
-> pharmacopoeia stops being a list and becomes a system.
+> pharmacopeia stops being a list and becomes a system.
 
 **The strongest argument yet for the roster entry** (§ Part 3): it is not
 just clearance, it is **the coupling between everything you have taken.**
@@ -1337,7 +1337,7 @@ already exists as the demonstrator for one of them.
 > **A drug is an INPUT to the body. A spell is an OVERRIDE of it.**
 
 Medicine enters the metabolism pipeline; magic writes the condition layer
-directly. **Not flavour — consequences**, and a player can *derive* why
+directly. **Not flavor — consequences**, and a player can *derive* why
 the potion takes ten minutes:
 
 | | Medicine | Magic |
@@ -1422,7 +1422,7 @@ lesson. So:
 A structural reason for both practices to exist, and it yields a piece of
 worldbuilding for free:
 
-> ⭐⭐⭐ **The operating theatre is WARDED for the same reason it is
+> ⭐⭐⭐ **The operating theater is WARDED for the same reason it is
 > STERILE — you control what enters.**
 
 Nobody wants uncontrolled magic near an open patient. It also makes the
@@ -1657,7 +1657,7 @@ involves quadrupeds.** No new Discipline, no new gating, and it is
 transcript that says so.
 
 **The codebase's own pattern — don't add a track, FILTER THE EVIDENCE** —
-and it likely generalises well past medicine.
+and it likely generalizes well past medicine.
 
 ### Malpractice, and the trap
 
@@ -1696,14 +1696,14 @@ because the safe move is to walk away.
 
 ### ⭐⭐ Reputation is the primary enforcement; the court is the exception
 
-**Most bad practitioners lose patients long before they lose licences.**
+**Most bad practitioners lose patients long before they lose licenses.**
 The record is public, renown is reception from others, and people simply
 stop coming. **No court, no new machinery.** The judiciary thread stays
 available for cases that escalate — **the exception, not the mechanism.**
 
 ### The next legislative object in the series
 
-> **Does a locality require a LICENCE to practise?**
+> **Does a locality require a LICENSE to practice?**
 
 Same shape as blood-selling and drug scheduling: real tradeoffs (fewer
 quacks, **fewer practitioners**), measurable in the record, and localities
@@ -1746,7 +1746,7 @@ DOCUMENTED as of 2026-09-20; cut here. See
    never authoritative.
 6. **Pain** — derived; the precondition for masking.
 7. **Substances** — ⚠ **mostly written already** (§ Part 7b). The real
-   work: **generalise the sign** (beneficial bands on the same burden
+   work: **generalize the sign** (beneficial bands on the same burden
    machinery) · **the topical route** (local application against a part —
    needs the function axis first) · **inhalation** (new, probably last) ·
    **the liver multiplier** (trivial once function exists). **This pulls
@@ -1767,7 +1767,7 @@ DOCUMENTED as of 2026-09-20; cut here. See
     bank; **implied consent in emergency** as a `getConsciousness`
     predicate; non-consented doses appending to the accountability
     ledger.
-13. **The care economy** — labour-restored pricing, the perishable
+13. **The care economy** — labor-restored pricing, the perishable
     apothecary, triage as a queue policy; **controlled substances as the
     legislative object.**
 14. **Animals & NPC fidelity** — reduced body plans (not a reduced code
@@ -1887,7 +1887,7 @@ engine currently teaches the opposite.
 - **A per-part cold "dose"** that becomes a `frostbite` trauma at that
   part through `ConditionApi.inflict` on the `cold` channel — the same
   door a frost spell uses, so the fold and the function axis (a numb
-  hand cannot grip) apply for free. No new trauma, no new behaviour: a
+  hand cannot grip) apply for free. No new trauma, no new behavior: a
   new **producer** of an existing wound.
 - **The extremity order falls out of the anatomy**: hands and feet have
   the smallest mass and therefore the least thermal inertia and the
@@ -1958,7 +1958,7 @@ work *around*, not a limb restored.
 
 **3. What a stump MEANS — the reason any of this matters.** A mechanic
 nobody feels is decoration. The economy of a one-handed character (which
-verbs refuse, what a maimed labourer earns), the visible mark
+verbs refuse, what a maimed laborer earns), the visible mark
 (`describeFor` already appends "missing the left hand"; does it change how
 you are *regarded*), whether an NPC is ever authored already-maimed (a
 one-eyed mercenary, a beggar with no legs) as a piece of the world's
@@ -1997,7 +1997,7 @@ this.
 
 ## The sealed stump has no way to happen (from organism-biology, 2026-11-24)
 
-Organism biology D7 shipped regrowth at the moult: a lost part that
+Organism biology D7 shipped regrowth at the molt: a lost part that
 `regrows` comes back unless the stump was **sealed by heat or a caustic**.
 In play, though, a stump is sealed only when an **avulsion** is inflicted
 by the `heat` or `corrosion` mechanism (`ConditionLogic.severIfTaken`),

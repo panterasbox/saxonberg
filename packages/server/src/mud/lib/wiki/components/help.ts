@@ -12,7 +12,7 @@
  * mixin's TSDoc, updates every article quoting it, with no edit to any
  * article.
  *
- * ## The division of labour with the wiki
+ * ## The division of labor with the wiki
  *
  * Help tells you **what a verb does** and **what a capability confers**;
  * the wiki tells you what a thing IS and why you would want to. A guide
@@ -36,7 +36,7 @@
  * from typing `help plant`. The component receives **no reader
  * identity**, so it could not filter by reader even if it wanted to; if a
  * help topic ever needs gating, that gate belongs on the topic (where
- * `help` itself would honour it), not here. Annotation-only means a
+ * `help` itself would honor it), not here. Annotation-only means a
  * component author has nothing to get wrong.
  */
 

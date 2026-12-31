@@ -33,7 +33,7 @@
  *    items are the counterweight that buys breadth without the upkeep.
  * 3. **Specification complexity** — more to hold, faster to lose.
  * 4. **Interference** — similar specifications degrade each other, and
- *    similarity is exactly our case, since spells in neighbouring grid
+ *    similarity is exactly our case, since spells in neighboring grid
  *    cells are the most alike things a holder could carry. This is the
  *    **repertoire limiter**: there is no slot count and nothing forbids
  *    reading every book in the library, but the more you hold the hazier
@@ -65,10 +65,10 @@ export interface FadeInputs {
    */
   readonly complexity: number;
   /**
-   * How many OTHER held specifications sit in a neighbouring grid cell
+   * How many OTHER held specifications sit in a neighboring grid cell
    * — sharing a verb or a noun. The repertoire limiter.
    */
-  readonly neighbours: number;
+  readonly neighbors: number;
 }
 
 /** Tuning constants. *Calibrate at launch* (D21). */
@@ -79,8 +79,8 @@ export const FADE_DEFAULTS = {
   MATURITY_FACTOR: 0.72,
   /** Each competence band above untrained multiplies the rate by this. */
   COMPETENCE_FACTOR: 0.8,
-  /** Each neighbouring specification adds this fraction to the rate. */
-  INTERFERENCE_PER_NEIGHBOUR: 0.12,
+  /** Each neighboring specification adds this fraction to the rate. */
+  INTERFERENCE_PER_NEIGHBOR: 0.12,
   /**
    * Below this sharpness a specification is a **defective copy** — it
    * still casts, just badly. Never a failure threshold.
@@ -115,14 +115,14 @@ export class Fade {
       Number.isFinite(inputs.complexity) && inputs.complexity > 0
         ? inputs.complexity
         : 1;
-    const neighbours = Math.max(0, inputs.neighbours);
+    const neighbors = Math.max(0, inputs.neighbors);
 
     const perDay =
       D.BASE_PER_GAME_DAY *
       Math.pow(D.MATURITY_FACTOR, maturity) *
       Math.pow(D.COMPETENCE_FACTOR, competence) *
       complexity *
-      (1 + D.INTERFERENCE_PER_NEIGHBOUR * neighbours);
+      (1 + D.INTERFERENCE_PER_NEIGHBOR * neighbors);
     return perDay / GAME_SECONDS_PER_DAY;
   }
 
@@ -170,7 +170,7 @@ export class Fade {
    * decayed one takes far longer.
    *
    * That shape is what rewards **regular light maintenance over
-   * cramming**, which is the behaviour the spacing effect predicts and
+   * cramming**, which is the behavior the spacing effect predicts and
    * the one worth encouraging.
    */
   public static refreshFraction(sharpness: number): number {

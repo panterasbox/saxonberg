@@ -149,8 +149,8 @@ export default class Reclaimer extends ReclaimerBase {
 
   /** The dry solids waiting in the backlog, kg. */
   public backlogKg(): number {
-    const litres = this.getBulkAmount('interior').rawValue();
-    return litres > 1e-12 ? litres * WASTE_KG_PER_L : 0;
+    const liters = this.getBulkAmount('interior').rawValue();
+    return liters > 1e-12 ? liters * WASTE_KG_PER_L : 0;
   }
 
   /** ⭐ What unmaking `dryKg` of solids costs, τ — derived from the `waste` row. */
@@ -186,15 +186,15 @@ export default class Reclaimer extends ReclaimerBase {
    * reclaimer's slot as water, then poured into the store's. What a full
    * store cannot take is gone — the water a sewer would have carried off.
    */
-  private async returnWater(litres: number): Promise<void> {
-    if (!(litres > 1e-9) || this.returnsTo === '') return;
+  private async returnWater(liters: number): Promise<void> {
+    if (!(liters > 1e-9) || this.returnsTo === '') return;
     // A store that will not load is an authoring defect: it propagates.
     const store = await StuffApi.singleton<Stuff>(this.returnsTo);
     if (!MixinApi.isBulkable(store)) return;
     const held = this.backlogKg();
     this.setBulkMaterial('interior', await MaterialApi.materials().ensure(WATER_PATH));
     this.setBulkPayload('interior', null);
-    this.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    this.setBulkAmount('interior', Quantity.of(liters, 'L'));
     BulkableApi.transfer(this.getBulk('interior'), store.getBulk('interior'), { kind: 'all' });
     await this.holdSolids(held);
   }

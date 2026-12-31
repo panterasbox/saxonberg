@@ -23,7 +23,7 @@
  *
  * `height: 100%` on `html`/`body` lets a percentage-height child resolve
  * against the window, and the ground on `body` means the area behind a
- * short page is the app's colour rather than the browser's white.
+ * short page is the app's color rather than the browser's white.
  *
  * ⚠ Mounted OUTSIDE `React.StrictMode`, for the same reason
  * `GlobalFonts` is: under React 18 StrictMode a `createGlobalStyle` is

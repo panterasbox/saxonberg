@@ -206,7 +206,7 @@ export interface ShipStageSpec {
    * into it through.
    */
   hull?: string;
-  /** Litres in her bilge, as staged (before any `sleptDays` fill it further). */
+  /** Liters in her bilge, as staged (before any `sleptDays` fill it further). */
   bilgeL?: number;
   /**
    * ⭐ Game-days she has lain unattended: her bilge has filled over
@@ -403,7 +403,7 @@ export interface GarmentReport {
 /** What `testharness body-measure` read, or left: one body's own size. */
 export interface MeasureReport {
   readonly body: string;
-  /** Its height and foot, metres; `null` where there is none to read. */
+  /** Its height and foot, meters; `null` where there is none to read. */
   readonly statureM: number | null;
   readonly footM: number | null;
   readonly massKg: number | null;
@@ -814,7 +814,7 @@ export class TestHarnessLogic extends ApiLogic {
 
   /**
    * See {@link TestHarnessApi.afflict}. A condition with a toxin behind it
-   * (anaesthesia) is DOSED — its stage is a live read of the burden, so an
+   * (anesthesia) is DOSED — its stage is a live read of the burden, so an
    * affliction record alone would be read back to nothing — to its top
    * band; any other is afflicted at `stage`. The body is then read once, so
    * whatever going under does (its hands let go, D13) happens now.
@@ -1765,7 +1765,7 @@ export class TestHarnessLogic extends ApiLogic {
       ship.stageHull(was - line.perSecond * sleptS, nowS);
     }
     if (spec.bilgeL !== undefined && !(spec.bilgeL >= 0)) {
-      throw new Error(`testharness ship: bilge wants litres (got ${spec.bilgeL})`);
+      throw new Error(`testharness ship: bilge wants liters (got ${spec.bilgeL})`);
     }
     if (spec.hull !== undefined && sleptS > 0) {
       // ⭐ Her hull was staged in its band NOW,

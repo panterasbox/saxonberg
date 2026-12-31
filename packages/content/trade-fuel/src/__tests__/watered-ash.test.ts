@@ -117,7 +117,7 @@ describe('⭐⭐ ash heaped on a floor and watered', () => {
     expect(floor.getBulkAmount('surface').rawValue()).toBeCloseTo(0.5, 6);
     through(0.25 * DAY + 60);
     expect(floor.getBulkAmount('surface').rawValue()).toBeCloseTo(1, 6);
-    // 2 kg × 0.15 alkali, all of it into the one litre.
+    // 2 kg × 0.15 alkali, all of it into the one liter.
     const payload = floor.getBulkPayload('surface');
     expect(payload?.dissolvedSolidsKgPerL).toBeCloseTo(0.3, 6);
     expect(payload?.grade).toBe(new LyeStrength(0.3).gradeBand());

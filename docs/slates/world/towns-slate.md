@@ -11,7 +11,7 @@
 > **Left:** Rejection Act I + the inert `stocks:` table · Heart's Delight's
 > support half (the Cannery Row town — the tower, the co-op, the pack +
 > seasonal employment, Halloran's founding, Hendy's yard, the eight farms) ·
-> Hinkley facades / neighbours / the Death Man + `knock` + a rule for D22 ·
+> Hinkley facades / neighbors / the Death Man + `knock` + a rule for D22 ·
 > Rejection's support half (the Rest, the Tallow, the Institute, the print
 > shop, the infirmary, the sharpening shop, a burial ground) · homes off
 > `Offstage` + the commute budget · the per-town depots (only the
@@ -155,7 +155,7 @@ correctly, by a competent surgeon — as ordinary industrial accidents.
 ### ⭐⭐ Val and Earl are the labor question
 
 Handymen. Not on any roster, no claim, no wage rate, and no Institute
-subscription because casual labour cannot afford a check-off. Every job in
+subscription because casual labor cannot afford a check-off. Every job in
 Rejection has an owner — the co-op owns the face, the fuel yard the clamp,
 the smelter the furnace. **They do the work with no owner**: clearing
 spoil, digging ditch, hauling the dead.
@@ -190,15 +190,15 @@ no employer.
 ### ⭐⭐⭐ The charter is only worth what Terminus says it is worth
 
 The pressure to charter is **not internal**. Rejection's titles are
-honoured by a book only Rejection respects, and its money already banks at
-goodkin, in a city that owes it nothing. The town organises so there is
+honored by a book only Rejection respects, and its money already banks at
+goodkin, in a city that owes it nothing. The town organizes so there is
 something for a larger power to ratify.
 
 So the charter is a **petition, not a victory**: what they build is *de
 facto* authority, real inside Rejection and worth nothing at its edge. An
 unrecognized sheriff can arrest a man in Rejection and cannot follow him
 to Terminus. ⭐⭐ And **nothing that happens in Rejection is cognizable
-anywhere that matters** — which is not colourful lawlessness, it is *why
+anywhere that matters** — which is not colorful lawlessness, it is *why
 men get sent there.*
 
 **The knife:** you cannot purchase what nobody owns, and enclosure
@@ -282,7 +282,7 @@ a hidden *nothing* is confirmed just as fast. Therefore:
 > **You can resolve the ground. You can never resolve the man.**
 
 Dig the garden, find nothing a court would care about, and it changes
-nothing: he is still at the window, still hasn't spoken to a neighbour in
+nothing: he is still at the window, still hasn't spoken to a neighbor in
 nine years, still buying forty bags of soil a month. Nothing is hidden in
 the source, so there is nothing to spoil.
 
@@ -344,7 +344,7 @@ use it.** Two failure modes of civic life, one road apart.
 
 The stewardship doctrine — *zoning governs use, never self-expression;
 never your couch* — **forbids the HOA**, so the grievance has no legitimate
-channel and the neighbours invent an illegitimate one.
+channel and the neighbors invent an illegitimate one.
 
 > ⭐⭐ **The razor: the District can act on what you DO, never on what you
 > look like.** The mob is right that there is no channel, and the reason
@@ -428,7 +428,7 @@ for trouble on nobody's claim; Act III is a charter that does not cover
 the people who need it. The valley was founded by a man who went back for
 strangers with **no mechanism at all** — the collective action problem
 *solved*, once, and forgotten. Without it the three towns are three
-flavours of institutional failure.
+flavors of institutional failure.
 
 ⚠ **Leave the cannibalism alone.** The usable half is a party trapped over
 a winter and a relief that went back.
@@ -623,7 +623,7 @@ is already authored.
 [content-craft § 8b](../../content-craft.md)'s subject and undecided.
 
 1. ⭐⭐⭐ **The toll, and she is innocent.** A farmer asked for white flour
-   and got back less than his neighbour, and is **certain** he was robbed.
+   and got back less than his neighbor, and is **certain** he was robbed.
    He is **right that he is short** and **wrong about why** — a 0.6
    extraction throws a third of the weight into the bran sack, and nobody
    in the valley understands extraction. The grievance is sincere, the
@@ -632,7 +632,7 @@ is already authored.
    was wrong in public.** Knowledge-gated, not execution-gated.
 2. ⭐⭐ **August.** *"In August it turns slower."* Low water, one position,
    `call: rota`, and somebody's grain in a warm sack. Who grinds first —
-   two obligations that cannot both be honoured, with real parties.
+   two obligations that cannot both be honored, with real parties.
 3. ⭐ **The weir.** *"It passes everything it takes… the valley below would
    notice at once if it were."* **The content states what would happen if
    it were not true.** `watershed.md` ships prior appropriation as records
@@ -749,7 +749,7 @@ natural archetype axis, and `commutes` is a deviation on it.
 ### ⭐ Where to spend the commuting budget: Hinkley Hills only
 
 The strongest argument for any of this is the one that has nothing to do
-with routine: **it instantly gives you neighbours.** A player who buys lot
+with routine: **it instantly gives you neighbors.** A player who buys lot
 7 and finds lot 6 belongs to somebody — with a name, a shift, a job in the
 city and a light on at 22:00 — has a relationship the engine handed them
 for free. Every social substrate shipped (belief, regard, contacts,
@@ -814,7 +814,7 @@ wants a venue** — and ⭐ **the gaps are the character, not a to-do list.**
 | food, retail | ✓ Provisioning | ⚠ the shop | ⚠ the store |
 | water | ⚠⚠ **none, and it fouls a river** | ✓✓ standpipe + tank | ⚠ pump house + tower |
 | fuel | ✓ the fuel yard | im | ⚠ a woodlot |
-| clothing | im | im | ⚠ ← where fibre goes |
+| clothing | im | im | ⚠ ← where fiber goes |
 | health | ⚠⚠ | im | ⚠ |
 | tools | im (sold, not made) | im | ⚠ ← Hendy's seat |
 | repair | ⚠ the sharpening shop | ⚠ or a home workshop | ⚠ implement smith |
@@ -1109,7 +1109,7 @@ the seasons) — the compaction ledger has each with its pointer.*
 - **Combat readiness**: ships a 1v1 poise session + cycle 2's N-party
   melee (threat graph, focus-fire, `defend`, fleeing); ranged bands
   `close·reach·near·far` **derived from the room's real extent in
-  metres**. `HazardMixin` is armed→sprung, triggered by the locomotion
+  meters**. `HazardMixin` is armed→sprung, triggered by the locomotion
   traverse, delivery through the weapon grammar, detection gated by
   concealment. ⚠ **No representation for a creature bigger than the
   room**, no multi-cell occupancy, no submergence state. One shipped
@@ -1158,7 +1158,7 @@ Rough order, each independently shippable:
    *new* town. Biggest; B0 re-grounds first. ⚠⚠ **Gated on winter** (D27),
    which it is also the justification for — so the honest order is
    *winter, then the valley*, in one cycle or two.
-2. **Hinkley: facades + neighbours + the death man** — the owner-authored
+2. **Hinkley: facades + neighbors + the death man** — the owner-authored
    exterior, the sign in the lane, six cast, and the escalation ladder
    (which authors no quest chain: every rung is a shipped subsystem). ⭐
    The highest immersion-per-line in the slate, and it needs almost no new

@@ -11,7 +11,7 @@
  * against the subcommand's scope alone. So a verb option was reachable
  * only in the prefix position — and every YAML in the tree that says
  * `# verb-scoped: in scope for the bare form AND the subcommands` was
- * describing behaviour that did not exist. `bulletin post X --realm world`
+ * describing behavior that did not exist. `bulletin post X --realm world`
  * had the same defect for as long as that verb has shipped.
  *
  * It went unnoticed because controller suites construct a bound model

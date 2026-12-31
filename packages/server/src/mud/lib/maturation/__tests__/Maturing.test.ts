@@ -99,10 +99,10 @@ function pinTemp(vat: Vat, tempK: number): void {
 }
 
 /** Fill the vat's interior with the test must directly (host-internal). */
-function fillWithMust(vat: Vat, litres = 50): void {
+function fillWithMust(vat: Vat, liters = 50): void {
   const must = StuffApi.findByTemplatePath<Material>(MUST)!;
   vat.setBulkMaterial('interior', must);
-  vat.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  vat.setBulkAmount('interior', Quantity.of(liters, 'L'));
 }
 
 function crafted(vat: Vat): Crafted {

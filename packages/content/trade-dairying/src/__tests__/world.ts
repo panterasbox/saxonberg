@@ -59,7 +59,7 @@ export function vessel<T extends Stuff & Bulkable & Thermal>(
   make: () => T,
   capacityL: number,
   tempK: number,
-  fill?: { material: Material; litres: number },
+  fill?: { material: Material; liters: number },
 ): T {
   const v = makeStuff(make);
   (v as unknown as { interiorBulk: boolean }).interiorBulk = true;
@@ -70,7 +70,7 @@ export function vessel<T extends Stuff & Bulkable & Thermal>(
   v.setLastAmbientK(tempK);
   if (fill) {
     v.setBulkMaterial('interior', fill.material);
-    v.setBulkAmount('interior', Quantity.of(fill.litres, 'L'));
+    v.setBulkAmount('interior', Quantity.of(fill.liters, 'L'));
   }
   return v;
 }

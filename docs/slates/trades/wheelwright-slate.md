@@ -84,7 +84,7 @@ a crack of steam.
   each joint of the rim — needs none, so the trade ships without the kernel gap and
   tiring arrives with it. Expansion is small kernel work with outsized teaching value
   (why bridges have gaps, why a stuck lid loosens under hot water).
-- **The traveller** — a small wheel rolled round the rim to measure its circumference for
+- **The traveler** — a small wheel rolled round the rim to measure its circumference for
   the tire: measuring by rolling, a real instrument.
 
 ## 5. ⭐⭐⭐ Carts and wagons — logistics' supplier **[DECIDED]**

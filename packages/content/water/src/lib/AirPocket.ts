@@ -52,11 +52,11 @@ export interface AirPocket {
   /** The share of the pocket the water has risen into, 0..1. */
   waterlineFraction(): number;
   /** Liters of air in the pocket now (squeezed by depth). */
-  airLitres(): number;
+  airLiters(): number;
   /** Foul the pocket by `seconds` of what is breathing and burning in it. */
   foul(seconds: number): void;
   /** Push `liters` of fresh air in: the foul air goes out. */
-  refresh(litres: number): void;
+  refresh(liters: number): void;
 }
 
 type PocketHost = Stuff & Container & Atmospheric & {
@@ -88,33 +88,33 @@ export function AirPocketMixin<TBase extends MixinConstructor<PocketHost>>(Base:
       return 1 - 1 / (1 + this.pocketDepthM() / 10);
     }
 
-    public airLitres(): number {
+    public airLiters(): number {
       return (this.airM3 * 1000) / (1 + this.pocketDepthM() / 10);
     }
 
     /** ⭐ The pocket's volume IS its squeezed air: what the contents are a share of. */
     public getVolume(): Quantity<'m³'> | null {
-      return Quantity.of(this.airLitres() / 1000, 'm³');
+      return Quantity.of(this.airLiters() / 1000, 'm³');
     }
 
     public foul(seconds: number): void {
       if (!(seconds > 0)) return;
       const self = this as unknown as Stuff & Container;
-      let litres = 0;
+      let liters = 0;
       for (const c of self.getContents()) {
-        if (MixinApi.isRespiration(c)) litres += CO2_L_PER_S * seconds;
-        else if (MixinApi.isBurner(c) && c.isLit()) litres += LAMP_CO2_L_PER_S * seconds;
+        if (MixinApi.isRespiration(c)) liters += CO2_L_PER_S * seconds;
+        else if (MixinApi.isBurner(c) && c.isLit()) liters += LAMP_CO2_L_PER_S * seconds;
       }
-      if (litres > 0) this.host().addAtmosphereContent(CO2_PATH, litres);
+      if (liters > 0) this.host().addAtmosphereContent(CO2_PATH, liters);
     }
 
-    public refresh(litres: number): void {
-      if (!(litres > 0)) return;
+    public refresh(liters: number): void {
+      if (!(liters > 0)) return;
       // Fresh air in pushes the same volume of the mixture out.
-      const share = Math.min(1, litres / Math.max(1, this.airLitres()));
+      const share = Math.min(1, liters / Math.max(1, this.airLiters()));
       const host = this.host();
       for (const c of host.getAtmosphereContents()) {
-        host.drawAtmosphereContent(c.type, c.amount * share * this.airLitres());
+        host.drawAtmosphereContent(c.type, c.amount * share * this.airLiters());
       }
     }
 
@@ -131,9 +131,9 @@ export function AirPocketMixin<TBase extends MixinConstructor<PocketHost>>(Base:
       if (MixinApi.isSealable(thing) && !thing.isOpen()) return;
       const mat = thing.getBulkMaterial('interior');
       if (mat === null || mat.getName() !== 'air') return;
-      const litres = thing.getBulkAmount('interior').rawValue();
-      if (!(litres > 0)) return;
-      this.refresh(litres * 200);
+      const liters = thing.getBulkAmount('interior').rawValue();
+      if (!(liters > 0)) return;
+      this.refresh(liters * 200);
       thing.setBulkAmount('interior', Quantity.of(0, 'L'));
     }
 
@@ -166,8 +166,8 @@ export function AirPocketMixin<TBase extends MixinConstructor<PocketHost>>(Base:
     }
 
     /** This pocket as the atmospheric host it is composed on. */
-    private host(): PocketHost & { drawAtmosphereContent(type: string, litres: number): number } {
-      return this as unknown as PocketHost & { drawAtmosphereContent(type: string, litres: number): number };
+    private host(): PocketHost & { drawAtmosphereContent(type: string, liters: number): number } {
+      return this as unknown as PocketHost & { drawAtmosphereContent(type: string, liters: number): number };
     }
 
     private pocketNowS(): number {

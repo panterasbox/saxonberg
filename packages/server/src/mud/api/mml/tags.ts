@@ -202,7 +202,7 @@ export function embedsUnder(policy: TagPolicy, tag: string): boolean {
 }
 
 /**
- * Tags that carry no children by nature — serialised in self-closing
+ * Tags that carry no children by nature — serialized in self-closing
  * form so `serialize(parseTree(x))` reproduces the shape an author
  * wrote rather than expanding `<image key="k"/>` into an empty pair.
  */

@@ -15,7 +15,7 @@ data:
   ambientIntensity: 6000
   enclosure: { material: /stuff/idea/material/wood/oak, thicknessM: 0.05 }
   longDescription: |
-    A long wet room loud with the stamper — three wooden stocks rising and falling into a trough on the race's shaft. A broad vat of grey stuff steams by the window, a press stands beside it with a felt on its bed, and a tub of warm size smells faintly of glue. A ladder goes up through a hatch to the drying loft.
+    A long wet room loud with the stamper — three wooden stocks rising and falling into a trough on the race's shaft. A broad vat of gray stuff steams by the window, a press stands beside it with a felt on its bed, and a tub of warm size smells faintly of glue. A ladder goes up through a hatch to the drying loft.
   extent: 6
   coords: { x: -12, y: -6, z: 4 }
   exits:
@@ -32,7 +32,7 @@ data:
     - /world/terminus/country/hearts-delight/paper-mill/thing/vat
     - /world/terminus/country/hearts-delight/paper-mill/thing/rag-counter
     - /trade/papermaking/thing/size-tub
-    - { template: /trade/papermaking/thing/paper-mould, count: 2 }
+    - { template: /trade/papermaking/thing/paper-mold, count: 2 }
     - /world/terminus/country/hearts-delight/paper-mill/thing/post-press
   cast:
     - /world/terminus/country/hearts-delight/paper-mill/agent/vatman

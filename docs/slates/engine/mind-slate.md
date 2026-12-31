@@ -14,7 +14,7 @@
 > **Size:** a build
 
 **Captured 2026-08-02**, out of the physiology slate's admission that
-**the mind is the one part of the experience that is not modelled.**
+**the mind is the one part of the experience that is not modeled.**
 **Reframed the same day** (below) from a single-condition design into a
 general one.
 
@@ -43,7 +43,7 @@ linkdead-freeze precedent).
 
 > **Honest or not at all.**
 
-Modelling this badly is worse than not modelling it. Every mechanic has to
+Modeling this badly is worse than not modeling it. Every mechanic has to
 survive: *"is this what it is like, or is this what it looks like from
 outside?"* Same bar as `arcane-science.md`'s *nothing may contradict real
 science*.
@@ -174,7 +174,7 @@ because **emoting is something you did.**
 > ⭐⭐⭐ **The lounge doctrine applied to expression: EVIDENCE IN, NO
 > EFFECTS OUT.**
 
-No combat emotes, no buff emotes, nothing to optimise — and it is **the
+No combat emotes, no buff emotes, nothing to optimize — and it is **the
 honest instrument** for the discovery model below, because it is how
 people actually read each other:
 
@@ -218,7 +218,7 @@ declaration.
 
 **Rate** (you emote less) · **range** (your repertoire narrows) ·
 **drift** (what you reach for changes). All three are **statistics over a
-log that already exists**, and none requires labelling a single emote with
+log that already exists**, and none requires labeling a single emote with
 a mood.
 
 **Robust in the right way**: you cannot game it by picking sad emotes,
@@ -392,7 +392,7 @@ fun but that's actually kind of a bad thing because in my case it led to
 full blown psychosis since I wasn't medicated."***)**
 
 If it plays well — more energy, bolder choices, everything working — and
-that is what walks you toward the crash, **the game has modelled the trap
+that is what walks you toward the crash, **the game has modeled the trap
 rather than a description of it.** The player *wants* it.
 
 > **The danger is not that mania is fun. It is that it is fun and you do
@@ -404,14 +404,14 @@ verb: **function now, cost later, and you want it.**
 > ⭐⭐⭐⭐ **So the game does not need to punish you for stopping the
 > medication. It needs to make you not want to take it.**
 
-**The most common real reason people stop mood stabilisers**, and far
+**The most common real reason people stop mood stabilizers**, and far
 better than a pill timer. ⚠ **With the guard: you must be able to SEE IT
 COMING AND CHOOSE ANYWAY.** A surprise is a gotcha; a visible tradeoff
 taken because it feels good is **the truth**.
 
 ### Depression, and the part that is not fun
 
-**No pretence available.** Two honest mitigations:
+**No pretense available.** Two honest mitigations:
 
 - ⭐ **The social layer stays intact** — goal-directed activity is heavy;
   **talking to people is not.** You can be present without being able to
@@ -524,7 +524,7 @@ anyone else would abort.
 Not a superpower, not a deficit — **you do not choose when it arrives.**
 Threads between the two framings people with ADHD most object to.
 
-### ⭐⭐⭐⭐ Time blindness proves the CHANNEL principle generalises
+### ⭐⭐⭐⭐ Time blindness proves the CHANNEL principle generalizes
 
 Poor sense of duration and future time — *now* and *not now* rather than a
 graded timeline. **The mechanism is already ours:**
@@ -585,7 +585,7 @@ all** — they are limited by **specification**, and:
 
 > **"nobody knows what fixes the specification."**
 
-The field's admitted centre of ignorance. And what fixes specification is
+The field's admitted center of ignorance. And what fixes specification is
 plausibly **the caster's own cognition.**
 
 ⭐ **But do not answer it** — that document is right that holding the
@@ -650,7 +650,7 @@ specification quality, publish it, and argue about it — **teaching
 *correlation without mechanism* by making people live it.**
 
 ⚠ **With an edge worth naming rather than avoiding**: in-world researchers
-studying and categorising minds is **dark, and it should be.** The
+studying and categorizing minds is **dark, and it should be.** The
 evidence firewall and the consent thread already exist to make that **a
 live tension rather than an oversight.**
 
@@ -706,12 +706,12 @@ Everything it would need decomposes into settings **anyone** could have:
 **Every one is DIMENSIONAL, not categorical — which is also the actual
 science.**
 
-> **BUILD THE DIALS, NOT THE DIAGNOSIS. Let people recognise themselves
+> **BUILD THE DIALS, NOT THE DIAGNOSIS. Let people recognize themselves
 > without being named.**
 
 A character who finds the crowded market exhausting, the routine job a
 relief, and transitions costly is **a character.** Players who see
-themselves in it will. **Nobody is labelled, the game asserts no category,
+themselves in it will. **Nobody is labeled, the game asserts no category,
 and the empathy payoff survives completely** — *you play someone like that
 and you understand something.* **No diagnosis is required to get there.**
 
@@ -734,7 +734,7 @@ politics.**
 
 ### ⭐⭐⭐ The text medium cuts both ways — and mostly the good one
 
-**(User: *"in some ways we're levelling the playing field there but in
+**(User: *"in some ways we're leveling the playing field there but in
 other ways it's a new challenge."*)** Both true, and the sharper form:
 
 > **Text does not remove social difficulty. It converts IMPLICIT rules
@@ -764,7 +764,7 @@ surface. **Leaving it unnamed keeps it a property.**
 
 > **Do NOT model autism in the game.**
 
-**Not because it is offensive — because modelling it is strictly worse on
+**Not because it is offensive — because modeling it is strictly worse on
 every axis we care about:**
 
 - **less accurate** — the traits are dimensional, not categorical;
@@ -788,7 +788,7 @@ it again in a year with none of this context.**
 |---|---|
 | **a stat or a debuff** | reduces a person to a modifier |
 | **a visible status readout** | models the **outside** view — the thing that makes it misunderstood |
-| **a cure** (for tier 3) | false, and it trivialises the management |
+| **a cure** (for tier 3) | false, and it trivializes the management |
 | **a permanent penalty** | cruel, and not what these conditions are |
 | **randomness as the mechanism** | patterns and precipitants, not dice — **the one games get wrong every time** |
 | **broadcasting state** | mood spam ⇒ **nobody is important** |
@@ -797,11 +797,11 @@ it again in a year with none of this context.**
 | **the mentally ill NPC as spectacle** | the worse of the two vehicle failures |
 | **biasing a condition toward particular spell NOUNS** | astrology — it is **when and how consistently**, never **what** |
 | **composure vulnerability as a CONDITION marker** | it is **depletion** (tier 1, universal), not illness |
-| **modelling autism as a condition** | ⚠ **decided against** — see § *the decision*; **dials, not diagnosis** |
+| **modeling autism as a condition** | ⚠ **decided against** — see § *the decision*; **dials, not diagnosis** |
 | **naming the platform's accommodation** | **a good accommodation is invisible**; naming it creates the category |
 
 **Vehicles, for tier 3: BOTH, NPC FIRST** — the NPC version proves the
-behavioural model without altering anyone's play.
+behavioral model without altering anyone's play.
 
 ---
 
@@ -1138,7 +1138,7 @@ Every row is one the plan must account for: reuse, generalize, or say why it is 
 | company | `Morale.onlookers` (combat only, `lib/combat/Morale.ts:149`); speech and emotes in a room | ⚠ genuinely new: a "with someone" read |
 | liking | `Palate.liking()` (`lib/metabolism/Palate.ts:94`) | reuse |
 | alcohol | `Metabolic.getBAC()`; the `intoxicated` condition; `alcohol-tolerance` stock (unread); sleep's rest quality | reuse: relief by BAC, scaled by tolerance; rest quality halved |
-| the break | `consciousnessRead()` (`lib/vitals/Vitals.ts:2812`) + a condition with the `sedation` effect (`Condition/metabolism/anaesthesia.yaml`) | reuse: a short faint condition row |
+| the break | `consciousnessRead()` (`lib/vitals/Vitals.ts:2812`) + a condition with the `sedation` effect (`Condition/metabolism/anesthesia.yaml`) | reuse: a short faint condition row |
 | has a mind | `Species.sleeps` (the organism-sleep precedent for a declaration apart from the band); idea-rows' kind rows | new field, on idea-rows' kinds |
 | one meter per person | identity-keyed state (`getIdentityPath()` shared by all three bodies); `ForkableMixin` slices for the circle | the shade shares; the circle forks a copy not on the merge allowlist |
 | absence | `Character.sleepThroughAbsence(gapS)` | reuse |

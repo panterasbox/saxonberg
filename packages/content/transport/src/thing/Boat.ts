@@ -352,7 +352,7 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
     return this.freeboardWithM(this.bilgeNowL());
   }
 
-  /** Her freeboard with `bilgeL` litres in her (water weighs a kilogram a litre). */
+  /** Her freeboard with `bilgeL` liters in her (water weighs a kilogram a liter). */
   private freeboardWithM(bilgeL: number): number {
     let load = bilgeL;
     for (const c of this.getContents()) {
@@ -449,7 +449,7 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
     return this.leakLps() * Math.max(0, toS - fromS);
   }
 
-  /** Litres in her now — the stamp's, plus the leak since (sync: her state is sync). */
+  /** Liters in her now — the stamp's, plus the leak since (sync: her state is sync). */
   public bilgeNowL(): number {
     return this.bilgeAt(boatNowS());
   }
@@ -480,10 +480,10 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
     return Infinity;
   }
 
-  /** ⭐ Up to `litres` out of her and over the side; the hand is credited with seamanship. */
-  public async liftInto(litres: number, by?: Stuff): Promise<number> {
+  /** ⭐ Up to `liters` out of her and over the side; the hand is credited with seamanship. */
+  public async liftInto(liters: number, by?: Stuff): Promise<number> {
     this.reconcileBilge();
-    const moved = this.takeBilge(litres);
+    const moved = this.takeBilge(liters);
     if (moved > 0 && by !== undefined && MixinApi.isAdvancing(by)) {
       await by.creditDeed({ discipline: 'seamanship', difficulty: 'easy', outcome: 'success' });
     }
@@ -517,7 +517,7 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
     const words =
       left < 1
         ? 'She is dry.'
-        : leak * BAIL_SPELL_S >= landing.litres
+        : leak * BAIL_SPELL_S >= landing.liters
           ? 'The water is coming in as fast as you throw it out.'
           : 'The water in her is going down.';
     return Mml.compose`You throw a bucketful of water out over her side. ${words}`;

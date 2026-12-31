@@ -32,5 +32,5 @@ data:
       - { module: /trade/forestry/body-modules/sapwood-maple, as: [body.sapwood] }
   lifespanMax: 300
   longDescription: >-
-    A broad-crowned maple with grey furrowed bark and big five-lobed
-    leaves that go the colour of a fire in autumn.
+    A broad-crowned maple with gray furrowed bark and big five-lobed
+    leaves that go the color of a fire in autumn.

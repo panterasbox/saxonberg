@@ -28,7 +28,7 @@
 #
 # ⭐ *Reported, never enforced.* A corridor with no shelter is a legal,
 # visible state and the report names the gap. Nothing is blocked, nothing
-# is penalised, and no multiplier reads this — which is exactly what
+# is penalized, and no multiplier reads this — which is exactly what
 # turns D18's instruction into a checkable artifact.
 #
 # ⚠ No ninth need was added. All four slots are EXISTING vocabulary:

@@ -13,7 +13,7 @@ data:
   toxicity:
     - { type: alcohol, amount: 14 }
   # `light-sensitive`: beer goes light-struck under blue light (glass
-  # build D8) — a photochemical spoilage term the bottle's colour gates.
+  # build D8) — a photochemical spoilage term the bottle's color gates.
   # No `spoilActivationEnergy` is added: the microbial clock is untouched.
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 4.2

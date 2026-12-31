@@ -4,7 +4,7 @@
 > patch, no biome table; `trade-farming`'s `Sward.ts` records that D61's
 > forage was cut). The CONSUMABLE half's distribution shipped with the
 > magic-items build in a different shape than Part 2 drew: rarity
-> derived from stored labour, material tags × a zone's `favours` for
+> derived from stored labor, material tags × a zone's `favors` for
 > place affinity, a per-region live census the sweep tops toward a
 > declared `stocks:` target — [magic-items.md](../../subsystems/magic-items.md)
 > § *Distribution*, [residency.md](../../subsystems/residency.md) § *Zone
@@ -15,7 +15,7 @@
 > biome-authored tables with derived, depleting stock (character authored,
 > quantity measured) · the table IS the description · traffic / remoteness
 > as the deposition rate · the astrological (lunar) inflow term + the
-> behaviour-mediated correlation · the almanac (survey · calendar ·
+> behavior-mediated correlation · the almanac (survey · calendar ·
 > register) · communal identification that publishes · the creature as a
 > container + loot that walks · authored place-KINDS (a vault, a hoard) ·
 > the tail / breadth author knobs, parcel-scoped · concealment by default
@@ -80,7 +80,7 @@ information**).
 > - [hunting-slate](../trades/hunting-slate.md) — the sibling, and the contrast that
 >   sharpens this slate's best call. **Depletion is a choice, not a tragedy**
 >   holds for forage precisely because a patch stays put. Game *moves*, so your
->   neighbour's hunting depletes your deer, restraint is a gift to everyone
+>   neighbor's hunting depletes your deer, restraint is a gift to everyone
 >   else, and the commons turns tragic. **Forage teaches that depletion is a
 >   decision; game teaches that some depletion decisions are not yours alone.**
 
@@ -98,7 +98,7 @@ information**).
 > **Fishing is a patience vertical. Foraging is a KNOWLEDGE vertical.**
 
 > ⭐ **You can fish badly and still catch something. You cannot forage
-> badly — you either recognise it or you do not.**
+> badly — you either recognize it or you do not.**
 
 ## ⭐⭐⭐⭐⭐ Where competence-buys-information becomes LETHAL
 
@@ -156,7 +156,7 @@ patch you exhausted is the reason somebody starts a farm.**
 
 ## What you find — and the boundary
 
-Not only herbs: **food, fibres, dyes, fuel, fungi, resins**, and things
+Not only herbs: **food, fibers, dyes, fuel, fungi, resins**, and things
 that were never alive — a fallen branch, a good stone.
 
 > ⭐ **Scavenging takes what people DISCARDED. Foraging takes what the
@@ -306,7 +306,7 @@ moment it seems to need to break anything else, the model is wrong.* So
 
 > **Creatures active at the full moon leave things at the full moon.**
 
-The correlation is real and **mediated by BEHAVIOUR, not physics** —
+The correlation is real and **mediated by BEHAVIOR, not physics** —
 ecology, not astrology. Which yields a **better** lesson than the causal
 version:
 
@@ -513,7 +513,7 @@ gap; it is the natural shape of that information.**
 
 ### ⚠ The consumable half is DIFFERENT — the preceding section answered the foraging one
 
-*Superseded by the code (the magic-items build, D31): the consumable table is neither authored nor global — candidates are every `Circulating` template row + live circulating thing, weighted by derived rarity × place affinity, drawn per REGION against a live census until the region is at its target, with a zone's `stocks:` / `favours:` inheriting down the zone walk exactly like a biome field. [magic-items.md](../../subsystems/magic-items.md) § *Distribution*, [residency.md](../../subsystems/residency.md) § *The sweep is a faucet*, [zone.md](../../subsystems/zone.md) § *Declared spawn fields*. Authored place-KINDS (a vault, a hoard) and the creature as a container are still open — below.*
+*Superseded by the code (the magic-items build, D31): the consumable table is neither authored nor global — candidates are every `Circulating` template row + live circulating thing, weighted by derived rarity × place affinity, drawn per REGION against a live census until the region is at its target, with a zone's `stocks:` / `favors:` inheriting down the zone walk exactly like a biome field. [magic-items.md](../../subsystems/magic-items.md) § *Distribution*, [residency.md](../../subsystems/residency.md) § *The sweep is a faucet*, [zone.md](../../subsystems/zone.md) § *Declared spawn fields*. Authored place-KINDS (a vault, a hoard) and the creature as a container are still open — below.*
 
 #### ⚠ Creatures are ONE container, not the answer
 
@@ -531,7 +531,7 @@ own tables**, authored on the creature rather than on the world.
 
 > **A thing that eats metal has metal in it.**
 
-**Not history and needing none** — it is **behaviour**: authorable,
+**Not history and needing none** — it is **behavior**: authorable,
 legible, and **still standing there.** It answers *"who was here"* with no
 archaeology, because **the who IS here.**
 
@@ -667,7 +667,7 @@ Discipline, honest-fog seams).
 
 ### ⭐⭐⭐⭐ Thematic continuity: the tag library IS the magic grid
 
-*Superseded by § *The overlap splits cleanly — TWO tag sets* (below, shipped): place affinity rides `materialTags` (`paper`, `vellum`, `stone`, `wood`…) matched against a zone's `favours`, not the grid's thirteen nouns; the grid cell weighs rarity instead. [residency.md](../../subsystems/residency.md) § *Zone fields the spawn sweep reads*.*
+*Superseded by § *The overlap splits cleanly — TWO tag sets* (below, shipped): place affinity rides `materialTags` (`paper`, `vellum`, `stone`, `wood`…) matched against a zone's `favors`, not the grid's thirteen nouns; the grid cell weighs rarity instead. [residency.md](../../subsystems/residency.md) § *Zone fields the spawn sweep reads*.*
 
 #### ⭐⭐⭐⭐⭐ And it works BECAUSE it is unexplained
 
@@ -675,11 +675,11 @@ Discipline, honest-fog seams).
 
 #### ⭐⭐⭐⭐ Tag with the VERB too — the grid cell is the power estimate
 
-*Shipped — spawn weight is the inverse of stored labour read off the grid cell; there is no authored rarity table anywhere: [magic-items.md](../../subsystems/magic-items.md) § *Distribution* (*"Rarity derives; there is no authored rarity table"*).*
+*Shipped — spawn weight is the inverse of stored labor read off the grid cell; there is no authored rarity table anywhere: [magic-items.md](../../subsystems/magic-items.md) § *Distribution* (*"Rarity derives; there is no authored rarity table"*).*
 
 #### The overlap splits cleanly — TWO tag sets
 
-*Shipped exactly so — effect cells weigh RARITY (`PriceList.spawnWeightFor`, the most expensive cell for multi-effect items), `Circulating.materialTags` weigh PLACE AFFINITY against a zone's `favours`: [magic-items.md](../../subsystems/magic-items.md) § *Distribution*, [residency.md](../../subsystems/residency.md) § *Zone fields the spawn sweep reads*, `lib/residency/SpawnTable.ts`.*
+*Shipped exactly so — effect cells weigh RARITY (`PriceList.spawnWeightFor`, the most expensive cell for multi-effect items), `Circulating.materialTags` weigh PLACE AFFINITY against a zone's `favors`: [magic-items.md](../../subsystems/magic-items.md) § *Distribution*, [residency.md](../../subsystems/residency.md) § *Zone fields the spawn sweep reads*, `lib/residency/SpawnTable.ts`.*
 
 #### ⭐⭐⭐ Which refines the continuity answer — in a good direction
 
@@ -690,7 +690,7 @@ So there are now **two regularities of different kinds**:
 | Regularity | Mechanism |
 |---|---|
 | **material affinity** | ⭐ **real and knowable** — local production |
-| **celestial timing** | **real and unexplained** — behaviour, misattributed |
+| **celestial timing** | **real and unexplained** — behavior, misattributed |
 
 > **One regularity has a cause. One does not. LEARNING WHICH IS WHICH IS
 > THE SCIENCE.**
@@ -757,7 +757,7 @@ world.**
 | Out of scope | Why |
 |---|---|
 | **crafted goods** | **the economy makes those** |
-| **NPC minting** | the labour market does that |
+| **NPC minting** | the labor market does that |
 | **weather** | already a stateless procedural field |
 
 > **The substrate covers what the WORLD provides. The economy covers what

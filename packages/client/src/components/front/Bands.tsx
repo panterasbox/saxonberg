@@ -61,7 +61,7 @@ export const SERIF = "Spectral, Georgia, serif";
 export const SANS = "'Public Sans', system-ui, sans-serif";
 export const MONO = "'IBM Plex Mono', monospace";
 
-/** The design's horizontal padding: 3cqi, at least 16px, centring 1280px. */
+/** The design's horizontal padding: 3cqi, at least 16px, centering 1280px. */
 const PAD_X = "max(16px, 3cqi, calc((100cqi - 1280px) / 2))";
 
 /* ── The page ──────────────────────────────────────────────────── */

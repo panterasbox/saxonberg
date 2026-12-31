@@ -26,12 +26,12 @@ is pouring from makes no progress, which is the whole reason the skill is
 
 | | maturation | fractionation |
 |---|---|---|
-| driven by | game-time | litres drawn |
+| driven by | game-time | liters drawn |
 | outputs | **one** product material | one material, **many payloads** |
 | the act | wait, then draw | draw, and the drawing *is* the run |
 | the skill | keeping the band | knowing when to stop |
 
-⭐ The mechanism generalises the **lees split** — `maturation.md`'s
+⭐ The mechanism generalizes the **lees split** — `maturation.md`'s
 rack-floor rule, which is amount-triggered rather than time-integrated —
 from one boundary to many.
 
@@ -46,7 +46,7 @@ the next charge, the hearts into one cask).
 So a schedule names ONE `productMaterial`, and the fractions differ by
 what rides on the payload:
 
-- **the dose** — `dissolvedToxins`, mg per litre (see *The harm* below);
+- **the dose** — `dissolvedToxins`, mg per liter (see *The harm* below);
 - **the quality** — a `gradeBand` per fraction;
 - **the prose** — a `character` per fraction, which is the only thing a
   player ever reads.
@@ -61,7 +61,7 @@ fraction is drawn — the lees-style swap.
 | `FractionSchedule` | `lib/fractionation/FractionSchedule.ts` | the value class, no statics. A `fraction-schedule` **document** per schedule (any pack's `content/fraction-schedules/<key>.yaml`, at `<root>/fraction-schedules/<key>`; the leaf is the key), matched to a charge by the charge material's TAGS against `inputCategory`. |
 | `FractionScheduleCatalogue` | `platform/idea/`, a `DocumentCatalogue` reached as `BulkableApi.fractionSchedules()` | `ensureAll()` (every schedule, once per process), `forMaterial(material)` over the resident ones (lowest key on a double match, warned), `need`/`ensure` by path. Its `afterRead` loads each schedule's product, residue and span materials. No `boot:` line: ⚠ a schedule nothing reads matches nothing — so the whole kind is `BulkableApi`'s declared `needs` (`fractionSchedules().ensureAll()`), stood once at boot; no still's `onCreate` readies it. |
 | `FractionatingMixin` | `lib/fractionation/Fractionating.ts` | the host face. Requires `BulkableMixin`; probes `ThermalMixin`. |
-| `BulkPayload.dissolvedToxins` | declared from `lib/metabolism/DissolvedToxins.ts` | the dose a draw carries, per litre. |
+| `BulkPayload.dissolvedToxins` | declared from `lib/metabolism/DissolvedToxins.ts` | the dose a draw carries, per liter. |
 
 ### The row
 
@@ -87,7 +87,7 @@ one at the document (the catalogue's `parse` runs every authored field
 through its setter, at install and on first read): boundaries out of order, a band the grade vocabulary has
 never heard, an empty character, a last fraction that claims the whole
 charge (a pot that gives up everything it holds is not a still) — and
-⭐ **a character containing a digit**, because the cut is a judgement and
+⭐ **a character containing a digit**, because the cut is a judgment and
 not a gauge.
 
 ### The state machine
@@ -126,19 +126,19 @@ of them plus a new one:
   not come over until the pot is hot enough for them. That is the seam a
   refinery column is built on and a pot still never exercises.
 - **`debitBulk`** — advances `drawnL`, which is the only clock there is.
-- **`getBulkPayloadForDraw(affordance, litres)`** — **new in `Bulkable`**,
+- **`getBulkPayloadForDraw(affordance, liters)`** — **new in `Bulkable`**,
   base impl returns the slot's own payload so nothing changes for any
-  other composer. Answers with the **span** `[drawnL, drawnL + litres]`
+  other composer. Answers with the **span** `[drawnL, drawnL + liters]`
   blended by volume: the dose volume-weighted, the grade the **worst band
   in the span** (a pour with tails in it is a pour with tails in it) capped
   by the charge's and the contents' own, the maker the hand that made the
   charge. ⭐ All on the DRAW's payload (matter-model-overlaps D2): the
   still's own `Graded`/`Crafted` face is its making and a run never writes
   it.
-  ⚠ It takes the litres because a draw that straddles a boundary is two
+  ⚠ It takes the liters because a draw that straddles a boundary is two
   things at once. Without the argument a single pour started at the first
-  drop is stamped wholly as its first fraction — three quarters of a litre
-  of foreshots instead of the honest thirty millilitres of them.
+  drop is stamped wholly as its first fraction — three quarters of a liter
+  of foreshots instead of the honest thirty milliliters of them.
 - **`getBulkMaterialPath`** — reconciles the run first, and this is not
   tidiness. ⚠⚠ `transfer` captures `from.getMaterial()` at step 1 and
   stamps the destination with it at step 5, but the run does not start
@@ -182,7 +182,7 @@ from their transcript.
 
 ⚠ **And nothing announces a boundary.** No note, no scene line, no push.
 The character changes on the next `smell` and that is the whole signal; a
-message would turn a judgement into a prompt. A test asserts the pour's
+message would turn a judgment into a prompt. A test asserts the pour's
 notes are byte-identical either side of a boundary.
 
 The augmenter is filter-gated (`smell` / `taste` only). `look` gets the
@@ -238,7 +238,7 @@ smoke at the hearts' grade.
 charge **per grade band below `masterful`**, and shifts every boundary but
 the last by the same absolute amount. A `poor` wash has roughly twice the
 head of a `masterful` one, its hearts start later and run shorter, and
-there is no litre count anybody can memorise. Seeded from the charge,
+there is no liter count anybody can memorize. Seeded from the charge,
 never drawn ([uncertainty.md](../uncertainty.md)).
 
 ⚠ The figure is small on purpose. It was `0.02` for an afternoon: the
@@ -250,18 +250,18 @@ is larger than the thing it adjusts is not a dial.*
 ## The harm
 
 The dose a draw carries is `BulkPayload.dissolvedToxins` — **mg per
-litre**, declared onto the payload from `lib/metabolism/DissolvedToxins.ts`
+liter**, declared onto the payload from `lib/metabolism/DissolvedToxins.ts`
 the way `formedToxins` is. It is the third toxin shape and the first that
 blends:
 
-| shape | per | blends on a pour? | scales with litres drunk? |
+| shape | per | blends on a pour? | scales with liters drunk? |
 |---|---|---|---|
 | `Material.toxicity` | serving, per **substance** | n/a | no |
 | `BulkPayload.formedToxins` | serving, per **instance** | **no** (a ptomaine dose is a dose) | no |
-| `BulkPayload.dissolvedToxins` | **litre** | **yes**, volume-weighted | **yes** |
+| `BulkPayload.dissolvedToxins` | **liter** | **yes**, volume-weighted | **yes** |
 
 ⭐ The scaling is the whole distinction and it is one line in
-`routeIntake`: a dissolved tag contributes `amount × litres`. That is why
+`routeIntake`: a dissolved tag contributes `amount × liters`. That is why
 a badly-cut bottle hurts the person who finishes it and not the person who
 tastes it.
 
@@ -310,11 +310,11 @@ names a person and a band.
 ## ⛔ And it had never run
 
 Worth recording, because the failure was invisible for the whole life of
-the `trade-distilling` pack. The `distil` / `brandy` / `grappa` recipes
+the `trade-distilling` pack. The `distill` / `brandy` / `grappa` recipes
 named the still's capability and asked for 351 K — and **no still row
 authored a fuel reserve**, so `FireLogic` refused to ignite the burner
 (`not-flammable`), `reachableHeatForImpl` counted no heat, and every
-`order distil` declined `insufficient-heat`. Nothing observable depended
+`order distill` declined `insufficient-heat`. Nothing observable depended
 on any of it: the counter's gin and spirit came off Veshko's faucet rows,
 not off a run. All three recipes retired for schedule rows, and both still
 rows author fuel now.
@@ -343,18 +343,18 @@ code, as the proof that a different product is rows.
 
 ## Deferred seams
 
-- **`drawTemperatureK` on a schedule** — the condenser is not modelled, so
+- **`drawTemperatureK` on a schedule** — the condenser is not modeled, so
   a draw lands at the pot's working heat (~358 K) and cools. Autoignition
   is far away; a bottle of hot spirit next to a hearth is the only odd
   case.
-- **Burner refuelling** — no refuel verb exists for *any* burner in the
+- **Burner refueling** — no refuel verb exists for *any* burner in the
   game. A still burns its authored reserve down once, which at its
   authored rate is a long working day. → the fire/energy slate.
 - **The transfer participant hook** — `BulkableApi.transfer` is at
   **eight** domain insertions now (freshness, water, pathogens, blood,
   thermal, the payload copy, the identity carry, and this build's
   dissolved blend). `bulk.md` and `maturation.md` both named poisons as
-  the moment to generalise to a host-side hook. Filed with the count
+  the moment to generalize to a host-side hook. Filed with the count
   rather than done, per *census then ratchet*: refactoring four shipped
   blends inside a feature build would have hidden the feature.
 
@@ -371,7 +371,7 @@ ceremony."* See the table above.
 ⭐ The grain line arrived the same day as rows only — a second schedule
 (`grain-wash`) keyed on a second wash material, with a shorter head and a
 longer, more neutral heart. **No code knew there were two kinds of
-whisky.** ⚠ Its `aromaticCarry` is flat at 1 deliberately: unpeated wheat
+whiskey.** ⚠ Its `aromaticCarry` is flat at 1 deliberately: unpeated wheat
 carries nothing to redistribute, and authoring a late carry there would
 assert a chemistry that is not in the charge.
 
@@ -411,7 +411,7 @@ distinction is not a matter of degree.
   column will not hand you two substances in one cask. You draw until
   the character changes and you change casks.
 
-⭐ That clamp is the mechanism behind *you cannot distil crude and choose
+⭐ That clamp is the mechanism behind *you cannot distill crude and choose
 not to make the light ends* — joint production, and the honest reason a
 player ends up holding something nobody will buy.
 

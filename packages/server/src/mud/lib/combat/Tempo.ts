@@ -13,13 +13,13 @@
  * **encumbrance × endurance × competence** — times the fourth,
  * **weapon balance**, a neutral-default data hook (`balanceFactor`) that
  * the deferred weapon-playstyle cycle will populate from construction
- * without touching this function. Each factor is normalised to ~1.0 at
+ * without touching this function. Each factor is normalized to ~1.0 at
  * neutral; the shape lives here as one function so the load-bearing
  * competence→cadence curve is isolated and tunable via `combat.*`
  * AppSettings (all magnitudes injected, no I/O here).
  */
 
-/** Normalised inputs to the rate function. Each ~1.0 at neutral. */
+/** Normalized inputs to the rate function. Each ~1.0 at neutral. */
 export interface TempoInputs {
   /**
    * Carried-load ratio in [0,∞): 0 = unburdened, 1 = at capacity. Higher

@@ -3,9 +3,9 @@
  * where the trade's missing failure mode comes from.**
  *
  * Two baths, as it really is, and the skill is front-loaded: you commit
- * to a colour family before you can see it.
+ * to a color family before you can see it.
  *
- * > Dye something un-mordanted and the colour **does not hold** — it
+ * > Dye something un-mordanted and the color **does not hold** — it
  * > washes straight out on the first launder.
  *
  * Real, nearly free (fastness ≈ 0), and it is exactly the *something to
@@ -19,11 +19,11 @@
  * ## ⚠ Where the mordant LIVES, and why
  *
  * It is an entry on the cloth's own `dyeStack` with **`strength: 0`** —
- * a thing applied to the cloth, at zero colour strength, which is
+ * a thing applied to the cloth, at zero color strength, which is
  * exactly what a mordant is. That keeps it on the cloth (so **mordanted
  * cloth is a real intermediate good** you can prepare in advance and
  * stockpile), keeps `getColorTag` honest (a strength-0 entry is below
- * legibility, so mordanted cloth shows no colour), and needs no field
+ * legibility, so mordanted cloth shows no color), and needs no field
  * the kernel does not already ship.
  */
 
@@ -73,7 +73,7 @@ export default class MordantController extends ManualBuildController<MordantMode
         f.kind === 'gone'
           ? null
           : {
-              self: Mml.compose`${Mml.thing(target)} comes out looking no different at all. That is the whole of it — what you have done is decide the colour before you can see it.`,
+              self: Mml.compose`${Mml.thing(target)} comes out looking no different at all. That is the whole of it — what you have done is decide the color before you can see it.`,
             },
     });
   }

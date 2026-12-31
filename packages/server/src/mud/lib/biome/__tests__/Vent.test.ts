@@ -51,9 +51,9 @@ const TAR = '/stuff/idea/material/bulk/_vent-tar';
 /** A chamber that takes everything — a retort with a condenser on its head. */
 class HeadedChamber extends Oven {
   public taken = 0;
-  public override receiveVolatiles(_vapor: string, litres: number): number {
-    this.taken += litres;
-    return litres;
+  public override receiveVolatiles(_vapor: string, liters: number): number {
+    this.taken += liters;
+    return liters;
   }
 }
 
@@ -107,7 +107,7 @@ describe('BiomeApi.vent — the one vapor route, rung by rung', () => {
     const retort = await lit(() => new HeadedChamber(), r);
     const charge = lump();
     await ContainmentApi.move(charge, retort);
-    const out = BiomeApi.vent({ from: charge, material: TAR, litres: 100 });
+    const out = BiomeApi.vent({ from: charge, material: TAR, liters: 100 });
     expect(out).toEqual({ chamber: 100, room: 0, sky: 0 });
     expect(retort.taken).toBe(100);
     expect(fractionOf(r, TAR)).toBe(0);
@@ -119,7 +119,7 @@ describe('BiomeApi.vent — the one vapor route, rung by rung', () => {
     const oven = await lit(() => new Oven(), r);
     const charge = lump();
     await ContainmentApi.move(charge, oven);
-    const out = BiomeApi.vent({ from: charge, material: TAR, litres: 100 });
+    const out = BiomeApi.vent({ from: charge, material: TAR, liters: 100 });
     expect(out.chamber).toBeCloseTo(90);
     expect(out.room).toBeCloseTo(10);
     expect(oven.getChamberVapors()[TAR]).toBeCloseTo(90);
@@ -135,7 +135,7 @@ describe('BiomeApi.vent — the one vapor route, rung by rung', () => {
     expect(oven.isLit()).toBe(false);
     const charge = lump();
     await ContainmentApi.move(charge, oven);
-    const out = BiomeApi.vent({ from: charge, material: TAR, litres: 100 });
+    const out = BiomeApi.vent({ from: charge, material: TAR, liters: 100 });
     expect(out).toEqual({ chamber: 0, room: 100, sky: 0 });
     expect(oven.getChamberVapors()[TAR]).toBeUndefined();
   });
@@ -145,7 +145,7 @@ describe('BiomeApi.vent — the one vapor route, rung by rung', () => {
     const r = room(zone, 0);
     const dish = lump();
     await ContainmentApi.move(dish, r);
-    expect(BiomeApi.vent({ from: dish, material: TAR, litres: 270 }).room).toBeCloseTo(270);
+    expect(BiomeApi.vent({ from: dish, material: TAR, liters: 270 }).room).toBeCloseTo(270);
     expect(fractionOf(r, TAR)).toBeCloseTo(0.01);
   });
 
@@ -158,7 +158,7 @@ describe('BiomeApi.vent — the one vapor route, rung by rung', () => {
     );
     const dish = lump();
     await ContainmentApi.move(dish, yard);
-    expect(BiomeApi.vent({ from: dish, material: TAR, litres: 100 })).toEqual({ chamber: 0, room: 0, sky: 100 });
+    expect(BiomeApi.vent({ from: dish, material: TAR, liters: 100 })).toEqual({ chamber: 0, room: 0, sky: 100 });
   });
 
   it('(4) ⭐ the flue: a flued kiln\'s air goes to the sky when it goes out, a flueless one\'s into the room', async () => {
@@ -170,7 +170,7 @@ describe('BiomeApi.vent — the one vapor route, rung by rung', () => {
     for (const chamber of [kiln, clamp]) {
       const charge = lump();
       await ContainmentApi.move(charge, chamber);
-      BiomeApi.vent({ from: charge, material: TAR, litres: 1000 });
+      BiomeApi.vent({ from: charge, material: TAR, liters: 1000 });
     }
     const leaked = fractionOf(a, TAR);
     expect(leaked).toBeCloseTo(100 / 27000);
@@ -182,7 +182,7 @@ describe('BiomeApi.vent — the one vapor route, rung by rung', () => {
     expect(clamp.getChamberVapors()).toEqual({});
     // Up the kiln's flue: its room has only what leaked as it fired.
     expect(fractionOf(a, TAR)).toBeCloseTo(leaked);
-    // The clamp has no flue: its nine hundred litres are the room's now.
+    // The clamp has no flue: its nine hundred liters are the room's now.
     expect(fractionOf(b, TAR)).toBeCloseTo(1000 / 27000);
   });
 });
@@ -221,7 +221,7 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
       m.setMeltingPoint(Quantity.of(273, 'K'));
       m.setBoilingPoint(Quantity.of(373, 'K'));
       m.setLatentHeatOfVaporization(Quantity.of(2260000, 'J/kg'));
-      m.setVapourMaterial(vaporPath);
+      m.setVaporMaterial(vaporPath);
       return m;
     }, `/stuff/idea/material/_vent/water-${seq}`) as unknown as Water;
 
@@ -275,16 +275,16 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
     kitchen.setHumidity(Quantity.of(50, '%'));
     const pot = lump();
     await ContainmentApi.move(pot, kitchen);
-    // A copper's two hours of boil: some ten thousand litres of steam into a
+    // A copper's two hours of boil: some ten thousand liters of steam into a
     // 27 m³ room — more than a third of its air, were none of it to condense.
-    const out = BiomeApi.vent({ from: pot, material: vaporPath, litres: 10_000 });
+    const out = BiomeApi.vent({ from: pot, material: vaporPath, liters: 10_000 });
     // 20 °C air saturates at about 2.3 % vapor; at 50 % it has room for half.
     expect(out.room).toBeGreaterThan(200);
     expect(out.room).toBeLessThan(400);
     expect(out.condensed).toBeCloseTo(10_000 - out.room);
     expect(BiomeApi.localHumidityFor(kitchen as unknown as Stuff)!).toBeCloseTo(100, 0);
     // A second boil adds nothing: the air is saturated.
-    expect(BiomeApi.vent({ from: pot, material: vaporPath, litres: 1000 }).room).toBeCloseTo(0);
+    expect(BiomeApi.vent({ from: pot, material: vaporPath, liters: 1000 }).room).toBeCloseTo(0);
     const contents = BiomeApi.resolveAtmosphereContentsFor(kitchen as unknown as Stuff);
     expect(BiomeApi.hasBreathableShare(contents)).toBe(true);
   });
@@ -304,7 +304,7 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
       m.setSolidsKgPerL(0.6);
       return m;
     }, `/stuff/idea/material/_vent/raw-liquor-${seq}`) as unknown as Water;
-    expect(liquor.getVapourMaterial()).toBe('');
+    expect(liquor.getVaporMaterial()).toBe('');
 
     const zone = makeStuff(() => new CartesianZone());
     const floor = room(zone, 0);

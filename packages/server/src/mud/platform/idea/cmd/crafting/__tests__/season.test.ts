@@ -67,20 +67,20 @@ function material<T extends Material>(path: string, make: () => T, name: string,
 const mat = (path: string): Material => StuffApi.findByTemplatePath<Material>(path)!;
 const slotOf = (v: Stuff) => BulkableApi.slotFor(v, undefined)!;
 
-function fill<T extends Receptacle | UnboundedReceptacle | CookPot>(v: T, name: string, path: string, litres: number, payload?: BulkPayload): T {
+function fill<T extends Receptacle | UnboundedReceptacle | CookPot>(v: T, name: string, path: string, liters: number, payload?: BulkPayload): T {
   v.setShortDescription(name);
   (v as unknown as { interiorBulk: boolean }).interiorBulk = true;
   v.setInteriorCapacity(Quantity.of(5, 'L'));
   if (path) {
     slotOf(v).setMaterial(mat(path));
-    slotOf(v).setAmount(Quantity.of(litres, 'L'));
+    slotOf(v).setAmount(Quantity.of(liters, 'L'));
     if (payload) slotOf(v).setPayload(payload);
   }
   ContainmentApi.move(v as never, room);
   return v;
 }
-const holder = (name: string, path: string, litres: number, payload?: BulkPayload): Receptacle =>
-  fill(makeStuff(() => new Receptacle()), name, path, litres, payload);
+const holder = (name: string, path: string, liters: number, payload?: BulkPayload): Receptacle =>
+  fill(makeStuff(() => new Receptacle()), name, path, liters, payload);
 const stew = (over: BulkPayload = {}): Receptacle =>
   holder('bowl', COOKED, 0.4, {
     makeup: [{ materialPath: `${M}beef`, fraction: 0.5 }, { materialPath: `${M}water`, fraction: 0.5 }],

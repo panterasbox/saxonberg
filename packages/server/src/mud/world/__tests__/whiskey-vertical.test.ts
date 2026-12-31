@@ -193,7 +193,7 @@ function slotOf(v: unknown) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function fillWith(v: unknown, path: string, litres: number): void {
+function fillWith(v: unknown, path: string, liters: number): void {
   const holder = v as unknown as {
     setBulkMaterial(a: 'interior', m: Material): void;
     setBulkAmount(a: 'interior', q: Quantity<'L'>): void;
@@ -202,7 +202,7 @@ function fillWith(v: unknown, path: string, litres: number): void {
     'interior',
     StuffApi.findByTemplatePath<Material>(path)!,
   );
-  holder.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  holder.setBulkAmount('interior', Quantity.of(liters, 'L'));
 }
 
 /** Advance the world clock, driving a host's reconcile as it goes. */
@@ -411,18 +411,18 @@ describe('⭐⭐⭐ barley to whiskey, one continuous chain on the shipped rows'
     // short of the tails as a careful distiller does.
     const slops = pail(10);
     BulkableApi.transfer(slotOf(still), slotOf(slops), {
-      kind: 'measure', litres: 1.8, mode: 'strict',
+      kind: 'measure', liters: 1.8, mode: 'strict',
     });
     const bottle = pail(1);
     BulkableApi.transfer(slotOf(still), slotOf(bottle), {
-      kind: 'measure', litres: 0.75, mode: 'strict',
+      kind: 'measure', liters: 0.75, mode: 'strict',
     });
     expect(slotOf(bottle).getPayload()?.grade).toBe('fine');
 
     // ── LINK D: the cask (clock, chemical) ──
     const cask = vat(290, 25);
     BulkableApi.transfer(slotOf(still), slotOf(cask), {
-      kind: 'measure', litres: 8, mode: 'strict',
+      kind: 'measure', liters: 8, mode: 'strict',
     });
     expect(slotOf(cask).getMaterialPath()).toBe(P.newMake);
     cask.setOpen(false); // bung it — the profile is sealedOnly

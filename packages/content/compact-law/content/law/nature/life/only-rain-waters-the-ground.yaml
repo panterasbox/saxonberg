@@ -38,4 +38,4 @@ articles:
           glass gets no rain, whatever the weather outside. Rain adds its
           millimeters × the ground's catchment area in m², in liters.
         enforcement: wall
-        deliberation: [Soil.restampWatershed — BiomeApi.exposureOf(scope).rainReaches(); litres = liquid × areaM2]
+        deliberation: [Soil.restampWatershed — BiomeApi.exposureOf(scope).rainReaches(); liters = liquid × areaM2]

@@ -134,12 +134,12 @@ function matter(name: string, tags: string[]): Material {
     return m;
   }, `/test/bar-menu/${name}`);
 }
-function bottle(of: Material, litres: number, where: Stuff): Receptacle {
+function bottle(of: Material, liters: number, where: Stuff): Receptacle {
   const b = makeStuff(() => new Receptacle());
   b.setInteriorCapacity(Quantity.of(0.5, 'L'));
   ContainmentApi.move(b as never, where as never);
   b.setBulkMaterial('interior', of);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   return b;
 }
 

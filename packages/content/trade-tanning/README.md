@@ -18,4 +18,4 @@ thing it is sitting in, reconciled on read.
 - `src/idea/cmd/tanning/TanController.ts` — `tan <hide> [in <pit>]`.
 
 The numbers live in one table (`TANNING` in `lib/Tanning.ts`) and are
-labelled playtest-tuned. Nothing else in the pack holds a magic figure.
+labeled playtest-tuned. Nothing else in the pack holds a magic figure.

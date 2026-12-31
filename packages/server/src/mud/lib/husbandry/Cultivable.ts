@@ -104,7 +104,7 @@ export const PLANT_SLOT = "plant";
  * narrows to both at once.
  */
 export interface Cultivable {
-  /** Litres of soil in the interior — the root ceiling, before sharing. */
+  /** Liters of soil in the interior — the root ceiling, before sharing. */
   getSoilVolume(): number;
   /** Whether there is any soil at all (the planting prerequisite). */
   hasSoil(): boolean;
@@ -130,7 +130,7 @@ export interface Cultivable {
    * carry about. A garden bed is; a pot is not.
    */
   isFixedGround(): boolean;
-  /** Square metres of land this draws from the parcel it stands on. */
+  /** Square meters of land this draws from the parcel it stands on. */
   getLandRequirementM2(): number;
   /**
    * ⭐ `plant <seed> in <this>`: ONE plant in the slot, now (`durationMs: 0`).
@@ -368,7 +368,7 @@ export function CultivableMixin<
     }
 
     /**
-     * Square metres of land this draws from the parcel it stands on —
+     * Square meters of land this draws from the parcel it stands on —
      * **land's job is to make production scarce, and this is the number
      * that does it.**
      *
@@ -472,7 +472,7 @@ export function CultivableMixin<
     }
 
     /**
-     * The litres of soil — the root ceiling the growth model divides each
+     * The liters of soil — the root ceiling the growth model divides each
      * stage's root demand by. Reads the bulk interior, so pouring soil in
      * raises it through the shipped `pour` path.
      */

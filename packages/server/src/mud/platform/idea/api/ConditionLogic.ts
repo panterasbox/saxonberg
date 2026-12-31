@@ -1795,7 +1795,7 @@ function inflictPassthrough(
     mechanism: spec.mechanism,
   };
   if (inflicter !== undefined) trauma.inflictedBy = inflicter;
-  // The `'tearing'` passthrough is the OTHER avulsion producer; it honours
+  // The `'tearing'` passthrough is the OTHER avulsion producer; it honors
   // the same maim gate. (No shipped combat producer uses it, but a future
   // deliverer would inherit the consent rule for free.)
   if (spec.maim === false) trauma.maimAllowed = false;

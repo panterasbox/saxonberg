@@ -4,7 +4,7 @@ root: /trade/haulage
 description: >-
   Haulage — carriage as a TRADE. The ways themselves are a system
   (`/system/transport`: a road exists with nobody employed by it); this
-  pack is what somebody practises on them and can quit.
+  pack is what somebody practices on them and can quit.
 
   It owns the carrier and its depot, the **bill of lading** every
   completed carriage files, the **warehouse receipt** a bailee issues,

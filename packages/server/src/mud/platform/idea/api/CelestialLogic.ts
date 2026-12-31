@@ -233,7 +233,7 @@ export class CelestialLogic extends ApiLogic {
     // ⭐ Sampled rather than solved for: the curve has one broad maximum
     // a day, and a closed form for "when is the sun highest" would have
     // to carry the moon term too. A coarse scan, then a second pass
-    // across the winning sample's two neighbours — which is what makes
+    // across the winning sample's two neighbors — which is what makes
     // the answer a true bound. ⚠ Without the refinement the coarse grid
     // straddles solar noon and under-reports the peak by ~0.2%, so
     // `signalAt` at noon came out ABOVE `peakSignalAt`, and a "peak"
@@ -854,7 +854,7 @@ function sunriseHourAngleDeg(
  * `2·H0/360` of a rotation, where `H0` is the hour-angle magnitude at
  * altitude 0 that `sunriseHourAngleDeg` already solves from the
  * declination this engine already computes from real orbital geometry.
- * Nothing new is modelled here; the number was derivable all along and
+ * Nothing new is modeled here; the number was derivable all along and
  * nobody had ever asked for it.
  *
  * ⚠ Polar day answers the whole rotation and polar night answers zero,

@@ -136,7 +136,7 @@ export class DiagnosticApi {
   /**
    * List structured diagnostics matching `filter`, newest-first. Gated to
    * author-tier on the context-derived actor; non-wizards never see
-   * TS-source `compile` rows. Returns `[]` for an unauthorised /
+   * TS-source `compile` rows. Returns `[]` for an unauthorized /
    * unattributable context.
    */
   public static async list(

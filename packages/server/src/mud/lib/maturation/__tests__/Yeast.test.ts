@@ -126,10 +126,10 @@ function makeVat(tempK: number, capacityL = 100): Vat {
   return vat;
 }
 
-function fill(vat: Vat, materialPath: string, litres: number): void {
+function fill(vat: Vat, materialPath: string, liters: number): void {
   const m = StuffApi.findByTemplatePath<Food>(materialPath)!;
   vat.setBulkMaterial('interior', m);
-  vat.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  vat.setBulkAmount('interior', Quantity.of(liters, 'L'));
 }
 
 /** A jar holding a LIVING test-ale culture (its own little vat). */
@@ -141,12 +141,12 @@ function makeCultureJar(tempK: number): Vat {
   return jar;
 }
 
-function pour(from: Vat, to: Vat, litres: number) {
+function pour(from: Vat, to: Vat, liters: number) {
   const fromSlot = BulkableApi.slotFor(from, undefined)!;
   const toSlot = BulkableApi.slotFor(to, undefined)!;
   return BulkableApi.transfer(fromSlot, toSlot, {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'lenient',
   });
 }

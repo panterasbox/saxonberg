@@ -20,14 +20,14 @@
  *
  * | mode | requires | costs |
  * |---|---|---|
- * | **haul** | nothing | labour and encumbrance — *ships already* |
+ * | **haul** | nothing | labor and encumbrance — *ships already* |
  * | **gravity conduit** | the source above the destination | capital only |
  * | **pumped conduit** | power | capital **and** energy, forever |
  *
  * The last two are the same object; which one you have is
  * {@link getHeadM}'s sign, and nobody declares it.
  *
- * ⛔ **Nothing inside the delivered extent is modelled.** No pipe
+ * ⛔ **Nothing inside the delivered extent is modeled.** No pipe
  * segments, no street network, no `Street.ts`. *Coverage is legal,
  * connection is physical* — a conduit has two ends, and the review test
  * for anything proposed here is **does this add a node between an
@@ -109,7 +109,7 @@ export interface ConduitReading {
   deliveredM3S: number;
   /** What was asked of it. */
   demandM3S: number;
-  /** Meters of head in its favour; negative means it must be pumped. */
+  /** Meters of head in its favor; negative means it must be pumped. */
   headM: number | null;
   /** Watts the pump is drawing to deliver that, or 0 when gravity-fed. */
   pumpWatts: number;
@@ -148,7 +148,7 @@ const ConduitBase = WasteSinkMixin(
 
 /**
  * ⭐ What a flush adds to a sewer's discharge (sanitation D10): load-units ×
- * seconds per kilogram of the bowel's solids — a urine litre counts a tenth
+ * seconds per kilogram of the bowel's solids — a urine liter counts a tenth
  * of one — released over {@link SEWER_TRANSIT_S} as a first-order decay, so
  * a quarter-kilogram flush lifts the Wharfside outfall's 0.6/s by about a
  * quarter at its peak and is gone within a few hours. Dimensionless, as the
@@ -253,7 +253,7 @@ export default class Conduit
    * right: an outfall is the same object as an intake with its ends
    * swapped, so the thing that fouls a river and the thing that drinks
    * from it are one class. Zero for a supply main, and for a sewer
-   * discharging nothing worth modelling.
+   * discharging nothing worth modeling.
    */
   public dischargeLoadPerSecond = 0;
 
@@ -268,7 +268,7 @@ export default class Conduit
   public ownerRef = '';
 
   /**
-   * Meters of head in the conduit's favour, resolved **once at
+   * Meters of head in the conduit's favor, resolved **once at
    * construction** and stored.
    *
    * ⭐ This is the P0 discipline in one field. Elevation resolution is
@@ -739,7 +739,7 @@ export default class Conduit
    * fitted and running.
    */
   public isLifting(): boolean {
-    // A head known to be in its favour runs on gravity, pump or no pump.
+    // A head known to be in its favor runs on gravity, pump or no pump.
     if (this.headM !== null && this.headM >= 0) return true;
     const pump = this.pump();
     // ⚠ An UNKNOWN head with a pump fitted is a pumped main: somebody set a
@@ -789,7 +789,7 @@ export default class Conduit
    * The water surface a tap's head is measured from, m ASL. A gravity main
    * gives its source's elevation; a PUMPED main gives its served ground plus
    * the pressure its pump holds the line at (`water.mainPressureHeadM`) —
-   * the city's pump lifts the Kestrel five metres to the streets and then
+   * the city's pump lifts the Kestrel five meters to the streets and then
    * twenty more into the houses. `null` = unknown (the tap runs full).
    */
   public async supplyHeadM(): Promise<number | null> {
@@ -805,8 +805,8 @@ export default class Conduit
   }
 
   /** ⭐ A main gives all it is asked while it delivers, and nothing when not. */
-  public drawL(litres: number): number {
-    return this.supplyStateNow() === null ? Math.max(0, litres) : 0;
+  public drawL(liters: number): number {
+    return this.supplyStateNow() === null ? Math.max(0, liters) : 0;
   }
 
   /** A delivering main is unbounded at the tap; a failed one gives nothing. */
@@ -992,7 +992,7 @@ export default class Conduit
    * The `analyze water` answer — this conduit's whole working, as data
    * the kernel can print without importing anything from this pack.
    *
-   * Demand is taken as its own capacity: *analyse* asks what the thing
+   * Demand is taken as its own capacity: *analyze* asks what the thing
    * can do, and the honest reading of a main nobody is drawing from is
    * what it would carry if they did.
    */
@@ -1036,7 +1036,7 @@ export default class Conduit
       lines.push(`its head has never been surveyed — unknown, not flat`);
     } else if (this.headM >= 0) {
       lines.push(
-        `${this.headM.toFixed(0)} m of head in its favour — it runs on gravity, and costs nothing to run`,
+        `${this.headM.toFixed(0)} m of head in its favor — it runs on gravity, and costs nothing to run`,
       );
     } else {
       lines.push(...this.pumpLines(reading));

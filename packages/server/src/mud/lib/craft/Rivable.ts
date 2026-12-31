@@ -3,7 +3,7 @@
  * (controller-liquidity D14).
  *
  * `rive` is the forestry trade's verb: set a froe on the end grain, strike
- * it in, lever, and the wood opens along its own fibres. What that MEANS is
+ * it in, lever, and the wood opens along its own fibers. What that MEANS is
  * the wood's: a felled bole gives a length as a stack of billets; a billet
  * gives whatever a recipe rives out of one (a blank, a stave). Whether it
  * opens at all is the wood's `cleavability`. The froe is the verb's to
@@ -60,7 +60,7 @@ export interface Rivable {
  * ⭐ **`RivableMixin` — the froe's protocol, as a mixin.**
  *
  * IS: wood in the round or split once — a felled bole, a billet. IS NOT:
- * sawn stock (a board's fibres were cut across, and a froe follows nothing
+ * sawn stock (a board's fibers were cut across, and a froe follows nothing
  * in it), nor any tool.
  *
  * ⚠ The default REFUSES (`not-rivable`); a host overrides `rivePlanFor`.

@@ -8,7 +8,7 @@ and a new ash pit on one rule), gives `fell` a fourth yield (**brash**),
 derives **lye strength** in the hopper (ash, passes, hardness) and reads
 it with an **egg** on the shipped `density` channel, retires the misnamed
 `soda-from-lye` and boils **lye → black salts** in an iron pot that is a
-mould — on silk's latent-heat boil plateau, not on maturation (§ Sibling
+mold — on silk's latent-heat boil plateau, not on maturation (§ Sibling
 builds) — fires black salts to **pearl ash** by a `fire` recipe, re-tags the glass
 batch's slots (`flux` / `stabilizer`), gives the soap kettle **slaking**
 and **causticizing** for a direct hard-soap route, and stands up the
@@ -45,7 +45,7 @@ additive hunks (AppSettings, `Burner.completeness`, the pack-count test,
 - **`lib/thermal/Thermal.ts`** — `reconcileBulkPhase(v, clock)` gains the
   **latent-heat boil plateau**: a liquid with `latentHeatOfVaporization >
   0` holds at its boiling point and boils off `overshootJ / latent /
-  kgPerL` litres per read (`overshootJ = (T − bp) × thermalCapacityJPerK`);
+  kgPerL` liters per read (`overshootJ = (T − bp) × thermalCapacityJPerK`);
   a material with **no latent heat still flashes to empty**; boiled dry →
   the slot is cleared (`setBulkAmount 0`, `setBulkMaterial null`, the
   payload gone). `boilHeldSeconds` / `purifyIfHeld` (`BulkPayload.
@@ -112,7 +112,7 @@ by **one named follow-up** (`potash-on-sugar`, Deferred seams).
 | `platform/idea/reading/DensityReading.ts` | — | the non-maturing `measure` arm → `1 + 0.52·w` | a NEW `analyze` override + ONE guarded early return at the top of `measure` delegating to a new private `wordLye()` | the early return sits above sugar's arm and fires only on a `lye`-tagged subject; sugar's coefficient is sucrose's and never reaches lye |
 | `platform/…/idea/reading/density.yaml` | — | — (sugar ships its own `boil` row) | `handTool: flotation` | — |
 | `lib/material/Material.ts` | `purifiedByBoiling` (field l.~1195, fieldMeta l.~947) | `solidsKgPerL`, `boilingPointElevation`, `concentratesTo` | `alkaliShare`, placed immediately after `ashFraction` (field, `fieldMeta`, get/set) | different regions; a `fieldMeta` append conflict is a union |
-| `FireController.ts` (+ test) | the test's one comment line | — | the non-mould output branch (yield rescale, grade carry); tests in a NEW `describe` at the end | — |
+| `FireController.ts` (+ test) | the test's one comment line | — | the non-mold output branch (yield rescale, grade carry); tests in a NEW `describe` at the end | — |
 | `PackLogic.discover.test.ts` | 64 → 65 | +1 (`trade-sugar`) | +1 (`trade-potash`) | *whoever lands second recounts — the sum, whatever git says* (silk's own comment); recount at every master merge |
 | `lib/config/AppSettings.ts` + settings yaml | — | `employmentUnpaidStandGameDays` (W0, `treasury.yaml`) | `fireAshHeapKg` beside `fireAshChoke*` (`fire.yaml`) | different regions |
 | root `package.json` / `pnpm-lock.yaml` | `content-trade-sericulture` | `content-trade-sugar` | `content-trade-potash` | union the dependency block; **never hand-merge the lockfile** — resolve it by `pnpm install` |
@@ -236,7 +236,7 @@ the requirements or the task brief, it says so inline.
   Provision hangs a freshness clock, a cure state and a pathogen population
   on a heap of ash (the cordwood row's own header records the same mistake
   for a stick).
-- Settings: `fire.ash.chokeStartShare/chokeFullShare/chokedDraught` in
+- Settings: `fire.ash.chokeStartShare/chokeFullShare/chokedDraft` in
   `packages/content/platform/content/settings/fire.yaml` (line 144+);
   keys in `packages/server/src/mud/lib/config/AppSettings.ts`
   (`fireAshChokeStartShare` line 1798, `cleanlinessAshTemplate` line 2367).
@@ -277,7 +277,7 @@ the requirements or the task brief, it says so inline.
   `ContainerMixin(Firebox)`, affords `trade/fuel/cmd/fuel/char.yaml` from
   its own `commandContributions` (environment + peers); `outcomeFor`,
   `yieldFor`, three template fields. `clamp.yaml` row: `maxBurnPowerW
-  2000`, `fuelCapacityKg 4000`, `draught 0.45`.
+  2000`, `fuelCapacityKg 4000`, `draft 0.45`.
 
 ### The hopper, the soap, the misnamed profile
 
@@ -300,7 +300,7 @@ the requirements or the task brief, it says so inline.
   rides `classifyForeignPour` → `'transform'` (any phase) and
   `applyForeignPour` → `rekeyBatch`. `saponification.yaml` (`chemical`,
   `soap-paste` → `soft-soap`, glycerin lees). `hard-soap-curd.yaml`
-  drain-sets to `hard-soap` (`drainSetting`) in the `soap-frame` (a mould).
+  drain-sets to `hard-soap` (`drainSetting`) in the `soap-frame` (a mold).
 - ⚠⚠ `packages/content/trade-fuel/content/trade/fuel/idea/maturation/soda-from-lye.yaml`
   — `evaporative`, `inputCategory: lye`, `happyK 290` (air-dried),
   `productFraction 0.1`, product `/stuff/idea/material/bulk/washing-soda`.
@@ -321,7 +321,7 @@ the requirements or the task brief, it says so inline.
   the outfit is a Business with one seat anyone can take (`purchases:
   true`), `banksAt: goodkin`.
 
-### Maturation's `evaporative`, moulds, the set
+### Maturation's `evaporative`, molds, the set
 
 - `packages/server/src/mud/lib/maturation/Maturing.ts` —
   `reconcileEvaporativeWindow` (line ~1313): `f` advances by
@@ -343,7 +343,7 @@ the requirements or the task brief, it says so inline.
 - The set site: `packages/server/src/mud/lib/thermal/Thermal.ts`
   `reconcileBulkPhase` (line 1313): a liquid-holding vessel whose bulk
   material is below its melting point **solidifies** — `castInto` on a
-  `Mould` host (line 1391, `stampMaterial: !mat.hasTag('liquid')`), else a
+  `Mold` host (line 1391, `stampMaterial: !mat.hasTag('liquid')`), else a
   `Material.getCastTemplate()` clone dropped beside it. So a batch that
   finishes as a `solid`-tagged material at room temperature sets on the
   next thermal reconcile — which is how the shipped soda profile would
@@ -356,12 +356,12 @@ the requirements or the task brief, it says so inline.
   material authors no `boilingPoint`. Silk replaces the flash with a
   latent-heat plateau (§ Sibling builds); the boil in this plan stands on
   that plateau and on nothing in maturation.
-- `packages/server/src/mud/lib/mould/Mould.ts` — `castTemplateFor`,
+- `packages/server/src/mud/lib/mold/Mold.ts` — `castTemplateFor`,
   `castInto(pool: SetPool {material, massKg, payload, stampMaterial})`,
-  the mould's grade → the cast's grade; composer precedent
+  the mold's grade → the cast's grade; composer precedent
   `packages/content/trade-dairying/src/thing/Hoop.ts` =
-  `PlacingMixin(MouldMixin(DurableMixin(CraftVessel)))`; the ingot mould
-  row `trade-smelting/…/thing/ingot-mould.yaml` (`castTemplate`,
+  `PlacingMixin(MoldMixin(DurableMixin(CraftVessel)))`; the ingot mold
+  row `trade-smelting/…/thing/ingot-mold.yaml` (`castTemplate`,
   `reusable`, `discipline`).
 - Shipped evaporative rows: `trade-quarrying/…/maturation/brine.yaml`,
   `trade-forestry/…/maturation/{maple-sap,birch-sap}.yaml`, and the
@@ -390,14 +390,14 @@ the requirements or the task brief, it says so inline.
   (`/trade/quarrying/thing/Lump` = `StackableMixin(Good)`, mass 4.5).
 - The firing carry: `packages/server/src/mud/platform/idea/cmd/device/FireController.ts`
   lines 470–580 — `mergedCharge` collects each consumed `Composition`
-  input's alloying; the non-mould branch clones the output, sets mass
+  input's alloying; the non-mold branch clones the output, sets mass
   `consumed × massYield`, and `setAlloying([...own, ...mergedCharge])`.
   ⚠ The carried fractions are **not rescaled by the yield** (a constituent
   that all stays in a lighter output should concentrate), and **no grade
   rides from the charge onto the output** — the only grade write is the
   rubber cure's (`stampCure`, line 406). The glass melt's grade is
   therefore not derived from its inputs today.
-- `MixinApi.isComposition` (`api/mixin.ts:1520`), `isMould` (1590),
+- `MixinApi.isComposition` (`api/mixin.ts:1520`), `isMold` (1590),
   `isBurner` (1679), `isGraded` (1939). `lib/material/Composition.ts` —
   `alloying: {materialPath, fraction}[]`, `fractionOf`, `setAlloying`
   (sums a repeated material). `platform/thing/Casting` =
@@ -569,7 +569,7 @@ left a fork, the lens that chose is named.
   `gradeBand`, written from the fraction at mint
   (`Ash.gradeFromStrength()`), and the look line reads the band in the
   heap's own words (a `markupAugmenter` on `Ash`: *pale and sharp* ·
-  *grey* · *grey and gritty*). `wood-ash.yaml` and `ash.yaml` retarget
+  *gray* · *gray and gritty*). `wood-ash.yaml` and `ash.yaml` retarget
   `class: /trade/fuel/thing/Ash` (off `Provision` — a heap of ash has no
   freshness, cure or pathogens). Mass-weighting: the burner accrues
   `ashAlkaliKg` beside `ashKg`; the raked heap's fraction is
@@ -582,9 +582,9 @@ left a fork, the lens that chose is named.
   `/trade/potash/thing/AshPit extends Firebox` (one line, no overrides,
   no new mixin) with a row `/trade/potash/thing/ash-pit` (`maxBurnPowerW
   300000`, `fuelCapacityKg 2000`, `lit: false`, `burnTemperatureK 900`,
-  `emittedIntensity`, `draught 1.0`). The act is the Burner's: `stoke pit
+  `emittedIntensity`, `damper 1.0`). The act is the Burner's: `stoke pit
   with brash` / `stoke pit with cordwood` (the bed), `ignite pit`,
-  `draught wide`, `sweep pit`. ⚠ The requirements wrote `put` for the
+  `damper wide`, `sweep pit`. ⚠ The requirements wrote `put` for the
   lay-in; the Burner's lay-in verb is `stoke` (Grounding) — recorded, not
   reshaped: no new verb either way. Not a `CharcoalPit` row: that would
   afford `char` and `burn` at the ashery, which the requirements rejected
@@ -616,7 +616,7 @@ left a fork, the lens that chose is named.
   at competent), and `isLye(material)` (the read is honest only on a
   `lye`-tagged bulk). The pour blends it by volume in `BulkableLogic`
   through one private `blendScalar(field)` beside hardness (potash's one
-  line for this field is dropped at the merge in favour of sugar's fold).
+  line for this field is dropped at the merge in favor of sugar's fold).
   *Why kernel:* the hopper, the pot, the reading and the kettle all read
   it across three packs. *Decided by* the sibling rule (no parallel
   mechanism) and lens 5 (the same field answers the same reading under
@@ -627,7 +627,7 @@ left a fork, the lens that chose is named.
   0.1 for a non-Composition heap); each heap becomes a
   `/trade/fuel/thing/spent-ash` of 0.9 × its mass (material
   `organic/spent-ash`: `[mineral, residue, liming, once-living]`, no
-  `potash`); the payload's `dissolvedSolidsKgPerL` += `alkaliKg / litres ×
+  `potash`); the payload's `dissolvedSolidsKgPerL` += `alkaliKg / liters ×
   (1 − potash.lye.hardnessWastePerDgh × hardnessDgh)`; the hopper's
   own grade is set to the strength's band (so the pour carries it, by the
   shipped `carryBatchIdentity`). Returns `lye-leach` either way (a pass
@@ -665,14 +665,14 @@ left a fork, the lens that chose is named.
   under the sibling rule.) Lye is a water solution; what boiling it does
   is take the water off, and silk's `reconcileBulkPhase` already does that
   for any liquid that authors a latent heat: the pot holds at the lye's
-  boiling point and loses litres per read. The alkali is **conserved
+  boiling point and loses liters per read. The alkali is **conserved
   across the boil-off** (it does not leave with the steam), so the
-  concentration at any moment is `alkaliKg / litres`, and the cake is the
+  concentration at any moment is `alkaliKg / liters`, and the cake is the
   alkali over the black salts' purity. Yield follows strength (AC 6, AC 3);
   time and fuel follow the WATER — **weakly on silk alone** (the boil-off
   per read is a fraction of the pot's capacity, so an unread pot of any
-  size dries in the same number of reads — silk's recorded artefact) and
-  **honestly once sugar's D2 lands** (`min(overshoot, P_in × Δt)`: litres
+  size dries in the same number of reads — silk's recorded artifact) and
+  **honestly once sugar's D2 lands** (`min(overshoot, P_in × Δt)`: liters
   per hour at the fire's power, so 60 L of weak lye is three times the
   hours and the wood of 20 L of strong). The drive compares EQUAL POTASH
   (the owner's answer) and records both halves of AC 5 separately: the
@@ -701,27 +701,27 @@ left a fork, the lens that chose is named.
   is boiled from lye; the general store's bag stays a stocked line (AC
   11). ⚠ On master before silk, lye on a fire still flashes — which is why
   the pot wave (W5) sits behind the silk gate.
-- **D11 — The iron pot is a mould that keeps count of its alkali, and
+- **D11 — The iron pot is a mold that keeps count of its alkali, and
   sets the cake itself when the water is gone — pack-locally, until
   sugar's arrows make the kernel do it.** `/trade/potash/src/thing/IronPot.ts`
-  = `MouldMixin(DurableMixin(CraftVessel))` (the Hoop minus `Placing`; the
+  = `MoldMixin(DurableMixin(CraftVessel))` (the Hoop minus `Placing`; the
   pot is placed ON a hearth, it hosts nothing; **no `MaturingMixin`** — no
   profile runs in it), row `/trade/potash/thing/iron-pot` (`castTemplate:
   /trade/potash/thing/black-salts`, `reusable: true`, `discipline: ashery`,
   cast iron, `interiorCapacity 40`, open). Two persistent runtime fields of
   its own, `alkaliKg` and `lastSeenL`, and one private `reconcileBoil()`
   run from its reads (`getContents`, `holdsCast`, `setState`, the look
-  augmenter): if the litres ROSE since `lastSeenL`, a pour came in —
-  re-base `alkaliKg = payload.dissolvedSolidsKgPerL × litres`; if they
+  augmenter): if the liters ROSE since `lastSeenL`, a pour came in —
+  re-base `alkaliKg = payload.dissolvedSolidsKgPerL × liters`; if they
   FELL, the plateau boiled water off — `alkaliKg` is conserved and the
-  payload's `dissolvedSolidsKgPerL` is rewritten to `alkaliKg / litres`
+  payload's `dissolvedSolidsKgPerL` is rewritten to `alkaliKg / liters`
   (the pot does for its own liquor what sugar's plateau will do for
   every liquor); if the slot is EMPTY and `alkaliKg > 0`, the water is
   gone — `castInto({material: blackSalts, massKg: alkaliKg / purity,
   payload: null, stampMaterial: true})` mints the cake IN the pot (the
-  shipped `Mould.castInto`, the mould's grade riding onto the cast as it
+  shipped `Mold.castInto`, the mold's grade riding onto the cast as it
   already does), `setAlloying` the cake's potash fraction to the purity,
-  and zero the count. *Pot ash*, by the mould. The pot's grade is the
+  and zero the count. *Pot ash*, by the mold. The pot's grade is the
   lye's band carried in by the pour (`carryBatchIdentity` writes the
   holder's grade). ⚠ Honest limits, stated: the cake appears at the first
   read after dry, not at the instant; a pour and a boil-off between two
@@ -731,7 +731,7 @@ left a fork, the lens that chose is named.
   becomes: /trade/potash/idea/material/black-salts}]`; the plateau then
   rewrites the field and fires the arrow, the freeze edge sets the cake by
   the shipped set site, and `reconcileBoil`, `alkaliKg` and `lastSeenL`
-  are **deleted** — the pot becomes `MouldMixin(DurableMixin(CraftVessel))`
+  are **deleted** — the pot becomes `MoldMixin(DurableMixin(CraftVessel))`
   with no overrides. The pot stands ON the ashery hearth (the SoapKettle
   precedent; after silk, `heat pot` sets it there too).
 - **D12 — Pearl ash is a `fire` recipe, and the firing carry is
@@ -840,11 +840,11 @@ re-narrows the host set means the host is wrong.*
 | `ashAlkaliKg` (runtime state) | `BurnerMixin`, beside `ashKg` | every fire that leaves ash leaves ash of SOME strength — true of a lamp (0) and a forge alike | a Firebox-only field would need a guard in `consumeFuel`, which runs on the mixin |
 | `heapKg` unit + heap loop | `BurnerMixin.rakeGrate` | a raked grate yields countable heaps on every burner | — |
 | `Ash` class (`Composition(Crafted(Good))`) | `/trade/fuel/thing/Ash` — pack class | nothing: new leaf | `Provision` claims rot; `Casting` claims melting; the kernel has no Crafted+Composition twin and does not need one for a trade's residue |
-| `dissolvedSolidsKgPerL` payload field (sugar's member, declared here too until sugar lands) | `BulkPayload` via declaration merge in `lib/cleanliness/LyeStrength.ts` | any liquor may carry dissolved solids per litre; a lye READ is only honest on a `lye`-tagged material and `LyeStrength.isLye` says so | a pack cannot teach the pour to blend a field; two differently named fields for one quantity would be the parallel mechanism the sibling rule forbids |
+| `dissolvedSolidsKgPerL` payload field (sugar's member, declared here too until sugar lands) | `BulkPayload` via declaration merge in `lib/cleanliness/LyeStrength.ts` | any liquor may carry dissolved solids per liter; a lye READ is only honest on a `lye`-tagged material and `LyeStrength.isLye` says so | a pack cannot teach the pour to blend a field; two differently named fields for one quantity would be the parallel mechanism the sibling rule forbids |
 | `blendScalar(field)` | `BulkableLogic` (private) | hardness and dissolved solids blend by the same rule | — |
 | strength derivation, spent ash, passes | `Hopper` (trade-chandlery) overrides | the hopper is already "its own chemistry" (`matchProfile`) | a kernel rule in `Maturing.matchProfile` would claim leaching of every vat; `PercolatingMixin` is sugar's and not on master |
 | `latentHeatOfVaporization` on lye | the `lye` material ROW | lye boils down instead of flashing, on silk's plateau | — |
-| `IronPot` (`Mould(Durable(CraftVessel))`) + its own `alkaliKg`, `lastSeenL`, `reconcileBoil()` | `/trade/potash/thing/IronPot` | new leaf; the bookkeeping is the pot's own and is deleted at `potash-on-sugar` | the SoapKettle is the chandlery's and not a mould; the kernel `Mould` twin must not learn about alkali; `Thermal.ts` is sugar's region |
+| `IronPot` (`Mold(Durable(CraftVessel))`) + its own `alkaliKg`, `lastSeenL`, `reconcileBoil()` | `/trade/potash/thing/IronPot` | new leaf; the bookkeeping is the pot's own and is deleted at `potash-on-sugar` | the SoapKettle is the chandlery's and not a mold; the kernel `Mold` twin must not learn about alkali; `Thermal.ts` is sugar's region |
 | slaking, causticizing, direct hard soap | `SoapKettle` (trade-chandlery) | the kettle already owns "its chemistry" (`soapTransform`) | a slaking tub would be a second `ContainerMixin(Vat)` twin for one act |
 | `analyze` + worded `measure` on lye | `DensityReading` | the channel words what cannot honestly be a figure to a player | — |
 | `handTool: flotation` | the density ROW | — | — |
@@ -887,7 +887,7 @@ helper, collection or module category; **nothing in `Thermal.ts` or
   untouched except `FireController` (the carry) and `CharController`
   (the mint). No `XApi.verb(host, …)`; `lint:object-verbs` stays 0.
 - **No new verb** — every act is shipped (`fell`, `stoke`, `ignite`,
-  `draught`, `sweep`, `put`, `pour`, `fill`, `analyze`, `measure`, `fire`,
+  `damper`, `sweep`, `put`, `pour`, `fill`, `analyze`, `measure`, `fire`,
   `sell`, `get`).
 - **Import boundary** — pack code imports `@saxonberg/server/mud/…`
   specifiers only; `FromModule` gates absolute. `lint:imports`.
@@ -987,8 +987,8 @@ rushes/sweepings/manure — pre-existing on master, rows untouched here.
   (band words, no digit).
 
 **Acceptance** — a 1000 kg beech burn in a test burner (10 kg of ash) rakes 17 heaps whose
-fractions read 0.18; a pine burn's heap reads `poor` and *grey and
-gritty*; the clamp at draught 0.8 over 8 cordwood yields `8 × 3.2 × 0.01`
+fractions read 0.18; a pine burn's heap reads `poor` and *gray and
+gritty*; the clamp at draft 0.8 over 8 cordwood yields `8 × 3.2 × 0.01`
 kg of ash in heaps; `lint:family` green; `pnpm test:near`.
 
 **Commit** — `build(potash W0): ash sized and strengthened by the wood — the grate, the clamp, the Ash class`
@@ -1062,7 +1062,7 @@ fresh ash (the second pass), adding to the strength it carried.
   `BulkPayload.test.ts` covers both, in a new `describe` at the end.
 - `trade-chandlery/src/thing/Hopper.ts` — D6; `lye-leach.yaml` header
   updated; `trade-chandlery/src/__tests__/soap.test.ts` gains the leach
-  cases (strength from mass and litres; a second pass raises it; hard
+  cases (strength from mass and liters; a second pass raises it; hard
   water lowers it; spent ash left; the hopper's grade band).
 - `platform/content/platform/idea/reading/density.yaml` (`handTool:
   flotation`) and `platform/idea/reading/DensityReading.ts` (D7) +
@@ -1088,7 +1088,7 @@ history.
 ### W3 — pearl ash by fire; flux and stabilizer; the grade carry
 
 ✅ **Done — `93e77d982`.** Decisions: the glass melt stays UNGRADED (the
-glass trade has no grade anywhere — its quality is colour from iron), so
+glass trade has no grade anywhere — its quality is color from iron), so
 AC 3's "glass grade" rides only the melt's composition (the flux's potash
 share now concentrates into it); flagged for review. The black-salts cake
 ROW moved to W5 (`lint:reachability`: its minter is the pot). Pearl ash
@@ -1106,7 +1106,7 @@ comment line in it; potash's tests go in a new `describe` at the end).
 - `platform/idea/cmd/device/FireController.ts` — D12 (a)+(b);
   `FireController.test.ts` (fraction concentrates by `1/massYield`; the
   output's grade is the weakest input's; an ungraded output is untouched).
-  Re-pin any glass colour assertion that moved
+  Re-pin any glass color assertion that moved
   (`trade-glass/src/__tests__/*`).
 - `trade-potash/content/recipes/calcine.yaml`;
   `trade-potash/content/trade/potash/{thing/pearl-ash.yaml,idea/Discipline/ashery.yaml,idea/Cleanser/potash.yaml}`;
@@ -1184,7 +1184,7 @@ pot only once W5 exists) — never a pack-local flash workaround.
 
 ### W5 — the boil: lye → black salts in an iron pot (needs silk's plateau)
 
-✅ **Done** (commit below). `IronPot` hooks `reconcileSetting` (the mould's
+✅ **Done** (commit below). `IronPot` hooks `reconcileSetting` (the mold's
 read path — `getContents`, `setState` — which already drives the thermal
 reconcile, so the plateau runs FIRST and the pot reads its result). The
 cake's grade is the pot's (carried in by the pour), set after `castInto`;
@@ -1205,7 +1205,7 @@ already given it latent heat?).
 - `trade-potash/src/thing/IronPot.ts` (D11) + `__tests__/IronPot.test.ts`:
   on a lit hearth stub, 30 L of lye at 0.06 kg/L read every game-hour
   boils down (the plateau), the payload's `dissolvedSolidsKgPerL` climbs
-  as `1.8 / litres`, the egg's words climb a band, and at dry a
+  as `1.8 / liters`, the egg's words climb a band, and at dry a
   `black-salts` cake of `1.8 / 0.65 ≈ 2.8 kg` sits IN the pot graded as
   the lye, its alloying the purity; the same reads on 30 L at 0.02 kg/L
   give a cake a third the mass in the same reads; a pour INTO a working
@@ -1306,14 +1306,14 @@ gate — each fails closed and silent.
 
 | capability | verb | affordance (who lists the view) | data | boot | arg gate |
 |---|---|---|---|---|---|
-| lay and light the pit | `stoke`, `ignite`, `draught`, `cover` | `BurnerMixin.commandContributions` (environment + peers) — the `AshPit` row inherits it; the pit must NOT redeclare a static (a class static shadows the mixin's list) | `ash-pit.yaml` with power, capacity, `lit: false` | none (a room prop) | `stoke.fuel requires TangibleMixin` (brash, cordwood are Goods with a material whose `heatOfCombustion > 0`); `burner requires BurnerMixin` |
+| lay and light the pit | `stoke`, `ignite`, `damper`, `cover` | `BurnerMixin.commandContributions` (environment + peers) — the `AshPit` row inherits it; the pit must NOT redeclare a static (a class static shadows the mixin's list) | `ash-pit.yaml` with power, capacity, `lit: false` | none (a room prop) | `stoke.fuel requires TangibleMixin` (brash, cordwood are Goods with a material whose `heatOfCombustion > 0`); `burner requires BurnerMixin` |
 | rake the pit / a hearth | `sweep` | `SweepingTool` + the platform view's `requires: any` target; `SweepController` narrows `isBurner` | the heap rows, `fire.ash.heapKg` | — | none beyond the target |
-| char with the draught open | `char` | `CharcoalPit.commandContributions` (shipped) | `clamp.yaml` | — | `clamp requires BurnerMixin` + `[class.CharcoalPit]` |
+| char with the damper open | `char` | `CharcoalPit.commandContributions` (shipped) | `clamp.yaml` | — | `clamp requires BurnerMixin` + `[class.CharcoalPit]` |
 | fell for brash | `fell` | `StandMixin` from `inventory` (shipped) | stand `mix:` entries, brash rows, species rows | — | axe on `capability.felling` |
 | leach | `put`, `pour`, `fill` | platform inventory/bulk views | the hopper row; `lye-leach` by key; `spent-ash` row | the profile roster warms by key (`MaturationProfileRef.byKey`) — verify a pack root's profile resolves (forestry's sap rows prove it) | `pour` target Bulkable |
 | read strength | `analyze density`, `measure density` | the Avatar's (readings are global); `ReadingCatalogue` by `/idea/reading/` infix | `density.yaml` `handTool: flotation`; the `test-egg` row `capabilities: [flotation]`; the hydrometer | lazy warm + `onCreate` | `subjectRequires [BulkableMixin]`; `tool requires [ToolMixin]` (the egg IS a Tool) |
 | boil | `put pot on hearth` (after silk also `heat pot`), `pour lye into pot`, `look pot` | platform (`heat` is afforded by `BurnerMixin` after silk) | `iron-pot.yaml` (Placing on the Hearth row); lye's `latentHeatOfVaporization`; **no profile row** | — | `Placing.canPlace` on the hearth; ⚠ the plateau runs on READ — the drive reads the pot between clock slices |
-| the cake | `get cake from pot` | `Mould.getContents` (a plain `get` reaches into an open mould); `IronPot.reconcileBoil` runs on that read | `black-salts.yaml` | — | — |
+| the cake | `get cake from pot` | `Mold.getContents` (a plain `get` reaches into an open mold); `IronPot.reconcileBoil` runs on that read | `black-salts.yaml` | — | — |
 | calcine | `fire kiln` | `BurnerMixin` peers (shipped) | `calcine.yaml`; the kiln row propped at the ashery | the recipe catalogue (shipped loader over `content/recipes/`) | the charge in the chamber matches `category: black-salts` by material tag |
 | glass batch | `fire kiln` | shipped | retagged slots; pearl-ash/potash tags; quicklime `stabilizer` | — | tag match |
 | slake / causticize / hard soap | `put lime in kettle`, `pour water`, `pour lye`, `pour tallow`, `pour kettle into frame` | platform | the three materials, the caustic profile | — | `CraftVessel` is a Container (`put`); `classifyForeignPour` override |
@@ -1397,7 +1397,7 @@ so 60 L and 20 L both dry in the same number of reads, and only the
 **fuel per kilogram of potash** (3× for the weak lye, from the same
 hearth over the same reads) is honestly visible now. Sugar's D2 (the
 power-limited plateau, its W1a, "after silk, alone, with a blast-radius
-check") makes litres-per-hour follow the fire's power, and then 60 L IS
+check") makes liters-per-hour follow the fire's power, and then 60 L IS
 three times the hours. Potash must not build that limit (the sibling
 rule). ✅ **Owner chose (a), 2026-10-19.** The two readings were:
 (a) **accept** — the drive records cake mass per boil and per kg of wood
@@ -1469,7 +1469,7 @@ holding the boil holds the venues and the drive behind it.
   before adding.
 - Two Cast rows need dossiers (`lint:dossiers`): archetype `collier`-like
   for the ash-burner? Use `archetype: collier` for the burner and
-  `archetype: carter` (if it exists) or `labourer` for the ash-man — check
+  `archetype: carter` (if it exists) or `laborer` for the ash-man — check
   the archetype roster in W6.
 
 ---
@@ -1638,7 +1638,7 @@ left are rows 13–21 below; run 20 is the re-drive.
 | 3 | `get ash` reached for the ash-man ("ash man" keyword) | he answers to `ashman` — `27d28eab8` |
 | 4 | a flask of lye off a shelf had no strength: the egg called it water, a pot boiled it to nothing | `UNMEASURED_LYE_KG_PER_L` (soap strength) until sugar's `solidsKgPerL` — `27d28eab8` |
 | 5 | ⚠ PRE-EXISTING: a long clock jump with storms crashed the server — `Vitals.shockCircuitLive` singleton-looked-up a shock source by template path; a storm has several live strikes | any live instance carrying current holds the circuit — `27d28eab8` |
-| 6 | ⚠ PRE-EXISTING, not fixed: `char 0.45` binds the number as the clamp | the drive uses `draught wide` then `char`; recorded in mining.md |
+| 6 | ⚠ PRE-EXISTING, not fixed: `char 0.45` binds the number as the clamp | the drive uses `damper wide` then `char`; recorded in mining.md |
 | 7 | `sweep pit` swept the FLOOR — only a flued burner's grate could be raked | any Burner is raked; only a flued one takes the brush — `73133653b` |
 | 8 | the open ashery soaked its wood; the drive's ash-burner died of exposure in the rain | the lean-to is its own roofed place (hearth, two pots, hopper, butt, ash store, cordwood); waits happen indoors — `73133653b` |
 | 9 | a novice cannot tell weak lye from water by the egg (by design) — the rank checks were vacuous | the drive trains its reader to competent — `73133653b` |

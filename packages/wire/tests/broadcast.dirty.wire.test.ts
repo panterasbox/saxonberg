@@ -10,7 +10,7 @@
  * - **W1** — step 1 (`rodney start in 1m`, then `rodney live`: the log opens
  *   with *Starting Soon* and chapter 1 is named for the first agenda item),
  *   step 2 (`rodney mark` names the stream time, the recording time and the
- *   window), step 3 (a labelled mark and a cut, both in `rodney log` with
+ *   window), step 3 (a labeled mark and a cut, both in `rodney log` with
  *   their windows and recording times), step 4 (OBS not recording: stream
  *   time only, and why — and, D3's other case, Rodney not reporting at all),
  *   step 5 (`rodney agenda glass, paper` then `rodney next`: glass ticked,
@@ -547,7 +547,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     expect(to - at).toBe(15);
   }, 30_000);
 
-  it('step 3 — a labelled mark and a cut: both in the log with their windows and recording times', async () => {
+  it('step 3 — a labeled mark and a cut: both in the log with their windows and recording times', async () => {
     reportRecording();
     await sleep(300);
     const marked = await said(host, 'rodney mark the kiln cracks');
@@ -671,7 +671,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     founder = await Session.open('founder', { startLocation: PLAZA, accountAgeS: 10 * 365 * 86_400 });
     const poster = await Session.open(posterHandle, { startLocation: PLAZA });
     extras.push(poster);
-    expectOk(await poster.cmd('job post supply 2 litres of milk to here for 5'));
+    expectOk(await poster.cmd('job post supply 2 liters of milk to here for 5'));
 
     // A constable files a case, and the accused contests it: the jury's poll opens.
     const constHandle = uniqueHandle('bc-const');

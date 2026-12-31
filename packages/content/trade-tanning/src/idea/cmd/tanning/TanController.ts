@@ -1,6 +1,6 @@
 /**
  * TanController — `tan <hide> [in <pit>]`, and ⭐⭐ **the verb is a
- * JUDGEMENT, not a transform.**
+ * JUDGMENT, not a transform.**
  *
  * ## What the act actually is
  *

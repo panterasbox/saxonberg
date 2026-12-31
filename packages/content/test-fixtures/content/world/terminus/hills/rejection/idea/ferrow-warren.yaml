@@ -42,7 +42,7 @@ data:
     - parcelExtent: /world/terminus/hills/rejection/ferrow/claims/1
       from: [-4, -4, -3]
       to: [0, 0, -1]
-    # ⭐ The independent's ground, centred on the fringe claim at (5,7,0)
+    # ⭐ The independent's ground, centered on the fringe claim at (5,7,0)
     # — three cells each way, one up and one down, which is exactly what
     # `stake` writes. He walked out here when nobody else thought it was
     # worth the boots, and a player who wants iron of their own walks on

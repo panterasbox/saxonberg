@@ -237,7 +237,7 @@ describe('repair W2 — the band decides, never a roll', () => {
     const head = p.getLine('head')!;
     expect(head.condition).toBeCloseTo(0.6, 9);
     expect(head.grade).toBe('fair');
-    // An unpractised hand leaves the joint it touched just short of tight.
+    // An unpracticed hand leaves the joint it touched just short of tight.
     expect(p.slackJoints().map((j) => j.key)).toEqual(['hafting']);
     // Again: short again, and a grade lower again — the compounding.
     await mend(novice, p);

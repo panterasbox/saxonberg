@@ -21,7 +21,7 @@
  * costs ditching, steep ground costs terracing, sour ground costs lime.
  * *That* is why some land was farmed for a thousand years and some was
  * never farmed at all — not a lower yield, but improvement costing more
- * than it returned. A player who pays the difference in **labour**
+ * than it returned. A player who pays the difference in **labor**
  * learns something a yield modifier could never teach them.
  *
  * ## Three layers, exactly as `Deposit` has them
@@ -118,7 +118,7 @@ export interface GroundSample {
   slopeDeg: number;
   /** The azimuth the slope faces, degrees clockwise from north. */
   aspectDeg: number;
-  /** Depth of topsoil, metres. Thin ground carries less of everything. */
+  /** Depth of topsoil, meters. Thin ground carries less of everything. */
   topsoilM: number;
   /** The pH the ground came with. Offsettable, never re-seeded (D66). */
   nativePh: number;
@@ -367,7 +367,7 @@ export default class GroundCharacter extends GroundSourceMixin(Idea) {
   // ---------- what character is FOR ----------
 
   /**
-   * ⭐⭐ **D55 — what this ground costs to bring in**, in relative labour
+   * ⭐⭐ **D55 — what this ground costs to bring in**, in relative labor
    * units. Nothing here is a yield modifier, and that omission is the
    * decision: the player pays the difference in work.
    *
@@ -411,7 +411,7 @@ export default class GroundCharacter extends GroundSourceMixin(Idea) {
   /**
    * How badly hooves wreck this texture when it is wet — D17's poaching
    * term, and the reason *"put the herd on the tired field"* is a
-   * judgement rather than a free move.
+   * judgment rather than a free move.
    */
   public static poachingFactor(texture: TextureClass): number {
     const fineness = TEXTURE_CLASSES.indexOf(texture) / (TEXTURE_CLASSES.length - 1);
@@ -451,7 +451,7 @@ export default class GroundCharacter extends GroundSourceMixin(Idea) {
    * The **ribbon test's** answer: the texture class, in the words the
    * procedure actually produces. A real ribbon test tells you how the
    * wet soil behaves between your fingers, and the class is the
-   * conclusion you draw from that — so the phrase is the behaviour and
+   * conclusion you draw from that — so the phrase is the behavior and
    * the class is named after it.
    */
   public static ribbonPhrase(texture: TextureClass): string {
@@ -553,7 +553,7 @@ function hashString(s: string): number {
  * A SMOOTH value in `[0, 1)` over the plane — bilinear interpolation
  * between lattice rolls on a 5-cell lattice.
  *
- * ⭐ Per-cell noise would give a farm a chequerboard of textures, and
+ * ⭐ Per-cell noise would give a farm a checkerboard of textures, and
  * ground is not like that: it changes gradually, which is why a field has
  * a light end and a heavy end rather than a light corner. This is the one
  * place the soil field's grammar genuinely differs from the geology

@@ -40,10 +40,10 @@ export interface ConcentrationArrow {
  * paths; the residue may name the material itself.
  *
  * - `productAs` — ⭐ what the crop IS when it sets as a given shape, keyed
- *   by the mould's cast template (sugar: set in a cone it is loaf sugar;
+ *   by the mold's cast template (sugar: set in a cone it is loaf sugar;
  *   in a curing hogshead, purged coarse and never clayed, it is raw sugar —
  *   matter-model-overlaps D13). Absent for a shape: `product`.
- * - `drainDays` — game-days the spent liquor takes to run out of a MOULD
+ * - `drainDays` — game-days the spent liquor takes to run out of a MOLD
  *   (a cone's molasses, four days). Absent: it runs off at once (a salt
  *   pan's bittern).
  * - `metastableRatio` — ⭐ how far past saturation it holds with nothing to
@@ -153,7 +153,7 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
      *
      * It is an arrow between two authored materials rather than a
      * mutation, because a `Material` is a **shared reference Idea** — one
-     * row backs every litre of that stuff in the world, so boiling a pot
+     * row backs every liter of that stuff in the world, so boiling a pot
      * by editing the material would purify every river at once. The
      * closed-material doctrine says the same thing from the other side:
      * *materials are a fixed set and blends derive*, so the way to say
@@ -178,7 +178,7 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     }
 
     /**
-     * ⭐ Dissolved solids a fresh litre of this carries, kg/L (sugar D1):
+     * ⭐ Dissolved solids a fresh liter of this carries, kg/L (sugar D1):
      * maple sap 0.025, cane juice 0.16, raw liquor 0.6. `0` for everything
      * that is not a solution anyone boils down. The plateau rewrites the
      * figure on the bulk's payload as it boils water off; this is where a
@@ -190,7 +190,7 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       return this.solidsKgPerL;
     }
     /**
-     * Set the fresh-litre solids — and, when there are any, load the
+     * Set the fresh-liter solids — and, when there are any, load the
      * SOLVENT with the row (the restoring-setter door, `setMadeFrom`'s
      * shape): the boil reads its vapor synchronously. `undefined` when it
      * is live. The Api is reached late — `MaterialApi` reaches this module
@@ -206,10 +206,10 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
 
     /**
      * ⭐ What this is a solution OF: water. The boil plateau keeps every
-     * gram of the solids and gives off a litre of water a kilogram (its
+     * gram of the solids and gives off a liter of water a kilogram (its
      * `kgPerL = 1`), so the steam off a copper of sugar liquor, a brine
      * pan or a lye kettle is the solvent's vapor — water's
-     * `vapourMaterial` — whatever is dissolved in it.
+     * `vaporMaterial` — whatever is dissolved in it.
      */
     public getSolvent(): string {
       return SOLVENT_PATH;
@@ -218,7 +218,7 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     /**
      * The mass fraction `w` of dissolved solids at `solidsKgPerL` — the one
      * derived read the boil, its arrows and the hydrometer share. The water
-     * in a litre is what the solids have not displaced.
+     * in a liter is what the solids have not displaced.
      */
     public solidsMassFraction(solidsKgPerL: number): number {
       if (!(solidsKgPerL > 0)) return 0;
@@ -229,7 +229,7 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     /**
      * ⭐ How far the boiling point climbs as the solution thickens (sugar
      * D1): `[[w, ΔK], …]`, `w` ascending in `[0, 1]`, read piecewise
-     * linearly. Empty — water's behaviour — means no elevation.
+     * linearly. Empty — water's behavior — means no elevation.
      */
     protected boilingPointElevation: Array<[number, number]> = [];
 

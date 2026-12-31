@@ -297,7 +297,7 @@ suite('4 · 5 · aboard, a course, the reckoning', () => {
     expectNote(go, 'engagement-started');
   });
 
-  it('5 · `course` at her helm mid-crossing gives the reckoning, labelled as one', async () => {
+  it('5 · `course` at her helm mid-crossing gives the reckoning, labeled as one', async () => {
     // `locate` retired (navigation-server W0): the reckoning is the helm's.
     const said = squash(await me.prose('course'));
     expect(said).toMatch(/position, by reckoning/);

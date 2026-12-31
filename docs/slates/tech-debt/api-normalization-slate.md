@@ -100,7 +100,7 @@ non-comment-only) of `<X>Logic.ts` + `api/<x>/**` + the facade.
 
 ## Part 2 — ⛔ The merge tail: 19% of the files, 5% of the code
 
-18 Apis totalling **2,425 LOC**.
+18 Apis totaling **2,425 LOC**.
 
 | api | members | LOC |
 |---|--:|--:|
@@ -329,7 +329,7 @@ split was for. Leave them alone.
 # Part 6 — re-measured at HEAD (2026-09-13), and five things the baseline did not say
 
 The slate says re-run rather than trust. Re-run, on `build/lib-statics`,
-during the `lib/` statics sweep — which is the neighbouring question
+during the `lib/` statics sweep — which is the neighboring question
 (*which surface may a static live on*) and kept walking into this one
 (*which Api should own it*).
 
@@ -857,7 +857,7 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 3. The inheritance merge is implemented twice (`Template` and
    `scripts/pack-roots.ts`); a parity test holds them together.
 4. Eight brains check the shift themselves (`stokes`, `pots`, `sets`,
-   `moulds`, `relines`, `banks`, `supplies`, `doorman`); a seat's
+   `molds`, `relines`, `banks`, `supplies`, `doorman`); a seat's
    `while: shift` now says it too.
 5. `Behaved` identified a wiring by brain path in `fireBeat`, the intention
    and the beat period; the agents pass moved those to the entry key.

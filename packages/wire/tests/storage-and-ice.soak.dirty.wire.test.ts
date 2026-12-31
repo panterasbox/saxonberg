@@ -18,7 +18,7 @@
  *
  *   day 0   — the young ice, the break-through, the swim back (1–2);
  *   day 2   — standing, crossing, the spud, the scrape, the grid, the
- *             cut, the hole, the plough, the deposit, the sawdust (3–11);
+ *             cut, the hole, the plow, the deposit, the sawdust (3–11);
  *   day 10  — the scraped patch has run ahead of the field (5);
  *   day 290 — late summer: the open pool, the things left on the ice,
  *             the stacks, the shed, the theft, the counter, the
@@ -401,30 +401,30 @@ suite.skipIf(!isOwnedTestWorld())('storage-and-ice — the drive', { timeout: 90
     expect(await here()).toMatch(/shore/i);
   });
 
-  it('⭐ 9. the ice plough is a horse\'s load: nobody carries it out by hand', async () => {
+  it('⭐ 9. the ice plow is a horse\'s load: nobody carries it out by hand', async () => {
     // ⚠ The horse rung (a draft animal refused on ice that bears a person)
-    // is not driven: no horse stands at the mere, and the plough refuses a
+    // is not driven: no horse stands at the mere, and the plow refuses a
     // walker without one (`ice-trade.test.ts`). ⚠ Run 3: lifting 60 kg is
     // a soft body read — one cutter cannot, the next can — so each branch
     // asserts ITS consequence.
     await goto(SHORE);
-    const r = await k.cmd('get plough');
-    const lifted = /plough/i.test(await carried());
-    console.info(`  get plough: ${lifted ? 'lifted' : refusal(r)}`);
+    const r = await k.cmd('get plow');
+    const lifted = /plow/i.test(await carried());
+    console.info(`  get plow: ${lifted ? 'lifted' : refusal(r)}`);
     if (!lifted) {
       expect(refusal(r)).toBe('too-heavy-to-lift');
       return;
     }
     // ⭐ Carried, it is a load the day-3 ice will not take: 93 kg of cutter
-    // and tools plus 60 kg of plough against 123 kg of bearing. The mass
+    // and tools plus 60 kg of plow against 123 kg of bearing. The mass
     // decides, never chance — the walker goes in, and must swim for it.
     const out = await k.cmd('north');
     expect(refusal(out), JSON.stringify(out.notes)).toBeNull();
     const walkOff = await k.cmd('south');
-    expect(refusal(walkOff), 'in the water with the plough: swim for it').not.toBeNull();
+    expect(refusal(walkOff), 'in the water with the plow: swim for it').not.toBeNull();
     expectOk(await k.cmd('swim south'));
     expect(await arrive(/shore/i)).toMatch(/shore/i);
-    await say('drop plough');
+    await say('drop plow');
   });
 
   it('⭐ 10. carry the block to the icehouse: deposit with the keeper; the book records it in your name', async () => {

@@ -97,7 +97,7 @@ describe('lens — the builder lens', () => {
     expect(said.join('\n')).toMatch(/off/);
   });
 
-  it('⭐ on: inside a held extent everything is perceived, and labelled builder; outside, plainly', async () => {
+  it('⭐ on: inside a held extent everything is perceived, and labeled builder; outside, plainly', async () => {
     await lens(me, 'on');
     expect(me.lensExtents()).toEqual(['/test/lens/mine']);
     expect(PerceptionApi.perceives(me, coinInShop)).toBe(true);

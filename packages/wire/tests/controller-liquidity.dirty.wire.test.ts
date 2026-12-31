@@ -972,7 +972,7 @@ suite('4–9. the player-facing forms', () => {
 
   it('7. a bad `values:` word is refused with the list; a duration is taken in its written forms', async () => {
     const s = await stager(uniqueHandle('cliq-values'), P.smithy);
-    const bad = await s.cmd('draught forge medium');
+    const bad = await s.cmd('damper forge medium');
     expect(bad.status).not.toBe('ok');
     expect(detailsOf(bad), notesOf(bad)).toMatch(/wide.*half.*low.*banked/);
     const notDuration = await s.cmd('press publish cliq --expires 10');
@@ -991,9 +991,9 @@ suite('4–9. the player-facing forms', () => {
     expect((await s.cmd('notify move friends --above contacts')).status).not.toBe('error');
     expect(await s.prose('help notify')).toMatch(/notify set[\s\S]*notify move/);
     await s.cmd('light forge');
-    const low = await s.cmd('draught forge low');
-    expect(low.notes.every((n) => n.kind !== 'command-rejected'), `draught <fire> <setting> routes: ${notesOf(low)}`).toBe(true);
-    expect(await s.prose('help draught')).toMatch(/draught (<|&lt;)fire(>|&gt;)|draught forge wide/);
+    const low = await s.cmd('damper forge low');
+    expect(low.notes.every((n) => n.kind !== 'command-rejected'), `damper <fire> <setting> routes: ${notesOf(low)}`).toBe(true);
+    expect(await s.prose('help damper')).toMatch(/damper (<|&lt;)fire(>|&gt;)|damper forge wide/);
     // The two shapes of `dry`, where a rack stands (it affords the hang).
     const k = await stager(uniqueHandle('cliq-forms-dry'), P.cookhouse);
     const wet = await hand(k, '/stuff/thing/gear/towel');

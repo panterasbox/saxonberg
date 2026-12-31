@@ -132,7 +132,7 @@ graduate.
 - `## Accessibility (first-class, near-free given the separation)` —
   code: `themes/highContrast.ts`, `contrast.test.ts`; doc:
   `message-rendering.md` § "Themes" + the four-guards table under "The
-  custom-property colour layer".
+  custom-property color layer".
 - Bulleted recap under `## Once shaped into formal requirements` (the
   8-bullet summary + the "Tests" bullet) — restates content already cut
   above; the acceptance criteria are covered by `message-rendering.md`

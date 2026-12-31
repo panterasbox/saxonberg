@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ **A thing you can go inside is a place with air** — the
- * base-class narrowing build's claim, and the four behaviours that make
+ * base-class narrowing build's claim, and the four behaviors that make
  * it true rather than merely declared.
  *
  * `AtmosphericMixin` composed on `Vessel` until this build, which gave a

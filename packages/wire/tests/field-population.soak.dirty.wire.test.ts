@@ -54,15 +54,15 @@ import {
 } from '../src/harness';
 
 /**
- * ⚠ Why this file cannot run twice: it takes a campus labourer seat,
- * ploughs, sows and cuts the university's home field, pulls stems off the
+ * ⚠ Why this file cannot run twice: it takes a campus laborer seat,
+ * plows, sows and cuts the university's home field, pulls stems off the
  * Delight's bench, ties a label to a plant in the home field, takes a pail
  * from the Delight byre and a can from the rubber works, and spends the
  * farm's water and a sack of compost — and the founder dries and starves
  * the home field's fields by `eval`. None of that is regenerated.
  */
 export const DIRTY_REASON =
-  'takes a campus labourer seat, ploughs, sows and cuts the home field, ' +
+  'takes a campus laborer seat, plows, sows and cuts the home field, ' +
   'pulls stems off the Delight bench, labels a plant, takes a byre pail ' +
   'and a rubber-works can, spends the farm water and compost, and dries ' +
   "and starves the home field tract's fields by founder eval";
@@ -388,10 +388,10 @@ function fieldCondition(looked: string, part: string): number {
   return conditionOf(m[1]!);
 }
 
-/** Back onto the labourer's seat and on shift — a season away costs it. */
+/** Back onto the laborer's seat and on shift — a season away costs it. */
 async function onShift(): Promise<void> {
   await goTo(YARD);
-  await act(p, 'job apply for labourer');
+  await act(p, 'job apply for laborer');
   await goTo(HOME_FIELD);
   await act(p, 'clock on');
 }
@@ -440,9 +440,9 @@ function expectOkish(r: CommandResult): void {
 /* ═══════════════════════ Stage A — spring ═══════════════════════ */
 
 suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => {
-  it('6a. hired on, the home field is ploughed and sown field by field', async () => {
+  it('6a. hired on, the home field is plowed and sown field by field', async () => {
     await toDay(SOW_DAY);
-    // Hired first, hands still free: the home field is wanted for the plough
+    // Hired first, hands still free: the home field is wanted for the plow
     // (the cover drive's step 13), so the herd goes to the back paddock.
     // ⚠ (soak lane, 12-22) `move` belongs to the herdbook (or to a drafted
     // animal beside you), and it reaches only the fields next to where you
@@ -453,7 +453,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     // yard), WALKS into the field — `goTo` is a fresh login and ends the shift
     // — and moves the herd from beside it; then walks back and returns it.
     await goTo(YARD);
-    await doing(p, 'job apply for labourer');
+    await doing(p, 'job apply for laborer');
     await doing(p, 'clock on');
     await doing(p, 'draft 1');
     await doing(p, 'go field');
@@ -475,13 +475,13 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     // The store was a fresh login, which ended the shift: back on it.
     await act(p, 'clock on');
     // ⭐ The seedbed is a FIELD's (tracts build D24): each field the drive
-    // sows is ploughed by name.
+    // sows is plowed by name.
     for (const field of ['the gate end', 'the middle', 'the far side']) {
       let said = '';
-      for (let i = 0; i < 5 && !/ploughed for the season/i.test(said); i++) {
+      for (let i = 0; i < 5 && !/plowed for the season/i.test(said); i++) {
         said = (await work(p, `plow at "${field}"`)).said + ' ' + (await read(p, `look at "${field}"`));
       }
-      expect(said, field).toMatch(/ploughed for the season/i);
+      expect(said, field).toMatch(/plowed for the season/i);
     }
     // ⚠ `look at <field>` pins the focus on the field; a bare `look` would
     // then read the field, not the tract. Back to the room.
@@ -512,7 +512,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
       expect(refusedFor(r), s).toBeNull();
     }
     expect(await read(p, 'inventory')).not.toMatch(/seed wheat/i);
-    // ⚠ A hectare ploughed and sown runs past dark (final pass 4: every
+    // ⚠ A hectare plowed and sown runs past dark (final pass 4: every
     // look after it read "pitch dark", and the hand, cold and winded, could
     // not lift a watering can in Stage B). A night's rest indoors, then
     // back out in daylight.
@@ -709,13 +709,13 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
     const before = await moistures();
     const said = await doing(p, 'water wheat at the middle from pail');
     const after = await moistures();
-    const litres = Number(/You tip ([0-9.,]+) L/.exec(said)?.[1]?.replace(/,/g, '') ?? NaN);
+    const liters = Number(/You tip ([0-9.,]+) L/.exec(said)?.[1]?.replace(/,/g, '') ?? NaN);
     expect(said).toMatch(/at the middle/i);
     expect(said).toMatch(/barely shows/i);
-    expect(litres).toBeGreaterThan(0);
+    expect(liters).toBeGreaterThan(0);
     const moved = (after.middle ?? NaN) - (before.middle ?? NaN);
-    note(`pail: ${litres} L on the middle (capacity ${cap.middle} L): ${before.middle} → ${after.middle}`);
-    expect(moved, 'the middle moved by no more than the pail').toBeLessThanOrEqual(litres / (cap.middle ?? 1) + 1e-3);
+    note(`pail: ${liters} L on the middle (capacity ${cap.middle} L): ${before.middle} → ${after.middle}`);
+    expect(moved, 'the middle moved by no more than the pail').toBeLessThanOrEqual(liters / (cap.middle ?? 1) + 1e-3);
     expect(moved).toBeGreaterThan(-0.01);
   }, 1_200_000);
 

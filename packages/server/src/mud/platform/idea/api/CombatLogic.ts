@@ -258,7 +258,7 @@ export class CombatLogic extends ApiLogic {
     thrower: Stuff,
     target: Stuff,
     contents: {
-      litres: number;
+      liters: number;
       brittle?: boolean;
       hardness?: number;
       massKg?: number;
@@ -865,7 +865,7 @@ function pairHasRange(graph: CombatGraph, a: Stuff, b: Stuff): boolean {
 
 /**
  * The reach advantage the actor's strike carries against `target` right now:
- * at `reach` a longer weapon is advantaged (positive), the shorter penalised
+ * at `reach` a longer weapon is advantaged (positive), the shorter penalized
  * (negative); at `close` it **reverses** (the dagger/unarmed owns the
  * clinch). Zero for equal reach. A deterministic function of reach ranks ×
  * the current range — no RNG.
@@ -901,8 +901,8 @@ function inMeleeBand(session: CombatSession, a: Stuff, b: Stuff): boolean {
 /** The band-ladder thresholds, read from settings with seeded fallbacks. */
 function rangeBandConfig(): RangeBandConfig {
   return {
-    nearMetres: dial(AppSettingKeys.combatRangeNearMetres, 6),
-    farMetres: dial(AppSettingKeys.combatRangeFarMetres, 20),
+    nearMeters: dial(AppSettingKeys.combatRangeNearMeters, 6),
+    farMeters: dial(AppSettingKeys.combatRangeFarMeters, 20),
   };
 }
 
@@ -1001,7 +1001,7 @@ function resolveBandStep(
   const wanted = RangeBand.step(current, direction);
   if (wanted === current) {
     // Already at the end of the ladder in this direction — the wasted
-    // beat is the only effect (the shipped already-inside behaviour).
+    // beat is the only effect (the shipped already-inside behavior).
     return;
   }
   if (!inward && RangeBand.beyond(wanted, arenaMaxBandFor(actor))) {
@@ -1063,7 +1063,7 @@ function rangeStandingImpl(actor: Stuff): RangeStanding | null {
   };
 }
 
-/** A reach-holder who spends a beat on defence also re-opens distance: any
+/** A reach-holder who spends a beat on defense also re-opens distance: any
  * foe who had closed on them, and whom they out-reach, is pushed back to
  * `reach` (the reversal half of the reach dance). */
 function resetReachOnDefend(
@@ -1994,7 +1994,7 @@ function resolveExchange(
   const whiffPenalty = dial(AppSettingKeys.combatPoiseWhiffPenalty, 0.25);
   // Guard-graded: the defender parries only if their weapon (or off-hand)
   // can bring a guard — a guardless flail is "armed" but can't self-guard,
-  // so a guard-breaker bypasses its steady defence (the offense↔defense
+  // so a guard-breaker bypasses its steady defense (the offense↔defense
   // axis, §4). Rides the existing steady-guard → parry → riposte seam.
   const targetCanParry = canGuard(targetState);
   // Out of range → the blow finds only air (a whiff that self-opens); the
@@ -2404,12 +2404,12 @@ function wearWeaponOnStrike(weapon: Stuff | null, channel: Channel): void {
  * fight was decided by pressure (`erode`) alone, and the injury was
  * bookkeeping happening beside it. A cut fighter recovered their footing
  * exactly as readily as an untouched one, so **breaking off to heal was a
- * forfeit rather than a decision** — which is the whole reason armour read
+ * forfeit rather than a decision** — which is the whole reason armor read
  * as immunity and the fight had no shape between "fine" and "down".
  *
  * The edge is **one mutation, not two**: a bite lowers the recovery
  * ceiling. *Staying cut keeps you losing.* A `grazes` does not cap at
- * all, so trading light blows stays a contest of pressure and armour buys
+ * all, so trading light blows stays a contest of pressure and armor buys
  * a **margin in the contest** rather than immunity.
  *
  * ⚠⚠ **It deliberately does NOT spend poise, and that is a measured
@@ -2436,7 +2436,7 @@ function wearWeaponOnStrike(weapon: Stuff | null, channel: Channel): void {
  * ceiling, and the ceiling is enough.
  *
  * ⭐ Called from inside {@link commitInflict} (and its shock twin) rather
- * than at each of the four blow sites the plan named. Same behaviour by
+ * than at each of the four blow sites the plan named. Same behavior by
  * construction and one fewer way to be wrong: a fifth blow path added
  * later inherits the edge instead of silently missing it, which is the
  * exact failure class this build exists to end.
@@ -4187,7 +4187,7 @@ function resolveInstrument(
 ): ResolvedInstrument | null {
   const actor = state.combatant;
   // Mid-switch: the guard is down and there is nothing to strike with (the
-  // vulnerable window). Both offence and parry read this as unarmed.
+  // vulnerable window). Both offense and parry read this as unarmed.
   if (state.weaponSwitch && !state.weaponSwitch.isReady()) return null;
   if (!state.flags.has("disarmed")) {
     const weapon = wieldedWeapon(actor, state);
@@ -4670,7 +4670,7 @@ async function snapshotBandsImpl(
 /** One victim's share of a broken vessel. */
 export interface ThrownShare {
   readonly victim: Stuff;
-  readonly litres: number;
+  readonly liters: number;
   readonly primary: boolean;
 }
 
@@ -4680,7 +4680,7 @@ export interface ThrownDelivery {
   readonly profile: DeliveryProfile;
   /** Who caught how much, primary first. Empty when nothing broke. */
   readonly shares: readonly ThrownShare[];
-  /** Litres left over for the floor. */
+  /** Liters left over for the floor. */
   readonly spilled: number;
 }
 
@@ -4693,7 +4693,7 @@ export interface ThrownDelivery {
  * each victim, pooling the remainder on the floor) is the controller's
  * job, because those are world mutations with their own gates.
  *
- * **The split is volume-conserving**, because litres are real. The
+ * **The split is volume-conserving**, because liters are real. The
  * primary catches a share scaled by how well the throw landed; each
  * clinched bystander catches a little; whatever is left pools. The DOSE
  * curve then does all the rest of the work — a graded effect scales down
@@ -4709,7 +4709,7 @@ export interface ThrownDelivery {
  * "ballistic arrival", because what they read is genuinely different: a
  * throw derives its speed from a dial (an arm is an arm), while a shot
  * reads the **launcher's** muzzle speed and energy source and the
- * **projectile's** mass, channel and calibre. Merging them would produce
+ * **projectile's** mass, channel and caliber. Merging them would produce
  * one function with two disjoint halves and a flag.
  *
  * ⚠ **No splash and no shares.** A bullet carries no contents; the
@@ -4724,7 +4724,7 @@ function resolveShotImpl(
     speedMs: number;
     massKg: number;
     channel: Channel;
-    calibreM?: number;
+    caliberM?: number;
     brittle?: boolean;
     hardness?: number;
   },
@@ -4744,7 +4744,7 @@ function resolveShotImpl(
     envelope,
     brittle: shot.brittle,
     hardness: shot.hardness,
-    calibreM: shot.calibreM,
+    caliberM: shot.caliberM,
     // ⭐ Ammunition is purpose-made to fly — that is the difference
     // between an arrow and a thrown chair leg, and it is why a shot
     // places better than a throw at the same range.
@@ -4761,7 +4761,7 @@ function resolveThrownImpl(
   thrower: Stuff,
   target: Stuff,
   contents: {
-    litres: number;
+    liters: number;
     brittle?: boolean;
     hardness?: number;
     massKg?: number;
@@ -4795,7 +4795,7 @@ function resolveThrownImpl(
   });
 
   if (!profile.canShatter() || placement === "miss") {
-    return { placement, profile, shares: [], spilled: contents.litres };
+    return { placement, profile, shares: [], spilled: contents.liters };
   }
 
   const primaryFraction =
@@ -4810,15 +4810,15 @@ function resolveThrownImpl(
   );
 
   const shares: ThrownShare[] = [];
-  let remaining = contents.litres;
-  const primaryShare = Math.min(remaining, contents.litres * primaryFraction);
-  shares.push({ victim: target, litres: primaryShare, primary: true });
+  let remaining = contents.liters;
+  const primaryShare = Math.min(remaining, contents.liters * primaryFraction);
+  shares.push({ victim: target, liters: primaryShare, primary: true });
   remaining -= primaryShare;
   for (const other of splash) {
     if (other === target || remaining <= 0) continue;
-    const share = Math.min(remaining, contents.litres * bystanderFraction);
+    const share = Math.min(remaining, contents.liters * bystanderFraction);
     if (share <= 0) continue;
-    shares.push({ victim: other, litres: share, primary: false });
+    shares.push({ victim: other, liters: share, primary: false });
     remaining -= share;
   }
   return { placement, profile, shares, spilled: Math.max(0, remaining) };
@@ -5612,7 +5612,7 @@ function presentationOf(s: Stuff): string {
 /* ───────────────────────── advancement ───────────────────────── */
 
 /**
- * ⭐ **What this combatant just practised.** `melee-combat` always (every
+ * ⭐ **What this combatant just practiced.** `melee-combat` always (every
  * exchange is melee practice), plus whatever the instrument in hand
  * *declares* it exercises — `Weapon.exercises`, authored on the row —
  * plus `unarmed` for an innate exchange.
@@ -5626,7 +5626,7 @@ function presentationOf(s: Stuff): string {
  * (`edge`/`point` → `blades`), which quietly meant a spear and a dagger
  * trained the same skill and a mace trained nothing at all. The sim can
  * see that a mace and a spear deliver differently; which *field of study*
- * each belongs to is a fact about how people organise knowledge, so the
+ * each belongs to is a fact about how people organize knowledge, so the
  * row says it.
  */
 function noteExercise(actorState: CombatantState): void {
@@ -6239,7 +6239,7 @@ function narrateFootingCapped(combatant: Stuff, deep: boolean): string {
     ? "The wound tells. Whatever you get back now, it will not be all of it."
     : "The cut nags at you — your guard will not settle quite as it did.";
   const peerTpl = deep
-    ? "{{c}} is favouring the wound; it is costing them."
+    ? "{{c}} is favoring the wound; it is costing them."
     : "{{c}} moves a shade more carefully than before.";
   for (const viewer of witnessesOf(combatant)) {
     const isSelf = (viewer as Stuff) === (combatant as Stuff);
@@ -6552,7 +6552,7 @@ function composeExchangeLine(
   // when it's you, "its" when you're the attacker) but the name for a
   // bystander, where "its" would be ambiguous. Kills the name-repetition.
   const dp = defYou ? "your" : atk ? "its" : "{{defender}}'s";
-  // Sentence-start form of the defender possessive (capitalised pronoun).
+  // Sentence-start form of the defender possessive (capitalized pronoun).
   const Dp = defYou ? "Your" : atk ? "Its" : "{{defender}}'s";
   /** Conjugate an attacker-subject verb (`you slip` / `it slips`). */
   const av = (v: string): string => conj(v, atk);

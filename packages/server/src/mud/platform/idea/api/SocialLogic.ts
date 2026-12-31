@@ -230,7 +230,7 @@ function defaultRuleFor(viewer: Stuff, ref: GroupRef): NotifyRule {
  * The reserved ids that resolve at the **head** of the effective list (the
  * `effectiveRuleList` virtual head), in baseline-rank order: `foes` before
  * `friends`. `everyone-else` / `strangers` are tail baselines and keep the
- * default append behaviour when materialized.
+ * default append behavior when materialized.
  */
 const HEAD_RESERVED: readonly ReservedId[] = [RESERVED.foes, RESERVED.friends];
 
@@ -483,7 +483,7 @@ function verbosityOf(viewer: Stuff): Verbosity {
 
 /**
  * The density level after verbosity modulation: `minimal` shifts one tier
- * more aggressive, `verbose` disables collapse entirely (signalled by a
+ * more aggressive, `verbose` disables collapse entirely (signaled by a
  * `-1` level — every non-hidden occupant renders individually).
  */
 function effectiveLevel(roomSize: number, verbosity: Verbosity): number {

@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ Paint is a mixture (paint D8): its color is its pigments' by share ×
- * hiding power over the binder's own body; a litre lays a thickness by the
+ * hiding power over the binder's own body; a liter lays a thickness by the
  * share that stays when it sets; and a look names binder, pigment and
  * color with no number in it.
  */
@@ -46,12 +46,12 @@ describe('a paint is what went into it', () => {
       m.setPigment({ transmitR: 0.95, transmitG: 0.95, transmitB: 0.93, hidingPower: 0.2, lightfastness: 1 }),
     );
     const p = new Paint({ binder: oil, pigments: [{ material: black, share: 0.3 }, { material: white, share: 0.7 }], solidsFraction: 0.6 });
-    expect(p.colour().lightness()).toBeLessThan(0.5);
+    expect(p.color().lightness()).toBeLessThan(0.5);
   });
 
-  it('litres and thickness are the solids arithmetic', () => {
+  it('liters and thickness are the solids arithmetic', () => {
     const p = new Paint({ binder: row('/x/b', 'b'), pigments: [], solidsFraction: 0.5 });
-    expect(p.litresFor(100, 0.00002)).toBeCloseTo(4, 6);
+    expect(p.litersFor(100, 0.00002)).toBeCloseTo(4, 6);
     expect(p.thicknessFor(4, 100)).toBeCloseTo(0.00002, 9);
   });
 

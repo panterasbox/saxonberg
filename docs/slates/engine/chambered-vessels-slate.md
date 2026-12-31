@@ -16,7 +16,7 @@
 
 > **Captured 2026-09-25**, in the design conversation after the envelope
 > build merged. The user's question, raised for **build-4's refrigerator**
-> and then recognised as the same problem in **beekeeping**:
+> and then recognized as the same problem in **beekeeping**:
 >
 > > *"right now location:container is 1:1 and vessel:container is 1:1.
 > > location I argue should stay that way but I do think there's a case for
@@ -89,7 +89,7 @@ And the consumers are spread across them: a **fridge** (Vessel) · a **hive**
 ⚠ **`MultiChamberedVessel extends Vessel` fails at consumer two.** `Oven` is
 *also* built on Vessel, so an oven with racks would have to extend
 `MultiChamberedVessel` — forcing **every** oven to be chambered — or duplicate
-the behaviour. Same for the ship. That is the lens-2 failure the rubric names
+the behavior. Same for the ship. That is the lens-2 failure the rubric names
 outright: *"a feature whose second instance requires a kernel edit."*
 
 Whereas `ChamberedMixin(Vessel)`, `ChamberedMixin(Oven)`,
@@ -213,7 +213,7 @@ remaining work is that the host's own description must speak its declared parts:
 
 > A squat refrigerator hums against the wall, its freezer door shut.
 
-> `look refrigerator` → Enamelled steel, rounded at the corners. Two
+> `look refrigerator` → Enameled steel, rounded at the corners. Two
 > compartments: the fresh box, standing open, and the freezer, shut.
 
 ⚠ **The gap:** the precedent for slot occupants surfacing through a host is

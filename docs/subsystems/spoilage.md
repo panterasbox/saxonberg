@@ -65,7 +65,7 @@ than a punishment on a clock. See [taps.md](./taps.md).
 ⚠ The general lesson is this doc's own thesis pointed at a design:
 **spoilage is a CLOCK**, and reaching for it to express *you should have
 come sooner* is reaching for the wrong instrument when the honest answer
-is that the animal changed its behaviour.
+is that the animal changed its behavior.
 
 
 ## The rate law
@@ -159,8 +159,8 @@ rate/h = freshness.lightStrike.ratePerHour
 - **`light-sensitive`** is a Material tag (on `ale`/`lager`; wine and oil
   may follow). No material gets light-strike without it.
 - **The holder is the filter.** `lightStrikeRatePerHour` duck-probes the
-  holder for the `LightFilter` shape (`lightTransmittance(): Colour`,
-  declared beside `Colour`) — a stained `Window` and the glass pack's
+  holder for the `LightFilter` shape (`lightTransmittance(): Color`,
+  declared beside `Color`) — a stained `Window` and the glass pack's
   `Tinted` both answer it; a holder that does not (a steel keg, a barrel)
   is opaque and gets **zero**, the honest default. The term reads the
   holder's **blue** transmittance, because photochemistry lives in the
@@ -213,7 +213,7 @@ matter, `Thermal(Stackable(Good))`, with no freshness and no contamination.
 Each left `lint:perishable`'s roster, and each is now recipe stock where
 `Provision`'s stamp used to keep it out of the gather.
 
-⭐⭐ **What makes the narrowing safe is a GATE, not a judgement.**
+⭐⭐ **What makes the narrowing safe is a GATE, not a judgment.**
 Perishability is a property of the **Material**, not the class — the same
 class is an anvil or a cut of stew meat depending on its `_materialPath`,
 and only 30 of the library's 107 materials tabulate an activation energy.
@@ -389,7 +389,7 @@ A recipe expresses that as the pair `(requiresHeatK, holdS)`.
 ⭐⭐ **`holdS` absent means "the author did not say" — NEVER
 "instantaneously", and the difference was a real bug** (the grain-chain
 build, D3). It used to short-circuit the kill to a flat `0`: a recipe
-that merely forgot to mention a hold sterilised *perfectly*, so the sear
+that merely forgot to mention a hold sterilized *perfectly*, so the sear
 and the lazy warm-through this section is about came out identical
 whenever neither authored a number. An unauthored hold now reads
 `thermal.dose.defaultHoldS` (1200 game-seconds) and is integrated like
@@ -403,7 +403,7 @@ hold leaves a survival fraction under 1e-11 (indistinguishable from the
 old flat zero), and exactly **one shipped recipe** sits in the band where
 it differs — `simple-syrup` at 340 K, which now leaves ~1.4e-4 of its
 load instead of nothing. A syrup warmed to 67 °C *is* a lazy
-warm-through, and it should not sterilise.
+warm-through, and it should not sterilize.
 
 `seared-cut` (500 K / 10 s) and `warmed-through` (335 K / 120 s) are the
 shipped authored pair; the second is a trap, and it is the row that makes
@@ -459,7 +459,7 @@ kill reads `workingHeatK`; the ceiling reads `deliveredHeatK`.
 
 `lib/thermal/ThermalDose.ts` (the gauge) over `CraftingApi.doseOver` /
 `scorchOver` / `donenessBandFor` (the arithmetic). Spoilage models the *microbial* consequence
-of heat; nothing modelled the *culinary* one. A loaf was done because
+of heat; nothing modeled the *culinary* one. A loaf was done because
 `bake` said so, and then stayed done forever inside a 500 K oven.
 
 Doneness is a **dose**, accumulated while the food is hot and — this is
@@ -513,8 +513,8 @@ stale.
 Bread goes stale, and **staling is not spoilage.** Spoilage is microbial:
 warm and wet is where things grow, so the freshness gauge runs faster as
 it gets hotter and pauses at freezing. Staling is not alive at all. It is
-**retrogradation** — the starch that gelatinised in the oven slowly
-re-crystallising — and its rate **peaks a few degrees above freezing**,
+**retrogradation** — the starch that gelatinized in the oven slowly
+re-crystallizing — and its rate **peaks a few degrees above freezing**,
 falls away as it warms, and stops when actually frozen.
 
 | where you put the loaf | spoils | stales |
@@ -526,7 +526,7 @@ falls away as it warms, and stops when actually frozen.
 
 ⭐ That table is the one piece of real kitchen knowledge the grain chain
 exists to make discoverable: **the icebox is the worst place for bread.**
-It keeps a loaf from going mouldy by making it go hard faster, and most
+It keeps a loaf from going moldy by making it go hard faster, and most
 people have it exactly backwards. Nobody is told; two loaves in two
 rooms overnight say it (`help retrogradation` predicts the table before
 a loaf is put anywhere).
@@ -556,7 +556,7 @@ point-curve change has:
   (inversion, first order);
 - **`rate`:** points of `[kelvin, per hour]`, interpolated and flat past
   the ends. One form covers a Q10 rise, a peak just above freezing that
-  stops at ice, and a reversal (a NEGATIVE rate: heat un-crystallises the
+  stops at ice, and a reversal (a NEGATIVE rate: heat un-crystallizes the
   starch);
 - **`floor`:** how far a reversal brings it back (never all the way, and
   it never raises an extent already under it);
@@ -734,7 +734,7 @@ the shared walk does for every exposed host, segment by segment:
 this air will let it get* — and is what green clay's states are bands of.
 
 ⭐ **The rate itself is `lib/material/Evaporation.ts`** — one value object,
-no statics, `evaporationFactor(equilibriumRhPct = 100)` = the vapour
+no statics, `evaporationFactor(equilibriumRhPct = 100)` = the vapor
 deficit × the wind term × a doubling per 10 K, capped at 373 K. Read
 through `BiomeApi.airFor(scope)` (sync; the containment walk plus the live
 weather deviation where the scope is sky-exposed and its `Locality` is
@@ -761,7 +761,7 @@ out of one into the other.
 
 The acts are `trade-cooking`'s: `cure` (salt, consumed from a sack) and
 `smoke` (a fire, deliberately **13 K under the kill** so that smoking
-preserves without sterilising) are recipe rows with a
+preserves without sterilizing) are recipe rows with a
 `cure: { moisture?, solute? }` block, applied as the **stronger** of each
 axis — so a weaker second treatment never un-cures, and two separate acts
 stack.
@@ -922,7 +922,7 @@ what dysentery actually does — and dehydration already has a lethal
 cascade with a rescuable dying window at the end of it.
 
 ⭐ **The record names the cook.** A dish reaches a body as
-`(material, litres, payload)` and the eater never sees the bowl, so the
+`(material, liters, payload)` and the eater never sees the bowl, so the
 maker rides on the **payload** (`lib/craft/Crafted.ts` declares it) and an
 accountability row is written when the maker is somebody else. Eating
 your own risky food is a private gamble; putting it in front of a paying
@@ -955,7 +955,7 @@ twice would have passed a build whose renderer said nothing at all.
 All in `AppSettingKeys` with seeded-literal fallbacks, seeded by the
 platform pack. ⚠ The per-material half of the law (activation energy,
 water activity) is tabulated on the `Material` and is deliberately NOT
-dialled here — a global "meat spoils faster" knob would erase the point.
+dialed here — a global "meat spoils faster" knob would erase the point.
 
 | key | default | what it is |
 |---|---|---|
@@ -992,7 +992,7 @@ subsystems.
 | `thermal.dose.floorK` | 323 | below this nothing cooks, however long |
 | `thermal.dose.defaultCeilingK` | 470 | the char point for a working stating no `maxHeatK` |
 | `thermal.dose.scorchedAtS` | 60 | seconds above the ceiling that read as scorched |
-| `thermal.dose.defaultHoldS` | 1200 | the hold an unauthored recipe gets — the D3 zero that used to sterilise |
+| `thermal.dose.defaultHoldS` | 1200 | the hold an unauthored recipe gets — the D3 zero that used to sterilize |
 
 `z` and the band ratios are playtest numbers by design; they set how
 sharply a fierce fire beats a patient one.
@@ -1076,7 +1076,7 @@ test, not a driven act.
 - **Wetness does not feed water activity.** A rain-soaked biscuit really
   does spoil faster, and the conversion from `WetMixin` saturation to an
   effective a_w is a follow-on. v1 reads the authored value only.
-- **Alcohol and acidity are not modelled as preservatives.** Spirits,
+- **Alcohol and acidity are not modeled as preservatives.** Spirits,
   vinegar and bitters are inert by authoring no activation energy, with
   the reason recorded here rather than pretended at in the rate law.
   Staling by oxidation (coffee, oil going rancid) is not a microbial
@@ -1155,7 +1155,7 @@ not dairy's.
   while the room's floor has them — derived from debris over
   `cleanliness.pests.debrisAt` plus open food, never a field; sampled once
   per reconcile beside light-strike.
-- **The kitchen tier** — a board, knife or hand short of *sanitised*
+- **The kitchen tier** — a board, knife or hand short of *sanitized*
   inoculates the food it touches with `staph-aureus` before the working's
   kill (perishable inputs only). See [cleanliness.md](./cleanliness.md).
 

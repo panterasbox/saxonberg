@@ -17,7 +17,7 @@
  * the resolve happens on the async path that is already there.
  *
  * ⭐ **Pressure is head** (D4): the supply's water surface against this
- * outlet's own height — its room's zone elevation plus its storey. No head
+ * outlet's own height — its room's zone elevation plus its level. No head
  * and nothing comes; little head and a draw gives a trickle.
  *
  * ⭐ **Composition: `ThermalMixin(BulkableMixin(Thing))` — its own stack,
@@ -267,15 +267,15 @@ export default class WaterFixture
   }
 
   /** ⭐ A draw takes from the SUPPLY — a store's level falls; a main's does not. */
-  public override debitBulk(affordance: BulkAffordance, litres: number): void {
+  public override debitBulk(affordance: BulkAffordance, liters: number): void {
     if (affordance !== 'interior') {
-      super.debitBulk(affordance, litres);
+      super.debitBulk(affordance, liters);
       return;
     }
     if (this.isNatural()) return;
-    this.currentSupply()?.drawL(litres);
+    this.currentSupply()?.drawL(liters);
     // The draw flushed the pipe: fresh water stands in it now.
-    if (litres > 0) this.runOf()?.flush();
+    if (liters > 0) this.runOf()?.flush();
   }
 
   /** ⭐ Why `fill` got nothing here, in the tap's own words. */

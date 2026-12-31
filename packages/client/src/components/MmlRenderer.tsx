@@ -48,17 +48,16 @@ export const COLOR_ALIASES: Record<string, string> = {
   purple: 'violet',
   blue: 'sky',
   red: 'rose',
-  grey: 'slate',
   gray: 'slate',
   green: 'emerald',
   gold: 'amber',
   yellow: 'amber',
-  // ⭐⭐ The DYE vocabulary. `Colour.nearestTag()` names a dyed thing
+  // ⭐⭐ The DYE vocabulary. `Color.nearestTag()` names a dyed thing
   // from a continuous subtractive space, so it emits words no UI
   // palette was ever going to contain — 'russet', 'oatmeal', 'woad
   // blue'. Every one of them has to land here, because an unlisted
   // token falls through to `neutral` SILENTLY: a whole textile economy
-  // would have rendered grey and nothing would have said so.
+  // would have rendered gray and nothing would have said so.
   //
   // ⚠ Many-to-one on purpose. The theme palette is eight tints, 1:1
   // with the ground's `tint-*` tier so a theme swap is one edit, and
@@ -971,7 +970,7 @@ function renderNode(
       // Explicit literal-color tag — tint content by the palette
       // (friendly names resolved in paletteFor). When it wraps a
       // clickable label the inner color wins, so the affordance stays
-      // clickable but takes the colour.
+      // clickable but takes the color.
       return (
         <ColorSpan key={key} $tint={paletteFor(node.attrs.value)}>
           {children}

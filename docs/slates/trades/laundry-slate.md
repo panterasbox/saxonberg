@@ -63,7 +63,7 @@ epigraph.*
 *Lenses 1–4 shipped: heat × effort × cleanser with the wrong trade
 ruining the cloth, soap from fat and ash-lye (`trade-chandlery`'s
 `lye-leach` → `saponification`), hardness riding the water, sunlight as
-the slow oxidiser of the bleach green —
+the slow oxidizer of the bleach green —
 [cleanliness.md § The wash](../../subsystems/cleanliness.md); the tub, the
 line, the copper and the laundry mark (`label`) as rows and one verb; the
 laundress reading the garment at her band and the blood sample on the
@@ -126,10 +126,10 @@ realm currently populates, and **a court that only ever hears
 constitutional questions is a court nobody has used.**
 
 ⚠ And the dark institutional end exists and is real: **the Magdalene
-laundries** — laundry as confinement and unpaid labour. Where this trade
+laundries** — laundry as confinement and unpaid labor. Where this trade
 meets governance and the **appeal** mechanism, and the strongest argument
 that institutional laundry is **a LULU with people in it.** To be handled
-as history, not as colour.
+as history, not as color.
 
 *The washerwoman is content (`wharfside/lavoir/agent/washerwoman`). The
 Washer at the Ford → [washer-at-the-ford-slate](../world/washer-at-the-ford-slate.md)
@@ -146,12 +146,12 @@ urine as a `Cleanser` row (its collection → sanitation) —
 | source | the transferable thing |
 |---|---|
 | ⭐⭐⭐ **Zola, *L'Assommoir*** | **the** text. Its famous early set-piece is a **brawl in a public washhouse**, and Gervaise is a laundress whose whole arc runs through the trade. The *lavoir* as **arena** — researched on site, 1877 |
-| ⭐⭐ **Strange Horticulture** | the mechanical model to steal: **identification under uncertainty using a reference book** — not a skill check, a **deduction.** Which is the laundress's real problem (*what fibre, what stain, what will ruin it*). Proves the loop is a game without being a minigame, and it is **text-native** |
+| ⭐⭐ **Strange Horticulture** | the mechanical model to steal: **identification under uncertainty using a reference book** — not a skill check, a **deduction.** Which is the laundress's real problem (*what fiber, what stain, what will ruin it*). Proves the loop is a game without being a minigame, and it is **text-native** |
 | ⭐⭐ **Dwarf Fortress / RimWorld** | cleanliness where **the stakes arrive later and elsewhere** (miasma; infection chance in surgery off room cleanliness). ⭐ A mundane upkeep system earns its place when its failure **surfaces in a crisis it did not cause**, and is legible in retrospect |
 | ⭐⭐ **Pentiment** | a historical world where **social knowledge is the mechanic** and you interview people at their work — the closest existing thing to the washerwoman as a source |
 | ⭐ **Return of the Obra Dinn** | **deduction from physical evidence** with no hand-holding: the laundress-as-forensic-accident, at domestic scale |
 | ⭐ **Disco Elysium** | information comes from people with unglamorous jobs, played **with complete seriousness** — the tonal model for not making her comic |
-| ⭐ **Spirited Away** | a **bathhouse as an entire social world**, with a labour hierarchy and **dignity in cleaning work**; the stink-spirit sequence is cleaning as a set-piece |
+| ⭐ **Spirited Away** | a **bathhouse as an entire social world**, with a labor hierarchy and **dignity in cleaning work**; the stink-spirit sequence is cleaning as a set-piece |
 | ⛔ **Graveyard Keeper** | **the anti-example** — and `stewardship-doctrine.md`'s anti-treadmill survey already worries about exactly this. Upkeep **with no judgment in it** is a treadmill. Contrast **Stardew / Animal Crossing**, where upkeep is pleasant **ritual**: the difference is whether the player is **deciding or complying** |
 
 ---
@@ -170,7 +170,7 @@ Added 2026-10-17 from [stewardship-doctrine.md](../../stewardship-doctrine.md)
   there is real (the laundress-as-witness, aggregated), and doing your
   own washing among others is participation, not an errand.
 - ⭐⭐ **Work songs.** *Waulking songs*: Scottish Gaelic women sang in
-  rhythm while beating woollen cloth on a board to full it — soap or stale
+  rhythm while beating woolen cloth on a board to full it — soap or stale
   urine, a table and a song. Rhythm is the mechanical contribution made
   communal. It is **fulling**, which `shear` has just unblocked, and it is
   a group act (cooperative-effort).

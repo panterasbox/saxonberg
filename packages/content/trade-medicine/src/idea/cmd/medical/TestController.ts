@@ -1,6 +1,6 @@
 /**
  * TestController — `test [patient] [with <syringe>]` (blood build D5).
- * Reads a body's blood type, marks it labelled, and reports it. Works on
+ * Reads a body's blood type, marks it labeled, and reports it. Works on
  * self (the autarkist). Credits `nursing easy`.
  */
 

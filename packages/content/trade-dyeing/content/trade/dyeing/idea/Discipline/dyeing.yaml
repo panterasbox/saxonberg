@@ -1,7 +1,7 @@
-# Dyeing — the discipline of putting colour on cloth and making it stay.
+# Dyeing — the discipline of putting color on cloth and making it stay.
 #
 # ⭐⭐ What competence buys: **fastness and repeatability** — how many
-# washes the colour survives, and whether you can match last month's
+# washes the color survives, and whether you can match last month's
 # lot. Never a brighter hue: the hue comes from the dyestuff and the
 # mordant, and no amount of skill makes madder redder.
 #
@@ -20,8 +20,8 @@ data:
   label: Dyeing
   iscedf: "0711"  # ISCED-F 2013: chemical engineering and processes
   description: >-
-    Mordanting, dyeing and keeping a vat. It never changes what colour a
-    dyestuff is — what it buys is whether the colour is still there
+    Mordanting, dyeing and keeping a vat. It never changes what color a
+    dyestuff is — what it buys is whether the color is still there
     after four washes, and whether the next batch matches this one.
   requires: [recipe-knowledge]
   synergizes: [apothecary, appraisal]

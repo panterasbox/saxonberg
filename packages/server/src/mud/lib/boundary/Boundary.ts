@@ -39,7 +39,7 @@ import {
 } from './Conduit';
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import type { FieldMeta } from '../mixin';
-import { Colour } from '../perception/Colour';
+import { Color } from '../perception/Color';
 import { NavigationApi } from '../../api/navigation';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
@@ -161,7 +161,7 @@ export class Boundary extends BoundaryBase {
   /**
    * Phase-1 setter for `channels:`. Merges over the class's defaults, so a
    * row names only what differs. ⚠ An unknown channel key, or a value
-   * outside 0..1, throws — a misspelt `ligth:` must not read as dark.
+   * outside 0..1, throws — a misspelled `ligth:` must not read as dark.
    */
   public setChannels(value: Partial<Record<'open' | 'shut', ChannelValues>>): void {
     if (value === null || typeof value !== 'object') {
@@ -219,17 +219,17 @@ export class Boundary extends BoundaryBase {
   }
 
   /**
-   * The colour this boundary gives light passing `from` → `to`. White
+   * The color this boundary gives light passing `from` → `to`. White
    * (`UNDYED`) here; a stained `Window` answers its glazing.
    */
-  public transmittanceColour(_from: BoundarySide, _to: BoundarySide): Colour {
-    return Colour.UNDYED;
+  public transmittanceColor(_from: BoundarySide, _to: BoundarySide): Color {
+    return Color.UNDYED;
   }
 
-  /** The colour of light arriving INTO `nearSide`'s place. */
-  public colourInto(nearSide: Exit): Colour {
+  /** The color of light arriving INTO `nearSide`'s place. */
+  public colorInto(nearSide: Exit): Color {
     const near = this.sideOf(nearSide) ?? 'A';
-    return this.transmittanceColour(near === 'A' ? 'B' : 'A', near);
+    return this.transmittanceColor(near === 'A' ? 'B' : 'A', near);
   }
 
   /** What passes INTO `nearSide`'s place from across the way. */
@@ -265,7 +265,7 @@ export class Boundary extends BoundaryBase {
       !isPositive(value.height)
     ) {
       throw new TypeError(
-        `Boundary.opening must be { width, height } in metres, both positive; got ${JSON.stringify(value)}.`,
+        `Boundary.opening must be { width, height } in meters, both positive; got ${JSON.stringify(value)}.`,
       );
     }
     this._opening = { width: value.width, height: value.height };

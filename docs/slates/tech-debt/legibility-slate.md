@@ -235,7 +235,7 @@ the path you are writing to.
 
 ### The pain, measured
 
-83 rows carry `props:`, totalling 433 entries, of which **168 (39%) are
+83 rows carry `props:`, totaling 433 entries, of which **168 (39%) are
 pure repeats of a line already in the same list.** Six identical stools
 in the bar. Twelve identical coupes in the glass rack. Twelve identical
 limes in every one of thirteen crate rows.
@@ -285,7 +285,7 @@ problem:
 | list-shaped, mints Stuff | `props`, `cast`, `adornments`, `exits`, `routes` | the hazard — see below |
 
 ⛔ **`exits:` must never inherit.** Two rooms sharing a parent would
-inherit each other's neighbours.
+inherit each other's neighbors.
 
 ### ⚠ The faucet is already plugged — the risk is something else
 
@@ -368,7 +368,7 @@ normal case — you would split on nearly every interaction and re-merge
 on every put-back, and a stack of six stools could not have one of them
 broken, dyed or sat on without forking.
 
-⭐ **That is modelling a presentation problem as a state problem: the sim
+⭐ **That is modeling a presentation problem as a state problem: the sim
 gets less honest so the text gets shorter.** Leave `Stackable` alone.
 
 ### Decided: the server groups, the client expands
@@ -378,7 +378,7 @@ fog), renamed per viewer by belief/`describeFor` (a stranger vs a
 learned name), and annotated by concealment hints. So a client grouping
 by rendered string is wrong **in both directions**: it would merge two
 things the server deliberately named identically for that viewer, and
-fail to merge two it named differently. Grouping is a judgement about
+fail to merge two it named differently. Grouping is a judgment about
 object identity and the client does not hold the inputs.
 
 The shape:
@@ -401,7 +401,7 @@ Occupant collapse reads the **social graph** — `composeOccupants` is
 async because it resolves group membership, it boosts friends and
 collapses strangers, and it is tuned by the shipped `social.verbosity`
 dial (`minimal`/`standard`/`verbose`). Prop collapse reads **object
-state** — "are these two the same thing," a fungibility judgement.
+state** — "are these two the same thing," a fungibility judgment.
 Different implementations, one emitted structure so the client renders
 and expands both identically.
 

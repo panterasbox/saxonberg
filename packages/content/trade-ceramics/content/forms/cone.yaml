@@ -1,7 +1,7 @@
-# The `cone` form (ceramics S4): a tall cone open at its tip — the sugar mould.
+# The `cone` form (ceramics S4): a tall cone open at its tip — the sugar mold.
 key: cone
 formClass: cone
 capacityL: 3
-product: /trade/ceramics/thing/mould/cone
+product: /trade/ceramics/thing/mold/cone
 greenScale: 1.0
 discipline: pottery

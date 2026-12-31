@@ -5,7 +5,7 @@
  * ## ⚠ Composed, not grown
  *
  * `ConnectionIndicator` is **not touched**. It is silent when healthy —
- * a behaviour its own test pins by asserting the component renders
+ * a behavior its own test pins by asserting the component renders
  * `null` — so it could never become an always-visible chip. Instead the
  * chip owns the healthy state and **delegates** the unhealthy one:
  *
@@ -21,7 +21,7 @@
  * The rest of the reconnect machine — `ConnectionState`,
  * `setDisconnected`, the link vocabulary, backoff, `ReconnectBanner` —
  * is untouched. This build's work on it is presentation only; if one of
- * its tests needs to change, that is the signal that behaviour moved
+ * its tests needs to change, that is the signal that behavior moved
  * where only presentation should have.
  *
  * ## The popover: two live rows, one hatched

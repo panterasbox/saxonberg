@@ -164,12 +164,12 @@ export default class PourController extends ManualBuildController<PourModel> {
       case 'lost-wax':
         return {
           self: Mml.compose`You pour from ${Mml.thing(source)}. The wax runs out as the metal takes its place.`,
-          peers: Mml.compose`${Mml.actor(giver)} pours, and wax runs smoking out of the mould.`,
+          peers: Mml.compose`${Mml.actor(giver)} pours, and wax runs smoking out of the mold.`,
         };
-      case 'mould-broken':
+      case 'mold-broken':
         return {
-          self: Mml.compose`You pour from ${Mml.thing(source)}. It sets, and the mould is broken away from it.`,
-          peers: Mml.compose`${Mml.actor(giver)} pours, and breaks the mould away from the casting.`,
+          self: Mml.compose`You pour from ${Mml.thing(source)}. It sets, and the mold is broken away from it.`,
+          peers: Mml.compose`${Mml.actor(giver)} pours, and breaks the mold away from the casting.`,
         };
       case 'poured':
         return {

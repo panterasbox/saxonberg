@@ -502,7 +502,7 @@ export class Server {
     console.info('Server: Shutdown handlers configured');
   }
 
-  /** Hand a signalled stop to the world's countdown; if that cannot run, stop now. */
+  /** Hand a signaled stop to the world's countdown; if that cannot run, stop now. */
   private planStop(request: StopRequest): void {
     try {
       AppApi.planStop(request);

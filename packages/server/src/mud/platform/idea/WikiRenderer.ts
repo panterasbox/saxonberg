@@ -18,7 +18,7 @@
  *   3. resolveLinks       [[Page]] → <link> / redlink         [Wave 3]
  *   4. resolveComponents  path-resolved, budgeted             [Wave 5]
  *   5. gate               MAXIMUM levels → omit / tag
- *   6. emit               serialise back to MML
+ *   6. emit               serialize back to MML
  * ```
  *
  * Later waves fill stage bodies; **no wave adds a stage**. Four things
@@ -473,7 +473,7 @@ export default class WikiRenderer extends Idea {
    * marker is the leak in miniature (criterion 68).
    *
    * Returns the input **unchanged** when nothing was removed. That is
-   * not an optimisation: `parseTree`/`serialize` normalise entities and
+   * not an optimization: `parseTree`/`serialize` normalize entities and
    * tag forms, so re-emitting an untouched body would rewrite bodies
    * this was only ever meant to filter (the plan's R-8).
    *
@@ -512,7 +512,7 @@ export default class WikiRenderer extends Idea {
    *     `/wiki` root zone (wizard-axis D6 — the wizard axis is authoring
    *     TypeScript and confers no reading privilege).
    *   - **2** — may mutate the namespace zone (its owner role). If you
-   *     can roll the page back, hiding its content from you is theatre.
+   *     can roll the page back, hiding its content from you is theater.
    *   - **1** — may edit in the namespace, **or is simply a player**.
    *   - **0** — a guest, or an unresolved principal.
    *
@@ -589,7 +589,7 @@ export default class WikiRenderer extends Idea {
    *
    * ⚠ Asked optionally: `isAvatarStuff` identifies by template-path
    * prefix, so it can be right about identity and wrong about the
-   * class (an HMR cycle, a moved backing class). An unrecognisable
+   * class (an HMR cycle, a moved backing class). An unrecognizable
    * principal falls to 0, which is the fail-closed direction — the
    * twin of `WikiRegistry.actingGuest`, which makes the same call for
    * the write gate.
@@ -604,7 +604,7 @@ export default class WikiRenderer extends Idea {
   /**
    * Stage 2 — snippet expansion. **Wave 4 fills this**; until then a
    * `{{Snippet}}` invocation is literal text, which is the honest
-   * behaviour for a feature that has not shipped.
+   * behavior for a feature that has not shipped.
    *
    * It exists as a no-op now so the stage ORDER is settled before
    * anything is written against its absence — expansion must run
@@ -758,7 +758,7 @@ export default class WikiRenderer extends Idea {
   /**
    * Stage 3 — `[[Page]]` and `[[Page|label]]` resolution.
    *
-   * A missing page renders a **redlink**: a coloured, clickable
+   * A missing page renders a **redlink**: a colored, clickable
    * affordance that runs `wiki create <name>`. Wikis run on redlinks —
    * they are how a reader who noticed a gap becomes the author who
    * filled it, and they are the input to `wiki wanted`, which is the
@@ -939,7 +939,7 @@ export default class WikiRenderer extends Idea {
 
     if (!isNodeArray(produced)) {
       // ⚠ Nodes, never a raw string (criterion 56). A string would
-      // bypass sanitisation entirely — a component returning
+      // bypass sanitization entirely — a component returning
       // `'<script>'` would have it parsed as markup rather than
       // escaped as text. Refusing is the whole reason the contract
       // says "returns MML nodes".
@@ -1200,16 +1200,16 @@ function link(href: string, label: string): MmlNode {
  * A **redlink** — a link to a page that does not exist yet, which runs
  * `wiki create` instead of `wiki`.
  *
- * Coloured through the shipped `<color>` vocabulary rather than a new
- * tag: the colour IS the convention every wiki reader already knows,
+ * Colored through the shipped `<color>` vocabulary rather than a new
+ * tag: the color IS the convention every wiki reader already knows,
  * and inventing a `<redlink>` tag would mean a new flatten entry, a new
  * renderer arm and a new client treatment to say the same thing.
  *
  * ⚠ **The `<color>` goes INSIDE the `<link>`, and the order is not
  * cosmetic.** The client's clickable-affordance span sets its own
- * colour, and a `<color>` *wrapping* it loses — the renderer documents
+ * color, and a `<color>` *wrapping* it loses — the renderer documents
  * this as "the inner color wins". Nested the other way round the
- * redlink renders in the ordinary link colour and is indistinguishable
+ * redlink renders in the ordinary link color and is indistinguishable
  * from a page that exists, which defeats the entire point: a redlink
  * only works if a reader can SEE that nobody has written it. Found by
  * driving it in a browser; the unit test now pins the nesting.

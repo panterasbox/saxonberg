@@ -77,7 +77,7 @@ terms. Read together they are one law:
 | soil | the four reserves | fallow · manure · rain |
 | stand | standing volume | growth |
 | crop | the polycarp cycle | the cycle |
-| **tap** — milk · wool · eggs · **sap · resin · honey** | `standing` | `perGameDay` + behaviour + window |
+| **tap** — milk · wool · eggs · **sap · resin · honey** | `standing` | `perGameDay` + behavior + window |
 
 ⭐ **Depletion is not a different mechanism from renewal — it is recharge
 = 0.** That single sentence is what was missing, and it is why the
@@ -128,7 +128,7 @@ export interface TapSpec {
   key: string;                                  // what comes out
   yieldRow: string;                             // the row a take mints
   perGameDay: number;                           // at full production
-  behaviour: 'accrue' | 'expire' | 'continuous';
+  behavior: 'accrue' | 'expire' | 'continuous';
   windowDays: number;                           // how long neglect takes
 }
 ```
@@ -249,12 +249,12 @@ photoperiod-plus-temperature band, which is the breeding shape verbatim.
 
 ## ⭐ Sap and resin are two mechanisms, and the shipped vocabulary already separates them
 
-| | what it is | behaviour | product |
+| | what it is | behavior | product |
 |---|---|---|---|
 | **sap** | a seasonal **pressure flow** — freeze–thaw drives it | **`expire`** — the run ends when the buds break | → `sugar` |
 | **resin** | a ⭐ **wound response** — you cut, and the tree answers | **`accrue`** — it keeps oozing and hardens | → pitch · tar · turpentine · varnish |
 
-Both land inside the existing three-behaviour vocabulary with nothing
+Both land inside the existing three-behavior vocabulary with nothing
 added, which is decent evidence the vocabulary was right the first time.
 
 ⭐ **Resin-as-wound-response is the conceptual bridge to latex** — same
@@ -282,11 +282,11 @@ because of exactly that term; syrup is not.
 | | what it is for |
 |---|---|
 | **honey** | ⭐ a **preservative** — the hurdle, alongside salt, which now has a producer |
-| **maple syrup** | a **sweetener** — the `simple-syrup` consumer, flavour, calories |
+| **maple syrup** | a **sweetener** — the `simple-syrup` consumer, flavor, calories |
 
 ⭐ Two producers of one root that are **not substitutes**, distinguished
 by arithmetic that already runs. ⚠ **Hand this to the apiculture design
-before honey is modelled as generic sugar** — it is much harder to
+before honey is modeled as generic sugar** — it is much harder to
 retrofit a distinction than to author one.
 
 ---
@@ -339,7 +339,7 @@ table anywhere.
    second mechanism. *(Lenses: pedagogy + creative expression both choose
    this limb — silviculture is stand management, but a spile goes in a
    tree.)*
-2. **Over-tapping is REFUSED at a cap, not modelled as injury.** Girth
+2. **Over-tapping is REFUSED at a cap, not modeled as injury.** Girth
    decides how many spiles a stem takes; exceeding it refuses and names
    the girth. *Expression is inelastic* — a slow-injury model buys nothing
    a player can act on, and the refusal is the progression UI.
@@ -362,7 +362,7 @@ table anywhere.
    fine** — keep the pretty verbs, share the shape. Lean: keep them.
 3. **Which trees.** Resin: Scots pine ships. Sap: birch is thoroughly
    Old World (Baltic, Scandinavian, Russian) and therefore the safest
-   in-epoch choice; maple is the recognisable one. ⚠ Note this has **no
+   in-epoch choice; maple is the recognizable one. ⚠ Note this has **no
    epoch problem either way** — a spile and an open pan are medieval or
    earlier. That is the contrast with rubber.
 4. **The window predicate's shape** — a declared band the host evaluates,
@@ -408,8 +408,8 @@ build:
 
 So rubber is a **demand-side vertical**, not an RGO gap. Opening it means
 building its consumers first — waterproofing, gaskets, elastic, insulation
-for the electricity subsystem, tyres and therefore vehicles — and
-pre-vulcanisation latex is a curiosity, which collides with *trades ship
+for the electricity subsystem, tires and therefore vehicles — and
+pre-vulcanization latex is a curiosity, which collides with *trades ship
 medieval and advance by Discipline*.
 
 ⭐ **The payoff of doing tapping properly is that rubber then costs almost

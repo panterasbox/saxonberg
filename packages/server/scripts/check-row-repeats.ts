@@ -75,9 +75,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // folder — the farm plants, the forestry standards and the physic herbs
   // (`plant`, `standard`, `herb`: the living tissue, `lifecycleState:
   // alive`, the trade's discipline), the bottling pack's `mixer-bottle`
-  // (a litre of glass, its category), the transport pack's `boat` (oak,
-  // the pitch coat, the eye height) and the rubber works' `mould` (bronze,
-  // two litres of bulk, chemistry, a fine grade). What is left of
+  // (a liter of glass, its category), the transport pack's `boat` (oak,
+  // the pitch coat, the eye height) and the rubber works' `mold` (bronze,
+  // two liters of bulk, chemistry, a fine grade). What is left of
   // `lifecycleState` (6) is a plant or colony alone in its pack (a nuc, a
   // swarm, a coppice stool, the rubber tree, the mulberry, the cane).
   // The hand `slotClaims` (15) stay: the rows are weapons and tools whose
@@ -96,7 +96,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // −245 dead lines); kinds took the families (W4–W9, 29 kinds) and the
   // parts, lumps and fuels moved class (W5–W6). What is left, and why:
   //   - `interiorBulk` 102 and `fixedInPlace` 71 — classes whose rows do
-  //     not all agree (a `Locker` rack is movable, a `Mould` cone holds no
+  //     not all agree (a `Locker` rack is movable, a `Mold` cone holds no
   //     bulk), so a class default would change a row nobody listed (C5c);
   //   - `discipline` — the counters' 43 queue-order lines are GONE (the
   //     idea pass deleted the unread field, G1: 965 → 924); what is left is
@@ -409,7 +409,7 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "work",
   "chillsTo",
   "castTemplate",
-  "vapourMaterial",
+  "vaporMaterial",
   // species — who this one is, how big, how long it lives, where
   "binomial",
   "commonNames",

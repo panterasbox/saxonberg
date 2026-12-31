@@ -38,12 +38,12 @@ export default class CleanserCatalogue extends DocumentCatalogue<CleanserDescrip
     }
     const damages: CleanserDamage[] = [];
     for (const r of Array.isArray(data.damages) ? (data.damages as Array<Partial<CleanserDamage>>) : []) {
-      if (!r || typeof r.fibreTag !== 'string' || !r.fibreTag) why('a damage names no fibreTag');
+      if (!r || typeof r.fiberTag !== 'string' || !r.fiberTag) why('a damage names no fiberTag');
       if (!(DAMAGE_EFFECTS as readonly string[]).includes(String(r.effect))) {
         why(`damage effect '${String(r.effect)}' is not one of ${DAMAGE_EFFECTS.join('|')}`);
       }
       damages.push({
-        fibreTag: r.fibreTag as string,
+        fiberTag: r.fiberTag as string,
         effect: r.effect as CleanserDamage['effect'],
         aboveK: typeof r.aboveK === 'number' ? r.aboveK : null,
       });

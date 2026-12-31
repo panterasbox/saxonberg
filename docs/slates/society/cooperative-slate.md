@@ -1735,7 +1735,7 @@ properties fall out:
   *per-circle vote*, just as there is no *group's influence*). Renown
   *within* a community, guild, or locality is real and load-bearing — but
   for **game and social outcomes** (trust inside the institution, NPC
-  behaviour, the bandits-esteem / lawful-notoriety split), riding
+  behavior, the bandits-esteem / lawful-notoriety split), riding
   `GroupApi` on its own timeline. It is deliberately **not** an input to
   the governance stock: letting per-institution standing mint governance
   weight would make every private institution a venue to farm the vote.

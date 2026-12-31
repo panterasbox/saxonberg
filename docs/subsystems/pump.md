@@ -52,7 +52,7 @@ The pump is its sibling, not its instance.
 
 The refusal at a deep well carries the **depth and nothing else**: *"You
 work the handle until your arms ache, and nothing comes. The water stands
-14 metres down, and the pump will not draw it up."* `analyze pump` reads
+14 meters down, and the pump will not draw it up."* `analyze pump` reads
 *"it will draw water from no deeper than about 10.6 m ± 0.3 m"* —
 bracketed by band, a thing you can find out — and never says why. No
 row, help text or reading names the air. The why is a law somebody has
@@ -246,7 +246,7 @@ caller (every live conduit's head "never surveyed"), the bank's
 `aqueduct` detail shadowing the aqueduct, and a verb that fell through
 the shape on two words. A browser walk then found sentences opening
 lowercase on a thing's name (the platform has no sentence-initial
-capitalisation, so none of this subsystem's sentences open with one) and
+capitalization, so none of this subsystem's sentences open with one) and
 holder prose describing a removable pump (antipatterns.md § *A holder's
 prose describing an occupant that can be REMOVED*). Review round 1 zeroed
 the running-hour wear until a keeper exists.

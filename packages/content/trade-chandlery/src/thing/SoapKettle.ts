@@ -80,7 +80,7 @@ export default class SoapKettle extends MaturingMixin(CraftVessel) {
   public override applyForeignPour(
     kind: ForeignPourKind,
     strain: string,
-    litres: number,
+    liters: number,
     material?: Material,
   ): void {
     const becomes = material ? this.soapTransform(material) : null;
@@ -88,7 +88,7 @@ export default class SoapKettle extends MaturingMixin(CraftVessel) {
       this.rekeyBatch(becomes);
       return;
     }
-    super.applyForeignPour(kind, strain, litres, material);
+    super.applyForeignPour(kind, strain, liters, material);
   }
 
   /**

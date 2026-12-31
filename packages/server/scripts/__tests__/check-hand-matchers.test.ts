@@ -59,7 +59,7 @@ describe("the four matcher shapes", () => {
     expect(scan(`function c(mode: string) { return mode.toLowerCase() === 'loud'; }`)).toEqual([]);
   });
 
-  it("a named exemption is not counted (hail waits on the signalling slate)", () => {
+  it("a named exemption is not counted (hail waits on the signaling slate)", () => {
     expect(
       scan(`class HailableMixin { answersTo(word: string) { return this.name.toLowerCase() === word; } }`, "packages/server/src/mud/lib/expanse/Hailable.ts"),
     ).toEqual([]);

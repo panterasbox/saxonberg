@@ -11,7 +11,7 @@
 > and ⚠ the cut is undecided (horizontal "twenty wands" vs a vertical
 > "everything one shop stocks") · substrate gaps still open: the transient
 > perception override ("perceive-as-if" — the gate itself shipped with
-> concealment) · the push/shadow realization for owner-less behaviour
+> concealment) · the push/shadow realization for owner-less behavior
 > (invisibility — every shipped modifier went by pull) · capacity
 > reprofiling on polymorph · slot eviction on bodyplan change · the
 > polymorph choreography that wraps `setSpecies` (⭐ 2026-11-08: these three
@@ -84,7 +84,7 @@ combat) · combat (being designed separately — the deferred half of the catalo
 
 ## Two axes, kept apart
 
-*Shipped — identity is the per-viewer belief store, BUC a per-instance `BlessingBucket` on the item (not a belief realm): [magic-items.md](../../subsystems/magic-items.md) § Blessed means EFFICIENT, § BUC and merge behaviour; the identity axis is [identification-slate](./identification-slate.md)'s.*
+*Shipped — identity is the per-viewer belief store, BUC a per-instance `BlessingBucket` on the item (not a belief realm): [magic-items.md](../../subsystems/magic-items.md) § Blessed means EFFICIENT, § BUC and merge behavior; the identity axis is [identification-slate](./identification-slate.md)'s.*
 
 ## The effect substrate (Gap 0) — what "using an item" does
 
@@ -150,7 +150,7 @@ irrelevant — persist the condition, re-attach the shadow).
 
 ## Opt-in, and where BUC comes from
 
-*Shipped — opt-in per template (`BlessableMixin` on `Wand`/`Scroll`/`Ring`/`Amulet`); spawn state drawn at the random mint from `blessingOdds` (item baseline, zone override) by the residency spawn sweep, the location-side bias as `stocks`/`favours`; laundering is the `remove-curse` working: [magic-items.md](../../subsystems/magic-items.md) § Scoped to things with an effect axis, § Generation odds, § Remove curse; [residency.md](../../subsystems/residency.md) (the zone fields); the creature half stays with [spawn-distribution-slate](./spawn-distribution-slate.md).*
+*Shipped — opt-in per template (`BlessableMixin` on `Wand`/`Scroll`/`Ring`/`Amulet`); spawn state drawn at the random mint from `blessingOdds` (item baseline, zone override) by the residency spawn sweep, the location-side bias as `stocks`/`favors`; laundering is the `remove-curse` working: [magic-items.md](../../subsystems/magic-items.md) § Scoped to things with an effect axis, § Generation odds, § Remove curse; [residency.md](../../subsystems/residency.md) (the zone fields); the creature half stays with [spawn-distribution-slate](./spawn-distribution-slate.md).*
 
 ## Sanctity, holy water, and what "good/evil" means here
 

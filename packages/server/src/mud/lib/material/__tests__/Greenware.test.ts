@@ -25,7 +25,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import '../../../platform/idea/registry/WorldClockRegistry';
 
-/** A host with its OWN carve and impress (a mould's), under green ware. */
+/** A host with its OWN carve and impress (a mold's), under green ware. */
 class HostWithActs extends ThermalMixin(CompositionMixin(Good)) {
   static _mixinName = 'GreenwareTestHostWithActs';
   public async carvePlanFor(): Promise<ActRefusal> {
@@ -35,8 +35,8 @@ class HostWithActs extends ThermalMixin(CompositionMixin(Good)) {
     return { ok: false, reason: 'host-impress' };
   }
 }
-class ClayMould extends GreenwareMixin(MoistureMixin(HostWithActs)) {
-  static _mixinName = 'GreenwareTestClayMould';
+class ClayMold extends GreenwareMixin(MoistureMixin(HostWithActs)) {
+  static _mixinName = 'GreenwareTestClayMold';
 }
 
 class Piece extends GreenwareMixin(MoistureMixin(ThermalMixin(CompositionMixin(Good)))) {
@@ -213,7 +213,7 @@ describe('⭐ one crack rule (review R2-B2)', () => {
 describe('⭐⭐ green ends at firing (R2)', () => {
   it('⭐ once fired, carve and impress are the HOST\'s own again — green ware never shadows them (B99)', async () => {
     const m = makeStuff(() => {
-      const p = new ClayMould();
+      const p = new ClayMold();
       p.setMass(Quantity.of(2, 'kg'));
       p.setMaterial(clay);
       p.setStampedTemperatureK(290);

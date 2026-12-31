@@ -26,4 +26,4 @@ data:
   heatOfCombustion: 25
   autoignitionTemperature: 600
   # `oiled`: impermeable on purpose — the oil is what it is for (WetLaw).
-  tags: ["textile", "fibre", "organic", "plant", "cellulose", "once-living", "oiled"]
+  tags: ["textile", "fiber", "organic", "plant", "cellulose", "once-living", "oiled"]

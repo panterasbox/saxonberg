@@ -2,7 +2,7 @@
  * ⭐ `which` and your line at the Exchange (the Exchange build, W6): your
  * apps are one section headed by how your line reaches you; `which --verb
  * dm` names the app and the carrier; a carrier that will not show the line
- * greys the section with its mark; `which <carrier>` answers what it is AND
+ * grays the section with its mark; `which <carrier>` answers what it is AND
  * what it carries. Over the real views, as `command-which.test.ts` is.
  */
 import '../../../test-bootstrap';
@@ -139,7 +139,7 @@ describe('which — your line (the Exchange build, W6)', () => {
     expect(a.groups.some((g) => g.source.name === 'Messages')).toBe(false);
   });
 
-  it('a dead carrier: the section is still listed, greyed under its mark', async () => {
+  it('a dead carrier: the section is still listed, grayed under its mark', async () => {
     const p = pal();
     p.stop = 'dead';
     await openLine();

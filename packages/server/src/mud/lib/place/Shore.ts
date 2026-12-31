@@ -68,7 +68,7 @@ export type WaterEntryRefusal =
 /** What a place answers to bare `swim`. */
 export type WaterEntryAnswer = ActOutcome<WaterEntryFacts> | WaterEntryRefusal;
 
-/** The weather field is memoised per six-game-hour segment; reading more often buys nothing. */
+/** The weather field is memoized per six-game-hour segment; reading more often buys nothing. */
 const SEGMENT_S = 6 * 3600;
 
 /** ⭐ A tidal water moves in minutes, not segments (underwater D25): read it this often. */

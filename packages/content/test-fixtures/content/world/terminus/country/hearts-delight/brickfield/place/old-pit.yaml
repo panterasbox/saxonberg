@@ -10,8 +10,8 @@
 # pit — not a cited Watercourse, which is why this is a Locale and not a
 # Shore.
 #
-# ⭐ And the old mould: the first brickmakers' table still stands on the
-# bank, its mould cut before the realm had a statute brick and a good
+# ⭐ And the old mold: the first brickmakers' table still stands on the
+# bank, its mold cut before the realm had a statute brick and a good
 # inch long. A brick off it measures OFF STANDARD (S11, drive step 9).
 class: /platform/place/Locale
 data:
@@ -28,7 +28,7 @@ data:
   longDescription: |
     An old pit gone back to water: a long oblong pond with steep red banks, reeds along the shallow end and a moorhen working the edge. You can still see where the face was, a straight bank under the water's skin.
 
-    On the bank stands a grey, weathered moulding table nobody has used in years. East, over the spoil, is the working pit.
+    On the bank stands a gray, weathered molding table nobody has used in years. East, over the spoil, is the working pit.
   coords: { x: -1, y: -1, z: 0 }
   props:
     - /world/terminus/country/hearts-delight/brickfield/thing/pond

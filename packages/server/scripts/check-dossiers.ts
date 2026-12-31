@@ -12,7 +12,7 @@
  * The failure it exists to catch is silent by construction: the seeder
  * appends evidence until the estimator derives the asserted band, and if
  * no run reaches it (or the Discipline does not exist, or the band is
- * misspelt) the character simply reads as less than the author wrote,
+ * misspelled) the character simply reads as less than the author wrote,
  * with nothing anywhere to say so. Exactly the shape of the five authored
  * dispositions that landed nowhere before `lint:dispositions`.
  *
@@ -32,7 +32,7 @@
  *      the assertion. This is the assert-vs-derive check proper, and it
  *      is possible only because the estimator is a pure function of its
  *      evidence.
- *   6. ⭐⭐⭐ WARN + RATCHET — **a person employed (or brained) to practise a
+ *   6. ⭐⭐⭐ WARN + RATCHET — **a person employed (or brained) to practice a
  *      trade they claim NOTHING in.** The assert-vs-REQUIRE check, beside
  *      rule 4's assert-vs-derive.
  *
@@ -64,7 +64,7 @@
  *
  *      ⚠ A PERSON — not a role. An `Extra` holds no competence (its
  *      `holdsCompetence()` is false since alpha-places D17); it makes what
- *      its on-shift seat in the room fulfils, so the rule skips it.
+ *      its on-shift seat in the room fulfills, so the rule skips it.
  *
  *   5. WARN + RATCHET — a `Cast` row carrying no dossier at all. Census
  *      today's count as the ceiling; it may fall, never rise. ⚠ This is
@@ -153,7 +153,7 @@ const isCast = (classPath: string): boolean =>
 /**
  * ⭐ A ROLE (`Extra`, or a class extending it) holds no competence of its
  * own (`Advancing.holdsCompetence()` is false on the rung, alpha-places
- * D17): what it may make is what its on-shift seat in that room fulfils,
+ * D17): what it may make is what its on-shift seat in that room fulfills,
  * so rule 6 has nothing to ask of it — a claim on its row would license
  * nothing either way.
  */
@@ -278,7 +278,7 @@ function requiredTrades(rows: readonly Row[]): Map<string, Map<string, string>> 
         const key =
           typeof slot.positionKey === 'string' ? slot.positionKey : '';
         for (const d of grants.get(key) ?? []) {
-          add(assignee, d, `the '${key}' seat at ${row.path} fulfils it`);
+          add(assignee, d, `the '${key}' seat at ${row.path} fulfills it`);
         }
       }
     }
@@ -457,7 +457,7 @@ function main(): void {
   }
   if (unclaimedTrades > UNCLAIMED_TRADE_CEILING) {
     failures.push(
-      `${unclaimedTrades} person(s) hold a seat that fulfils a trade they ` +
+      `${unclaimedTrades} person(s) hold a seat that fulfills a trade they ` +
         `claim nothing in, above the ceiling of ` +
         `${UNCLAIMED_TRADE_CEILING}. ⭐ The census may fall, never rise.\n` +
         unclaimed.map((u) => `      ${u}`).join('\n'),

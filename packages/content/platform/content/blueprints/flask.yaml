@@ -4,6 +4,6 @@ baseClass: Thing
 classPath: /platform/thing/Flask
 parent: containers
 blessed: true
-description: 'A sealable insulated flask (a thermos): Sealable + Bulkable + Thermal with calorimetric blending and a vacuum-barrier cooling law. Behaviour lives in the class, so it is a whole kind, not a recomposable set.
+description: 'A sealable insulated flask (a thermos): Sealable + Bulkable + Thermal with calorimetric blending and a vacuum-barrier cooling law. Behavior lives in the class, so it is a whole kind, not a recomposable set.
 
   '

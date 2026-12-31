@@ -53,7 +53,7 @@ not objects**.
   the wall`) and **`ceiling`** (`from the ceiling`). Rows, so a pack can
   add *set in the floor* or *in a niche* with no kernel change.
 - **They exist when rubber's exposure says so** — a ceiling surface when
-  the top is not open (a roof, or a storey above), a wall surface when
+  the top is not open (a roof, or a level above), a wall surface when
   there are walls. **No override field**: rubber already expresses every
   case — a cave (`roof:` of rock, no walls), a lean-to or stall (a roof,
   `enclosure: none`), a ruin (walls, `roof: none`), a deck (no roof).

@@ -11,7 +11,7 @@
  *    row says *which*; the place says *how far*; nothing says *why*.
  *  - **lift** (`liftM`) — the most head this build of pump will push
  *    against. For a puller the atmosphere is usually the tighter bound.
- *  - **throughput** (`throughputLps`) — litres per second at the handle,
+ *  - **throughput** (`throughputLps`) — liters per second at the handle,
  *    or at full power.
  *  - **power** — the MOVER, which is the class rather than a number: a pump
  *    with no mover is worked by hand (the spell's watts are the body's,
@@ -98,7 +98,7 @@ export interface PumpMechanismView {
 
 /** The token one hand spell hands back to itself. */
 interface StrokeToken {
-  litres: number;
+  liters: number;
 }
 
 /** The five words a packing's condition reads in — no digit, ever. */
@@ -124,7 +124,7 @@ export interface Pumping extends Pumpable {
   deliverableM3S(headM: number, demandM3S: number): number;
   throughputNow(): number;
   reconcileRunning(nowS: number): void;
-  crewLitresFor(hands: number, elapsedS: number): number;
+  crewLitersFor(hands: number, elapsedS: number): number;
   liftsFrom(source: Stuff & LiftSource): Promise<boolean>;
 }
 
@@ -155,10 +155,10 @@ export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.mechanism = path;
     }
 
-    /** Most head this pump will push against, in metres. */
+    /** Most head this pump will push against, in meters. */
     public liftM: number = 8;
 
-    /** Litres per second at the handle, or at full power. */
+    /** Liters per second at the handle, or at full power. */
     public throughputLps: number = 0.5;
 
     /** Game-seconds of one spell at the handle. */
@@ -359,14 +359,14 @@ export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
         return {
           kind: 'refusal',
           reason: 'beyond-suction',
-          prose: Mml.compose`You work the handle until your arms ache, and nothing comes. The water stands ${String(Math.round(depth))} metres down, and the pump will not draw it up.`,
+          prose: Mml.compose`You work the handle until your arms ache, and nothing comes. The water stands ${String(Math.round(depth))} meters down, and the pump will not draw it up.`,
         };
       }
       if (depth > this.liftM) {
         return {
           kind: 'refusal',
           reason: 'beyond-lift',
-          prose: Mml.compose`The handle will not go down against it. The water stands ${String(Math.round(depth))} metres down, more than this pump will push.`,
+          prose: Mml.compose`The handle will not go down against it. The water stands ${String(Math.round(depth))} meters down, more than this pump will push.`,
         };
       }
       if (!((await source.standingAvailableL()) > 0)) {
@@ -383,7 +383,7 @@ export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
           prose: Mml.compose`The trough at ${Mml.thing(source)} is full to the lip already.`,
         };
       }
-      const token: StrokeToken = { litres: this.throughputLps * this.strokeS };
+      const token: StrokeToken = { liters: this.throughputLps * this.strokeS };
       return {
         kind: 'plan',
         durationMs: this.strokeS * 1000,
@@ -397,21 +397,21 @@ export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
     public async completePump(by: Stuff, token: unknown): Promise<PumpResult> {
       const self = this as unknown as Stuff;
       const source = this.liftSource();
-      const want = (token as StrokeToken | null)?.litres ?? 0;
+      const want = (token as StrokeToken | null)?.liters ?? 0;
       if (!source || this.packingFitted() === null || !(want > 0)) {
         return {
           self: Mml.compose`You let go of the handle. Nothing came.`,
           peers: null,
-          litres: 0,
+          liters: 0,
         };
       }
-      const litres = await source.liftInto(want, by);
+      const liters = await source.liftInto(want, by);
       this.wearPacking(dial(AppSettingKeys.pumpWearPerStroke, WEAR_PER_STROKE_FALLBACK));
-      if (!(litres > 0)) {
+      if (!(liters > 0)) {
         return {
           self: Mml.compose`You let go of the handle. Nothing came.`,
           peers: null,
-          litres: 0,
+          liters: 0,
         };
       }
       // ⭐ Name what came up — brine is not water, and a pump on a bore
@@ -424,7 +424,7 @@ export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
           ? source.liftedWords(What)
           : Mml.compose`${What} comes up in gouts and runs into ${Mml.thing(source)}.`,
         peers: Mml.compose`${Mml.actor(by)} works the handle of ${Mml.thing(self)}, and ${name} comes up.`,
-        litres,
+        liters,
       };
     }
 
@@ -500,7 +500,7 @@ export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `analyze power` reads off any driven machine (the mill answers it
      * first; a pump is the second). A pump nobody is working and no mover
      * is driving moves nothing: *it will not turn*. Water is a kilogram a
-     * litre, near enough for a reading in words.
+     * liter, near enough for a reading in words.
      */
     public throughputNow(): number {
       if (!this.isRunning()) return 0;
@@ -561,12 +561,12 @@ export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * ⭐ Litres a crew on shift at the handle raises over `elapsedS` — the
+     * ⭐ Liters a crew on shift at the handle raises over `elapsedS` — the
      * continuous rate a producing hole earns while its owner sleeps. A
      * hand does not work every second of a shift: `pump.crewDuty` is the
      * fraction of it spent at the handle.
      */
-    public crewLitresFor(hands: number, elapsedS: number): number {
+    public crewLitersFor(hands: number, elapsedS: number): number {
       if (!(hands > 0) || !(elapsedS > 0)) return 0;
       if (this.packingFitted() === null) return 0;
       const duty = dial(AppSettingKeys.pumpCrewDuty, CREW_DUTY_FALLBACK);

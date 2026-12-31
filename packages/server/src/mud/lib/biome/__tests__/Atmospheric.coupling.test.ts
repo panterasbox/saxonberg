@@ -7,9 +7,9 @@
  * more slowly through a shut door (conduction through the party wall).
  * An interior partition is not an exterior face, so it loses nothing to
  * the weather. And a ring of three rooms reconciles with no recursion:
- * each neighbour is read at its LAST value, never integrated from here.
+ * each neighbor is read at its LAST value, never integrated from here.
  *
- * Exits are stubbed at `getObviousNeighbours`, the read the face rule
+ * Exits are stubbed at `getObviousNeighbors`, the read the face rule
  * makes (the envelope tests' precedent).
  */
 
@@ -89,7 +89,7 @@ function room(path: string, outsideK = 275): Room {
 
 /** Stub the exits: `[direction, dest, door?]`, door `'open' | 'shut'`. */
 function link(r: Room, exits: Array<[string, Stuff, ('open' | 'shut')?]>): void {
-  (r as unknown as { getObviousNeighbours: () => unknown[] }).getObviousNeighbours =
+  (r as unknown as { getObviousNeighbors: () => unknown[] }).getObviousNeighbors =
     () =>
       exits.map(([dir, dest, door]) => ({
         exit: {
@@ -98,7 +98,7 @@ function link(r: Room, exits: Array<[string, Stuff, ('open' | 'shut')?]>): void 
         },
         dest,
       }));
-  // The exposure re-checks its neighbours at most once a second; a test
+  // The exposure re-checks its neighbors at most once a second; a test
   // that rewires a room's exits says so (an authored change does too).
   r.setRoof(r.getRoof());
 }
@@ -106,7 +106,7 @@ function link(r: Room, exits: Array<[string, Stuff, ('open' | 'shut')?]>): void 
 function house(): void {
   const s = makeStuffAtPath(() => new Structure(), `${HOUSE}/structure`);
   s.setExtent(HOUSE);
-  s.setStoreys([
+  s.setLevels([
     { key: 'ground', extent: `${HOUSE}/ground` },
     { key: 'loft', extent: `${HOUSE}/loft`, on: 'ground' },
   ]);
@@ -220,7 +220,7 @@ describe('an interior partition loses nothing to the weather', () => {
 });
 
 describe('bounded and recursion-free', () => {
-  it('a ring of three rooms reconciles, each reading its neighbours at their last value', () => {
+  it('a ring of three rooms reconciles, each reading its neighbors at their last value', () => {
     house();
     const a = room(`${HOUSE}/ground/a`);
     const b = room(`${HOUSE}/ground/b`);

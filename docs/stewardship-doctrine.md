@@ -220,7 +220,7 @@ for the compute substrate, and the reasoning transfers whole:
 
 | # | Rule | Admits | Refuses |
 |---|---|---|---|
-| **1** | ⭐ **Meter on USE — never on connection, never on ownership** | per-unit consumption (kWh, litres); service fees at the point of a service rendered | a fixed **standing/connection charge** (rent on owned space with the serial numbers filed off); an **ad-valorem holding tax** |
+| **1** | ⭐ **Meter on USE — never on connection, never on ownership** | per-unit consumption (kWh, liters); service fees at the point of a service rendered | a fixed **standing/connection charge** (rent on owned space with the serial numbers filed off); an **ad-valorem holding tax** |
 | **2** | ⭐⭐ **Dischargeable WITHOUT attendance** | capital, a standing order, an income stream that runs while you are away | any bill whose only antidote is logging in — the inviolable floor, restated for money |
 | **3** | ⭐⭐⭐ **Non-payment's ceiling is credit and comfort, NEVER the asset** | *"credit gets harder / you live worse"* | seizure, eviction-for-arrears, loss of the holding ([credit-slate](./slates/society/credit-slate.md)'s property floor) |
 
@@ -318,7 +318,7 @@ rather than declare a percentage (lens 1):
 3. **The standard is part of what you bought** — a mansion kept to a
    cottage standard is no longer a mansion. The comfort tier *is* the
    upkeep tier.
-4. **Specialist labour costs more** — the marble man charges more than
+4. **Specialist labor costs more** — the marble man charges more than
    the sweeper.
 
 > **Upkeep = surfaces × each material's care × the standard kept.**
@@ -371,22 +371,22 @@ should expect someone to use it.
 
 ### ⭐⭐ Upkeep may only demand what the economy can supply
 
-Generalised from the repair build's material opt-in (*"a layer of a
+Generalized from the repair build's material opt-in (*"a layer of a
 material nobody produces and nobody moves to where it is needed must not
 demand it — that is a time bomb, not an economy"*):
 
-> **No upkeep may demand a material, a service or a labour the realm
+> **No upkeep may demand a material, a service or a labor the realm
 > cannot actually supply** — by a player trade, or by NPCs that make
 > enough of it and get it where it is needed. Until the supply exists,
 > the demand stays off.
 
-The same rule covers **labour**: an upkeep that only a hired hand can
+The same rule covers **labor**: an upkeep that only a hired hand can
 discharge is a time bomb until hiring a hand onto your own premises
 exists ([standing-instructions-slate](./slates/engine/standing-instructions-slate.md)
-— *may a player automate labour at all?* is the open question the cleaner
+— *may a player automate labor at all?* is the open question the cleaner
 and gardener markets wait on).
 
-### Buying your way out — zorkmids for labour
+### Buying your way out — zorkmids for labor
 
 Part 3's third resolution already allows it: **automation delegates the
 floor at a quality penalty.** The hired cleaner, gardener, laundress or
@@ -435,9 +435,9 @@ that cannot buy the materials leaves its building to weather.
 | ✅ | **The Sims** | bills scale with household value; maids for hire; *neat vs slob* as a trait | the scaling (derived, not declared) · tolerance for mess as a **trait** — a slob does not mind your floor |
 | ⛔ | **The Sims** | the **repo man** takes furniture for unpaid bills | rule 3 forbids it |
 | ✅ | **Kingdom Come: Deliverance** | blood and dirt on clothes change how NPCs treat you; the bathhouse washes you and your clothes | the congruence read + the bathhouse, shipped and liked — ⚠ but as a **doorman's judgment**, never its charisma stat (textiles.md: *engine measures, subject values*) |
-| ✅ | **World of Warcraft** | repair cost scales with gear quality; guild-paid repairs | valuable things cost more to keep · upkeep can be collectivised |
-| ✅ | **Old School RuneScape** | house servants by tier, on wages | zorkmids for labour, with tiers |
-| ✅ | **Albion Online** | housed, fed laborers whose output depends on their comfort | NPC labour that answers to how it is kept |
+| ✅ | **World of Warcraft** | repair cost scales with gear quality; guild-paid repairs | valuable things cost more to keep · upkeep can be collectivized |
+| ✅ | **Old School RuneScape** | house servants by tier, on wages | zorkmids for labor, with tiers |
+| ✅ | **Albion Online** | housed, fed laborers whose output depends on their comfort | NPC labor that answers to how it is kept |
 | ✅ | **Papers, Please** | rent, heat and food every night, for a family | upkeep as **moral drama** — a scene, not a system |
 | ⛔ | **Rust** · **ARK** | upkeep scales with base size; unpaid, it **decays** and gets raided | right scaling, wrong penalty |
 | ⛔ | **Ultima Online** · **FFXIV** | houses decayed unless the owner **visited**; housing demolished after 45 days away | presence as the meter — the exact failure Law 2 was written against |
@@ -649,7 +649,7 @@ compost that nothing makes, `Condition` Ideas nothing stands up, and a season
 the world computes and only two `analyze` verbs read.
 
 > ⭐ **The guard is `platform/idea/api/__tests__/ConditionLogic.boot.test.ts`'s shape:
-> coverage driven off the seed files ON DISK, not a mock.** Generalising it —
+> coverage driven off the seed files ON DISK, not a mock.** Generalizing it —
 > table-driven across the reference rosters, then a lint — is worth doing
 > **before** these builds rather than after, because every one of them adds a
 > new roster or a new field that can go quietly missing.

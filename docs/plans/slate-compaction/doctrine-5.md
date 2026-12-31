@@ -41,7 +41,7 @@
 
 - `husbandry` · `tails/farming-slate.md` · `## The spine (non-negotiable)` — **STAYS (contradicted)**; kept whole as the slate's thesis: item 8 (*Magic is pharmacology. No magic engine word*) is contradicted by the shipped Effect substrate (`magic.md`, `CasterMixin`, `docs/arcane-science.md`); item 4 (genes as reaction norms) is unbuilt (no genome/allele anywhere); items 2, 3, 6 are documented already (`husbandry.md § GrowthProfileData` *one biology, many plants*, `§ The clock rule`, `§ Deferred seams` *science is the skill ceiling*) but the list is one argument and the contradiction must be reconciled by requirements, not inherited.
 - `husbandry` · `tails/farming-slate.md` · `### Orchards` → the tenure blockquote — **STAYS**; it argues for property's gameplay case through an orchard — a multi-year land use that is unbuilt (`soil.md § D7` lists *orchard* as a row with no producer; `forestry.md § Deferred seams` names it as the Cover seam's future third instance).
-- `husbandry` · `tails/farming-slate.md` · `## Numbers, instruments, competence` — **GRADUATED → `husbandry.md § Advancement › Why competence sharpens instruments and never multiplies yield`** (bullets 1–2 only, +14 lines): the mechanism shipped in the negative and the doc had the what without the why — `horticulture` confers nothing and no yield multiplier exists (`husbandry.md § No conferrals, deliberately`), the survey ladder's error band is per-viewer and earned (`soil.md § D5`) — while the reason (*a yield bonus lets you grind past the science instead of through it*) was stated nowhere. Slate bullets 1–2 replaced by a pointer; bullets 3–4 (the wiki-lookup defence, the scientific-method loop) **STAY** as the argument for the unbuilt instrument loop; bullet 5 **STAYS (contradicted)** — *GDD = the `∫thermal` integral* did not ship (maturity accrues by good time with `cold` as a limiting factor, `husbandry.md § A fifth limiting factor`); Liebig's minimum did (`§ Three inputs, combined by the limiting factor`).
+- `husbandry` · `tails/farming-slate.md` · `## Numbers, instruments, competence` — **GRADUATED → `husbandry.md § Advancement › Why competence sharpens instruments and never multiplies yield`** (bullets 1–2 only, +14 lines): the mechanism shipped in the negative and the doc had the what without the why — `horticulture` confers nothing and no yield multiplier exists (`husbandry.md § No conferrals, deliberately`), the survey ladder's error band is per-viewer and earned (`soil.md § D5`) — while the reason (*a yield bonus lets you grind past the science instead of through it*) was stated nowhere. Slate bullets 1–2 replaced by a pointer; bullets 3–4 (the wiki-lookup defense, the scientific-method loop) **STAY** as the argument for the unbuilt instrument loop; bullet 5 **STAYS (contradicted)** — *GDD = the `∫thermal` integral* did not ship (maturity accrues by good time with `cold` as a limiting factor, `husbandry.md § A fifth limiting factor`); Liebig's minimum did (`§ Three inputs, combined by the limiting factor`).
 - `husbandry` · `tails/farming-slate.md` · `## Prior art` — **STAYS**; an influences table argues for no mechanism and has no reference-doc home; it is the slate's provenance and goes with the slate.
 
 ### prompt
@@ -170,7 +170,7 @@ the room they meet in — which is what makes the market square
 load-bearing rather than scenery: it is not where you shop, it is where
 the realm clears.
 
-Three ways the city is already the centre in **shipped** content, none of
+Three ways the city is already the center in **shipped** content, none of
 them said out loud until now:
 
 - **Capital.** Rejection's businesses declare `banksAt: goodkin` — the
@@ -203,7 +203,7 @@ Thünen** — nobody has cashed it:
   right, and it happened by good instinct rather than by rule.
 - perishable, high-value, short window → **preserve, or be close.** Heart's
   Delight gets the cannery and the drying yards for exactly this reason.
-- residential outbids agriculture near the centre → **Hinkley is the near
+- residential outbids agriculture near the center → **Hinkley is the near
   ring** and grows gardens, not fields.
 
 ### → `docs/settlement-model.md` § 8 Connective tissue — new subsection `### Absorbed from delivery-slate — The unifying concept: natural monopoly` (suggested: after the von Thünen insert; alternative home the coordinator may prefer: `docs/compact-political-science.md`)

@@ -3,7 +3,7 @@
 > **Status: BUILT** (MR !439, 2026-10-25) — both stages: the Terminus Sugar
 > House and Waponi Woo, the estate on waged hands, the sea crossed by players
 > → [thermal.md](../../subsystems/thermal.md) (the boil plateau, solids,
-> `concentratesTo`) · [mould.md](../../subsystems/mould.md) (drainings) ·
+> `concentratesTo`) · [mold.md](../../subsystems/mold.md) (drainings) ·
 > [spoilage.md](../../subsystems/spoilage.md) § Kinetics (inversion) ·
 > [employment.md](../../subsystems/employment.md) · [expanse.md](../../subsystems/expanse.md).
 > The requirements and plan retired at the sweep; this slate keeps what is
@@ -15,7 +15,7 @@
 > **Size:** a tail
 
 **Sits on:** [maturation.md](../../subsystems/maturation.md) § `evaporative`
-(the sap profile, the arch) · [mould.md](../../subsystems/mould.md) ·
+(the sap profile, the arch) · [mold.md](../../subsystems/mold.md) ·
 [crafting.md](../../subsystems/crafting.md) § the sweetener vocabulary ·
 [taps.md](../../subsystems/taps.md) · [fractionation.md](../../subsystems/fractionation.md)
 (the still) · [spoilage.md](../../subsystems/spoilage.md) ·
@@ -75,7 +75,7 @@ built.
 - ⚠⚠ **The draft's fuel trade-off was backwards; the truth is better.**
   Pressing harder gets **more juice** (more water to boil off — latent heat,
   ~2.26 MJ/kg) **and drier bagasse** (which burns better); bagasse's fuel is
-  set mostly by its fibre. **The shortfall comes from the boil's EFFICIENCY**:
+  set mostly by its fiber. **The shortfall comes from the boil's EFFICIENCY**:
   open kettles over a poor arch need more heat than the bagasse gives, and
   the difference is **firewood**. ⭐ History's lesson — **Madeira**
   (Portuguese for *wood*) and **Barbados** were stripped of forest to boil
@@ -92,7 +92,7 @@ built.
 
 ## 3. The boil, the strike and the grades — built
 
-Built (MR !439) and remodelled by matter-model-overlaps (MR !644): temper
+Built (MR !439) and remodeled by matter-model-overlaps (MR !644): temper
 and skim raise the liquor's purity, the strike crystallizes by solubility
 once seeded or stirred, and each re-strike's purity falls by the mass
 balance until it will not grain (blackstrap) →
@@ -105,7 +105,7 @@ reading) → [content-packs.md](../../subsystems/content-packs.md) § trade-suga
 - *Built:* the cone, claying and the loaf's three grades → the strike sets in
   the cone by crystallization and its molasses drips out
   ([thermal.md](../../subsystems/thermal.md) § Crystallizing,
-  [mould.md](../../subsystems/mould.md) § Percolation); one loaf, three
+  [mold.md](../../subsystems/mold.md) § Percolation); one loaf, three
   grades ([content-packs.md](../../subsystems/content-packs.md) § trade-sugar).
 - **Unclayed is muscovado** — raw sugar drained in a barrel, brown, moist,
   cheap; the same chain with claying skipped.
@@ -113,7 +113,7 @@ reading) → [content-packs.md](../../subsystems/content-packs.md) § trade-suga
   **sugar nips**, and loaves were wrapped in **blue paper** to look whiter. ⭐
   The cocktails' sack comes from **nipping and pounding a loaf** — the shipped
   `mill`, or a mortar.
-- ⚠ **The cones are earthenware** and pottery waits on the moulding slate
+- ⚠ **The cones are earthenware** and pottery waits on the molding slate
   (brick first), so for this build the cone is a **stocked row**. ⭐ Sugar
   becomes **pottery's first customer** when pottery ships.
 
@@ -124,7 +124,7 @@ material** (crafting.md, *match input slots*), and the **sweetener vocabulary
 already shipped** with the taps build (crafting.md): `sugar`, `honey` and
 `syrup` are slottable; the family tag **`sweetener`** is carried by all and,
 by design, **gates nothing** (*a cocktail accepting granulated sugar and a
-dough accepting honey is not a distinction any cook would recognise*).
+dough accepting honey is not a distinction any cook would recognize*).
 
 - Produced sugar's material carries **`sugar` + `sweetener`**; grades (first
   white, later brown, muscovado) live within `sugar`, so a recipe's
@@ -166,7 +166,7 @@ it. **Molasses is the missing input to a product the realm already sells.**
    concentration); the energy balance (efficiency against firewood); lime
    tempering; crystallization and the strike; why each boiling is darker.
 2. **Expression** — the ordinary case is rows (a crop, a sugar house, cone
-   moulds, a second island); personalization from supply-chain depth (your
+   molds, a second island); personalization from supply-chain depth (your
    loaf's grade is your temper and your strike); jaggery, palm sugar and date
    syrup are tag rows for other realms.
 3. **Immersion** — the curing house dripping, the boiling house's heat, the
@@ -177,7 +177,7 @@ it. **Molasses is the missing input to a product the realm already sells.**
    Madeira's story, derived from the energy balance.
 4. **Values** — ⚠⚠ **the heaviest of any trade designed so far.** Sugar is
    the history of the Atlantic slave trade. The draft's non-goal (*no
-   plantation, no plantation labour*) is a legitimate scope line, and lens 4
+   plantation, no plantation labor*) is a legitimate scope line, and lens 4
    says a trade with this history cannot pretend not to have it, so it is
    recorded plainly here: ⛔ **the engine never models a coerced worker as a
    mechanic**; if a polity ever builds coercion, the **accountability
@@ -189,7 +189,7 @@ it. **Molasses is the missing input to a product the realm already sells.**
    Jamaica train → vacuum pans; the thread test → the thermometer; claying →
    bone char → the centrifuge. The same acts throughout.
 6. **Economy** — demand first: three cocktails and ⭐ **Veshko's rum** (the
-   hidden root). Consumes cane, lime, firewood, cone moulds (pottery's first
+   hidden root). Consumes cane, lime, firewood, cone molds (pottery's first
    customer); produces loaves by grade, muscovado, molasses, skimmings and
    bagasse ash (for the ashery). ⭐ The island gives the sea its first cargo.
 7. **Governance** — the island's land and who holds it; ⭐ **sugar duties** —
@@ -222,7 +222,7 @@ grade by sequence. See the potash slate.
 
 1. *Resolved* — the kernel's `PercolatingMixin` owns percolation (claying, a
    watered heap of ash); the hopper adopting it is the deferred-seams row
-   ([mould.md](../../subsystems/mould.md) § Percolation).
+   ([mold.md](../../subsystems/mold.md) § Percolation).
 2. Whether the sugar house's raw-sugar stocked line uses Veshko's producer-
    stock shape exactly, so both conjured lines retire the same way.
 3. The island's name, its climate site, and its node on the Greywater.
@@ -236,7 +236,7 @@ grade by sequence. See the potash slate.
 |---|---|---|
 | the hopper adopting percolation | `PercolatingMixin` on a potash-ash solid; `Hopper.matchProfile` retires | potash.md § still open |
 | lye and soda converging on the arrows | `concentratesTo` on `lye.yaml`; `soda-from-lye.yaml` retires | the potash slate |
-| a pan of strike left to cool setting hard | `reconcileBulkPhase`'s melt arm on a `strike` material with a melting point | `moulding-slate` |
+| a pan of strike left to cool setting hard | `reconcileBulkPhase`'s melt arm on a `strike` material with a melting point | `molding-slate` |
 | rain into an open fire-heated pan | the plateau has no sky term | `thermal-slate` |
 | a limeburner seat at the quarry | the `burn-lime` recipe on a roster | a quarrying tail |
 | earthenware cones made, not stocked | the cone row's `_materialPath` + a pottery recipe | `pottery-slate` |
@@ -250,7 +250,7 @@ grade by sequence. See the potash slate.
 | juice inverting in the tub (kinetics on a liquid) | a bulk-payload extent, reconciled by the vessel | spoilage.md § Kinetics |
 | the estate's own fuel loop (dried bagasse to the stoke-hole) | the mill yard's drying heap → the train floor | the cover slate § 7 |
 | cane inversion beyond its grade loss (invert sugar as an impurity) | `payload.purity` (matter-model-overlaps D12) | here |
-| a plug in the cone — a mould that holds its liquor until it is unplugged | the strike's `crystallizesTo.drainDays` paces the drain today | here |
+| a plug in the cone — a mold that holds its liquor until it is unplugged | the strike's `crystallizesTo.drainDays` paces the drain today | here |
 
 ### Opened in review — the owner's follow-ons
 

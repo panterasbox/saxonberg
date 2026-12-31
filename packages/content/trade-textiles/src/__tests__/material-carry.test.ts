@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ The chain keeps a fibre's material — and says who made it.
+ * ⭐⭐ The chain keeps a fiber's material — and says who made it.
  *
  * Until the silk build `spin` and `weave` cloned their fixed rows and set
  * only a quantity, a count and a band: the row's linen stood, so spun wool
@@ -48,7 +48,7 @@ function material(path: string): Material {
   return StuffApi.findByTemplatePath<Material>(path)!;
 }
 
-/** A graded stack of `path`'s fibre, as a fleece or a skein would be. */
+/** A graded stack of `path`'s fiber, as a fleece or a skein would be. */
 function stock(path: string, row: string, qty: number, count = 0): TextileStock {
   const s = makeStuff(() => new TextileStock());
   stampTemplatePathForTest(s, row);
@@ -92,8 +92,8 @@ function held(pred: (s: Stuff) => boolean): Stuff | undefined {
 
 beforeEach(async () => {
   await standUpBranchHarness();
-  registerMaterial(LINEN, "linen", ["textile", "fibre", "cellulose"]);
-  registerMaterial(WOOL, "wool", ["textile", "fibre", "protein"]);
+  registerMaterial(LINEN, "linen", ["textile", "fiber", "cellulose"]);
+  registerMaterial(WOOL, "wool", ["textile", "fiber", "protein"]);
   rememberFabric({ key: "woven", layerBand: 0, loft: 0.1, weaveDensity: 0.75, drape: 0.6 });
   room = makeStuff(() => new TestActor());
   actor = makeStuff(() => new TestActor());
@@ -119,7 +119,7 @@ async function weave(target: Stuff): Promise<void> {
   await completeStep(TextileWork.WEAVE_BASE_MS * 2);
 }
 
-describe("the textile chain keeps the fibre", () => {
+describe("the textile chain keeps the fiber", () => {
   it("⭐ spun wool is wool yarn, named for it, and the spinner is its maker", async () => {
     await spin(stock(WOOL, "/trade/textiles/thing/line", 4));
     const yarn = held((s) => s instanceof TextileStock && (s as TextileStock).getYarnCount() > 0) as

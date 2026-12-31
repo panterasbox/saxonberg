@@ -221,7 +221,7 @@ it dies with a patch nobody can review.
   the doc, is SHIPPED·DOCUMENTED like any other section: cut it, leave
   one line — *Q3 resolved: <doc § section>*. Only still-open questions
   are spine. (Wave 1 split on this; decided.)
-- **Doctrine sections are kept and labelled.** A section that is neither
+- **Doctrine sections are kept and labeled.** A section that is neither
   shipped nor a backlog item — a thesis, a philosophy of the subsystem,
   an argument about what the design is *for* — is kept verbatim and
   listed in the ledger under a *Doctrine* heading (not *Uncertain*), so
@@ -254,7 +254,7 @@ siblings that grew the same section. The cluster pass merges those, and
 it is the one place this skill MOVES text instead of only cutting it, so
 it carries a conservation rule.
 
-**Scope: duplicated OPEN design only.** Thematic neighbours are not a
+**Scope: duplicated OPEN design only.** Thematic neighbors are not a
 cluster. If two slates merely cite each other, touch nothing and say so
 in the ledger.
 
@@ -272,7 +272,7 @@ Per cluster:
    - **MOVE** — the item is open and the canonical lacks it. Cut it from
      the secondary and INSERT it **verbatim** into the canonical under a
      heading `## Absorbed from <secondary> — <original heading>` (or
-     into the matching existing section, as a labelled subsection).
+     into the matching existing section, as a labeled subsection).
      Never paraphrase a moved section.
    - **KEEP** — the item is the secondary's own (not the canonical's
      subject). Stays.
@@ -295,7 +295,7 @@ build's sweep.
 
 ## The doctrine-homing pass (after the cluster merge)
 
-Compaction labelled every kept section that is neither shipped nor a
+Compaction labeled every kept section that is neither shipped nor a
 backlog item — a thesis, a philosophy of the subsystem, an argument
 about what the design is *for* — as **Doctrine**, so it could be homed
 in one pass instead of per batch. The home is decided by **the status

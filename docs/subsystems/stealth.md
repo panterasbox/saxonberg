@@ -23,7 +23,7 @@ And the **floor is no longer flat**. A failed hide used to bottom out at
 `obvious` however loudly the actor was dressed; below
 `stealth.hide.band.conspicuous` it now bottoms out at the new
 `conspicuous` band. ⭐ **A person in a hi-vis vest who hides gets a worse
-floor than a person in grey** — which is the one place the extended
+floor than a person in gray** — which is the one place the extended
 scale is load-bearing, since `perceives` saturates below `obvious` on
 the target side. See [concealment.md](./concealment.md).
 
@@ -153,7 +153,7 @@ construction; it asserts no exit count, composes no `FastTravelMixin`,
 appears in no TPA manifest). A **`wary` sentry** (`alertness: 3` — a decent
 hide slips past, a poor one is hailed) keeps the ground; a dropped
 **`TrapKit`** waits in the bracken to `arm` on this public ground for the
-next traveller to spring.
+next traveler to spring.
 
 ## AppSettings dials
 

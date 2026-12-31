@@ -1,0 +1,14 @@
+# tube mold — a rubber works' mold (rubber build): ⭐ a dairy `Mold` row.
+# Load it with raw rubber and sulfur, stand it in the oven, and `fire`
+# the oven: the charge comes out in this mold's shape — hose — and the
+# mold keeps it until you take it out. Reusable; it wears by a cast.
+# ⭐ `discipline: chemistry` is deliberately the MENDING trade of what it
+# casts: a molded good is one piece, and its mending is a chemist's.
+extends: /trade/rubber/thing/kind/mold
+data:
+  shortDescription: tube mold
+  keywords: [mold, tube-mold, "tube mold", "hose mold"]
+  longDescription: >-
+    A long split bronze cylinder with a mandrel down its middle, for casting a length of hose.
+  castTemplate: /trade/rubber/thing/hose
+  mass: 7

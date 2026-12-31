@@ -152,7 +152,7 @@ confirmed still fully unbuilt.
   backlog itself and are what "Left" names. Kept whole — it's the
   slate's core content, not duplicate of anything.
 - `## The candidates worth chasing`, all six subsections (ectotherm,
-  scent-recognition, cannot-metabolise-a-staple, equipment
+  scent-recognition, cannot-metabolize-a-staple, equipment
   incompatibility, no speech organs, illegible emotes) — verified
   UNBUILT (see sweep above)
 - `## Open questions (for requirements)` 1–5 — verified still open: no

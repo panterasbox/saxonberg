@@ -92,17 +92,17 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('the walk', () => {
-  it('an exact match still fulfils, as it always did', () => {
+  it('an exact match still fulfills, as it always did', () => {
     const { who } = seat(['bartending']);
     expect(who.isFulfilling('bartending')).toBe(true);
   });
 
-  it('⭐⭐ a BARTENDING seat fulfils a MIXOLOGY recipe — the whole point', () => {
+  it('⭐⭐ a BARTENDING seat fulfills a MIXOLOGY recipe — the whole point', () => {
     const { who } = seat(['bartending']);
     expect(who.isFulfilling('mixology')).toBe(true);
   });
 
-  it('⭐ but a MIXOLOGY seat does NOT fulfil a BARTENDING recipe', () => {
+  it('⭐ but a MIXOLOGY seat does NOT fulfill a BARTENDING recipe', () => {
     const { who } = seat(['mixology']);
     expect(who.isFulfilling('mixology')).toBe(true);
     // Specialization runs one way. A house that hires a mixologist has not

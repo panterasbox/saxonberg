@@ -18,7 +18,7 @@
 > Stage A in the future tense — originally: it is the **cheapest door into
 > the industrial epoch**, because it is an upgrade to a trade that already
 > ships rather than a new one. `trade-fuel` ships the collier: `char`, the
-> `CharcoalPit` clamp, the draught decision, and charcoal · ash · brands.
+> `CharcoalPit` clamp, the draft decision, and charcoal · ash · brands.
 > Coal and peat ship (MR !291). ⚠ **No tar, pitch, naphtha or creosote
 > material exists anywhere in the tree.**
 > **Left:** Stage B — the first plastic (a thermoset from coal-tar
@@ -71,7 +71,7 @@ left to the next reader:
 **The table was right, the header was over-broad, and the slate's own
 Decided #1 already said so** — *"it is the epoch's on-ramp in **content
 terms**"*. An on-ramp is not downstream of the other on-ramp. The header
-generalised one rung's dependency to all five.
+generalized one rung's dependency to all five.
 
 ### The resolution: apply the doctrine instead of quoting it
 
@@ -86,7 +86,7 @@ Run each rung through it:
 
 | rung | needs a `Law`? | why |
 |---|---|---|
-| **wood tar → pitch** | ⭐ **no** | Bronze Age. Nobody theorised pitch. |
+| **wood tar → pitch** | ⭐ **no** | Bronze Age. Nobody theorized pitch. |
 | **coke + coal tar** | ⭐ **no** | Darby coked coal in 1709 by trying it. |
 | **coal gas + the gasometer** | ⭐ **no** | Murdoch lit a factory in 1798; aromatic chemistry arrives 70 years later. |
 | **the thermoset** | ⛔ **YES** | the crosslinking `Law`, extended — this slate's own words |
@@ -97,14 +97,14 @@ Run each rung through it:
 > what comes off, and it works whether or not anyone can say why.
 
 ⭐⭐⭐ **And the order is not merely permitted, it is the honest one.**
-Coal tar is *the feedstock organic chemistry was theorised from*. Perkin
+Coal tar is *the feedstock organic chemistry was theorized from*. Perkin
 made aniline dye in 1856 by accident; Kekulé's ring came in 1865. So the
 retort does not wait on inquiry — **the retort is what gives inquiry
 something to be about.** Ship the material first and the theory second,
 which is the sequence that actually happened, and the thermoset then
 becomes the first thing a realm makes *because* it understood something.
 
-⚠ **The one thing this must not be read as:** a licence to skip the
+⚠ **The one thing this must not be read as:** a license to skip the
 on-ramp whenever a rung looks old enough. The test is the epistemic one
 above, asked per rung and answered in the table — not *"is this
 pre-1900?"* The thermoset is gated and stays gated; it is the proof case
@@ -112,7 +112,7 @@ and giving it away would cost the build its point.
 
 ### Consequence
 
-**Stage A — buildable today.** The retort as the clamp's capitalised
+**Stage A — buildable today.** The retort as the clamp's capitalized
 sibling, the condenser, wood tar → pitch, coke + coal tar, ⭐⭐ coal gas
 with the `sealed` rung and the gasometer. No `Law`, no inquiry, no new
 extraction shape. It disrupts the tapper and the dyer, upgrades the
@@ -158,7 +158,7 @@ build, and it is beautiful here for four reasons:
    industrial history, is extraordinary to teach honestly, and must be
    *deliberate, visible and survivable* rather than an accident somebody
    discovers.
-4. **The draught mechanic already teaches the right thing.** The same
+4. **The draft mechanic already teaches the right thing.** The same
    dial that decides ash-vs-charcoal decides how much volatile you drive
    off, so the retort does not need a new decision — it needs a second
    *reading* of the decision already there.
@@ -266,7 +266,7 @@ argued.
    is the only one that needs a `Law`. Resolved 2026-10-06 — see § *The
    on-ramp blocks the plastic and nothing else*, recorded so the header's
    over-broad claim is not reinstated.
-2. **The retort is `CharcoalPit`'s capitalised sibling**, not a new
+2. **The retort is `CharcoalPit`'s capitalized sibling**, not a new
    trade. `trade-fuel` grows; nothing is carved out.
 3. **Coke ships with coal tar**, because it is the same act and it
    upgrades the smelter — a shipped consumer, immediately.
@@ -298,8 +298,8 @@ argued.
    the chemistry of the era gives) and it is also the one whose
    *irreversibility* teaches something — you cannot re-melt it, which is
    a property with real economic consequences.
-4. **Whether pyroligneous acid is modelled at all**, or the retort yields
-   tar and the rest is flavour. Lean: **tar only at v1** — methanol and
+4. **Whether pyroligneous acid is modeled at all**, or the retort yields
+   tar and the rest is flavor. Lean: **tar only at v1** — methanol and
    acetone have no consumer, and the demand test refuses them.
 5. ⚠ **The disruption's pacing.** Undercutting the tapper and the dyer is
    intended, but a vocation that dies in a week is a bug and one that

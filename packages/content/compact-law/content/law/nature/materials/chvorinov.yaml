@@ -1,5 +1,5 @@
 # Chvorinov's rule — a law of nature, received from the code that implements
-# it (platform lib/mould MouldMixin.receivedPour and the set; the misrun and
+# it (platform lib/mold MoldMixin.receivedPour and the set; the misrun and
 # shrinkage flaws). Census: docs/slates/society/principle-census.md
 # § Materials and making.
 title: Chvorinov's Rule
@@ -12,7 +12,7 @@ enactment:
   body: the founder
   when: ""
   deliberation:
-    - docs/subsystems/mould.md § The pour fails by Chvorinov's rule, § The envelope
+    - docs/subsystems/mold.md § The pour fails by Chvorinov's rule, § The envelope
 departs:
   - Rather than a freezing time, the rule sets the superheat a pour needs to fill the mold.
   - A shape is read as a cube, or as a square prism when it states a length.
@@ -25,13 +25,13 @@ articles:
         text: >-
           Metal poured into a closed mold misruns if its superheat (pour
           temperature − melting point, K) is less than
-          {mould.misrunKcm} K·cm × chill ÷ modulus. The modulus is the cast's
+          {mold.misrunKcm} K·cm × chill ÷ modulus. The modulus is the cast's
           volume over its surface, in cm; the chill is
-          max(0.2, the mold's effusivity √(kρc) ÷ {mould.sandEffusivity}
+          max(0.2, the mold's effusivity √(kρc) ÷ {mold.sandEffusivity}
           W·s^½/(m²·K)).
         enforcement: wall
-        deliberation: [Mould — the Chvorinov check; modulusCm]
-        parameter: { key: [mould.misrunKcm, mould.sandEffusivity], value: [15, 850], range: [[7.5, 30], [600, 1200]], setBy: the Prime Minister }
+        deliberation: [Mold — the Chvorinov check; modulusCm]
+        parameter: { key: [mold.misrunKcm, mold.sandEffusivity], value: [15, 850], range: [[7.5, 30], [600, 1200]], setBy: the Prime Minister }
       - id: "1.2"
         text: >-
           A pour of less than 0.98 of the cavity's mass misruns. A misrun
@@ -53,13 +53,13 @@ articles:
         deliberation: [closedCavity]
       - id: "1.5"
         text: >-
-          A metal pour above 373 K into a mold wetter than {mould.blowWetness}
+          A metal pour above 373 K into a mold wetter than {mold.blowWetness}
           blows: the cast carries a blowhole, graded no better than poor, and
-          the pourer takes a heat blow of {mould.blowBurnJ}.
+          the pourer takes a heat blow of {mold.blowBurnJ}.
         enforcement: wall
         deliberation: [afterPouredInBy inflicts heat through ConditionApi]
         cites: [trauma-by-channel/1.5]
-        parameter: { key: [mould.blowWetness, mould.blowBurnJ], value: [0.3, 2], range: [[0.15, 0.6], [1, 4]], setBy: the Prime Minister }
+        parameter: { key: [mold.blowWetness, mold.blowBurnJ], value: [0.3, 2], range: [[0.15, 0.6], [1, 4]], setBy: the Prime Minister }
       - id: "1.6"
         text: >-
           How fast a mold draws heat decides what some metals set as: a metal

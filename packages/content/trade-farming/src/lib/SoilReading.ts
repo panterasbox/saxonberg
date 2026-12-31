@@ -30,7 +30,7 @@
  * `soil-science` Discipline, and they speak farming prose. In an install
  * without `trade-farming`, `measure texture` is advertised in `measure`'s
  * help and dies on dispatch with a legible `controller-error` note —
- * which is the shipped behaviour for `measure strike` without the mining
+ * which is the shipped behavior for `measure strike` without the mining
  * pack.
  *
  * ⚠ **`analyze ground` is NOT this.** That stanza is mining's and reads
@@ -94,12 +94,12 @@ const PH_ERROR: Readonly<Record<CompetenceBandName, number>> = {
 };
 
 /**
- * How many sampled spots a band can generalise a HOLDING from.
+ * How many sampled spots a band can generalize a HOLDING from.
  * ⭐ Competence decides whether the inference is available at all: four
  * spadefuls under an untrained hand are four spadefuls, and the same four
- * under a practised one are a map of the field.
+ * under a practiced one are a map of the field.
  */
-const GENERALISE_FROM: Readonly<Record<CompetenceBandName, number>> = {
+const GENERALIZE_FROM: Readonly<Record<CompetenceBandName, number>> = {
   untrained: Number.POSITIVE_INFINITY,
   novice: 4,
   competent: 3,
@@ -188,12 +188,12 @@ export abstract class SoilReading extends Reading {
   /** The reader's band in `soil-science`, and what it buys. */
   protected async soilBandOf(
     giver: Stuff,
-  ): Promise<{ band: CompetenceBandName; phError: number; generaliseFrom: number }> {
+  ): Promise<{ band: CompetenceBandName; phError: number; generalizeFrom: number }> {
     // ⭐ The band read is the LADDER's one copy now; what stays here is
     // what is genuinely farming's — the pH error a band buys, and how
     // many spots it takes before a reader will generalize to a field.
     const band = await this.bandOf(giver);
-    return { band, phError: PH_ERROR[band], generaliseFrom: GENERALISE_FROM[band] };
+    return { band, phError: PH_ERROR[band], generalizeFrom: GENERALIZE_FROM[band] };
   }
 
   /**
@@ -261,7 +261,7 @@ export abstract class SoilReading extends Reading {
    * ⚠ Deliberately the LOCALITY and not the room: a survey is knowledge
    * of *a piece of country*, and a holder who samples four corners of
    * one farm has surveyed one farm. Keying on the room would make every
-   * field an island and the generalisation rung unreachable.
+   * field an island and the generalization rung unreachable.
    */
   protected async groundIdOf(place: Stuff & Container): Promise<string> {
     const locality = await AddressApi.resolveLocalityFor(place);

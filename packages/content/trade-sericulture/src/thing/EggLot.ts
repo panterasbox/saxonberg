@@ -157,7 +157,7 @@ export default class EggLot extends ThermalMixin(Good) implements EggLotLike {
   public provenanceLine(): string {
     const strain = this.strain();
     const race = strain
-      ? `Eggs of the ${strain.getLabel()}, a ${strain.getColour()} race of ${strain.getBroods() === 1 ? 'one brood' : 'two broods'} a year.`
+      ? `Eggs of the ${strain.getLabel()}, a ${strain.getColor()} race of ${strain.getBroods() === 1 ? 'one brood' : 'two broods'} a year.`
       : 'Silkworm eggs.';
     const where = this.placeWords();
     const nowS = nowGameSeconds();

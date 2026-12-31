@@ -48,7 +48,7 @@ and the matcher agree. Claims marked ✓ were checked a second time by hand.
 - **4 of the bar's 26 menu lines can be made from raw ground:** the daiquiri and the three wines. All 26 work from bought
   stock.
 - ✓ **Barley cannot be malted.** `steep-barley`'s barley slot asks for a bulk measure; the harvest is a discrete bundle, and an
-  item never fills a bulk slot. Beer, whisky, neutral spirit, gin and both vermouths sit behind it.
+  item never fills a bulk slot. Beer, whiskey, neutral spirit, gin and both vermouths sit behind it.
 - ✓ **House-made simple syrup is not accepted as syrup**: the recipe names no output material, so it makes a generic blend.
 - **Salt, ice and sand come in the wrong shape**: crystals and blocks where recipes want them loose.
 - **No source at all, or only a shop's:** vodka, tequila, orange and bitter liqueurs, aperitivo, bitters, soda water, tonic,

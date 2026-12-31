@@ -13,7 +13,7 @@ is exactly that footgun. This pack's tests are the wire drive.
 thin dry soil with junior water rights, which is why it grows the
 low-value dryland crop and why the grain here is the poor relation of the
 peaches. **Thin dry ground is sheep country** — a flock grazes land that
-would not pay to plough — so the farmer who cannot compete on fruit
+would not pay to plow — so the farmer who cannot compete on fruit
 competes on wool and mutton, and nobody had to author that argument: the
 soil rows did it.
 

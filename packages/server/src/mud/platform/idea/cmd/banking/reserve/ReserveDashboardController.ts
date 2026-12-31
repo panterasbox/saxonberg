@@ -6,7 +6,7 @@
  * — the window and the perpetual (`BankingLogic`'s `windowAdvanceImpl` /
  * `reconcilePerpetualImpl`) — and the Governor GOVERNS BY TUNING: bare
  * `reserve` is the dashboard (the three numbers, per currency, never
- * totalled), `reserve supply` the conservation audit
+ * totaled), `reserve supply` the conservation audit
  * (`ReserveSupplyController`), `reserve set <row> <value>` the Schedule's
  * `reserve.*` rows and the Governor's Tier C keys (`ReserveSetController`),
  * and `reserve override <amount> to <target> "<reason>"` the ONE

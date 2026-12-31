@@ -36,7 +36,7 @@ import { MaterialApi } from '../../../api/material';
  * ⭐ The fraction at or above which an untrained person simply notices
  * that the air is thick with something. Below it, telling one invisible
  * gas from another is the skill the reading measures — and the reason
- * firedamp at an ignitable fraction says nothing to a labourer, which is
+ * firedamp at an ignitable fraction says nothing to a laborer, which is
  * the whole historical point of the canary and the lamp.
  *
  * ⚠ The scale is the DISPLACEMENT one: a fire starves at a sixth of its
@@ -76,7 +76,7 @@ export default class AtmosphereReading extends Reading {
     const contents = BiomeApi.resolveAtmosphereContentsFor(scope);
     const lines: string[] = [`Atmosphere: ${medium}`];
     // The instrument names everything it can find, in levels. A band
-    // resolves DETAIL, never ACCESS: a novice with an analyser reads the
+    // resolves DETAIL, never ACCESS: a novice with an analyzer reads the
     // same substances, in coarser words.
     const noticeable = noticeableFraction();
     const listed = contents
@@ -92,7 +92,7 @@ export default class AtmosphereReading extends Reading {
   /**
    * ⭐ The free read: standing in a place and judging its air. Words
    * only, and what a person can tell depends on what they know — the
-   * row caps `eyeCeiling` at `competent`, so the analyser sells
+   * row caps `eyeCeiling` at `competent`, so the analyzer sells
    * everything above naming-what-you-can-feel.
    */
   protected override async analyze(

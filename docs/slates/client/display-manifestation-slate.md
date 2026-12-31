@@ -43,7 +43,7 @@ Content                   carries its KIND, which decides the client component
   ├─ card     an app: controls + feedback → the card rail
   └─ prose    ordinary game text → the text stream
 
-Network / channel         OPTIONAL, LATER: how content is organised and found
+Network / channel         OPTIONAL, LATER: how content is organized and found
                           (a guide, a feed) — addressing, never rendering
 ```
 

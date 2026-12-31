@@ -5,10 +5,10 @@ in the shipped kiln through the platform's `fire`; a blowpipe gathers and
 works it hot through the **hot-work window** (`dip`/`shape`/`reheat`/
 `crack`); the cold bench scores, snaps, grozes, flattens and glazes
 (`scribe`/`snap`/`groze`/`flatten`/`glaze`). The iron in the sand is the
-colour (derived, never authored); cullet re-melts whole but only ever goes
-greener; a stained pane colours the light in its room.
+color (derived, never authored); cullet re-melts whole but only ever goes
+greener; a stained pane colors the light in its room.
 
-Rides four kernel seams shipped in Stage A of this build: Colour on
+Rides four kernel seams shipped in Stage A of this build: Color on
 `Light`, the firing's mass/alloying carry, the meltable-non-metal salvage
 branch, and light-strike on spoilage. Ships one Discipline (`glasswork`),
 a pack `lib/` (`Tinted`, `HotWork`), thing classes, a `Reading`, rows,

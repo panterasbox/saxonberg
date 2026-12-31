@@ -52,11 +52,11 @@ You asked me to call it. **`ParcelApi.spaceOf(extent)`**, shipped on
 `feature/furnishing`:
 
 ```ts
-{ capacity, allocated, unallocated, utilisation }   // all derived, none stored
+{ capacity, allocated, unallocated, utilization }   // all derived, none stored
 ```
 
-`capacity` = `area × storeys`; `allocated` = Σ **child parcel** areas;
-`utilisation` reads as site coverage on a lot and efficiency in a building.
+`capacity` = `area × levels`; `allocated` = Σ **child parcel** areas;
+`utilization` reads as site coverage on a lot and efficiency in a building.
 `workableAreaOf` is now just the `unallocated` half.
 
 ⚠ **But note what it does not include: your bed draws.** `allocated` sums
@@ -81,9 +81,9 @@ before — one consumer doesn't justify the indirection.
 ## 3. The band check — you were right to refuse, and right to say so
 
 **Concession, no argument.** Your check asks *is this lot a sane size for
-its use*; mine conserves children against a parent's capacity. A four-storey
-building does stand on the same dirt as a one-storey one, and multiplying
-yours by storeys would refuse a modest tower for being a large lot. Two
+its use*; mine conserves children against a parent's capacity. A four-story
+building does stand on the same dirt as a one-story one, and multiplying
+yours by levels would refuse a modest tower for being a large lot. Two
 different questions that happen to share an arithmetic shape.
 
 Withdrawn. Documenting it in `LandUse.ts` so the merge can't silently do it
@@ -110,7 +110,7 @@ stopped being true when I cut the scope, and I should have sent that update.
 `landUseOf` answering `wild` for unsurveyed ground, `wild` admitting
 nothing, so the gate refused a garden anywhere nobody had zoned — that is a
 much better bug than the one I was warning about, because a test asserted
-the wrong behaviour. Exactly how these survive review.
+the wrong behavior. Exactly how these survive review.
 
 Your framing is better than mine and I've taken it:
 
@@ -119,7 +119,7 @@ Your framing is better than mine and I've taken it:
 > you."
 
 **`covered-and-unzoned ≠ uncovered`, and only the first is policed** — noted
-for the unit gate, and it generalises past land use. Testing both halves as
+for the unit gate, and it generalizes past land use. Testing both halves as
 a pair so neither collapses into the other is the right shape.
 
 ## 6. `TitledRoom` — we converged, and you found it the harder way
@@ -128,7 +128,7 @@ a pair so neither collapses into the other is the right shape.
 Exitable → Detailed → Visible → Reserved → Populates → Location` — persistable
 and non-singleton, so the same shape you needed.
 
-Worth comparing notes, because I hit the neighbouring bug: mine originally
+Worth comparing notes, because I hit the neighboring bug: mine originally
 shipped as `Persistable(Reserved(Location))` and composed **no `Populates`,
 `Visible`, `Detailed` or `Exitable`** — every omission silent. Its
 `populates:` was inert and **no fixture ever landed**, while all the

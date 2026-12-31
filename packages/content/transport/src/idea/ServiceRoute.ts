@@ -85,7 +85,7 @@ export default class ServiceRoute extends Idea {
     this.nodes = Array.isArray(value) ? [...value] : [];
   }
 
-  /** Where a traveller may board or alight. Empty ⇒ everywhere it passes. */
+  /** Where a traveler may board or alight. Empty ⇒ everywhere it passes. */
   public getStops(): string[] {
     return [...this.stops];
   }

@@ -89,7 +89,7 @@ follows.** No new mechanism.
 
 ⚠ **What is genuinely missing is a PRICE.** What a going concern is worth
 — premises + fixtures + stock + the earning power of the seat — is
-unmodelled, and there is an `appraisal` Discipline shipped with nothing to
+unmodeled, and there is an `appraisal` Discipline shipped with nothing to
 appraise. That is the one real gap in the contract.
 
 ### ⚠ The uniformity sweep
@@ -141,7 +141,7 @@ From [towns-slate](../world/towns-slate.md)'s frame:
 
 Every settlement has exactly one reason to exist — the mine, the valley,
 the subdivision — and that thing is unique. It then needs the **same four
-or five support venues**, differing only in flavour:
+or five support venues**, differing only in flavor:
 
 | the support kit | Rejection | Heart's Delight | Hinkley |
 |---|---|---|---|
@@ -206,7 +206,7 @@ than once.**
 | category | state |
 |---|---|
 | **malt** | `mash` needs it; nothing outputs it. ⚠ **Barley is not a shipped species.** |
-| **fibre** | textiles needs it; flax/cotton/wool none shipped |
+| **fiber** | textiles needs it; flax/cotton/wool none shipped |
 | **nitrogen** | ⚠⚠ a faucet at **both ends** — see § 8 |
 | **apricot / plum** | the valley's signature fruit; `prunus avium` (cherry) ships, the others do not. Same genus, cheap. |
 
@@ -236,7 +236,7 @@ flats.
 > Elsewhere it is the orebody, the crossing, the only shed. The top of the
 > ladder is scarce because of the world, not the price.
 
-⭐ The shape generalises across every trade, which is why it is here and
+⭐ The shape generalizes across every trade, which is why it is here and
 not in a locality doc — it is what survives when the specific venues do
 not.
 
@@ -250,7 +250,7 @@ not.
 | archetype | the ground | cycle | state |
 |---|---|---|---|
 | **orchard** | perennial trees | years to bear | ⭐ Stage A's fruit cycle ships |
-| **row crop / field** | annual, ploughed | one season | ⚠ needs the field-room (unbuilt) |
+| **row crop / field** | annual, plowed | one season | ⚠ needs the field-room (unbuilt) |
 | **vineyard** | perennial vines | years + vintage | grape ships; `winery` covers the *making* half |
 | **market garden** | intensive, mixed, small | continuous | ⭐ the rung-2 bridge from Hinkley's bed |
 | **pasture** | grows feed; the animal is the product | continuous | ⚠ ranching — and ⭐ *pasture is a field* (§ 8) |
@@ -389,7 +389,7 @@ because the parties would not have to live together:
   ranchers. So the valley's one working institution has no instrument for
   water **and** no membership for half its land — the *built for the wrong
   commons* point from a second angle.
-- **The fence.** Open range versus enclosure, between neighbours, in one
+- **The fence.** Open range versus enclosure, between neighbors, in one
   polity, with one side already losing on water.
 
 ### ⭐ But the serious range is not a town
@@ -460,4 +460,4 @@ or extends the valley's.
   per-trade design question.
 - **Who owns the support kit in a new town?** A player who opens the first
   store in a settlement that has none is doing something valuable; whether
-  that earns anything beyond the business is unmodelled.
+  that earns anything beyond the business is unmodeled.

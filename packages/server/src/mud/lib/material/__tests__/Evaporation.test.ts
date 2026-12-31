@@ -2,7 +2,7 @@
  * Evaporation — the one place that says how fast water leaves matter.
  *
  * The assertions worth having are the *orderings*, not the magnitudes: the
- * factor table has to make a player who understands a vapour deficit
+ * factor table has to make a player who understands a vapor deficit
  * correct about the drying shed, the rainy week and the steamy kitchen.
  * So: saturated air dries nothing whatever else is true, wind and heat
  * multiply, and the boil cap holds.
@@ -15,7 +15,7 @@ import {
   BRINE_EQUILIBRIUM_RH_PCT,
 } from '../Evaporation';
 
-describe('Evaporation — the vapour deficit, the wind and the heat', () => {
+describe('Evaporation — the vapor deficit, the wind and the heat', () => {
   it('⭐⭐ saturated air dries NOTHING, however windy and hot', () => {
     // The load-bearing zero. If this drifts, a ham in a steamy kitchen
     // dries and the whole lesson inverts.

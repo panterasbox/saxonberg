@@ -128,7 +128,7 @@ async function buildAndSave(
   // AND creditDeed (creditDeed routes through creditSignatureImpl into
   // here). The cache refresh notifies once it has folded, so the poke
   // here is for the sync figures only.
-  void practisingCache.refresh(entry.owner);
+  void practicingCache.refresh(entry.owner);
   // ⭐ The digest too (field population D10): a crop's banded read takes
   // the viewer's band off it synchronously, so a deed that moves a band
   // must reach it. One fold per deed; bands move slowly.
@@ -241,9 +241,9 @@ function conditioned(owner: Stuff, rows: DisciplineBand[]): DisciplineBand[] {
 /**
  * Group an owner's evidence by Discipline and derive each band — the
  * transcript fold, with the conditioning stocks overlaid unless the
- * caller asks for the fold alone. ⚠ `practisingCache` asks for the fold
- * alone: *the competence you are practising* is a thing you DO, and a
- * body stock is not practised — the browser drive found a fresh
+ * caller asks for the fold alone. ⚠ `practicingCache` asks for the fold
+ * alone: *the competence you are practicing* is a thing you DO, and a
+ * body stock is not practiced — the browser drive found a fresh
  * character's shelf reading `SKILL alcohol-tolerance · untrained`
  * because the overlay's first row sorted ahead of nothing.
  */
@@ -318,11 +318,11 @@ async function conferredVerbsImpl(owner: Stuff): Promise<string[]> {
  * ⭐ The sync face of the async transcript ledger — see
  * {@link DerivedStandingCache}.
  */
-const practisingCache = new DerivedStandingCache<DisciplineBand | null>(
+const practicingCache = new DerivedStandingCache<DisciplineBand | null>(
   async (subject) => {
     const owner = StuffApi.findByTemplatePath(subject);
     if (!owner) return null;
-    // The fold alone — what is PRACTISED. A stock's band is not practice.
+    // The fold alone — what is PRACTICED. A stock's band is not practice.
     const bands = await bandsForImpl(owner, { stocks: false });
     return bands[0] ?? null;
   },
@@ -331,8 +331,8 @@ const practisingCache = new DerivedStandingCache<DisciplineBand | null>(
 
 /**
  * ⭐ The whole transcript projection, as a sync read — the **competence
- * digest**. `practisingCache` folds to the single discipline being
- * practised; this folds to every discipline with evidence.
+ * digest**. `practicingCache` folds to the single discipline being
+ * practiced; this folds to every discipline with evidence.
  *
  * ⚠ **Derive-on-read, no stored total.** The band is already a
  * derivation over `transcripts`, so caching a total here would be a
@@ -381,7 +381,7 @@ export interface Advancing {
   bestBandFor(disciplines: string[]): Promise<CompetenceBandName>;
   competenceBands(): Promise<DisciplineBand[]>;
   conferredVerbs(): Promise<string[]>;
-  practisingCompetenceCached(): DisciplineBand | null | undefined;
+  practicingCompetenceCached(): DisciplineBand | null | undefined;
   competenceDigestCached(): DisciplineBand[] | undefined;
   /**
    * ⭐ The band in one Discipline as a **sync** read, off the competence
@@ -489,13 +489,13 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
      */
     static subscribableFields: SubscribableFieldDescriptor[] = [
       {
-        name: "practisingCompetence",
+        name: "practicingCompetence",
         read: (stuff, viewer) => {
           if (!competenceSubject(stuff, viewer)) return undefined;
           // Unasked: `competenceSubject` already admits only the player
           // themselves (or anyone, for an authored character).
           const c = MixinApi.isAdvancing(stuff)
-            ? (stuff as unknown as AdvancementMixin).practisingUnasked()
+            ? (stuff as unknown as AdvancementMixin).practicingUnasked()
             : undefined;
           if (c === undefined) return undefined;
           return c === null ? null : { discipline: c.discipline, band: c.band };
@@ -505,7 +505,7 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
       {
         /**
          * The whole projection — every Discipline with evidence and its
-         * band. `practisingCompetence` answers *what am I working on*;
+         * band. `practicingCompetence` answers *what am I working on*;
          * this answers *what do I know*.
          *
          * ⚠ Derive-on-read; no stored total. The band is already a
@@ -758,7 +758,7 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * ⭐ The best band across several Disciplines — the "better band of the
-     * two" read a judgement common to more than one profession takes
+     * two" read a judgment common to more than one profession takes
      * (clinical medicine's `max(nursing, medicine)`: either a nurse or a
      * doctor can read a wound or spot a cross-match, so the read takes
      * whichever is stronger). Empty list → FLOOR.
@@ -837,20 +837,20 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /**
-     * ⭐ The competence currently being practised, as a **sync** read —
+     * ⭐ The competence currently being practiced, as a **sync** read —
      * the live standing field's surface. `undefined` means the fold has
      * not landed yet; `null` means folded with nothing to show.
      */
-    public practisingCompetenceCached(): DisciplineBand | null | undefined {
+    public practicingCompetenceCached(): DisciplineBand | null | undefined {
       requireCompetenceShown(this as unknown as Stuff);
-      return this.practisingUnasked();
+      return this.practicingUnasked();
     }
 
-    /** {@link practisingCompetenceCached} unasked — the live field's read, whose own gate admits only the subject. */
-    private practisingUnasked(): DisciplineBand | null | undefined {
+    /** {@link practicingCompetenceCached} unasked — the live field's read, whose own gate admits only the subject. */
+    private practicingUnasked(): DisciplineBand | null | undefined {
       const key = ownerKeyOf(this as unknown as Stuff);
       if (key === null) return undefined;
-      const row = practisingCache.get(key);
+      const row = practicingCache.get(key);
       return row ? this.suppressAll([row])[0] : row;
     }
 
@@ -905,7 +905,7 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
     public onDestruct(): void {
       const circle = (this as unknown as Stuff).getCircleScope();
       const key = ownerKeyOf(this as unknown as Stuff);
-      if (circle !== null && key !== null) for (const cache of [practisingCache, digestCache]) cache.forget(key, circle);
+      if (circle !== null && key !== null) for (const cache of [practicingCache, digestCache]) cache.forget(key, circle);
       super.onDestruct();
     }
   }

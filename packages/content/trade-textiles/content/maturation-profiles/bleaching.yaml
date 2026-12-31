@@ -3,7 +3,7 @@
 # ⚠⚠ The stage is `finish`, and bleaching is not its name. FULLING is
 # wool's instance of the same stage, and `full` does not ship here: it
 # works because wool scales interlock, linen cannot be fulled, and the
-# same scales are why plant fibres do not felt at all. When wool
+# same scales are why plant fibers do not felt at all. When wool
 # arrives, fulling arrives with it as its own profile — and this pack
 # does not change.
 #
@@ -20,7 +20,7 @@
 # There is no over-bleach failure: unlike the pit, leaving it out longer
 # only makes it whiter, and then stops.
 # ⚠⚠ `mechanism: photochemical` — NOT a ferment, and the data now says
-# so. Grass-bleaching is UV and oxygen oxidising the residual colour
+# so. Grass-bleaching is UV and oxygen oxidizing the residual color
 # bodies; no organism is involved. It rides the maturation clock
 # because the SHAPE fits (lay it out, time does it, judge when to
 # stop), and textiles.md argues the same physics when it refuses a
@@ -28,7 +28,7 @@
 # illumination*. The engine used to render this green as bubbling
 # with a yeasty breath rising off it.
 mechanism: photochemical
-# The greige fibre's own tag — see `/stuff/idea/material/textile/linen`.
+# The greige fiber's own tag — see `/stuff/idea/material/textile/linen`.
 inputCategory: greige
 stallBelowK: 280
 happyK: 293

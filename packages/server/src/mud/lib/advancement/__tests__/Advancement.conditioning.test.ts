@@ -152,14 +152,14 @@ describe("conditioning — the band is a threshold over a body stock", () => {
     expect(await p.competenceBandFor("wind")).toBe("untrained");
   });
 
-  it("⭐ a stock is not PRACTISED — the practising figure ignores it (the browser drive's first frame)", async () => {
+  it("⭐ a stock is not PRACTICED — the practicing figure ignores it (the browser drive's first frame)", async () => {
     const p = person();
     wind(p, 45);
     expect(await p.competenceBands()).toContainEqual({ discipline: "wind", band: "competent" });
-    // The sync practising read folds through the cache; drain it and read.
+    // The sync practicing read folds through the cache; drain it and read.
     await p.creditDeed({ discipline: "blades", difficulty: "hard", outcome: "success" });
     await new Promise((r) => setTimeout(r, 50)); // the fold cache lands
-    expect(p.practisingCompetenceCached()?.discipline).toBe("blades");
+    expect(p.practicingCompetenceCached()?.discipline).toBe("blades");
   });
 
   it("suppression applies to the stock band as it does to every other", async () => {

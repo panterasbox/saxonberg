@@ -1,9 +1,9 @@
 # Dairy — implementation plan
 
 Executes `dairy-requirements.md` (retired at the 2026-10-16 sweep; in git history)
-(as revised at `d12166754` — moulds). **Revised 2026-10-10: moulds** — D9
+(as revised at `d12166754` — molds). **Revised 2026-10-10: molds** — D9
 and everything that hung on it (the press, the hoop, the wheel's row, the
-`mould` verb) were reopened with the user; the revised decisions are
+`mold` verb) were reopened with the user; the revised decisions are
 marked.
 **Kind:** feature (a trade, and the venues it belongs to) · **Leads
 from:** content · **first consumers of the four kernel seams:** milk
@@ -14,10 +14,10 @@ What is built: a `trade-dairying` capability pack whose products are
 ROWS over shipped substrate — a setting pan and a churn that are
 **fractionating** vessels (the volume-drawn twin of maturation already
 ships `separation: fractions`, which is a pan with a plug at the bottom),
-a cheese vat that is a `Vat`, a kernel **mould system** — a vessel that
+a cheese vat that is a `Vat`, a kernel **mold system** — a vessel that
 answers *when what is in me sets, what shape comes out?*, with the cheese
 hoop (curd sets by draining, faster and further under a weight), the
-smelt's ingot mould and the commons' ice pan (both freezing) as its three
+smelt's ingot mold and the commons' ice pan (both freezing) as its three
 consumers and **no verb** — a wheel that is a `Provision` composing a new
 kernel `RipeningMixin`, and three milks whose cream and curd yields
 **derive** from their own fat and protein. Seven small kernel seams carry
@@ -82,13 +82,13 @@ and the resolution is named so the user can veto it.
    liquid. **Resolution (D7):** the starter crock is a `Vat` whose
    `whey`-tagged contents match a `culture`-kind profile, so a crock of whey
    IS a living starter (viability, feeding, kill) — same outcome, honest
-   mechanism. The requirement's observable behaviour is unchanged.
+   mechanism. The requirement's observable behavior is unchanged.
 
 7. **"Salt the curd" (step 15) / "salted curd set in a hoop."** No shipped
    act salts BULK matter: `cure` (trade-cooking, the salting trough) salts
    a discrete `Provision`, and a `Vat` is not a container a sack can be
    emptied into. **Resolution (D21):** salting is the shipped `cure` on the
-   **unmoulded wheel** (dry-salting a pressed wheel is how most hard
+   **unmolded wheel** (dry-salting a pressed wheel is how most hard
    cheeses are actually salted; the creamery props a salting trough and a
    salt sack), so step 15 reads *pour the curd, weight it, take the wheel
    out, salt it*. The observable — a salted wheel that keeps longer by the
@@ -101,13 +101,13 @@ and the resolution is named so the user can veto it.
    (`Thermal.ts doMelt`). **Resolution (D19, revised):** the smelt's LIQUID
    branch runs the metal, as bulk at the furnace's held temperature, into
    the **crucible standing in the furnace** (a plain refractory vessel the
-   player set there); the PLAYER then `pour crucible into mould` while it
-   is molten and the mould's set gives the ingot; a crucible left to cool
+   player set there); the PLAYER then `pour crucible into mold` while it
+   is molten and the mold's set gives the ingot; a crucible left to cool
    leaves a lump by the shipped freeze edge. With no crucible in the
    furnace the metal pools on the hearth and sets as a lump. ⚠ That changes
    the smelt's shipped output (`SmeltController.test.ts` expects an `Ingot`
    from `smelt-copper`, approved); the Rejection smelter props a crucible
-   in its furnace and an ingot mould beside it so the chain the
+   in its furnace and an ingot mold beside it so the chain the
    metal-chain drive walks still ends in an ingot, now by the player's
    pour. The drive step itself needs ore at the smelter — a wizard session
    clones an ore lot (the taps drive's set-up precedent).
@@ -135,9 +135,9 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   `sinceTaken > windowDays` and keeps it dry until `freshen`; `planTap`
   (l.661) orders refusals *window → standing → vessel* and checks the
   vessel's material against the yield material; `completeTap` (l.738)
-  re-reads the tap; `pourTake` (l.796) moves litres through a transient
+  re-reads the tap; `pourTake` (l.796) moves liters through a transient
   `UnboundedReceptacle` with `BulkableApi.transfer(... mode:'lenient')` and
-  returns the litres kept — it stamps **no maker and no pathogen** on the
+  returns the liters kept — it stamps **no maker and no pathogen** on the
   vessel's slot. `TapState` (l.91) is `{standing, lastTaken, driedOff,
   worst, brooding, fullSince}` per key, persistent on the host.
 - `packages/content/trade-ranching/content/trade/ranching/cmd/ranching/milk.yaml`
@@ -169,7 +169,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   `speciesPath`, `tally`, `foundingMeanAgeDays`, `holderRef`, `homeExtent`
   and files the record in `onCreate`.
 - `taurus.yaml` (trade-ranching's commons tree) — the milk tap: `perGameDay:
-  22`, `behaviour: expire`, `windowDays: 0.6`, `yieldShape: volume`,
+  22`, `behavior: expire`, `windowDays: 0.6`, `yieldShape: volume`,
   `window: {kind: event}`; `adultMass: 550`; `butcheryYield` has offal,
   suet, gut, hide, bone and nine cuts — **no stomach**. `aries.yaml` —
   wool only (`continuous`, `capUnits 4`), `breeding: {daylightFrom: 0,
@@ -177,7 +177,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   **No `capra` row exists.** Two `Sus domesticus` rows exist
   (`trade-ranching/.../suidae/sus/domesticus.yaml` and
   `species-and-names/.../hog.yaml`) — noted, not touched.
-- `Species.ts` — `TapSpec` (l.432): `key, yieldRow, perGameDay, behaviour,
+- `Species.ts` — `TapSpec` (l.432): `key, yieldRow, perGameDay, behavior,
   windowDays, window?, yieldShape?, capUnits?, broodAfterDays?, takeMs?`;
   `TapWindowSpec` (l.496) `always | event | photoperiod | biome | weather`
   with `daylightFrom/To` and `rising`. `ButcheryYield` (l.60) `{cut, units,
@@ -358,12 +358,12 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   `requireDeed` + `craft({recipeRef})` with no discipline filter; `plate`
   is cooking's terminal mint; `strain` the bar's; `quench` the smith's
   (crafting.md § Verbs). `make` runs a transcribed recipe-script after the
-  deed. **No view claims `churn`.** (`mould`/`hoop` are no longer verbs
+  deed. **No view claims `churn`.** (`mold`/`hoop` are no longer verbs
   this build needs.)
 - `HeatController.ts` (88 lines) — `isBuildVessel` gate, `reachableHeatK()`
   on the giver, `build.noteHeat(finalK)` at completion. The physical path is
   thermal.md § The furnace couple: `restamp()` asks `heatSourceK()` first
-  — *if the host's container is a lit, fuelled Furnace, or the host rests
+  — *if the host's container is a lit, fueled Furnace, or the host rests
   on one, that furnace's held temperature is the ambient*; `Oven` and
   `Hearth` compose `PlacingMixin` (`Hearth = SpaceHeatingMixin(PlacingMixin(Firebox))`;
   rows `generic-objects/.../stove.yaml`, `brazier.yaml`, `Hearth.yaml`,
@@ -407,7 +407,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   `generic-objects/.../Casting.yaml` is the lump row;
   `ice-block.yaml` is a `Casting` row over `/trade/bottling/idea/material/ice`
   at 4 kg. `ice-pan.yaml` is a `Receptacle` (4 L, no Container, no
-  Crafted) whose own header says the pan is a mould in all but name.
+  Crafted) whose own header says the pan is a mold in all but name.
   `Thermal.freeze.test.ts` asserts the plateau, the solidify and the ruin
   — not where the cast lands.
 - `trade-smelting`: recipes `smelt-copper`/`cast-bar` name
@@ -420,7 +420,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   `/trade/smelting/thing`, and `pour(furnace, row, kg)` clones the row
   INTO the furnace; credits `smelting`. `SmeltingFurnace =
   ContainerMixin(Forge)`; the Rejection smelter props the furnace, tongs,
-  slag, an anvil, a hammer, two charcoal — no mould, no crucible.
+  slag, an anvil, a hammer, two charcoal — no mold, no crucible.
   Shipped assertions on the output: `SmeltController.test.ts` (an `Ingot`
   from `smelt-copper`), `smelt.test.ts:138` (reads the copper-ingot row),
   `metallurgy.dirty.wire.test.ts:245` (the store's ingot is gone — not
@@ -435,7 +435,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
 - Discipline credit for a vessel act: `platform/idea/cmd/bulk/PourController.ts:98–120`
   credits `fermenting` on a rack of a finished batch and the schedule's
   own discipline on a draw; `Maturing.ts` credits nothing itself.
-- `Mixins` has no `Mould`; `Cast` is the identity rung's name.
+- `Mixins` has no `Mold`; `Cast` is the identity rung's name.
 
 ### The pack rung, the harness, the gates
 
@@ -482,7 +482,7 @@ rule). It holds the PROCESS: the five vessel classes (`SettingPan`, `Churn`,
 verb**: the pack ships no `cmd/`), the intermediate and
 product materials (`skim-milk`, `cream`, `churned-cream`, `buttermilk`,
 `butter`, `whey`, `renneted-milk`, `scalded-milk`, `soft-curd`,
-`firm-curd`, `yoghurt`, `ricotta`, `soft-cheese`, `hard-cheese`, `rennet`),
+`firm-curd`, `yogurt`, `ricotta`, `soft-cheese`, `hard-cheese`, `rennet`),
 the profiles, the schedules, the recipes, the dairying Discipline, and the
 instrument rows. **The commons (`trade-ranching`'s content tree)** holds
 what is a fact about animals: the goat species, the ewe and goat milks, the
@@ -525,7 +525,7 @@ read by `MaturationProfile.leesShare` and `FractionSchedule.residueShare`
 (each optional; the literal `leesFraction`/residue stays the default), so
 cream is `fat × 2.5` of the milk and curd is `(fat + protein) × 1.6` (firm)
 or `× 2.4` (soft) — ewe's milk gives roughly twice the cow's curd per
-litre with nothing authored per species; (b) `Maturing.startBatch` records
+liter with nothing authored per species; (b) `Maturing.startBatch` records
 the batch's input material as `BulkPayload.parts = [{material, fraction:
 1}]` (a batch remembers what it was made from — true of wine too), the
 the set site carries `parts` from the pool onto the wheel's stored payload,
@@ -604,8 +604,8 @@ set in ~6 game-hours, `productMaterial: whey`, `leesMaterial: soft-curd`,
 firm-curd`, `leesShare × 1.6`); `whey-starter` (`kind: culture`, `strain:
 lactic`, `inputCategory: whey`, `killK 318`, `starveDays 6`) so a crock of
 whey is a living starter and a milk pour feeds it (lactose is `sugar` —
-the shipped `feed` branch); `yoghurt` on `scalded-milk` (happy 316 K,
-`productMaterial: yoghurt`, no lees). The renneting is the new seam:
+the shipped `feed` branch); `yogurt` on `scalded-milk` (happy 316 K,
+`productMaterial: yogurt`, no lees). The renneting is the new seam:
 `MaturationProfile.transforms: [{category, becomes}]` — a foreign pour
 whose material carries `category` **rekeys the batch in place** to
 `becomes` (`Maturing.rekeyBatch(path)`: interior material swapped, profile
@@ -614,9 +614,9 @@ re-matched, `batchStrain`/`batchDays`/`batchInputBand`/mark/peak
 `'transform'`, before the mismatch decline. `rennet` (a liquid material,
 tag `coagulant`) poured into a vat under `soft-curd` makes it a
 `firm-curd` batch whatever the order of starter and rennet. Pitching stays
-`pour crock into vat`; scalding for yoghurt is a `scald-milk` recipe (pot,
+`pour crock into vat`; scalding for yogurt is a `scald-milk` recipe (pot,
 358 K, `outputMaterial: scalded-milk`) because heat is not a pour and a
-yoghurt maker scalds first. Backslopping: the drained whey poured into the
+yogurt maker scalds first. Backslopping: the drained whey poured into the
 crock is next time's starter. ⚠ The one-day wild lag means raw milk left
 in a cheese vat sours into clabber by itself — true biology, and
 "milk turns" made literal; in a pail it only spoils. Reasoning: the
@@ -641,35 +641,35 @@ filled `rennet-jar` row (the barm precedent). The dairy farm keeps a
 `calf-register` (tally 3, `foundingMeanAgeDays 45`, `femaleFraction 0.5`)
 so AC 9 is reachable in the world the drive runs in.
 
-**D9 (revised 2026-10-10: moulds) — Moulds are a kernel system; the hoop is
+**D9 (revised 2026-10-10: molds) — Molds are a kernel system; the hoop is
 its first consumer; the wheel is a `Provision` composing a kernel
-`RipeningMixin`; there is no verb.** A mould is a vessel that answers one
+`RipeningMixin`; there is no verb.** A mold is a vessel that answers one
 question — *when what is in me sets, what shape comes out?* — and the
 glass slate's finding stands: today the MATERIAL decides (`castTemplate`
 at the freeze edge) and the RECIPE decides (`outputTemplate`), and a
-mould is exactly the claim that the **container** decides and the recipe
+mold is exactly the claim that the **container** decides and the recipe
 owns no shape. Three pieces:
 
-*(a) `lib/mould/Mould.ts` — `MouldMixin` + `Mould` interface*, a new
-`lib/<subsystem>/` folder (the pump precedent; doc `docs/subsystems/mould.md`).
+*(a) `lib/mold/Mold.ts` — `MoldMixin` + `Mold` interface*, a new
+`lib/<subsystem>/` folder (the pump precedent; doc `docs/subsystems/mold.md`).
 Composed on a `Bulkable + Thermal + Container` host. Authorable fields:
 `castTemplate` (identity ref — the shape), `reusable` (default `true`),
 `wearPerCast` (default `WEAR_PER_USE`), `discipline` (default `''` — what
 a fill credits). Methods: `castTemplateFor(material)` (the row's
-`castTemplate`; a **broken** reusable mould answers the material's own
-default — a cracked mould casts a lump), `takeCast(cast)` (moves the set
-thing INTO the mould, wears a reusable mould or breaks a consumed one),
+`castTemplate`; a **broken** reusable mold answers the material's own
+default — a cracked mold casts a lump), `takeCast(cast)` (moves the set
+thing INTO the mold, wears a reusable mold or breaks a consumed one),
 `holdsCast()`, `loadKg()` (`Σ mass` of what is placed `on` it when the host
 composes `PlacingMixin`, else 0), `reconcileSetting()` (the drain set,
 below), `setLine()` (*filled · setting · set*, no digit). ⭐ **Every set
 site asks the container first and falls back to the material**: the
-freeze edge in `Thermal.ts` becomes `const mould = MixinApi.isMould(v) ? v :
-null; template = mould?.castTemplateFor(mat) ?? mat.getCastTemplate();
-destination = mould ?? scope`, and when the cast is `Fresh`/`Contaminable`/
+freeze edge in `Thermal.ts` becomes `const mold = MixinApi.isMold(v) ? v :
+null; template = mold?.castTemplateFor(mat) ?? mat.getCastTemplate();
+destination = mold ?? scope`, and when the cast is `Fresh`/`Contaminable`/
 `Crafted` the pool's `freshness`, `pathogens`, `maker` and `parts` are
 carried onto it (today the payload is nulled — right for an ingot, wrong
-for food). A plain vessel keeps today's behaviour exactly: the lump drops
-beside it. `platform/thing/Mould = MouldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))))`
+for food). A plain vessel keeps today's behavior exactly: the lump drops
+beside it. `platform/thing/Mold = MoldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))))`
 is the instanceable twin every row but the hoop names.
 
 *(b) Setting is the MATERIAL's.* Freeze is shipped (`meltingPoint` +
@@ -682,8 +682,8 @@ written to the cast's water state; `becomes` is the material the set
 thing is (curd → cheese, the way a finished batch swaps to its product;
 absent ⇒ the pool's own material, which is what freezing does). The
 cast's mass is the pool's less the water driven out (`poolKg × (1 − (1 −
-moisture) × waterFraction)`). `MouldMixin.reconcileSetting()` is
-reconcile-on-read on the mould's own reads (`look`, `get`, the bulk
+moisture) × waterFraction)`). `MoldMixin.reconcileSetting()` is
+reconcile-on-read on the mold's own reads (`look`, `get`, the bulk
 reads) and integrates the LOAD as it stands at each read (the `Stand`
 form, stated). `soft-curd` authors `{days: 0.5, becomes: soft-cheese,
 moisture: {unloaded: 0.9, loaded: 0.75}, loadRef: 2}`; `firm-curd`
@@ -697,17 +697,17 @@ are later set processes on the same hook (deferred seams).
 *(c) The acts are the shipped ones.* `pour vat into hoop`, wait (the
 whey draws down; `look hoop` says *"it has drawn down and firmed"*), `put
 stone on hoop` to press (D21), `get wheel from hoop` (the hoop is an
-open container; `get` reaches in). **No `mould` verb, no `MouldController`,
+open container; `get` reaches in). **No `mold` verb, no `MoldController`,
 no recipe naming the wheel, no deed** — a gate whose key does not exist
 is a lock (`preserve`'s ruling). The same three acts cast an ingot and
 freeze a block (D19, D20). The fill decides the size (mass from the pool,
 the shipped rule); an over-full hoop spills by the pour rule.
 
-*The hoop and the wheel.* `Hoop = PlacingMixin(MouldMixin(DurableMixin(CraftVessel)))`
+*The hoop and the wheel.* `Hoop = PlacingMixin(MoldMixin(DurableMixin(CraftVessel)))`
 in `trade-dairying/src/thing/` — `CraftVessel` for food equipment
 (washed, a surface load), `Durable` for the wear, `Placing` for the stone
-(a drain mould takes a press; an ingot mould does not, so `Placing` is the
-hoop's and not `Mould`'s), `MouldMixin` outermost; row `hoop`
+(a drain mold takes a press; an ingot mold does not, so `Placing` is the
+hoop's and not `Mold`'s), `MoldMixin` outermost; row `hoop`
 (`castTemplate: /trade/dairying/thing/wheel`, `discipline: dairying`,
 `closure: liquidTight` — the whey leaves by the set clock, not by the
 drain-through arm, which would empty the hoop onto the floor the way the
@@ -732,11 +732,11 @@ Thermal + Graded`; composed by `Wheel` only (kernel rather than pack
 `lib/` because the requirements name it a kernel seam and its second
 composer, a cured ham, is cooking's — the only common home is the kernel).
 The hoop is **reusable** and wears per cast (`repair` restores it); the
-`reusable` property ships on the mixin and **no consumed mould ships**
+`reusable` property ships on the mixin and **no consumed mold ships**
 (the first casting trade that needs sand or wax ships one).
 
 **D19 (new 2026-10-10; revised 2026-10-10 — the smelt does not pick the
-mould) — The smelt fills the crucible; the player pours the mould.**
+mold) — The smelt fills the crucible; the player pours the mold.**
 `runCharge`'s LIQUID branch (`!ferrous || heldK ≥ meltingPoint`) no
 longer clones a product row. The metal goes where molten metal goes in a
 furnace: into the **crucible** — the one plain `Bulkable + Thermal`
@@ -744,17 +744,17 @@ vessel standing INSIDE the furnace's container (`SmeltingFurnace =
 ContainerMixin(Forge)`; the player put it there with `put crucible in
 furnace`, and the furnace couple holds it at the fire's heat, so the
 metal stays molten as long as the fire does). The run is a bulk transfer
-— `massToLitres(kg, metal)` litres of the metal's own Material through a
+— `massToLiters(kg, metal)` liters of the metal's own Material through a
 transient `UnboundedReceptacle` (the `pourTake` shape) at `heldK`, the
 calorimetric blend heating the crucible. With no crucible in the furnace
 the metal pools on the hearth and sets as a lump in the furnace (the
 metal's `castTemplate`). ⛔ **The engine chooses nothing**: there is one
 crucible slot (the furnace's contents) and the player filled it; the
-MOULD is the player's next act — `pour crucible into mould` (the bulk
+MOLD is the player's next act — `pour crucible into mold` (the bulk
 `pour`, source `scope: reachable`, which reaches one level into the open
 furnace, so the crucible is **poured where it stands**; nothing is
-grabbed), then the shipped freeze edge casts the ingot INTO the mould
-(D9a) as it cools: `look mould` — set; `get ingot from mould`. Dawdle, and
+grabbed), then the shipped freeze edge casts the ingot INTO the mold
+(D9a) as it cools: `look mold` — set; `get ingot from mold`. Dawdle, and
 it freezes in the crucible as a lump (the plain-vessel rule, D9a:
 beside it, which for a crucible in a furnace is *in the furnace*).
 **Hot handling follows the shipped pattern and adds nothing:** a
@@ -765,17 +765,17 @@ them a gate — a smelter who pours in place is never burned, which is the
 honest procedure. ⚠ **No shipped check refuses molten metal into a
 wooden pail**: `BulkableApi.transfer` reads closure (`liquidTight`) and
 blends heat, not the vessel's melting point. Recorded as a finding in
-Risks; the mould and crucible rows are fired clay, and the pail would
-merely get very hot. The mould's `castTemplate` is
+Risks; the mold and crucible rows are fired clay, and the pail would
+merely get very hot. The mold's `castTemplate` is
 `/trade/smelting/thing/ingot` (an `Ingot`-class row authoring no
 material, stamped from the pool — one row for copper, tin and cast iron;
 `copper-ingot.yaml` stays for `cast-bar`). The SOLID branch (a bloom, a
 carburized bar) is untouched. New rows in `trade-smelting`:
-`thing/ingot-mould` (`/platform/thing/Mould`, fired clay, `discipline:
+`thing/ingot-mold` (`/platform/thing/Mold`, fired clay, `discipline:
 smelting`, `interiorCapacity 0.6` L ≈ 5 kg copper), `thing/ingot`,
 `thing/crucible` (`/platform/thing/Receptacle`, refractory, `closure:
 liquidTight`, 1 L). `SmeltController.test.ts` changes with it: molten
-copper in the crucible after the run, an `Ingot` in the mould after the
+copper in the crucible after the run, an `Ingot` in the mold after the
 pour and the cooling, a lump when the crucible is left, a lump in the
 furnace with no crucible, the mass conserved on every path. A bar is
 **still hammerable only as an `Ingot`**, so a lump wants remelting and
@@ -784,8 +784,8 @@ described. ⚠ `world-seed`'s `casting-yard` is the SPELL practice yard and
 is not touched.
 
 **D20 (new 2026-10-10; revised 2026-10-10 — water keeps a fallback that
-reads as ice) — The ice pan is a true mould; a pot gives a lump of ice.**
-`ice-pan.yaml` re-classes to `/platform/thing/Mould` with `castTemplate:
+reads as ice) — The ice pan is a true mold; a pot gives a lump of ice.**
+`ice-pan.yaml` re-classes to `/platform/thing/Mold` with `castTemplate:
 /stuff/thing/ice-block` (the pan's shaped block). `water.yaml` **keeps**
 a `castTemplate`, re-pointed at a new generic row
 `generic-objects/.../ice-lump.yaml` (`/platform/thing/Casting`, material
@@ -804,7 +804,7 @@ mass) — `loadKg()` is the drain rate's and the final moisture's input
 (`generic-objects/.../press-stone.yaml`, a `Good` of granite, 12 kg) — the
 hoop is the only thing that reads it, by mass, which is why a sack of
 flour works too. **Salt** does not go in the hoop (conflict 7): the
-unmoulded wheel is a `Provision`, and trade-cooking's `cure` at the
+unmolded wheel is a `Provision`, and trade-cooking's `cure` at the
 creamery's salting trough applies the shipped `salt-cure` recipe's
 `cure: {solute}` — the hard wheel's second hurdle, stacking with the
 press's moisture exactly as the water-activity model says. The creamery
@@ -812,9 +812,9 @@ props a `salting-trough` and a `salt-sack`.
 
 **D22 (new 2026-10-10) — Credit at the fill; no deed.** The bulk
 `PourController` already credits a destination's schedule discipline on a
-draw; it gains the symmetric line: a pour INTO a `Mould` whose row authors
+draw; it gains the symmetric line: a pour INTO a `Mold` whose row authors
 a `discipline` credits it at `standard` (the hoop → `dairying`; the ingot
-mould → `smelting`; the ice pan authors none). The decision a mould
+mold → `smelting`; the ice pan authors none). The decision a mold
 teaches — how long, weighted or not, when to take it out — is read back
 in the wheel's grade, water state and ripening, which is lens 1's
 pedagogy; there is no recipe, so there is nothing a deed could gate, and
@@ -869,7 +869,7 @@ cannot launder: the dry-off is in the record, keyed by `(herdId, index)`.
 
 **D13 — Ewe's milk is a season; the goat follows the cow.** `aries.yaml`
 gains a second tap: `{key: milk, yieldRow: ewe-milk, perGameDay: 1.2,
-behaviour: expire, windowDays: 0.6, yieldShape: volume, sex: female,
+behavior: expire, windowDays: 0.6, yieldShape: volume, sex: female,
 restDays: 3, window: {kind: photoperiod, daylightFrom: 0.46, daylightTo:
 0.62}}` — opens as the days lengthen past lambing and closes at midsummer;
 no `rising` (a ewe milks on into the long days either way). The goat:
@@ -946,8 +946,8 @@ a world test that fries roots in butter at the cookhouse.
 **D16 — `dairying` under `fermenting`.** `trade-dairying/content/trade/dairying/idea/Discipline/dairying.yaml`:
 `key: dairying`, `channel: skill`, ISCED 0721, `specializes: [fermenting]`,
 `requires: [recipe-knowledge]`. Credited by: the setting and churning
-schedules (`discipline: dairying`), the hoop (a fill into a mould credits
-the mould's discipline — D22), the rennet, scald and ricotta recipes.
+schedules (`discipline: dairying`), the hoop (a fill into a mold credits
+the mold's discipline — D22), the rennet, scald and ricotta recipes.
 `RipeningMixin`'s read credits nothing.
 `stockmanship` stays the animal's (the milking act credits it, unchanged).
 
@@ -958,7 +958,7 @@ character. Twenty-eight steps (the requirements' 26 plus 19a and 19b),
 every one asserting a state change or the exact refusal; the test clock
 walks setting (hours), the hoop's drain (half a game day, twice — one
 weighted, one not), ripening (a week; two months), the dry-off (0.6 game
-days), the rest (3 game days), a poured mould cooling, a second crucible
+days), the rest (3 game days), a poured mold cooling, a second crucible
 left to freeze, and a pan freezing; a
 second `Session` is the stranger; a wizard session reads the ledger,
 clones the ore lot for 19a, and stands at the avenue block's freezer for
@@ -966,8 +966,8 @@ clones the ore lot for 19a, and stands at the avenue block's freezer for
 to).
 
 **D18 — Staging is seven waves, kernel first, each landable.** W0 kernel
-seams (moulds included) · W1 the animals and the kitchen's inputs · W2 the
-pack · W2b the other two moulds (the smelt, the ice pan) · W3 the kitchen
+seams (molds included) · W1 the animals and the kitchen's inputs · W2 the
+pack · W2b the other two molds (the smelt, the ice pan) · W3 the kitchen
 · W4 the venues · W5 the drive, the docs, the gates.
 
 ---
@@ -992,18 +992,18 @@ claim, and what it refuses.
 | `SettingPan` (`FractionatingMixin(CraftedMixin(ThermalMixin(BulkableMixin(Good))))`) | pack class, rows `setting-pan` | a vessel whose interior yields in fractions as drawn, after a rest. Crafted for `wash`; Thermal for the trajectory; no Container (nothing goes IN a pan). |
 | `Churn` (`ManualBuildMixin(FractionatingMixin(CraftedMixin(ThermalMixin(BulkableMixin(Good)))))`) | pack class, row `churn` (`capabilities: [churn]`, `rate`) | a build vessel (so `stir.yaml`'s `churn` reaches it) whose worked interior separates. Its `setBuildMethod` override is the host's own hook, no guard: a churn with no cream in it records `churned` and nothing breaks. |
 | `CheeseVat` | **none — a `Vat` row** (`/trade/dairying/thing/cheese-vat`, `category: cheese-vat`, 25 L, open) | ⭐ The vat IS the kernel's; the profiles do the work. A pack class here would claim nothing a row cannot. |
-| `MouldMixin` (`lib/mould/Mould.ts`) — `castTemplate`, `reusable`, `wearPerCast`, `discipline` (authorable); `setProgress`, `setStamp` (runtime) | `platform/thing/Mould` and `Hoop` | *when what is in me sets, it takes MY shape and stays in me until taken out.* ⛔ Not `Bulkable` (a pail is not a mould), not `CraftVessel` (a pot is not), not `Receptacle`. The freeze edge asks `MixinApi.isMould`; a host that is not one gets today's behaviour exactly. |
-| `Mould` (class, `MouldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))))`) | `platform/thing/Mould`; rows `ice-pan` (commons), `ingot-mould` (smelting) | a made, wearing, washable vessel that casts. No `Placing` (a weight is the drain mould's fact), no `Contaminable` (an ingot mould is not food equipment). |
-| `Material.drainSetting` (authorable) | `Material` rows (`soft-curd`, `firm-curd`) | *this matter sets by losing water over time, faster under load, and becomes that.* Read only by `MouldMixin.reconcileSetting`; vacuous on every other material. ⛔ Not on the mould (how a thing sets is the thing's business, which is the requirements' own sentence). |
-| the set-site hook in `Thermal.reconcileBulkPhase` | kernel | *the container is asked first.* One `isMould` narrowing at the one place a pool becomes a solid; the payload carries onto a food cast. |
-| `Hoop` (`PlacingMixin(MouldMixin(DurableMixin(CraftVessel)))`) | pack class, row `hoop` (`castTemplate: …/wheel`, `discipline: dairying`, `closure: liquidTight`) | food equipment that casts and takes a weight. ⛔ No `ManualBuildMixin` (nothing is reverse-matched), no `ToolMixin` (no recipe names a capability). |
+| `MoldMixin` (`lib/mold/Mold.ts`) — `castTemplate`, `reusable`, `wearPerCast`, `discipline` (authorable); `setProgress`, `setStamp` (runtime) | `platform/thing/Mold` and `Hoop` | *when what is in me sets, it takes MY shape and stays in me until taken out.* ⛔ Not `Bulkable` (a pail is not a mold), not `CraftVessel` (a pot is not), not `Receptacle`. The freeze edge asks `MixinApi.isMold`; a host that is not one gets today's behavior exactly. |
+| `Mold` (class, `MoldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))))`) | `platform/thing/Mold`; rows `ice-pan` (commons), `ingot-mold` (smelting) | a made, wearing, washable vessel that casts. No `Placing` (a weight is the drain mold's fact), no `Contaminable` (an ingot mold is not food equipment). |
+| `Material.drainSetting` (authorable) | `Material` rows (`soft-curd`, `firm-curd`) | *this matter sets by losing water over time, faster under load, and becomes that.* Read only by `MoldMixin.reconcileSetting`; vacuous on every other material. ⛔ Not on the mold (how a thing sets is the thing's business, which is the requirements' own sentence). |
+| the set-site hook in `Thermal.reconcileBulkPhase` | kernel | *the container is asked first.* One `isMold` narrowing at the one place a pool becomes a solid; the payload carries onto a food cast. |
+| `Hoop` (`PlacingMixin(MoldMixin(DurableMixin(CraftVessel)))`) | pack class, row `hoop` (`castTemplate: …/wheel`, `discipline: dairying`, `closure: liquidTight`) | food equipment that casts and takes a weight. ⛔ No `ManualBuildMixin` (nothing is reverse-matched), no `ToolMixin` (no recipe names a capability). |
 | `Wheel` (`RipeningMixin(Provision)`, `Splittable`) | pack class, **one row** `wheel` authoring no material | a solid cheese that ripens and divides; its material is what set in the hoop. `wedgesPerWheel` authorable; `wedgesLeft` persistent. |
 | `press-stone` | commons row over `Good` | a mass; nothing reads it but a hoop's `loadKg()`. |
-| `ingot`, `ingot-mould`, `crucible` | `trade-smelting` rows (`Ingot`, `Mould`, `Receptacle`) | the shape the player pours into, the plain vessel the smelt fills, and what a lump is when nobody pours. ⛔ The crucible is NOT a mould (a pool left in it is a lump). |
-| `ice-lump` | commons row over `Casting` | water's own fallback shape; the pan's `ice-block` is the mould's. |
+| `ingot`, `ingot-mold`, `crucible` | `trade-smelting` rows (`Ingot`, `Mold`, `Receptacle`) | the shape the player pours into, the plain vessel the smelt fills, and what a lump is when nobody pours. ⛔ The crucible is NOT a mold (a pool left in it is a lump). |
+| `ice-lump` | commons row over `Casting` | water's own fallback shape; the pan's `ice-block` is the mold's. |
 | `wedge`, `vell`, `ricotta` (if discrete) | `/platform/thing/Provision` rows | food; no class. |
 | `starter-crock`, `rennet-jar`, `cheese-vat` | `/platform/thing/Vat` rows (prefilled) | the culture-jar shape. ⚠ A rennet jar is a `Vat` only so `pour` from it carries no strain and so the row can prefill; its material matches no profile and it idles. The build may prefer `GradedReceptacle` for the jar — either is a row. |
-| `skim-milk`, `cream`, `churned-cream`, `buttermilk`, `butter` (tags `fat`, `dairy`), `whey`, `renneted-milk`, `scalded-milk`, `soft-curd`, `firm-curd`, `yoghurt`, `ricotta`, `soft-cheese`, `hard-cheese`, `rennet` (tag `coagulant`) | `/trade/dairying/idea/material/*` rows | the trade's intermediates and products. Each perishable one authors `Ea` + `a_w`; `rennet` and `butter` author none (salted fat and a salt extract keep). |
+| `skim-milk`, `cream`, `churned-cream`, `buttermilk`, `butter` (tags `fat`, `dairy`), `whey`, `renneted-milk`, `scalded-milk`, `soft-curd`, `firm-curd`, `yogurt`, `ricotta`, `soft-cheese`, `hard-cheese`, `rennet` (tag `coagulant`) | `/trade/dairying/idea/material/*` rows | the trade's intermediates and products. Each perishable one authors `Ea` + `a_w`; `rennet` and `butter` author none (salted fat and a salt extract keep). |
 | `ewe-milk`, `goat-milk`, the cow milk's `Ea`/`a_w`/tags | commons (`trade-ranching/content/stuff/idea/material/food/`) | facts about mammals. |
 | `capra/hircus` | commons species tree | a species row. |
 | `churn` | `platform/cmd/crafting/stir.yaml` (a verb added to a shipped view) | the alias the requirements chose; `StirController` is the kernel's and the method string is open. |
@@ -1019,7 +1019,7 @@ not on who called; `Producing.planTap`'s sex check reads the tap's own
 asked. If W2 finds itself writing `if (MixinApi.isWheel(…))` inside
 `RipeningMixin`, or a `category === 'cheese-vat'` test inside `Maturing`,
 the host is wrong and the finding goes here, not in code. Likewise if
-`MouldMixin` ever asks *what kind of mould am I* — the hoop knows about
+`MoldMixin` ever asks *what kind of mold am I* — the hoop knows about
 weights because it composes `Placing`, and the mixin asks `MixinApi.isPlacing(this)`
 once, which is an optional capability, not a host-set guard.
 
@@ -1040,8 +1040,8 @@ Checked against the tree, not recalled.
 - **The five axes and `<root>/<branch>/`** — `/trade/dairying/{thing,idea}/…`,
   `/trade/dairying/idea/material/*`, `/trade/dairying/idea/maturation/*`,
   `/trade/dairying/idea/fractionation/*`, `/trade/dairying/idea/Discipline/*`,
-  (no `cmd/` — the pack ships no verb); kernel substrate at `lib/mould/`
-  with its twin at `platform/thing/Mould`; commons rows at
+  (no `cmd/` — the pack ships no verb); kernel substrate at `lib/mold/`
+  with its twin at `platform/thing/Mold`; commons rows at
   `/stuff/idea/{material/food,species}/…`; cooking's at `/trade/cooking/thing/vell`
   and `content/recipes/`; venue rows under `/world/terminus/{hearts-delight,rejection}/…`.
   Kernel: `lib/maturation/Ripening.ts`, `lib/material/CompositionShare.ts`
@@ -1078,7 +1078,7 @@ Checked against the tree, not recalled.
 - **Lint gates with new work in them:** `lint:mixin-names` (`Ripening`
   added to `Mixins`), `lint:instanceable` (one new instanceable twin per
   pack class with a row; `lib/` substrate-only; every `boot:` entry a real
-  row; `lib/mould/` substrate-only), `lint:controller-rows` (no new
+  row; `lib/mold/` substrate-only), `lint:controller-rows` (no new
   controller), `lint:reachability` (every new row propped — no new
   verb, so no affordance to miss), `lint:capabilities` (`churn` declared
   by the churn row AND consumed by the row's `rate` read in the same
@@ -1102,7 +1102,7 @@ Checked against the tree, not recalled.
   `lint:imports`, `lint:gates` (absolute `FromModule` strings in the pack),
   `lint:module-scope`, `lint:drive-scripts`, `lint:test-bootstrap`,
   `lint:test-content`, `lint:instrument-args` (nothing hunts; the smelt's
-  mould is found in the furnace's room the way `crewOnShift` reads it —
+  mold is found in the furnace's room the way `crewOnShift` reads it —
   the completion has no binder), `lint:dossiers` (the three new cast rows
   claim competence their seats need), `lint:presentation`, `lint:schema`
   (no collection change).
@@ -1114,7 +1114,7 @@ Checked against the tree, not recalled.
 ### W0 — the kernel seams (D2, D3, D4, D6, D7, D8, D9, D12, D20, D22) ✅
 
 **Goal.** Every seam a row or a pack class will lean on exists, is tested,
-and changes nothing shipped: every default is today's behaviour.
+and changes nothing shipped: every default is today's behavior.
 
 **Files.**
 - `packages/server/src/mud/lib/material/Freshness.ts` — `export interface
@@ -1147,7 +1147,7 @@ and changes nothing shipped: every default is today's behaviour.
 - `packages/server/src/mud/platform/idea/api/BulkableLogic.ts` —
   `tryInoculate` accepts the third kind (its notes say *"it thickens as
   the rennet goes in"* from the host's `foreignPourLine(kind)`; the pour
-  moves the litres — a transform IS matter added, unlike a pitch).
+  moves the liters — a transform IS matter added, unlike a pitch).
 - `packages/server/src/mud/lib/fractionation/FractionSchedule.ts` —
   `restDays` (≥ 0), `residueShare: CompositionShareSpec | null`,
   `getResidueFractionFor(material)`; `Fractionating.ts` — `chargedAtS`
@@ -1156,31 +1156,31 @@ and changes nothing shipped: every default is today's behaviour.
   per-material share. A `look` line for a resting charge (*"It stands;
   nothing has separated yet."* — the pan's own `character` is on its
   fractions; this is the state line).
-- `packages/server/src/mud/lib/mould/Mould.ts` — `MouldMixin` + `Mould`
-  (D9a/b): `static _mixinName: string = 'MouldMixin'`, `fieldMeta`
+- `packages/server/src/mud/lib/mold/Mold.ts` — `MoldMixin` + `Mold`
+  (D9a/b): `static _mixinName: string = 'MoldMixin'`, `fieldMeta`
   (`castTemplate {persistent, authorable, ref: 'identity'}`, `reusable`,
   `wearPerCast`, `discipline` authorable; `setProgress`, `setStamp`
   runtime), `__validateComposition__` requiring `Bulkable`, `Thermal`,
   `Container`; `castTemplateFor`, `takeCast`, `holdsCast`, `loadKg`,
   `reconcileSetting`, `setLine`; `markupAugmenters` on `look`.
-  `Mixins.Mould = 'MouldMixin'` + refusal `"{} isn't a mould"`;
-  `MixinApi.isMould`. `packages/server/src/mud/platform/thing/Mould.ts`
+  `Mixins.Mold = 'MoldMixin'` + refusal `"{} isn't a mold"`;
+  `MixinApi.isMold`. `packages/server/src/mud/platform/thing/Mold.ts`
   — the twin (D9a composition), no own fields.
 - `packages/server/src/mud/lib/material/Material.ts` — `drainSetting`
   (authorable, persistent; setter validates `days > 0`, moistures in
   `(0, 1]`, `loaded ≤ unloaded`, `loadRef > 0`, `becomes` a path or
   absent), `getDrainSetting()`.
 - `packages/server/src/mud/lib/thermal/Thermal.ts` — `reconcileBulkPhase`'s
-  solidify tail asks the mould (template, destination, `takeCast`), carries
+  solidify tail asks the mold (template, destination, `takeCast`), carries
   the pool's `maker`/`parts`/`freshness`/`pathogens` onto a cast that can
   hold them (narrowed by `MixinApi.isCrafted`/`isFresh`/`isContaminable`
   on the clone). A plain vessel's path is byte-identical (D20: water's
   own fallback is the `ice-lump` row, so no prose changes here).
 - `packages/server/src/mud/platform/idea/cmd/bulk/PourController.ts` —
-  a pour into a `Mould` with a `discipline` credits it (D22), beside the
+  a pour into a `Mold` with a `discipline` credits it (D22), beside the
   schedule credit.
 - `packages/content/generic-objects/content/stuff/thing/vessel/ice-pan.yaml`
-  → `class: /platform/thing/Mould`, `castTemplate: /stuff/thing/ice-block`
+  → `class: /platform/thing/Mold`, `castTemplate: /stuff/thing/ice-block`
   (D20); new `generic-objects/.../ice-lump.yaml` (a `Casting` of ice);
   `packages/content/base-library/content/stuff/idea/material/bulk/water.yaml`
   `castTemplate: /stuff/thing/ice-lump`; `generic-objects/.../gear/press-stone.yaml`
@@ -1199,7 +1199,7 @@ and changes nothing shipped: every default is today's behaviour.
 - `packages/server/src/mud/platform/idea/species/Species.ts` — `TapSpec.sex?`,
   `TapSpec.restDays?`, `ButcheryYield.maxAgeDays?`; `dressOut({…,
   ageDays?})` skips a line whose `maxAgeDays` the body exceeds (absent
-  age ⇒ the line is kept — unmodelled is open, the tri-state rule).
+  age ⇒ the line is kept — unmodeled is open, the tri-state rule).
 - `packages/server/src/mud/lib/husbandry/Producing.ts` — `planTap`'s
   `wrong-sex` refusal (after `no-such-tap`, before the window: *is this
   the animal that gives it* precedes *is it the season*); `productionRead`
@@ -1234,7 +1234,7 @@ and changes nothing shipped: every default is today's behaviour.
 stamp moves; released, it spoils from where it was; a discrete host the
 same; a holder that does not answer is unchanged (byte-identical loads
 to the shipped fixture). `CompositionShare.test.ts` — the three milks'
-cream and curd shares, monotone in fat; floor/cap honoured; an empty spec
+cream and curd shares, monotone in fat; floor/cap honored; an empty spec
 is empty. `Maturing.transform.test.ts` — rennet into a pitched `milk`
 batch rekeys to `renneted-milk` with the strain, days and mark intact;
 rennet first then starter reaches the same state; a material with no
@@ -1260,16 +1260,16 @@ takes the surface load, a plain one does not. `Species.dressOut.test.ts`
 no age given. `HeatController.test.ts` — a `Vat` beside a lit `Hearth`
 is placed on it and its `restamp` reads the fire; beside a cold one it
 declines; a build vessel still latches. `StirController.test.ts` — `churn`
-records `churned`. `Mould.test.ts` — water in a `Mould` row authoring the
+records `churned`. `Mold.test.ts` — water in a `Mold` row authoring the
 ice block freezes to an `ice-block` INSIDE the pan and the pan reads
 *set*; the same water in a `Receptacle` freezes to a `Casting` lump
-BESIDE it (today's behaviour, pinned); a broken mould casts the lump; a
-reusable mould wears by `wearPerCast`; a `drainSetting` material in a
-mould authoring `castTemplate` sets after `days` unloaded with
+BESIDE it (today's behavior, pinned); a broken mold casts the lump; a
+reusable mold wears by `wearPerCast`; a `drainSetting` material in a
+mold authoring `castTemplate` sets after `days` unloaded with
 `moisture.unloaded`, and in half the time with `moisture.loaded` under a
 load of `poolKg × loadRef` placed `on` a `Placing` host; the cast's
 material is `becomes`, its mass is the pool's less the water driven out,
-and `maker`/`parts`/`pathogens` ride onto it; a pour into a mould with
+and `maker`/`parts`/`pathogens` ride onto it; a pour into a mold with
 `discipline` credits the pourer once at `standard`; water in a plain
 `Receptacle` freezes to an `ice-lump` beside it (the shipped cold-store
 tests that read the row move from `ice-block` to `ice-lump` — named in the
@@ -1280,12 +1280,12 @@ green with `closed-vocabularies` at 5, `on-create` unchanged,
 `lib-statics` unchanged (`--report` diff shows only `_mixinName`/
 `fieldMeta`/`markupAugmenters`); every shipped maturation, fractionation
 and taps test unchanged.
-**Commit:** `build(dairy W0): the kernel seams — a live ferment holds spoilage, a pour may rekey a batch, a mould decides the shape of what sets, a solid ripens, a tap has a sex and a rest`.
+**Commit:** `build(dairy W0): the kernel seams — a live ferment holds spoilage, a pour may rekey a batch, a mold decides the shape of what sets, a solid ripens, a tap has a sex and a rest`.
 
 **✅ W0 done (build, 2026-10-10).** What changed against the plan, and why:
 - **`madeFrom`, not `parts`.** There is no `BulkPayload.parts`; the nearest
   field, `composition`, is read for NUTRITION, so writing the milk there
-  would feed a wheel as litres of milk. Maturation declares its own
+  would feed a wheel as liters of milk. Maturation declares its own
   `BulkPayload.madeFrom` (written once at a batch's first fill, kept across
   the lees split and the rekey, carried onto a cast through a duck-probed
   `MadeFromHolding.setMadeFrom`). (Lens 2 and the bulk.md rule that each
@@ -1302,15 +1302,15 @@ and taps test unchanged.
 - **A liquid freezes because it is COLD.** Nothing drove the bulk freeze
   edge on an ordinary read — only a cold store's envelope, a lit burner and
   spells did (the thermal.md comment claiming *"a CraftVessel drives it"*
-  is false: no vessel calls `reconcilePhase`). So molten copper in a mould
+  is false: no vessel calls `reconcilePhase`). So molten copper in a mold
   would never have set, nor a crucible left to cool. Thermal's post-drift
   driver now also runs the phase for a bulk holder at or below its pool's
   melting point (`freezesWhereItStands`) — **freeze side only**, so
   nothing boils on a warm read. A pail of water out in a frost now freezes
   to a lump of ice; that is D20's whole point.
-- **The mould drives itself**: `MouldMixin.getContents()` reconciles the set
+- **The mold drives itself**: `MoldMixin.getContents()` reconciles the set
   first, so `get wheel from hoop` finds a wheel nobody has looked at; the
-  freeze site calls `castInto` on a mould (`lib/mould/Mould.ts` owns the one
+  freeze site calls `castInto` on a mold (`lib/mold/Mold.ts` owns the one
   cast path both set processes share).
 - ⭐ **A shipped defect, found and fixed: the refinery column never ran.**
   `Fractionating.beginRun` returned early unless the schedule named a live
@@ -1393,7 +1393,7 @@ line; `lint:kept-animals` passes the goat).
   `DEFAULT_FEMALE_FRACTION` (0.85, the old literal). ⚠ A warm dev DB keeps
   its old ox record (get-or-create), whose oxen will draft 85 % female —
   drop the DB before the drive (dev DBs are droppable; no migration).
-- The lactation behaviour (draft → dry → return → redraft) is proved by
+- The lactation behavior (draft → dry → return → redraft) is proved by
   the drive (steps 4 and 26) rather than a controller-level test; the unit
   tests pin the record (`femaleFraction` round-trip, the seed's sex mix,
   the `driedOffAt` overlay fold) and the kernel half (`Producing.sex.test`).
@@ -1433,7 +1433,7 @@ line; `lint:kept-animals` passes the goat).
   liquid, whey, perishable]`; `cream` `[…, cream]`; `churned-cream`;
   `rennet` `[coagulant, liquid]`).
 - `content/trade/dairying/idea/maturation/{soft-curd, firm-curd,
-  whey-starter, yoghurt, soft-cheese, hard-cheese}.yaml` (D7, D9 — the
+  whey-starter, yogurt, soft-cheese, hard-cheese}.yaml` (D7, D9 — the
   two cheese profiles are the RIPENING rows: `inputCategory: soft-cheese`
   / `hard-cheese`, `mechanism: microbial`, `ratePerDay 0.14` /
   `0.0167`, `happyK 284`, `damageAboveK 291`, `killK 300`,
@@ -1496,7 +1496,7 @@ the pump W1 precedent).
   ''` on both ripening rows.
 - `lint:census` learned `transforms[].becomes` and `drainSetting.becomes`
   (`refsOf`), the gate's own instruction for a new path-valued field.
-- ⭐ **Found by the W2 tests: a vat poured its whey labelled MILK.**
+- ⭐ **Found by the W2 tests: a vat poured its whey labeled MILK.**
   `BulkableApi.transfer` reads the source's material before anything
   advances the batch, so a vat nobody had looked at since its curd set
   still answered *milk*. `Maturing.getBulkMaterialPath` now reconciles
@@ -1508,17 +1508,17 @@ the pump W1 precedent).
   the buttermilk's carrier). `ricotta` is BULK in a `ricotta-basket`
   (a `CraftVessel`), not a discrete `Provision`.
 
-### W2b — the other two moulds (D19, D20) ✅
+### W2b — the other two molds (D19, D20) ✅
 
 **Files.** `packages/content/trade-smelting/src/idea/cmd/smelting/SmeltController.ts`
 (`runCharge`'s liquid branch: `crucibleIn(furnace)` — the first plain
-`Bulkable & Thermal` content of the furnace that is not a `Mould` and
+`Bulkable & Thermal` content of the furnace that is not a `Mold` and
 holds nothing or the same metal — else the hearth lump; the bulk run
 through a transient `UnboundedReceptacle` at `heldK`; the tap scene says
 *"the metal runs bright into the crucible"* or *"…pools on the hearth"*);
-rows `content/trade/smelting/thing/{ingot, ingot-mould, crucible}.yaml`;
+rows `content/trade/smelting/thing/{ingot, ingot-mold, crucible}.yaml`;
 `packages/content/rejection/content/world/terminus/rejection/place/smelter.yaml`
-props an `ingot-mould` in the room and a `crucible` **in the furnace**
+props an `ingot-mold` in the room and a `crucible` **in the furnace**
 (Staged `{ template: …/crucible, in: <the furnace entry> }` if `Staged`
 places into an earlier prop as it places onto one — the pump W0 finding;
 else the room props it and the metal-chain drive gains a `put crucible in
@@ -1528,17 +1528,17 @@ between W2b and W4); the metallurgy history line is W5's.
 
 **Tests.** `SmeltController.test.ts` — `smelt-copper` with a crucible in
 the furnace leaves molten copper in the crucible at the charge's metal
-mass and nothing minted; `pour crucible into mould` (`BulkableApi.transfer`
+mass and nothing minted; `pour crucible into mold` (`BulkableApi.transfer`
 in the test) then a cool past the latent plateau leaves an `Ingot` of
-copper IN the mould; the same crucible left to cool leaves a `Casting`
+copper IN the mold; the same crucible left to cool leaves a `Casting`
 lump; with no crucible, a lump in the furnace; a bloom is still a bloom
 in the furnace; `smelting` is credited for the run and (D22) for the pour
-into the mould. `Mould.test.ts` (W0) already covers the pan.
+into the mold. `Mold.test.ts` (W0) already covers the pan.
 
 **Acceptance.** `pnpm -C packages/content/trade-smelting test` green;
 `pnpm wire -- metal-chain.dirty metallurgy.dirty` still pass; `lint:family`
 green.
-**Commit:** `build(dairy W2b): the smelt fills the crucible and the smelter pours the mould — an ingot if you pour, a lump if you wait — and the ice pan is a mould in name too`.
+**Commit:** `build(dairy W2b): the smelt fills the crucible and the smelter pours the mold — an ingot if you pour, a lump if you wait — and the ice pan is a mold in name too`.
 
 **✅ W2b done (build, 2026-10-10).** Notes:
 - `runIntoCrucible` runs the metal as bulk through a transient
@@ -1551,7 +1551,7 @@ green.
 - ⚠ The ferrous LIQUID branch (a cast-iron run) loses the carbon fraction
   `setFractionOf` used to stamp on a pig: bulk carries no alloy state. The
   MATERIAL (cast iron — brittle, not forgeable) is the consequence that
-  matters and is kept; recorded, not modelled.
+  matters and is kept; recorded, not modeled.
 - ⭐ **The freeze driver was narrowed** (a W0 decision, corrected here):
   tallow (320 K), pitch, paraffin and asphalt sit in crocks and barrels as
   `liquid`-tagged bulk below their own melting points, so a freeze on
@@ -1560,15 +1560,15 @@ green.
   those keep exactly their old drivers (a cold store, a fire, a spell) —
   and only a pool that is NOT a liquid at ambient (molten metal) sets by
   itself. Water still freezes in a freezer, not on a glance.
-- The smelter props the crucible and the ingot mould IN THE ROOM: a
+- The smelter props the crucible and the ingot mold IN THE ROOM: a
   placement key needs a `Placing` host and `SmeltingFurnace` is a plain
   container. The drive (and the metal-chain drive) must `put crucible in
   furnace` first.
 - `SmeltController.test.ts` rewritten per conflict 8 (crucible run, hearth
-  lump, pour into a mould → an `Ingot` of copper IN the mould, crucible
+  lump, pour into a mold → an `Ingot` of copper IN the mold, crucible
   left to cool → a lump, cast iron runs into the crucible); `smelt.test.ts`'s
   copper-row census admits the generic `ingot` row (minted only by a
-  mould's set).
+  mold's set).
 
 ### W3 — the kitchen (D15) ✅
 
@@ -1662,10 +1662,10 @@ here is platform's).
 **Files.** `packages/wire/tests/dairy.dirty.wire.test.ts` (28 steps + the
 optional calf checkpoint; `declareFile.packs` lists every pack the walk
 touches — `trade-smelting` and the avenue block's pack included);
-**`docs/subsystems/mould.md`** (new: the system — the question a mould
+**`docs/subsystems/mold.md`** (new: the system — the question a mold
 answers, set-site-asks-the-container-first, the two shipped set processes
 and the hook for the next, reusable vs consumed, the three consumers, the
-no-verb rule, what composing `MouldMixin` claims); `docs/subsystems/dairying.md`
+no-verb rule, what composing `MoldMixin` claims); `docs/subsystems/dairying.md`
 (new: the trade as a reader finds it — the pan, the churn, the vat, the
 hoop and the press, the wheel, the three milks, the hygiene source;
 one-line pointers for both added to `CLAUDE.md`'s map at the sweep, not
@@ -1674,7 +1674,7 @@ here); the touched subsystem docs get their history lines (`spoilage.md`
 `transforms`; `fractionation.md` § `restDays`; `thermal.md` § the set
 site asks its container; `taps.md` § `sex`/`restDays`; `ranching.md` §
 the dry period; `butchery.md` § `maxAgeDays`; `crafting.md` § `churn`,
-the placing arm of `heat`, and *a mould is not a recipe*; the glass slate
+the placing arm of `heat`, and *a mold is not a recipe*; the glass slate
 §8 marked built); the plan's § Drive record.
 
 **Acceptance.** `pnpm wire -- dairy.dirty` passes every checkpoint on a
@@ -1682,7 +1682,7 @@ fresh DB on `WIRE_PORT=2013`; `pnpm -C packages/server lint:family` green;
 **`pnpm test` once** (the pre-MR run) green; push; MR opened against
 `master`.
 **Commits:** `drive(dairy): what driving the valley's milk found` then
-`docs(dairy): mould.md, dairying.md and the history lines`.
+`docs(dairy): mold.md, dairying.md and the history lines`.
 
 ---
 
@@ -1703,8 +1703,8 @@ Each capability's five links. Each fails closed and silent.
 | pitch, rennet, feed | `pour` (bulk) | — | profiles `soft-curd` (+ `transforms`), `firm-curd`, `whey-starter`; `coagulant` tag on `rennet` | the crock and the jar at `producer` (prefilled rows must be minted to be alive) | — |
 | the curd and the whey | `pour`, `look` | — | `leesShare`, `productMaterial: whey`, `leesMaterial` | — | — |
 | the wheel | `pour` (bulk) · `put stone on hoop` · `look hoop` · `get wheel` · `cure wheel` — **no verb of its own** | none needed: `pour`/`put`/`get`/`look` are platform verbs over mixin gates; `cure` is afforded by the salting trough (shipped) | the hoop row's `castTemplate`; `soft-curd`/`firm-curd`'s `drainSetting`; the `wheel` row; the press stone | — | `pour target` `mustHaveBulkSlot` ✓ hoop; `put target` `ContainerMixin\|PlacingMixin` ✓ hoop (so `put stone IN hoop` is also accepted — `Hoop.canAddContainable` refuses a solid into a filled hoop in words); `get targets` `ContainableMixin` ✓ wheel; `cure`'s target a `Provision` ✓ |
-| the ingot | `smelt` (shipped) · **`pour crucible into mould`** (bulk `pour`) · `look mould` · `get ingot` | the furnace affords `smelt` (shipped); `pour`/`get`/`look` are platform verbs | a `crucible` in the furnace (propped); an `ingot-mould` in the room; the `ingot` row; the metal's `meltingPoint`/`latentHeatOfFusion` | — | `pour source` `mustHaveBulkSlot` ✓ crucible, reached one level into the open furnace; `pour target` ✓ mould; `get targets` ✓ ingot inside the open mould |
-| the ice block | `fill pan`/`pour` · `put pan in freezer` · `get block` | — | `ice-pan.yaml` as a `Mould` with `castTemplate`; a freezer below 273 K (the avenue block fridge) | — | `put target` a Container ✓ freezer compartment |
+| the ingot | `smelt` (shipped) · **`pour crucible into mold`** (bulk `pour`) · `look mold` · `get ingot` | the furnace affords `smelt` (shipped); `pour`/`get`/`look` are platform verbs | a `crucible` in the furnace (propped); an `ingot-mold` in the room; the `ingot` row; the metal's `meltingPoint`/`latentHeatOfFusion` | — | `pour source` `mustHaveBulkSlot` ✓ crucible, reached one level into the open furnace; `pour target` ✓ mold; `get targets` ✓ ingot inside the open mold |
+| the ice block | `fill pan`/`pour` · `put pan in freezer` · `get block` | — | `ice-pan.yaml` as a `Mold` with `castTemplate`; a freezer below 273 K (the avenue block fridge) | — | `put target` a Container ✓ freezer compartment |
 | ripening | `look`/`taste` | — | `soft-cheese`/`hard-cheese` ripening profiles; tags on the cheese materials; a cold room (`_temperature: 284`) and a Placing shelf (`airExposure`) | `MaturationProfileCatalogue` (shipped) | — |
 | wedges and a sale | `split`, `consign` | `split` is a platform verb over `requires: any`; `consign`'s shelf default | the `wedge` row; a `ConsignmentShelf` at the creamery | — | `consign thing requires: ChattelMixin` ✓ |
 | raw-milk harm | `wash` (hands), `milk`, `eat`, `chronicle` | `WaterFixture` affords `wash` (the byre's water butt) | `payload.maker`, the `e-coli` row's `incubationSec` | — | `wash target requires: CraftedMixin` ✓ pail |
@@ -1722,8 +1722,8 @@ Each capability's five links. Each fails closed and silent.
 | 3 cream, butter, buttermilk with `pour` + `churn` | D4, D5 (W0 `restDays`, W2 pan/churn/schedules) | W2 tests; drive 7–9 |
 | 4 heating kills; too hot sets badly, in words | D6 (W0 placing arm + `scaldAboveK`) | W2 curd test; drive 10–11 |
 | 5 starter → soft, + rennet → firm; whey off, whey starts the next | D7 (W0 `transforms`, W2 profiles) | W2 curd test; drive 12–14 |
-| 6 curd set in a hoop is a wheel of the hoop's shape and the fill's size; weighted firm curd makes a drier, longer-keeping wheel than unweighted soft | D9 (a/b/c), D21 (W0 `MouldMixin` + `drainSetting`, W2 hoop/wheel) | W0 `Mould.test`; W2 `hoop.test` (moisture 0.55 vs 0.9, `a_w` under/over the floor, mass ∝ fill); drive 15 |
-| 6a molten metal in an ingot mould is an ingot, water in an ice pan a block, by the same acts and no verb; a pool in a plain vessel is a lump | D19, D20 (W0 set site + pan + `ice-lump`, W2b smelt) | W0 `Mould.test` (pan → block; pot → `ice-lump`); W2b `SmeltController.test`; drive 19a (smelt → `pour crucible into mould` → wait → `look mould` → `get ingot from mould`; the second crucible left to cool → a lump), 19b |
+| 6 curd set in a hoop is a wheel of the hoop's shape and the fill's size; weighted firm curd makes a drier, longer-keeping wheel than unweighted soft | D9 (a/b/c), D21 (W0 `MoldMixin` + `drainSetting`, W2 hoop/wheel) | W0 `Mold.test`; W2 `hoop.test` (moisture 0.55 vs 0.9, `a_w` under/over the floor, mass ∝ fill); drive 15 |
+| 6a molten metal in an ingot mold is an ingot, water in an ice pan a block, by the same acts and no verb; a pool in a plain vessel is a lump | D19, D20 (W0 set site + pan + `ice-lump`, W2b smelt) | W0 `Mold.test` (pan → block; pot → `ice-lump`); W2b `SmeltController.test`; drive 19a (smelt → `pour crucible into mold` → wait → `look mold` → `get ingot from mold`; the second crucible left to cool → a lump), 19b |
 | 6b a wheel ripens cool, reads in words, is worth more ripe, soft goes over, warm spoils | D9 (W0 `RipeningMixin`, W2 profiles, W4 the cold room) | W0 `Ripening.test`; W2 `wheel.test`; drive 16–18 |
 | 7 split into wedges, a wedge consigned | D10, W4 shelf | W2 wheel test; drive 19 |
 | 8 ewe's/goat's cheese differs, and follows from the milk | D3 (`CompositionShare`, `parts`) | W0 share test (yields monotone in fat); W2 curd test per milk; drive 24–25 (`taste` names the milk) |
@@ -1752,7 +1752,7 @@ Nothing is unmapped.
   content, so the engine tests in W0 stay synthetic.
 - **The wire drive** is the only proof of: the binder on `heat vat`,
   `wash pail`, `put stone on hoop` and `get wheel from hoop`; the placing
-  arm against a real `Hearth`; the smelt's mould in a real room; the pan
+  arm against a real `Hearth`; the smelt's mold in a real room; the pan
   in a real freezer; the
   hygiene decay over six game-hours; the ledger row; the cold room's
   temperature reaching the shelf; the species warm order. It asserts
@@ -1807,17 +1807,17 @@ Nothing is unmapped.
   wizard.
 - **The hoop's `closure`.** `liquidTight` keeps the curd pour in and lets
   the set clock drain it abstractly; the drained whey is not minted
-  anywhere (a few hundred millilitres per wheel — the floor's puddle
+  anywhere (a few hundred milliliters per wheel — the floor's puddle
   would be honest and is a one-line seam if review wants it).
 - **`get` and a set thing inside a `Sealable`-less open container.** The
-  hoop and the mould are open `Container`s; `get wheel` reaches in
+  hoop and the mold are open `Container`s; `get wheel` reaches in
   today. If the binder's `mustBeInLocation` refuses a thing one level
   down, the fix is the validator's shipped `peers` reach, not a verb.
-- **The smelt chooses no mould — dropped (revised).** The first draft had
-  `runCharge` scan the furnace's room for an empty mould, which is the
+- **The smelt chooses no mold — dropped (revised).** The first draft had
+  `runCharge` scan the furnace's room for an empty mold, which is the
   engine doing the player's job. The metal now goes to the one place the
   player put a vessel (the crucible in the furnace) or the hearth, and
-  the mould is the player's pour. Two crucibles in one furnace take the
+  the mold is the player's pour. Two crucibles in one furnace take the
   first — a furnace has one crucible, and that is a content fact, not a
   choice.
 - **Nothing refuses molten metal into a vessel that cannot take it.**
@@ -1842,7 +1842,7 @@ Nothing is unmapped.
 Clean attach points, each with the slate it leaves to.
 
 - **Staffing the hourly tap / the hired hand** → `ranching-slate` (the
-  cadence). The dairy business ships a seat that fulfils nothing.
+  cadence). The dairy business ships a seat that fulfills nothing.
 - **NPCs buying cheese and butter** → `nutrition-and-fitness-slate` (the
   `eats` basket).
 - **Whey to pigs; feeding anything** → `ranching-slate` (the feed loop).
@@ -1852,13 +1852,13 @@ Clean attach points, each with the slate it leaves to.
 - **Fluid milk sold cold; the separator; HTST** → `cold-chain-slate`,
   `dairy-slate` *Left*. `restDays: 0` on a `separator` schedule is the
   epoch rung.
-- **The other moulded goods** — candles and soap → `rendering-slate`;
-  bricks (`burn-lime`'s brick clamp), baking tins, press-moulded ceramics,
-  glass press- and blow-moulding → their trades' slates, each a `Mould`
+- **The other molded goods** — candles and soap → `rendering-slate`;
+  bricks (`burn-lime`'s brick clamp), baking tins, press-molded ceramics,
+  glass press- and blow-molding → their trades' slates, each a `Mold`
   row + a material `drainSetting`/freeze/a later set process. **Dry, cure
-  and bake as set processes** are the next hooks on `MouldMixin.reconcileSetting`
+  and bake as set processes** are the next hooks on `MoldMixin.reconcileSetting`
   (a tin that bakes is doneness reaching the set site).
-- **A consumed mould** (sand, lost wax) → the first casting trade that
+- **A consumed mold** (sand, lost wax) → the first casting trade that
   needs one; `reusable: false` ships and `takeCast` breaks it, untested
   by any row.
 - **Salt in the hoop** (a dissolving solute at the set) → `dairy-slate`
@@ -1868,7 +1868,7 @@ Clean attach points, each with the slate it leaves to.
 - **A melted solid pooling into a vessel it stands in** (today `doMelt`
   goes to the floor) → the first consumer that melts stock in a crucible
   (the recast rung); the smelt's run bypasses it by pouring bulk directly.
-- **Rind care, bloomy/blue moulds, washing a rind** → `dairy-slate` *Left*;
+- **Rind care, bloomy/blue molds, washing a rind** → `dairy-slate` *Left*;
   `RipeningMixin`'s profile is the attach point (a `turnedMaterial` for a
   rind that goes wrong; an act that resets `overDays`).
 - **A `BulkPayload.peakK` declared by `lib/thermal/`** (so milk scalded in
@@ -2055,7 +2055,7 @@ USE them.
     ingredient guard refuses a Crafted thing and was written before
     provisions composed Crafted; farming A4's rule (*matter, not mark*)
     now applies there too. `get X from Y` has no `from` (every word binds,
-    so it takes the mould as well, or only the mould when nothing set) —
+    so it takes the mold as well, or only the mold when nothing set) —
     the docs and the drive say `get wheel`/`get ingot`. The `stoke` view's
     help shows `stoke forge with charcoal`, which binds the charcoal as the
     fire; fuel first is `stoke charcoal into furnace` (finding).
@@ -2071,7 +2071,7 @@ USE them.
     build step's word (finding: the collision silently drops a
     contribution); a smelt wants two baskets in the charge AND a lit bed
     (four; the smelter props two, the fuel yard four); `get bar`, since
-    `ingot` names the mould too.
+    `ingot` names the mold too.
 
 25. ⭐⭐ **After the climate merge the world boots in deep winter** (runs
     17–20): 268 K at a clear dawn, the creamery 277–286 K, a vat 271–277 K
@@ -2089,7 +2089,7 @@ USE them.
     skips a stale refresh frame with no matches (it had answered nothing
     and stopped); six baskets will not let the crucible lift, and four
     are the run; a SET curd is no longer a working batch, so its gauge
-    is not held — the curd is drained when ready and the wheel unmoulded
+    is not held — the curd is drained when ready and the wheel unmolded
     on set, or the wheel arrives *faintly off* and its wedge is refused
     as turned; 0.17 kg of copper sets in the crucible within minutes of
     the bellows stopping, so it is poured at once; one 21-day jump
@@ -2099,7 +2099,7 @@ USE them.
     cheese exists.
 27. **The scan-sweep merge** retired boot lists (props load with their
     room, a species with its animal): the dairy's four boot entries are
-    gone, and the byre's books loaded on arrival (run 26). `Mould`'s
+    gone, and the byre's books loaded on arrival (run 26). `Mold`'s
     `castTemplate` is `ref: 'identity:kind'` under the split vocabulary.
 
 28. **The assembly merge** (runs 29–34): `RipeningMixin` started
@@ -2148,7 +2148,7 @@ its verb for a condition read by name; a finding for `AssessController`,
 not this build's); a
 bull calf refuses to milk in his own words and gives a vell to the
 knife; and copper runs into a preheated crucible, is poured into the
-ingot mould, and comes out a bar.
+ingot mold, and comes out a bar.
 
 ### The live browser walk (2026-10-16)
 
@@ -2166,7 +2166,7 @@ four things the wire drive could not, three fixed:
 - **An empty vessel's slug.** *The setting-pan is empty* — the bulk line
   printed its kind's slug; it reads its words now (a `Bulkable` fix).
 - ⚠ Not fixed: a cow returned mid-milking leaves the milker's line saying
-  *you milk her right out — 0 litres*. A wording finding for the taps
+  *you milk her right out — 0 liters*. A wording finding for the taps
   engagement's abort path.
 
 **Walk B** (scald → cool → pitch and rennet → the set → whey to the
@@ -2197,7 +2197,7 @@ starter → hoop and stone → `cure wheel` → the rack → three weeks → spl
 
 **Walk C** (a nanny milked at the goat pen, the vat, crock and hoop
 carried up to the Dry, the goat's wheel; then the furnace preheated, the
-charge, the smelt, the crucible poured into the ingot mould, the bar)
+charge, the smelt, the crucible poured into the ingot mold, the bar)
 works end to end in the browser — walking between the places, not
 teleporting. The ore is minted by the founder as the drive does: the
 smelter stocks none, and hewing it is the mining build's chain. Seen on
@@ -2264,7 +2264,7 @@ Decided during the build; each says which rule decided it.
   *Decided by:* farming A4's shipped rule, *matter, not mark*.
 - **B3 — `salt-wheel` is a dairy recipe found by `cure`'s item-slot
   match, and `CraftingLogic` carries `madeFrom` across a transform**
-  (duck-probed both ends, the mould's own shape). *Decided by:* the
+  (duck-probed both ends, the mold's own shape). *Decided by:* the
   requirements' "no verb" + the `salt-hide` precedent.
 - **B4 — Milk's gauge is seeded at the TAKE; a vessel speaks its
   contents' band** (`Freshness.senseLine` + a `CraftVessel` augmenter).
@@ -2282,7 +2282,7 @@ Decided during the build; each says which rule decided it.
   nests its pan two open containers deep and `get` reaches one; reach
   depth is spatial's, so it goes to `cold-chain-slate` rather than being
   solved in a trade build. The freeze into the pan's shape is pinned by
-  the W2b mould tests.
+  the W2b mold tests.
 - **B9 — The creamery workroom and the Dry are authored 293 K**
   (`lint:envelope`'s list, each with its reason). The climate build made
   the world boot in winter and no mechanism yet holds a room warm enough

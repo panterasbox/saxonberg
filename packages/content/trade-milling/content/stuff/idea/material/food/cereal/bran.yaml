@@ -1,7 +1,7 @@
 # Bran — ⭐ the residue, and it is NOT waste.
 #
 # What the bolting cloth takes out: the outer coat and the germ. It
-# carries the fibre, most of the protein, the minerals and the oil —
+# carries the fiber, most of the protein, the minerals and the oil —
 # which is exactly why flour that keeps it is more nourishing AND goes
 # off faster. Both facts, one cause.
 #
@@ -26,6 +26,6 @@ data:
   # energy: it goes off sooner and the cold helps it less.
   waterActivity: 0.72
   spoilActivationEnergy: 38000
-  nutrients: ["carb", "protein", "fibre"]
-  nutrientAmounts: { carb: 210000, protein: 155000, fibre: 430000, water: 100000, fat: 40000 }
-  tags: ["food", "bran", "feed", "fibre"]
+  nutrients: ["carb", "protein", "fiber"]
+  nutrientAmounts: { carb: 210000, protein: 155000, fiber: 430000, water: 100000, fat: 40000 }
+  tags: ["food", "bran", "feed", "fiber"]

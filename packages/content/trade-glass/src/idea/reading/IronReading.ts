@@ -1,11 +1,11 @@
 /**
  * IronReading — `analyze iron <thing>`: how much iron is in a piece of
- * glass stock, and therefore what colour it will come out. The supply
+ * glass stock, and therefore what color it will come out. The supply
  * side of the sand pit's whole economics (glass build W3/W4).
  *
  * ⭐ Competence resolves DETAIL, never access (the instrumentation
  * doctrine): anybody can look, and an untrained eye reads a band word —
- * *pale and clean*, *a touch of colour in it*, *rusty with it* — while a
+ * *pale and clean*, *a touch of color in it*, *rusty with it* — while a
  * proficient glassmaker reads the figure itself. The channel is flat over
  * anything `Alloyed` (sand, a melt, a gather, a bottle), which the view's
  * `subjectRequires: [CompositionMixin]` gates at the binder.
@@ -28,7 +28,7 @@ const GLASSWORK = "glasswork";
 function floorBand(fePct: number): string {
   if (fePct >= 0.6) return "rusty with iron — green bottles, and no clearer";
   if (fePct >= 0.2) return "a definite tinge of iron — bottle glass, not clear ware";
-  if (fePct >= 0.08) return "a touch of colour in it — pale ware at best";
+  if (fePct >= 0.08) return "a touch of color in it — pale ware at best";
   return "pale and clean — this will take clear ware";
 }
 
@@ -58,10 +58,10 @@ export default class IronReading extends Reading {
       // ⭐ The trained eye reads the FIGURE — the detail competence buys.
       line = Mml.compose`${line} Iron, about ${fePct.toFixed(2)}% by mass.`;
     }
-    // On a finished glass good, name the colour it actually reads as.
-    const tinted = target as unknown as { colourBand?: () => string };
-    if (typeof tinted.colourBand === "function") {
-      line = Mml.compose`${line} The glass is ${tinted.colourBand()}.`;
+    // On a finished glass good, name the color it actually reads as.
+    const tinted = target as unknown as { colorBand?: () => string };
+    if (typeof tinted.colorBand === "function") {
+      line = Mml.compose`${line} The glass is ${tinted.colorBand()}.`;
     }
 
     MessageApi.scene(actor).topic(READING_TOPIC).toSelf(line).send();

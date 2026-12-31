@@ -3,7 +3,7 @@
 The bottling trade: it **fills vessels**. It does not make
 them and it does not make what goes in them — that is the trade-as-
 process rule, and the can-making and refining trades are both gaps
-today (see `docs/slates/trades/aluminium-can-slate.md`).
+today (see `docs/slates/trades/aluminum-can-slate.md`).
 
 Ships: the sodas (tagged `carbonated`) and what each is once it goes flat,
 cranberry juice, the recipes that carbonate them, `crush-ice`, the empty

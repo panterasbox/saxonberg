@@ -1,6 +1,6 @@
 family: "sense"
 label: "Atmosphere"
-description: "Things you notice without trying — a draught, a smell, a sound from the next room."
+description: "Things you notice without trying — a draft, a smell, a sound from the next room."
 address: ambient
 actor: world
 weight: chatter

@@ -62,7 +62,7 @@ async function at(place: string, prefix = 'scaffold'): Promise<Session> {
   return s;
 }
 
-/** Each place, and the words that take you to each neighbour. */
+/** Each place, and the words that take you to each neighbor. */
 const PLACES: Array<{ path: string; key: keyof typeof EXITS; lit: boolean }> = [
   { path: PLAZA, key: 'plaza', lit: true },
   { path: APPROACH, key: 'approach', lit: true },

@@ -1,11 +1,11 @@
 /**
  * Reference-lifetime pins — the ORACLE for the `fieldMeta` conversion.
  *
- * Every assertion here describes behaviour that ships TODAY, written
+ * Every assertion here describes behavior that ships TODAY, written
  * from the doc's claim rather than from the code. Waves W4b and W6
  * replace hand-written self-heal getters and hand-written destruct
  * cascades with declarations (`ref: 'instance'` + a `lifetime`); these
- * pins are what proves the mechanism reproduced the behaviour. A pin
+ * pins are what proves the mechanism reproduced the behavior. A pin
  * that fails is a finding, not an assertion to adjust.
  *
  * ## Why each `owned` pin asserts the CASCADE
@@ -108,7 +108,7 @@ describe('reference-lifetime pins', () => {
     // These getters are BACKSTOPS: on the normal path the R2.4
     // chokepoints (evacuation, untrack, unhitch) clear the slot eagerly
     // and the self-heal never fires. To exercise the branch at all a
-    // test has to synthesise the stale ref — stamp a destroyed Stuff
+    // test has to synthesize the stale ref — stamp a destroyed Stuff
     // into the slot by cast, simulating a bypass of the chokepoint.
     // That is the tree's established idiom for this
     // (`Container.destruct.test.ts`, `Haulable.test.ts`) and is used

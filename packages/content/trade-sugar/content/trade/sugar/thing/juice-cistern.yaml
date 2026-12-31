@@ -2,7 +2,7 @@
 # house floor (sugar W5, drive 13). ⭐ The pan is charged FROM it, one
 # batch at a time, into an empty kettle: a miller pouring every tub
 # straight into the kettle kept topping up a boiling pan with thin juice,
-# and a train that strikes forty litres in two hours never struck two
+# and a train that strikes forty liters in two hours never struck two
 # hundred inside a shift (probed).
 class: /platform/thing/Vat
 data:

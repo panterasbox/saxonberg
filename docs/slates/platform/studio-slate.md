@@ -21,7 +21,7 @@
 > **Size:** a build
 
 **Captured 2026-10-17.** The founder asked what else a stream should do,
-modelled on mid-to-large political *just chatting* streams — the docket,
+modeled on mid-to-large political *just chatting* streams — the docket,
 react content, call-ins and debates, highlighted questions, polls —
 with software and game development as the topic. The answer turned out
 to be one idea: **the stream is a place in the world**, and every staple
@@ -158,7 +158,7 @@ is the public docs projection, so nothing private comes with it.
 
 Call-ins and debates are the political format's big set piece. In the
 studio: a **speaker queue**, **timed turns** with a timer on the
-overlay, and a **moderator seat** that recognises the next speaker,
+overlay, and a **moderator seat** that recognizes the next speaker,
 extends a turn, or cuts one. Guests speak in-world; a guest with a
 camera joins the OBS scene through whatever the streamer already uses
 (VDO.Ninja, Discord) — the platform does not carry video.
@@ -177,7 +177,7 @@ Nearly free, and it saves editing time every week.
 
 ### The weekly recap
 
-The week's merged MRs, pulled and summarised into a **press release**
+The week's merged MRs, pulled and summarized into a **press release**
 in-game — the Starting Soon rundown, the show notes and the news ticker
 in one artifact, through the press subsystem that already publishes
 releases.

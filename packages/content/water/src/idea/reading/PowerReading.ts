@@ -180,7 +180,7 @@ export default class PowerReading extends Reading {
         Mml.compose`${[
           `reach: ${reach}`,
           `${reading.m3s.toFixed(2)} m³/s passing`,
-          `a fall of one metre here would make ${watts(
+          `a fall of one meter here would make ${watts(
             this.wattsFor(1, reading.m3s),
           )}`,
         ].join('\n')}\n`,

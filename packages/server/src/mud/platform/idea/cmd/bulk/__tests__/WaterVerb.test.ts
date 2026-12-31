@@ -112,7 +112,7 @@ function lilyProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.35,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.08,
+    litersPerGameDay: 0.08,
     luxHappyAt: 25,
     luxDarkAt: 3,
     rootDemand: { seedling: 0.15, young: 1.2, established: 2.0, mature: 3.0 },
@@ -179,15 +179,15 @@ function makePot(soil = 3): PlantPot {
   }, freshPath('/trade/farming/thing/pot/_water'));
 }
 
-function makeCan(litres: number, capacity = 2): WateringCan {
+function makeCan(liters: number, capacity = 2): WateringCan {
   return makeStuffAtPath(() => {
     const can = new WateringCan();
     can.setShortDescription('a tin watering can');
     can.interiorBulk = true;
     can.setInteriorCapacity(Quantity.of(capacity, 'L'));
-    if (litres > 0) {
+    if (liters > 0) {
       can.setBulkMaterial('interior', water());
-      can.setBulkAmount('interior', Quantity.of(litres, 'L'));
+      can.setBulkAmount('interior', Quantity.of(liters, 'L'));
     }
     return can;
   }, freshPath('/stuff/thing/vessel/_can'));
@@ -353,7 +353,7 @@ describe('water <plant>', () => {
     expect(can.getBulkAmount('interior').rawValue()).toBeGreaterThan(1.4);
     expect(can.getBulkAmount('interior').rawValue()).toBeLessThan(1.6);
     // ⭐ The act captures the GROUND, not the plant. Since phase 2 the
-    // litres land in the pot's moisture reserve, so capturing only the
+    // liters land in the pot's moisture reserve, so capturing only the
     // plant would durably record everything about this act except the
     // water — the watering would not survive a restart.
     expect(captured).toContain(pot);

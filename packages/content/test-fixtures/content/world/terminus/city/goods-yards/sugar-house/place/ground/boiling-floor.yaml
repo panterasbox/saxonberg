@@ -8,8 +8,8 @@ data:
   keywords: [floor, "boiling floor", boiling-house]
   register: definite
   _biomePath: /stuff/idea/biome/indoor/baseline
-  # ⭐ Its opening is the louvre in the roof, not the premises' window.
-  ambientOpening: louvre
+  # ⭐ Its opening is the louver in the roof, not the premises' window.
+  ambientOpening: louver
   ambientIntensity: 1500
   longDescription: |
     A hot, high room with a brick arch squatting in the middle of it and a great copper set in its mouth. Everything is sticky: the floor, the rails, the ladle hooks. A water butt stands by the wall, a quern for breaking sugar sits on a bench, and a coal heap is banked against the arch's firedoor. The curing house is through the door north and the store south; west, a door goes through to Veshko's distillery.
@@ -53,7 +53,7 @@ data:
   cast:
     - /world/terminus/city/goods-yards/sugar-house/agent/refiner
   details:
-    louvre:
-      keywords: [louvre, louver, vent, roof, ridge, steam, light]
+    louver:
+      keywords: [louver, vent, roof, ridge, steam, light]
       description: |
-        A long louvred vent along the roof ridge, slats set open, that the steam off the copper pours up through in a grey column — and the only daylight the floor gets comes down the same way. Every boiling house has one; a closed roof over a boil is a room full of fog.
+        A long louvered vent along the roof ridge, slats set open, that the steam off the copper pours up through in a gray column — and the only daylight the floor gets comes down the same way. Every boiling house has one; a closed roof over a boil is a room full of fog.

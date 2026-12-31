@@ -77,7 +77,7 @@ function seedRecovering(bands = 2, atStage = 12): void {
 }
 
 /** A person with a real record in one Discipline. */
-async function practised(path: string): Promise<Person> {
+async function practiced(path: string): Promise<Person> {
   const p = makeStuff(() => new Person());
   stampTemplatePathForTest(p, path);
   for (let i = 0; i < 20; i++) {
@@ -112,7 +112,7 @@ afterEach(() => {
 
 describe("diminishment — across the board, and temporary", () => {
   it("⭐ a fresh death costs TWO bands of everything", async () => {
-    const p = await practised("/platform/agent/Avatar/dim-a");
+    const p = await practiced("/platform/agent/Avatar/dim-a");
     const whole = await p.competenceBandFor("blades");
     expect(CompetenceBand.rank(whole)).toBeGreaterThanOrEqual(
       CompetenceBand.rank("proficient"),
@@ -125,7 +125,7 @@ describe("diminishment — across the board, and temporary", () => {
   });
 
   it("⭐ it TAPERS — one band at the halfway mark, gone at the end", async () => {
-    const p = await practised("/platform/agent/Avatar/dim-b");
+    const p = await practiced("/platform/agent/Avatar/dim-b");
     const whole = await p.competenceBandFor("blades");
 
     const rec = recovering(0);
@@ -146,7 +146,7 @@ describe("diminishment — across the board, and temporary", () => {
   it("⚠⚠ the TRANSCRIPT is byte-identical — nothing was forgotten", async () => {
     // The load-bearing negative. Punishment must never become a lie
     // about what a player has done.
-    const p = await practised("/platform/agent/Avatar/dim-c");
+    const p = await practiced("/platform/agent/Avatar/dim-c");
     const before = await asSystem(() => p.transcriptEntries("blades"));
     p.afflict(recovering(0));
     const after = await asSystem(() => p.transcriptEntries("blades"));
@@ -193,7 +193,7 @@ describe("diminishment — across the board, and temporary", () => {
   });
 
   it("a body carrying nothing that suppresses reads exactly as before", async () => {
-    const p = await practised("/platform/agent/Avatar/dim-f");
+    const p = await practiced("/platform/agent/Avatar/dim-f");
     const whole = await p.competenceBandFor("blades");
     expect(p.expressionSuppression()).toBe(0);
     expect(await p.competenceBandFor("blades")).toBe(whole);

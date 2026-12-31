@@ -10,7 +10,7 @@ data:
   longDescription: |
     A hard-swept yard between a low stone house and a barn a good deal bigger than the house. Hens. A cart with one wheel off, up on a block, which has clearly been that way a while.
 
-    The ground here is the colour of the road — pale, dry and full of small stones. It is not the flats and nobody here pretends it is.
+    The ground here is the color of the road — pale, dry and full of small stones. It is not the flats and nobody here pretends it is.
 
     A shelf under the barn eaves has sacks on it and a slate with prices chalked up, and the flock book lying open beside them. A scrubbed block stands against the barn wall with a gutter cut round three sides of it and a drain under the fourth.
 
@@ -57,7 +57,7 @@ data:
     - /world/terminus/country/hearts-delight/thing/flock-book
     # ⭐⭐ The ox book and the hen book — and NEITHER STOOD HERE until the
     # reachability sweep, which is why the yard's own prose describes a
-    # plough team and a verb could not reach one. `draft` and `return`
+    # plow team and a verb could not reach one. `draft` and `return`
     # are afforded by the BOOK (`Herdbook.ts:70-74`), so a book nobody
     # propped is a herd that does not exist: the refusal was
     # `unknown-target` on a register the room describes.

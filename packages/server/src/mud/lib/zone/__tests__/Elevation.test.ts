@@ -101,7 +101,7 @@ function roomIn(zone: Zone): Location {
   return room;
 }
 
-/** The pressure the linear hydrostatic form gives at `h` metres. */
+/** The pressure the linear hydrostatic form gives at `h` meters. */
 const expectedPa = (h: number): number => SEA_LEVEL_PA - AIR_DENSITY * G * h;
 
 beforeEach(() => {
@@ -163,7 +163,7 @@ describe('elevation — a zone field that inherits', () => {
   it('⭐ a folder has no height to declare — geography is the spatial region\'s', () => {
     // The field lived on `Zone`, which offered a latitude to `/wiki` and to
     // Animalia. A `FolderZone` declares none of the four, so a row that
-    // authored one would be discarded rather than silently honoured.
+    // authored one would be discarded rather than silently honored.
     for (const field of ['elevation', 'latitude', 'continentality', 'climateOffsetK']) {
       expect(FolderZone.fieldMeta[field], field).toBeUndefined();
       expect(SpatialZone.fieldMeta[field], field).toBeDefined();
@@ -333,7 +333,7 @@ describe('⚠ coords.z is NOT elevation — a stairwell is not a waterfall', () 
   it('⭐ …but the AIR reads the total height: the flat is thinner air (geography D13)', async () => {
     // The owner, 2026-11-17: "z tells you elevation within a zone but not
     // the total height". The ground and its water stay on `elevationFor`;
-    // pressure reads the zone's ground PLUS the storey.
+    // pressure reads the zone's ground PLUS the level.
     installInMemoryStore([
       { path: '/tower', class: '/platform/idea/zone/CartesianZone', data: {} },
     ]);
@@ -356,7 +356,7 @@ describe('⚠ coords.z is NOT elevation — a stairwell is not a waterfall', () 
     );
   });
 
-  it('a storey at a sea-level zone still derives: the short-circuit tests the total', async () => {
+  it('a level at a sea-level zone still derives: the short-circuit tests the total', async () => {
     installInMemoryStore([
       { path: '/quay', class: '/platform/idea/zone/CartesianZone', data: {} },
     ]);

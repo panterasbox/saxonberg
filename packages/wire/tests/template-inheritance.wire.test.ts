@@ -20,7 +20,7 @@
  *    `TemplateLogic.codeGate.test.ts`, which drives the same gate with
  *    the same actor shape (a real `Avatar`, tagged through the runRoot
  *    bridge) and asserts BOTH limbs.
- *  - **step 9, the head bartender's restock beat** — a behaviour beat on a game-time
+ *  - **step 9, the head bartender's restock beat** — a behavior beat on a game-time
  *    cadence. `restocks.ts` counts glasses by clone template path and a
  *    `count:`-minted clone carries that path unchanged, which is a
  *    property of `Staged.count` and is asserted in
@@ -157,8 +157,8 @@ suite('A — the child clones into its parent (step 4)', () => {
     const look0 = (await look(wiz, 'cola')).toLowerCase();
     // The prose is the child's…
     expect(look0).toMatch(/cola/);
-    // …and the vessel is the parent's: 330 mL, aluminium, sealed.
-    expect(look0).toMatch(/330|aluminium|can/);
+    // …and the vessel is the parent's: 330 mL, aluminum, sealed.
+    expect(look0).toMatch(/330|aluminum|can/);
   });
 });
 

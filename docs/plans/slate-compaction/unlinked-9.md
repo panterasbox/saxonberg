@@ -45,7 +45,7 @@ One cut, one re-stamp; the file grew three lines because the status
 block and `Left` did.
 
 ### Cut (SHIPPED · DOCUMENTED)
-- `## Doctrine` → bullet 1 *"No waste. Standing decision, reaffirmed…"* (21–27, 7) — code: `fixture/toilet.yaml` composes no capability mixin (the archetype row's comment: *a test enforces that*); doc: `furnishing.md § Four archetypes` (*what it is for is not modelled*), `§ The LOD ladder`. Replaced by a one-line pointer. The doc carries the what and the LOD *why*; the slate's **dignity** why (the uncanny is asymmetric; the revisit door is closed but labelled → metabolism) is not there → Handoff below
+- `## Doctrine` → bullet 1 *"No waste. Standing decision, reaffirmed…"* (21–27, 7) — code: `fixture/toilet.yaml` composes no capability mixin (the archetype row's comment: *a test enforces that*); doc: `furnishing.md § Four archetypes` (*what it is for is not modeled*), `§ The LOD ladder`. Replaced by a one-line pointer. The doc carries the what and the LOD *why*; the slate's **dignity** why (the uncanny is asymmetric; the revisit door is closed but labeled → metabolism) is not there → Handoff below
 
 ### Kept (UNBUILT)
 - the status block (re-stamped) · the framing paragraph (the toilet paradox) · `## Doctrine` bullet 2
@@ -53,15 +53,15 @@ block and `Left` did.
 - `## The LOD ladder [DECIDED]` — the **Room** rung shipped (the archetype row); Detail / Fixture are authoring conventions with no test of their own (the hospitality `bar` row carries a basin — the Fixture rung by example); **Venue** (the bathhouse) is unbuilt. Kept whole — a table is one paragraph
 - `## The archetype set — deferred to its own design session` — ONE bathroom row shipped, not the closed set of four; the design session has not happened; no district skins
 - `## The bathroom debate` — all four bullets + the rail. The first two bullets are doctrine (below); *the provocation is legacy content* and *the federalism layer* are content / governance build items with nothing shipped (no segregated bathhouse, no one-body-plan facility row)
-- `## Open questions` 1–5 — all still open. Q2's premise is confirmed by `tub.yaml`'s own comment (*if hot water is ever modelled, this is one field*)
+- `## Open questions` 1–5 — all still open. Q2's premise is confirmed by `tub.yaml`'s own comment (*if hot water is ever modeled, this is one field*)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The bathroom debate` → *Kernel neutrality is the forcing function* and *Body diversity makes it material; the allegory doctrine makes it survivable* — the laboratory thesis applied to one debate; a candidate for `civics.md § Why` or `docs/design-lenses.md`; the framing *toilet paradox* paragraph is the slate's own spine
 
 ### Uncertain — kept
 - `## The four functions` → 1 Water (33–37) — the tap half shipped (`basin.yaml`, `bulkSource: water`); the **utility metering** half now contradicts `watershed.md:720-722` (*domestic metering is an explicit non-goal, so there is no demand model to ask*) and `:1118-1120` (*the mains stay effectively unlimited at the household tap; rivalry lives at agricultural and industrial scale*). Kept verbatim as one paragraph; requirements must reconcile the venue's *water line on the books* with the watershed decision
 - `## The water-tech gradient [DECIDED]` (62–68) — *municipal taps downtown; pumps and wells at the frontier*: the city half exists as the Conduit ladder (`watershed.md § the Conduit ladder`: gravity vs pumped conduits, the District tank, the standpipe), but *city venues meter water as a utility* is the same contradiction as above; the frontier half (a well, a hand pump, the bucket) has no fixture row — `water-butt.yaml` is the nearest thing, and `watershed.md:922` says the `pump` verb is a bellows and *no pumping verb at all*
-- `## The LOD ladder [DECIDED]` — the slate's ladder is per-VENUE (detail / fixture / room / venue); `furnishing.md § The LOD ladder` is per-FIXTURE (*a fixture is modelled to the depth at which the world actually reads it*). Siblings, not the same rule; the venue ladder is not in any doc
+- `## The LOD ladder [DECIDED]` — the slate's ladder is per-VENUE (detail / fixture / room / venue); `furnishing.md § The LOD ladder` is per-FIXTURE (*a fixture is modeled to the depth at which the world actually reads it*). Siblings, not the same rule; the venue ladder is not in any doc
 - Overlaps for the cluster pass: the water utility line ↔ `stewardship-slate` (cited); the interior lock ↔ `prison-slate` (the panopticon); the debate's amendment-library floor ↔ `legal-code-slate`
 
 ### Handoff (belongs in a doc outside my list)
@@ -184,7 +184,7 @@ No cuts.
 - the framing paragraph · `## Deferred seams` 1–8 (verified above) · `## What this slate is NOT`
 - `## ⭐⭐ Content findings the first run handed over` — the table, one paragraph, kept whole. Spot-checked rows still true: `OfficeController.ts:67` still answers *No such player.* (`office assign`); `trade-fuel/src/` has no `behavior/` dir (no `chars` brain); `spare-ingot.yaml` + `iron-ingot.yaml` both ship the `ingot` keyword; `ContractLogic.expireStale` expires a **claim** past its expiry, not an unclaimed post, so the job-board row stands; `harness/session.ts` has no unsubscribe
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### 6` → the ⚠ paragraph *a prose read that exists because no `subscribableFields` descriptor reaches the fact is a card-surface finding … a wire file may never add a descriptor to make itself assertable* — already documented at `testing.md § The three assertion channels` (⭐ *A wire file may not add a `subscribableFields` descriptor*). Left in place because it qualifies the unbuilt ratchet, not as a standalone item
 
 ### Uncertain — kept
@@ -211,7 +211,7 @@ cap, no size check anywhere under `lib/persistence/` or `lib/chattel/`
 the destruct-path failure is a `console.error` (`Persistable.ts:365`,
 `cleanupOnDestruct: capture failed`), not a `console.warn` — still a
 swallowed failure, so the *silent data-loss shape* claim stands; not
-rewritten. The mitigation the slate generalises from is shipped and
+rewritten. The mitigation the slate generalizes from is shipped and
 documented. One cut.
 
 ### Cut (SHIPPED · DOCUMENTED)

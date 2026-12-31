@@ -33,7 +33,7 @@ data:
   archetype: hand
   competence:
     # ⭐ The bands are what the STILL BOOK asks for, not decoration.
-    # `distil`/`compound-gin`/`brandy`/`grappa` are all STANDARD, and only
+    # `distill`/`compound-gin`/`brandy`/`grappa` are all STANDARD, and only
     # `proficient` licenses standard work — at `novice` this yard's own
     # hand could not run this yard's own still, and the refusal arrived
     # with the seat still reading as staffed. `fermenting` was absent

@@ -67,7 +67,7 @@ export default class HailController extends CommandController<HailModel> {
     const ours = MixinApi.isNamed(craft) ? craft.getName() : 'a sail';
     this.say(giver, `You hail ${contact.name}.`);
     if (contact.craft === null) {
-      this.say(giver, 'She dips her colours in answer and stands on.');
+      this.say(giver, 'She dips her colors in answer and stands on.');
       return;
     }
     const aboard: Stuff[] = MixinApi.isVoyaging(contact.craft) ? await contact.craft.aboard() : [];

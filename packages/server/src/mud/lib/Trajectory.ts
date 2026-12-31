@@ -157,7 +157,7 @@ export class Piecewise {
   /**
    * ∫ f(value(s)) ds over the whole window — Simpson per stretch
    * (`subSteps` even sub-intervals, forced even). This is `ThermalDose`'s
-   * integrator, generalised to a moving driver: for one constant-ambient
+   * integrator, generalized to a moving driver: for one constant-ambient
    * stretch it reproduces the old numbers exactly.
    */
   public integrate(f: (value: number) => number, subSteps: number): number {

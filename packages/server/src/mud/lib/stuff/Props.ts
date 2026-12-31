@@ -1,6 +1,6 @@
 /**
  * PropsMixin — a host BORN WITH things: the `props:` designation, the set
- * dressing of a room and the loadout of a person. The theatre vocabulary
+ * dressing of a room and the loadout of a person. The theater vocabulary
  * (`props:` · `cast:` · `costume:`), the run-once rule and the designation
  * gate are told in full at `./Staged` (`StagedMixin` composes this half
  * under the troupe) and `./Costumed`.

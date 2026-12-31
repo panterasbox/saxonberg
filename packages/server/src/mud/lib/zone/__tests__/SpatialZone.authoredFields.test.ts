@@ -194,7 +194,7 @@ describe('a zone row cannot author a field the hydrator will discard', () => {
   it('⭐ and the resolver step they feed reads them off a SpatialZone', () => {
     const meta = (SpatialZone as unknown as { fieldMeta: Record<string, unknown> })
       .fieldMeta;
-    // On SpatialZone rather than Zone, for the reason stocks/favours are:
+    // On SpatialZone rather than Zone, for the reason stocks/favors are:
     // a FolderZone is a namespace root, and "the street address of /wiki"
     // is not a question.
     expect(meta._address).toBeDefined();
@@ -207,7 +207,7 @@ describe('a zone row cannot author a field the hydrator will discard', () => {
   });
 
   it('⭐ geography sits on SpatialZone — the region in space — and not on Zone', () => {
-    // Every zone flavour inherits `Zone`, so a field there is offered for a
+    // Every zone flavor inherits `Zone`, so a field there is offered for a
     // FolderZone (`/wiki`), a Clade (Animalia) and the HomeZone: none has a
     // height or a latitude. A region authors them once and every room
     // beneath agrees through the walk; a city with no rooms of its own

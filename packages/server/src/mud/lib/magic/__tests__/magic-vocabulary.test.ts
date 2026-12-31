@@ -42,7 +42,7 @@ describe("MagicEffects.validate — the closed union", () => {
       { kind: "adjust-blessing", steps: 1 },
       { kind: "adjust-blessing", steps: -1 },
       { kind: "move", move: "shove" },
-      { kind: "conjure", bulkMaterial: "water", litres: 1 },
+      { kind: "conjure", bulkMaterial: "water", liters: 1 },
       { kind: "conjure", templatePath: "/stuff/thing/magic/glowlight-mote" },
       { kind: "sense", sense: "detect-magic" },
       { kind: "cloak", disguise: "a veiled figure" },

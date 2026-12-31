@@ -63,9 +63,9 @@ class TestActor extends PerceptionMixin(
   ),
 ) {
   static _mixinName = 'TestActor';
-  public ingested: Array<{ material: string; litres: number }> = [];
+  public ingested: Array<{ material: string; liters: number }> = [];
   ingest(material: Material, q: Quantity<'L'>): void {
-    this.ingested.push({ material: material.getName(), litres: q.rawValue() });
+    this.ingested.push({ material: material.getName(), liters: q.rawValue() });
   }
 }
 
@@ -205,7 +205,7 @@ describe('Bulk verbs — command YAML views load + validate', () => {
 });
 
 describe('Bulk verbs — fill / sip / drink', () => {
-  let actor: Stuff & { ingested: Array<{ material: string; litres: number }> };
+  let actor: Stuff & { ingested: Array<{ material: string; liters: number }> };
   let loc: Stuff;
   let urn: Stuff;
   let thermos: Stuff;
@@ -240,7 +240,7 @@ describe('Bulk verbs — fill / sip / drink', () => {
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new SipController()).execute(model({ target: one(thermos, 'thermos') }), ctx$)))(ctxFor(actor, loc, 'sip'));
     expect(amountL(thermos)).toBeCloseTo(0.47);
     expect(actor.ingested).toHaveLength(1);
-    expect(actor.ingested[0]).toEqual({ material: 'coffee', litres: 0.03 });
+    expect(actor.ingested[0]).toEqual({ material: 'coffee', liters: 0.03 });
 
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new DrinkController()).execute(model({ target: one(thermos, 'thermos') }), ctx$)))(ctxFor(actor, loc, 'drink'));
     expect(amountL(thermos)).toBeCloseTo(0);
@@ -276,7 +276,7 @@ describe('Bulk verbs — fill / sip / drink', () => {
         target: one(thermos, 'thermos'),
       }), ctx$)))(ctxFor(actor, loc, 'drink'));
     expect(amountL(thermos)).toBeGreaterThan(0); // NOT drained
-    expect(actor.ingested.at(-1)!.litres).toBeCloseTo(0.24, 2);
+    expect(actor.ingested.at(-1)!.liters).toBeCloseTo(0.24, 2);
 
     // …and with no measure it still finishes the container.
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new DrinkController()).execute(model({ target: one(thermos, 'thermos') }), ctx$)))(ctxFor(actor, loc, 'drink'));

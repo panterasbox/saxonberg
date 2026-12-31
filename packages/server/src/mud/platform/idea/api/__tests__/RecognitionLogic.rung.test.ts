@@ -374,7 +374,7 @@ describe('FieldMark — a typo throws (P3)', () => {
     expect(() => new FieldMark({ key: 'k', words: 'w', detail: 'blurry' as never })).toThrow(/unknown detail/);
     expect(() => new FieldMark({ key: 'k', words: 'w', skill: 'guru' as never })).toThrow(/unknown skill/);
     expect(() => new FieldMark({ key: 'k', words: 'w', sense: 'smell', detail: 'fine' })).toThrow(/only a vision mark/);
-    expect(() => new FieldMark({ key: 'k', words: 'w', colour: 'red' } as never)).toThrow(/unknown key/);
+    expect(() => new FieldMark({ key: 'k', words: 'w', color: 'red' } as never)).toThrow(/unknown key/);
     expect(() => lambret.setMarks([{ key: 'a', words: 'x' }, { key: 'a', words: 'y' }])).toThrow(/stated twice/);
   });
 

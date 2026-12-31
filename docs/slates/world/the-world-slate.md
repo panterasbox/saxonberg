@@ -26,7 +26,7 @@ Every distance the engine measures on a globe assumes **Earth**: a degree of
 latitude is 60 nautical miles (`GeoPosition`), and how far you see at sea is
 Earth's curvature. On Earth a frost-free sugar island is weeks of sail from a
 42° N city — about 25 game days, 50 real hours — and *"I'd think we want our
-planet to be smaller than that so it's more easily travelled."* The founder
+planet to be smaller than that so it's more easily traveled."* The founder
 chose a smaller world.
 
 ## 1. ⭐⭐ The decision **[DECIDED]**
@@ -76,7 +76,7 @@ planet with a stick and a well, and get a third of Earth.
   (`WaterExpanse`) and magic (`MagicLogic`). A census of those literals is
   part of the change; nothing changes value, but the next world can.
 - **Authored distances do not move.** The Greywater's nodes are authored in
-  metres from its origin, so the sea is the same size in metres; what changes
+  meters from its origin, so the sea is the same size in meters; what changes
   is how many degrees that is — a ship's latitude moves three times as fast
   as she sails.
 
@@ -84,7 +84,7 @@ planet with a stick and a well, and get a third of Earth.
 
 Climate by latitude (each locality declares its latitude); seasons and day
 length; gravity everywhere it is read; every authored room and distance in
-metres.
+meters.
 
 ## 5. ⚠ Open — places on the globe
 
@@ -100,14 +100,14 @@ and a sea node for its distance, as the sugar island will.
 
 ## 5b. Open — the magnetic field
 
-**Not modelled; Earth-like by declaration if a reader ever needs one.** A
+**Not modeled; Earth-like by declaration if a reader ever needs one.** A
 big metal core does not by itself make a strong field — a field is a dynamo,
 a liquid conducting core still convecting, plus rotation (Mercury's huge iron
 core has about 1% of Earth's field; Mars had a dynamo and lost it, because a
 small planet's core cools and freezes). So for a world this size the field is
 a free parameter, declared like the heavy-world postulate. Nothing reads one
 today: the compass reading is **true** bearing, and the celestial code's
-"declination" is the sun's and the moon's. Where it would show if modelled:
+"declination" is the sun's and the moon's. Where it would show if modeled:
 **magnetic variation** in navigation (compass north is not true north — an
 instrument-ladder lesson for the maritime trade), **auroras** at high
 latitude, **lodestones** as the first compass's epoch rung, and the

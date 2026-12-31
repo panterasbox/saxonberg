@@ -61,7 +61,7 @@ premise in the requirements or the task brief, it says so.
   `APICULTURE`, `mint()` → N one-kilo comb frames carrying the forage
   `composition`, and `execute()` only to remember the hive.
 - Tests: `trade-ranching/src/__tests__/taps.test.ts` (8 cases over the
-  three behaviours + 4 breeding-window cases); apiculture's
+  three behaviors + 4 breeding-window cases); apiculture's
   `colony.test.ts` / `forage.test.ts` touch `takeFrom`/`standingIn`.
 - Rows: `trade-ranching/content/trade/ranching/thing/{milk,eggs,fleece}.yaml`
   are all `/platform/thing/Provision` ("pail of milk" mass 10 — the pail
@@ -73,7 +73,7 @@ premise in the requirements or the task brief, it says so.
 ### The vocabulary
 
 - `packages/server/src/mud/platform/idea/species/Species.ts:331` `TapSpec
-  {key, yieldRow, perGameDay, behaviour, windowDays}`; `production:
+  {key, yieldRow, perGameDay, behavior, windowDays}`; `production:
   TapSpec[]` at `:506`, `fieldMeta {persistent, authorable}` at `:782`,
   `getProduction/setProduction` at `:1035`; `breedsAtDaylight(fraction)`
   at `:1053` — a wrapping band `[from, to]`, the shape the photoperiod
@@ -139,7 +139,7 @@ premise in the requirements or the task brief, it says so.
   `getLimitingFactor()` (`:735`, sampled live, names `water|light|root|
   cold|nutrient` or `null` when ≥ `husbandryGoodAt`), `_vigor` relaxed
   toward `limiting` with `k = min(dt/τ, 1)`. The exact shape the wool
-  break and milk's vigour copy.
+  break and milk's vigor copy.
 - `packages/server/package.json` `exports`: `./mud/lib/*`,
   `./mud/api/*`, `./mud/platform/{thing,idea,agent,location}/*`;
   `./mud/platform/idea/api/*` is `null`. A pack reaches
@@ -241,7 +241,7 @@ premise in the requirements or the task brief, it says so.
   (`/line` or `/tow`), so a stackable fleece still dies in the
   controller. `line.yaml`/`tow.yaml` are `/trade/textiles/thing/TextileStock`
   (`StackableMixin(CraftedMixin(Good))`, `TextileStock.ts`); their
-  material `linen.yaml` and `wool.yaml` both carry the tag **`fibre`**.
+  material `linen.yaml` and `wool.yaml` both carry the tag **`fiber`**.
   `spin` compares `stock.getQuantity() ≥ CHARGE` (a dial).
 - Eggs: no consumer. `egg` material at `/stuff/idea/material/food/egg`
   (ranching's content).
@@ -368,7 +368,7 @@ abstract `TapActController`, and the shared engagement bookkeeping is
 promoted once.** New `lib/command/EngagedActController.ts` (abstract,
 only inherited → `lib/`) holds `engageAct(context, opts)` and
 `decline(context, prose, reason)` verbatim from `GroundWorkController`,
-parameterised by topic (`act.deed`). `GroundWorkController extends
+parameterized by topic (`act.deed`). `GroundWorkController extends
 EngagedActController` (its body shrinks; `WorkedActController` is
 untouched). New `platform/idea/cmd/inventory/TapActController.ts`
 (abstract; beside `HarvestController` — taking a renewable yield off a
@@ -405,7 +405,7 @@ CAMPUS_LATITUDE, now)` (sync) and, for `rising`, its sign against one
 game day earlier — spring and autumn cross the same daylength band, and
 birch runs in spring; `weather` reads the host's own `getTemperature()`
 when `MixinApi.isThermal(host)` (else the temperature term is
-unmodelled = open, the tri-state rule); `biome` calls the hook
+unmodeled = open, the tri-state rule); `biome` calls the hook
 `biomeWindowOpen(spec): boolean` (default `true`; Hive overrides with
 `forageCensus().totalM2 > 0`); `event` reads `driedOff`. The reconcile
 multiplies accrual by `open ? 1 : 0` **sampled at the read** (the
@@ -415,7 +415,7 @@ second hook `tapRefusal(key, reason): string` with kernel defaults that
 never contain a digit; Livestock, Hive and the tree override in their
 own voice.
 
-**D5 · No new behaviour value: the window owns closure.** `expire` keeps
+**D5 · No new behavior value: the window owns closure.** `expire` keeps
 meaning milk's neglect cliff (`sinceTaken > windowDays → driedOff`).
 For `accrue`/`continuous` taps a closed window simply stops the fill;
 what is standing stays takeable; nothing is marked failed. The
@@ -425,16 +425,16 @@ and renders as information, never `controller-rejected`'s failure voice
 as a statement). Lens 1 chose this: the enum already encodes *what
 neglect costs* and the season is not neglect.
 
-**D6 · Milk's completeness is `TapState.vigour` plus the residual
-suppression, on the `expire` behaviour only.** Per reconcile step
-(`expire` taps): `residual = standing / ceiling`; `vigour += ((1 −
-residual) − vigour) × min(dt/τ, 1)` with `τ = windowDays` game-days;
-fill rate `= perGameDay × factor × vigour × (1 − residual)`. A take on
+**D6 · Milk's completeness is `TapState.vigor` plus the residual
+suppression, on the `expire` behavior only.** Per reconcile step
+(`expire` taps): `residual = standing / ceiling`; `vigor += ((1 −
+residual) − vigor) × min(dt/τ, 1)` with `τ = windowDays` game-days;
+fill rate `= perGameDay × factor × vigor × (1 − residual)`. A take on
 an `expire` tap always empties the animal (`takeFrom` → 0; the vessel
 decides how much you *keep* — the surplus is narrated as spilled);
 `completeness = taken-into-vessel / standing-before` is what the scene
-reports. `driedOff` also when `vigour < 0.15` (the slope reaching the
-cliff); the shipped `sinceTaken` cliff stays. `freshen` resets vigour to
+reports. `driedOff` also when `vigor < 0.15` (the slope reaching the
+cliff); the shipped `sinceTaken` cliff stays. `freshen` resets vigor to
 1. `look` reads the band (*in full milk · going off a little · drying
 up*). Numbers are grain.
 
@@ -466,7 +466,7 @@ taps.
 'count'` (default `mass`).** `count` mints `floor(standing)` clones of
 the yield row (the Rob frame precedent — N `Provision`s, each
 perishable, each a recipe item), leaving the fraction standing;
-`volume` pours litres into the bound vessel; `mass` sets mass on one
+`volume` pours liters into the bound vessel; `mass` sets mass on one
 object. **Whether a vessel is required derives from the shape** — never
 a second flag. `eggs.yaml` becomes `egg.yaml` ("an egg", mass 0.06,
 keywords `[egg, eggs]`); the hen authors `perGameDay: 0.8` eggs.
@@ -477,7 +477,7 @@ keywords `[egg, eggs]`); the hen authors `perGameDay: 0.8` eggs.
 /trade/textiles/thing/TextileStock`, `quantity` set by the take; the
 `spin` arg gate is then true by composition — ⛔ not widened to an
 alternation. `isSpinnable()` becomes `MixinApi.isTangible(stock) &&
-stock.getMaterial()?.hasTag('fibre')` (linen and wool both carry it; the
+stock.getMaterial()?.hasTag('fiber')` (linen and wool both carry it; the
 "distinction is the material" rule). Blast radius: the fleece loses
 `Freshness/WaterActivity/Contaminable/Composed/Sampled` (wool does not
 rot — correct; `lint:perishable` indifferent since wool's material has
@@ -589,7 +589,7 @@ pins the tags).
 
 **D15 · Pouring a take into a vessel uses the bulk substrate's own
 primitive.** W2 grounds which call crafting's `outputApplication: bulk`
-uses to put N litres of material M into a vessel and calls the same; if
+uses to put N liters of material M into a vessel and calls the same; if
 it is only reachable inside `CraftLogic`, the method is added to the
 existing `BulkableApi` (an Api method on an existing subsystem Api, not
 a new Api). A vessel holding a different material refuses (*"there is
@@ -608,7 +608,7 @@ about a bar. `lint:verb-collisions` is unaffected (verb-vs-verb only).
 | new thing | host | what composing it claims about everything else on that host |
 |---|---|---|
 | `ProducingMixin` (promoted) | `lib/husbandry/`; composed by `Livestock`, `Hive`, `SapStandard` only | unchanged set. ⛔ Not on `Plant` (every houseplant would "give"), not on `Creature`. A tap is read off the species, so a composer with a tapless species has empty `taps()` and a silent refusal — no guard. |
-| `TapState.vigour` | per-tap on `tapState`, `expire` only | a cow's two taps are two states; the hive's `accrue` never reads it. Lives beside `driedOff` because it is the slope to that cliff. |
+| `TapState.vigor` | per-tap on `tapState`, `expire` only | a cow's two taps are two states; the hive's `accrue` never reads it. Lives beside `driedOff` because it is the slope to that cliff. |
 | `TapState.brooding` + `fullSince` | per-tap, armed only by `broodAfterDays` on the spec | honey (also `accrue`) authors no `broodAfterDays` and is untouched. State on the TAP, not a hen flag, because *the clutch* is the thing that broods her. |
 | `TapState.worst` | per-tap, `continuous` only | a second continuous tap (down, hair) records its own year. Not on `Livestock`: the hive could carry a continuous tap (wax) one day. |
 | `TapSpec.window / yieldShape / capUnits / broodAfterDays` | `Species.production[]` (kernel, authorable) | a tap is a species fact (already the engine's belief). Each field has a kernel reader (`lint:unconsumed-seams`). |
@@ -752,7 +752,7 @@ Implements D1, D12.
 - `git mv packages/content/trade-ranching/src/lib/Producing.ts
   packages/server/src/mud/lib/husbandry/Producing.ts`; relative kernel
   imports; `_mixinName: string`; the two duck casts → `MixinApi.isOrganism`
-  / `MixinApi.isReserved`; `PRODUCING_MIXIN` export retired in favour of
+  / `MixinApi.isReserved`; `PRODUCING_MIXIN` export retired in favor of
   `Mixins.Producing`. `lib/mixin.ts`: `Producing: 'ProducingMixin'` +
   refusal. `api/mixin.ts`: `isProducing`. `Livestock.ts`, `Hive.ts`
   imports → specifier. `taps.test.ts` split (tap cases → kernel,
@@ -771,12 +771,12 @@ Implements D4–D9 (the mechanism half).
 - `Species.ts`: `TapWindowSpec`, `TapClosedReason`, new optional
   fields on `TapSpec` (`window`, `yieldShape`, `capUnits`,
   `broodAfterDays`, `takeMs?`), header table rewritten.
-- `Producing.ts`: `TapState` gains `vigour`, `worst`, `brooding`,
+- `Producing.ts`: `TapState` gains `vigor`, `worst`, `brooding`,
   `fullSince` (seeded 1/1/false/0; missing keys on a persisted state
   default the same way — no migration, a reboot re-seeds the new keys on
   first reconcile); `tapWindow`, `tapRefusal`, `biomeWindowOpen`,
   `productionRead(): string[]` (the look lines, no digits), the window
-  factor in the fill, the vigour/residual arithmetic, `fullSince` →
+  factor in the fill, the vigor/residual arithmetic, `fullSince` →
   `brooding`, `worst`, `capUnits`, `takeFrom(key)` → `{units, worst}`
   (callers updated: Hive's override keeps one-box semantics and returns
   the same shape).
@@ -786,13 +786,13 @@ Implements D4–D9 (the mechanism half).
   (rising) and never in autumn across one walked game year at the
   realm's own temperature field (`WeatherLogic` deviation + 295 K
   baseline — the test that calibrates the birch/maple bands, pinned
-  here); complete takes sustain vigour and a half take drifts it; a full
+  here); complete takes sustain vigor and a half take drifts it; a full
   clutch left `broodAfterDays` stops accrual and a take restarts it; a
   lean stretch lowers `worst` and the take resets it; `capUnits` caps
   and the overflow is lost; a closed window's standing is still takeable;
   `always` is the default.
 - Acceptance: all shipped rows still parse (no row edited yet — every
-  new field is optional and the defaults are today's behaviour).
+  new field is optional and the defaults are today's behavior).
 
 ### ⛔⛔⛔ W0 CORRECTED in review — `advance` was ungated, on a false premise
 
@@ -859,7 +859,7 @@ still passes — which is what the drive's checkpoint 0 relies on.
 `tsc` clean, the full derived lint roster green, ranching 59/59 and
 apiculture 69/69.
 
-> **⚠⚠ D6 was WRONG and `TapState.vigour` is DELETED.** The single
+> **⚠⚠ D6 was WRONG and `TapState.vigor` is DELETED.** The single
 > biggest finding of the build so far, and it is structural rather than
 > arithmetic:
 >
@@ -875,7 +875,7 @@ apiculture 69/69.
 > ⭐ And it was the **plan re-inventing something the requirements had
 > deliberately removed.** Milk's agreed answer is *no judgment at the
 > act*: a take always empties her, so what the player trades is
-> **attendance against her rate** — labour — and the W4 relief is the
+> **attendance against her rate** — labor — and the W4 relief is the
 > answer to that, not a second mechanism. AC 8 (*going off is visible
 > before it is lost*) is met by `productionRead` **banding the window
 > clock that already exists** — in full milk · heavy and wants milking ·
@@ -989,7 +989,7 @@ promoted base's existing consumers), `tsc` clean, lint roster green.
 > - ⭐⭐ **`Hive.mintTake` replaces `RobController.mint`.** The
 >   controller used to stash its target on `this` in an `execute`
 >   override to reach the hive's forage — *a controller holding state
->   about its subject is the tell that the behaviour belongs on the
+>   about its subject is the tell that the behavior belongs on the
 >   subject.* The comb composition, the per-frame minting and the forage
 >   blend all moved to `Hive`, and `RobController` lost its `execute`
 >   override entirely.
@@ -1010,8 +1010,8 @@ promoted base's existing consumers), `tsc` clean, lint roster green.
 >   the real test.
 >
 > **⚠⚠ Found: `spin fleece` had a FOURTH gate, and fixing three would
-> have left it dead.** `isSpinnable` now reads the material's `fibre`
-> tag — but yarn's material is linen and carries `fibre` too, so the
+> have left it dead.** `isSpinnable` now reads the material's `fiber`
+> tag — but yarn's material is linen and carries `fiber` too, so the
 > material test alone would have let you **spin yarn into yarn**. The old
 > path test (`/line` or `/tow`) refused that by accident. The honest
 > discriminant is `yarnCount > 0` — a CONSTRUCTION fact, which is why no
@@ -1044,7 +1044,7 @@ Implements D6–D10 (the content half), the look line.
 - `Livestock.ts`: `static markupAugmenters` appending
   `productionRead()` lines to `look` (the `Character.bodyAugmenter`
   shape; the stockman line stays where it is).
-- Textiles: `SpinController.isSpinnable` → material `fibre`; confirm the
+- Textiles: `SpinController.isSpinnable` → material `fiber`; confirm the
   charge against a fleece's quantity.
 - Baking: `trade-baking/content/recipes/enriched-dough.yaml` (`flour`
   1 L, `water` 0.4 L, `egg` `kind: item, count: 2, category: egg`, salt
@@ -1285,7 +1285,7 @@ Implements D13, D14, D16 in `trade-forestry` (+ two commons species).
 - Commons (shipped from forestry's `content/stuff/…`): species
   `betulaceae/betula/pendula.yaml` (silver birch; `production: [{key:
   sap, yieldRow: <unused for volume — the material is the yield>,
-  perGameDay: 3, behaviour: accrue, windowDays: 4, yieldShape: volume,
+  perGameDay: 3, behavior: accrue, windowDays: 4, yieldShape: volume,
   window: {kind: weather, daylightFrom: 0.40, daylightTo: 0.50, rising:
   true, minK: 278, maxK: 300}}]` — ⚠ for a `volume` tap `yieldRow` names
   the **material**; W1's reader treats it so and the TSDoc says it) and
@@ -1455,7 +1455,7 @@ closed and silent.
 | `rob` | unchanged | `Hive.peers` | `window: biome` | — | `requires: ProducingMixin` — same string post-promotion |
 | the boil | platform `pour`/`fill`/`ignite` (shipped) | the pan and arch are props in the sugarbush | profiles keyed on `inputCategory: birch-sap/maple-sap`; sap tagged so | profile roster warm | — |
 | syrup → cocktail | `order`/`make` (shipped) | the Lounge menu | the syrup's `syrup` tag | — | the recipe slot's `category: syrup` |
-| `spin fleece` | unchanged | the wheel (unchanged) | fleece `class: TextileStock`; `wool` has `fibre` | — | `requires: StackableMixin` now true by composition; `isSpinnable` reads the material |
+| `spin fleece` | unchanged | the wheel (unchanged) | fleece `class: TextileStock`; `wool` has `fiber` | — | `requires: StackableMixin` now true by composition; `isSpinnable` reads the material |
 | eggs → dough | `make` (shipped) | — | `egg` tag on the egg material; the recipe row | the recipe installs with the baking pack | `kind: item, category: egg` |
 | `instruct` | `platform/cmd/system/instruct.yaml` → `InstructController` | `Avatar.commandContributions.self` | the view key `standing: true` on four views | `BehavedMixin.postRegister` rewires persisted rounds at reconnect | `instruct keep <line>`: the line's verb must resolve and declare `standing` |
 | the clock | none (⛔) | `eval` (wizard, shipped) | — | — | `SANDBOX_NAMES` includes `WorldClockApi` |
@@ -1472,14 +1472,14 @@ carries the same string).
 
 | AC | wave(s) | how it is observed |
 |---|---|---|
-| 1 set a spile, come back, carry away what ran | W5, W6, W7 §7, §10 | the pail's litres derive from `perGameDay × spiles × days × factor × window` |
+| 1 set a spile, come back, carry away what ran | W5, W6, W7 §7, §10 | the pail's liters derive from `perGameDay × spiles × days × factor × window` |
 | 2 out of season every tap refuses in the host's voice, no digit | W1, W2, W5 | `tapRefusal` defaults + overrides; the W5 test asserts `/\d/` is absent |
 | 3 a season ends and the player is told | W1 (D5), W5 | `after-season` reason, information voice |
 | 4 observable time, interruptible, world unchanged | W2 | engagement; `stop`; completion co-location check |
 | 5 vessel refused/never asked by shape | W1 (D9), W2 | `yieldShape` |
-| 6 judgments where biology puts them, nothing scores them | W1, W3 | vigour (milk), brooding (eggs), worst (wool), hive unchanged, sap window |
+| 6 judgments where biology puts them, nothing scores them | W1, W3 | vigor (milk), brooding (eggs), worst (wool), hive unchanged, sap window |
 | 7 standing instructions preserve, never earn | W4 | the brain + the `standing` key; the ledger assertion |
-| 8 going off is visible before it is lost | W1, W3 | vigour bands on `look` |
+| 8 going off is visible before it is lost | W1, W3 | vigor bands on `look` |
 | 9 syrup accepted with no recipe edit | W5, W7 §13 | the `syrup` tag |
 | 10 a sheared fleece can be spun | W3, W7 §20 | class + `isSpinnable` |
 | 11 eggs counted and eaten | W3, W7 §21 | `count` + the recipe |
@@ -1612,7 +1612,7 @@ Nothing unmapped.
   to the `Tappable` protocol for one flag is surface for its own sake.
   The wool judgment that DOES exist (`worst` → the yield's grade band)
   ships. ⚠ It is also the second invented mechanism this build deleted,
-  after D6's `vigour`; both came from the plan rather than the
+  after D6's `vigor`; both came from the plan rather than the
   requirements. → `ranching.md` if a shearer's haste ever earns its own
   design.
 - **Rounds beyond the room** — the `keeps` brain walking to a byre is
@@ -1710,7 +1710,7 @@ clock seam exists.
    the drive so that fixing it fails the test and the drive goes back to
    buying its own kit.
 2. ⚠⚠ **The Hanging Wood is PITCH DARK half the time**, and the tell is
-   every object reading *"something"*. Correct behaviour (a woodland has
+   every object reading *"something"*. Correct behavior (a woodland has
    no light of its own) and the apiculture drive learned it first — but
    ⚠ Rejection's light is the **glowcap jar**, not a lantern: `buy
    lantern` there answers `not-on-shelf`.
@@ -1946,7 +1946,7 @@ world is a test fixture, so `advance` exists only there.
 
 `isOwnedTestWorld()` joins the harness surface, and the drive's two
 clock-dependent suites (checkpoint 0 and checkpoints 7–9) carry
-`suite.skipIf(!isOwnedTestWorld())`. ⭐ That is the right behaviour on
+`suite.skipIf(!isOwnedTestWorld())`. ⭐ That is the right behavior on
 its own terms, not a workaround: jumping twenty days in a world the
 operator is playing in would age every reconcile-on-read system in it at
 once.
@@ -1997,7 +1997,7 @@ row, `InstructController` + tests, the `keeps` brain + tests,
 
 **New:** `docs/slates/engine/standing-instructions-slate.md`, which
 asks the questions in the order they should have been asked: *may
-players automate labour at all* first, the seven lenses second, and ⭐
+players automate labor at all* first, the seven lenses second, and ⭐
 *is automation even the right relief* — because the requirements named
 **two** (*"standing instructions, or somebody you pay"*) and the build
 silently took the easier limb without recording why. The employment

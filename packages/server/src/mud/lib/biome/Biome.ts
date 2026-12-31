@@ -110,7 +110,7 @@ export default class Biome extends BiomeBase {
   protected _defaultGravity: Quantity<'m/s²'> | null = null;
 
   /**
-   * ⭐ The planet's radius, metres (sugar D12, the-world slate) — read off
+   * ⭐ The planet's radius, meters (sugar D12, the-world slate) — read off
    * the ROOT biome only: one world, one radius. `null` = Earth's. It sets
    * the chart (nautical miles per degree) and how far the eye sees over
    * the curve; gravity is authored separately (the heavy-world postulate

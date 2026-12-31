@@ -29,7 +29,7 @@
  * decision ("does a player furnish this?"), and it should be a diff a
  * reviewer sees, not a default anybody can fall into.
  *
- * CI-gating. The class-behaviour half (a minted location keeps no
+ * CI-gating. The class-behavior half (a minted location keeps no
  * record; the singleton opt-in) is unit-tested beside the classes.
  */
 
@@ -75,7 +75,7 @@ const ZONE_ROOTS = [
  * announce itself here either.
  *
  * "A pack must never require a kernel list edit" is the rule, and this is
- * what honouring it looks like in a gate: resolve the class file (the
+ * what honoring it looks like in a gate: resolve the class file (the
  * pack's `src/` when the path is under a pack root, else the kernel
  * tree), read what it extends, and walk. Bounded, and the answer is a
  * fact about the code rather than a fact about this file.
@@ -434,7 +434,7 @@ export function unzonedCoords(rows: readonly Row[]): string[] {
  * origin — it is in no grid at all, and it silently inherits nothing a
  * zone carries: no `address` and therefore no Locality, no
  * `atmosphere.*` override, no celestial profile, no `suppressesMagic`,
- * no `stocks`/`favours`/`blessingOdds`, no `deposit`. Nothing throws.
+ * no `stocks`/`favors`/`blessingOdds`, no `deposit`. Nothing throws.
  * Nothing logs. Sixteen rooms were in that state — every trade floor in
  * the repo, plus a showroom with a door onto a named avenue — and all of
  * them read as fine, because nothing they had lost had been asked for
@@ -462,7 +462,7 @@ export function unzonedCoords(rows: readonly Row[]): string[] {
  *
  * ⭐ The dorm CORRIDOR and the LOUNGE are minted the same way: a corridor
  * per live floor takes the cell its `down` stair says it is in
- * (`Location.plotBesideNeighbour`, from `CirculationWarren.ensureNode`), and a
+ * (`Location.plotBesideNeighbor`, from `CirculationWarren.ensureNode`), and a
  * lounge satellite the cell off its host its star direction names
  * (`LoungeWarren.wireHubExit`). Both joined `Location` from bare `Place`
  * in the place taxonomy (cleanliness B53).
@@ -503,7 +503,7 @@ export const WARREN_PLACED = [
 
 /**
  * Rows minted as a FRAME OF THEIR OWN — the place is its frame's origin,
- * with no neighbour on any grid (the place taxonomy, cleanliness B53:
+ * with no neighbor on any grid (the place taxonomy, cleanliness B53:
  * every place but the void has coordinates). A circle's floor is the
  * circle; a tombstone stands alone where an offlined extent stood, with
  * one exit out. Nothing assigns a cell because there is no other cell.

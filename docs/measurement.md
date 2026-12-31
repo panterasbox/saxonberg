@@ -208,7 +208,7 @@ Which is the better design anyway: it makes ranking something players do
 to each other, makes *whose list do you trust* a live question, and
 attaches reputation to the **rater**.
 
-### Absorbed from aluminium-can-slate — the required pairing: the can and the blood
+### Absorbed from aluminum-can-slate — the required pairing: the can and the blood
 
 The single most valuable thing the civic curriculum can ship, and it only
 works if the engine stays out of the valuation:
@@ -399,7 +399,7 @@ deviation is the story.**
 though it did gets the product backwards.** For a platform whose thesis
 is *applied hours*, **habituation is the outcome being sold** — you
 *want* the training to become unremarkable — so a channel that only
-speaks on surprise is optimised against its own goal. Someone who trains
+speaks on surprise is optimized against its own goal. Someone who trains
 every day is the exact case: routine, unremarkable, and the thing they
 most want measured. *"Check the ledger"* is busywork that punishes
 consistency, since the steadiest player gets the least signal.
@@ -657,7 +657,7 @@ already guards.**
 
 **Where it rewinds:**
 
-| Case | Behaviour |
+| Case | Behavior |
 |---|---|
 | within a run | `anchor + realElapsed × scale`, with `reanchor()` before every `setScale`/`pause`/`resume` — no jump. ⚠ but the real source is `Date.now`, so an **NTP step backwards moves it backwards** |
 | graceful restart (SIGTERM/SIGINT) | full snapshot written; resumes exactly. No rewind |
@@ -757,7 +757,7 @@ to fork** — which is the founder's only constraint, stated as such in
 | B4 | **A declared standard is never a gauge** — the write is visible, the position is not. ⚠ **Scoped 2026-09-29**; performance is readable under B3 | Part 6.3–6.4 |
 | B5 | **No variable-ratio reinforcement.** No loot boxes, gacha, pity timers | [uncertainty.md](./uncertainty.md) |
 | B6 | **The wizard roster stays small, and its holders owe a fiduciary duty** — the *policy* half of code-trust. ⚠ The *invariant* half is **A9**, not this | [wizard-duty-slate](./slates/society/wizard-duty-slate.md) |
-| B7 | **AGPL-3, and the right to run your own** | the licence |
+| B7 | **AGPL-3, and the right to run your own** | the license |
 | B8 | ⭐⭐ **The engine reads measurements, never valuations** — and runs no leaderboard of its own | Part 1 |
 
 > ⚠ **B7 is the tier's own enforcement.** Every other entry here is a
@@ -780,13 +780,13 @@ thin.
 | # | guarantee | a local rule may not |
 |---|---|---|
 | P1 | ⭐ **Passage** — you can always leave any place and reach your home | strand you: banishment may refuse entry, never trap (the sea's *right of innocent passage*) |
-| P2 | **The comms floor** — where you live and log in, you can reach your friends | put a *person* off grid — geography may, no authority may; a gaol included |
+| P2 | **The comms floor** — where you live and log in, you can reach your friends | put a *person* off grid — geography may, no authority may; a jail included |
 | P3 | **Play is never spent without consent** | make a sentence consume online hours unless the convict chose it; hold past the custody limit |
 | P4 | **Rescue** — emergency aid reaches anyone, anywhere | refuse the dying: exclusion refuses service, never a dressing |
 | P5 | **Characters, not accounts** | act on an account — only the Compact's extreme process (disenfranchisement) does |
 | P6 | **Death takes the body and the purse, never the character** | — |
 | P7 | **A player answers for every NPC** — there is always a defendant | — |
-| P8 | **No real person is compelled to labor** | register, bind or seat a player coercively (moved here from the unfree-labour slate's proposed Tier A — it protects a person, not the record) |
+| P8 | **No real person is compelled to labor** | register, bind or seat a player coercively (moved here from the unfree-labor slate's proposed Tier A — it protects a person, not the record) |
 | P9 | **You can always leave the world** — logout is never refused | — |
 
 ⭐⭐ **Enforced by code first** (Art. I § 7: *where the law is mechanically applicable it shall be

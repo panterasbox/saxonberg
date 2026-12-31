@@ -1,6 +1,6 @@
 /**
  * check-menu-staff — the ratchet's invariant, and the two pure pieces of
- * the derivation: what a seeded band licenses, and which seats fulfil a
+ * the derivation: what a seeded band licenses, and which seats fulfill a
  * specialized Discipline.
  *
  * ⭐⭐ **The test asserts the INVARIANT, never the number** — and ⚠ the
@@ -62,20 +62,20 @@ describe('licenses — the shipped band→difficulty rule', () => {
   });
 });
 
-describe('ancestryOf — a seat listing the parent fulfils the child', () => {
+describe('ancestryOf — a seat listing the parent fulfills the child', () => {
   const parents = new Map<string, readonly string[]>([
     ['mixology', ['bartending']],
     ['bartending', []],
   ]);
 
-  it('⭐ a bartending seat fulfils a mixology recipe', () => {
+  it('⭐ a bartending seat fulfills a mixology recipe', () => {
     expect([...ancestryOf('mixology', parents)].sort()).toEqual([
       'bartending',
       'mixology',
     ]);
   });
 
-  it('⚠ but a mixology seat does NOT fulfil a bartending recipe — specialization is one way', () => {
+  it('⚠ but a mixology seat does NOT fulfill a bartending recipe — specialization is one way', () => {
     expect(ancestryOf('bartending', parents).has('mixology')).toBe(false);
   });
 

@@ -17,7 +17,7 @@ import type { LifeStage } from './Species';
  *
  * Ewes are short-day breeders and lamb in late winter; cattle are
  * near-aseasonal; horses are long-day. **Lambing in spring is a
- * consequence of the calendar rather than a flavour decision anybody
+ * consequence of the calendar rather than a flavor decision anybody
  * authors** — the window is stated in daylength, and the calendar
  * decides when that happens.
  */

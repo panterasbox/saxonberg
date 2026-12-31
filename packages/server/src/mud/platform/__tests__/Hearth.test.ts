@@ -37,12 +37,12 @@ import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/qu
  * replaces could not say WHAT the fire was burning, which is why no
  * fire in the game could be told what it held or given any more.
  */
-function fuelled<T>(thing: T): T {
+function fueled<T>(thing: T): T {
   chargeWood(thing as unknown as Stuff & Burner, 20);
   return thing;
 }
 
-const hearth = (): Hearth => makeStuff(() => fuelled(new Hearth())) as Hearth;
+const hearth = (): Hearth => makeStuff(() => fueled(new Hearth())) as Hearth;
 
 beforeEach(() => installV1QuantityMarshallers());
 afterEach(() => StuffApi.clearAll());
@@ -51,15 +51,15 @@ describe('⭐⭐ which fires warm a room, and which do not', () => {
   it('a hearth, a stove, a brazier and a campfire DO', () => {
     expect(MixinApi.isSpaceHeating(hearth())).toBe(true);
     expect(
-      MixinApi.isSpaceHeating(makeStuff(() => fuelled(new Campfire()))),
+      MixinApi.isSpaceHeating(makeStuff(() => fueled(new Campfire()))),
     ).toBe(true);
     // The stove and the brazier are `Hearth` ROWS, not classes — a
     // second heating object costs three numbers and some prose.
   });
 
   it('⭐ a FORGE, an OVEN and a KILN do NOT — and no code asks which is which', () => {
-    const forge = makeStuff(() => fuelled(new Firebox()));
-    const oven = makeStuff(() => fuelled(new Oven()));
+    const forge = makeStuff(() => fueled(new Firebox()));
+    const oven = makeStuff(() => fueled(new Oven()));
     expect(MixinApi.isSpaceHeating(forge)).toBe(false);
     expect(MixinApi.isSpaceHeating(oven)).toBe(false);
     // Both are still furnaces, still burn fuel, still hold their heat —
@@ -71,7 +71,7 @@ describe('⭐⭐ which fires warm a room, and which do not', () => {
 });
 
 describe('a hearth only warms while it is burning', () => {
-  it('lit and fuelled: it puts its authored watts into the room', () => {
+  it('lit and fueled: it puts its authored watts into the room', () => {
     const h = hearth();
     expect(h.spaceHeatOutputW()).toBe(0); // ships cold
     h.ignite();
@@ -118,7 +118,7 @@ describe('what a hearth IS, structurally', () => {
   it('burns like a domestic fire, not like a forge', () => {
     const h = hearth();
     h.ignite();
-    const forge = makeStuff(() => fuelled(new Firebox()));
+    const forge = makeStuff(() => fueled(new Firebox()));
     expect(h.getHeldTemperatureK()).toBeLessThan(
       forge.getHeldTemperatureK(),
     );

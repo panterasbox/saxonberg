@@ -5,7 +5,7 @@
  * ⚠ The name matters: "vessel" already means `lib/stuff/Vessel.ts` — a
  * bag, a chest, a cart — so calling this one a *projection vessel* read
  * as a claim about containment and sent at least one reader looking for
- * special behaviour from everything in a circle. `sandbox.md` has
+ * special behavior from everything in a circle. `sandbox.md` has
  * always called it the wire body; so does this file now.
  *
  * An Avatar SUBCLASS, deliberately: the crossing must preserve the

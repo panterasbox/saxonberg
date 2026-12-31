@@ -14,7 +14,7 @@
  *
  *   - **capability** — the reader's *ceiling*, derived from who they
  *     are. Content above it is **deleted server-side**. It never
- *     serialises, never crosses the wire, and no client bug can reveal
+ *     serializes, never crosses the wire, and no client bug can reveal
  *     it (criterion 24).
  *   - **appetite** — the reader's declared *preference*. Content above
  *     it but within the ceiling is **kept and tagged**
@@ -24,7 +24,7 @@
  * Conflating them is the easy mistake and it leaks: `level > ceiling`
  * DELETES, `ceiling >= level > appetite` KEEPS AND WRAPS. Assert on the
  * emitted string, never on a level-annotated tree — a tree can carry
- * the right levels and still serialise the wrong bytes.
+ * the right levels and still serialize the wrong bytes.
  *
  * ## The MAXIMUM rule
  *
@@ -486,7 +486,7 @@ export interface ComponentStatics {
   spoilerFloor?: SpoilerLevel;
   /**
    * Produce nodes. **Nodes, never a raw string** — a string would
-   * bypass sanitisation, so the pipeline refuses one (criterion 56).
+   * bypass sanitization, so the pipeline refuses one (criterion 56).
    *
    * `children` are the raw, unresolved nodes between the tags; the
    * component decides whether to use, transform or drop them.

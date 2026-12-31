@@ -7,17 +7,17 @@
 > ([rubber.md](../../subsystems/rubber.md)): `trade-rubber` at `/trade/rubber` —
 > latex tapped from the Hevea and wet-milled from the dandelion, the kernel's
 > **`Crosslinking`** law (sulfur × heat × time → under-cured · cured · ebonite ·
-> burnt), `fire … for`, the mould deciding the shape, the rubber works.
+> burnt), `fire … for`, the mold deciding the shape, the rubber works.
 > **Left:** the pack broadened to `/trade/polymers` (a build-side rename sweep) ·
 > crosslinking as the polymer family's one law · the natural polymers — rubber,
-> gutta-percha, shellac, casein plastic — gathered, set and moulded · the synthetic
+> gutta-percha, shellac, casein plastic — gathered, set and molded · the synthetic
 > half → [plastics-slate](./plastics-slate.md)
 > **Size:** a build (mostly rows over shipped mechanisms; the rename is its own sweep)
 
 ## 1. ⭐⭐ A pack is an industry; rubber was half of one **[DECIDED]**
 
 What `trade-rubber` ships is mostly a **process** — gather a long-chain material,
-**cure or set** it, **mould** it — and the process is not specific to rubber. The
+**cure or set** it, **mold** it — and the process is not specific to rubber. The
 [destructive-distillation slate](./destructive-distillation-slate.md) already planned
 *"the `Law` extension from crosslinking to the **polymer family**"* for a plastic that
 had no pack to land in. The honest industry is **polymers**; rubber stays a material
@@ -41,20 +41,20 @@ master edit.
 | **casein plastic** | milk protein ([dairying](../../subsystems/dairying.md)) | hardened in formaldehyde | ⭐ **buttons** — a named gap |
 
 Each is rows on shipped mechanisms: a tap or a harvest, a set process (the
-[moulding slate](./moulding-slate.md)'s list — cooling, evaporation, crosslinking), and
-the mould.
+[molding slate](./molding-slate.md)'s list — cooling, evaporation, crosslinking), and
+the mold.
 
 ## 3. The lens pass
 
 1. **Pedagogy** — ⭐ the polymer as one idea; crosslinking as the set that makes a
    chain material elastic, hard or permanent.
-2. **Expression** — a moulded object's form is the author's mould.
+2. **Expression** — a molded object's form is the author's mold.
 3. **Immersion** — the rubber works, the cable ship laying gutta-percha.
-   **Participation** — the tapper, the moulder, the works.
+   **Participation** — the tapper, the molder, the works.
 4. **Values** — plantation latex and its labor (sugar's question, and the
    unfree-labor slate's register, again).
 5. **Continuity** — natural polymers → synthetics ([plastics](./plastics-slate.md)); the same
-   cure and mould.
+   cure and mold.
 6. **Economy** — insulation for the grid and the telegraph; buttons; varnish; seals.
 7. **Governance** — plantation regulation; later, the plastics questions.
 

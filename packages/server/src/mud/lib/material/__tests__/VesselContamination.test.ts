@@ -6,7 +6,7 @@
  * pot and a bad stew are genuinely different things, and only one of them
  * survives emptying the pot.
  *
- * Three behaviours fall out of that split, and all three are the point:
+ * Three behaviors fall out of that split, and all three are the point:
  *
  *   1. **Filling a contaminated vessel contaminates its contents.** This is
  *      the entire reason `wash` matters.
@@ -116,7 +116,7 @@ describe('a vessel carries two loads', () => {
 
     BulkableApi.transfer(slot(jug), slot(dirtyPot), {
       kind: 'measure',
-      litres: 1,
+      liters: 1,
       mode: 'strict',
     });
 
@@ -131,7 +131,7 @@ describe('a vessel carries two loads', () => {
     const cleanPot = vessel(0);
     BulkableApi.transfer(slot(jug), slot(cleanPot), {
       kind: 'measure',
-      litres: 1,
+      liters: 1,
       mode: 'strict',
     });
     expect(new Contamination(slot(cleanPot)).loads()).toEqual({});
@@ -143,7 +143,7 @@ describe('a vessel carries two loads', () => {
     const sink = vessel(0);
     BulkableApi.transfer(slot(dirtyPot), slot(sink), {
       kind: 'measure',
-      litres: 2,
+      liters: 2,
       mode: 'lenient',
     });
     // The contents are gone; the surface load is exactly where it was.
@@ -166,7 +166,7 @@ describe('a vessel carries two loads', () => {
     expect(pot.getPathogenLoads()).toEqual({});
     expect(pot.getPathogenLoad('vessel-bug')).toBe(0);
     // …and the contents went down the sink with the dregs, which is the
-    // vessel's own wash behaviour and not a cure: a pot of bad stew is
+    // vessel's own wash behavior and not a cure: a pot of bad stew is
     // emptied, never disinfected in place.
     expect(slot(pot).isEmpty()).toBe(true);
   });

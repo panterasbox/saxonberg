@@ -1,7 +1,7 @@
 # Transform is unaffordable — no working changes what a thing is made of,
 # received from the code that implements it (the closed Effect union in
 # lib/magic/Effect.ts, which has no material-changing kind; PriceList's
-# VERB_LABOUR, which prices `transform` at 1000). Census:
+# VERB_LABOR, which prices `transform` at 1000). Census:
 # docs/slates/society/principle-census.md § Magic — Transform is unaffordable.
 title: Transform Is Unaffordable
 instrument: natural
@@ -38,4 +38,4 @@ articles:
           rarity from that factor that keeps it out of circulation.
         enforcement: wall
         deliberation:
-          - "PriceList.VERB_LABOUR — perceive 0.5, destroy 1, create 2, control 3, transform 1000"
+          - "PriceList.VERB_LABOR — perceive 0.5, destroy 1, create 2, control 3, transform 1000"

@@ -210,7 +210,7 @@ describe('⭐ the metal faucets are closed', () => {
     );
     // ⭐ (dairy D19) …and the generic `ingot`, whose copper is a
     // PLACEHOLDER the set overwrites: it is minted only by an ingot
-    // mould's set, from a pool somebody smelted — the same producer.
+    // mold's set, from a pool somebody smelted — the same producer.
     expect(ingots.map((i) => i.file).sort()).toEqual([
       'trade-smelting/content/trade/smelting/thing/copper-ingot.yaml',
       'trade-smelting/content/trade/smelting/thing/ingot.yaml',
@@ -262,7 +262,7 @@ describe('⭐ the metal faucets are closed', () => {
      * tell them.
      */
     expect(tin.hardness).toBeLessThan(bronze.hardness);
-    expect(tin.hardness).toBeLessThan(160); // softer than aluminium, too
+    expect(tin.hardness).toBeLessThan(160); // softer than aluminum, too
     // ⚠ And tin melts in a hearth (505 K), which is why it was worked
     // long before anything smelted iron.
     expect(tin.meltingPoint).toBeLessThan(1000);

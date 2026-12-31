@@ -3,7 +3,7 @@
  * per row (a `Singleton` keyed by the row's path), with no outside of its
  * own (paint review, 2026-11-02).
  *
- * Everything a structure IS — membership, entrance, height, storeys, the
+ * Everything a structure IS — membership, entrance, height, levels, the
  * landing — is the base's (`lib/structure/Structure`). A building names
  * `platform/idea/Building` (a face and a condition); a ship is `Ship`.
  * What is left here is a structure that is neither: today the peak of

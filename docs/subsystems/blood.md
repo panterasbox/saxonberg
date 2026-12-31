@@ -49,16 +49,16 @@ blood` — in any bulk holder; **no `FreshnessMixin` widening**. ⚠ It is not
 tagged `blood`: that word is the kitchen's (`food/meat/blood`, what a butcher catches), so no recipe is ever filled from a ward's fridge. What
 cannot derive from the Material rides `BulkPayload.blood`
 (`lib/vitals/Blood.ts`, the per-module declaration-merge pattern):
-`{ speciesPath, type, labelled, donorIdentityPath }`. ⚠ **`type` is the
-TRUE phenotype ALWAYS** — an unlabelled unit still reacts if it truly
-mismatches; `labelled` is the epistemic half (whether anyone tested it),
+`{ speciesPath, type, labeled, donorIdentityPath }`. ⚠ **`type` is the
+TRUE phenotype ALWAYS** — an unlabeled unit still reacts if it truly
+mismatches; `labeled` is the epistemic half (whether anyone tested it),
 which is the only thing that lets a competent transfuser SEE a mismatch
 before making it. Shelf life is tuned against the shipped `Freshness`
 arithmetic (~3 game-days at 293 K, ~4 game-weeks in a cold larder), so
 warm blood can't be hoarded but cold blood buys a hunt.
 
 The pour-blend is wired into `BulkableLogic.transfer` beside
-freshness/cure/pathogens: two units of the same labelled type stay that
+freshness/cure/pathogens: two units of the same labeled type stay that
 type; anything else becomes `mixed` — compatible with nobody, which stops
 the decant-to-launder trick.
 
@@ -68,7 +68,7 @@ The **`Syringe`** (`capability: phlebotomy`) affords all three:
 
 - **`test [patient]`** — reads + labels the type.
 - **`bleed [donor] into <vessel>`** —
-  `Vitals.drawBlood(litres)`: spends `bloodVolume` and the **`marrow`**
+  `Vitals.drawBlood(liters)`: spends `bloodVolume` and the **`marrow`**
   reserve (a tenth biological reserve; `bleed` refuses below the donation
   floor); fills the vessel with a stamped unit. Refuses an unconscious /
   low-volume / wan donor, or a vessel already holding another type. ⭐ The
@@ -82,10 +82,10 @@ The **`Syringe`** (`capability: phlebotomy`) affords all three:
 - **`transfuse <patient> from <vessel>`** — a **SHORT interruptible**
   engaged act (`TRANSFUSE_DURATION_S`) — the field-medic-under-fire tension;
   an abort gives nothing. blood → the unit, `salt-water`
-  → a saline expander, else refused; spoiled refused. ⭐ **The judgement:**
+  → a saline expander, else refused; spoiled refused. ⭐ **The judgment:**
   a `competent+` giver (in `max(nursing, medicine)`) who can SEE a
-  labelled mismatch on a typed patient **refuses** — competence buys
-  judgement, never a better transfusion. `Vitals.receiveBlood`: compatible
+  labeled mismatch on a typed patient **refuses** — competence buys
+  judgment, never a better transfusion. `Vitals.receiveBlood`: compatible
   closes the gap to baseline; saline caps at the shipped `0.85` plasma
   ceiling; incompatible delivers only the plasma fraction and inflicts the
   graded, decaying **transfusion-reaction** Condition (×2 cross-species),
@@ -179,7 +179,7 @@ with a declared blood `system`. See `docs/plans/blood-economy-plan.md`.
 **Donor-card cut (2026-10-05):** the standing donor card and its
 consent ladder (`PersonaMixin.donorCard`, `transfusionConsent`, the
 `donor` verb, the donor roll on `analyze bank`) were **cut** before merge.
-They modelled a decision that is not one — registration was free and
+They modeled a decision that is not one — registration was free and
 non-binding, and refusing life-saving blood is near-always irrational, so
 neither half was a weighable choice (lens 4: a gauge must convert an
 undecidable choice into a calculable one; this converted a non-choice into

@@ -3,7 +3,7 @@
 # are this row bound to an edition; a ream is this row in a stack.
 #
 # ⭐ `dryness` seeds it as dry paper (a row has no production act — the mill's
-# sheets come off the mould wet and dry in the loft). `sized: true`: shop
+# sheets come off the mold wet and dry in the loft). `sized: true`: shop
 # paper is sized and takes ink. It burns to ash and pulps when soaked.
 extends: /platform/thing/paper
 data:

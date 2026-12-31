@@ -48,13 +48,13 @@ function pin(t: { lastAmbientK: number; stampedTemperatureK: number }, k: number
   t.stampedTemperatureK = k;
 }
 
-function pan(litres: number, k: number): Pan {
+function pan(liters: number, k: number): Pan {
   const p = makeStuff(() => new Pan());
   p.interiorBulk = true;
   p.setInteriorCapacity(Quantity.of(10, 'L'));
-  if (litres > 0) {
+  if (liters > 0) {
     p.setBulkMaterial('interior', water());
-    p.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    p.setBulkAmount('interior', Quantity.of(liters, 'L'));
   }
   pin(p as never, k);
   return p;

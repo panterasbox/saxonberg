@@ -2,7 +2,7 @@
  * PwdController — print the avatar's current working directory.
  *
  * Default: prints the active tree's cwd (per the `workspace.tree`
- * setting). `-a` / `--all` prints both cwds, labelled.
+ * setting). `-a` / `--all` prints both cwds, labeled.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';

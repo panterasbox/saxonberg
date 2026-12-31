@@ -5,7 +5,7 @@
  * the dialogue substrate, consumer → substrate) and the generic dialogue format
  * stays free of banking vocabulary.
  *
- * It enrols the interlocutor into a bank's Circle — the Goodkin enrollment beat
+ * It enrolls the interlocutor into a bank's Circle — the Goodkin enrollment beat
  * (the officer's tree reaches its `circle` node). A no-op (the officer's
  * dialogue nudges instead) if the player hasn't yet opened an account at that
  * corpo's bank; the write is idempotent. Registered by

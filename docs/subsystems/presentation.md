@@ -111,7 +111,7 @@ viewer (`acquainted` added by the species build, 2026-12).
      choices with `getPresentation()` — which is what a thing calls
      ITSELF, so it was neither viewer-aware nor distinguishing: the
      fishing build's live drive typed `look cane` in front of a shelf
-     holding two cane rods and got two buttons both labelled *a cane
+     holding two cane rods and got two buttons both labeled *a cane
      rod*, a choice a player cannot make. `PromptLogic`'s
      `projectMatches` now renders every candidate in the
      `distinguishing` form and, where that STILL ties (two objects with
@@ -281,7 +281,7 @@ optional word beside `label` because **every shipped label is a gerund**
 (*"tending bar"*, *"on the road"*) and there is no honest
 gerund-to-noun transform.
 
-### ⚠⚠ The flavour never derives
+### ⚠⚠ The flavor never derives
 
 The world may derive **what kind of thing** something is. It may never
 derive **what it is like**. *"A dyer whose hands are blue to the wrist
@@ -371,7 +371,7 @@ it resolved eagerly per viewer before listing.
 
 Making it lazy closes that by construction — no call site was edited —
 and it *is* visible for a disguised or unrecognized person in those
-lists. It is the behaviour `belief.md § The prose path` documents as the
+lists. It is the behavior `belief.md § The prose path` documents as the
 contract; the alternative is a second lazy list for occupants only,
 which is a guard.
 

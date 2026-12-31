@@ -4,7 +4,7 @@
 > `content` and `document` backends write to Mongo, not files — so work
 > authored there cannot be committed, distributed, or moved to another
 > instance.** `pack sync` is files → DB; `pack diff` compares; **nothing
-> serialises outward**, and `snapshotToTemplate` (the only thing that ever
+> serializes outward**, and `snapshotToTemplate` (the only thing that ever
 > did, at a different level) was retired.
 > **Left:** ⭐⭐⭐ **the export** (`Template.data` → pack file) · the
 > submission door + landing-runs-in-sandbox · the reference resolver that
@@ -86,7 +86,7 @@ back is identity.
 
 > ⭐⭐ **So: template-backed rows export; minted identities never do.** The
 > filter is a distinction the codebase already enforces, so the export
-> cannot accidentally serialise somebody's avatar or a per-instance mint.
+> cannot accidentally serialize somebody's avatar or a per-instance mint.
 
 ### The reference resolver, which earns its keep twice
 
@@ -114,9 +114,9 @@ pack export <packId> --dry-run     # ⭐ the change set, and what references dan
 ⭐⭐ **The inverse reader already exists:** `pack diff` compares disk to
 the record, so *"what have I changed live that isn't in my pack?"* is
 answerable with shipped machinery — the natural companion, and a cheap way
-to prototype the change-set logic before writing a serialiser.
+to prototype the change-set logic before writing a serializer.
 
-⭐ **And the `document` backend too** — scripts today, dorm customisation
+⭐ **And the `document` backend too** — scripts today, dorm customization
 next. `content-packs.md` already lists *"document over `DocumentKinds`"*
 as a **contribution kind**, so **packs can already ship documents** and
 the target format exists for that half.
@@ -131,7 +131,7 @@ it **visible**, which is an improvement. `pack diff` is the readout.
 group** — [committee-slate](../society/committee-slate.md)'s facade question (b),
 *who may bind us?* ⭐⭐ Its first consumer outside the client committee,
 and a good one: an export is **irreversible in effect** (it is a publish
-application), so it genuinely needs an authorised actor rather than any
+application), so it genuinely needs an authorized actor rather than any
 member.
 
 ## 4. ⭐⭐⭐ Nothing reconstructs from git, and no commit hooks
@@ -148,7 +148,7 @@ the *author's* benefit at runtime, never as a source of state.
 > declare-then-check.
 
 **No commit hooks.** Our own in-engine commits already carry the playerId
-because `GitApi` synthesises the committer; an external contributor's
+because `GitApi` synthesizes the committer; an external contributor's
 hook would run **on their machine**:
 
 > ⭐⭐⭐ **Never depend on a hook you don't run.** A mechanism living in
@@ -290,14 +290,14 @@ domain, and we did not build it for this.
 
 > **Live reference resolution.** An external agent *guesses* whether
 > `/stuff/idea/material/oak` exists, whether that `class:` is
-> instanceable, what is in the neighbouring room, what the locality's
+> instanceable, what is in the neighboring room, what the locality's
 > voice sounds like. **An in-CMS agent can ask.**
 
 ⭐ Which inverts § 7's conclusion in a useful way rather than
 contradicting it: in-engine will never beat a checkout **for code** — but
 for **content** the advantage runs the other way, because content
 correctness is mostly *runtime facts* (resolvable paths, closed
-vocabularies, existing neighbours) and those live in the running world,
+vocabularies, existing neighbors) and those live in the running world,
 not in a schema.
 
 ⭐⭐ **And its tools largely ship.** `studio.md`: `StudioApi.listMixins` /
@@ -306,7 +306,7 @@ not in a schema.
 
 > **That catalogue is not documentation — it is a tool surface.**
 > `describeClass` is a function an agent calls. The toolset is: describe
-> mixins/classes · resolve a path · read neighbouring content · write a
+> mixins/classes · resolve a path · read neighboring content · write a
 > row (gated) · go-live — **nearly all existing gated Apis.**
 
 ### Why the running game needs this path at all

@@ -328,7 +328,7 @@ export class MaterialApi {
     /**
      * ⭐ The MECHANICAL channels only: how concentrated the arrival is,
      * as a multiple of an ordinary blow's pressure. Divides the
-     * attenuation, because armour answers pressure rather than energy.
+     * attenuation, because armor answers pressure rather than energy.
      * Absent means 1 — every shipped caller is byte-identical.
      */
     penetration?: number,

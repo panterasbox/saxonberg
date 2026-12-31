@@ -272,14 +272,14 @@ describe('Deposit — the geology field', () => {
    * an iron-rich distal fringe, because the metals dropped out of the
    * same fluid at different distances from the source.
    *
-   * Everything below defaults to the shipped behaviour when the new
+   * Everything below defaults to the shipped behavior when the new
    * numbers are absent, which is asserted first and is why the fifteen
    * cases above did not move.
    */
   describe('the lateral term', () => {
     const GOETHITE = '/stuff/idea/material/mineral/goethite';
 
-    /** A cell in the lode at `along` metres along strike from `through`. */
+    /** A cell in the lode at `along` meters along strike from `through`. */
     function cellAlong(d: Deposit, along: number, z: number): Point {
       const f = 40 * Math.PI / 180;
       const at: Point = [
@@ -287,7 +287,7 @@ describe('Deposit — the geology field', () => {
         Math.round(Math.cos(f) * along),
         z,
       ];
-      // Nudge onto the plane: the rounding to whole metres can push a
+      // Nudge onto the plane: the rounding to whole meters can push a
       // cell out of an 8 m thickness at a long lever arm.
       for (let dx = -4; dx <= 4; dx++) {
         for (let dy = -4; dy <= 4; dy++) {
@@ -342,7 +342,7 @@ describe('Deposit — the geology field', () => {
         Math.sin(40 * Math.PI / 180) * Math.sin(60 * Math.PI / 180),
         -Math.cos(60 * Math.PI / 180),
       ];
-      /** A point `m` metres off the plane along its own normal. */
+      /** A point `m` meters off the plane along its own normal. */
       const off = (m: number): Point => [
         inside[0] + n[0]! * m,
         inside[1] + n[1]! * m,

@@ -1,6 +1,6 @@
 # The blackmere crossing — a way across the mere that exists only while the
 # ice bears you (transport's IceCrossingExit, the climate build). Black ice
-# since the autumn, a metre and more of it: open all winter.
+# since the autumn, a meter and more of it: open all winter.
 class: /system/transport/idea/IceCrossingExit
 data:
   media: [ground]

@@ -4,7 +4,7 @@ controller: /trade/medicine/idea/cmd/medical/PrescribeController
 description: "Write a prescription for a controlled active (a doctor's power)"
 help: |
   `prescribe <someone> <remedy> [<doses>]` — with a prescription pad —
-  writes a slip authorizing a controlled active (an anaesthetic, an
+  writes a slip authorizing a controlled active (an anesthetic, an
   antibiotic) for one patient. A nurse then `dose`s it. Prescribing
   is the doctor's power (`competent` in medicine); folk remedies and
   saline need no prescription.

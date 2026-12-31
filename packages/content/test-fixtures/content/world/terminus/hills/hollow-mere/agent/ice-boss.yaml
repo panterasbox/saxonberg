@@ -9,7 +9,7 @@ data:
   register: proper
   longDescription: |
     A big woman in a sheepskin with a spud in her fist, who looks at the ice a long time before she lets anybody out on it.
-  archetype: labourer
+  archetype: laborer
   competence:
     - { discipline: ice-harvesting, asserting: proficient }
   # Her own scraper and marker (an NPC's `props:`): the boss scrapes the

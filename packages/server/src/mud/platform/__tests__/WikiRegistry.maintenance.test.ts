@@ -88,7 +88,7 @@ describe('the link graph (50)', () => {
     ).toEqual(['main:oak', 'lore:ordinance']);
   });
 
-  it('honours an explicit label without counting it as a name', () => {
+  it('honors an explicit label without counting it as a name', () => {
     expect(WikiPage.linkRefs('[[oak|oak wood]]', 'main')).toEqual(['main:oak']);
   });
 

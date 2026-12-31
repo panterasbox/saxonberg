@@ -18,7 +18,7 @@
  * ⚠ **The currency is required, never defaulted.** A default would let a
  * call site silently assume the wrong currency, caught (if at all) only at
  * runtime by the ledger's endpoint check. Required, the compiler enumerates
- * every site — the strongest available defence against an invisible mint,
+ * every site — the strongest available defense against an invisible mint,
  * which is the one bug class an economy cannot recover from.
  *
  * The home that kills a `types.ts` reflex for the banking subsystem.

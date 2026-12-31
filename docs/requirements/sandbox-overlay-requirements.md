@@ -390,7 +390,7 @@ are still the right answers:
 3b. **Participation** — a group cell (`/studio/<groupId>`) where a polity
    can rehearse a forum, a party and a contract before holding the real
    one is a genuine new affordance. ⚠ Whether a polity should be able to
-   *practise* its governance is a question this build answers "yes" to
+   *practice* its governance is a question this build answers "yes" to
    by default; recorded as a decision, not an accident.
 4. **Values** — the undecidable one is D5's: is a rehearsal room
    permitted to be **destructive**? We say yes, because refusing makes

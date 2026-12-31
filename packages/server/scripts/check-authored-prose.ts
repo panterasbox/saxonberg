@@ -26,7 +26,7 @@
  * So the check is mechanical and the ceiling is 0: the census over the
  * whole content tree came back clean once the five were fixed, so this
  * starts where it ends. `lint:family` derives its roster from
- * package.json, so adding the script is all the enrolment there is.
+ * package.json, so adding the script is all the enrollment there is.
  */
 
 import { readdirSync, readFileSync, statSync } from 'fs';

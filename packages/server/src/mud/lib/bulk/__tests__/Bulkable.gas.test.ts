@@ -177,7 +177,7 @@ describe('a gas', () => {
       const pail = vessel('open', 10);
       const result = transfer(source(water).getBulk('interior'), pail.getBulk('interior'), {
         kind: 'measure',
-        litres: 1,
+        liters: 1,
         mode: 'lenient',
       });
       expect(result.status).not.toBe('partial');
@@ -191,7 +191,7 @@ describe('a gas', () => {
       const tank = vessel('sealed', 100);
       transfer(source(gas).getBulk('interior'), tank.getBulk('interior'), {
         kind: 'measure',
-        litres: 50,
+        liters: 50,
         mode: 'lenient',
       });
       expect(tank.getGasPressureAtm('interior')).toBeCloseTo(0.5);
@@ -200,7 +200,7 @@ describe('a gas', () => {
       transfer(
         source(material('water', 373)).getBulk('interior'),
         bottle.getBulk('interior'),
-        { kind: 'measure', litres: 50, mode: 'lenient' },
+        { kind: 'measure', liters: 50, mode: 'lenient' },
       );
       expect(bottle.getGasPressureAtm('interior')).toBeNull();
       // An empty slot has no pressure either — there is nothing in it.
@@ -214,11 +214,11 @@ describe('a gas', () => {
       return transfer(
         source(gas).getBulk('interior'),
         dest.getBulk('interior'),
-        { kind: 'measure', litres: 20, mode: 'lenient' },
+        { kind: 'measure', liters: 20, mode: 'lenient' },
       );
     }
 
-    it('an OPEN vessel: escaped, and the litres are in the room', () => {
+    it('an OPEN vessel: escaped, and the liters are in the room', () => {
       const pail = vessel('open', 100);
       const r = pourGasInto(pail);
       expect(r.status).toBe('escaped');
@@ -277,7 +277,7 @@ describe('a gas', () => {
     const cylinder = vessel('sealed', 100);
     transfer(source(gas).getBulk('interior'), cylinder.getBulk('interior'), {
       kind: 'measure',
-      litres: 40,
+      liters: 40,
       mode: 'lenient',
     });
     const before = cylinder.getBulkAmount('interior').rawValue();

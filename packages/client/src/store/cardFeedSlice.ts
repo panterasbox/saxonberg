@@ -257,7 +257,7 @@ export function cardReason(card: CardState): string {
  * `CardFeed` — the DESKTOP rail — so the phone's inline stack ignored
  * both. Decision 11's entire payoff is *mobile may default to filtering
  * `shell.result` out of the terminal*, and the mobile path was the one
- * that did not honour it. The same shape as the wiring-at-the-layout
+ * that did not honor it. The same shape as the wiring-at-the-layout
  * bug, one level down: a rule implemented in one of two render paths
  * silently does nothing in the other, and a component test on the path
  * that has it passes.

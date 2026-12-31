@@ -252,7 +252,7 @@ describe('2 · the generated tables are current', () => {
 });
 
 describe('the source scan is file-scoped', () => {
-  it('reads each class from its own file, never a neighbour', () => {
+  it('reads each class from its own file, never a neighbor', () => {
     const root = mkdtempSync(join(tmpdir(), 'schema-scan-'));
     temps.push(root);
     writeFileSync(

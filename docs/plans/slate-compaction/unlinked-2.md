@@ -55,7 +55,7 @@ group-titled parcels per `parcel.md`).
 ### Kept (UNBUILT)
 - `## What a guild is` (see Doctrine) · `## The formation rule — vocation = discipline × livelihood` · `## The four layers` · `## No magic guild` · `## Invariants and divergence axes` · `## Membership — three tiers` · `## The conferred advantage — a chartered training budget` · `## Proportionality` · `## The guild job board` · `## The balance ledger` · `## Wizards and the Worldwrights` · `## Corpos — labor and capital` · `## The charter schema` · `## Lifecycle` · `## Substrate mapping — what exists, what's new` (its *exists* column verified; its *new* row is the build) · `## The launch roster` and all six subsections · `## Open questions` (all eight still open — Q3's *resolved by deconstruction* is resolved inside the slate, not in code, and carries a residual) · `## Cross-references`
 
-### Doctrine (kept, labelled — for the coordinator's home decision)
+### Doctrine (kept, labeled — for the coordinator's home decision)
 - `## What a guild is` → *"The design center is wish fulfillment, not skill acceleration"* + the three parts (mysteries, calls, marks) (31–46) — a thesis about what the institution layer is FOR
 - `### What fell out of the audit` → finding 1 *"trust-work is engine-work; labor-work is player-work"* (603–613) — a general thesis about vocations in an honest engine, wider than guilds (overlaps `vocations.md`'s demand test)
 
@@ -110,7 +110,7 @@ docs/architecture.md` → nothing).
 - `## Part 0` (with the 2026-09-13 correction) · `## Part 1` · `## Part 2` · `## Part 3` + both subsections · `## Part 4` · `## Part 5` · `## Open questions` (all five still open) · `## What this slate does NOT cover` (see Uncertain) · `## Appendix — the full 93-row baseline` (the reproducible baseline the slate says to diff against)
 - `# Part 6` → `## 6.0` – `## 6.6` all kept · `# Part 7` → `## 7.1` – `## 7.3` all kept
 
-### Doctrine (kept, labelled)
+### Doctrine (kept, labeled)
 - `## Part 3` → the blockquote *"split on COHESION, not on density"* (150–155) — a rule for the pass, wider than any one Api
 - `## 6.1` → *Scannability = can you predict the member's name before you look?* + *uniformity is a kind of cohesion the numbers cannot see* (381–389) — a metric term; the coordinator may want it in `architecture.md § The Api ↔ logic-singleton split`
 - `## 6.2` → *"when a cluster of thin Apis shares one `lib/` directory, the directory is the honest system boundary"* (424–428) — a placement test (memory carries it as *a shared `lib/` dir IS the system boundary*)
@@ -135,7 +135,7 @@ docs/architecture.md` → nothing).
 
 ## docs/slates/society/amendment-library-slate.md — 561 → 566 · Status UNBUILT → UNBUILT
 
-Constitutional doctrine per the brief: kept, labelled. Verified UNBUILT:
+Constitutional doctrine per the brief: kept, labeled. Verified UNBUILT:
 `docs/compact/governance/draft-constitution.md` exists (a document, no runtime);
 `civics.md:22` (*"no legal machinery (no statute engine…"*) and `:178`
 (*"Never (doctrine): legal machinery — statute engine, trials…"*) still
@@ -160,7 +160,7 @@ legal-code · freight · delivery · zoning · insurance).
 ### Kept (UNBUILT)
 - *See also* · `## The catalog (initial legos)` · `## Presets (distros)` · `## Standard-model situation` · `## Buildable now — the small-scale slice (v1)` · `## Open problems — deferred to scale` · `## The US-amendment walk` + `### Already kernel` + `### Already in the catalog` + `### The gaps — drafting candidates` (both tables + the three-urgent note) · `## The executive veto` + all five subsections (its `### Open` two questions still open) · `## The roll` · `## Elections` · `## Free movement of goods` + `### Sibling: the common-carrier duty` · `## Statutory right-of-way` · `## Full faith and credit`
 
-### Doctrine (kept, labelled — constitutional design, per the brief)
+### Doctrine (kept, labeled — constitutional design, per the brief)
 - `## The spine` (40–74) — the six principles (kernel ships to all / a module is an amendment / most modules remove operator discretion / composability / curation tiers / presets are distros); the thesis of the layer
 - `## Prior art` (155–171) — model legislation · registries · CC chooser · Constitute · DAO frameworks, with the throughline argument
 - `### The pocket veto is excluded by construction` → the blockquote *"The executive's power is to stop, never to complete"* (341–349) — a constitutional consequence of a machine-enacted pipeline (designed in `legal-code-slate § The sweep`, itself unbuilt)
@@ -210,7 +210,7 @@ block only.
 ### Kept (UNBUILT)
 - everything: `## The principle everything below is an instance of` (see Doctrine) · `# Part 1` + five subsections · `# Part 2` + three subsections · `# Part 3` + four subsections · `# Part 4` + `## The bundle, separated` · `# Part 5` · `# Part 6` + three subsections · `# Open questions` (all five open) · `# Build cut` (Stage A / Stage B + the two DRIVEs)
 
-### Doctrine (kept, labelled)
+### Doctrine (kept, labeled)
 - `## The principle everything below is an instance of` → *"The platform never decides who. It only sets how long."* + *author the ethos, never the outcome* (66–82) — the slate's governing thesis; overlaps `measurement.md`'s layer-3 doctrine and memory's *standing = a RATE*
 - `# Part 3` opening blockquote → *"Title over an extent is the only real power. Every seat… is theater performed on that extent — and theater is the product."* (272–274) + the user's frame (28–33)
 - `## Committees are gods in exactly one place` → *"No authored field may create money"* (311–312) — stated as a rule *the lint family holds*; no such lint exists yet (the build item is in `Left`)
@@ -273,7 +273,7 @@ against code AND doc:
 ### Kept (UNBUILT)
 - the status block (re-stamped) · the framing blockquote · `> ⭐⭐ What the consequence build hands this one` · `## The gap` · `## What already exists` (verified) · `## ⭐ Blood type — the first endowed value` + `### Genotype is stored; phenotype derives` + `### Where the value comes from` · `## ⭐ Compatibility is a cost curve, not a gate` · `## How you get people to give blood` · `## ⭐ Traits — where the thesis actually lives` · `## ⚠ The Titmuss lever — designed-for, NOT v1` · `## The economy` · `## ⭐ Absorbed from physiology-slate § Part 7e` and all of its subsections · `## v1 scope` · `## Open questions` Q1–Q5 · `## What this slate does NOT cover` · `## Cross-references`
 
-### Doctrine (kept, labelled)
+### Doctrine (kept, labeled)
 - `## ⭐ Blood type` → *"Endow what creates a relationship. Never endow what creates a ranking."* (83–84) — the endowment rule, owned by `lineage-slate § The four kinds of value`; restated here
 - `#### Objection 2 — "it reads as blood purity" — INVERTS` → *RULE: blood type is independent of species* + the species-slate refinement *difference that COSTS is character; difference that RANKS is essentialism* (374–395) — species doctrine, also in `species-slate`
 - `### The blood economy` → *"Blood donation is the cleanest possible TEST OF THE SOFT-SKILLS THESIS"* (401–406) — a measurement thesis
@@ -284,7 +284,7 @@ against code AND doc:
 - Overlaps for the cluster pass: the genotype model and the precedence chain ↔ `lineage-slate`; the compatibility graph's *no hierarchy* ↔ `species-slate`; the sell-blood legislative object ↔ `legal-code-slate` / `amendment-library-slate`; the cold-chain courier ↔ `freight-slate`
 
 ### Handoff (belongs in a doc outside my list)
-- → `metabolism.md` (§ the hydration reconcile, beside the survival reserves): *"Drinking restores plasma VOLUME, not red cells. A body that has lost a lot of blood and taken on water has its volume back and its oxygen-carrying capacity still gone — dilutional anaemia. So hydration's plasma restore (`Metabolic.restorePlasma`, `PLASMA_RESTORE_HYDRATION_PCT` / `PLASMA_RESTORE_L_PER_HOUR`) climbs only to a **fraction** of the species baseline, never baseline. ⚠ That the ceiling sits below 1.0 is a **shape** decision, not tuning: at baseline the world could replace blood by drinking and waiting, which deletes the premise of the blood build (transfusion as the only route back to whole). Raising it is arguing that."* (consequence build D21; the code comment at `lib/metabolism/Metabolic.ts:218–230` is currently its only written home besides `blood-slate` l.26–33)
+- → `metabolism.md` (§ the hydration reconcile, beside the survival reserves): *"Drinking restores plasma VOLUME, not red cells. A body that has lost a lot of blood and taken on water has its volume back and its oxygen-carrying capacity still gone — dilutional anemia. So hydration's plasma restore (`Metabolic.restorePlasma`, `PLASMA_RESTORE_HYDRATION_PCT` / `PLASMA_RESTORE_L_PER_HOUR`) climbs only to a **fraction** of the species baseline, never baseline. ⚠ That the ceiling sits below 1.0 is a **shape** decision, not tuning: at baseline the world could replace blood by drinking and waiting, which deletes the premise of the blood build (transfusion as the only route back to whole). Raising it is arguing that."* (consequence build D21; the code comment at `lib/metabolism/Metabolic.ts:218–230` is currently its only written home besides `blood-slate` l.26–33)
 
 ### Status block
 - Status: UNBUILT → UNBUILT (unchanged text)
@@ -320,7 +320,7 @@ not change. One status block after the cut below.
 ### Kept (UNBUILT)
 - everything else: *See also* · `## Principle` (see Doctrine) · `## Part A` + its six subsections + `### Open` · `## Part B` + five subsections · `## Part C` + four subsections + `### Open` · `## Part D` + five subsections + `### Open` · `## Why one build`
 
-### Doctrine (kept, labelled)
+### Doctrine (kept, labeled)
 - `## Principle` → *"Multiplicity has no representation anywhere in this stack"* + the corollary *the authored count and the rendered group are not the same fact* (50–72) — the thesis that makes four parts one build
 
 ### Uncertain — kept
@@ -376,13 +376,13 @@ and the study-com cx doc resolve.
 - the status block (re-stamped) · the audit block (see above) · the framing + use cases + *does NOT cover: player-to-player speech* · *See also*
 - `## Principle` (see Uncertain) · `## Layered design` (the table's Layer 3 row is now the shipped one; kept whole — it is one table) · `## Layer 1 — Language singleton` + `### v1 roster` + `### Property axis` + `### common is special` (see Uncertain) · `## Layer 2 — NPC speaker tag` + `### Open question: does Vocal actually own this?` · `## Layer 4 — Character proficiency` + three subsections · `## Layer 5 — Render gate` + `### Speech gate` + `### Read gate` + `### Partial-comprehension extension (deferred)` · `## Pedagogical surfaces` → `### Real languages as in-game Readables` · `### Translation tools as content` · `## What ships in this slate` (the rest, incl. the acceptance tests — the first three `read X` tests now exist in shape but the language-mismatch ones do not) · `## Open questions` Q1–Q5, Q7 · `## What this slate does NOT cover` · `## Once shaped into formal requirements` (the rest)
 
-### Doctrine (kept, labelled)
+### Doctrine (kept, labeled)
 - `## Principle` → *"Languages are data, not behavior… the render-side gate is the only piece of code the system grows"* (92–104)
 
 ### Uncertain — kept
 - ⚠ **Kept-but-contradicted:** `## Principle`, `## Layered design`, `## Layer 1` and `### Real languages` all place `Language` templates at **`/lib/language/<name>`**. That contradicts the shipped invariant *nothing instances `/lib/`* (`pnpm lint:instanceable`; CLAUDE.md § Instanceable lives in `platform/<branch>/`). The rows belong at `/platform/idea/language/<name>` (or a pack root); flagged in `Left` so requirements move them rather than inherit the path
 - `## Layer 1` → *`Language extends SingletonMixin(PropertiedMixin(Idea))` — same shape as `LocomotionMode`, `Material`, `Species`* — those three are now reference Ideas warmed by catalogues (`MaterialCatalogue.warm()`); the shape claim is dated but not wrong. Kept
-- `### Q3. Per-language writing system fields` — says `writingSystem` *"is in the schema but not yet consumed"*; the shipped substrate already split `form` from `script` (`MARK_FORMS` / `MARK_SCRIPTS`), so half of Q3 (recognising the letters without the language) has its axis. Kept as still open on the proficiency side
+- `### Q3. Per-language writing system fields` — says `writingSystem` *"is in the schema but not yet consumed"*; the shipped substrate already split `form` from `script` (`MARK_FORMS` / `MARK_SCRIPTS`), so half of Q3 (recognizing the letters without the language) has its axis. Kept as still open on the proficiency side
 - the framing bullet at 62–64 names the TOEFL-register content layer as a use case; the audit block (44–48) says that justification is stale. Both left in place (spine vs its own correction); requirements should read the audit
 - Overlaps for the cluster pass: `Vocal.speechLanguage` and the garble gate ↔ `comms.md` / `messaging.md` (the audit names them); the spellbook comprehension floor ↔ `magic-items.md` (Marked.ts l.21,33 say the mechanic is the same gate); durative `read` ↔ `host-slot-activities-slate`; Q5 (NPC responds in which language) ↔ `npc-dialogue.md` / the LLM-NPC design
 
@@ -438,7 +438,7 @@ inventory that re-takes them.
 ### Kept (UNBUILT)
 - everything: the framing + *Related* · `## The architecture already exists` (its shipped claims verified — it is the retrofit's premise) · `## ⚠ The aether line` · `## The three gates` · `## Siting` · `## The trades` · `## The social layer` · `## The convergence` · `## Constraints` · `## Where to start — the analyze retrofit` · `## Open questions` (1 partially and 7 answered by USER RULING inside the addendum, not by code — kept, since the addendum's own *Two of this slate's open questions, answered* is the record) · `# Session addendum` → `## The root cause` · `## One thing that is accidentally right` · `## The model` + `### The line between a channel and a bespoke verb` · `## Perceive vs. interpret` + `### Modalities closed, channels open` · `## The implant rung` · `## ⚠ Why this is blocking a build today` (see Uncertain) · `## Two of this slate's open questions, answered` + the grain-chain note
 
-### Doctrine (kept, labelled)
+### Doctrine (kept, labeled)
 - `## ⚠ The aether line — a modem is not a sense organ` → *Rule: physical sensing can never ride the aether base* + *the aether is the textbook; the instrument is the lab* (54–85) — a base-assignment rule for augments; no doc states it (`grep -i 'physical sens\|aether base' docs/subsystems/augmentation.md` → nothing). Candidate home: `augmentation.md § the three bases`
 - `## One thing that is accidentally right, and should be doctrine` → *`analyze` is what you can work out. `measure` is what an instrument tells you.* (278–286) — shipped by accident (`Avatar.ts:231` vs the instruments' contributions), undocumented → Handoff
 - `### The line between a channel and a bespoke verb` → *Readings are channels. Procedures are verbs.* (317–327)

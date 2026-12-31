@@ -5,7 +5,7 @@
 #
 # ⭐ `swathM2: 4` is about one thirty-kilo bundle of standing cane a
 # stroke: cane yields some ninety times what wheat does by the square
-# metre, so the knife works far less ground than a sickle and comes away
+# meter, so the knife works far less ground than a sickle and comes away
 # with far more.
 class: /platform/thing/Tool
 data:

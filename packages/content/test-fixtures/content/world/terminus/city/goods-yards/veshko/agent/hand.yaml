@@ -10,13 +10,13 @@ data:
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   name: Petra Volkova
-  keywords: [hand, petra, volkova, brisk, yard, veshko-grey, coat]
+  keywords: [hand, petra, volkova, brisk, yard, veshko-gray, coat]
   pronouns: she
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: [petra, volkova]
-  shortDescription: brisk yard hand in a Veshko-grey coat
+  shortDescription: brisk yard hand in a Veshko-gray coat
   longDescription: |
-    A brisk, square woman in a grey company coat with the Veshko mark on the breast, who moves pallets like she is being timed. She probably is.
+    A brisk, square woman in a gray company coat with the Veshko mark on the breast, who moves pallets like she is being timed. She probably is.
   dispositions:
     - { disposition: diligence, valence: 80 }
   # ── the dossier ─────────────────────────────────────────────────

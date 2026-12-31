@@ -65,7 +65,7 @@ basin's rim; below it the basin keeps its own water — see the tide).
 `setWater` registers the water in the place's own `waters`, so `fill`,
 `drink`, `wash` and `look water` find it with no `details:` feature: **the
 place IS the feature.** The host composes `WaterPlaceMixin` over
-`ShoreMixin` (the source, the memoised read) and `SwimmableMixin` (the
+`ShoreMixin` (the source, the memoized read) and `SwimmableMixin` (the
 enablement). `Pool` survives as the kernel instanceable twin; the
 retired kinds are gone (`PoolBottom`, the cistern's `_atmosphere: water`).
 
@@ -420,7 +420,7 @@ physiology-slate's.
 
 ## ⭐⭐ The diving trade — `/trade/diving`
 
-The `trade-diving` pack (root `/trade/diving`): practised and quittable;
+The `trade-diving` pack (root `/trade/diving`): practiced and quittable;
 it owns no water. A second dive shop is rows.
 
 **Verb protocols are protocol mixins** (review): what a verb narrows its

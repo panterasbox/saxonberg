@@ -13,7 +13,7 @@
  * Plus the gates that cost the smelt a browser session:
  *  - ⚠⚠ **unlit is COLD, not cool**;
  *  - an empty chamber is told to load;
- *  - the draught is an OPTION and a word from the ladder.
+ *  - the draft is an OPTION and a word from the ladder.
  */
 
 import '../../../../../../test-bootstrap';
@@ -154,17 +154,17 @@ describe('the chamber and the charge', () => {
     expect(declinedFor(await fire())).toBe('not-lit');
   });
 
-  it('a draught that is not a word on the ladder is refused, and the ladder named', async () => {
+  it('a damper that is not a word on the ladder is refused, and the ladder named', async () => {
     loadStone();
-    expect(declinedFor(await fire({ draught: 'medium' }))).toBe('bad-draught');
+    expect(declinedFor(await fire({ damper: 'medium' }))).toBe('bad-damper');
   });
 
-  it('⭐ `--draught low` sets the air before the hold', async () => {
+  it('⭐ `--damper low` sets the air before the hold', async () => {
     loadStone();
-    expect(kiln.getDraught()).toBe(1);
-    const ctx = await fire({ draught: 'low' });
+    expect(kiln.getDamper()).toBe(1);
+    const ctx = await fire({ damper: 'low' });
     expect(declinedFor(ctx)).toBeUndefined();
-    expect(kiln.getDraught()).toBeCloseTo(0.2, 6);
+    expect(kiln.getDamper()).toBeCloseTo(0.2, 6);
   });
 
   // (A hold that is not a duration is the VIEW's refusal now —

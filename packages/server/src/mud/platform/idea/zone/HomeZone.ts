@@ -9,7 +9,7 @@
  * v1 footprint is intentionally empty — the class exists so the
  * `/home/` branch is established as a real Zone (folder/leaf
  * invariant requires it for any descendant template), and so
- * future home-tier behaviour has a class to layer onto without a
+ * future home-tier behavior has a class to layer onto without a
  * second taxonomy decision later.
  *
  * A `WireZone` — `/home` is a wire namespace root (`wire: true` on its

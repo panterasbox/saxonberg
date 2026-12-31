@@ -105,7 +105,7 @@ were not built for you.
 So the fold has **no saving to weigh against it**, and the cost model
 inverts: the expensive thing is not the unvisited NPC but the
 **specific** one — *Morgan Vigosen the town smith* is a carve; *the town
-smith, practising his craft* is nearly free, because the trade already
+smith, practicing his craft* is nearly free, because the trade already
 ships him.
 
 ### ⭐⭐⭐ Concede — we built the machinery and skipped the craft

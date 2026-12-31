@@ -102,7 +102,7 @@ per-type room / zone editor or map, anon read.
 - `## What this slate does NOT cover` — whole
 - `## Once shaped into formal requirements` → intro · *The code editor* (mixed) · *Content editors* (mixed) · *The external-editor path* (see Uncertain) · *Storage* (mixed) · *Drafts* · *Forward hooks* (mixed) · *Author → test + three-surfaces* (the framing half) · *Tests* (mixed) · closing
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Principle` (103–112) — the five one-line theses. ⚠ 1 (*two aware surfaces*) shipped as cards in one feed, not two tabs; 5 (*your editor, not ours*) is contested by `cms-connectors-slate.md`. Kept whole as the slate's compact doctrine; the long-form decisions list beneath the framing was cut instead
 - `### Three authoring surfaces, one backend` (118–132) — the three-front-ends framing. *"lease-scoped trees + gate"* reads as parcel title + `canAtPath` now (`access.md`); the in-game light tier is `scoped-authoring-slate`'s; the external tier is `cms-connectors-slate`'s
 
@@ -166,7 +166,7 @@ Cuts are two.
 - `## Part 3 — WebDAV` → `### WebDAV is the right protocol for the gap` — whole (the `DELETE`/`MKCOL`/`MOVE` gaps are real: `CmsApi` has `listTree`/`read`/`stat`/`write` and nothing else, `mud/api/cms.ts`; synthesized namespace folders are `cms.md § The unified-tree projection`)
 - `## Suggested ordering` · `## Open questions` Q1–Q7 (none answered by code) · `## What this slate does NOT cover`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Part 3` → `### ⭐ Source already has a connector, and it is called SSH` — a finding about the deployment (the box runs `tsx` from a writable checkout — `git-workflow.md § The governing constraint`, `deployment.md`), not a build item; it is what removes source from the connector's scope. Not added to `Left`
 - `## Part 4 — ⚠⚠ The split that should drive the whole design` — the two-products thesis over the shipped gating table (`cms.md § Gating`: content per-path `canAtPath`, source `isWizard`) and the resilience posture (*TypeScript access IS root*). Doctrine for the token-scope design; not a `Left` item of its own
 

@@ -97,7 +97,7 @@ describe('⭐ Login affords exactly the pre-world verb set', () => {
     }
   });
 
-  it('peers and environment are empty — a Login has no neighbourhood', () => {
+  it('peers and environment are empty — a Login has no neighborhood', () => {
     expect(CommandApi.collectContributions(Login, 'peers')).toEqual([]);
     expect(CommandApi.collectContributions(Login, 'environment')).toEqual([]);
   });

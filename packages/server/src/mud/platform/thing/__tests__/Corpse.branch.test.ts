@@ -9,7 +9,7 @@
  * body is matter. So `Thing`.
  *
  * ⚠⚠ It was on the `Agent` branch until 2026-10-05 and **three shipped
- * behaviours were wrong for it**, all three consumers of `isAgent()`.
+ * behaviors were wrong for it**, all three consumers of `isAgent()`.
  * This file pins each, because each failed silently and one of them broke
  * a promise the carcass chain had written into its own mint.
  *

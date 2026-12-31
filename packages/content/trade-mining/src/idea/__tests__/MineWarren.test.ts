@@ -140,8 +140,8 @@ function seedMaterials(): void {
 function seedDeposit(): Deposit {
   const d = makeStuffAtPath(() => new Deposit(), DEPOSIT);
   d.setName('fx');
-  // ⚠ METRES, not cells: the fixture zone's cells are 10 m, so cell
-  // z = -1 is ten metres down and the slate band covers it.
+  // ⚠ METERS, not cells: the fixture zone's cells are 10 m, so cell
+  // z = -1 is ten meters down and the slate band covers it.
   d.setStratigraphy([{ toZ: -20, host: SLATE }, { toZ: -4000, host: GRANITE }]);
   d.setWaterTable(-450);
   d.setLode({
@@ -217,7 +217,7 @@ describe('the mine — reads on the space, mutation on the warren', () => {
     expect(typeof (await room.airAt())).toBe('number');
   });
 
-  it('facesOf reports a SEAM where the neighbour is ore and a carve-face where it is barren', async () => {
+  it('facesOf reports a SEAM where the neighbor is ore and a carve-face where it is barren', async () => {
     const { zone, deposit } = await mine();
     const room = staticWorking(zone, [0, 0, -1]);
     const faces = await room.facesOf();
@@ -248,7 +248,7 @@ describe('the mine — reads on the space, mutation on the warren', () => {
     const alone = await room.stabilityAt();
     expect(alone.span).toBe(0);
 
-    // Open two neighbours: the span you are holding up grows.
+    // Open two neighbors: the span you are holding up grows.
     staticWorking(zone, [1, 0, -1]);
     staticWorking(zone, [-1, 0, -1]);
     const spanned = await room.stabilityAt();
@@ -369,7 +369,7 @@ describe('the mine — reads on the space, mutation on the warren', () => {
     void zone; void deposit;
   });
 
-  it('the carve wires the new cell to its already-cut orthogonal neighbours, not to a hub', async () => {
+  it('the carve wires the new cell to its already-cut orthogonal neighbors, not to a hub', async () => {
     const { warren } = await mine();
     const a = await warren.carve([0, 1, -1], 'face');
     const b = await warren.carve([0, 2, -1], 'face');

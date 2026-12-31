@@ -1,9 +1,9 @@
 /**
- * BrickTable — the moulder's bench (ceramics S4): a sanded mould thrown full
+ * BrickTable — the molder's bench (ceramics S4): a sanded mold thrown full
  * of tempered clay, struck off and turned out onto the pallet, a thousand
  * times a day. At the table `shape` is **a game-day's durative work**, and
- * the moulder's competence sets the RATE: a master's gang makes thousands,
- * a beginner a few hundred, all of them one stack of green bricks. The mould
+ * the molder's competence sets the RATE: a master's gang makes thousands,
+ * a beginner a few hundred, all of them one stack of green bricks. The mold
  * makes its brick — the hand does not change a brick's size.
  */
 
@@ -72,9 +72,9 @@ export default class BrickTable extends BrickTableBase {
       durationMs: hours * 3_600_000,
       // ⚠ Under the 300 W aerobic threshold: the whole act is charged up
       // front, and 330 W for eight hours was ~576 % of any body's endurance —
-      // nobody could ever mould (the ceramics drive). A day's work is paced.
+      // nobody could ever mold (the ceramics drive). A day's work is paced.
       effortW: 260,
-      facts: { kind: 'mould', instrument: self },
+      facts: { kind: 'mold', instrument: self },
       onComplete: async () => {
         // ⭐ As many as the day allows — the clay stops it sooner if it runs out.
         const count = Math.max(1, Math.floor(rate * hours));
@@ -96,5 +96,5 @@ async function dayDone(
   if (!actor.isDestroyed() && MixinApi.isAdvancing(actor)) {
     await actor.creditDeed({ discipline, difficulty: 'standard', outcome: 'success' });
   }
-  return { ok: true, facts: { kind: 'moulded', made: y.made } };
+  return { ok: true, facts: { kind: 'molded', made: y.made } };
 }

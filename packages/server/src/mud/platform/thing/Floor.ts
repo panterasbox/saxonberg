@@ -123,7 +123,7 @@ export default class Floor extends FloorBase {
     const strewn = this.getStrewn();
     if (strewn) {
       const m = MaterialApi.materials().peek(strewn.materialPath);
-      lines.push(`${capitalise(m?.getAppearance() || m?.getName() || 'something')} is strewn over it.`);
+      lines.push(`${capitalize(m?.getAppearance() || m?.getName() || 'something')} is strewn over it.`);
     }
     if (this.hasPests()) lines.push('Something has been at the crumbs.');
     void viewer;
@@ -146,6 +146,6 @@ export default class Floor extends FloorBase {
   public override fixedInPlace = true;
 }
 
-function capitalise(s: string): string {
+function capitalize(s: string): string {
   return s.length === 0 ? s : s[0]!.toUpperCase() + s.slice(1);
 }

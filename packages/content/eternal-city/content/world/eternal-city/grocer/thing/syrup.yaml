@@ -1,4 +1,4 @@
 extends: /goods/cuisine/thing/larder/syrup
 data:
   keywords: [syrup, simple-syrup, bottle, "bottle of simple syrup"]
-  longDescription: "A half-litre bottle of clear sugar syrup. Imported by the Grocer, Market Street."
+  longDescription: "A half-liter bottle of clear sugar syrup. Imported by the Grocer, Market Street."

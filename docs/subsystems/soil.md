@@ -33,7 +33,7 @@ survey ladder. The plant that grows in it is
 > [posture.md](./posture.md) for the floor's five-rung ladder.
 
 Cultivation before the farmstead build was `PlantPot` and `GardenBed`: a
-*Thing with a bulk interior of soil in litres*. A field-room is not that
+*Thing with a bulk interior of soil in liters*. A field-room is not that
 shape and must not be made that shape, so the soil half was lifted whole
 out of `CultivableMixin` into **`lib/husbandry/Soil.ts`**, whose host
 constraint is `Stuff & Reserved` and nothing more — which a Location can
@@ -102,7 +102,7 @@ warms reading a default forever while hand-built tests stayed green.
 | **organicMatter** | manure, residues, roots | slow mineralization | the long game |
 | **structure** | rest, roots | compaction, poaching | why you don't graze wet clay |
 
-⚠ **Unmodelled is not zero.** Ground authoring no structure reads `null`
+⚠ **Unmodeled is not zero.** Ground authoring no structure reads `null`
 and is not structureless, exactly as a pot authoring no nitrogen is not
 starved.
 
@@ -157,7 +157,7 @@ rock:**
   fine texture holds water. Six independent draws would produce
   free-draining clay on a flat bottom, which no field has ever been.
   Texture is a **smooth** field over a 5-cell lattice for the same
-  reason: ground has a light end and a heavy end, not a chequerboard.
+  reason: ground has a light end and a heavy end, not a checkerboard.
 
 ⚠ The thirty lines of hash-and-mix are **re-implemented, not imported**
 (D6) — the fourth instance, same ruling: shared shape, not shared code.
@@ -205,7 +205,7 @@ know.
 yield term** anywhere in the class. Stony ground costs stone-picking, wet
 ground ditching, steep ground terracing, sour ground lime — *that* is why
 some land was farmed for a thousand years and some never was, and the
-player pays the difference in **labour** rather than reading it off a
+player pays the difference in **labor** rather than reading it off a
 modifier.
 
 ---
@@ -294,7 +294,7 @@ word for a part of a soil stays *part* (`soilParts`, `groundPart`,
   shift for the business that works it); zoned below `field` (*"… is
   zoned residential — dwelling, companions and small cultivation — and
   takes beds, not fields."*); never measured; more than is left; a line
-  through a standing crop. Unparcelled ground is not policed.
+  through a standing crop. Unparceled ground is not policed.
 - **The tract keeps soil of its own for its unmarked ground** — the
   REMAINDER — and the kernel counts it as one more area-weighted part
   (`Soil.soilRemainderAreaM2`), so `analyze soil` reads the whole
@@ -362,10 +362,10 @@ reaches a field without importing the farming pack:
 | `soilRemainderAreaM2()` | the host's own soil between its parts — counted as one more term when it has area and a reserve |
 | `resolvePartFor(named)` | the GROUND decides: the named part, the only part, a CHOICE of its parts when none was named (`PartChoices`, `part-unnamed` — controller-liquidity D8: the controller words *"Which field? Name one: …"* with `CommandController.partLine`, or asks with `chooseAmong`), or a refusal with facts (`not-a-part-here`) — never a sentence |
 | `rootedAreaCrop(part)` | the area crop rooted in that part (asked of a part, it asks its ground) |
-| `soilMoistureHeadroomL()` · `soilNutrientHeadroom()` | litres (the SUM of the parts), points (the area-weighted MEAN) |
+| `soilMoistureHeadroomL()` · `soilNutrientHeadroom()` | liters (the SUM of the parts), points (the area-weighted MEAN) |
 
 ⚠ **A divided field's own reads AGGREGATE its parts, and its writes act
-on them.** Litres are extensive: `waterSoil` spreads by area share and
+on them.** Liters are extensive: `waterSoil` spreads by area share and
 returns the sum. Per-cent reserves are intensive: `feedSoil`,
 `drawNutrient`, `fixNitrogen`, `addOrganicMatter` and `poach` apply the
 SAME amount to every part and return the area-weighted mean — spreading
@@ -441,7 +441,7 @@ was terraced either.
 > [discovery-slate](../slates/engine/discovery-slate.md), and what
 > shipped was one verb reachable **only on ground you had already
 > plotted**, drawing on a table no row authored, yielding one item
-> nothing consumed. The decision it was supposed to dramatise — gather or
+> nothing consumed. The decision it was supposed to dramatize — gather or
 > clear — barely existed, because there was no unclaimed wilderness to
 > gather from.
 >
@@ -483,7 +483,7 @@ holds ONE area crop — a single `Plant` loose in its contents with a sown
 area, rooted in the field's soil by containment (`Growing.getBed()`, see
 [husbandry.md](husbandry.md#ground-is-a-bed-by-containment-and-the-area-crop-cover-build-2026-10-28)).
 The crop's ground leaves the sward (`swardAreaM2 = area − crop`), and
-what stands drinks the soil per square metre. `plow` (once the clearing
+what stands drinks the soil per square meter. `plow` (once the clearing
 is done) turns the sward under — the grass into organic matter — and
 stamps a **seedbed good for a season**; `plant` asks the field
 (`sowingRefusal`) and the field answers from that stamp; a second plowing
@@ -517,7 +517,7 @@ recorded because the follow-on will land beside this key.
 ### ⭐ Residual and recovery (D9)
 
 Below half its ceiling a sward has spent its root reserves and the
-regrowth **RATE** is penalised until it rebuilds. Not a second stock,
+regrowth **RATE** is penalized until it rebuilds. Not a second stock,
 never a dead field. And **understocking is a mistake too**: growth falls
 away as the sward closes over, so grass ahead of the herd stops paying.
 Two faults pointing opposite ways, and the bands say which is which.

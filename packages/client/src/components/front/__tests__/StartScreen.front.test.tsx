@@ -314,7 +314,7 @@ describe("the sign-in panel in place (SignIn, AgeQuestion, AgeUnder)", () => {
       "Continue with Twitch",
       "Continue with Kick",
     ]);
-    // Twitch and Kick have no keys here: greyed.
+    // Twitch and Kick have no keys here: grayed.
     expect((screen.getByTestId("provider-twitch") as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByTestId("provider-google") as HTMLButtonElement).disabled).toBe(false);
     expect(text("guest-button")).toBe("Look around as a guest");

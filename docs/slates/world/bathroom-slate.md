@@ -98,7 +98,7 @@ themselves; a city that does not gets *customers only* signs, alleys used as toi
 
 **4. The alpha:**
 - **the lounge and Dave's Bar** — the downstairs restroom serves both (lounge-slate § *The restroom*);
-- **Market Street** — shops you pass through: none (its sewer is unmodelled anyway);
+- **Market Street** — shops you pass through: none (its sewer is unmodeled anyway);
 - **Saxonberg** — a **WC closet** in the Buttonwood (a café); **staff restrooms** at the Post, the Studios and the
   watch-house; **a restroom** in the Courthouse; **bathrooms** in Residence Row's homes; **none** at the Central Bank; and
   **one public convenience on the Square** — the city's own choice ([saxonberg-city-slate](./saxonberg-city-slate.md));

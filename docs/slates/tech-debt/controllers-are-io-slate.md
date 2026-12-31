@@ -14,7 +14,7 @@
 > should just be making calls out to other objects and coordinating. All
 > the state mutation and making sure the objects involved are consistent is
 > not the job of the controller — if I were to write my own controller I
-> would want all that behaviour to remain constant. What does belong in the
+> would want all that behavior to remain constant. What does belong in the
 > controller is inputs and outputs: figuring out what the input model is
 > saying needs to happen, and generating the prose or whatever feedback is
 > necessary to respond to the player's request."*
@@ -40,7 +40,7 @@ This is about **where logic lives**, not about anything being buggy.
   (`Bulkable.holdsFood`, `Metabolic.claimUtensil`/`leaveCrumbs`,
   `Vitals.loseBlood`, inlined in `Floor.sweepInto`/`Burner.rakeGrate`).
 - **The test:** write a second controller for the same verb (or a brain that
-  performs the act for an NPC) — it must get identical behaviour by calling
+  performs the act for an NPC) — it must get identical behavior by calling
   the same methods.
 
 Prior art in the repo: the *mixin authoritative, controller dumb* working
@@ -75,7 +75,7 @@ inside `Hygiene.bathe`.
    repair build's).
 4. ⭐ **The order of homes** (user, 2026-10-18): first the OBJECT — a public
    instance method through its mixins or its class taxonomy; only when the
-   behaviour belongs to no one instance, an Api STATIC (taking a
+   behavior belongs to no one instance, an Api STATIC (taking a
    `…Request`). Never a `lib/` static, never a module function.
 
 ## ⭐ The ceramics review's contribution (2026-10-28)
@@ -500,7 +500,7 @@ a wall sconce are equally common), `butcher vessel` (kept), `close`/`open`
 (kept), `shoot`/`throw target` (room — you never aim at your own pack), the
 posture verbs (`sit`/`stand`/… on `["$focus", "reachable"]`, kept: a chair
 is standing, but a tie with a carried thing named `chair` does not arise).
-`scrape`, `groove`, `hew`, `mow`, `plough` were on the plan's seed list, but
+`scrape`, `groove`, `hew`, `mow`, `plow` were on the plan's seed list, but
 their TARGET is a string (the patch, the face) — their only object arg is
 the tool, which keeps `reachable`.
 
@@ -536,12 +536,12 @@ the tool, which keeps `reachable`.
 | `custody/store.yaml` | withdraw | `book` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/bail.yaml` |  | `target` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/cover.yaml` |  | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` |  | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | banked | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | half | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | low | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | open | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | wide | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` |  | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | banked | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | half | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | low | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | open | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | wide | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/fire.yaml` |  | `kiln` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/lift.yaml` |  | `device` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/pump.yaml` |  | `target` | `[reachable]` | **room-first** | world act — underfoot or standing |
@@ -555,7 +555,7 @@ the tool, which keeps `reachable`.
 | `dyeing/dye.yaml` |  | `bath` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `energy/sever.yaml` |  | `line` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `farming/mow.yaml` |  | `part` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `farming/plough.yaml` |  | `part` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `farming/plow.yaml` |  | `part` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `farming/unmark.yaml` |  | `field` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `fishing/fish.yaml` |  | `shore` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `fishing/lay.yaml` |  | `shore` | `[reachable]` | **room-first** | world act — underfoot or standing |
@@ -711,7 +711,7 @@ the tool, which keeps `reachable`.
 | `employment/appoint.yaml` |  | `target` | `[reachable,online]` | keep | a person or animal — never carried |
 | `employment/dismiss.yaml` |  | `target` | `[reachable,online]` | keep | a person or animal — never carried |
 | `farming/mow.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
-| `farming/plough.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
+| `farming/plow.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
 | `forestry/fell.yaml` |  | `axe` | `[reachable]` | keep | instrument in hand |
 | `forestry/rive.yaml` |  | `froe` | `[reachable]` | keep | instrument in hand |
 | `forestry/tap.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
@@ -805,7 +805,7 @@ the tool, which keeps `reachable`.
 | `movement/ride.yaml` |  | `target` | `[$focus,reachable]` | keep | drill-first inspection / body act |
 | `movement/teleport.yaml` |  | `destination` | `[reachable,here,peers]` | keep | in-hand act |
 | `movement/unhitch.yaml` |  | `target` | `[$focus,reachable]` | keep | drill-first inspection / body act |
-| `papermaking/couch.yaml` |  | `mould` | `[inventory,reachable]` | keep | in-hand (inventory first) |
+| `papermaking/couch.yaml` |  | `mold` | `[inventory,reachable]` | keep | in-hand (inventory first) |
 | `perception/analyze.yaml` |  | `subject` | `[$focus,reachable,horizon]` | keep | drill-first inspection / body act |
 | `perception/analyze.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
 | `perception/assess.yaml` |  | `target` | `[$focus,reachable]` | keep | a person or animal — never carried |
@@ -961,7 +961,7 @@ slate does not yet carry the item, this section is its record.
 - 12g: a transfusion collects outside the command frame, so `paid: 0` (pre-existing).
 - `WalletController` keeps a three-arm switch.
 - Batch under `--async`: each detached attempt fires its own envelope.
-- Not on the act shape: Rope's `tie`/`untie`, `SugarLoaf.clay`, `LiftSource`'s bucket, retail/Reading/SocialLogic `line:` shapes; Mould/Gather keep a mid-act scene.
+- Not on the act shape: Rope's `tie`/`untie`, `SugarLoaf.clay`, `LiftSource`'s bucket, retail/Reading/SocialLogic `line:` shapes; Mold/Gather keep a mid-act scene.
 - `cut.yaml`, `dig.yaml`, `tap`, `teleport` stay `requires: any`.
 - Duck findings kept: Ore's `getGrade`, Draft's herdbook probe, `asDriven`, `getReachRef?`, `Buoyant`'s `getBodyDensity?.()`.
 - 11 classes compose `SwitchableMixin`, 3 name the view.

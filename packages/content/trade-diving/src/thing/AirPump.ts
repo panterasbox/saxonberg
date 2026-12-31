@@ -40,12 +40,12 @@ export default class AirPump extends PumpableMixin(Tool) implements Pumpable {
   };
 
   static fieldMeta: FieldMeta = {
-    litresPerSpell: { persistent: true, authorable: true },
+    litersPerSpell: { persistent: true, authorable: true },
     spellSeconds: { persistent: true, authorable: true },
   };
 
   /** Air sent down the hose per spell at the handles, liters. */
-  public litresPerSpell = 30;
+  public litersPerSpell = 30;
 
   /** How long a spell at the handles takes, game-seconds. */
   public spellSeconds = 20;
@@ -103,17 +103,17 @@ export default class AirPump extends PumpableMixin(Tool) implements Pumpable {
     void by;
     const fed = (token as Helmet | null) ?? this.helmetOnHose();
     if (fed === null || fed.helmet.isDestroyed() || !MixinApi.isBulkable(fed.helmet)) {
-      return { self: Mml.compose`The hose goes slack; the air goes nowhere.`, litres: 0 };
+      return { self: Mml.compose`The hose goes slack; the air goes nowhere.`, liters: 0 };
     }
     const helmet = fed.helmet;
-    const cap = helmet.getBulkCapacity('interior')?.rawValue() ?? this.litresPerSpell;
+    const cap = helmet.getBulkCapacity('interior')?.rawValue() ?? this.litersPerSpell;
     const now = helmet.getBulkAmount('interior').rawValue();
-    const next = Math.min(cap, now + this.litresPerSpell);
+    const next = Math.min(cap, now + this.litersPerSpell);
     helmet.setBulkAmount('interior', Quantity.of(next, 'L'));
     return {
       self: Mml.compose`Air goes down the hose with every stroke.`,
       peers: null,
-      litres: next - now,
+      liters: next - now,
     };
   }
 }

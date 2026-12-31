@@ -169,7 +169,7 @@ suite('⭐ the land market — a lot is titled, and the title is durable', () =>
  * titler who was born at the Registry, and there is no walk from the
  * general store to a Hinkley lot that this port knows. The original spec
  * solved it by minting THREE separate browser sessions and letting the
- * lot's `go` do the travelling, which is a shape worth rebuilding here
+ * lot's `go` do the traveling, which is a shape worth rebuilding here
  * deliberately rather than approximating.
  *
  * What is proven above is the half that carries the build's claims: the

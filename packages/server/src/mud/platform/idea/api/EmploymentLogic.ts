@@ -1990,7 +1990,7 @@ function goodsForImpl(viewer: Stuff, category: string): Stuff[] {
 
 /**
  * The live stock sheet for `viewer` at `business` — each par line against
- * the on-hand total over the goods the **viewer perceives** (litres over
+ * the on-hand total over the goods the **viewer perceives** (liters over
  * bulk holders whose interior material carries the category tag, kg over
  * the same by density, count over discrete goods whose material carries
  * it or that name it). One function, two consumers: `house stock` and the

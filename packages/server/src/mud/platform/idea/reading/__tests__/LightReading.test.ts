@@ -101,7 +101,7 @@ describe('LightReading', () => {
     const frame = avatar.received[0] as { body: string };
     expect(frame.body).toContain('<quantity channel="light" unit="lux"');
     // ⭐⭐ The FIGURE is asserted through the engine's own read; the prose
-    // carries the reader's bracket, and an untrained reader's centre is
+    // carries the reader's bracket, and an untrained reader's center is
     // not the truth. `truth()` exists for exactly this.
     expect(await reading.truth(room as unknown as never)).toBe(40);
     expect(frame.body).toMatch(/±/);

@@ -470,7 +470,7 @@ is **for**.
   Adding a detected beat changes what the Compact can measure.
 - ⭐ **What is portable.** The Standard Model is not so abstract that any game could use it directly
   — it is built for an experience sculpted by text over pixels, and a Roblox- or Unreal-shaped game
-  would find large gaps in what is modelled for its interfaces. But the **ideas** — honest,
+  would find large gaps in what is modeled for its interfaces. But the **ideas** — honest,
   attributed decisions; a descriptive vocabulary of what people do to and for each other (*gave,
   sold, harmed, promised, kept, broke, aided*); a morality written above it by the governed — and
   the constitution behind the Compact **translate to any sufficiently digitized community**. The

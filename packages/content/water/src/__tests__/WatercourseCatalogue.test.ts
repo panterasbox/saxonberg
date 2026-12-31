@@ -176,7 +176,7 @@ describe('a watercourse compiles into reaches', () => {
   });
 });
 
-describe('⭐ one `branchesFrom` structure, two behaviours, told apart by height', () => {
+describe('⭐ one `branchesFrom` structure, two behaviors, told apart by height', () => {
   it('a TRIBUTARY joins: its whole length is upstream of the junction', async () => {
     installCourses([
       KESTREL,

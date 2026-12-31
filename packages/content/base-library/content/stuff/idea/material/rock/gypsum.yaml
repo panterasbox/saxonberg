@@ -1,7 +1,7 @@
-# Gypsum — calcium sulphate, a soft white rock you can scratch with a nail,
+# Gypsum — calcium sulfate, a soft white rock you can scratch with a nail,
 # laid down where an old sea dried. ⭐ Burnt gently it becomes PLASTER, and
 # plaster mixed with water sets again in any shape it is poured into: the
-# mould-maker's material (ceramics W7 gives it that transition). A commons
+# mold-maker's material (ceramics W7 gives it that transition). A commons
 # row (ceramics R4 — gypsum has ONE home): the quarry's lump row names it,
 # and the hill's band stamps it.
 extends: /stuff/idea/material/rock/kind/stone
@@ -19,7 +19,7 @@ data:
   # A crystal of it peels in sheets; the massive stone less well.
   cleavability: 0.65
   thermalExpansion: 1.6e-5
-  tags: ["rock", "mineral", "sedimentary", "sulphate", "gypsum"]
+  tags: ["rock", "mineral", "sedimentary", "sulfate", "gypsum"]
   # ⭐⭐ Burning gypsum is the same ONE rule as burning lime (ceramics M1,
   # W7): held at about 420 K for an hour it gives up three-quarters of its
   # water and is PLASTER, which takes the water back and sets again in any

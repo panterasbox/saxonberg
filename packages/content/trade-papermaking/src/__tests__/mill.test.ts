@@ -1,8 +1,8 @@
 /**
  * ⭐ The mill (paper W2): the stamper beats clean rags to pulp at the race's
  * power and leaves a paint rag alone; the vat lifts a wet sheet onto a
- * mould, colored by its water — brown where the water carries a persistent
- * load, white where it does not; the mould couches it onto the post.
+ * mold, colored by its water — brown where the water carries a persistent
+ * load, white where it does not; the mold couches it onto the post.
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -21,7 +21,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import Stamper from '../thing/Stamper';
 import PulpVat from '../thing/PulpVat';
-import PaperMould from '../thing/PaperMould';
+import PaperMold from '../thing/PaperMold';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
 const PULP = '/trade/papermaking/idea/material/_test/pulp';
@@ -44,13 +44,13 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-function vat(litres = 0): PulpVat {
+function vat(liters = 0): PulpVat {
   return makeStuff(() => {
     const v = new PulpVat();
     v.interiorBulk = true;
     v.setInteriorCapacity(Quantity.of(400, 'L'));
     v.setBulkMaterial('interior', StuffApi.findByTemplatePath<Material>(PULP)!);
-    v.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    v.setBulkAmount('interior', Quantity.of(liters, 'L'));
     return v;
   });
 }
@@ -102,21 +102,21 @@ describe('⭐ the stamper', () => {
   });
 });
 
-describe('⭐ the vat and the mould', () => {
-  async function dip(color: 'white' | 'brown'): Promise<{ mould: PaperMould; sheet: Sheet | null }> {
+describe('⭐ the vat and the mold', () => {
+  async function dip(color: 'white' | 'brown'): Promise<{ mold: PaperMold; sheet: Sheet | null }> {
     const v = vat(10);
     v.sheetTemplate = '/test/thing/waterleaf';
     vi.spyOn(v, 'waterColor').mockResolvedValue(color);
     vi.spyOn(StuffApi, 'clone').mockImplementation(async () => makeStuff(() => new Sheet()) as never);
     const room = makeStuff(() => new Holder());
-    const mould = makeStuff(() => new PaperMould());
-    ContainmentApi.move(mould, room as unknown as Stuff & Container);
+    const mold = makeStuff(() => new PaperMold());
+    ContainmentApi.move(mold, room as unknown as Stuff & Container);
     const actor = makeStuff(() => new Holder());
-    const plan = await v.dipPlanFor({ actor, target: mould, faces: null, raw: null });
+    const plan = await v.dipPlanFor({ actor, target: mold, faces: null, raw: null });
     expect(plan?.ok).toBe(true);
-    if (plan === null || !plan.ok) return { mould, sheet: null };
+    if (plan === null || !plan.ok) return { mold, sheet: null };
     await plan.onComplete();
-    return { mould, sheet: mould.sheetOnWire() };
+    return { mold, sheet: mold.sheetOnWire() };
   }
 
   it('lifts a wet sheet onto the wire, the color of the water', async () => {
@@ -129,24 +129,24 @@ describe('⭐ the vat and the mould', () => {
     expect((await dip('brown')).sheet!.color).toBe('brown');
   });
 
-  it('refuses a thing that is not a mould, and a mould with a sheet still on it', async () => {
+  it('refuses a thing that is not a mold, and a mold with a sheet still on it', async () => {
     const v = vat(10);
     const actor = makeStuff(() => new Holder());
-    const notMould = makeStuff(() => new Holder());
-    expect(await v.dipPlanFor({ actor, target: notMould, faces: null, raw: null })).toMatchObject({ ok: false, reason: 'not-a-mould' });
-    const { mould } = await dip('white');
-    expect(await v.dipPlanFor({ actor, target: mould, faces: null, raw: null })).toMatchObject({ ok: false, reason: 'mould-full' });
+    const notMold = makeStuff(() => new Holder());
+    expect(await v.dipPlanFor({ actor, target: notMold, faces: null, raw: null })).toMatchObject({ ok: false, reason: 'not-a-mold' });
+    const { mold } = await dip('white');
+    expect(await v.dipPlanFor({ actor, target: mold, faces: null, raw: null })).toMatchObject({ ok: false, reason: 'mold-full' });
   });
 
   it('⭐ couched onto the press and pressed, it dries flat; dried unpressed, it cockles', async () => {
-    const { mould, sheet } = await dip('white');
+    const { mold, sheet } = await dip('white');
     const press = makeStuff(() => {
       const p = new ScrewPress();
       p.setPlacements([Placements.ON]);
       return p;
     });
-    ContainmentApi.move(press, mould.getContainer() as unknown as Stuff & Container);
-    expect(mould.couchOnto(press).ok).toBe(true);
+    ContainmentApi.move(press, mold.getContainer() as unknown as Stuff & Container);
+    expect(mold.couchOnto(press).ok).toBe(true);
     expect(press.getPlaced(Placements.ON)).toContain(sheet);
     await press.turnBy(makeStuff(() => new Holder()), false);
     expect(sheet!.pressed).toBe(true);

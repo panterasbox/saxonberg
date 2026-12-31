@@ -241,12 +241,12 @@ boundary](../architecture.md) only the Api tier may import it.
 `Prose` keeps the value-object half — the source string, an opaque
 `CompiledProse` handle, and the `Mml`-typed `render` surface callers
 speak — and reaches back through `ProseApi.compile` /
-`renderCompiled` / `registerFilter`. Author-facing behaviour is
+`renderCompiled` / `registerFilter`. Author-facing behavior is
 unchanged: `ProseApi.format` and `ProseApi.registerFilter` are still the
 surface, and the Mml-aware output escaping and filter semantics moved
 verbatim.
 
-One consequence worth knowing: the memoised engine is now module state
+One consequence worth knowing: the memoized engine is now module state
 in a **hot-reloadable** module, so `dest /platform/idea/api/prose` rebuilds it and
 drops any filter installed at runtime through `ProseApi.registerFilter`
 (the default set is rebuilt either way). Nothing in-tree registers one

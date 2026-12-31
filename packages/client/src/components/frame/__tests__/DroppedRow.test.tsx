@@ -173,7 +173,7 @@ describe('DroppedRow', () => {
      * this row exists the buffer is ALWAYS empty — the figure reported
      * "no frame has arrived this session" in a session that had just
      * rendered a full transcript. The original test seeded `frames`
-     * directly and passed, because it never modelled the clear that
+     * directly and passed, because it never modeled the clear that
      * every real drop performs. Found by driving a real server restart.
      */
     it('⚠⚠ survives the clearFrames that every real drop performs', () => {

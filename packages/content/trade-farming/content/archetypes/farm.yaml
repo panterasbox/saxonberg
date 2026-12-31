@@ -34,7 +34,7 @@ capabilities:
   # Somewhere the crop goes that is not the weather.
   - { key: storage, needs: { presence: barn } }
   # ⚠ The IMPLEMENT is the trade's; the animal pulling it is the place's.
-  - { key: traction, needs: { tool: ploughing }, default: /trade/farming/thing/plough }
+  - { key: traction, needs: { tool: plowing }, default: /trade/farming/thing/plow }
   - { key: groundwork, needs: { tool: digging }, default: /trade/farming/thing/spade }
   # A way to market. A farm that cannot sell is a garden.
   - { key: market, needs: { presence: cart } }

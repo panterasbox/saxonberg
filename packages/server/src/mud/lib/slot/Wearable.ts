@@ -82,7 +82,7 @@ export interface Wearable extends Slottable {
    * ```
    * clo   = (t / k_eff) / R_CLO            R_CLO = 0.155 m²·K/W
    * t     = mass / (density × A_covered)   effective thickness (m)
-   * k_eff = k_fibre·(1 − loft) + k_air·loft
+   * k_eff = k_fiber·(1 − loft) + k_air·loft
    * ```
    *
    * `loft` is the **construction form's**, so *form sets the band* is
@@ -200,8 +200,8 @@ export interface Wearable extends Slottable {
   getTread(): number;
   setTread(value: number): void;
   /**
-   * ⭐ Walked on under `wearer`'s `foot`, over `roughM` metres of the roughest
-   * ground (smoother ground counts for less). The sole pays for it: metres
+   * ⭐ Walked on under `wearer`'s `foot`, over `roughM` meters of the roughest
+   * ground (smoother ground counts for less). The sole pays for it: meters
    * against how hard the sole is.
    */
   treadOn(wearer: Stuff, foot: string, roughM: number): void;
@@ -888,7 +888,7 @@ export function WearableMixin<
      * stretch` (rubber build). ⭐ The material is the `waist`
      * detail's when one is set — an elastic-waisted pair of trousers is a
      * row whose waist names rubber — else the garment's own. A felt gives
-     * nothing whatever its fibre; linen next to nothing; rubber a band.
+     * nothing whatever its fiber; linen next to nothing; rubber a band.
      */
     public stretchAllowance(): number {
       const self = this as unknown as Stuff;
@@ -915,7 +915,7 @@ export function WearableMixin<
     /**
      * Derive this garment's insulation from physics — see the interface
      * docstring for the arithmetic. Returns `0 clo` whenever a term is
-     * missing (no material, no mass, no density): an unmodelled garment
+     * missing (no material, no mass, no density): an unmodeled garment
      * insulates nothing, which is honest rather than a guess.
      */
     public getClo(): Quantity<'clo'> {
@@ -940,13 +940,13 @@ export function WearableMixin<
       const thickness = massKg / (density * area);
 
       const loft = this.fabric()?.loft ?? 0;
-      const kFibre = material.getThermalConductivity().rawValue();
+      const kFiber = material.getThermalConductivity().rawValue();
 
       // How much of the loft is water rather than air — the ONE wet law
       // on the material (`Material.wetProperty`, storage-and-ice D9).
       const wetness = MixinApi.isWet(self) ? self.getWetness() : 0;
       const kVoid = MixinApi.hasPorosity(material) ? material.wetProperty(K_AIR, K_WATER, wetness) : K_AIR;
-      const kEff = kFibre * (1 - loft) + kVoid * loft;
+      const kEff = kFiber * (1 - loft) + kVoid * loft;
       if (!(kEff > 0)) return Quantity.of(0, 'clo');
 
       return Quantity.of(thickness / kEff / R_CLO, 'clo');

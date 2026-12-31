@@ -83,7 +83,7 @@ No penalty mechanic, and there is a test pinning that the draw is **inert
 to growth**, so a future "helpful" yield multiplier fails a named test
 rather than sliding in.
 
-I did **not** build `available = area − draw`. That formula neighbours
+I did **not** build `available = area − draw`. That formula neighbors
 your `workableAreaOf` and your productive-children correction, both in
 flight, and two people deriving the same quantity differently is how you
 get two answers. **Yours to own; call it and I will consume it.**
@@ -97,11 +97,11 @@ get two answers. **Yours to own; call it and I will consume it.**
    .restoreOrSeed(host, key)`; `DormWarren.admit` refactored onto it, dorm
    suite green unchanged). Easiest path now is landing !160, or I can
    cherry-pick that one commit to master if you want it sooner. Say which.
-2. **`area × (storeys ?? 1)` in the band check** — **I did not do this,
+2. **`area × (levels ?? 1)` in the band check** — **I did not do this,
    deliberately.** My check is not yours. Yours conserves children against
-   a parent's capacity, where storeys genuinely add room. Mine asks *is
-   this lot a sane size for its use* — and a four-storey building stands
-   on the same dirt as a one-storey one. Multiplying would refuse a modest
+   a parent's capacity, where levels genuinely add room. Mine asks *is
+   this lot a sane size for its use* — and a four-story building stands
+   on the same dirt as a one-story one. Multiplying would refuse a modest
    tower for being a large lot. `LandUse.ts` now says so in the doc, so
    the merge does not silently do it. If you disagree, easy to change —
    but I did not want to comply quietly with something I think is wrong.

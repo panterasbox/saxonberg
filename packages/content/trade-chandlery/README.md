@@ -28,7 +28,7 @@ that, and this one is no exception. Recorded in the plan.
 argument for it was that the pot has to be filled before anything can be
 dipped out of it, and that beeswax arrives as a *cake* where rendered
 tallow arrives liquid in a crock and is simply `pour`ed in. The asymmetry
-between the two fats is real and still modelled — what was wrong was
+between the two fats is real and still modeled — what was wrong was
 spending a verb on it. Melting is the first STEP of the only act this
 pack has, and the verb-collision ladder's first rung is *unify behind an
 interface*: `dip` attempts the candle, and only if the pot has nothing to

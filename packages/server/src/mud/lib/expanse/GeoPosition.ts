@@ -29,13 +29,13 @@ import { BiomeApi } from '../../api/biome';
 
 /** Nautical miles per degree on an Earth-sized planet — a minute of arc each. */
 const EARTH_NM_PER_DEGREE = 60;
-/** Earth's mean radius, metres. */
+/** Earth's mean radius, meters. */
 const EARTH_RADIUS_M = 6_371_000;
 
 /**
  * ⭐ Nautical miles per degree on THIS world (sugar D12): the chart
  * re-derives from the planet's radius, so on a world a third of Earth's a
- * degree is twenty miles. A nautical mile stays 1852 m — the metres of
+ * degree is twenty miles. A nautical mile stays 1852 m — the meters of
  * every authored focus never move; the degrees they come to do.
  */
 function nmPerDegree(): number {
@@ -50,13 +50,13 @@ export interface GeoPositionRecord {
   depthM?: number;
 }
 
-/** Metres in a nautical mile — the unit's definition. */
+/** Meters in a nautical mile — the unit's definition. */
 export const M_PER_NM = 1852;
 
 /**
  * A point of the expanse's spherical graph, relative to its origin — the
  * shape `SphericalLocation.focus` authors, in the same units: `rho` the
- * radial distance in metres, `theta` the bearing from the origin in
+ * radial distance in meters, `theta` the bearing from the origin in
  * degrees true, `phi` the inclination from the zenith in degrees (`90`,
  * the default, is on the surface; past `90` is below it).
  */

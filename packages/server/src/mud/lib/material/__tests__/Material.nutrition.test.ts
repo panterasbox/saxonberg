@@ -25,8 +25,8 @@ import {
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { Quantity } from "../../quantity";
 
-class LabelledThing extends NutritionLabelMixin(Good) {
-  static _mixinName = "LabelledThing";
+class LabeledThing extends NutritionLabelMixin(Good) {
+  static _mixinName = "LabeledThing";
 }
 
 describe("Material — nutrition shape", () => {
@@ -78,9 +78,9 @@ describe("NutritionLabelMixin — the inspectable label", () => {
     }, path) as unknown as Food | Stone;
   }
 
-  function labelled(label: string, mat: Food | Stone): LabelledThing {
+  function labeled(label: string, mat: Food | Stone): LabeledThing {
     return makeStuff(() => {
-      const t = new LabelledThing();
+      const t = new LabeledThing();
       t.setShortDescription(label);
       t.setLongDescription(`It is ${label}.`);
       t.setMaterial(mat);
@@ -97,7 +97,7 @@ describe("NutritionLabelMixin — the inspectable label", () => {
   afterEach(() => StuffApi.clearAll());
 
   it("composes the mixin / passes the predicate", () => {
-    const t = labelled("a ration", material("/m/r", "ration", true, {}, []));
+    const t = labeled("a ration", material("/m/r", "ration", true, {}, []));
     expect(MixinApi.hasMixin(t, Mixins.NutritionLabel)).toBe(true);
   });
 
@@ -109,7 +109,7 @@ describe("NutritionLabelMixin — the inspectable label", () => {
       { carb: 20, sugar: 12 },
       [{ type: "cyanide", amount: 1 }],
     );
-    const out = labelled("an apple", apple).getMarkupLong(viewer);
+    const out = labeled("an apple", apple).getMarkupLong(viewer);
     expect(out).toContain("Nutrition:");
     expect(out).toContain("carb 20mg");
     expect(out).toContain("Contains:");
@@ -124,12 +124,12 @@ describe("NutritionLabelMixin — the inspectable label", () => {
       {},
       [],
     );
-    const out = labelled("a chunk", granite).getMarkupLong(viewer);
+    const out = labeled("a chunk", granite).getMarkupLong(viewer);
     expect(out).not.toContain("Nutrition:");
     expect(out).not.toContain("Contains:");
   });
 
-  it("a plain (un-labelled) Thing shows no profile even when edible", () => {
+  it("a plain (un-labeled) Thing shows no profile even when edible", () => {
     const apple = material(
       "/stuff/idea/material/food/apple2",
       "apple",

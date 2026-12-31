@@ -63,7 +63,7 @@ describe('Mml.augment — authored placeholders survive, real markup does not', 
       h as never,
     );
     expect(out).not.toContain('&lt;sense');       // not escaped as prose
-    expect(out).not.toContain('of woodsmoke');    // stripped, i.e. recognised
+    expect(out).not.toContain('of woodsmoke');    // stripped, i.e. recognized
     expect(out).toBe('a smell  hangs here');
   });
 

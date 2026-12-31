@@ -7,7 +7,7 @@
  * the extraction build promoted `ImprovableMixin` and the three acts to
  * `platform/idea/cmd/ground/`, where a turbary reaches them with no
  * farming dependency at all. What stays here is exactly what is *not*
- * about improvement: ploughing and mowing want a **field** — a host that
+ * about improvement: plowing and mowing want a **field** — a host that
  * answers `getGroundSpot` and carries a sward — and they want its resolved
  * ground SAMPLE rather than only its bill.
  *
@@ -20,7 +20,7 @@ import {
   GroundWorkController,
   GROUND_TOPIC,
   AGRICULTURE,
-  LABOUR_PER_ACT,
+  LABOR_PER_ACT,
 } from '@saxonberg/server/mud/platform/idea/cmd/ground/GroundWorkController';
 import type { CommandModel } from '@saxonberg/server/mud/api/command';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -40,7 +40,7 @@ import type { Soil } from '@saxonberg/server/mud/lib/husbandry/Soil';
  * them is churn with no reader.
  */
 export const FIELD_TOPIC = GROUND_TOPIC;
-export { AGRICULTURE, LABOUR_PER_ACT };
+export { AGRICULTURE, LABOR_PER_ACT };
 export type { GroundStepOptions as FieldStepOptions } from '@saxonberg/server/mud/platform/idea/cmd/ground/GroundWorkController';
 
 /** A tract, its resolved character, and the bill that character implies. */
@@ -73,7 +73,7 @@ export abstract class FieldWorkController<
    *
    * ⚠ Distinct from the kernel's `groundOf`, and both are needed: that one
    * answers *ground that can be improved, and its bill*; this one answers
-   * *a field, and its SAMPLE* — because the plough reads the texture and
+   * *a field, and its SAMPLE* — because the plow reads the texture and
    * the scythe reads the sward, neither of which is a bill.
    */
   protected async fieldOf(giver: Stuff): Promise<FieldReading | null> {

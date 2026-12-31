@@ -223,7 +223,7 @@ class WebSocketClient {
    * step 2 cannot inject an out-of-band attempt and the loop stays a
    * single ordered chain: close → arm → connect → close → arm.
    *
-   * ⚠ This is a **behaviour change to the reconnect machine**, which
+   * ⚠ This is a **behavior change to the reconnect machine**, which
    * this build's requirements fenced off as additive-only. It is made
    * deliberately and reported: the countdown this build added is what
    * exposed the fault, and a countdown is a promise — reporting when

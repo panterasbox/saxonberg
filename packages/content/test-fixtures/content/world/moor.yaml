@@ -4,7 +4,7 @@
 # authored **Locality-tier** weather pin — the moor is *always* under storm)
 # and the weeping chamber (an authored **scope-tier** pin — it rains *indoors*,
 # no sky). Both feed the same wetness gauge + puddle sink as a procgen storm
-# would — the spine invariant (authored ≡ modelled downstream).
+# would — the spine invariant (authored ≡ modeled downstream).
 #
 # No inbound exit is wired from another content area (the treeline / substation
 # precedent — keeps content-area standup clean); reachable by teleport / a

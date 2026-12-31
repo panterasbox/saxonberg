@@ -115,7 +115,7 @@ The *mechanism* half shipped whole and the slate said so. What it did
 not say is that several of its own [DECIDED] calls landed in a different
 shape (wetness is NOT the carrier; the `a_w` floor DOES stop the clock;
 the dose is folded, not an override rung). Two undocumented rationales
-graduated. The endeavour half — acidity, sealing, the year, geography,
+graduated. The endeavor half — acidity, sealing, the year, geography,
 salt — is the body.
 
 ### Cut (SHIPPED · DOCUMENTED)
@@ -132,7 +132,7 @@ salt — is the body.
 - `### Do NOT drop Grade [DECIDED]` (341–352, 12) — code: `Freshness.ts` references no grade (grep: 0 hits); `gradeConditionScale` unchanged → inserted at `spoilage.md § The gauge` (7 lines: Grade is the maker's verdict, the load is entropy, freshness is a third gauge; the one heat-driven grade write is doneness's *ruined*)
 
 ### Superseded — cut
-- `## What the drivers actually cost [corrected]` + `### The material number` + `### Two behaviours come free` (128–175, 48) — by the code: `WetMixin` is NOT the `a_w` carrier (`CuredMixin` is, and `spoilage.md § The water state` now says why — graduated from food-safety); `ThermalMixin` on `Provision` and the real `spoilActivationEnergy` (J/mol) are `§ The gauge` / `§ The rate law`. One-line note left covering § Law 2 · § mechanism · § drivers
+- `## What the drivers actually cost [corrected]` + `### The material number` + `### Two behaviors come free` (128–175, 48) — by the code: `WetMixin` is NOT the `a_w` carrier (`CuredMixin` is, and `spoilage.md § The water state` now says why — graduated from food-safety); `ThermalMixin` on `Provision` and the real `spoilActivationEnergy` (J/mol) are `§ The gauge` / `§ The rate law`. One-line note left covering § Law 2 · § mechanism · § drivers
 - `## The counterplay` → the method table + *"Preservation lowers the rate. It never stops the clock"* + *"No preservation craft exists"* (180–201, 22) — by the code: the `a_w` floor genuinely stops growth (`Freshness.ts:278`), and `cure`/`dry`/`smoke` ship as `trade-cooking` recipes with `cure:` blocks (`§ The water state`). One-line note left; the heading and `### Terms, not methods` kept
 - `## The one real seam — and it is already an override point` (372–398, 27) — by the code: the ptomaine dose is folded at the READ (`Freshness.withDose` / `ingestPayloadOf`; `§ The ingest reach`, *never stored*), not a freshness override rung ahead of the material fallback
 
@@ -162,7 +162,7 @@ The growth term shipped, in a different shape than the [DECIDED] section
 designed; `ContagionSpec` did not (zero consumers — the only `contagion`
 references in the kernel are `Condition.ts`'s own field + accessors). The
 push-tick spread driver, host range and reservoir are open; `hostRange`
-matches nothing; `openNeighboursOf` is still `function`-private at
+matches nothing; `openNeighborsOf` is still `function`-private at
 `FireLogic.ts:398`.
 
 ### Cut (SHIPPED · DOCUMENTED)
@@ -174,7 +174,7 @@ matches nothing; `openNeighboursOf` is still `function`-private at
 
 ### Superseded — cut
 - `## The core model — a burden that grows [DECIDED]` (85–112, 28) — by the code: the load lives on the `AfflictionRecord` as `pathogenLoad` under a declared `progression.law: logistic` (`Condition.ts:638`, `PROGRESSION_LAWS`), grown by `reconcileConditions` — a sibling of a wound (food-safety's call), NOT a positive term added to `ToxinBehavior`. The phase table (incubation = load below the lowest band) holds exactly. One-line note left → `spoilage.md § In the body`, `vitals.md`
-- `## Substrate audit (verified 2026-07-31)` + the *"Doc bug found: harm.md claims …"* paragraph (325–348, 24) — by the code: the growth term shipped; `treat` now handles `kind === 'affliction'` (`TreatController.ts:260`); and `harm.md` l.23–35 itself carries the `ConditionApi` correction this audit filed, so the doc bug is resolved. One-line note left naming what is STILL true (`ContagionSpec` unconsumed; `openNeighboursOf` private; no host range)
+- `## Substrate audit (verified 2026-07-31)` + the *"Doc bug found: harm.md claims …"* paragraph (325–348, 24) — by the code: the growth term shipped; `treat` now handles `kind === 'affliction'` (`TreatController.ts:260`); and `harm.md` l.23–35 itself carries the `ConditionApi` correction this audit filed, so the doc bug is resolved. One-line note left naming what is STILL true (`ContagionSpec` unconsumed; `openNeighborsOf` private; no host range)
 
 ### Kept (UNBUILT)
 - `## The seam is already cut` (see Uncertain) · `## Two idioms, not one` (the push tick) · `## ContagionSpec — the one thing to design` + routes + host range + reservoir · `## Immunity is live` · `## The unifying frame` · `## How it plugs into each system` · `## The clock does something lovely here` · `## Four rules` + `### A free quarantine mechanic` + `### An outbreak is an investigation` · `## Where to prove it — crops first` + `### The v1 slice` · `## Open questions`
@@ -189,7 +189,7 @@ matches nothing; `openNeighboursOf` is still `function`-private at
 - → `harm.md`: nothing — the `ConditionApi` correction is already in the doc (l.23–35)
 
 ### Status block
-- Left: *`ContagionSpec` (routes · host range · reservoir) · the husbandry-is-immunity coupling · quarantine · the outbreak investigation · the crops-first v1 slice* → *`ContagionSpec` (routes · host range over `Clade` · reservoir) · the between-room push tick + the per-room contaminant map · the husbandry-is-immunity coupling · quarantine (promote `openNeighboursOf`) · the outbreak investigation · the crops-first v1 slice* — § Two idioms' spread half was unrepresented
+- Left: *`ContagionSpec` (routes · host range · reservoir) · the husbandry-is-immunity coupling · quarantine · the outbreak investigation · the crops-first v1 slice* → *`ContagionSpec` (routes · host range over `Clade` · reservoir) · the between-room push tick + the per-room contaminant map · the husbandry-is-immunity coupling · quarantine (promote `openNeighborsOf`) · the outbreak investigation · the crops-first v1 slice* — § Two idioms' spread half was unrepresented
 - Size: a build → a build
 
 ---

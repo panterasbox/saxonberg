@@ -116,7 +116,7 @@ batch's edits are cuts + pointers only.
 - `## Dependencies` (reworded per above, otherwise kept)
 - `## Suggested build order` steps 2–7 (all still unbuilt)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Principle` — *"the server prints everything; the client decides
   what to show"* — validated, not contradicted, by what shipped: the
   named-predicate view model is retroactive (re-sorts history on a rule

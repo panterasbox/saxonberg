@@ -86,7 +86,7 @@ export const component = class WikiInfobox {
     // marked-up value an attribute could not carry. The component
     // decides what to do with its children (C2); this one uses them
     // rather than dropping them, because dropping authored content
-    // silently is the behaviour that makes a widget untrustworthy.
+    // silently is the behavior that makes a widget untrustworthy.
     if (children.length > 0) {
       rows.push({
         kind: 'tag',

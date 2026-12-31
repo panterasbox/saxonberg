@@ -379,7 +379,7 @@ Two reasons, and the second is the real one:
 
 ⚠ **The confusable part**, and it is worth naming because it will come up
 again: an `Engagement` carries `onStart`, `onAbort` and (durative)
-`onComplete`, so it reads as behaviour-bearing. **Those are hooks the
+`onComplete`, so it reads as behavior-bearing. **Those are hooks the
 scheduler CALLS; the Api methods are the scheduler being TOLD to run a
 transition.** Different direction, different owner — and a verb pair
 (`cancel`/`complete`) split across two homes would be the worse read.

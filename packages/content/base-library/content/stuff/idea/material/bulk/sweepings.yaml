@@ -6,7 +6,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/earth, strength: 10 }]
   name: sweepings
   keywords: [sweepings, muck, dirt]
-  appearance: a grey heap of floor sweepings
+  appearance: a gray heap of floor sweepings
   density: 300
   specificHeat: 1500
   thermalConductivity: 0.1

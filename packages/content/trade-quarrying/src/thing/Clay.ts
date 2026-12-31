@@ -169,9 +169,9 @@ const clayAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
     host.getWeatheredDays(),
     ceramicsDial('ceramics.weathering.ceilingDays', 40),
   );
-  // ⭐ The colour is the CLAY's, not the row's: one lump row serves every
+  // ⭐ The color is the CLAY's, not the row's: one lump row serves every
   // band that wins it, so the Delight's red river clay must not read as the
-  // quarry's grey (the ceramics drive).
+  // quarry's gray (the ceramics drive).
   const looks = host.getMaterial()?.getAppearance();
   const line = looks ? `It is ${looks}. ${weathered}` : weathered;
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
@@ -294,7 +294,7 @@ export default class Clay extends ClayBase implements Formable {
     return MaterialApi.dryingCrackRiskOf(this.effectiveMakeup());
   }
 
-  /** The colour it fires, by the iron in it. */
+  /** The color it fires, by the iron in it. */
   public firedColor(): 'red' | 'buff' | 'white' {
     const iron = this.shares().iron;
     return iron >= 0.04 ? 'red' : iron >= 0.015 ? 'buff' : 'white';
@@ -334,7 +334,7 @@ export default class Clay extends ClayBase implements Formable {
   /** The mass one piece of `form` takes from this clay at `hand`, kg. */
   public pieceMassKg(form: ParsedForm, hand: PotterHand, productMassKg: number): number {
     const scale = form.word?.greenScale ?? 1;
-    // A moulded block, a tile, a pulled handle: the piece's own size, cut
+    // A molded block, a tile, a pulled handle: the piece's own size, cut
     // oversize for the shrink — the hand does not change a brick's mass.
     if (form.formClass === 'block' && productMassKg > 0) return productMassKg * scale;
     if (form.formClass === 'flat' && form.word !== null && form.word.capacityL <= 0 && productMassKg > 0) {
@@ -379,8 +379,8 @@ export default class Clay extends ClayBase implements Formable {
     }
     // ⭐ A thrown vessel says how its wall came out, in the hand's words (the
     // mass alone was silent, and a player could not tell a beginner's mug
-    // from a master's — the ceramics drive). A moulded piece's shape is
-    // the mould's, not the hand's, so only an open or closed form reads it.
+    // from a master's — the ceramics drive). A molded piece's shape is
+    // the mold's, not the hand's, so only an open or closed form reads it.
     const wall = wallLine(order.hand.wallFactor);
     if (
       wall !== null &&

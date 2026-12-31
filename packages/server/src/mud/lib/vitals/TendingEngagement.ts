@@ -1,5 +1,5 @@
 /**
- * TendingEngagement — ⭐ **sitting with a patient** (recovery D8), modelled
+ * TendingEngagement — ⭐ **sitting with a patient** (recovery D8), modeled
  * as a `SustainedEngagement` occupying the CARER's `attention` slot.
  *
  * A carer's attention is one thing and exclusive — the `AttendanceEngagement`

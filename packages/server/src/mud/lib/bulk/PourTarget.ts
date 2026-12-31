@@ -70,7 +70,7 @@ export type PourDone = {
     | 'full'
     | 'nothing'
     | 'lost-wax'
-    | 'mould-broken'
+    | 'mold-broken'
     | 'poured'
     | 'banked'
     | 'added';

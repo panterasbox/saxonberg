@@ -25,7 +25,7 @@
  * *startup* self-cleaning: orphans may still happen, but they can never
  * accumulate past one generation.
  *
- * ## Why plain `.mjs` and not `.ts` like its neighbours
+ * ## Why plain `.mjs` and not `.ts` like its neighbors
  *
  * Every other script here runs under `tsx`. This one guards the dev
  * toolchain, so it deliberately depends on nothing that could itself be

@@ -2,7 +2,7 @@
 
 > **Status: PARTIAL — arable and grazing BUILT (MR !480, 2026-11-01).** A
 > tract of open ground holds area crops on fields its holder marks; harvest
-> and sow take an area per act; plough turns a field's sward under each
+> and sow take an area per act; plow turns a field's sward under each
 > season; seed rate and condition set the yield; cane ratoons and declines;
 > the crop is the operator's; a herd grazes a field, eats by metabolic
 > weight, its condition follows its feed; hay in a trough carries the
@@ -117,7 +117,7 @@ missing sibling.
     resown), and how the stool declines (ratoon, coppice age);
   - whether there is a ripeness gate, and its percept bands.
 - **The arable field crop** is a `Field` whose cover is a sown crop:
-  `plough` (shipped) gates `sow <seed> in <field>`; the crop replaces the
+  `plow` (shipped) gates `sow <seed> in <field>`; the crop replaces the
   sward; `harvest <field>` (or the crop's word) takes one unit of work's
   worth off the standing stock, the way `mow` does.
 - **Retrofit:** `SwardMixin` and `StandMixin` become `Cover` with rows.
@@ -134,7 +134,7 @@ missing sibling.
    words.
 3. After the harvest: stubble, weeds, sward creeping back, fallow,
    rotation, the nitrogen spent. Ratoon cane regrows; wheat does not.
-4. Sowing: seed rate, and the plough as the gate.
+4. Sowing: seed rate, and the plow as the gate.
 5. The dead consumer: does arable wait for grazing and feeding, or does a
    crop's demand stand alone? Cane's does: the mill eats it.
 6. Ownership of a crop on titled ground; the smallholders' fields.
@@ -200,8 +200,8 @@ acre are different numbers; *continuity:* sickle → scythe → reaper is one ve
 with a bigger area; *economy:* it makes the seasonal labor demand the estate's
 cutters and hired gangs exist for.
 
-**D4 — The sward is the fallow; plough turns it under** (§ 5.3). `plough`
-leaves the field ploughed for the season: the standing sward goes into the
+**D4 — The sward is the fallow; plow turns it under** (§ 5.3). `plow`
+leaves the field plowed for the season: the standing sward goes into the
 soil's organic matter, which mineralizes into nitrogen over the months after.
 Each swath exports nitrogen with its yield (the row's `nutrientDraw` scaled
 by area) from the field's soil. After a once-cropper's last swath the field is
@@ -256,12 +256,12 @@ spends.
   ripe (`_fruitFill: 1`). Its `nutrientDraw: 40` does nothing (harvest draws
   only from a bed). **The estate runs out of cane about a season into a
   world.** Arable fixes it.
-- **`plough` does not gate `sow`.** It banks one-time `clearing` work and then
+- **`plow` does not gate `sow`.** It banks one-time `clearing` work and then
   refuses `already-clear`; `Improvable.isPlantable` has no caller.
 - **The stand's parameters come from each Wood's `mix:`**, per clearing, not
   per species, and an authored `mix:` is inert once a snapshot exists; its
   growth factor is moisture alone.
-- **Ratoon and coppice age are not modelled**: cane is a plain polycarp
+- **Ratoon and coppice age are not modeled**: cane is a plain polycarp
   (`fruitSetCount 1`, `fruitFillDays 5`).
 - **Wheat and barley exist as bed `Plant` rows** in trade-farming.
 - **The plant's parameters are on its `Plant` row**, not `Species`

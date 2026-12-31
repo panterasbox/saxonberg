@@ -25,7 +25,7 @@ export type MmlNode =
     };
 
 /**
- * The five MML-recognised entities. Mirrors `Mml.escape` (server-side
+ * The five MML-recognized entities. Mirrors `Mml.escape` (server-side
  * in `packages/server/src/mud/api/mml.ts`) and the prior renderer's
  * `decodeEntities`. The replacement order is significant: `&amp;`
  * MUST be replaced last so an escaped entity-like sequence

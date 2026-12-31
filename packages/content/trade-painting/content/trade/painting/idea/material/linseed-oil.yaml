@@ -19,7 +19,7 @@ data:
   tags: [liquid, oil, binder, drying-oil, flammable, organic, once-living]
   laysCoat: true
   coatWord: painted
-  # ⭐ Most of a litre stays on the wall when it sets — an oil does not
+  # ⭐ Most of a liter stays on the wall when it sets — an oil does not
   # evaporate, it hardens.
   solidsKgPerL: 0.85
   # A set oil coat thirty microns thick lasts two seasons of weather.

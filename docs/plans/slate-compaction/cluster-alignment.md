@@ -89,7 +89,7 @@ kind: faith` (a full congregation/liturgy/ritual layer) are two worship
 mechanisms that will eventually need to say how they compose — is
 `DevotionMixin` the shallow default and `Tradition` the opt-in deep layer,
 or does one supersede the other? Neither slate states it; this is a
-thematic-neighbour note, not a duplicated open item, so nothing was cut
+thematic-neighbor note, not a duplicated open item, so nothing was cut
 per the scope instruction (*"if two slates merely cite each other, touch
 nothing and say so"* — here they don't even cite each other, which is
 weaker than the assumed premise).

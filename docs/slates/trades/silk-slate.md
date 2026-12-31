@@ -2,12 +2,12 @@
 
 > **Status: SHIPPED (MR !395, 2026-10-19)** → [sericulture.md](../../subsystems/sericulture.md).
 > The rearing, the deadline and the stifle, selection, the reel, degumming,
-> the egg lot and its seeded pébrine, the labour bench, kermes, the Hearts
+> the egg lot and its seeded pébrine, the labor bench, kermes, the Hearts
 > Delight silk house and the Wharfside reeler all shipped.
 > **Left:** the conditioning house · the leaf market · status demand and
-> the finite labour pool (markets-slate) · a booted silk house
+> the finite labor pool (markets-slate) · a booted silk house
 > (unobserved-economy-slate) · microscope certification of a lot
-> (optics-slate) · the fibre's own base colour in the dye mix
+> (optics-slate) · the fiber's own base color in the dye mix
 > (textiles-slate) · ⚠ the shared `reel` verb is a false unification to
 > undo (`command-taxonomy-slate.md` item 7) · the silk laundress drive line
 > (§ *Absorbed from sericulture-slate*).
@@ -30,7 +30,7 @@ written.*
 | R3 | `throw` — a verb? | **No — twisting a reeled skein rides `spin`**, unless the build finds twist is a decision distinct from the count. A verb exists where a decision exists | the collision ladder's first rung |
 | R4 | placement | **`trade-sericulture` at `/trade/sericulture`** owns the mulberry, the worms, the egg lot and `reel`. Rearing at **Hinkley Hills** (household by-employment on a smallholding); the reeling house beside the **Wharfside mill** in Terminus. Textiles and dyeing take the products unchanged | trade = mechanism, locality = expression |
 | R5 | the feeding cadence | **Scale, not a mode switch** — one tray is a hobby you can keep alone; a rearing house is a business that needs hands; standing comes only from your own hand (§ 6) | lens 6 + #27 Time + lens 4 |
-| R6 | disease | **In scope.** Pébrine is seeded per egg lot; detection before optics is by outcome and provenance, after optics by microscope (§ 4) | lens 1 — it is the pedagogy's centre |
+| R6 | disease | **In scope.** Pébrine is seeded per egg lot; detection before optics is by outcome and provenance, after optics by microscope (§ 4) | lens 1 — it is the pedagogy's center |
 | R7 | selection | **In scope**, as one line: R = h²S (§ 5) | lens 1 (Darwin opens *Origin* here) + lens 2 (a player's own line) |
 | R8 | kill the pupa? | **The trade stifles (grain).** Peace silk is always possible — do not heat them — and costs reelability; the price follows. The engine has no opinion | lens 4 — undecidable, decided anyway |
 | R9 | status demand | **Recorded as a gap, not invented.** Silk will sell mostly to the bespoke tailor until something makes status consumption real. → markets-slate | lens 6 — never invent a need |
@@ -54,8 +54,8 @@ population for a body, like the hive:
 | | the land half | the animal half |
 |---|---|---|
 | what it is | **mulberry** — a tree cut for its leaf, on the shipped polycarp cycle (the hazel stool is the precedent: the "fruit" is what you cut) | **a rearing** — a tray of worms is ONE organism; the individual worm is below the resolution anything acts at (the bee precedent) |
-| what it eats | ground, water, light — the husbandry model unchanged | ⭐ **leaf you carry to it.** Unlike the hive it does not forage: the reservoir is yours, and the labour is the feeding |
-| the clock | a game year | ⭐ **warmth.** Five ages and four moults over roughly a month at ~25 °C, slower in a cold spring — degree-days off the realm's temperature, derived, never stored |
+| what it eats | ground, water, light — the husbandry model unchanged | ⭐ **leaf you carry to it.** Unlike the hive it does not forage: the reservoir is yours, and the labor is the feeding |
+| the clock | a game year | ⭐ **warmth.** Five ages and four molts over roughly a month at ~25 °C, slower in a cold spring — degree-days off the realm's temperature, derived, never stored |
 
 ⭐ The realm's default site is **42°** (`DEFAULT_CLIMATE_SITE`), which is
 about where sericulture historically thrived — Valencia, the Cévennes,
@@ -93,12 +93,12 @@ precision claim, so the reading is banded by competence (#66).
 | stifle | `heat` (an oven) or the sun | heat is the platform's |
 | degum | a `MaturationProfile` | retting's shape — judge the moment |
 | twist (throwing) | `spin` on a reeled skein (R3) | |
-| spun silk | `spin` — the `fibre` tag already admits it | |
-| weave, dye | shipped | dyeing reads `protein` already: silk takes alum directly, saturated colour with **no code change** |
+| spun silk | `spin` — the `fiber` tag already admits it | |
+| weave, dye | shipped | dyeing reads `protein` already: silk takes alum directly, saturated color with **no code change** |
 
-⚠ **The textiles doc called silk "a second cellulose fibre: more
+⚠ **The textiles doc called silk "a second cellulose fiber: more
 content, no new lesson."** Both halves were wrong — silk is a protein
-fibre and the richest lesson in the vertical. Fixed with this slate in
+fiber and the richest lesson in the vertical. Fixed with this slate in
 [textiles.md](../../subsystems/textiles.md) and
 [textiles-slate.md](./textiles-slate.md).
 
@@ -106,7 +106,7 @@ fibre and the richest lesson in the vertical. Fixed with this slate in
 
 ## 3. The rearing — what a player sees and decides
 
-- **Ages are words.** *"In their fourth age, asleep for the moult."* The
+- **Ages are words.** *"In their fourth age, asleep for the molt."* The
   card shows the derived state (#28); no counter, no bar.
 - **Hunger is soft.** Underfeeding is a limiting factor — the worms grow
   slower and spin lighter cocoons. ⛔ Never instant death: every limit
@@ -145,7 +145,7 @@ what your act DID): the egg lot carries a **seeded pébrine load from its
 origin** — an epistemic fact, on the silent-second-population pattern
 ([spoilage.md](../../subsystems/spoilage.md) § `ContaminableMixin`). No
 sense reports it. A heavily infected lot collapses late, in the fourth
-or fifth age, after the leaf and the labour are spent.
+or fifth age, after the leaf and the labor are spent.
 
 **Detection has two epochs, and the first is the one that ships first:**
 
@@ -174,10 +174,10 @@ differential. It is the breeder's equation, it is derivable, and
 Darwin opens *On the Origin of Species* with domestic breeding.
 
 - **Strains are rows** an author makes: one brood a year or two
-  (univoltine/bivoltine), cocoon colour (white, gold, green), shell
+  (univoltine/bivoltine), cocoon color (white, gold, green), shell
   weight, heritability.
 - **A player's line drifts by what they keep.** That is the expression
-  payoff — a line with a colour nobody else has — and it falls out of the
+  payoff — a line with a color nobody else has — and it falls out of the
   chain rather than a customizer.
 - ⚠ Kept small on purpose: one trait moves, by one formula. Expression is
   inelastic; a full genetics model is [lineage-slate](../society/lineage-slate.md)'s
@@ -185,11 +185,11 @@ Darwin opens *On the Origin of Species* with domestic breeding.
 
 ---
 
-## 6. ⭐⭐⭐ Labour, and what a luxury IS
+## 6. ⭐⭐⭐ Labor, and what a luxury IS
 
 The owner's observation, which this slate exists partly to record:
 
-> Labour in this game is *running commands regardless of vocation*, so a
+> Labor in this game is *running commands regardless of vocation*, so a
 > demanding product is only somewhat more demanding — not like life,
 > where the demand is really impacted and the market responds. Silk's
 > time element is the honest reason it is scarce: the commitment makes
@@ -215,7 +215,7 @@ hand that makes the employer's decisions for them.
   little silk it gives is entirely yours. ⭐ Many players reared
   silkworms as children — one of the few subjects here that is an
   *experience someone had*, not a curriculum (#13, #17).
-- **A rearing house is a business that needs hands.** Its labour splits
+- **A rearing house is a business that needs hands.** Its labor splits
   three ways:
 
 | | who | what it costs |
@@ -242,7 +242,7 @@ designed: imports at a per-town price (the ceiling local silk competes
 under — as Europe's did), seat wages a business sets (a scarce reeler
 can be bid up), and dealers bidding from their own books.
 
-⭐⭐ **The build ships a labour bench**, on the textiles
+⭐⭐ **The build ships a labor bench**, on the textiles
 mill-throughput bench's precedent: it reads the shipped rows and prints
 **hours per kilo for linen, wool and silk**, so the luxury gap is
 measured rather than asserted and the price ladder is derived from it.
@@ -258,7 +258,7 @@ Two questions cut across every trade, and a trade build does not solve a
 cross-cutting capability:
 
 - **who wants luxury** — status demand (R9; and #90 Status, unwritten);
-- **whether NPC hands are a finite labour pool** — if they are infinite
+- **whether NPC hands are a finite labor pool** — if they are infinite
   and cheap, every hour-heavy good is cheap.
 
 Both → [markets-slate](../society/markets-slate.md). Silk is the first trade whose
@@ -325,7 +325,7 @@ filature's mark, the cloth.
 
 1. **Pedagogy** — Disciplines: husbandry, the pathology of the worms,
    the reel, selection. ⭐ **Dominant: observation** — the hatch, the
-   moult, the deadline, the disease. What derives without a lookup: ages
+   molt, the deadline, the disease. What derives without a lookup: ages
    from warmth, the deadline from emergence, dye from protein, the line
    from R = h²S. Disease seeded, never rolled, or the dominant skill
    becomes luck.
@@ -345,10 +345,10 @@ filature's mark, the cloth.
    a drawloom or a Jacquard: same commands. Who held the obsolete half:
    the **drawboy** (Jacquard, 1804), **all of Europe's sericulture** (a
    disease, not a machine), **Japan's silk households** (nylon, 1939 —
-   entering at the fibre-as-material seam). A trade worth building with
+   entering at the fiber-as-material seam). A trade worth building with
    its obsolescence dated, like ice.
 6. **Economy** — produces raw and spun silk, pupae, frass, mulberry fruit
-   and wood; consumes land, a month of labour, fuel, water, lye. ⚠ **The
+   and wood; consumes land, a month of labor, fuel, water, lye. ⚠ **The
    demand was mostly NOT there first** — silk's real demand is status
    (R9). The real but small demand: silkworm-gut fishing leaders (the
    leger rod's "heavy gut line"), sutures, silk bolting cloth for the
@@ -368,10 +368,10 @@ mulberry; existing verbs gain objects) · #17 The Toy + #13 Inspiration
 Feedback (show the dirt) · #64 Juiciness (the rain) · #66 Channels (the
 denier) · #86 Character Function (one person per seat) · #7 Endogenous
 Value (silk's worth to the WORLD comes from its material row — toughness
-for its weight through the materials-response grid, lustre, dye uptake,
+for its weight through the materials-response grid, luster, dye uptake,
 regain). ⭐ **Two unwritten lenses silk argues for**: **#90 Status** (the
 first good whose demand IS status) and **#99 Griefing** (selling an
-infected lot; smoke into a neighbour's rearing house — worms are
+infected lot; smoke into a neighbor's rearing house — worms are
 famously smoke-sensitive).
 
 ---
@@ -384,7 +384,7 @@ famously smoke-sensitive).
   (patterned weaving), with silk named as its first consumer.
 - **The microscope** → [optics-slate](../engine/optics-slate.md) Half A.
 - **`ContagionSpec`, between-room spread** → [disease-slate](../engine/disease-slate.md).
-- **Status demand, the finite labour pool** → [markets-slate](../society/markets-slate.md).
+- **Status demand, the finite labor pool** → [markets-slate](../society/markets-slate.md).
 - **Full genetics** → [lineage-slate](../society/lineage-slate.md).
 - **The mulberry-dyke fish pond** (frass feeds fish, pond mud feeds the
   mulberry — a thousand-year closed loop) → a hook for the fishing and
@@ -397,7 +397,7 @@ famously smoke-sensitive).
 ## 12. Opens and risks
 
 - **Calibration.** Every number above is a magnitude to check; the
-  labour bench is the authority, and the cadence at the 12× clock (a game
+  labor bench is the authority, and the cadence at the 12× clock (a game
   day is two real hours) must be felt in a drive, not computed.
 - **The population host.** `ColonyMixin` is apiculture's pack `lib/`. A
   third pack wanting it without depending on its owner is the signal to

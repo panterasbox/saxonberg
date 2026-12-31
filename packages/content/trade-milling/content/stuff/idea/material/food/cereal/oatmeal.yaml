@@ -12,6 +12,6 @@ data:
   waterActivity: 0.68
   smells: [{ aroma: /base-library/aromas/food/grain, strength: 15 }]
   tastes: [{ type: sweet, amount: 8 }, { type: bitter, amount: 0.006 }]
-  nutrientAmounts: { water: 108000, carb: 567000, protein: 132000, fibre: 101000, fat: 65000, sugar: 10000 }
+  nutrientAmounts: { water: 108000, carb: 567000, protein: 132000, fiber: 101000, fat: 65000, sugar: 10000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa, tissueType: seed }
   tags: [food, oatmeal, granular]

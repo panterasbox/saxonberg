@@ -162,7 +162,7 @@ class Component extends DCLogic {
       return Object.assign(c, BR[c.b]);
     }
 
-    var barDesc = ['A narrow, warm room that smells of citrus peel and old wood. The bar itself is a single ', ['slab'], ' of something dark and scarred, lit from beneath so the bottles ranked behind it throw long colored shadows up the wall. ', ['Stools'], ' wait in a patient row. Behind the taps a chalkboard menu has been wiped and rewritten so many times it’s gone soft and grey. Neon ', ['signs'], ' and brass tap handles wash the far wall in an amber haze — a wall crowded with framed photographs, a chipped ', ['mug'], ' on a high shelf, and a few curling, signed dollar ', ['bills'], '.'];
+    var barDesc = ['A narrow, warm room that smells of citrus peel and old wood. The bar itself is a single ', ['slab'], ' of something dark and scarred, lit from beneath so the bottles ranked behind it throw long colored shadows up the wall. ', ['Stools'], ' wait in a patient row. Behind the taps a chalkboard menu has been wiped and rewritten so many times it’s gone soft and gray. Neon ', ['signs'], ' and brass tap handles wash the far wall in an amber haze — a wall crowded with framed photographs, a chipped ', ['mug'], ' on a high shelf, and a few curling, signed dollar ', ['bills'], '.'];
     var barSections = [
       light('It is dim here; you can make the place out, but not much of it.'),
       desc(barDesc, ['Visible', 'Detailed']),
@@ -201,7 +201,7 @@ class Component extends DCLogic {
           list('On it', 'Placing', [it('T', 'the house tablet'), it('T', 'a tip jar'), it('T', '14 bottles of spirit', { more: true, border: 'dashed' }), it('T', '3 bottles of wine', { more: true, border: 'dashed' })]),
           doRow(['mix', 'serve', 'garnish'])].concat(quiet([['Wet', ''], ['Tangible', '']], false)) }),
       knife: card({ b: 'T', name: 'a belt knife', sub: 'in your hands', live: true,
-        sections: [desc('A plain single-edged working knife, full-tang, its grip wrapped in cord. The sort of blade a smith makes early and a traveller carries forever.', null, ['square', 'the knife alone, vignetted on bare paper']),
+        sections: [desc('A plain single-edged working knife, full-tang, its grip wrapped in cord. The sort of blade a smith makes early and a traveler carries forever.', null, ['square', 'the knife alone, vignetted on bare paper']),
           pips('Delivery', 'Constructed', [['edge', 2], ['point', 1], ['blunt', 0], ['heat', 0], ['cold', 0], ['corrosion', 0]]),
           pips('Playstyle — balance light · one-handed', 'Weapon', [['reach', 0], ['guard', 3]]),
           line('It is worn.', 'Durable'),

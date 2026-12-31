@@ -19,7 +19,7 @@
  * build. A path or a raw leaf in this output is a drive failure, not a
  * cosmetic one.
  *
- * ⭐⭐ **The cost is quoted in the currency the traveller will pay**
+ * ⭐⭐ **The cost is quoted in the currency the traveler will pay**
  * (D4a). On foot: legs, and what is in the way. Under a conveyance:
  * minutes. `logistics.md` keeps ordinary movement **instantaneous and
  * free** on purpose, so quoting a walker *"about forty minutes"* for a
@@ -522,7 +522,7 @@ export default class RouteController extends CommandController<RouteModel> {
   }
 
   /**
-   * ⭐⭐ The cost, in the currency this traveller will pay.
+   * ⭐⭐ The cost, in the currency this traveler will pay.
    *
    * A walker gets LEGS and what is in the way; a conveyance gets
    * MINUTES. See the file header for why that is pedagogy and not
@@ -581,7 +581,7 @@ export default class RouteController extends CommandController<RouteModel> {
   /**
    * ⚠⚠ The engine's assumption text carries place IDENTITIES, which
    * are handles or row paths. Swapping them for the player's own names
-   * here is the last line of defence against a path reaching a reader.
+   * here is the last line of defense against a path reaching a reader.
    */
   private static renamePlaces(text: string, known: readonly Known[]): string {
     let out = text;
@@ -850,7 +850,7 @@ export default class RouteController extends CommandController<RouteModel> {
     return { a: m[1]!.trim(), b: m[2]!.trim() };
   }
 
-  /* ─────────────────────────── the traveller ─────────────────────── */
+  /* ─────────────────────────── the traveler ─────────────────────── */
 
   private static profileFor(by: string | undefined): Profile | null {
     if ((by ?? '').trim().length === 0) {

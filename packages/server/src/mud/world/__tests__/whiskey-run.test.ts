@@ -5,7 +5,7 @@
  *
  * The world tests above it check that the rows *say* the right things.
  * This one checks that they *do* something, which is a different claim
- * and the one that kept being false: the `distil` recipe said 351 K and
+ * and the one that kept being false: the `distill` recipe said 351 K and
  * named the still's capability for the whole life of the pack, and no
  * still could be lit, so it had never run once.
  *
@@ -17,7 +17,7 @@
  *      drinker is ill and the ledger names the distiller.
  *
  * ⚠ `reachableHeatK` is the one stub, and the reason is the same as in
- * the unit tests: standing a lit, fuelled burner up in-process is
+ * the unit tests: standing a lit, fueled burner up in-process is
  * `lib/fire`'s test to write, and it has. What is under test here is the
  * schedule rows against the condition row.
  */
@@ -186,10 +186,10 @@ function slotOf(v: unknown) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function pour(from: unknown, to: unknown, litres: number) {
+function pour(from: unknown, to: unknown, liters: number) {
   return BulkableApi.transfer(slotOf(from), to === null ? null : slotOf(to), {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'strict',
   });
 }
@@ -232,7 +232,7 @@ function noseAt(band: string, path: string): Distiller {
 /**
  * ⭐⭐ **Cut by the READING, which is what a player does.** Draw in small
  * steps into `sink` for as long as the nose says `while`, then stop. No
- * litre count anywhere — that is the whole design, and it is also what
+ * liter count anywhere — that is the whole design, and it is also what
  * makes this test survive a retuning of the schedule.
  */
 function drawWhile(
@@ -350,7 +350,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
     const still = chargedStill();
     const expert = noseAt('expert', '/platform/agent/Avatar/the-expert');
 
-    // ⭐ No litre counts. Pour away for as long as it reads foreshots or
+    // ⭐ No liter counts. Pour away for as long as it reads foreshots or
     // heads, then collect while it reads hearts.
     const slops = bucket(10);
     const thrown = drawWhile(still, expert, slops, ['foreshots', 'heads']);
@@ -595,7 +595,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     // ⭐⭐ **A careful distiller leaves a margin, and the system requires
     // it.** `drawWhile` checks the reading BEFORE each pour, so the step
     // that finally reads `tails` has already crossed — and the grade is
-    // weakest-link over the span, so a hair of tails drags nine litres of
+    // weakest-link over the span, so a hair of tails drags nine liters of
     // hearts down to `poor`. That is not a bug; it is AC5 and drive step
     // 7 (*keep pouring past the hearts and the grade in the bottle
     // falls*), and the only way to a `fine` cask is to stop short.
@@ -603,7 +603,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     // ⚠ Which also means `drawWhile`'s shape — pour until the nose says
     // otherwise — is the NOVICE's procedure, and it costs a grade band
     // even at `expert`. The expert's edge is knowing to leave some
-    // behind. Eight of the nine litres of hearts is that margin.
+    // behind. Eight of the nine liters of hearts is that margin.
     pour(still, barrel, 8);
     expect(slotOf(barrel).getPayload()?.grade).toBe('fine');
 
@@ -648,12 +648,12 @@ function methanolRowBehavior(): unknown {
 /**
  * ⭐⭐ The GRAIN line — the second cereal, run on its own shipped rows.
  *
- * Malt whisky and grain whisky are different products because they start
+ * Malt whiskey and grain whiskey are different products because they start
  * from different grain, and every difference between them is in rows:
  * four materials, a mash, a ferment profile, a cut schedule and a cask
- * profile. No code anywhere knows there are two kinds of whisky.
+ * profile. No code anywhere knows there are two kinds of whiskey.
  */
-describe('⭐ grain whisky — a second line, in rows only', () => {
+describe('⭐ grain whiskey — a second line, in rows only', () => {
   function grainSchedule(): FractionSchedule {
     const data = row(
       DISTILLING,
@@ -692,7 +692,7 @@ describe('⭐ grain whisky — a second line, in rows only', () => {
       'grain-distillers-wort',
       'grain-wash',
       'grain-new-make',
-      'grain-whisky',
+      'grain-whiskey',
     ]) {
       material(
         `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`,
@@ -716,7 +716,7 @@ describe('⭐ grain whisky — a second line, in rows only', () => {
     // Not a price and not an assertion: the grain schedule's head is
     // half as long and its hearts run further, so a grain run yields
     // more saleable spirit per charge. That is the entire case for grain
-    // whisky and it is four numbers in a row file.
+    // whiskey and it is four numbers in a row file.
     const malt = row(
       DISTILLING,
       'content/fraction-schedules/wash.yaml',
@@ -860,8 +860,8 @@ describe('⚠⚠ no material matches two profiles or two schedules', () => {
     // ⭐ But it DOES share `whiskey`, deliberately: that is what the bar
     // buys and the sour takes. The shared tag is the market; the distinct
     // ones are the process.
-    expect(tagsOf('grain-whisky')).toContain('whiskey');
-    expect(tagsOf('grain-whisky')).not.toContain('malt-whisky');
+    expect(tagsOf('grain-whiskey')).toContain('whiskey');
+    expect(tagsOf('grain-whiskey')).not.toContain('malt-whiskey');
   });
 });
 
@@ -881,7 +881,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
   function vatRecipe(): Record<string, unknown> {
     return parse(
       readFileSync(
-        join(DISTILLING, 'content', 'recipes', 'vat-whisky.yaml'),
+        join(DISTILLING, 'content', 'recipes', 'vat-whiskey.yaml'),
         'utf8',
       ),
     ) as Record<string, unknown>;
@@ -893,16 +893,16 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     // whole of the mechanism.
     const slots = vatRecipe().inputSlots as { slot: string; category: string }[];
     const maltSlot = slots.find((s) => s.slot === 'malt')!;
-    expect(tagsOf('whiskey'), 'malt whisky must satisfy the malt slot')
+    expect(tagsOf('whiskey'), 'malt whiskey must satisfy the malt slot')
       .toContain(maltSlot.category);
-    expect(tagsOf('grain-whisky'), 'grain whisky must NOT satisfy it')
+    expect(tagsOf('grain-whiskey'), 'grain whiskey must NOT satisfy it')
       .not.toContain(maltSlot.category);
   });
 
   it('the grain slot accepts GRAIN and refuses MALT', () => {
     const slots = vatRecipe().inputSlots as { slot: string; category: string }[];
     const grainSlot = slots.find((s) => s.slot === 'grain')!;
-    expect(tagsOf('grain-whisky')).toContain(grainSlot.category);
+    expect(tagsOf('grain-whiskey')).toContain(grainSlot.category);
     expect(tagsOf('whiskey')).not.toContain(grainSlot.category);
   });
 
@@ -910,7 +910,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     // The shared `whiskey` tag is the market. Without it the blend is a
     // product with no customer, which is the commonest way a content
     // chain dead-ends one row before the end.
-    expect(tagsOf('blended-whisky')).toContain('whiskey');
+    expect(tagsOf('blended-whiskey')).toContain('whiskey');
     const sour = parse(
       readFileSync(
         join(PACKS, 'cuisine', 'content', 'recipes', 'cocktail', 'whiskey-sour.yaml'),
@@ -918,12 +918,12 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
       ),
     ) as { inputSlots: { category: string; minGrade?: string }[] };
     const spiritSlot = sour.inputSlots.find((s) =>
-      tagsOf('blended-whisky').includes(s.category),
+      tagsOf('blended-whiskey').includes(s.category),
     );
     expect(spiritSlot, 'the sour will not take a blend').toBeDefined();
     // ⭐⭐ And the GRADE is what gates it, which is what makes stretching
-    // a real decision rather than free money: three litres of `fair` is
-    // three litres the bar buys; three litres of `poor` is none.
+    // a real decision rather than free money: three liters of `fair` is
+    // three liters the bar buys; three liters of `poor` is none.
     expect(spiritSlot!.minGrade).toBe('fair');
   });
 
@@ -931,7 +931,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     // True, and it is also what stops the recipe eating its own output.
     const slots = vatRecipe().inputSlots as { category: string }[];
     for (const s of slots) {
-      expect(tagsOf('blended-whisky')).not.toContain(s.category);
+      expect(tagsOf('blended-whiskey')).not.toContain(s.category);
     }
   });
 
@@ -941,10 +941,10 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
       'content/trade/distilling/thing/still-book.yaml',
     );
     // Recipes are cited by path since the documents build (W1).
-    expect(book.offeredRecipes as string[]).toContain('/trade/distilling/recipes/vat-whisky');
+    expect(book.offeredRecipes as string[]).toContain('/trade/distilling/recipes/vat-whiskey');
     // `standard`, and the hand claims `distilling: proficient` — which is
     // what licenses standard work. No `blending` discipline: a
-    // distillery vats its own, and it is the same judgement.
+    // distillery vats its own, and it is the same judgment.
     expect(String(vatRecipe().discipline)).toBe('distilling');
     expect(String(vatRecipe().difficulty)).toBe('standard');
   });

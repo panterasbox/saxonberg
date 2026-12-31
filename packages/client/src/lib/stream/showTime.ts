@@ -4,7 +4,7 @@
  *
  * The server sends an instant (`ProgramListing.nextShowAt`, an event's
  * `atMs`) or a civil date (a date-only event); this formats it in the
- * browser's own time zone, labelled (*Sat, Jan 2, 10 a.m. PST*). The sign-in
+ * browser's own time zone, labeled (*Sat, Jan 2, 10 a.m. PST*). The sign-in
  * panel's next broadcast and Coming up call the SAME function on the same
  * value, so they can never disagree. `timeZone` is for tests; the page passes none.
  */

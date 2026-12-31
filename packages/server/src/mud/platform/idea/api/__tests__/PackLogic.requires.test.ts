@@ -150,13 +150,13 @@ describe('the requires phase — the NPC-only membership fence', () => {
     expect(groups.find((g) => g.path === '/studio/eternal/duncan-hall/groups/staff')?.members).toHaveLength(1);
   });
 
-  it('a /platform/agent/Avatar/<id> is refused — a pack may not enrol a person', async () => {
+  it('a /platform/agent/Avatar/<id> is refused — a pack may not enroll a person', async () => {
     const root = writePack('world-seed', [ROW('studio/eternal/duncan-hall/npc/katie.yaml')], {
       manifest: manifestWith('/platform/agent/Avatar/founder'),
     });
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.step).toBe('requires-kernel');
-    expect(r!.failure?.error).toMatch(/may only enrol NPC rows it ships/);
+    expect(r!.failure?.error).toMatch(/may only enroll NPC rows it ships/);
     expect(contentRows()).toHaveLength(0);
     expect(groups).toHaveLength(0);
   });

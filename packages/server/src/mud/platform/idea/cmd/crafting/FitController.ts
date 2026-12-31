@@ -121,9 +121,9 @@ export default class FitController extends CraftController<FitModel> {
     }
 
     // ⚠ A named whole that is not made of parts is a mis-bind when the
-    // word also names one that is: `fit share to plough` with two plough
-    // SHARES in hand bound "plough" to a share (inventory is searched
-    // first, and a share is a Tool like the plough) — the assembly drive.
+    // word also names one that is: `fit share to plow` with two plow
+    // SHARES in hand bound "plow" to a share (inventory is searched
+    // first, and a share is a Tool like the plow) — the assembly drive.
     // The thing the part fits, answering to the word, is what was meant.
     if (
       whole &&

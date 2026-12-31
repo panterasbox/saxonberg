@@ -102,16 +102,16 @@ function makeVat(tempK: number, capacityL = 50): Vat {
   return vat;
 }
 
-function fill(vat: Vat, materialPath: string, litres: number): void {
+function fill(vat: Vat, materialPath: string, liters: number): void {
   vat.setBulkMaterial('interior', StuffApi.findByTemplatePath<Food>(materialPath)!);
-  vat.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  vat.setBulkAmount('interior', Quantity.of(liters, 'L'));
 }
 
-function pour(from: Vat, to: Vat, litres: number) {
+function pour(from: Vat, to: Vat, liters: number) {
   return BulkableApi.transfer(
     BulkableApi.slotFor(from, undefined)!,
     BulkableApi.slotFor(to, undefined)!,
-    { kind: 'measure', litres, mode: 'lenient' },
+    { kind: 'measure', liters, mode: 'lenient' },
   );
 }
 

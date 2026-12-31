@@ -63,7 +63,7 @@ characteristic failure:
 | `provisioning` | making a venue actually function | the archetype | ⚠⚠ **the checklist city** — mean pairwise institution overlap 0.39, derived by looking at each other |
 | `characterization` | a person who behaves | dispositions, brains, dialogue | **2,290 talk, 214 can be asked** — speech without anything behind it |
 | `taxonomy` | naming a kind so others can find it | the signature, the catalogue | synonymy sprawl, and the name nobody reused |
-| `scoping` | knowing what a thing will cost before building it | the declaration | ⚠⚠ **the Africa cabal** — sixteen labelled institutions, one room built |
+| `scoping` | knowing what a thing will cost before building it | the declaration | ⚠⚠ **the Africa cabal** — sixteen labeled institutions, one room built |
 
 ⚑ **ISCED-F anchors are open.** The field has real homes (media
 production, fine arts, software development, earth sciences) but I will
@@ -222,7 +222,7 @@ crosses the Api boundary.
 `eotl-craft`'s two incomparable 89%-and-144-room authors land in the same
 band by different routes: *Malifax made 166 rooms deep; this author made
 144 rooms coherent. Both work. **An author should know which one they are
-paying for.*** Knowing which you are paying for is the expert behaviour;
+paying for.*** Knowing which you are paying for is the expert behavior;
 neither depth nor coherence is the criterion on its own.
 
 ## 6. The firewalls
@@ -255,7 +255,7 @@ neither depth nor coherence is the criterion on its own.
 | **volume** — rows, lines, commits, edits | *"how many times someone made a change to the content database is useless as a metric"* — and BKT already makes grinding inert |
 | **speed** | nothing in the corpus suggests it correlates with anything; `timeguess`'s author took nine months and was honest about it |
 | **popularity** | § 4 — that is standing's |
-| **code** | there is no `mechanism` leaf. ⭐ TypeScript is the apex licence's domain, and measuring it before the licence is granted is circular. What a non-coder can demonstrate instead is **that their work did not need code** — lens 2's test, which is `composition`'s criterion already |
+| **code** | there is no `mechanism` leaf. ⭐ TypeScript is the apex license's domain, and measuring it before the license is granted is circular. What a non-coder can demonstrate instead is **that their work did not need code** — lens 2's test, which is `composition`'s criterion already |
 | **compliance with the lenses as a checklist** | ⚠ the lenses are a **scorecard, not a gate**, by their own standing rule. They belong to the crit, where a human argues; they are not a sub-check |
 
 ## 8. The apex, and the governance a band judging a person owes
@@ -291,14 +291,14 @@ Lens 7 requires three things of anything that judges a person:
 | `prose-craft` | **hard** — fourteen nouns promised inside an established valley voice | ⚠ **fail** | four answered, nine unanswered (§ 2) |
 | `siting` | **formidable** — the fall, the grain, the lamp rota, a reciprocal exit | ⭐ **pass** | `ρ·g·Δh·Q·η`, and the second siting error avoided for a different reason |
 | `provisioning` | **hard** — a Business, a seat, real hours, a toll that is the actual income | **pass** | and the `[0, 24]` roster was corrected to `[5, 19]`, which is the failure being fixed |
-| `characterization` | **hard** — species, dispositions, two brains, an idle pool keyed to her economics | **pass** | the toll bin levelled *in full view* |
+| `characterization` | **hard** — species, dispositions, two brains, an idle pool keyed to her economics | **pass** | the toll bin leveled *in full view* |
 | `composition` | **trivial** | **pass** | ⭐ she named existing classes and authored no new kind |
 
 ⭐⭐⭐ **Read the last row carefully, because it is the rubric defending
 itself.** Doing the easy thing when the easy thing is right earns a
 *trivial* check, and a trivial success barely moves the estimate. **You do
 not get credit for composing when you should not have composed** — and
-you are not penalised for it either. The author who reaches for a new
+you are not penalized for it either. The author who reaches for a new
 class to look clever gets a *hard* check they will probably fail.
 
 And the row that fails is the one we would have defended loudest. ⭐ That

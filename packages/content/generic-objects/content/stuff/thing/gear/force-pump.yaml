@@ -24,7 +24,7 @@ data:
   _materialPath: /stuff/idea/material/alloy/cast-iron
   mechanism: /platform/pump-mechanisms/force
   liftM: 30
-  # ⭐ Half a litre a second — strictly more than a bailer's twelve litres a
+  # ⭐ Half a liter a second — strictly more than a bailer's twelve liters a
   # thirty-second trip, which is the whole case for fitting one to a bore.
   throughputLps: 0.5
   strokeS: 20

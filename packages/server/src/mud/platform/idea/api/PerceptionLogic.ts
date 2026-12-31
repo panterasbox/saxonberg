@@ -82,12 +82,12 @@ const VISION_PATH = `${MODALITY_PREFIX}vision`;
  *
  * So absence here is not evidence of absence, and treating it as such
  * would have made every embossed text unreadable by everyone the moment
- * the perceive gate became symmetric. Organ-modelled channels are the
+ * the perceive gate became symmetric. Organ-modeled channels are the
  * ones the sensorium may legitimately deny.
  *
  * ⚠ This is a placeholder for a real touch model, not a claim that one
  * exists. A numbed, gloved or burned character *should* fail to read
- * raised lettering, and that mechanic needs the integument modelled —
+ * raised lettering, and that mechanic needs the integument modeled —
  * at which point this list shrinks to empty and the gate stops needing
  * an exception.
  */
@@ -863,7 +863,7 @@ function hideLevelForImpl(
     // ⭐⭐ What you are WEARING, and this is where the covering read
     // becomes load-bearing rather than decorative. `concealmentOffset`
     // is negative for a dark close weave and positive for a bright open
-    // one, so a person in grey hides better than the same person in a
+    // one, so a person in gray hides better than the same person in a
     // hi-vis vest — through the score, not a special case.
     (MixinApi.isAttired(actor) ? -actor.concealmentOffset() : 0);
 
@@ -891,7 +891,7 @@ function hideLevelForImpl(
   // `obvious` however loudly the actor was dressed; below the
   // conspicuous threshold it now bottoms out one band WORSE, which is
   // the whole point of extending the scale downward: a person in a
-  // hi-vis vest who tries to hide is easier to see than one in grey,
+  // hi-vis vest who tries to hide is easier to see than one in gray,
   // not merely equally visible.
   const conspicuous = dialNumber(
     AppSettingKeys.stealthHideBandConspicuous,
@@ -1120,7 +1120,7 @@ function lensAdmits(viewer: Stuff, target: Stuff): boolean {
 
 /** The light a shut container's walls must pass to be seen through (D24). */
 const SEE_THROUGH_T = 0.3;
-/** A shell's thickness when nothing says better — a jar's wall, metres. */
+/** A shell's thickness when nothing says better — a jar's wall, meters. */
 const DEFAULT_SHELL_M = 0.003;
 
 /**

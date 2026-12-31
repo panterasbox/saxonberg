@@ -50,7 +50,7 @@ authority statements decide it:
   status block is the cluster's own three-way ownership statement (*this
   slate owns the story, the method, and the reusable engines; the EU slate
   owns the place; onboarding owns the journey mechanics*). KEEP entirely.
-- **`demo-slate.md`** — a demo build-list, a thematic neighbour, not a
+- **`demo-slate.md`** — a demo build-list, a thematic neighbor, not a
   duplicate: its only University touch (item 3, the conferral-ceremony
   beat) is designed by no cluster file. KEEP entirely, untouched.
 
@@ -119,7 +119,7 @@ Not retired — the body is its own subject.
 Read whole. Nothing duplicated the EU slate's open design — every overlap
 is a citation (*"the campus is the first content a player walks into
 (eternal-university-slate)"*, § NOT cover's hand-back of feel/topology/Quad)
-or a shipped pointer (Duncan Hall). Gains one labelled MOVE (15 lines).
+or a shipped pointer (Duncan Hall). Gains one labeled MOVE (15 lines).
 
 | heading | outcome |
 |---|---|
@@ -133,7 +133,7 @@ or a shipped pointer (Duncan Hall). Gains one labelled MOVE (15 lines).
 | `## Part 5 — The teaching field sites` (+ `### The difficulty ramp` · `### The three sites`) | KEPT |
 | `## Part 6 — The archive` (+ `### The mechanic` · `### Spellbooks` · `#### The guild question` · `#### Where each grid piece lives` · `#### The spellbook principle`) | KEPT |
 | `## Part 7 — The combat facilities` (+ `### The derivation` · `### What they can actually be`) | KEPT |
-| `## Part 8 — The teaching rooms` (+ `### The room roster` · `### It completes a designed-but-unbuildable sequence` · `### Three curriculum findings`) | KEPT; **gains `### Absorbed from eternal-university-slate — the v1 roster's "An academic hall" bullet + Open question 7`** (verbatim, labelled, 15 lines incl. the framing sentence that says why it differs) |
+| `## Part 8 — The teaching rooms` (+ `### The room roster` · `### It completes a designed-but-unbuildable sequence` · `### Three curriculum findings`) | KEPT; **gains `### Absorbed from eternal-university-slate — the v1 roster's "An academic hall" bullet + Open question 7`** (verbatim, labeled, 15 lines incl. the framing sentence that says why it differs) |
 | `## Part 9 — The eatery` (+ `### The finding` · `### On campus it closes a second teaching chain` · `### Room and board` · `### Mealtimes are soft congregation` · `### It is cheap`) | KEPT |
 | `## Part 10 — The rest of the grounds` | KEPT. Note: its last bullet says the lecture hall is *"already specified by the college slate; this slate does not redesign them"* while Part 8 sites it — an internal inconsistency of the slate's own, not a cluster duplicate; untouched |
 | `## Open questions` 1–17 | KEPT |
@@ -195,7 +195,7 @@ here duplicates acquisition's open design any more. Untouched on disk.
 
 ### Status block — unchanged (Left · Size · Status all as before).
 
-## demo-slate.md — 94 → 94 · a thematic neighbour, not a duplicate
+## demo-slate.md — 94 → 94 · a thematic neighbor, not a duplicate
 
 Read whole. Untouched on disk. No heading duplicates any cluster file's
 open design; the file is a demo build-list whose one University touch is

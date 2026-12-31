@@ -38,7 +38,7 @@ export type ThrownOutcome =
 /** The arrival a thrown thing lands from (`CombatLogic.resolveThrown`). */
 export interface ThrownArrival {
   profile: { energyJ: number };
-  shares: readonly { victim: Stuff; litres: number }[];
+  shares: readonly { victim: Stuff; liters: number }[];
   spilled: number;
 }
 
@@ -84,13 +84,13 @@ export class ThrownLanding {
       spatter: async () => {
         const out: ThrownSpatter[] = [];
         for (const share of arrival.shares) {
-          if (share.litres <= 0 || contents === null) continue;
+          if (share.liters <= 0 || contents === null) continue;
           if (MixinApi.isPotable(contents)) {
             // ORIGIN is the victim: a contact payload acts at the point of
             // impact, not from the hand that threw it. Without this the
             // effect would measure its reach from the thrower and refuse
             // across the gap it just crossed.
-            const reports = await contents.dischargeInto(share.victim, share.litres, {
+            const reports = await contents.dischargeInto(share.victim, share.liters, {
               origin: share.victim,
             });
             for (const line of reports) out.push({ kind: 'report', line });
@@ -102,7 +102,7 @@ export class ThrownLanding {
           const burned =
             MixinApi.hasAcidity(contents) &&
             contents.corrodeOnContact(share.victim, {
-              energy: Math.min(4, 1 + share.litres),
+              energy: Math.min(4, 1 + share.liters),
             });
           if (burned) {
             out.push({ kind: 'corrosion', material: contents.getName(), victim: share.victim });
@@ -113,7 +113,7 @@ export class ThrownLanding {
         if (arrival.spilled > 0 && slot !== null) {
           const floor = BulkableApi.floorSurfaceNear(target);
           if (floor !== null) {
-            BulkableApi.transfer(slot, floor, { kind: 'quantity', litres: arrival.spilled } as never);
+            BulkableApi.transfer(slot, floor, { kind: 'quantity', liters: arrival.spilled } as never);
           }
         }
         // The vessel is gone — it broke.

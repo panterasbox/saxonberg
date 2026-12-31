@@ -15,9 +15,9 @@
  * anything but a clear sky there is no sun to bring down, and the refusal
  * says what the sky is doing. So does a sun below the horizon.
  *
- * Competence buys INFORMATION: a practised hand and a novice get the SAME
- * centre with a different bracket — never a refusal, never a different
- * answer. The centre is the true latitude; the bracket is what the reader
+ * Competence buys INFORMATION: a practiced hand and a novice get the SAME
+ * center with a different bracket — never a refusal, never a different
+ * answer. The center is the true latitude; the bracket is what the reader
  * can honestly claim, and the figure is printed only to the places the
  * bracket justifies.
  */

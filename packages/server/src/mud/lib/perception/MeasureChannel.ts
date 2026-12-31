@@ -38,7 +38,7 @@
  * |---|---|
  * | `thermal` | temperature |
  * | `mass` | mass |
- * | `light` | intensity, luminous flux, colour temperature |
+ * | `light` | intensity, luminous flux, color temperature |
  * | `atmosphere` | pressure, humidity, wind, air density |
  * | `chemistry` | material density, molar mass |
  * | `electrical` | conductivity, contact resistance, potential |
@@ -57,7 +57,7 @@
  * ⚠ `spatial`, `gravity` and `celestial` are three channels where an
  * earlier draft had one (`position`). Altitude, gravitational field
  * strength and a sun angle are things a player would pin separately —
- * collapsing them would have made a "position" panel that mixes metres,
+ * collapsing them would have made a "position" panel that mixes meters,
  * m/s² and degrees, which is exactly the un-chartable soup the channel
  * exists to prevent.
  */

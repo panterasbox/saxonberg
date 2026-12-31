@@ -3,7 +3,7 @@
  * and yarn.
  *
  * One class, four rows, because they differ in **prose and numbers**
- * rather than in behaviour: each is a graded, stackable quantity of
+ * rather than in behavior: each is a graded, stackable quantity of
  * something that is on its way to being cloth (or, in shive's case, on
  * its way to the fire).
  *
@@ -35,21 +35,21 @@ export default class TextileStock extends TextileStockBase {
   // present at runtime, but an anonymous mixin base's members do not
   // surface through `CraftedMixin` (the documented `Crafted.ts` cast
   // quirk — `GradedReceptacle` carries the same block for the same
-  // reason). `declare` only: no runtime slots, no behaviour change.
+  // reason). `declare` only: no runtime slots, no behavior change.
   declare getGradeBand: () => string;
   declare setGradeBand: (value: string) => void;
   declare getGrade: () => Grade;
   declare setGrade: (value: Grade) => void;
   static fieldMeta: FieldMeta = {
     yarnCount: { persistent: true, authorable: true },
-    fibreWord: { persistent: true, runtimeState: true },
+    fiberWord: { persistent: true, runtimeState: true },
   };
 
   /**
    * ⭐ The fiber this stock was worked from when it is not the row's own
    * (cordage D14): hemp line scutched off a hemp sheaf. `''` = the row's.
    */
-  public fibreWord = '';
+  public fiberWord = '';
 
   /**
    * The yarn count — how many hanks to the pound, so **higher is
@@ -76,41 +76,41 @@ export default class TextileStock extends TextileStockBase {
 
   /**
    * ⭐ *skein of wool yarn* · *skein of raw silk yarn* — yarn is named for
-   * the FIBRE it was drawn from, which `spin` now carries onto it. Line,
+   * the FIBER it was drawn from, which `spin` now carries onto it. Line,
    * tow, shive and a reeled skein (`yarnCount` 0) keep their authored
    * words: they are not yarn yet.
    *
    * ⚠ Until the silk build, `spin` set nothing but the count, so spun wool
-   * was a *skein of linen yarn* with linen's material — every fibre
+   * was a *skein of linen yarn* with linen's material — every fiber
    * became linen at the wheel.
    */
   override getShortDescription(): string {
     const stem = super.getShortDescription();
     // ⭐ Line and tow worked from another fiber name it where the row's
     // words name flax (cordage D14): *hank of hemp line*.
-    if (this.yarnCount <= 0) return this.fibreWord !== '' ? stem.replace(/\bflax\b/, this.fibreWord) : stem;
-    const fibre = MixinApi.isTangible(this) ? this.getMaterial()?.getName() : '';
-    return fibre ? `skein of ${fibre} yarn` : stem;
+    if (this.yarnCount <= 0) return this.fiberWord !== '' ? stem.replace(/\bflax\b/, this.fiberWord) : stem;
+    const fiber = MixinApi.isTangible(this) ? this.getMaterial()?.getName() : '';
+    return fiber ? `skein of ${fiber} yarn` : stem;
   }
 
   /**
-   * ⭐ Take the fiber it was worked from (cordage D14; spin's `carryFibre`
+   * ⭐ Take the fiber it was worked from (cordage D14; spin's `carryFiber`
    * folded into the class): its material, its name among the keywords, and
    * — when it is not the row's own fiber — its name in the words.
    */
-  public adoptFibre(material: Material | null): void {
+  public adoptFiber(material: Material | null): void {
     if (material === null) return;
     const own = this.getMaterial();
     this.setMaterial(material);
     const words = material.getName().toLowerCase().split(/\s+/).filter(Boolean);
     this.setKeywords([...new Set([...this.getKeywords(), ...words])]);
-    if (own !== material) this.fibreWord = material.getName().toLowerCase();
+    if (own !== material) this.fiberWord = material.getName().toLowerCase();
   }
 
   /**
    * ⭐⭐ The stock one act may draw on: this stack and every stack beside it
    * in the same hands that is the same STUFF — the same row, the same
-   * fibre, the same count (0 for line and reeled skeins, the yarn's count
+   * fiber, the same count (0 for line and reeled skeins, the yarn's count
    * for yarn). This stack first.
    *
    * ⚠ A good somebody MADE is titled to them and a titled stack never
@@ -126,11 +126,11 @@ export default class TextileStock extends TextileStockBase {
     const holder = MixinApi.isContainable(this) ? this.getContainer() : null;
     if (!holder || !MixinApi.isContainer(holder)) return pool;
     const row = this.getTemplatePath();
-    const fibre = MixinApi.isTangible(this) ? this.getMaterial() : null;
+    const fiber = MixinApi.isTangible(this) ? this.getMaterial() : null;
     for (const s of holder.getContents() as Stuff[]) {
       if ((s as unknown) === (this as unknown) || !(s instanceof TextileStock)) continue;
       if (s.getTemplatePath() !== row || s.getYarnCount() !== this.yarnCount) continue;
-      if (s.getMaterial() !== fibre) continue;
+      if (s.getMaterial() !== fiber) continue;
       pool.push(s);
     }
     return pool;

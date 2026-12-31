@@ -7,7 +7,7 @@
  * single hop — the container's zone and the container's coordinates
  * instead of its own — and the trio had already been written twice
  * privately before this existed:
- * `trade-mining`'s `SurveyReading` (`depositAt` / `metresAt` / `seedAt` /
+ * `trade-mining`'s `SurveyReading` (`depositAt` / `metersAt` / `seedAt` /
  * `groundAt`) and `trade-farming`'s `SoilReading` (`sampleAt`). A
  * wellhead is the third, and three copies is where a pattern gets a
  * home.
@@ -69,16 +69,16 @@ export interface GroundPoint extends GroundQuery {
    */
   groundPlace(): Stuff | null;
   /**
-   * The point in the rock `depthM` metres below the room this thing
-   * stands in, in metres, z negative down. `null` with no place.
+   * The point in the rock `depthM` meters below the room this thing
+   * stands in, in meters, z negative down. `null` with no place.
    *
-   * ⚠ **Cells are not metres**, the same warning `StrataMixin` carries:
+   * ⚠ **Cells are not meters**, the same warning `StrataMixin` carries:
    * the horizontal pair is the room's cell times the zone's own
    * `cellSize`, because rock does not know what grid anybody cut on. The
-   * depth is already metres — a hole is measured in metres by everybody
+   * depth is already meters — a hole is measured in meters by everybody
    * who has ever dug one.
    */
-  metresHere(depthM: number): Point | null;
+  metersHere(depthM: number): Point | null;
   /** The deposit governing the ground under this thing, through the ZONE's citation. */
   getDeposit(): Promise<Deposit | null>;
   /** The deposit's seed, derived from the covering Locality's claimed address. */
@@ -149,10 +149,10 @@ export function GroundPointMixin<
       return container;
     }
 
-    public metresHere(depthM: number): Point | null {
+    public metersHere(depthM: number): Point | null {
       const place = this.groundPlace();
       if (place === null) return null;
-      return this.query.metresBelow(place, depthM);
+      return this.query.metersBelow(place, depthM);
     }
 
     public async getDeposit(): Promise<Deposit | null> {

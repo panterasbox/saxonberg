@@ -59,8 +59,8 @@ args:
     # `put sword in scabbard` in a scabbard lying on the floor (the drive).
     # ⭐ Then what STANDS in the room, before the room itself: on
     # `reachable` alone the place came first (its surface precedes what
-    # stands there), so `put boot-mould in oven` matched the works floor's
-    # own `oven` detail and set the mould on the floor (finalize run 16, the
+    # stands there), so `put boot-mold in oven` matched the works floor's
+    # own `oven` detail and set the mold on the floor (finalize run 16, the
     # rubber drive). `reachable` last still names the place, a door, a way.
     scope: ["~person", "~peers", "~reachable"]
     # ⭐ One word per placement member this verb accepts, plus region

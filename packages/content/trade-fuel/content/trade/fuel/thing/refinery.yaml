@@ -27,10 +27,10 @@ data:
   lit: false
   mass: 2200
   fixedInPlace: true
-  # ⭐ A barrel is about a hundred and sixty litres and a column runs
+  # ⭐ A barrel is about a hundred and sixty liters and a column runs
   # several at a time. The charge is what makes the arithmetic of the cut
   # visible: at this size the gasoline fraction alone is nearly sixty
-  # litres of something nobody will buy.
+  # liters of something nobody will buy.
   interiorCapacity: 320
   # ⚠ The column's working heat, and it has to clear the TOP fraction's
   # own gate (the wax comes over at 620 K) or the heavy ends never come

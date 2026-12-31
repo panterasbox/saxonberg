@@ -17,7 +17,7 @@
 > the moment of need, mechanical conflict exclusion, the widening rule,
 > the founding pool of one · the **clerk** (an NPC seat executing rules)
 > · the `court` verb and its lifecycle subcommands · the no-clock
-> lifecycle (filed → served → answered → empanelled → decided → entered)
+> lifecycle (filed → served → answered → empaneled → decided → entered)
 > · the two-sided append-only record (facts the clerk assembles · claims
 > people add) · jurisdiction as situs, the `/compact` court on the same
 > substrate · the closed matter vocabulary, **embezzlement first**, then
@@ -181,11 +181,11 @@ jurisdiction, and so on up to the realm — the same walk situs takes.
 # Part 4 — The case, without a calendar
 
 ```
-filed → served → (answered) → empanelled → decided → entered
+filed → served → (answered) → empaneled → decided → entered
 ```
 
 Every arrow is an act. *Served* is the clerk's. *Answered* is optional.
-*Empanelled* happens when a party moves for it. *Decided* when the
+*Empaneled* happens when a party moves for it. *Decided* when the
 panel's rule is met. *Entered* is the clerk writing the judgment into the
 ledger. Nothing advances by time; nothing expires.
 
@@ -381,7 +381,7 @@ the world**).
    character who acted**; enforcement reaches the **account** through the sealed link (`mod ban --account`, conduct rule
    6), so minting a new character to do the dirty deed is not an escape.
 2. ✅ **Sealing is a human judgment under a standard, never automatic by law** — the owner: *"saying seals happen
-   automatically by law is just begging the question … you've … take[n] human judgement out of it, which I'd say is
+   automatically by law is just begging the question … you've … take[n] human judgment out of it, which I'd say is
    actually a bad thing."* The standard (US precedent: records presumptively open; closure needs findings that a specific
    interest outweighs openness, narrowly tailored):
    - **open is the default**; closing takes a **specific, stated reason** that outweighs the public's right to see;
@@ -492,7 +492,7 @@ ensure the courts stay independent"* — and: *"what I want is a simple constitu
 thousands of provisions like state constitutions. that's what the code itself is for, along with statutory law written
 by the legislature."*
 
-- **In the constitution — one clause** (draft Art. VI §8, after the federal Article III's *good behaviour* and
+- **In the constitution — one clause** (draft Art. VI §8, after the federal Article III's *good behavior* and
   *compensation not diminished*): *the judiciary keeps its own record and its own rules of procedure, and no other branch
   may alter either; pay for judicial service may not be diminished while it is being served.*
 - **In statute** (the legislature's; the founder's provisional versions until then): changes to the court's code are

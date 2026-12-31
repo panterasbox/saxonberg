@@ -62,7 +62,7 @@ export default class CartesianZone extends SingletonMixin(LocationZoneMixin(Spat
   private spanCells = 0;
 
   /**
-   * ⭐ This zone's span in metres (maritime R4): cell size × the larger
+   * ⭐ This zone's span in meters (maritime R4): cell size × the larger
    * side of the bounding box of the rooms on its grid. Read off the rooms
    * that are resident, and REMEMBERED at its widest — a room evicted from
    * the far corner does not make the avenue shorter. A zone with one room

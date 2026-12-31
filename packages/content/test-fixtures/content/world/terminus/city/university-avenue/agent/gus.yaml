@@ -19,7 +19,7 @@
 # builds no per-conversant recognition relationship; (3) NPC belief is not
 # persisted across reboot. Diegetically: he forgets you, warmly.
 #
-# PHASE 4 SCOPE = behaviour DECLARATIONS only (idles + greets — the primitive
+# PHASE 4 SCOPE = behavior DECLARATIONS only (idles + greets — the primitive
 # floor). The crossing RITUAL (the engagement + the crossing-log `tally` fired
 # on the witnessed south-side arrival, decoupled so an aborted performance
 # still tallies, and the simultaneous-arrival batch) is Phase 5. Trigger-alias
@@ -63,7 +63,7 @@ data:
   # seeding them drives the trait-evidence ledger through the persistence
   # layer, which the in-memory standup test can't satisfy. Cast his personality
   # via `claim` evidence / a connected fixture when the trait layer is wired
-  # live (see docs/subsystems/trait.md); the behaviour floor below is the
+  # live (see docs/subsystems/trait.md); the behavior floor below is the
   # Phase-4 deliverable.
   # ── the dossier ─────────────────────────────────────────────────
   # Evidence, never values: each entry below expands into the same rows a
@@ -89,7 +89,7 @@ data:
     # anecdote flattened to the same fussy curb-minding. (The paddle-check is
     # one compressed emote here — the paced multi-beat ScheduledEmission
     # sequence is a Phase 5 refinement; the real `blow whistle` verb from idle
-    # is likewise deferred, so the whistle is flavour for now.)
+    # is likewise deferred, so the whistle is flavor for now.)
     #
     # Cadence is deliberately UNHURRIED (~5 min, jittered): this is ambient
     # background a player reads *around*, not a performance — a little goes

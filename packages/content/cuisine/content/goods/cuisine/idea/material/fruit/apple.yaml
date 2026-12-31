@@ -13,6 +13,6 @@ data:
   waterActivity: 0.98
   # Apples, 3.3 to 4.0 (the FDA table).
   ph: 3.6
-  nutrientAmounts: { water: 855000, sugar: 104000, fibre: 24000, carb: 10000, protein: 2600, fat: 1700, vitamin-c: 46 }
+  nutrientAmounts: { water: 855000, sugar: 104000, fiber: 24000, carb: 10000, protein: 2600, fat: 1700, vitamin-c: 46 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica, tissueType: fruit }
   tags: [solid, food, produce, apple, fruit]

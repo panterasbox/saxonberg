@@ -1,5 +1,5 @@
 /**
- * showTime — one instant in the visitor's own zone, labelled
+ * showTime — one instant in the visitor's own zone, labeled
  * (front-page-sources D20); a civil date unshifted.
  */
 
@@ -9,7 +9,7 @@ import { formatShowTime, formatCivilDate, formatNoticeDate, formatWhen } from ".
 describe("formatShowTime", () => {
   const show = Date.UTC(2026, 11, 5, 18, 0); // Sat 10:00 PST
 
-  it("reads the instant in the given zone, labelled", () => {
+  it("reads the instant in the given zone, labeled", () => {
     expect(formatShowTime(show, "America/Los_Angeles")).toBe("Sat, Dec 5, 10 a.m. PST");
     expect(formatShowTime(show, "America/New_York")).toBe("Sat, Dec 5, 1 p.m. EST");
     expect(formatShowTime(show + 30 * 60_000, "UTC")).toBe("Sat, Dec 5, 6:30 p.m. UTC");

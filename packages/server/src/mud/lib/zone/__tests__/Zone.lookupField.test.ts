@@ -224,19 +224,19 @@ describe('Zone.lookupAncestorField — override seam for barrier subclasses', ()
    *
    * The pair below is the whole contract: a spatial zone resolves what it
    * authored, and a folder zone yields the reader's empty default rather
-   * than carrying a field it can never mean anything by. Behaviour is
+   * than carrying a field it can never mean anything by. Behavior is
    * unchanged because `lookupField` walks ancestors either way.
    */
   it('a SpatialZone carries the region fields and resolves what it authored', async () => {
     const yard = makeStuff(() => new CartesianZone());
     yard.setStocks({ 'spirit:vodka': 24 });
-    yard.setFavours(['spirit']);
+    yard.setFavors(['spirit']);
     yard.setBlessingOdds({ cursed: 3, uncursed: 95, blessed: 2 });
 
     expect(await yard.lookupField<Record<string, number>>('stocks')).toMatchObject({
       'spirit:vodka': 24,
     });
-    expect(await yard.lookupField<string[]>('favours')).toEqual(['spirit']);
+    expect(await yard.lookupField<string[]>('favors')).toEqual(['spirit']);
     expect(await yard.lookupField<unknown>('blessingOdds')).toMatchObject({ blessed: 2 });
   });
 
@@ -244,18 +244,18 @@ describe('Zone.lookupAncestorField — override seam for barrier subclasses', ()
     const namespaceRoot = makeStuff(() => new FolderZone());
     // Not merely unset — the field does not exist on this class at all.
     expect('stocks' in (namespaceRoot as unknown as Record<string, unknown>)).toBe(false);
-    expect('favours' in (namespaceRoot as unknown as Record<string, unknown>)).toBe(false);
+    expect('favors' in (namespaceRoot as unknown as Record<string, unknown>)).toBe(false);
 
     // The walk finds nothing and returns null, which is exactly what
     // `ResidencyLogic.regionStockFor` turns into `{}` / `[]`.
     expect(await namespaceRoot.lookupField<Record<string, number>>('stocks')).toBeNull();
-    expect(await namespaceRoot.lookupField<string[]>('favours')).toBeNull();
+    expect(await namespaceRoot.lookupField<string[]>('favors')).toBeNull();
   });
 
   /**
    * ⚠ The applier reflects into fields it finds in the merged
    * `fieldMeta` chain, so an UNDECLARED field is silently dropped from a
-   * template's `data:` — the bug `stocks`/`favours` had before libations
+   * template's `data:` — the bug `stocks`/`favors` had before libations
    * declared them, and which `blessingOdds` still had afterwards:
    * `ResidencyLogic` read `lookupField('blessingOdds')` and the
    * documented zone-wide BUC override could never fire, because nothing
@@ -267,13 +267,13 @@ describe('Zone.lookupAncestorField — override seam for barrier subclasses', ()
    */
   it('all three region fields are DECLARED on the spatial chain, so the applier can reach them', () => {
     const spatial = MixinApi.getAllFieldMeta(CartesianZone);
-    for (const field of ['stocks', 'favours', 'blessingOdds']) {
+    for (const field of ['stocks', 'favors', 'blessingOdds']) {
       expect(spatial[field], `${field} declared`).toBeDefined();
     }
     // And the base still owns only what a zone IS.
     const folder = MixinApi.getAllFieldMeta(FolderZone);
     expect(folder.name).toBeDefined();
-    for (const field of ['stocks', 'favours', 'blessingOdds']) {
+    for (const field of ['stocks', 'favors', 'blessingOdds']) {
       expect(folder[field], `${field} absent from a namespace root`).toBeUndefined();
     }
   });

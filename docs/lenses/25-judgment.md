@@ -198,7 +198,7 @@ list and a lint. Everywhere else it is a review habit.
    the thing it sells.
 2. ⭐⭐ **Add "can the person act on this?" as a lint-shaped question
    wherever a criterion gates.** `lint:openings` demonstrates it is
-   mechanisable for one vocabulary; the pattern is census-then-ratchet.
+   mechanizable for one vocabulary; the pattern is census-then-ratchet.
 3. ⭐⭐ **Treat third-party raters as load-bearing, not ornamental.**
    Question four is answered by *whose* judgment it is. With no
    institutions, domain-scoped measurement is honest and cold.

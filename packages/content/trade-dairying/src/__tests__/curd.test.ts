@@ -20,7 +20,7 @@ function vatFromRow(rowPath: string, tempK: number): Vat {
   const d = readRow(rowPath).data as Record<string, unknown>;
   const fill =
     typeof d.interiorMaterial === 'string'
-      ? { material: mat(d.interiorMaterial), litres: Number(d.interiorAmount) }
+      ? { material: mat(d.interiorMaterial), liters: Number(d.interiorAmount) }
       : undefined;
   const v = vessel(() => new Vat(), Number(d.interiorCapacity), tempK, fill);
   v.setOpen(true);
@@ -28,20 +28,20 @@ function vatFromRow(rowPath: string, tempK: number): Vat {
   return v;
 }
 
-function pour(from: Vat | TestPail, to: Vat | TestPail, litres?: number): number {
+function pour(from: Vat | TestPail, to: Vat | TestPail, liters?: number): number {
   return BulkableApi.transfer(
     BulkableApi.slotFor(from, undefined)!,
     BulkableApi.slotFor(to, undefined)!,
-    litres === undefined
+    liters === undefined
       ? { kind: 'all' }
-      : { kind: 'measure', litres, mode: 'strict' },
+      : { kind: 'measure', liters, mode: 'strict' },
   ).applied;
 }
 
 /** A cheese vat of cow's milk, pitched from a fresh starter crock. */
 function pitchedVat(tempK = 303): Vat {
   const vat = vatFromRow('/trade/dairying/thing/cheese-vat', tempK);
-  pour(vessel(() => new TestPail(), 20, tempK, { material: mat(MAT.milk), litres: 10 }), vat);
+  pour(vessel(() => new TestPail(), 20, tempK, { material: mat(MAT.milk), liters: 10 }), vat);
   vat.getMaturationPhase();
   const crock = vatFromRow('/trade/dairying/thing/starter-crock', tempK);
   expect(crock.getBatchStrain()).toBe('lactic');
@@ -105,9 +105,9 @@ describe('the cheese vat', () => {
   it('milk boiled before it sets, sets badly; a pasteurizing hold does not', () => {
     at(0);
     const boiled = vatFromRow('/trade/dairying/thing/cheese-vat', 365);
-    pour(vessel(() => new TestPail(), 20, 365, { material: mat(MAT.milk), litres: 10 }), boiled);
+    pour(vessel(() => new TestPail(), 20, 365, { material: mat(MAT.milk), liters: 10 }), boiled);
     const held = vatFromRow('/trade/dairying/thing/cheese-vat', 336);
-    pour(vessel(() => new TestPail(), 20, 336, { material: mat(MAT.milk), litres: 10 }), held);
+    pour(vessel(() => new TestPail(), 20, 336, { material: mat(MAT.milk), liters: 10 }), held);
     boiled.getMaturationPhase();
     held.getMaturationPhase();
     at(HOUR);

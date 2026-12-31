@@ -1,8 +1,8 @@
 /**
  * The cold shop — scribe, snap, groze, glaze. State effects through the
  * real controllers (execute bypasses the binder, as controller tests do).
- * The glaze test is the headline: a GREEN pane's own derived colour
- * becomes the window's glazing, so the window colours the room green —
+ * The glaze test is the headline: a GREEN pane's own derived color
+ * becomes the window's glazing, so the window colors the room green —
  * the W0 Light seam meeting the W4 Tinted seam. `flatten` (a furnace step)
  * and bench `salvage` are the W8 drive's / W1's.
  */
@@ -108,7 +108,7 @@ describe("the cold shop", () => {
       .filter((c) => c instanceof GlassSheet && Math.abs((c as GlassSheet).getMass().rawValue() - 0.2) < 0.01) as GlassSheet[];
     expect(panes).toHaveLength(2);
     for (const p of panes) {
-      expect(p.fractionOf(IRON)).toBeCloseTo(0.004, 6); // colour carried
+      expect(p.fractionOf(IRON)).toBeCloseTo(0.004, 6); // color carried
     }
   });
 
@@ -120,7 +120,7 @@ describe("the cold shop", () => {
     expect(s.isGrozed()).toBe(true);
   });
 
-  it("⭐ glaze sets a GREEN pane's colour on a window — the room goes green", async () => {
+  it("⭐ glaze sets a GREEN pane's color on a window — the room goes green", async () => {
     const pane = sheet("pane", 0.004); // green glass
     const window = makeStuff(() => new Window());
     window.open();
@@ -129,7 +129,7 @@ describe("the cold shop", () => {
     expect(pane.isDestroyed()).toBe(true);
     const glazing = window.getGlazing();
     expect(glazing).not.toBeNull();
-    // Green passes more than red or blue — the window colours the room green.
+    // Green passes more than red or blue — the window colors the room green.
     expect(glazing!.g).toBeGreaterThan(glazing!.r);
     expect(glazing!.g).toBeGreaterThan(glazing!.b);
     expect(window.lightTransmittance().g).toBeGreaterThan(window.lightTransmittance().r);

@@ -32,7 +32,7 @@
  * the two this build was missing were written, so there is no backlog to
  * burn down and the ceiling starts where it ends.
  *
- * Self-enrols: `lint:family` derives its roster from package.json.
+ * Self-enrolls: `lint:family` derives its roster from package.json.
  */
 
 import { readdirSync, readFileSync, statSync, existsSync } from 'fs';

@@ -70,7 +70,7 @@ const WellBase = WaterDrawableMixin(
 );
 
 export default class Well extends WellBase implements LiftSource, PumpSource {
-  /** Metres from the collar down to the standing water. */
+  /** Meters from the collar down to the standing water. */
   protected depthM = 0;
 
   /** The Material standing at the bottom of the shaft. */
@@ -214,7 +214,7 @@ export default class Well extends WellBase implements LiftSource, PumpSource {
 
   /** ⭐ A body, not a tank: the finite aquifer is a named non-goal. */
   /**
-   * ⭐ What is left to draw, litres (water-supply D13): an aquifer's water
+   * ⭐ What is left to draw, liters (water-supply D13): an aquifer's water
    * above THIS well's bottom — a deep well outlasts a shallow one on the
    * same water — or a lone body's.
    */
@@ -232,14 +232,14 @@ export default class Well extends WellBase implements LiftSource, PumpSource {
   }
 
   /** Record a draw on the water this well stands in (D13). */
-  public async recordDraw(litres: number): Promise<number> {
-    if (!(litres > 0)) return 0;
+  public async recordDraw(liters: number): Promise<number> {
+    if (!(liters > 0)) return 0;
     const nowS = WorldClockApi.getNow().rawValue();
     const a = await this.groundWater();
-    if (a !== null) return a.recordDraw(litres, nowS);
-    if (this.bodyM3 < 0) return litres;
+    if (a !== null) return a.recordDraw(liters, nowS);
+    if (this.bodyM3 < 0) return liters;
     this.reconcileBody(nowS);
-    const given = Math.min(litres, Math.max(0, this.bodyM3 - this.drawnM3) * 1000);
+    const given = Math.min(liters, Math.max(0, this.bodyM3 - this.drawnM3) * 1000);
     this.drawnM3 += given / 1000;
     return given;
   }
@@ -252,13 +252,13 @@ export default class Well extends WellBase implements LiftSource, PumpSource {
   }
 
   /**
-   * Raise up to `litres` into the trough. ⭐ It consults no pressure:
+   * Raise up to `liters` into the trough. ⭐ It consults no pressure:
    * whether the fluid CAN be pulled this far is the pump's question, asked
    * before this is ever called — a bucket asks it never.
    */
-  public async liftInto(litres: number): Promise<number> {
+  public async liftInto(liters: number): Promise<number> {
     const room = this.receivableL();
-    const asked = Math.min(Math.max(0, litres), room, await this.standingAvailableL());
+    const asked = Math.min(Math.max(0, liters), room, await this.standingAvailableL());
     // ⭐ What is lifted is taken from the ground's water (D13).
     const moved = await this.recordDraw(asked);
     if (!(moved > 0)) return 0;

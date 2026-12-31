@@ -70,12 +70,12 @@ describe("the sections — absent, never empty", () => {
     ).toBe("Horizon · the lighthouse NE 2 mi · 2 sails");
   });
 
-  it("the structure says floor N of M — storeys, never z", () => {
-    const s: NavSections = { building: { v: 1, name: "The Counting-house", storey: 0, storeys: 3 } };
+  it("the structure says floor N of M — levels, never z", () => {
+    const s: NavSections = { building: { v: 1, name: "The Counting-house", level: 0, levels: 3 } };
     expect(structureSummary(s)).toBe("The Counting-house · floor 1 of 3");
     expect(structureSummary({ building: null })).toBeNull();
     render(<StructureBody sections={s} onLook={() => {}} />);
-    expect(screen.getByTestId("nav-storey").textContent).toBe("1 of 3");
+    expect(screen.getByTestId("nav-level").textContent).toBe("1 of 3");
   });
 
   it("aboard: the ship names the structure, and where she lies is said", () => {

@@ -3,7 +3,7 @@
 > **Status: UNBUILT, doctrine agreed.** The governance surface for
 > content. ⭐⭐⭐ **Derive what you can. Declare what you can't. Review
 > whether the declaration fits the form. Measure the output against the
-> declaration.** The compute-declaration model, generalised from compute
+> declaration.** The compute-declaration model, generalized from compute
 > to all authored content.
 > **Left:** the declaration schema itself (the field list) · the
 > **covenant row** (per-locality restriction + its enforcement mode) ·
@@ -51,7 +51,7 @@ Four steps, and each belongs to a different actor:
 ⚠ **A declared standard is never a gauge** (`measurement.md` B4). You do
 not score points for declaring *medieval*.
 
-### ⭐⭐ A declaration field is a standing admission of a modelling gap
+### ⭐⭐ A declaration field is a standing admission of a modeling gap
 
 Much of what looks declarative is derivable with better models — an
 item's epoch follows from its materials, its recipe, and the laws that
@@ -73,7 +73,7 @@ added descriptions."* Measured: **enterprise 18% · ds9 7% · borg 0%.**
 stood for thirty years. ⭐⭐ The remedy is a **mirror, not a penalty** —
 *you declared density, here is your density* — which is the speed-camera
 doctrine pointed at content. **Drift is information before it is an
-offence.**
+offense.**
 
 ---
 
@@ -160,7 +160,7 @@ shapes this can take and they cost wildly different amounts.
 > *sounds* like it needs, the one a single author cannot test, and the one
 > that cost the fediverse most.
 
-### ⭐⭐⭐ And you get bilateral behaviour out of unilateral declarations free
+### ⭐⭐⭐ And you get bilateral behavior out of unilateral declarations free
 
 `culhaven/doc/city.doc`: the underground issues a **badge**; the Dwarven
 Patrol kills anyone carrying one. **Neither party negotiated.** One
@@ -211,7 +211,7 @@ it's just the names."*
   had *Mana* as the seventh band; that was wrong. ⚠ `Epoch.ts`'s docstring and design-lenses § 5
   said *"magic and future tech are one axis"* — corrected there, and in code at the build.
 - **The future rung is real tech, to be designed** from the known horizon and the prior art (GURPS
-  and Traveller tech levels, the Civilization / Alpha Centauri / Stellaris trees, the Kardashev
+  and Traveler tech levels, the Civilization / Alpha Centauri / Stellaris trees, the Kardashev
   scale). **[OPEN]**
 - **Names revised after testing** (§ 3.0a): *Mill* → **Wheel**, *Steam* → **Engine**, *Circuit* →
   **Signal** — the owner: *"yeah this is better."*
@@ -295,7 +295,7 @@ limit) is its natural first content.
   temperature, rather than more bands. **[OPEN — a second axis covenants can read, or description
   only?]**
 - **Made with needs four decisions before the build:** (1) bought-in goods with no production chain
-  (the aluminium can, the house tablet, the saline bag) need a declared station or a stamp; (2)
+  (the aluminum can, the house tablet, the saline bag) need a declared station or a stamp; (2)
   fungible bulk (flour, coal) carries where it came from per item, or takes the worst case; (3) how
   far back the chain is followed — the station, or through the fuel's own extraction; (4) a
   *knowledge* gate (*"no modern medicine"*, synthetic dye) cannot be a prime mover — it is § 3.4's
@@ -497,7 +497,7 @@ than routed around:
 > restricts the instrument bound to a *regulated* act and **never asks
 > what you are carrying**, which is what keeps *never cut players off
 > from their peers* structural rather than an exception. What epoch may
-> flavour is privacy, latency, length, cost and attribution — **strange,
+> flavor is privacy, latency, length, cost and attribution — **strange,
 > not silent.**"*
 
 ⭐⭐⭐ **The resolution is that a no-modern-tech rule is not ABOUT
@@ -521,7 +521,7 @@ incidentally. **The invariant (never silent) is untouched; only the
 mechanism that protects it moves from *"we never ask"* to *"every band
 has an instrument."***
 
-#### ⭐⭐⭐ Which makes the implant OPT-IN a governance requirement, not a flavour choice
+#### ⭐⭐⭐ Which makes the implant OPT-IN a governance requirement, not a flavor choice
 
 Today the **Avatar bootstrap installs the `AetherImplant`** — everyone
 has one and nobody chose it.
@@ -602,7 +602,7 @@ legal or not by what is bound to it."*
 > rather than a customs post, and protects the peers rule structurally
 > instead of by exception.
 
-⭐ **What epoch *may* flavour is every other property of the channel** —
+⭐ **What epoch *may* flavor is every other property of the channel** —
 privacy, latency, length, cost, attribution — because **the rule forbids
 silence, and a shared band makes you public, not unreachable.** That is
 where morse belongs: **compression for a narrow crowded channel**, so the
@@ -619,7 +619,7 @@ public, or costly. Then lens 64 and lens 3a agree instead of fighting.
 ## 5. ⭐⭐⭐ The aether-carrier ladder
 
 **Decided:** emotes are ESP in every case, local or not — so that modality
-need not be modelled per emote. The carrier may be an implant, an
+need not be modeled per emote. The carrier may be an implant, an
 intrinsic species trait, **or a portable device**, and **any carrier
 reaches any other** (not matched-kind).
 
@@ -643,7 +643,7 @@ modern       an ORGAN    it's in you
 ⭐ **A node is a place where the aether is reachable without an
 instrument, and the history of the technology is people getting further
 from one.** The university's node and a prehistoric site are the same
-kind of thing at different scales — the lore **generalises rather than
+kind of thing at different scales — the lore **generalizes rather than
 changes**: the node is why we have *good* aether, not why we have aether.
 
 ### industrial — the aether-radio
@@ -658,7 +658,7 @@ fidelity**, with something to sell everyone who cannot reach a node.
 
 ### medieval — the sympathetic needle
 
-Two needles magnetised from the same lodestone, each lettered around the
+Two needles magnetized from the same lodestone, each lettered around the
 rim. Turn yours; the far one turns with it.
 
 ⭐⭐⭐ **A real historical idea — and it did not work.** Sympathetic needles
@@ -735,7 +735,7 @@ accumulated dozens of fixed teleport objects plus portable ones that crept
 in, and the TPA was designed as the **general solution to entry objects for
 new content.**
 
-### 6.2 ⭐⭐⭐ Discovery and authorisation are two problems, not one
+### 6.2 ⭐⭐⭐ Discovery and authorization are two problems, not one
 
 The TPA's apparent bootstrap — *you must reach a node by normal locomotion
 and scan to register before you can teleport there* — reads as a
@@ -744,16 +744,16 @@ chicken-and-egg only if the two are merged. EotL solved them separately:
 | | mechanism | requires locomotion |
 |---|---|---|
 | **discovery** | a **carried document** — free, weightless, the whole network | **no** |
-| **authorisation** | scan your card at the **arrival** console | **yes, always** |
+| **authorization** | scan your card at the **arrival** console | **yes, always** |
 
 > **And the second one is correct.** The first trip to anywhere is supposed
 > to be a journey. **The schedule is what makes you want to make it.**
 >
-> ⚠ Note this forecloses a pre-authorising "ticket": our clearance is
+> ⚠ Note this forecloses a pre-authorizing "ticket": our clearance is
 > **identity-bound by design** (*"the card is an instrument, not a
 > passport… confers no clearance they didn't already hold on their own
 > identity"*), which is right — otherwise travel access is lootable. If a
-> pre-authorisation is ever wanted, it must be **a grant written onto an
+> pre-authorization is ever wanted, it must be **a grant written onto an
 > identity by an authority** — named, recorded, revocable — not a bearer
 > token.
 
@@ -774,7 +774,7 @@ EotL's `zone/null/toys/tpa/schedule.c` is a **takeable pamphlet**
   (`perpage = (width - dwidth - 2) / 3`), paginating the columns.
 - **`schedule <station>`** — that station's detail: **its own room
   description** (`ROOMDAEMON->format_long(room->query("day_long"))`), every
-  fare from it, and its timetable — normalised so a cyclic schedule reads
+  fare from it, and its timetable — normalized so a cyclic schedule reads
   as a day (wraps `2400`→`0`, prepends the previous day's tail when the
   first entry is not midnight).
 

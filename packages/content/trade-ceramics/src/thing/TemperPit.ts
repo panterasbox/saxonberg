@@ -1,7 +1,7 @@
 /**
  * TemperPit — ⭐ where a brickmaker's clay is tempered: a pit of water you
  * tread clay and sand into until the whole mass is even and at the WINDOW —
- * wet enough to throw into a mould, stiff enough to stand (ceramics S3, D34).
+ * wet enough to throw into a mold, stiff enough to stand (ceramics S3, D34).
  *
  * ⭐ **And it RECLAIMS** (B99): green ware is still clay, so a slumped or
  * frost-burst piece put back in the pit is trodden into clay again. What
@@ -73,7 +73,7 @@ export default class TemperPit extends TemperPitBase {
   }
 
   /** Does the pit hold water to temper with? */
-  private waterLitres(): number {
+  private waterLiters(): number {
     const held = this.getBulkMaterial('interior');
     if (held === null || !held.hasTag('water')) return 0;
     return this.getBulkAmount('interior').rawValue();
@@ -104,7 +104,7 @@ export default class TemperPit extends TemperPitBase {
       return mat === null || !(mat.hasTag('plastic') || mat.hasTag('granular'));
     });
     if (hard !== undefined) return { ok: false, reason: 'not-treadable', facts: { hard } };
-    if (!(this.waterLitres() > 0)) return { ok: false, reason: 'no-water' };
+    if (!(this.waterLiters() > 0)) return { ok: false, reason: 'no-water' };
     const giver = req.actor;
     const minutes = dial('ceramics.temper.minutes', 20);
     return {
@@ -127,7 +127,7 @@ export default class TemperPit extends TemperPitBase {
    */
   private async temper(giver: Stuff): Promise<ActDone<KneadFacts, KneadRefusal>> {
     const waterMat = this.getBulkMaterial('interior');
-    const waterL = this.waterLitres();
+    const waterL = this.waterLiters();
     const payload = this.getBulkPayload('interior');
     let weathered = 0;
     let weighed = 0;

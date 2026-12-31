@@ -1,6 +1,6 @@
 # Halite — rock salt, ⭐ **the third of salt's three sources.**
 #
-# A face you cut (capital and labour), pans the sun works (patience, and
+# A face you cut (capital and labor), pans the sun works (patience, and
 # rain sets you back), brine you boil (fast, and the fuel is what the
 # charcoal burner also wants). One good, three cost structures, and where a
 # person lives decides which one they use.
@@ -15,7 +15,7 @@ data:
   pinch: { word: pinch, grams: 3 }
   name: rock salt
   keywords: [halite, "rock salt", salt]
-  appearance: glassy grey-pink rock salt
+  appearance: glassy gray-pink rock salt
   density: 2170
   specificHeat: 880
   thermalConductivity: 6.5

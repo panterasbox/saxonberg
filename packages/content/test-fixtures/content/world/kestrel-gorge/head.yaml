@@ -9,7 +9,7 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/water/open
   longDescription: |
-    The valley closes like a door. The Kestrel goes into the rock between two walls of grey limestone that lean in over you, and the water, which was a river a moment ago, is suddenly a thing in a hurry, white at every stone.
+    The valley closes like a door. The Kestrel goes into the rock between two walls of gray limestone that lean in over you, and the water, which was a river a moment ago, is suddenly a thing in a hurry, white at every stone.
   coords: { x: 0, y: 0, z: 0 }
   water: { of: "kestrel:gorge", depthM: 2 }
   river: { course: kestrel, at: "gorge", span: 0.4, name: head }
@@ -17,4 +17,4 @@ data:
     walls:
       keywords: [walls, wall, rock, limestone, cliff]
       description: |
-        Grey limestone, wet to twice your height and scoured smooth. There is nothing to hold and nowhere to climb out.
+        Gray limestone, wet to twice your height and scoured smooth. There is nothing to hold and nowhere to climb out.

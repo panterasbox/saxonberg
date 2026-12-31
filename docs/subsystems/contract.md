@@ -36,7 +36,7 @@ answer that the board's design was previously unable to give.
 
 ⭐ **What made it checkable was giving up on intent entirely.** The engine
 cannot verify that you *protected* anything: whether a theft was deterred
-is counterfactual, and "attentive" is not a modelled fact. What it can
+is counterfactual, and "attentive" is not a modeled fact. What it can
 verify is that you were **present, for N hours, with your hands free** —
 and that turns out to be what a guard actually sells. Somebody standing in
 the door is the product; quiet is the hoped-for consequence, not the
@@ -77,7 +77,7 @@ engagement CLAIMED `body`/`hands`/`attention`, so the game *refused* to
 let a guard craft. Now nothing refuses: craft if you like — those minutes
 simply do not count. Same doctrine as the guard who was robbed blind and
 still gets paid. **The engine measures presence, not virtue**, and a bad
-guard is expressed by a short paycheque rather than by a prohibition
+guard is expressed by a short paycheck rather than by a prohibition
 somebody had to write.
 
 ⚠⚠ **The other reason it went**, and it is the one with a gate now: the

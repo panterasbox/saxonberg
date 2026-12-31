@@ -14,7 +14,7 @@ data:
   register: definite
   longDescription: >-
     A tall, deliberate man with no eyebrows and burn scars on both
-    forearms in the same place. He watches the colour in the shaft the way
+    forearms in the same place. He watches the color in the shaft the way
     other people watch a clock.
   # ── the dossier ─────────────────────────────────────────────────
   # Evidence, never values: each entry below expands into the same rows a
@@ -36,5 +36,5 @@ data:
       config:
         pool:
           - { kind: free, value: "leans on the bellows and lets it go three times, listening." }
-          - { kind: free, value: "reads the colour at the top of the shaft and says nothing." }
+          - { kind: free, value: "reads the color at the top of the shaft and says nothing." }
           - { kind: free, value: "says, \"What comes out is what was in it. That is the whole trade.\"" }

@@ -14,7 +14,7 @@
 > S4) · idle activities · the reserve-governed labor faucet/sink · wages as
 > monetary policy + paying for governance roles · the later lending science
 > (runs, failure, deposit insurance) · bank choice as corpo-affiliation +
-> player-run banks · the grey market · education-vertical anchoring of
+> player-run banks · the gray market · education-vertical anchoring of
 > craft skill · the currency-reset event · bonds-before-equity capital
 > markets
 > **Size:** a build (an umbrella — each `Left` item is its own cycle or
@@ -253,7 +253,7 @@ and notably what makes it fail*).
   "Off the books" means off the in-world *governed ledger* (dodges in-world
   taxation/recourse) — **never** secret from devs/system logs; a roadblock, not
   privacy. Portable stores of value (gems, metals) *will* enable an off-books
-  grey market — don't fight it (you can't); make it **frictional**
+  gray market — don't fight it (you can't); make it **frictional**
   (illiquid/indivisible, robbable, uninsured, not legal tender) so the on-ledger
   economy wins on convenience.
 
@@ -739,7 +739,7 @@ game with real players to measure:
   lending is the ledger-gated ladder over two reserve lanes; banks lend
   what they hold, so runs / failure / deposit insurance are a later
   banking build by decision (its Non-goals), as are interest on deposits;
-  player-run banks and the grey market stay in banking.md § Deferred seams.
+  player-run banks and the gray market stay in banking.md § Deferred seams.
   The design of that later lending science is § Banking above.*
 - **Multiple currencies — dismissed 2026-07, ⭐ REFINED 2026-08-04.** See
   [currency-slate](./currency-slate.md). **The two positions do not

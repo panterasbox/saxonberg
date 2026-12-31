@@ -15,7 +15,7 @@
  *
  * **That the survey is worth paying for.** The spring sits on the trap's
  * RIM and the flat sits over its CREST — a bore at the spring reaches
- * the leg and finds about a metre of it, and the same money at the flat
+ * the leg and finds about a meter of it, and the same money at the flat
  * finds forty. `measure structure` says which you are standing on before
  * a penny is spent. Checkpoints 3–5 are that claim, and if they ever
  * pass vacuously the structural bracket has become decorative and the
@@ -298,7 +298,7 @@ beforeAll(async () => {
   // ⭐ The figure is large on purpose: this drive pays two hands for
   // several game-days, and the whole point of the trade is that the
   // payroll is the cost. A thin account would fail as an arrear, which
-  // is correct behaviour and would hide every later checkpoint.
+  // is correct behavior and would hide every later checkpoint.
   k = await Session.open(handle, { startLocation: BANK_HALL });
   expectOk(await k.cmd('bank open'));
   const gov = await Session.open('founder', { startLocation: BANK_HALL });
@@ -496,7 +496,7 @@ suite('2. the free evidence, and what a trained eye makes of it', () => {
 
   it('⭐ `look` shows the spring — the one thing in this trade that is free', async () => {
     const here = await read(k, 'look');
-    expect(here).toMatch(/spring|pool|grey|salt/i);
+    expect(here).toMatch(/spring|pool|gray|salt/i);
     const prop = await read(k, 'look spring');
     expect(prop).toMatch(/salt|crust|water/i);
   });
@@ -727,7 +727,7 @@ suite('7. the crew — presence is depth, and depth is wages', () => {
     );
     // ⚠⚠ **NOT `look wellhead`.** The row says, deliberately, *there is
     // no telling anything about it from up here* — a collar of iron
-    // reads the same at one metre and at forty, which is the whole
+    // reads the same at one meter and at forty, which is the whole
     // reason the trade needs an instrument. A checkpoint that diffed
     // that prose was asserting against the author's intent and could
     // only ever fail.
@@ -741,12 +741,12 @@ suite('7. the crew — presence is depth, and depth is wages', () => {
     const after = await bookDepth(k);
     // ⭐ The claim is exactly this and nothing more: **it got deeper and
     // the reader never touched the beam.** `bookDepth` swings nothing,
-    // so every metre between these two reads was bought by the crew.
+    // so every meter between these two reads was bought by the crew.
     //
     // ⚠⚠ A `> before + 1` threshold was tried and is WRONG — not
     // because the mechanism fails but because it encodes a RATE the
     // shipped caps do not promise. Measured on a fresh world: two hands
-    // over a full game day moved the hole **one metre**, against
+    // over a full game day moved the hole **one meter**, against
     // `CREW_SWINGS_PER_HOUR = 120` and ~6 swings to the yard. ⭐ The
     // suspect is `SAMPLE_CAP_S`, which caps any single reconcile at one
     // hour of credit, so a clock JUMP is credited once rather than
@@ -770,7 +770,7 @@ suite('7. the crew — presence is depth, and depth is wages', () => {
     // themselves, and that they are on shift is the wage bill.
     // ⚠⚠ `tall`, NOT `roustabout`. Both hands are standing here by now,
     // so the bare noun matches two and the binder raises a
-    // disambiguation PROMPT — which is correct engine behaviour and
+    // disambiguation PROMPT — which is correct engine behavior and
     // fatal to a wire drive: nothing answers it, the frame never
     // returns, and **the session stays wedged on the open prompt so
     // every later checkpoint times out too.** One ambiguous noun cost
@@ -856,11 +856,11 @@ suite('9. the oil country, and the two structures nothing tells apart', () => {
 /* ───────────── the record ───────────── */
 
 suite('the bore log — filed under the trade, and nobody holds the pen', () => {
-  it('⭐⭐ a dry metre is a FINDING, and the log keeps it', async () => {
+  it('⭐⭐ a dry meter is a FINDING, and the log keeps it', async () => {
     // ⚠⚠ This checkpoint used to read `look wellhead` and assert the
     // text was non-empty — **vacuous**, and it passed for the whole
     // build while the register it claimed to prove was WRITE-ONLY:
-    // every metre was filed and nothing in the game could look at any
+    // every meter was filed and nothing in the game could look at any
     // of it. *A vacuous assertion looks exactly like a passing one.*
     //
     // ⭐⭐⭐ The real reader is the eye rung, which is where the premise

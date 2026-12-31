@@ -61,7 +61,7 @@ wide circle, exactly the engagement the consumer chamber rewards.
 
 ## 4. Lens pass
 
-1. **Pedagogy** — the economics of tipping (who it pays, its norms, tipping as signalling) and a live lesson in money as
+1. **Pedagogy** — the economics of tipping (who it pays, its norms, tipping as signaling) and a live lesson in money as
    influence, with the counting rule as its visible check.
 2. **Expression** — any person or pool tippable, any fixture a jar; customary amounts (the bar's 1z) are culture, not code.
 3. **3a Immersion** — the jar filling on the counter stays. **3b Participation** — players build a tipping culture: rival

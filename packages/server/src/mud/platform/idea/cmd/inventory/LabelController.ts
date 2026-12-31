@@ -11,7 +11,7 @@
  * just as well.
  *
  * ⭐ One act, asked of the thing (controller-liquidity W7c,
- * `Labelled.labelBy`): an ordinary thing takes the words; a crop standing
+ * `Labeled.labelBy`): an ordinary thing takes the words; a crop standing
  * in a field marks ONE plant out under them (`Plant`'s override — field
  * population D6). The controller binds, asks, and words what came back.
  * ⚠ `at` is the part of a field and nothing else: a label with `at` in it
@@ -26,7 +26,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { LabelAnswer } from '../../../../lib/description/Labelled';
+import type { LabelAnswer } from '../../../../lib/description/Labeled';
 import type { PartChoices, PartRefusal } from '../../../../lib/husbandry/Soil';
 
 const TOPIC = 'sense.survey';
@@ -49,12 +49,12 @@ export default class LabelController extends CommandController<LabelModel> {
       context.note({ kind: 'empty-result', field: 'target', query: raw });
       return;
     }
-    if (!MixinApi.isLabelled(target)) {
+    if (!MixinApi.isLabeled(target)) {
       MessageApi.scene(giver)
         .topic(TOPIC)
         .toSelf(Mml.compose`There is nowhere on ${Mml.thing(target)} to write anything.`)
         .send();
-      context.note({ kind: 'mixin-missing', mixin: 'LabelledMixin' });
+      context.note({ kind: 'mixin-missing', mixin: 'LabeledMixin' });
       return;
     }
     const partRaw = (model.part?.raw ?? '').trim();

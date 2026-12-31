@@ -33,7 +33,7 @@ interface Row { vitalProfile: Record<string, unknown>; habitat?: { tolerances?: 
 
 function rows(): Array<{ name: string; data: Row; water: [number, number] }> {
   const out: Array<{ name: string; data: Row; water: [number, number] }> = [];
-  for (const f of ['brown-trout', 'carp', 'eel', 'grey-mullet', 'sturgeon', 'shore-crab']) {
+  for (const f of ['brown-trout', 'carp', 'eel', 'gray-mullet', 'sturgeon', 'shore-crab']) {
     const { data } = parse(readFileSync(new URL(`${f}.yaml`, FISH), 'utf8')) as { data: Row };
     const t = data.habitat?.tolerances?.temperatureK;
     if (!t) throw new Error(`${f}: no habitat temperature`);

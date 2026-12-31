@@ -93,7 +93,7 @@ working organs (a lost lung breathes nothing). The bullfrog is a tadpole
 on gills, a froglet on both, a frog on lungs and its skin because each
 stage is its own plan (`Species.development`), not because the species
 authors a per-stage table (`breathingByStage`, `BodyPlan.breathing`,
-`respires` and `lungVolumeL` all retired). An UNMODELLED body (a plan with
+`respires` and `lungVolumeL` all retired). An UNMODELED body (a plan with
 no parts) breathes air as a person does. `getBreathableMedia()` is derived: the media with
 intake ≥ 1. A partial intake (a frog's skin under water) slows the drain
 by what it takes in; it does not stop it. Gills in water take the

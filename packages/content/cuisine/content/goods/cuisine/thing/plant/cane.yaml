@@ -23,7 +23,7 @@ data:
   profile:
     moistureHappyAt: 0.4
     moistureWiltAt: 0.1
-    litresPerGameDay: 0.6
+    litersPerGameDay: 0.6
     luxHappyAt: 400
     luxDarkAt: 40
     coldStopK: 288
@@ -43,7 +43,7 @@ data:
     fruitSetCount: 1
     fruitFillDays: 120
     # ⭐ The yield is two numbers (cover build D2, field population): 0.8 kg
-    # of sett a square metre, and 10 kg back in a PERFECT season (100 t/ha;
+    # of sett a square meter, and 10 kg back in a PERFECT season (100 t/ha;
     # a stand gives that × its condition, so a well-kept piece cuts about a
     # plantation's 60–80). Each ratoon gives about an eighth less, so a
     # piece cut five or six times is tired and wants grubbing out and

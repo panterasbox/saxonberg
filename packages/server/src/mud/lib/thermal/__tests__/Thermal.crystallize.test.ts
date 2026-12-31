@@ -1,16 +1,16 @@
 /**
  * ⭐⭐ Crystallizing (ceramics S17, D32) — the third arm of the bulk phase
  * pass. A solution holding more than its material dissolves at its
- * temperature sets the EXCESS: kept in a mould's shape (one crop that grows),
+ * temperature sets the EXCESS: kept in a mold's shape (one crop that grows),
  * or a lump beside any other vessel. The saturated liquor left either STAYS
  * (the vessel is still concentrating it — a pan the sun is working) or is
- * SPENT: its material swaps to `crystallizesTo.residue` and, in a mould, it
+ * SPENT: its material swaps to `crystallizesTo.residue` and, in a mold, it
  * runs off by the one drip — into the vessel it stands on, else to the
  * ground (matter-model-overlaps D10).
  *
  * The clone pipeline needs template rows, so `StuffApi.clone` is stubbed to
  * hand back a fresh tangible and record which template was asked (the
- * Mould test's precedent).
+ * Mold test's precedent).
  */
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
@@ -22,7 +22,7 @@ import Floor from '../../../platform/thing/Floor';
 import Material from '../../material/Material';
 import Water from '../../../platform/idea/material/Water';
 import Salt from '../../../platform/idea/material/Salt';
-import { MouldMixin } from '../../mould/Mould';
+import { MoldMixin } from '../../mold/Mold';
 import { DurableMixin } from '../../material/Durable';
 import { CraftedMixin } from '../../craft/Crafted';
 import { ThermalMixin } from '../Thermal';
@@ -42,7 +42,7 @@ import { Placements } from '../../spatial/Placement';
 import { Grade } from '../../craft/Grade';
 import { TemplatePaths } from '../../paths';
 
-class TestPan extends MouldMixin(
+class TestPan extends MoldMixin(
   DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))),
 ) {
   static _mixinName = 'TestCrystalPan';
@@ -134,7 +134,7 @@ function alumLiquor(): Water {
   });
 }
 
-function fill<T extends Stuff>(v: T, mat: Material, litres: number, tempK: number, solids?: number): T {
+function fill<T extends Stuff>(v: T, mat: Material, liters: number, tempK: number, solids?: number): T {
   const b = v as unknown as Stuff & {
     interiorBulk: boolean;
     setInteriorCapacity(q: Quantity<'L'>): void;
@@ -147,7 +147,7 @@ function fill<T extends Stuff>(v: T, mat: Material, litres: number, tempK: numbe
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(40, 'L'));
   b.setBulkMaterial('interior', mat);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   if (solids !== undefined) b.setBulkPayload('interior', { dissolvedSolidsKgPerL: solids });
   b.setStampedTemperatureK(tempK);
   b.setLastAmbientK(tempK);
@@ -310,7 +310,7 @@ describe('⭐⭐ the crystallize arm', () => {
     expect(cloned.length, 'a crop set').toBeGreaterThan(0);
   });
 
-  it('under saturation nothing sets — sea water at its own 35 g a litre is just sea water', async () => {
+  it('under saturation nothing sets — sea water at its own 35 g a liter is just sea water', async () => {
     const p = fill(pan(), brine(), 2, 293);
     p.reconcilePhase();
     await settle();
@@ -365,7 +365,7 @@ describe('⭐⭐ the crystallize arm', () => {
     ContainmentApi.move(hot, r);
     hot.reconcilePhase();
     await settle();
-    expect(cloned).toEqual([]); // 0.6 kg/L is under the 0.95 a boiling litre holds
+    expect(cloned).toEqual([]); // 0.6 kg/L is under the 0.95 a boiling liter holds
 
     const cold = fill(makeStuff(() => new TestPot()), alumLiquor(), 1, 293);
     ContainmentApi.move(cold, r);
@@ -386,7 +386,7 @@ describe('⭐⭐ the crystallize arm', () => {
  * only once something STARTS it: a seed, a stir, deep cooling, or the
  * drying edge. The crop takes sucrose only, so what is left is less pure by
  * the mass balance, graded off that purity; under `minCrystalPurity` it
- * will not grain at all. In a mould the spent liquor runs out over the
+ * will not grain at all. In a mold the spent liquor runs out over the
  * row's `drainDays` by the one drip, on one wake.
  */
 describe('⭐⭐ supersaturation waits — and the purity mass balance', () => {
@@ -442,12 +442,12 @@ describe('⭐⭐ supersaturation waits — and the purity mass balance', () => {
   function gradeOf(s: Stuff): string | null {
     return MixinApi.isGraded(s) ? s.getGrade().getBand() : null;
   }
-  /** A fine pan standing on a tub, holding `litres` of strike at 293 K. */
-  function struckPan(litres = 2, payload: Record<string, unknown> = { purity: 0.93, grade: 'fine' }): { p: TestPan; t: TestTub } {
+  /** A fine pan standing on a tub, holding `liters` of strike at 293 K. */
+  function struckPan(liters = 2, payload: Record<string, unknown> = { purity: 0.93, grade: 'fine' }): { p: TestPan; t: TestTub } {
     const r = makeStuff(() => new TestRoom());
     const t = tub();
     ContainmentApi.move(t, r);
-    const p = withPayload(fill(pan(), strike(), litres, 293), { dissolvedSolidsKgPerL: STRUCK, ...payload });
+    const p = withPayload(fill(pan(), strike(), liters, 293), { dissolvedSolidsKgPerL: STRUCK, ...payload });
     if (MixinApi.isGraded(p)) p.setGrade(Grade.of('fine'));
     ContainmentApi.move(p, t, Placements.ON);
     return { p, t };

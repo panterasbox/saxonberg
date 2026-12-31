@@ -15,8 +15,8 @@
 > row waiting on a lacquer tap) and kaolin (a deposit somewhere)
 
 **Sits on:** [brickmaking-slate](./brickmaking-slate.md) ·
-[moulding-slate](./moulding-slate.md) § 0a · [glass.md](../../subsystems/glass.md)
-(`shape`, the batch, colour from iron) · [assembly.md](../../subsystems/assembly.md)
+[molding-slate](./molding-slate.md) § 0a · [glass.md](../../subsystems/glass.md)
+(`shape`, the batch, color from iron) · [assembly.md](../../subsystems/assembly.md)
 (`fit`, parts, wear) · [materials-response.md](../../subsystems/materials-response.md)
 (brittle) · [metabolism.md](../../subsystems/metabolism.md) (the toxin route)
 · [spoilage.md](../../subsystems/spoilage.md) · [thermal.md](../../subsystems/thermal.md)
@@ -38,7 +38,7 @@ lines](../../subsystems/ceramics.md).
 
 Shipped: [ceramics.md § Forms and the potter's hand](../../subsystems/ceramics.md)
 (the wheel, hands, the brick table; the hand decides walls, largest form and
-grade); slip casting and pressed tiles — § *Moulding and founding*.
+grade); slip casting and pressed tiles — § *Molding and founding*.
 
 ## 3. Leather-hard, trimming, handles **[DECIDED]**
 
@@ -56,7 +56,7 @@ to jug`); the mismatched slip join —
   **updraft** kiln (Stoke's bottle kilns — the ceramics pack's kiln, the
   brickfield's Scotch kiln rung), the **climbing** kiln (East Asia — later or
   elsewhere).
-- Atmosphere from the draught — shipped: [ceramics.md § The clamp grades by
+- Atmosphere from the draft — shipped: [ceramics.md § The clamp grades by
   position](../../subsystems/ceramics.md) (the reducing twins).
 - Thermal shock — shipped: [thermal.md § Thermal shock is Integrity's
   judgment](../../subsystems/thermal.md).
@@ -107,12 +107,12 @@ re-pointed lines). Wares by barge and breakage in transit are in its
 
 1. **Pedagogy** — firing temperature → vitrification → porosity (the brick
    rule); leather-hard as a window; moisture mismatch cracking joints;
-   bisque vs glaze; reduction colour; thermal shock; a glaze is a glass;
+   bisque vs glaze; reduction color; thermal shock; a glaze is a glass;
    expansion mismatch (crazing); acidity × lead (leaching); evaporative
    cooling in a porous jar.
 2. **Expression** — the ordinary case is rows (forms, glazes, a second
    pottery); ⭐ a potter's hand shows in the pot (wall thickness, form, glaze);
-   an impression of any pot can be slip-cast (moulding § 0a); kintsugi turns
+   an impression of any pot can be slip-cast (molding § 0a); kintsugi turns
    damage into expression.
 3. **Immersion** — a beginner's heavy mug, crazed glaze, the smoking kiln, a
    sweating water jar. **Participation** — the potter, the kiln-burner, the
@@ -139,7 +139,7 @@ the Delight works, the Terminus stall.
 
 1. Q1 resolved by the rows: the two starter crocks are stoneware, farming's
    pots terracotta, the crocks, jars, pan, platter and dishes earthenware,
-   crucible · retort · ingot mould refractory, the streak plate porcelain
+   crucible · retort · ingot mold refractory, the streak plate porcelain
    (each row's `_materialPath`).
 2. Q2 resolved: the instrument is the kernel `FormingMixin`, each composer
    naming its mass — [ceramics.md § Forms](../../subsystems/ceramics.md).

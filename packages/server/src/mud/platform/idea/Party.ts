@@ -1,6 +1,6 @@
 /**
  * Party — an ownable, named roster of combatants that **owns its own
- * membership**, modelled as a first-class **Idea** (a live Stuff in the
+ * membership**, modeled as a first-class **Idea** (a live Stuff in the
  * object graph).
  *
  * A party is the operational unit that feeds combat friend-from-foe: its

@@ -22,7 +22,7 @@ const net = (): FishTrap => {
   t.setCapacity(30);
   return t;
 };
-/** The confluence at one kilometre: crab 60, forage ~100 (mullet, eel, a few carp), sturgeon 2. */
+/** The confluence at one kilometer: crab 60, forage ~100 (mullet, eel, a few carp), sturgeon 2. */
 const REACH = [
   { role: 'bait' as const, level: 60, capacity: 60 },
   { role: 'forage' as const, level: 100, capacity: 100 },

@@ -15,7 +15,7 @@
  * Three questions, and only one of them is per viewer:
  * - **where, now** — the concrete ref to fish or measure (a sea's ref
  *   moves with the craft; a reach's never does);
- * - **what is it like** — the read, async, memoised by the shore;
+ * - **what is it like** — the read, async, memoized by the shore;
  * - **what does THIS viewer make of it** — the lines, the fishery read
  *   at the viewer's band.
  */

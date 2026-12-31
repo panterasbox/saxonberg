@@ -211,7 +211,7 @@ function loadPackMaterial(rel: string, platform = false, cuisine = false): Mater
       }
     }
     // The medium's phase ceiling — a wet recipe's effective heat is capped
-    // at the water's boiling point, so this is load-bearing, not colour.
+    // at the water's boiling point, so this is load-bearing, not color.
     if (typeof d.boilingPoint === 'number') {
       if (!MixinApi.hasVolatility(m)) throw new Error(`${parsed.class} has no volatility`);
       m.setBoilingPoint(Quantity.of(d.boilingPoint, 'K'));

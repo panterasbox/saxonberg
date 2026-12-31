@@ -55,7 +55,7 @@ export interface FormingHand {
 
 /**
  * ⭐ A plastic mass an instrument FORMS: clay on a wheel or in a brick
- * mould, a gather of glass on a pipe. The instrument resolves the form; the
+ * mold, a gather of glass on a pipe. The instrument resolves the form; the
  * mass says what this maker's hand can do with it, and refuses in its own
  * trade's words when the form is beyond them.
  */
@@ -209,7 +209,7 @@ export function FormingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         );
       }
       const hand = await mass.formingHand(req.actor, discipline);
-      // A block or a flat piece is the mould's size, not the hand's.
+      // A block or a flat piece is the mold's size, not the hand's.
       const raised = parsed.formClass !== 'block' && parsed.formClass !== 'flat';
       if (raised && parsed.capacityL > hand.maxL) return mass.refuseBeyond(hand);
       return { mass, form: parsed, product, hand, discipline };

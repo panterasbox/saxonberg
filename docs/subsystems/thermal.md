@@ -81,7 +81,7 @@ rests on every ambient change firing one:
 ### ⭐⭐ The furnace couple — a heat source that HOLDS you outranks the biome
 
 `restamp()` asks `heatSourceK()` before it walks the biome chain: if the
-host's container is a lit, fuelled `Furnace`, or the host **rests on**
+host's container is a lit, fueled `Furnace`, or the host **rests on**
 one, that furnace's `getHeldTemperatureK()` **is** the ambient.
 
 The couple is read here, on the body being heated, rather than added as
@@ -212,7 +212,7 @@ For each dose-law change:
   and the same integrand as `ThermalDose`);
 - **degree** `= min(1, dose/fullDoseS) · min(1, agent/optimum)`, the agent
   read off the piece's OWN composition (`fractionOf(agent.material)`) — never
-  summed from neighbours (ruling B);
+  summed from neighbors (ruling B);
 - a **rung** is reached when the degree passes its `atDegree`: the piece's
   MATERIAL swaps (its reducing twin when the dose-weighted burner
   completeness sat below `thermal.heatWork.reducingBelow` — the dial keeps
@@ -224,16 +224,16 @@ For each dose-law change:
 - **volatiles** leave as the degree rises, by the ONE vapor route
   (`BiomeApi.vent`, matter-model-overlaps D16; `routeVolatile` is gone):
   the holding `Burner` takes what it can (`receiveVolatiles`, a `@hook`
-  returning the litres taken — a retort hands them to its receivers, B105;
+  returning the liters taken — a retort hands them to its receivers, B105;
   any other LIT chamber keeps them as its own air less
   `fire.chamber.leakShare`), and the rest goes into the air of the place.
   ⭐ A solid past its material's `vaporizesAboveK` in a lit chamber
-  (`vaporizeIfHot`) becomes its `vapourMaterial` row by the same route —
-  litres = kg ÷ the vapor row's density — and a material that vaporizes but
+  (`vaporizeIfHot`) becomes its `vaporMaterial` row by the same route —
+  liters = kg ÷ the vapor row's density — and a material that vaporizes but
   names no vapor throws (a row defect). The kinetic `vapor:` map is keyed
   by the VAPOR row the chamber's air carries (salt-vapor → salt glaze);
-- standing in a `Mould` that is not its own cast, the piece instead hands
-  the mould a pool at the rung (`castInto`) and is destructed once the cast
+- standing in a `Mold` that is not its own cast, the piece instead hands
+  the mold a pool at the rung (`castInto`) and is destructed once the cast
   exists (B105 — a cast that cannot be made leaves the charge, and is
   logged) — the cast `adoptKineticRecord`s the record, so a cure keeps
   grading as its degree rises;
@@ -247,7 +247,7 @@ became has changes of its own, the record starts over on those (`succeededBy`): 
 identity throughout: the same jug comes out of the kiln it went in. `fire`
 stamps `kineticRecord.firedBy`; a rung records its `discipline` in
 `kineticRecord.uncredited`, which `Burner.settleFiring` drains to the firer
-(`drainKineticCredits`, after `settleKinetics` awaits the casts of this mould or this charge) — an
+(`drainKineticCredits`, after `settleKinetics` awaits the casts of this mold or this charge) — an
 unwatched rung waits for whoever held the firing. Two stacks of different
 material, or fired differently, no longer merge (`Stackable.canMergeWith`).
 
@@ -273,7 +273,7 @@ stoneware.
 pour, and set
 back into a `Composition` cast at the freeze edge — so a green bottle remelted
 comes back green. `doMelt` pools into a vessel standing in the same chamber
-(empty, or holding the same material; never a mould) before it falls to the
+(empty, or holding the same material; never a mold) before it falls to the
 floor.
 
 ### ⭐ Evaporation carries heat away (ceramics M8)
@@ -432,8 +432,8 @@ on `BulkableApi.transfer`:
   holds **plus its own body** (`mass × specificHeat`), settling at the
   energy-weighted temperature. A drip barely moves a heavy pot; a kettle
   into a cold mug still shocks it (the step the wall feels is the step
-  to the mixed temperature); a cold mould chills the metal poured into
-  it, as an unheated mould does. (Until the matter-model-overlaps drive
+  to the mixed temperature); a cold mold chills the metal poured into
+  it, as an unheated mold does. (Until the matter-model-overlaps drive
   a fill into an EMPTY vessel adopted the incoming temperature outright
   — the pot's clay uncounted — and a glazed curing pot cracked on every
   drip of molasses.)
@@ -579,7 +579,7 @@ form traps air:
 ```
 clo   = (t / k_eff) / R_CLO           R_CLO = 0.155 m²·K/W
 t     = mass / (density × A_covered)
-k_eff = k_fibre·(1 − loft) + k_void·loft
+k_eff = k_fiber·(1 − loft) + k_void·loft
 k_void = material.wetProperty(k_air, k_water, wetness)
 ```
 
@@ -796,7 +796,7 @@ Honest engineering numbers, game-tuned — not CFD.
 > `enclosure:`/`roof:` (one layer, a list in series, or `none`), its loss
 > area from `Exposure.exteriorAreaM2()` (a face onto an enclosed member of
 > its structure loses nothing to the weather), solar gain through a
-> transparent face, and heat shared with its neighbours (shut ⇒
+> transparent face, and heat shared with its neighbors (shut ⇒
 > conduction, open ⇒ flow), all as terms of one closed form. The prose
 > below describes the base it extends.
 
@@ -816,7 +816,7 @@ rather than a guard.
 ⚠ **The integration is lazy, so a change of heater settles first.** The
 envelope integrates on read, with the heaters as they are AT the read.
 A `Burner` that warms its room (`SpaceHeating`) therefore calls
-`reconcileEnvelope()` on its room *before* its lit state or its draught
+`reconcileEnvelope()` on its room *before* its lit state or its draft
 changes, so the gap up to the change is billed at the old output and the
 new output bills only forward. Without it, a stove lit in a cold room
 was credited for every hour nobody had read the room (found driving the
@@ -849,8 +849,8 @@ the two are named separately.
 ⭐ **A vessel needs no `enclosure:` at all** — it IS matter, so its
 envelope is made of whatever it is made of, and `ExitableVessel`
 overrides `enclosureDefaults()` to say so: the row's `_materialPath` at a
-one-centimetre wall. A box, a barrel and a carriage are millimetres of
-stuff, not the third of a metre a BUILDING defaults to, and the
+one-centimeter wall. A box, a barrel and a carriage are millimeters of
+stuff, not the third of a meter a BUILDING defaults to, and the
 conduction is linear in the thickness — handing a coach a wall like a
 wall would make it a thermos. ⚠ That override lived on `Vessel` and moved
 to `ExitableVessel` with `AtmosphericMixin` in the base-class narrowing
@@ -1076,9 +1076,9 @@ and only the time after it reached `mp` for a pool that started above it.
 curve is drawn from where a body stands, so a kettle lifted off the fire before anybody read it used never to have boiled.
 ⭐ The melt banks by time too, by the same sum with the air on the
 other side: a block of frozen milk left out all afternoon and looked at once has run back to milk. ⭐ The same driver sets molten metal
-in a crucible or an ingot mould (the dairy build's moulds, which had
+in a crucible or an ingot mold (the dairy build's molds, which had
 narrowed an earlier freeze driver to non-`liquid` pools to spare tallow
-crocks — superseded by this one at the merge; see `mould.md`).
+crocks — superseded by this one at the merge; see `mold.md`).
 
 ⚠⚠ **The phase pass has its own reentry guard (`_phaseReconciling`).**
 It runs after `_thermalReconciling` is released, and it READS the
@@ -1095,7 +1095,7 @@ icebox has a clock at all.
 ### ⭐⭐ The active twin — ClimateControl (Thing ≡ Location)
 
 The cold-storage build (2026-10-01) added the **active** cooler/heater.
-Where a furnace pins a *body* at a fuelled temperature,
+Where a furnace pins a *body* at a fueled temperature,
 **`ClimateControlMixin`** (`lib/thermal/ClimateControl.ts`) drives an
 **air** — the `Atmospheric` envelope — toward a `setpointK` while its
 supply is live, and lets it drift when cut. Because it drives the envelope
@@ -1141,9 +1141,9 @@ warm its kitchen this build). The attach point is exact — the Thing
 composer answers `spaceHeatOutputW()` the day COP exists; a walk-in's
 condenser is outdoors and answers nothing.
 
-### ⭐⭐ Phase change both ways — the freeze honours its latent heat too
+### ⭐⭐ Phase change both ways — the freeze honors its latent heat too
 
-The melt plateau always honoured latent heat; the **freeze** used to be a
+The melt plateau always honored latent heat; the **freeze** used to be a
 threshold flip (zero the pool, mint a cast the instant `T ≤ mp`). The
 cold-storage build made it the mirror: a pool at/below its melting point
 **plateaus at `mp`** while the undershoot `(mp − T)·C` is banked into
@@ -1267,18 +1267,18 @@ for a Vessel outdoors — a thermal-slate item.
 ## ⭐⭐ The set site asks the container first (the dairy build, 2026-10)
 
 The solidify edge of `reconcileBulkPhase` no longer always clones the
-material's `castTemplate` beside the vessel. It asks `MixinApi.isMould(v)`
-first: a **mould** keeps what set in it, in its own shape, inside it
+material's `castTemplate` beside the vessel. It asks `MixinApi.isMold(v)`
+first: a **mold** keeps what set in it, in its own shape, inside it
 (`castInto`); any other vessel falls back to the material's fallback shape,
 kept IN the vessel when it is a container (the temper pit's ice, which then
 thaws back into it — the ceramics finalize) and dropped beside it when it is
 not (a jug). Water's fallback is now
-`/stuff/thing/casting/ice-lump` (*a lump of ice*); the ice pan is a mould and gives
-the squared `ice-block`. See [mould.md](./mould.md).
+`/stuff/thing/casting/ice-lump` (*a lump of ice*); the ice pan is a mold and gives
+the squared `ice-block`. See [mold.md](./mold.md).
 
 ⭐ **A molten pool sets because it has cooled** — the same post-drift
 driver that freezes a winter jug (climate D7, above) sets molten metal, so
-a crucible left to cool holds a lump and a filled ingot mould holds an
+a crucible left to cool holds a lump and a filled ingot mold holds an
 ingot. ⓘ The dairy build first shipped a narrower driver for
 non-`liquid` pools only (to spare tallow crocks); the climate build's
 general rule superseded it at the merge, and the chandlery's own suite
@@ -1322,8 +1322,8 @@ passes under it.
   the liquid HOLDS at the boil while it lasts (the boil twin of
   `reconcileMelt`); a material with no latent heat still flashes.
 - ⭐⭐ **The steam goes somewhere** (matter-model-overlaps D16–D17). What
-  boils off leaves as the material's `vapourMaterial` row (water →
-  `/stuff/idea/material/gas/water-vapor`), litres = boiled kg ÷ the vapor's
+  boils off leaves as the material's `vaporMaterial` row (water →
+  `/stuff/idea/material/gas/water-vapor`), liters = boiled kg ÷ the vapor's
   density, by the one vapor route (`BiomeApi.vent`): into the chamber the
   pot stands IN when it is a lit one, else the room's air — where, tagged
   `water-vapor`, it is HUMIDITY (`BiomeApi.resolveHumidityFor` /
@@ -1455,7 +1455,7 @@ rule) is gone.
   `product` (a cone's loaf is loaf sugar, a hogshead's block raw sugar) —
   and a crop already there of that material GROWS rather than a second one
   minting; in any other vessel, the product's own `castTemplate` beside it,
-  grown the same way. Its grade is `min(batch, mould)` (`carryPayload`), a
+  grown the same way. Its grade is `min(batch, mold)` (`carryPayload`), a
   band lower when it started on its own. The liquor keeps its volume (a
   solute's share is small, and the volume is the water's — the evaporative
   window moves it).
@@ -1468,9 +1468,9 @@ rule) is gone.
   that goes back to the boil; a strike → molasses) and, in a mold, it runs
   off by the one drip (`BulkableApi.drip`, matter-model-overlaps D10) — into
   the vessel the mold stands in or on, else to the ground
-  ([mould.md](./mould.md)). ⭐ With `crystallizesTo.drainDays` it runs out
+  ([mold.md](./mold.md)). ⭐ With `crystallizesTo.drainDays` it runs out
   over those game-days (D13): two payload stamps (`liquorDrainStampS`,
-  `liquorDrainDueS` — facts about the MOULD, stripped on landing like
+  `liquorDrainDueS` — facts about the MOLD, stripped on landing like
   `faceCheckedS`), each read drips the share of what is left that the time
   since is of the time still to go, and ONE persisted wake
   (`Thermal.liquorWakeAtS`, re-armed by its setter) runs the rest out at
@@ -1490,7 +1490,7 @@ rule) is gone.
   what that water could not keep; `food/salt`'s `castTemplate` is
   `/stuff/thing/salt-crystals`.
 - **Sugar and maple (D12).** `trade-sugar`'s `raw-liquor` authors sucrose's
-  solubility in kg per litre of solution (by `s = w / (1 − 0.375 w)`, the
+  solubility in kg per liter of solution (by `s = w / (1 − 0.375 w)`, the
   kernel's `solidsMassFraction`): 0.89 at 293 K, 0.98 at 323, 1.10 at 353,
   1.20 at 373, 1.38 at the strike's boil (395 K) and on up past every
   boiling point the elevation curve reaches — so the pan never grains on

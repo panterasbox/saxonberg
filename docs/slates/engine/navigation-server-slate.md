@@ -165,7 +165,7 @@ when what is in view changes.
 
 ### S17 — The structure as data **[first pass]**
 `Whereabouts` carries only the building's name. The card wants, cheaply:
-the storey you are on and the storeys, the entrance and the way to it,
+the level you are on and the levels, the entrance and the way to it,
 height, landmark, whether its title is sold, and — outside — the
 structures you are **landed at** (`Place.landedStructuresNow()`), i.e. the
 faces you can reach.
@@ -322,7 +322,7 @@ Every row is one the plan must account for: reuse, generalize, or say why not.
 | a way | `Exit.wayRecord()`; flags `oneWay`/`muffled`/`media`/…; `canTraverse` → `TraversalGuard` (overrides: KeptDoor, AshoreExit, BerthExit, SandboxCrossingExit) | extend; ⚠ verify every override is side-effect free before using it as a dry run |
 | boundary projection | none — lock/door mixins have no subscribable fields | new, by composition |
 | horizon | `PerceptionApi.horizonFor` → `HorizonView`; `HorizonWatch` (never pushes) | send on arrival only |
-| structure | `Structure` getters (`getStoreys`, `storeyOf`, `getEntrance`, `isLandmark`, `getHeightM`, `isTitleSold`, `landingsNow`); `Place.landedStructuresNow()` | read only |
+| structure | `Structure` getters (`getLevels`, `levelOf`, `getEntrance`, `isLandmark`, `getHeightM`, `isTitleSold`, `landingsNow`); `Place.landedStructuresNow()` | read only |
 | jurisdiction aboard | `GovernmentLogic.subjectTo` (ship chain first); Whereabouts uses `governmentAt(address)` | switch Whereabouts to the verb's read |
 | ship position | `LocateController` `whereSheLies` (alongside / under way), the reckoning; `MovingZone.getAddress()` follows the reach | move into the section; the river reach is new |
 | copy identity | `Warren.mintedKeyOf` (FloorplanWarren: holdings, ships, mines); `ReachWarren` already mints a zone per member; DormWarren keys by parcel extent | one identity for every copy kind — ⭐ the **`FloorplanWarren.zoneFromFor(spec, key)` path** (the holding's key; a ship's `<kind row folder>/<serial>`, `ShipWarren.ts:281`), which zone instancing (build-4) mints as the zone's identity, so claims need no migration; a reach/sea patch room keys on the **river/sea position**, never the patch; dorms and Seznick House's let units take the same route (`DormWarren.standUpHolding` clones a `HoldingWarren` programme keyed on the unit's parcel extent, so `zoneFromFor`'s default is the extent) — record the extent; build-4 re-keys the one-room case's room, not the zone |

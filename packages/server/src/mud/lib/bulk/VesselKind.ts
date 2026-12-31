@@ -9,7 +9,7 @@
  *
  * ⚠⚠ **It lived on `BulkableMixin`, and that is the shape of mistake this
  * whole decomposition is about.** `Bulkable` is continuous volume —
- * litres, a material, a capacity, a closure. A vessel KIND is a different
+ * liters, a material, a capacity, a closure. A vessel KIND is a different
  * concern that merely *depends on* being a vessel, and putting it on the
  * volume mixin meant a floor puddle, a garden bed, a plant pot, an air
  * tank and a watering can all carried a par key they will never have.

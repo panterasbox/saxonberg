@@ -9,13 +9,13 @@
  *
  * - **`requiredBand`** — a competence gate. A wand deliberately bypasses
  *   it: the maker passed the gate at manufacture, and the user is
- *   spending stored labour, not their own competence.
+ *   spending stored labor, not their own competence.
  * - **`castSeconds`** — the time to *shape* a specification. A wand is
  *   fast because its specification is already formed.
  *
  * A wand therefore **ignores the profile** rather than silently ignoring
  * two fields that happened not to apply — the difference between a
- * modelled omission and an accident. See requirements D3.
+ * modeled omission and an accident. See requirements D3.
  *
  * Pure immutable value + validation (the `Faculty.validateProfile`
  * shape). Persisted inside a Spell template's `data.castingProfile`

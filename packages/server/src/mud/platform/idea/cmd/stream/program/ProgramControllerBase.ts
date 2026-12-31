@@ -63,7 +63,7 @@ export abstract class ProgramControllerBase extends CommandController<ProgramMod
   }
 
   /**
-   * An instant in words, in UTC and labelled so (`Sat, Dec 5, 2026, 18:00
+   * An instant in words, in UTC and labeled so (`Sat, Dec 5, 2026, 18:00
    * UTC`): a text line has no visitor's zone to read, and the slot's own
    * zone is on the line above it.
    */

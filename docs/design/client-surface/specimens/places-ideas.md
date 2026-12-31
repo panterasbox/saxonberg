@@ -30,7 +30,7 @@ The order of what gets emitted is below.
 4. **Card open**, LC:428: `CardApi.open(context,'subject',{prose: body, subjectId})`.
 5. **Separately sent, UNCARDED** (each is its own `sense.survey` scene):
    - The light band phrase, if it isn't null (LC:441-447). Only `dim` (*"It is dim here; you can make the place out, but not much of it."*) and `blinding` (*"The glare here is hard to look into."*) have a phrase. `lit` and `bright` print nothing.
-   - The tint line (LC:456): *"The light here comes ${word}-tinted through the glass, and lies ${word} on the floor."* It needs a coloured boundary conduit, such as a stained window. None of the specimens has one.
+   - The tint line (LC:456): *"The light here comes ${word}-tinted through the glass, and lies ${word} on the floor."* It needs a colored boundary conduit, such as a stained window. None of the specimens has one.
 6. **The body scene**, marked `meta.carded = instanceId` (LC:465). The client suppresses it from the transcript when the card is on screen (`client/src/store/cardFeedSlice.ts:242-254 cardedFrameIsCovered`).
 7. **Notices, UNCARDED** (LC:470-477): `"A notice here: " + opening.describe()`. The describe string is `"HELP WANTED — ${noun}${, pay}${ (N places)}; ${asks|no prerequisite}."` (`lib/employment/Opening.ts:66-73`).
 
@@ -139,7 +139,7 @@ The band phrase, tint and notices reach the transcript *because* they are sent u
 **Light (derived; the same at every hour).**
 - No ambient is authored, and the zone has no biome, so `isSkyLit()`→false and ambient is 0 (`lib/perception/AmbientLit.ts:347-354`).
 - The only emitters are the two neon fixtures: 95+90 = 185 lm over a 16 m² cell = **11.6 lux → `dim`**.
-- The lounge next door contributes nothing (it has no emitters). The hidden office exit is excluded from `getObviousNeighbours`.
+- The lounge next door contributes nothing (it has no emitters). The hidden office exit is excluded from `getObviousNeighbors`.
 - So every `look` sends this first, uncarded:
   > It is dim here; you can make the place out, but not much of it.
 
@@ -179,7 +179,7 @@ The bartender headcount is 5 against 4 rostered holders, so there's 1 opening an
 
 ### d. `sense`, `smell`, `listen`
 - **`sense`** (this is also what arrival runs): header + prose + exits + `── You also see:`. It lists every item *and* every person through `Mml.actor` in one list. There's **no dim-light line and no HELP WANTED notice**, so a player who only walks in never sees the job posting.
-- **`smell`:** nothing in the bar is an odour source at rest. The rail ships empty; whether bottles or food once bought emit, I didn't verify. So this falls through to the prose, and the player is told the entire visual description, beginning with *"…smells of citrus peel and old wood"* (it reads as accidentally correct), including the neon, the photos, and so on.
+- **`smell`:** nothing in the bar is an odor source at rest. The rail ships empty; whether bottles or food once bought emit, I didn't verify. So this falls through to the prose, and the player is told the entire visual description, beginning with *"…smells of citrus peel and old wood"* (it reads as accidentally correct), including the neon, the photos, and so on.
 - **`listen`:** same fall-through. The neon signs "hum" in prose, but NeonSign is not a SoundSource.
 
 ### e. Card wire record (one viewer)
@@ -256,7 +256,7 @@ None from the room itself. Verbs live on the props: `order` on the bar-counter, 
 - A satellite reaches the bar in two hops (`MAX_HOPS = 2`), so it's also ~dim. This is derived, not run.
 - **Host body:**
 ```
-<location>the lounge</location>       (late-bound; exact capitalisation per presentation layer)
+<location>the lounge</location>       (late-bound; exact capitalization per presentation layer)
 A low-ceilinged room … BE NICE.
 
 A doorway north opens onto the warm light of Dave's Bar.
@@ -324,7 +324,7 @@ I chose this one because it is under the sky, has a biome, has derived stand pro
 - No illustration.
 - The woodland biome (`content/trade-forestry/content/stuff/idea/biome/outdoor/woodland.yaml`) is a SkyExposedBiome:
   - humidity 70%, wind 2 m/s
-  - `_ambientSoundMml: "birdsong high up, and the small sounds of leaf-litter"` and `_ambientSmellMml: "leaf-mould, damp bark and green wood"`. **Neither is ever rendered** (§0.3).
+  - `_ambientSoundMml: "birdsong high up, and the small sounds of leaf-litter"` and `_ambientSmellMml: "leaf-mold, damp bark and green wood"`. **Neither is ever rendered** (§0.3).
 
 ### c. `look` across states
 Lux = 3500 × skyFactor × (1 − 0.6·cloud) ÷ 100. The inputs:
@@ -370,7 +370,7 @@ Oak stands here — about twelve trees' worth, old, planted by nobody alive. Ash
 
 ### d. `sense`, `smell`, `listen`
 - **`sense`** (arrival) at night: the full daylight prose and the card, with **no darkness handling**. A player walking in at midnight sees "the light comes all the way down", while `look` one second later says pitch dark.
-- **`smell` and `listen`:** no modality sources, so both fall through to the full prose. `listen` then prints "You could stand here for an hour and not hear the yard." The biome's birdsong and leaf-mould strings are never used.
+- **`smell` and `listen`:** no modality sources, so both fall through to the full prose. `listen` then prints "You could stand here for an hour and not hear the yard." The biome's birdsong and leaf-mold strings are never used.
 
 ### e. Card
 ```
@@ -494,7 +494,7 @@ contents: [panel-north, …]   exits: [{south},{west}]
 
 ### h
 - The species prose and portrait are authored but have no first-class reader.
-- Spoiler levels are honoured in the dossier only for the tissue Material's rows, not for the species' own.
+- Spoiler levels are honored in the dossier only for the tissue Material's rows, not for the species' own.
 
 ---
 
@@ -511,7 +511,7 @@ contents: [panel-north, …]   exits: [{south},{west}]
   - keeper: wage 0, `purchases: true`, no headcount.
 - rosterSlots for mara/remy/sloane/augie. `banksAt goodkin`.
 - `operatingLocations [bar, bar-counter]`, `offstage`.
-- 46 parLines. Eight of them have no exemplar and can never be ordered: the vermouths, the three wines by colour, ale, lager, and vinegar.
+- 46 parLines. Eight of them have no exemplar and can never be ordered: the vermouths, the three wines by color, ale, lager, and vinegar.
 
 ### c. Where a player meets it, in words
 - **The `look` notice in the bar**: *"A notice here: HELP WANTED — bartender, ‹4› a game-hour; no prerequisite."* It is uncarded and missing from arrival `sense` (§0.2).

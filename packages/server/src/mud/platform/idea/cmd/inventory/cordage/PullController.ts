@@ -114,7 +114,7 @@ export default class PullController extends CommandController<PullModel> {
     if (at === null) return out;
     add(at);
     if (MixinApi.isContainable(at)) add(at.getContainer());
-    if (MixinApi.isExitable(at)) for (const { dest } of at.getObviousNeighbours()) add(dest);
+    if (MixinApi.isExitable(at)) for (const { dest } of at.getObviousNeighbors()) add(dest);
     return out;
   }
 

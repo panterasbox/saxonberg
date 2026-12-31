@@ -10,7 +10,7 @@
  * the fire mixins over the plumbing, as `Still` composes `Burner` over the
  * vessel it heats. ⚠ It is not a `Hearth`: it cannot be both a plumbed
  * fixture and a hob. What the fire gives it is the burner's: a fuel bed
- * `stoke` fills, `light`/`douse`, a held temperature while lit and fuelled
+ * `stoke` fills, `light`/`douse`, a held temperature while lit and fueled
  * (`BurnerMixin.getTemperature()` — the water's heat), the burnout edge, a
  * flue that soots, and the warmth a laundry is known for.
  *

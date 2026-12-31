@@ -52,8 +52,8 @@ class FakeSupply extends Good {
   async supplyHeadM(): Promise<number | null> {
     return this.headM;
   }
-  drawL(litres: number): number {
-    const given = Math.min(litres, this.levelL);
+  drawL(liters: number): number {
+    const given = Math.min(liters, this.levelL);
     this.drawn += given;
     if (Number.isFinite(this.levelL)) this.levelL -= given;
     return given;

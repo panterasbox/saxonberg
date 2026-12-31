@@ -73,7 +73,7 @@ class FakePump extends PumpableMixin(Good) implements Pumpable {
     };
   }
   async completePump(): Promise<PumpResult> {
-    return { self: Mml.compose`Water comes up.`, litres: 10 };
+    return { self: Mml.compose`Water comes up.`, liters: 10 };
   }
 }
 
@@ -164,7 +164,7 @@ describe('PumpController — ⭐⭐ the bellows reads exactly as it did (AC 10)'
     );
   });
 
-  it('an unfuelled furnace declines not-lit the same way', async () => {
+  it('an unfueled furnace declines not-lit the same way', async () => {
     forge.fuelKg = 0;
     capture();
     expect(reasons(await pump(forge, 'forge', avatar, room))).toEqual(['not-lit']);

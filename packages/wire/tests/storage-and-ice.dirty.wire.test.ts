@@ -10,7 +10,7 @@
  *
  *   day 0   — the young ice, the break-through, the swim back (1–2);
  *   day 2   — standing, crossing, the spud, the scrape, the grid, the
- *             cut, the hole, the plough, the deposit, the sawdust (3–11);
+ *             cut, the hole, the plow, the deposit, the sawdust (3–11);
  *   day 10  — the scraped patch has run ahead of the field (5);
  *   day 290 — late summer: the open pool, the things left on the ice,
  *             the stacks, the shed, the theft, the counter, the

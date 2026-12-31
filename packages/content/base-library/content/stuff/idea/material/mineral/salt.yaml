@@ -43,7 +43,7 @@ data:
   # well below its 1738 K boil; a salt-glaze kiln runs ~1350 K.
   vaporizesAboveK: 1350
   # ⭐ What it becomes there (D16): salt vapor, the kiln's air while it burns.
-  vapourMaterial: /stuff/idea/material/gas/salt-vapor
+  vaporMaterial: /stuff/idea/material/gas/salt-vapor
   formula: NaCl
   molarMass: 58.44
   # ⭐ What salt setting out of a brine looks like when no mold keeps it

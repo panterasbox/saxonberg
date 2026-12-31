@@ -5,7 +5,7 @@
 # are true of no other maturation profile.
 #
 #  1. **The rate is the AIR's.** `ratePerDay` is the rate in reference air;
-#     what happens is that times the vapour deficit × wind × heat, against a
+#     what happens is that times the vapor deficit × wind × heat, against a
 #     **saturated brine's** equilibrium (~75 % RH) rather than water's 100 %.
 #     ⭐ Which is the whole lesson: 85 % air will still dry a ham and will not
 #     concentrate a brine, so solar salt is a dry-climate industry and a wet

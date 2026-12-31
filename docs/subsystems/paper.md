@@ -186,8 +186,8 @@ admits the pen.
 
 `Stamper` (switch on; beats clean rags to pulp at the race's power for the
 hours it ran), `PulpVat` (the bath affords `dip`: a wet sheet on the
-mould's wire, colored by the vat's reach — a persistent load makes brown),
-`PaperMould` + `couch` (onto the post: the press bed), the press squeezes
+mold's wire, colored by the vat's reach — a persistent load makes brown),
+`PaperMold` + `couch` (onto the post: the press bed), the press squeezes
 the post, the loft dries it, the size tub sizes it. The mill buys clean
 rags; a paint rag is another row. `Packet` (bag, carton); labels pasted
 with `paste <label> on <good> with <pot>` (`Faced.pasteOn`; its own word

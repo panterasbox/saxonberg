@@ -10,7 +10,7 @@
  * ⭐ It drives three systems: crop dormancy and bolting (the signal real
  * plants use), hens going off lay in short days, and the breeding season
  * — so **lambing in spring is a consequence of the calendar** rather than
- * a flavour decision anybody authors.
+ * a flavor decision anybody authors.
  *
  * These are pure-arithmetic assertions against the shipped profile, so
  * they check the orbital mechanics rather than a fixture: the summer and

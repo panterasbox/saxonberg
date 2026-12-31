@@ -78,7 +78,7 @@ reflection). It knows its `kind` and serializes itself to a plain
   and a kernel with no teleport pack has an empty floor and is correct); `fromData` unions saved entries on top of the floor, never
   clearing it. **Presentation-vs-clearance down-payment:** the record
   satisfies the `teleport`/`tpa register` *instrument* gate wherever it is held,
-  but travel **clearance** is bound to the traveller's **identity** — read
+  but travel **clearance** is bound to the traveler's **identity** — read
   from and written to their aether-hosted wallet only, never a carried
   `TravelCard` (see [fasttravel.md](./fasttravel.md) § Identity-bound
   clearance). A card is a bearer *instrument/presentation*, never an
@@ -212,7 +212,7 @@ key is a bearer key like any other: possession is access, and the lock's
 chip, not a shape: its impression carries nothing. Re-keying a lock is still
 the revocation (the copied wards stop matching). The cast records whose key
 it was taken from (`Tangible.castFrom`) and judges nothing. See
-[mould.md](./mould.md) § Impressions.
+[mold.md](./mold.md) § Impressions.
 
 ## Deferred
 

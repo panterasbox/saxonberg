@@ -15,7 +15,7 @@ help: |
 
   At a furnace, a worked bellows drives the fire far past its banked
   heat; smelting and the hottest smithing work need it. Pump again to
-  ease off. A cold or unfuelled furnace just wheezes.
+  ease off. A cold or unfueled furnace just wheezes.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious

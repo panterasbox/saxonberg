@@ -3,7 +3,7 @@
 # ⭐ **A rig is DATA, not a subclass.** The shipped `Cart` note said
 # it first — *"variety (a heavy wagon, a light barrow, a dragged sledge)
 # is content + data, not subclassing"* — and this file, `dray.yaml` and
-# `sledge.yaml` are that claim honoured: one class, three rigs, and the
+# `sledge.yaml` are that claim honored: one class, three rigs, and the
 # only differences are `mass`, `draftFactor` and prose.
 #
 # `draftFactor: 0.03` — well-wheeled on a made road, better than the
@@ -34,14 +34,14 @@ data:
   requiredDiscipline: teamstering
   requiredBand: competent
   shortDescription: four-wheeled wagon
-  keywords: [wagon, cart, rig, waggon, four-wheeled]
+  keywords: [wagon, cart, rig, four-wheeled]
   longDescription: |
     A plank-bed wagon on four iron-shod wheels, the fore pair on a turning bolster, with a hooped tilt frame over the bed and no cloth on it. The shafts are long enough for two abreast. Someone has painted a number on the tailboard and someone else has painted over it.
   mass: 180
   draftFactor: 0.03
   handedness: 2
   # The Bulkable interior: continuous matter — grain, ore, water — in
-  # litres, beside the discrete cargo the Vessel already holds. Half of
+  # liters, beside the discrete cargo the Vessel already holds. Half of
   # freight is not countable, and neither half needed a new mechanism.
   interiorBulk: true
   interiorCapacity: 900

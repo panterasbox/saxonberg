@@ -24,7 +24,7 @@
  * browser walk (the Seznick lobby's lights read on, through the same grid
  * gate); `ColdStore`/`ColdRoom` compose that meter.
  *
- * So the COOLING behaviour — running on the setpoint, the pull-down, the
+ * So the COOLING behavior — running on the setpoint, the pull-down, the
  * cut→warm curve, the freeze to a block, blood ruined by freezing, the
  * spoilage integral — is proven by the unit suites (`ClimateControl.test.ts`,
  * `ColdStore.test.ts`, `Thermal.freeze.test.ts`, `Freshness.outage.test.ts`)

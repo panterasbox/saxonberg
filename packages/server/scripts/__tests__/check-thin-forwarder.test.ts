@@ -53,7 +53,7 @@ describe('the ways past it (sweep-2 W11)', () => {
     scanSource('x.ts', `${rest}\nexport class VesselLogic { ${method} }`)[0]?.target ?? null;
 
   it.each([
-    ['an Impl in the same file', 'pour(v: Stuff, l: number) { return pourImpl(v, l); }', 'function pourImpl(vessel: Stuff, litres: number) { return vessel.pour(litres); }'],
+    ['an Impl in the same file', 'pour(v: Stuff, l: number) { return pourImpl(v, l); }', 'function pourImpl(vessel: Stuff, liters: number) { return vessel.pour(liters); }'],
     ['an Impl that is an arrow', 'pour(v: Stuff) { return pourImpl(v); }', 'const pourImpl = (vessel: Stuff) => vessel.pour();'],
     ['a guard inside the Impl', 'pour(v: Stuff) { pourImpl(v); }', 'function pourImpl(x: Stuff) { if (!isBulkable(x)) return; x.pour(); }'],
     ['two hops through a method', 'pour(v: Stuff) { return this.inner(v); } private inner(x: Stuff) { return pourImpl(x); }', 'function pourImpl(y: Stuff) { return y.pour(); }'],

@@ -65,8 +65,8 @@ export type DipRefusal =
   | ActRefusal<'melt-cold', { bath: Stuff }>
   | ActRefusal<'cannot-engage'>
   // a pulp vat
-  | ActRefusal<'not-a-mould', { bath: Stuff; mould: Stuff }>
-  | ActRefusal<'mould-full', { mould: Stuff }>
+  | ActRefusal<'not-a-mold', { bath: Stuff; mold: Stuff }>
+  | ActRefusal<'mold-full', { mold: Stuff }>
   | ActRefusal<'no-pulp', { bath: Stuff }>
   | ActRefusal<'vat-ran-short'>;
 
@@ -75,7 +75,7 @@ export type DipBegin =
   | { kind: 'coat'; bath: Stuff; target: Stuff }
   | { kind: 'candle' }
   | { kind: 'gather'; bath: Stuff }
-  | { kind: 'sheet'; bath: Stuff; mould: Stuff };
+  | { kind: 'sheet'; bath: Stuff; mold: Stuff };
 
 /** What a dip came to. */
 export type DipDone =
@@ -85,7 +85,7 @@ export type DipDone =
   | { kind: 'candle'; candle: Stuff; melted: boolean }
   /** A gather turned up on the pipe. */
   | { kind: 'gather'; bath: Stuff }
-  /** A wet sheet lifted on the mould (nothing said). */
+  /** A wet sheet lifted on the mold (nothing said). */
   | { kind: 'sheet' }
   /** The thing or the bath was gone when the step landed (nothing said). */
   | { kind: 'gone' };

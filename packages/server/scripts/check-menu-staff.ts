@@ -9,7 +9,7 @@
  *
  * So this gate derives, over rows alone, what the agent-coordination
  * build derives at runtime: for every offered recipe, is there somebody
- * on this house's roster holding a seat that fulfils the recipe's
+ * on this house's roster holding a seat that fulfills the recipe's
  * Discipline, whose **authored dossier** licenses work of that
  * difficulty?
  *
@@ -62,7 +62,7 @@ import {
 
 /**
  * ⭐ A ROLE (`Extra`, or a class extending it) keeps no competence of its
- * own: it makes what its on-shift seat fulfils, at any difficulty
+ * own: it makes what its on-shift seat fulfills, at any difficulty
  * (`CraftingLogic.canMakeImpl`, alpha-places D17), so its claim is never
  * read.
  */
@@ -88,7 +88,7 @@ const CONTENT = join(REPO_ROOT, 'packages/content');
  *
  *   · `fine-roast` (cooking · hard) — the Hearthworks has no expert cook,
  *     and an opening for one is the point.
- *   · `leather-jerkin` (tailoring · hard) — no seat there fulfils tailoring
+ *   · `leather-jerkin` (tailoring · hard) — no seat there fulfills tailoring
  *     at all; the smithy offers it and means to hire for it.
  *   · `mojito` (mixology · hard) — ruled deliberately unmakeable: the bar
  *     offers a drink nobody on the rail can mix, which is what makes the
@@ -410,7 +410,7 @@ function main(): void {
                       `(${h.bands.get(recipe.discipline) ?? 'no claim'})`,
                   )
                   .join(', ')}.`
-              : `No seat here fulfils ${recipe.discipline}.`),
+              : `No seat here fulfills ${recipe.discipline}.`),
         );
       } else if (report) {
         inventory.push(

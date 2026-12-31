@@ -48,7 +48,7 @@ args:
   # controller-side default never was.
   #
   # ⚠ The query is `BurnerMixin`, and the controller narrows from there
-  # into the state it actually needs: lit, fuelled, and a CHAMBER you can
+  # into the state it actually needs: lit, fueled, and a CHAMBER you can
   # put something in. That split is deliberate and follows `buy`'s own
   # note — one arg finds every fire, and the controller decides which of
   # them is an oven rather than a campfire. A predicate cannot express

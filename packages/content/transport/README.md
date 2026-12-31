@@ -24,7 +24,7 @@ in `trade-haulage`.
 ## What is deliberately NOT here
 
 - **The carrier, the paper, the depot, the rate card, the `hauls`
-  brain** — those are practised by somebody and quittable, so they are
+  brain** — those are practiced by somebody and quittable, so they are
   `trade-haulage`'s.
 - **The realm's own lanes and routes.** `/stuff/idea/Lane/<key>` and
   `/stuff/idea/Route/<key>` live in the **commons**, exactly where the

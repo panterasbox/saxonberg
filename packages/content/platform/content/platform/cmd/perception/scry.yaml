@@ -6,7 +6,7 @@ help: |
   See the distant as though you stood beside it. `scry` perceives
   a remote object — somewhere else entirely — rendering it as if
   you were present. Reach for it when you want to check on
-  something far away without travelling there.
+  something far away without traveling there.
 
   Scrying needs an instrument that grants the sight, and `scry alice`
   will find one you can reach. Say which when it matters:
@@ -14,7 +14,7 @@ help: |
 
   ⭐ An instrument does not reach everywhere. Whether a particular one
   can find a particular target is a question about the PAIR, not about
-  the instrument — so a glass that shows you the harbour may refuse a
+  the instrument — so a glass that shows you the harbor may refuse a
   person on the far side of the world, and it will say why.
 validators:
   - /lib/command/validators/requiresAwake

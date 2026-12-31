@@ -146,8 +146,8 @@ export function structureSummary(s: NavSections): string | null {
   const aboard = s.localities?.ship;
   if (!b && !aboard) return null;
   if (b?.name) {
-    const storey = b.storey !== undefined && b.storeys ? ` · floor ${b.storey + 1} of ${b.storeys}` : "";
-    return `${b.name}${storey}`;
+    const level = b.level !== undefined && b.levels ? ` · floor ${b.level + 1} of ${b.levels}` : "";
+    return `${b.name}${level}`;
   }
   if (aboard) return aboard.name;
   // Outside: what stands here, by name — never a placeholder.
@@ -187,11 +187,11 @@ export function StructureBody({
           </dd>
         </>
       ) : null}
-      {b?.storey !== undefined && b.storeys ? (
+      {b?.level !== undefined && b.levels ? (
         <>
           <dt>floor</dt>
-          <dd data-testid="nav-storey">
-            {b.storey + 1} of {b.storeys}
+          <dd data-testid="nav-level">
+            {b.level + 1} of {b.levels}
           </dd>
         </>
       ) : null}

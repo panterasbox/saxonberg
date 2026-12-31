@@ -41,12 +41,12 @@
 import type { Stuff } from '../stuff/Stuff';
 import type { MixinConstructor } from '../mixin';
 
-/** What the traveller asked for. */
+/** What the traveler asked for. */
 export interface TravelRideSpec {
   /** The stop they named — matched node-locally, never through MQL. */
   readonly keyword: string;
   /**
-   * The traveller supplies the energy for this ride (`--channel`).
+   * The traveler supplies the energy for this ride (`--channel`).
    * Meaningless to a network that does not run on anything; a node that
    * ignores it is answering honestly.
    */
@@ -92,8 +92,8 @@ export interface PublishedStop {
  * ride, and how the network's own board is read.
  */
 export interface TravelNode {
-  /** Take `traveller` to the stop they named. */
-  ride(traveller: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
+  /** Take `traveler` to the stop they named. */
+  ride(traveler: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
   /**
    * ⭐ How this network's board is read, in the words bare `teleport` adds
    * to *Teleport where?* (first-hour W3) — or null. The one thing the
@@ -130,8 +130,8 @@ export function TravelNodeMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
       return null;
     }
 
-    /** @hook Take a traveller to a stop; the default goes nowhere. */
-    public async ride(_traveller: Stuff, _spec: TravelRideSpec): Promise<TravelRideOutcome> {
+    /** @hook Take a traveler to a stop; the default goes nowhere. */
+    public async ride(_traveler: Stuff, _spec: TravelRideSpec): Promise<TravelRideOutcome> {
       return { ok: false, refusal: 'This goes nowhere.', reason: 'not-a-travel-node' };
     }
   };

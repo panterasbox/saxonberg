@@ -178,9 +178,9 @@ export interface ConjureEffect {
   readonly kind: 'conjure';
   /** Clone this template… */
   readonly templatePath?: string;
-  /** …or transfer this bulk material (litres from the magic.* dial when absent). */
+  /** …or transfer this bulk material (liters from the magic.* dial when absent). */
   readonly bulkMaterial?: string;
-  readonly litres?: number;
+  readonly liters?: number;
 }
 
 /**
@@ -221,7 +221,7 @@ export interface EmitFieldEffect {
 }
 
 /**
- * **Relocation** — backing: `Mobile.teleport`. The traveller is
+ * **Relocation** — backing: `Mobile.teleport`. The traveler is
  * `ctx.actor`, ALWAYS, and there is no `self` flag to turn that off:
  * the arcane postulate says the caster is one endpoint of any working,
  * and teleportation is the case where that is load-bearing rather than
@@ -578,7 +578,7 @@ export class MagicEffects {
           kind: 'conjure',
           templatePath,
           bulkMaterial,
-          litres: MagicEffects.optNumber(e.litres, 'litres'),
+          liters: MagicEffects.optNumber(e.liters, 'liters'),
         };
       }
       case 'sense': {

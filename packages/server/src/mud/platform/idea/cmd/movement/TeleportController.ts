@@ -258,8 +258,8 @@ export default class TeleportController extends TeleportControllerBase {
       );
     }
 
-    // ⚠ The anchored hop REFUSES a short pool rather than overchannelling
-    // into it (AC18). Overchannelling is a fair price for a firebolt you
+    // ⚠ The anchored hop REFUSES a short pool rather than overchanneling
+    // into it (AC18). Overchanneling is a fair price for a firebolt you
     // chose to force; paying it to travel would make strain the ordinary
     // cost of getting anywhere, which is not a bargain anyone would take
     // knowingly. The quote is `prepareCast`'s, so nothing was spent.

@@ -27,7 +27,7 @@ export default class Wheel extends WheelBase {
     return Clay;
   }
 
-  /** Round forms — and the cone (a sugar mould, a funnel) is thrown too. */
+  /** Round forms — and the cone (a sugar mold, a funnel) is thrown too. */
   protected override formClasses(): readonly FormClass[] {
     return ['open', 'closed', 'flat', 'cone'];
   }

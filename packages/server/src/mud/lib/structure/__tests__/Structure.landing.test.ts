@@ -6,7 +6,7 @@
  * The face rule that answers `holdsAir()` has its own suite
  * (`Exposure.test.ts`); here each room's exposure and exits are stubbed to
  * the answer the case needs, so what is under test is the landing rule:
- * a street before a house, a closet, a neighbour's parlour, a courtyard,
+ * a street before a house, a closet, a neighbor's parlor, a courtyard,
  * a shed inside a warehouse, a ship alongside and the berth she left.
  */
 
@@ -121,13 +121,13 @@ describe('a back door into an unenclosed member is no landing', () => {
   });
 });
 
-describe("a neighbour's parlour", () => {
+describe("a neighbor's parlor", () => {
   it('a member of another building is not a landing of this one', () => {
     const ours = building('ours', `${TOWN}/ours/hall`);
-    building('theirs', `${TOWN}/theirs/parlour`);
+    building('theirs', `${TOWN}/theirs/parlor`);
     const street = room(`${TOWN}/street`, false);
-    const parlour = room(`${TOWN}/theirs/parlour`, true);
-    exits(street, [to(parlour)]);
+    const parlor = room(`${TOWN}/theirs/parlor`, true);
+    exits(street, [to(parlor)]);
     expect(ours.isLandedAt(street)).toBe(false);
   });
 });

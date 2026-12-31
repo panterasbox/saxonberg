@@ -343,7 +343,7 @@ describe('⭐ the grain rides the carve — no act raises integrity', () => {
     return out.output as unknown as Timber;
   }
 
-  it('⭐ a haft carved from a SAWN board is sawn — the saw cut the fibres', async () => {
+  it('⭐ a haft carved from a SAWN board is sawn — the saw cut the fibers', async () => {
     expect((await carve('carved-haft', 'sawn')).getConstructionForm()).toBe('sawn');
   });
   it('⭐ a CARVING is the stock cut down — its row\'s size, the rest shavings (the browser walk)', async () => {

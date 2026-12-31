@@ -17,7 +17,7 @@ the district tank, and nothing indoors runs until somebody lays the pipe.
 
 Lead pipe is cast at the plumber's yard in the goods yards. Melt a pig of
 lead on the hearth or the firepot, pour it on the sand bed for sheet or
-into the pipe mould for a length of pipe. Casting is also where a plumber's
+into the pipe mold for a length of pipe. Casting is also where a plumber's
 hand starts: the joints come once that hand is a novice's.
 
 ## Laying it {#laying-it}

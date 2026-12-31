@@ -223,7 +223,7 @@ export interface Placing {
    * @hook ⭐ The force this host bears down on `item`, placed on or in it,
    * N — beyond the item's own weight (B104). A shelf, a bench, a floor:
    * `0`. A screw press: its platen. Read by whatever a load matters to (a
-   * mould's drain set and its press).
+   * mold's drain set and its press).
    */
   bearingLoadN(item: Stuff & Containable): number;
 
@@ -232,7 +232,7 @@ export interface Placing {
    * or left (crowded-rooms N4). Called by `ContainmentApi.move` on the old
    * and the new host at every site that stamps a placement pair. Announces
    * the host's `placed`; a host whose state depends on what bears on it (a
-   * mould under a weight) extends it to bank first.
+   * mold under a weight) extends it to bank first.
    */
   placedChanged(item: Stuff & Containable): void;
 
@@ -275,7 +275,7 @@ export interface Placing {
 // mixin-order: outside ContainerMixin -- placementFor: the outer answer wins and the two bodies must stay identical
 // mixin-order: outside MaturingMixin -- __validateComposition__: the framework walks this layer first
 // mixin-order: outside BulkableMixin -- getKeywords: this layer wraps the inner one's
-// mixin-order: outside MouldMixin -- __validateComposition__: the framework walks this layer first; placedChanged: this layer wraps the inner one's
+// mixin-order: outside MoldMixin -- __validateComposition__: the framework walks this layer first; placedChanged: this layer wraps the inner one's
 export function PlacingMixin<TBase extends MixinConstructor>(Base: TBase) {
   let inheritsKeywords: boolean | undefined;
   return class PlacingMixin extends Base {
@@ -596,7 +596,7 @@ export function PlacingMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public placedChanged(item: Stuff & Containable): void {
-      // ⭐ Chains an inner host's own (a mould composed beneath this banks
+      // ⭐ Chains an inner host's own (a mold composed beneath this banks
       // its set) — the `onMoved` shape, so composition order never hides it.
       const sup = (Base.prototype as { placedChanged?: (i: Stuff & Containable) => void }).placedChanged;
       if (typeof sup === 'function') sup.call(this, item);

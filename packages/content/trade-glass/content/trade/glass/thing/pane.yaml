@@ -1,7 +1,7 @@
 # A glass pane — a cylinder opened flat at the furnace (`flatten`). The
 # thing a window is glazed with: `glaze <pane> in <window>` copies its
-# transmittance onto the window and consumes it. Its colour is derived
-# from its iron, so a pane cut from green glass colours the room green.
+# transmittance onto the window and consumes it. Its color is derived
+# from its iron, so a pane cut from green glass colors the room green.
 class: /trade/glass/thing/GlassSheet
 data:
   keywords: [pane, "glass pane", sheet, light]

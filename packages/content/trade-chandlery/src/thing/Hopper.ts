@@ -65,15 +65,15 @@ export default class Hopper extends ContainerMixin(Vat) {
 
   /**
    * ⭐⭐ The leach (potash D6; percolating since cordage W7): the liquor in
-   * the hopper is put on the heaps — each takes its share of the litres by
+   * the hopper is put on the heaps — each takes its share of the liters by
    * mass — and works down through them over half a day, each heap giving up
    * its alkali as it goes (`Ash.onPercolated`). What this act decides NOW is
    * whose the lye is: the communal-oven rule, read off the heaps' titles at
    * the fill — a later read makes no claim.
    */
   private leach(heaps: Stuff[]): void {
-    const litres = this.getBulkAmount('interior').rawValue();
-    if (!(litres > 0)) return;
+    const liters = this.getBulkAmount('interior').rawValue();
+    if (!(liters > 0)) return;
     const ash = heaps.filter((h): h is Stuff & Percolating => MixinApi.isPercolating(h) && !h.isDestroyed());
     if (ash.length === 0) return;
     const payload = this.getBulkPayload('interior');
@@ -98,7 +98,7 @@ export default class Hopper extends ContainerMixin(Vat) {
     const totalKg = ash.reduce((sum, h) => sum + (MixinApi.isTangible(h) ? h.getMass().rawValue() : 0), 0);
     for (const heap of ash) {
       const kg = MixinApi.isTangible(heap) ? heap.getMass().rawValue() : 0;
-      heap.receivePercolant(totalKg > 0 ? (litres * kg) / totalKg : litres / ash.length);
+      heap.receivePercolant(totalKg > 0 ? (liters * kg) / totalKg : liters / ash.length);
     }
   }
 
@@ -126,8 +126,8 @@ export default class Hopper extends ContainerMixin(Vat) {
   }
 
   /** Drawn bare-handed, a caustic splashes the face (D23). */
-  public override afterPouredOutBy(by: Stuff, litres: number): void {
-    super.afterPouredOutBy(by, litres);
+  public override afterPouredOutBy(by: Stuff, liters: number): void {
+    super.afterPouredOutBy(by, liters);
     const m = this.getBulkMaterial('interior');
     const drawn = m ?? null;
     if (!drawn || !drawn.hasTag('caustic')) return;

@@ -44,11 +44,11 @@ let water: Material;
 let rawSugar: Material;
 let quicklime: Material;
 
-function copperOfWater(litres: number): SugarCopper {
+function copperOfWater(liters: number): SugarCopper {
   const room = makeStuff(() => new Place());
   const c = makeStuff(() => Object.assign(new SugarCopper(), { boilsTo: '/trade/sugar/idea/material/raw-liquor', skimsTo: '/trade/sugar/idea/material/skimmings' }) /* its row's fields (load-on-use W8) */);
   c.setBulkMaterial('interior', water);
-  c.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  c.setBulkAmount('interior', Quantity.of(liters, 'L'));
   ContainmentApi.move(c, room);
   return c;
 }

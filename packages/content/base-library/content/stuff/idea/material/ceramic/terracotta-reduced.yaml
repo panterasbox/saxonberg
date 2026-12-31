@@ -1,12 +1,12 @@
 # Reduced terracotta — the same clay fired in a starved kiln: the iron
-# stays black instead of rusting red, and the body comes out smoke-grey.
+# stays black instead of rusting red, and the body comes out smoke-gray.
 # ⭐ The reducing twin of `ceramic/terracotta` (ceramics D3): which one a
 # piece becomes is decided by the firing's air, not by a recipe.
 extends: /stuff/idea/material/kind/fired-ceramic
 data:
-  name: grey terracotta
-  keywords: [terracotta, clay, grey, reduced, fired]
-  appearance: smoke-grey terracotta, fired starved of air
+  name: gray terracotta
+  keywords: [terracotta, clay, gray, reduced, fired]
+  appearance: smoke-gray terracotta, fired starved of air
   density: 1900
   specificHeat: 850
   thermalConductivity: 0.8

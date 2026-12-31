@@ -1,7 +1,7 @@
-# Brickmaking slate — clay won, weathered, moulded, dried and burnt
+# Brickmaking slate — clay won, weathered, molded, dried and burnt
 
 > **Status: PARTIAL** — designed 2026-10-18 with the owner, as the first new
-> consumer the [moulding slate](./moulding-slate.md) ruled (§ 0). The
+> consumer the [molding slate](./molding-slate.md) ruled (§ 0). The
 > ceramics build (MR !437, merged 2026-10-30) shipped the trade —
 > `trade-ceramics` at `/trade/ceramics`, the Delight brickfield, winning ·
 > weathering · tempering · `shape` at the brick table · the clamp and its
@@ -16,7 +16,7 @@
 > **Size:** a wave — rides repair W7 (building upkeep), which is its demand;
 > the per-brick tax rides governance's standards; the kiln rungs are a tail
 
-**Sits on:** [moulding-slate](./moulding-slate.md) § 0a ·
+**Sits on:** [molding-slate](./molding-slate.md) § 0a ·
 [ground.md](../../subsystems/ground.md) (the worked-act protocol) ·
 `trade-quarrying` (content-packs.md) · [weather.md](../../subsystems/weather.md)
 (`dailyRangeAt`, wetness) · [taps.md](../../subsystems/taps.md) (the
@@ -52,15 +52,15 @@ Shipped: [ceramics.md](../../subsystems/ceramics.md) §§ *Clay is a
 composition* · *Clay has a year* · *Tempering is mixing*. (The count's other
 readers — frost tilth, frost damage to brick — are in its *Deferred* table.)
 
-## 3. Moulding, and the statute brick **[DECIDED]**
+## 3. Molding, and the statute brick **[DECIDED]**
 
-Moulding as a durative `shape` at the brick table, the gang as the roster —
+Molding as a durative `shape` at the brick table, the gang as the roster —
 shipped: [ceramics.md § Forms and the potter's hand](../../subsystems/ceramics.md).
 The statute brick — shipped: [ceramics.md § `measure size`](../../subsystems/ceramics.md).
 The per-brick tax below is still open.
 
-- ⭐ **Size is a standard, and standards are authority** (moulding § 8): a
-  mould's dimensions are its shape; a polity may declare a **statute brick**
+- ⭐ **Size is a standard, and standards are authority** (molding § 8): a
+  mold's dimensions are its shape; a polity may declare a **statute brick**
   (England, 1571: 9 × 4½ × 2¼ in) as a governance standard (the gauger's
   `Government.standards`). ⭐ **England's brick tax of 1784** was charged *per
   brick*, so bricks grew, and Parliament then capped the size — a per-unit tax
@@ -71,7 +71,7 @@ The per-brick tax below is still open.
 ## 4. Drying **[DECIDED]**
 
 Shipped: [ceramics.md § Green ware — the water decides](../../subsystems/ceramics.md)
-(the hacks, slump, frost, checks; the oversize mould under § *Forms*).
+(the hacks, slump, frost, checks; the oversize mold under § *Forms*).
 
 ## 5. Firing **[DECIDED]**
 
@@ -84,7 +84,7 @@ The clamp and its grades by position — shipped:
   from its firing, and **W7's weathering rate depends on it**: soft brick in
   an outside wall needs `maintain` far sooner — **the brick's grade becomes
   the building's upkeep bill**, and § 1's demand sustains itself.
-- Colour from iron and the draught — shipped: [ceramics.md § Clay is a
+- Color from iron and the draft — shipped: [ceramics.md § Clay is a
   composition](../../subsystems/ceramics.md) (`firedColor`), § *The clamp*
   (the reducing blue brick).
 - **The kiln is the next rung** — the Scotch kiln fired through arches burns
@@ -97,10 +97,10 @@ The clamp and its grades by position — shipped:
 | product | different | buyer |
 |---|---|---|
 | ⭐ **firebrick** | **fireclay** — refractory, low in iron and fluxes, from under coal seams | every furnace's **lining** — a **part** of the furnace (assembly) that **wears per firing** and is relined by the shipped `repair` |
-| **roof tiles** | thin moulds; pantiles | W7's **roof layers** — the same under-firing lesson (soft tiles let the rain in) |
-| ⭐ **drain tiles** | hollow pipe moulds | **farming** — laid in a field they improve its **drainage** (soil seeds it; ground character *prices improvement*): the 1840s tile-drainage revolution on wet clay |
-| chimney pots, terracotta | moulded shapes | trim; rows |
-| earthenware | thrown or press-moulded | ⭐ **the potter — the next trade**, not this build; the sugar cones and plaster moulds are its first customers |
+| **roof tiles** | thin molds; pantiles | W7's **roof layers** — the same under-firing lesson (soft tiles let the rain in) |
+| ⭐ **drain tiles** | hollow pipe molds | **farming** — laid in a field they improve its **drainage** (soil seeds it; ground character *prices improvement*): the 1840s tile-drainage revolution on wet clay |
+| chimney pots, terracotta | molded shapes | trim; rows |
+| earthenware | thrown or press-molded | ⭐ **the potter — the next trade**, not this build; the sugar cones and plaster molds are its first customers |
 
 Fireclay at Rejection — shipped (`rejection/…/idea/deposit/quarry-hill`;
 [ceramics.md § Clay is a composition](../../subsystems/ceramics.md)).
@@ -110,7 +110,7 @@ Fireclay at Rejection — shipped (`rejection/…/idea/deposit/quarry-hill`;
 - **Mortar** — quicklime from the quarry **slaked** to putty (a `chemical`
   step and a caustic harm route, as lye) + quarry sand. ⭐ It **sets by cure**
   — slow carbonation from the air's CO₂ over months: a maturation `chemical`
-  set with no act, moulding's *cure*, its second consumer after plaster.
+  set with no act, molding's *cure*, its second consumer after plaster.
 - ⭐ **Hydraulic lime** (lime burnt with clay, or Roman *pozzolana*) **sets
   under water** — Roman harbors, Smeaton's Eddystone (1759) — the material
   the hard-hat diver's footings and harbor works need
@@ -145,14 +145,14 @@ Discipline ships in the pack (`idea/Discipline/masonry`;
 ## 9. The lens pass (2026-10-18)
 
 1. **Pedagogy** — frost weathering (the freeze-thaw count); the temper
-   window; drying shrinkage and the oversize mould; why moulding stops before
+   window; drying shrinkage and the oversize mold; why molding stops before
    frost; firing temperature → vitrification → absorption → weathering;
-   oxidizing vs reducing colour; carbonation; ⭐ the hard-mortar spall.
+   oxidizing vs reducing color; carbonation; ⭐ the hard-mortar spall.
 2. **Expression** — the ordinary case is rows (a clay deposit, a brickfield,
-   a second works); a realm's bricks have its own clay's colour; bonds are
+   a second works); a realm's bricks have its own clay's color; bonds are
    prose.
 3. **Immersion** — the smoking clamp, the capped hacks, a red town or a
-   yellow one by its clay. **Participation** — the brickmaster, the moulder
+   yellow one by its clay. **Participation** — the brickmaster, the molder
    and gang, the clamp burner, the bricklayer, the ash-man selling breeze, the
    bargee; ⭐ *can the polity do something we didn't want?* — **tax bricks**
    and watch them grow.
@@ -160,7 +160,7 @@ Discipline ships in the pack (`idea/Discipline/masonry`;
    whoever holds the wall later); hard cement versus a building's survival —
    both with no right answer the engine supplies.
 5. **Continuity** — clamp → Scotch kiln → Hoffmann; treading → pugmill →
-   extrusion; hand mould → press: the same `shape`, `maintain`, `repair`.
+   extrusion; hand mold → press: the same `shape`, `maintain`, `repair`.
 6. **Economy** — demand from W7 upkeep and furnace linings (both
    recurring, both on content that exists once Terminus is authored in
    brick); consumes clay, sand, lime, breeze, fuel; produces brick by grade,
@@ -171,7 +171,7 @@ Discipline ships in the pack (`idea/Discipline/masonry`;
    slate's ordinance); each a criterion and an appeal when designed.
 
 **Altitude** — *invariant*: brick is fired clay whose properties derive from
-what it reached; size is a standard the polity holds. *Grain*: the moulding
+what it reached; size is a standard the polity holds. *Grain*: the molding
 rate, the weathering ceiling, the clamp's gradient. *Title*: the Delight
 brickfield, the Rejection fireclay.
 

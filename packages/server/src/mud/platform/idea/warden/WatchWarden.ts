@@ -8,7 +8,7 @@
  * rather than on the Logic, for two reasons found the hard way at boot:
  *
  *   1. `ContractLogic` is deep in a circular import graph (its
- *      controllers import it, it imports their neighbours). Adding
+ *      controllers import it, it imports their neighbors). Adding
  *      `ScheduleApi` to that graph re-entered the module before its
  *      policy consts had initialized, and every controller that
  *      imports it failed to load with `ContractWatchSweepCallers is

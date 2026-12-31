@@ -119,7 +119,7 @@ reconcile-on-read with no tick · a `Grade` band on the harvested thing ·
 `BodyPlan`→parts on cleaning · an **automation ladder that caps at the boring
 reward**. Ranching is a full member.
 
-*One shared substrate under two distinct experiences* — realised and
+*One shared substrate under two distinct experiences* — realized and
 documented: `KeptAnimal` is a rung over the same `Creature`, custody /
 handling / persistence are kernel and identical, and the split is three
 ROLES on capabilities where bond and yield part completely
@@ -247,7 +247,7 @@ Same substrate, opposite surface — each with a stated reason:
 *Shipped — `Metabolic.partitionFlesh` runs LAST in the slice so production
 dies before condition; cold stress spends satiation (`ThermalRegulation`);
 [ranching.md § Condition — `flesh` (D24, P7)](../../subsystems/ranching.md), where the why (two
-optimisation idioms on one reconcile engine) was graduated 2026-09-19.
+optimization idioms on one reconcile engine) was graduated 2026-09-19.
 ⚠ The cascade's INPUT is not built — nothing feeds or grazes a head (see
 `Left`); the reproduction leg is § Breeding's.*
 
@@ -485,7 +485,7 @@ cut back to honesty. This section is the design; the shipped surface is
 ### What shipped, and what it is allowed to claim
 
 *Shipped and documented — [ranching.md § What `breed` does: it writes SERVED](../../subsystems/ranching.md)
-carries the three traps of the first cut (gestation announced not modelled ·
+carries the three traps of the first cut (gestation announced not modeled ·
 heredity claimed and absent · offspring born adult) and the daylength refusal
 that the follow-on must not redesign.*
 
@@ -605,7 +605,7 @@ ship, a flee brain does not.*
 - ~~**Land dependency**~~ resolved: the stock rides the chattel stamp on `Creature`; the ground is `trade-farming`'s.
 - ~~**Sequence with farming**~~ resolved: shipped riding the farmstead build; `trade-ranching` depends on `trade-farming`.
 
-### Dependency — the time-parameterised weather resolve
+### Dependency — the time-parameterized weather resolve
 
 *Superseded by the code: `WeatherApi.precipitationBetween(t0, t1, locality)`
 shipped — [weather.md § precipitationBetween](../../subsystems/weather.md).*
@@ -705,7 +705,7 @@ of this slate and gave each its own:
   the beekeeping year, forage range over the flowering census, honey and wax,
   the sting (and the allergy seam it unblocks), and mead. It is the **last
   RGO family**, and the census's one genuinely new shape: yield from a
-  neighbourhood you do not own. AC 14 is still the follow-on's first item.
+  neighborhood you do not own. AC 14 is still the follow-on's first item.
 - **[dairy-slate](./dairy-slate.md)** — because **nothing in the game consumes
   milk** (verified: zero recipes), which is the exact failure
   `design-lenses.md` uses as its own worked example of a bad economy. The
@@ -717,7 +717,7 @@ Three findings that belong to *this* slate rather than either of those:
    wrong place.** It lives in this pack's `src/lib/`, and three consumers are
    now real: ranching (milk · eggs · wool), forestry (maple sap · rubber
    latex — in design 2026-09-25), apiculture (honey). All three fit the
-   shipped three-behaviour table (`expire` · `accrue` · `continuous`) without
+   shipped three-behavior table (`expire` · `accrue` · `continuous`) without
    extending it. Promotion is tracked in
    [rgo-unification-slate](../tech-debt/rgo-unification-slate.md).
 2. ⭐⭐⭐ **The dairy is the first business that cannot be run alone.** At 12×,

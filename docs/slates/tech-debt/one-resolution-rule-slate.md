@@ -12,7 +12,7 @@
 > the recognition tokens on the slow path, `[keyword.x]` and a mid-chain literal (§ 5 row 4) · § 7's
 > unfinished families: Ideas named by word through `PerceptibleMixin` keywords · Brand, Locality and
 > Organization composing `NamedMixin` · organizations reached by relation with no global name
-> search · a published directory for collection records · `hail`'s matchers (signalling-slate's).
+> search · a published directory for collection records · `hail`'s matchers (signaling-slate's).
 > **Size:** a build — the `look` half waits for a look design conversation after the client work,
 > with [carded-prose](../client/carded-prose-slate.md); the § 7 remainders are a tail.
 
@@ -48,7 +48,7 @@ deck."* — `BerthExit.description`, authored on the `exits/berth` row).
 ([command-spec.md](../../subsystems/command-spec.md) § `default:`); rows 4–10's eleven matchers name
 through `GrammarApi.nameAmong` ([presentation.md](../../subsystems/presentation.md),
 `lint:hand-matchers` at zero) — except `hail`'s, exempted by name until
-[signalling-slate](../engine/signalling-slate.md); row 11 is the `type: duration` slot. The
+[signaling-slate](../engine/signaling-slate.md); row 11 is the `type: duration` slot. The
 **listing protocol + `listed` MQL scope** proposed here was superseded by § 7: MQL finds runtime
 Stuff only.*
 
@@ -70,7 +70,7 @@ Line numbers are the file as it stands after this MR (identical to `origin/maste
 | 8 | 211–222 | visible contents: not self, not adornment, Visible, `perceives` | 05-24 / concealment (07-16) | ⚠ a **second visibility rule** — `lookAtTarget` uses `PerceptionApi.visibleContentsOf` | one rule: `visibleContentsOf` for the room too — ✅ **done W2**: the one MQL query (perception.md § The room listing is one query) |
 | 9 | 224–233 | indistinct surroundings fallback | 05-24 | presentation | the place's describe |
 | 10 | 235–270 | too dark: band sentence, perception moment, exits by feel | envelope W0 (09-24) | presentation | the place's describe, given the viewer's band |
-| 11 | 263, 502–529 | a fire's glow seen in the dark — colour words by temperature | ceramics / fire (10-23) | ⚠ feature-specific wording in the verb | the vision modality finds it already; the WORDS belong with it (or the fire) |
+| 11 | 263, 502–529 | a fire's glow seen in the dark — color words by temperature | ceramics / fire (10-23) | ⚠ feature-specific wording in the verb | the vision modality finds it already; the WORDS belong with it (or the fire) |
 | 12 | 272–301 | long description through `getMarkupLong(viewer)` (the augmenter pipeline) | markup (06-05) | ✅ the right seam | — |
 | 13 | 302–307 | floor puddle summary | bulk (06-12) | ⚠ feature-specific append (and card-invisible — [carded-prose](../client/carded-prose-slate.md)) | a markup augmenter on the floor/room |
 | 14 | 308–328, 474–483 | the help-wanted notices (derived, sent uncarded) | trades-and-labor (09-23) / scan-sweep | ⚠ feature-specific append | the venue's describe or a room augmenter; the uncarded send is the carded-prose question |
@@ -79,7 +79,7 @@ Line numbers are the file as it stands after this MR (identical to `origin/maste
 | 17 | 401–424 | passive hints (honest fog) over contents + every exit | concealment (07-16) | ⚠ feature-specific append | perception: `hintsFor` already decides; the line belongs on the room's describe |
 | 18 | 426–440, 468–473 | the card opens FIRST, then `carded` | card (08-16) | verb I/O | ✅ |
 | 19 | 441–455 | the light band line, uncarded | envelope W0 | presentation (card workaround) | carded-prose |
-| 20 | 456–466, 556–587 | the tinted light through glass (`light.tintLegibleAt` dial) | glass W0 (10-06) | ⚠ feature-specific wording | vision / the window (`Colour` on `Light`) |
+| 20 | 456–466, 556–587 | the tinted light through glass (`light.tintLegibleAt` dial) | glass W0 (10-06) | ⚠ feature-specific wording | vision / the window (`Color` on `Light`) |
 | 21 | 590–615 | not Visible → *"You can't see …"* | 05-24 | verb I/O | ✅ |
 | 22 | 616–619 | a deliberate look learns a being's identity | api-oo D4b (09-02) | ✅ the perception moment for beings (delegated) | — |
 | 23 | 620–626 | target's long via `getMarkupLong(viewer)` — *"a consumable's nutrition label rides this augmenter seam … not a special-case here"* | 08-07 | ✅ the right seam, and the file's own statement of the rule rows 24–27 break | — |
@@ -180,7 +180,7 @@ a bound result DOES carry `defaulted`. Still open:*
   offered apps, a contact list's people) → a `~name` relation on the
   holder (`:members` retires into it) ([mql-anchors-slate](../engine/mql-anchors-slate.md));
   **`call` and `hail`** are acts, not targets — whatever perceives them
-  decides ([signalling-slate](../engine/signalling-slate.md)); their
+  decides ([signaling-slate](../engine/signaling-slate.md)); their
   matchers retire with that redesign, not this cleanup.
 - **Ideas a player names by word** → `PerceptibleMixin` keywords, held
   live by their catalogue (the Material pattern): Spell (its catalogue

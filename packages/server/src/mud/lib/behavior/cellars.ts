@@ -38,11 +38,11 @@
  * slopKeyword?: string, vesselKeyword?: string, stepL?: number,
  * maxDraws?: number, compounds?: string[] } }`
  *
- * ⚠⚠ `distills.recipe` is GONE. It named `distil`, retired with
+ * ⚠⚠ `distills.recipe` is GONE. It named `distill`, retired with
  * `brandy` and `grappa` when the still became a fractionating host: a
  * still does not have ONE output, which is the whole reason those three
  * recipes became four {@link FractionSchedule} rows. The leg runs the
- * still with literal verbs now — see {@link distilAndConsign}.
+ * still with literal verbs now — see {@link distillAndConsign}.
  */
 
 import type { BrainContext, BrainStatics } from './brain';
@@ -77,7 +77,7 @@ interface DistillsConfig {
   slopKeyword?: string;
   /** Where the hearts go. Default `bottle`. */
   vesselKeyword?: string;
-  /** Litres per draw — the hand's caution. Default 0.5. */
+  /** Liters per draw — the hand's caution. Default 0.5. */
   stepL?: number;
   /**
    * ⭐⭐⭐ **The hand's RULE OF THUMB about its own pot**, as a fraction of
@@ -249,7 +249,7 @@ export const brain = class {
     if (ready) {
       const distills = ctx.config.distills as DistillsConfig | undefined;
       if (distills) {
-        await this.distilAndConsign(ctx, hand, home, counterRoomPath, distills);
+        await this.distillAndConsign(ctx, hand, home, counterRoomPath, distills);
       } else {
         await this.bottleAndConsign(ctx, hand, home, counterRoomPath);
       }
@@ -383,8 +383,8 @@ export const brain = class {
   /**
    * ⭐⭐ **The still leg — the hand makes the CUT, with the read it has.**
    *
-   * It used to be `order distil` three times, and that could never have
-   * worked: `distil` named one output, a still has four, and no still in
+   * It used to be `order distill` three times, and that could never have
+   * worked: `distill` named one output, a still has four, and no still in
    * the world could be lit anyway. The leg is literal verbs now, and the
    * shape is the whole point.
    *
@@ -413,7 +413,7 @@ export const brain = class {
    * declines, and the leg simply ends early rather than asserting its
    * way through.
    */
-  private static async distilAndConsign(
+  private static async distillAndConsign(
     ctx: BrainContext,
     hand: Hand,
     home: Stuff & Container,

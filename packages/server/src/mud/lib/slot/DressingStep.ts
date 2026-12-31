@@ -4,7 +4,7 @@
  *
  * ⭐⭐ **Dressing costs time, and that is the point rather than a tax.**
  * Putting a mail hauberk on takes minutes; a linen shirt takes seconds.
- * Making the act durative is what means **you cannot armour up in an
+ * Making the act durative is what means **you cannot armor up in an
  * ambush** — and the whole consent/poise shape of combat assumes you
  * arrived as you are, so this is what makes arriving-as-you-are a
  * decision instead of an oversight.

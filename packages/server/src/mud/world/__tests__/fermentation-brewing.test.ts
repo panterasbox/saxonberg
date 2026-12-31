@@ -121,9 +121,9 @@ function makeVat(tempK: number): Vat {
   return vat;
 }
 
-function fill(vat: Vat, material: Food, litres: number): void {
+function fill(vat: Vat, material: Food, liters: number): void {
   vat.setBulkMaterial('interior', material);
-  vat.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  vat.setBulkAmount('interior', Quantity.of(liters, 'L'));
 }
 
 let wort!: Food;

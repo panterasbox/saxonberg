@@ -271,7 +271,7 @@ Every move exists for everyone; what decides whether it can be used **now**:
 
 | source | decides | examples |
 |---|---|---|
-| **the body** | what it can do, and what an injury takes away | a bite or a tail sweep for a species that has one; a broken arm greys the moves that need it (shipped — *injury edits the menu*) |
+| **the body** | what it can do, and what an injury takes away | a bite or a tail sweep for a species that has one; a broken arm grays the moves that need it (shipped — *injury edits the menu*) |
 | **the gear** | what a weapon or shield makes possible | shield bash, sweep, entangle, dual-wielding (shipped — *the weapon edits the menu*) |
 | **the situation** | stance, range, their footing, being down | `close` only at range; a gap only when they are reeling; the desperate grab only when downed |
 | **knowledge** | what you know is there | a gap in their armor; a monster's counter |
@@ -319,7 +319,7 @@ clocks, with decisions.
 - **The downed** — the dying clock runs: stabilize, finish (the coup), or walk away, before
   witnesses.
 - **A prisoner** — a subdued person is captured, not killed; what that means is law (a polity's,
-  or the [unfree labour](../society/unfree-labour-slate.md) register's).
+  or the [unfree labor](../society/unfree-labor-slate.md) register's).
 - ⭐ **Spoils are honest** — taking the loser's things is a transfer of ownership chattel records:
   **lawful** when the fight's stakes said so (terms carry free-text stakes) or a polity's law
   allows spoils; **theft** otherwise, and the record says so.
@@ -368,7 +368,7 @@ A **ruleset** — a document a sport or club authors — extends terms:
 |---|---|---|
 | lethality and gear | non-lethal, no maiming; gloves, a blunted foil, a mask, wasters | terms; maiming already respects terms |
 | rounds | how long; ⭐ **the rest between is a small after-act** — the corner | the clock; § 8f |
-| ⭐ scoring | a touch, a clean blow, a knockdown; **fencing's valid target differs by weapon** (torso for foil, the whole body for épée, above the waist for sabre) — aiming as a sport's rules | per-site blows (shipped) |
+| ⭐ scoring | a touch, a clean blow, a knockdown; **fencing's valid target differs by weapon** (torso for foil, the whole body for épée, above the waist for saber) — aiming as a sport's rules | per-site blows (shipped) |
 | fouls | forbidden moves and their penalties | the move list |
 | stopping | first touch, a count of touches, a knockout, the ten-count, a submission, the referee | terms' stop condition |
 | the referee | a seat that can stop, warn and separate | [intervention](./intervention-slate.md); employment seats |

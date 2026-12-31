@@ -112,7 +112,7 @@ function smellLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
   const out: Array<Leg<Stuff & Container>> = [];
 
   if (!MixinApi.isExitable(loc)) return out;
-  const ways = loc.getObviousNeighbours({ through: 'all', channel: 'smell' });
+  const ways = loc.getObviousNeighbors({ through: 'all', channel: 'smell' });
 
   // (d) Through a boundary — each side's own fraction.
   for (const { exit, dest } of ways) {
@@ -208,7 +208,7 @@ export class SmellModality extends Modality {
     const walk = new Traversal<Stuff & Container, Smell, void>({
       order: 'depth-first',
       keyOf: (node) => (node as unknown as Stuff).stuffId,
-      neighbours: smellLegs,
+      neighbors: smellLegs,
       bound: { hops: MAX_HOPS },
       visited: new Set<string>(),
       // A vacuum holds nothing, and the node is still entered and marked.
@@ -387,12 +387,12 @@ export class SmellModality extends Modality {
     into: Notes,
   ): void {
     if (!vessel.hasInteriorBulk() || vessel.isBulkEmpty('interior')) return;
-    const litres = vessel.getBulkAmount('interior').rawValue();
+    const liters = vessel.getBulkAmount('interior').rawValue();
     const payload = vessel.getBulkPayload('interior');
-    this.addParts(payload, vessel.getBulkMaterial('interior'), litres, heat, into);
-    const reach = close ? 1 : OPEN_VESSEL_TAU * amountFactor(litres) * heat;
+    this.addParts(payload, vessel.getBulkMaterial('interior'), liters, heat, into);
+    const reach = close ? 1 : OPEN_VESSEL_TAU * amountFactor(liters) * heat;
     this.addDissolved(payload, reach, into);
     const rot: SmellNote | null = new Freshness(vessel.getBulk('interior')).rotNote();
-    if (rot) addNote(into, rot.aroma, rot.ou * amountFactor(litres) * heat);
+    if (rot) addNote(into, rot.aroma, rot.ou * amountFactor(liters) * heat);
   }
 }

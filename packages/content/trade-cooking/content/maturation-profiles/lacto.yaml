@@ -21,4 +21,4 @@ killK: 318
 ratePerDay: 0.2
 makes: { material: /stuff/idea/material/food/lactic-acid, fraction: 0.01 }
 # A crock breathes a little, where a vat of beer fills a cellar.
-offGas: { material: /stuff/idea/material/gas/carbon-dioxide, litresPerDay: 4 }
+offGas: { material: /stuff/idea/material/gas/carbon-dioxide, litersPerDay: 4 }

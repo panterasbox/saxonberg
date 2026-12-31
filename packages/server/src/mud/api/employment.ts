@@ -10,14 +10,14 @@
  * (not a mixin on a place) adding an account, a bank, and its operating
  * locations. An actor's `EmployedMixin` holds the `Employment` records the
  * roster materializes; on-shift confers the Position's duties via the
- * augment substrate (so an on-shift bartender fulfils `order` and an
+ * augment substrate (so an on-shift bartender fulfills `order` and an
  * off-shift one does not).
  *
  * ⚠ **Employment is independent of money movement.** `postTransaction`
  * takes no employment argument and consults none: paying someone with no
  * employment record is identical to paying an employee off-book, which is
  * what makes paying under the table an emergent act rather than an
- * unmodellable one. Do not couple them.
+ * unmodelable one. Do not couple them.
  *
  * Thin forwarding shell: the logic lives in the hot-reloadable
  * {@link EmploymentLogic} singleton at `/platform/idea/api/employment`, reached

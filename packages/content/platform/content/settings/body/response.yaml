@@ -133,7 +133,7 @@ settings:
   # different from a sword here.
   #
   # Worked: a sword thrust is ~200 J over a broad tip — well under this,
-  # so penetration 1 and armour answers exactly as it always has. A
+  # so penetration 1 and armor answers exactly as it always has. A
   # 16 mm musket ball at ~1.5 kJ is 1500 / (π·0.008²) ≈ 7.5 MJ/m², so
   # penetration ≈ 3.7 and plate's `resist` falls toward `fail`.
   - key: response.penetration.referenceJPerM2

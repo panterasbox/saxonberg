@@ -15,7 +15,7 @@ import { standUp, tearDown, at, vessel, TestPail, HOUR } from './world';
 const mat = (p: string): Material => StuffApi.findByTemplatePath<Material>(p)!;
 
 function pan(milkPath: string): SettingPan {
-  const p = vessel(() => new SettingPan(), 10, 288, { material: mat(milkPath), litres: 5 });
+  const p = vessel(() => new SettingPan(), 10, 288, { material: mat(milkPath), liters: 5 });
   p.getRunPhase(); // the charge lands at the first read
   return p;
 }

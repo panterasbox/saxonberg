@@ -72,7 +72,7 @@ sentinel (`0`, `false`, `null`, `[]`, `{}`, a zero-amount toxicity).
 | **perishable** | 104 | water activity, spoilage activation energy |
 | **combustible** | 59 | heat of combustion, autoignition, flammable limit, what burning imparts and produces, ash fraction, alkali share, smoke point |
 | **fusible** | 60 | melting point, latent heat of fusion, cast template, chill arrows, drain setting, ruined by freezing |
-| **volatile** | 52 | boiling point, latent heat of vaporization, vapour |
+| **volatile** | 52 | boiling point, latent heat of vaporization, vapor |
 | **aqueous** | ~60 | solubility, crystallization, boiling-point elevation, concentration, purification by boiling, dissolved solids, pH, leaching, filtering |
 | **tissue** | 48 | biological source, muscle work |
 | **kinetic** | 32 | kinetics — change over time at a temperature-set rate (firing, staling, calcining): cross-cutting |
@@ -210,7 +210,7 @@ exclusive axis, like chemical identity) is the natural split.
 - **`MATURATION_MECHANISMS` waits for this build.** A mechanism as a class removes the
   closed list; a pack adds one by shipping a class.
 - ⚠ **Rows need to override a mechanism's lines.** All 9 `chemical` rows share one set,
-  so aging whisky and hide glue read alike ("It has broken, and separated"). A class per
+  so aging whiskey and hide glue read alike ("It has broken, and separated"). A class per
   mechanism does not fix this by itself.
 
 ## 7¾. ⭐⭐⭐ The census, re-run on the smell-and-taste tree **[EVIDENCE — 2026-11-07]**

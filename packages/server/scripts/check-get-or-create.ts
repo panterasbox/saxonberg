@@ -22,7 +22,7 @@
  * handled, and the tolerable case takes the path that is.
  *
  * ⭐ **Where it came from, because the spread is the lesson.** One site
- * wrote it believing the sync hit was an optimisation `singleton` did
+ * wrote it believing the sync hit was an optimization `singleton` did
  * not do ("the cheap synchronous hit covers every read after the first"
  * — `Working.resolveDeposit`, since corrected). It was then copied into
  * nine more across five packs, each new site citing the last as
@@ -40,7 +40,7 @@
  *
  * Standalone script, not an ESLint rule, for the same reason as
  * `check-gate-strings` (ESLint 8 legacy config cannot load a local rule
- * without `--rulesdir`). CI-gating; self-enrols, because `lint:family`
+ * without `--rulesdir`). CI-gating; self-enrolls, because `lint:family`
  * derives its roster from `package.json`.
  */
 

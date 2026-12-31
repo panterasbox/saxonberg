@@ -67,7 +67,7 @@ describe('⭐⭐ Actor — a body that acts', () => {
 });
 
 describe('⭐ the line, read from both ends', () => {
-  it('a PERSON still has all twenty — the move is behaviour-identical', () => {
+  it('a PERSON still has all twenty — the move is behavior-identical', () => {
     for (const m of [...ACTS, ...PERSON]) {
       expect(
         MixinApi.hasMixin(Character, m),

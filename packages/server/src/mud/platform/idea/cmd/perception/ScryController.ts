@@ -9,7 +9,7 @@
  * `reachable:[mixin.ScryableMixin]`, so the binder does the resolving
  * and this file does the one thing the binder cannot: ask each of them
  * whether it can reach *this* target. That is a question about the
- * PAIR — a glass that shows you the harbour may refuse a person on the
+ * PAIR — a glass that shows you the harbor may refuse a person on the
  * far side of the world — so no filter atom could express it and no
  * singular arg could survive it.
  *

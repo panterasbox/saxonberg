@@ -140,7 +140,7 @@ suite('⭐ 2 — an ephemeral room has no handle to remember a find by', () => {
         `const sats = StuffApi.findAllByTemplatePath('${LOUNGE_SATELLITE}');` +
         `const bars = StuffApi.findAllByTemplatePath('${LOUNGE_BAR}');` +
         // ⚠ A delimited STRING, not JSON: the prose pipeline strips MML
-        // and normalises quotes, so a JSON object comes back unparseable
+        // and normalizes quotes, so a JSON object comes back unparseable
         // (`Expected property name` on the first run of this step). An
         // array of plain strings survives, and so does this.
         `return 'satellite=' + (sats.length ? String(sats[0].getDurableHandle()) : 'none') +` +

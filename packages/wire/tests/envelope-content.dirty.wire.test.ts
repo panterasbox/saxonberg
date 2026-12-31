@@ -134,7 +134,7 @@ suite('⭐⭐ the town lights its streets — and a broke town does not', () => 
     //
     // ⚠ Both reads in ONE test, dark street first. Split across two
     // tests the second one kept receiving the FIRST one's response —
-    // a harness correlation artefact, not a product failure, and
+    // a harness correlation artifact, not a product failure, and
     // exactly the kind of thing that reads as one.
     await unpaid.drainProse();
     expect(await say(unpaid, 'look')).toMatch(/pitch dark|Shapes and edges/i);

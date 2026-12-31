@@ -2,7 +2,7 @@
 
 Cloth into clothes that fit a body.
 
-## ⭐ `cut` is optimisation under waste
+## ⭐ `cut` is optimization under waste
 
 > **A pattern is a 2D solution to a 3D problem, and cloth is
 > expensive.**
@@ -25,7 +25,7 @@ being an economy.
 `√(mass / stature)`, so **your clothes stop fitting when your body
 changes** — with zero new mechanism. That turns tailoring from a
 one-time purchase into a **recurring service**: letting out, taking in,
-coming back. It is the retention loop the way recolouring is for dyeing,
+coming back. It is the retention loop the way recoloring is for dyeing,
 and neither is a subscription bolted on: both are what the physics
 already said.
 
@@ -80,7 +80,7 @@ the shop" is more literally true of a ledger on the counter.
 bespoke shirt 120 · bespoke coat 500.
 
 A spinner on 3/hr earns 24 a day, so a stock coat is **~8 days of her
-own labour** and a bespoke one is a month; a tailor on 6 clears it in
+own labor** and a bespoke one is a month; a tailor on 6 clears it in
 half that. Clothing is a serious purchase for the person who makes the
 yarn — stratified, but not absurd. ⚠⚠ **The numbers move together or
 not at all**; pulling one without the others breaks the consistency that

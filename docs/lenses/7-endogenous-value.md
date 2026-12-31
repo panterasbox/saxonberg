@@ -70,7 +70,7 @@ its failure mode:
 > stops generating value — and we are roulette with a transcript.**
 
 The direction of travel is what matters. Value generated inside and
-*recognised* outside is the bet. Value imported from outside to make
+*recognized* outside is the bet. Value imported from outside to make
 the inside bearable is roulette.
 
 ## ⚠ His second question is one we are not allowed to answer
@@ -112,7 +112,7 @@ was holding it.
 judgment. **Neither has anything to do with becoming rich.** So:
 
 > ⭐⭐⭐ **Our best-instrumented value is the one we least want people to
-> optimise, and the value we actually promise — understanding, and
+> optimize, and the value we actually promise — understanding, and
 > judgment — is the least instrumented thing in the design.**
 
 That is a Goodhart problem of an unusually nasty shape. The familiar
@@ -130,7 +130,7 @@ the firewalls between real capital and in-game reward or capability are
 being written into **law** rather than left to policy.
 
 > **If money is what players end up caring about, we passed his test and
-> failed our own.** The defence we are obliged to build against that
+> failed our own.** The defense we are obliged to build against that
 > pressure is the thing he would read as success.
 
 ⭐ **And standing does not rescue it.** By his definition standing is the
@@ -143,7 +143,7 @@ world. It is the better *currency*; it is not the promised *value*.
 
 *"What is valuable to the players **in my game**"* presumes there is
 one game and it is ours. **There is not.** The educational game is one
-title on a platform that ships an authoring stack and an open licence,
+title on a platform that ships an authoring stack and an open license,
 and the deck's whole frame — one designer, one artifact, one set of
 values — is the thing [#37](./37-fairness.md) already found it cannot
 see past.
@@ -160,7 +160,7 @@ and the platform's version is a *capability* question —
 > If not, that is a failure of [lens 2](../design-lenses.md), not of
 > lens 1.
 
-⭐ **And it settles the speedrun worry.** Someone will optimise for
+⭐ **And it settles the speedrun worry.** Someone will optimize for
 finishing fast; that is not the experience this title sells and would
 likely be hollow *in it*. But the toolkit is open, and **a game built
 on it and tuned for speedrunners is a legitimate output, not a

@@ -73,7 +73,7 @@ class TestHand extends AdvancementMixin(Creature) {
 
 /**
  * The authored shape, in miniature: a poisonous head, a harsh one, a
- * clean heart, a dull tail. Round numbers so the expected litres are
+ * clean heart, a dull tail. Round numbers so the expected liters are
  * arithmetic rather than a guess.
  */
 const FRACTIONS: FractionSpec[] = [
@@ -165,7 +165,7 @@ function handAt(band: string, seq: number): TestHand {
 }
 
 /**
- * ⭐ Run the leg's DECISION LOOP exactly as `cellars.distilAndConsign`
+ * ⭐ Run the leg's DECISION LOOP exactly as `cellars.distillAndConsign`
  * does — read, classify, pour, stop when the hearts end.
  *
  * ⚠ The brain's own method is private and the beat around it wants a
@@ -209,7 +209,7 @@ function cut(
     const target = collecting ? bottle : slop;
     const res = BulkableApi.transfer(slotOf(still), slotOf(target), {
       kind: 'measure',
-      litres: stepL,
+      liters: stepL,
       mode: 'strict',
     });
     if (res.applied <= 0) break;

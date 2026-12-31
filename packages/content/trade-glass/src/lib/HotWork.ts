@@ -7,7 +7,7 @@
  * the activity framework already gives — a tick.
  *
  * Each tick narrates a WORK-BAND crossing only (runs → soft → stiffening
- * → setting), each line coloured by the gather's own heat on the one
+ * → setting), each line colored by the gather's own heat on the one
  * incandescence scale, so the player feels the window closing.
  * When the gather falls below working heat it is LOST — `gather.loseToCullet`
  * converts it, the loss is narrated, a failure deed credited — and the
@@ -48,7 +48,7 @@ function dial(key: string, fallback: number): number {
   }
 }
 
-/** One line per work band, coloured by the gather's own glow. */
+/** One line per work band, colored by the gather's own glow. */
 function bandLine(band: WorkBand, kelvin: number): string {
   const glow = FireApi.incandescenceOf(kelvin);
   switch (band) {

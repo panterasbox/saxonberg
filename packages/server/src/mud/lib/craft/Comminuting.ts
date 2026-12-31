@@ -78,7 +78,7 @@ import { Quantity } from '../quantity';
  * sack trains a new miller and stops training one who outgrew it.
  */
 const GRIND_EFFORT_W = 620;
-/** Litres of suspended dust per kilogram milled — ten grinds in an unswept
+/** Liters of suspended dust per kilogram milled — ten grinds in an unswept
  * mill house reach the flash; two do not. */
 const DUST_L_PER_KG = 15;
 
@@ -131,15 +131,15 @@ export interface ComminutionPlan {
   extraction: number;
   /** Kilograms of product. */
   productKg: number;
-  /** Litres of product, by the product material's density. */
+  /** Liters of product, by the product material's density. */
   productL: number;
   /** Kilograms of residue. */
   residueKg: number;
-  /** Litres of residue. */
+  /** Liters of residue. */
   residueL: number;
   /** Kilograms of product withheld as the mill's toll (in kind). */
   tollKg: number;
-  /** Litres of that toll. */
+  /** Liters of that toll. */
   tollL: number;
   /**
    * The share of the product that is outer matter `[0, 1]` — continuous
@@ -292,7 +292,7 @@ export interface Comminuting {
   /**
    * Bring the power read UP TO DATE before a sync read of it. A pack's
    * read may be a cached figure refreshed asynchronously (a water mill
-   * reads a river that is memoised per six game-hours), and the FIRST
+   * reads a river that is memoized per six game-hours), and the FIRST
    * read of a cold cache answers 0 — which the verb would then report
    * as "nothing is driving it", a lie. No-op on the kernel mixin.
    */
@@ -684,16 +684,16 @@ export function ComminutingMixin<TBase extends MixinConstructor<Stuff>>(
         const slot = BulkableApi.slotFor(source, undefined);
         const material = slot?.getMaterial() ?? null;
         if (!slot || !material || !this.isFeed(material)) return null;
-        const litres = slot.getAmount().rawValue();
-        if (litres <= 0) return null;
+        const liters = slot.getAmount().rawValue();
+        if (liters <= 0) return null;
         const density =
           material.getDensity().rawValue() || COMMINUTION_DEFAULTS.DEFAULT_DENSITY;
         return {
-          kg: litres * (density / 1000),
+          kg: liters * (density / 1000),
           materialPath: material.getTemplatePath() ?? '',
           // The malt's grade is its payload's (matter-model-overlaps D2).
           gradeBand: slot.getPayload()?.grade ?? '',
-          drainL: litres,
+          drainL: liters,
         };
       }
       if (!MixinApi.isTangible(source)) return null;
@@ -715,7 +715,7 @@ export function ComminutingMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * ⭐ The hopper takes the charge: drain or destruct it, returning what
-     * the sack CARRIED per litre — read before the debit, because a full
+     * the sack CARRIED per liter — read before the debit, because a full
      * drain clears the payload with the material (smoke in a peated malt
      * must survive the stones).
      */
@@ -866,11 +866,11 @@ export function ComminutingMixin<TBase extends MixinConstructor<Stuff>>(
       return {
         extraction: e,
         productKg,
-        productL: litresOf(productKg, productMaterial),
+        productL: litersOf(productKg, productMaterial),
         residueKg,
-        residueL: litresOf(residueKg, residueMaterial),
+        residueL: litersOf(residueKg, residueMaterial),
         tollKg,
-        tollL: litresOf(tollKg, productMaterial),
+        tollL: litersOf(tollKg, productMaterial),
         outerShare,
         makeup,
         water,
@@ -889,8 +889,8 @@ function clamp(x: number, lo: number, hi: number): number {
   return x < lo ? lo : x > hi ? hi : x;
 }
 
-/** Litres that `kg` of a material occupies, by its tabulated density. */
-function litresOf(kg: number, materialPath: string): number {
+/** Liters that `kg` of a material occupies, by its tabulated density. */
+function litersOf(kg: number, materialPath: string): number {
   if (!(kg > 0)) return 0;
   const mat = materialPath
     ? MaterialApi.materials().peek(materialPath)
@@ -915,7 +915,7 @@ function leadDustDose(): number {
 async function fillSack(
   vesselPath: string,
   materialPath: string,
-  litres: number,
+  liters: number,
   plan: ComminutionPlan | null,
   makerPath: string,
   landing: (Stuff & Container) | null,
@@ -926,11 +926,11 @@ async function fillSack(
   const slot = BulkableApi.slotFor(sack, undefined);
   if (slot) {
     if (materialPath) slot.setMaterial(await StuffApi.singleton<Material>(materialPath));
-    slot.setAmount(Quantity.of(litres, 'L'));
-    // ⭐ The per-litre domains ride the matter through the stones — a
+    slot.setAmount(Quantity.of(liters, 'L'));
+    // ⭐ The per-liter domains ride the matter through the stones — a
     // fold against an empty destination carries them at strength.
     if (sourcePayload) {
-      const carried = BulkableApi.blendPayloads(sourcePayload, litres > 0 ? litres : 1, null, 0);
+      const carried = BulkableApi.blendPayloads(sourcePayload, liters > 0 ? liters : 1, null, 0);
       const next: BulkPayload = { ...(slot.getPayload() ?? {}) };
       if (carried.dissolvedToxins) next.dissolvedToxins = carried.dissolvedToxins;
       if (carried.dissolvedAromatics) next.dissolvedAromatics = carried.dissolvedAromatics;

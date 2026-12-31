@@ -209,7 +209,7 @@ requires:
     # ⚠ `powerBand: off-grid` on the tannery and the knacker, and it is
     # not an oversight. Both run on a fire and a pit; neither has anything
     # to plug in, and the estuary and the necropolis are already authored
-    # the same way. The chandlery takes `industrial` with its neighbours
+    # the same way. The chandlery takes `industrial` with its neighbors
     # because it has a shop front and will want a lamp over the counter
     # the day anybody wires one.
     - { extent: /world/terminus/city/wharfside/knackers,  parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: off-grid }

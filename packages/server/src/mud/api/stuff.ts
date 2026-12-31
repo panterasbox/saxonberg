@@ -1215,7 +1215,7 @@ export class StuffApi {
    * Guardrail: throws if the constructed Stuff **overrides**
    * `onCreate()`. The point of `createSync` is "this Stuff has no async
    * setup" — silently skipping `onCreate()` would yield a
-   * half-initialised object. The throw forces such classes to use the
+   * half-initialized object. The throw forces such classes to use the
    * async `create()` path instead. ⭐ The override comparison is more
    * accurate than the retired `PostRegistrationMixin` marker was: a
    * class that composed the marker without overriding was refused for
@@ -1307,7 +1307,7 @@ export class StuffApi {
     // `createSync` — taking `singletonSync` and every lazy logic-singleton
     // resolver with it.
     if (!opts?.deferOnCreate && raw.onCreate !== Stuff.prototype.onCreate) {
-      // Don't even register — fail before the half-initialised object
+      // Don't even register — fail before the half-initialized object
       // can leak into the registry.
       throw new Error(
         `StuffApi.createSync(): ${(raw as object).constructor.name} ` +
@@ -1469,7 +1469,7 @@ export class StuffApi {
    * {@link HydrationSource} and runs each one now, inside the
    * constructor frame, after the content step and before `onCreate`.
    *
-   * ⭐⭐ **There is no lazy option, and that is a modelling decision
+   * ⭐⭐ **There is no lazy option, and that is a modeling decision
    * rather than a missing feature.** Hydration is an INITIALIZATION step
    * with a terminus: it runs once, before the object is observable, and
    * then it is done — which is why freshness is not one of its

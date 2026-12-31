@@ -145,7 +145,7 @@ function polyProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.3,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0,
+    litersPerGameDay: 0,
     luxHappyAt: 0,
     luxDarkAt: 0,
     rootDemand: { seedling: 0.2, young: 1, established: 2, mature: 3 },
@@ -482,12 +482,12 @@ describe('the farms beat on a FIELD — fields read at the hand\'s band', () => 
     );
   }
 
-  function part(key: string, litres: number): TestPart {
+  function part(key: string, liters: number): TestPart {
     return makeStuffAtPath(() => {
       const p = new TestPart();
       p.key = key;
       p.setName(key.replace('-', ' '));
-      p.setReserve(moistureReserve(litres));
+      p.setReserve(moistureReserve(liters));
       return p;
     }, `/trade/farming/thing/_w5-part-${key}-${fseq++}`);
   }

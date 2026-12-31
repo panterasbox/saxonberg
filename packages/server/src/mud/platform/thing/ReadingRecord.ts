@@ -182,7 +182,7 @@ export interface ReadingRecordFields {
 }
 
 /**
- * ⚠ The last segment of a path, humanised. ⭐⭐ **The path is NEVER
+ * ⚠ The last segment of a path, humanized. ⭐⭐ **The path is NEVER
  * resolved** — a report about a face that has since been worked out must
  * still read, which is the whole reason provenance is a string.
  */

@@ -46,9 +46,9 @@ type Composed = ReturnType<typeof Mml.compose>;
 
 /** Handling a bucket — fill, lift, tip — game-seconds, before any rope. */
 const BASE_S = 20;
-/** The rope down and back, game-seconds per metre of depth. */
+/** The rope down and back, game-seconds per meter of depth. */
 const S_PER_M = 0.4;
-/** Endurance a spell costs a fresh body, percentage points — and per metre hauled. */
+/** Endurance a spell costs a fresh body, percentage points — and per meter hauled. */
 const BASE_COST = 4;
 const COST_PER_M = 0.2;
 /** Deeper than this, the bucket goes down on a rope (the words change, not the rule), m. */
@@ -92,28 +92,28 @@ function bucketfulL(tool: Stuff | null): number {
 async function land(giver: Stuff, source: Stuff & LiftSource, tool: Stuff | null, vessel: Stuff | null): Promise<void> {
   if (giver.isDestroyed() || source.isDestroyed()) return;
   const want = Math.min(bucketfulL(tool), source.receivableL());
-  const litres = want > 0 ? await source.liftInto(want, giver) : 0;
+  const liters = want > 0 ? await source.liftInto(want, giver) : 0;
   // Tipped into what you brought — only when the draw point holds it (a
   // trough, a wellhead's head); over a side it is gone.
   let tipped = 0;
   let escaped = false;
   const into = vessel !== null && MixinApi.isBulkable(vessel) ? vessel : null;
-  if (into !== null && litres > 0 && MixinApi.isBulkable(source)) {
+  if (into !== null && liters > 0 && MixinApi.isBulkable(source)) {
     const from = BulkableApi.slotFor(source, undefined);
     const to = BulkableApi.slotFor(into, undefined);
     if (from !== null && to !== null) {
       // `lenient`: a cask with room for eight of the twelve takes eight.
-      const outcome = BulkableApi.transfer(from, to, { kind: 'measure', litres, mode: 'lenient' });
+      const outcome = BulkableApi.transfer(from, to, { kind: 'measure', liters, mode: 'lenient' });
       tipped = outcome.applied;
       escaped = outcome.status === 'escaped';
     }
   }
-  const landing: BucketLanding = { litres, vessel: into, tipped, escaped };
+  const landing: BucketLanding = { liters, vessel: into, tipped, escaped };
   const own = source.bucketLanded ? await source.bucketLanded(giver, landing) : null;
   if (giver.isDestroyed()) return;
   const words =
     own ??
-    (litres <= 0
+    (liters <= 0
       ? Mml.compose`The bucket comes up empty.`
       : into !== null && tipped > 0
         ? Mml.compose`You tip the bucketful into ${Mml.thing(into)}.`

@@ -15,7 +15,7 @@
  *
  * ⭐⭐ **One record, by mass, stored as FRACTIONS (ceramics re-plan R1-D1).**
  * A part's absolute mass is `fraction × hostKg` — a piece's `getMass()`, a
- * pool's `litres × density`. Fractions are intensive, which is why the
+ * pool's `liters × density`. Fractions are intensive, which is why the
  * record survives every pour, draw, split and top-up unchanged: a half
  * pot poured off is made of exactly what the whole pot was. Servings are
  * never stored; they DERIVE at the read (`Material.servingsOf`). This

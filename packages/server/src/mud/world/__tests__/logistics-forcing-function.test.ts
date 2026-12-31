@@ -25,7 +25,7 @@
  * The assertions here are **structural** (AC15's first half): no
  * `teleport` in either brain's source, the acts they do drive are
  * literal verbs, and the content that makes the loop closeable is in
- * place. The behavioural half — a long unattended run at a compressed
+ * place. The behavioral half — a long unattended run at a compressed
  * clock — is the live drive's, because a fixture cannot prove that a bar
  * stays stocked.
  */

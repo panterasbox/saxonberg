@@ -171,7 +171,7 @@ const NOSE_THRESHOLD: Record<string, number | null> = {
 
 /**
  * Why an animal did not eat. ⚠ Every one of these renders as the SAME
- * behaviour to the player — the reason is for the code, never the prose.
+ * behavior to the player — the reason is for the code, never the prose.
  */
 export type FoodRefusal = 'not-edible' | 'not-hungry' | 'turned' | 'sensed-bad';
 
@@ -343,7 +343,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * than a cat — and it would quietly make *lost* impossible.
      */
     public trail: string[] = [];
-    /** Told to stay: `follows` and `homes` both honour it. */
+    /** Told to stay: `follows` and `homes` both honor it. */
     public waiting = false;
     /** Who it has followed home — the gate on being allowed to name it. */
     public followedKeys: string[] = [];
@@ -725,7 +725,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * the title and chain of title (⚠ and so the metabolic clock starts
      * integrating its owner's absences — *yes iff somebody owns it*), and
      * every witness who can perceive it learning the name (the `introduce`
-     * shape — a neighbour can return it). Every refusal before any write.
+     * shape — a neighbor can return it). Every refusal before any write.
      * ⭐ Naming confers NO persistence (persistence-model D8 — the "wand"
      * objection): a kept animal already keeps itself, because it chose
      * somebody; the name is captured with it.
@@ -743,9 +743,9 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!this.canBeNamedBy(by.getIdentityPath() ?? '', by)) {
         return { ok: false, reason: 'not-chosen' };
       }
-      // ⚠ Partial name defence — a connected player's name may not be
+      // ⚠ Partial name defense — a connected player's name may not be
       // taken. The live-`Cast` half wants a name index nobody has built;
-      // the naming slate owns the real defence (Defence B).
+      // the naming slate owns the real defense (Defense B).
       if (PlayerApi.isNameOnline(wanted)) return { ok: false, reason: 'name-taken' };
 
       // ── the naming, in order ──
@@ -865,7 +865,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // refused whole when there is no room, so nothing is half swallowed.
       // ⚠ Off the whole of it, never a slice: a dog does not eat by the slice.
       const bite = new Bite(food.getMass().rawValue(), material, 'portion');
-      if (MixinApi.isMetabolic(self) && self.roomFor('solid') < bite.litres - 1e-9) return false;
+      if (MixinApi.isMetabolic(self) && self.roomFor('solid') < bite.liters - 1e-9) return false;
       const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
       // Read the need BEFORE the meal lands — what it was worth, not what
       // is left.
@@ -873,11 +873,11 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       const accepted = BulkableApi.ingestSolid(
         self,
         material,
-        bite.litres,
+        bite.liters,
         payload,
         bite.kg,
       );
-      if (accepted < bite.litres - 1e-9) return false;
+      if (accepted < bite.liters - 1e-9) return false;
 
       // ⭐ Need paces the bond. What a meal from your hand is worth is how
       // much it was NEEDED: a starving animal gives the whole of

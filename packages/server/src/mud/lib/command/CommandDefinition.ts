@@ -186,12 +186,12 @@ export class CommandDefinition {
         : ((Array.isArray(view.opens_card)
             ? view.opens_card
             : [view.opens_card]) as CardId[]);
-    this.verbOptions = normaliseOptions(view.options);
-    this.payload = normaliseOptions(view.payload);
+    this.verbOptions = normalizeOptions(view.options);
+    this.payload = normalizeOptions(view.payload);
     this.validators = view.validators ?? [];
     this.filePath = filePath;
 
-    this.normaliseShape();
+    this.normalizeShape();
     this.validate();
   }
 
@@ -246,25 +246,25 @@ export class CommandDefinition {
   }
 
   /**
-   * Per-subcommand `options` table normalisation, plus per-positional
+   * Per-subcommand `options` table normalization, plus per-positional
    * `scope` coercion. The YAML/spec record accepts
    * `scope: string | string[]`; downstream code treats it as
    * `string[] | undefined` after this pass, so consumers don't have
    * to branch on `Array.isArray` at every call site.
    */
-  private normaliseShape(): void {
-    for (const a of this.args) normalisePositionalScope(a);
+  private normalizeShape(): void {
+    for (const a of this.args) normalizePositionalScope(a);
     for (const [, opt] of Object.entries(this.verbOptions)) {
-      normaliseOptionScope(opt);
+      normalizeOptionScope(opt);
     }
     for (const [, opt] of Object.entries(this.payload)) {
-      normaliseOptionScope(opt);
+      normalizeOptionScope(opt);
     }
     for (const [, sub] of this.allSubcommands()) {
-      sub.options = normaliseOptions(sub.options);
-      for (const a of sub.args ?? []) normalisePositionalScope(a);
+      sub.options = normalizeOptions(sub.options);
+      for (const a of sub.args ?? []) normalizePositionalScope(a);
       for (const [, opt] of Object.entries(sub.options ?? {})) {
-        normaliseOptionScope(opt);
+        normalizeOptionScope(opt);
       }
     }
   }
@@ -844,7 +844,7 @@ function renderOptionLines(
   );
 }
 
-function normaliseOptions(
+function normalizeOptions(
   raw: Record<string, OptionDefinition> | undefined
 ): Record<string, OptionDefinition> {
   if (!raw) return {};
@@ -853,11 +853,11 @@ function normaliseOptions(
 
 /**
  * Coerce `scope: 'foo'` to `['foo']` in place. Empty strings are
- * normalised to `undefined` (so the dispatcher's "default to
+ * normalized to `undefined` (so the dispatcher's "default to
  * 'here'" branch fires). Idempotent — re-running on an already-
  * arrayed scope leaves it alone.
  */
-function normalisePositionalScope(def: PositionalDefinition): void {
+function normalizePositionalScope(def: PositionalDefinition): void {
   const s = def.scope;
   if (Array.isArray(s)) return;
   if (typeof s !== 'string') {
@@ -872,12 +872,12 @@ function normalisePositionalScope(def: PositionalDefinition): void {
 }
 
 /**
- * Same shape as `normalisePositionalScope` but for an option's
+ * Same shape as `normalizePositionalScope` but for an option's
  * `scope` field. Options of `type: object` / `type: objects` ride
  * through the same `resolveAndValidate` pipeline as positionals;
  * having the field always-arrayed simplifies the dispatcher.
  */
-function normaliseOptionScope(def: OptionDefinition): void {
+function normalizeOptionScope(def: OptionDefinition): void {
   const s = def.scope;
   if (Array.isArray(s)) return;
   if (typeof s !== 'string') {

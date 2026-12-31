@@ -4,7 +4,7 @@
  *
  * That is the whole claim of the split, and the reason it had to happen
  * before a field could exist: `CultivableMixin`'s host constraint is a
- * *Thing with a bulk interior of soil in litres*, and a field-room is not
+ * *Thing with a bulk interior of soil in liters*, and a field-room is not
  * that shape and must not be made that shape.
  *
  * ⚠ The pot and the bed are covered by their own suites, unchanged and
@@ -104,7 +104,7 @@ describe('SoilMixin — the ground half, on its own', () => {
     expect(ground.isWatershedResolved()).toBe(false);
     // NOT `0` — "we have not looked" and "nothing fell" are different
     // values, and only the second one is a number.
-    expect(ground.rainfallAbsorbedLitres()).toBeNull();
+    expect(ground.rainfallAbsorbedLiters()).toBeNull();
   });
 
   it('unplaced ground stays unresolved rather than resolving to nothing', async () => {
@@ -252,9 +252,9 @@ describe('SoilMixin — a soil made of parts', () => {
     expect(field.addOrganicMatter(5)).toBe(0);
   });
 
-  it('headroom is summed in litres and averaged in points', () => {
+  it('headroom is summed in liters and averaged in points', () => {
     const { field } = makeDivided();
-    // 100 + 50 litres of room.
+    // 100 + 50 liters of room.
     expect(field.soilMoistureHeadroomL()).toBeCloseTo(150, 6);
     // 0.6 × 80 + 0.4 × 40 = 64 points.
     expect(field.soilNutrientHeadroom()).toBeCloseTo(64, 6);

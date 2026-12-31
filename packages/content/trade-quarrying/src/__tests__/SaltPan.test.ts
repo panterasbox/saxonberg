@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ The salt pan, end to end (ceramics S17, W8): a `SaltPan` — the kernel
- * `Mould` with the maturing mixin — standing ON a tub (a `Vat`). Sea water in dry
+ * `Mold` with the maturing mixin — standing ON a tub (a `Vat`). Sea water in dry
  * air loses its water to the evaporative `brine` window, which rescales the
  * dissolved salt; past saturation the phase engine's crystallize arm sets
  * the salt IN the pan (one crop, growing while the sun still works the
@@ -8,7 +8,7 @@
  *
  * The rows' arithmetic is stood up here as synthetic rows of the same
  * shape (the shipped rows are pinned by `salt.test.ts`); `StuffApi.clone`
- * is stubbed for the crop, as the kernel mould tests do.
+ * is stubbed for the crop, as the kernel mold tests do.
  */
 
 import '@saxonberg/server/test-bootstrap';
@@ -149,9 +149,9 @@ afterEach(() => {
 });
 
 describe('⭐⭐ the salt pan on its tub', () => {
-  it('is a mould AND a maturing vessel, and it drains into the tub it stands on', () => {
+  it('is a mold AND a maturing vessel, and it drains into the tub it stands on', () => {
     const { pan, tub } = saltern();
-    expect(MixinApi.isMould(pan as unknown as Stuff)).toBe(true);
+    expect(MixinApi.isMold(pan as unknown as Stuff)).toBe(true);
     expect(MixinApi.isMaturing(pan as unknown as Stuff)).toBe(true);
     expect(pan.dripSlots()[0]?.getHolder()).toBe(tub);
   });

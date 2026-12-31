@@ -18,7 +18,7 @@
  * Duration follows the **savings curve** (`Fade.refreshFraction`): a
  * nearly-sharp spell refreshes quickly, a badly decayed one takes far
  * longer. That shape is what rewards **regular light maintenance over
- * cramming**, which is the behaviour the spacing effect predicts.
+ * cramming**, which is the behavior the spacing effect predicts.
  *
  * An aborted study takes nothing on board — the whole result lands at
  * completion, exactly as a cast's does.

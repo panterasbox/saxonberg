@@ -70,8 +70,8 @@ function describeDeviation(dev: WeatherDeviation, field: WeatherField): string {
 const PROVENANCE_LABELS: Record<WeatherProvenance, string> = {
   'pin-frozen': 'authored — a frozen pin (never changes here)',
   'pin-alive': 'authored — a living pin (type forced, intensity animated)',
-  'climate-leaned': 'modelled — procedural, climate-leaned',
-  procgen: 'modelled — procedural',
+  'climate-leaned': 'modeled — procedural, climate-leaned',
+  procgen: 'modeled — procedural',
   biome: 'biome baseline (no active sky weather here)',
 };
 
@@ -81,7 +81,7 @@ const CLOUD_FORM_LABELS: Record<CloudForm, string> = {
   cirrus: 'high, thin wisps (cirrus)',
   cirrostratus: 'a thin, spreading veil (cirrostratus)',
   cumulus: 'fair-weather heaps (cumulus)',
-  stratus: 'a flat grey sheet (stratus)',
+  stratus: 'a flat gray sheet (stratus)',
   nimbostratus: 'a low, sodden ceiling (nimbostratus)',
   cumulonimbus: 'a towering anvil (cumulonimbus)',
 };
@@ -186,8 +186,8 @@ export default class WeatherReading extends Reading {
     // ⭐ The month behind you (the climate build): how much fell here, and
     // how much of it as snow — the integral the soil and the river share,
     // at THIS place's temperature and the Locality's intensity. The words
-    // are for anyone; the millimetres need a trained eye for a rain gauge's
-    // worth of judgement (competent and up).
+    // are for anyone; the millimeters need a trained eye for a rain gauge's
+    // worth of judgment (competent and up).
     const site = await ZoneApi.climateSiteFor(scope);
     const now = WorldClockApi.getNow().rawValue();
     const month = WeatherApi.precipitationBetween(

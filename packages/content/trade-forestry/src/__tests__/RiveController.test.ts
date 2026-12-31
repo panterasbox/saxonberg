@@ -184,7 +184,7 @@ describe('rive', () => {
     expect(reasons(c)).toContain('not-rivable');
   });
   // ⭐⭐ Plan D17 — whether a wood rives is the WOOD's: how straight its
-  // fibres run (`cleavability`), not its toughness or its density.
+  // fibers run (`cleavability`), not its toughness or its density.
   it('⭐⭐ an interlocked wood (elm) will not rive — refused, and the refusal says why', async () => {
     wood.setName('elm');
     wood.cleavability = 0.1;

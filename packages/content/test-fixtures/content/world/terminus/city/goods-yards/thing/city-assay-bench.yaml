@@ -30,7 +30,7 @@ data:
   mass: 210
   capabilities: [assay-scale]
   _materialPath: /stuff/idea/material/wood/pine
-  # ⭐ Dearer than the shed's, and slower to light: a bench in a draughty
+  # ⭐ Dearer than the shed's, and slower to light: a bench in a drafty
   # yard is not the smelter's muffle. The figure is the same figure —
   # what you buy is not walking a day for it.
   setupS: 2100

@@ -3,7 +3,7 @@
  * temperature**, as data on its material row. Firing is high-temperature
  * kinetics; staling is low-temperature kinetics; they are one evaluator
  * (the ceramics build's `HeatTransition` folded into the sugar build's
- * `Kinetics`, 2026-10-28; both generalised the rubber build's
+ * `Kinetics`, 2026-10-28; both generalized the rubber build's
  * `Crosslinking`).
  *
  * Every material a change runs in says how on its own row, and
@@ -42,7 +42,7 @@
  * curve (`rate: [[K, perHour]…]` with an `order`) covers what one exponential
  * cannot: a peak just above freezing that stops at ice (staling — why the
  * icebox is the worst place for bread) and a reversal (a negative rate: an
- * oven un-crystallises the starch, but only to `floor`).
+ * oven un-crystallizes the starch, but only to `floor`).
  *
  * Everything else is the same for both laws, and any change may use it:
  * a `ladder` of rungs at which the good BECOMES another material (its mass
@@ -144,7 +144,7 @@ export interface KineticAgent {
 /** A third product: what leaves the piece as it converts (tar, gas). */
 export interface KineticVolatile {
   material: string;
-  litresPerKg: number;
+  litersPerKg: number;
 }
 
 /**
@@ -600,10 +600,10 @@ export class Kinetics {
   }
 
   /**
-   * ⭐ The change a POOL of this matter sets by in a mould (review R2-D3):
+   * ⭐ The change a POOL of this matter sets by in a mold (review R2-D3):
    * the first point curve with a ladder — a chemical set that runs at a
-   * mould's temperature (plaster slurry curing in a quarter of an hour).
-   * A dose law is heat-work, the kiln's, never a mould's. `null` when this
+   * mold's temperature (plaster slurry curing in a quarter of an hour).
+   * A dose law is heat-work, the kiln's, never a mold's. `null` when this
    * matter does not set that way.
    */
   public poolSet(): KineticChange | null {
@@ -712,8 +712,8 @@ function validated(raw: KineticSpec): KineticSpec {
     }
   }
   for (const v of raw.volatiles ?? []) {
-    if (typeof v?.material !== 'string' || !(num(v.litresPerKg, 'volatiles[].litresPerKg') > 0)) {
-      fail('a volatile names a material and positive litresPerKg');
+    if (typeof v?.material !== 'string' || !(num(v.litersPerKg, 'volatiles[].litersPerKg') > 0)) {
+      fail('a volatile names a material and positive litersPerKg');
     }
   }
   ascending(raw.grade, 'grade');

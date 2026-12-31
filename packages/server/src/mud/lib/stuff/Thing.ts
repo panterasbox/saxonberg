@@ -65,7 +65,7 @@ import { PerceptibleMixin } from '../description/Perceptible';
 import { DetailedMixin } from '../description/Detailed';
 import { VisibleMixin } from '../description/Visible';
 import { WetMixin } from '../wetness/Wet';
-import { LabelledMixin } from '../description/Labelled';
+import { LabeledMixin } from '../description/Labeled';
 import type { FieldMeta } from '../mixin';
 
 // DetailedMixin composes immediately outside PerceptibleMixin because the
@@ -99,7 +99,7 @@ import type { FieldMeta } from '../mixin';
 // material that rots and its class cannot. Without that, food authored
 // onto an inert class would simply never spoil, silently — the failure
 // mode this build hit twice by other routes.
-// ⭐ LabelledMixin on the root (species W6, F2): every plant and thing can
+// ⭐ LabeledMixin on the root (species W6, F2): every plant and thing can
 // take a tied label — a sign somebody wrote, which replaces the name for
 // everyone. It was on garments, plants and five arcana items; the rule the
 // requirements give is *every plant and thing you can reach*.
@@ -109,7 +109,7 @@ const ThingBase = WetMixin(
       ShapedMixin(
         DetailedMixin(
           PerceptibleMixin(
-            LabelledMixin(
+            LabeledMixin(
               ContainableMixin(Stuff),
             ),
           ),

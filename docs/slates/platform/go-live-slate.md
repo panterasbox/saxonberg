@@ -76,7 +76,7 @@ clips are farmed from it, and the owner needs live controls to say where the cli
    viewer. **[LEAN]** A cap on marks per viewer per show, so a mark stays a judgment.
 7. **Clipping and editing are later jobs** — the owner: *"clipping and an editor could definitely be later jobs. we'd
    want to talk about what trades they employ."* ⚠ **Gap:** no media-production Discipline exists (the roster has
-   printing and papermaking, nothing for video) — which trade a clipper and an editor practise is its own
+   printing and papermaking, nothing for video) — which trade a clipper and an editor practice is its own
    conversation. They would sit in Bobalu Smallberries Productions, paid like the show mods.
 
 ## 2. ⭐ Ticker content — its job is to bring people in (2026-11-29) **[DECIDED — the owner]**
@@ -320,7 +320,7 @@ advisory jury, always public, reversal rates in the log).
 
 The owner: *"I wanna start minting capital standing right away to get the floor running and everything associated with
 it. it's the first standing award I can actually be confident about because its plain dollar for standing conversion
-there's no qualitative judgement to make. that said, I don't know if I can guarantee that the capital standing you earn
+there's no qualitative judgment to make. that said, I don't know if I can guarantee that the capital standing you earn
 now will retain its voting strength past the beta and into a real 1.0 go live with a ratified constitution. I suspect
 we'll want to purge everything when that happens but I can't say for sure. I definitely wouldn't want to rule it out.
 So you figure out the way we can mint capital standing under terms people will accept."*

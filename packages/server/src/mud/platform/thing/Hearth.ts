@@ -53,7 +53,7 @@ const HEARTH = {
    * ⭐ 6 kW — a domestic fireplace, and the figure replaces a
    * `%`-per-minute rate that could not say how big the fire was. A 6 kg
    * oak charge at 6 kW lasts about four and a half game hours at full
-   * draught and twenty times that banked, which is exactly the evening-
+   * draft and twenty times that banked, which is exactly the evening-
    * and-overnight shape the prose below already described.
    */
   MAX_BURN_POWER_W: 6000,
@@ -62,7 +62,7 @@ const HEARTH = {
 // ⭐ A hob that warms the ROOM — `SpaceHeating` composed OUTSIDE
 // the chain, which is exactly the difference between a hearth and a
 // forge: a lit forge heats what you put in it, a lit hearth heats the
-// air. The difference is composed, not dialled.
+// air. The difference is composed, not dialed.
 // ⭐ And the hob's FLUE (cleanliness D18): a hearth indoors soots its
 // chimney, and a foul one catches under a roaring fire. A brazier is the
 // flueless one.

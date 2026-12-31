@@ -4,5 +4,5 @@ agent: silica
 action: abrasive
 consumesPerWash: 0.1
 damages:
-- {fibreTag: glass, effect: scratches}
+- {fiberTag: glass, effect: scratches}
 skinHarshness: 0.5

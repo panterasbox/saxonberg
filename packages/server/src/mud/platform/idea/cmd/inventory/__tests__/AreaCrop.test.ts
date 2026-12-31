@@ -145,7 +145,7 @@ function grainProfile(extra: Partial<GrowthProfileData> = {}): GrowthProfileData
   return {
     moistureHappyAt: 0.3,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.12,
+    litersPerGameDay: 0.12,
     luxHappyAt: 120,
     luxDarkAt: 15,
     rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 },
@@ -682,7 +682,7 @@ describe('the area crop', () => {
 
     it('⭐ the ground may refuse, in its own words', async () => {
       const { giver, ground } = scene();
-      ground.refusal = 'The ground has not been ploughed for the season.';
+      ground.refusal = 'The ground has not been plowed for the season.';
       const seed = makeSeed(3);
       ContainmentApi.move(seed, giver);
       const ctx = makeContext(giver, ground, 'sow');

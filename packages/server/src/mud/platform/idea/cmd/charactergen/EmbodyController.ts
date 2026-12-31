@@ -197,7 +197,7 @@ function validateNameToken(token: string, label: string): string | undefined {
  * ⭐⭐ **This table is the single definition of a char-gen field**, and
  * the wire payload is projected from it by {@link projectFields}.
  *
- * It used to be the single definition of a field's *behaviour* while
+ * It used to be the single definition of a field's *behavior* while
  * `emitState` separately hand-assembled the field's *description* — so
  * every new concept was a table entry plus a payload edit plus a client
  * edit, and the client grew an `optionsFor(field)` switch to adapt the
@@ -436,12 +436,12 @@ function computeMissing(
  *
  * ⭐ The whole point of the generalized payload: this is the ONLY place
  * a field's description is built, and it reads the same handler that
- * owns the field's behaviour. Adding a field to `FIELDS` + `FIELD_ORDER`
+ * owns the field's behavior. Adding a field to `FIELDS` + `FIELD_ORDER`
  * puts it on the wire with no edit here — which is what
  * `embody-projection.test.ts` asserts.
  *
  * ⚠ Inapplicable fields are still emitted, carrying `applicable: false`.
- * The predecessor signalled inapplicability by sending an EMPTY option
+ * The predecessor signaled inapplicability by sending an EMPTY option
  * array, which conflated *this species has no sexes* with *this species
  * has no sexes authored yet* — a distinction the client needs and could
  * not make. Emitting the field lets the client say why it is absent.

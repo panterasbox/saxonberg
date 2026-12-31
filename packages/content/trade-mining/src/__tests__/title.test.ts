@@ -6,7 +6,7 @@
  * separately from the `content` rows it gates** — because if title lived
  * beside the thing it governs, editing the thing could edit who may edit
  * it. `ParcelApi.ownerOf` resolves a path to a holder by longest prefix,
- * and every content-write authorisation in the system bottoms out there.
+ * and every content-write authorization in the system bottoms out there.
  *
  * A mining claim is the sharpest test of that, because staking is the one
  * act in the game that CREATES title from nothing but standing somewhere:
@@ -241,12 +241,12 @@ describe('⚠⚠ a staked claim is owned by a PERSON, not by a lineage', () => {
     expect(personKey(owners[0])).not.toBe(personKey(owners[1]));
   });
 
-  it('⚠⚠ a block that RUNS INTO a recorded one is refused — extents, not centres', async () => {
+  it('⚠⚠ a block that RUNS INTO a recorded one is refused — extents, not centers', async () => {
     const iris = staker('/platform/agent/Avatar/iris');
     await stake(iris, '20,20,0');
     expect(owners).toHaveLength(1);
 
-    // Four cells away: the CENTRE is outside iris's block, but the two
+    // Four cells away: the CENTER is outside iris's block, but the two
     // blocks share nine columns of ground. `stake` used to admit this,
     // so the register held two claims over the same rock and `holderOf`
     // answered with whichever was written first.

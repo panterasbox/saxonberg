@@ -62,7 +62,7 @@ describe('leadingArticleOf / stemOf', () => {
 
   it('does not mistake a word that merely starts with the letters', () => {
     expect(leadingArticleOf('android sentry')).toBeNull();
-    expect(leadingArticleOf('theatre mask')).toBeNull();
+    expect(leadingArticleOf('theater mask')).toBeNull();
   });
 
   it('strips the article and nothing else', () => {

@@ -30,7 +30,7 @@ Five things a reviewer should know first:
    constitution's own preamble says *"the slate carries the rationale;
    the constitution carries the provisions"*; where a rationale paragraph
    was the only home of a *thesis* (not the justification of one
-   provision) it was kept and labelled Doctrine.
+   provision) it was kept and labeled Doctrine.
 3. ⚠ **The draft constitution's Art. IV §2 is stale against the code**, and
    the slate is where that fact was recorded. `hold` is full weight / no
    pool (`ConvictionLogic.tally`, `influence.md § Conviction`, an
@@ -163,7 +163,7 @@ locality/group treasury beyond the municipal budget account.
 - `## Buildable now — the stake-ledger slice (v1)` (see Uncertain)
 - `## Open problems` — every bullet not listed under Cut/Superseded above (18 of 23), incl. the ones marked *resolved in shape* that still carry an open tuning tail
 
-### Doctrine — kept, labelled (for the coordinator's one-pass home decision)
+### Doctrine — kept, labeled (for the coordinator's one-pass home decision)
 - `## Why this shape — native-digital governance` + `### Affordances this polity has` + `### What does not dissolve` + `### The reframe: a polity is content, not overhead` — the thesis (artifact vs protective function; Sybil floor = the funding model; a polity is the payload). Candidate home: `docs/design-philosophy.md` or a `governance.md § Why`
 - `## The two laws` intro + the Law 1 wording discipline (*never write investor / share / equity / return / dividend*) — an operator rule with no other home
 - `### The franchise is the deepest power — and who holds it` (who measures the contribution that becomes the votes; box it from three sides)

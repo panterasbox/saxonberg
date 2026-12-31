@@ -272,7 +272,7 @@ The beer is invisible to `look in`, because bulk isn't contents.
 
 - `smell pint` (filter `[smell]`): the same long and verdict, then `It holds a pint of beer…`,
   then the palate aroma line if the payload has `dissolvedAromatics`, the freshness line if
-  off, and the soil odour if any. ⚠ The visual prose is printed for a smell.
+  off, and the soil odor if any. ⚠ The visual prose is printed for a smell.
 - `taste pint`: as smell, plus palate. Ale and gin author no `tastes`, so no
   `It tastes …` line. Competent in the blend's discipline adds `You pick out ale.`; proficient
   adds `The making of it reads fair.`

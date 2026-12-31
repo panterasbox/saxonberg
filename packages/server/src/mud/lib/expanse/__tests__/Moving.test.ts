@@ -127,7 +127,7 @@ describe('a moving thing', () => {
     floe.setTrajectory(
       new TrajectoryBuilder(RIVER, km(10), 1000)
         .hold(2000)
-        .mark({ name: 'phase', phase: 'rotten', words: 'The ice greys and softens.' })
+        .mark({ name: 'phase', phase: 'rotten', words: 'The ice grays and softens.' })
         .hold(3000)
         .mark({ name: 'phase', phase: 'breaking', words: 'The floe cracks across.' })
         .build(),
@@ -138,7 +138,7 @@ describe('a moving thing', () => {
     clocked.at(-1)!.cb();
     await new Promise((r) => setTimeout(r, 0));
     scheduled.at(-1)!();
-    expect(sent.at(-1)!.text).toMatch(/greys and softens/);
+    expect(sent.at(-1)!.text).toMatch(/grays and softens/);
     expect(clocked.at(-1)!.at).toBe(3000);
   });
 });

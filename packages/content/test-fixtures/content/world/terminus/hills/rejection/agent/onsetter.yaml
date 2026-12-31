@@ -45,5 +45,5 @@ data:
         pool:
           - { kind: free, value: "makes a mark on the tally board without looking at it." }
           - { kind: free, value: "says, \"Rock'll stop you working. Air'll stop you. Know the difference.\"" }
-          - { kind: free, value: "watches the draught coming out of the adit move the flame in his jar. It does not." }
+          - { kind: free, value: "watches the draft coming out of the adit move the flame in his jar. It does not." }
           - { kind: free, value: "says, \"If the bird goes quiet, you go out. Not after. Then.\"" }

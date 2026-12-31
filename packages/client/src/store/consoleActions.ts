@@ -210,7 +210,7 @@ export function getActiveFacetFilter(): FacetFilter {
  * ⚠⚠ **Additive, once, and it never overwrites.** The previous version
  * re-applied the shipped filter every time you SELECTED the view, which
  * made `Chat` and `Diag` silently un-editable: tune one, click away,
- * click back, and your change was gone. That is the behaviour that made
+ * click back, and your change was gone. That is the behavior that made
  * them feel like a different kind of thing from a view you made
  * yourself. They are not, and now nothing treats them as such.
  *

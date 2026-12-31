@@ -263,7 +263,7 @@ log out in a dungeon* — priced by the world rather than forbidden by a rule.
   stance (already decided), the medic vertical, and — honestly — **that is
   what the bedroll and the inn are for.** A real risk; not to be smoothed
   over.
-- ⚠ **And "never tax absence" is retired as a doctrine** in favour of
+- ⚠ **And "never tax absence" is retired as a doctrine** in favor of
   *absence has a diegetic mechanism with a price*. Anybody citing the old
   phrase after this should be pointed here.
 
@@ -308,7 +308,7 @@ fine; two of its advantages are not):
 ## The rule that describes what SHIPS — a clock versus a situation
 
 ⚠ **Superseded as a direction by § *logout is sleep* above**; kept because it
-accurately describes today's behaviour and explains why the shipped mix is
+accurately describes today's behavior and explains why the shipped mix is
 coherent rather than sloppy.
 
 Asked 2026-09-30: *does your body thirst while netdead, and will it drink
@@ -373,12 +373,12 @@ per row: which is honest, and whether the player may choose.
 
 | situation | shipped today | honest policy | a hook? |
 |---|---|---|---|
-| **in combat** | the session ticks against a linkdead combatant to `combat.maxBeats` | autonomic defence (option B) | ⭐ **yes** — stand or withdraw-at-a-price are both defensible |
+| **in combat** | the session ticks against a linkdead combatant to `combat.maxBeats` | autonomic defense (option B) | ⭐ **yes** — stand or withdraw-at-a-price are both defensible |
 | **on shift, earning** | ⚠ nothing stops it; the coroutine hole above | **clock off** — ⭐ not a new rule, the *existing* one (a clock runs neither against an absent body nor for it) | ⛔ **no** — a rule |
 | **a script running** | ⚠ nothing stops it | **suspend**, resume on reconnect | ⛔ no — a rule |
 | **mid-engagement affecting only you** (a craft, a build) | aborts or holds per activity | freeze | maybe — low stakes |
 | ⭐ **mid-engagement affecting SOMEBODY ELSE** (a surgery, a lease, an escort) | not designed | ⚠ **the open one** — abandoning a patient is a harm | **the interesting case** — see below |
-| **in a hazard** (drowning, bleeding, freezing) | the **dying clock does not freeze**; a passerby can stabilise you | continue — the world does not pause | ⛔ no, and correctly |
+| **in a hazard** (drowning, bleeding, freezing) | the **dying clock does not freeze**; a passerby can stabilize you | continue — the world does not pause | ⛔ no, and correctly |
 | **mid-journey** | not designed | ? | ? |
 | **holding an attendant lease / queue slot** | idle-eviction sweep releases it | withdraw | ⛔ no — already right |
 | **holding a seat or office** | the estate touch vacates past a short clock | withdraw at the clock | ⛔ no — already right |

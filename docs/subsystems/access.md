@@ -450,7 +450,7 @@ class's own question**, asked at the moment of instancing, about whoever
 is doing it. It is not a property of the row that names the class, and it
 is not hydration's business.
 
-⚠ **The modelling constraint, for whoever builds it:** this is **not** a
+⚠ **The modeling constraint, for whoever builds it:** this is **not** a
 call-security question, and reaching for `@CallSecurity` would be the
 wrong axis. Call security answers *which CODE may call this* — and inside
 the clone pipeline the caller is `StuffApi`, every time, by design (the

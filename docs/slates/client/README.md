@@ -16,7 +16,7 @@ block, never this file. Back to [all slates](../README.md).
 | [client-surface](./client-surface-slate.md) | build | UNBUILT | sizes as width classes (icon · line · panel · unit … |
 | [client-vocabulary](./client-vocabulary-slate.md) | build | UNBUILT | `CardId` + the client vocabulary as row-extensible catalogues · a `nature` facet on `SubscribableFieldDescriptor` · cards as routing destinations · a routing table per arrangement … |
 | [deep-links](./deep-links-slate.md) | build | UNBUILT | the intent route and its closed set · the confirm card · link-only argument rules (watch targets limited to registered streamers) · arriving signed out (guest, or sign in with Twitch) … |
-| [iconography](./iconography-slate.md) | build | UNBUILT | the colour-is-state decision · the four branch marks · the ~12 chrome icons · the direction/elevation set (⭐ the minimap is already blocked on it) … |
+| [iconography](./iconography-slate.md) | build | UNBUILT | the color-is-state decision · the four branch marks · the ~12 chrome icons · the direction/elevation set (⭐ the minimap is already blocked on it) … |
 | [map](./map-slate.md) | build | UNBUILT | the SVG grid + up/down corner glyphs + the pinned card · the |
 | [text-to-speech](./text-to-speech-slate.md) | tail | UNBUILT | a ▶ on authored prose only (card prose sections, prose terminal frames) · browser speech first · cached cloud voices later · sentence highlight, one voice at a time, settings |
 

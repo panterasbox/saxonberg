@@ -2,7 +2,7 @@
 
 > **Status: UNBUILT** — the parcel/access exclusion machinery it inverts ships, and mortality's
 > `Incorporeal` lever is reserved for it; nothing of confinement exists. Code-verified 2026-09-19:
-> no `prison` / `gaol` / `PrisonMixin` / custody book anywhere under `packages/server/src/mud`, any
+> no `prison` / `jail` / `PrisonMixin` / custody book anywhere under `packages/server/src/mud`, any
 > pack's `src/` or `schema/` (every `custody` hit is chattel custody); no courts / venire primitive;
 > the Saxonberg parcel is still *RESERVED — not built*.
 > ⚠⚠ **Rewritten 2026-11-07 with the owner**, out of the moderation conversation
@@ -27,7 +27,7 @@ as the primary remedy, the sentence menu, penal geography, the inmate polity) an
 the symmetric trap), [courts-slate](./courts-slate.md), [civics.md](../../subsystems/civics.md),
 [access.md](../../subsystems/access.md) / [parcel.md](../../subsystems/parcel.md) (the exclusion
 machinery confinement inverts), [residence.md](../../subsystems/residence.md) (cells on the spine),
-[settlement-model.md](../../settlement-model.md) § 1 (the needs), [unfree-labour-slate](./unfree-labour-slate.md).
+[settlement-model.md](../../settlement-model.md) § 1 (the needs), [unfree-labor-slate](./unfree-labor-slate.md).
 
 ⭐ **The doctrine this slate supplies to the rubric:** a rule with no stated damage is an advisory
 rule ([lens #33 · Rules](../../lenses/33-rules.md)). It sits on two axes — **who may amend** versus
@@ -402,11 +402,11 @@ that was crime **inside the fiction**, where banishment stays the primary remedy
 
 ## 2. ⭐⭐⭐ Two facilities **[DECIDED]**
 
-| | **locality gaol** | **the Compact facility** |
+| | **locality jail** | **the Compact facility** |
 |---|---|---|
 | for | crime inside the fiction, under a town's law | conduct-code offenses and crimes against the Compact itself |
 | why you're there | the short end of the sentence menu (§ 3) | rehabilitation, chosen by investment |
-| inside | that town's law; ⭐ good **NPC** content (prison breaks, visits, a gaoler's job) | the prototype of § 7, with rehabilitation plugged in later |
+| inside | that town's law; ⭐ good **NPC** content (prison breaks, visits, a jailer's job) | the prototype of § 7, with rehabilitation plugged in later |
 | where | wherever a town builds one | ⭐ **the reserved federal-facility site in the City of Saxonberg** — the seat of government |
 
 - **Q1 (old) answered:** the conduct code is the Compact's law, so a conduct offense *is* an

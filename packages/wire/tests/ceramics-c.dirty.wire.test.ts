@@ -53,7 +53,7 @@ export const DIRTY_REASON =
   'and glazes ware in the pottery (spending its cones, charcoal and glaze ' +
   'stock), breaks pots on the market square, consigns at and buys off the ' +
   'Terminus potter\'s stall and the general store, clones a campfire and a ' +
-  'thermometer, practises pottery onto its characters, buys water filters and ' +
+  'thermometer, practices pottery onto its characters, buys water filters and ' +
   'crocks and stands contaminated pails in the yard and the temper pit, and moves the clock';
 
 declareFile({
@@ -265,7 +265,7 @@ async function clayFor(s: Session, n: number): Promise<Session> {
   await freeHands(s);
   let at = await goTo(s, PIT);
   // ⭐ The pit's three spades are the gang's too: when every one is in a
-  // moulder's or the potter's hands, a player waits for one to come back
+  // molder's or the potter's hands, a player waits for one to come back
   // (the brains leave it at the pit when they go home).
   for (let wait = 0; wait < 8 && !/spade/i.test(await held(at)); wait++) {
     await at.cmd('get 1 spade');
@@ -448,7 +448,7 @@ beforeAll(async () => {
   await dress(novice);
   await dress(potter);
   await dressFounder();
-  // ⭐ The practiced potter is practised by the shipped harness; the
+  // ⭐ The practiced potter is practiced by the shipped harness; the
   // novice is left alone. That difference is all of 15 and 24.
   for (let i = 0; i < 40; i++) await potter.cmd('practice pottery hard success');
   await potter.drainProse();
@@ -855,7 +855,7 @@ suite('⭐ 19 — lead leaches', () => {
     // Read and act by daylight: in the dark a query sees nothing, and a
     // named piece in your own hand cannot be bound (run 34's glaze, at night).
     await toHour(8, 14);
-    // ⚠ Setup by the founder: vinegar is a winemaker's spoilt wine, and
+    // ⚠ Setup by the founder: vinegar is a winemaker's spoiled wine, and
     // the drive only needs a sour liquid in two crocks — the LEACH is the act.
     expect(leadpot && ashpot, 'the two glazed crocks from 18').toBeTruthy();
     await say(potter, `drop #${ashpot}`);
@@ -1305,7 +1305,7 @@ suite('⭐ 20 — flame and body', () => {
       await say(potter, `get "${piece}"`);
       await say(potter, `put "${piece}" in kiln`);
     }
-    await fireKiln(potter, '20 hours', '--draught wide ');
+    await fireKiln(potter, '20 hours', '--damper wide ');
     await say(potter, 'douse kiln');
     // ⛔ BOUNDED (soak-harness census): the cooling was a whole day, which
     // took the step past a day. The shock this step reads is in the first

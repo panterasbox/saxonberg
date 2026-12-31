@@ -358,7 +358,7 @@ export default class FisheryRegistry extends RegistrarMixin(Idea) {
       const parts = named
         .sort((a, b) => b.level - a.level)
         .map((s) => `${bandWord(s.level / Math.max(1, s.full))} ${plural(s.name)}`);
-      lines.push(`${capitalise(joinList(parts))} in this water.`);
+      lines.push(`${capitalize(joinList(parts))} in this water.`);
       for (const s of named) {
         if (s.stocked) lines.push(`The water is stocked with ${plural(s.name)}.`);
       }
@@ -573,7 +573,7 @@ function joinList(parts: string[]): string {
   return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }
 
-function capitalise(s: string): string {
+function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

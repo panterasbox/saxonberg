@@ -27,7 +27,7 @@ data:
     window:
       keywords: [window, pane, glass]
       description: |
-        A small square window over the sink, its sill grey with damp and its glass furred with frost on a cold morning.
+        A small square window over the sink, its sill gray with damp and its glass furred with frost on a cold morning.
   props:
     - /stuff/thing/fixture/water-fixture/basin
   # ⭐ The house's plan: its ways, an ordinary place.

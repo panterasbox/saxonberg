@@ -210,11 +210,11 @@ function main(): void {
   const rows = templateRows();
 
   // Species rows that declare either dial.
-  const dialled = new Map<string, { biddability: boolean; range: boolean }>();
+  const dialed = new Map<string, { biddability: boolean; range: boolean }>();
   for (const row of rows) {
     const bid = row.data.biddability !== undefined;
     const range = row.data.handlingRange !== undefined;
-    if (bid || range) dialled.set(row.path, { biddability: bid, range });
+    if (bid || range) dialed.set(row.path, { biddability: bid, range });
   }
 
   // Agent rows, by the species they name.
@@ -241,7 +241,7 @@ function main(): void {
 
   // Direction 1 — a dial nobody can read. ⭐ Checked PER DIAL, because
   // the two dials have two different readers (see the header).
-  for (const [speciesPath, dials] of dialled) {
+  for (const [speciesPath, dials] of dialed) {
     const users = bySpecies.get(speciesPath) ?? [];
     if (!users.length) continue; // content on its way, not a defect
     const authored: Array<keyof typeof READER_OF> = [];
@@ -302,7 +302,7 @@ function main(): void {
   for (const [speciesPath, users] of bySpecies) {
     const bondedUsers = users.filter((r) => isBonded(r.klass));
     if (!bondedUsers.length) continue;
-    if (dialled.get(speciesPath)?.biddability) continue;
+    if (dialed.get(speciesPath)?.biddability) continue;
     failures.push(
       `  ${speciesPath} is named by a ${REQUIRED_MIXIN} class but authors no\n` +
         `    biddability — every asked act refuses forever, silently.\n` +
@@ -326,7 +326,7 @@ function main(): void {
   }
 
   console.log(
-    `check-kept-animals: ${dialled.size} species with dials, ` +
+    `check-kept-animals: ${dialed.size} species with dials, ` +
       `${[...reaches.values()].filter(Boolean).length} reader composition(s) ✔`,
   );
 }

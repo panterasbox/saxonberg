@@ -172,7 +172,7 @@ somehow."*
    and linking to the wiki page on how it is made (distilling, for gin):
 
    > **Gig** · Market run for Dave's Bar · Market Street · pays 3z plus your fare
-   > **Buying** · Gin, about a litre a week · Dave's Bar · 10z a bottle · *imported today*
+   > **Buying** · Gin, about a liter a week · Dave's Bar · 10z a bottle · *imported today*
 
    ⚠ **Demand, never a promise.** In the demo's content a newcomer cannot make gin (Market Street is trade
    only; no producer sells grain or juniper), so the page states the demand (true) and links how it is made

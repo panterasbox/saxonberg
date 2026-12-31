@@ -8,7 +8,7 @@
  * ## The weights are not authored (AC 32)
  *
  * Each candidate's weight is `PriceList.spawnWeightFor(effectTags)` —
- * the inverse of the stored labour in the item. A cheap working is
+ * the inverse of the stored labor in the item. A cheap working is
  * common because it was cheap to make. There is no authored rarity
  * anywhere in the codebase, deliberately: an authored table would let
  * the economy and the physics disagree.
@@ -17,7 +17,7 @@
  * grove stocks wood — and that is a second, independent multiplier on
  * the same draw.
  *
- * ## Declining is the interesting behaviour
+ * ## Declining is the interesting behavior
  *
  * `draw` returns `null` when every candidate's key is at target in that
  * region. That is how authored placement suppresses random spawning
@@ -58,7 +58,7 @@ export class SpawnTable {
   /**
    * The weight a candidate draws with: **rarity × place affinity**.
    *
-   * Rarity is derived (inverse stored labour); affinity multiplies it by
+   * Rarity is derived (inverse stored labor); affinity multiplies it by
    * how well the region suits what the thing is made of. A candidate
    * whose materials the region has no opinion about weighs 1× — neutral,
    * not excluded.

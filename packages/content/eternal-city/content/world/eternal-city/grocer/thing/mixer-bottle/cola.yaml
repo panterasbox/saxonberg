@@ -1,6 +1,6 @@
 extends: /goods/cuisine/thing/drink/mixer-bottle/cola
 data:
   keywords: [cola, bottle, mixer, "bottle of cola"]
-  longDescription: "A two-litre screw-capped bottle of cola. Imported by the Grocer, Market Street."
+  longDescription: "A two-liter screw-capped bottle of cola. Imported by the Grocer, Market Street."
   interiorCapacity: 2
   interiorAmount: 2

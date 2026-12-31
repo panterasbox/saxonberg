@@ -71,7 +71,7 @@ export default class GristMill extends GristMillBase {
   };
 
   /**
-   * ⚠ Memoised per weather segment, the `FordExit` shape: `flowAt` is
+   * ⚠ Memoized per weather segment, the `FordExit` shape: `flowAt` is
    * async and this read is sync, so the figure is refreshed off-band and
    * answered from the cache. A mill asked before the first refresh
    * answers 0 — which reads as "not turning yet", not as a lie.
@@ -123,7 +123,7 @@ export default class GristMill extends GristMillBase {
   private async refreshPower(take: WaterPowered): Promise<void> {
     if (this._refreshing) return;
     const nowS = WorldClockApi.getNow().rawValue();
-    // The weather field itself is memoised per six-game-hour segment, so
+    // The weather field itself is memoized per six-game-hour segment, so
     // asking more often than that buys nothing but work.
     const SEGMENT_S = 6 * 3600;
     if (this._cachedAtS >= 0 && nowS - this._cachedAtS < SEGMENT_S) return;

@@ -9,7 +9,7 @@
  *         conferred by a worn item refuses it.
  *
  * The through-line is that **BUC is the paradigm hidden-state axis**, so
- * it is also the paradigm leak risk. Merge behaviour, affordance lists,
+ * it is also the paradigm leak risk. Merge behavior, affordance lists,
  * and stack splitting are all channels nobody thinks of as channels
  * until something escapes through one.
  */

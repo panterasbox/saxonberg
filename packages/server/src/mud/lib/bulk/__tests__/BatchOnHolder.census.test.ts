@@ -14,15 +14,15 @@
  * - `Maturing` — `stampBatchMark`, `applyBatchGrade`, the `setGrade`
  *   witness and its `batchInputBand`
  * - trade-sugar `SugarCopper` — `regrade`
- * - `Mould.creditDrainings` — `into.setGrade(`
+ * - `Mold.creditDrainings` — `into.setGrade(`
  * - trade-fuel `Ash.onPercolated` — `into.setGrade(`
  * - `Comminuting` — the sack's `setGradeBand` / `setMaker`
  * - `Fractionating` — the run's restamp `self.setGrade(capped)`
  *
  * Readers of the holder as the batch
  * - `Thermal.concentrateIfReached` — `v.getGrade()`
- * - `Mould.carryPayload` (the cast takes the MOULD's grade) and
- *   `Mould.bandsBelowFine`
+ * - `Mold.carryPayload` (the cast takes the MOLD's grade) and
+ *   `Mold.bandsBelowFine`
  * - trade-potash `IronPot.setCake` — `self.getGrade()`
  * - `Fractionating` — the run charge's band and maker off `self`
  * - the two verdict augmenters (`CraftVessel`, `GradedReceptacle`) —
@@ -70,9 +70,9 @@ const SIGNATURES: readonly Signature[] = [
   { file: join(MUD, 'lib/maturation/Maturing.ts'), pattern: /\bapplyBatchGrade\s*\(/g },
   { file: join(MUD, 'lib/maturation/Maturing.ts'), pattern: /\bbatchInputBand\b/g },
   { file: join(PACKS, 'trade-sugar/src/thing/SugarCopper.ts'), pattern: /\bregrade\s*\(/g },
-  { file: join(MUD, 'lib/mould/Mould.ts'), pattern: /\binto\.setGrade\s*\(/g },
-  { file: join(MUD, 'lib/mould/Mould.ts'), pattern: /\bbandsBelowFine\s*\(/g },
-  { file: join(MUD, 'lib/mould/Mould.ts'), pattern: /\bcast\.setGrade\(mould\.getGrade\(\)\)/g },
+  { file: join(MUD, 'lib/mold/Mold.ts'), pattern: /\binto\.setGrade\s*\(/g },
+  { file: join(MUD, 'lib/mold/Mold.ts'), pattern: /\bbandsBelowFine\s*\(/g },
+  { file: join(MUD, 'lib/mold/Mold.ts'), pattern: /\bcast\.setGrade\(mold\.getGrade\(\)\)/g },
   { file: join(PACKS, 'trade-fuel/src/thing/Ash.ts'), pattern: /\binto\.setGrade\s*\(/g },
   { file: join(MUD, 'lib/craft/Comminuting.ts'), pattern: /\bsack\.(setGradeBand|setMaker)\s*\(/g },
   { file: join(MUD, 'lib/fractionation/Fractionating.ts'), pattern: /\bself\.setGrade\(capped\)/g },

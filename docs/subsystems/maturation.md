@@ -94,7 +94,7 @@ outgrew the name. The shape is *put it somewhere, time and conditions
 transform it, judge when to stop* — and fermentation is one mechanism
 with that shape, not the only one. Flax **retting** joined it (genuinely
 fermentation: pectinolytic bacteria digesting the pectin that glues bast
-fibre to the woody core) and so did **grass-bleaching linen**, which is
+fiber to the woody core) and so did **grass-bleaching linen**, which is
 not fermentation at all but photochemistry.
 
 ⚠⚠ **A data model that asserts a false mechanism is a defect on a
@@ -120,7 +120,7 @@ Kernel: `lib/maturation/` (`Maturing.ts`, `MaturationProfile.ts` — a
 value class, no statics), `platform/thing/Vat` (the one concrete every
 trade's vessel rows name), `platform/idea/catalogue/MaturationProfileCatalogue`
 (a `DocumentCatalogue` reached as `BulkableApi.maturationProfiles()` — the
-profile lookups live there, never on the value class). Zero new verbs: crush/mash/distil are
+profile lookups live there, never on the value class). Zero new verbs: crush/mash/distill are
 recipes `order`ed off unpriced work boards (the kitchen-menu shape);
 rack = `pour`, seal = `close`, bottle = `fill`, pitch/feed = `pour`.
 
@@ -148,7 +148,7 @@ and the figures are the wall MATERIAL's `imparts` (`ExtractionMixin`). Oak's
 row gives oak 25 and vanilla 3 mg/L at full give; a charred cask is the same
 oak cask with a set coat of `charred-oak` on its inside face, whose own
 `imparts` are vanilla 40, char 120, oak 15. Two casks of one wood still make
-two whiskies — one has a coat — and a third is a row.
+two whiskeys — one has a coat — and a third is a row.
 
 What changed for maturation:
 
@@ -173,7 +173,7 @@ What changed for maturation:
 `MaturationProfile.productAtFraction`, in `(0, 1]`, default **1**: the
 conversion at which the interior becomes the product. At 1 the product
 exists only at full conversion, which is what every profile did before
-and what every shipped profile but the two whisky casks still does.
+and what every shipped profile but the two whiskey casks still does.
 
 Below 1 it opens a window, and `gradeBatch` gains a **third weakest
 link** — a maturity term climbing from `poor` at `productAtFraction` to
@@ -188,10 +188,10 @@ fork has a consumer that already shipped: the Lounge's whiskey sour takes
 `minGrade: fair`, so a cask opened too soon yields whiskey the bar will
 not buy. ⚠ **Vacuous at `p = 1`** — the product only exists where the
 maturity term is `masterful` and `min` leaves the other two untouched —
-so it cannot change behaviour nothing opted into.
+so it cannot change behavior nothing opted into.
 
 ⚠ It never RAISES a band. A `fair` cut left in oak for a year is still
-fair whisky: time improves whiskey, it does not absolve a distiller.
+fair whiskey: time improves whiskey, it does not absolve a distiller.
 
 ## ⭐ The age statement
 
@@ -237,7 +237,7 @@ has shipped. The character belongs **per fraction**, on a
 are not all poison. ⭐ That rung is its own subsystem now:
 [fractionation.md](./fractionation.md) — *a batch that yields in ordered
 fractions as it is drawn*, driven by volume where this one is driven by a
-clock, and generalising the lees split from one boundary to many. The
+clock, and generalizing the lees split from one boundary to many. The
 refinery is the same mechanism with a different feedstock, which is rows
 (see [drilling-slate](../slates/trades/drilling-slate.md) § *Refining is
 the distiller's deferred cuts rung*). **A new drink is rows alone** —
@@ -336,7 +336,7 @@ sugar-bearing must; dead is terminal and pitches nothing.
 Recipes carry `outputResidue` (template + count), cloned beside the
 maker at resolve — pomace at the press, spent grain at the tun; both
 are `compost`-tagged feed (the reverse B2B: the growers buy nitrogen
-back), pomace distils to grappa, and unsold residue stands where it
+back), pomace distills to grappa, and unsold residue stands where it
 was left (the ambient-burden rule). A CONVERTING batch drains its
 room's authored `air` reserve; an unventilated cellar flips to a
 `carbon-dioxide` atmosphere (a fourth row in every biome table —
@@ -375,7 +375,7 @@ The winemaking/brewing floor-product faucets are RETIRED — the vessel
 faucets (`wine-bottle`, `keg`, `spirit-bottle` empties at target)
 supply the glass, and every drop on the distribution counter is a
 batch a beat made. Bottling and farming faucets are untouched; malt
-is the honestly-labelled imported-input faucet (base-library material,
+is the honestly-labeled imported-input faucet (base-library material,
 the sack + par at the distribution counter). The homebrew kit rides
 the general store (carboy + culture jar in the commons, small
 press/tun/still with their trades, all stipend-priced): verbs ride the
@@ -507,7 +507,7 @@ Two things distinguish it from the other three, and both are load-bearing:
 - ⭐⭐ **rain puts it back.** It is the only mechanism with a **setback that is
   not a failure**: `reconcileEvaporativeWindow` walks the window segment by
   segment, the rate is the air's measured against `BRINE_EQUILIBRIUM_RH_PCT`,
-  and rain adds litres through a derived aperture so `f` goes *backwards*. A
+  and rain adds liters through a derived aperture so `f` goes *backwards*. A
   pan left out in a wet week is not spoiled; it is behind.
 
 ⚠⚠ **It authors NO strain, and the absence is deliberate** — see the
@@ -548,7 +548,7 @@ Both lean on `spontaneousLagDays > 0`, which is the shipped
 `requiresFlora` predicate's **third clause**: a vessel left **open**
 catches wild flora out of the air after the lag, a pitch from a
 `wine-culture` jar starts it at once, and a vessel sealed from the start
-never starts at all. Three behaviours, two rows, no code — and
+never starts at all. Three behaviors, two rows, no code — and
 historically that is exactly how mead was made.
 
 ⭐ What makes the pair legible is the water activity: honey keeps forever
@@ -557,7 +557,7 @@ is the preservation hurdle run **backwards**. See
 [spoilage.md](./spoilage.md).
 
 ⚠⚠ **Honest limit.** The clock reads temperature and openness, not ambient
-humidity, so *"honey somewhere it can take up damp"* is realised as
+humidity, so *"honey somewhere it can take up damp"* is realized as
 *"honey left open"* — which is how honey takes up damp, and therefore the
 honest form of the same fact rather than a weaker one. A humidity term on
 `spontaneousLagDays` is the follow-on.
@@ -590,7 +590,7 @@ gives about twice the cow's curd from one row.
 written once at a batch's first fill and kept across the lees split and a
 rekey; carried onto a set wheel so it can say what milk it was.
 
-⚠ **Found by the dairy tests: a vat poured its whey labelled MILK.**
+⚠ **Found by the dairy tests: a vat poured its whey labeled MILK.**
 `BulkableApi.transfer` reads the source's material before anything
 advances the batch, so a vat nobody had looked at since its curd set still
 answered *milk*. `getBulkMaterialPath` now reconciles first (re-entry

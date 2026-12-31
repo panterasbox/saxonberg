@@ -42,4 +42,4 @@ articles:
           A factor nobody models counts as 1. A habitat that does not exist
           fits 0.
         enforcement: wall
-        deliberation: [fishing.md — unmodelled is not zero; husbandry.md — coldStopK optional]
+        deliberation: [fishing.md — unmodeled is not zero; husbandry.md — coldStopK optional]

@@ -70,7 +70,7 @@ packages/server/src/mud/lib/metabolism/Metabolic.ts 1
 packages/server/src/mud/lib/metabolism/Palate.ts 1
 packages/server/src/mud/lib/mind/Equanimity.ts 5
 packages/server/src/mud/lib/mortality/Postmortem.ts 1
-packages/server/src/mud/lib/mould/Mould.ts 2
+packages/server/src/mud/lib/mold/Mold.ts 2
 packages/server/src/mud/lib/party/PartyGroupProvider.ts 1
 packages/server/src/mud/lib/perception/Olfactory.ts 3
 packages/server/src/mud/lib/perception/SoundSource.ts 2

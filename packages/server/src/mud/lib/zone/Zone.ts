@@ -62,7 +62,7 @@ export abstract class Zone extends Idea {
 
   /**
    * The one field every Zone owns: its name. ⭐ Nothing else lives here,
-   * because EVERY zone flavour inherits it — a `FolderZone` (`/wiki`), a
+   * because EVERY zone flavor inherits it — a `FolderZone` (`/wiki`), a
    * `Clade` (Animalia), a `HomeZone` — and a field on this class is
    * offered in the studio for all of them. A field belongs on the
    * narrowest zone that means it:
@@ -80,7 +80,7 @@ export abstract class Zone extends Idea {
     name: { persistent: true },
   };
 
-  // ⚠ Region/spawn fields (`stocks` / `favours` / `blessingOdds`) are NOT
+  // ⚠ Region/spawn fields (`stocks` / `favors` / `blessingOdds`) are NOT
   // here — they live on `SpatialZone`. They arrived on this base in the
   // libations build and were moved down on review: a `FolderZone` is a
   // namespace root (`/wiki`, `/home`, `/studio`) and "how many bottles of

@@ -9,7 +9,7 @@
 > marks) · suppression / held aim + aim decay · placement→wound zones ·
 > burst · the readout ladder + cross-reading · authored vistas · the
 > formation band preference + `skirmish`/`firing-line` · W3 — graded
-> archery fit + `elasticity` · per-metre sound attenuation · the
+> archery fit + `elasticity` · per-meter sound attenuation · the
 > less-lethal family + the incapacitation rung · the four NPC doctrines +
 > NPC ammunition + reload commitment · shooting into a melee + its consent
 > check · W4 — the gun field model (launcher · projectile · cartridge ·
@@ -252,7 +252,7 @@ one schema, and it is true.
 
 Shipped → ranged.md § The Delivery Profile (`lib/combat/DeliveryProfile.ts`;
 `penetration` shipped in the injury build as pressure — energy over the
-calibre's cross-section, dividing the mechanical attenuation).
+caliber's cross-section, dividing the mechanical attenuation).
 
 **The fit asymmetry (designed on purpose):** guns have **hard fit**
 (chambering is binary — `accepts`/`fitsSlot`, refusal on mismatch);

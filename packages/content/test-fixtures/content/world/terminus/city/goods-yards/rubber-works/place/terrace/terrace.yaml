@@ -1,5 +1,5 @@
 # The roof terrace — ⭐ on the loft's roof (rubber build): a member
-# place of a storey standing on the loft, with no walls and no roof of its
+# place of a level standing on the loft, with no walls and no roof of its
 # own. Rain falls on it; its floor IS the loft's slate roof.
 extends: /stuff/place/open-ground
 class: /platform/place/Locale

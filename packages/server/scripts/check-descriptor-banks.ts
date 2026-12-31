@@ -15,7 +15,7 @@
  * correctness failure, and it is exactly the class of thing the build
  * should catch rather than a human.
  *
- * It is also a **modelling** failure. Material is a closed curated set
+ * It is also a **modeling** failure. Material is a closed curated set
  * with real physical consequences (`response = f(mechanism, material,
  * construction)`), so a descriptor naming one is either a lie in the
  * model — the wand is *not* actually amber — or an unintended constraint
@@ -350,7 +350,7 @@ function main(): void {
     console.error(
       'check-descriptor-banks: descriptor words collide with the materials\n' +
         'vocabulary. A collision is a PARSER AMBIGUITY BUG — `look at <word>`\n' +
-        'would have two answers — and a modelling lie besides: material is a\n' +
+        'would have two answers — and a modeling lie besides: material is a\n' +
         'closed set with real physical consequences, so a descriptor naming\n' +
         'one either asserts something false or constrains manufacture.\n' +
         '\n' +
