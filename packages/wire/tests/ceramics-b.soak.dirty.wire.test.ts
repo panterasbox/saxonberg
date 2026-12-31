@@ -349,6 +349,9 @@ suite('⭐ 10 — make firebrick', () => {
       }
     }
     expect(dug, 'a dig worked the fireclay').toBe(true);
+    // A lump is an armful: the hands that dug it must be empty first (#478).
+    await say('drop spade');
+    await say('drop pick');
     await say('get clay');
     const won = await held();
     expect(won, 'fireclay in hand').toMatch(/fireclay|clay/i);
