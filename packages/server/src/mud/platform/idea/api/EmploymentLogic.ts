@@ -92,7 +92,6 @@ import { Currency } from "../../../lib/banking/Currency";
 import { UNCAPPED } from '../../../lib/credential/Credential';
 import { AccessApi } from '../../../api/access';
 import { Refusal } from '../../../lib/errors';
-import { SerialQueue } from '../../../lib/SerialQueue';
 
 /** One game-hour in game-seconds — the roster tick cadence. */
 const ONE_GAME_HOUR_S = 3_600;
@@ -1398,11 +1397,9 @@ async function issueHouseCardImpl(
     );
     return;
   }
-  await houseCards.run(actor.stuffId, () => dealHouseCard(organization, actor, account));
+  // In the hires' own queue, in the hand's turn and not the house's, which a hire holds already.
+  await DocumentApi.keptTurns(HIRE_KIND).run(`card:${actor.stuffId}`, () => dealHouseCard(organization, actor, account));
 }
-
-/** A house's card, dealt to one hand at a time: two askers at once each found none. */
-const houseCards = new SerialQueue();
 
 /** One card to one hand, unless they have it. ⚠ The clone and the move, and nothing that hires: it holds the hand's turn. */
 async function dealHouseCard(organization: OrganizationStuff, actor: Stuff, account: string): Promise<void> {

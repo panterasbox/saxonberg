@@ -4326,7 +4326,7 @@ function quoteHintFor(
           // *3 pinches of salt* is no name after its count, whatever is quoted.
           const before = positionals[start - 1];
           const counted = isBare(before) && isDeterminer(before.value.toLowerCase());
-          if (hasList && counted && span.some((t) => isBare(t) && t.value.toLowerCase() === 'of')) continue;
+          if (hasList && counted && span.some((t) => isBare(t) && CommandDefinition.matchValue(['of'], t.value) !== undefined)) continue;
           const merged = quote(span);
           const tried = [...positionals.slice(0, start), merged, ...positionals.slice(end)];
           const r = bindPositionalsImpl(tried, args, parsed, expand, expandDefault, false);
