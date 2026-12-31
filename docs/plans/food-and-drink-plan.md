@@ -3347,3 +3347,17 @@ two or three bowls in a *which target?* are all *a bowl* · a blank line too man
 
 *(appended at build time)* — the blocking drive's output step by step, what each found, the flavor census's
 before/after for the 26 bar lines, and the soak drive's name for the lane (`food-and-drink.soak.dirty.wire.test.ts`).
+
+### After master came in with sweep-2 (2026-12-30, `b0a284808a` on; port 2013, each world from `reset:db`)
+
+| run | commit | start | result | what the red was |
+|---|---|---|---|---|
+| the food drive, whole | `9d7ea55a5b` | 13:37, 112 min with the boot, a sibling's benches beside it (load 13) | **34 green, 3 red**, D67's skipped | 13, 23, *beside 32*: below |
+| those three, 13 five times over | the same code | 15:34, 19 min with the boot | **7 of 7** | |
+
+- **13, one tongue's.** *clearly sweet, faintly bitter, scalding, and faintly rich*: a mouth names four things at most, and that one named richness where the others name salt. Five more tongues all said *salty*.
+- **23 and *beside 32*, cause not seen.** A bar hand asked for a beat did nothing, eight and twelve times running, and said nothing. Both pass on a fresh world, and *beside 32* again after steps 21 and 22 on one world.
+  Inferred, not seen: a pressing need comes before any other want, and the need for the restroom is the one a hand never says. The steps fed, watered and rested their hand and never saw to that; they do now, and log what presses
+  if a beat is ever silent again.
+- **23, the script's too.** Its loop ended when anybody drank: Dave, from the tap. Seen in the run after 21 and 22, where Tolla had just been served.
+- ⚠ **The three steps as they now stand have not been run**: the live run is made once, after the audit's fixes.

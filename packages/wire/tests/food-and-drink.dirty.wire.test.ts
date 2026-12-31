@@ -239,6 +239,10 @@ const at = (path: string): string => `StuffApi.findByTemplatePath('${path}')`;
 const founderAt = async (place: string): Promise<unknown> => say(founder, `goto ${place}`);
 const idOf = async (s: Session): Promise<string> => String((await s.queryOne('me', 'ref'))?.stuffId);
 
+/** What presses one of the cast, and where they stand with it: why somebody asked for a beat did nothing. */
+const presses = (id: string): Promise<unknown> =>
+  ev(`((b) => ({ at: b.getContainer()?.getTemplatePath() ?? null, worst: b.worstDiscomfort(), shift: b.shiftState(), conscious: b.getConsciousness(), busy: b.getEngagements().map((e) => e.type) }))(${byId(id)})`);
+
 /** What they carry, by id. */
 const carried = async (s: Session): Promise<string[]> =>
   (await s.query('me:I', { fields: 'ref' })).flatMap((r) => (typeof r.stuffId === 'string' ? [r.stuffId] : []));
@@ -799,7 +803,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const had = await oil();
     const made = await getting(s, 'cook fried-potatoes');
     expectOk(made.r);
-    expect((await say(s, `taste #${made.id}`)).text).toMatch(/salty/);
+    // A mouth names four things at most, and one tongue in some has richness fourth: the salt is there all the same.
+    expect((await say(s, `taste #${made.id}`)).text).toMatch(/salty|You pick out [^.]*\bsalt\b/);
     const after = (await say(s, `look #${crock}`)).text;
     log('13 the crock', JSON.stringify([before, had, after, await oil()]));
     check(await oil() - (B2 ? 9 : 0)).toBeGreaterThan(had * 0.9);
@@ -1195,13 +1200,20 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
         await nourishCast(hand).catch((err: unknown) => log('23 not fed', `${hand} ${String(err).slice(0, 120)}`));
       }
       await rested();
+      const patron = await ev<string>(`${at(them)}.stuffId`);
+      // …and with no call to go: a pressing need comes before a drink, and that one is never said.
+      await stage(`#${patron}`, 'setBladderL', 0.05);
       let heard = await hears(eye);
-      for (let i = 0; i < 8 && !/drinks from/.test(heard); i++) {
-        await founder.cmd(`testharness beat #${await ev<string>(`${at(them)}.stuffId`)} frequents`);
-        heard += ` ${await hears(eye, 6_000)}`;
+      // ⚠ Somebody else may drink from the tap meanwhile: that is nobody's round.
+      const DRANK = /drinks from (?!a water tap)/;
+      for (let i = 0; i < 8 && !(/is served/.test(heard) && DRANK.test(heard)); i++) {
+        await founder.cmd(`testharness beat #${patron} frequents`);
+        const more = await hears(eye, 6_000);
+        if (!more) log('23 what presses', JSON.stringify(await presses(patron)));
+        heard += ` ${more}`;
       }
       expect(heard).toMatch(/is served/);
-      expect(heard).toMatch(/drinks from/);
+      expect(heard).toMatch(DRANK);
       // The glass goes on the bar as anybody's does (R29), and nothing is said of it but `put`'s own line.
       for (let i = 0; i < 4 && !/puts [^.]* on /.test(heard); i++) heard += ` ${await hears(eye, 5_000)}`;
       log('23 the whole round', heard);
@@ -1679,11 +1691,17 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     );
     expect(hand, 'nobody on shift').not.toBe('');
     expectOk(await founder.cmd(`testharness pool #${hand} satiation 15`));
+    // Hungry and nothing worse: whatever presses more comes first.
+    await stage(`#${hand}`, 'setBladderL', 0.05);
+    expectOk(await founder.cmd(`testharness pool #${hand} hydration 100`));
+    expectOk(await founder.cmd(`testharness pool #${hand} sleep 100`));
     await eye.drainProse();
     let heard = '';
     for (let i = 0; i < 12 && !/eats? /.test(heard); i++) {
       await founder.cmd(`testharness beat #${hand} fends`, { timeoutMs: 120_000 }).catch(() => undefined);
-      heard += ` ${await hears(eye, 6_000)}`;
+      const more = await hears(eye, 6_000);
+      if (!more) log('beside 32 what presses', JSON.stringify(await presses(hand)));
+      heard += ` ${more}`;
     }
     log('beside 32 the bartender', heard);
     check(heard).toMatch(B2 ? /never/ : /eats a slice of [^.]*pizza/);
