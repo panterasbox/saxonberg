@@ -242,8 +242,8 @@ export class NPC extends NPCBase {
   public refreshBody(): void {
     const self = this as unknown as Stuff;
     if (MixinApi.isReserved(self)) {
-      // ⭐ Rested too (organism-sleep D20): a fresh body has slept.
-      for (const key of ['satiation', 'hydration', 'sleep']) {
+      // ⭐ Rested too (organism-sleep D20): a fresh body has slept. Its salt is full, or it would keep less of what it drinks.
+      for (const key of ['satiation', 'hydration', 'salt', 'sleep']) {
         const r = self.getReserve(key);
         if (r) self.adjustReserve(key, Quantity.of(r.capacity.rawValue() - r.current.rawValue(), "%"));
       }
