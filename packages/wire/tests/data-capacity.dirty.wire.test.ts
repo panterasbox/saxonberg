@@ -9,7 +9,7 @@
  * 4. the budget passes when nothing changed;
  * 5. `archive copy` lands a copy on demand, and refuses with no key;
  * 6. the drill on that copy (owner, 2026-12-10: "drill, not move"); `look`;
- * 7. a restart reads back a bar regular and a market consignment.
+ * 7. a restart reads back a bar regular and a Market Street depositor's balance.
  *
  * Steps 3 and 4 run the box tool itself (`tools/bench --budget`) against this
  * world, with a stub GitLab CLI: the issue is drafted, nothing is filed.
@@ -45,12 +45,12 @@ import {
 } from '../src/harness';
 
 export const DIRTY_REASON =
-  'mints bench characters, funds the market\'s through the reserve\'s override, stocks the bar\'s rail, ' +
-  'drinks it and empties the potter\'s stall; writes archive_events rows (a re-key, copies, a drill) a reset never takes';
+  'mints bench characters, moves the clock to Dave\'s hours, stocks the bar\'s rail and drinks it, ' +
+  'opens accounts at Goodkin\'s; writes archive_events rows (a re-key, copies, a drill) a reset never takes';
 
 declareFile({
   file: 'data-capacity.dirty.wire.test.ts',
-  packs: ['platform', 'panterasbox-lounge', 'test-fixtures', 'trade-distilling', 'trade-bottling', 'trade-farming', 'trade-ceramics', ],
+  packs: ['platform', 'panterasbox-lounge', 'eternal-city', 'tpa', 'test-fixtures', 'trade-distilling', 'trade-bottling', 'trade-farming', 'trade-ceramics', ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -137,8 +137,9 @@ suite('data and capacity — the blocking drive', () => {
     expect(step1.storage?.usedBefore, 'storage used').toBeGreaterThan(0);
     for (const v of ['lounge', 'bar', 'market']) expect(step1.acts[v]?.say?.ok ?? 0, `${v} talked`).toBeGreaterThan(0);
     expect(step1.acts.bar?.order?.ok ?? 0, 'the bar served an order').toBeGreaterThan(0);
-    expect(step1.acts.market?.buy?.ok ?? 0, 'the market sold').toBeGreaterThan(0);
-    expect(step1.acts.market?.shelf?.ok ?? 0, 'the market took a consignment').toBeGreaterThan(0);
+    expect(step1.refused, 'no venue was refused').toBeUndefined();
+    // Market Street sells to the trade only: a person's business there is the bank.
+    expect(step1.acts.market?.bank?.ok ?? 0, 'the bank did business').toBeGreaterThan(0);
     const text = formatBenchReport(step1, tiers, 'ops/bench/drive.md', 'budget unchanged');
     const file = join(SCRATCH, 'step1.md');
     writeFileSync(file, benchReportFile(step1, text));
@@ -147,7 +148,7 @@ suite('data and capacity — the blocking drive', () => {
       expect(text, line).toContain(line);
     }
     note(`1 green: ${step1.commands} commands, ${step1.roundTrips} round trips, ${Math.round((step1.storage?.total ?? 0) / 1024)} KB grown; ` +
-      `orders ${step1.acts.bar?.order?.ok}, buys ${step1.acts.market?.buy?.ok}, consigns ${step1.acts.market?.shelf?.ok}\n${text}`);
+      `orders ${step1.acts.bar?.order?.ok}, bank visits ${step1.acts.market?.bank?.ok}\n${text}`);
   }, 1_800_000);
 
   it('step 2 [instant · staged] — the walls are the report\'s own arithmetic; a planted ops cap of 10 drops the ops wall in proportion', () => {
@@ -247,16 +248,22 @@ suite('data and capacity — the blocking drive', () => {
     note('6 green: one share refused; both shares — digest matches, drill passed, logged; the lounge answers look');
   }, 2_400_000);
 
-  it('step 7 [instant · staged] — a restart reads back a bar regular where they drank in step 1, and a market seller whose consignment is still theirs', async () => {
+  it('step 7 [instant · staged] — a restart reads back a bar regular where they drank in step 1, and a Market Street depositor whose balance is still theirs', async () => {
     const regular = step1.handles.bar?.[0];
-    const seller = step1.handles.market?.[0];
-    expect(regular && seller).toBeTruthy();
-    // ⚠ The step-1 crowd buys what it consigns (61 consigns, 64 buys in one
-    // run), so the seller consigns one more mug just before the restart.
-    const before = await Session.open(seller!);
+    const depositor = step1.handles.market?.[0];
+    expect(regular && depositor).toBeTruthy();
+    // The bench stops them anywhere on their round, so they are stood in the bank.
+    const bank = { startLocation: venueFile.venues.market!.place };
+    const balance = async (s: Session): Promise<string> => {
+      const said = await say(s, 'bank balance');
+      const held = /balance is ([\d.]+) zorkmids?/.exec(said)?.[1];
+      expect(held, said).toBeDefined();
+      return held!;
+    };
+    const before = await Session.open(depositor!, bank);
+    let held: string;
     try {
-      expect((await before.cmd('buy mug')).status).toBe('ok');
-      expect((await before.cmd('shelf consign mug --ask 40')).status).toBe('ok');
+      held = await balance(before);
     } finally {
       before.close();
     }
@@ -270,15 +277,13 @@ suite('data and capacity — the blocking drive', () => {
     } finally {
       r.close();
     }
-    const m = await Session.open(seller!);
+    const m = await Session.open(depositor!, bank);
     try {
-      expect(await say(m, 'look')).toContain('farmers market square');
-      expect((await m.cmd('shelf reclaim mug')).status).toBe('ok');
-      expect(await say(m, 'inventory')).toMatch(/a mug/);
+      expect(await balance(m)).toBe(held);
     } finally {
       m.close();
     }
-    note(`7 green: ${regular} back in Dave's Bar; ${seller}'s consigned mug was still theirs after the restart and came back`);
+    note(`7 green: ${regular} back in Dave's Bar; ${depositor}'s ⊙${held} at Goodkin's read the same after the restart`);
   }, 2_400_000);
 });
 

@@ -1,5 +1,5 @@
 {
-  "about": "The bench's venues (data-capacity D2). A venue is one line: where a fresh arrival goes (`way`, typed from the lounge; a step may be `{try, until, max}` \u2014 each round types the first of `try` not refused until the answer names `until`, for a lounge that seats arrivals in copies of itself), what a person does there (`acts`, cycled after `look` and `say`), what its rail needs stocked before the hour (`stock`, template path and count; `clone --count` caps at 20), and whether its players need money (`fund`). `pace` is seconds between one bot's commands, drawn uniformly from a seeded generator.",
+  "about": "The bench's venues (data-capacity D2). A venue is one line: where a fresh arrival goes (`way`, typed from the lounge; a step may be `{try, until, max}` \u2014 each round types the first of `try` not refused until the answer names `until`, for a lounge that seats arrivals in copies of itself; `{type, tries, everyS}` types a command again while it is refused, for a terminal a burst of riders has drained; `{talk, choose}` talks to somebody and picks a line, `bartender` being whoever is behind the bar), the hour of the game day the way needs (`hour`), what a person does there (`acts`, cycled after `look` and `say`), what its rail needs stocked before the hour (`stock`, template path and count; `clone --count` caps at 20), and whether its players need money (`fund`). `pace` is seconds between one bot's commands, drawn uniformly from a seeded generator.",
   "pace": {
     "minS": 5,
     "maxS": 10
@@ -53,25 +53,50 @@
       ]
     },
     "market": {
-      "place": "/world/terminus/city/market/square",
+      "place": "/world/eternal-city/goodkin/place/goodkin",
+      "hour": 15,
       "way": [
-        "teleport terminus",
+        {
+          "try": [
+            "go north",
+            "go west",
+            "go east",
+            "go northwest",
+            "go northeast"
+          ],
+          "until": "Dave's Bar",
+          "max": 3
+        },
+        {
+          "talk": "bartender",
+          "choose": "Looking for work?"
+        },
+        {
+          "talk": "dave",
+          "choose": "Looking for work?"
+        },
+        "go south",
+        {
+          "type": "teleport market",
+          "tries": 10,
+          "everyS": 30
+        },
+        "go out",
         "go north",
-        "go west",
-        "go west",
-        "bank open",
-        "go east",
-        "go southwest"
+        "bank open"
       ],
       "acts": [
-        "buy mug",
-        "shelf consign mug --ask 4",
-        "buy bowl",
-        "shelf consign bowl --ask 4",
-        "buy flask",
-        "shelf consign flask --ask 4"
-      ],
-      "fund": true
+        "bank deposit coins",
+        "bank balance",
+        "bank withdraw 5",
+        "go south",
+        "go east",
+        "go south",
+        "look register",
+        "go north",
+        "go west",
+        "go north"
+      ]
     }
   }
 }

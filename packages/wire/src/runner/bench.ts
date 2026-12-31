@@ -17,7 +17,9 @@
  * booted or kept, the founder stocks and funds (`BENCH_STAGER=founder`, the
  * default there); anywhere else the operator does, typing the lines this prints
  * (`BENCH_STAGER=operator`). Exit 0 on a report, 1 on a refused venue or a
- * failed read, 2 on bad arguments.
+ * failed read, 2 on bad arguments. ⭐ A refused venue does not lose the run: the
+ * others finish and are reported, the refusal is printed, and the exit is still
+ * 1 — with no budget verdict, since a run short a venue is not the same shape.
  *
  * ⚠ Imports the harness modules directly, never `harness/index.ts`: that one
  * pulls in vitest's `expect`.
@@ -93,6 +95,9 @@ function operatorStager(): BenchStager {
     rl.close();
   };
   return {
+    async hour(venue, hour) {
+      await ask([`\nThe way to ${venue.name} asks somebody who is on shift at ${hour}:00, game time. Go on once \`time\` says it is about then.`]);
+    },
     async stock(venue) {
       const clones = (venue.stock ?? []).map(([path, n]) => `clone ${path} --here${n > 1 ? ` --count ${n}` : ''}`);
       await ask([
@@ -177,6 +182,10 @@ async function main(): Promise<number> {
     const text = formatBenchReport(record, tiers, shown, 'budget unchanged');
     writeFileSync(path, benchReportFile(record, text));
     console.log(text);
+    if (record.refused) {
+      console.error(`bench: ${Object.keys(record.refused).join(', ')} refused; the report covers the other venues only`);
+      return 1;
+    }
     if (!args.budget) return 0;
     if (!budget) {
       console.log(`budget  none recorded (${budgetFile} names no report) — nothing to compare`);

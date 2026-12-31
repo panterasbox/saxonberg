@@ -20,6 +20,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { Session, uniqueHandle, SERVER_URL, type CommandResult } from './session';
 import { APPROACH, EXITS, PLAZA } from './scaffold';
+import { advanceToHour } from './world';
 
 /**
  * The place a crowd gathers — the scaffold's plaza, where the greeter stands
@@ -518,6 +519,8 @@ export interface VenueRoute {
   acts: string[];
   stock?: Array<[string, number]>;
   fund?: boolean;
+  /** The hour of the game day the way needs (the person it asks is on shift). */
+  hour?: number;
 }
 
 /**
@@ -526,12 +529,24 @@ export interface VenueRoute {
  * a step that tries alternatives. Each round types the first command in `try`
  * that is not refused, and the step is done when the answer (or a `look`
  * after it) contains `until`; `max` rounds without it is a refused way.
+ *
+ * `type` is a command worth waiting on: a refused one is typed again every
+ * `everyS` seconds, `tries` times in all (a TPA terminal that a burst of
+ * riders has drained recovers). `talk` is a conversation: `talk <whom>`, then
+ * the first line on the wheel that contains `choose`; the whom `bartender` is
+ * whoever `look` shows behind the bar.
  */
-export type WayStep = string | { try: string[]; until: string; max: number };
+export type WayStep =
+  | string
+  | { try: string[]; until: string; max: number }
+  | { type: string; tries: number; everyS: number }
+  | { talk: string; choose: string };
 
 /** The verbs a venue's way types — not counted as the venue's own business. */
 function wayVerbs(v: VenueRoute): string[] {
-  return v.way.flatMap((w) => (typeof w === 'string' ? [w] : w.try)).map((w) => w.split(' ')[0]!);
+  return v.way
+    .flatMap((w) => (typeof w === 'string' ? [w] : 'try' in w ? w.try : 'type' in w ? [w.type] : ['talk']))
+    .map((w) => w.split(' ')[0]!);
 }
 
 /** `fixtures/venues.json`. */
@@ -549,6 +564,8 @@ export interface VenueFile {
  * types what the tool prints.
  */
 export interface BenchStager {
+  /** Bring the game day to `hour`, before anyone arrives. */
+  hour(venue: VenueRoute, hour: number): Promise<void>;
   stock(venue: VenueRoute): Promise<void>;
   fund(handles: string[], zorkmids: number): Promise<void>;
 }
@@ -595,6 +612,12 @@ export interface BenchRecord {
   loop: LoopRead;
   /** venue → verb → envelopes. */
   acts: Record<string, Record<string, ActCount>>;
+  /**
+   * venue → why nobody played there: its way, its stock or its money was
+   * refused, or nobody did anything but look. The other venues' players took
+   * its places, so the numbers are not a full run's.
+   */
+  refused?: Record<string, string>;
   /** venue → the bots' handles (a restart step signs the same people back in). */
   handles: Record<string, string[]>;
 }
@@ -686,6 +709,30 @@ function samplePool(): () => { peak: number; mean: number; p95: number } {
   };
 }
 
+/** The last word a stranger's `look` gives whoever is behind the bar. */
+function bartenderWord(look: string): string {
+  const here = /Here: (.*?)(?:── |$)/.exec(look)?.[1] ?? '';
+  const m = /(?:^|, |and )(?:an? )?([^,]*?), behind the bar/.exec(here);
+  return (m?.[1] ?? '').trim().split(/\s+/).pop() ?? '';
+}
+
+/** Answer the next choice wheel with the first line that contains `want`. */
+async function chooseLine(s: Session, want: string): Promise<void> {
+  type Choice = { label?: string; response?: string };
+  type Body = { promptId?: string; outcome?: { notes?: Array<{ kind?: string; choices?: Choice[] }> } };
+  for (let i = 0; i < 5; i++) {
+    const p = (await s.awaitPrompt(15_000)) as unknown as Body & { payload?: Body };
+    const body = p.payload?.promptId ? p.payload : p;
+    const choices = body.outcome?.notes?.find((n) => n.kind === 'prompt-choice')?.choices ?? [];
+    if (choices.length === 0) continue;
+    const pick = choices.find((c) => c.label?.includes(want));
+    if (!pick) throw new Error(`no line "${want}" among ${JSON.stringify(choices.map((c) => c.label))}`);
+    s.answerPrompt(body.promptId!, pick.response ?? '');
+    return;
+  }
+  throw new Error('no choice wheel came');
+}
+
 /** A refusal's reason, for a way step that failed. */
 function why(r: CommandResult): string {
   const n = r.notes[0] as { kind: string; reason?: unknown } | undefined;
@@ -699,9 +746,13 @@ function why(r: CommandResult): string {
  * up: `look`, `say`, then the venue's acts in turn. Every envelope is counted
  * by venue and verb; the database counter is read around the counted time.
  *
- * @throws {BenchVenueError} on a refused way step, or a venue where no act but
- *   `look` ever succeeded — a bench that measured people standing still is not
- *   reported.
+ * ⭐ A venue that is refused — its stock, a step of its way, its money, or
+ * nobody there did anything but look — is named in the record's `refused` and
+ * the run goes on without it: its players leave, and the arrivals left go to
+ * the venues still open. The caller decides what a partial run is worth.
+ *
+ * @throws {BenchVenueError} when no venue is left — a bench that measured
+ *   people standing still is not reported.
  */
 export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecord> {
   const seed = opts.seed ?? Date.now() % 2 ** 31;
@@ -711,9 +762,30 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
   const venues = opts.venues;
   if (venues.length === 0) throw new BenchVenueError('bench: no venues named');
   const usedBefore = opts.storage ? await opts.storage() : null;
-  for (const v of venues) if (v.stock?.length) await opts.stager.stock(v);
+  const refused: Record<string, string> = {};
+  const isOpen = (v: VenueRoute): boolean => refused[v.name] === undefined;
+  let players: Array<{ s: Session; venue: VenueRoute; n: number }> = [];
+  const handles: Record<string, string[]> = Object.fromEntries(venues.map((v) => [v.name, []]));
+  /** Name the venue refused and send its players home; the last one ends the run. */
+  const close = (venue: VenueRoute, e: unknown): void => {
+    if (!(e instanceof BenchVenueError)) throw e;
+    if (isOpen(venue)) {
+      refused[venue.name] = e.message;
+      console.error(e.message);
+    }
+    for (const p of players) if (p.venue === venue) p.s.close();
+    players = players.filter((p) => p.venue !== venue);
+    if (!venues.some(isOpen)) throw new BenchVenueError(Object.values(refused).join('\n'));
+  };
+  for (const v of venues) {
+    try {
+      if (v.hour !== undefined) await opts.stager.hour(v, v.hour);
+      if (v.stock?.length) await opts.stager.stock(v);
+    } catch (e) {
+      close(v, e);
+    }
+  }
 
-  const players: Array<{ s: Session; venue: VenueRoute; n: number }> = [];
   const acts: BenchRecord['acts'] = {};
   const times: Record<string, number[]> = {};
   const count = (venue: string, verb: string, ok: boolean, ms: number): void => {
@@ -755,11 +827,12 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
   const stopLoop = sampleLoop();
   const stopPool = samplePool();
   try {
-    await arriveOneAtATime(opts.players, gap, async (i) => {
-      const venue = venues[i % venues.length]!;
+    /** One arrival: signs in, looks around, walks the venue's way. */
+    const arrive = async (i: number, venue: VenueRoute): Promise<void> => {
       const s = await Session.open(uniqueHandle(`bench-${venue.name}`));
       const p = { s, venue, n: 0 };
       players.push(p);
+      handles[venue.name]!.push(s.handle);
       if (i === 0) {
         // The solo baseline the response wall needs (D3): one player, alone.
         const solo: number[] = [];
@@ -790,11 +863,29 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
       };
       const flat = async (r: CommandResult): Promise<string> => (await r.said()).replace(/\s+/g, ' ').trim();
       for (const step of venue.way) {
-        if (typeof step === 'string') {
-          const r = await typeWay(step);
-          if (r.status !== 'ok') {
-            throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`${step}\`: ${why(r)} — "${(await flat(r)).slice(0, 300)}"`);
+        if (typeof step === 'string' || 'type' in step) {
+          const { type: text, tries, everyS } = typeof step === 'string' ? { type: step, tries: 1, everyS: 0 } : step;
+          let r = await typeWay(text);
+          for (let n = 1; n < tries && r.status !== 'ok'; n++) {
+            await new Promise((go) => setTimeout(go, everyS * 1000));
+            r = await typeWay(text);
           }
+          if (r.status !== 'ok') {
+            throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`${text}\`${tries > 1 ? ` (${tries} times)` : ''}: ${why(r)} — "${(await flat(r)).slice(0, 300)}"`);
+          }
+          continue;
+        }
+        if ('talk' in step) {
+          const whom = step.talk === 'bartender' ? bartenderWord(await flat(await typeWay('look'))) : step.talk;
+          if (!whom) throw new BenchVenueError(`bench: the way to ${venue.name} found nobody behind the bar to ask`);
+          const r = await typeWay(`talk ${whom}`);
+          if (r.status !== 'ok') {
+            throw new BenchVenueError(`bench: the way to ${venue.name} was refused at \`talk ${whom}\`: ${why(r)} — "${(await flat(r)).slice(0, 300)}"`);
+          }
+          await chooseLine(s, step.choose).catch((e: Error) => {
+            throw new BenchVenueError(`bench: the way to ${venue.name} was refused talking to ${whom}: ${e.message}`);
+          });
+          await s.listen(6_000); // what they do about it: fetch the owner, hand over a ticket
           continue;
         }
         let arrived = false;
@@ -822,18 +913,39 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
           throw new BenchVenueError(`bench: the way to ${venue.name} never reached "${step.until}" in ${step.max} rounds of ${JSON.stringify(step.try)}; last: ${last.slice(0, 300)}`);
         }
       }
-    });
+    };
+    const seat = async (i: number): Promise<void> => {
+      // ⭐ A refused way closes its venue, and this place goes to the next one.
+      for (;;) {
+        const still = venues.filter(isOpen);
+        const venue = still[i % still.length]!;
+        try {
+          return await arrive(i, venue);
+        } catch (e) {
+          close(venue, e);
+        }
+      }
+    };
+    await arriveOneAtATime(opts.players, gap, seat);
+    // A venue that closed late sent its players home: fill their places.
+    while (players.length < opts.players) {
+      const short = opts.players - players.length;
+      await arriveOneAtATime(short, gap, seat);
+    }
     const db1 = await dbStats();
     const t1 = performance.now();
 
     // ── the staging pause: not counted ──
-    const needMoney = players.filter((p) => p.venue.fund).map((p) => p.s.handle);
-    if (needMoney.length) await opts.stager.fund(needMoney, opts.fundZorkmids);
+    for (const v of venues.filter((x) => x.fund && isOpen(x))) {
+      const needMoney = players.filter((p) => p.venue === v).map((p) => p.s.handle);
+      await opts.stager.fund(needMoney, opts.fundZorkmids).catch((e: unknown) => close(v, e));
+    }
 
     // ── window 2: play ──
     const db2 = await dbStats();
     const t2 = performance.now();
     const until = t2 + opts.minutes * 60_000;
+    const playing = players.length;
     let left = 0;
     await Promise.all(
       players.map(async (p, i) => {
@@ -871,12 +983,12 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
     const loop = await stopLoop();
     if (left === players.length) throw new BenchVenueError(`bench: every player left on an unanswered command: ${JSON.stringify(acts)}`);
 
-    for (const v of venues) {
+    for (const v of venues.filter(isOpen)) {
       const row = acts[v.name] ?? {};
       const doing = Object.entries(row).some(
         ([verb, c]) => verb !== 'look' && !wayVerbs(v).includes(verb) && c.ok > 0,
       );
-      if (!doing) throw new BenchVenueError(`bench: nobody at ${v.name} did anything but look: ${JSON.stringify(row)}`);
+      if (!doing) close(v, new BenchVenueError(`bench: nobody at ${v.name} did anything but look: ${JSON.stringify(row)}`));
     }
 
     // Let the last writes land before the storage read: recall frames flush
@@ -921,7 +1033,7 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
       region: opts.label?.region ?? '?',
       staged: opts.label?.staged ?? 'unstaged',
       seed,
-      players: opts.players,
+      players: playing,
       minutes: opts.minutes,
       venues: venues.map((v) => v.name),
       seconds: Math.round(((t1 - t0) + (t3 - t2)) / 100) / 10,
@@ -941,7 +1053,8 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
       },
       loop,
       acts,
-      handles: Object.fromEntries(venues.map((v) => [v.name, players.filter((p) => p.venue === v).map((p) => p.s.handle)])),
+      ...(Object.keys(refused).length ? { refused } : {}),
+      handles,
     };
   } finally {
     stopPool();
@@ -957,6 +1070,9 @@ export async function runVenueCrowd(opts: VenueCrowdOptions): Promise<BenchRecor
  */
 export function founderStager(): BenchStager {
   return {
+    async hour(_venue, hour) {
+      await advanceToHour(hour);
+    },
     async stock(venue) {
       const f = await Session.open('founder', { startLocation: venue.place });
       try {
@@ -1088,6 +1204,7 @@ export function formatBenchReport(rec: BenchRecord, tiers: TierTable, recorded: 
   const at = rec.at.slice(0, 16).replace('T', ' ');
   const lines: string[] = [];
   lines.push(`bench ${at} · ${rec.where} · Atlas ${rec.tier} (${rec.region}) · ${P} players · ${rec.minutes} min · ${rec.venues.join(', ')} · ${rec.staged}`);
+  for (const said of Object.values(rec.refused ?? {})) lines.push(`  ⚠ REFUSED       ${said.replace(/^bench: /, '')}`);
   lines.push(`  commands        ${fmt(rec.commands)}   (${(rec.commands / P / (rec.seconds / 60)).toFixed(1)} a player-minute)`);
   lines.push(`  db operations   ${fmt(rec.roundTrips)}   ${(rec.roundTrips / Math.max(1, rec.commands)).toFixed(1)} a command · ${w.r.toFixed(2)} a player-second`);
   if (rec.storage) {
@@ -1097,7 +1214,7 @@ export function formatBenchReport(rec: BenchRecord, tiers: TierTable, recorded: 
     if (rest) shown.push(`other ${bytes(rest)}`);
     lines.push(`  growth          ${bytes(rec.storage.total)}   ${bytes(w.g ?? 0)} a player-hour   (${shown.join(' · ')})`);
   } else lines.push('  growth          not read (no database access from here)');
-  const verbs = ['look', 'say', ...Object.keys(rec.response).filter((v) => !['look', 'say', 'look:solo', 'go', 'teleport', 'bank'].includes(v))];
+  const verbs = ['look', 'say', ...Object.keys(rec.response).filter((v) => !['look', 'say', 'look:solo', 'go', 'teleport', 'talk'].includes(v))];
   lines.push(`  response p50/p95   ${verbs.filter((v) => rec.response[v]).map((v) => `${v} ${secs(rec.response[v]!.p50)}/${secs(rec.response[v]!.p95)} s`).join(' · ')}`);
   const unanswered = Object.values(rec.acts).flatMap((row) => Object.entries(row)).filter(([, c]) => c.unanswered);
   if (unanswered.length) {
