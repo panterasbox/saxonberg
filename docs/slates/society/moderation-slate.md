@@ -1587,3 +1587,46 @@ NPC-run houses keep instant hire until it is designed.
   [sanitation-slate](../trades/sanitation-slate.md) · [auction-slate](./auction-slate.md) ·
   [staging-slate](../platform/staging-slate.md).
 - [measurement.md](../../measurement.md) — Tier A (A2, A5, A15, A16); Part 6.
+
+## The welfare call: a constable's other job **[OPENED by the owner, 2026-12-31; the shape PROPOSED]**
+
+*"let's say someone's in the lounge bathroom and won't come out and someone else needs to go and so they call a mod. the
+constable shows up, but they also need the tools to unlock the bathroom stall and usher the person out and do so in a way
+that doesn't embarrass them or cause a scene. it's a whole different kind of moderation that requires its own toolkit and
+permissions structure around that toolkit."*
+
+Everything `mod` does today is **discipline**: it holds somebody to a rule, it stands on the record, it can be contested.
+This is **care**. Nobody has done anything wrong, or nobody knows yet: they may be asleep, hurt, disconnected, or having a
+bad night. Sending it through the discipline tools is what makes a scene of it.
+
+**The house goes first.** Already decided (bathroom-slate § Occupied stalls): the staff have a key to their own stalls. The
+constable is for when there is no staff, or it did not work.
+
+**The call, step by step**
+
+| | the constable | the person inside | the room |
+|---|---|---|---|
+| 1 | is told *somebody has been in the lounge's second stall for forty minutes*, and by whom | nothing yet | nothing |
+| 2 | sees only what decides what to do: awake or asleep, hurt or not, connected or not. Not what they are doing | — | — |
+| 3 | knocks, and talks through the door to them alone | hears it, may answer | sees a constable at a door |
+| 4 | opens the latch | is told who, and why | hears nothing |
+| 5 | asks them out, helps them up, sends for a medic, or walks them out | chooses, while they can | sees two people leave |
+| 6 | closes the call: how it was found, how it ended | may read it | — |
+
+**The kit is lent to the call and not carried.** A duty key opens *this* door while *this* call is open, and stops working
+when it closes. Taking a call is what gives it, so a constable off a call has no more keys than anybody else, and every use
+has its reason written beside it already.
+
+**The record is a third kind.** Not the public log, which would name somebody for being ill; not nothing, which is how a
+key gets abused. The public sees how many calls there were, where, and how they ended. The person sees their own. The
+constable's seat, and whoever reviews it, sees all of it.
+
+**Three rungs, and each asks for more.** *Asking*: anybody. *Opening*: the house on its own ground, a constable on a call.
+*Moving somebody who will not go*: `mod eject`, which is discipline again, with its record and its appeal. ⭐ A call that
+turns into that changes kind out loud: the person is told it has.
+
+**Whose power it is.** The Prime Minister's, seat by seat, as the seat's grants already are. A seat may have care without
+discipline: a lounge host who may open a stall and may not ban.
+
+**Open:** whether it is a verb of its own or `mod`'s; what a disconnected body is owed (absent-body-slate); whether a venue
+may ask for its own staff to take calls before a constable does.

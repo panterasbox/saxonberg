@@ -217,6 +217,14 @@ somebody else, and no language it does not know. What it may do with that is thr
 
 - **The box makes it a rule and not a promise.** A script can only do what a door lets it, so the words come out by one door,
   and that door asks whether the sign is up.
+- **Private is a policy and not a wall [the owner, 2026-12-31: *"every thing we mark as 'private' we have to actually
+  interrogate what the real policy should be, because the PM sits at the top of all of it and needs to be able to dole out
+  access to things"*].** So nothing is marked private without five answers: **who** may open it, for **what cause**, for **how
+  long**, whether the person is **told**, and **where it is written down**. `mod inspect` already answers all five for a home
+  (moderation.md § Homes) and is the pattern. The Prime Minister decides which seats may open what; opening it leaves the
+  same record whoever does it, the Prime Minister included.
+- *For what a place remembers of you:* you, always; the place's own staff, as far as their job uses it; the Constabulary with
+  a cause, for a day, and you are told.
 - **An author's error log never holds what people said.** It is the easy way round, and the likely accident.
 - **The author is a person too.** Standing in their own bar they hear what anybody hears.
 - ⚠ **The privacy policy says none of this yet.** What a character says in public is game data there, which covers the
