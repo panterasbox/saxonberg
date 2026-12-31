@@ -653,7 +653,7 @@ explain itself then I'd rather it be magic that can run on any epoch."* It needs
   ```
 
   A carrier that cannot reach is marked in the heading with its fix (*dead — charge it*) and the
-  section's verbs grey out beneath it — still listed, because the command line still accepts them
+  section's verbs gray out beneath it — still listed, because the command line still accepts them
   and declines. The phone's own verbs are a thing's, with the other things: *switch — your Hollis
   Pal, in your pocket*. `which dm` answers both relations: *dm — Messages, on your line, through
   your Hollis Pal*; two carriers: *…through your Hollis Pal and your implant*. `which phone` answers
@@ -667,7 +667,7 @@ explain itself then I'd rather it be magic that can run on any epoch."* It needs
   are cards."* An app is software on your line that gives verbs; it may push no card at all (a
   credential and `register`). A card is a client surface a command pushes; most come from no app
   (`which`, `here`, the navigation card). Where they meet, a card pushed by an app's verb carries
-  *app · through carrier* in its header and goes dark — greyed with the reason, never vanishing —
+  *app · through carrier* in its header and goes dark — grayed with the reason, never vanishing —
   when the carrier does **[LEAN]**.
 - **An app's verbs are declared by its class**, the one record of affordances
   ([command-routing.md](../../subsystems/command-routing.md) § *There is ONE record*). A row-only

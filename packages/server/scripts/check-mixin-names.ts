@@ -3,7 +3,7 @@
  *
  * ⭐⭐ **Why this exists.** A mixin is addressed by a reserved name in
  * one global namespace — `static _mixinName = 'ContainerMixin'` — and
- * that namespace is the last flat one in a codebase that path-normalised
+ * that namespace is the last flat one in a codebase that path-normalized
  * everything else (template paths, module ids, document trees). It
  * survived because it was the KERNEL's alone: one tree, one author, no
  * way to collide by accident.

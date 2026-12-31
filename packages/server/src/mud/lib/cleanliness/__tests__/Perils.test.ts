@@ -75,7 +75,7 @@ describe('what a ferment breathes (D22)', () => {
       }
       const gas = p.getOffGas();
       if (p.mechanism === 'microbial') {
-        expect(gas).toEqual({ material: '/stuff/idea/material/gas/carbon-dioxide', litresPerDay: 5000 });
+        expect(gas).toEqual({ material: '/stuff/idea/material/gas/carbon-dioxide', litersPerDay: 5000 });
       } else {
         expect(gas).toBeNull();
       }
@@ -84,23 +84,23 @@ describe('what a ferment breathes (D22)', () => {
 
   it('an authored gas replaces the default; an empty one is nothing', () => {
     const p = new MaturationProfile();
-    p.offGas = { material: '/stuff/idea/material/gas/ammonia', litresPerDay: 200 };
+    p.offGas = { material: '/stuff/idea/material/gas/ammonia', litersPerDay: 200 };
     expect(p.getOffGas()?.material).toBe('/stuff/idea/material/gas/ammonia');
-    p.offGas = { material: '', litresPerDay: 0 };
+    p.offGas = { material: '', litersPerDay: 0 };
     expect(p.getOffGas()).toBeNull();
   });
 });
 
 describe('the material facts (D22, D24)', () => {
-  it('flammable limit, combustion products, vapour and ash round-trip', () => {
+  it('flammable limit, combustion products, vapor and ash round-trip', () => {
     const m = makeStuff(() => new FuelGas());
     m.setFlammableLimit(0.01);
-    m.setCombustionProducts([{ material: '/g/so2', litresPerKg: 700 }, { material: '', litresPerKg: 1 }]);
-    m.setVapourLPerLPerHour(40);
+    m.setCombustionProducts([{ material: '/g/so2', litersPerKg: 700 }, { material: '', litersPerKg: 1 }]);
+    m.setVaporLPerLPerHour(40);
     m.setAshFraction(0.01);
     expect(m.getFlammableLimit()).toBe(0.01);
-    expect(m.getCombustionProducts()).toEqual([{ material: '/g/so2', litresPerKg: 700 }]);
-    expect(m.getVapourLPerLPerHour()).toBe(40);
+    expect(m.getCombustionProducts()).toEqual([{ material: '/g/so2', litersPerKg: 700 }]);
+    expect(m.getVaporLPerLPerHour()).toBe(40);
     expect(m.getAshFraction()).toBe(0.01);
   });
 });
@@ -119,11 +119,11 @@ describe('the bleach ladder (D21, AC 10)', () => {
     return g;
   }
 
-  it('⭐ linen in the sun: the colour fades by DAY', async () => {
+  it('⭐ linen in the sun: the color fades by DAY', async () => {
     vi.spyOn(BiomeApi, 'isSkyExposed').mockReturnValue(true);
     vi.spyOn(BiomeApi, 'resolveAtmosphereContentsFor').mockReturnValue([]);
     vi.spyOn(CelestialApi, 'isDayAt').mockResolvedValue(true);
-    const g = onTheLine(['textile', 'fibre', 'cellulose']);
+    const g = onTheLine(['textile', 'fiber', 'cellulose']);
     g.applyDye({ dyestuff: '/d', mordant: '', strength: 0.8, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 });
     await g.reconcileAiring(); // stamp
     atGameSeconds(1_000_000 + 3 * 86_400);
@@ -136,7 +136,7 @@ describe('the bleach ladder (D21, AC 10)', () => {
     vi.spyOn(BiomeApi, 'isSkyExposed').mockReturnValue(true);
     vi.spyOn(BiomeApi, 'resolveAtmosphereContentsFor').mockReturnValue([]);
     vi.spyOn(CelestialApi, 'isDayAt').mockResolvedValue(false);
-    const g = onTheLine(['textile', 'fibre', 'cellulose']);
+    const g = onTheLine(['textile', 'fiber', 'cellulose']);
     g.applyDye({ dyestuff: '/d', mordant: '', strength: 0.8, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 });
     await g.reconcileAiring();
     atGameSeconds(1_000_000 + 3 * 86_400);
@@ -148,7 +148,7 @@ describe('the bleach ladder (D21, AC 10)', () => {
     vi.spyOn(BiomeApi, 'isSkyExposed').mockReturnValue(true);
     const contents = vi.spyOn(BiomeApi, 'resolveAtmosphereContentsFor').mockReturnValue([]);
     const day = vi.spyOn(CelestialApi, 'isDayAt').mockResolvedValue(true);
-    const g = onTheLine(['textile', 'fibre', 'protein']);
+    const g = onTheLine(['textile', 'fiber', 'protein']);
     await g.reconcileAiring();
     atGameSeconds(1_000_000 + 5 * 86_400);
     await g.reconcileAiring();

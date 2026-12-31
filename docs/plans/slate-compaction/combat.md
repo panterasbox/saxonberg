@@ -316,7 +316,7 @@ spread across combat.md (mine), harm.md, mortality.md and contract.md
 
 ### Cut (SHIPPED · DOCUMENTED)
 - `## The gap`, `## ⭐⭐ Combat is a minigame`, `## ⭐⭐⭐ Player
-  expectations`, `## ⚠ The armour failure mode`, `## ⭐ What is actually
+  expectations`, `## ⚠ The armor failure mode`, `## ⭐ What is actually
   wired`, `## Finding 0` through `## Finding 6` (all findings, ~460
   lines) — every finding describes a defect the wave sequence fixed;
   code: `Vitals.reconcileConditions` (now 5 arms), `CombatLogic`'s

@@ -194,7 +194,7 @@ export const brain = class {
     // Home is the floor the stock stands on.
     //
     // ⚠ It used to be re-taken here with a `teleport`, because the hand
-    // travelled to the counter and a beat captured mid-trip restored it
+    // traveled to the counter and a beat captured mid-trip restored it
     // THERE. It does not travel any more, so there is nothing to come
     // back from — and a hand that has somehow ended up elsewhere simply
     // does nothing this beat rather than teleporting home, because

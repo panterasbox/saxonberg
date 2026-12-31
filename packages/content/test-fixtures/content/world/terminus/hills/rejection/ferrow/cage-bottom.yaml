@@ -12,7 +12,7 @@ data:
   register: definite
   oreRow: /world/terminus/hills/rejection/thing/copper-ore
   longDescription: |
-    A wide place where four ways meet, the roof high enough to stand a cart on end. The old shaft comes down into it and is boarded over, the boards grey and the nails weeping rust. Somebody has chalked a level number on the boarding and somebody else has corrected it.
+    A wide place where four ways meet, the roof high enough to stand a cart on end. The old shaft comes down into it and is boarded over, the boards gray and the nails weeping rust. Somebody has chalked a level number on the boarding and somebody else has corrected it.
 
     Rails run in from the drift and stop at the boards, which is a joke that stopped being funny about thirty years ago.
   coords: { x: 0, y: -1, z: -1 }

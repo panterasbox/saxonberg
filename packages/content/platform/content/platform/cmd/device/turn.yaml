@@ -3,16 +3,16 @@ category: device
 controller: /platform/idea/cmd/device/TurnController
 # Bare `turn press` runs the top-level args; `turn back press` the subcommand.
 fallthrough: true
-description: "Turn a screw or a handle down — a screw press bearing on a mould"
+description: "Turn a screw or a handle down — a screw press bearing on a mold"
 help: |
   `turn press` heaves the bar of a screw press round one more turn, and
-  the platen bears down harder on whatever mould stands on its bed. Each
+  the platen bears down harder on whatever mold stands on its bed. Each
   turn is more pressure than the last; at the bottom of its thread it
   will go no further. `turn back press` slackens it right off.
 
   ⭐ A press does what a weight does, only far harder: a cheese hoop on
   its bed drains faster, and comes out firmer than a stone could ever
-  press it. A tile mould charged with tempered clay is pressed as soon as
+  press it. A tile mold charged with tempered clay is pressed as soon as
   the screw beats the clay's stiffness — and the tile, holding its own
   shape, comes straight out. Wetter clay gives sooner; stiff clay wants
   more turns.
@@ -36,7 +36,7 @@ args: &turnable
     validators:
       - /lib/command/validators/canReach
 subcommands:
-  # ⭐ A closed word after the verb is a subcommand (the `draught.yaml`
+  # ⭐ A closed word after the verb is a subcommand (the `damper.yaml`
   # lesson): a bare word would be swallowed by the object arg.
   back:
     controller: /platform/idea/cmd/device/TurnBackController

@@ -18,7 +18,7 @@
 # rather than a faucet (D105).
 #
 # ⭐⭐ **RUNG ZERO of the labor market** (trades-and-labor D16). The
-# `labourer` position grants nothing and requires NOTHING — no gigs, no
+# `laborer` position grants nothing and requires NOTHING — no gigs, no
 # band, no `requires:` at all. A character with an empty wallet in their
 # first session walks up and `job apply`s, and the acts they do for the wage
 # are the same acts a holder does on their own ground.
@@ -32,9 +32,9 @@ extends: /world/terminus/idea/crown-outfit
 data:
   name: "the university farm"
   positions:
-    - key: labourer
+    - key: laborer
       hiring: on-the-spot
-      noun: labourer
+      noun: laborer
       label: working on the university farm
       wageRate: 2
       purchases: false

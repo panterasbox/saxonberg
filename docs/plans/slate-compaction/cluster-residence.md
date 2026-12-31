@@ -95,8 +95,8 @@ subject.
 | `## Part 6 — The commons, one scale up` | KEPT | common parts = the landlord's obligation; nowhere else |
 | `## Part 7 — Designed to the format` | KEPT | |
 | `## Part 8 — ⚠ Dangers` | KEPT | |
-| `## Part 9 — Pedagogy` | KEPT | doctrine, labelled by the compaction pass |
-| *(new)* `## Absorbed from residence-ladder-design-pack — Deferred seams: rent economics · co-lease / roommate` | **MOVED IN** | two bullets verbatim from the ladder pack (see that file's table) + a labelled provenance paragraph |
+| `## Part 9 — Pedagogy` | KEPT | doctrine, labeled by the compaction pass |
+| *(new)* `## Absorbed from residence-ladder-design-pack — Deferred seams: rent economics · co-lease / roommate` | **MOVED IN** | two bullets verbatim from the ladder pack (see that file's table) + a labeled provenance paragraph |
 | `## Open questions` Q1 (resolved pointer) · Q2 · Q3 · Q4 · Q5 | KEPT | Q5 (sublet) is what the absorbed *co-lease* bullet asks in its earlier form — both kept, side by side |
 
 ### Status block
@@ -126,8 +126,8 @@ copy of it (the compaction pass already flagged its tier names as stale).
 | `### The field-value sources (what populates a half)` | KEPT | the *You — explicit field overrides* source is the room half of custom prose; the absorbed bullet below is the owned-goods half |
 | `### The tier filter = the housing ladder` | KEPT | sibling axis to `residence-ladder § Part 2`, not a duplicate (see above) |
 | `### The code` | KEPT | |
-| *(new)* `## Absorbed from residence-ladder-design-pack — Deferred seams: prose-on-owned-items personalization` | **MOVED IN** | one bullet verbatim + a labelled provenance paragraph noting that `residence.md § Deferred` already records both halves of the custom-prose deferral and that the bullet's "needs chattel first" precondition is now met |
-| `## The thematic payoff (keep it in view)` | KEPT | doctrine, labelled by the compaction pass |
+| *(new)* `## Absorbed from residence-ladder-design-pack — Deferred seams: prose-on-owned-items personalization` | **MOVED IN** | one bullet verbatim + a labeled provenance paragraph noting that `residence.md § Deferred` already records both halves of the custom-prose deferral and that the bullet's "needs chattel first" precondition is now met |
+| `## The thematic payoff (keep it in view)` | KEPT | doctrine, labeled by the compaction pass |
 | `## Open decisions / dials` 1–8 | KEPT | |
 | `## Dependencies & deferrals` | KEPT | |
 | `## Cross-references` | KEPT | |
@@ -158,7 +158,7 @@ one-line pointers left in place.
 | `## Part 3 — Designed to the format` | KEPT | canonical; row 4 (*premises obligations — rides designed slates*) already defers to `stewardship-slate § Premises` (out of cluster) |
 | `## Part 4 — The Stewardship Discipline` | KEPT | canonical (overlap with `stewardship-slate § Stewardship — two things` is out of cluster; the compaction pass flagged it) |
 | `## Part 5 — The consequence ladder of a neglected home` | KEPT | canonical; the tenancy pack's Part 3 row 1 is a one-row echo (kept there — a table row) |
-| `## Part 6 — Pedagogy` | KEPT | doctrine, labelled by the compaction pass |
+| `## Part 6 — Pedagogy` | KEPT | doctrine, labeled by the compaction pass |
 | `## Part 7 — Interop map` | KEPT | |
 | `## Part 8 — Forks settled, and the blockers` | KEPT | the blockers are `stewardship-slate § Blockers`' (out of cluster); the household pack's blocker bullet 3 already points here |
 | `## Open questions` Q1–Q5 | KEPT | Q2 (limiting-factor min) is cited by `household § Open questions` Q4, which asks a different question (weighting across OCCUPANTS) — a citation, not a copy |
@@ -187,18 +187,18 @@ multi-occupant case is nobody else's subject.
 | heading | outcome | destination / note |
 |---|---|---|
 | title · status block · See-also | KEPT | status block re-stamped (below) |
-| `## Part 0 — What it is: with one holder a mirror, with two a commons` | KEPT | doctrine (labelled by the compaction pass); cites `residence-ladder § Part 1` for the derived read — a citation |
+| `## Part 0 — What it is: with one holder a mirror, with two a commons` | KEPT | doctrine (labeled by the compaction pass); cites `residence-ladder § Part 1` for the derived read — a citation |
 | `## Part 1 — ⭐⭐⭐ The structural finding: two sets, not one, and both already exist` | KEPT | the household's own |
 | `### The two shapes of household are the two shapes of tenure` | KEPT | the roommate SHAPE (one owner + N grants) — the ladder pack's moved *co-lease / roommate* bullet points here for it |
 | `## Part 2 — ⭐⭐⭐ The commons, in three lines` | KEPT | the collective gate is the multi-occupant VARIANT of the ladder's gate, not a copy. ⚠ Its last three sentences (*"property condition's two biggest inputs are act-deposited and freeze in absence … Presence is still never the meter"*) restate `residence-ladder § Part 1`'s premise — the one the compaction pass flagged UNCERTAIN against the shipped calendar shell clock in BOTH files. Inside one paragraph with the exit clause → below paragraph granularity, kept; requirements reconcile it once, in the ladder pack |
 | `## Part 3 — ⭐⭐ The who-did-what read: aggregate, never report` | KEPT | doctrine; cited by the tenancy pack's Part 2 subsection and by `room-condition § blame ledger` — citations |
-| `## Part 4 — The money half is the contract substrate` | KEPT | the roommate agreement is the household's instrument; the tenancy pack's deposit is a different instrument on the same substrate (each cites the other). ⚠ Its first sentence lists *"utilities, parcel tax, the shared bill"* — a **parcel tax** is banned by `residence-ladder § Part 1`'s 2026-08-11 correction and the recurring-charge call (and `stewardship-slate § Premises` still lists *"Tax. The parcel tax (property Phase 1)"*). A three-way inconsistency across the cluster and its neighbour; not edited — coordinator note |
-| `## Part 5 — Dissolution is already computed` | KEPT | the *SAFETY property* blockquote (evicted, never stripped) is doctrine the compaction pass labelled; the tenancy pack's Part 5 item 1 cites it in one sentence |
+| `## Part 4 — The money half is the contract substrate` | KEPT | the roommate agreement is the household's instrument; the tenancy pack's deposit is a different instrument on the same substrate (each cites the other). ⚠ Its first sentence lists *"utilities, parcel tax, the shared bill"* — a **parcel tax** is banned by `residence-ladder § Part 1`'s 2026-08-11 correction and the recurring-charge call (and `stewardship-slate § Premises` still lists *"Tax. The parcel tax (property Phase 1)"*). A three-way inconsistency across the cluster and its neighbor; not edited — coordinator note |
+| `## Part 5 — Dissolution is already computed` | KEPT | the *SAFETY property* blockquote (evicted, never stripped) is doctrine the compaction pass labeled; the tenancy pack's Part 5 item 1 cites it in one sentence |
 | `## Part 6 — Marriage: the same primitive, plus what you opted into` | KEPT | nowhere else |
 | `## Part 7 — Designed to the format` | KEPT | |
 | `## Part 8 — ⚠ Three dangers, stated so they are not discovered` | KEPT | |
 | `## Part 9 — ⭐⭐⭐ The one hard constraint on the room-condition build` (22 lines) | **DUPLICATE** | → `room-condition-design-pack.md § ⭐⭐⭐ Every deposit and every clear carries an ACTOR` + `§ ⚠ And it must NOT become a blame ledger — the accountability shape, reused`. The section's own last paragraph says it *"✅ Landed 2026-08-06 in the room-condition pack Part 1"*; checked line by line — the constraint (both directions), *everything rests on it* (transcript · aggregate read · contract clause), *nearly free now / expensive to retrofit*, the only-the-clears trap (*"a record that knows who cleaned but not who made the mess"*), and the accountability guard are all there, and that pack's `Left` carries the item. Heading kept (Parts 0, 7 and the See-also refer to *Part 9*); body cut to a pointer that names every point it carried. The one phrase not in the destination — *"the half that flatters whoever tidies last"* — is rhetoric on the same point, recoverable from git |
-| `## Part 10 — Pedagogy` | KEPT | doctrine, labelled |
+| `## Part 10 — Pedagogy` | KEPT | doctrine, labeled |
 | `## Interop map` | KEPT | |
 | `## Forks settled, and the blockers` | KEPT | blocker 3 already points at the ladder pack |
 | `## Open questions` Q1–Q5 | KEPT | Q4 cites `residence-ladder § Open questions` Q2 (the limiting-factor min) while asking a different question (weighting across OCCUPANTS); Q5 is the household variant of the gate's read — both the household's |
@@ -222,7 +222,7 @@ multi-occupant case is nobody else's subject.
 
 Status block unchanged (UNBUILT · 4 items · a build). No file in the
 cluster links to it and it links to none; it sits on `persistence.md` /
-`chattel.md` / `furnishing.md`, not on the ladder. A thematic neighbour by
+`chattel.md` / `furnishing.md`, not on the ladder. A thematic neighbor by
 directory only.
 
 ## bathroom-slate.md — 144 → 144 · untouched
@@ -247,7 +247,7 @@ file and none cites it.
 
 - `git diff --stat`: four slates changed (ladder −5 · tenancy +18 ·
   dorm-warren +20 · household −9), plus this ledger. Net +24 lines across
-  the cluster: three bullets moved with labelled provenance paragraphs
+  the cluster: three bullets moved with labeled provenance paragraphs
   (+), one table and one section cut to pointers (−). Nothing outside the
   cluster touched; no file retired; no link re-pointed (nothing was
   deleted, so nothing dangles).

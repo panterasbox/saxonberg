@@ -155,7 +155,7 @@ const REPO_ROOT = resolve(SERVER_ROOT, '../..');
  * is only as honest as the shapes it knows.
  *
  * ⚠ A controller may still narrow on STATE after the binder resolves
- * identity: `bake` checks lit + fuelled, `sharpen` checks unbroken,
+ * identity: `bake` checks lit + fueled, `sharpen` checks unbroken,
  * `scry` checks reach. No predicate expresses those, and pretending one
  * could would be the worse lie. This gate does not fire on them,
  * because the walk is what it watches for, not the check.
@@ -681,7 +681,7 @@ function main(): void {
   // ⭐ The reviewed exemptions (file suffix + why): never an `@internal`.
   const RAW_EXEMPT: ReadonlyArray<{ file: string; why: string }> = [
     { file: 'social/people/contacts/ContactsRemoveController.ts', why: 'the offline `~list:name` fallback (D-B12) — a person not in the world binds nothing' },
-    { file: 'social/speech/HailController.ts', why: 'signalling-slate — hail\'s matchers' },
+    { file: 'social/speech/HailController.ts', why: 'signaling-slate — hail\'s matchers' },
     { file: 'social/people/WhoController.ts', why: '`who --country` is a search, not a name' },
     { file: 'social/speech/soul/SoulControllerBase.ts', why: 'an emote VERB — a command word, normalized as the key it is (C2)' },
     { file: 'social/speech/soul/SoulDeleteController.ts', why: 'an emote VERB key (C2)' },

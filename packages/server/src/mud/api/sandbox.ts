@@ -115,7 +115,7 @@ export class SandboxApi {
      * live and then patched here with a fake stamp.
      *
      * `isAvatarStuff` is `instanceof Avatar` now, so a vessel is
-     * recognised for what it IS and keeps its honest lineage
+     * recognized for what it IS and keeps its honest lineage
      * (`/platform/agent/sandbox/SandboxAvatar`). The identity path was
      * never touched by any of this: it still reports the REAL identity,
      * so authority membership and the epistemic ledgers key on the

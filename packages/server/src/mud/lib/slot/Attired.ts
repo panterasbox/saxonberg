@@ -39,7 +39,7 @@
  * DEGRADED** in this same code (`WORN_BELOW`, `RAGGED_BELOW`, and the
  * impression's `band: 'worn'` for a shabby garment).
  *
- * `Attired` covers clothes *and* armour — "battle attire" — which
+ * `Attired` covers clothes *and* armor — "battle attire" — which
  * `Clothed` strains at for a hauberk, and unlike `Dressed` it does not
  * collide with medical's shipped `dress` (treat / bind / dress a
  * wound).
@@ -294,7 +294,7 @@ export interface Attired {
    *
    * ⭐ The sign comes from **content, not a flag**: the outermost
    * layer's hue against a neutral, plus the form's weave density. So a
-   * pack authoring a new dye gets concealment behaviour for free, and
+   * pack authoring a new dye gets concealment behavior for free, and
    * nobody ever writes `isCamouflage: true`.
    *
    * ⚠ **The offset is ABSOLUTE, not terrain-matched.** Real camouflage
@@ -503,13 +503,13 @@ const ATTENTION_FLOOR = 0.4;
  * How much one garment advertises (`+`) or quiets (`−`) its wearer, in
  * `[-1, 1]`.
  *
- * ⭐ Derived from **content, not a flag**: a close weave in a colour
+ * ⭐ Derived from **content, not a flag**: a close weave in a color
  * near the undyed neutral is quiet; a bright saturated one is loud. A
- * pack authoring a new dye therefore gets concealment behaviour for
+ * pack authoring a new dye therefore gets concealment behavior for
  * free, and nobody ever writes `isCamouflage: true`.
  *
  * ⚠ An undyed garment is mildly quiet, not neutral — undyed linen is
- * the colour of everything else, which is the whole reason it was worn
+ * the color of everything else, which is the whole reason it was worn
  * by people who did not want to be looked at.
  */
 /** How long a body's concealment reading stands, absent a change of clothes. */
@@ -524,7 +524,7 @@ function conspicuityOf(garment: Stuff): number {
   const weave = -0.4 * density;
   if (!MixinApi.isDyed(garment)) return weave;
   /*
-   * ⭐ SATURATION, not strength — the difference the colour model buys.
+   * ⭐ SATURATION, not strength — the difference the color model buys.
    * The comment above always claimed "a bright saturated one is loud",
    * and reading strength could not tell a pale blue from a deep red at
    * the same dip. The folded mix knows, so a shallow vat is quiet and a

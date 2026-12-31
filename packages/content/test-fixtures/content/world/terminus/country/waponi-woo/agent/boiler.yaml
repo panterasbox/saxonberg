@@ -7,7 +7,7 @@ data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: boiler with a long skimmer, red-faced from the fire
   longDescription: |
-    A broad, red-faced woman with a long-handled skimmer, who reads the coppers by the colour of the steam.
+    A broad, red-faced woman with a long-handled skimmer, who reads the coppers by the color of the steam.
   dispositions:
     - { disposition: diligence, valence: 60 }
   archetype: hand

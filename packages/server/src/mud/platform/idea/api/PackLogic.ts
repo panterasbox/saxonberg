@@ -833,7 +833,7 @@ function namespaceRootsOf(manifest: PackManifest): string[] {
 /**
  * Publish every capability pack's `src/` to the class-namespace table
  * (`ModuleApi.registerPackSource`), which `StuffApi.resolveClassFile`
- * and the URL normaliser read. Idempotent; runs on every discovery,
+ * and the URL normalizer read. Idempotent; runs on every discovery,
  * BEFORE `requires-kernel` imports anything.
  */
 function registerSources(packs: ResolvedPack[]): void {
@@ -1128,7 +1128,7 @@ function* walkYaml(dir: string): Generator<string> {
   yield* walkFiles(dir, 'yaml');
 }
 
-/** Parse one YAML file to a plain object, or throw a pack-labelled error. */
+/** Parse one YAML file to a plain object, or throw a pack-labeled error. */
 function readYamlObject(pack: ResolvedPack, file: string, what: string): Record<string, unknown> {
   const raw = readFileSync(file, 'utf-8');
   const parsed = YAML.parse(raw) as unknown;
@@ -3584,7 +3584,7 @@ function gateRequires(
       if (!ownRows.has(m.id)) {
         throw new Error(
           `PackApi: pack '${manifest.id}' authors member '${m.id}' of group '${g.path}', ` +
-            `but a pack may only enrol NPC rows it ships (the id is not a template in this pack)`,
+            `but a pack may only enroll NPC rows it ships (the id is not a template in this pack)`,
         );
       }
       if (!ownExtents.some((e) => underExtent(m.id, e))) {

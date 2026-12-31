@@ -19,7 +19,7 @@
  * ⚠ **A utensil is never a gate and never a grade.** `eat` with a spoon
  * and `eat` bare-handed both succeed; only the scene line differs. Food
  * you can only eat with the right implement is a lock disguised as
- * flavour, and this vocabulary must never become one.
+ * flavor, and this vocabulary must never become one.
  */
 
 import type { MixinConstructor, FieldMeta } from '../mixin';

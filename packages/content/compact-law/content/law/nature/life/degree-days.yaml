@@ -31,11 +31,11 @@ articles:
         text: >-
           Eggs hatch at {sericulture.hatchDD} degree-days. The five ages end at
           52, 97, 157, 232 and 352 degree-days after hatching, and the last
-          0.1 of each of the first four ages is a moult, in which the worm
+          0.1 of each of the first four ages is a molt, in which the worm
           sleeps and eats nothing.
         enforcement: wall
         parameter: { key: sericulture.hatchDD, value: 150, range: [75, 300], setBy: the Prime Minister }
-        deliberation: [LarvalClock — AGE_END_DD, MOULT_SHARE = 0.1; Rearing — sericulture.hatchDD]
+        deliberation: [LarvalClock — AGE_END_DD, MOLT_SHARE = 0.1; Rearing — sericulture.hatchDD]
       - id: "1.3"
         text: >-
           Hunger slows the clock and never kills: a feeding worm gains the

@@ -418,11 +418,11 @@ the training-wheels view of the CLI: a newbie clicks `[disarm]`, sees
   model ([materials-response-slate.md](./materials-response-slate.md)).
 - **Your own vitals** — full fidelity (you know your own body): condition
   band, poise band, active flags, endurance reserve, and **impaired parts**
-  (which double as *why* some gambits are greyed).
+  (which double as *why* some gambits are grayed).
 - **Terms banner** — always visible: lethality (color-coded), stop-condition,
   stakes, and **your blame status** (aggressor? within authorized terms?).
   The **consent handshake** surfaces here on conflicting terms.
-- **Gambit bar** — the currently-affordable gambits (cross-gated live; greyed
+- **Gambit bar** — the currently-affordable gambits (cross-gated live; grayed
   when capability/band/state fails), the **opening** affordances with their
   timer, the **tactic** selector, the **queued** gambit (directed-autocombat),
   and the always-available `[yield] [parley] [disengage]`.

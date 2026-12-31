@@ -20,7 +20,7 @@
  *
  * with `growthFactor = clampUnit(soilMoistureFraction() / 0.35)` when
  * the host models soil — the Field's own drought curve for a sward —
- * and 1 when it does not (`null` = unmodelled, NOT zero; the tri-state
+ * and 1 when it does not (`null` = unmodeled, NOT zero; the tri-state
  * rule). ⚠ The factor is read at derive time rather than integrated: a
  * month of drought followed by a wet day derives the month at the wet
  * day's factor. The honest cheap form, stated in `forestry.md`; the
@@ -34,7 +34,7 @@
  *
  * ## Unit: whole standards
  *
- * "Trees' worth", never cubic metres. The drive reads *smaller by one
+ * "Trees' worth", never cubic meters. The drive reads *smaller by one
  * tree's worth*; a volume would be a second number nothing reads.
  *
  * ## What it affords, and to whom
@@ -43,7 +43,7 @@
  * host, *the people standing in it are its inventory*
  * (`api/command.ts`), so `inventory` is what puts `fell` in a player's
  * commands while they stand on the ride. ⚠ NOT `environment`/`peers`:
- * for a room those reach the zone and the neighbouring rooms. A row's
+ * for a room those reach the zone and the neighboring rooms. A row's
  * `commandContributions:` is dead silently; the affordance is a static
  * on a class, and `bucketFilenames` unions the chain, so the host class
  * declares none of its own.
@@ -91,7 +91,7 @@ const SECONDS_PER_GAME_YEAR = SECONDS_PER_GAME_DAY * DAYS_PER_GAME_YEAR;
 const MOISTURE_HAPPY_AT = 0.35;
 
 /**
- * Litres a standing broadleaf transpires in a game day. A mature oak
+ * Liters a standing broadleaf transpires in a game day. A mature oak
  * moves 100–150 L on a summer day; this is the term the soil hook
  * drinks by, and it is what makes a full stand on a small cell run its
  * ground dry in a dry month — the coupling the Wood exists for.
@@ -178,7 +178,7 @@ export interface Stand {
   cut(speciesPath: string, nowS: number, by: string): boolean;
   recordPlanting(p: StandPlanting): void;
   removePlanting(plantKey: string): void;
-  /** What the stand drinks, in litres a game day — the soil hook's term. */
+  /** What the stand drinks, in liters a game day — the soil hook's term. */
   standTranspirationPerGameDay(): number;
   /** The derived reading, in words. */
   standPhrase(): string;
@@ -348,7 +348,7 @@ export function StandMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
     /**
      * The moisture factor the increment runs at — the Field's drought
      * curve for a sward. `null` moisture (no soil composed, or a reserve
-     * the row did not author) means UNMODELLED, which is 1, never 0.
+     * the row did not author) means UNMODELED, which is 1, never 0.
      */
     public standGrowthFactor(): number {
       const self = this as unknown as Stuff;

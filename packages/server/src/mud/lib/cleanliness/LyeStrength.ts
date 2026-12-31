@@ -1,6 +1,6 @@
 /**
  * LyeStrength — **how strong a lye is**: the alkali dissolved in it, kg per
- * litre, and the words a person uses for it (potash D5).
+ * liter, and the words a person uses for it (potash D5).
  *
  * ⭐ It rides the LIQUOR, like {@link WaterHardness}: the lye hopper writes
  * it when the water has taken the alkali out of the ash (how much ash, how

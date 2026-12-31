@@ -3,7 +3,7 @@
  *
  * A phase point read both ways — on a liquid the melting point is its
  * freezing point. Carries what a frozen pool mints (`castTemplate`), how its
- * solid drains in a mould, the chill arrows a cold mould sets a metal by,
+ * solid drains in a mold, the chill arrows a cold mold sets a metal by,
  * whether freezing ruins it, and the cast shrinkage it derives.
  *
  * A capability of a material, named for the substance's physics, never for
@@ -42,13 +42,13 @@ const EUTECTIC_DROP_K = 21;
 const CRYOSCOPIC_K = 1.86;
 
 /**
- * ⭐ A metal that sets differently against a cold, conducting mould
- * (ceramics S12 — chill casting): cast iron in an iron mould sets WHITE and
- * hard, in sand GREY and soft. The first arrow whose threshold the mould's
+ * ⭐ A metal that sets differently against a cold, conducting mold
+ * (ceramics S12 — chill casting): cast iron in an iron mold sets WHITE and
+ * hard, in sand GRAY and soft. The first arrow whose threshold the mold's
  * thermal conductivity (W/(m·K)) exceeds decides.
  */
 export interface ChillArrow {
-  mouldConductivityAbove: number;
+  moldConductivityAbove: number;
   becomes: string;
 }
 
@@ -56,7 +56,7 @@ export interface Fusion {
   getCastTemplate(): string;
   getChillsTo(): readonly ChillArrow[];
   setChillsTo(value: ChillArrow[] | null): void;
-  chilledIn(mouldConductivity: number): string | null;
+  chilledIn(moldConductivity: number): string | null;
   castShrinkage(): number;
   isRuinedByFreezing(): boolean;
   getMeltingPoint(): Quantity<'K'>;
@@ -81,7 +81,7 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       // facts an author writes per row (water → ice-block; blood → ruined).
       castTemplate: { persistent: true, authorable: true },
       // ⭐ (ceramics S12, S17) The cure set and the chill arrows — how the
-      // matter sets, never the mould's business.
+      // matter sets, never the mold's business.
       chillsTo: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0, ref: 'identity:constituent' },
       ruinedByFreezing: { persistent: true, authorable: true },
     };
@@ -131,7 +131,7 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
 
     /**
      * ⭐ Whether freezing RUINS this material rather than casting it — blood
-     * hemolyses, it does not become a usable ice block. At the solidify edge
+     * hemolyzes, it does not become a usable ice block. At the solidify edge
      * of such a material no cast is minted: the pool stays liquid at its
      * melting point, its freshness load is stamped ruined, and the latent
      * accumulator clears so a thaw does not re-trigger. Authorable; default
@@ -151,7 +151,7 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       return (this as unknown as FusionHost).hasTag('metal') ? '/stuff/thing/casting/metal-casting' : '/stuff/thing/casting/Casting';
     }
 
-    /** ⭐ What this sets as against a conducting mould (ceramics S12). */
+    /** ⭐ What this sets as against a conducting mold (ceramics S12). */
     public chillsTo: ChillArrow[] = [];
     public getChillsTo(): readonly ChillArrow[] {
       return this.chillsTo;
@@ -162,19 +162,19 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
           (a) =>
             a !== null &&
             typeof a === 'object' &&
-            Number.isFinite(a.mouldConductivityAbove) &&
+            Number.isFinite(a.moldConductivityAbove) &&
             typeof a.becomes === 'string' &&
             a.becomes !== '',
         )
-        .map((a) => ({ mouldConductivityAbove: a.mouldConductivityAbove, becomes: a.becomes }))
-        .sort((a, b) => b.mouldConductivityAbove - a.mouldConductivityAbove);
+        .map((a) => ({ moldConductivityAbove: a.moldConductivityAbove, becomes: a.becomes }))
+        .sort((a, b) => b.moldConductivityAbove - a.moldConductivityAbove);
     }
-    /** The material this sets as in a mould of conductivity `k`, or `null` (itself). */
-    public chilledIn(mouldConductivity: number): string | null {
+    /** The material this sets as in a mold of conductivity `k`, or `null` (itself). */
+    public chilledIn(moldConductivity: number): string | null {
       // ⚠ No `const` above `static fieldMeta`: the wiki spoiler snapshot
       // names a field's owner by the nearest declaration, and a local here
       // filed every Material field under `a.*`.
-      return this.chillsTo.find((arrow) => mouldConductivity > arrow.mouldConductivityAbove)?.becomes ?? null;
+      return this.chillsTo.find((arrow) => moldConductivity > arrow.moldConductivityAbove)?.becomes ?? null;
     }
 
     /**

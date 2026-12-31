@@ -58,7 +58,7 @@ done the job.
 > world is a **run, not a capture**, so Equity's *principal · ensemble ·
 > understudy · swing · standby* maps where SAG's ladder does not, and
 > **swing** (covers several tracks, not in the show nightly) is the NPC
-> labour pool by another name. ⚠ Note the founding principle both unions
+> labor pool by another name. ⚠ Note the founding principle both unions
 > share and this doc already holds: **ensemble is a category of work, not a
 > lesser performer** — which is exactly *an `Extra` keeps its own identity
 > and is not anonymous.* See
@@ -207,7 +207,7 @@ There is no runtime transition to build. Identity is a stamp and
 directions (the food-safety build paid for it — a corpse under `cast:`
 refused to hydrate and took the login with it). A role-filling NPC *is*
 `Behaved` and goes under `cast:`, so "prop NPC" would make one word mean
-two things one level apart. Theatre owns the right word: an **extra** is
+two things one level apart. Theater owns the right word: an **extra** is
 exactly *a guard, a fisherman*.
 
 ⭐ And resist making `Cast` rich. The difference between the rungs is
@@ -335,7 +335,7 @@ than an `Extra`, so the question does not arise structurally: the rung
 carries no `EmployedMixin` to answer with.
 
 The shipped watchpost sentry was exactly this case, and its own row
-documented the behaviour at risk: *"a player who ambushes the sentry
+documented the behavior at risk: *"a player who ambushes the sentry
 under lethal terms gets the imposed-terms crime marker."* That marker
 named nobody. It worked only because there happens to be exactly one
 sentry, so the shared row *was* an individual — the accident this
@@ -584,5 +584,5 @@ standing vacancy for a mixologist. `lint:menu-staff` reports it; it does not
 demand it be closed.
 
 ⭐ And the asymmetry is the point: **only a dossier writes claims**, so this
-licence does not exist for players. A player earns a recipe by making it,
+license does not exist for players. A player earns a recipe by making it,
 every time. See [advancement.md](./advancement.md) § `seededBandFor`.

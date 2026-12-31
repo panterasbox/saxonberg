@@ -192,7 +192,7 @@ describe('WeatherReading', () => {
     t = 100 * 86_400 + 15 * 3600;
 
     const { body } = await runVerb(room);
-    expect(body).toContain('provenance: modelled');
+    expect(body).toContain('provenance: modeled');
     expect(body).toContain('rain precipitation here'); // storm precip
     expect(body).toContain('cumulonimbus'); // the storm cloud form
   });
@@ -204,7 +204,7 @@ describe('WeatherReading', () => {
       type: 'rain',
       mode: 'frozen',
     });
-    // Procgen forced clear; the pin must win, and be labelled authored.
+    // Procgen forced clear; the pin must win, and be labeled authored.
     WeatherApi._forceTypeForTesting('clear');
 
     const { body } = await runVerb(room);

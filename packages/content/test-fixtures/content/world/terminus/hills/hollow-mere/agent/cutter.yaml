@@ -12,7 +12,7 @@ data:
   # ⭐ The saw goes over his shoulder in its sling (size and carrying,
   # finalize): two hands hold the scraper and the marker, and a body places
   # what it carries — a saw nearly as tall as he is has nowhere else to go.
-  archetype: labourer
+  archetype: laborer
   competence:
     - { discipline: ice-harvesting, asserting: competent }
   # His own kit, born in his hands (an NPC's `props:` — the storage-and-ice

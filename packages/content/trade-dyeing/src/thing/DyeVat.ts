@@ -10,9 +10,9 @@
  * Garment-dyeing at home is the worst stage on the worst equipment and
  * comes out visibly amateur — correct, and another legible social
  * signal. ⚠ It also makes dyeing the DOMESTIC trade and tailoring the
- * professional one: you go to a tailor to be measured, but you recolour
+ * professional one: you go to a tailor to be measured, but you recolor
  * your own coat at home. That asymmetry is deliberate — it is what
- * makes "recolour often" actually often.
+ * makes "recolor often" actually often.
  */
 
 import Vat from '@saxonberg/server/mud/platform/thing/Vat';

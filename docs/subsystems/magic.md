@@ -46,7 +46,7 @@ a row naming a model nobody implements is DROPPED rather than silently
 priced flat. A second model is a design conversation, not a list edit
 (the `SupplyState` rule, one level over).
 
-`MagicLogic.costOf(traveller, spell, target)` is the one place cost is
+`MagicLogic.costOf(traveler, spell, target)` is the one place cost is
 computed, and both doors go through it:
 
 - **the cast door** — `resolveCastImpl`'s inline expression became this
@@ -312,7 +312,7 @@ absorbs Q+W, `costModel: heat-pump`) · spark (create·lightning — a transient
 caster-in-the-graph) · shove (control·body — the posture surface) ·
 dread (destroy·mind — the mental axis vs live Composure) · glowlight
 (create·light — the modifier proof) · conjure-water (create·water —
-real litres from a transient unbounded source into a vessel / the
+real liters from a transient unbounded source into a vessel / the
 floor pool) · veil (create·sense — imposed semblance, modifier) ·
 dispel (destroy·arcana — tag-keyed relieve) · arcane-sight
 (perceive·arcana — the detect read). Transform has no spell (no
@@ -347,12 +347,12 @@ splash) and a spilled vial corrosion for free. No new disciplines —
 purely for lack of spell rows.
 
 ⭐ **A wand for each, so a non-caster can wield them** (the `firebolt`
-wand precedent) — `zap` spends the maker's stored labour, not competence,
+wand precedent) — `zap` spends the maker's stored labor, not competence,
 which is the whole point of the item class. The mechanical wands
 band-vary through the working's own `energy: [1,2,4]`; `acid-splash`,
 being a `conjure`, had no band axis, so it gained a band-varying
-`litres: [0.5,1,2]` (a cursed working musters half a measure, blessed
-twice it, and the substance-contact seam scales the burn by the litres —
+`liters: [0.5,1,2]` (a cursed working musters half a measure, blessed
+twice it, and the substance-contact seam scales the burn by the liters —
 `lint:blessed-bands` holds the axis honest).
 
 ## The demonstrator — the Practicum
@@ -420,7 +420,7 @@ coupled consumer carries the mind's mana factor as its `throttle` (0.9 · 0.75 �
 `composureBase.{low,mid,high}` / `composure.floorFactor` /
 `potency.competenceFactor` / `overchannel.severityPerDeficit` /
 `overchannel.clearThreshold` / `dread.decayPerSec` /
-`glowlight.lumens` / `conjure.waterLitres`. Shape stays in code;
+`glowlight.lumens` / `conjure.waterLiters`. Shape stays in code;
 magnitudes not yet worth a dial ride module `MAGIC_DEFAULTS` literals
 (the `HARM_DEFAULTS` precedent).
 

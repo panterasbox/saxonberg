@@ -58,7 +58,7 @@
  * ⭐⭐ **So membership is a JUDGMENT.** The honest design is to put the
  * judgment where it is visible and reviewable — a static on the class —
  * and to hold its GROWTH with a ratchet rather than pretend a predicate
- * exists. What is derivable is the behaviour (one read site), the
+ * exists. What is derivable is the behavior (one read site), the
  * totality (every declaration is a known value), and the census
  * (`pnpm -C packages/server lint:boundary-roles` gates today's
  * `commons` count as a ceiling, so widening the boundary is a visible

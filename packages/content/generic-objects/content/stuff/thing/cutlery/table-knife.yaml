@@ -6,7 +6,7 @@
 #
 # ⚠ It is a `CraftVessel`, not a `Weapon`. A table knife is serviceware —
 # it is claimed at a meal, dirtied, and washed. Give it a blade profile and
-# every dinner service becomes an armoury.
+# every dinner service becomes an armory.
 class: /platform/thing/Cutlery
 data:
   shortDescription: table knife

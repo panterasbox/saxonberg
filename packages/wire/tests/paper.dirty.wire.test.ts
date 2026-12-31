@@ -198,14 +198,14 @@ suite('paper — the blocking drive', () => {
     expect(await carried(s, 'rag')).toBeGreaterThanOrEqual(1);
   }, 600_000);
 
-  it('1. the mill buys clean rags at the door; a mould is bought there', async () => {
+  it('1. the mill buys clean rags at the door; a mold is bought there', async () => {
     const s = await session(maker, VAT_HOUSE);
     const l = await say(s, 'look');
     expect(l, l).toMatch(/stamper|vat/i);
     expect(l, l).not.toMatch(REFUSED);
     const sold = await say(s, 'sell rag');
     expect(sold, sold).not.toMatch(REFUSED);
-    const m = await say(s, 'buy "paper mould"');
+    const m = await say(s, 'buy "paper mold"');
     expect(m, m).toMatch(/You buy/i);
     // Stationery is sold where paper is made.
     for (const line of ['buy "ink pot"', 'buy pen', 'buy notebook', 'buy envelope', 'buy "sheet of paper"', 'buy "sheet of paper"', 'buy "sheet of paper"']) {
@@ -224,13 +224,13 @@ suite('paper — the blocking drive', () => {
     expect(l, l).toMatch(/stocks/i);
   }, 600_000);
 
-  it('5. dip the mould, couch the sheet onto the post, three times', async () => {
+  it('5. dip the mold, couch the sheet onto the post, three times', async () => {
     const s = await session(maker, VAT_HOUSE);
     for (let i = 0; i < 3; i++) {
-      const d = await act(s, 'dip me:i:mould in vat');
+      const d = await act(s, 'dip me:i:mold in vat');
       expect(d, d).not.toMatch(REFUSED);
       expect(d, d).toMatch(/shaking the wire/i);
-      const c = await say(s, 'couch me:i:mould');
+      const c = await say(s, 'couch me:i:mold');
       expect(c, c).toMatch(/lets go of the wire/i);
     }
   }, 900_000);
@@ -313,7 +313,7 @@ suite('paper — the blocking drive', () => {
     // Two hands hold two things: what the mill sold them is set down, and each
     // is handed what this step needs (a dropped ink pot breaks, so each has a new one).
     for (const who of [s, r]) {
-      for (const held of ['gambeson', 'mould', 'pen', 'sheet', '"ink pot"']) await say(who, `drop ${held}`);
+      for (const held of ['gambeson', 'mold', 'pen', 'sheet', '"ink pot"']) await say(who, `drop ${held}`);
       await say(who, 'i');
       await hand(who, INK_POT);
     }
@@ -446,10 +446,10 @@ suite('paper — the blocking drive', () => {
   it('36. a paper bag torn open spills', async () => {
     const s = await session(maker, VAT_HOUSE);
     await say(s, 'buy bag');
-    await say(s, 'put me:i:mould in me:i:bag');
+    await say(s, 'put me:i:mold in me:i:bag');
     const t = await say(s, 'tear bag');
     expect(t, t).toMatch(/falls out|tear/i);
-    expect(await carried(s, 'mould')).toBeGreaterThanOrEqual(0);
+    expect(await carried(s, 'mold')).toBeGreaterThanOrEqual(0);
   }, 300_000);
 
   it('39. a label pasted with starch paste lets go when the jar is wet', async () => {

@@ -380,8 +380,8 @@ export async function openWorldAsFounder(
  * rather than a harness quirk: the subcommand's `target` arg is
  * `scope: "online"`, and it resolves NO second session. Two live
  * sessions, both entered, `office assign <handle> …` from the founder →
- * **"No such player."** Reproduced with a randomised handle and with a
- * plain one (`grover`), so it is not name tokenisation.
+ * **"No such player."** Reproduced with a randomized handle and with a
+ * plain one (`grover`), so it is not name tokenization.
  *
  * If that is what it looks like, governance's only handoff verb cannot
  * seat anybody, and every office in the game is stuck on its founder

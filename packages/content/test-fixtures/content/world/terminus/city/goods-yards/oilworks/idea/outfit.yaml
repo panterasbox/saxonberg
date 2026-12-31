@@ -32,7 +32,7 @@ data:
             ask:
               # ⭐ Priced so a night of an oil-lit town's lighting (6 L at ~2/L)
               # costs about what envelope's calibrated 4 × 3 streets did (12):
-              # a 40 L cask at 80 is 2 credits the litre, and the demand
+              # a 40 L cask at 80 is 2 credits the liter, and the demand
               # survives as a market price rather than a constant.
               fuel:lamp-oil: 80
   rosterSlots:

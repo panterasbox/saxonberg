@@ -778,7 +778,7 @@ are warned, never gated (authorial control); (e) a row declaring
 object anywhere); (f) no row authors `celestialProfile` (D1's guard at
 build time); (g) a row on `Lamp`/`Hearth` authors `lit:`. A stale list
 entry (a path that no longer authors the exception) fails, so paying the
-debt is what deletes the line. Self-enrols via `lint:family`.
+debt is what deletes the line. Self-enrolls via `lint:family`.
 
 **D15 — The heat census mirrors it: `lint:envelope`
 (`scripts/check-envelope.ts`).** Today the light half has a gate and the
@@ -847,8 +847,8 @@ tests pin the winter numbers. Recorded in Risks.
 | `SpaceHeatingMixin` (`heatOutputW`, `spaceHeatOutputW()`) | `Hearth` (new), `Campfire` | *This fire exists to warm where you stand.* Never on `BurnerMixin` (that would claim it of the forge and reintroduce the "is it a forge" guard), never on `Forge`/`Kiln`/`Oven`. Composed outermost so it reads the furnace face; the envelope narrows contents with `MixinApi.isSpaceHeating`. |
 | `Hearth` class | `platform/thing/Hearth.ts` (instanceable), rows at `/stuff/thing/Hearth` in generic-objects | A commons object: a second inn's fireplace is a row. |
 | `Lamp` class (rewritten) | `platform/thing/Lamp.ts` | *A light that burns fuel.* The lantern and the torch; not the glowcap (stays `PortableLight`), not the mana lamp (arcana's, on `ChargedMixin`), not the sconce (generic-objects', switchable — a candidate to move onto `Lamp` in the content pass if its fiction is oil). |
-| `getEmittedFlux()` lit-gate | `BurnerMixin` | *A fuelled appliance casts light only while lit.* True of all five composers (Campfire, Forge, Oven, Kiln, Lamp, Hearth); chains `super` only if the base emits. Fixes the shipped campfire defect. |
-| `PublicLightingMixin` (`publicLighting`, `isPubliclyLitNow`, the `getDetail` line) | ⚠ **`platform/place/Street`** — corrected at review, 2026-09-24 | It shipped on `Location`, reasoned as *"any cartesian cell may be lit by a funded public service."* ⚠⚠ **That is a rationalization for a catch-all bucket** and the review caught it: the base under very nearly every room in the game, so a sealed cellar, a smithy, a mine heading and a ploughed field all carried a lighting field and a `postRegister` hook to answer for. ⭐ The tell was already in the code — `if (this.publicLighting === null) return;` at the top of that hook is a mixin **re-narrowing its own host set**, which is the documented signal for the wrong host. **Five rows in the realm declare the service.** They get a class; nothing else pays. |
+| `getEmittedFlux()` lit-gate | `BurnerMixin` | *A fueled appliance casts light only while lit.* True of all five composers (Campfire, Forge, Oven, Kiln, Lamp, Hearth); chains `super` only if the base emits. Fixes the shipped campfire defect. |
+| `PublicLightingMixin` (`publicLighting`, `isPubliclyLitNow`, the `getDetail` line) | ⚠ **`platform/place/Street`** — corrected at review, 2026-09-24 | It shipped on `Location`, reasoned as *"any cartesian cell may be lit by a funded public service."* ⚠⚠ **That is a rationalization for a catch-all bucket** and the review caught it: the base under very nearly every room in the game, so a sealed cellar, a smithy, a mine heading and a plowed field all carried a lighting field and a `postRegister` hook to answer for. ⭐ The tell was already in the code — `if (this.publicLighting === null) return;` at the top of that hook is a mixin **re-narrowing its own host set**, which is the documented signal for the wrong host. **Five rows in the realm declare the service.** They get a class; nothing else pays. |
 | `_publicLighting` (fuel rate + supplier) + `_lightingNight` + `_lightingLitStreets` + `settleStreetLighting()` | `Locality` | *An extent may fund a service and keep the record of what it lit.* The same tier that carries `_weatherPin`, `_governmentKey`, `_reach`. The verb is on the object; `AddressApi.settleStreetLighting()` only iterates. |
 | `wears: string[]` | `NPC` (`lib/npc/NPC.ts` → `Cast`, `Extra`) | *Any non-player person can be authored dressed.* Honest of both rungs. Not on `Agent`/`Creature` (an animal is not dressed by a row) and not on `Avatar` (players dress at enroll). |
 | solar temperature term | `WeatherLogic` (`deviatedFieldFor`) | *Weather is sky dynamics*; the sun's annual/diurnal temperature is the same term the type deviation is. Reaches sky-exposed scopes through the existing fold and envelope hosts through D3c; nothing else. |
@@ -1152,7 +1152,7 @@ actual insulation is read in a live world.** If it comes back under
 ~0.8 clo the answer is more content — a second layer on the outdoor
 trades — not another dial.
 
-⭐ `lint:census` clause (b) now reads `wears`, so a misspelt garment is
+⭐ `lint:census` clause (b) now reads `wears`, so a misspelled garment is
 a build error rather than one silent layer of insulation a character
 does not have. It took the field refs from 1736 to 1896.
 
@@ -1160,7 +1160,7 @@ does not have. It took the field refs from 1736 to 1896.
 
 **Goal.** A lantern you light goes out.
 **Decisions.** D6.
-**Files.** `platform/thing/Lamp.ts` (the fuelled light);
+**Files.** `platform/thing/Lamp.ts` (the fueled light);
 `platform/thing/equipment/PortableLight.ts` (header only);
 `general-store/thing/{lantern,torch}.yaml` (class, `lit: false`, `reserves.fuel`,
 `burnTemperatureK`, prose); `lib/mixin.ts` (no new mixin — `Lamp`
@@ -1322,7 +1322,7 @@ the `Hearth` class, `Campfire`'s composition and the rows stay W4's.
 - **`AnalyzeAtmosphereController` gained the `'envelope'` arm.** The
   trace's source union is exhaustively switched, so the compiler
   demanded it, which is the gate working.
-- **The `SealedCellar` hook authors a metre of granite, not a
+- **The `SealedCellar` hook authors a meter of granite, not a
   temperature.** Declaring the temperature would bypass the envelope and
   put the row on the ratchet; declaring the ROCK lets the physics
   answer, and the answer is a cellar that runs cool and steady because
@@ -1422,7 +1422,7 @@ locality treasury is a deferred seam, not this build's.
 **Commit.** `build(envelope W5): street lighting is a property of the street and a bill on the extent`
 → **DONE.** 2221 near-tests green; the terminus pack green (132);
 `check-light-sources` reports **5 streets publicly lit and no lamp
-object anywhere** — acceptance 6, mechanised.
+object anywhere** — acceptance 6, mechanized.
 
 ⭐⭐ **`Locality` does NOT look up its own streets — it is handed them,
 and the split is the design rather than plumbing.**
@@ -1799,14 +1799,14 @@ Each leaves as a slate line, not a plan section.
   structure tier replaces a body rather than editing arithmetic inside
   `envelopeCoefficients` and a loop inside `openExteriorOpenings`. Both
   are `protected` `@hook`s with today's answer as the default, and both
-  carry the account of what today's answer gets wrong. Behaviour is
+  carry the account of what today's answer gets wrong. Behavior is
   byte-identical — 603 tests across the touched trees say so.
 
   ⭐ Each also has an **honest override available before the tier
   exists**, which is the test that they are real seams and not
   speculation: a `SealedCellar` is cut into rock and exposes no wall to
   the air, so its steadiness ought to come from being buried rather than
-  from a metre of granite. Deliberately not taken — it moves a shipped
+  from a meter of granite. Deliberately not taken — it moves a shipped
   temperature the drive asserts on.
 
   ⭐ That last row is why none of this is foreclosed: the resolver is a
@@ -1894,7 +1894,7 @@ Each leaves as a slate line, not a plan section.
 - **Thermal windows** — a Window as a thermal opening (no Window rows
   exist); with the covering ladder → `field-substrate-slate` (coverings
   as insulation).
-- **A fuelled generalization of the reserve drain** — Furnace, Combustible,
+- **A fueled generalization of the reserve drain** — Furnace, Combustible,
   MechanicalMovement and now Lamp each carry a reconcile-on-read drain
   over a `Reserve`; a `Reserve.drainPerGameMin` would fold four copies
   into one. Kernel, later (`thermal-slate` or a new `reserve` line).
@@ -1935,7 +1935,7 @@ Each leaves as a slate line, not a plan section.
 
   ⚠ Deliberately NOT half-built here. A lamp-oil good with one producer
   and no chain behind it is a worse fiction than an honest placeholder,
-  and the placeholder is now labelled as one at
+  and the placeholder is now labeled as one at
   `PublicLightingFunding.supplier`.
 - **Who decides which streets go dark first** — seniority on the row
   today; the extent's committee tomorrow (`institutions-slate`).
@@ -2137,7 +2137,7 @@ ambiguous, the session sat on a **disambiguation prompt nobody
 answered**, and every subsequent command waited on it.
 
 ⭐ A *player* would have hit exactly the same thing, so this is a real
-content defect and not a test artefact. The hearth moved to the general
+content defect and not a test artifact. The hearth moved to the general
 store's shop floor — a shop with a street door that opens all day is the
 room that most obviously wants one.
 
@@ -2241,7 +2241,7 @@ scope the room line and the object gate, and a detail gate touches every
 
 ⭐ The instrument line the drive prints at the top is worth keeping in
 view, because it is the build's whole thesis in one sentence — a dark
-crossroads at midnight, lit only by what the neighbouring streets spill
+crossroads at midnight, lit only by what the neighboring streets spill
 over the boundary:
 
 ```
@@ -2285,7 +2285,7 @@ The drive was parsing `total: N lux`. So:
   then the band — which would not move either, because the crossroads
   sits at 0.65 lux on a rung running 0.5–5. **Three assertions, one
   venue, and the venue was wrong every time.** Moved to the sealed
-  cellar: a 3 m cell, pitch black, a metre of granite, no lamp. 220
+  cellar: a 3 m cell, pitch black, a meter of granite, no lamp. 220
   lumens there is 24 lux — two rungs — and it is what a lantern is *for*.
 
 ⭐ **Two builds found the same defect independently.** The envelope
@@ -2385,7 +2385,7 @@ things seven waves of `test:near` never touched:
    - `CelestialApi.skyFactorDailyPeak()` — the brightest the sky gets
      today, memoized per game day beside `skyFactorNow()`. Found by a
      coarse scan plus a refinement pass across the winning sample's
-     neighbours. ⚠ Without that second pass the grid straddles solar
+     neighbors. ⚠ Without that second pass the grid straddles solar
      noon and under-reports by ~0.2%, so `signalAt` at noon came out
      **above** `peakSignalAt` — and a peak a reading can exceed is not
      a peak. The unit test is the one that caught it.
@@ -2477,7 +2477,7 @@ band's sentence, the stale-card treatment, or nothing at all.
 
 #### ⓘ A note on the method, for the next walk
 
-The dev clock runs at **12×**, so a night-behaviour walk has roughly one
+The dev clock runs at **12×**, so a night-behavior walk has roughly one
 game hour per five real minutes of setup. The sun rose mid-walk (`analyze
 sky`: *"Daylight over the lower climb… sun altitude 6.78 degrees"*) and a
 street correctly read *"good working light"* — which for a moment looked
@@ -2498,7 +2498,7 @@ found two defects, both player-facing, both in the headline feature.
 #### A. Outdoor rooms read `blinding` at midday, because spill is not attenuated
 
 `EXIT_TAU = 1.0` — *"no extra dimming on exit traversal"* — so the
-cross-exit leg adds each neighbour's **entire accumulated flux**,
+cross-exit leg adds each neighbor's **entire accumulated flux**,
 undimmed, to `MAX_HOPS = 2`, and then divides by the **receiving** room's
 area. A room in a chain of bright rooms therefore reads brighter than any
 of the rooms lighting it.

@@ -117,7 +117,7 @@ describe('the spoilage gauge on a bulk slot', () => {
 
     const res = BulkableApi.transfer(from, to, {
       kind: 'measure',
-      litres: 1,
+      liters: 1,
       mode: 'strict',
     });
     expect(res.applied).toBeCloseTo(1, 9);
@@ -135,7 +135,7 @@ describe('the spoilage gauge on a bulk slot', () => {
     // 1 L of spoiled into 1 L of fresh → the average, not zero.
     BulkableApi.transfer(spoiled, fresh, {
       kind: 'measure',
-      litres: 1,
+      liters: 1,
       mode: 'strict',
     });
     expect(new Freshness(fresh).load()).toBeCloseTo(0.45, 4);
@@ -148,7 +148,7 @@ describe('the spoilage gauge on a bulk slot', () => {
     new Freshness(fresh).stampLoad(0);
     BulkableApi.transfer(spoiled, fresh, {
       kind: 'measure',
-      litres: 0.1,
+      liters: 0.1,
       mode: 'strict',
     });
     expect(new Freshness(fresh).load()).toBeLessThan(0.05);
@@ -175,7 +175,7 @@ describe('the spoilage gauge on a bulk slot', () => {
     const bad = BulkableApi.slotFor(pot(1, BROTH), undefined)!;
     bad.setPayload({ formedToxins: [{ type: 'ptomaine', amount: 90 }] });
     const good = BulkableApi.slotFor(pot(2, BROTH), undefined)!;
-    BulkableApi.transfer(bad, good, { kind: 'measure', litres: 1, mode: 'strict' });
+    BulkableApi.transfer(bad, good, { kind: 'measure', liters: 1, mode: 'strict' });
     expect(good.getPayload()!.formedToxins).toEqual([{ type: 'ptomaine', amount: 30 }]);
   });
 

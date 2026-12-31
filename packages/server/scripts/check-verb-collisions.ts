@@ -128,7 +128,7 @@ export function disjointShapes(a: Claim, b: Claim): boolean {
   // ⭐ Two shapes of ONE act (controller-liquidity W7, build): both views
   // name the same controller, so whichever binds a line, the act is the
   // same and neither is unreachable by its own name — the harm this gate
-  // exists for (`draught <setting> [at <fire>]` · `draught <fire> <setting>`).
+  // exists for (`damper <setting> [at <fire>]` · `damper <fire> <setting>`).
   if (a.controller && a.controller === b.controller) return true;
   // ⭐ A view with no positionals binds only the empty line; a fallthrough
   // view whose own args require a word cannot (its subcommand lines are
@@ -139,8 +139,8 @@ export function disjointShapes(a: Claim, b: Claim): boolean {
   if ((onlyEmpty(a) && neverEmpty(b)) || (onlyEmpty(b) && neverEmpty(a))) return true;
   // ⭐ The first word (controller-liquidity W7, build): when both views'
   // lines must start from closed word sets that do not meet, and the empty
-  // line cannot bind both, no line binds both (`draught at <fire>` reads,
-  // `draught <setting>` sets).
+  // line cannot bind both, no line binds both (`damper at <fire>` reads,
+  // `damper <setting>` sets).
   const fa = firstWords(a);
   const fb = firstWords(b);
   if (fa && fb && !(fa.empty && fb.empty) && ![...fa.words].some((w) => fb.words.has(w))) return true;

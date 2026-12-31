@@ -18,7 +18,7 @@ data:
   smells: [{ aroma: /base-library/aromas/works/smoke, strength: 300 }]
   name: smoke
   keywords: [smoke, soot, reek]
-  appearance: a grey, greasy haze
+  appearance: a gray, greasy haze
   density: 1.1
   # Condenses as soot well above any ambient, so it is a gas wherever
   # anyone stands — `requiredClosureFor` reads this, there is no phase

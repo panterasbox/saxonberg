@@ -223,7 +223,7 @@ lock (it is concealed), and dual control is a lock with two keyways. A lock name
   (skill). Earned by doing until the assessment build adds exams; the finer tree is the deferred
   tree pass's.
 - **A lock's floor reads the hand; a reading reads knowledge.**
-- **Refusals name only what exists**: today *"this lock wants a finer hand than yours — practise
+- **Refusals name only what exists**: today *"this lock wants a finer hand than yours — practice
   on easier locks"*; when the Locksmiths' Guild examines (the assessment build), the same refusal
   names it.
 
@@ -515,7 +515,7 @@ Paces: `instant` · `short` (up to a game day) · `staged` (a span's outcome set
 - [boundary.md](../subsystems/boundary.md) § Locks · [credential.md](../subsystems/credential.md) ·
   [assembly.md](../subsystems/assembly.md) · [spatial.md](../subsystems/spatial.md) (sealable
   closures) · [concealment.md](../subsystems/concealment.md) · [stealth.md](../subsystems/stealth.md) ·
-  [instrumentation.md](../subsystems/instrumentation.md) · [mould.md](../subsystems/mould.md) ·
+  [instrumentation.md](../subsystems/instrumentation.md) · [mold.md](../subsystems/mold.md) ·
   [materials-response.md](../subsystems/materials-response.md) · [employment.md](../subsystems/employment.md)
 - [uncertainty.md](../uncertainty.md) — seeded, never drawn
 - In flight: harbors (build-4, the gangway), water supply (build-1, the padlocked turnout and the

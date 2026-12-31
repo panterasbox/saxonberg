@@ -3,7 +3,7 @@
 > Shipped by the rubber build (2026-10). Code: `lib/spatial/Enclosed.ts`
 > (the vocabulary), `lib/spatial/Exposure.ts` (the answer),
 > `lib/biome/Atmospheric.ts` (`construction()`, `exposure()`),
-> `lib/structure/Structure.ts` (`storeys`). Gates: `lint:envelope`,
+> `lib/structure/Structure.ts` (`levels`). Gates: `lint:envelope`,
 > `lint:biome-sky`.
 
 ## The one fact a place decides alone
@@ -39,7 +39,7 @@ class that knows its own construction declares it: a ROOM (`Room`, `Hall`
 and their kept twins — roofed in its walls, `location.md` § The room rung),
 an `ExitableVessel`
 (its own material all round, or `none` for an open boat), a `Hive`, a
-`ColdStore`, a `SealedCellar` (a metre of granite over it too).
+`ColdStore`, a `SealedCellar` (a meter of granite over it too).
 
 ### ⭐ Construction kinds and premises rows — say it once (place-rows build)
 
@@ -62,7 +62,7 @@ what is its own](templates.md)), so walls and roof are usually
 - **A premises row** is one building's parent: `<venue>/place/premises`,
   abstract, extending its kind, stating its rooms' class and what **every**
   room under it has (a shared window, its address). It is **not a
-  Structure**: a `Building` row holds membership and storeys; a premises
+  Structure**: a `Building` row holds membership and levels; a premises
   row holds what the rooms state alike, and the two share no field. Ships
   have none — a ship is a Structure, not a building.
 - ⚠ **An abstract row is never a place**: no node in the location graph,
@@ -73,7 +73,7 @@ what is its own](templates.md)), so walls and roof are usually
 ## A structure is a set of places — and made of materials, as an Idea is
 
 A `Structure` row says which places are its members (an `extent` prefix)
-and which stand on which (`storeys`). ⭐ **It IS made of materials** (the
+and which stand on which (`levels`). ⭐ **It IS made of materials** (the
 owner, paint build 2026-10-31) — but as an Idea, not a Thing: what it is
 made of is a BILL, the materials it takes to erect and later to maintain
 (the construction slate's). What it is NOT is a container of walls: the
@@ -83,15 +83,15 @@ and the weather on it (`FacedMixin`) and the fabric under it (a `Durable`
 condition) ([painting.md](./painting.md)).
 
 ```yaml
-storeys:
+levels:
   - { key: ground,  extent: …/place/ground }
   - { key: works,   extent: …/place/ground/works }   # longest prefix wins
   - { key: loft,    extent: …/place/loft,    on: works }
   - { key: terrace, extent: …/place/terrace, on: loft }
 ```
 
-No `storeys` is one implicit storey; a storey with no `on` stands on the
-ground; whether a storey is enclosed is read off its members' own walls
+No `levels` is one implicit level; a level with no `on` stands on the
+ground; whether a level is enclosed is read off its members' own walls
 and roof (never authored on it). A lone hut is complete with no structure;
 a structure with no member places (a landmark) still stands on the horizon.
 
@@ -117,7 +117,7 @@ paint cottage` and `paint cottage` bind from the lane with no new MQL seed.
 
 | class | what it is |
 |---|---|
-| `lib/structure/Structure` | *these places are one thing* — membership, entrance, height, storeys, the landing, whether it is sold (`isTitleSold`) |
+| `lib/structure/Structure` | *these places are one thing* — membership, entrance, height, levels, the landing, whether it is sold (`isTitleSold`) |
 | `lib/structure/Building` (only inherited) | a structure with an OUTSIDE: a face painted from its landing, a `Durable` condition the weather wears once the coat is gone |
 | `platform/idea/Building` | what a building row names (a `Singleton` per row); keeps no record — its coats and condition ride its entrance's record when that room is kept (persistence-model D4) |
 | `HoldingBuilding` (`residence`) | a holding's building, minted per building row its programme names (`buildings:`, main first, on the programme row beside the plan's `extent` and `entrance`); its rooms are the plan's under that row's `extent` — authored, never grouped by how rooms connect |
@@ -147,7 +147,7 @@ its identity path — what membership, the landing and `exposure()` read.
 
 | field / method | answers |
 |---|---|
-| `top` | `open` (no roof) · `roof` · `ceiling` (an enclosed member stands `on:` this storey) |
+| `top` | `open` (no roof) · `roof` · `ceiling` (an enclosed member stands `on:` this level) |
 | `walls[]` | four faces; `exterior: false` for a face onto an enclosed member (it carries the neighbor and the exit) |
 | `openSides` | doorless exits to a place that is not enclosed — an open-fronted barn's missing wall (declared places only) |
 | `floorIsRoofOf` | a roof terrace: the place below, whose roof is this floor |
@@ -185,7 +185,7 @@ keys on its biome's sky bit (a biome resolves after its room).
   `e^(−α·t)`, a face the product over its layers. Glass α 8 (4 mm passes
   0.97); water 0.5; horn 200.
 - **view** — horizons read `skyVisible()`; the wayside survey `isOutside()`.
-- **ground** — a storey standing on another has no ground beneath it; every
+- **ground** — a level standing on another has no ground beneath it; every
   other floor keeps its shipped derivation.
 - **heat (solar)** — a transparent exterior face admits
   `I_noon · skyFactor(t) · weatherDim · Σ T·A·w` (`light.solar.

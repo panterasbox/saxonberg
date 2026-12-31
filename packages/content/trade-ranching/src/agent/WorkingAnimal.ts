@@ -22,7 +22,7 @@
  * | **pet** | itself | the **bond** ([pets-slate]) |
  *
  * ⚠⚠ **And they overlap, which is why this is not a taxonomy.** The ox
- * is livestock *and* a working animal — it ploughs all its life and is
+ * is livestock *and* a working animal — it plows all its life and is
  * beef at the end, so it stays a `Livestock` and keeps `butcher`. A
  * collie is a working animal and, in most households, also a pet. A
  * prize bull is livestock and breeding stock. If these were exclusive

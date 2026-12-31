@@ -253,7 +253,7 @@ describe('read (the fallthrough form)', () => {
     expect(body).toContain("Oak  (main:oak-wood, rev 1 — redirected from 'oak')");
   });
 
-  it('honours --spoiler for one reading', async () => {
+  it('honors --spoiler for one reading', async () => {
     vi.spyOn(ShellApi, 'resolveSetting').mockReturnValue(0 as unknown as never);
     vi.spyOn(AccessApi, 'isWizard').mockResolvedValue(true);
     await run({

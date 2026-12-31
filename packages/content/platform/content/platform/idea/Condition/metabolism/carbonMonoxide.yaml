@@ -2,7 +2,7 @@
 # incomplete combustion fills a sealed scope with `smoke`, whose biome
 # `contaminant` tag is `carbonMonoxide`; RespirationMixin folds it into this
 # toxin burden each breath (the inhaled entry point, not digestion). CO binds
-# haemoglobin, so it poisons on top of the asphyxiation the smoke medium
+# hemoglobin, so it poisons on top of the asphyxiation the smoke medium
 # already causes — an enclosed fire kills by CO, not flame. v1 ships a slow
 # clearance (CO lingers) + a single acute band; the burden socket handles the
 # accumulation of repeated small breaths on one scalar.
@@ -10,7 +10,7 @@ extends: /platform/idea/Condition/kind/toxin
 data:
   name: carbon-monoxide-poisoning
   # ⭐ CO displaces oxygen. `spo2` falling is the mechanism, not a
-  # flavour note — and respiration's own cascade takes it from there.
+  # flavor note — and respiration's own cascade takes it from there.
   signature:
     - { kind: vital, sign: spo2, perHour: -6 }
     # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.

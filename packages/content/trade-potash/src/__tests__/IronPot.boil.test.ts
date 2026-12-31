@@ -106,20 +106,20 @@ describe('an iron pot of lye on a lit hearth', () => {
     for (let h = 1; h <= 6; h++) {
       advanceGameS(3600);
       pot.getTemperature(); // the boil is the thermal reconcile's (crowded-rooms D8)
-      const litres = pot.getBulkAmount('interior').rawValue();
-      if (litres > 0 && litres < 6) {
+      const liters = pot.getBulkAmount('interior').rawValue();
+      if (liters > 0 && liters < 6) {
         boiled = true;
         // ⭐ The plateau: it holds AT the lye's boiling point while it boils.
         expect(pot.getTemperature().rawValue()).toBeCloseTo(375, 0);
       }
     }
-    const litres = pot.getBulkAmount('interior').rawValue();
+    const liters = pot.getBulkAmount('interior').rawValue();
     expect(boiled, 'the lye boiled').toBe(true);
-    expect(litres, 'well down').toBeLessThan(3);
+    expect(liters, 'well down').toBeLessThan(3);
     // ⭐ The alkali stays as the water goes: count conserved, strength up.
-    if (litres > 0) {
+    if (liters > 0) {
       expect(pot.getAlkaliKg()).toBeCloseTo(0.3, 6);
-      expect(pot.getBulkPayload('interior')?.dissolvedSolidsKgPerL ?? 0).toBeCloseTo(0.3 / litres, 4);
+      expect(pot.getBulkPayload('interior')?.dissolvedSolidsKgPerL ?? 0).toBeCloseTo(0.3 / liters, 4);
     }
   });
 });

@@ -6,7 +6,7 @@
 > [ground.md](../../subsystems/ground.md) ·
 > [logistics.md](../../subsystems/logistics.md)
 > **Left:** the movement economy on snow · snowshoes and skis ·
-> trail-breaking · trodden and shovelled snow · wind-drift · the avalanche
+> trail-breaking · trodden and shoveled snow · wind-drift · the avalanche
 > **Size:** a wave
 
 The climate build's requirements put this out of scope by name: *"No
@@ -19,7 +19,7 @@ is where that sentence lands.
 
 - **The depth.** `Floor.getSnowDepthM()` — derived on read from the
   weather the place has had (the same integral the river's snowpack
-  banks), memoised per weather segment. Bands are dials
+  banks), memoized per weather segment. Bands are dials
   (`climate.snow.bandM.*`).
 - **The exertion seam.** `Exerting.exertTraverse(mode)` already scales the
   walk's power by the mode's `costMultiplier` and the load; deep snow is a
@@ -30,7 +30,7 @@ is where that sentence lands.
 
 ## Open design
 
-- **Trodden and shovelled snow.** The plan's shape: `getSnowDepthM()`
+- **Trodden and shoveled snow.** The plan's shape: `getSnowDepthM()`
   minus a persisted `snowRemovedMm` with a stamp (the snow keeps falling
   on top). A trail is a place's state, so it wants the document tree, not
   a collection.

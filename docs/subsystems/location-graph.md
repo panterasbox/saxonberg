@@ -249,7 +249,7 @@ path — so the honest default for *nobody has said* is *not a wall*,
 rather than silently sealing ground whose title somebody forgot to
 declare.
 
-`published` is **denormalised** from the covering parcel so
+`published` is **denormalized** from the covering parcel so
 `Exit.canTraverse` can read it synchronously without resolving a
 destination (the rule the lock gate already follows). The parcel stays
 the source of truth; a flip re-projects the extent.
@@ -610,7 +610,7 @@ literal rather than aspirational.
 `Traversal` owns the frontier, the visited set, the bounds, the
 recursion order and the expansion count. ⛔ **It owns no policy.**
 Hazard guards, atmosphere refusal, `published`, mode admission and cost
-caps all live in the caller's `neighbours` / `descend`. A skeleton that
+caps all live in the caller's `neighbors` / `descend`. A skeleton that
 knew about doors would be the twelfth walk with extra steps.
 
 Three orders: `depth-first` (the perception walks' fold-up),
@@ -620,7 +620,7 @@ router picked a different road today"* is a bug report nobody can act
 on). It is **synchronous** by design: the perception entry points are
 sync (`signalAt` returns a `Light`) and making the walk async would
 change their call shape across every consumer, so async callers
-materialise a graph first and then walk it. That is also the shape
+materialize a graph first and then walk it. That is also the shape
 hierarchical search wants.
 
 ⚠⚠ **The depth gate fires BEFORE the visited mark**, and this is
@@ -689,10 +689,10 @@ A map planner that *could* reach the index would eventually consult it
 — not maliciously, but because it was convenient once, in one branch.
 The map **writer** (`Cartographer`) already had this property
 deliberately; routing extends it to the reader, because a firewall
-honoured by the careful is not a firewall.
+honored by the careful is not a firewall.
 `NavigationLogic.map-routing.test.ts` runs every case with the registry
 absent and its prototype spied, asserting zero calls: the test is of
-**reach**, not of behaviour.
+**reach**, not of behavior.
 
 ⭐⭐ **The one join a map plan may make.** An edge claim records
 `toLabel` — the far side's authored row path, read off the exit the
@@ -713,7 +713,7 @@ both sources can be wrong and the defect would be a plan that did not
 say so. A map assumption cites the planner's own evidence (`channel` +
 `lastSeen`); ⛔ nothing in it comes from the index.
 
-⭐⭐ **Cost is quoted in the currency the traveller will pay.** The plan
+⭐⭐ **Cost is quoted in the currency the traveler will pay.** The plan
 measures every axis and the **renderer selects**: a walker is answered
 in legs and what is in the way, a conveyance in minutes. That is
 pedagogy, not presentation — `logistics.md` keeps ordinary movement
@@ -732,7 +732,7 @@ with three corridors.
 
 ⭐⭐ **The mode break.** When the mode-admitted search finds no way, the
 same search admitting every medium says whether a way exists at all. If
-it does, the first leg the traveller refuses becomes `breakAt`, and the
+it does, the first leg the traveler refuses becomes `breakAt`, and the
 refusal reads *the way stops at the quay; north needs water* rather
 than *there is no way to the island*. Only one of those tells you to
 buy a boat. The second pass's plan is discarded — a plan built with the
@@ -787,9 +787,9 @@ because you are standing next to the vehicle. → A `walked` claim that
 recorded what you were driving is designed and deferred to
 `map-slate`.
 
-### `costMatrix` — the matrix, and deliberately no optimiser
+### `costMatrix` — the matrix, and deliberately no optimizer
 
-All-pairs cost between named places: the input a travelling-salesman
+All-pairs cost between named places: the input a traveling-salesman
 solver needs. ⭐⭐ Shipping it **without** the solver is the decision
 rather than the omission — the engine computes what the roads cost and
 the player decides which stop to make first, and taking that away would
@@ -808,7 +808,7 @@ retired outright with no deprecated forward). Full detector, its two
 checks, and the three false positives that sharpening it cost:
 [lint-family.md § `lint:graph-walks`](../lint-family.md).
 
-⚠ Two callers keep their **own** neighbour reader, and both for a
+⚠ Two callers keep their **own** neighbor reader, and both for a
 reason: mine air reads `getExits()` — *all* of them, because a hidden
 heading still has air in it — and the forage census admits a
 destination that is not a `Container`, which the shared guards refuse
@@ -882,7 +882,7 @@ consumer yet.
 ## What a claim knows (navigation-server, 2026-11)
 
 A claim records **where** its place is, written at perception and never
-afterwards (`at`: zone — in a copy, the copy's own minted zone (zone instancing) — cell and storey; a
+afterwards (`at`: zone — in a copy, the copy's own minted zone (zone instancing) — cell and level; a
 river's course and km; at sea, the sea alone, or the helm's reckoning with
 its error and bracket). The place answers (`Place.mapSubject()`): a copy's
 room is `<row>#<minted key>`, so two houses of one plan are two places;

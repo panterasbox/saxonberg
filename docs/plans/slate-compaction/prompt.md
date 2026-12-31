@@ -166,7 +166,7 @@ replaced the MQL-subscription-based base prompt).
   the `foreground: false` hook it's built on exists but the flag itself
   doesn't).
 
-### Doctrine (kept, labelled)
+### Doctrine (kept, labeled)
 - `### Compose vs. custom` — the "canonize sparingly" argument for why
   authors compose Tier 1-3 kinds rather than inventing new ones. Not a
   backlog item; a standing authoring principle. Not counted in `Left`.

@@ -130,14 +130,14 @@ write others (a crusade become the thing it fought; a faith captured by its own 
 The owner: *"I don't want people roleplaying evil, that's the whole point. chaotic is fine but … this is
 the same conversation we were having about slavery in the game and I told you slavery should exist but I
 don't ever want players roleplaying slave owners."* The same shape as
-[unfree-labour-slate](./unfree-labour-slate.md) § 8:
+[unfree-labor-slate](./unfree-labor-slate.md) § 8:
 
 - **Never a member, soldier, priest, quartermaster or mercenary of an evil-side faction — and never
-  inducted as one of its captured** (unfree labour's *a player is never registered*). Players fight it,
+  inducted as one of its captured** (unfree labor's *a player is never registered*). Players fight it,
   survive it, and free people from it.
 - **The rule lives with the pack that defines evil** — the kernel holds no moral opinion and has no evil to
   forbid; the pantheon pack, which writes evil into a world, also refuses players its seats (as the
-  unfree-labour design keeps registers authored-only).
+  unfree-labor design keeps registers authored-only).
 - **What stays:** Law ↔ Chaos fully free; the mirror still records what a player's acts feed (soft limits —
   the engine never prevents an act); no player is ever labeled evil.
 
@@ -193,7 +193,7 @@ reward or punishment.
 > [lenses/110-transformation.md](../../lenses/110-transformation.md)
 > places **B2** (*players are never evil*) as the **answer** to Schell's
 > *how could my game change players for the worse* — a game that lets you
-> practise being a piece of shit is a plausible mechanism, and this
+> practice being a piece of shit is a plausible mechanism, and this
 > design declines it. ⭐ And it argues the **locked axis is the right
 > one**: good/evil is closed for players while Lawful/Chaotic stays fully
 > expressible, and **how you relate to law and order is precisely the

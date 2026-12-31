@@ -19,9 +19,9 @@
 import { BiomeApi } from '../../api/biome';
 import type { GeoPosition } from '../expanse/GeoPosition';
 
-/** Feet in a metre — the horizon formula is stated in feet. */
+/** Feet in a meter — the horizon formula is stated in feet. */
 const FT_PER_M = 3.28084;
-/** Earth's mean radius, metres — the formula's reference world. */
+/** Earth's mean radius, meters — the formula's reference world. */
 const EARTH_RADIUS_M = 6_371_000;
 
 /** What an eye makes of one target point: where it lies, and how far it could be seen. */
@@ -36,7 +36,7 @@ export interface Sightline {
 
 export class Vantage {
   readonly at: GeoPosition;
-  /** The eye's height above the sea, metres. */
+  /** The eye's height above the sea, meters. */
   readonly eyeM: number;
 
   constructor(at: GeoPosition, eyeM: number) {

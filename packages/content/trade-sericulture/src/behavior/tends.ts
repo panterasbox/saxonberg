@@ -237,7 +237,7 @@ export const brain = class {
 
     // 6–7. Feed a hungry tray, or go and cut leaf for it.
     const wanting = all.filter(
-      (t) => t.getRearingState() === 'feeding' && !t.isMoulting() && leafKg(t) < LOW_LEAF_KG,
+      (t) => t.getRearingState() === 'feeding' && !t.isMolting() && leafKg(t) < LOW_LEAF_KG,
     );
     if (wanting.length === 0) return;
     const leaf = carried.find(isLeaf);

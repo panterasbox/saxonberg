@@ -72,7 +72,7 @@ const DEFAULT_RESET_INTERVAL_S = 3_600; // one game-hour
 /** Spawn-sweep cadence — a game-day. *Calibrate at launch.* */
 const DEFAULT_SPAWN_INTERVAL_S = 24 * 3_600;
 /**
- * How much a region's declared `favours` tag multiplies a candidate's
+ * How much a region's declared `favors` tag multiplies a candidate's
  * draw weight. The `inflow` half of `S* = inflow/d` is the stock TARGET;
  * this only shifts WHICH item fills it. *Calibrate at launch.*
  */
@@ -332,7 +332,7 @@ async function runSpawnSweep(): Promise<SpawnSweepReport> {
 }
 
 /**
- * **What a region stocks, and what it favours.**
+ * **What a region stocks, and what it favors.**
  *
  * Both read off the Zone through the ordinary `lookupField` walk (the
  * `suppressesMagic` / `celestialProfile` precedent), so a parent zone's
@@ -340,7 +340,7 @@ async function runSpawnSweep(): Promise<SpawnSweepReport> {
  * regional stock inherits exactly like every other zone field.
  *
  * - `stocks` — `{ censusKey: count }`. Overrides the item's baseline.
- * - `favours` — material tags this region prefers, which is what finally
+ * - `favors` — material tags this region prefers, which is what finally
  *   gives `Circulating.materialTags` something to multiply against. A
  *   mine stocks metal; a grove stocks wood.
  *
@@ -364,13 +364,13 @@ async function regionStockFor(region: string): Promise<{
     if (!zone) return empty;
     const stocks =
       (await zone.lookupField<Record<string, number>>('stocks')) ?? {};
-    const favours = (await zone.lookupField<string[]>('favours')) ?? [];
+    const favors = (await zone.lookupField<string[]>('favors')) ?? [];
     const affinity = new Map<string, number>();
     const boost = readInt(
       AppSettingKeys.residencySpawnAffinityBoost,
       DEFAULT_SPAWN_AFFINITY_BOOST,
     );
-    for (const tag of favours) {
+    for (const tag of favors) {
       if (typeof tag === 'string') affinity.set(tag, boost);
     }
     // Zone-wide, and it wins over the item's own baseline: "this PLACE
@@ -809,7 +809,7 @@ export class ResidencyLogic extends ApiLogic {
    * a shelf when its shop materializes — and everything else reconciles
    * on read, so being unloaded costs nothing but the ability to *emit*.
    * A named animal has nobody to ask and has to emit — wander, come to a
-   * door, be fed by a neighbour — so its class **pins** (`pinsResidency`),
+   * door, be fed by a neighbor — so its class **pins** (`pinsResidency`),
    * the pin is stamped on its `chattel` row, and this roll stands every
    * pinned good back up once at boot, wherever it was standing.
    *
@@ -819,7 +819,7 @@ export class ResidencyLogic extends ApiLogic {
    * in the game can trigger a load by touching a good, and no room asks
    * for what is recorded as standing in it. The day a fault is wanted,
    * that is a pager, and the room scan wearing another face. See the
-   * eager-residency slate for who may honour a pin (the owner's activity
+   * eager-residency slate for who may honor a pin (the owner's activity
    * tier, the parcel's allowance); the roll admits every pin today.
    *
    * `standUpKeyed` is resolve-or-mint, so the roll is safe to run when

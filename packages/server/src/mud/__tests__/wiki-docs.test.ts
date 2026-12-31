@@ -61,7 +61,7 @@ describe('docs/subsystems/wiki.md owns its subsystem (30)', () => {
 
   it('records the inert-@CallSecurity-on-a-Document trap', () => {
     // The single most surprising constraint in the build, and the
-    // reason behaviour is not on WikiPage. Somebody WILL try to move
+    // reason behavior is not on WikiPage. Somebody WILL try to move
     // it there.
     expect(doc).toMatch(/INERT on a `Document`/);
   });

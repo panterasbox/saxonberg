@@ -2,7 +2,7 @@
  * ToolRack — ⭐⭐ **the farm's tools live here, and they come back.**
  *
  * A yard that hands you a spade once is a yard that works for exactly one
- * person. The campus farm shipped its spade, kit, scythe and plough as
+ * person. The campus farm shipped its spade, kit, scythe and plow as
  * `props:` — *initial furnishing*, laid down once at the room's birth and
  * deliberately never topped up, because the same mechanism fills a crate
  * with grapefruits and *"a content edit is not a faucet."* So the first
@@ -67,7 +67,7 @@ export default class ToolRack extends ToolRackBase {
    * ⚠ Scoping by id rather than by template path is load-bearing: a
    * second farm ships its own rack and its own spade off the same row,
    * and a rack that reclaimed *"any live `/trade/farming/thing/spade`"*
-   * would teleport the neighbour's spade out of their field.
+   * would teleport the neighbor's spade out of their field.
    */
   public _lent: string[] = [];
 

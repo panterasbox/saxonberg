@@ -256,7 +256,7 @@ describe('the Journey', () => {
     const aborts = watchAborts();
     await start(ctx);
 
-    await tick(2); // two legs travelled
+    await tick(2); // two legs traveled
     expect(ctx.driver.getContainer()).toBe(ctx.road.rooms.get(P(2)));
     ctx.road.exits.get(`${P(2)}→${P(3)}`)!.setBlocked(true);
     await tick(2);

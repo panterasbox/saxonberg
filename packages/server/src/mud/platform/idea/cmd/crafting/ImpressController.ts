@@ -3,7 +3,7 @@
  *
  * ⭐ Dumb (ceramics D21): pressing a hard shape into something soft is one
  * act, and the MEDIUM answers what it makes (`ImpressibleMixin.takeImpression`)
- * — a leather-hard pot takes its maker's mark; a mould's soft medium takes
+ * — a leather-hard pot takes its maker's mark; a mold's soft medium takes
  * an impression of the whole pattern. This controller binds, asks, and
  * WORDS what the medium answered (facts and a reason, controllers-are-io D4).
  */
@@ -80,11 +80,11 @@ export default class ImpressController extends ManualBuildController<ImpressMode
       case 'occupied':
         return Mml.compose`${Mml.thing(medium)} is full. Empty it first.`;
       case 'no-shape':
-        return Mml.compose`${Mml.thing(pattern)} leaves no shape a mould could hold.`;
+        return Mml.compose`${Mml.thing(pattern)} leaves no shape a mold could hold.`;
       case 'too-big':
         return Mml.compose`${Mml.thing(pattern)} is too big for ${Mml.thing(medium)}.`;
       case 'undercut':
-        return Mml.compose`${Mml.thing(pattern)} would not draw out of ${Mml.thing(medium)} — something stands out of it. A mould of two halves would take it, or a sand mould you break.`;
+        return Mml.compose`${Mml.thing(pattern)} would not draw out of ${Mml.thing(medium)} — something stands out of it. A mold of two halves would take it, or a sand mold you break.`;
       default: {
         const never: never = r;
         return never;

@@ -3,7 +3,7 @@ version: 0.1.0
 root: /trade/tailoring
 description: >-
   The tailoring trade — cloth into clothes that fit a body. ⭐ `cut` is
-  OPTIMISATION UNDER WASTE (a pattern is a 2D solution to a 3D problem
+  OPTIMIZATION UNDER WASTE (a pattern is a 2D solution to a 3D problem
   and cloth is expensive): cut tight for less waste and no room to
   alter, or cut generous and pay for the seam allowance you may want
   later. ⭐⭐ And because `getMass()` moves with metabolism, YOUR CLOTHES

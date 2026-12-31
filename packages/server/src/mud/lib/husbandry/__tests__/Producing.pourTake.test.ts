@@ -41,7 +41,7 @@ const TAPS: TapSpec[] = [
     key: 'milk',
     yieldRow: MILK,
     perGameDay: 20,
-    behaviour: 'expire',
+    behavior: 'expire',
     windowDays: 1,
     yieldShape: 'volume',
   },

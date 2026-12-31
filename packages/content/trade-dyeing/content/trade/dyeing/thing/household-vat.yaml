@@ -2,8 +2,8 @@
 # trade of the three.
 #
 # ⭐ Yours, cheap, small, and poor control. You go to a tailor to be
-# measured, but you recolour your own coat at home — and that asymmetry
-# is what makes "buy rarely, recolour often" actually often.
+# measured, but you recolor your own coat at home — and that asymmetry
+# is what makes "buy rarely, recolor often" actually often.
 class: /trade/dyeing/thing/DyeVat
 data:
   shortDescription: dyeing pot

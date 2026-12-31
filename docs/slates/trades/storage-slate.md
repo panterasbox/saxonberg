@@ -50,7 +50,7 @@ withdrawal. What does ship:
 | haulage depot `Warehouse` | a bailee holder + a `warehouse-receipt` document row | goods stay live Things; **no withdraw**; no capacity |
 | retail `Stock` counter | discrete Things topped to par; `reset()` clones imports | Stackable staples are banned; an import is a faucet |
 | consignment | custody + a listing record; a lot of one | titles single objects only |
-| `Stackable` / `Bulkable` | a quantity on one Stuff / litres on a holder | no store, no receipts |
+| `Stackable` / `Bulkable` | a quantity on one Stuff / liters on a holder | no store, no receipts |
 | watershed `StorageNode` | ⭐ one scalar with its own physics | the precedent for "a number and its physics" |
 | banking | ⭐ a ledger of balances over coin kept PHYSICALLY in the vault, one-for-one — record vs reality already, but nothing dematerializes | money has no grade |
 
@@ -66,21 +66,21 @@ cluster (warehouse · impound · auction house · bank · inn).
 |---|---|---|---|
 | warehouse | cased, baled goods | dry, secure | theft, damp, vermin |
 | bonded warehouse | goods with duty unpaid | + a customs seal | tax deferred to withdrawal |
-| granary / elevator | grain in bulk | dry, ventilated | heating, mould, shrinkage |
+| granary / elevator | grain in bulk | dry, ventilated | heating, mold, shrinkage |
 | haymow / rick | hay | dry | ⚠ self-ignites when wet |
-| cellar / cave | wine, cheese, roots | steady, dark | ageing **improves** |
+| cellar / cave | wine, cheese, roots | steady, dark | aging **improves** |
 | icehouse / cold store | ice, perishables | cold, insulation | melt |
 | timber yard / loft | boards in stick | airflow | seasoning **improves** |
 | coal yard / ore pile | open heaps | little | weathering; ⚠ coal self-heats |
 | tank farm / cistern | liquids | sealed | evaporation, leaks |
 | stockyard / pen | live animals | feed, water | they eat; they die |
-| powder magazine | explosives | isolation | ⚠ a hazard to neighbours |
+| powder magazine | explosives | isolation | ⚠ a hazard to neighbors |
 | strongroom / vault | value | security | theft only |
 
 **The five axes that separate them:** the goods' **form** (fungible by
 grade · bulk · alive · unique), the **climate** the store gives, what
 **time** does (decay · improvement · nothing), **custody** (own ·
-bailment · pooled), and **danger to neighbours**. Only fungible goods
+bailment · pooled), and **danger to neighbors**. Only fungible goods
 become a count; unique goods (a named cask, a painting) stay objects in
 the depot as today, and live animals are ranching's herdbook.
 
@@ -275,7 +275,7 @@ legitimate world state, refused at the validator.
    how a run is handled have no right answer.
 5. **Continuity** — an icehouse, a cold store, a bonded warehouse and a
    container yard answer the same deposit / withdraw / receipt.
-6. **Economy** — the store's carrying cost is its loss and its labour;
+6. **Economy** — the store's carrying cost is its loss and its labor;
    the demand already ships (every icebox restocks).
 7. **Governance** — loss is decided by printed terms and the courts,
    never by the engine; the grade bands are an institution's rule.

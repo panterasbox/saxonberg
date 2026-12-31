@@ -63,7 +63,7 @@ export interface Measurements {
   bodyPlan: string;
   stature: number;
   girth: number;
-  /** The foot, metres; `0` for a body with none to measure. */
+  /** The foot, meters; `0` for a body with none to measure. */
   foot: number;
 }
 
@@ -74,7 +74,7 @@ export default class CuttingTool extends CutPlannerMixin(Tool) {
   };
 
   /**
-   * ⭐ **The decision is optimisation under waste.** A pattern is a 2D
+   * ⭐ **The decision is optimization under waste.** A pattern is a 2D
    * solution to a 3D problem, and cloth is expensive: `--tight` uses the
    * least cloth and leaves NO seam allowance; `--generous` uses more and
    * buys a future alteration. A coarse instrument (no `control: fine`)

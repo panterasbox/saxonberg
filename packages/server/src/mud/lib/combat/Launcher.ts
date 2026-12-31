@@ -9,7 +9,7 @@
  * than a person can swing. A bow stores the draw in a limb; a crossbow
  * stores it in a prod you can leave loaded; a musket stores it in
  * chemistry. **The energy stops being a fact about the wielder**, which
- * is why the same body can fight past its own strength — and why armour
+ * is why the same body can fight past its own strength — and why armor
  * suddenly has to answer pressure rather than effort.
  *
  * ⚠⚠ **Composed on `platform/thing/equipment/Launcher`, NEVER on

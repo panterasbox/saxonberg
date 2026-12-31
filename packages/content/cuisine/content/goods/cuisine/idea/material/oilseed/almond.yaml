@@ -6,6 +6,6 @@ data:
   keywords: [almond, almonds, nut, nuts]
   appearance: "flat pointed nuts in a cinnamon-colored skin"
   tastes: [{ type: sweet, amount: 18 }, { type: bitter, amount: 0.01 }]
-  nutrientAmounts: { water: 44000, fat: 499000, protein: 212000, fibre: 125000, sugar: 43500, carb: 47000 }
+  nutrientAmounts: { water: 44000, fat: 499000, protein: 212000, fiber: 125000, sugar: 43500, carb: 47000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/dulcis, tissueType: seed }
   tags: [food, nut, almond, oilseed]

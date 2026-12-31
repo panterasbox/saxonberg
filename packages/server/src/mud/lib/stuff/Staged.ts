@@ -1,18 +1,18 @@
 /**
  * StagedMixin — declarative born-with content for Container hosts,
- * in the theatre vocabulary: **props** and **cast**.
+ * in the theater vocabulary: **props** and **cast**.
  *
  * ## ⭐⭐ Why `Staged` and not `Populates`
  *
  * Renamed at review (2026-09-25): a host that has laid out its set and
- * filled it with people is *staged* — the theatre's word for it. (The
+ * filled it with people is *staged* — the theater's word for it. (The
  * `Offstage` room that once parked off-shift cast was axed by the
  * persistence model, D15: out of the narrative is null, never a room.)
  *
  * `Populates` said only that something got filled in, which is true of
  * any write; it named the mechanism's effect rather than the concept, and
  * it did not survive contact with the third designation — nobody would
- * guess that *populating* a person means dressing them. ⭐ In the theatre
+ * guess that *populating* a person means dressing them. ⭐ In the theater
  * reading the family is one sentence: **staging a scene means dressing
  * the set (`props:`), filling it with the troupe (`cast:`), and putting
  * them in costume (`costume:`).** The last of those is

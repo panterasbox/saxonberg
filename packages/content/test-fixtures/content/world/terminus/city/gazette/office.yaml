@@ -16,7 +16,7 @@ data:
     y: 0
     z: 0
   longDescription: |
-    A deep, ink-smelling shop behind a bow window with THE TERMINUS GAZETTE painted across it. An iron hand press stands at the back, a case of type on its frame beside it and a forme on the imposing stone; a grey printer hums on a side table. A ledger lies open on the counter, and a reading screen on the wall shows whatever it is asked to.
+    A deep, ink-smelling shop behind a bow window with THE TERMINUS GAZETTE painted across it. An iron hand press stands at the back, a case of type on its frame beside it and a forme on the imposing stone; a gray printer hums on a side table. A ledger lies open on the counter, and a reading screen on the wall shows whatever it is asked to.
   props:
     - /trade/printing/thing/press
     - /world/terminus/city/gazette/thing/case

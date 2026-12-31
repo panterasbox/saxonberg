@@ -1458,7 +1458,7 @@ export interface ReserveDashboard {
 }
 
 /**
- * The Governor's three numbers, per currency and never totalled: money per
+ * The Governor's three numbers, per currency and never totaled: money per
  * active member (the issuance rule's own input, read back from supply),
  * the two lanes' outstanding, the overrides on the record, and the
  * treasury's balance. The default rate and the price index are the
@@ -4367,10 +4367,10 @@ export class BankingLogic extends ApiLogic {
   // visible == cared-about) with no author consumer.
 
   /**
-   * See {@link BankingApi.enrollCircle}. Enrol `ownerKey`'s account at a
+   * See {@link BankingApi.enrollCircle}. Enroll `ownerKey`'s account at a
    * `corpoKey`-affiliated bank into the Circle (the recognized-standing perk).
    * Returns whether an account was found (false → the player hasn't opened one
-   * yet, so the officer nudges rather than enrols). The enrollment-tree effect.
+   * yet, so the officer nudges rather than enrolls). The enrollment-tree effect.
    */
   @CallSecurity(BankingApiCallers)
   public async enrollCircle(

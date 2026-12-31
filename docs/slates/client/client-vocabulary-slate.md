@@ -248,7 +248,7 @@ the picture would go.**
 
 > ⭐⭐⭐ **Invest in renderers before assets.** A renderer's cost is fixed
 > and serves unbounded content; an asset library's cost is linear in
-> content and never generalises. The minimap's SVG is the first renderer
+> content and never generalizes. The minimap's SVG is the first renderer
 > and the one that compounds.
 
 ⚠ And the economics: every generated illustration is a **permanent
@@ -292,7 +292,7 @@ style with 400.*
   which is why the feed is non-blocking. The one honest exception is a
   **lightbox**. ⭐ And the project already shipped a separate surface for
   different content and **folded it back**: the CMS's `?surface=cms`
-  takeover was retired in favour of being the `build` mode with three
+  takeover was retired in favor of being the `build` mode with three
   cards in one feed.
 
 ## 8. ⚠ Build the prose contract first
@@ -346,13 +346,13 @@ supposed to be a superset of the prose and is actually a different set.**
 - [card-surface.md](../../subsystems/card-surface.md) — the feed, the one
   inspection card, the single birth path, pinned vs live, the sweep.
 - [iconography-slate.md](./iconography-slate.md) — the icons a declarative
-  body names; *shape is identity, colour is state*.
+  body names; *shape is identity, color is state*.
 - [map-slate.md](./map-slate.md) — the first renderer, and the graphic a
   MUD audience already accepts.
 - [media.md](../../subsystems/media.md) — `Visible.illustration`,
   `mediaUrl()`, `MediaAsset`: the shipped asset contract.
 - [measurement.md](../../measurement.md) — **B4**, which is why there is
-  one axis and no facets, and why an icon colour must never mean
+  one axis and no facets, and why an icon color must never mean
   *well-rated*.
 - [scarcity-slate.md](../society/scarcity-slate.md) — the storage ratchet and token
   spend behind every generated image.

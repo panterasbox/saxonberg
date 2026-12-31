@@ -7,7 +7,7 @@ data:
   appearance: "brown almond-shaped beans in a papery shell"
   smells: [{ aroma: /base-library/aromas/food/souring, strength: 4 }, { aroma: /base-library/aromas/food/chocolate, strength: 2 }]
   tastes: [{ type: bitter, amount: 0.4 }, { type: sour, amount: 4 }]
-  nutrients: [fat, protein, fibre, caffeine]
+  nutrients: [fat, protein, fiber, caffeine]
   # Fermented beans, 5.2 to 5.8.
   ph: 5.5
   # ⭐ Roasting is where it becomes chocolate: the sour goes off as vapor and the rest
@@ -31,6 +31,6 @@ data:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
-  nutrientAmounts: { water: 55000, fat: 480000, protein: 130000, fibre: 180000, carb: 110000, sugar: 10000, caffeine: 2000 }
+  nutrientAmounts: { water: 55000, fat: 480000, protein: 130000, fiber: 180000, carb: 110000, sugar: 10000, caffeine: 2000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao, tissueType: seed }
   tags: [food, cocoa, oilseed]

@@ -303,7 +303,7 @@ export async function standInNpc(s: Session): Promise<string> {
   return id;
 }
 
-/** One body's own size, as `testharness body-measure` reads it (metres, kg). */
+/** One body's own size, as `testharness body-measure` reads it (meters, kg). */
 export interface Measured {
   readonly body: string;
   readonly statureM: number;

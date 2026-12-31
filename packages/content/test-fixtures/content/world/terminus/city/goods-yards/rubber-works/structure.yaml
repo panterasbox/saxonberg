@@ -1,7 +1,7 @@
 # The rubber works, as a set of rooms — ⭐ RELATIONS ONLY (rubber build,
 # D3): which of its places stand on which. It is made of nothing: the
 # brick and the slate and the glass are each room's own `enclosure:` and
-# `roof:`. Membership is the longest storey prefix; a storey with no
+# `roof:`. Membership is the longest level prefix; a level with no
 # `on:` stands on the ground.
 #
 #   ground  ─┬─ works (the works floor)  ← loft ← terrace (on the roof)
@@ -15,12 +15,12 @@ data:
   register: definite
   keywords: [works, "rubber works", chimney, tower]
   longDescription: >-
-    A two-storey brick works with a squat square tower at one end and a
+    A two-story brick works with a squat square tower at one end and a
     long glasshouse against its south wall, its panes fogged from inside.
     A thin chimney smokes over the firebox end, and the yard round it smells
     of sulfur.
   heightM: 12
-  storeys:
+  levels:
     - { key: ground, extent: /world/terminus/city/goods-yards/rubber-works/place/ground }
     - { key: works, extent: /world/terminus/city/goods-yards/rubber-works/place/ground/works }
     - { key: wing, extent: /world/terminus/city/goods-yards/rubber-works/place/ground/wing }

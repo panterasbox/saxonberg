@@ -2,7 +2,7 @@
  * check-water-citations — ⭐ **a water a place cites is a feature of that
  * place.**
  *
- * A shore (`ShoreMixin`) honours a `waters:` entry only when its key is
+ * A shore (`ShoreMixin`) honors a `waters:` entry only when its key is
  * also one of the place's `details:` features — the feature is what a
  * player names (`fill bucket from river`, `look mere`) and what the cited
  * water answers to. A key with no feature is cited by NOTHING: `waterFor()`

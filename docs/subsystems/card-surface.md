@@ -13,7 +13,7 @@ make it that and nothing more.
 > preference; the rule below makes it unviolatable. **No interface appears
 > that a player did not ask for**, and the strongest guarantee of it is
 > *the absence of a wire field* rather than a convention anybody could
-> erode. ⭐ Generalised: **chrome should vanish; vocabulary should become
+> erode. ⭐ Generalized: **chrome should vanish; vocabulary should become
 > fluent** — two disciplines, and this doc is the chrome half.
 
 ## ⭐⭐ One birth path
@@ -184,7 +184,7 @@ A card is identified by the command that produced it —
 `CardLogic.normalizeKey`, three rungs:
 
 1. `ShellApi.expandAliases` — the player's own aliases.
-2. **Canonicalise the verb to `command.verbs[0]`** — the view's one
+2. **Canonicalize the verb to `command.verbs[0]`** — the view's one
    word. Since controllers-are-io (one view, one word) a view declares
    exactly one verb, so this rung only matters for a word that reached
    the view another way (a default player alias such as `l`). It once
@@ -245,7 +245,7 @@ section above. A card about Dave's Bar keyed on `look` refreshes to
 *wherever you are now*. Every inspection card now takes the key the
 parser composed from what was actually asked, and
 `card-identity.test.ts` checks the call sites at the source — a forced
-`key:` growing back would not fail a behavioural test.
+`key:` growing back would not fail a behavioral test.
 
 ## The catalogue — three sources
 
@@ -383,7 +383,7 @@ whole "strict taxonomy" claim real. The client names it on the wire as
 
 ### ⭐ One reading card — the wiki and `help` share it (the cms build)
 
-The `help` row is **deleted**: `wiki` is a singleton labelled *the wiki*
+The `help` row is **deleted**: `wiki` is a singleton labeled *the wiki*
 whose payload source names one producer (`wikiPage`) and **also carries**
 `helpTopic` (`alsoCarries` — one card, two payload kinds; the producer
 stays single, so the subscription path is unchanged). `wiki <page>`, `help
@@ -452,7 +452,7 @@ icon for how it reaches you (held · here · next door · yours); every verb is
 two links — the verb, typed onto the primary bar (`primarySeed`), never sent,
 and a help icon that runs `help <verb>` — each with its own tooltip (the
 verb's: what gives it, how it reaches you, its view, its category, why it is
-greyed — each fact led by its icon, `TooltipFact.icon`). Every link previews
+grayed — each fact led by its icon, `TooltipFact.icon`). Every link previews
 its command in the status bar, and no tooltip says what a click does. Titled
 by what was typed, never an id.
 
@@ -521,7 +521,7 @@ two homes would have the one the player cannot see quietly in force.
 about the world**. A card's lifetime used to be a world condition, and a
 clock on one of those ends something still actionable; a relevance
 window is the husk-TTL argument (*"the one legitimate duration in the
-card model"*) generalised.
+card model"*) generalized.
 
 ⚠ **The scheduled callback re-plants the principal.** It fires long
 after the frame that installed it, so the execution context has no
@@ -984,7 +984,7 @@ meant to be indistinguishable, and the phone pays for it.
 
 ⚠⚠ **Selecting a view closes any other view's editor.** Without that,
 switching away left the previous view's editor open beneath the new
-selection: an unlabelled panel of kind toggles plus `rename` and
+selection: an unlabeled panel of kind toggles plus `rename` and
 `delete`, acting on a view the strip was no longer highlighting. It is
 the same failure as two cards sharing one pin command — *a control that
 does not act on the thing it appears to be on* — and worse, because one
@@ -1196,7 +1196,7 @@ export const DETAIL_FIELDS: FieldSet = [
 
 > ⚠ **`details` is per-viewer too, and was the widest identification
 > leak in the codebase.** Its descriptor read `(stuff)` while its
-> neighbour `longDescription` read `(stuff, viewer)` — so the card
+> neighbor `longDescription` read `(stuff, viewer)` — so the card
 > enumerated every detail key *and* description regardless of what the
 > reader knew, and a detail key names the part by what it does
 > (`sigil`, `scorch`). `look` at least had to be asked a question; the
@@ -1314,7 +1314,7 @@ calls `getPresentation()` on an occupant, and the test asserts it shares
 no token with any worn item's `primaryKeyword`.
 
 It is a **fold over whatever facts resolve** (quality · upkeep · the
-mark, with fit and colour arriving later), each contributing a clause or
+mark, with fit and color arriving later), each contributing a clause or
 nothing, guarded to hosts that resolve a body plan — a weapon rack is
 `Slotted` too and has no impression.
 
@@ -1717,7 +1717,7 @@ button. The same attribute drives **two** layers from one source:
   focus rows via the parent's `onSendCommand` sink.
 - **Styling** — a future theme stylesheet selects on
   `[data-stuff-id]` against the viewer's social-graph bucket
-  (friend / foe / self) to colour the name. The
+  (friend / foe / self) to color the name. The
   [social-graph slate](../slates/engine/social-graph-slate.md) +
   [message-rendering slate](../slates/client/message-rendering-slate.md)
   describe the bucket model. The attribute is emitted today;
@@ -1831,7 +1831,7 @@ a test on the path that has it passes.**
    is worse than a missing one.*
 2. ⚠⚠ **The phone ignored both feed filters.** `shell.result` and the
    named-view filter lived inside `CardFeed` — the DESKTOP rail — so the
-   inline stack honoured neither. The per-viewport override's *entire
+   inline stack honored neither. The per-viewport override's *entire
    payoff* is on the phone, and the phone was the path that ignored it.
    Both paths call `visibleCards` now, and a source guard asserts they
    still do rather than re-deriving it.

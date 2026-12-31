@@ -26,7 +26,7 @@ class: /platform/place/Crossing
 data:
   # ⭐⭐ The town lights this street (envelope W5) — a PROPERTY of the
   # street, not objects on it. NOTHING IS MINTED: nobody binds a street
-  # lamp, and one identical fuelled object per street would be forty-one
+  # lamp, and one identical fueled object per street would be forty-one
   # fuel reserves reconciling to produce the same number. Whether the
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.
@@ -48,7 +48,7 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/baseline
   _address: terminus/city/university-avenue/crossing
   longDescription: |
-    A broad city crossing where University Avenue meets the mouth of the Terminus station. The street is loud with strangers — travellers spilling out of the terminal to the south, checking the sky, hurrying on — and empty of anyone who lives here; the locals keep to the districts downtown, and the avenue running east and west is a place people pass through, never stop. Across the way to the north, past a low wall and a set of tall shut gates, the pale terraces of Eternal University rise behind their railings. On the corner an old storefront keeps a booth in its front window, HALLETT'S lettered across the glass. Underfoot the stone is swept but worn in a diagonal track, the way a hundred thousand arrivals have already crossed it. In all the churn, one thing holds still: the crossing guard at his post, watching a road that no cart ever comes down.
+    A broad city crossing where University Avenue meets the mouth of the Terminus station. The street is loud with strangers — travelers spilling out of the terminal to the south, checking the sky, hurrying on — and empty of anyone who lives here; the locals keep to the districts downtown, and the avenue running east and west is a place people pass through, never stop. Across the way to the north, past a low wall and a set of tall shut gates, the pale terraces of Eternal University rise behind their railings. On the corner an old storefront keeps a booth in its front window, HALLETT'S lettered across the glass. Underfoot the stone is swept but worn in a diagonal track, the way a hundred thousand arrivals have already crossed it. In all the churn, one thing holds still: the crossing guard at his post, watching a road that no cart ever comes down.
   coords:
     x: 0
     y: 0
@@ -99,19 +99,19 @@ data:
     terminal:
       keywords: [terminal, station, terminus, facade, mouth, arch]
       description: |
-        The grey mouth of the Terminus station fronts the crossing to the south — a frosted-glass arch under a weathered stone facade, arrivals coming through it in ones and twos, blinking at the daylight. It is where everyone here has just come from, and where most of them are already leaving to.
+        The gray mouth of the Terminus station fronts the crossing to the south — a frosted-glass arch under a weathered stone facade, arrivals coming through it in ones and twos, blinking at the daylight. It is where everyone here has just come from, and where most of them are already leaving to.
     street:
-      keywords: [street, avenue, road, stone, kerb, curb, gutter]
+      keywords: [street, avenue, road, stone, curb, gutter]
       description: |
         University Avenue runs east and west, swept stone gone smooth down the middle and grittier at the gutters. It is a passage, not a place — nobody's shopfront, nobody's corner; the doors along it are shut and dark, businesses that keep their custom somewhere the locals actually live.
     trees:
       keywords: [trees, tree, plane, planes, grate, grates, bench, seat]
       description: |
-        A row of plane trees stands in iron grates along the kerb, mottled bark peeling in map-shapes, their crowns thin against a real city sky. A single municipal bench sits beneath them, bolted to the stone and clean of wear — somewhere to sit, if anyone here ever sat.
+        A row of plane trees stands in iron grates along the curb, mottled bark peeling in map-shapes, their crowns thin against a real city sky. A single municipal bench sits beneath them, bolted to the stone and clean of wear — somewhere to sit, if anyone here ever sat.
     lamp:
       keywords: [lamp, lamppost, lamp-post, post, iron, light]
       description: |
-        A cast-iron lamppost leans a little at the kerb, fluted and old, dark by day. Come dusk it will find its own light without anyone asking — the one bit of the street that keeps a schedule as faithfully as Gus does.
+        A cast-iron lamppost leans a little at the curb, fluted and old, dark by day. Come dusk it will find its own light without anyone asking — the one bit of the street that keeps a schedule as faithfully as Gus does.
     line:
       keywords: [line, lines, wire, wires, cable, cables, feeder, overhead, grid]
       description: |

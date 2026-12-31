@@ -136,7 +136,7 @@ The pencil framing rests on a premise, and it should be stated as one:
 > engineering projects of the modern era.**
 
 ⚠ **That is not hyperbole and this entry will not soften it.** Every
-component is present — instrumented behaviour, conferred standing, and a
+component is present — instrumented behavior, conferred standing, and a
 polity empowered to set incentives. What makes it safe is *only* the bet.
 
 ### ⭐⭐ But the structure carries more of the load than the premise does
@@ -156,7 +156,7 @@ other.
 ### ⚠⚠ And the case that defeats it is the one that motivated the project
 
 The reassuring example is tobacco: *no online community would pass a law
-encouraging smoking — you would need consumers and labour with a vested
+encouraging smoking — you would need consumers and labor with a vested
 interest, and capital would struggle to raise for it.* True of America
 now. ⚠ **Run it at 1955 instead:** consumers (smokers) want them,
 producers (tobacco workers) need the jobs, capital sees a bull market.
@@ -198,7 +198,7 @@ Lawful─Neutral─Chaotic). The constitutional bet is about **collective
 choice.** Different objects.
 
 ⭐⭐ **They sit on opposite sides of this lens.** A game that lets you
-practise being a piece of shit is a plausible mechanism for changing
+practice being a piece of shit is a plausible mechanism for changing
 players *for the worse* — and this design declines it, and *actively
 works against it*. **B2 is #110's answer; the constitutional optimism is
 #110's risk.**
@@ -211,7 +211,7 @@ axis is the one the game is actually about.**
 ⚠ Two notes on it. It is **friction, not prohibition** — *actively work
 against* is not *you cannot* — so `measurement.md`'s *the platform
 records; it rarely forbids* survives: no evil terminus to arrive at,
-plenty of bad behaviour available, all of it recorded, drift redeemable.
+plenty of bad behavior available, all of it recorded, drift redeemable.
 And by the altitude check it is **the grain**: B2 is Tier B, so a game on
 this substrate that wants playable villains is buildable, against the
 grain, at a cost. *Players are never evil* is this platform's
@@ -239,7 +239,7 @@ and a generator is *one* thing to change, not thousands.
 
 ⭐ Which relocates where the ink is needed: **not on the values, but on
 who may change the generator** — a code-trust question, and therefore
-A9's neighbourhood rather than a policy one. The content-generation track
+A9's neighborhood rather than a policy one. The content-generation track
 and the values hedge are in direct tension, and the tension is invisible
 today only because the corpus is still hand-made.
 

@@ -110,7 +110,7 @@ packages/server/src/mud/lib/message/Sensor.ts#SensorMixin 2
 # MealEngagement 1 to 2 (owner, 2026-12-30: "yes raise those six limits and fix Patron"): the engagement's own members beside the meal
 packages/server/src/mud/lib/metabolism/MealEngagement.ts#MealEngagement 2
 packages/server/src/mud/lib/moderation/Sanction.ts#Sanction 2
-packages/server/src/mud/lib/mould/Mould.ts#MouldMixin 2
+packages/server/src/mud/lib/mold/Mold.ts#MoldMixin 2
 packages/server/src/mud/lib/npc/Cast.ts#CastMixin 4
 packages/server/src/mud/lib/npc/DialogueConversation.ts#DialogueConversation 2
 packages/server/src/mud/lib/npc/DialogueConversation.ts#DialoguePartnerHold 3

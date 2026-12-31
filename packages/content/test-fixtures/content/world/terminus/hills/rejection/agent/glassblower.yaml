@@ -29,6 +29,6 @@ data:
       trigger: candidate
       config:
         pool:
-          - { kind: free, value: "turns the pipe, watching the colour go off the glass." }
+          - { kind: free, value: "turns the pipe, watching the color go off the glass." }
           - { kind: free, value: "says, \"The glass tells you when. You have seconds, not minutes — and it does not give them back.\"" }
-          - { kind: free, value: "holds a finished bottle up to the light and turns it, checking the colour." }
+          - { kind: free, value: "holds a finished bottle up to the light and turns it, checking the color." }

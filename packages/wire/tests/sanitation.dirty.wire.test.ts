@@ -183,7 +183,7 @@ const LINES = {
 } as const;
 
 /** The urine line: *pale* above 60 % hydration, *yellow* 30–60 %, *dark* below. */
-const flushedWith = (colour: 'pale' | 'yellow' | 'dark'): string => `You use the toilet, and flush. Your urine is ${colour}.\n${LINES.better}`;
+const flushedWith = (color: 'pale' | 'yellow' | 'dark'): string => `You use the toilet, and flush. Your urine is ${color}.\n${LINES.better}`;
 
 // ── reading ────────────────────────────────────────────────────────────────
 
@@ -1248,7 +1248,7 @@ suite('sanitation — the blocking drive', () => {
     expectOk((await say(pru, `eat #${prunes}`)).r);
     // A bite takes its own weight: what is left of the loaf was not eaten.
     const kg = before - (await weigh(loaf)) - (await weigh(prunes));
-    // The same mass of milk (a litre of milk is about a kilogram), by the cup.
+    // The same mass of milk (a liter of milk is about a kilogram), by the cup.
     for (let left = kg; left > 0.005; left -= 0.3) {
       const cup = await hand(mil, CUP, { interiorMaterial: MILK, interiorAmount: Math.min(0.3, left) });
       expectOk((await say(mil, `drink #${cup}`, 200)).r);

@@ -95,7 +95,7 @@ export const FERMENT_PHASES = ['idle', 'active', 'finished', 'turned'] as const;
 export type MaturationPhase = (typeof FERMENT_PHASES)[number];
 
 /**
- * Grams of sugar per litre consumed per 1% ABV produced (≈16.8 in the
+ * Grams of sugar per liter consumed per 1% ABV produced (≈16.8 in the
  * real stoichiometry; 17 is the teachable round figure — the mass
  * balance a measuring player can verify).
  */
@@ -134,14 +134,14 @@ function reconcileCellarAir(
   vessel: Stuff,
   days: number,
   producing: boolean,
-  gas: { material: string; litresPerDay: number } | null,
+  gas: { material: string; litersPerDay: number } | null,
 ): void {
   if (!producing || !(days > 0) || gas === null) return;
   if (!MixinApi.isContainable(vessel)) return;
   const room = vessel.getContainer();
   if (room === null || !MixinApi.isContainer(room)) return;
   if (!MixinApi.isAtmospheric(room)) return;
-  room.addAtmosphereContent(gas.material, gas.litresPerDay * days);
+  room.addAtmosphereContent(gas.material, gas.litersPerDay * days);
 }
 
 function clamp01(x: number): number {
@@ -182,7 +182,7 @@ export interface Maturing {
   getBatchStrain(): string;
   /** Culture batches: aliveness 0..1 (reconciles first). */
   getViability(): number;
-  /** Litres of lees under the rack floor (reconciles first). */
+  /** Liters of lees under the rack floor (reconciles first). */
   getLeesVolumeL(): number;
   /** Classify a cross-material pour: pitch, feed, transform, or a plain mismatch. */
   classifyForeignPour(
@@ -193,7 +193,7 @@ export interface Maturing {
   applyForeignPour(
     kind: ForeignPourKind,
     strain: string,
-    litres: number,
+    liters: number,
     material?: Material,
   ): void;
   /**
@@ -259,7 +259,7 @@ function requiresFlora(profile: MaturationProfile): boolean {
  * The area (m²) of a vessel's mouth, for how much rain falls **in**.
  *
  * ⭐ Derived rather than authored, and stated rather than hidden: a vessel
- * of `capacityL` litres is `capacityL / 1000` m³, and one face of a cube
+ * of `capacityL` liters is `capacityL / 1000` m³, and one face of a cube
  * of that volume is `(capacityL / 1000)^(2/3)`. A pan is flatter than a
  * cube and a cask is taller, so this is the middle of a range — but it is
  * a *derivation an author can follow*, where a per-row `apertureM2` field
@@ -331,7 +331,7 @@ function maturationAugmenter(text: string, host: Stuff, _viewer: Stuff): string 
       const v = host.getViability();
       line =
         v <= 0
-          ? 'The sediment lies grey and dead-still.'
+          ? 'The sediment lies gray and dead-still.'
           : v < 0.4
             ? 'The culture looks thin and hungry, barely creaming.'
             : 'A pale sediment stirs and creams against the glass.';
@@ -447,7 +447,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
     public wildLagDays = 0;
     /** Culture batches: aliveness, 0..1 (starves; feeding restores). */
     public viability = 1;
-    /** Litres of lees under the rack floor (set at `finished`). */
+    /** Liters of lees under the rack floor (set at `finished`). */
     public leesVolumeL = 0;
     /**
      * ⭐⭐ **The grade the FILL carried in** — the ceiling on what this
@@ -652,7 +652,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
             // the way along, young and poor and sellable to nobody
             // fussy; `gradeBatch`'s maturity term is what prices
             // the impatience. Every shipped profile leaves it at 1, where
-            // this is the old behaviour exactly.
+            // this is the old behavior exactly.
             if (
               this.fractionConverted >= profile.getProductAtFraction() &&
               this.fractionConverted < 1
@@ -900,7 +900,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       // `productAtFraction: 1` the product only exists at full
       // conversion, where `maturityBand` is `masterful` and `min` leaves
       // the other two terms untouched — so this cannot change any
-      // behaviour that was not opted into by a row.
+      // behavior that was not opted into by a row.
       // ⭐ **The scald — a fourth weakest link** (dairy D6). A profile
       // authoring `scaldAboveK` sets badly past it whatever else went
       // right; vacuous for every profile that authors none.
@@ -943,9 +943,9 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
     // override `Bulkable`'s at runtime, and `super` resolves.
     public getBulkPayloadForDraw(
       affordance: BulkAffordance,
-      litres: number,
+      liters: number,
     ): BulkPayload | null {
-      const base = super.getBulkPayloadForDraw(affordance, litres);
+      const base = super.getBulkPayloadForDraw(affordance, liters);
       if (affordance !== 'interior') return base;
       this.reconcileFerment();
       if (!(this.batchDays > 0)) return base;
@@ -1046,7 +1046,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `BulkableApi.transfer` reads the source's MATERIAL first and stamps
      * the destination with it; the batch only advanced when a later seam
      * (`getBulkAvailable`) asked. So a vat nobody had looked at since its
-     * curd set poured its WHEY into a pail labelled *milk*. Reconciling here
+     * curd set poured its WHEY into a pail labeled *milk*. Reconciling here
      * makes the first read the true one. Guarded: the reconcile reads this
      * same field.
      */
@@ -1129,7 +1129,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
     public applyForeignPour(
       kind: ForeignPourKind,
       strain: string,
-      _litres: number,
+      _liters: number,
       material?: Material,
     ): void {
       this.reconcileFerment();
@@ -1175,7 +1175,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
      *        water is about a tenth salt; the other nine tenths go up.
      *   3. ⭐ **Rain puts it back.** The window is walked segment by
      *        segment (a dry day and a wet one do opposite things and their
-     *        average does neither), and a rainy segment adds litres through
+     *        average does neither), and a rainy segment adds liters through
      *        the pan's aperture and dilutes what was won: the pan goes
      *        *backwards*, which is a setback and not a failure. That read is
      *        the thing the requirements actually ask for.
@@ -1248,14 +1248,14 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
           // the mouth; the salt already in solution is unchanged, so what
           // grew is simply *how much water is still to come off*. Stated as
           // the same arithmetic in reverse — `f` is water removed over water
-          // to remove, so `added` litres back in is `added` litres to remove
+          // to remove, so `added` liters back in is `added` liters to remove
           // again. A setback, never a failure.
-          // ⚠ 1 mm of rain on 1 m² IS 1 litre — `mm × m²` is already
-          // litres, with no factor between them. (The plan's literal
+          // ⚠ 1 mm of rain on 1 m² IS 1 liter — `mm × m²` is already
+          // liters, with no factor between them. (The plan's literal
           // carried a stray `/1000`, which would have made a day's
-          // downpour add eleven millilitres to a salt pan. The soil's
+          // downpour add eleven milliliters to a salt pan. The soil's
           // shipped integral does the same multiplication, and is the
-          // check: `litres = fell.liquid × areaM2`.)
+          // check: `liters = fell.liquid × areaM2`.)
           const mm = seg.rainMmPerH * (seg.durationS / 3600);
           const added = mm * aperture;
           if (added > 0) {
@@ -1390,7 +1390,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * The material the batch was MADE from — the interior payload's
      * `madeFrom`, else the batch's own key. What a composition share is
-     * evaluated against: the curd a litre of ewe's milk gives is a fact
+     * evaluated against: the curd a liter of ewe's milk gives is a fact
      * about the ewe's milk, not about the renneted batch it became.
      */
     private batchInputMaterial(): Material | null {

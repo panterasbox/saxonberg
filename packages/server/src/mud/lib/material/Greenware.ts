@@ -200,7 +200,7 @@ export function GreenwareMixin<TBase extends MixinConstructor<Stuff & Wet & Mois
      */
     public async carvePlanFor(req: CarveRequest): Promise<CarvePlan | CarveRefusal | null> {
       // ⭐ Once it is not green, the act is the HOST's own, if it has one (a
-      // clay mould carves a riser like any mould) — green ware must never
+      // clay mold carves a riser like any mold) — green ware must never
       // shadow it for life (B99).
       if (!this.isGreen()) {
         const host = (Base.prototype as {
@@ -244,8 +244,8 @@ export function GreenwareMixin<TBase extends MixinConstructor<Stuff & Wet & Mois
      * bears none leaves only a dent.
      */
     public async takeImpression(pattern: Stuff, actor: Stuff): Promise<ImpressOutcome | ImpressRefusal> {
-      // ⭐ The host's own impression once it is not green (a clay mould takes
-      // a pattern like any mould) — B99.
+      // ⭐ The host's own impression once it is not green (a clay mold takes
+      // a pattern like any mold) — B99.
       if (!this.isGreen()) {
         const host = (Base.prototype as {
           takeImpression?: (p: Stuff, a: Stuff) => Promise<ImpressOutcome | ImpressRefusal>;

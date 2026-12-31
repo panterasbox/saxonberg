@@ -2,7 +2,7 @@
  * The affordance walk over the ONE record of verb affordances: `static
  * commandContributions` on a class and every mixin in its chain.
  *
- * ⭐ These cases used to prove the same behaviours through a second,
+ * ⭐ These cases used to prove the same behaviors through a second,
  * per-instance record (an `InstanceContributor` hook the walk consulted
  * at containment-delta time, fed by an authored `capabilities[].verbs`
  * list on the row). That record is gone: two ways to hang a verb on an

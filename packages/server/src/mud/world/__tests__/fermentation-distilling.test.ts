@@ -167,7 +167,7 @@ describe('the wash (real rows)', () => {
 });
 
 describe('the still recipes (real rows)', () => {
-  // ⛔ `distil`, `brandy` and `grappa` are RETIRED. They asked for 351 K
+  // ⛔ `distill`, `brandy` and `grappa` are RETIRED. They asked for 351 K
   // and named the still's capability, and no still in the world authored
   // a fuel reserve — so `FireLogic` refused to ignite the burner,
   // `reachableHeatForImpl` counted no heat, and all three declined
@@ -257,17 +257,17 @@ describe('the still recipes (real rows)', () => {
       DISTILLING,
       'content/trade/distilling/idea/material/wash.yaml',
     );
-    // A dose is per SERVING, and the servings differ (a spirit's dram, a wash's litre — row-folders
-    // W7 made the washes dose by strength), so compare grams of ethanol per litre drunk.
+    // A dose is per SERVING, and the servings differ (a spirit's dram, a wash's liter — row-folders
+    // W7 made the washes dose by strength), so compare grams of ethanol per liter drunk.
     const spiritKind = rowData(DISTILLING, 'content/trade/distilling/idea/material/kind/spirit.yaml');
     const washKind = rowData(DISTILLING, 'content/trade/distilling/idea/material/kind/wash.yaml');
     const doseOf = (d: Record<string, unknown>, kind: Record<string, unknown>): number =>
       (((d.toxicity ?? kind.toxicity) as { type: string; amount: number }[]) ?? []).find(
         (t) => t.type === 'alcohol',
       )?.amount ?? 0;
-    const perLitre = (d: Record<string, unknown>, kind: Record<string, unknown>): number =>
+    const perLiter = (d: Record<string, unknown>, kind: Record<string, unknown>): number =>
       doseOf(d, kind) / ((kind.servingKg as number) / (kind.density as number));
-    expect(perLitre(whiskey, spiritKind)).toBeGreaterThan(perLitre(wash, washKind) * 2);
+    expect(perLiter(whiskey, spiritKind)).toBeGreaterThan(perLiter(wash, washKind) * 2);
   });
 
   it("compounding and fortification consume the SAME neutral spirit (the B2B, D7)", () => {

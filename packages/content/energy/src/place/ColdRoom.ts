@@ -1,7 +1,7 @@
 /**
  * ColdRoom — ⭐ **a walk-in cold room: the Location half of the Thing≡Location
  * proof.** It composes the SAME `ClimateControlMixin` the `ColdStore` Thing
- * does, over a `Location` instead of a `Good`, and gets the same behaviour:
+ * does, over a `Location` instead of a `Good`, and gets the same behavior:
  * its air is driven toward a setpoint while the premises' meter is live, and
  * drifts when cut. A thing standing in it reads its cold by the same
  * `airScopeOf` a thing in a fridge does — one mixin, one outcome.

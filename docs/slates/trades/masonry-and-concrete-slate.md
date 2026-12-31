@@ -11,7 +11,7 @@
 > *"cement is `burn-lime` + clay — rows"*, which misses the chemistry.
 > **Left:** ⭐ the two set chemistries (carbonation, hydration) · the binder ladder
 > (air lime → hydraulic → Roman pozzolanic → Portland → reinforced) · concrete as
-> moulding into formwork, and curing · compression and tension as material
+> molding into formwork, and curing · compression and tension as material
 > properties · the stone mason (rubble, squared, ashlar), dry-stone walling, the arch
 > and its centering · stone weathering by chemistry · the mason's mark · the crushing
 > test · codes, the surveyor, listing
@@ -43,11 +43,11 @@ player who has learned why predicts it.
 ⭐ **Pozzolana is volcanic ash — and Waponi Woo is a volcano.** The sugar build's
 island becomes Roman concrete's source; its ash is an export.
 
-## 2. ⭐⭐ Concrete is moulding; curing needs water **[DECIDED]**
+## 2. ⭐⭐ Concrete is molding; curing needs water **[DECIDED]**
 
-- ⭐ **Pouring into formwork is [mould.md](../../subsystems/mould.md)'s rule** — *the
+- ⭐ **Pouring into formwork is [mold.md](../../subsystems/mold.md)'s rule** — *the
   container decides the shape of what sets in it*; hydration is a new set process on
-  the [moulding slate](./moulding-slate.md)'s list.
+  the [molding slate](./molding-slate.md)'s list.
 - ⭐ **Curing** — hydration consumes water, so concrete that **dries too fast is
   weak**; the wetness model derives it: keep it damp for days.
 - **Aggregate** — sand and gravel from quarrying, the cheapest part.

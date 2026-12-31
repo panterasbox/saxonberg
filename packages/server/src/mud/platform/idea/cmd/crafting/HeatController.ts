@@ -67,7 +67,7 @@ export default class HeatController extends ManualBuildController<HeatModel> {
       onRefused: (r) => HeatController.refusalWords(r, target),
       onDone: (f) => {
         const temper = f.annealed
-          ? ` The hardness goes out of it as it comes up to colour. Whatever the quench put in, the fire has taken back out.`
+          ? ` The hardness goes out of it as it comes up to color. Whatever the quench put in, the fire has taken back out.`
           : '';
         if (f.sterile !== undefined) {
           return {

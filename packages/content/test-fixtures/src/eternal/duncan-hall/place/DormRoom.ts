@@ -19,7 +19,7 @@
  *
  * The Warren coordinates instances; the room stays an ordinary containment
  * root. No `SingletonMixin` (repeated clones are the point), no `Named` (a
- * generic labelled room). Its prose fields (`shortDescription` /
+ * generic labeled room). Its prose fields (`shortDescription` /
  * `longDescription` on Visible, `details` on Detailed) are the theme
  * overlay's target — already persistent, so the spine captures/restores them
  * with no new field work.

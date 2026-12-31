@@ -8,7 +8,7 @@
  * `evaporative` mechanism — a salt pan in the sun). Both ask *how dry is
  * this air, and how hard is it working*, and both get it from here.
  *
- * ⭐ **The physics, and it is the lesson.** Evaporation needs a **vapour
+ * ⭐ **The physics, and it is the lesson.** Evaporation needs a **vapor
  * deficit** — somewhere for the water to go. Three terms multiply:
  *
  *   - **the deficit** — `(equilibrium − humidity) / equilibrium`. At
@@ -56,7 +56,7 @@ export const AIR_WIND_REF_MS = 5;
  */
 export const BRINE_EQUILIBRIUM_RH_PCT = 75;
 
-/** Reference temperature (K) the heat term is normalised at — 20 °C. */
+/** Reference temperature (K) the heat term is normalized at — 20 °C. */
 const AIR_TEMP_REF_K = 293;
 
 /** Kelvin per doubling of the rate — the Arrhenius-shaped ramp. */

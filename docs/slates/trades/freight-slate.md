@@ -16,7 +16,7 @@
 > · driver-external vehicles + multi-actor crews · the runaway team +
 > `team-exhausted` (declared, never fired) · the linkdead driver · internal
 > tariffs / the free-movement module (customs proper is logistics-slate's) ·
-> scheduler churn on very long routes · shrinkage · NPC haulier density
+> scheduler churn on very long routes · shrinkage · NPC hauler density
 > **Size:** a build
 
 **Captured 2026-07-31**, out of the build-2 stewardship/farming thread.
@@ -188,7 +188,7 @@ system — is freight the same?"*)** No, and being precise about why
 changes what gets built.
 
 > The argument — utilities are trees from a source; freight is a
-> source-less origin-destination matrix and must not be modelled as
+> source-less origin-destination matrix and must not be modeled as
 > hub-and-spoke; the hub is an emergent economic optimization (N² vs 2N)
 > whose switch is CAPACITY; three networks, three costs of distance —
 > graduated to [logistics.md § The depot](../../subsystems/logistics.md)
@@ -400,7 +400,7 @@ industry that **everyone depends on and everyone resents**, whose owner
 can **set rates**, is the best available first real political fight —
 one that generates **genuine politics instead of costumed politics**.
 
-The arc writes itself and every piece of it is already modelled:
+The arc writes itself and every piece of it is already modeled:
 
 1. a freight corpo consolidates routes (a **mark** + approval);
 2. **rate discrimination** — charging the small rancher more than the
@@ -794,7 +794,7 @@ line, with a rung for each.
 
 - **Congestion pricing has a natural home** (raise the toll to manage
   demand at capacity) — but leave it a lever a legislature *can* reach
-  rather than modelling it up front.
+  rather than modeling it up front.
 - ~~Check whether a road corridor fits the closed land-use vocabulary~~ —
   answered: no seventh entry; a corridor is its own parcel under `civic` /
   `wild` → [logistics.md § Land use](../../subsystems/logistics.md).
@@ -819,7 +819,7 @@ line, with a rung for each.
    it (ice, a cell, a spell)?
 6. Q6 resolved: a published, superseding rate card on a board, and the gig
    board beside it → [logistics.md § The rate card](../../subsystems/logistics.md).
-7. **NPC haulier density** — how much background freight, and does it
+7. **NPC hauler density** — how much background freight, and does it
    respond to real price signals or run fixed circuits?
 
 ## From storage-and-ice (MR !378, 2026-10-18)
@@ -829,5 +829,5 @@ line, with a rung for each.
   draw at one store and a deposit at the other with a bill of lading
   between (storage-slate § 4 has the user's deferral and the hold note).
 - **Handling at scale** — poling blocks down a channel, hooking, the
-  icehouse elevator; tongs as a gate rather than flavour. Today a block is
+  icehouse elevator; tongs as a gate rather than flavor. Today a block is
   an ordinary `get` under the soft encumbrance.

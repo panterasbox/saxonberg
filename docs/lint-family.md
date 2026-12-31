@@ -184,7 +184,7 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   stack or its resolved chain) and a cycle are errors; a departing stack is
   the census, unless it carries `// mixin-order: diverges -- <reason>`.
   Census **226 → 0**, ceiling 0; 113 declared pairs, 62 divergences
-  (25 base-held, 34 look-line order, `CreatureBase`, `MouldBase`,
+  (25 base-held, 34 look-line order, `CreatureBase`, `MoldBase`,
   `PlaceBase`). `--list`, `--fix [<prefix>]`, and `--record` / `--diff` —
   the **resolution diff** that proves a reorder changed only declared
   pairs. Its test asserts the invariant on fixtures (a departure, an
@@ -262,7 +262,7 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   codebase's own idiom — defeated the pattern and silently dropped two
   vocabularies content certainly names. ⭐ A **stale exemption** (an
   allowlist entry matching nothing the scanner finds) is an ERROR, not a
-  note: it reads as a considered judgement about live code and is not
+  note: it reads as a considered judgment about live code and is not
   one, which is the enumeration rot `lint:family` went derived to escape.
 
 - **`lint:lib-statics`** — ⭐ the other half of the same invariant.
@@ -692,7 +692,7 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   root lies within some pack's `requires.title` claim. The title roots
   are **derived** from the claims themselves, so a new root needs no
   kernel edit. An unclaimed path is one nobody can ever edit.
-- **`lint:committees-are-players`** — ⭐ no group that holds title enrols
+- **`lint:committees-are-players`** — ⭐ no group that holds title enrolls
   an NPC (economic bootstrap, retrofit gate 1). A committee IS whoever
   holds title; committees are players only — a committee assignment is
   governance, a position is a job. Reads every manifest's
@@ -938,7 +938,7 @@ read `this.<field>`. All three are pinned in the fixture.
 ⚠ Neither class is a bug on its own — a hook one wave ahead of its first
 consumer is good sequencing. This is a **ceiling**, not a zero-gate: what
 it refuses is the *accumulation*, where the authored surface grows faster
-than the engine that honours it and a row that says what the author wants
+than the engine that honors it and a row that says what the author wants
 is silently ignored.
 
 Measured **21** on `design/consequence` before any build work.
@@ -1047,7 +1047,7 @@ controller, the honest question is usually *what can the view not say
 yet* — a missing atom, or a plural — rather than *this one is special*.
 
 ⚠ A controller may still narrow on **state** after the binder resolves
-**identity**: `bake` checks lit + fuelled, `sharpen` checks unbroken,
+**identity**: `bake` checks lit + fueled, `sharpen` checks unbroken,
 `scry` checks reach. No predicate expresses those, and pretending one
 could would be the worse lie. The gate watches for the walk, not the
 check.
@@ -1870,7 +1870,7 @@ when it is blind to one. The first draft missed `SpellCatalogue`'s index
 were cut — **an index is BUILT by a write**, and a parse reads digits.
 
 **Exemptions are a reviewed table** in the script (file + symbol + why):
-hail's matchers (signalling-slate), `help search` and `who --country`
+hail's matchers (signaling-slate), `help search` and `who --country`
 (a search is not a name), the stream verbs' wall-clock parser. Never an
 `@internal`.
 
@@ -1901,7 +1901,7 @@ indistinguishable from the ordinary empty answer — *tolerate, but never
 silently*.
 
 ⭐⭐ **The spread is the lesson.** One site wrote it believing the sync
-hit was an optimisation `singleton` did not do; twelve more copied it
+hit was an optimization `singleton` did not do; twelve more copied it
 across the kernel and five packs, several citing the previous site as
 precedent *in their own comments*. A mistaken comment is the most
 portable thing in a codebase — it travels further than the code it
@@ -2020,11 +2020,11 @@ clone pipeline. See
 ### `lint:graph-walks` — one traversal, or none (2026-10)
 
 ⭐⭐ **The doctrine:** a walk over the world's shape is *machinery*, and
-machinery that exists in eleven copies has eleven behaviours. The
+machinery that exists in eleven copies has eleven behaviors. The
 routing build's census found eleven hand-written walks — a frontier, a
 visited set and a bound each — and **four of them were order-dependent
 in ways players can perceive**: all four perception walks thread one
-mutable `visited` through a DFS, so neighbour order decides which room
+mutable `visited` through a DFS, so neighbor order decides which room
 is charged at which depth, the dB a listener hears, and the compass
 direction printed with it. Nobody chose that; it is what a copy does.
 
@@ -2040,8 +2040,8 @@ loop itself consumes — including the nested-loop `frontier = next`
 level BFS, which is one frontier and not two loops); a **visited set**
 (one identifier receiving both `.has(` and `.add(`/`.set(`); and an
 **adjacency read** (`getExits`, `getObviousExits`, `obviousExitsFor`,
-`getObviousNeighbours`, `.edges`, `adjacency.get`, `succ.get`,
-`destinationsOf`, `neighboursOf`). Any two of the three is ordinary
+`getObviousNeighbors`, `.edges`, `adjacency.get`, `succ.get`,
+`destinationsOf`, `neighborsOf`). Any two of the three is ordinary
 code.
 
 ⚠⚠ **Both halves of that definition were paid for in false
@@ -2078,7 +2078,7 @@ callers know that. An allowlist would have hidden a real regression:
 if the skeleton ever grew a direct `getExits()` call, it *should* be
 counted.
 
-⚠ Two callers keep their own neighbour reader on purpose, and neither
+⚠ Two callers keep their own neighbor reader on purpose, and neither
 is laziness: mine air reads `getExits()` — **all** of them, because a
 hidden heading still has air in it — and the forage census admits a
 destination that is not a `Container` (a bee flying into a room-shaped
@@ -2094,13 +2094,13 @@ nothing under `api/`. That is the **evidence firewall** made
 structural: a per-player map plans over *claims*, and a module that
 cannot import the index cannot consult it by accident. The map
 *writer* (`Cartographer`) already had this property; the gate extends
-it to the reader, because a firewall honoured by the careful is not a
+it to the reader, because a firewall honored by the careful is not a
 firewall.
 
 ⚠ `FireLogic` is deliberately absent from the census and fails
 evidence 3 on its own: fire spread walks **contents** and ignition
 sources, never the graph's edges. `Traversal` is generic over its node
-type and a containment `neighbours` is one function away, but that is
+type and a containment `neighbors` is one function away, but that is
 the combustion build's decision, not this gate's.
 
 ### `lint:location-graph` — is the world's SHAPE sound, before anybody boots it? (2026-10)
@@ -2686,7 +2686,7 @@ with their rows and the reason; a listing whose rows are gone fails. ⚠ It
 compares names, so two names for one substance pass it.
 
 **`lint:water-citations` — a water a place cites is a feature of that
-place (ceiling 0; storage-and-ice build, 2026-10).** A shore honours a
+place (ceiling 0; storage-and-ice build, 2026-10).** A shore honors a
 `waters:` key only when the place also has a `details:` feature of that
 name — the feature is what a player names and what the water answers to.
 A key with no feature is cited by nothing: every draw refuses with
@@ -2779,7 +2779,7 @@ Walk each pack's `content/` subtree only.
 ### `lint:menu-staff` — can the house make what the house offers?
 
 ⭐⭐ A menu is a promise. For every offered recipe, is there somebody on this
-house's roster holding a seat that fulfils the recipe's Discipline (through
+house's roster holding a seat that fulfills the recipe's Discipline (through
 the `specializes` walk) whose **authored dossier** licenses work of that
 difficulty? The derivation runs `Competence.seedRunFor` for real — the same
 arithmetic the runtime gate applies — which is the only reason a promise
@@ -2866,7 +2866,7 @@ word itself.
 ⚠ What it is protecting is not a missing-everything row; those fail
 loudly. It is a `'fractions'` row missing **one** `material`: that span
 would be handed out as the schedule's `productMaterial` — in a refinery,
-**a cask labelled kerosene full of gasoline**, at the completion of a
+**a cask labeled kerosene full of gasoline**, at the completion of a
 pour, with nobody watching. And a `separation` typo, which is quieter
 still: nothing coerces a row's string, so a misspelling reads as `cuts`
 and a column silently becomes a pot still.
@@ -2887,7 +2887,7 @@ gate:
   and its own complaint is that it *collects work that belongs
   elsewhere.*
 
-⭐⭐ **The audit agreed with the gate, and the test generalises: is the
+⭐⭐ **The audit agreed with the gate, and the test generalizes: is the
 rule an AUTHORING rule?** A player cannot fix it, it cannot vary at run
 time, and the person who needs to hear about it is reading a YAML file
 right now. When all three are true, the home is build time and named by
@@ -3067,3 +3067,10 @@ capability the site counts again by itself.
   In its review (W10, every Api's `static needs` stood at boot) seven
   hosts stopped readying an Api's dictionary in `onCreate`:
   `ON_CREATE_CEILING` 78 → 71, `ON_CREATE_LOADING_CEILING` 32 → 25.
+
+## `lint:american-spelling` — the repository is written in American English (2026-12-31)
+
+Reads every tracked text file and path for the British words in `tools/american-spelling/words.txt` and names the
+American form. The rule was in `CLAUDE.md` for months and about 17,000 British spellings were in the tree anyway: a
+rule nobody checks is not kept. The list is shared with `rename.py`, which fixes a branch in one run. What is left out
+on purpose (`catalogue`, `programme`, `draught`, and the spellings Americans use too) is in the gate's header.

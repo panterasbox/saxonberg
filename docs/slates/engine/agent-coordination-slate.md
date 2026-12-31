@@ -18,7 +18,7 @@
 > timer), `Urgency` as four bands with five `TaskKind`s breaking ties *within*
 > a band, the switch narrated as an act with a stated cause and only on the
 > switch, `interruptibleBy` read for the first time since it was written, and
-> **263.2 → 17 behaviour fires/min with zero authored `cadence:` specs left in
+> **263.2 → 17 behavior fires/min with zero authored `cadence:` specs left in
 > the content tree** behind `lint:idle-cadence`.
 >
 > Opened 2026-09-25
@@ -126,7 +126,7 @@ dialogue brains only. What that census found:
   triage rank (higher = more urgent)"*, hand-rolled inside one brain
   because it could not function without it. That is the standard signal
   that a concept belongs in the substrate and got smuggled into a leaf.
-- **Two "brains" are not behaviour at all.** `shifts` and `covers` are
+- **Two "brains" are not behavior at all.** `shifts` and `covers` are
   employment machinery riding the brain rail because a cadence timer was
   the only scheduler available. (Both correctly set `ambient: false` to
   escape the chatter budget — the tell.)
@@ -237,7 +237,7 @@ functions.
 | model | what it needs from us | verdict |
 |---|---|---|
 | **FSM** | one state at a time | we have N independent machines and no machine |
-| **Behaviour tree** | composition as the primitive (sequence / selector / decorator) | buys (4) and nothing else; needs authoring tooling to be usable by a non-programmer |
+| **Behavior tree** | composition as the primitive (sequence / selector / decorator) | buys (4) and nothing else; needs authoring tooling to be usable by a non-programmer |
 | **GOAP** (F.E.A.R.) | declared **preconditions and effects** per action, plus a planner | cannot exist without (1) and (2); real emergence, expensive, hard to keep legible |
 | **Utility AI** (The Sims) | needs with current values; candidates that score themselves | ⭐ fits unusually well — we already have honest needs (vitals, metabolism, exertion's five slow stocks) **and** objects that already advertise affordances. Delivers (3) as a side effect: urgency *is* a need's current value |
 | **RimWorld / Dwarf Fortress** | the world posts **jobs**; agents claim by **skill + a priority policy** | ⭐⭐⭐ see below |
@@ -353,7 +353,7 @@ through authored response curves. **That would fail this project's own
 rules outright** — *a number that goes up with no referent* is lens 1's
 named failure, and authored weights are exactly that. Worse, it forces
 incommensurable units into one scale: there is no honest exchange rate
-between *three litres below par* and *waited forty seconds*.
+between *three liters below par* and *waited forty seconds*.
 
 So: **a candidate derives a BAND from its own real quantity, in its own
 real unit, and no cross-unit comparison ever happens.**
@@ -362,7 +362,7 @@ real unit, and no cross-unit comparison ever happens.**
 |---|---|---|
 | hunger | reserve depletion | a band |
 | a patron waiting | time waited | a band |
-| gin below par | the shortfall, in litres | a band |
+| gin below par | the shortfall, in liters | a band |
 | a fire in the room | the harm rate | a band |
 
 Bands are this engine's entire idiom already — competence bands, light
@@ -392,7 +392,7 @@ decoration.
 |---|---|---|
 | `kind` | threat · body · work · social · filler (closed) | the cross-class order |
 | `summary` | what this brain is, in a sentence | ⭐ lens 2 — the CMS palette, today 38 identical filename labels |
-| `discipline?` | which of the 77 it practises | lens 1 legibility; connects a brain to the dossier and the vocations register |
+| `discipline?` | which of the 77 it practices | lens 1 legibility; connects a brain to the dossier and the vocations register |
 | `produces?` / `consumes?` | the **kinds** of flow, never quantities | ⭐⭐ lens 6 — makes the demand test computable instead of hand-maintained |
 | `requires?` | host mixins + world preconditions, failing **loud** | the silent-wrong-host class; mirrors a command view's `args[].requires` |
 | `claims` | **mandatory** for anything durative | the 17 brains that claim nothing and read as idle |
@@ -484,7 +484,7 @@ Three candidates; two are wrong.
 |---|---|
 | **never visible** | wastes the best thing the arbiter produces |
 | **a readout** — *"Mara: restocking (pressing)"* | ⛔ **refused.** [measurement.md](../../measurement.md)'s no-gauge rule; a UI wearing a person's face |
-| ⭐ **visible as behaviour** — *"Mara glances at the near-empty gin bottle and heads for the cellar"* | **this.** The reason rendered as an act, never stated as a value |
+| ⭐ **visible as behavior** — *"Mara glances at the near-empty gin bottle and heads for the cellar"* | **this.** The reason rendered as an act, never stated as a value |
 
 The machinery is shipped (Scene, emotes, MML) and the cost is nil: **the
 arbiter already computed the reason**, so rendering it is one sentence.
@@ -641,7 +641,7 @@ metric will not derive:
 
 ⭐⭐ **That constrains the vocabulary completely.** Whatever we name must be
 **a claim an author makes that a reviewer can falsify.** Which rules out a
-catalogue of behaviours — and rules out the shape this slate kept reaching
+catalogue of behaviors — and rules out the shape this slate kept reaching
 for:
 
 > ⭐⭐⭐ **Intelligence is not a level. It is a PROFILE OF FACULTIES,
@@ -663,7 +663,7 @@ and a MUD's content space is not that.
 
 Take the space seriously: a Narnia area, Camelot, a Star Trek ship, a
 McDonald's, a Monopoly board, an area that is somebody's drug trip. Plus the
-MUD canon — the rumour-mongering barkeep, the town crier, the gate guard, the
+MUD canon — the rumor-mongering barkeep, the town crier, the gate guard, the
 trainer, the guildmaster, the cryptic oracle, the puzzle NPC that wants a
 password, **the ghost repeating its death forever**, the statue that animates
 on a condition, the boss with phases, the swarm, the companion who approves
@@ -707,7 +707,7 @@ is not exotic: it is a structural beat that needs **reach** (the matrix in
 ⚠ **`manifest` has zero consumers today**, which is the argument that cut
 `actsAsOne`. The difference: `manifest` is a **declaration**, not a
 mechanism. Declaring the mode costs nothing and leaves the door on its
-hinges; *implementing* per-viewer behaviour is a later build over
+hinges; *implementing* per-viewer behavior is a later build over
 [belief.md](../../subsystems/belief.md)'s per-viewer substrate.
 
 ## Axis 2 — the FACULTIES: what the mind does (declared, reviewable)
@@ -749,7 +749,7 @@ archetypes are **Jung's**, popularized by Vogler. The reading is ours.
 | **Supernatural Aid** (the crone; Athena; the ferryman) | `regard` · `plan`⟨other⟩ · **no `want`** | it plans toward **your** end |
 | **The Ogre-Father / Atonement** | `want` · `plan` · `regard` · **`mask`** | ⭐⭐ the terrible and the merciful father are **one figure**, and the hero's task is to see through it |
 | **The Goddess / boon-giver** | `regard` + a gift | again, another's ends |
-| **The Trickster** (Raven; Maui) | **`mask`**, declaredly unreliable | its behaviour is *not predictable from its declaration* |
+| **The Trickster** (Raven; Maui) | **`mask`**, declaredly unreliable | its behavior is *not predictable from its declaration* |
 | **Rescue from Without** | reactive — to your failure, **elsewhere** | the hero often cannot return alone |
 | **The Shadow** *(Jung)* (the Minotaur; Bluebeard) | `want`⟨self⟩ · `plan` · `regard` | its wants are **opposed to yours** |
 
@@ -887,19 +887,19 @@ faculty profile, not a level** · the vocabulary's axes → **three: closed
 drive-modes × declared faculties × open function tags** · does a brain
 declare its vocation → **no, a brain is a task** · is `judge` a faculty or a
 seat's business → **a faculty, and load-bearing (the Threshold Guardian)** ·
-is the reason player-visible → **yes, as behaviour on a switch**.
+is the reason player-visible → **yes, as behavior on a switch**.
 
 **Still open:**
 
 1. **The urgency band vocabulary.** `idle · wanted · pressing · critical`
    ships in the coordination build with each rung a distinct arbiter
-   behaviour. Whether four survives contact is a drive question.
+   behavior. Whether four survives contact is a drive question.
 2. ~~**Brains versus player SCRIPTS — one vocabulary or two?**~~ ⭐⭐⭐
    **SETTLED 2026-09-30 — see § Brains and scripts, below.** One task
    vocabulary, one contention mechanism, **two arbiters**, and a presence
    rule. The deciding fact was a live defect: nothing cancels a player's
    coroutines on linkdead.
-3. **Does `spectacle` fold into `presenceGated`?** Behaviour that exists *to
+3. **Does `spectacle` fold into `presenceGated`?** Behavior that exists *to
    be watched* — the tournament, the busker, Ronald — is what the flag half
    encodes. ⚠ But *cheap when unwatched* and *pointless when unwatched* are
    different: a farmer unwatched should still farm; a busker should stop.

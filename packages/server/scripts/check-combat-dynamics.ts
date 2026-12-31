@@ -51,7 +51,7 @@ const MUD_ROOT = join(SERVER_ROOT, "src", "mud");
  */
 export const COMBAT_DYNAMICS_ALLOWLIST: ReadonlySet<string> = new Set([
   // ⭐ `isAttired` joins `isSlotted` for the reason `isSlotted` was here:
-  // the struck-site armour walk asks the target what it is WEARING, and
+  // the struck-site armor walk asks the target what it is WEARING, and
   // what is between a blow and a body is combat physics if anything is.
   // The textiles build split `Slotted` in two — occupancy stayed, the
   // covering reads moved — so `CombatLogic`'s one covering narrowing

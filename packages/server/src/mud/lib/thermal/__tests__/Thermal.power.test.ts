@@ -86,13 +86,13 @@ async function hearth(heldK: number, maxW: number, fraction?: number): Promise<T
   return f;
 }
 
-/** `litres` of water in a copper, `startK`, set on the hearth. */
-async function copper(f: TestHearth, litres: number, startK: number): Promise<Pot> {
+/** `liters` of water in a copper, `startK`, set on the hearth. */
+async function copper(f: TestHearth, liters: number, startK: number): Promise<Pot> {
   const pot = makeStuff(() => new Pot());
   pot.interiorBulk = true;
-  pot.setInteriorCapacity(Quantity.of(litres * 2, 'L'));
+  pot.setInteriorCapacity(Quantity.of(liters * 2, 'L'));
   pot.setBulkMaterial('interior', water());
-  pot.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  pot.setBulkAmount('interior', Quantity.of(liters, 'L'));
   pot.setStampedTemperatureK(startK);
   pot.setLastAmbientK(startK);
   await ContainmentApi.move(pot, f, Placements.ON);
@@ -101,7 +101,7 @@ async function copper(f: TestHearth, litres: number, startK: number): Promise<Po
   return pot;
 }
 
-const litres = (pot: Pot): number => pot.getBulkAmount('interior').rawValue();
+const liters = (pot: Pot): number => pot.getBulkAmount('interior').rawValue();
 
 describe('⭐⭐ a fire has power (sugar D2)', () => {
   beforeEach(() => {
@@ -147,13 +147,13 @@ describe('⭐⭐ a fire has power (sugar D2)', () => {
     // Bring it to the boil and let the plateau take hold.
     tick(10);
     pot.reconcileThermal();
-    const before = litres(pot);
+    const before = liters(pot);
     const P = f.deliveredPowerW();
     const pAtBoil = (P * (800 - 373)) / (800 - THERMAL_DEFAULTS.DEFAULT_TEMPERATURE_K);
     tick(3600);
     pot.reconcileThermal();
-    const boiled = before - litres(pot);
-    const expected = (pAtBoil * 3600) / LATENT; // litres of water
+    const boiled = before - liters(pot);
+    const expected = (pAtBoil * 3600) / LATENT; // liters of water
     expect(boiled).toBeGreaterThan(expected * 0.85);
     expect(boiled).toBeLessThan(expected * 1.15);
     expect(pot.getTemperature().rawValue()).toBeCloseTo(373, 0);
@@ -169,8 +169,8 @@ describe('⭐⭐ a fire has power (sugar D2)', () => {
       watched.reconcileThermal();
     }
     unwatched.reconcileThermal();
-    const a = 30 - litres(watched);
-    const b = 30 - litres(unwatched);
+    const a = 30 - liters(watched);
+    const b = 30 - liters(unwatched);
     expect(a).toBeGreaterThan(0.5);
     expect(Math.abs(a - b) / a).toBeLessThan(0.1);
   });

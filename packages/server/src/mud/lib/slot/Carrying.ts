@@ -192,7 +192,7 @@ export interface Carrying {
    * it, and one wrapper down — a sheet in a satchel counts, a letter in a
    * sealed envelope does not. Bearer paper is presented this way: a
    * warehouse receipt at its depot, a ticket at its gate; each reader keeps
-   * the kind it honours.
+   * the kind it honors.
    */
   presented(): Stuff[];
   /**

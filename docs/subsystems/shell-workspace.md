@@ -151,7 +151,7 @@ Two path-resolution helpers:
 
 - `resolvePath(cwd, input, opts?)` — sandboxed. Returns an absolute
   OS path; throws on escape. Used by source-tree operations.
-- `joinLogical(cwd, input, opts?)` — pure logical-path normalisation.
+- `joinLogical(cwd, input, opts?)` — pure logical-path normalization.
   Returns an absolute path beginning with `/`, no sandbox check.
   Used for the content tree where paths are virtual identifiers,
   not OS file paths.
@@ -161,7 +161,7 @@ Two path-resolution helpers:
 The async surface above backs the author shell. A second, **synchronous**
 group serves a different caller: mudlib modules that need to load an
 authored data file shipping in the source tree — a char-gen roster, a
-theme catalogue, a command schema — from a static initialiser,
+theme catalogue, a command schema — from a static initializer,
 `onCreate`, or a lazy first-use path that cannot await.
 
 - `readResource(moduleUrl, relativePath)` — raw text.

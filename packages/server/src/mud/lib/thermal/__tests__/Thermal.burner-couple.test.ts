@@ -94,7 +94,7 @@ function loaf(stampedK = 293): ThermalThing {
   });
 }
 
-function fuelled<T extends TestOven | TestCampfire>(f: T, heldK: number): T {
+function fueled<T extends TestOven | TestCampfire>(f: T, heldK: number): T {
   // ⭐ A charge in the bed, not a percentage of nothing.
   chargeHot(f as unknown as Stuff & Burner, 40);
   f.setBurnTemperatureK(heldK);
@@ -104,10 +104,10 @@ function fuelled<T extends TestOven | TestCampfire>(f: T, heldK: number): T {
 }
 
 function oven(heldK = 500): TestOven {
-  return fuelled(makeStuff(() => new TestOven()), heldK);
+  return fueled(makeStuff(() => new TestOven()), heldK);
 }
 function campfire(heldK = 800): TestCampfire {
-  return fuelled(makeStuff(() => new TestCampfire()), heldK);
+  return fueled(makeStuff(() => new TestCampfire()), heldK);
 }
 
 function room(temperatureK: number): TestRoom {

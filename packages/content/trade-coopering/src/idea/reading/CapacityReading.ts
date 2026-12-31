@@ -81,14 +81,14 @@ export default class CapacityReading extends StatuteReading {
     const standing = this.standing(shown.rawValue(), standardL);
     const standardLine =
       standing === 'true'
-        ? Mml.compose`That is a true ${GrammarApi.inWords(standardL)}-litre measure by ${where}'s standard.`
+        ? Mml.compose`That is a true ${GrammarApi.inWords(standardL)}-liter measure by ${where}'s standard.`
         : standing === 'short'
-          ? Mml.compose`⚠ That is SHORT of ${where}'s ${GrammarApi.inWords(standardL)}-litre standard — off standard.`
-          : Mml.compose`⚠ That is OVER ${where}'s ${GrammarApi.inWords(standardL)}-litre standard — off standard.`;
+          ? Mml.compose`⚠ That is SHORT of ${where}'s ${GrammarApi.inWords(standardL)}-liter standard — off standard.`
+          : Mml.compose`⚠ That is OVER ${where}'s ${GrammarApi.inWords(standardL)}-liter standard — off standard.`;
 
     if (ofRecord && gauging !== null && MixinApi.isAssembled(subject)) {
       subject.setGauge({
-        litres: shown.rawValue(),
+        liters: shown.rawValue(),
         by: actor.getIdentityPath() ?? '',
         at: WorldClockApi.getNow().rawValue(),
         standardL,

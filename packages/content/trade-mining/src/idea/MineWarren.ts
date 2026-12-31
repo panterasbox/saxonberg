@@ -262,8 +262,8 @@ export default class MineWarren extends MineWarrenBase {
    *
    * ⚠⚠ `claimFor` answers *"which claim is this CELL in"*, which is the
    * right question for `holderOf` and the wrong one for staking: a block
-   * is three cells each way, so two centres four cells apart pass a
-   * centre test while their extents share nine columns of ground. The
+   * is three cells each way, so two centers four cells apart pass a
+   * center test while their extents share nine columns of ground. The
    * register then holds two claims over the same rock and `holderOf`
    * answers with whichever was written first — *first come is the whole
    * rule* quietly becoming *first come, and then whoever overlaps you*.
@@ -384,7 +384,7 @@ export default class MineWarren extends MineWarrenBase {
     if (room) {
       const held = entry?.tier === 'held' && MixinApi.isPersistable(room) ? this.memberKeyOf(cell) : null;
       if (held === null && MixinApi.isPersistable(room)) room.markForRevert();
-      const neighbours = liveNeighboursOf(room);
+      const neighbors = liveNeighborsOf(room);
       this.unwireHubExit(room);
       const filed = this.mintedKeyOf(room);
       if (filed !== null) this.forgetKey(filed);
@@ -393,7 +393,7 @@ export default class MineWarren extends MineWarrenBase {
       // tick (money-sweep D8).
       if (held !== null) await PersistableApi.retire(room as unknown as Stuff, { key: held });
       else StuffApi.destruct(room as unknown as Stuff);
-      for (const n of neighbours) await refreshAirAround(n);
+      for (const n of neighbors) await refreshAirAround(n);
     }
     if (entry && entry.tier !== 'held') delete this.carved[key];
   }
@@ -433,7 +433,7 @@ export default class MineWarren extends MineWarrenBase {
   }
 
   /**
-   * ⭐ **Wire the new cell to its already-carved orthogonal neighbours**,
+   * ⭐ **Wire the new cell to its already-carved orthogonal neighbors**,
    * not to a hub — the `DormWarren` precedent of overriding this
    * wholesale. A mine's topology is the ground it was cut through, and
    * that is exactly why air can be a function of it.
@@ -446,11 +446,11 @@ export default class MineWarren extends MineWarrenBase {
     for (const dir of NavigationApi.cardinalDirections()) {
       const off = NavigationApi.directionOffset(dir);
       if (!off) continue;
-      const neighbourCell: Cell = [here[0] + off[0], here[1] + off[1], here[2] + off[2]];
-      const neighbour = this.roomAt(neighbourCell) ?? (await this.spineAt(neighbourCell));
-      if (!neighbour || !MixinApi.isExitable(neighbour)) continue;
+      const neighborCell: Cell = [here[0] + off[0], here[1] + off[1], here[2] + off[2]];
+      const neighbor = this.roomAt(neighborCell) ?? (await this.spineAt(neighborCell));
+      if (!neighbor || !MixinApi.isExitable(neighbor)) continue;
       if (roomEx.getExit(dir)) continue;
-      await roomEx.addBidirectionalExit(neighbour as ExitableContainer, dir, {
+      await roomEx.addBidirectionalExit(neighbor as ExitableContainer, dir, {
         opposite: NavigationApi.invertDirection(dir),
         keepLiveDestination: true,
       });
@@ -523,7 +523,7 @@ async function refreshAirAround(room: MemberStuff): Promise<void> {
 }
 
 /** The live rooms one step away, before this one goes. */
-function liveNeighboursOf(room: MemberStuff): MemberStuff[] {
+function liveNeighborsOf(room: MemberStuff): MemberStuff[] {
   if (!MixinApi.isExitable(room)) return [];
   const out: MemberStuff[] = [];
   for (const [, exit] of room.getExits()) {
@@ -531,7 +531,7 @@ function liveNeighboursOf(room: MemberStuff): MemberStuff[] {
     try {
       dest = exit.getDestination() as unknown as Stuff | null;
     } catch {
-      continue; // a reaped neighbour — that way leads nowhere any more
+      continue; // a reaped neighbor — that way leads nowhere any more
     }
     if (dest && !dest.isDestroyed() && MixinApi.isContainer(dest)) {
       out.push(dest as MemberStuff);

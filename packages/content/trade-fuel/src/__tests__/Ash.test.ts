@@ -24,11 +24,11 @@ function heap(fraction: number, graded = true): Ash {
 describe('a heap of ash', () => {
   afterEach(() => StuffApi.clearAll());
 
-  it('⭐ pine ash is poor and grey; oak fair; beech fine and pale', () => {
+  it('⭐ pine ash is poor and gray; oak fair; beech fine and pale', () => {
     expect(heap(0.08).getGrade().getBand()).toBe('poor');
     expect(heap(0.15).getGrade().getBand()).toBe('fair');
     expect(heap(0.18).getGrade().getBand()).toBe('fine');
-    expect(heap(0.08).strengthLine()).toMatch(/grey and gritty/);
+    expect(heap(0.08).strengthLine()).toMatch(/gray and gritty/);
     expect(heap(0.18).strengthLine()).toMatch(/strong ash/);
   });
 

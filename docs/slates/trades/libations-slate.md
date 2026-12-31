@@ -10,11 +10,11 @@
 > supplier · menu v2's line (dairy / egg / the blender) · the generic
 > drain's remaining direction (Part 7) · ⭐ **the whiskey tails** (§ below
 > — salvaged from the two whiskey plans at their sweep, 2026-10-06):
-> a sherry-seasoned cask · whisky colour · `vat-malts` ·
+> a sherry-seasoned cask · whiskey color · `vat-malts` ·
 > cask-strength and dilution · the grappa/pomace schedule
 > **Size:** a tail
 
-Seeds and neighbours: [daves-bar-slate](../world/daves-bar-slate.md) (the
+Seeds and neighbors: [daves-bar-slate](../world/daves-bar-slate.md) (the
 experience — this slate builds its supply half),
 [supply-chain-slate](./supply-chain-slate.md) (⭐ *the magic is four
 lines and the fix is a deletion*; the store is the hinge; a business
@@ -33,13 +33,13 @@ iff someone could make a living at it). Substrate:
 
 ---
 
-> **Parts 0–9 and 11–13 shipped (MR !206, then fermentation MR !215 and logistics)** and are cut from this slate. Where each lives now: the three axes (trade = process · brand = mark · corpo = capital) and *a corpo pack is capital + the mark* → [corpo.md](../../subsystems/corpo.md); the stub trades + the drain rule → [content-packs.md](../../subsystems/content-packs.md); the distributor (independent — `distribution/idea/business.yaml` has no `parentOrganization`), consignment by an outfit's hand, the `Bottle`/`Crate` presets → [retail.md § The distributor](../../subsystems/retail.md); the house account in the wallet, `house par` / `house stock`, the `restocks` brain → [employment.md](../../subsystems/employment.md); the 24-line menu, the glass pool, technique, ice, garnish, the tap, `muddle`/`wash` → [crafting.md](../../subsystems/crafting.md); the `bar`/`cellar`/`warehouse` bundles + the `hospitality` venue archetype → [furnishing.md](../../subsystems/furnishing.md); the display substrate → [display.md](../../subsystems/display.md). Crowsfoot now DISTILS (the `cellars` brain's `distills:` on `crowsfoot-hand.yaml`) rather than standing at a floor → [maturation.md](../../subsystems/maturation.md).
+> **Parts 0–9 and 11–13 shipped (MR !206, then fermentation MR !215 and logistics)** and are cut from this slate. Where each lives now: the three axes (trade = process · brand = mark · corpo = capital) and *a corpo pack is capital + the mark* → [corpo.md](../../subsystems/corpo.md); the stub trades + the drain rule → [content-packs.md](../../subsystems/content-packs.md); the distributor (independent — `distribution/idea/business.yaml` has no `parentOrganization`), consignment by an outfit's hand, the `Bottle`/`Crate` presets → [retail.md § The distributor](../../subsystems/retail.md); the house account in the wallet, `house par` / `house stock`, the `restocks` brain → [employment.md](../../subsystems/employment.md); the 24-line menu, the glass pool, technique, ice, garnish, the tap, `muddle`/`wash` → [crafting.md](../../subsystems/crafting.md); the `bar`/`cellar`/`warehouse` bundles + the `hospitality` venue archetype → [furnishing.md](../../subsystems/furnishing.md); the display substrate → [display.md](../../subsystems/display.md). Crowsfoot now DISTILLS (the `cellars` brain's `distills:` on `crowsfoot-hand.yaml`) rather than standing at a floor → [maturation.md](../../subsystems/maturation.md).
 
 ## Part 7 — ⭐ Putting things where they go: the generic drain
 
 Not this build, but named so the drain has a direction — the rest of
 `generic-objects` by the same rule: `arms/` + `armor/` → the smithing
-trade (what it makes) with a future armoury; `gear/{anvil,smiths-hammer}`
+trade (what it makes) with a future armory; `gear/{anvil,smiths-hammer}`
 → trade-smithing (already its stations' twins); `items/{cuts, logs,
 rations}` → hearth-cooking / a butchery trade / forestry as each arrives;
 `instrument/` → a scientific-instruments trade (the instrumentation
@@ -104,19 +104,19 @@ it; since matter-model-overlaps (MR !644) it is the WALL's give
 mechanism as coopering, one step further: what the cask held last changes
 what it gives next.
 
-**Whisky colour** — appearance as a function of `imparts`. Today a dram's
-colour is the material's and a 90-day charred-cask whisky looks exactly
+**Whiskey color** — appearance as a function of `imparts`. Today a dram's
+color is the material's and a 90-day charred-cask whiskey looks exactly
 like a 23-day plain-cask one, which the nose can tell apart and the eye
 cannot.
 
 **`vat-malts`** — a vatted malt (two malts, peated × unpeated). ⭐ The
-styles build shipped `vat-whisky` and deliberately did NOT ship this:
+styles build shipped `vat-whiskey` and deliberately did NOT ship this:
 *one recipe proves the mechanism, and the second is a row somebody adds
 when they want it.* It is one row.
 
 **Cask-strength and dilution** — ⚠ blocked on a real constraint:
 `BulkableApi.transfer` declines a cross-material pour, so **water cannot
-be poured into whisky**. Reducing to bottling strength therefore needs a
+be poured into whiskey**. Reducing to bottling strength therefore needs a
 recipe (the vatting shape) rather than a pour, exactly as blending did.
 
 **The grappa / pomace schedule** — cut from the whiskey build because

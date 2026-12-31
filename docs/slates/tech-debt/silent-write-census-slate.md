@@ -41,13 +41,13 @@ to be a read and annotated as one.
 ## Known ones (from the ceramics review)
 
 - `BulkableMixin.sufferImpact`: a breaking vessel spills to the floor
-  `if (litres > 0 && from && floor)`, so with no floor the spill is
+  `if (liters > 0 && from && floor)`, so with no floor the spill is
   skipped silently. Its Integrity break now throws first for a detached
   vessel, but the floor-less (yet attached) case is still a silent skip.
-- `Mould.creditDrainings`: what the vessel below has no room for "runs
+- `Mold.creditDrainings`: what the vessel below has no room for "runs
   away". This one is a deliberate model, not a skip; annotate it as such.
 - ~~`Thermal.reconcileBulkPhase`, a pool freezing in a vessel that is NOT
-  a mould~~ — fixed in B105 (checked first, narrowed, a failed mint
+  a mold~~ — fixed in B105 (checked first, narrowed, a failed mint
   throws).
 
 - **An async completion has no root to reach** (ceramics review, B103).
@@ -65,7 +65,7 @@ to be a read and annotated as one.
   a real error (a biome chain that cannot resolve), and a body then drifts
   toward a stale ambient forever. Decide: say it, or show it is only ever
   a legitimate miss. (Thermal review, B105.)
-- ✅ Done in B105: Thermal's non-mould lump path (above), the melt
+- ✅ Done in B105: Thermal's non-mold lump path (above), the melt
   (`doMelt` destroyed first and found no floor in a pail or a sack), and
   the crystallize arm's crop.
 
@@ -84,7 +84,7 @@ read stored stocks. What that build named and left here:
   deliberate reads, and an unowned body drops any gap over
   `MAX_REASONABLE_GAP_SEC`. Whether a cast member hungers still depends on
   whether something deliberately read it inside that window (narrower now,
-  not gone). A body's own wake (the mould's D8 shape) would make the whole
+  not gone). A body's own wake (the mold's D8 shape) would make the whole
   cast metabolize unwatched — a change to what the world does unwatched, so
   the owner's call.
 - **Two timed transitions with no closed-form deadline:** bleed-out onset

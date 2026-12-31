@@ -959,7 +959,7 @@ export interface ShipStageSpec {
   at?: ShipStagePlace;
   /** The band her hull reads once staged: sound, weathered, worn, shabby, dilapidated. */
   hull?: string;
-  /** Litres in her bilge, as staged (before `sleptDays` fills it further). */
+  /** Liters in her bilge, as staged (before `sleptDays` fills it further). */
   bilgeL?: number;
   /** Game-days she has lain unattended: her bilge fills over every band her hull passed through. */
   sleptDays?: number;
@@ -982,7 +982,7 @@ export interface ShipStageResult {
  * Posts to `/auth/test-ship`: the ship named by her row path (or a ship of
  * a kind by her handle) is put lying at `spec.at` (a sea's node, or a
  * citation on a frame), cast off from any berth and with no course; and/or
- * her hull put in a band (`hull`), her bilge at `bilgeL` litres, and her
+ * her hull put in a band (`hull`), her bilge at `bilgeL` liters, and her
  * left `sleptDays` unattended. Her rooms and everyone in them go with
  * her.
  * Only in a world this run owns (the route is test-only).

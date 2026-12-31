@@ -3,7 +3,7 @@
  *
  * Drying by another road, and the third hurdle an author gets for free:
  * it needs a fire but a **cool** one, well under the temperature at which
- * the flora starts dying. So smoking preserves without sterilising — the
+ * the flora starts dying. So smoking preserves without sterilizing — the
  * distinction that makes a smoked ham keep and still, if it was
  * contaminated, still make you ill.
  */
@@ -14,7 +14,7 @@ import { Mml } from '@saxonberg/server/mud/api/mml';
 
 export default class SmokeController extends PreserveController {
   /**
-   * Smoking dries as it smokes: the smoke is flavour and a little phenol,
+   * Smoking dries as it smokes: the smoke is flavor and a little phenol,
    * and the keeping is the water it took out — so the axis is `moisture`,
    * the same one `dry` moves.
    */

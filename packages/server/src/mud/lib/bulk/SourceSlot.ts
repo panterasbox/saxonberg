@@ -62,7 +62,7 @@ export class SourceSlot extends BulkSlot {
     const read = this.read();
     if (read === null || read.pending) return 'You cannot tell what you would be drawing yet.';
     if (read.frozen) {
-      return `${capitalise(read.name)} is frozen from bank to bank; nothing comes up but ice.`;
+      return `${capitalize(read.name)} is frozen from bank to bank; nothing comes up but ice.`;
     }
     if (read.draw === null) return 'Nothing comes up.';
     return null;
@@ -105,8 +105,8 @@ export class SourceSlot extends BulkSlot {
   }
 
   /** ⭐ Drawing never depletes. */
-  public override debit(litres: number): void {
-    void litres;
+  public override debit(liters: number): void {
+    void liters;
   }
 
   /** What you pour back is lost in it — not designed further (recorded). */
@@ -123,8 +123,8 @@ export class SourceSlot extends BulkSlot {
    * hardness (cleanliness D12), so the Kestrel's water is hard in the
    * copper too.
    */
-  public override payloadForDraw(litres: number): BulkPayload | null {
-    void litres;
+  public override payloadForDraw(liters: number): BulkPayload | null {
+    void liters;
     const dgh = this.getHardnessDgh();
     // ⭐ …and its acidity and salt (water-supply D8): a pail of brackish
     // water salts the bed it is poured on.
@@ -163,6 +163,6 @@ export class SourceSlot extends BulkSlot {
   }
 }
 
-function capitalise(s: string): string {
+function capitalize(s: string): string {
   return s.length === 0 ? s : s[0]!.toUpperCase() + s.slice(1);
 }

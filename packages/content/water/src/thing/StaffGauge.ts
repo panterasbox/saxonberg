@@ -1,6 +1,6 @@
 /**
  * StaffGauge — **a painted board standing in a river** (water-supply D18): a
- * reach's stage, in metres, for anyone who can read the marks. The rider
+ * reach's stage, in meters, for anyone who can read the marks. The rider
  * reads it at the head of the ditch every morning; the rights are written
  * against it.
  *

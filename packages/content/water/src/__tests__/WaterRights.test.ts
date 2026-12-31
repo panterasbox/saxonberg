@@ -210,7 +210,7 @@ describe('⭐ allocation: both doctrines, ONE query, seniority order', () => {
     await reg.file(right({ rightId: 'junior', priorityDateS: 5000, rateM3S: 3 }));
     await reg.file(right({ rightId: 'senior', priorityDateS: 100, rateM3S: 3 }));
 
-    // Four cubic metres for six cubic metres of claim.
+    // Four cubic meters for six cubic meters of claim.
     const result = await reg.allocate(REACH, 4);
     expect(result.allocations.map((a) => a.right.rightId)).toEqual([
       'senior',
@@ -287,7 +287,7 @@ describe('⭐ navigation: a claimant who is not a farmer', () => {
       right({ rightId: 'big-ditch', priorityDateS: 9000, rateM3S: 6 }),
     );
 
-    // Ten cubic metres: the ditch takes six, four are left, and four is
+    // Ten cubic meters: the ditch takes six, four are left, and four is
     // less than the five the river needs to carry a boat.
     const diverted = await reg.allocate(REACH, 10);
     expect(diverted.remainingM3S).toBe(4);

@@ -127,7 +127,7 @@ data:
   suffer, a missing environment, `years` ≤ 0); they fail the clone.
 - `lint:bills` arm 9: `decay:`/`history:` only on a row whose class is
   Durable, and **never on a recipe's output row** (the seed runs at every
-  mint — a decayed kind would deliver every new plough rusty; a locality
+  mint — a decayed kind would deliver every new plow rusty; a locality
   row that `extends:` it carries the state). `lint:census` clause (g)
   reads each stay's `in` as a decay-environment document.
 
@@ -193,7 +193,7 @@ reached in either composition order (`Brushable.test.ts`).
 ## In the world
 
 The lost anchor (one piece, pitted), the mooring ring (`Bollard` is
-Durable), Hearts Delight's `old-plough` (the trade's plough stays new), the
+Durable), Hearts Delight's `old-plow` (the trade's plow stays new), the
 Rejection claims rack's hire pick (a punky haft) and hire pinch bar
 (pitted) beside the wire brush, the ring of veil (arcana `Ring` is Durable;
 silver), and the bog sword in the Weeping Moor turf bank (fifty years of

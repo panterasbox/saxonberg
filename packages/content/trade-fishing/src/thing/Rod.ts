@@ -57,7 +57,7 @@ export default class Rod extends TakesFishMixin(Tool) {
   public breakStrain = 0;
   /** Where the rig puts the bait; `mid` is a free line. */
   public presentsAt: RigLayer = 'mid';
-  /** The hook's gape in metres; `0` = unstated (any fish takes it). */
+  /** The hook's gape in meters; `0` = unstated (any fish takes it). */
   public hookGapeM = 0;
 
   constructor() {

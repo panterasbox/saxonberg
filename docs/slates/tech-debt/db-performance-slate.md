@@ -317,7 +317,7 @@ Written at /requirements. Every row is one the plan must account for.
 | scoring only what changed | the three scoring services' recurring pass (`ConsumerLogic`, `RenownLogic`, `ProducerLogic`, 60 s, whole-history `find({})`) · derive-on-read caches already serve every read | **generalize** — the pass re-scores the subjects with events since the last pass; no new scheduler |
 | batched writes | nothing: no `bulkWrite` anywhere in server src; `PersistApi.save` per row | **genuinely new** as a capability of the persistence layer — searched `bulkWrite`, `insertMany`, `saveMany` in packages/server/src and every pack `src/` |
 | the database's numbers | `PersistenceManager`'s pool checkout counter (`whenQuiet`) · `SAXONBERG_QUERY_TRACE` per-caller counts and time · `/stats` (connections, objects, cpu, loop) | **generalize** — `/stats` gains the pool and round-trip fields from the counters that exist |
-| a read cache for hot callers | `DerivedStandingCache` (advancement's practising/digest) · the kept account balances (`BankingLogic.ACCOUNTS` since sweep-2) · the resident `content` cache | **reuse** the pattern per caller the measurement ranks; no new cache type |
+| a read cache for hot callers | `DerivedStandingCache` (advancement's practicing/digest) · the kept account balances (`BankingLogic.ACCOUNTS` since sweep-2) · the resident `content` cache | **reuse** the pattern per caller the measurement ranks; no new cache type |
 | the shutdown save | `PersistableLogic.captureAtShutdownImpl` (serial over every host) · the per-record queue | **generalize** — batched or concurrent captures through the same spine |
 | the crowd drive and the quiet box | `runCrowd`, `quietBoxRefusal`, `foreignMeter`, `call-security-performance.dirty` (baseline JSON, `WIRE_CPU_PROF`, restart helper) | **reuse** — a new wire file for the working crowd, same shape |
 | frame records | `RecordLogic`'s 1 s drain, one save per row | **generalize** — the drain writes its batch at once |
@@ -329,3 +329,67 @@ Written at /requirements. Every row is one the plan must account for.
 - [test-world-lifecycle-slate.md](./test-world-lifecycle-slate.md)
 - [deployment.md](../../deployment.md), [persistence.md](../../subsystems/persistence.md),
   [renown.md](../../subsystems/renown.md), [consumer.md](../../subsystems/consumer.md)
+
+## The nightly copy, streamed and out of the game (2026-12-31) **[MEASURED in a scratch folder; GOES IN THE SECURITY BUILD — the owner: "yeah put it in the security build"]**
+
+Issue #442: the copy holds the game still for 3 to 30 seconds and runs the server out of memory from about 40 MB of rows. Then,
+finding no copy, it tries again a minute after every boot and does it again. `RecordCopy.seal` reads every row of every
+collection into memory, sorts it, writes the whole of it out as text twice, and zips it in one go, on the thread the game runs
+on.
+
+**The same steps as a stream.** Rows as the database stores them (BSON, never turned into objects), hashed, zipped, encrypted with the
+same `age` library and written to a file as they pass, in a process allowed 128 MB:
+
+| rows | took | most memory, whole process | longest pause | file | read back the same |
+|---|---|---|---|---|---|
+| 50 MB | 3.1 s | 126 MB | 33 ms | 11 MB | yes |
+| 200 MB | 14.3 s | 140 MB | 36 ms | 42 MB | yes |
+
+*(Invented rows made in memory, 20,000 of them repeated, on a busy machine: load 11 to 13. The database's own speed and the
+upload are not in it.)* Memory hardly moves with size, so what limits it now is the free database's 512 MB and not the copy.
+
+**Out of the game altogether.** The box tool already makes the same copy from outside (`archive copy`), sealed to the public key and
+logged. So the night's copy can be that tool, started by the machine at the hour, and the game does nothing. If it dies it dies
+alone; a slow one slows nobody. What the game still does is read the log, and say so when the last night has no copy in it.
+
+- **A new format, 2**: each collection's rows as stored, one collection after another, with a count and a hash for each, then a
+  last line naming them all. Reading format 1 stays, for the copies already made. A row that will not read spoils one
+  collection's hash and names it, where today it spoils the one hash of everything.
+- **No sorting**: ask the database for rows in `_id` order, which it keeps anyway.
+- **It is not one instant**, and is not today either: collections are read one after another while people play. Money moved in
+  between can be in one and missing from the next. *The copy should say when each collection was read; a restore checks the money
+  adds up before the doors open.*
+- **The hour is Pacific**, said in the setting. Today it is whatever the machine's clock says.
+- **One try a night.** A copy that started and never finished is written down, and is not tried again at the next boot.
+- **Restoring reads the same way**, a row at a time. The tool's `restore` and `drill` hold everything in memory too.
+
+⚠ **A copy nobody has opened is a hope.** The drill is the only proof, and the new format wants one before the old is retired.
+
+## One thread: what we know, and the recorder we lack (2026-12-31) **[PROPOSED]**
+
+The owner asked what we have never considered. The whole game runs on one thread. Is that the wall?
+
+**Not on the numbers there are.** The last load test that finished was on the live box on 2026-12-12: 30 players in the lounge for
+45 minutes. Half of all commands answered within 0.1 to 0.2 s and nearly all within about a second. It put the limit at **about 61
+players**, and the largest cost was waiting on the database, about 129 ms a trip and not the thread.
+
+**What the thread does do is stop.** The longest stop in that test was **8.4 seconds**, for everybody, and nobody knows why: the
+server measures that it stopped (`/stats`, the loop histogram) and not what it was doing. Seen since: the nightly copy (3 to 30 s,
+#442), a one-day clock jump (#406), a place that spins (#379).
+
+⚠ **We have been without the test since.** The weekly load test failed on 2026-12-20 and 2026-12-27, both at the same line: its
+market players try `teleport terminus`, and Terminus left the launch world. So nothing says what paths, wearables, forums, culture,
+religion or food cost with thirty people in a room.
+
+**So: do not split the game across threads.** People gather in one room, which is the point of it and the one thing that cannot
+be split; and every rule we have leans on one thing happening at a time.
+
+⭐ **A recorder for stops.** As an aircraft has one. The game already knows what it is doing at every moment (the execution context
+names the command, the character, the timer). It writes that name in a few bytes of memory that a second, tiny thread can read. The
+second thread does one thing: when the game has not moved for a quarter of a second, it writes down the name, how long, and where
+in the code. Then every stop has a cause beside it, on the live box, for nearly nothing, and *what should come off this
+thread* is read from a list and not argued.
+
+**Off the thread, when the list says so:** work that needs no living object and can answer late, as the copy does.
+
+**In order:** mend the load test · run it on what is on master now · the recorder · then the worst name on the list.

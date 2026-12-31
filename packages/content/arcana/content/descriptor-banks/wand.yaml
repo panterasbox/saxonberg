@@ -23,7 +23,7 @@ secondary:
 # `{A}`) and let it resolve against the word actually drawn.
 unidentifiedLong: >
   {A} {descriptor} rod, about a hand's length, worked with more care
-  than a stick needs and labelled nowhere. Whatever a maker bound into
+  than a stick needs and labeled nowhere. Whatever a maker bound into
   it is not written on the outside — you would have to use it, or find
   somebody who could tell you.
 # The parts an unidentified one has. Keys are PARSER TOKENS — generic by

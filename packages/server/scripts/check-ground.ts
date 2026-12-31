@@ -141,7 +141,7 @@ const REPO = join(SERVER, "..", "..");
  * The `--seed` heuristic proposed **66**; this list is **28**. What the
  * curation removed, and why each is not a debt:
  *
- *   - **Idiom and simile.** *"rooms let by the floor"* (a storey), *"when
+ *   - **Idiom and simile.** *"rooms let by the floor"* (a level), *"when
  *     they're not on the floor"*, *"a ledger the size of a paving slab"*.
  *   - **A trade FLOOR is a room, not a ground.** Six goods-yards rows are
  *     *named* `…/place/floor` and their prose describes the space — *"a
@@ -161,7 +161,7 @@ const REPO = join(SERVER, "..", "..");
  *     The bench field likewise reads its own authored `GroundCharacter`.
  *   - ⚠ **Coverings.** Six rooms describe a **rug**, a **carpet** or
  *     **matting**. A covering is not what the floor IS — it is a layer above
- *     one, and *"the carpet is the specific grey of somewhere nobody
+ *     one, and *"the carpet is the specific gray of somewhere nobody
  *     lingers"* is honest prose about a thing this build does not model. They
  *     are a `Covering` seam (field-substrate slate), not a ground claim, and
  *     listing them here would make the meter measure two different debts.
@@ -212,7 +212,7 @@ export const UNBACKED_GROUND_CLAIMS: readonly string[] = [
 
   // ── Rejection: the yards above the mine ──
   '/world/terminus/hills/rejection/place/fuel-yard',     // "a wide flat of beaten EARTH"
-  '/world/terminus/hills/rejection/place/pithead-yard',  // "a flat of trodden MUD and grey SPOIL"
+  '/world/terminus/hills/rejection/place/pithead-yard',  // "a flat of trodden MUD and gray SPOIL"
   '/world/terminus/hills/rejection/hanging-wood/ride',      // "bare EARTH in the middle"
   '/world/terminus/hills/rejection/hanging-wood/treeline',  // "worn to bare EARTH by everything that has come down it"
 ];

@@ -119,17 +119,17 @@ async function craftAs(principal: Stuff, req: CraftRequest): Promise<Stuff> {
 /** A holder of `material`, optionally already knowing what it is made of. */
 function holder(
   materialPath: string,
-  litres: number,
+  liters: number,
   makeup?: { materialPath: string; fraction: number }[],
 ): Receptacle {
   const r = makeStuff(() => new Receptacle());
   (r as unknown as { interiorBulk: boolean }).interiorBulk = true;
-  r.setInteriorCapacity(Quantity.of(litres + 1, 'L'));
+  r.setInteriorCapacity(Quantity.of(liters + 1, 'L'));
   const slot = BulkableApi.slotFor(r, undefined)!;
   slot.setMaterial(
     StuffApi.findByTemplatePath<Material>(materialPath)! as unknown as Material,
   );
-  slot.setAmount(Quantity.of(litres, 'L'));
+  slot.setAmount(Quantity.of(liters, 'L'));
   if (makeup) slot.setPayload({ ...(slot.getPayload() ?? {}), makeup });
   ContainmentApi.move(r, room);
   return r;
@@ -171,7 +171,7 @@ beforeEach(async () => {
   });
 
   material(FLOUR, 'flour', ['flour', 'food'], { carb: 1000, protein: 80 });
-  material(BRAN, 'bran', ['bran', 'food'], { carb: 200, protein: 150, fibre: 430 });
+  material(BRAN, 'bran', ['bran', 'food'], { carb: 200, protein: 150, fiber: 430 });
   material(WATER, 'water', ['water'], {});
   material(DOUGH, 'dough', ['dough', 'food'], { carb: 500 });
   material(BREAD, 'bread', ['bread', 'food'], { carb: 100 });
@@ -282,7 +282,7 @@ describe('⭐⭐ a consumed input contributes its PARTS, not its identity', () =
 
   it('⭐⭐⭐ THE PIN: a parts-less blend still yields one part per material', async () => {
     // Every cocktail, juice and stew shipped before this build. If this
-    // ever fails, the flow-through has changed behaviour it had no
+    // ever fails, the flow-through has changed behavior it had no
     // business touching.
     holder(FLOUR, 3);
     holder(WATER, 3);

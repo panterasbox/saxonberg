@@ -3,7 +3,7 @@ version: 0.1.0
 root: /trade/textiles
 description: >-
   The textile trade — straw into cloth. ⭐ The chain's entry point is the
-  FIBRE, not the pit: `spin` takes a fibre material and where it came
+  FIBER, not the pit: `spin` takes a fiber material and where it came
   from is upstream, so wool, cotton and one day a synthetic plug in
   without this pack changing a line. Preparation is a stage and retting
   is flax's instance of it; finishing is a stage and bleaching is

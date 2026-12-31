@@ -66,8 +66,8 @@ settings:
 
   # ⭐ A flame needs air (ceramics R3). A burner below this completeness is
   # a STARVED chamber: what is shut in it cannot catch, and wood in it
-  # chars instead of burning — the clamp at draught 0.45 (≈ 0.53) chars, at
-  # `draught wide` it burns. The same number the heat-work reconcile reads.
+  # chars instead of burning — the clamp at draft 0.45 (≈ 0.53) chars, at
+  # `damper wide` it burns. The same number the heat-work reconcile reads.
   - key: fire.air.flamingCompleteness
     value: "0.6"
 
@@ -93,12 +93,12 @@ settings:
   # emitted whether the fire is running well or badly — a clean fire is not
   # a harmless one, which is the whole carbon-monoxide-free half of the
   # cellar lesson.
-  - key: fire.exhaust.litresPerKg
+  - key: fire.exhaust.litersPerKg
     value: "950"
 
   # Soot, on top, and only while combustion is incomplete. ⭐ Luminosity is
   # incandescent soot: this is the same number the light model reads.
-  - key: fire.exhaust.smokeLitresPerKg
+  - key: fire.exhaust.smokeLitersPerKg
     value: "300"
 
   - key: fire.exhaust.smokeMaterial
@@ -107,7 +107,7 @@ settings:
   - key: fire.exhaust.carbonDioxideMaterial
     value: "/stuff/idea/material/gas/carbon-dioxide"
 
-  # ── the burner (the fire build): fuel, draught, power, heat, light ──
+  # ── the burner (the fire build): fuel, draft, power, heat, light ──
 
   # ⭐ The duration term. 1500 W/kg means a 6 kg oak charge in an 8 kW
   # hearth burns at the hearth's rate for most of its life and tails off;
@@ -146,21 +146,21 @@ settings:
     value: "0.25"
 
   # ⭐⭐ Banking. The floor you cannot shut a fire below — 5 % of its
-  # draught, so a banked hearth burns at a twentieth of its rate and keeps
+  # draft, so a banked hearth burns at a twentieth of its rate and keeps
   # for twenty times as long. "Bank it and come back" needs no mechanism.
-  - key: fire.draught.banked
+  - key: fire.damper.banked
     value: "0.05"
 
   # ⭐ The grate chokes (cleanliness). Ash lies in the grate until somebody
   # rakes it (`rake hearth`), and a deep bed starves the fire of air from
   # below — measured against the burner's own capacity, so a great hearth
   # takes more neglect than a stove. Clear below 10 %, fully choked at
-  # 30 %, where the draught is down to 40 % of what the vents give.
+  # 30 %, where the draft is down to 40 % of what the vents give.
   - key: fire.ash.chokeStartShare
     value: "0.1"
   - key: fire.ash.chokeFullShare
     value: "0.3"
-  - key: fire.ash.chokedDraught
+  - key: fire.ash.chokedDraft
     value: "0.4"
 
   # ⭐ A raked grate comes out as HEAPS of this many kg, the last the

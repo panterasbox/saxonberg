@@ -98,7 +98,7 @@ Not MUDs. Not AAA games. The real comparison set:
 | **Roblox / Minecraft** | Worlds, creators, enormous reach | Platform governance is unilateral. Creators have economics, never authority. |
 | **Reddit** | Moderation as de facto governance | Entirely informal; 2023 showed users hold no structural power. |
 | **DAO tooling** (Snapshot, Aragon) | Real governance primitives | No world, no reason to show up, dismal turnout. |
-| **Unity / Unreal** | The toolkit everyone reaches for | ⭐ **Outputs never coexist.** Two games built with Unity share no market, economy or neighbourhood, so their quality is nobody's business but their author's. |
+| **Unity / Unreal** | The toolkit everyone reaches for | ⭐ **Outputs never coexist.** Two games built with Unity share no market, economy or neighborhood, so their quality is nobody's business but their author's. |
 
 ⭐ **The sharpest internal one-liner:** *DAOs have governance with no
 reason to participate. Games have participation with no governance. We
@@ -143,7 +143,7 @@ Fortress and EVE. The claim is **not** that any one of them is better
 here; ⚠ each is deeper in its own game than it will ever be in ours, and
 the public frame should say so rather than imply otherwise.
 
-> **Europa Universalis' RGOs have no labour market with people in them.
+> **Europa Universalis' RGOs have no labor market with people in them.
 > Transport Fever's network has no polity deciding where the road goes. A
 > MUD has rooms and verbs and nothing underneath them. None of these
 > systems has ever had to coexist with the others in one world people

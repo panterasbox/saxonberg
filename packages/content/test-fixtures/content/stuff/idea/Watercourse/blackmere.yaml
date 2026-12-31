@@ -1,5 +1,5 @@
 # blackmere — the north station's mere (the climate build). Black ice since
-# the autumn, more than a metre of it: the standing case.
+# the autumn, more than a meter of it: the standing case.
 class: /system/water/idea/Watercourse
 data:
   key: blackmere

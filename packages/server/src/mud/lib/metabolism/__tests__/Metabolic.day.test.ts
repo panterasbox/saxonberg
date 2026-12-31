@@ -68,7 +68,7 @@ describe("a body's day on the one clock", () => {
     expect(c.bodyState().thirst).toBe("thirsty");
 
     // One plain portion (0.4 L ≈ 24 points) and a drink of water (0.25 L ≈ 30).
-    c.ingest(food("bread", ["carb"]), Quantity.of(METABOLIC_DEFAULTS.EAT_PORTION_LITRES, "L"), "solid");
+    c.ingest(food("bread", ["carb"]), Quantity.of(METABOLIC_DEFAULTS.EAT_PORTION_LITERS, "L"), "solid");
     c.ingest(food("water", ["water"]), Quantity.of(0.25, "L"), "liquid");
     advance(c, 30 * 60, 600); // absorbed inside half a game hour
     expect(c.bodyState().hunger).toBe("fed");

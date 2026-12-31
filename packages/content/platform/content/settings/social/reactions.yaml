@@ -4,7 +4,7 @@
 settings:
   # Reactions — act-scoped-emote aggregation. See
   # docs/subsystems/reactions.md. At/above `threshold` reactions on one
-  # act, the per-emote fan-out line is suppressed in favour of the
+  # act, the per-emote fan-out line is suppressed in favor of the
   # batched counter. `cadenceMs` is the fixed-cadence flush window
   # (clamped to [150, 250] in the registry). `sampleCap` bounds the
   # per-recipient familiar-biased attributed sample.

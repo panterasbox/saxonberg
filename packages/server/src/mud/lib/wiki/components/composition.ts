@@ -8,7 +8,7 @@
  * <composition kind="command"  of="platform/cmd/inventory/planting/plant.yaml"/>
  * ```
  *
- * In this engine a thing's behaviour **is** its mixin composition, so
+ * In this engine a thing's behavior **is** its mixin composition, so
  * an article can carry the thing's real architecture beside its
  * authored prose — derived at read time, and therefore incapable of
  * going stale (criterion 12).
@@ -21,7 +21,7 @@
  * | `mixin` | *what does this capability provide — and **what in the world has it*** |
  * | `command` | *what can I type, and what gates it* |
  *
- * ⭐ **The mixin panel's inverse view is the labour-facing one.** A
+ * ⭐ **The mixin panel's inverse view is the labor-facing one.** A
  * template page asks *what does oak compose?*; a mixin page asks *what
  * composes `Combustible`?* — which is the question **what in this
  * world can burn**, and it cannot be answered from any single template.
@@ -44,7 +44,7 @@
  * `getActingAuthor`, so an ordinary reader would be denied. Worse, the
  * component receives no reader, so it could not even explain the
  * refusal. The ungated `MixinApi` introspection below answers the same
- * questions for any reader, which is the correct behaviour for an
+ * questions for any reader, which is the correct behavior for an
  * encyclopedia.
  *
  * ## When the subject disappears

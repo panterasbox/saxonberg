@@ -7,7 +7,7 @@
 > nothing, the same conjured-consumable class as the free `glued` joint. Charcoal
 > (`char`, trade-fuel) and sulfur (the rubber build's caprock) ship; saltpeter is
 > *"a hook for a powder epoch"* in the [potash slate](./potash-slate.md).
-> **Left:** the nitre bed (leached through potash) and the saltpeter man · the
+> **Left:** the niter bed (leached through potash) and the saltpeter man · the
 > powder mill (grind, mix wet, incorporate, corn, glaze, dry) · grain size as
 > burn rate · powder carries its own oxygen · damp ruins it · the explosion as a
 > negligent act, the mill as a LULU, the magazine · blasting (drill, charge, tamp,
@@ -41,7 +41,7 @@ world; the answer decides the fort and what it guards.
 
 | ingredient | share | what it does | source |
 |---|---|---|---|
-| saltpeter (potassium nitrate) | ~75% | ⭐ the **oxidizer** | the nitre bed (§ 2) |
+| saltpeter (potassium nitrate) | ~75% | ⭐ the **oxidizer** | the niter bed (§ 2) |
 | charcoal | ~15% | the fuel | `char`, trade-fuel ✅ |
 | sulfur | ~10% | lowers the ignition point | caprock sulfur, the rubber build ✅ |
 
@@ -50,14 +50,14 @@ is why it burns in a sealed barrel, a bore hole, or under water. Fire's ignition
 balance ships ([fire.md](../../subsystems/fire.md)); powder is the first
 combustible that brings its own oxidizer.
 
-## 2. The nitre bed — joining potash **[DECIDED]**
+## 2. The niter bed — joining potash **[DECIDED]**
 
 - **The process:** manure, urine, earth and wood ash heaped and turned for
   months; leached with water **through potash**, which converts calcium nitrate to
   potassium nitrate; boiled; crystallized. A slow product on a clock, like the
   heap.
 - ⭐ **The saltpeter man — lens 7.** Historically the Crown's saltpetre men held
-  the right to **dig up your barn and dovecote floors** for nitre-rich earth: a
+  the right to **dig up your barn and dovecote floors** for niter-rich earth: a
   sovereign's right of entry onto private ground, famously hated. A polity may
   grant it — with a criterion and an appeal — and it is the purest case of a
   polity doing something nobody wanted.
@@ -111,7 +111,7 @@ the [ranged slate](../engine/ranged-slate.md)** (and [ranged.md](../../subsystem
 
 | input | source | where |
 |---|---|---|
-| saltpeter | ⭐ **nitre beds farmed from dung** — ranching's muck → midden → field leg, a medieval RGO manufactured from manure; leached through potash | § 2; [rgo-unification](../tech-debt/rgo-unification-slate.md); [potash](./potash-slate.md) |
+| saltpeter | ⭐ **niter beds farmed from dung** — ranching's muck → midden → field leg, a medieval RGO manufactured from manure; leached through potash | § 2; [rgo-unification](../tech-debt/rgo-unification-slate.md); [potash](./potash-slate.md) |
 | sulfur | caprock (the rubber build) | ships |
 | charcoal | the collier's clamp (`char`) | ships |
 | nitric acid (for the next rungs) | the [chemical works](./chemical-works-slate.md) | slated |
@@ -126,7 +126,7 @@ the [ranged slate](../engine/ranged-slate.md)** (and [ranged.md](../../subsystem
 | the salute | diplomatic ceremony | [diplomacy](../society/diplomacy-slate.md) |
 | paper cartridges | the cartridge's case | [paper-and-printing](./paper-and-printing-slate.md) |
 | ⭐ **the gun's charge** | the shipped musket, and every firearm | § 5a below; the ranged slate |
-| ⭐ **saltpeter in curing** | potassium nitrate turns cured meat pink and helps keep it — a second, peaceful buyer of the nitre bed | cooking's `cure` |
+| ⭐ **saltpeter in curing** | potassium nitrate turns cured meat pink and helps keep it — a second, peaceful buyer of the niter bed | cooking's `cure` |
 
 ### The gun — designed in the ranged slate, summarized here
 
@@ -187,7 +187,7 @@ Black powder → nitric acid, nitroglycerin, dynamite (the acid works) → smoke
   incorporating mill. Lean: **the Weeping Moor**, a day from Rejection — far
   enough to be a LULU, close enough to sell. **Open.**
 
-**The drive, in one line:** you buy saltpeter from the nitre-bed keeper, sulfur
+**The drive, in one line:** you buy saltpeter from the niter-bed keeper, sulfur
 from the caprock and charcoal from the clamp; you corn a coarse grade at the mill
 on the moor, carry it to Rejection's magazine, drill the face, charge and tamp
 the hole, light a fuse cut for ninety seconds — and the drift advances a yard in
@@ -217,4 +217,4 @@ a shift.
 2. **The mill's site** — the Weeping Moor, or elsewhere.
 3. **The explosion's delivery** — splash's radius and the harm it does; the
    blast as a fire-and-pressure event.
-4. **The nitre bed's clock** — months on the world clock, reconciled on read.
+4. **The niter bed's clock** — months on the world clock, reconciled on read.

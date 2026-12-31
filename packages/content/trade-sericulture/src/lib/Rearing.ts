@@ -4,7 +4,7 @@
  * The worm is below the resolution anything in this game acts at: you do
  * not pick one up, name one or feed one. What a keeper deals with is a
  * tray of them — how old they are, whether they are eating, whether they
- * are asleep for a moult, whether they have started to wander looking for
+ * are asleep for a molt, whether they have started to wander looking for
  * somewhere to spin. So the population is the tray's state, exactly as a
  * colony of bees is the hive's (apiculture's `ColonyMixin` is the shape:
  * population-as-body, reconcile-on-read, no far-past guard), and nothing
@@ -62,7 +62,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import Species from '@saxonberg/server/mud/lib/species/Species';
-import { LarvalClock, AGE_END_DD, MOULT_SHARE } from './LarvalClock';
+import { LarvalClock, AGE_END_DD, MOLT_SHARE } from './LarvalClock';
 
 export const REARING_MIXIN = 'RearingMixin';
 
@@ -122,7 +122,7 @@ export interface Rearing {
   getRearingState(): RearingState;
   /** Which age the worms are in, 1–5, or 0 when there are none feeding. */
   currentAge(): number;
-  isMoulting(): boolean;
+  isMolting(): boolean;
   isHungry(): boolean;
   isSpeckled(): boolean;
   hasLiveRearing(): boolean;
@@ -282,12 +282,12 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
       return ageAt(this.degreeDays);
     }
 
-    public isMoulting(): boolean {
-      return this.getRearingState() === 'feeding' && inMoult(this.degreeDays);
+    public isMolting(): boolean {
+      return this.getRearingState() === 'feeding' && inMolt(this.degreeDays);
     }
 
     public isHungry(): boolean {
-      return this.getRearingState() === 'feeding' && !inMoult(this.degreeDays) && this.lastFeedSat < 0.5;
+      return this.getRearingState() === 'feeding' && !inMolt(this.degreeDays) && this.lastFeedSat < 0.5;
     }
 
     public isSpeckled(): boolean {
@@ -322,7 +322,7 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
         case 'eggs':
           return 'A scatter of eggs, waiting for warmth.';
         case 'collapsed':
-          return `A tray of dead worms, limp and discoloured.${specks}`;
+          return `A tray of dead worms, limp and discolored.${specks}`;
         case 'wandering':
           return `The worms have stopped eating and are wandering, heads up, looking for somewhere to spin.${specks}`;
         case 'spinning':
@@ -331,8 +331,8 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
             : 'The worms are climbing the brush and spinning, each in a haze of its own thread.';
         case 'feeding': {
           const age = this.currentAge();
-          if (this.isMoulting()) {
-            return `A tray of worms in their ${ORDINAL[age]} age, asleep for the moult, heads raised and still.${specks}`;
+          if (this.isMolting()) {
+            return `A tray of worms in their ${ORDINAL[age]} age, asleep for the molt, heads raised and still.${specks}`;
           }
           if (this.isHungry()) {
             return `A tray of worms in their ${ORDINAL[age]} age, restless, heads raised, searching the bare tray.${specks}`;
@@ -509,7 +509,7 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
     /**
      * ⭐ Leaf wanted between `dd` and `dd + span` degree-days at full feed:
      * per age, its share of a worm's lifetime leaf over its length, nothing
-     * during a moult, times the worms. A heavily infected tray eats poorly.
+     * during a molt, times the worms. A heavily infected tray eats poorly.
      */
     private demandKg(dd: number, span: number): number {
       if (!(span > 0)) return 0;
@@ -519,7 +519,7 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
       for (let age = 0; age < 5; age++) {
         const end = AGE_END_DD[age]!;
         const length = end - start;
-        const eatEnd = age < 4 ? end - length * MOULT_SHARE : end;
+        const eatEnd = age < 4 ? end - length * MOLT_SHARE : end;
         const lo = Math.max(dd, start);
         const hi = Math.min(dd + span, eatEnd);
         if (hi > lo) {
@@ -583,7 +583,7 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
      * ⭐⭐ The cocoon is spun from the worm's own gland (D10): its share of
      * the fifth-age body against the shipped reference — 1 for the shipped
      * larva, more for a breed with a bigger gland. The species not resident
-     * reads 1 (unmodelled is the ordinary case).
+     * reads 1 (unmodeled is the ordinary case).
      */
     private glandFactor(): number {
       const species = StuffApi.findByTemplatePath<Species>(BOMBYX);
@@ -640,8 +640,8 @@ function ageAt(dd: number): number {
 }
 
 /** In the last tenth of ages I–IV, the worms sleep and shed. */
-function inMoult(dd: number): boolean {
-  return new LarvalClock(dd).inMoult();
+function inMolt(dd: number): boolean {
+  return new LarvalClock(dd).inMolt();
 }
 
 function materialHasTag(s: Stuff, tag: string): boolean {

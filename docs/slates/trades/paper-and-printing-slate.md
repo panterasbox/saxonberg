@@ -28,7 +28,7 @@ homes:
 |---|---|
 | **printmaking** (woodcut, engraving) | **here** — an image is printed by the same act as text |
 | painting | a **paint build** — pigments, drying oils, varnish; house paint and easel paint are one chemistry (absorbs "binders and finishes") |
-| sculpture | carving → masonry; bronze casting → moulding + smelting (shipped) |
+| sculpture | carving → masonry; bronze casting → molding + smelting (shipped) |
 | photography | a later rung of chemistry (silver halide) |
 | music, theater, dance | the entertainment cluster |
 | ⭐ the art market | its own later conversation: the dealer, the gallery, the commission; attribution and forgery over provenance and belief |
@@ -110,16 +110,16 @@ tertiary (the pallet — freight).
 - **Fiber: linen and cotton rags** — closing textiles' end of life and giving the
   **rag-and-bone man** a buyer. Wood pulp is a later rung, through forestry.
 - **The process:** ret the rags · **beat** them to pulp in a stamper on a water
-  mill (milling ships) · **dip** the mould and deckle in the vat · **couch** each
+  mill (milling ships) · **dip** the mold and deckle in the vat · **couch** each
   sheet onto felt · **press** the post (the screw press ships in winemaking) ·
   **dry** in the loft · **size**.
 - ⭐ **Sizing teaches absorbency.** Gelatin size stops ink bleeding — the
   [rendering slate](./rendering-slate.md)'s glue and gelatin get their
   first demand. **Unsized paper is blotting paper**, a product of its own.
-- **The watermark** — wire sewn onto the mould (wire drawing from the cannery
+- **The watermark** — wire sewn onto the mold (wire drawing from the cannery
   build's metal-forming rung); the anti-forgery feature of the banknote.
   ⚠ **Waits on metal-forming** now that paper goes first: this build ships the
-  mould without one, and the watermark lands with wire drawing.
+  mold without one, and the watermark lands with wire drawing.
 - **Grade** — sheet weight, evenness, color (iron browns rag paper, the same
   logic as glass), sizing.
 - **Parchment and vellum** — skin limed, stretched and scraped, never tanned: a
@@ -136,8 +136,8 @@ tertiary (the pallet — freight).
 
 ## 5. Printing **[DECIDED]**
 
-- **Type founding** — type metal (lead, tin, antimony) cast in a hand mould:
-  moulding, shipped.
+- **Type founding** — type metal (lead, tin, antimony) cast in a hand mold:
+  molding, shipped.
 - **Composing** — the compositor sets type. ⭐ **Misprints derive from
   competence**: a novice's page carries errors, and **proofreading** is the act
   that finds them (*competence resolves detail*).
@@ -308,7 +308,7 @@ not built, each with its destination.
 
 **Ink and type** (these move to the [printing-slate](./printing-slate.md))
 - The iron-gall recipe and its steeping (a span), type metal, the hand
-  mould and casting sorts, the woodblock, engraving and etching, a
+  mold and casting sorts, the woodblock, engraving and etching, a
   `scribing` Discipline (the copyist reads `printing` today), the shop
   counter selling copies, and the tide almanac's year.
 

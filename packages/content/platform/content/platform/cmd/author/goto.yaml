@@ -14,7 +14,7 @@ help: |
   that target's location. Name a location and you land in it.
 
   `--subject <obj>` (`-s`) relocates that object to the destination
-  instead of moving you — access-gated on the object, and it honours
+  instead of moving you — access-gated on the object, and it honors
   a `canTeleport` veto.
 
   Use `--look` (`-l`) to auto-look on arrival when the move falls

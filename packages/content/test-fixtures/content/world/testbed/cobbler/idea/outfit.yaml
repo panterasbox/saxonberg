@@ -4,7 +4,7 @@
 # what lets a player who takes the seat SEE the wage land the moment a
 # mend is paid for (`compensation: per-settlement`, `order repair` pays
 # the hand one piece out of the house). Two places; the second is open,
-# and it asks for a novice's hand at leatherwork — practise, and apply.
+# and it asks for a novice's hand at leatherwork — practice, and apply.
 extends: /platform/idea/kind/office-appointed
 data:
   name: "the cobbler's"

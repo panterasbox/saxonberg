@@ -87,7 +87,7 @@ purpose: |
   differs is whether anybody was there, and that is a fact rather than
   a second field.
 
-  ⚠ Denormalised onto each `location_graph` node so `Exit.canTraverse`
+  ⚠ Denormalized onto each `location_graph` node so `Exit.canTraverse`
   can read it synchronously without resolving a destination. THIS
   RECORD STAYS THE SOURCE OF TRUTH; a flip re-projects the extent.
   See docs/subsystems/location-graph.md.

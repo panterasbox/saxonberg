@@ -90,7 +90,7 @@ written (2026-08-11). *Mana is not energy* — it exchanges with energy
 at a fixed one-way rate, exactly as charge does through a potential,
 and a student who understands that structure has learned something
 true about charge and chemical potential too. **Anything that appears
-to need a fourth invented item is a modelling error.**
+to need a fourth invented item is a modeling error.**
 
 ---
 
@@ -149,7 +149,7 @@ false only for a caster acting deliberately.
 
 **What it does not break:** everything else. The first law holds. The
 second law holds — *this one is load-bearing and easy to lose*:
-relocating energy is not a licence to move heat up a temperature
+relocating energy is not a license to move heat up a temperature
 gradient for free, so a caster who cools something is running a heat
 pump and pays a heat pump's price (below). **Momentum is conserved
 too** — the channel carries momentum along with energy, so a caster
@@ -157,7 +157,7 @@ who pushes gets pushed. Chemistry, materials, biology, and every
 downstream consequence are untouched.
 
 The discipline to hold here: *every* time magic appears to need a
-second exemption, that is a modelling error, not a discovery. The
+second exemption, that is a modeling error, not a discovery. The
 postulate breaks locality. It has never needed to break anything
 else, and the moment it seems to, the model is wrong.
 
@@ -190,15 +190,15 @@ comes back, the same nonlocal channel run in reverse. Which means
 **scrying is detectable**: a probe is a signal, and signals can be
 noticed by anyone with an instrument tuned for them.
 
-**Magic never creates matter.** One litre of water is 9 × 10¹⁶ J by
+**Magic never creates matter.** One liter of water is 9 × 10¹⁶ J by
 E = mc². The postulate relocates; it does not manufacture mass. Every
 "conjuration" in the roster is therefore a **collection**, and has to
-be modelled as one.
+be modeled as one.
 
 ⚠ **Do not over-read this into a ban on moving matter** — it is an
 *affordability* argument about **creation**, and it is silent on
-**transport**. Making a litre of water costs 9 × 10¹⁶ J and is
-therefore out forever. Moving a litre of water that already exists
+**transport**. Making a liter of water costs 9 × 10¹⁶ J and is
+therefore out forever. Moving a liter of water that already exists
 costs whatever its change in potential energy costs, which is usually
 very little. Conjuration is collection; teleportation is relocation;
 neither is creation.
@@ -210,9 +210,9 @@ channel, so Newton's third law is not suspended: give a 70 kg target
 200 J.** A symmetric shove costs *double*, because you pay for both
 ends of it.
 
-Which is why a practised caster **braces** — plants, and lets friction
+Which is why a practiced caster **braces** — plants, and lets friction
 carry the recoil into the ground — exactly as a rifle is braced
-against a shoulder. Bracing is not flavour text; it is the difference
+against a shoulder. Bracing is not flavor text; it is the difference
 between spending 200 τ and spending 400 τ, and between shoving
 someone and shoving yourself. It also means **Control·Body is one of
 the most expensive things in the roster**, which is the correct
@@ -224,7 +224,7 @@ crane.
 > twice. A **teleport** accelerates nothing: no kinetic term, no
 > momentum transfer, no recoil. Its only energetic cost is the change
 > in potential energy, `mgh` — which is why arriving uphill costs more
-> than arriving downhill, why a loaded traveller costs more than an
+> than arriving downhill, why a loaded traveler costs more than an
 > empty one, and why **distance costs nothing at all**, locality being
 > the thing that broke. What teleportation *is* expensive in is
 > **specification**; see *The specification problem*.
@@ -272,7 +272,7 @@ backwards produces a mage who can drain a vault from the street.
 > Coordinated Metaversal Time. Nothing else may.**
 
 The first postulate is magic's, and its discipline stands: *every time magic seems to need a second
-exemption, that is a modelling error.* The aether is not magic, and it **is** a second break in
+exemption, that is a modeling error.* The aether is not magic, and it **is** a second break in
 locality — an instantaneous field. So it is written down here as what it is, **declared once and
 bounded**, rather than passed off as no exception. (Decided with the owner when other worlds made
 the question unavoidable → [worlds-slate](./slates/world/worlds-slate.md).)
@@ -402,7 +402,7 @@ all three are commonly gotten wrong:
   caster working steadily is spending **about the metabolic cost of
   walking**, and a high-band caster rather more.
 
-That second one is a derived prediction, not flavour, and it is
+That second one is a derived prediction, not flavor, and it is
 testable against the shipped metabolism subsystem: **working magic
 should make you hungry and warm**, on the same order as a brisk walk of
 the same duration.
@@ -434,7 +434,7 @@ three reasons, and they are independent — which is why the result is
 robust rather than a balance decision.**
 
 **1. You cannot manufacture the input.** Mana is found, never made: the
-coupling runs one way, so no quantity of coal, water or labour produces
+coupling runs one way, so no quantity of coal, water or labor produces
 a single thaum. Every other industrial input can be scaled by building
 another plant.
 
@@ -476,7 +476,7 @@ up as a measurable price list.
 
 | Delivered as | Typical η | Why |
 |---|---|---|
-| Heat | 0.85 | thermalisation is the cheapest thing energy can do |
+| Heat | 0.85 | thermalization is the cheapest thing energy can do |
 | Kinetic / mechanical | 0.55 | ordered motion from a disordered store — **and see recoil** |
 | Electrical potential | 0.40 | high-quality, highly ordered |
 | Coherent / directed light | 0.30 | the most ordered form we can deliver |
@@ -648,7 +648,7 @@ glowlight for permanent light, furnace over firebolt for sustained
 heat. This is reason 2 of *why magic never industrialized*, above.
 
 ⭐ **It also tells an engineer which supply a device needs**, with no
-judgement required — an **impulse** device draws *per use* and runs off
+judgment required — an **impulse** device draws *per use* and runs off
 a stored charge, while a **binding** device draws *per second* and
 needs a standing supply. A teleport terminal is an impulse device; a
 ward is a binding one. Nothing else has to be decided.
@@ -723,7 +723,7 @@ at Create and poor at Fire makes you a poor fire-caster, and no amount
 of further Create makes it better.
 
 This is one of the most transferable results in the document. Students
-who internalise the minimum principle carry it into nutrition,
+who internalize the minimum principle carry it into nutrition,
 manufacturing, project scheduling, and systems engineering.
 
 ---
@@ -770,7 +770,7 @@ you have to know the temperatures.
 > all chemical or phase — a band spanning ~10³), which is why `PriceList`'s
 > `create: 2` is the second-**cheapest** verb · ⚠⚠ **`PriceList.ts`'s
 > docstring cites this 10⁶ over a table reading `transform: 1000`**, and
-> `VERB_LABOUR` is a labour multiplier rather than a mana cost — so the
+> `VERB_LABOR` is a labor multiplier rather than a mana cost — so the
 > ruling is enforced by a **rarity knob**, which makes the verb *dead* rather
 > than *expensive* · ⚠ and **the specification argument below is a
 > DIFFICULTY axis used as a second prohibition**, which is what a skill
@@ -855,7 +855,7 @@ Lavoisier's 1789 *Traité* listed *lumière* and *calorique* as two
 separate imponderable simple substances, so chemistry **began** with
 them apart; Herschel found invisible heating rays beyond the red in
 1800; and Melloni, working from 1831 with the thermopile, showed that
-radiant heat reflects, refracts, diffracts, and polarises exactly as
+radiant heat reflects, refracts, diffracts, and polarizes exactly as
 light does, and concluded it is the same phenomenon differing only in
 wavelength. Real physics went **separate → unified.** We went the
 other way.
@@ -877,7 +877,7 @@ the wrong answer is the sophisticated one:
 A student who says yes has conflated **radiant heat** (which is light)
 with **thermal energy** (which is not), and has done so by way of a
 real experiment they correctly remember. Catching that is worth more
-than memorising the taxonomy.
+than memorizing the taxonomy.
 
 **The Air narrowing — a boundary dispute settled by measurement.**
 Air was once a grab-bag. Three claims were adjudicated:
@@ -988,9 +988,9 @@ their head: arriving inside a wall is not a near miss.
 > ⭐⭐ **Which is why the Teleport Authority is a fixed graph of
 > registered terminals rather than a go-anywhere spell.** A terminal is
 > a **surveyed destination** — the specification is paid once, built
-> into the infrastructure, and amortised across every traveller. You
+> into the infrastructure, and amortized across every traveler. You
 > cannot teleport to an arbitrary point because nobody has paid the
-> survey for it, and `register` is the traveller being specified into
+> survey for it, and `register` is the traveler being specified into
 > the system.
 
 The fare structure falls straight out and is worth putting in front of
@@ -999,7 +999,7 @@ students precisely because the intuitive answer is wrong:
 | Factor | Cost |
 |---|---|
 | **Altitude** | real — `mgh`; arriving uphill costs more |
-| **Mass** | real — `mgh` again; a loaded traveller costs more |
+| **Mass** | real — `mgh` again; a loaded traveler costs more |
 | ⚠ **Distance** | **none.** Locality is the thing that broke |
 
 A hop to the next district and a hop across the realm cost the same.
@@ -1007,7 +1007,7 @@ Fares vary with **how high and how heavy**, never with how far — and a
 student who can say *why* has understood what the postulate actually
 breaks.
 
-> ⭐ And the fare a traveller is quoted now has a **second** term with
+> ⭐ And the fare a traveler is quoted now has a **second** term with
 > the same property: the network runs on mana it had to BUY, and it
 > resells that mana at its cost basis. A gate on the city line quotes
 > less than a frontier post running on bought cells, for the same ride —
@@ -1015,7 +1015,7 @@ breaks.
 > up* and *what is feeding this gate*, and neither is a number anybody
 > tuned.
 
-This is the honest centre of the field's ignorance, and it is where a
+This is the honest center of the field's ignorance, and it is where a
 course should locate its "we don't know." It is a gap in explanation,
 not a violation of physics — which is exactly the kind of open problem
 a real discipline has, and exactly the kind that teaches students how
@@ -1219,7 +1219,7 @@ precisely where precision matters most: on a nearly-empty reserve, the
 measurement is a meaningful fraction of what is left.
 
 This is a genuine observer effect, and the reason it belongs here is
-that it was **not imported for flavour** — nobody added it to make the
+that it was **not imported for flavor** — nobody added it to make the
 science feel quantum. It is forced by a postulate written for other
 reasons, which is exactly how real theoretical constraints behave.
 
@@ -1251,7 +1251,7 @@ the time:
 Turn the sensitivity down to catch nearly everything and **94% of your
 alarms are nothing.** There is no setting that gives you both, the
 trade is forced by the base rate rather than by the quality of the
-instrument, and choosing where to sit on it is a **value judgement**
+instrument, and choosing where to sit on it is a **value judgment**
 wearing a technical costume.
 
 This is signal detection and base rates — arguably the most
@@ -1298,7 +1298,7 @@ worth.
 > the postulate **neither measures anything that exists** — there is
 > no field, and there is no affinity (there is species faculty band
 > and there is learned competence). Do not author them as working
-> instruments. The thaumometer survives only as above: the honoured
+> instruments. The thaumometer survives only as above: the honored
 > apparatus that reads zero.
 
 ---
@@ -1552,7 +1552,7 @@ Target: a 50 g bundle of dry straw at the point of impact.
 
 - Heat to autoignition: `0.050 kg × 1.5 kJ·kg⁻¹·K⁻¹ × 260 K ≈ 20 kJ`
 - Drive off residual moisture (8% by mass, 4 g):
-  heating `0.004 × 4.18 × 80 ≈ 1.3 kJ`, vaporising
+  heating `0.004 × 4.18 × 80 ≈ 1.3 kJ`, vaporizing
   `0.004 × 2260 ≈ 9 kJ` *(2260 kJ/kg is the latent heat at boiling;
   conjure-water uses 2450 because it condenses at 20 °C — same
   substance, different temperature, and a student who notices the
@@ -1639,7 +1639,7 @@ precisely what we cannot explain (what fixes the pattern). Being able
 to state the boundary of your own explanation with that much precision
 is itself the lesson.
 
-### Fertilise-field — Transform·Earth, and the number that keeps agriculture honest
+### Fertilize-field — Transform·Earth, and the number that keeps agriculture honest
 
 The nuclear argument does not bar this one. **Fixing atmospheric nitrogen is
 chemistry** — N≡N is 941 kJ/mol, a strong bond but an ordinary one — so by the
@@ -1678,7 +1678,7 @@ which is what makes this the clean demonstration.
 So a caster can warm **a lambing pen, a seedbed, a person, a hand.** Not a
 season, and not an acre.
 
-> **Generalise it: a full mid reserve is 300 kJ — roughly three percent of a
+> **Generalize it: a full mid reserve is 300 kJ — roughly three percent of a
 > day's food, or a hair dryer for five minutes.** Magic is a hand tool. Every
 > apparent exception is somebody who has not multiplied by the seconds.
 
@@ -1713,8 +1713,8 @@ answered: it comes from the caster, and the books balance.
    pattern is everything.
 2. **Distance dependence.** No term observed under ~30 m. Nobody has
    measured further. Nobody should say "there is no term."
-3. **The suppression mechanism.** Extremely well characterised
-   behaviourally — it blocks assertion, not energy, and it can
+3. **The suppression mechanism.** Extremely well characterized
+   behaviorally — it blocks assertion, not energy, and it can
    discriminate by grid address — and completely unexplained.
 4. **Efficiency scatter.** Two casters of identical competence do not
    deliver identically. The species faculty profile predicts most of
@@ -1879,7 +1879,7 @@ to.
 **Build cost.** Nearly nothing. The belief substrate already models
 per-viewer recognition, so the relationship is *already true of the
 running world.* The anomaly is not authored; it is **measured off
-shipped behaviour that nobody has written down.**
+shipped behavior that nobody has written down.**
 
 That last point is the general principle and the reason anomalies are
 the best content in this subject: the world already computes more

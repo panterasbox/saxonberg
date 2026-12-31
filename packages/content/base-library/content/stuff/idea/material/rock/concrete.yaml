@@ -14,7 +14,7 @@ data:
   degradation: { frost: {} }
   name: concrete
   keywords: [concrete, cement]
-  appearance: grey concrete
+  appearance: gray concrete
   # Bulk density of ordinary structural concrete (kg/m^3).
   density: 2400
   thermalConductivity: 1.7

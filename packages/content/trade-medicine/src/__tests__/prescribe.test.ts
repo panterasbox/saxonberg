@@ -53,19 +53,19 @@ function silence(): void {
 const ctxFor = (actor: unknown): CommandContext =>
   ({ commandGiver: actor, location: null, note } as unknown as CommandContext);
 
-const ANAESTHESIA = '/platform/idea/Condition/metabolism/anaesthesia';
-function seedAnaesthesia(): void {
-  if (StuffApi.findByTemplatePath(ANAESTHESIA)) return;
+const ANESTHESIA = '/platform/idea/Condition/metabolism/anesthesia';
+function seedAnesthesia(): void {
+  if (StuffApi.findByTemplatePath(ANESTHESIA)) return;
   const c = makeStuff(() => new Condition());
   c.setPrescriptionOnly(true);
   c.setToxinBehavior({
-    toxinType: 'anaesthesia',
+    toxinType: 'anesthesia',
     absorptionRate: 20,
     clearanceRate: 3,
     potency: 1,
     bands: [{ threshold: 1, severity: 1 }],
   } as never);
-  stampTemplatePathForTest(c, ANAESTHESIA);
+  stampTemplatePathForTest(c, ANESTHESIA);
 }
 
 /** The prescription slips the doctor is now carrying, newest last. */
@@ -81,7 +81,7 @@ beforeEach(() => {
   installV1QuantityMarshallers();
   note = vi.fn();
   silence();
-  seedAnaesthesia();
+  seedAnesthesia();
   // ⚠ StuffApi.clone hits the template DB; a pure unit test has none, so
   // mock it to construct a fresh Prescription — the controller's own
   // stamping/gating logic is what we are exercising, not the clone pipe.
@@ -105,33 +105,33 @@ describe('prescribe', () => {
 
   it('a competent doctor writes a slip stamped for the patient + active', async () => {
     const { doc, patient } = scene();
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PrescribeController()).execute({ patient: { stuff: patient } as unknown as MqlOneResult, active: 'anaesthesia', pad: undefined }, ctx$)))(ctxFor(doc));
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PrescribeController()).execute({ patient: { stuff: patient } as unknown as MqlOneResult, active: 'anesthesia', pad: undefined }, ctx$)))(ctxFor(doc));
     const slips = slipsHeldBy(doc);
     expect(slips).toHaveLength(1);
-    expect(slips[0]!.isFor(patient.getIdentityPath()!, 'anaesthesia')).toBe(true);
+    expect(slips[0]!.isFor(patient.getIdentityPath()!, 'anesthesia')).toBe(true);
   });
 
   it('⭐ the REPLACEMENT flow — lose the slip, re-prescribe, the new one works', async () => {
     const { doc, patient } = scene();
     const ctrl = () => makeStuff(() => new PrescribeController());
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl().execute({ patient: { stuff: patient } as unknown as MqlOneResult, active: 'anaesthesia', pad: undefined }, ctx$)))(ctxFor(doc));
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl().execute({ patient: { stuff: patient } as unknown as MqlOneResult, active: 'anesthesia', pad: undefined }, ctx$)))(ctxFor(doc));
     const first = slipsHeldBy(doc)[0]!;
     // Lose it — the physical Thing is destroyed (dropped, taken, torn up).
     await StuffApi.destruct(first);
     expect(slipsHeldBy(doc)).toHaveLength(0);
 
     // Re-prescribe: NOT blocked, and the fresh slip is valid for the patient.
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl().execute({ patient: { stuff: patient } as unknown as MqlOneResult, active: 'anaesthesia', pad: undefined }, ctx$)))(ctxFor(doc));
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl().execute({ patient: { stuff: patient } as unknown as MqlOneResult, active: 'anesthesia', pad: undefined }, ctx$)))(ctxFor(doc));
     const replacement = slipsHeldBy(doc);
     expect(replacement).toHaveLength(1);
-    expect(replacement[0]!.isFor(patient.getIdentityPath()!, 'anaesthesia')).toBe(true);
+    expect(replacement[0]!.isFor(patient.getIdentityPath()!, 'anesthesia')).toBe(true);
     expect(replacement[0]!.getDosesLeft()).toBeGreaterThan(0);
   });
 
   it('⚠ an unlicensed giver is refused', async () => {
     const { doc, patient } = scene();
     doc.band = 'novice';
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PrescribeController()).execute({ patient: { stuff: patient } as unknown as MqlOneResult, active: 'anaesthesia', pad: undefined }, ctx$)))(ctxFor(doc));
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PrescribeController()).execute({ patient: { stuff: patient } as unknown as MqlOneResult, active: 'anesthesia', pad: undefined }, ctx$)))(ctxFor(doc));
     expect(note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: 'unlicensed' }),
     );

@@ -4,7 +4,7 @@
  *
  * A booth is an optional enclosure around the ordinary console: a rider
  * arrives INSIDE it, it takes one body at a time, it shows an idle arrival
- * out on the game clock, and an inbound traveller takes priority. The
+ * out on the game clock, and an inbound traveler takes priority. The
  * rider reads no line saying they moved (alpha-places W9): the street
  * reads the booth's row words, and a room with a console that stands free
  * reads the ride's own words for the jump (the cause). A hitched cart
@@ -304,7 +304,7 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     expect(sasha.getContainer()).toBe(w.street);
   });
 
-  it("an inbound traveller takes priority: an idle occupant is shown out first", async () => {
+  it("an inbound traveler takes priority: an idle occupant is shown out first", async () => {
     const w = await seed();
     const dana = await rider("dana", w.street);
     await LocomotionApi.go(dana as never, w.booth.getEntryExit()!);

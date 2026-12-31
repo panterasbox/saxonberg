@@ -6,7 +6,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/earth/wet-clay, strength: 10 }]
   name: fuller's earth
   keywords: [fuller's earth, fullers earth, fuller, earth]
-  appearance: a soft grey-green earth that feels soapy between the fingers
+  appearance: a soft gray-green earth that feels soapy between the fingers
   density: 1600
   specificHeat: 900
   thermalConductivity: 0.5

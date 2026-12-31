@@ -483,7 +483,7 @@ describe('fell', () => {
         t.setSpecies(StuffApi.findByTemplatePath<Species>(OAK)!);
         t.setHarvestTemplatePath(opts.stool ? '/trade/forestry/thing/cordwood' : null);
         if (opts.standardMaterial) t.setStandardMaterialPath(opts.standardMaterial);
-        t.setProfile({ moistureHappyAt: 0.25, moistureWiltAt: 0.05, litresPerGameDay: 0.3, luxHappyAt: 20, luxDarkAt: 3, rootDemand: { seedling: 0.5, young: 3, established: 10, mature: 20 }, daysToStage: { young: 360, established: 1800, mature: 5400 } });
+        t.setProfile({ moistureHappyAt: 0.25, moistureWiltAt: 0.05, litersPerGameDay: 0.3, luxHappyAt: 20, luxDarkAt: 3, rootDemand: { seedling: 0.5, young: 3, established: 10, mature: 20 }, daysToStage: { young: 360, established: 1800, mature: 5400 } });
         (t as unknown as { growthStage: string }).growthStage = stage;
         return t;
       }, fresh('/trade/forestry/thing/plant/_std'));

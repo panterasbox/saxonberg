@@ -42,7 +42,7 @@ Substrate: [crafting](../../subsystems/crafting.md) ·
 Siblings: [ranching](./ranching-slate.md) (**the gate**) ·
 [zoning](../society/zoning-slate.md) (⭐ the nuisance trades) ·
 [preservation](./preservation-slate.md) ·
-[textiles](./cosmetics-slate.md) *(fibre's sibling — leather is not fibre)* ·
+[textiles](./cosmetics-slate.md) *(fiber's sibling — leather is not fiber)* ·
 [../../settlement-model.md](../../settlement-model.md) § 1
 
 ---
@@ -122,7 +122,7 @@ The metal chain cut at **process** and shipped three
 substantial mechanics — a deposit field, a clamp, a furnace.
 
 Knacking, tanning and chandling are **simpler**: one is butchery-adjacent,
-one is a long soak, one is a mould and a wick. So the lean is **one pack,
+one is a long soak, one is a mold and a wick. So the lean is **one pack,
 three processes** — but it is the same call the metal chain had to make and
 it should be made deliberately, not defaulted.
 
@@ -139,7 +139,7 @@ grade of the leather). Chandling probably does not.
 |---|---|---|
 | **victualler** (preserving) | designed | ⭐ the packing house — drying, salting, the pack. **The strongest second candidate for a pack.** |
 | **warehouseman** | designed — *premises + **bailee duty*** | the depot; the receipt-as-collateral chain |
-| **pawnbroker** | designed — *capital + licence* | ⭐ the Gray's legitimate twin |
+| **pawnbroker** | designed — *capital + license* | ⭐ the Gray's legitimate twin |
 | **innkeeper** | designed *(condition met 2026-07-31)* | the Rest · Rovere's · the flophouse |
 | **scavenger** | designed — *"none — the entry-level vocation"* | ⭐ waste, and it is the **rung-0 job** the business ladder wanted |
 | **tanner · miller** | **GAP** | ⭐⭐ this slate (tanner) · barley (miller) |
@@ -154,7 +154,7 @@ grade of the leather). Chandling probably does not.
   could easily become fabricated demand if hygiene is made an obligation
   rather than an advantage.
 - **Is leather textiles' business or this pack's?** ⚠ Leather is **not**
-  fibre — different process, different substrate — but a player will
+  fiber — different process, different substrate — but a player will
   expect one place to buy both. Probably: this pack makes it, textiles'
   venues sell it.
 - **Does the knacker collect, or do you bring it?** Collection is a
@@ -253,7 +253,7 @@ anyone inventing a need.
    pack says *"nothing in this build soils anything."* Sweat does:
    build-4's heat load sheds by sweating, and the nutrition plan's
    `exert()` is the act that should deposit on a `Soilable` body. The
-   gym makes you dirty; the bathhouse is the gym's neighbour — the
+   gym makes you dirty; the bathhouse is the gym's neighbor — the
    workout has a destination, and the destination has a bar *and a
    bath*. Recorded in the nutrition plan as a deferred seam at
    `depositWorkHeat`.
@@ -268,7 +268,7 @@ anyone inventing a need.
 is the light need this slate already closes. A soap-only trade would be
 a pack whose one output waits on another pack's consumer; the chandler
 ships candles the day he lands and soap the day `Soilable` does. The
-station test (§ 6) holds: a rendering kettle, a mould, a wick, a curing
+station test (§ 6) holds: a rendering kettle, a mold, a wick, a curing
 rack — one station family. Soap adds the **lye hopper** (the leaching
 barrel — a `Vat` row over ash) and that is all.
 

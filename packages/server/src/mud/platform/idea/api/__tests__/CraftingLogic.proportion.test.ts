@@ -179,7 +179,7 @@ describe("matching by proportion", () => {
     expect(thimble.ok && thimble.recipeId).toBe("");
   });
 
-  it("weighs by the banked material's density, not the litre", async () => {
+  it("weighs by the banked material's density, not the liter", async () => {
     // A heavy vermouth (2000 kg/m³): 10 ml of it is 20 g against 60 g of
     // gin, so the fraction is a lean martini's by mass.
     StuffApi.findByTemplatePath<Material>(VERMOUTH)!.setDensity(Quantity.of(2000, "kg/m³"));
@@ -189,7 +189,7 @@ describe("matching by proportion", () => {
       { ...pour("vermouth", 0.01), materialPath: VERMOUTH },
     ]);
     // Target and build both read the BANKED density, so the authored
-    // litres still match exactly.
+    // liters still match exactly.
     expect(out.ok && out.recipeId).toBe("martini");
     expect(out.ok && out.grade.getBand()).toBe("exceptional");
   });

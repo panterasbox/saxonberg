@@ -3,8 +3,8 @@
 > Shipped by the rubber build (2026-10). Pack: `trade-rubber` at
 > `/trade/rubber`. Kernel: the kinetic record of `ThermalMixin` +
 > `lib/material/Kinetics.ts` (ceramics M1 — the cure was the first
-> fired change), `CompoundingMixin` (ceramics R1), `fire … for`, the mould
-> seam in `Thermal.applyRung`, `Mould.holdsCast`. Places: the rubber
+> fired change), `CompoundingMixin` (ceramics R1), `fire … for`, the mold
+> seam in `Thermal.applyRung`, `Mold.holdsCast`. Places: the rubber
 > works off the Terminus goods yards. Model of what is over a place:
 > [construction.md](./construction.md).
 
@@ -19,8 +19,8 @@
   `PlantPot`) that somebody has to water.
 - **Latex sets** by the dairy's drain set: the latex row authors
   `drainSetting` (a day, → raw rubber) and its water share; a
-  **coagulating pan** (a `Mould`) holds the pool a game day and keeps the
-  sheet. ⚠ A cup of latex never sets — the set runs only in a mould.
+  **coagulating pan** (a `Mold`) holds the pool a game day and keeps the
+  sheet. ⚠ A cup of latex never sets — the set runs only in a mold.
 - **Dandelion rubber** — the russian dandelion (`trade-farming`): seed on
   the general store's counter, dug in its first autumn. The roots are
   **wet-milled**: `mill` them at any millstones — the
@@ -53,7 +53,7 @@ about 3 %; one lump and three nodules is about a quarter.
 
 Compounded rubber's row carries a `kinetics` entry (`key: cure`, the dose
 law `rate: { referenceK: 418, zK: 12, fullDoseS: 1800 }`)
-— the rubber build's `crosslinking` spec, generalised by the ceramics
+— the rubber build's `crosslinking` spec, generalized by the ceramics
 build into the one rule every fired material rides. The stock banks
 heat-work off its OWN temperature trajectory wherever it is hot (`dose =
 ∫ 10^((T − 418)/12) dt`), and `degree = min(1, dose/1800) · min(1,
@@ -74,24 +74,24 @@ The works oven holds ≈ 430 K, ≈ 482 K with the bellows — past the scorch
 line, which is how you scorch. A second polymer is a transition on a
 second compound.
 
-## The mould decides the shape
+## The mold decides the shape
 
-The shape is the MOULD's. Stock standing in a mould in the chamber (the
-oven's heat reaches one hop through a mould) reaches its rung and hands
-the mould a pool through `mould.castInto(...)` — the dairy's one cast path
+The shape is the MOLD's. Stock standing in a mold in the chamber (the
+oven's heat reaches one hop through a mold) reaches its rung and hands
+the mold a pool through `mold.castInto(...)` — the dairy's one cast path
 (shape, material, mass, wear); the stock is destructed and the cast
-carries its heat history on. The cast's grade is the weaker of the mould's
+carries its heat history on. The cast's grade is the weaker of the mold's
 and the cure's. Loose in the oven, the stock is cured IN PLACE — the same
-piece, its material swapped; a cracked mould casts a lump. Stock that never
-reaches its rung is no cast at all: it is still stock in the mould.
-`holdsCast()` is true only for a CAST, so a charged mould is not "set".
-⭐ The seam is moulding-slate § 5's: pressing, failed pours and consumed
-moulds extend it without moving it.
+piece, its material swapped; a cracked mold casts a lump. Stock that never
+reaches its rung is no cast at all: it is still stock in the mold.
+`holdsCast()` is true only for a CAST, so a charged mold is not "set".
+⭐ The seam is molding-slate § 5's: pressing, failed pours and consumed
+molds extend it without moving it.
 
 ## The goods, and the four corrections
 
 Rubber boots, gloves and an apron are **one-piece `Garment` casts**
-(`constructionForm: hide`, no bill; mending is the mould's `chemistry`);
+(`constructionForm: hide`, no bill; mending is the mold's `chemistry`);
 packing and hose are a `Tool` and a `Thing`; the rubberized coat `extends:`
 the tailor's coat in rubberized cloth. The general store stocks boots,
 gloves and the coat. What the goods prove is four corrections to shipped
@@ -119,8 +119,8 @@ the loft). A second works is rows.
 
 ## Deferred
 
-Synthetic rubber and tyres (destructive-distillation-slate); compression
-moulding, a pressed pan and consumed moulds (moulding-slate); the stove
+Synthetic rubber and tires (destructive-distillation-slate); compression
+molding, a pressed pan and consumed molds (molding-slate); the stove
 house's stoker brain (standing-instructions-slate); a published cure curve
 (inquiry-slate).
 

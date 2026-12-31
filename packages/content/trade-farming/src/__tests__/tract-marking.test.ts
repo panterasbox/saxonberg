@@ -7,7 +7,7 @@
  *     ground's soil with it; the remainder shrinks to what is left;
  *   - more than is left is refused naming what is left;
  *   - a line does not move, and a field does not come up, through a crop;
- *   - zoning: a house plot's ground takes beds, not fields; unparcelled
+ *   - zoning: a house plot's ground takes beds, not fields; unparceled
  *     ground is not policed; a stranger may not divide it;
  *   - unmeasured ground cannot be divided;
  *   - unmarking folds the field's soil back in and deletes its record.
@@ -100,7 +100,7 @@ describe('marking fields on a tract', () => {
 
   it('⭐ a new field is its share; the unmarked ground shrinks to what is left', async () => {
     const t = bench(1200);
-    const litres = t.getReserve(SOIL_MOISTURE_RESERVE_KEY)!.capacity.rawValue();
+    const liters = t.getReserve(SOIL_MOISTURE_RESERVE_KEY)!.capacity.rawValue();
     const r = await asOne(holder, (who) => t.markField(who, 'barley field', 1 / 3));
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.line).toMatch(/a third of the bench/);
@@ -108,7 +108,7 @@ describe('marking fields on a tract', () => {
     expect(field).not.toBeNull();
     expect(field.getAreaM2()).toBeCloseTo(400, 6);
     expect(t.soilRemainderAreaM2()).toBeCloseTo(800, 6);
-    expect(t.getReserve(SOIL_MOISTURE_RESERVE_KEY)!.capacity.rawValue()).toBeCloseTo((litres * 800) / 1200, 3);
+    expect(t.getReserve(SOIL_MOISTURE_RESERVE_KEY)!.capacity.rawValue()).toBeCloseTo((liters * 800) / 1200, 3);
     expect(clone).toHaveBeenCalledTimes(1);
     expect(PersistableApi.capture).toHaveBeenCalled();
   });
@@ -158,7 +158,7 @@ describe('marking fields on a tract', () => {
       p.setProfile({
         moistureHappyAt: 0.3,
         moistureWiltAt: 0.05,
-        litresPerGameDay: 0.12,
+        litersPerGameDay: 0.12,
         luxHappyAt: 120,
         luxDarkAt: 15,
         rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 },
@@ -192,7 +192,7 @@ describe('marking fields on a tract', () => {
     }
   });
 
-  it('unparcelled ground is not policed; a stranger may not divide titled ground', async () => {
+  it('unparceled ground is not policed; a stranger may not divide titled ground', async () => {
     covered = false;
     expect((await asOne(holder, (who) => bench().markField(who, 'barley field', 1 / 3))).ok).toBe(true);
     covered = true;

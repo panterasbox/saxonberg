@@ -6,13 +6,13 @@ help: |
   `reheat` (or `reheat at furnace`) puts the gather back into the heat so
   you can go on working it. The one move that buys more time when the
   glass is stiffening — at the cost of fuel and a trip to the furnace. It
-  needs a lit, fuelled glory hole.
+  needs a lit, fueled glory hole.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
   - /lib/command/validators/requiresEmbodied
 args:
-  # ⭐ WHICH FURNACE — a lit, fuelled burner in reach (the `fire`/`smelt`
+  # ⭐ WHICH FURNACE — a lit, fueled burner in reach (the `fire`/`smelt`
   # precedent: the mixin atom, not a capability — a kiln is not a Tool).
   - name: furnace
     type: objects

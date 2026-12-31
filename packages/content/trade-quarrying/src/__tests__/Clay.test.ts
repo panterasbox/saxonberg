@@ -2,7 +2,7 @@
  * ⭐⭐ A lump of clay is a COMPOSITION, and it has a YEAR (ceramics M3, S2).
  *
  * What it is made of decides how plastic it is, whether it cracks drying,
- * the colour it fires and whether it stands a furnace; what was kneaded in
+ * the color it fires and whether it stands a furnace; what was kneaded in
  * moves those; and a heap left out weathers by the days its place crossed
  * freezing — whole days only, up to a ceiling, and not at all indoors.
  */
@@ -99,7 +99,7 @@ afterEach(() => {
 });
 
 describe('what a clay is made of', () => {
-  it('plasticity, cracking, colour and heat all read off the composition', () => {
+  it('plasticity, cracking, color and heat all read off the composition', () => {
     const c = lumpOf(common);
     const f = lumpOf(fat);
     const fc = lumpOf(fire);
@@ -138,13 +138,13 @@ describe('⭐ one crack rule (review R2-B2)', () => {
 });
 
 describe('what a lump looks like', () => {
-  it('⭐ reads in its OWN clay’s colour — one lump row, every band’s clay (the ceramics drive)', () => {
+  it('⭐ reads in its OWN clay’s color — one lump row, every band’s clay (the ceramics drive)', () => {
     (fat as unknown as { setAppearance(a: string): void }).setAppearance('fat, slick red-brown river clay');
     const lump = lumpOf(fat);
     lump.setLongDescription('A heavy lump of clay.');
     const read = lump.getMarkupLong(lump as never);
     expect(read).toMatch(/red-brown river clay/);
-    expect(read).not.toMatch(/grey/);
+    expect(read).not.toMatch(/gray/);
   });
 });
 

@@ -164,7 +164,7 @@ import type { Contaminable } from '../lib/material/Contaminable';
 import type { Growing } from '../lib/husbandry/Growing';
 import type { Maturing } from '../lib/maturation/Maturing';
 import type { Fractionating } from '../lib/fractionation/Fractionating';
-import type { Mould } from '../lib/mould/Mould';
+import type { Mold } from '../lib/mold/Mold';
 import type { Percolating } from '../lib/material/Percolating';
 import type { Ripening } from '../lib/maturation/Ripening';
 import type { Pumping } from '../lib/pump/Pumping';
@@ -327,7 +327,7 @@ import type { Arcane } from '../lib/magic/Arcane';
 import type { Consumable } from '../lib/magic/Consumable';
 import type { Potable } from '../lib/magic/Potable';
 import type { Marked } from '../lib/description/Marked';
-import type { Labelled } from '../lib/description/Labelled';
+import type { Labeled } from '../lib/description/Labeled';
 import type { Memorized } from '../lib/magic/Memorized';
 import type { Circulating } from '../lib/residency/Circulating';
 import type { Conduit } from '../lib/magic/Conduit';
@@ -598,7 +598,7 @@ export class MixinApi {
    *
    * ⚠ The kernel names are NOT copied in: {@link isDeclaredMixin} reads
    * the const directly, so there is one truth per half and no
-   * synchronisation to get wrong.
+   * synchronization to get wrong.
    *
    * ⚠ **The namespace is flat, and this makes the collisions visible.**
    * Two packs may declare the same `_mixinName` and the second would
@@ -1748,7 +1748,7 @@ export class MixinApi {
     return this.hasMixin(obj as Stuff, Mixins.Habitat);
   }
 
-  /** A kind whose living body runs — vitals, blood, temperature, moult, scent. */
+  /** A kind whose living body runs — vitals, blood, temperature, molt, scent. */
   public static hasPhysiology(obj: Stuff | null | undefined): obj is Species & Physiology {
     return this.hasMixin(obj as Stuff, Mixins.Physiology);
   }
@@ -2022,10 +2022,10 @@ export class MixinApi {
 
   /**
    * A vessel that decides the shape of what sets in it and keeps it — a
-   * cheese hoop, an ingot mould, an ice pan. The set site asks this first.
+   * cheese hoop, an ingot mold, an ice pan. The set site asks this first.
    */
-  public static isMould(obj: Stuff): obj is Stuff & Mould {
-    return this.hasMixin(obj, Mixins.Mould);
+  public static isMold(obj: Stuff): obj is Stuff & Mold {
+    return this.hasMixin(obj, Mixins.Mold);
   }
 
   /**
@@ -2737,8 +2737,8 @@ export class MixinApi {
    * annotation — it serves storage, shops and gifts as much as it serves
    * an unidentified flask.
    */
-  public static isLabelled(obj: Stuff): obj is Stuff & Labelled {
-    return this.hasMixin(obj, Mixins.Labelled);
+  public static isLabeled(obj: Stuff): obj is Stuff & Labeled {
+    return this.hasMixin(obj, Mixins.Labeled);
   }
 
   /** A mind currently holding spell specifications (D15). */

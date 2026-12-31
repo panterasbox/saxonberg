@@ -67,7 +67,7 @@ describe('Species.resolvedTissues', () => {
     expect(sp.bodyFor()!.tissueShareOf(LOIN)).toBeCloseTo(0.8, 9);
   });
 
-  it('⚠ NORMALISES a partial plan, so a test fixture stays honest', () => {
+  it('⚠ NORMALIZES a partial plan, so a test fixture stays honest', () => {
     // Shipped rows sum to 1 (`lint:anatomy` clause (a)) and the division
     // is identity there; a one-part fixture is still read as proportions
     // rather than as a body that is mostly missing.

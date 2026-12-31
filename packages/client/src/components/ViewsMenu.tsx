@@ -194,7 +194,7 @@ export function ViewsMenu({
               <span>
                 {built ? built.label : labelFor(mode, arrangement)}
                 {/*
-                  ⚠ A mode the client cannot render yet is LABELLED as
+                  ⚠ A mode the client cannot render yet is LABELED as
                   such rather than omitted. Hiding it would make the
                   cockpit's vocabulary look smaller than it is, and the
                   command still works — it just lands on the floor.

@@ -27,7 +27,7 @@ data:
   longDescription: |
     A low timber hut with a workbench down one side, a doorway onto the fuel yard and a window in the west wall looking up the hillside. A scribing wheel and a pair of grozing pliers lie on the bench, and offcuts of glass catch the light in the corners.
 
-    Whatever colour the day is outside, it is a different colour in here, through the glass.
+    Whatever color the day is outside, it is a different color in here, through the glass.
   props:
     - /trade/glass/thing/scribing-wheel
     - /trade/glass/thing/grozing-pliers

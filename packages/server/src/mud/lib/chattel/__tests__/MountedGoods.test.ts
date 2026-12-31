@@ -52,7 +52,7 @@ import type { FieldMeta } from "../../mixin";
 import type { Chattel } from '../Chattel';
 
 const SCONCE_PATH = "/stuff/thing/fixture/sconce-lamp";
-const ROOM_PATH = "/test/Parlour";
+const ROOM_PATH = "/test/Parlor";
 const ALICE_PATH = "/platform/agent/Avatar/alice";
 
 /** The wall light: chattel (every Thing is) that can be adorned onto a host. */

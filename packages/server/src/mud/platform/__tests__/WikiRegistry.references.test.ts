@@ -114,7 +114,7 @@ beforeEach(() => {
 });
 
 describe('[[title]] across the kinds (G1)', () => {
-  it('a law is its subject, labelled as typed — the surface’s `see Votes Act`', async () => {
+  it('a law is its subject, labeled as typed — the surface’s `see Votes Act`', async () => {
     world({ subjects: [VOTES_LAW, TAVERN] });
     expect(await body('agreed — see [[Votes Act]]')).toBe(
       'agreed — see <ref kind="law" to="/compact/legislature/floor/votes-act">Votes Act</ref>',
@@ -161,7 +161,7 @@ describe('[[title]] across the kinds (G1)', () => {
     );
   });
 
-  it('a prefix pins the kind, and an address is labelled with the target’s title', async () => {
+  it('a prefix pins the kind, and an address is labeled with the target’s title', async () => {
     world({
       subjects: [VOTES_LAW, TAVERN],
       pages: { 'votes act': { handle: 'main:votes-act', title: 'Votes Act' } },

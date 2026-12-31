@@ -252,7 +252,7 @@ describe('StuffApi', () => {
       } catch {
         // expected
       }
-      // The half-initialised object never reached the registry.
+      // The half-initialized object never reached the registry.
       if (captured) {
         expect(StuffApi.findById((captured as NeedsAsyncSetup).stuffId)).toBeUndefined();
       }

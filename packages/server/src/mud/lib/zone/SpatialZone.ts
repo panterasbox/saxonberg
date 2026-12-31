@@ -58,7 +58,7 @@ export abstract class SpatialZone extends Zone {
    * root (`/wiki`, `/home`, `/studio`) and "how many bottles of vodka
    * stand in the wiki namespace" is not a question — but an `authorable`
    * field on the base offers exactly that, for every zone in the game, in
-   * the studio's composition panel. Behaviour is unchanged either way:
+   * the studio's composition panel. Behavior is unchanged either way:
    * `lookupField` consults ancestors, so a zone that does not declare
    * them walks on and the reader takes its empty default.
    */
@@ -67,7 +67,7 @@ export abstract class SpatialZone extends Zone {
     // admits. Read by `Tool.admittedAt`; unset = everything admitted.
     admitsEpochThrough: { persistent: true, authorable: true },
     stocks: { persistent: true, authorable: true },
-    favours: { persistent: true, authorable: true },
+    favors: { persistent: true, authorable: true },
     blessingOdds: { persistent: true, authorable: true },
     _address: { persistent: true, authorable: true },
     // ⭐ Two CITATIONS the kernel stores and does not interpret: each
@@ -107,15 +107,15 @@ export abstract class SpatialZone extends Zone {
   public setStocks(value: Record<string, number> | null): void { this.stocks = value; }
 
   /**
-   * Material tags this region FAVOURS (place affinity — a mine stocks
+   * Material tags this region FAVORS (place affinity — a mine stocks
    * metal, a grove wood): the spawn table's second multiplier
    * (`SpawnTable.weightFor` multiplies rarity by it), read by the same
    * walk. `null` = not declared here.
    */
-  protected favours: string[] | null = null;
+  protected favors: string[] | null = null;
 
-  public getFavours(): string[] | null { return this.favours; }
-  public setFavours(value: string[] | null): void { this.favours = value; }
+  public getFavors(): string[] | null { return this.favors; }
+  public setFavors(value: string[] | null): void { this.favors = value; }
 
   /**
    * BUC weights this region imposes, overriding an item's own generation
@@ -126,7 +126,7 @@ export abstract class SpatialZone extends Zone {
    * since the magic-items build, but **no Zone class declared it**, so the
    * applier silently dropped any authored zone-level value and the
    * documented override could never fire — the same silent-drop bug
-   * `stocks`/`favours` had. Declared here with them. Nothing ships an
+   * `stocks`/`favors` had. Declared here with them. Nothing ships an
    * authored zone value yet; the item-level field is a different one, on
    * the item.
    */
@@ -161,7 +161,7 @@ export abstract class SpatialZone extends Zone {
    * runtime cannot use that pattern at all.
    *
    * ⚠ On `SpatialZone` and not on `Zone`, for the same reason
-   * `stocks`/`favours` are: a `FolderZone` is a namespace root, and
+   * `stocks`/`favors` are: a `FolderZone` is a namespace root, and
    * *"what is the street address of `/wiki`"* is not a question.
    */
   protected _address: string | null = null;
@@ -291,7 +291,7 @@ export abstract class SpatialZone extends Zone {
   }
 
   /**
-   * This zone's span in metres, or `null` when it cannot say — what the
+   * This zone's span in meters, or `null` when it cannot say — what the
    * horizon reads as distance (maritime R4). The frame knows no geometry;
    * a gridded zone derives it from its cell size and its rooms.
    */
@@ -302,7 +302,7 @@ export abstract class SpatialZone extends Zone {
   // ─────────────────────────── geography ────────────────────────────
   //
   // ⭐ Where on the world this region is. Declared HERE, the region in
-  // space, and not on `Zone` — every zone flavour inherits `Zone`, so a
+  // space, and not on `Zone` — every zone flavor inherits `Zone`, so a
   // field there is offered for a `FolderZone`, a `Clade` and the
   // `HomeZone`, none of which has a height or a latitude. A region with
   // no rooms of its own that only carries geography for the districts
@@ -311,8 +311,8 @@ export abstract class SpatialZone extends Zone {
   // so a room under a `FolderZone` under a region still inherits it.
 
   /**
-   * **Height above sea level, in metres** — the watershed's organising
-   * input, and the one field water's whole behaviour is derived from.
+   * **Height above sea level, in meters** — the watershed's organizing
+   * input, and the one field water's whole behavior is derived from.
    *
    * Inherited through the ordinary `lookupField` walk, so a district
    * declares its own and a room inside it needs say nothing; an authored
@@ -370,7 +370,7 @@ export abstract class SpatialZone extends Zone {
     this.admitsEpochThrough = value;
   }
 
-  /** Metres above sea level declared HERE (no ancestor walk). */
+  /** Meters above sea level declared HERE (no ancestor walk). */
   public getElevation(): number | null { return this.elevation; }
 
   public setElevation(value: number | null): void {

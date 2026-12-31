@@ -290,7 +290,7 @@ We are better placed here than the docs make obvious. The
 [courts slate](../slates/society/courts-slate.md) holds a remedy menu over
 a **conserved remedy**; [prison-slate](../slates/society/prison-slate.md)
 holds confinement, the three enforcement tiers, and the guardrail that
-**real-conduct offences never get a diegetic costume**;
+**real-conduct offenses never get a diegetic costume**;
 [enforcement-slate](../slates/society/enforcement-slate.md) holds the mode
 vocabulary; `accountability.md` holds the ledger all of it rides. What is
 missing is not the machinery. It is **the ceiling**:
@@ -377,7 +377,7 @@ lint and no review question. It is the exact shape that
 ⚠ **A polity can pass an incomprehensible law.** Schell's Q5 assumes the
 designer can fix the confusion. Law==code rides forums, so a law has a
 diff and a discussion — but nobody is obliged to read it, and *"I did not
-know the law"* is a defence the game has no position on. That is lens 7's
+know the law"* is a defense the game has no position on. That is lens 7's
 hole, not lens 1's.
 
 ⚠ **`advisory` is probably where several of our own rules sit.** The test

@@ -6,7 +6,7 @@
  * strength climbs and the egg rides higher; boiled down to saturation the
  * pot casts a cake of black salts of the alkali over its purity, graded as
  * the lye was. The plateau is stood in for here by what it does between
- * two reads: the litres fall and the dissolved mass stays.
+ * two reads: the liters fall and the dissolved mass stays.
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -48,11 +48,11 @@ describe('the iron pot', () => {
     StuffApi.clearAll();
   });
 
-  function pot(litres: number, kgPerL: number): IronPot {
+  function pot(liters: number, kgPerL: number): IronPot {
     const p = makeStuff(() => new IronPot());
     p.setInteriorCapacity(Quantity.of(40, 'L'));
     p.setBulkMaterial('interior', liquor);
-    p.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    p.setBulkAmount('interior', Quantity.of(liters, 'L'));
     p.setBulkPayload('interior', { dissolvedSolidsKgPerL: kgPerL });
     (p as unknown as { setGrade(g: Grade): void }).setGrade(Grade.of('fine'));
     cast = vi.fn(async () => null);
@@ -66,12 +66,12 @@ describe('the iron pot', () => {
    * it first (load-on-use D2 c), so the salts land a tick after the read
    * that set them.
    */
-  const boilTo = async (p: IronPot, litres: number): Promise<void> => {
+  const boilTo = async (p: IronPot, liters: number): Promise<void> => {
     const was = p.getBulkAmount('interior').rawValue();
     const payload = p.getBulkPayload('interior') ?? {};
     const kg = (payload.dissolvedSolidsKgPerL ?? 0) * was;
-    p.setBulkAmount('interior', Quantity.of(litres, 'L'));
-    p.setBulkPayload('interior', { ...payload, dissolvedSolidsKgPerL: kg / litres });
+    p.setBulkAmount('interior', Quantity.of(liters, 'L'));
+    p.setBulkPayload('interior', { ...payload, dissolvedSolidsKgPerL: kg / liters });
     p.getContents();
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
   };
@@ -141,7 +141,7 @@ describe('the iron pot', () => {
   it('⭐ a weak lye boiled the same way leaves a third of the cake (AC 5, AC 6)', async () => {
     const p = pot(30, 0.02);
     p.getContents();
-    await boilTo(p, 0.5); // 0.6 kg in half a litre: past saturation
+    await boilTo(p, 0.5); // 0.6 kg in half a liter: past saturation
     const pool = cast.mock.calls[0]![0] as { massKg: number };
     expect(pool.massKg).toBeCloseTo(0.6 / 0.65, 6);
   });

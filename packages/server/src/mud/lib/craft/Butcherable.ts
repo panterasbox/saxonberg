@@ -480,9 +480,9 @@ export function ButcherableMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
 async function catchBlood(body: Stuff, vessels: readonly Stuff[]): Promise<ButcherDressed['bled']> {
   if (!MixinApi.isPostmortem(body) || !MixinApi.isVitals(body) || !body.hasVitalSign('bloodVolume')) return undefined;
   if (body.sinceDeath() === null || body.getDecayStage() !== 'fresh') return undefined;
-  const litres = body.getVitalSign('bloodVolume').rawValue();
-  if (!(litres > 0)) return undefined;
-  body.loseBlood(litres, { site: 'body.torso', severity: 1, external: false });
+  const liters = body.getVitalSign('bloodVolume').rawValue();
+  if (!(liters > 0)) return undefined;
+  body.loseBlood(liters, { site: 'body.torso', severity: 1, external: false });
   const species = MixinApi.isOrganism(body) ? body.getSpecies() : null;
   const bleeds = species !== null && MixinApi.hasPhysiology(species) ? species.getBleeds() : '';
   if (bleeds === '') return undefined;
@@ -499,7 +499,7 @@ async function catchBlood(body: Stuff, vessels: readonly Stuff[]): Promise<Butch
     const from = BulkableApi.slotFor(source, undefined)!;
     // Its clock starts at the knife, as milk's does at the pail.
     new Freshness(from).load();
-    BulkableApi.transfer(from, into, { kind: 'measure', litres, mode: 'lenient' });
+    BulkableApi.transfer(from, into, { kind: 'measure', liters, mode: 'lenient' });
   } finally {
     await StuffApi.destruct(source);
   }

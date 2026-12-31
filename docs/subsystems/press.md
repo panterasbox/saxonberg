@@ -58,7 +58,7 @@ publish path consults an office at all**, the Prime Minister's included.
 
 Its honest consequence: **an organization with no comms director publishes
 nothing**, and its appointing authority's first act is to appoint one
-(possibly themselves). That is correct behaviour, and it is the gazette slate's own
+(possibly themselves). That is correct behavior, and it is the gazette slate's own
 *"a locality with no gazette is a fact about that locality."*
 
 ### 3. A release lives in the document tree, not a system collection
@@ -516,7 +516,7 @@ outlet, no seeded demo release, no synthetic floor.
 
 Both seeded publishers are **institutional communications shops**, and
 their position labels are the tell: *"speaking for the Compact"*,
-*"speaking for the Prime Minister"*. A newsroom role is never labelled
+*"speaking for the Prime Minister"*. A newsroom role is never labeled
 with the name of its subject.
 
 So the roster here is `communications-director` (and, at the executive,

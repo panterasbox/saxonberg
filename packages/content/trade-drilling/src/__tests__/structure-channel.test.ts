@@ -67,8 +67,8 @@ function ferrow(): Deposit {
   return d;
 }
 
-/** A shipped room's cell, in zone metres — the pithead's cells are 10 m. */
-function metresOf(roomFile: string): [number, number] {
+/** A shipped room's cell, in zone meters — the pithead's cells are 10 m. */
+function metersOf(roomFile: string): [number, number] {
   const coords = data(`${REJECTION}place/${roomFile}`).coords as {
     x: number;
     y: number;
@@ -101,7 +101,7 @@ describe('⭐⭐⭐ the spring is the rim; the flat is the crest', () => {
   it('⭐⭐⭐ the spring sits out on the RIM — a bore there finds almost nothing', () => {
     const d = ferrow();
     const leg = d.fluidBody('salt-leg')!;
-    const [x, y] = metresOf('salt-spring.yaml');
+    const [x, y] = metersOf('salt-spring.yaml');
     const here = d.legAt(leg, x, y);
     expect(here).not.toBeNull();
     // Inside the trap, and with next to no closure left under it.
@@ -111,7 +111,7 @@ describe('⭐⭐⭐ the spring is the rim; the flat is the crest', () => {
   it('⭐⭐⭐ the flat sits over the CREST — the full closure', () => {
     const d = ferrow();
     const leg = d.fluidBody('salt-leg')!;
-    const [x, y] = metresOf('salt-flat.yaml');
+    const [x, y] = metersOf('salt-flat.yaml');
     const here = d.legAt(leg, x, y)!;
     expect(here.thicknessM).toBeCloseTo(leg.trap.closureM, 6);
     // And the brine is actually there, at the depth the survey reports.
@@ -127,8 +127,8 @@ describe('⭐⭐⭐ the spring is the rim; the flat is the crest', () => {
     // than a trap: standing at the free evidence, the instrument already
     // says the top is somewhere else and how far.
     const d = ferrow();
-    const [sx, sy] = metresOf('salt-spring.yaml');
-    const [fx, fy] = metresOf('salt-flat.yaml');
+    const [sx, sy] = metersOf('salt-spring.yaml');
+    const [fx, fy] = metersOf('salt-flat.yaml');
     const reading = d.structureReadingAt(sx, sy, DEPTH_FRACTION.competent, SEED)[0]!;
     expect(reading.key).toBe('salt-leg');
     const trueDistance = Math.hypot(fx - sx, fy - sy);

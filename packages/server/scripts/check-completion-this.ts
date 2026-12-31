@@ -31,10 +31,10 @@ import { controllerFiles } from "./pack-roots";
 /**
  * Pinned at the census (2026-10-17, the cleanliness build): the shipped
  * sites the drive did not reach — equip's several-thing chain, a tap, the
- * ditch, grub, lime, flatten, crack, mow, plough.
+ * ditch, grub, lime, flatten, crack, mow, plow.
  *
  * ⭐ Burned to ZERO by the cover build (2026-10-28): its drive needs
- * `plough` and `grub` to land, and the last seven were the same
+ * `plow` and `grub` to land, and the last seven were the same
  * mechanical fix (a `static` finish).
  */
 export const COMPLETION_THIS_CEILING = 0;

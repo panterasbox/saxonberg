@@ -66,7 +66,7 @@ function standFixtures(): void {
       const s = new Strain();
       s.setKey('valley-gold');
       s.setLabel('valley gold');
-      s.setColour('gold');
+      s.setColor('gold');
       s.setBroods(2);
       s.setHeritability(0.4);
       s.setMeanShellMg(380);
@@ -197,21 +197,21 @@ describe('the rearing clock', () => {
     expect(starved.getRearingState()).not.toBe('collapsed');
   });
 
-  it('the worms moult — asleep, eating nothing — between ages', async () => {
+  it('the worms molt — asleep, eating nothing — between ages', async () => {
     const t = tray(298);
     await hatchOn(t, lot());
-    let sawMoult = false;
+    let sawMolt = false;
     for (let h = 1; h <= 40 * 4; h++) {
       setNow((h / 4) * DAY);
       pin(t as unknown as Stuff, 298);
       if (t.leafOnTray().length === 0) ContainmentApi.move(leaf(20), t);
-      if (t.isMoulting()) {
-        sawMoult = true;
-        expect(t.rearingLine()).toMatch(/asleep for the moult/);
+      if (t.isMolting()) {
+        sawMolt = true;
+        expect(t.rearingLine()).toMatch(/asleep for the molt/);
         break;
       }
     }
-    expect(sawMoult).toBe(true);
+    expect(sawMolt).toBe(true);
   });
 
   it('⭐ AC 12 — a heavy load specks by the fourth age and collapses at the fifth', async () => {

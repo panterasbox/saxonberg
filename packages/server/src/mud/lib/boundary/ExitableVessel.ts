@@ -49,7 +49,7 @@
 
 import { Vessel } from '../stuff/Vessel';
 import { AtmosphericMixin } from '../biome/Atmospheric';
-import { ExitableMixin, type ObviousNeighbour, type ObviousNeighbourOptions } from './Exitable';
+import { ExitableMixin, type ObviousNeighbor, type ObviousNeighborOptions } from './Exitable';
 import { AdornableMixin } from './Adornable';
 import Exit from './Exit';
 import type { Stuff } from '../stuff/Stuff';
@@ -76,8 +76,8 @@ import type { FieldMeta } from '../mixin';
  * it ever appears).
  */
 /**
- * How thick a vessel's wall is, in metres. A box, a barrel, a carriage:
- * all of them are millimetres of stuff, not the third of a metre a
+ * How thick a vessel's wall is, in meters. A box, a barrel, a carriage:
+ * all of them are millimeters of stuff, not the third of a meter a
  * BUILDING defaults to — and the envelope's conduction is linear in
  * this, so handing a coach a wall like a wall would make it a thermos.
  */
@@ -125,7 +125,7 @@ export default class ExitableVessel extends ExitableVesselBase {
    * capacity, and a barge authors `interiorCapacity: 12000`. A **tank**
    * is how much fluid you can pour in; a **cabin** is how much air is in
    * it. Two different questions about the same object, and conflating
-   * them would give a tanker barge a five-thousand-cubic-metre cabin.
+   * them would give a tanker barge a five-thousand-cubic-meter cabin.
    *
    * ⭐ **Unset is how a row DECLINES an interior**, and declining is
    * honest rather than silent: the mixin stays, so `feel`, `smell`,
@@ -426,15 +426,15 @@ export default class ExitableVessel extends ExitableVesselBase {
   /**
    * ⭐ **For a vessel the SEAL is the door** — for the walks too (boundary
    * build). Its synthesized `out` carries no boundary (no row ever authored
-   * a vessel door), so a SHUT vessel drops that way from its neighbours:
+   * a vessel door), so a SHUT vessel drops that way from its neighbors:
    * light, sound and smell do not come in through a shut coach or a shut
    * wardrobe, exactly as `openExteriorOpenings` already keeps its air in.
    * The way is still there to `go` (the traverse reads the exit itself).
    */
-  public override getObviousNeighbours(
-    opts?: ObviousNeighbourOptions,
-  ): ObviousNeighbour[] {
-    const all = super.getObviousNeighbours(opts);
+  public override getObviousNeighbors(
+    opts?: ObviousNeighborOptions,
+  ): ObviousNeighbor[] {
+    const all = super.getObviousNeighbors(opts);
     const self = this as unknown as Stuff;
     if (!MixinApi.isSealable(self) || self.isOpen()) return all;
     if (opts?.channel && this.passesShut(opts.channel)) return all;

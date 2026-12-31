@@ -7,7 +7,7 @@ import { openWorldAs, reenterWorld, runCommand } from './helpers';
  *
  * ⚠⚠ **This spec is not a nicety; it is where most of this build's
  * claims actually live.** jsdom has no layout and substitutes no
- * `var()`, so *every* geometric and colour claim in the mobile chrome —
+ * `var()`, so *every* geometric and color claim in the mobile chrome —
  * two rows, safe areas, tap targets, an overlay that does not push the
  * feed, a pull-down that does not scroll the page sideways — is
  * unassertable in the unit suite. The honest-chrome build shipped an

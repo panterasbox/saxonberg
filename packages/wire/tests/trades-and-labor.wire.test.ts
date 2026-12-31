@@ -164,7 +164,7 @@ suite('7 — a trade seat asks for more, and says what lifts it', () => {
     const said = await r.said();
     expect(said).toMatch(/novice hand at retail-sales/);
     expect(said).toMatch(/you are untrained/);
-    expect(said, 'and it says what lifts it').toMatch(/Practising lifts it/);
+    expect(said, 'and it says what lifts it').toMatch(/Practicing lifts it/);
   }, 180_000);
 });
 

@@ -75,7 +75,7 @@ describe("AccessRecord — the authored shape", () => {
   it("LockableMixin's setter validates the row and the lock carries it", async () => {
     seedKernelContentStore();
     const door = await StuffApi.create(() => new Door());
-    expect(() => door.setAccessRecord({ admits: [{ organisation: GUILD }] })).toThrow(TypeError);
+    expect(() => door.setAccessRecord({ admits: [{ organizaton: GUILD }] })).toThrow(TypeError);
     door.setAccessRecord(RECORD);
     expect(door.getAccessRecord()?.toData()).toEqual(RECORD);
     expect(door.getLock().record).toBe(door.getAccessRecord());

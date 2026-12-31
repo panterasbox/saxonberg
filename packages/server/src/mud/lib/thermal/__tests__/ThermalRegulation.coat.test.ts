@@ -39,7 +39,7 @@ function beast(coat: Integument | null, tap = false): TestBeast {
     s._bodyPlanPath = plan.getTemplatePath();
     return s;
   }, `/stuff/idea/species/_test/coated-${id}`);
-  if (tap) setFlatTaps(species, [{ key: 'wool', yieldRow: '/x/fleece', perGameDay: 0.008, behaviour: 'continuous', windowDays: 0, capUnits: 4 }]);
+  if (tap) setFlatTaps(species, [{ key: 'wool', yieldRow: '/x/fleece', perGameDay: 0.008, behavior: 'continuous', windowDays: 0, capUnits: 4 }]);
   const b = makeStuff(() => new TestBeast());
   b._speciesPath = species.getTemplatePath();
   b.setLifecycleState('alive');

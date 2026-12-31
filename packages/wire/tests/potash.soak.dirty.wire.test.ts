@@ -12,7 +12,7 @@
  *
  * The drive in one sentence: *fell a beech and a pine for their brash, burn
  * each to ash in the Hanging Wood's pit and read the difference off the
- * heap; burn a clamp through with the draught wide and find its ash sized
+ * heap; burn a clamp through with the damper wide and find its ash sized
  * to the charge; leach the beech ash with rain and read the lye by an egg,
  * pass it back through fresh ash and watch the egg rise; leach with well
  * water and find it weaker; boil a strong lye and a weak one to black salts
@@ -416,7 +416,7 @@ async function brashOf(handle: string, species: string, bundles: number): Promis
 async function burnAndSweep(handle: string): Promise<{ swept: string; heaps: { longDescription: string; mass?: { value: number } }[] }> {
   let s = await goTo(handle, ASHERY);
   await say(s, 'light pit').catch(() => '');
-  await say(s, 'draught wide');
+  await say(s, 'damper wide');
   const burning = await examine(s, 'pit');
   expect(burning, `the pit, lit: ${burning}`).toMatch(/burn|flame|fire|smoke|alight/i);
   s.close();
@@ -482,7 +482,7 @@ suite('⭐ drive 1–4 — brash, the pit, and ash of a strength (AC 2, 3, 10)',
     // eslint-disable-next-line no-console -- the drive's own record
     console.log(`  [drive] ⭐ pine: ${heaps.length} heap(s): ${JSON.stringify(heaps.map((h) => [h.mass?.value, h.longDescription.split('\n').pop()]))}`);
     expect(heaps.length, 'pine heaps').toBeGreaterThanOrEqual(1);
-    expect(words, `pine ash: ${words}`).toMatch(/grey/i);
+    expect(words, `pine ash: ${words}`).toMatch(/gray/i);
     expect(words, `pine ash: ${words}`).not.toMatch(/strong ash/i);
     expect(words).not.toMatch(NO_NUMBER);
   }, 1_800_000);
@@ -495,10 +495,10 @@ suite('⭐ drive 5 — the clamp burned through leaves ash sized to the charge (
       await say(s, 'get cordwood');
       await say(s, 'put cordwood in clamp');
     }
-    // ⭐ The Burner's own draught, wide open — the collier's mistake.
+    // ⭐ The Burner's own draft, wide open — the collier's mistake.
     // (⚠ `char 0.9` binds the number as the CLAMP — a pre-existing view
     // defect the drive found; the help promised `char 0.45`.)
-    await say(s, 'draught wide');
+    await say(s, 'damper wide');
     const started = await say(s, 'char');
     expect(started, `char: ${started}`).toMatch(/fire the clamp/i);
     const handle = s.handle;

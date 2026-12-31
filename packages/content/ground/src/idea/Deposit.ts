@@ -44,12 +44,12 @@ import { Seeded } from '@saxonberg/server/mud/lib/Seeded';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 
 /**
- * A point in the ground, **in metres**, z negative going down.
+ * A point in the ground, **in meters**, z negative going down.
  *
- * ⭐ Metres, not grid cells, and that is deliberate: a deposit is a fact
+ * ⭐ Meters, not grid cells, and that is deliberate: a deposit is a fact
  * about the rock, and the rock does not know what cell size somebody
  * chose for the workings cut through it. An author writes
- * `waterTable: -45` and means forty-five metres; {@link Working}
+ * `waterTable: -45` and means forty-five meters; {@link Working}
  * multiplies its cell by the zone's `cellSize` on the way in. Two mines
  * at different cell sizes can name the same seam.
  */
@@ -61,7 +61,7 @@ export type Point = readonly [number, number, number];
  * authored column; below it, the deepest band continues.
  */
 export interface StratumBand {
-  /** The band's bottom, in zone metres (negative = below the collar). */
+  /** The band's bottom, in zone meters (negative = below the collar). */
   toZ: number;
   /** The host rock's `Material` template path. */
   host: string;
@@ -70,10 +70,10 @@ export interface StratumBand {
    * default.
    *
    * A template-row path (a discrete good — a block, a lump, a turf) **or** a
-   * material path (a bulk good, recognised by the `/idea/material/` infix —
+   * material path (a bulk good, recognized by the `/idea/material/` infix —
    * rock salt won into a vessel). One optional field on a band is the whole
    * of what the extraction build needed to add to the column: *a mine wins
-   * the lode; a quarry wins the host*, and the host was already modelled.
+   * the lode; a quarry wins the host*, and the host was already modeled.
    *
    * ⚠ It is authored on the BAND rather than derived from the material,
    * because the same limestone is a block in one pit and burnt lime's raw
@@ -96,7 +96,7 @@ export interface GradeBand {
   /** Half-width of the procedural spread around the mean, 0–1. */
   spread: number;
   /**
-   * ⭐⭐ The band's **lateral window**: metres of |distance along strike
+   * ⭐⭐ The band's **lateral window**: meters of |distance along strike
    * from `lode.through`| within which this band applies. Both absent —
    * the shipped case — means unbounded, and a deposit authored before
    * this existed behaves identically.
@@ -132,29 +132,29 @@ export interface GradeBand {
  * a chest.
  */
 export interface Lode {
-  /** A point the plane passes through, in zone metres. */
+  /** A point the plane passes through, in zone meters. */
   through: readonly [number, number, number];
   /** Azimuth of the strike line, degrees clockwise from +y. */
   strike: number;
   /** Fall from horizontal, degrees (0 = flat-lying, 90 = vertical). */
   dip: number;
-  /** True thickness normal to the plane, metres. */
+  /** True thickness normal to the plane, meters. */
   thickness: number;
-  /** Half-extent along strike from `through`, metres. */
+  /** Half-extent along strike from `through`, meters. */
   strikeExtent: number;
-  /** Half-extent down dip from `through`, metres. */
+  /** Half-extent down dip from `through`, meters. */
   dipExtent: number;
   /** The worthless mineral that comes up with the ore. */
   gangue: string;
   /**
-   * ⭐ The **disseminated margin**, metres. Ground this far outside the
+   * ⭐ The **disseminated margin**, meters. Ground this far outside the
    * plane's thickness and extents still carries the band's mineral, at a
    * grade tapering linearly to zero across the halo. Absent or `0` — the
    * shipped case — means the lode's edge is a knife edge, as it was.
    *
    * ⚠ This is not a wider lode. The wall rock around a real orebody is
-   * weakly mineralized, and modelling that is what makes prospecting
-   * forgiving in the honest way: a heading that misses by ten metres
+   * weakly mineralized, and modeling that is what makes prospecting
+   * forgiving in the honest way: a heading that misses by ten meters
    * comes back thin rather than empty, and thin tells you which way to
    * turn. Widening `thickness` instead would make the miss free.
    */
@@ -166,7 +166,7 @@ export interface Lode {
  * whose answer was decided before anybody looked.**
  *
  * A lode is a PLANE you cut; a fluid body is a VOLUME you tap, and the
- * two share no field. Modelling it as a flat-lying lode was considered
+ * two share no field. Modeling it as a flat-lying lode was considered
  * and refused on the geometry alone: {@link Deposit.surfaceReadingAt}
  * returns `null` for a flat plane (a horizontal lode has no horizontal
  * normal, so there is no surface trace to stand beside) — so the slab
@@ -194,16 +194,16 @@ export interface FluidBody {
    * runs along and across it.
    */
   trap: {
-    /** The structure's high point, in zone metres (z negative down). */
+    /** The structure's high point, in zone meters (z negative down). */
     crest: readonly [number, number, number];
     /** Azimuth of the fold axis, degrees clockwise from +y. */
     strike: number;
-    /** Half-extent along the axis from the crest, metres. */
+    /** Half-extent along the axis from the crest, meters. */
     alongExtent: number;
-    /** Half-extent across it, metres. */
+    /** Half-extent across it, meters. */
     acrossExtent: number;
     /**
-     * ⭐⭐ Vertical closure under the crest, metres — how deep the
+     * ⭐⭐ Vertical closure under the crest, meters — how deep the
      * structure holds before it **spills**, and therefore the whole of
      * how much and where.
      *
@@ -216,7 +216,7 @@ export interface FluidBody {
      * the crest and nothing at all at the rim.**
      *
      * ⚠ That is why a structural survey is worth paying for rather than
-     * decorative. A bore at the rim of a charged trap finds a metre of
+     * decorative. A bore at the rim of a charged trap finds a meter of
      * it; the same money spent at the crest finds the whole column. The
      * bracket on the crest's position is therefore a bracket on **how
      * much of your payroll was wasted**, which is what makes a narrower
@@ -241,7 +241,7 @@ export interface FluidBody {
    */
   charge?: boolean;
   /**
-   * The pin on capacity, in litres. Absent, it derives from the
+   * The pin on capacity, in liters. Absent, it derives from the
    * geometry ({@link Deposit.capacityOf}).
    */
   capacityL?: number;
@@ -268,7 +268,7 @@ export interface StructureReading {
   /** Which body of the column this reading is of. */
   key: string;
   /**
-   * The TRUE depth to the crest, metres below the collar (positive).
+   * The TRUE depth to the crest, meters below the collar (positive).
    * ⭐ Identical for every observer regardless of competence —
    * competence buys resolution, never outcome. ⚠ **Never shown to a
    * player**: it is here so a test can assert the two readers got the
@@ -283,12 +283,12 @@ export interface StructureReading {
    */
   readingDepthM: number;
   /**
-   * ⭐⭐ **The observation's half-width, metres — a fraction of the
+   * ⭐⭐ **The observation's half-width, meters — a fraction of the
    * READING and never of the truth.**
    *
    * ⚠ This is not a presentation detail; a bracket scaled off the truth
    * would **leak the truth exactly.** Quote `± 55 m` on a half-fraction
-   * and the reader knows the crest is at 110 m to the metre, which is a
+   * and the reader knows the crest is at 110 m to the meter, which is a
    * better answer than the bracket claims and makes an untrained eye
    * the sharpest instrument in the game. So the reading is solved as
    * `R = T / (1 − u·f)` with `|u| ≤ 1`, and the quoted half-width is
@@ -298,17 +298,17 @@ export interface StructureReading {
    * same reason.
    */
   errorM: number;
-  /** Horizontal distance from the observer to the crest, metres. */
+  /** Horizontal distance from the observer to the crest, meters. */
   distanceM: number;
   /** Azimuth from the observer toward the crest, degrees. */
   bearingDeg: number;
   /** Azimuth of the fold axis, degrees. */
   axisDeg: number;
-  /** Vertical closure under the crest, metres. */
+  /** Vertical closure under the crest, meters. */
   closureM: number;
   /**
    * ⭐⭐ **How thick the closure is HERE** — the structure surface at
-   * this point down to the spill depth, in metres. The number that
+   * this point down to the spill depth, in meters. The number that
    * actually prices the bore: it is `closureM` directly over the crest
    * and nothing at the rim.
    *
@@ -412,7 +412,7 @@ export interface GroundSample {
  * is the push-your-luck decision arriving as a missing parameter.
  */
 export interface SurfaceReading {
-  /** Perpendicular distance in the horizontal plane to the outcrop trace, metres. */
+  /** Perpendicular distance in the horizontal plane to the outcrop trace, meters. */
   distanceM: number;
   /** How strongly the ore stains the ground here, 0–1. */
   staining: number;
@@ -448,7 +448,7 @@ export default class Deposit extends GroundSourceMixin(Idea) {
   protected stratigraphy: StratumBand[] = [];
 
   /**
-   * The depth at or below which the ground is saturated, in zone metres
+   * The depth at or below which the ground is saturated, in zone meters
    * (negative). ⭐ Stage A's whole scope boundary: an adit drains by
    * gravity, the oxide cap is physically above this line, and everything
    * that needs a pump is on the other side of it.
@@ -578,7 +578,7 @@ export default class Deposit extends GroundSourceMixin(Idea) {
    * `depletion` lean, which scales — never replaces — the procedural
    * value underneath.
    *
-   * @param at the point in the ground, in metres
+   * @param at the point in the ground, in meters
    * @param seed {@link Deposit.seedFor} of the covering Locality's address
    */
   public sampleAt(at: Point, seed: number): GroundSample {
@@ -744,8 +744,8 @@ export default class Deposit extends GroundSourceMixin(Idea) {
    * read at `errorFraction` resolution.
    *
    * ⭐ **The error is a FRACTION, not an absolute, and that is the one
-   * law the design asked for.** Structure a hundred metres down is read
-   * much better than structure two hundred metres down with the same
+   * law the design asked for.** Structure a hundred meters down is read
+   * much better than structure two hundred meters down with the same
    * instrument, because what the instrument measures is a ratio and the
    * error compounds over the distance it is projected through. The
    * caller supplies the fraction off the reader's band; this method is
@@ -885,7 +885,7 @@ export default class Deposit extends GroundSourceMixin(Idea) {
   }
 
   /**
-   * How much the body holds, in litres — the pin, or derived from the
+   * How much the body holds, in liters — the pin, or derived from the
    * geometry it was authored with.
    *
    * The derivation is the ordinary reservoir estimate over the shape
@@ -904,7 +904,7 @@ export default class Deposit extends GroundSourceMixin(Idea) {
     const cubicM =
       (Math.PI * alongExtent * acrossExtent * Math.max(0, closureM)) / 3 *
       porosity;
-    return cubicM * LITRES_PER_CUBIC_METRE;
+    return cubicM * LITERS_PER_CUBIC_METER;
   }
 
   // ---------- the structural reads the fold is built from ----------
@@ -960,8 +960,8 @@ export default class Deposit extends GroundSourceMixin(Idea) {
    * no windows authored the filter is the identity, so every caller and
    * every shipped row behaves exactly as before.
    *
-   * @param z depth in zone metres
-   * @param along signed metres along strike from `lode.through`
+   * @param z depth in zone meters
+   * @param along signed meters along strike from `lode.through`
    */
   public bandAt(z: number, along?: number): GradeBand | null {
     const admitted = along === undefined
@@ -974,7 +974,7 @@ export default class Deposit extends GroundSourceMixin(Idea) {
   }
 
   /**
-   * Signed metres along the strike line from `lode.through` — the
+   * Signed meters along the strike line from `lode.through` — the
    * coordinate the lateral window is read in. `0` where there is no lode.
    */
   public alongStrike(at: Point): number {
@@ -1019,7 +1019,7 @@ export default class Deposit extends GroundSourceMixin(Idea) {
 
   /**
    * Wetness at depth `z`, 0–1. Saturated at and below the water table;
-   * a linear damp gradient for the ten metres above it, dry over that.
+   * a linear damp gradient for the ten meters above it, dry over that.
    * ⭐ The gradient is the free warning that you are approaching the
    * boundary Stage A's adit cannot cross.
    */
@@ -1090,7 +1090,7 @@ const DEFAULT_CHARGE_CHANCE = 0.45;
 /** Pore fraction when a body authors none — a fair sandstone. */
 const DEFAULT_POROSITY = 0.2;
 
-const LITRES_PER_CUBIC_METRE = 1000;
+const LITERS_PER_CUBIC_METER = 1000;
 
 /**
  * What an unlined hole below the water table brings up. ⚠ The plain
@@ -1139,7 +1139,7 @@ function clampDip(deg: number): number {
 }
 
 /**
- * Whether a band's lateral window admits a cell at `along` metres along
+ * Whether a band's lateral window admits a cell at `along` meters along
  * strike. Symmetric about `through`: a body is lean at both ends.
  */
 function admitsAlong(band: GradeBand, along: number): boolean {

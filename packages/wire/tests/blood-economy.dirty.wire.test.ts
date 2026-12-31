@@ -49,7 +49,7 @@ let patient: Session; // plain
 const lc = async (s: Session, text: string): Promise<string> =>
   (await (await s.cmd(text)).said()).toLowerCase();
 
-async function practise(s: Session, discipline: string, n: number): Promise<void> {
+async function practice(s: Session, discipline: string, n: number): Promise<void> {
   for (let i = 0; i < n; i++) await s.cmd(`practice ${discipline} hard success`);
 }
 
@@ -68,7 +68,7 @@ beforeAll(async () => {
   });
   patient = await Session.open(uniqueHandle('bloodpt'), { startLocation: WARD });
   // Proficient nursing so `analyze bank` reads the custody trail.
-  await practise(wiz, 'nursing', 8);
+  await practice(wiz, 'nursing', 8);
 }, 420_000);
 
 afterAll(() => {
@@ -93,7 +93,7 @@ suite('blood economy — the window, read and stocked', () => {
     for (let i = 0; i < 4; i++) await beat(COLLECTION, 'runner', SUPPLIES);
     const bank = await lc(wiz, 'analyze bank window');
     expect(bank).toMatch(/\bo:\b|type o|\bo\b/);
-    expect(bank).toMatch(/unit|litre|\bpar\b/);
+    expect(bank).toMatch(/unit|liter|\bpar\b/);
   });
 
   it('the registrar is talkable — the Decree dialogue engages', async () => {
@@ -124,7 +124,7 @@ suite('blood economy — NPC-run in v1', () => {
 // ⚠ `order transfusion` is NOT driven here: whether a random walk-in's
 // blood system matches whatever the runner happened to carry onto the
 // shelf is nondeterministic, so the assertion flakes for reasons unrelated
-// to the behaviour. Its durative body-time cost is proven deterministically
+// to the behavior. Its durative body-time cost is proven deterministically
 // in `OrderTransfusion.test.ts`, and end-to-end through the real dispatch in
 // the finalize live drive (see blood-economy-plan § Drive record — the live
 // pass that found the `[class.Tariff]` MQL throw).

@@ -210,7 +210,7 @@ What falls out, with no wiring of its own:
   interop, and build-4 made the two insulation models agree (a layer's
   thermal block reads the garment's real `getClo()`).
 - Past the **wet-bulb ceiling** or with no water left, nothing sheds:
-  the labourer in a steam-filled cellar has nowhere to put the heat.
+  the laborer in a steam-filled cellar has nowhere to put the heat.
 - Unshed load is a real core offset (`ΔT = Q / m·c`) and hyperthermia
   now spawns at **setpoint + 2.5 K** — heat stroke on the haul is a
   consequence the model reaches honestly, and the physician's `assess`
@@ -218,7 +218,7 @@ What falls out, with no wiring of its own:
 
 ⚠ The efficiency `η` and the producers' effort figures are the dials
 that decide whether ordinary work in ordinary clothes cooks people: a
-400 W nude shed ceiling against a labourer's ~500 W of heat means a
+400 W nude shed ceiling against a laborer's ~500 W of heat means a
 working body in a coat *must* sweat harder or strip. Plausible, and
 exactly what the drive has to prove rather than the suite.
 
@@ -226,7 +226,7 @@ exactly what the drive has to prove rather than the suite.
 
 - **Engagements** ([activity.md](../../subsystems/activity.md)) — a quern
   that holds your `hands` for the whole grind, hauling, hewing, the
-  plough. An engagement with a duration and a labour term IS an
+  plow. An engagement with a duration and a labor term IS an
   exertion; the producers emit it at completion.
 - **Locomotion** — a `run` pace over ground, a climb, a swim. The
   traverse ripple already knows the distance and the mode.
@@ -234,7 +234,7 @@ exactly what the drive has to prove rather than the suite.
 - **The gym** — a `sports` practice, a lift, a bout; the gym is the
   place whose fixtures afford exertion *for its own sake*.
 
-⭐ Your observation, and it is the design's centre of gravity: **most
+⭐ Your observation, and it is the design's center of gravity: **most
 minted vocations are blue-collar. If you are engaged with the game, your
 character is already earning the signal.** Fitness is a consequence of a
 life lived. Nobody needs a gym to be fit; the gym is for the person who
@@ -326,7 +326,7 @@ never a second mechanism.
 
 ### The reflection is not a bike — it is a journey
 
-Thirty real minutes at 150 W is a number of kilometres **on the game's
+Thirty real minutes at 150 W is a number of kilometers **on the game's
 own roads, at the game's own pace**, and at the end of it you are
 somewhere — a place with people in it. The substrate exists:
 [logistics.md](../../subsystems/logistics.md)'s `Journey` is a sustained
@@ -377,18 +377,18 @@ about what went into it*. Micronutrients are now **derivable rather than
 declared**:
 
 - **The bran fraction IS the whole-vs-white story.** A 0.72 extraction
-  and a wholemeal loaf are one material with different parts; the fibre
+  and a wholemeal loaf are one material with different parts; the fiber
   and the B-vitamins ride the bran. The chain already computes the thing
   that decides it — nothing is authored per loaf.
 - **The citrus roster is already planted**, and nobody eats it. Scurvy's
   cure exists as bar garnish. Part 7 makes fruit food.
 - **A small kind vocabulary on materials**, carried through composition
   and `BulkPayload` like the macros: a handful of kinds real data
-  supports (vitamin C · iron · the B group · calcium · fibre — the
+  supports (vitamin C · iron · the B group · calcium · fiber — the
   content decides the exact list, the engine only carries it).
 - **Curated deficiency `Reserve`s**, few, driven by the metabolism
   reconcile: **scurvy** the canonical (no vitamin C → a progressing
-  condition, resolved by fruit), anaemia the second if iron ships. A
+  condition, resolved by fruit), anemia the second if iron ships. A
   deficiency is a reserve that fills from intake and drains on the
   in-session clock at an expedition timescale — the 2026-06 dial.
 - **Legibility, not a scold.** The `NutritionLabel` render is the
@@ -431,7 +431,7 @@ matters*; the packs land on their own chains.
 
 | lens | verdict |
 |---|---|
-| **1 · pedagogy** | Two stocks so BMI can teach the one thing it is famous for getting wrong; body density as a derived physical quantity with a real consumer; whole-vs-white derived off extraction rather than labelled; scurvy resolved by the fruit you provisioned. Disciplines: `wind` (conditioning), `sports` (existing), the physician's `assess`. |
+| **1 · pedagogy** | Two stocks so BMI can teach the one thing it is famous for getting wrong; body density as a derived physical quantity with a real consumer; whole-vs-white derived off extraction rather than labeled; scurvy resolved by the fruit you provisioned. Disciplines: `wind` (conditioning), `sports` (existing), the physician's `assess`. |
 | **2 · creative expression** | The ordinary case needs no code: a Cast row authors a stature and a starting condition; a gym is fixtures that afford exertion; which reach sits at which `wind` band is a line on the Discipline row. The bespoke case (a new device adapter, a new sport) is a producer or a Discipline row, never a kernel edit. |
 | **3 · immersion & roleplay** | The portrait is a `presence` line, not a stat; clothes stop fitting; the miner and the clerk diverge after a season with no one narrating it. The GTA property: RP emerges from a body that is honestly what its life made it. |
 | **4 · gamification & self-improvement** | ⭐ The lens this slate exists for. The choice forced: what you eat and what you do, over a season. What it tells you: the mirror. The reward: **reach**, spent on choices — never a number. Who confers standing: nobody for fitness; the polity for sport. The bridge is reward-only and opt-in; the game is complete without it. |
@@ -466,7 +466,7 @@ makes it not premature: the producers exist and are running.
   measurably differently; a long haul on bread alone ends in scurvy, and
   an orange ends the scurvy.
 - **Deferred seams:** the device adapter + the `Journey` binding (its
-  own slate, after the seam has been driven in-game); anaemia and the
+  own slate, after the seam has been driven in-game); anemia and the
   rest of the deficiency roster (content against the shipped kind
   vocabulary); the gym as a *place* (a locality archetype whose fixtures
   afford exertion for its own sake — ⚠ combat's "gym" is the balance

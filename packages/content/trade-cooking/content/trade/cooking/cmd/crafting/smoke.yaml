@@ -8,7 +8,7 @@ help: |
   heat.
 
   Because the fire stays well under the temperature at which the flora
-  dies, smoking preserves without sterilising. A smoked cut keeps — and if
+  dies, smoking preserves without sterilizing. A smoked cut keeps — and if
   it was contaminated when it went up, it still is.
 validators:
   - /lib/command/validators/requiresAnimate

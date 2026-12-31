@@ -100,7 +100,7 @@ changed.
 
 ⚠⚠ **And A3 is implicated, not incidental.** *Derive, don't track* is the
 right architecture and a **hostile feedback model**: a consequence that
-materialises when somebody looks has no instant to be announced at. The
+materializes when somebody looks has no instant to be announced at. The
 [reconcile-chains slate](../slates/tech-debt/reconcile-chains-slate.md) is
 about derive-on-read being *wrong about time*; this is derive-on-read
 being **silent about change**, and they are the same property viewed from
@@ -116,7 +116,7 @@ Our economy **is work.** Trades, shifts, wages, hauling, the chain walk's
 [#30](./30-emergence.md) established that the trade backlog is the
 roadmap; this lens says what determines whether that roadmap is playable:
 
-> ⭐⭐⭐ **A dry interface over an economy of labour is a job.** If the
+> ⭐⭐⭐ **A dry interface over an economy of labor is a job.** If the
 > product is *learning as the side effect of a life you are choosing to
 > lead*, and the life is work, then **juiciness is what converts the work
 > into the life.** It is load-bearing, not decorative — and
@@ -130,7 +130,7 @@ strongest argument in the deck for that, and it comes from a mop.
 
 | | graphical | text |
 |---|---|---|
-| screen shake · particles · sound · a number popping · a colour flash | **all land at once** | — |
+| screen shake · particles · sound · a number popping · a color flash | **all land at once** | — |
 | three consequences of one act | — | **land one after another** |
 
 > ⭐⭐⭐ **Juice is parallel in graphics and serial in text.** So our
@@ -205,7 +205,7 @@ practice frequency rather than vibes.
    changed* ([#63](./63-feedback.md) implication 3) is the single highest
    -value piece of juice available, because the simulation has already
    paid for the content of the message.
-2. ⭐⭐⭐ **Generalise `reactions`' aggregate-and-flush to consequence
+2. ⭐⭐⭐ **Generalize `reactions`' aggregate-and-flush to consequence
    cascades.** It is the only known way to put parallel juice through a
    serial channel, it is shipped for emotes, and consequences are where
    the juice is.
@@ -213,7 +213,7 @@ practice frequency rather than vibes.
    state change* — so the one piece of guidance that governs prose juice
    exists where prose is written.
 4. ⭐⭐ **Say that juiciness is lens 6's problem.** *A dry interface over
-   an economy of labour is a job* belongs in
+   an economy of labor is a job* belongs in
    [interaction-philosophy.md](../interaction-philosophy.md) beside the
    honest-downsides section, because it is the reason prose quality is
    engineering.

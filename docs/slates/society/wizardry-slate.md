@@ -31,7 +31,7 @@ for the right reason.
 
 An earlier pass put authoring work on
 [contract.md](../../subsystems/contract.md)'s gig board: posted, taken,
-completed, verifiable. ⚠ **Wrong — that is non-diegetic labour wearing
+completed, verifiable. ⚠ **Wrong — that is non-diegetic labor wearing
 the fiction's apparatus**, which is the `compute-is-a-metaresource`
 correction one level up.
 
@@ -42,7 +42,7 @@ correction one level up.
 > outsideness a name INSIDE it.**
 
 ⭐⭐ Which is why the MUD tradition's *"Bobalu conjures a magic pen"*
-worked: **the fiction absorbed the act** rather than apologising for it
+worked: **the fiction absorbed the act** rather than apologizing for it
 or pretending it was something else. It is not a costume for a mechanism
 — it is **a role for a person who is genuinely half-outside.**
 
@@ -118,8 +118,8 @@ demand*) **passes harder than for any shipped trade.**
 > the thing that's gated. but it's all one spectrum, we're all wizards."**
 
 ⭐⭐ An earlier pass made the Discipline and the code-trust bit
-**orthogonal** — competence measures skill, `isWizard` grants licence,
-and never the twain. That is worse, because **it leaves the licence with
+**orthogonal** — competence measures skill, `isWizard` grants license,
+and never the twain. That is worse, because **it leaves the license with
 no ladder**: you have it or you do not, and there is no path.
 
 ### ⭐⭐⭐ And it does NOT violate the band rule — it is the rule working
@@ -149,7 +149,7 @@ CATEGORY ERROR*.
 
 > **`isWizard` stops being staff and becomes the top of a ladder
 > everybody is already on.** There is no author *tier*; there is an
-> author *gradient*, and the apex is **a licence over the substrate**,
+> author *gradient*, and the apex is **a license over the substrate**,
 > not a class of person.
 
 ## 5. What is in-game and what leaves
@@ -159,7 +159,7 @@ CATEGORY ERROR*.
 | **the practice** — acquire land, build, ship packs, consume others' templates | ⭐ **in** | it is an economy with real inputs and a real market (§ 3) |
 | **the reputation** — who builds well | ⭐ **in** | it is already labor standing and renown |
 | **the competence band** | ⭐⭐ **in** | and it confers nothing except eligibility for the apex |
-| **the apex licence** (`isWizard`) | ⭐ **in, and gated** | § 4 |
+| **the apex license** (`isWizard`) | ⭐ **in, and gated** | § 4 |
 | **the transcript** — portable applied hours | **out** | `antecedents-and-federation`: ⭐⭐ *skill travels* |
 
 ⭐⭐⭐ **And the two judges do not compete**, which was the objection that
@@ -222,7 +222,7 @@ that keeps compute out of mana.
 | **a guild** | ⭐⭐ **player-formed, not shipped** — `guilds-as-player-institutions`: *claims MUSTERED not bought; SHIP RUINS not institutions* |
 | **the syllabus** | ⭐⭐⭐ **the lenses + `eotl-craft`** — § 2, already written |
 | **lore** | § 6's cosmology |
-| ⚠ **businesses** | open — a scriptorium? a commissioning house? The labour market for authoring is `contract.md`'s, **non-diegetically** (§ 1) |
+| ⚠ **businesses** | open — a scriptorium? a commissioning house? The labor market for authoring is `contract.md`'s, **non-diegetically** (§ 1) |
 
 ## 8a. ⭐⭐⭐ The syllabus, and why it is the first curriculum
 
@@ -259,7 +259,7 @@ is where the two judges (craft vs polity, § 5) would start to merge.
 
 ## 9. The lens pass
 
-**⭐⭐⭐ 1 — pedagogy.** The strongest limb. It exercises modelling a
+**⭐⭐⭐ 1 — pedagogy.** The strongest limb. It exercises modeling a
 system, writing prose, composing from a vocabulary, estimating resource
 cost, reading a schema — **all genuinely teachable.**
 
@@ -271,9 +271,9 @@ cost, reading a schema — **all genuinely teachable.**
 ⭐ Derivable? Yes, from ledgers this thread already designed: declared
 intents, completed work, engagement.
 
-**⭐⭐ 2 — expression.** Naming the practice legitimises it and gives
+**⭐⭐ 2 — expression.** Naming the practice legitimizes it and gives
 authors a visible arc for the thing they actually do. ⚠ Risk: measured
-practice becomes optimised practice — **mitigated only if the band
+practice becomes optimized practice — **mitigated only if the band
 derives from RECEPTION, never from output**, or it is the churn metric
 again.
 
@@ -305,7 +305,7 @@ shipped trade.
 **⚠ 7 — governance.** A competence band **judges a person**, so name the
 criterion (§ 2's rubric), the appeal (`chronicle`'s **deed vs claim**),
 and the entrenchment tier. ⭐ All three have homes; none is written.
-⭐⭐ And the apex is a **licence**, so its conferral is an office act with
+⭐⭐ And the apex is a **license**, so its conferral is an office act with
 an appeal — which is `governance.md`'s territory rather than a new
 mechanism.
 
@@ -346,7 +346,7 @@ mechanism.
 - [wizardry-curriculum-slate.md](./wizardry-curriculum-slate.md) — ⭐⭐⭐
   how the Discipline is taught, and why it is the first curriculum.
 - [object-taxonomy-slate.md](../tech-debt/object-taxonomy-slate.md) — what a
-  non-wizard may mint, and where the apex licence stops being needed.
+  non-wizard may mint, and where the apex license stops being needed.
 - [labor-standing-slate.md](./labor-standing-slate.md) — the work item
   that stays **non-diegetic**, and the credit this Discipline sits beside
   without duplicating.

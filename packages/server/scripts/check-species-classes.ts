@@ -72,7 +72,7 @@ import {
  * mind's six feeds) counts here too while its rows state none.
  * 420 → 428 at W2 (owner ruling 2026-12-13): one net new Person row (three
  * peoples in, two half species out) carrying the eight person fields no row
- * authors yet (sleepsStanding, cover, thermalStrategy, moultEveryDays,
+ * authors yet (sleepsStanding, cover, thermalStrategy, moltEveryDays,
  * smells, breeding, phenology, affordedGambits).
  * 428 → 431 at W4 (owner ruling 2026-12-14): every animal authors a
  * temperament; the three left are ghoul, satyr and the shade, unseeded by the
@@ -82,7 +82,7 @@ import {
  * reader is the bystander's movement line (LocomotionLogic.verbFor).
  * 474 → 484 at W5 (owner ruling 2026-12-16): the lambret and ringtail,
  * authored in full; their ten unwritten fields (mind, thermalStrategy,
- * sleepsStanding, moultEveryDays, affordedGambits on each) are the engine
+ * sleepsStanding, moltEveryDays, affordedGambits on each) are the engine
  * defaults, which row-repeats arm D forbids stating.
  * 484 → 486 at finalize (owner ruling 2026-12-17, the body-only seeds): the
  * human and the tiefling carry no temperament — the baseline body, and a

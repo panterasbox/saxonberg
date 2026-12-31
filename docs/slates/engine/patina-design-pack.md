@@ -153,7 +153,7 @@ field — the same move the [mana pack](./mana-economy-design-pack.md) made
 
 | Takes patina | Does not |
 |---|---|
-| iron & steel (seasoning, passivating oxide) · leather (moulds) · wood (polishes, absorbs oil) · brass & copper (oxide layer) | glass · ceramic · most fabric · rope · stone |
+| iron & steel (seasoning, passivating oxide) · leather (molds) · wood (polishes, absorbs oil) · brass & copper (oxide layer) | glass · ceramic · most fabric · rope · stone |
 
 ⭐ That keeps the feature **bounded by the material library** rather than
 sprawling across every item, and it means an author gets patina by choosing a
@@ -223,9 +223,9 @@ crosses a band, and otherwise silent.
 ## Part 8 — Pedagogy
 
 - ⭐⭐ **Passivation** — that an oxide layer *protects* rather than damages is
-  real chemistry (aluminium, stainless, copper), deeply counterintuitive, and
+  real chemistry (aluminum, stainless, copper), deeply counterintuitive, and
   the direct explanation for why patina slows wear.
-- **Polymerisation** — seasoning cast iron is oil turned into a bonded solid
+- **Polymerization** — seasoning cast iron is oil turned into a bonded solid
   film, not "oil left on the pan."
 - ⭐ **Appreciation vs depreciation** — when does a used thing gain value?
   Almost never, and the exceptions are informative.

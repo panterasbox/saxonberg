@@ -32,7 +32,7 @@ on a schedule, with no record of having done it.
 "Where the taxonomy IS the thing's identity — materials, biomes — we
 seed deliberately, because there the structure is not an editorial
 choice, it is the subject matter. Everything else grows organically
-and is reorganised later if it ever needs to be. **Over-organising an
+and is reorganized later if it ever needs to be. **Over-organizing an
 empty wiki is how wikis die.**"
 
 So this file is a FLOOR to build on, not a skeleton to fill in. It

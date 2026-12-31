@@ -422,7 +422,7 @@ export class EventApi {
    * custom event registered ad-hoc still gets the EventApi-mediated
    * defense without requiring the well-known map to be edited.
    *
-   * The policy table is lazily initialised on first call so we don't
+   * The policy table is lazily initialized on first call so we don't
    * run `emittableBy(...)` at module-top: `api/event` participates in
    * a cycle with `lib/events` (the event vocabulary) and `api/stuff`
    * (the StuffApi binding the policy references). Deferring the table

@@ -105,7 +105,7 @@ export class MealEngagement implements DurativeActivity {
     if (eater.isDestroyed() || placeOf(eater) !== this.place) return 'left';
     if (MixinApi.isVitals(eater) && eater.getConsciousness() !== 'conscious') return 'left';
     if (!this.helping.isThere() || !PerceptionApi.canReach(eater, this.helping.facts.food)) return 'gone';
-    return eater.roomFor('solid') < this.helping.facts.litres / this.bites - 1e-9 ? 'full' : null;
+    return eater.roomFor('solid') < this.helping.facts.liters / this.bites - 1e-9 ? 'full' : null;
   }
 
   async onComplete(): Promise<void> {

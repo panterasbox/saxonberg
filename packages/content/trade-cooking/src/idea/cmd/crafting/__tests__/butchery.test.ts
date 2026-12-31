@@ -226,7 +226,7 @@ describe('butchery — the act, over the shipped rows', () => {
 
   // ---- the gut spill, and the route out ----
 
-  it('⭐ an unskilled hand deposits MORE than a practised one', () => {
+  it('⭐ an unskilled hand deposits MORE than a practiced one', () => {
     const clumsy = makeStuff(() => new Provision());
     const careful = makeStuff(() => new Provision());
     // `severity` is `1 − skill`, floored — the controller's arithmetic.
@@ -241,7 +241,7 @@ describe('butchery — the act, over the shipped rows', () => {
     }
   });
 
-  it('⚠ …and a practised hand still deposits SOMETHING', () => {
+  it('⚠ …and a practiced hand still deposits SOMETHING', () => {
     // The answer to this hazard is cooking and cold, never a good enough
     // butcher. An expert who deposited nothing would make the whole
     // system optional.

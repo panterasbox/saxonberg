@@ -174,7 +174,7 @@ single coherent change rather than three partial states.
 
 **One number, and everything that cares about room size derives from
 it.** `Location.getLinearExtent(): number | null` returns the room's
-edge length in metres — `Location` reads its own persistent
+edge length in meters — `Location` reads its own persistent
 `extent` field and falls back to the zone's cell size, so an authored
 room can be larger or smaller than its zone's default;
 `SphericalLocation` returns `2 × radius`; the base returns null (size
@@ -247,12 +247,12 @@ template — `HomeZone` is the class behind it.
 Per-player sub-folders (`/home/<playerId>/`) are NOT seeded upfront.
 They're created lazily the first time a feature needs them — e.g.
 `EvalController` stamps its singleton at `/home/<playerId>/_eval`
-without first materialising a `/home/<playerId>` Zone (paths in
+without first materializing a `/home/<playerId>` Zone (paths in
 `templatePath`-stamped Stuff don't go through the persistence
 chokepoint).
 
-The empty body is deliberate: future home-tier behaviour
-(per-player permissions, quotas, customisation hooks) layers onto
+The empty body is deliberate: future home-tier behavior
+(per-player permissions, quotas, customization hooks) layers onto
 this class without churning callers.
 
 ### `SphericalZone`
@@ -513,7 +513,7 @@ The TPA terminal stands in the live host (it names the warren, `seatIn:
 /world/lounge/idea/warren`, and the warren lists it; its `getArrivalRoom()` is
 `getContainer()`), so *where arrivals land* is the Warren's own
 load-balancing decision made physical — no relocation bookkeeping, and a
-returning traveller gets the same seating a login does. Two placement
+returning traveler gets the same seating a login does. Two placement
 decisions are deliberate (lounge-slate, 2026-08-01). The terminal is a
 **visible object in the commons**, never in the bar: arrivals are then
 witnessed, and a departure is an invitation — someone stepping up to the
@@ -723,7 +723,7 @@ place its cell:
 | the place | its cell |
 |---|---|
 | an authored row (`Locale`, `Street`…) | its own `coords:` in its zone |
-| a minted circulation node (a reach of lane, a dorm or Seznick corridor) | `Location.plotBesideNeighbour`, from `CirculationWarren.ensureNode` — one step from the neighbour it was wired to (a corridor `down` to a lobby at (0,1,0) is at (0,1,1)); it refuses rather than overwrite a held cell |
+| a minted circulation node (a reach of lane, a dorm or Seznick corridor) | `Location.plotBesideNeighbor`, from `CirculationWarren.ensureNode` — one step from the neighbor it was wired to (a corridor `down` to a lobby at (0,1,0) is at (0,1,1)); it refuses rather than overwrite a held cell |
 | a lounge satellite, a mine cell | its warren (`LoungeWarren.wireHubExit`, `MineWarren.placeInGrid`) |
 | a holding's or a ship's room (a house, a let unit, a dorm room, a field, a deck) | its plan row's own `coords:` — on the grid of the COPY's zone, reflected when the copy is mirrored ([zone.md § Copies](./zone.md)) |
 | a circle's floor, a tombstone | the origin of a frame of its own |

@@ -486,7 +486,7 @@ collapsed away.
   the teaching.
 - A `pending-operand` verb opens the right prompt rather than guessing,
   and the entry names the field.
-- The centre chip is *name · kind · N mixins*. The **kind** is the
+- The center chip is *name · kind · N mixins*. The **kind** is the
   server's answer via `kindFor`, running the same gates
   the prose path uses, so a masked being reads `npc` in the menu and in
   the scrollback alike rather than one surface giving the other away.
@@ -594,7 +594,7 @@ list. Composition rides the resolver, cached per `stuff-id`.
 Every binding records the **source Stuff** that afforded it
 (`RecencyEntry.source`). When a verb can be granted by more than one
 kind of source — a wielded instrument, a learned skill object, a worn
-implant, or innate `'self'` — a consumer that wants to vary behaviour
+implant, or innate `'self'` — a consumer that wants to vary behavior
 (prose, precision, cost) inspects *that source object's* own state and
 interface. The source's type **is** the discriminator; there is no
 provisioning-category enum. A skill that grants `analyze` arrives as a
@@ -1052,7 +1052,7 @@ validation is the preload phase, not the gate.
 
 ```
 for each type:object field present:
-  // def.scope is normalised to string[] | undefined at construction.
+  // def.scope is normalized to string[] | undefined at construction.
   // Default ['$focus'] when YAML omits scope: entirely.
   tries = (def.scope ?? ['$focus'])
             .map(s => ShellApi.expandVariables(s, giver))
@@ -1170,7 +1170,7 @@ need the singleton cache populated, so preloads have to run before
 ### YAML scope[] is the explicit fallback chain
 
 `FieldDefinition.scope` accepts `string | string[]` in the YAML /
-spec record. `CommandDefinition.normaliseShape` coerces the bare-
+spec record. `CommandDefinition.normalizeShape` coerces the bare-
 string form to a singleton array, so the runtime value downstream
 code sees is always `string[] | undefined` — no `Array.isArray`
 checks at the call sites.
@@ -1871,7 +1871,7 @@ deliberately — see below.)
   requires: any                               # deliberately unconstrained
 ```
 
-The framework synthesises the check at spec-load
+The framework synthesizes the check at spec-load
 (`CommandApi.resolveRequirement`) and **prepends** it to the slot's
 validator chain, so dispatch and the affordance resolver see an
 ordinary validator and know nothing about the declaration.
@@ -1915,7 +1915,7 @@ of the target:
   the viewer, and is recomputed every resolve.
 - **state** — already open, currently lit, out of charge: changes
   between one moment and the next, and a menu must not freeze it into a
-  greyed-out row.
+  grayed-out row.
 
 A slot may declare `requires:` **and** carry validators; that is the
 normal shape for anything with a condition beyond composition. `eat`

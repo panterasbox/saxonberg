@@ -41,7 +41,7 @@ export type MordantKey = 'alum' | 'iron' | 'tannin';
 /** ⭐ Every reason a bath refuses — the two controllers word each. */
 export type DyeBathRefusal =
   | ActRefusal<'empty-bath'>
-  /** Dye: the bath holds nothing that colours. */
+  /** Dye: the bath holds nothing that colors. */
   | ActRefusal<'not-a-dyestuff'>
   /** Dye: a mordanted cloth in a vat — the vat wants it bare. */
   | ActRefusal<'mordant-on-vat'>
@@ -56,7 +56,7 @@ export type DyeBathRefusal =
 
 /** What came of a dip. */
 export type DyeDone =
-  | { kind: 'dyed'; chemistry: 'mordant' | 'vat'; colour: string; gummed: boolean; thin: boolean }
+  | { kind: 'dyed'; chemistry: 'mordant' | 'vat'; color: string; gummed: boolean; thin: boolean }
   | { kind: 'gone' };
 /** What came of a mordant bath. */
 export type MordantDone = { kind: 'mordanted'; mordant: MordantKey } | { kind: 'gone' };
@@ -78,8 +78,8 @@ export default class DyeBath {
   /** How much of the bath a first dip takes. The exhaust. */
   static readonly EXHAUST_KEY = 'dyeing.exhaustFraction';
   static readonly EXHAUST = 0.5;
-  /** Litres of mordant liquor one piece takes up. */
-  static readonly MORDANT_DOSE_L_KEY = 'dyeing.mordant.doseLitres';
+  /** Liters of mordant liquor one piece takes up. */
+  static readonly MORDANT_DOSE_L_KEY = 'dyeing.mordant.doseLiters';
   static readonly MORDANT_DOSE_L = 1;
   static readonly EFFORT_W = 250;
 
@@ -136,12 +136,12 @@ export default class DyeBath {
     const shade = dyestuff.shadeFor(chemistry === 'vat' ? '' : (pending ?? ''));
     if (!shade) return { ok: false, reason: 'no-shade' };
 
-    const fibre = MixinApi.isTangible(target) ? target.getMaterial() : null;
+    const fiber = MixinApi.isTangible(target) ? target.getMaterial() : null;
     // ⭐⭐⭐ Cellulose does not hold metal ions without a tannin first; and
     // GUM holds nothing either (raw silk dyes thin until boiled off).
-    const cellulose = fibre?.hasTag('cellulose') ?? false;
+    const cellulose = fiber?.hasTag('cellulose') ?? false;
     const tanninFirst = target.getDyeStack().some((a) => a.mordant === 'tannin');
-    const gummed = fibre?.hasTag('gummed') ?? false;
+    const gummed = fiber?.hasTag('gummed') ?? false;
     const bondPenalty =
       gummed || (chemistry === 'mordant' && cellulose && !tanninFirst && pending !== 'tannin') ? 0.5 : 1;
 
@@ -190,7 +190,7 @@ export default class DyeBath {
         }
         return {
           ok: true,
-          facts: { kind: 'dyed', chemistry, colour: shade.colour, gummed, thin: bondPenalty < 1 },
+          facts: { kind: 'dyed', chemistry, color: shade.color, gummed, thin: bondPenalty < 1 },
         };
       },
     };
@@ -199,7 +199,7 @@ export default class DyeBath {
   /**
    * `mordant <cloth> [in <bath>]` — the cloth takes the bath's mordant as
    * a zero-strength application: on the cloth, below legibility, deciding
-   * the colour before it can be seen. A dose is spent from the bath.
+   * the color before it can be seen. A dose is spent from the bath.
    */
   public mordantPlanFor(_actor: Stuff, target: DyedStuff): MordantPlan | DyeBathRefusal {
     const slot = this.slot;

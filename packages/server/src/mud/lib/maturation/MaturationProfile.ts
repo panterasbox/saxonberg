@@ -141,14 +141,14 @@ export const MATURATION_LINES: Record<
   },
   photochemical: {
     // ⚠ No bubbles, no breath, no smell. Light is doing this.
-    starting: 'It has barely begun to lift — the colour is still all there.',
-    working: 'The colour is drawing out of it a shade at a time, evenly.',
+    starting: 'It has barely begun to lift — the color is still all there.',
+    working: 'The color is drawing out of it a shade at a time, evenly.',
     finished: 'It has come as pale as it is going to come.',
     // Unreachable while no photochemical profile authors a
     // `turnedMaterial` — kept so the record is total rather than
     // relying on a `null` that a later row could quietly falsify.
-    turned: 'It has gone past pale into a thin, chalky grey.',
-    stalled: 'Nothing is reaching it. The colour sits exactly where it was.',
+    turned: 'It has gone past pale into a thin, chalky gray.',
+    stalled: 'Nothing is reaching it. The color sits exactly where it was.',
     killed: 'It has scorched rather than bleached, and will not come back.',
   },
   chemical: {
@@ -167,7 +167,7 @@ export const MATURATION_LINES: Record<
     // Unreachable while no evaporative profile authors a `turnedMaterial`
     // — kept so the Record stays total rather than resting on a `null` a
     // later row could quietly falsify.
-    turned: 'It has baked past clean salt into a scorched grey cake.',
+    turned: 'It has baked past clean salt into a scorched gray cake.',
     stalled: 'It sits frozen over. Nothing is leaving it.',
     // ⭐ NEVER "rained back" — rain is a setback, not a death. This is the
     // pan boiled dry and burnt, which is the one way to ruin one.
@@ -247,9 +247,9 @@ export default class MaturationProfile {
    * ⭐⭐ **The conversion at which the PRODUCT exists**, in `(0, 1]`.
    * Default `1` — the product appears only at full conversion, which is
    * what every profile did before this and what every shipped profile
-   * but the two whisky casks still does.
+   * but the two whiskey casks still does.
    *
-   * ⭐ Below 1 it makes *when to bottle* a decision. A whisky cask at
+   * ⭐ Below 1 it makes *when to bottle* a decision. A whiskey cask at
    * `0.25` holds drawable whiskey from a quarter of the way along —
    * young, pale, and graded by how far along it is
    * (`gradeBatch`'s maturity term), so the Lounge's sour
@@ -283,12 +283,12 @@ export default class MaturationProfile {
    * correctly — for flax retting and for grass-bleaching linen.
    *
    * ⚠⚠ But retting really IS fermentation (pectinolytic bacteria
-   * digesting the pectin that glues bast fibre to the woody core) and
+   * digesting the pectin that glues bast fiber to the woody core) and
    * **grass-bleaching really is not**: it is photochemistry, UV and
-   * oxygen oxidising the residual colour bodies. `textiles.md` argues
+   * oxygen oxidizing the residual color bodies. `textiles.md` argues
    * exactly that when it refuses a glowlight — *"bleaching is
    * photochemistry; a glowlight is illumination"* — while the data
-   * modelled it as a ferment. On a platform that teaches, a data model
+   * modeled it as a ferment. On a platform that teaches, a data model
    * asserting a false mechanism is the defect, not the wording.
    *
    * ⭐ Same move `Dyestuff.chemistry` already makes: one substrate, two
@@ -316,7 +316,7 @@ export default class MaturationProfile {
    * Above this (K) the yeast dies — a hot pitch kills and nothing
    * starts; a batch run this hot goes sterile again (stuck ferment).
    * For a culture profile: viability drops to zero. `null` = no kill
-   * modelled.
+   * modeled.
    */
   public killK: number | null = null;
   /**
@@ -347,7 +347,7 @@ export default class MaturationProfile {
   /**
    * ⭐ The scald mark (dairy D6): a batch whose peak temperature since the
    * fill exceeded this sets badly — its band is capped at `poor`. `null` =
-   * no scald modelled (every shipped profile).
+   * no scald modeled (every shipped profile).
    */
   public scaldAboveK: number | null = null;
   /**
@@ -365,7 +365,7 @@ export default class MaturationProfile {
    * stale urine gives off AMMONIA, and a shut laundry fills with it.
    * `{ material: '' }` is an explicit nothing.
    */
-  public offGas: { material: string; litresPerDay: number } | null = null;
+  public offGas: { material: string; litersPerDay: number } | null = null;
 
   /**
    * ⭐⭐ **What the working MAKES in the batch, and how much**:
@@ -509,17 +509,17 @@ export default class MaturationProfile {
    * authored gas, else the mechanism's (microbial: the shipped CO₂), else
    * nothing.
    */
-  getOffGas(): { material: string; litresPerDay: number } | null {
+  getOffGas(): { material: string; litersPerDay: number } | null {
     if (this.offGas !== null) {
       const g = this.offGas;
-      return g.material && g.litresPerDay > 0 ? { ...g } : null;
+      return g.material && g.litersPerDay > 0 ? { ...g } : null;
     }
     return this.mechanism === 'microbial'
-      ? { material: '/stuff/idea/material/gas/carbon-dioxide', litresPerDay: 5000 }
+      ? { material: '/stuff/idea/material/gas/carbon-dioxide', litersPerDay: 5000 }
       : null;
   }
 
-  setOffGas(value: { material: string; litresPerDay: number } | null): void {
+  setOffGas(value: { material: string; litersPerDay: number } | null): void {
     this.offGas = value;
   }
 

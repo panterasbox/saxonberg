@@ -13,7 +13,7 @@
  * (water-tea vs alcohol-tincture vs infused oil), and there is no
  * extraction efficiency or heat kinetics — the solute fixes the output.
  * That chemistry is a deferred cooking/infusion build; the substrate
- * (`SteepableMixin`) generalises now.
+ * (`SteepableMixin`) generalizes now.
  */
 
 import { CommandController } from "../../../../lib/command/CommandController";
@@ -113,9 +113,9 @@ export default class SteepController extends CommandController<SteepModel> {
         return;
       }
       const extract = MaterialApi.materials().peek(steepsInto);
-      const litres = slot.getAmount().rawValue();
+      const liters = slot.getAmount().rawValue();
       if (extract) slot.setMaterial(extract);
-      slot.setAmount(Quantity.of(litres, "L"));
+      slot.setAmount(Quantity.of(liters, "L"));
       slot.setPayload(null);
       // Narrate BEFORE the solute is destroyed — the message names it.
       MessageApi.scene(giver)

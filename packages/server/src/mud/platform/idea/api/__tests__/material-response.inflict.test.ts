@@ -170,7 +170,7 @@ describe('materials-response — inflict through the covering stack', () => {
     expect(trauma(torn)!.type).toBe('avulsion');
   });
 
-  it('⚠ armour is what stops the ladder — a plated torso still only bruises', () => {
+  it('⚠ armor is what stops the ladder — a plated torso still only bruises', () => {
     // The threshold is read on the RESIDUAL, so the fold has already had
     // its say. The same blow that tears a bare body is turned by plate.
     const plated = bodied();
@@ -186,10 +186,10 @@ describe('materials-response — inflict through the covering stack', () => {
   it('⭐⭐ AC 11 — a ROUND defeats the plate that turns a thrust', () => {
     // The whole of what makes a firearm different here, in one pair. Both
     // blows are `point`; both meet the same breastplate. What differs is
-    // the PRESSURE — the same joules over a tenth the area — and armour
+    // the PRESSURE — the same joules over a tenth the area — and armor
     // answers pressure rather than energy.
     //
-    // ⚠ No "armour-piercing" flag anywhere, and no second resist table: a
+    // ⚠ No "armor-piercing" flag anywhere, and no second resist table: a
     // divisor on the attenuation the plate already had.
     const thrust = bodied();
     wearTorso(thrust, steel(), 'plate');

@@ -396,11 +396,11 @@ export class GraphInvariants {
       // every entrance at once, sharing one visited set — so the
       // skeleton's own `visited` IS the `seen` set this rule reports
       // against, and the zone restriction is this caller's policy,
-      // stated in `neighbours` where policy belongs.
+      // stated in `neighbors` where policy belongs.
       const reach = new Traversal<GraphNode, Set<string>, void>({
         order: 'breadth-first',
         keyOf: (n) => n.identity,
-        neighbours: (node) => {
+        neighbors: (node) => {
           const out: Array<Leg<GraphNode>> = [];
           for (const edge of node.edges) {
             const far = this.#far(edge);

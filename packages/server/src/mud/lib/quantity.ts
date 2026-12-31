@@ -49,7 +49,7 @@ import type { MeasureChannel } from './perception/MeasureChannel';
  * (`dB`, `Hz`) are declared here so the type union doesn't churn
  * when sound lands; their math / tag-tables register at that point.
  */
-/** The miner's inch in litres a second — the Colorado statute inch. */
+/** The miner's inch in liters a second — the Colorado statute inch. */
 const MINERS_INCH_LPS = 0.7373;
 
 export type Unit =
@@ -108,7 +108,7 @@ export type Unit =
   // fracture — the height a material lends the response curve). Consumed by
   // `MaterialApi`'s response function.
   | 'MPa' | 'MJ/m³'
-  // Thermal conductivity (W per metre-kelvin) — real material property,
+  // Thermal conductivity (W per meter-kelvin) — real material property,
   // tabulated; consumed by the Thermal capability (heat flow / algor mortis)
   | 'W/(m·K)'
   // Specific heat capacity (joules per kilogram-kelvin) — real material
@@ -123,12 +123,12 @@ export type Unit =
   // Clothing insulation (the clo unit) — its own thermal-resistance axis,
   // summed across worn garments by the body's thermoregulation layer
   | 'clo'
-  // Wind speed (metres per second) — static-authored atmospheric field,
+  // Wind speed (meters per second) — static-authored atmospheric field,
   // the wind-chill input to the body's effective-ambient resolver
   | 'm/s'
   // Ratio (humidity, etc.) — bare percent string
   | '%'
-  // Attenuation per metre — Beer–Lambert's `α` (rubber build): a layer of
+  // Attenuation per meter — Beer–Lambert's `α` (rubber build): a layer of
   // thickness t passes e^(−α·t) of the light falling on it.
   | '1/m'
   // Electricity (electricity subsystem) — real, tabulated. `S/m` =

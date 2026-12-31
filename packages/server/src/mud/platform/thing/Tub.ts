@@ -2,7 +2,7 @@
  * Tub — ⭐ **a seat you lie in that holds water** (cleanliness D28):
  * `BulkableMixin(ThermalMixin(Furniture))`. The bathroom's tub was a Furniture
  * whose warmth was an authored constant — *"if hot water is ever
- * modelled, this is one field."* It is now: the tub's interior is real
+ * modeled, this is one field."* It is now: the tub's interior is real
  * water at a real temperature (filled from the bathhouse copper, or by a
  * pail), and `bathe` reads both. Soilable arrives through `Furniture` and is
  * not composed twice — a tub has a ring, and wants scrubbing.
@@ -30,13 +30,13 @@ export default class Tub extends TubBase {
   };
 
   /**
-   * ⭐ Draw a bath (cleanliness D28, B48): `litres` from `source` (a
+   * ⭐ Draw a bath (cleanliness D28, B48): `liters` from `source` (a
    * copper) into this tub, at the source's heat — refused while the water
    * is not hot enough to bathe in (`minK`) or there is none.
    */
   public drawFrom(
     source: Stuff,
-    litres: number,
+    liters: number,
     minK = 310,
   ): { ok: true; waterK: number } | { ok: false; reason: 'no-water' | 'not-hot' | 'no-room' } {
     const from = BulkableApi.slotFor(source, undefined);
@@ -45,7 +45,7 @@ export default class Tub extends TubBase {
     if (waterK < minK) return { ok: false, reason: 'not-hot' };
     const into = BulkableApi.slotFor(this as unknown as Stuff, undefined);
     if (!into) return { ok: false, reason: 'no-room' };
-    BulkableApi.transfer(from, into, { kind: 'measure', litres, mode: 'lenient' });
+    BulkableApi.transfer(from, into, { kind: 'measure', liters, mode: 'lenient' });
     return { ok: true, waterK };
   }
 }

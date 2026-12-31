@@ -1,5 +1,5 @@
 /**
- * The publish path (Wave 7) — the new behaviour, on a store that settled
+ * The publish path (Wave 7) — the new behavior, on a store that settled
  * in Wave 6.
  *
  * Four things, each of which fails silently and expensively if it drifts:

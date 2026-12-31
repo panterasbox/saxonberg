@@ -5,7 +5,7 @@
  *
  * Until the agent-coordination build this was each cast row's `shifts`
  * config repeating `behindBar:` and `offstage:`, with a 30-second poll per
- * person to notice an hourly flip. The behaviour is
+ * person to notice an hourly flip. The behavior is
  * `EmploymentLogic.shiftMove.test.ts`'s; what is content stays here.
  */
 

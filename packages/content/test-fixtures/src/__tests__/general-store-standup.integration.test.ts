@@ -134,7 +134,7 @@ const GARDEN_LINES = [
   // clock needs something a person can buy that is not bread, and the
   // distributor gets the farm's citrus by consignment, not by par.
   "/goods/cuisine/thing/produce/orange",
-  // ⭐ The fibre and dye packets (textiles B1) — the chain's left edge
+  // ⭐ The fiber and dye packets (textiles B1) — the chain's left edge
   // on the same counter as the pots and the soil, because the
   // suburban-garden path already starts here.
   "/trade/farming/thing/seed/flax",
@@ -241,9 +241,9 @@ const TACKLE_LINES = [
   "/trade/fishing/thing/keepnet",
 ] as const;
 
-// ⭐ The armour + arms line (injury build W-A5 / W-C1 / W-C2) and the
+// ⭐ The armor + arms line (injury build W-A5 / W-C1 / W-C2) and the
 // corrosion flask (Stage D) — commons `/stuff/thing/` rows stocked
-// cross-pack like the pots. The armour is a `Garment` ladder (padded →
+// cross-pack like the pots. The armor is a `Garment` ladder (padded →
 // plate), the launchers a bow and a musket, and the ammunition
 // (arrow, musket-ball) the one STACKABLE good the store sells — a
 // quantity, not a chattel-stamped instance.
@@ -503,7 +503,7 @@ describe("general-store standup (real seeds)", () => {
   it("the goods are real — the torch lights, the skin holds fluid, the knife is a weapon", async () => {
     const counter = await StuffApi.singleton<Stock>(COUNTER);
 
-    // ⭐ The torch is a real FUELLED light: dark off the shelf, lights
+    // ⭐ The torch is a real FUELED light: dark off the shelf, lights
     // when you light it, dark again when doused (VisionModality reads
     // this flux live). Since the envelope build it is a `Lamp` — a
     // small furnace with a light on it — rather than a `Switchable`,

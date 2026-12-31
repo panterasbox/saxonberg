@@ -121,7 +121,7 @@ property as a **noun**, with a `MixinApi.has<X>` predicate:
 |---|---|
 | `Combustion` | heatOfCombustion · autoignitionTemperature · flammableLimit · combustionImparts · combustionProducts · ashFraction · alkaliShare · smokePoint · burning |
 | `Fusion` | meltingPoint (= the freezing point, read both ways) · latentHeatOfFusion · castTemplate · chillsTo · ruinedByFreezing (+ castShrinkage) |
-| `Volatility` | boilingPoint · latentHeatOfVaporization · vapourLPerLPerHour · vapourMaterial · vaporizesAboveK |
+| `Volatility` | boilingPoint · latentHeatOfVaporization · vaporLPerLPerHour · vaporMaterial · vaporizesAboveK |
 | `Solidity` | hardness · toughness · elasticity · cleavability · thermalExpansion · brokenTemplate · grip (dry and wet: how its surface holds a foot, [footing.md](./footing.md)) |
 | `Porosity` | waterAbsorptionCapacity · wetStrength · soddenTemplate (+ the wet law) |
 | `Edibility` | tastes · nutrients · nutrientAmounts · servingKg — composing it IS "edible" |
@@ -604,7 +604,7 @@ constant and a `MixinApi.has<X>(species)` predicate:
 | `Sleep` | *it sleeps* | `sleepNeed`, `sleepBout`, `sleepsStanding`, `sleepDepth`, `cover` → `getSleepHabit()` ([sleep.md](./sleep.md)) |
 | `Tractability` | *it can be handled, asked and fed* (the kind's dials; `lib/husbandry/Handling` is the body's state) | `handlingRange`, `biddability`, `feedingStyle` |
 | `Habitat` | *it lives in a water* | `habitat`, `habitatByStage` (§ *Habitat*) |
-| `Physiology` | *a living body that runs* | `vitalProfile`, blood (`bloodGroups`), `thermalStrategy`, `moultEveryDays`, `smells` (what a living body of it gives off) |
+| `Physiology` | *a living body that runs* | `vitalProfile`, blood (`bloodGroups`), `thermalStrategy`, `moltEveryDays`, `smells` (what a living body of it gives off) |
 | `Phenology` | *a body on a schedule* | `breeding`, `phenology` |
 | `NaturalWeapons` | *it fights with its body* | `naturalAttacks`, `affordedGambits` |
 | `Gait` | *it moves in its own way* | `movementVerbs` (`{ walk: slithers }`) |
@@ -706,8 +706,8 @@ know by sight — one `natural-history` exercise (the mark's band when read by
 skill, `trivial` otherwise), at most once a game day per kind
 ([advancement.md](./advancement.md)). Telling is `point <creature>` (a
 `told` record with `believedKind`); see [belief.md](./belief.md). Marking
-is `label`: `LabelledMixin` composes on every Thing (it was garments, plants
-and five arcana classes), and **a label replaces the name** — a labelled
+is `label`: `LabeledMixin` composes on every Thing (it was garments, plants
+and five arcana classes), and **a label replaces the name** — a labeled
 bush reads *rose* (G9).
 
 The projection carries the read to the client: a body with no illustration of
@@ -969,7 +969,7 @@ answers only for a resident one.
 
 `getAgeDays()` is `(diedAt ?? now) − bornAt`, derived on read and stored
 nowhere. There is no counter and no reconcile, and that is not a
-micro-optimisation:
+micro-optimization:
 
 **Why lifespan describes the world and never the player** (graduated
 from the lineage slate, 2026-09): if aging were real *and* terminal,
@@ -1040,7 +1040,7 @@ That is the arithmetic to design against, and it is unforgiving:
 | 40 years | ~9 real years |
 | 120 years (a human) | ~28 real years |
 
-So author a curve **only on a species whose ageing you actually want to
+So author a curve **only on a species whose aging you actually want to
 watch**. A long-lived, persistent, named NPC either wants no curve at all
 or wants numbers chosen against that table — not against intuition about
 how long a person lives.
@@ -1088,7 +1088,7 @@ an animal nothing is paying attention to does not age out.
 
 ⭐ `senescent` also closes a loop this file left open: `AgeCurveSpec.
 senescentAt` shipped with the curve, five species rows author it, and
-**nothing read it** until now. An old animal reads old — *grey about the
+**nothing read it** until now. An old animal reads old — *gray about the
 muzzle and slow to rise* — well before the span ends, so the warning
 arrives long before the consequence.
 
@@ -1425,7 +1425,7 @@ No tissue row carries a dielectric yet — that is the mana economy's seam.
   defect); `nutrients` on non-foods (wood "cellulose", ores "copper", potash "potassium" — no reader
   but metabolism); `tastes` on lye, glycerin, saltpeter, skimmings→(moved to Syrup); blood
   hardness; slip's boiling point; leaf-fat and chalk water absorption; plaster-slurry's smell; the
-  ores' formulas. Latex's water share moved from `nutrientAmounts` to `composition` (the mould
+  ores' formulas. Latex's water share moved from `nutrientAmounts` to `composition` (the mold
   drain reads either) and Polymer composes Mixture. Zero-amount toxin entries are sentinels (every
   reader skips them).
 - **D18 `chemistry:` was dead on every row** — not a persistent field, so the applier dropped it;

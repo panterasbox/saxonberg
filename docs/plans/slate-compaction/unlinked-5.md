@@ -76,7 +76,7 @@ cuts; the status block was re-read against the body and stands.
   a doc
 - `## Scope guardrails`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The frame — a costly signal, and the mechanism transfers intact` —
   Veblen / Spence / Zahavi; the D44 unification (a flower is the same
   costly signal aimed at a different receiver); *a flower must remain
@@ -110,7 +110,7 @@ cuts; the status block was re-read against the body and stands.
 - Overlaps for the cluster pass: dye / scent ↔ `cosmetics-slate`; the
   `_flowering` latch + breeding ↔ `farming-slate`; the act-record-as-
   ledger question ↔ `chronicle.md` / `provenance.md` (Q4); the
-  jewellery / heirloom / trophy generalization ↔ `patina-design-pack`
+  jewelry / heirloom / trophy generalization ↔ `patina-design-pack`
   (this batch — provenance on a durable is the same *meaning is the
   value* shape, arriving from the wear side)
 
@@ -166,7 +166,7 @@ patina field. Every linked slate exists. Zero cuts.
 - `## Part 7 — ⚠ Dangers` · `## Part 8 — Pedagogy` · `## Interop map`
 - `## Open questions` 1–5 — all still open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Part 0 — The gap, stated from the doctrine's own words` — *a
   cast-iron pan does not merely fail to rot; it gets better*; the third
   reward `stewardship-doctrine.md` names with no mechanism. The argument
@@ -269,7 +269,7 @@ touch it and are flagged.
   `towns-slate.md § The necropolis` at `:838`, the *chronicle entry you
   can stand in front of* line at `:848`)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## ⭐⭐⭐ There is no natural death, and it decides the shape` — the
   slate's frame: every death is sudden, so *end-of-life is OTHER PEOPLE'S
   WORK*; mortality is what happens to you, this is what your death costs
@@ -387,7 +387,7 @@ cut + a `Left` re-stamp.
 - `## Acceptance shape for the pass (sketch)` (see Uncertain for the
   stale clause in item 4)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The design position (the user's, recorded 2026-09-02)` — the trust
   basis (template + function), the deliberate openness future, the
   posture until then, permit-and-watch as the object-tier instance of
@@ -496,7 +496,7 @@ exists. Zero cuts.
   requirements` (a restatement of the body; kept verbatim — nothing in it
   shipped)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - decision 3 / Principle 3 *layered presentation for space* — the map as
   the spatial analog of *instruments reveal the physics*
   (`design-philosophy.md` Principle 3). Already housed in
@@ -580,7 +580,7 @@ requirements doc — see Uncertain. One cut + a `Left` re-stamp.
 - `# Open questions` 1–5 — kept; Q1, Q2, Q5 have candidate answers in the
   requirements doc for the departed-player case (below)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## ⭐⭐⭐ And observe-first is the pattern this slate should COPY` —
   *expire-on-touch and impound-on-claim are the same instinct, one layer
   apart*; the house pattern (contracts, banking quotas, residency). A
@@ -705,7 +705,7 @@ fishing slate was not touched.**
 - `## What must not happen` · `## Open questions` (all six open) · `## Scope
   guardrails`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The frame — the pest *is* the resource` — *you do not have a deer
   problem, you have a deer opportunity*; the argument for the slate
 - `## ⭐⭐ Game law` → *it protects a resource by restricting WHO may take
@@ -784,9 +784,9 @@ the spine's headings survive; one handoff.
   doc: `command-spec.md:753-767` (the count / kind table + *could not say
   "two matched and I discarded one"*). Pointer left
 - `## What `requires:` does today, exactly` (46–75, 30) — the two
-  artefacts (`_requirementTerms` + the synthesised validator) and the
+  artifacts (`_requirementTerms` + the synthesized validator) and the
   fall-through loop are the shipped `walkScopes` unchanged; doc:
-  `command-spec.md § requires:` (`:700-735`, the synthesised validator +
+  `command-spec.md § requires:` (`:700-735`, the synthesized validator +
   `MixinRefusals`), `§ onFiltered:` (`:783-790`, the chain's two jobs).
   The `talk dave` example and the *resolveOne disabled* cost are only in
   code (`CommandLogic.ts:412-415`, `:1375`) → Handoff. Pointer left
@@ -829,7 +829,7 @@ the spine's headings survive; one handoff.
   — broken since the slate was written; not fixed, cuts only)
 - `## Still deferred` (the two `Left` items)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - none (the asymmetry thesis graduated with the build and lives in
   `command-spec.md`)
 

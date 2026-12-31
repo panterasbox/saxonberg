@@ -15,7 +15,7 @@ settings:
   # (What a room is built of when neither its row nor its class says is
   # the root biome's `_enclosureMaterial` now — content, load-on-use W8.)
 
-  # How thick that fabric is, in metres.
+  # How thick that fabric is, in meters.
   - key: enclosure.defaultThicknessM
     value: "0.3"
 
@@ -49,7 +49,7 @@ settings:
   - key: envelope.openingUPerM3
     value: "6"
 
-  # ⭐ How deep into the fabric answers within the hour, in metres. Only
+  # ⭐ How deep into the fabric answers within the hour, in meters. Only
   # the SKIN of a wall participates on a human timescale — the middle of
   # a granite block is still at last week's temperature — and this is
   # the depth that does. It is what makes a stone hall hold the day and

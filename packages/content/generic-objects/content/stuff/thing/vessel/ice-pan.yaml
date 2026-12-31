@@ -4,13 +4,13 @@
 # and the pool sets as a block of ice IN the pan. The electric answer to
 # "who makes the ice the iceboxes eat".
 #
-# ⭐ A MOULD (dairy D20): the pan decides the shape of what sets in it — a
+# ⭐ A MOLD (dairy D20): the pan decides the shape of what sets in it — a
 # square block, kept in the pan until you `get block from pan`. The same
 # water frozen in a pail sets as water's own fallback, a lump of ice
 # (`ice-lump`). Names no discipline: filling a tray credits nothing.
-class: /platform/thing/Mould
+class: /platform/thing/Mold
 data:
-  # A stock mould passes a batch up to fine (D3: a cast is min(batch, mould)).
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: ice pan
   keywords: [pan, ice-pan, tray, ice-tray]

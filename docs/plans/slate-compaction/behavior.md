@@ -255,7 +255,7 @@ only cut is the duplicate status line; the line count is unchanged because
 - none
 
 ### Status block
-- Left: *… · privilege and the conflict class · whether `traits`/`score` keep self-reporting* → *… · privilege and the conflict class · the NPC clinic as the cheap institutional tier after the player practitioner · reading from witnessed behaviour without a grant · whether `traits`/`score` keep self-reporting* (`### The proxy for trust` and open Q1 were in the body and unrepresented)
+- Left: *… · privilege and the conflict class · whether `traits`/`score` keep self-reporting* → *… · privilege and the conflict class · the NPC clinic as the cheap institutional tier after the player practitioner · reading from witnessed behavior without a grant · whether `traits`/`score` keep self-reporting* (`### The proxy for trust` and open Q1 were in the body and unrepresented)
 - Size: a build → a build
 
 ---

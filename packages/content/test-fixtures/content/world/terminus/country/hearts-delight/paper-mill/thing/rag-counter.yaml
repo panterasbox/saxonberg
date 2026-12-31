@@ -11,7 +11,7 @@ data:
   businessPath: /world/terminus/country/hearts-delight/paper-mill/idea/business
   stockLines:
     - { itemTemplatePath: /stuff/thing/rag, par: 40, buys: true }
-    - { itemTemplatePath: /trade/papermaking/thing/paper-mould, par: 1 }
+    - { itemTemplatePath: /trade/papermaking/thing/paper-mold, par: 1 }
     # ⭐ What the mill makes of paper: bags, cartons, labels.
     - { itemTemplatePath: /trade/papermaking/thing/bag, par: 6 }
     - { itemTemplatePath: /trade/papermaking/thing/carton, par: 3 }
@@ -38,4 +38,4 @@ data:
     /trade/printing/thing/ink-pot: 2
     /trade/printing/thing/pen: 1
     /stuff/thing/rag: 1
-    /trade/papermaking/thing/paper-mould: 8
+    /trade/papermaking/thing/paper-mold: 8

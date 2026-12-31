@@ -31,18 +31,18 @@ const QUEUE = [A, B, C, D, E];
 
 let oil: unknown;
 
-function cask(litres: number): unknown {
+function cask(liters: number): unknown {
   const c = makeStuff(() => new Package());
   c.interiorBulk = true;
   c.setInteriorCapacity(Quantity.of(40, 'L'));
   c.setBulkMaterial('interior', oil as never);
-  c.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  c.setBulkAmount('interior', Quantity.of(liters, 'L'));
   return c;
 }
 
-function storeHolding(...litres: number[]): FuelStore {
+function storeHolding(...liters: number[]): FuelStore {
   const store = makeStuff(() => new FuelStore());
-  for (const l of litres) {
+  for (const l of liters) {
     ContainmentApi.move(cask(l) as never, store as never);
   }
   return store;
@@ -64,7 +64,7 @@ describe('the fuel store', () => {
   afterEach(() => StuffApi.clearAll());
 
   it('defaults to 2 L per street-night', () => {
-    expect(storeHolding().getLitresPerStreet()).toBe(2);
+    expect(storeHolding().getLitersPerStreet()).toBe(2);
   });
 
   it('⭐ covers as many streets as the oil allows, in order, and burns the cost', async () => {
@@ -72,7 +72,7 @@ describe('the fuel store', () => {
     const lit = await store.lightStreets(QUEUE, 0);
 
     expect([...lit]).toEqual([A, B, C]);
-    expect(store.getLitresOnHand()).toBe(0);
+    expect(store.getLitersOnHand()).toBe(0);
   });
 
   it('a partly-stocked store lights the senior streets only', async () => {
@@ -80,7 +80,7 @@ describe('the fuel store', () => {
     const lit = await store.lightStreets(QUEUE, 0);
 
     expect([...lit]).toEqual([A, B]);
-    expect(store.getLitresOnHand()).toBe(1); // 5 − 2×2
+    expect(store.getLitersOnHand()).toBe(1); // 5 − 2×2
   });
 
   it('⚠ a dry store lights nothing and reports dry', async () => {

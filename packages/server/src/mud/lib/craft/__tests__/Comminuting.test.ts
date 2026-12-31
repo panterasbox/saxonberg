@@ -107,7 +107,7 @@ describe("comminution — conservation and the clamp", () => {
     ).toBe(0.75);
   });
 
-  it("litres come from each material's own density", () => {
+  it("liters come from each material's own density", () => {
     const m = mill();
     const p = m.planComminution({ kg: 20, materialPath: "/x", gradeBand: "" }, 0.75);
     expect(p.productL).toBeCloseTo(p.productKg / 0.57, 6);

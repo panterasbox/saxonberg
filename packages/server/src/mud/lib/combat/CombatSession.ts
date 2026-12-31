@@ -1,7 +1,7 @@
 /**
  * CombatSession — the live melee, a plain N-participant state container.
  *
- * Cycle 1 modelled a fight as a two-sided `SustainedEngagement`: the
+ * Cycle 1 modeled a fight as a two-sided `SustainedEngagement`: the
  * session *was* combatant A's `body` engagement and carried the beat on
  * A's game-time `ScheduledEmission`. That shape can't survive a melee —
  * A can die or flee first, orphaning both the tick and the container. So

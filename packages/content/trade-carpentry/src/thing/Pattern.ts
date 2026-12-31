@@ -12,8 +12,8 @@
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { CraftedMixin } from '@saxonberg/server/mud/lib/craft/Crafted';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
-import type { ImpressionData } from '@saxonberg/server/mud/lib/mould/Impression';
-import { Impression } from '@saxonberg/server/mud/lib/mould/Impression';
+import type { ImpressionData } from '@saxonberg/server/mud/lib/mold/Impression';
+import { Impression } from '@saxonberg/server/mud/lib/mold/Impression';
 
 export default class Pattern extends CraftedMixin(Good) {
   static fieldMeta: FieldMeta = {

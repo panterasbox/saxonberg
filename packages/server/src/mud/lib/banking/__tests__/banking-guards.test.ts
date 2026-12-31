@@ -199,7 +199,7 @@ describe("Withdrawal quota — the common-pool till guard", () => {
       await bank.deposit(coins);
       return id;
     });
-    // Enrol Alice into the Circle (the real enrollment write) → raised cap.
+    // Enroll Alice into the Circle (the real enrollment write) → raised cap.
     expect(await BankingApi.enrollCircle(ALICE, "goodkin")).toBe(true);
     // 90 would breach the stranger cap (60) but is under the Circle cap (500).
     await asOwner(alice, () => bank.withdraw(BankingApi.money(90)));

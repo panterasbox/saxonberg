@@ -8,7 +8,7 @@ data:
   keywords: [ring, "key ring", keyring, iron, "iron key ring"]
   longDescription: >
     A split ring of springy iron wire, wide enough for a thumb, made to
-    be prised open with a fingernail and to close on whatever is hung
+    be pried open with a fingernail and to close on whatever is hung
     from it.
   _materialPath: /stuff/idea/material/element/iron
   mass: 0.02

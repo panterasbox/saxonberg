@@ -78,7 +78,7 @@ describe('Route', () => {
     const local = (await cat.routeByKey('local'))!;
     const express = (await cat.routeByKey('express'))!;
 
-    // Same ground, same lane, same legs travelled…
+    // Same ground, same lane, same legs traveled…
     expect(express.nodes).toEqual(local.nodes);
     expect(express.laneKey).toBe(local.laneKey);
     // …and a different set of places you may get off.

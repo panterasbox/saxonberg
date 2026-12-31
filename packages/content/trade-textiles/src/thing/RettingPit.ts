@@ -12,7 +12,7 @@
  * ⚠ It is `open` and unsealed, because a pit is. That matters: the
  * `turnDays` over-ret only bites an OPEN vessel, which is exactly right
  * here — a pit cannot be closed, so the failure cannot be dodged by
- * sealing it. The one judgement in the whole preparation stage is when
+ * sealing it. The one judgment in the whole preparation stage is when
  * to pull it out.
  *
  * ⚠ Cold water stalls it (`stallBelowK` 283), which is why linen was a

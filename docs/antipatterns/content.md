@@ -76,8 +76,8 @@ mints the instances.
 > **Rule:** Don't let two objects in a room claim one keyword (substring match) — one word, one owner; object owns doing, detail owns looking.
 
 `look rail` at Dave's Bar returned the bar STOOLS. `look tap` returned
-the neon signs. In both cases the room card's own button — labelled "the
-back-bar", labelled "a beer tap" — sent the command that produced
+the neon signs. In both cases the room card's own button — labeled "the
+back-bar", labeled "a beer tap" — sent the command that produced
 something else.
 
 ⭐ **Keywords are human-usable tokens for a command-line interpreter, and
@@ -163,9 +163,9 @@ indistinguishable from a deadlock, and it cost three drive runs and two
 (correct, unnecessary) reentry guards before a ten-second unit test
 said *the engine is fine, look at the content* (2026-09-24).
 
-⚠ A player hits it identically. It is not a test artefact.
+⚠ A player hits it identically. It is not a test artifact.
 
-**The diagnostic lesson, which generalises past keywords:** a session
+**The diagnostic lesson, which generalizes past keywords:** a session
 that stops answering is not evidence of a deadlock — it is evidence that
 **something is waiting**, and a prompt is the cheapest thing that waits.
 Check for an unanswered prompt before you go looking for a cycle, and
@@ -238,7 +238,7 @@ the kernel has to name your pack to keep working, the cut is wrong.
 // lib/travel/TravelNode.ts — the kernel declares what it will talk to
 export interface TravelNode {
   renderDepartures(viewer: Stuff & Sensor): Promise<string>;
-  ride(traveller: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
+  ride(traveler: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
 }
 ```
 
@@ -257,7 +257,7 @@ and that remains the ordinary case.
 Decided 2026-09-03 (the TPA reform sweep), after the build shipped the
 wrong cut and it was caught in review. See
 [content-packs.md](../subsystems/content-packs.md) § How a kernel VERB
-reaches pack behaviour.
+reaches pack behavior.
 
 ---
 

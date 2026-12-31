@@ -71,7 +71,7 @@ After the slices, `reconcileCascade()` runs once over the final state.
 ### Drinking restores plasma volume, not red cells
 
 A body that has lost a lot of blood and taken on water has its volume
-back and its oxygen-carrying capacity still gone — dilutional anaemia. So
+back and its oxygen-carrying capacity still gone — dilutional anemia. So
 hydration's plasma restore (`Metabolic.restorePlasma`,
 `PLASMA_RESTORE_HYDRATION_PCT` / `PLASMA_RESTORE_L_PER_HOUR`) climbs only
 to a **fraction** of the species baseline, never baseline. ⚠ That the
@@ -95,7 +95,7 @@ moved here; every `Creature` composes the mixin). Intake fills a
   on the seam (`'solid'` | `'liquid'`, default liquid). So a body can
   drink when too full to eat with **no `Material` phase flag**.
 - **Overeat cap** — intake is accepted up to the remaining sub-capacity
-  and the excess refused; `ingest` returns the litres accepted (the bulk
+  and the excess refused; `ingest` returns the liters accepted (the bulk
   `result.applied` shape). No separate overeat mechanic.
 
 `ingest` fans what the food holds through **`routeTag`**, a curated table (NOT
@@ -113,7 +113,7 @@ the sugar a must ferments. (Until 2026-12 a tag fed by its presence,
 the label read the same figures as per serving, and ferments read them as grams
 a liter.) What a mouthful adds is
 
-    yieldPerLitre × litres × min(RICHNESS_CAP, amount ÷ referenceMgPerKg)
+    yieldPerLiter × liters × min(RICHNESS_CAP, amount ÷ referenceMgPerKg)
 
 over the record's parts at their share of the mass (`Metabolic.richnessOf`).
 
@@ -139,7 +139,7 @@ name. An animal does not eat by the slice: its bite is off the whole. See [craft
 
 `Bite` (`lib/metabolism/Bite.ts`) is the one arithmetic for how much a mouth
 takes: `eat`, a fed animal (`Bonded.eatFood`) and `taste` all ask it. A portion
-stops at `eating.portionKg` (0.4 kg) or at `EAT_PORTION_LITRES` of room, whichever
+stops at `eating.portionKg` (0.4 kg) or at `EAT_PORTION_LITERS` of room, whichever
 comes first, and never past what there is: 0.4 kg of roast, 112 g of bread, one
 egg. The rest of the food stays (`Tangible.takeBite`), lighter by exactly that,
 with the bite mark on a `Provision`; a remainder under a tenth of a bite goes
@@ -474,8 +474,8 @@ has a pleasant low rung.
 ⭐ **A drink's `alcohol` amount is grams of ethanol per serving, by
 strength** (idea-rows F1): `dose = serving volume × ABV × 789 g/L`, the
 serving volume being `servingKg / ρ`. Every 40% spirit doses alike, about
-19 g a 60 ml dram. ⚠ Before the build whisky, brandy, grappa and the
-new-makes carried their strength **percent** as grams (whisky 40 a dram,
+19 g a 60 ml dram. ⚠ Before the build whiskey, brandy, grappa and the
+new-makes carried their strength **percent** as grams (whiskey 40 a dram,
 twice gin's 19), and a 2 ml dash of bitters carried 22 g; neutral spirit's
 serving is a 30 ml dram (22 g at 95%). Recipes measure by volume and were
 unaffected. The four washes still carry their percent as grams — recorded
@@ -540,7 +540,7 @@ See [quantities.md](./quantities.md).
 
 Five more biological reserves ride the slice, steps 6–9 after
 `partitionFlesh`: `lean` (muscle — exact-exponential relaxation toward
-its seed over `body.leanDetrainDays`, catabolised while satiation sits at
+its seed over `body.leanDetrainDays`, catabolized while satiation sits at
 the deficit line; the GAIN is `ExertingMixin`'s), `wind` and
 `alcohol-tolerance` (half-life decay, `body.windHalfLifeDays` /
 `body.toleranceHalfLifeDays`; tolerance is fed in `absorbToxin` for
@@ -596,8 +596,8 @@ say what a badly-cut spirit is: `Material.toxicity` is per-serving and per
 what whiskey IS), and `formedToxins` is per-instance but still per-serving
 and deliberately never blends (a ptomaine dose is a dose).
 
-A cut's methanol is **mg per litre of this matter**, so it blends by
-volume on every pour and the dose is `amount × litres`. ⭐ That one
+A cut's methanol is **mg per liter of this matter**, so it blends by
+volume on every pour and the dose is `amount × liters`. ⭐ That one
 multiplication is the whole distinction, and it is why a badly-cut bottle
 hurts the person who finishes it and not the person who tastes it.
 `DissolvedToxins` holds the arithmetic (the `Freshness`/`Contamination`
@@ -607,7 +607,7 @@ value-class shape); `toxicityOf` is untouched.
 M7). A lead-glazed crock leaches lead into what it holds, at the glaze's
 `mgPerLPerDay` (against vinegar) × the contents' acid attack (from their
 pH, `Material.acidAttack`) × the days, into this same
-per-litre field (the wall's exchange, `Faced.exchangeWith`; see [faces.md](./faces.md) § The wall's exchange).
+per-liter field (the wall's exchange, `Faced.exchangeWith`; see [faces.md](./faces.md) § The wall's exchange).
 Vinegar takes it up and water does not, and the ingest doses it with no new
 code. ⚠ Silently: no `look`, `smell` or `taste` reports it.
 

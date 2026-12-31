@@ -119,7 +119,7 @@ existing contract is untouched.
 ⚠ The tell that this is worth fixing at the source rather than at the
 consumer: **the information already exists and is being discarded one
 line before it leaves.** `DerivedStandingCache.get()` returns
-`undefined` on a miss and every other folded figure honours that —
+`undefined` on a miss and every other folded figure honors that —
 `projectFields` omits an `undefined` field precisely so a client shows
 *no value* rather than a zero. A consumer-side policy ("render 0 as
 empty") would have been picking which of two meanings to be wrong

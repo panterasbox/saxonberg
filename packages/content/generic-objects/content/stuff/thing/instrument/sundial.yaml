@@ -15,6 +15,6 @@ data:
     A folding brass dial the size of a pocket watch, with a hinged
     gnomon and a small bubble level set into the plate. Lay it flat in
     the sun and the shadow gives you the hour and which way is south.
-  capabilities: [dialling]
+  capabilities: [dialing]
   mass: 0.2
   _materialPath: /stuff/idea/material/alloy/bronze

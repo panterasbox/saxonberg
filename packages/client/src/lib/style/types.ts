@@ -61,11 +61,11 @@ export type ThemeName = 'ink' | 'marble' | 'high-contrast';
  *
  * Themes are TypeScript modules under `themes/`: `ink` (dark, the
  * default), `marble` (light) and `high-contrast` (accessibility variant;
- * legible without colour). All three are registered in `themes/index`.
+ * legible without color). All three are registered in `themes/index`.
  *
- * ⚠ **Every colour below is a `var(--sx-…)` reference, not a value.**
+ * ⚠ **Every color below is a `var(--sx-…)` reference, not a value.**
  * The values live in {@link Theme.ground}, and the ground is the only
- * place in the client a colour literal appears. The cascade itself is
+ * place in the client a color literal appears. The cascade itself is
  * unchanged by this: the ground sits *under* `theme → overlay → plain`
  * as what the theme layer's strings resolve to, not as a fourth step. An
  * overlay override still wins, and a player-typed `blue` or `#ff0000` is
@@ -75,7 +75,7 @@ export interface Theme {
   name: ThemeName;
 
   /**
-   * This theme's concrete colour values — one per role in
+   * This theme's concrete color values — one per role in
    * `styles/ground.ts`'s `GROUND_ROLES`, emitted onto `:root` as
    * `--sx-*` custom properties by `useGround`. The `Record` type is a
    * compile-time guard: a theme missing a role would otherwise ship a

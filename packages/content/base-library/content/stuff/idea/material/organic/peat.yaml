@@ -35,7 +35,7 @@ data:
   # shipped without a single combustion field — so a turf would not have
   # lit, and nothing would have said why.
   #
-  # ⚠ The ignition point is LOW (peat smoulders), and the wet penalty is
+  # ⚠ The ignition point is LOW (peat smolders), and the wet penalty is
   # what actually stops an as-cut turf catching: `waterAbsorptionCapacity`
   # is 300 %, the highest in the tree, and `CombustibleMixin` reads the
   # matter's own water as a term of the same ΔT formula as rain on a log.

@@ -3,7 +3,7 @@
  * reserved-flag-name guard) and parse-time (`CommandApi.assemble`
  * stripping `--async` / `--sync` as reserved framework flags).
  *
- * These don't run controllers; the end-to-end detach behaviour lives in
+ * These don't run controllers; the end-to-end detach behavior lives in
  * `mud/lib/command/__tests__/CommandGiver.async.test.ts`.
  */
 

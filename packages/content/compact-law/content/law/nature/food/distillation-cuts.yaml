@@ -53,7 +53,7 @@ articles:
           A draw that spans a boundary is a blend of both fractions by volume:
           its dose weighted by volume, its grade the worst band in it.
         enforcement: wall
-        deliberation: [getBulkPayloadForDraw(affordance, litres)]
+        deliberation: [getBulkPayloadForDraw(affordance, liters)]
       - id: "1.6"
         text: >-
           A schedule row states its fractions in order, each ending at a share
@@ -68,7 +68,7 @@ articles:
           A dissolved toxin is carried per liter and blends by volume, so the
           dose scales with the liters drunk.
         enforcement: wall
-        deliberation: [BulkPayload.dissolvedToxins; routeIntake — amount × litres]
+        deliberation: [BulkPayload.dissolvedToxins; routeIntake — amount × liters]
       - id: "1.8"
         text: >-
           Cuts are grades of one substance. Fractions are different

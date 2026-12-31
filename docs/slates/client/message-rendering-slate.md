@@ -123,7 +123,7 @@ Resolved and shipped, per
 [message-rendering.md](../../subsystems/message-rendering.md): dialect
 (Discord-style) → `Mml.markdownToMml`; flatten default (lean Markdown,
 emphasis-preserving) → `Mml.flatten`; markdown subset size (lean common
-set) → the "Recognised forms" list; links (restrict to in-world refs /
+set) → the "Recognized forms" list; links (restrict to in-world refs /
 gate external URLs) → "Custom URI schemes" (`mudcmd:`/`mudref:`/`mudq:`,
 `http(s)` stripped); reader-override granularity (both global and
 per-channel) → `client-style plain` / `client-style plain-channel` (once `cockpit style …`);
@@ -178,11 +178,11 @@ own single link style. Whether the scrollback should adopt the grammar
 
 
 
-## From GitLab #88 — Formatting and colour for player prose; colour by actor/topic/channel with a GUI (moved 2026-12-11)
+## From GitLab #88 — Formatting and color for player prose; color by actor/topic/channel with a GUI (moved 2026-12-11)
 
 > Filed 2026-10-17; moved here when issues became defects only. The issue text, as filed:
 
-- **Formatting in prose-composing commands only** (say, emote, tell, chat, posts): the Discord markdown subset that already exists, plus maybe colour through a safe allowlist. Not on other commands.
+- **Formatting in prose-composing commands only** (say, emote, tell, chat, posts): the Discord markdown subset that already exists, plus maybe color through a safe allowlist. Not on other commands.
 - **Make important messages stand out:** players want *says from a PLAYER*, DMs and chat to light up. The overlay **already** supports `topic.<prefix>`, `channel.<k>.color`, element/attribute treatments and mention highlights via `cockpit style …`. Missing:
   - an **actor selector** ("from a player"; the `actor` facet exists, a selector for it doesn't);
   - **a GUI**, since nobody will type `cockpit style topic speech.vocal …`;

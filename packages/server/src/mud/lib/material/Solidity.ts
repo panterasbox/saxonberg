@@ -70,7 +70,7 @@ export function SolidityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     };
     /**
      * 0..1 — how cleanly it opens along its grain under a froe or a wedge.
-     * Not toughness and not density: it is how STRAIGHT the fibres run (oak,
+     * Not toughness and not density: it is how STRAIGHT the fibers run (oak,
      * ash, a conifer: high) and whether they interlock (elm: almost none). 0
      * for anything never riven — every material but wood.
      */

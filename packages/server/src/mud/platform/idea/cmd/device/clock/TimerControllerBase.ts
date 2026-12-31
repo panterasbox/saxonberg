@@ -16,10 +16,10 @@ export abstract class TimerControllerBase extends TimekeeperControllerBase<Timer
   /** One line a timer, or that there are none. */
   protected listed(running: readonly Reminder<'span'>[]): ReasonLine[] {
     if (running.length === 0) return [{ reason: 'timers-none', facts: {} }];
-    return running.map((t) => ({ reason: 'timer-left', facts: { ...this.labelled(t), span: GrammarApi.exactSpan(t.leftS) } }));
+    return running.map((t) => ({ reason: 'timer-left', facts: { ...this.labeled(t), span: GrammarApi.exactSpan(t.leftS) } }));
   }
 
-  protected labelled(t: Reminder<'span'>): { label?: string } {
+  protected labeled(t: Reminder<'span'>): { label?: string } {
     return t.label === '' ? {} : { label: t.label };
   }
 }

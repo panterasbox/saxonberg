@@ -18,7 +18,7 @@ export default class TimerController extends TimerControllerBase {
     const keeper = keepers.find((k) => named || k.canKeep('span', spanS));
     if (keeper !== undefined) {
       const set = keeper.remindIn(spanS, (model.label ?? '').trim());
-      return this.sayRows(context, [{ reason: 'timer-set', facts: { ...this.labelled(set), span: GrammarApi.exactSpan(set.spanS) } }]);
+      return this.sayRows(context, [{ reason: 'timer-set', facts: { ...this.labeled(set), span: GrammarApi.exactSpan(set.spanS) } }]);
     }
     const giver = context.commandGiver;
     if (named || !(giver instanceof Character)) return this.nothingToKeepTimeWith(context);

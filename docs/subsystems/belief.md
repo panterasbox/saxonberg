@@ -324,7 +324,7 @@ contradicting the act in flight; see [message-rendering.md] /
 
   > ⚠ `know()` assigns `believedName` **unconditionally whenever
   > `typeKnown` is written**, rather than guarding it like its
-  > neighbours. A type-learning act *replaces* what you believe the type
+  > neighbors. A type-learning act *replaces* what you believe the type
   > is, and an honest identification omits the field — so omitting it has
   > to CLEAR a planted name. Guarded, a curse would be permanent, and
   > finding out is the whole of how a holder recovers.
@@ -513,13 +513,13 @@ holds; sequential single-viewer commands keep the race benign).
 
 ## ⛔ A cast of a face is a likeness, never a disguise (ceramics W7, M9)
 
-A living body pressed into a mould (`impress <person> in plaster`) leaves a
+A living body pressed into a mold (`impress <person> in plaster`) leaves a
 **likeness** — `TangibleMixin.leaveImpression` answers the commons
 `likeness` row and nothing else — and the cast is a mask of how they looked.
 ⚠⚠ It confers NOTHING to belief: no realm is written by the impression, the
 cast, or anybody holding or wearing it, and a viewer's recognition of the
-holder is untouched (`Mould.envelope.test.ts` asserts it). Disguise stays
-`Disguisable`'s, and a likeness is not one. See [mould.md](./mould.md).
+holder is untouched (`Mold.envelope.test.ts` asserts it). Disguise stays
+`Disguisable`'s, and a likeness is not one. See [mold.md](./mold.md).
 
 ## Deferred tails
 

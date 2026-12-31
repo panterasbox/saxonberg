@@ -10,7 +10,7 @@
  * ⚠⚠ **Why this file exists at all, and it is not a formality.** Before
  * this build `smelt` was afforded by NOTHING — no class named its view,
  * so the verb was unreachable in every room in the world and the metal
- * chain's centrepiece had never once run in a booted game. Ten thousand
+ * chain's centerpiece had never once run in a booted game. Ten thousand
  * unit tests did not notice, because a unit test dispatches a controller
  * directly and never asks whether a player could have reached it. The
  * four reachability links — verb, affordance, data, boot — each fail
@@ -87,7 +87,7 @@ suite('⭐⭐ the fringe is a PLACE, and you walk to it', () => {
     );
   }, 180_000);
 
-  it('⭐⭐ and the stain has changed colour — this is not the copper ground', async () => {
+  it('⭐⭐ and the stain has changed color — this is not the copper ground', async () => {
     const said = await p.prose('look');
     expect(said).toMatch(/rust|rusty/i);
     // …and it does NOT read as the green band that runs out of the yard.
@@ -114,7 +114,7 @@ suite('⭐⭐ the ground under your feet is somebody’s, or it is nobody’s', 
     expect(await taken.said()).toMatch(/already in the register|already claimed|already/i);
   }, 60_000);
 
-  it('⭐⭐ forty metres further on, nobody has spoken for it', async () => {
+  it('⭐⭐ forty meters further on, nobody has spoken for it', async () => {
     const staked = await p.cmd('stake 10,14,0');
     expect(
       staked.notes.find((n) => n.kind === 'command-rejected'),
@@ -149,8 +149,8 @@ suite('⭐⭐ the charge decides what you made', () => {
   it('⭐ the survey names what you are standing on, and it is not malachite', async () => {
     const card = await m.prose('analyze ground');
     expect(card.length).toBeGreaterThan(0);
-    // ⭐⭐ The instrument says the mineral; the room says the colour.
-    // Neither lies, and a novice gets the colour without the name.
+    // ⭐⭐ The instrument says the mineral; the room says the color.
+    // Neither lies, and a novice gets the color without the name.
     expect(card).toMatch(/rust|goethite|underfoot|ferrow|measured/i);
   }, 60_000);
 });

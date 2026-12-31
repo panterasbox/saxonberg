@@ -154,7 +154,7 @@ describe("the leg-kind vocabulary — no untyped legs", () => {
 describe("BankTransaction.supplyDelta — only mint/drain change supply", () => {
   it("mint adds, drain removes, everything else is neutral", () => {
     const legs = [{ from: "a", to: "b", amount: 100, currency: BankingApi.compactCurrency() }];
-    // …and the same sums PER LANE, by the leg's category (an unlabelled
+    // …and the same sums PER LANE, by the leg's category (an unlabeled
     // leg lands in `other`) — the warmed read behind "what the window has
     // outstanding" (economic bootstrap W9).
     expect(BankTransaction.supplyDelta("mint", legs)).toEqual({

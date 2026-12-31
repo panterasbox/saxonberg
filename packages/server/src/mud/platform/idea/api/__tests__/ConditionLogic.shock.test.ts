@@ -2,7 +2,7 @@
  * The `inflict` shock branch. A `{mechanism:'shock', current}`
  * insult lands a local contact `burn` WITHOUT running the covering-stack
  * attenuate fold (the path resistance was resolved upstream). The proof is
- * behavioural: a shock burns a plate-armored body exactly as it burns a
+ * behavioral: a shock burns a plate-armored body exactly as it burns a
  * bare one (an edge, by contrast, is deflected by the plate), and the
  * mechanical response functions are never touched on the shock path.
  */

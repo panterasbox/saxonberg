@@ -36,7 +36,7 @@ build a coat model beside it.** What it adds:
 2. **Wear.** A coat never weathers today. The sacrificial layer (§ 1) — a
    coat that thins on the exposure clock until the next layer down meets the
    world — is new.
-3. **Color.** `Dyed` owns the color model (`Colour`, the subtractive stack)
+3. **Color.** `Dyed` owns the color model (`Color`, the subtractive stack)
    and a coat shows none. One read: an opaque outermost coat (by hiding
    power), else the dyed fiber, else the body. ⭐ The dye/pigment line of § 2
    is the line between the two mixins: a dye goes INTO the fiber (`Dyed`), a
@@ -93,7 +93,7 @@ lampblack (the fuel chain) · chalk white (ships) · verdigris (copper) · lead 
 suspended.** A **lake pigment** is a dye precipitated onto alum — the dyer's own
 mordant — so dyeing and paint meet there.
 
-**Color** composes on the shipped `Colour` ([glass.md](../../subsystems/glass.md))
+**Color** composes on the shipped `Color` ([glass.md](../../subsystems/glass.md))
 and the [textiles](../../subsystems/textiles.md) subtractive stack: pigments mix
 subtractively, cover by their hiding power, and fade by their lightfastness.
 

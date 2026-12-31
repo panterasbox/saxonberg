@@ -217,7 +217,7 @@ export interface ArchetypeData {
    *
    * | value | reported |
    * |---|---|
-   * | `space` | the room you stand in (today's behaviour, the default) |
+   * | `space` | the room you stand in (today's behavior, the default) |
    * | `corridor` | the rooms of the corridor zone you stand in, at once — and never from a room that is not in one |
    * | `off-room` | never from a room. A rig and a coach are read by naming them |
    *
@@ -329,7 +329,7 @@ export class Archetype {
     const materializesOnto =
       typeof rawOnto === 'string' ? rawOnto : VENUE_PATH;
 
-    // Where it is REPORTED. Absent ⇒ today's behaviour.
+    // Where it is REPORTED. Absent ⇒ today's behavior.
     const rawScope = data.roomsScope;
     if (
       rawScope !== undefined &&

@@ -36,7 +36,7 @@
  * reachable thing offering `felling`; null → `no-axe`; a bound billhook is
  * the tree's to refuse (`no-felling-axe`).
  *
- * Refusals are diegetic and noted. No deed gate — felling is labour.
+ * Refusals are diegetic and noted. No deed gate — felling is labor.
  */
 
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';

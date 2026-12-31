@@ -225,7 +225,7 @@ KIND: FP = not a whole-set iteration (keyed index read, accessor of the kept ind
 | 106 | mud/lib/belief/BeliefStore.ts:507 | db | BeliefDocument.find | loadFromCollection | beliefs INDEXED keys=viewerId | FP | - | - | - | indexed by viewerId |
 | 107 | mud/lib/belief/BeliefStore.ts:527 | db | BeliefDocument.find | writeRecordImpl | beliefs INDEXED keys=viewerId,realm,referent | FP | - | - | - | indexed |
 | 108 | mud/lib/belief/BeliefStore.ts:546 | db | BeliefDocument.find | deleteRecordImpl | beliefs INDEXED keys=viewerId,realm,referent | FP | - | - | - | indexed |
-| 109 | mud/lib/boundary/Exitable.ts:615 | mem | findAllByTemplatePath | ExitableMixin.getObviousNeighbours | StuffApi.findAllByTemplatePath(destPath) | - | - | - | trie keyed lookup per exit |  |
+| 109 | mud/lib/boundary/Exitable.ts:615 | mem | findAllByTemplatePath | ExitableMixin.getObviousNeighbors | StuffApi.findAllByTemplatePath(destPath) | - | - | - | trie keyed lookup per exit |  |
 | 110 | mud/lib/character/Avatar.ts:1868 | mem | for-of conn | Avatar.sendMessage | interactives | FP | - | - | - | per-object own interactives |
 | 111 | mud/lib/character/Persona.ts:394 | db | ChronicleEntry.find | PersonaMixin.recordChronicleOnce | chronicles INDEXED keys=owner,key | FP | - | - | - | indexed |
 | 112 | mud/lib/character/Persona.ts:414 | db | ChronicleEntry.find | PersonaMixin.ledger | chronicles INDEXED keys=owner | FP | - | - | - | indexed |
@@ -287,8 +287,8 @@ KIND: FP = not a whole-set iteration (keyed index read, accessor of the kept ind
 | 168 | mud/lib/standing/StandingLine.ts:284 | db | StandingLine.find | StandingLine.ofDisplay | standing_ledger INDEXED keys=source.service,display | FP | - | - | - | indexed db read (source.service,display) |
 | 169 | mud/lib/standing/StandingLine.ts:289 | db | StandingLine.find | StandingLine.lastNumber | standing_ledger EMPTY-FILTER | FP | - | - | - | sort {n:-1} limit 1 on indexed n — one row (runs per standing write but cheap) |
 | 170 | mud/lib/storage/Store.ts:1111 | db | DocumentApi.list | StoreMixin.allClaims | DocumentApi.list(`${this.businessPath}/${RECEIPTS_DIR}/`) | per-command:store withdraw/receipts (+ deposit/settle refresh) | keep claims by depositor/poolKey (card keys) on receipt file/settle; _claimsCache exists | WARM | lists every receipt under the business then filters by depositor/pool/receipt id |  |
-| 171 | mud/lib/structure/Structure.ts:302 | mem | findAllByTemplatePath | Structure.membersOf | StuffApi.findAllByTemplatePath(storey.extent) | - | - | - | trie read of the storey's own extent subtree (keyed by path) |  |
-| 172 | mud/lib/structure/Structure.ts:303 | mem | findByPathGlob | Structure.membersOf | StuffApi.findByPathGlob(`${storey.extent}/**`) | - | - | - | trie subtree glob under the storey's extent |  |
+| 171 | mud/lib/structure/Structure.ts:302 | mem | findAllByTemplatePath | Structure.membersOf | StuffApi.findAllByTemplatePath(level.extent) | - | - | - | trie read of the level's own extent subtree (keyed by path) |  |
+| 172 | mud/lib/structure/Structure.ts:303 | mem | findByPathGlob | Structure.membersOf | StuffApi.findByPathGlob(`${level.extent}/**`) | - | - | - | trie subtree glob under the level's extent |  |
 | 173 | mud/lib/structure/Structure.ts:381 | mem | findAllByTemplatePath | Structure.landingsNow | StuffApi.findAllByTemplatePath(ext) | - | - | - | trie read of the structure's own extent |  |
 | 174 | mud/lib/structure/Structure.ts:381 | mem | findByPathGlob | Structure.landingsNow | StuffApi.findByPathGlob(`${ext}/**`) | - | - | - | trie subtree glob under own extent |  |
 | 175 | mud/lib/structure/Structure.ts:418 | mem | findAllByTemplatePath | Structure.residentMembers | StuffApi.findAllByTemplatePath(ext) | - | - | - | trie read of the structure's own extent |  |

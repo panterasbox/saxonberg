@@ -198,7 +198,7 @@ edible can be tasted.
 
 The whiskey-styles build needed matter to smell of something, found
 nothing to hang it on, and **invented a vocabulary** — `AROMAS`, eleven
-words with odour thresholds, closed, in the kernel. It works, it ships,
+words with odor thresholds, closed, in the kernel. It works, it ships,
 and its own site note concedes that a pack wanting `tar` needs a kernel
 MR.
 
@@ -216,18 +216,18 @@ for.**
 ---
 ## Absorbed from non-visual-senses — ⭐⭐ Grounding — VERIFIED by opening files, 2026-10-06
 
-### The three senses are modelled three different ways, and nobody decided that
+### The three senses are modeled three different ways, and nobody decided that
 
 | sense | how it works today | where |
 |---|---|---|
 | **vision** | a **physical field**. A `Light` value object, `signalAt`, ambient vs source, per-viewer resolution, concealment bands, an illustration pipeline | `light.md`, `perception.md`, `concealment.md`, `media.md` |
 | **taste** | **DERIVED from composition.** `tastesOf()` unions the ingredients' `BASIC_TASTES`; ⭐ *nothing authors what a dish tastes like* | `lib/metabolism/Palatable.ts`, `Material.tastes` |
-| **smell** | a **per-litre concentration** with an authored amount and a closed kernel word list (whiskey-styles, 2026-10-05) | `lib/metabolism/DissolvedAromatics.ts` |
+| **smell** | a **per-liter concentration** with an authored amount and a closed kernel word list (whiskey-styles, 2026-10-05) | `lib/metabolism/DissolvedAromatics.ts` |
 | **touch** | `TOUCH_BANDS` (6 words) + a `feel` verb | `lib/perception/Touch.ts` |
 | **hearing** | `Audible` push, no substance-level model at all | `perception.md`, `messaging.md` |
 
 ⚠ **Before this build, the only `smell`-channel augmenter in the entire
-game was the still's `fractionAugmenter`.** Smell was not under-modelled;
+game was the still's `fractionAugmenter`.** Smell was not under-modeled;
 it was absent, and the first trade that needed it got to define it.
 
 ### What the codebase already decided, and is worth not re-deciding
@@ -376,7 +376,7 @@ smell did.
 
 ⛔ **A `SmellProfile` / `TasteProfile` class.** The noun is a process row
 in this codebase and senses are not processes — see the recommendation
-above. ⛔ **Retrofitting vision.** It is the one sense that is modelled
+above. ⛔ **Retrofitting vision.** It is the one sense that is modeled
 properly; the others should move toward it, not it toward them.
 
 ---
@@ -384,7 +384,7 @@ properly; the others should move toward it, not it toward them.
 ## Absorbed from non-visual-senses — Hard constraints
 
 - ⛔ A pack must never need a kernel list edit. That rule is what this
-  slate exists to honour.
+  slate exists to honor.
 - ⚠ No digit may render in a sense reading, at any competence band.
 - ⚠ Competence resolves DETAIL, never ACCESS — a sub-threshold compound
   is invisible to an expert too.
@@ -402,7 +402,7 @@ properly; the others should move toward it, not it toward them.
 - `docs/subsystems/instrumentation.md` — ⭐ the row-per-channel shape that
   should replace it, and the competence/instrument ladder
 - `docs/subsystems/senses.md` · `perception.md` — the channel vocabulary
-- `docs/subsystems/light.md` — what a properly modelled sense looks like
+- `docs/subsystems/light.md` — what a properly modeled sense looks like
 - `docs/lint-family.md` § `lint:closed-vocabularies` — the opposing force
   holding this question open
 - [metabolism.md § Aroma — the second closed vocabulary](../../subsystems/metabolism.md)
@@ -417,7 +417,7 @@ Left as a line here rather than in a retired plan.
 
 ## Absorbed from non-visual-senses — ⬅ From the cleanliness build (2026-10-18, !380)
 
-Dirt smells now (`DirtKind.odour`, B57): an INSTANCE-layer emission derived
+Dirt smells now (`DirtKind.odor`, B57): an INSTANCE-layer emission derived
 from soil loads, read by `SmellModality`'s contents leg. ⚠ Its identities
 (*stale sweat*, *dung*, *sour milk*, *old blood*, *rancid fat*) are free
 text on the dirt rows — when the aroma vocabulary becomes rows (above),

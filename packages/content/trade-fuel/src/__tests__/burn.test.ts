@@ -2,11 +2,11 @@
  * The burn — ⭐⭐ **airflow is the decision, and the failure mode is the
  * point** — now as ONE rule (ceramics ruling A).
  *
- * The clamp used to read its draught against a threshold table and mint
+ * The clamp used to read its draft against a threshold table and mint
  * one of three rows. It is a real fire now, and the assertions here are
  * that the three outcomes FALL OUT of the shipped rows:
  *
- *  - at the row's draught (0.45 → completeness ≈ 0.53, below the flaming
+ *  - at the row's draft (0.45 → completeness ≈ 0.53, below the flaming
  *    dial) the heap is starved and hazel cordwood chars through in three
  *    days — the same lengths, a quarter of their mass;
  *  - drawn too tight (0.3) the heap runs too cool and three days only
@@ -14,7 +14,7 @@
  *  - opened wide, a flame can burn in it: the wood catches, goes onto the
  *    bed, and the burn is **ash** in the grate.
  *
- * ⚠ Still a THRESHOLD, never a roll: the same draught, the same answer.
+ * ⚠ Still a THRESHOLD, never a roll: the same draft, the same answer.
  */
 
 import '@saxonberg/server/test-bootstrap';
@@ -90,7 +90,7 @@ function advance(gameSec: number): void {
 }
 
 /** The clamp as its row authors it, standing in a yard. */
-async function clamp(draught: number): Promise<CharcoalPit> {
+async function clamp(damper: number): Promise<CharcoalPit> {
   const data = row('trade/fuel/thing/clamp.yaml').data as Record<string, unknown>;
   const yard = makeStuff(() => {
     const y = new Yard();
@@ -104,7 +104,7 @@ async function clamp(draught: number): Promise<CharcoalPit> {
   (pit as unknown as { fuelBed: Record<string, number> }).fuelBed = {
     ...(data.fuelBed as Record<string, number>),
   };
-  pit.setDraught(draught);
+  pit.setDamper(damper);
   await ContainmentApi.move(pit, yard);
   if (!pit.isLit()) pit.ignite();
   return pit;
@@ -124,8 +124,8 @@ function cordwood(): Crop {
   });
 }
 
-async function burn(draught: number, lengths = 4): Promise<{ pit: CharcoalPit; wood: Crop[] }> {
-  const pit = await clamp(draught);
+async function burn(damper: number, lengths = 4): Promise<{ pit: CharcoalPit; wood: Crop[] }> {
+  const pit = await clamp(damper);
   const wood: Crop[] = [];
   for (let i = 0; i < lengths; i++) {
     const c = cordwood();
@@ -169,7 +169,7 @@ describe('the charcoal burn — one rule', () => {
     WorldClockApi._resetForTesting();
   });
 
-  it('⭐ at the row’s draught the heap is starved, and the lengths come out charcoal', async () => {
+  it('⭐ at the row’s damper the heap is starved, and the lengths come out charcoal', async () => {
     const pit = await clamp(0.45);
     expect(pit.completeness()).toBeLessThan(0.6);
     const { wood } = await burn(0.45);
@@ -195,19 +195,19 @@ describe('the charcoal burn — one rule', () => {
     expect(pit.getAshKg()).toBeGreaterThan(0);
   });
 
-  it('⚠ it is a THRESHOLD, never a roll: the same draught, the same answer', async () => {
+  it('⚠ it is a THRESHOLD, never a roll: the same damper, the same answer', async () => {
     const a = await burn(0.45, 1);
     const b = await burn(0.45, 1);
     expect(materialOf(a.wood[0]!)).toBe(materialOf(b.wood[0]!));
     expect(a.wood[0]!.getMass().rawValue()).toBeCloseTo(b.wood[0]!.getMass().rawValue(), 6);
   });
 
-  it('the draught is clamped to a fraction — a row cannot author 300% open', async () => {
+  it('the damper is clamped to a fraction — a row cannot author 300% open', async () => {
     const pit = await clamp(0.45);
-    pit.setDraught(5);
-    expect(pit.getDraught()).toBe(1);
-    pit.setDraught(-1);
-    expect(pit.getDraught()).toBe(0);
+    pit.setDamper(5);
+    expect(pit.getDamper()).toBe(1);
+    pit.setDamper(-1);
+    expect(pit.getDamper()).toBe(0);
   });
 
   it('the clamp is a Burner and a Container — it holds a charge and holds a heat', async () => {
@@ -218,8 +218,8 @@ describe('the charcoal burn — one rule', () => {
 
   it('⭐ the retort row is SHUT — what is in it chars, never catches', () => {
     const retort = row('trade/fuel/thing/retort.yaml').data as Record<string, number>;
-    // completeness = draught × air / 0.85 in clean air.
-    expect((retort.draught ?? 1) / 0.85).toBeLessThan(0.6);
+    // completeness = draft × air / 0.85 in clean air.
+    expect((retort.damper ?? 1) / 0.85).toBeLessThan(0.6);
   });
 });
 

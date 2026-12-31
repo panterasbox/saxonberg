@@ -13,7 +13,7 @@ alone.
 Also here: the **malt line** — the one stocked line on an otherwise
 consignment-only counter. Malt the material is base-library's (a shared
 input whose owning trade does not exist yet lives in the commons); the
-sack row and its par live here. It is the honestly-labelled
+sack row and its par live here. It is the honestly-labeled
 imported-input faucet (a stub upstream inside de-stubbed trades) the
 mash tun and the wash draw from until a malting trade earns its pack.
 

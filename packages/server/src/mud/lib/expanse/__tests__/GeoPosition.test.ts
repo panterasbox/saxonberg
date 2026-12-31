@@ -47,7 +47,7 @@ describe('GeoPosition', () => {
   describe('⭐ the chart follows the planet (sugar D12)', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('on a world a third of Earth\'s, a degree is twenty miles — and the metres do not move', () => {
+    it('on a world a third of Earth\'s, a degree is twenty miles — and the meters do not move', () => {
       vi.spyOn(BiomeApi, 'planetRadiusM').mockReturnValue(2_124_000);
       const a = new GeoPosition(30, 0);
       expect(a.distanceNm(new GeoPosition(31, 0))).toBeCloseTo((2 * Math.PI * 2_124_000) / 360 / 1852, 6);

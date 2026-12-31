@@ -234,8 +234,8 @@ data:
               - { recipe: /goods/cuisine/recipes/baking/white-pizza, by: cook white-pizza }
             # What a pie is made of that he makes first, and how much one takes.
             prepares:
-              - { want: dough, by: bake dough, litres: 0.4 }
-              - { want: tomato-sauce, by: cook tomato-sauce, litres: 0.15 }
+              - { want: dough, by: bake dough, liters: 0.4 }
+              - { want: tomato-sauce, by: cook tomato-sauce, liters: 0.15 }
             leaven: { into: dough, from: levain, amount: 20ml }
             # Kilograms to have by him before he bakes again: a making's worth.
             pantry: { flour: 0.6, levain: 0.02, salt: 0.02, olive-oil: 0.05, cheese: 0.25, tomato: 0.5, basil: 0.02, garlic: 0.02, oregano: 0.004, olive: 0.04 }
@@ -418,7 +418,7 @@ data:
   # liqueurs, vermouths, wine, kegs), the Grocer (mixers, sugar, coffee,
   # syrup, vinegar and ice), the Greengrocer (fruit, by the bag and the jar)
   # and Restaurant Supply (every glass). Spirits,
-  # liqueurs, vermouths, wine, mixers and syrup in litres; kegs in litres;
+  # liqueurs, vermouths, wine, mixers and syrup in liters; kegs in liters;
   # produce, glassware in count; ice in kilos. A category is a material TAG
   # (a bottle of gin carries `gin`) or a glass row's own `category`. What
   # is ON HAND is never stored — `house stock` and the `restocks` beat

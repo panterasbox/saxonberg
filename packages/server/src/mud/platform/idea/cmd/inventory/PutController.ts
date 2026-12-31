@@ -40,7 +40,7 @@
  * 3. **Some open slot accepts the item.** *A slot is more specific than
  *    a container*: an item that fits the bay goes in the bay, and an
  *    item that does not is ordinary containment. So no existing target
- *    changes behaviour — a seed still just goes in the pot, because a
+ *    changes behavior — a seed still just goes in the pot, because a
  *    seed is not a Plant.
  *
  * `get` is the reverse and needed only one thing: vacate the slot

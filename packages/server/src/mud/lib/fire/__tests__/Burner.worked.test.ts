@@ -105,7 +105,7 @@ describe('a worked flame', () => {
     return f;
   }
 
-  it('⭐ the grate chokes: ash past a tenth of capacity starves the draught; raked, it draws again', () => {
+  it('⭐ the grate chokes: ash past a tenth of capacity starves the damper; raked, it draws again', () => {
     const f = real();
     f.setFuelCapacityKg(10); // clear to 1 kg of ash, fully choked at 3 kg
     expect(f.ashChoke()).toBe(1);

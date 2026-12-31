@@ -21,7 +21,7 @@ data:
   longDescription: |
     The banks give up. The river spreads into a mile of saltings and mud and channels that move between one season and the next, and the made path ends at a post with a lamp bracket on it and no lamp.
 
-    A deep channel keeps to the northern side and is marked, after a fashion, by withies pushed into the mud, out to the bar. Beyond that there is grey water and a great deal of sky. East, a strand of pale sand runs under a headland.
+    A deep channel keeps to the northern side and is marked, after a fashion, by withies pushed into the mud, out to the bar. Beyond that there is gray water and a great deal of sky. East, a strand of pale sand runs under a headland.
   coords:
     x: 3
     y: 0
@@ -84,7 +84,7 @@ data:
     saltings:
       keywords: [saltings, marsh, mud, flats, samphire]
       description: |
-        Grey-green and cut to pieces by creeks, dry twice a day and not the rest of the time. Nothing crosses it that does not know it, and knowing it is a trade of its own that this realm has not troubled to name.
+        Gray-green and cut to pieces by creeks, dry twice a day and not the rest of the time. Nothing crosses it that does not know it, and knowing it is a trade of its own that this realm has not troubled to name.
     post:
       keywords: [post, lamp, bracket, pole]
       description: |

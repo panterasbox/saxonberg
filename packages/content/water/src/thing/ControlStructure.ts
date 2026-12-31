@@ -44,7 +44,7 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 /**
  * What shape of control it is.
  *
- * ⚠ Presentation and authoring convenience only — **no behaviour reads
+ * ⚠ Presentation and authoring convenience only — **no behavior reads
  * this**. A dam holds water back because its `passFraction` is low and
  * its `headM` is high, not because somebody typed `dam`.
  */

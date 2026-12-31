@@ -170,7 +170,7 @@ export default class IceCrossingExit extends Exit {
       case 'running':
         return 'The water is moving here; whatever ice there is at the edges would not hold you.';
       case 'thin':
-        return 'The ice is there, but it is thin and grey and it would not bear you.';
+        return 'The ice is there, but it is thin and gray and it would not bear you.';
       case 'rotten':
         return 'The ice is rotten — honeycombed and dark. Nobody crosses that.';
       case 'no-water':

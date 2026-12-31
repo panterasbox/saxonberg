@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The papermaker's trade — rags beaten to pulp by water, sheets lifted on a mould, pressed, dried and sized.",
+  "description": "The papermaker's trade — rags beaten to pulp by water, sheets lifted on a mold, pressed, dried and sized.",
   "dependencies": {
     "@saxonberg/content-base-library": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",

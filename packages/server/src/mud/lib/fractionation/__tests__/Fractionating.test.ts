@@ -15,10 +15,10 @@
  *     starts the run and swaps the material; the residue swap at the floor.
  *   - the span blend: a pour that straddles a boundary carries both sides
  *     in proportion, which is the whole reason `payloadForDraw` takes the
- *     litres.
+ *     liters.
  *   - the read: lagged by competence, never gated, and ⚠ **silent** — the
  *     scene text either side of a boundary must be identical, because a
- *     message would turn a judgement into a prompt.
+ *     message would turn a judgment into a prompt.
  */
 
 import '../../../../test-bootstrap';
@@ -47,7 +47,7 @@ import { forgetProfiles, rememberSchedule } from '../../maturation/__tests__/pro
  * The generic host. Nothing about it is a still.
  *
  * ⚠ `reachableHeatK()` is overridden to a settable field rather than
- * stubbed: in production it walks the environment for a lit, fuelled
+ * stubbed: in production it walks the environment for a lit, fueled
  * burner, and standing a fire up in a unit test would be testing
  * `lib/fire`. The gate under test is *does the run start at the heat the
  * schedule asks for*, and the heat's provenance is the pack wave's.
@@ -75,7 +75,7 @@ const RESIDUE = '/stuff/idea/material/_test/fraction-residue';
 const SCHEDULE = '/stuff/idea/fractionation/_test/fraction-run';
 
 /**
- * The inline schedule: a tenth of foreshots at a thousand-per-litre, a
+ * The inline schedule: a tenth of foreshots at a thousand-per-liter, a
  * fifth of heads at two hundred, half of hearts clean and `fine`, and a
  * last tenth of `poor` tails — leaving a tenth of residue. Hand-chosen
  * round numbers so every expected blend below can be worked out in the
@@ -174,10 +174,10 @@ function slotOf(v: unknown) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function draw(from: unknown, to: unknown, litres: number) {
+function draw(from: unknown, to: unknown, liters: number) {
   return BulkableApi.transfer(slotOf(from), to === null ? null : slotOf(to), {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'strict',
   });
 }
@@ -335,7 +335,7 @@ describe('what a draw carries — the span blend', () => {
     const bottle = pail();
     draw(c, bottle, 10); // the hearts — fine
     expect(slotOf(bottle).getPayload()?.grade).toBe('fine');
-    draw(c, bottle, 2); // two litres of tails on top
+    draw(c, bottle, 2); // two liters of tails on top
     // Weakest-link on the top-up: the bottle is poor now, and no amount
     // of good spirit poured in afterwards would lift it.
     expect(slotOf(bottle).getPayload()?.grade).toBe('poor');
@@ -381,7 +381,7 @@ describe('the read — lagged, never gated, and silent', () => {
 
     // At 4.5 L the run is squarely in the heads — and the window reaches
     // 6.5 L, which is hearts, so that is what the nose reports. The
-    // untrained distiller starts collecting a litre and a half early and
+    // untrained distiller starts collecting a liter and a half early and
     // bottles the heads.
     draw(c, null, 4.5);
     expect(c.readFraction(viewer)?.key).toBe('hearts');
@@ -414,7 +414,7 @@ describe('the read — lagged, never gated, and silent', () => {
     // ⭐ `bandFor` asks `MixinApi.isAdvancing(viewer)` BEFORE it reads any
     // digest, so a stub on a host that does not compose the mixin is
     // ignored entirely and the read comes back untrained. That is the
-    // honest behaviour — a body with no transcript has no competence —
+    // honest behavior — a body with no transcript has no competence —
     // and it is recorded here because it cost a pair of
     // identical-looking passing tests: the world test's "expert" and
     // "untrained" distillers made the SAME cut and both cases passed.
@@ -666,7 +666,7 @@ describe('aromaticCarry — the charge character comes over unevenly', () => {
     return c;
   }
 
-  /** Smoke per litre in what has landed in a receiving pail. */
+  /** Smoke per liter in what has landed in a receiving pail. */
   function smokeIn(v: unknown): number {
     return (
       slotOf(v).getPayload()?.dissolvedAromatics?.find(
@@ -682,9 +682,9 @@ describe('aromaticCarry — the charge character comes over unevenly', () => {
     { ...FRACTIONS[3]!, aromaticCarry: 6 },
   ];
 
-  function smokeOf(c: TestColumn, litres: number): number | undefined {
+  function smokeOf(c: TestColumn, liters: number): number | undefined {
     return c
-      .getBulkPayloadForDraw('interior', litres)
+      .getBulkPayloadForDraw('interior', liters)
       ?.dissolvedAromatics?.find((t) => t.type === 'smoke')?.amount;
   }
 

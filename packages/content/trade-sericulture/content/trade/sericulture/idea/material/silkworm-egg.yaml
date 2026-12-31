@@ -7,7 +7,7 @@ data:
   degradation: { rot: { perYear: 0.3 }, mold: { perYear: 0.2 } }
   name: silkworm egg
   keywords: [eggs, seed, graine]
-  appearance: a scatter of tiny grey eggs like poppy seed
+  appearance: a scatter of tiny gray eggs like poppy seed
   density: 1100
   thermalConductivity: 0.3
   specificHeat: 3000

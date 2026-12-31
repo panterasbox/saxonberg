@@ -80,7 +80,7 @@ describe('⭐ a rain store fills from its roof', () => {
     expect(b.levelL()).toBe(50);
   });
 
-  it('mm of rain × m² of roof = litres, over the gap nobody watched', async () => {
+  it('mm of rain × m² of roof = liters, over the gap nobody watched', async () => {
     rain(0);
     const b = butt();
     await b.settleBulk('interior');

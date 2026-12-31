@@ -154,7 +154,7 @@ function logic(): BiomeLogic {
   );
 }
 
-/** Earth's mean radius, metres — the fallback planet. */
+/** Earth's mean radius, meters — the fallback planet. */
 const EARTH_RADIUS_M = 6_371_000;
 /** Earth-normal gravity, m/s² — the fallback. */
 const STANDARD_GRAVITY = 9.81;
@@ -201,7 +201,7 @@ export interface MediumRead {
 }
 
 /**
- * ⭐⭐ What vents (matter-model-overlaps D16) — ONE value: `litres` of the
+ * ⭐⭐ What vents (matter-model-overlaps D16) — ONE value: `liters` of the
  * VAPOR row `material` leaving `from` (a lump of salt at a kiln's peak, a
  * firing's tar, a pot's steam, naphtha off an open dish, a solvent rag).
  * No caller says where it goes: `vent` walks `from`'s holders outward.
@@ -209,19 +209,19 @@ export interface MediumRead {
 export interface VentMatter {
   readonly from: Stuff;
   readonly material: string;
-  readonly litres: number;
+  readonly liters: number;
 }
 
-/** Where a vent's litres went. */
+/** Where a vent's liters went. */
 export interface VentResult {
-  /** Litres a holding chamber took — its head's receivers, or its own air. */
+  /** Liters a holding chamber took — its head's receivers, or its own air. */
   chamber: number;
-  /** Litres the air of the place took. */
+  /** Liters the air of the place took. */
   room: number;
-  /** Litres gone to the sky: open to it, no air to take them, or no headroom. */
+  /** Liters gone to the sky: open to it, no air to take them, or no headroom. */
   sky: number;
   /**
-   * Litres of water vapor that condensed: what a place's air could not hold
+   * Liters of water vapor that condensed: what a place's air could not hold
    * past saturation at its temperature (absent when nothing condensed).
    */
   condensed?: number;
@@ -332,7 +332,7 @@ export class BiomeApi {
   }
 
   /**
-   * ⭐ The planet's radius, metres — the root biome's, or Earth's 6 371 000
+   * ⭐ The planet's radius, meters — the root biome's, or Earth's 6 371 000
    * when none is authored or the root is not loaded (sugar D12).
    */
   public static planetRadiusM(): number {
@@ -459,7 +459,7 @@ export class BiomeApi {
   }
 
   /**
-   * ⭐⭐ What the medium at `scope` CARRIES — litres per litre, keyed by
+   * ⭐⭐ What the medium at `scope` CARRIES — liters per liter, keyed by
    * Material template path.
    *
    * Sync, because every consumer is on a hot path (the fire tick, a

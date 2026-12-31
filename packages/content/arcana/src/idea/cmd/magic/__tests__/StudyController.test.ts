@@ -131,7 +131,7 @@ function makeReader(): TestCharacter {
 function makeBook(over: Partial<Spellbook> = {}): Spellbook {
   const book = makeStuff(() => new Spellbook());
   stampTemplatePathForTest(book, `/obj/test/primer-${seq++}`);
-  book.setShortDescription('a slim grey primer');
+  book.setShortDescription('a slim gray primer');
   book.setIdentifiedName('a primer of glowlight');
   void book.setDescriptorClass(`${BANK_ROOT}/spellbook`);
   book.setTeachesSpellPath('/stuff/idea/magic/Spell/glowlight');

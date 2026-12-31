@@ -167,7 +167,7 @@ const EXPECT: Record<string, { light: [string, string]; sodden: [boolean, boolea
   '/trade/quarrying/thing/sulfur': { light: ['not-flammable', 'not-flammable'], sodden: [false, false] },
   // An unseeded turf is as-cut: all water, refuses the flame.
   '/trade/quarrying/thing/turf': { light: ['too-wet', 'too-wet'], sodden: [true, true] },
-  // Cane fibre holds 0.5 % water: even as-crushed and soaked it catches.
+  // Cane fiber holds 0.5 % water: even as-crushed and soaked it catches.
   '/trade/sugar/thing/bagasse': { light: ['lit', 'lit'], sodden: [false, false] },
   // ⭐ The B change (thing-rows W5): charcoal, cordwood and brash were not
   // Combustible (Provision / Crop / Good) and `light` refused them. As

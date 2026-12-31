@@ -163,7 +163,7 @@ function one(stuff: Stuff | null, raw: string, prep?: string): MqlOneResult {
 /**
  * Stand the three shipped members up so the controller's offers carry
  * real words and real prose. Without this every read falls back — which
- * is correct behaviour and is asserted on its own below, but it is not
+ * is correct behavior and is asserted on its own below, but it is not
  * what a booted world does.
  */
 async function warmCatalogue(): Promise<void> {

@@ -1132,7 +1132,7 @@ export class Session extends GameConnection {
   /**
    * What this viewer can do with a thing, right now, and what the thing
    * is composed of: the one-shot frame an inspection card and a radial
-   * send (`affordance-resolve`). The card's *answers:* chip and a greyed
+   * send (`affordance-resolve`). The card's *answers:* chip and a grayed
    * offer's reason are read off this answer.
    */
   async affordances(stuffId: string): Promise<AffordanceResultEnvelope> {

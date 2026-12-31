@@ -11,7 +11,7 @@
  * they stood in — each an authored figure (`banking.onboardingStipend`,
  * `banking.openingCapital`, `banking.openingFloat`, a Business row's
  * `openingCapital:`) that a code site turned into a `mint`. The bootstrap
- * replaces every one with a RULE the Schedule parameterises (the
+ * replaces every one with a RULE the Schedule parameterizes (the
  * perpetual, the window) or a recorded act (`reserve override`), and this
  * gate is what keeps a fourth faucet from being authored.
  *

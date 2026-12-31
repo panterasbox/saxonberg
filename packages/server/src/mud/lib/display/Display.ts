@@ -82,7 +82,7 @@ export const DISPLAY_PAIRINGS: readonly DisplayPairing[] = [
  * and they are different *client components*, not different data:
  *
  *  - `video` — an embed the client renders (live or recorded; which of
- *    the two is a property of the content, and organising it into
+ *    the two is a property of the content, and organizing it into
  *    networks or guides is a later ADDRESSING layer that changes
  *    nothing here);
  *  - `card`  — an app: controls and feedback, on the card rail;

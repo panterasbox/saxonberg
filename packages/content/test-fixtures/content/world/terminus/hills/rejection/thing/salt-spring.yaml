@@ -26,7 +26,7 @@ data:
   longDescription: >-
     Water comes up out of the hillside in a slow coil, no wider than a
     hat, and runs twenty feet before the ground takes it back. Around the
-    lip the grass has given up and the mud has gone grey and crusted, and
+    lip the grass has given up and the mud has gone gray and crusted, and
     the crust is salt — you can taste it off a wet finger and you will
     want water afterwards.
   details:
@@ -43,5 +43,5 @@ data:
     crust:
       keywords: [crust, mud, rim, grass]
       description: >-
-        Grey and friable, and it rebuilds itself every dry week. There
+        Gray and friable, and it rebuilds itself every dry week. There
         are hoofprints in it, and the prints have licked edges.

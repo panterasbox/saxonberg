@@ -13,7 +13,7 @@
  * band a hand is simply not permitted — you cannot pet a wild thing into
  * tameness, you have to earn the reach first — and below a floor of
  * affection it declines to be touched by *you* specifically. Both
- * refusals render as the same behaviour: *it moves off.* The animal is
+ * refusals render as the same behavior: *it moves off.* The animal is
  * not explaining itself.
  */
 

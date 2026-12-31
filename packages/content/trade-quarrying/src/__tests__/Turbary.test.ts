@@ -235,7 +235,7 @@ describe('⭐⭐ draining destroys it — the fuel or the field', () => {
     expect(cut.subsidenceM).toBe(0);
     expect(drained.getFloorDepthM()).toBe(0);
     expect(drained.subsidenceM).toBe(1.0);
-    // …and both have the same peat left, because both took a metre.
+    // …and both have the same peat left, because both took a meter.
     expect(await cut.peatRemainingM()).toBeCloseTo(
       await drained.peatRemainingM(),
       6,
@@ -272,7 +272,7 @@ describe('the composition, and what it claims', () => {
   it('⚠ and the STONE pit is deliberately NOT improvable', async () => {
     // Ditching a stone pit would have no consequence in this build, and a verb
     // that does nothing is the antipattern a gate exists for. The requirement's
-    // *"you ditch a road, a yard and a quarry"* is honoured as the reason for
+    // *"you ditch a road, a yard and a quarry"* is honored as the reason for
     // the KERNEL home, not as a shipped act on a quarry face.
     const { default: OpenWorking } = await import('../place/OpenWorking');
     expect(MixinApi.hasMixin(OpenWorking, 'ImprovableMixin' as never)).toBe(false);

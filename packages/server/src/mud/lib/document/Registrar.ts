@@ -67,7 +67,7 @@ export interface Registrar {
 
 /**
  * The marker + the three declarations. A register is otherwise an
- * ordinary `Idea` — this confers no storage and no behaviour, because a
+ * ordinary `Idea` — this confers no storage and no behavior, because a
  * register is *a pointer, not a database*: the rows live in the document
  * store and every read goes there.
  */

@@ -5,7 +5,7 @@
  * ⭐ The fixture provides DISCOVERABILITY; the **fire** provides
  * capability, and it has to be a cool one. `smoke-cure` requires 320 K —
  * deliberately 13 K under the temperature at which the flora starts dying
- * — so smoking preserves without sterilising. A roaring hearth does not
+ * — so smoking preserves without sterilizing. A roaring hearth does not
  * make this work better; the recipe's own heat gate is what it is.
  *
  * ⚠ Its own class rather than a mode of `DryingRack`, because the chimney

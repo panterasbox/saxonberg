@@ -4,7 +4,7 @@
  *
  * ⭐⭐ Promoted out of `GroundWorkController` by the taps build, which is
  * the third consumer: improvement acts on ground (`grub`/`ditch`/`lime`),
- * the mine's labour acts, and now **taking from a tap** (`milk`,
+ * the mine's labor acts, and now **taking from a tap** (`milk`,
  * `shear`, `gather`, `rob`, `tap`). None of those is ground work, and
  * claiming a lactating animal is worked ground was the host-placement
  * lie that made the promotion necessary rather than tidy.
@@ -92,7 +92,7 @@ export interface EngagedStepOptions {
  * The topic the hands-work acts narrate on.
  *
  * ⭐ One topic for all of them, deliberately: a player who has muted
- * their own labour has muted it, and splitting `act.deed` per trade
+ * their own labor has muted it, and splitting `act.deed` per trade
  * would mean muting milking and still being told about ditching. That
  * is also why there is no overridable `topic()` hook — it was written
  * and removed in the same wave: ⚠ `lint:topics` cannot resolve

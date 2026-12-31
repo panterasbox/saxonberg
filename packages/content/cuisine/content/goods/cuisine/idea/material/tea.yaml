@@ -32,7 +32,7 @@ data:
   # It boils as the water it nearly is, to water vapor.
   boilingPoint: 373
   latentHeatOfVaporization: 2260000
-  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /stuff/idea/material/gas/water-vapor
   # Water with a little leaf's minerals in it: a brewed black tea reads
   # a few hundred µS/cm — three times the water it was made with.
   electricalConductivity: 0.03

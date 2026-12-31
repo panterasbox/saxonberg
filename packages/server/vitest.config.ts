@@ -18,7 +18,7 @@ import { callSecPlugin } from "./src/services/loader/vite-plugin";
  * running.
  *
  * The bar for adding one: it asserts a BALANCE or end-to-end
- * engine-behaviour property by simulating whole bouts, and its cost is
+ * engine-behavior property by simulating whole bouts, and its cost is
  * measured in minutes. Ordinary tests, including the other six files in
  * `scripts/__tests__`, stay in the default run.
  */

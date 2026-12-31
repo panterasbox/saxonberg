@@ -408,7 +408,7 @@ Named NPCs get real schedules and *are* seen in transit. Three rules:
 > model** (compute at the query point). Worth holding as a general rule:
 > **simulate what someone can see; derive the rest.**
 
-⚠ Note the boundary: this is **not** a licence to fork the movement
+⚠ Note the boundary: this is **not** a license to fork the movement
 path. The freight rule — *the journey issues the same `traverse` a
 player would* — governs **observed** motion. Snapping an **unobserved**
 NPC is an observability optimization, and the two must not be confused.

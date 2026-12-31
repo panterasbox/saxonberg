@@ -1,4 +1,4 @@
-# A rubber apron — ⭐ one piece, cast on an apron mould (rubber build).
+# A rubber apron — ⭐ one piece, cast on an apron mold (rubber build).
 # Spill vitriol on it and it runs off: the acid eats a linen apron and
 # leaves this one as it was. The tanner's and the dyer's apron.
 extends: /stuff/thing/clothes/kind/apron
@@ -7,7 +7,7 @@ data:
   keywords: [apron, "rubber apron", rubber]
   longDescription: >
     A heavy apron of black cured rubber from the chest to below the knee,
-    with a moulded loop for the neck and long ties.
+    with a molded loop for the neck and long ties.
   _materialPath: /stuff/idea/material/organic/rubber
   constructionForm: hide
   mass: 1.2

@@ -284,7 +284,7 @@ test.describe('food and drink — walked', () => {
       await type(page, `stoke #${id} into oven`, /You lay |no room/i);
     }
     await type(page, 'light oven', /alight|already|burning/i);
-    await type(page, 'draught wide at oven', /You open the vents|already/i);
+    await type(page, 'damper wide at oven', /You open the vents|already/i);
     const wine = await put(cook, '/world/eternal-city/merchant/thing/wine-bottle/red-wine');
     const lots: { roots: string[]; meat: string; bowl: string }[] = [];
     for (let i = 0; i < 2; i++) {

@@ -57,7 +57,7 @@ import Conduit from './Conduit';
 /**
  * What shape of store it is.
  *
- * ⚠ Presentation and authoring convenience only — **no behaviour reads
+ * ⚠ Presentation and authoring convenience only — **no behavior reads
  * this**. A tower behaves like a tower because its `elevationM` is
  * above the ground it serves, not because somebody typed `tower`. Keep
  * it that way: the moment a rule branches on this field, elevation has
@@ -67,7 +67,7 @@ export type StorageKind = 'reservoir' | 'tower' | 'cistern';
 
 /** What a fill or a draw actually did. */
 export interface StorageMovement {
-  /** Cubic metres that actually moved. */
+  /** Cubic meters that actually moved. */
   m3: number;
   /** Watts-seconds spent lifting it, or 0 when it arrived by gravity. */
   joules: number;
@@ -101,11 +101,11 @@ export default class StorageNode extends StorageNodeBase implements WaterSupply 
   /** Presentation only — see {@link StorageKind}. */
   public storageKind: StorageKind = 'reservoir';
 
-  /** Cubic metres it holds when full. */
+  /** Cubic meters it holds when full. */
   public capacityM3 = 0;
 
   /**
-   * Metres above sea level of the **water surface** when full.
+   * Meters above sea level of the **water surface** when full.
    *
    * For a found reservoir this is the terrain. For a tower it is the
    * terrain plus however high it was built, and that difference is the
@@ -116,7 +116,7 @@ export default class StorageNode extends StorageNodeBase implements WaterSupply 
   /** The template-path prefix it supplies head to, longest-prefix. */
   public servesExtent = '';
 
-  /** Cubic metres currently in it. */
+  /** Cubic meters currently in it. */
   public levelM3 = 0;
 
   /**
@@ -204,12 +204,12 @@ export default class StorageNode extends StorageNodeBase implements WaterSupply 
   }
 
   /**
-   * ⭐ **Metres of head this store gives a place** — the number that
+   * ⭐ **Meters of head this store gives a place** — the number that
    * lets a flat city run a gravity main.
    *
    * Resolved against the served ground's own zone elevation, so a tower
-   * thirty metres above a town at five metres gives that town
-   * thirty-five metres of head and every tap below it pressure with no
+   * thirty meters above a town at five meters gives that town
+   * thirty-five meters of head and every tap below it pressure with no
    * pump running. `null` when the ground has no elevation to compare
    * against: unknown, not zero.
    */
@@ -406,10 +406,10 @@ export default class StorageNode extends StorageNodeBase implements WaterSupply 
     return this.fullness() * 4;
   }
 
-  /** A draw takes litres from the level, as far as there are any. */
-  public drawL(litres: number): number {
+  /** A draw takes liters from the level, as far as there are any. */
+  public drawL(liters: number): number {
     this.reconcileLevel(WorldClockApi.getNow().rawValue());
-    return this.draw(Math.max(0, litres) / 1000).m3 * 1000;
+    return this.draw(Math.max(0, liters) / 1000).m3 * 1000;
   }
 
   public availableL(): number {
@@ -448,7 +448,7 @@ export default class StorageNode extends StorageNodeBase implements WaterSupply 
   }
 }
 
-/** `ρ·g·Δh·V / η` — the joules to raise `m3` cubic metres by `liftM`. */
+/** `ρ·g·Δh·V / η` — the joules to raise `m3` cubic meters by `liftM`. */
 function liftJoules(m3: number, liftM: number): number {
   const rho = BiomeApi.densityOf('water').rawValue();
   const g = BiomeApi.getRootBiome().getDefaultGravity()?.rawValue() ?? 9.81;

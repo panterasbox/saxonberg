@@ -10,10 +10,10 @@
 # spreading this across two or three small pits with honest sections each.
 # Recorded on `rejection-slate.md`; do not re-litigate it here.
 #
-# ## The section, in METRES
+# ## The section, in METERS
 #
-# Metres, not cells — a deposit is a fact about the ground and the ground
-# does not know what cell size anybody chose. `Strata.metresOf` is the one
+# Meters, not cells — a deposit is a fact about the ground and the ground
+# does not know what cell size anybody chose. `Strata.metersOf` is the one
 # conversion and reads the zone's `cellSize` (10 m here).
 #
 #   0 … −1   drift      the overburden, and the whole lesson: waste first
@@ -23,7 +23,7 @@
 # −1.1 … −2  clay       fires to a pot; closes `ceramic`
 #  −2 … −6   granite    building stone, the block you cannot lift
 #  −6 … −6.5 chalk
-# −6.5 … −6.8 gypsum    soft white sulphate rock; burnt, it is plaster
+# −6.5 … −6.8 gypsum    soft white sulfate rock; burnt, it is plaster
 #                       (ceramics)
 # −6.8 … −9  limestone  the smelt's missing flux, and the kiln's raw stone
 #  −9 … −10  coal       a hearth and kiln fuel; ruins iron, which is why

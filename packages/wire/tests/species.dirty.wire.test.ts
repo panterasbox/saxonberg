@@ -33,7 +33,7 @@
  * the weaver → Hedda the smith (the same handle rule); 14b and 14c → the
  * fishing and dairy drives.
  *
- * ⚠ `.dirty.`: it leaves Pilot and a labelled juniper in the hall, kills a
+ * ⚠ `.dirty.`: it leaves Pilot and a labeled juniper in the hall, kills a
  * cloned wolf, downs a stand-in, and restarts the world (step 16). Reset the database before a full run.
  */
 
@@ -61,7 +61,7 @@ import {
 } from '../src/harness';
 
 export const DIRTY_REASON =
-  'clones Pilot and a labelled juniper into the testbed hall, kills a cloned wolf and downs a stand-in, ' +
+  'clones Pilot and a labeled juniper into the testbed hall, kills a cloned wolf and downs a stand-in, ' +
   'teaches its characters the lambret, and restarts the world (step 16)';
 
 declareFile({
@@ -377,11 +377,11 @@ suite('5–9 · a creature named only as far as you can tell it', () => {
     note(`6b: ;point ${second.handle} → ${pointed}`);
     expect(pointed).toMatch(/You point at /);
     expect(await until(async () => /points at you\./.test(frames(second)), 10_000)).toBe(true);
-    // The label: a juniper (staged), labelled *rose* by the told player; a third reads the label.
+    // The label: a juniper (staged), labeled *rose* by the told player; a third reads the label.
     await cloneAt(HALL, JUNIPER);
-    const labelled = await read(told, 'label bush rose');
-    note(`6b: label bush rose → ${labelled}`);
-    expect(labelled).toMatch(/rose/);
+    const labeled = await read(told, 'label bush rose');
+    note(`6b: label bush rose → ${labeled}`);
+    expect(labeled).toMatch(/rose/);
     const notRose = await read(told, 'introduce rose');
     note(`6b: introduce rose → ${notRose}`);
     expect(notRose).toMatch(/isn't a person/);

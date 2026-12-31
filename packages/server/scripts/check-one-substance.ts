@@ -31,7 +31,7 @@ export const TWO_THINGS: Readonly<Record<string, { rows: readonly string[]; why:
   },
   plaster: {
     rows: ["/stuff/idea/material/mineral/plaster", "/trade/ceramics/idea/material/cast-plaster"],
-    why: "the powder in the sack, and what it is once it has set in a mould; a second word is the owner's to choose, for a player reads it",
+    why: "the powder in the sack, and what it is once it has set in a mold; a second word is the owner's to choose, for a player reads it",
   },
 };
 

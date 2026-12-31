@@ -206,7 +206,7 @@ export function Terminal({
   };
 
   // `data-testid` so the e2e theme drive can read the transcript's
-  // RESOLVED colour. That assertion cannot live in the unit suite —
+  // RESOLVED color. That assertion cannot live in the unit suite —
   // jsdom leaves `var()` unsubstituted — and it is the only check that
   // the transcript and the chrome resolved the same theme.
   return (

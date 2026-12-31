@@ -15,7 +15,7 @@
  *     `export { Foo as default };`.
  *
  * `findExportedClassNames` accepted the compiled clause and reported
- * `'default'`, but the local-name resolver did not recognise it, so
+ * `'default'`, but the local-name resolver did not recognize it, so
  * `transformSource` returned the source with NO stamp. Every
  * default-exported class was therefore stamped under Vitest and stamped
  * nowhere in the real server — and since `FromModule` fails closed on an

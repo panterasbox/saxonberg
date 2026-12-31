@@ -33,7 +33,7 @@
 - ⭐ **Sulfuric acid (vitriol)** — the industry's keystone; the **lead-chamber process**
   (Roebuck, 1746): burn sulfur (caprock sulfur ships), oxidize the gas with niter in
   lead-lined chambers. Lead finally has a big industrial buyer.
-- **Nitric acid** — saltpeter distilled with sulfuric acid (the nitre bed, gunpowder's).
+- **Nitric acid** — saltpeter distilled with sulfuric acid (the niter bed, gunpowder's).
 - **Soda** (sodium carbonate) — the **Leblanc process** (1791): salt (ships) + sulfuric
   acid → salt cake → roasted with chalk and coal. Then the cleaner **Solvay** process
   (1860s) — a later rung.

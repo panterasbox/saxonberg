@@ -24,7 +24,7 @@ shade).
 *"Right now you become a shade, and that's great. But we recently … gave the shade its own species
 instead of like a state on your species … I recently saw Nolan's Odyssey movie and the shades in that
 movie look just like the people that died so I dunno if my species model holds up. I think I was
-designing 'ghosts' or spectres something different … we need to have an afterlife conversation and if
+designing 'ghosts' or specters something different … we need to have an afterlife conversation and if
 we actually are wrong about the assumption it's a single experience we have to converge upon, or if
 there's different afterlifes for different deaths or people or places … we also have the whole idea of
 content based on the afterlife which literally is The Odyssey and wanting to accommodate all that."*

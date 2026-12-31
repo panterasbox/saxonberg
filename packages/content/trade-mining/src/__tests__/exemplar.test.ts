@@ -373,7 +373,7 @@ describe('the venue itself', () => {
       '/world/terminus/hills/rejection/ferrow/hush-mouth',
     );
     // ⭐ Cartesian workings, spherical cavern: the grid represents what
-    // labour cut, and a cavern was not cut.
+    // labor cut, and a cavern was not cut.
     expect(row('content/world/terminus/hills/rejection/hush.yaml').class).toBe(
       '/platform/idea/zone/SphericalZone',
     );
@@ -381,7 +381,7 @@ describe('the venue itself', () => {
       '/platform/idea/zone/CartesianZone',
     );
     // ⚠ And the deposit's authored pin must sit at the mouth's own cell,
-    // in metres. A pin the rooms do not match is a feature nobody can
+    // in meters. A pin the rooms do not match is a feature nobody can
     // ever reach.
     const coords = mouth.data!.coords as { x: number; y: number; z: number };
     const cellSize = (row('content/world/terminus/hills/rejection/ferrow.yaml').data!.cellSize as number);
@@ -460,7 +460,7 @@ describe('the venue itself', () => {
     // out of revenue like the smelter does. The sixth is the Hanging Wood
     // ashery (potash W6), on the same terms: it buys nothing it does not
     // pay for out of what it sells. The seventh is the foundry (ceramics
-    // W7, the bell pit and the moulds), on the same terms again.
+    // W7, the bell pit and the molds), on the same terms again.
     expect(businesses.length).toBe(7);
     for (const rel of businesses) {
       const b = row(rel);

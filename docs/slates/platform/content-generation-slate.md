@@ -8,7 +8,7 @@
 > **Left:** the operation vocabulary + its refusals · the generator as a
 > **principal** (who is the author of record) · **generative capacity as
 > a covenant term** (→ [land-use-covenant](../society/land-use-covenant-slate.md))
-> · the succession primitive generalised off `divideBody` · what a
+> · the succession primitive generalized off `divideBody` · what a
 > density covenant actually says.
 > **Size:** a build.
 
@@ -227,7 +227,7 @@ cannot refuse with an out-of-fiction reason.
 
 ⭐ No operator circuit-breaker that players can feel. The budget **is**
 the covenants, granted one at a time by somebody who had to justify it.
-⚠ Keep a meta backstop if you like, but the moment players optimise
+⚠ Keep a meta backstop if you like, but the moment players optimize
 against a compute quota the fiction is gone.
 
 ### ⚠ The floor — nothing load-bearing may depend on a private holder
@@ -242,7 +242,7 @@ The parish, the tenements, municipal ground the Compact cannot refuse.
 ⭐ **Not a degraded fallback — content.** Being from the wrong side of
 town is a real starting position with real consequences, and the lineage
 card's `Standing` cell already models it. Which in turn makes
-exclusionary neighbourhoods **safe to allow** — the guild pass already
+exclusionary neighborhoods **safe to allow** — the guild pass already
 established that institutions are allowed to be unfair.
 
 ---

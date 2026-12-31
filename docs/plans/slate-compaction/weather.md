@@ -97,7 +97,7 @@ below, never written into that doc.
   bulk or the weather-dim stamp anywhere outside the fan-out); doc:
   graduated into weather.md section Wave-2 consequences (the pull/push
   intro sentence + the puddle/light bullets) below.
-- `## The blocking gap — no time-parameterised resolve` (133 lines) —
+- `## The blocking gap — no time-parameterized resolve` (133 lines) —
   code: `WeatherApi.precipitationBetween` / `segmentsBetween`
   (`WeatherLogic.ts`) implement exactly this design (locality-keyed,
   exact segment walk, tail-capped, the `Math.ceil` exclusive-boundary
@@ -156,13 +156,13 @@ below, never written into that doc.
   absent by grep, not superseded by `legibility-slate.md`, which never
   mentions weather), the exogenous/shared/forecastable/correlated
   table, the correlated-risk hedges (preservation, mining), and the
-  seasonal-labour loop. All still genuinely unbuilt.
+  seasonal-labor loop. All still genuinely unbuilt.
 - `## Forecasting` (minus the shipped opening) — the three missing
   stakes (reason to care, skill differentiation, inferential bridge)
   and the "information good" aether tie-in. Verified: `presageFront`
   is still a plain boolean with no proficiency gate anywhere in
   `WeatherLogic.ts`.
-- `## The rule every family consumer must honour` — Dealbreaker 2
+- `## The rule every family consumer must honor` — Dealbreaker 2
   restated + the consumer status list. Kept whole (see Uncertain below
   for the one contradiction found in it).
 
@@ -191,13 +191,13 @@ below, never written into that doc.
 ### Status block
 - Left: `fog -> visibility · snow depth · vector wind · moving fronts ·
   a weather-pin write Api (it blocks the storm Discipline) · the
-  economic family coupling (correlated risk, seasonal labour)` ->
+  economic family coupling (correlated risk, seasonal labor)` ->
   `fog -> visibility · snow depth · vector wind · moving fronts · a
   weather-pin write Api ... · the legibility gap (no front-arrival
   event / scene message / look up surface) · forecasting's missing
   stakes (reason to care, skill differentiation, inferential bridge) ·
   the economic family coupling (correlated risk + its hedges, seasonal
-  labour)`. Grew to make explicit two items (legibility, forecasting
+  labor)`. Grew to make explicit two items (legibility, forecasting
   stakes) that were in the body but unrepresented in the old header.
 - Size: `a wave` -> `a wave` (unchanged — the remaining design is real
   but rides another build, most likely the legibility work or the

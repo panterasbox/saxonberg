@@ -471,8 +471,8 @@ the Commerce Clause exists.
 | **Pairs with** | rate caps on chokepoint tolls (the small-scale antitrust response — historically real for turnpikes) |
 
 > **The pedagogy: the argument for adopting it is invisible until
-> somebody defects.** One locality tolls its neighbour's grain, the
-> neighbour retaliates, and the case for a common rule writes itself —
+> somebody defects.** One locality tolls its neighbor's grain, the
+> neighbor retaliates, and the case for a common rule writes itself —
 > in the docket, out of real acts.
 
 ### Sibling: the common-carrier duty (added 2026-07-31)
@@ -540,7 +540,7 @@ marriage? A charter? Out of the notary decomposition
 that cross-jurisdiction recognition is **constitutional, not
 notarial** — there is no job here, there is a rule.
 
-- **What it does** — obliges a locality to **recognise instruments,
+- **What it does** — obliges a locality to **recognize instruments,
   titles and judgments** validly made in another.
 - **Why it matters immediately** — a **suburb next door** makes it
   concrete rather than theoretical: **the first cross-border deed is
@@ -551,8 +551,8 @@ notarial** — there is no job here, there is a rule.
   the emergent pathologies, and they are *exactly* what the doctrine
   was written to stop.
 - **The honest tension** — recognition also **imports** the other
-  polity's choices. A locality that bans a practice must still honour a
-  neighbour's instrument enacting it. **That is the whole real
+  polity's choices. A locality that bans a practice must still honor a
+  neighbor's instrument enacting it. **That is the whole real
   argument**, and it is a good one to make players have.
 
 **Catalog metadata:**
@@ -563,4 +563,4 @@ notarial** — there is no job here, there is a rule.
 | **Tier** | Compact-level (it binds *localities*) |
 | **Depends on** | the parcel registry + the document tree + jurisdiction |
 | **Pairs with** | **Free movement of goods** (the commerce half) — this is the **instruments** half |
-| **Partial adoptions** | recognise *titles* but not *judgments*; recognise but with a **local registration** step (the apostille shape) |
+| **Partial adoptions** | recognize *titles* but not *judgments*; recognize but with a **local registration** step (the apostille shape) |

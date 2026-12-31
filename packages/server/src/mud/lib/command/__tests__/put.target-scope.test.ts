@@ -2,8 +2,8 @@
  * ⭐ `put … in <target>`: your own gear, then what STANDS in the room, then
  * the room itself (size and carrying D17; finalize run 16). On `reachable`
  * alone the place came first — its surface precedes what stands there — so
- * on the rubber works floor `put boot-mould in oven` matched the floor's own
- * `oven` detail and set the mould on the floor, and `fire oven` found it
+ * on the rubber works floor `put boot-mold in oven` matched the floor's own
+ * `oven` detail and set the mold on the floor, and `fire oven` found it
  * empty (the rubber drive, steps 14–17).
  */
 

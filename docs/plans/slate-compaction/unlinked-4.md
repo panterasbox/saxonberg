@@ -62,7 +62,7 @@ dependents.
 - `## Open questions` 1–6 — all still open (Q2: no wrist slot on any plan; Q3: `finger:left` / `finger:right` are still the only finger slots)
 - `## What this slate does NOT cover` · `## Suggested next step`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - none
 
 ### Uncertain — kept
@@ -130,7 +130,7 @@ lines: the status line carries the re-counted census and `Left` grew.
 - `## ⚠⚠⚠ And one of them is a probable live defect` — still true in code (above); the live drive it asks for has not been recorded anywhere
 - `# Open questions` 1, 0, 2–5 — all still open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `# ⭐ The premise, stated without comfort` + `## ⭐⭐ And the case that matters most here is not snooping` — *runtime guards constrain code that goes THROUGH the framework; the record is unforgeable relative to players, not operators*. Already half-stated at `branch-policy-slate` (*a gate pretending otherwise is theater*) and in the memory doctrine (*resilience posture: TS access IS root*); a candidate for `access.md § Why` or `call-security.md`'s threat-model paragraph
 - `# ⭐⭐⭐⭐ The law the technology suggests: constrain by DUTY` + `## ⭐⭐ A wizard is a wizard regardless of position` + `### ⚠ And the recursion has an answer, up to a point` — *when you cannot constrain by structure, constrain by duty; the duty attaches to the capability, never the title; the founder's constraint is the AGPL*. The first two are the thesis the whole `Left` list serves; the AGPL-as-exit line is already the manifesto's
 - `# ⭐⭐⭐ Carve-outs: prohibition is the wrong shape` — *not WHETHER but WHY, and did you say so* (the HIPAA model)
@@ -193,7 +193,7 @@ but runs no semantic model. Two cuts.
 - `### What the language service provides` · `### Where it runs` · `### Scope, the type surface, and version sync` · `### The shared-with-validation insight`
 - `## Worked scenario` · `## Open questions` 1–6 (all open; Q6 *platform-rule source* is exactly the `@requires`/`@conflicts` gap studio left) · `## Build order` W1–W3 · `## What this slate does NOT cover` · `## Once shaped into formal requirements`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### The two-level composition vocabulary` → *"The catalog family is open-ended — and decoupled from the runtime"* paragraph (163–179) — **the catalog is a CMS-side artifact the runtime never depends on; the runtime only path-resolves; the worst failure of a stale catalog is a palette omission**. It is the reason `studio.md:20` can call `blueprints` a deletion candidate and `behavior.md` can re-resolve a brain per invocation, and neither doc states the principle. Home: `studio.md` (a *Why the catalogs may be loose* paragraph) — Handoff below
 
 ### Uncertain — kept
@@ -256,7 +256,7 @@ link went with the cut status block).
 - `## Part 3` items 1–7 (see Uncertain for the `Resists.factor` name)
 - `## Part 4` · `## Part 5` (every bullet's counterpart is unbuilt or pending: `restQuality` aggregation, cross-contamination from a surface, `dispose` → sanitation, the ladder's condition gate, guest regard, frozen persistence) · `## Part 6` forks 1–5 · `## Fault line / build order` (see Uncertain) · `## Open questions / forks` 1–6
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Part 2` → *"We model the mess you MAKE, not the mess TIME makes"* — the Law-2 line; already restated as the doctrine's amendment and as fork 5. Kept in the slate because it is the rationale the build's tests will assert (a room left alone changes nothing)
 
 ### Uncertain — kept
@@ -318,7 +318,7 @@ line names the shipped substrate and `Left` grew.
 - `## ⭐⭐ The uniform seam — an instrument is an argument` + `### Coverage — the same predicate, per RGO` (step 1 of the three shipped for forestry; steps 2–3 unbuilt; see Uncertain for the *on `design/grain-chain`* clause)
 - `## Who declares it — three tiers` (no `covenants` row on `ParcelRecord` — `parcel.md:44` lists `landUse | null` and nothing beside it) · `## Enforcement — a producer, not a chokepoint` · `## Lens pass` 1–5 · `## What must not happen` · `## What each RGO build does NOW — the cheap half` · `## Open questions` 1–5 (all open) · `## ⭐ Consumer — the RGO-unification build`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Three limits on one act` → *the covenant is about the land; the ladder is about the person* — the anti-collapse rule; consumed by `## What must not happen`
 - `## ⭐⭐ Hard or soft` → *the tell that a design has merged them: a refusal message with no diegetic cause* — the lens-3 rule restated for law vs physics; a candidate line for `design-lenses.md` § lens 3 or `docs/antipatterns.md` once the build lands
 - `## Enforcement` → *hidden covenants are not a thing… a restriction that is not visible in the prose is a lie about the land* — the discovery honesty rule applied; the same sentence family as `concealment.md`'s honest fog
@@ -377,7 +377,7 @@ to thirteen because the body carried seven unrepresented deliverables.
 - the status block (re-stamped) · the *Captured 2026-08-01* framing (see Uncertain for the branch clause) · *Related* (every link resolves, incl. `docs/staging/terminus-city.md`)
 - `## What Saxonberg is` (all four bullets) · `## The doctrine tension, threaded` · `## The short-term build (the thin frame)` 1–5 incl. the seven premises, the venue doctrine and the municipal mechanism · `## The launch map` + the ASCII plan + the five deliberate touches + the zoning line · `## What we deliberately do NOT build` · `## Decided in the 2026-08-01 review` (decisions, not code — all four still bind and none is in a subsystem doc, because nothing has shipped to attach them to) · `## Open questions` 1–4 · `## Where to start`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The doctrine — the frame is ours; the furniture is theirs` — *the legislature decides what the content of its own seat is; if we find ourselves authoring a statue, stop*. The never-half-grown reconciliation (*every system in the frame is complete; what is absent is discretionary content*) is the rule the build's acceptance will be judged by; a candidate for the locality's own doc when it exists, not before
 - `## The short-term build` item 4 → **the venue doctrine** (*venues are never workplaces… no mechanic may ever require presence for governance*; the four things a venue honestly provides — ceremony · spectacle · legibility · address) — a governance-wide rule stated here first; `governance.md` and `civics.md` carry nothing about presence. Handoff candidate below, but kept because the build has not happened and the rule binds its shape
 - `## What Saxonberg is` → *the allowance is an honestly-labeled out-of-fiction meter… it never wears a diegetic costume* — the metaresource guardrail, already the memory's (*compute is a metaresource*) and the stewardship slate's
@@ -403,7 +403,7 @@ to thirteen because the body carried seven unrepresented deliverables.
 
 The network is unbuilt: `ParcelRecord` (`parcel.md:36-49`,
 `lib/parcel/ParcelRecord.ts:132-139`) carries `extent · zonePath · owner ·
-parentParcel · grants · allowance · landUse · area · storeys · reach` and
+parentParcel · grants · allowance · landUse · area · levels · reach` and
 no service declaration; `Exit.ts` carries no service attribute; no
 `Street*.ts` anywhere; no lint. **Both ends of the wire shipped without
 the wire.** Generation: `ControlStructure.generationW` (water pack,
@@ -440,7 +440,7 @@ locality's* (`banking.md:74`). Four cuts.
 - `# Part 4 — The declaration, and what is mandatory` · `## ⭐⭐⭐ Build the METER, never the RULE` · `## Authoring: default connected, and the tool is a lint` · the newbie-wilds paragraph
 - `# Open questions` 1–5, all open (Q4's *added 2026-08-05* blockquote is a derivation from the shipped currency rules, kept as the slate's own reasoning — banking.md states the rules, not this consequence)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `# Part 1` → *"Coverage is legal, connection is physical"* — `delivery-slate`'s, quoted; and *THE METER IS THE BOUNDARY* — the utility answers to the meter, never to your lamp
 - `# Part 2` → *Path is location. Title is ownership. They were never the same question* — already `parcel.md`'s premise; and *a class with no unique state is decoration* — the `Street.ts` refusal, a general rule stated here
 - `## ⭐⭐⭐ And this is what magic is FOR` → *A community's development arc IS the replacement of magic by infrastructure… the visible sign of a place developing is that the premium goes away* — the thesis `fasttravel.md`'s arming floor now instantiates for one network; a candidate for `magic-items.md` or `docs/design-lenses.md § lens 5`
@@ -500,14 +500,14 @@ three lines: the status line records the verification and the omission.
 - `## What already exists` — the table (accurate; one omission recorded in the status line and under Uncertain, not added to the table — no rewrites)
 - `## ⭐⭐⭐ The three things the model cannot say` 1–3 · `## ⭐⭐ The two poles that exist, and the hole between them` · `## ⭐⭐ The experience` · `## ⭐⭐ Standing — who may do this` · `## ⚠ What must not happen` · `## Open questions` 1–7 (all open; Q6 see Uncertain) · `## What this slate does NOT cover` (T12 / T13 resolve in `combat-experience-slate.md:7,573`; `legal-code-slate.md` exists; no courts slate, as it says) · `## Cross-references`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The gap` → *any design that arrives here answers "what does the engine honestly measure?" first* — the parley lesson, already `combat.md § Why there is no verb for talking a fight down` and the memory (*consequence build*); kept at the top by the slate's own instruction
 - `## ⭐⭐ Standing` → *does standing change what you MAY do, or only what it COSTS you afterward? — the second; a permission needs a gate at the act, a price goes on the ledger* — the project's gate-vs-price rule applied; a candidate line for `accountability.md`
 - `## ⭐⭐ The two poles` → *why `intervene` gets to be free and this must not be: a coup is a discrete scheduled act, a fight is a standing relation* — the reason the build is a build
 
 ### Uncertain — kept
 - `## What already exists` + `Left`'s *bouncer content* + Q4 + Q6 (53–66, 228–238) — the `enforces` brain predates the slate and is missing from its *verified* table. It answers Q4 for the shipped world (*does breaking up a fight compose out of `subdue`?* — today, yes: that is all a bouncer can do) and half of Q6 (*do NPCs do this?* — one does, partisan, with a read-the-room aggressor heuristic the slate's design would have to keep or replace). The `guards` brain `combat-slate.md:6,688` still names is unbuilt; `enforces` is its taproom cousin. Requirements should start from `enforces` as the first consumer to **rehost**, not from a blank
-- `## ⚠ What must not happen` → *double-counting with the ambient read* (196–201) — `enforces`'s proprietor is exactly this case today: he counts as an onlooker until `subdue` joins him, then stops. Whether the shipped behaviour double-counts him for a beat was not checked
+- `## ⚠ What must not happen` → *double-counting with the ambient read* (196–201) — `enforces`'s proprietor is exactly this case today: he counts as an onlooker until `subdue` joins him, then stops. Whether the shipped behavior double-counts him for a beat was not checked
 - Q7 (239–243) — `disengage` has **two** claimants per the slate (fleeing, and this); `CombatSession.ts:72` declares it and nothing resolves to it. Still exactly as described
 - Overlaps for the cluster pass: `combat-slate` (the `guards` brain; pursuit); `combat-experience-slate` T12 / T13; `legal-code-slate` (adjudication); the bouncer as an employment position ↔ `employment.md` (shipped) + `bar-fight` memory (*anti-lounge; OPEN: live drive*)
 

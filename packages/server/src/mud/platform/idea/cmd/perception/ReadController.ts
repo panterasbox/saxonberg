@@ -1,7 +1,7 @@
 /**
  * ReadController — `read X`.
  *
- * `read` is not a flavour of `look`. Looking is one sense channel
+ * `read` is not a flavor of `look`. Looking is one sense channel
  * resolving; reading is **perception plus symbolic decoding**
  * (requirements D33), and this controller is that decomposition made
  * literal:

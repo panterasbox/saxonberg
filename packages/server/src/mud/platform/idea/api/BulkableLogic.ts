@@ -126,7 +126,7 @@ export class BulkableLogic extends ApiLogic {
     toL: number,
   ): BulkPayload {
     const base: BulkPayload = { ...(to ?? {}) };
-    // ⭐ Exactly the PER-LITRE domains, and nothing else. Freshness, the
+    // ⭐ Exactly the PER-LITER domains, and nothing else. Freshness, the
     // water state, pathogens and blood are blended too, but each of them
     // needs slot or host context the payload alone cannot supply (the
     // vessel's surface load, a holder's temperature), so they stay where
@@ -209,7 +209,7 @@ export class BulkableLogic extends ApiLogic {
   public ingest(
     actor: Stuff,
     material: Material | null,
-    litres: number,
+    liters: number,
     payload: BulkPayload | null = null,
     hostKg?: number,
   ): void {
@@ -224,7 +224,7 @@ export class BulkableLogic extends ApiLogic {
       ) => void;
     };
     if (typeof eater.ingest === 'function') {
-      eater.ingest(material, Quantity.of(litres, 'L'), 'liquid', payload, hostKg);
+      eater.ingest(material, Quantity.of(liters, 'L'), 'liquid', payload, hostKg);
     }
     // The substance's own leg, duck-typed exactly as the drinker's is
     // two lines above. A potion is a liquid that carries a working
@@ -233,13 +233,13 @@ export class BulkableLogic extends ApiLogic {
     // fires it, and bulk still never imports magic. An ordinary liquid
     // has no such method and this is a no-op.
     const substance = material as unknown as {
-      dischargeInto?: (drinker: Stuff, litres: number) => Promise<string[]>;
+      dischargeInto?: (drinker: Stuff, liters: number) => Promise<string[]>;
     };
     if (typeof substance.dischargeInto === 'function') {
       // Fire-and-forget: the working's own prose rides the scene, and a
       // failure inside it must never abort the swallow that already
       // happened.
-      void substance.dischargeInto(actor, litres).catch(() => {});
+      void substance.dischargeInto(actor, liters).catch(() => {});
     }
   }
 
@@ -248,7 +248,7 @@ export class BulkableLogic extends ApiLogic {
   public ingestSolid(
     actor: Stuff,
     material: Material | null,
-    litres: number,
+    liters: number,
     payload: BulkPayload | null = null,
     hostKg?: number,
   ): number {
@@ -265,12 +265,12 @@ export class BulkableLogic extends ApiLogic {
     if (typeof eater.ingest !== 'function') return 0;
     const accepted = eater.ingest(
       material,
-      Quantity.of(litres, 'L'),
+      Quantity.of(liters, 'L'),
       'solid',
       payload,
       hostKg,
     );
-    return typeof accepted === 'number' ? accepted : litres;
+    return typeof accepted === 'number' ? accepted : liters;
   }
 
   /** See {@link BulkableApi.amountFromOption}. */
@@ -287,10 +287,10 @@ export class BulkableLogic extends ApiLogic {
     // An empty jug pours nothing, whatever was asked of it.
     if (isWeight(measure.unit) && of === null) return fallback;
     if (isWeight(measure.unit) && !(of!.getDensity().rawValue() > 0)) return null;
-    const litres = isWeight(measure.unit)
-      ? of!.litresIn(measure.to('kg').rawValue())
+    const liters = isWeight(measure.unit)
+      ? of!.litersIn(measure.to('kg').rawValue())
       : measure.to(BULK_VOLUME_UNIT).rawValue();
-    return { kind: 'measure', litres, mode: exact ? 'strict' : 'lenient' };
+    return { kind: 'measure', liters, mode: exact ? 'strict' : 'lenient' };
   }
 
   /** See {@link BulkableApi.transfer}. */
@@ -315,7 +315,7 @@ export class BulkableLogic extends ApiLogic {
       notes.push({ kind: 'empty-result', field: BULK_FIELD, query: '' });
       return { applied: 0, status: 'declined', notes };
     }
-    // ⭐ Through pores (a filter) or out of a set (a mould's drainings): what
+    // ⭐ Through pores (a filter) or out of a set (a mold's drainings): what
     // ARRIVES may be a different material — the wall's `filteredTo`, the
     // curd's whey — and only part of the source's payload comes with it.
     // Everything below reads the arriving material; the source's own is
@@ -349,7 +349,7 @@ export class BulkableLogic extends ApiLogic {
     }
 
     // ⭐⭐ 2b. The receiver must SURVIVE the pour (ceramics S13) — asked
-    // BEFORE anything moves, of every vessel: a wooden mould under bronze
+    // BEFORE anything moves, of every vessel: a wooden mold under bronze
     // burns, a tin cup under molten lead melts. The pour goes to the floor
     // (the shipped puddle path) and the receiver is gone — melted into its
     // broken form, or burning.
@@ -362,11 +362,11 @@ export class BulkableLogic extends ApiLogic {
           : 'holds';
       if (reception !== 'holds') {
         const floor = this.floorSurfaceNear(receiver);
-        const spilt =
+        const spilled =
           floor !== null
             ? this.transfer(from, floor, amount, via)
             : { applied: 0, notes: [] as BulkNote[] };
-        notes.push(...spilt.notes);
+        notes.push(...spilled.notes);
         notes.push({
           kind: 'target-declined',
           target: MessageApi.refOf(receiver),
@@ -374,7 +374,7 @@ export class BulkableLogic extends ApiLogic {
         });
         loseReceiver(receiver, reception);
         return {
-          applied: spilt.applied,
+          applied: spilled.applied,
           status: reception === 'melts' ? 'melted' : 'burned',
           notes,
         };
@@ -503,7 +503,7 @@ export class BulkableLogic extends ApiLogic {
       to !== null
         ? new DissolvedAromatics(to).raw().map((t) => ({ ...t }))
         : [];
-    // ⭐ What `applied` litres drawn NOW would carry — host policy, not the
+    // ⭐ What `applied` liters drawn NOW would carry — host policy, not the
     // slot's whole payload. Identical to `getPayload()` for every holder
     // whose interior is homogeneous; a fractionating host answers with the
     // span it is actually about to give up.
@@ -538,7 +538,7 @@ export class BulkableLogic extends ApiLogic {
         // D2): it is a fact about the contents, so the vessel it lands in
         // keeps its own making (a fine wine in a poor bottle stays fine; a
         // ferment in a cooper's cask leaves the cask the cooper's). ⚠ Out
-        // of a set the drainings take no grade (`throughSet`): the mould
+        // of a set the drainings take no grade (`throughSet`): the mold
         // grades them itself.
         const landed = withoutWallClock(fromPayload);
         if (landed) to.setPayload(landed);
@@ -553,24 +553,24 @@ export class BulkableLogic extends ApiLogic {
       // ⭐⭐ Bring the destination CURRENT before the matter lands. Setting
       // a vessel's temperature first reconciles it up to now at the heat it
       // had, so a reconcile run AFTER the pour landed held molten brass at a
-      // cold mould's own temperature and froze it on the spot, with no
+      // cold mold's own temperature and froze it on the spot, with no
       // superheat on record — the ceramics drive's 19 g key misran at any
       // heat (run 21's DIAG: "superheat=0.0"). Then the matter lands, the
-      // mould hears the pour, and only then is the heat set.
+      // mold hears the pour, and only then is the heat set.
       if (toHolder !== null && MixinApi.isThermal(toHolder)) toHolder.getTemperature();
       // ⭐ …and the HEAT before the matter: set first, the vessel's clock
       // restarts at the pour, so no read can find the landed pool at the
-      // mould's own cold temperature (run 28: a pour "set" mid-transfer —
+      // mold's own cold temperature (run 28: a pour "set" mid-transfer —
       // `setContentsTemperature` reconciles first, and it was reconciling a
       // pool already landed and still cold).
       // ⭐⭐ By heat capacity, the vessel's own body counted: a drip barely
-      // moves a heavy pot, a cold mould chills the metal (`mixPour`).
+      // moves a heavy pot, a cold mold chills the metal (`mixPour`).
       if (toHolder !== null && MixinApi.isThermal(toHolder) && blendFromK !== null) {
         toHolder.mixPour(applied, material, blendFromK);
       }
       to.setAmount(to.getAmount().add(Quantity.of(applied, 'L')));
-      if (applied > 0 && toHolder !== null && MixinApi.isMould(toHolder) && blendFromK !== null) {
-        toHolder.receivedPour({ temperatureK: blendFromK, litres: applied, material });
+      if (applied > 0 && toHolder !== null && MixinApi.isMold(toHolder) && blendFromK !== null) {
+        toHolder.receivedPour({ temperatureK: blendFromK, liters: applied, material });
       }
       // Mass(volume)-weighted blend of the two loads. A pour into an empty
       // slot just carries the source's load across (the arithmetic degrades
@@ -588,7 +588,7 @@ export class BulkableLogic extends ApiLogic {
       // ⭐⭐ **A dirty vessel contaminates what you fill it with**, and its
       // SURFACE load is a different fact from its contents'. A pot that
       // held a bad stew keeps that load on the pot; only one of the two
-      // survives emptying it. Three behaviours fall out of that split and
+      // survives emptying it. Three behaviors fall out of that split and
       // all three are the point:
       //
       //   - filling a contaminated vessel contaminates the contents (here);
@@ -623,7 +623,7 @@ export class BulkableLogic extends ApiLogic {
         new Contamination(to).stampLoads(withSurface);
       }
 
-      // ⭐ The per-litre domains fold in ONE place now — the same call
+      // ⭐ The per-liter domains fold in ONE place now — the same call
       // a recipe's output and a grind make, which is what stops a
       // vatting recipe laundering a dose. What the SOURCE gives up is
       // `fromPayload` (host policy: a fractionating still answers with
@@ -680,7 +680,7 @@ export class BulkableLogic extends ApiLogic {
       }
 
       // ⭐ Blood units blend by IDENTITY, not by mass (blood build D4):
-      // two units of the same labelled type stay that type; anything else
+      // two units of the same labeled type stay that type; anything else
       // becomes `mixed` — compatible with nobody. That is what stops the
       // decant-to-launder trick (pour a wrong-type unit into a good bag
       // and read the bag's label). Only the non-empty case: an empty
@@ -787,15 +787,15 @@ export class BulkableLogic extends ApiLogic {
       to !== null &&
       toHolder !== null &&
       MixinApi.hasVolatility(material) &&
-      material.getVapourLPerLPerHour() > 0 &&
-      material.getVapourMaterial() !== '' &&
+      material.getVaporLPerLPerHour() > 0 &&
+      material.getVaporMaterial() !== '' &&
       to.getClosure() === 'open'
     ) {
       // The one vapor route (D16): the vessel's chamber, else the room.
       BiomeApi.vent({
         from: toHolder,
-        material: material.getVapourMaterial(),
-        litres: applied * material.getVapourLPerLPerHour() * 0.25,
+        material: material.getVaporMaterial(),
+        liters: applied * material.getVaporLPerLPerHour() * 0.25,
       });
     }
 
@@ -820,7 +820,7 @@ export class BulkableLogic extends ApiLogic {
     }
 
     const clampedShort =
-      amount.kind === 'measure' && applied < amount.litres;
+      amount.kind === 'measure' && applied < amount.liters;
     const status: TransferStatus | undefined = clampedShort
       ? 'partial'
       : undefined;
@@ -856,19 +856,19 @@ export class BulkableLogic extends ApiLogic {
   public drip(matter: DripMatter): DripResult {
     const notes: BulkNote[] = [];
     const out: DripResult = { drained: 0, caught: 0, wetted: null, soaked: 0, lost: 0, notes };
-    if (!(matter.litres > 0)) return out;
+    if (!(matter.liters > 0)) return out;
     // A slot leaving a vessel, or liquid a solid gives up (no slot behind it).
     const source: BulkSlot =
       matter.from !== undefined
         ? matter.from
-        : new GivenUpSlot(matter.off, matter.material, matter.litres, matter.payload);
+        : new GivenUpSlot(matter.off, matter.material, matter.liters, matter.payload);
     const via = matter.from !== undefined ? matter.via : undefined;
     const holder = source.getHolder();
     const slots = MixinApi.isContainable(holder) ? holder.dripSlots() : [];
     const arriving = via?.arrivesAs ?? source.getMaterial();
     if (arriving === null) return out;
     const arrivingPath = arriving.getTemplatePath() ?? source.getMaterialPath();
-    let left = Math.min(matter.litres, source.available());
+    let left = Math.min(matter.liters, source.available());
     if (slots.length === 0) {
       // ⭐ Nothing under it — no vessel, no floor up the chain: a band of
       // water, the void, a thing standing nowhere. The drip is a READ's
@@ -917,7 +917,7 @@ export class BulkableLogic extends ApiLogic {
       const floor = slot.affordance === 'surface';
       const held = slot.isEmpty() ? null : slot.getMaterialPath();
       if (!floor && held !== null && held !== arrivingPath) continue;
-      const moved = this.transfer(source, slot, { kind: 'measure', litres: left, mode: 'lenient' }, via);
+      const moved = this.transfer(source, slot, { kind: 'measure', liters: left, mode: 'lenient' }, via);
       notes.push(...moved.notes);
       left -= moved.applied;
       out.drained += moved.applied;
@@ -971,7 +971,7 @@ function loseReceiver(receiver: Stuff, how: 'melts' | 'burns'): void {
 }
 
 /**
- * Compute the clamped litres to move and push any clamp note.
+ * Compute the clamped liters to move and push any clamp note.
  * Returns 0 (with a `quantity-clamped-rejected` note) on a strict
  * shortfall. `to === null` is the discard sink (no remaining cap).
  */
@@ -1011,7 +1011,7 @@ function throughPores(payload: BulkPayload | null): BulkPayload | null {
 }
 
 /**
- * ⭐ What leaves a setting solid with its drainings (a mould's set): the
+ * ⭐ What leaves a setting solid with its drainings (a mold's set): the
  * suspended population and the dissolved, and whose it is and who made it
  * — never the solid's identity (recipe, makeup, appearance, keywords,
  * age), its treatment or its thermal and water bookkeeping. A whitelist, so
@@ -1071,8 +1071,8 @@ function strainTagOf(material: Material): string {
 /**
  * A payload as it lands in a vessel: everything it carries but the old
  * vessel's clocks. `faceCheckedS` is when the SOURCE's wall last exchanged
- * with it, and `liquorDrainStampS`/`liquorDrainDueS` how far a mould's
- * spent liquor has run out of THAT mould (matter-model-overlaps D13) —
+ * with it, and `liquorDrainStampS`/`liquorDrainDueS` how far a mold's
+ * spent liquor has run out of THAT mold (matter-model-overlaps D13) —
  * facts about the vessel, so they never ride a pour.
  */
 function withoutWallClock(payload: BulkPayload | null): BulkPayload | null {
@@ -1117,12 +1117,12 @@ function computeApplied(
     if (to === null && !Number.isFinite(sourceAvail)) return draughtL();
     // Take the whole source, bounded by the destination's room. ⚠ An
     // inexhaustible source into a bottomless place (a spring spilled on
-    // the ground) has no "all": nothing moves, rather than a litre count
+    // the ground) has no "all": nothing moves, rather than a liter count
     // of infinity (it threw — the assembly drive's `spill` on a butt).
     const all = Math.max(0, Math.min(sourceAvail, destRoom));
     return Number.isFinite(all) ? all : 0;
   }
-  const requested = amount.litres;
+  const requested = amount.liters;
   const fittable = Math.min(sourceAvail, destRoom);
   // ⭐ The last glass in the bottle is a glass: four pours of 0.15 L leave a 0.75 L
   // bottle holding 0.14999…, and a strict fifth was refused for ever.
@@ -1161,21 +1161,21 @@ function bulkDial(key: string, fallback: number): number {
 /**
  * ⭐ Put escaped gas into the AIR of the place the vessel is standing in.
  *
- * Not lost, and not a puddle: the litres go where they actually go. The
+ * Not lost, and not a puddle: the liters go where they actually go. The
  * walk is outward to the first `Atmospheric` ancestor with a volume —
  * the same one a fire's exhaust uses — so a bungled pour in a shut room
  * is exactly as dangerous as a fire in one, by the same mechanism.
  *
  * ⚠ Nothing in the chain (a vessel held by nobody, in no room) means the
- * litres really are lost. That is the honest answer for matter outside
+ * liters really are lost. That is the honest answer for matter outside
  * the world.
  */
 function emitEscapedGas(
   holder: Stuff,
   material: Material,
-  litres: number,
+  liters: number,
 ): void {
-  if (!(litres > 0)) return;
+  if (!(liters > 0)) return;
   const path = material.getTemplatePath();
   if (path === null) return;
   let at: Stuff | null = holder;
@@ -1186,7 +1186,7 @@ function emitEscapedGas(
       MixinApi.isContainer(at) &&
       (at as unknown as Atmospheric).getVolume() !== null
     ) {
-      (at as unknown as Atmospheric).addAtmosphereContent(path, litres);
+      (at as unknown as Atmospheric).addAtmosphereContent(path, liters);
       return;
     }
     at = MixinApi.isContainable(at) ? at.getContainer() : null;

@@ -12,7 +12,7 @@
  * - `Percolating.percolatesInto` (declaration, definition) and its
  *   overrides/callers: trade-fuel `Ash.percolatesInto`, `Ash.onPercolated`,
  *   trade-sugar `SugarLoaf.onPercolated`
- * - `Mould.drainsInto` (declaration, definition, `creditDrainings`) and
+ * - `Mold.drainsInto` (declaration, definition, `creditDrainings`) and
  *   its readers in `Percolating` and `Thermal.crystallizeIfOver`
  * - `Thermal.drainLiquorInto`
  *
@@ -52,7 +52,7 @@ interface Signature {
 const DRIP: readonly Signature[] = [
   { file: join(MUD, 'lib/bulk/Bulkable.ts'), pattern: /\bseepReceiver\s*\(/g },
   { file: join(MUD, 'lib/material/Percolating.ts'), pattern: /\b(percolatesInto|drainsInto)\s*\(/g },
-  { file: join(MUD, 'lib/mould/Mould.ts'), pattern: /\bdrainsInto\s*\(/g },
+  { file: join(MUD, 'lib/mold/Mold.ts'), pattern: /\bdrainsInto\s*\(/g },
   { file: join(MUD, 'lib/thermal/Thermal.ts'), pattern: /\b(drainsInto|drainLiquorInto)\s*\(/g },
   { file: join(PACKS, 'trade-fuel/src/thing/Ash.ts'), pattern: /\bpercolatesInto\s*\(/g },
   { file: join(PACKS, 'trade-sugar/src/thing/SugarLoaf.ts'), pattern: /\bpercolatesInto\s*\(/g },

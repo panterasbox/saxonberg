@@ -1,5 +1,5 @@
 # A wand of windrazor — a shearing edge of air, wielded by a non-caster. Carries the SHIPPED
-# `windrazor` working; `zap` spends the maker's stored labour, not competence.
+# `windrazor` working; `zap` spends the maker's stored labor, not competence.
 extends: /stuff/thing/kind/wand
 data:
   shortDescription: pale glass-edged rod

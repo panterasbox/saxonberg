@@ -103,7 +103,7 @@ Doc I may insert into: `docs/subsystems/electricity.md` only.
   anti-armor, and the **impulse-vs-modifier residual-field split** for a
   future sustained Lightning effect — this last point is NOT stated
   anywhere in electricity.md's Deferred seams and would otherwise be
-  lost). Labelled Doctrine per the skill's calibration; coordinator to
+  lost). Labeled Doctrine per the skill's calibration; coordinator to
   decide its home (electricity.md's own "why", or leave here).
 
 ### Uncertain

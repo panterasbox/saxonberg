@@ -12,7 +12,7 @@ help: |
 
   A set fracture knits far faster than one left to heal on its own. How
   well it is set depends on your skill at medicine — a clumsy set still
-  holds, but a practised one holds better.
+  holds, but a practiced one holds better.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious

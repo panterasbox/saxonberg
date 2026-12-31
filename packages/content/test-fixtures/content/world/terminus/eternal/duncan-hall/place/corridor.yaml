@@ -13,7 +13,7 @@ data:
   shortDescription: dorm corridor
   keywords: [corridor, dorm]
   longDescription: |
-    A long hallway of identical doors, each with a small brass number and a slot for a name card. A stairwell landing anchors one end. The carpet is the specific grey of somewhere nobody lingers.
+    A long hallway of identical doors, each with a small brass number and a slot for a name card. A stairwell landing anchors one end. The carpet is the specific gray of somewhere nobody lingers.
   # Institutional strip lighting: enough to read a door number by and not
   # much more. `dim` (5-20 lux) — a corridor is a plausibly darker place
   # ⭐ DARK, on purpose. An interior corridor with no window in it. It authored NINE lumens, which is a room already admitting it had no light; now it says so honestly, and you carry one or you feel along the wall.

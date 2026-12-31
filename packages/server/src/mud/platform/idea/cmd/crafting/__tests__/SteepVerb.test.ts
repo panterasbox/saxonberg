@@ -89,7 +89,7 @@ function material(path: string, tags: string[]): Material {
 
 let seq = 0;
 
-function makeReceptacle(mat: Material | null, litres = 1): Receptacle {
+function makeReceptacle(mat: Material | null, liters = 1): Receptacle {
   seq += 1;
   const pot = makeStuffAtPath(() => {
     const v = new Receptacle();
@@ -103,7 +103,7 @@ function makeReceptacle(mat: Material | null, litres = 1): Receptacle {
   if (mat !== null) {
     const slot = pot.getBulk();
     slot.setMaterial(mat);
-    slot.setAmount(Quantity.of(litres, 'L'));
+    slot.setAmount(Quantity.of(liters, 'L'));
   }
   return pot;
 }
@@ -112,8 +112,8 @@ function makeSolute(): TestSolute {
   seq += 1;
   return makeStuffAtPath(() => {
     const s = new TestSolute();
-    s.setShortDescription('a sprig of greywort');
-    s.setKeywords(['greywort']);
+    s.setShortDescription('a sprig of graywort');
+    s.setKeywords(['graywort']);
     s.steepsInto = EXTRACT;
     return s;
   }, `/stuff/thing/_solute-${seq}`) as TestSolute;
@@ -137,7 +137,7 @@ async function steepStart(
   const ctx = CommandApi.createCommandContext({
     commandGiver: actor as never,
     location: room as never,
-    commandText: 'steep greywort in pot',
+    commandText: 'steep graywort in pot',
     executionId: 't',
     commandId: 't',
     verb: 'steep',

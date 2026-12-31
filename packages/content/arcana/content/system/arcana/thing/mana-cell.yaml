@@ -3,7 +3,7 @@
 #
 # ⭐ `capacityTau: 600` against a level TPA hop's 40 τ survey floor is
 # about fifteen ordinary rides, or a long evening of lamplight. A real
-# resource: spent in a week of use, cheap enough that a traveller buys
+# resource: spent in a week of use, cheap enough that a traveler buys
 # one without thinking and dear enough that a frontier post running on
 # them has a running cost somebody has to cover.
 #
@@ -15,7 +15,7 @@ data:
   shortDescription: mana cell
   keywords: [cell, "mana cell", battery, mana]
   longDescription: >
-    A palm-sized cell of wound brass and grey glass, one end warm to the
+    A palm-sized cell of wound brass and gray glass, one end warm to the
     touch. A maker's stamp is pressed into the base, and a hairline seam
     runs the length of it where the two halves were closed.
   capacityTau: 600
@@ -27,7 +27,7 @@ data:
       keywords: [seam, join]
       description: >
         A hairline join, sealed with something that is not quite solder.
-        Prising it is how you learn what one costs to replace.
+        Prying it is how you learn what one costs to replace.
     stamp:
       keywords: [stamp, base, mark]
       description: >

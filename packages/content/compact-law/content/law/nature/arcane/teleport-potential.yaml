@@ -19,7 +19,7 @@ enactment:
     - docs/subsystems/fasttravel.md
 departs:
   - Nothing in the real world relocates a body without crossing the space between.
-  - Height is the zone's ground elevation plus the storey, not a surveyed altitude.
+  - Height is the zone's ground elevation plus the level, not a surveyed altitude.
   - g is the destination's alone, not the field along the path.
 articles:
   - id: "1"
@@ -32,7 +32,7 @@ articles:
           m·g·Δh / 1000 τ, with m in kg the traveler's mass plus what they
           carry, g in m/s² the gravity at the destination (9.81 where its
           biome sets none), and Δh in m the destination's height above the
-          start. An end with no elevation and no storey counts as level.
+          start. An end with no elevation, on the ground floor, counts as height zero.
         enforcement: wall
         cites: [halloway-equivalence/1.4, halloway-equivalence/2.1]
         state: "the lift is paid and no potential energy is stored on the traveler — see issue #227"

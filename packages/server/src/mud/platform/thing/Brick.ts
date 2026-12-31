@@ -1,5 +1,5 @@
 /**
- * Brick — ⭐ a moulded block (ceramics D17): brick, tile, firebrick. A STACK
+ * Brick — ⭐ a molded block (ceramics D17): brick, tile, firebrick. A STACK
  * (a day at the table is one pallet of green bricks), green until fired,
  * carrying its clay's composition and its maker, worn by weather (W7).
  * Bricks of one firing grade apart by where they stood in the clamp, so a

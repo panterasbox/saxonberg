@@ -57,7 +57,7 @@ real property of what's perceived (visible light has color), so MML
 names it explicitly: `<color value="…">…</color>`
 (`Mml.color(value, body)`; flatten: children verbatim). The value is a
 theme-palette token or a friendly color name (`purple`/`blue`/`red`/
-`grey`, aliased to the palette tokens client-side in `paletteFor`), so
+`gray`, aliased to the palette tokens client-side in `paletteFor`), so
 it resolves through the same theme cascade as every other color and
 stays legible under any theme — **never a raw hex**. The renderer tints
 a `ColorSpan`; when `<color>` wraps a clickable identity tag the inner
@@ -95,7 +95,7 @@ import it directly — see "Module isolation rule" below.
 Server-authoritative markdown parsing. Clients never re-parse markdown;
 what reaches the client is canonical MML.
 
-Recognised forms (from `api/mml/markdown.ts`):
+Recognized forms (from `api/mml/markdown.ts`):
 
 - `**bold**`, `*italic*` / `_italic_`, `` `code` ``, ` ```block``` `,
   `> quote`, `~~strike~~`
@@ -476,7 +476,7 @@ A `Treatment` is a small fixed-key object: `{ fg, bg, weight, italic,
 prefix, chip, indent }`. Unknown keys are silently ignored; unknown
 selector prefixes no-op silently. **No raw CSS reaches the engine.**
 
-⚠ **The cascade is unchanged by the custom-property colour layer.** The
+⚠ **The cascade is unchanged by the custom-property color layer.** The
 ground is not a fourth cascade step; it is what the theme layer's values
 *resolve to* — `Stylesheet.ts` is untouched, its tables still hold
 strings, and the strings are now `var(--sx-…)` references. Selector
@@ -509,7 +509,7 @@ outright. (The S2 precedent: no playerbase to protect, the demo wipes
 nightly, and an alias keeps a dead vocabulary alive for nobody.)
 
 ⭐ **Marble is not decoration — it is the verification.** A theme-aware
-colour layer with exactly one theme is untested by construction: nothing
+color layer with exactly one theme is untested by construction: nothing
 distinguishes a component that resolves at render time from one that
 read a constant at import time. Marble is the second variant that proves
 the abstraction, which is why it could not be added later "once we're
@@ -523,9 +523,9 @@ per-word marker becomes invisible. Speech is already marked by the
 quote characters in the body and the framing "You say,"; no extra
 typographic claim is needed at the frame level.
 
-### The custom-property colour layer
+### The custom-property color layer
 
-Before the civic build there were **two independently-authored colour
+Before the civic build there were **two independently-authored color
 tables for one product**: the switchable `Theme.palette` (transcript
 only) and the static `components/ui/tokens.ts` (read by 52 files).
 Nothing connected them, so they could drift. They are now one.
@@ -539,7 +539,7 @@ Nothing connected them, so they could drift. They are now one.
 | `SX` | the `var()` **reference** table (`SX.surface === "var(--sx-surface)"`), built from `GROUND_ROLES` so a name cannot be typed twice |
 
 The five tiers: **1** the 18 published ground roles, verbatim from
-`DESIGN-SYSTEM.md`; **1b** the official colours + `ember` (4); **2**
+`DESIGN-SYSTEM.md`; **1b** the official colors + `ember` (4); **2**
 derived chrome — `-lift`/`-press` steps, films, and the two stripe
 percentages (11); **2b** the social tints, 1:1 with the server's
 `NotifyRule.PaletteToken` vocabulary (8); **3** invariant platform marks
@@ -548,7 +548,7 @@ grounds so no theme can repaint the flag or a third-party trademark.
 
 Each theme supplies one `ground: Ground` record of hex. **Hex appears in
 exactly one place per value** — that theme module — and every other
-colour-bearing table holds an `SX.*` reference.
+color-bearing table holds an `SX.*` reference.
 
 **Emission is imperative**, in `lib/style/useGround.ts`:
 
@@ -593,14 +593,14 @@ rest. Under `lib/style/__tests__/`:
 | Guard | What it closes |
 |---|---|
 | ⭐ `customProperties.test.ts` | definition (every theme covers the vocabulary) · **reference** (every `--sx-*` in source is a real role — the typo guard for a hand-written `var(--sx-surace)` that bypassed `SX`) · emission (the applier writes all 44, idempotently) · reverse (every role consumed, or reserved **with a reason**) |
-| `noHexLiterals.test.ts` | no colour value outside `themes/`. Bans hex, `rgb()`/`hsl()` **without** a `var(` argument, and bare `white`/`black` in a colour position — a hex-only guard has three evasions and two were live |
-| `contrast.test.ts` | every foreground pair against **`--surface`**, all three grounds, plus a ⭐ totality gate (a new role must be categorised) and the ⭐ red rule as an assertion |
-| `oneColourSource.test.ts` | every token and every treatment fg/bg is `var(--sx-<role>)` — and, the other direction, a `ground` entry is never itself a `var()` |
+| `noHexLiterals.test.ts` | no color value outside `themes/`. Bans hex, `rgb()`/`hsl()` **without** a `var(` argument, and bare `white`/`black` in a color position — a hex-only guard has three evasions and two were live |
+| `contrast.test.ts` | every foreground pair against **`--surface`**, all three grounds, plus a ⭐ totality gate (a new role must be categorized) and the ⭐ red rule as an assertion |
+| `oneColorSource.test.ts` | every token and every treatment fg/bg is `var(--sx-<role>)` — and, the other direction, a `ground` entry is never itself a `var()` |
 
 ⚠ Also **`e2e/tests/theme.spec.ts`**, which is not optional garnish:
 **jsdom does not substitute `var()`**. `getComputedStyle(el).color`
 returns the literal reference string, so no unit test can observe a
-resolved colour. The e2e is the only place the cascade is seen end to
+resolved color. The e2e is the only place the cascade is seen end to
 end, and it is what found that nothing set a root `color` — leaving
 every inheriting element on the browser default black, 1.21:1 in
 high-contrast. `contrast.test.ts` could not have caught that: it checks
@@ -636,7 +636,7 @@ blue" becomes testable.** Ink's `--bad` is Old Glory Red at **2.66:1**
 against Ink's `--surface` — unreadable as text on the navy field. That
 is not a defect to fix by lightening the red; it *is* the constraint
 stated as a measurement. `--ember` (`#e8705c`, 5.57:1) is the
-alert-on-field colour. `bad` and `red` stay in the vocabulary for the
+alert-on-field color. `bad` and `red` stay in the vocabulary for the
 seal, the flag rule and the single committing action per screen —
 surfaces that carry white separation. `contrast.test.ts` asserts that no
 `tokens.*` alias resolves to `--sx-bad`, and that Ink's `bad` really
@@ -653,12 +653,12 @@ size scale, `rail` and `ratio` are the same in every ground —
 wrapping it would be actively wrong. Their *values* changed to the
 published scale (radius 3px everywhere; spacing 4/6/9/12/16/22px).
 
-**The one computed colour.** `GutterStripe.colorForTopic` hashes a topic
+**The one computed color.** `GutterStripe.colorForTopic` hashes a topic
 family to a hue. The hue must stay computed, but its saturation and
 lightness were hand-tuned for the dark terminal — theme-blind. It now
 composes rather than resolves: `hsl(${hue} var(--sx-stripe-s)
 var(--sx-stripe-l))`. This is the single site the hex guard's
-"colour function whose arguments include `var(`" carve-out exists for,
+"color function whose arguments include `var(`" carve-out exists for,
 and it is a pattern permission, not a file allowlist.
 
 ### Font-by-register typography
@@ -813,7 +813,7 @@ URLs mean real static instances (ship both).
 
 **OFL requires the copyright notice to travel with the font** —
 `public/fonts/OFL.txt` carries all four families' notices plus the
-shared licence text.
+shared license text.
 
 **Single source, app-wide.** The face stacks live once in
 `styles/faces.ts`; both the transcript register table

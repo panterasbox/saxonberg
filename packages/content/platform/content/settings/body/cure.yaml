@@ -18,7 +18,7 @@ settings:
 
   # ⭐ The DRYING half. Fraction of the gap an EXPOSED thing closes per
   # game-hour, before two multipliers: the air's evaporation factor (the
-  # vapour deficit × wind × heat) and the support's exposure fraction. So a
+  # vapor deficit × wind × heat) and the support's exposure fraction. So a
   # ham on a rack in an August wind loses water fast, the same ham on a
   # cellar floor barely moves, and neither number is authored anywhere but
   # here.

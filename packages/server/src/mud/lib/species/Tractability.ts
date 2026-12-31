@@ -138,7 +138,7 @@ export function TractabilityMixin<TBase extends NestingConstructor<Species>>(Bas
 
     /**
      * The ways food reaches a member of this species. `null` — the default
-     * — means the species does not feed in any modelled way (a wolf).
+     * — means the species does not feed in any modeled way (a wolf).
      * See {@link FEEDING_STYLES}.
      */
     protected feedingStyle: FeedingStyle[] | null = null;

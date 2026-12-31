@@ -110,7 +110,7 @@ small piece of tack with an outsized effect on the riding model and on history.
 | ⭐ the courier and the relay — change horses to keep the speed (the Pony Express) | the post |
 | herding from horseback | ranching's stockmanship |
 | the race — a relative, measured contest; betting as a contract | sport, the festival |
-| ploughing | farming |
+| plowing | farming |
 | cavalry | the garrison, when it comes |
 | the pit pony | mining ships |
 

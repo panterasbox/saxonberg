@@ -176,10 +176,10 @@ describe('governed eval — the jurisdiction bound', () => {
   it('does not let a sibling parcel share a prefix', async () => {
     // `/world/lounge` must not swallow `/world/loungewear` — the
     // extent test is segment-wise, not `startsWith`.
-    const neighbour = probeAt('/world/loungewear/rack', null);
+    const neighbor = probeAt('/world/loungewear/rack', null);
     await expect(
       SandboxApi.runGoverned(BOUND, async () => {
-        neighbour.setName('reached');
+        neighbor.setName('reached');
       }),
     ).rejects.toThrow(/sandbox boundary denied/);
   });

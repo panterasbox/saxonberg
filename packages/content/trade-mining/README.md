@@ -6,7 +6,7 @@ does a mine work*, and nothing that answers *what is it like here*.
 - **The acts** — `hew`, `drift`, `sink`, `raise`, `shore`, and
   `stake` — as `content/trade/mining/cmd/mining/` views with their
   controllers in `src/idea/cmd/mining/`. ⚠ None carries a deed gate:
-  they are labour, and gating labour on a craft deed is the band gate
+  they are labor, and gating labor on a craft deed is the band gate
   wearing a hat.
 - **`WorkingMixin`** (`src/idea/Working.ts`) — every READ a mine needs
   (`facesOf`, `stabilityAt`, `airAt`), derived from the room and its

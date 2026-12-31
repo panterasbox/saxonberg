@@ -111,7 +111,7 @@ describe('fitIn — Liebig\'s minimum', () => {
     expect(s.fitIn(water({ salinityPpt: 2.01 }))).toEqual({ fit: 0, limiting: 'salinityPpt' });
   });
 
-  it('⭐ an unauthored parameter is factor 1 — unmodelled is not zero', () => {
+  it('⭐ an unauthored parameter is factor 1 — unmodeled is not zero', () => {
     // The trout authors nothing about pH, nitrate or contamination.
     const fit = trout().fitIn(water({ pH: 3, nitrateMgL: 500, contamination: 9 }));
     expect(fit).toEqual({ fit: 1, limiting: null });

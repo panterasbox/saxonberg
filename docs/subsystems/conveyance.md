@@ -355,7 +355,7 @@ Three parts, all in `Mobile`:
 
 | | |
 |---|---|
-| **contents come along** | worn gear and a carried pack are *inside* the mover, so the move carries them — otherwise teleport would strip the traveller |
+| **contents come along** | worn gear and a carried pack are *inside* the mover, so the move carries them — otherwise teleport would strip the traveler |
 | **slot occupants ripple** | a mount teleporting brings its rider. The `traverse` ripple's own shape: walk the immediate slot level, `seen`-deduped, `ContainmentApi.move` each occupant |
 | ⭐ **couplings SEVER** | a **hitched** hauler and a **mounted** rider are coupled by a live-ref pair, not by containment, so the move cannot carry them. `Mobile.teleport` slips the coupling through `unhitch` / `Slotted.vacate` — both ends together — and announces it |
 

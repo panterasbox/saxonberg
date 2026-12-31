@@ -1,8 +1,8 @@
 # The potash trade's dials (potash D5, D6) — all grain: an author's numbers.
 settings:
-  # ⭐ A lye's strength bands, in kg of alkali per litre. Below the first
+  # ⭐ A lye's strength bands, in kg of alkali per liter. Below the first
   # it is water to the egg; a soapmaker wants "soap strength" — about 30 g
-  # in a litre — and a strong lye is twice that, worth boiling down.
+  # in a liter — and a strong lye is twice that, worth boiling down.
   - key: potash.lye.weakFromKgPerL
     value: "0.005"
   - key: potash.lye.soapFromKgPerL

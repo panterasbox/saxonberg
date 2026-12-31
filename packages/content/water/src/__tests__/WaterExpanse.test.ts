@@ -40,7 +40,7 @@ function corridor(from: [number, number], to: [number, number], widthNm: number)
 }
 
 
-const SEA = '/test/sea/grey';
+const SEA = '/test/sea/gray';
 let sea: WaterExpanse;
 const live = new Map<string, Stuff>();
 

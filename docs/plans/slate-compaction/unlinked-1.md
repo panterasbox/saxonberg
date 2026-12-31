@@ -62,7 +62,7 @@ Three cuts.
 - `## Open questions` 1–22 — all still open. Q17 is marked ✅ but is resolved by the slate's own § *Controls*, not by code or a doc, so it stays (nothing to point at)
 - `## What this slate does NOT cover` · `## Cross-references` (every linked slate exists at the linked path)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## ⭐⭐ The story char-gen tells: your majority day` — the fiction char-gen should tell; not a backlog item
 - `## ⭐ The four kinds of value` — the *endowed* category and *endow what creates a relationship, never a ranking*; consumed by blood-slate too
 - `#### ⭐⭐⭐ Where the game states its opinion on nature vs nurture` — *nature fixes what you ARE, nurture sets where you START, everything that decides what you DO is earned*; the slate itself says the mechanics *already fully implement* the position, which is a claim about shipped design, not a build item. A candidate for `docs/design-philosophy.md` or `race.md § Why`
@@ -113,7 +113,7 @@ lists lending / fractional reserve / deposit insurance as deferred; no
 `logistics.md` / `conveyance.md` have no posting stable or inn. The
 substrate the slate cites as shipped is shipped: `central-bank-governor`
 is one of the five `OFFICE_APPARATUS` seats (`governance.md:88`); the
-onboarding stipend is a CB mint categorised `onboarding`
+onboarding stipend is a CB mint categorized `onboarding`
 (`EnrollController.ts:784`, `LedgerEntry.ts:82`); `CelestialApi` ships;
 weather is stateless-procedural (`weather.md`). One cut. The file grew by
 seven lines because `Left` grew.
@@ -131,7 +131,7 @@ seven lines because `Left` grew.
 - `## The innkeeper — CONDITIONAL` — all seven subsections except the cut blockquote; the bed-as-logout-location table (nothing at `logoutLocation`; `presence-hollowing-slate` exists), the liability / weather / posting-inn / guest-register products, the rungs
 - `## The veterinarian` — all six subsections · `## The ostler` — all six · `## The almanac-maker` — all six (the `CelestialApi ships` clause is accurate; nothing publishes an almanac)
 
-### Doctrine — kept, labelled (⚠ every one already has a home in `vocations.md`)
+### Doctrine — kept, labeled (⚠ every one already has a home in `vocations.md`)
 - `## ⭐⭐⭐⭐⭐ The rule the whole register has been circling` — *if both sides know the same things build a MENU; if one side knows more build a VOCATION* → already at `vocations.md:454`
 - `### ⭐⭐⭐⭐⭐ Which is the general anti-corruption mechanism in this economy` — *the record does not prevent misconduct, it makes it DISCOVERABLE* (three subsystems, one mechanism)
 - `### ⭐⭐⭐⭐⭐ Audit has the IDENTICAL disease to ratings — which generalizes` — *any assessment paid for by the assessed has ONE conflict and TWO remedies* → already at `vocations.md:481-484`
@@ -172,7 +172,7 @@ list, flagged. ⚠ `boundary.md:59` still says minting lives on
 (`api/boundary.ts:123` → `BoundaryLogic.ts:71`; `Lock.mintKeyway` at
 `lib/lock/Lock.ts:56` is the `@internal` body) — stale, flagged.
 
-Artefacts verified: `lib/persistence/WarmedIndex.ts`, `lib/Seeded.ts`,
+Artifacts verified: `lib/persistence/WarmedIndex.ts`, `lib/Seeded.ts`,
 `lib/Decay.ts`, `lib/craft/CraftingDecline.ts` (the cross-controller
 helper, resolved as vocabulary), `AccessLogic.isAgentOf` (`:137`,
 deduped from `isBuildingAgent`/`isDormsAgent`), `BankingApi.compactCurrency`
@@ -218,7 +218,7 @@ method (`:145`), `lint:binder-models` (`package.json:69`,
 - `### 3 · Misclassified` — `GroundCharacter.resolve` still open (the other three were handled in §A)
 - `### ⚠ What was deliberately NOT deduplicated` — the rule (*duplication matters when the definition could change*) + the three open items: `readInt` → `AppApi.settingInt`, the `linearToDb` rename, `scoreEvents`
 
-### Doctrine — kept, labelled (⚠ `antipatterns.md:4941` says *"See the slate for the ladder"* — these are what it points at)
+### Doctrine — kept, labeled (⚠ `antipatterns.md:4941` says *"See the slate for the ladder"* — these are what it points at)
 - `# ⭐⭐⭐ The disposition ladder` intro + `## The ladder, first match wins` (the table, *statics are INHERITED so call sites use the SUBCLASS name*, rung 0 + the reflective set `fieldMeta · subscribableFields · markupAugmenters · cleanupOnDestruct · captureSlice · restoreSlice · settings`)
 - `## What the ladder actually yielded` → *"Only tests call it" is not "internal"* + *an unused factory is not an unwanted one — run the ladder in order*
 - `# Rung 4` intro + `## The three irreducible shapes` (type-predicate narrowing · framework-reflective contract · polymorphic `this`) + `## And a fourth: a record class's finders belong to the record class`
@@ -311,7 +311,7 @@ slate's stamp *"no distribution table exists"* was false on arrival:
 decline, per-region cap, the BUC roll at the random mint), `Census.takeCensus`,
 `Circulating.materialTags` (`lib/residency/Circulating.ts:110`, authorable —
 `arcane-library`'s rows carry `[paper, board]`, `[vellum]`, `[stone, wood]`),
-zone `stocks` / `favours` / `blessingOdds` via `lookupField`. Docs:
+zone `stocks` / `favors` / `blessingOdds` via `lookupField`. Docs:
 `magic-items.md § Distribution` + `§ The census` (which says in so many
 words *"That is the discovery slate's own stock model"*), `residency.md
 § Zone fields the spawn sweep reads` + `§ The sweep is a faucet`,
@@ -320,13 +320,13 @@ remoteness, the almanac or a tail knob exists.
 
 ### Cut (SHIPPED · DOCUMENTED)
 - the second status block *"direction set, nothing built. Sits above spawn-distribution-slate…"* (32–39, 8) — history; replaced by a one-line pointer that keeps its three links (spawn-distribution · magic-items · identification slates, all present in `docs/slates/builds/`)
-- `### Which resolves against the arcane science` → *"A wand is STORED LABOUR"* + *"Somebody competent paid the cost earlier…"* (211–215, 5) — doc: `magic-items.md:14` verbatim. The *potions and scrolls are pharma's product line* paragraph KEPT (pharma unbuilt)
+- `### Which resolves against the arcane science` → *"A wand is STORED LABOR"* + *"Somebody competent paid the cost earlier…"* (211–215, 5) — doc: `magic-items.md:14` verbatim. The *potions and scrolls are pharma's product line* paragraph KEPT (pharma unbuilt)
 - `### Weigh on PROPERTIES, not on items` → the blockquote + *"a new item spawns correctly the day it is authored"* (586–592, 7) — code: `SpawnTable.weightFor`; doc: `magic-items.md § Distribution` (*no authored rarity table*). The property table KEPT — `kind` / `bulk` / `fragility` are not weighed
-- `#### Tag with the VERB too — the grid cell is the power estimate` body (701–718, 18) — code: `PriceList.spawnWeightFor` = `1 / labourForFootprint(cells)` (`lib/magic/PriceList.ts:118`); doc: `magic-items.md § Distribution` (*inverse of stored labour… most expensive cell*)
+- `#### Tag with the VERB too — the grid cell is the power estimate` body (701–718, 18) — code: `PriceList.spawnWeightFor` = `1 / laborForFootprint(cells)` (`lib/magic/PriceList.ts:118`); doc: `magic-items.md § Distribution` (*inverse of stored labor… most expensive cell*)
 - `#### The overlap splits cleanly — TWO tag sets` body (721–730, 10) — code: effect cells → rarity, `materialTags` → affinity (`SpawnTable.ts:8-18`); doc: `magic-items.md § Distribution` + `residency.md § Zone fields the spawn sweep reads`
 
 ### Superseded — cut
-- `### ⚠ The consumable half is DIFFERENT` body (483–504, 22) — by the code: the table is neither a global authored roster nor place-blind; candidates are template-derived + live, weighted by derived rarity × affinity, drawn per REGION against a live census, and `stocks` / `favours` inherit down the zone walk *exactly like a biome field* (the section's *"biome inheritance is the wrong tool here"* was overruled) → `magic-items.md § Distribution`, `residency.md § The sweep is a faucet`, `zone.md § Declared spawn fields`. Heading + note left; place-KINDS and the creature-as-container rows are still open and are in `Left`
+- `### ⚠ The consumable half is DIFFERENT` body (483–504, 22) — by the code: the table is neither a global authored roster nor place-blind; candidates are template-derived + live, weighted by derived rarity × affinity, drawn per REGION against a live census, and `stocks` / `favors` inherit down the zone walk *exactly like a biome field* (the section's *"biome inheritance is the wrong tool here"* was overruled) → `magic-items.md § Distribution`, `residency.md § The sweep is a faucet`, `zone.md § Declared spawn fields`. Heading + note left; place-KINDS and the creature-as-container rows are still open and are in `Left`
 - `### Thematic continuity: the tag library IS the magic grid` body (662–678, 17) — by the slate's own later § *TWO tag sets* and the code: place affinity rides material tags, not the grid's thirteen nouns. Heading + note left
 - `#### And it works BECAUSE it is unexplained` (679–698, 20) — by § *Which refines the continuity answer* (material affinity is causal) and the code (material-based); the celestial half survives in § *Astrology*. Heading + note left
 
@@ -336,8 +336,8 @@ remoteness, the almanac or a tail knob exists.
 - **Part 2**: `## The function IS the design` (see Doctrine) · the pharma paragraph · `## Variance as an equity mechanism` (Doctrine) · `## Astrology` + both subsections (no lunar inflow anywhere; `CelestialApi` ships the moon, nothing reads it for stock)
 - **Part 3**: `# Where they converge: ONE EQUATION` · `## And it is DERIVE-ON-READ` (see Uncertain) · `## What the deposition rate is based on` + `### Remoteness replaces dungeon depth` (no traffic measure anywhere) · `## The hard constraint` (Doctrine) · `## Astrology needs no special case` · `## Identification converges too` (identification shipped — `magic-items.md § Identification`; the communal PUBLISH / register does not exist) · `## Authored vs measured` + `### Authors write the TABLE` + `### Three layers` + `### The authoring unit: BIOME` + `### THE TABLE IS THE DESCRIPTION` + `### The almanac: OBSERVABLE` + `#### The readability ladder` (the foraging answer, unbuilt; see Uncertain for the consumable contradiction) · `#### Creatures are ONE container` · `#### The creature as a container` · `#### Which fixes the inflow problem` · `#### hunting calendar` · `#### Three almanac products` · `## The knobs` intro · the property table · `### The author's dial is the TAIL` · `### Which splits the knobs by owner` (see Uncertain) · `### Two costs: ACCESS and CONCEALMENT` (the sweep does not conceal what it places — no `conceal` in `ResidencyLogic.ts`) · `#### Which refines the continuity answer` · `### Author vs world — ONE rule` (see Uncertain) · `### Which dissolves the continuity worry` · `## How far it extends` · `## Open questions` 1–11 (see Uncertain for the three the code answered for consumables)
 
-### Doctrine — kept, labelled
-- `## ⭐⭐⭐⭐ The function IS the design` — *items are how magic reaches people who did not spend the hours; competence gates what you can DO, an item gates nothing*. `magic-items.md` carries *stored labour* but not the access / egalitarian thesis → a candidate for its *Why*
+### Doctrine — kept, labeled
+- `## ⭐⭐⭐⭐ The function IS the design` — *items are how magic reaches people who did not spend the hours; competence gates what you can DO, an item gates nothing*. `magic-items.md` carries *stored labor* but not the access / egalitarian thesis → a candidate for its *Why*
 - `## Variance as an equity mechanism` — *randomness is the only thing that produces UPSETS*; the wealth-gate guard
 - `## ⭐⭐⭐⭐ The hard constraint` — *the distribution reads the WORLD, never the PLAYER*; the shipped sweep obeys it (nothing reads a player), no doc states it
 - `### ⭐⭐⭐⭐ Which dissolves the continuity worry properly` — *continuity requires rules the world obeys, not history; legibility, not explanation*
@@ -355,7 +355,7 @@ remoteness, the almanac or a tail knob exists.
 
 ### Status block
 - Status: UNBUILT (*no forage verb and no distribution table exist*) → PARTIAL (the distribution table exists; foraging does not)
-- Left: *the forage verb + the patch Stuff · biome-authored tables with derived, depleting stock · the NetHack consumable distribution · the almanac + the astrological correlation · remoteness/traffic* → *the forage verb + the patch Stuff · harvest-method depletion · the method ladder + field drying · biome-authored tables with derived, depleting stock (character authored, quantity measured) · the table IS the description · traffic / remoteness as the deposition rate · the astrological (lunar) inflow term + the behaviour-mediated correlation · the almanac (survey · calendar · register) · communal identification that publishes · the creature as a container + loot that walks · authored place-KINDS (a vault, a hoard) · the tail / breadth author knobs, parcel-scoped · concealment by default for spawned things · `kind` / `bulk` / `fragility` as weights* (the NetHack distribution dropped — shipped; the body's open designs added)
+- Left: *the forage verb + the patch Stuff · biome-authored tables with derived, depleting stock · the NetHack consumable distribution · the almanac + the astrological correlation · remoteness/traffic* → *the forage verb + the patch Stuff · harvest-method depletion · the method ladder + field drying · biome-authored tables with derived, depleting stock (character authored, quantity measured) · the table IS the description · traffic / remoteness as the deposition rate · the astrological (lunar) inflow term + the behavior-mediated correlation · the almanac (survey · calendar · register) · communal identification that publishes · the creature as a container + loot that walks · authored place-KINDS (a vault, a hoard) · the tail / breadth author knobs, parcel-scoped · concealment by default for spawned things · `kind` / `bulk` / `fragility` as weights* (the NetHack distribution dropped — shipped; the body's open designs added)
 - Size: a build → a build
 
 ---
@@ -378,7 +378,7 @@ grew.
 ### Kept (UNBUILT)
 - everything else, verbatim: `## The hard rule` · `## Three tiers` · `## The structural problem` + the avatar-has-no-mind dissolution · `## What already exists` (see Uncertain) · Mechanisms 1–4 and every subsection · `## Discovery: state is a RELATIONSHIP` · `## The channel` + the chronicle + the guard · `## The build: stress's five consumers` · the three worked examples (bipolar I · ADHD · autism, with its decision NOT to model) · `## The company we are in` · `## What to refuse` · `## Open questions`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The hard rule` and `## ⚠ What to refuse` — the accuracy and refusal constraints; not backlog items, and they must travel with the requirements verbatim
 - `### ⭐⭐⭐⭐ The strongest result: THE ENVIRONMENT DETERMINES THE DISABILITY` · `### ⭐⭐⭐⭐⭐ So: BUILD THE DIALS, NOT THE DIAGNOSIS` · `### ⭐⭐ The general line this revealed` — the design philosophy of the subsystem
 
@@ -419,7 +419,7 @@ lines because `Left` grew.
 ### Kept (UNBUILT)
 - everything, verbatim: both framing blockquotes · *See also* · `## The error this slate exists to correct` · `## The split: Law vs Tenet` · `## The mechanic: attention order` · `## Null laws` + *no truth table to datamine* · `## The experience, beat by beat` · `## Objects and interactions` (new / reused / no collections / no Apis) · `# Worked examples` (`Tradition.ts`, the three `Law` rows, the three `Tradition` rows, the notebook mid-experiment, the Transcript row) · `## The one genuinely open structural question` · `## Atheism as a first-class Tradition` · `# Failure analysis` 1–3 · `## Open questions / where it dies` 1–7
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The split: Law vs Tenet` — *positive is adjudicated by the sim, normative by nothing, ever*; the same line `compact-political-science.md` grades on
 - `### ⭐⭐⭐⭐ And this is why there is no truth table to datamine` — *the evaluator is the only oracle*
 - `# ⚠⚠ Failure analysis — where this does not reach` — the reason for the rename and the demotion of religion to one consumer; a record of a design being wrong, kept as the slate's own guard
@@ -456,7 +456,7 @@ bind, not build. `combat.md`'s *gym* is still the balance bench
 (`test:gym`). The one thing that shipped is Part 5's second field site in
 a different shape: the campus farm is a **working production unit on
 campus** (D103, farmstead build), and its row comment is verbatim the
-slate's provenance (*"Modelled on Davis and Cal Poly, which teach
+slate's provenance (*"Modeled on Davis and Cal Poly, which teach
 agriculture with an actual production unit on campus"*) plus the build's
 own test (AC 62: *zero pack code*). No subsystem doc mentions the campus
 farm — only `docs/requirements/return-leg-requirements.md` — so it is
@@ -470,14 +470,14 @@ because the status block grew.
 - the status block (re-stamped) · the capture paragraph + the three-layers framing · *Provenance* · *Sits on / amends*
 - `## Part 0` · `## Part 1` (all four tiers — the Practicum *bind* row is a shipped fact, not a build item) · `## Part 2` (see Uncertain) · `## Part 3` + retention + the ecosystem · `## Part 4` + both resolutions · `## Part 5` (see Uncertain — the horticulture row) · `## Part 6` + the mechanic + spellbooks + the guild question + grid homes + the spellbook principle · `## Part 7` + derivation + what they can be · `## Part 8` + the room roster + the demo sequence + the three curriculum findings · `## Part 9` + the finding + the second chain + room and board + congregation + cheap · `## Part 10` · `## Open questions` 1–17 · `## What this slate does NOT cover`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### ⭐⭐⭐ The ecosystem: the University monopolizes TRAINING, not MEASUREMENT` — *free but obligating vs paid but unobligated, neither strictly better*
 - `## Part 2 — The university owns them, and that is a content decision` — *code is shared, CONTENT IS COPIED*; labs are content, not trade archetypes
 - `### ⭐ The finding: every trade shipped production, none shipped consumption` — a finding about the trades (the bar is the exception because it collapses both into one room)
 
 ### Uncertain — kept
 - `### The three sites` row 2 (*Horticulture grounds + greenhouse — rides smallholding, husbandry, thermal*) — shipped as the campus FARM: a yard, a byre, a home field, a herdbook (`trade-farming` + `trade-ranching` classes, no greenhouse, no thermal instrumentation). *The campus field site teaches the loop; the world charges for it* is now literally true for farming (Heart's Delight is the static authored farm that charges the journey — `hearts-delight/pack.yaml`). The row is kept because the greenhouse half is unbuilt; requirements should site the labs beside the farm that exists
-- `## Part 2` says a lab is *"a `PersistentLocation` row with a `populates:` of its bench instruments"* — `populates:` was retired in favour of `props:` / `cast:` (memory: props-and-cast-designation). The decision (a row, zero classes, in the university pack) stands; the field name is stale
+- `## Part 2` says a lab is *"a `PersistentLocation` row with a `populates:` of its bench instruments"* — `populates:` was retired in favor of `props:` / `cast:` (memory: props-and-cast-designation). The decision (a row, zero classes, in the university pack) stands; the field name is stale
 - `## Part 0` counts *23 platform Disciplines (+10 arcana)* and *18 analyze/measure channels*; the metal chain added `measure strike` / `dip` and `analyze ground` stanzas since — not recounted
 - `### It is cheap` / Q15 — `serve` still lives in `trade-hospitality` (`CLAUDE.md § File Naming` lists it there); the placement question is still open
 - Q4 (the observatory as official time) — `time.md` gives the clock to `WorldClockApi` + the Timekeeping display seam; no institution owns it
@@ -488,7 +488,7 @@ because the status block grew.
 
   > The campus farm — ⭐⭐⭐ **small, real, and working** (D103).
   >
-  > Modelled on Davis and Cal Poly, which teach agriculture with an actual
+  > Modeled on Davis and Cal Poly, which teach agriculture with an actual
   > production unit on campus: small enough to walk, real enough to sell.
   > Students do the work; the unit is a teaching facility and a business at
   > once.
@@ -536,6 +536,6 @@ list): `lint-family.md:141` *ceiling 564* (code: 337); `boundary.md:59`
 
 Hardest calls:
 1. **Statics slate — cut the journal of a merged build to a stub, but keep the ladder.** `antipatterns.md` explicitly defers to the slate for the disposition ladder, so cutting it would have dangled a doc pointer. Kept ~90 lines of doctrine the docs point at and handed off six undocumented rules verbatim; everything else in a 1,053-line journal was either in `antipatterns.md` / `lint-family.md` or was a ceiling figure the gate has since moved past.
-2. **Discovery's consumable half shipped under another slate's build.** The stamp said *no distribution table exists*; `SpawnTable.ts` + `magic-items.md § Distribution` say otherwise, and the doc quotes this slate as the stock model. Cut only what the code matches exactly (rarity from labour, two tag sets, properties-not-items) and left the contradictions (derive-on-read vs a sweep; *quantity is measured* vs an authored `stocks:` target) in Uncertain rather than deciding them.
+2. **Discovery's consumable half shipped under another slate's build.** The stamp said *no distribution table exists*; `SpawnTable.ts` + `magic-items.md § Distribution` say otherwise, and the doc quotes this slate as the stock model. Cut only what the code matches exactly (rarity from labor, two tag sets, properties-not-items) and left the contradictions (derive-on-read vs a sweep; *quantity is measured* vs an authored `stocks:` target) in Uncertain rather than deciding them.
 3. **Lineage's healthspan section contradicts a shipped decision** (`race.md`: no biological arc for a played body). Kept verbatim, flagged, because the longevity industry design hangs on the premise and requirements must reconcile it rather than inherit either.
 4. **Tradition's second status block was NOT cut** — its status clause is the first sentence of the slate's definition paragraph; splitting a paragraph is below the granularity the procedure allows.

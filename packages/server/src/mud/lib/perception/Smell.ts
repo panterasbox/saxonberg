@@ -112,7 +112,7 @@ export class Smell {
  * WARNING: **The steps are LOGARITHMIC.** Odor detection thresholds are
  * measured in parts per *billion* while the compounds a drink carries are
  * measured in parts per *million*, so real concentrations sit three to four
- * orders of magnitude above threshold; on a linear 1/3/10 ladder every whisky
+ * orders of magnitude above threshold; on a linear 1/3/10 ladder every whiskey
  * reads "strongly of smoke". Human intensity perception really is compressive
  * (Stevens' law, with an exponent well under 1 for odor), so a log ladder is
  * the honest shape. The case that set the top two steps: a peated malt vatted

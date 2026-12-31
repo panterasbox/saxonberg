@@ -1,10 +1,10 @@
 # Knit — one thread looped through itself. It stretches, it traps far
 # more air than a weave, and it lets the wind straight through.
 #
-# ⚠ Reachable only when a fibre with the staple for it arrives; flax
+# ⚠ Reachable only when a fiber with the staple for it arrives; flax
 # does not knit well. The row ships anyway so the vocabulary is honest
 # about what fabric construction IS, rather than describing the one
-# form the launch fibre happens to reach.
+# form the launch fiber happens to reach.
 layerBand: 0
 # The loops ARE the insulation — this is why a jumper beats a shirt of
 # the same mass, and it falls out of the thermal arithmetic rather
@@ -15,5 +15,5 @@ loft: 0.45
 weaveDensity: 0.35
 drape: 0.8
 # ⭐ (rubber build) The loops give before the yarn does: a knit
-# stretches by its fibre's elasticity and then some (1 + its loft).
+# stretches by its fiber's elasticity and then some (1 + its loft).
 stretch: 1.45

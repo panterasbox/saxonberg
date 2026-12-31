@@ -2,7 +2,7 @@
  * CombustionMixin — *it BURNS.*
  *
  * What a fire reads off a fuel: the heat it gives, the temperature it lights
- * at, what share of the air its vapour flashes at, what it puts into food
+ * at, what share of the air its vapor flashes at, what it puts into food
  * worked over it and into the room, the ash it leaves and how alkaline that
  * ash is, the smoke point of a fat — and `burning`, what burning it gives the
  * air (moved here from `Odor`: the smell of a thing burning is a fact of its
@@ -25,8 +25,8 @@ import { PerceptionApi } from '../../api/perception';
 export interface Combustion {
   getCombustionImparts(): readonly AromaTag[];
   setCombustionImparts(value: AromaTag[]): Promise<void>;
-  getCombustionProducts(): readonly { material: string; litresPerKg: number }[];
-  setCombustionProducts(value: { material: string; litresPerKg: number }[]): void;
+  getCombustionProducts(): readonly { material: string; litersPerKg: number }[];
+  setCombustionProducts(value: { material: string; litersPerKg: number }[]): void;
   getFlammableLimit(): number;
   setFlammableLimit(value: number): void;
   getAshFraction(): number;
@@ -175,18 +175,18 @@ export function CombustionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
 
     /**
      * ⭐ What BURNING this gives off into the room, beyond the fire's own CO₂
-     * and smoke (cleanliness D22) — litres of a gas per kilogram burnt.
+     * and smoke (cleanliness D22) — liters of a gas per kilogram burnt.
      * Sulfur burns to SULFUR DIOXIDE, which is why a lump of it on a brazier
      * in a shut room bleaches wool and chokes whoever is in there. `[]` for
      * nearly everything: wood and coal give off what the fire already does.
      */
-    protected combustionProducts: { material: string; litresPerKg: number }[] = [];
+    protected combustionProducts: { material: string; litersPerKg: number }[] = [];
 
     /**
      * ⭐ The share of the air (a volume fraction) at which this, suspended in
      * the air, FLASHES on a spark — its own lower flammable limit
      * (cleanliness D22). `0` = the global dial (`fire.flammable.ignitesAt`).
-     * Mill dust and naphtha vapour author theirs: a dusty mill explodes.
+     * Mill dust and naphtha vapor author theirs: a dusty mill explodes.
      */
     protected flammableLimit = 0;
 
@@ -212,13 +212,13 @@ export function CombustionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     public async setCombustionImparts(value: AromaTag[]): Promise<void> {
       this.combustionImparts = await validateCombustionImparts(value);
     }
-    /** What burning this gives off into the room (litres per kg burnt). */
-    public getCombustionProducts(): readonly { material: string; litresPerKg: number }[] {
+    /** What burning this gives off into the room (liters per kg burnt). */
+    public getCombustionProducts(): readonly { material: string; litersPerKg: number }[] {
       return this.combustionProducts;
     }
-    public setCombustionProducts(value: { material: string; litresPerKg: number }[]): void {
+    public setCombustionProducts(value: { material: string; litersPerKg: number }[]): void {
       this.combustionProducts = (Array.isArray(value) ? value : []).filter(
-        (p) => p && typeof p.material === 'string' && p.material.length > 0 && p.litresPerKg > 0,
+        (p) => p && typeof p.material === 'string' && p.material.length > 0 && p.litersPerKg > 0,
       );
     }
     /** Its own flash point as a share of the air, or `0` (the global dial). */
@@ -273,7 +273,7 @@ export function CombustionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
 }
 
 /**
- * Validate an authored `combustionImparts` block. ⚠ A misspelt aroma
+ * Validate an authored `combustionImparts` block. ⚠ A misspelled aroma
  * word must fail at READ: a fuel that quietly imparted nothing would
  * still kiln the barley and the malt would just be unpeated, which is
  * the silent-wrong-answer shape the `imparts` validator exists for.

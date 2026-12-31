@@ -1,4 +1,4 @@
-# Grey wolf — the combat-demonstrator beast. A quadruped carnivore of
+# Gray wolf — the combat-demonstrator beast. A quadruped carnivore of
 # kingdom Animalia; a non-sentient natural killer (the cull path — lethal
 # is the natural resolution, no consent, no blame). Smaller blood volume
 # than a human, so a decisive blow ends it.
@@ -18,7 +18,7 @@ data:
   cover: [bracken, den]
   smells: [{ aroma: /base-library/aromas/living/animal/dog, strength: 10 }]
   binomial: Canis lupus
-  commonNames: ["wolf", "grey wolf", "wolfshead", "beast"]
+  commonNames: ["wolf", "gray wolf", "wolfshead", "beast"]
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
   vitalProfile:
     coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
@@ -45,7 +45,7 @@ data:
   circadianBand: crepuscular
   diet: carnivore
   longDescription: >-
-    A rangy grey wolf, all wire and hunger, its coat matted with the burrs
+    A rangy gray wolf, all wire and hunger, its coat matted with the burrs
     of the deep wood. It moves low and certain, the way a thing moves when
     it has never once been the prey.
   temperament:

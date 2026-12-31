@@ -8,7 +8,7 @@
  * |---|---|
  * | untrained | boils everything, and reaches for lye when there is any |
  * | novice | boils everything in the copper, with soap — the old way |
- * | competent | reads the fibre: wool lukewarm, blood cold, linen hot |
+ * | competent | reads the fiber: wool lukewarm, blood cold, linen hot |
  * | proficient · expert | as competent, and never hot enough to shrink |
  *
  * So a novice boiling a wool jumper felts it — not because she rolled
@@ -29,7 +29,7 @@ export interface WashMethod {
 
 /** What a hand can see of the garment before it goes in the water. */
 export interface WashSubject {
-  /** A protein fibre (wool) — what boiling felts. */
+  /** A protein fiber (wool) — what boiling felts. */
   wool: boolean;
   /** Blood on it — what hot water sets. */
   blood: boolean;
@@ -66,7 +66,7 @@ export class WashPolicy {
     }
   }
 
-  /** Whether this hand tells the customer what it sees (fibre, stains). */
+  /** Whether this hand tells the customer what it sees (fiber, stains). */
   public readsTheCloth(): boolean {
     return this.band !== 'untrained';
   }

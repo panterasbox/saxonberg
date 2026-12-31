@@ -456,7 +456,7 @@ a *better way to earn one*.
 ## ⭐⭐ Candidate first case — the suction limit (seeded by the pump build, 2026-10-09)
 
 The pump build shipped the ~10 m suction limit as **a consequence with no
-explanation anywhere**: a suction pump at a fourteen-metre well is told the
+explanation anywhere**: a suction pump at a fourteen-meter well is told the
 depth and nothing else, the same pump on a hill draws less, brine stands
 lower than water, a force pump on the same well simply works, and a bucket
 on a rope comes up from any depth. A barometer reads the pressure in both

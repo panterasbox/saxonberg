@@ -19,7 +19,7 @@ data:
   burning: [{ aroma: /base-library/aromas/works/smoke/coal-smoke, strength: 30 }]
   name: coke
   keywords: [coke]
-  appearance: a grey, light, glittering clinker full of holes
+  appearance: a gray, light, glittering clinker full of holes
   # Lighter than the coal it came from — the volatiles left as gas and
   # tar, which is the whole point of the pack's new chamber.
   density: 500

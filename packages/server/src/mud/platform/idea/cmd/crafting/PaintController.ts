@@ -100,7 +100,7 @@ export default class PaintController extends ManualBuildController<PaintModel> {
       case 'nothing-to-cover':
         return Mml.compose`There is nothing of ${Mml.thing(target)} a brush could cover.`;
       case 'source-too-low': {
-        const want = r.facts.litres >= 1 ? `about ${Math.round(r.facts.litres)} litres` : 'more than that';
+        const want = r.facts.liters >= 1 ? `about ${Math.round(r.facts.liters)} liters` : 'more than that';
         return Mml.compose`There is not enough in ${Mml.thing(r.facts.source)} to give ${Mml.thing(target)} a coat — it would take ${want}.`;
       }
       case 'pot-ran-dry':

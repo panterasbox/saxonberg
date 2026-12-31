@@ -41,7 +41,7 @@
  * is the player's own call exactly as it was before.
  *
  * ⭐⭐ **Dressing costs time** — a `DressingStep` per layer, occupying
- * `hands`. You cannot armour up in an ambush, and an interrupted
+ * `hands`. You cannot armor up in an ambush, and an interrupted
  * dressing leaves what went on ON, because the covering stack is a
  * stack and a shorter one is already a coherent state.
  *

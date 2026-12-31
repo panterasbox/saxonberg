@@ -52,7 +52,7 @@ export default class LightReading extends Reading {
    * shipped verb got wrong.**
    *
    * `analyze light` used to hand everybody the full per-source
-   * attribution: every lamp, its flux, its colour temperature. That is a
+   * attribution: every lamp, its flux, its color temperature. That is a
    * photometer's readout wearing an eye's clothes — nobody looks at a
    * room and apportions lumens between two candles — and giving it away
    * free left the instrument with nothing to sell.
@@ -63,7 +63,7 @@ export default class LightReading extends Reading {
    *   - **competent** — how long it will last and roughly where it
    *     comes from.
    *   - **proficient / expert** — the working: which source is carrying
-   *     the room, and what that means for colour.
+   *     the room, and what that means for color.
    *
    * ⚠ Every rung is TRUE. A vague answer is not a wrong one, and the
    * figure underneath is identical for all of them — which is what
@@ -89,12 +89,12 @@ export default class LightReading extends Reading {
         Mml.compose`  ${light.sources.length === 0 ? 'Nothing here is making any of it.' : sourceCount(light.sources.length)}`,
       );
       if (light.colorTemperature) {
-        lines.push(Mml.compose`  ${colourOf(light.colorTemperature.rawValue())}`);
+        lines.push(Mml.compose`  ${colorOf(light.colorTemperature.rawValue())}`);
       }
     }
 
     // ⭐ The per-source working is the EXPERT's read — the thing a
-    // practised eye can actually do, and the thing the photometer does
+    // practiced eye can actually do, and the thing the photometer does
     // better. Below that band it is not withheld; it is not available,
     // which is a different sentence and the honest one.
     if (CompetenceBand.atOrAbove(band, 'proficient') && light.sources.length > 0) {
@@ -190,12 +190,12 @@ function sourceCount(n: number): string {
   return `${n} things here are making it between them.`;
 }
 
-/** The colour of the light, in the words a person would use. */
-function colourOf(kelvin: number): string {
-  if (kelvin < 2400) return 'The light is warm and yellow, the colour of flame.';
+/** The color of the light, in the words a person would use. */
+function colorOf(kelvin: number): string {
+  if (kelvin < 2400) return 'The light is warm and yellow, the color of flame.';
   if (kelvin < 4000) return 'The light is soft and slightly yellow.';
   if (kelvin < 5500) return 'The light is near white.';
-  return 'The light is cold and blue, the colour of a north window.';
+  return 'The light is cold and blue, the color of a north window.';
 }
 
 /** A source's share, as a fraction of the room rather than as a figure. */

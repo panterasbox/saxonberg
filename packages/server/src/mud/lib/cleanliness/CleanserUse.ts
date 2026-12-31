@@ -1,8 +1,8 @@
 /**
  * CleanserUse — **what a wash or a bath spends** (cleanliness B12): each
  * cleanser's `consumesPerWash` off the thing it came from — a bar loses
- * mass (and is gone when worn away), a flask loses litres, and a volatile
- * one goes into the room as vapour (D22: naphtha by the hearth is a fire).
+ * mass (and is gone when worn away), a flask loses liters, and a volatile
+ * one goes into the room as vapor (D22: naphtha by the hearth is a fire).
  * One owner for the one rule, so `wash` and `bathe` (and any other
  * controller for them) spend alike.
  */
@@ -28,14 +28,14 @@ export class CleanserUse {
         const slot = BulkableApi.slotFor(src, undefined);
         if (slot && !slot.isEmpty()) {
           // ⭐ (cleanliness D22) A volatile cleanser spent in a wash goes into
-          // the room as vapour — naphtha by the hearth is a fire.
+          // the room as vapor — naphtha by the hearth is a fire.
           // The one vapor route (D16) walks out past the washer to the air.
           const m = slot.getMaterial();
-          if (m && MixinApi.hasVolatility(m) && m.getVapourMaterial()) {
+          if (m && MixinApi.hasVolatility(m) && m.getVaporMaterial()) {
             BiomeApi.vent({
               from: src,
-              material: m.getVapourMaterial(),
-              litres: Math.min(per, slot.getAmount().rawValue()) * m.getVapourLPerLPerHour(),
+              material: m.getVaporMaterial(),
+              liters: Math.min(per, slot.getAmount().rawValue()) * m.getVaporLPerLPerHour(),
             });
           }
           const left = Math.max(0, slot.getAmount().rawValue() - per);

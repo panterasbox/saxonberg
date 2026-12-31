@@ -35,7 +35,7 @@ what it costs, and what you carry to it.**
 three gates, the aether line, siting-by-anatomy — **read first**).
 **First consumer:** [mining-slate](./mining-slate.md) (`assay`, the
 prospecting-as-deduction layer — **amended, not overturned**, see Part 4).
-**Neighbours:** [discovery-slate](../engine/discovery-slate.md),
+**Neighbors:** [discovery-slate](../engine/discovery-slate.md),
 [eternal-university-slate](../world/eternal-university-slate.md) (the campus the
 labs sit on), [college-slate](../society/college-slate.md),
 [vocations.md](../../vocations.md) (the assayer this mints),
@@ -92,7 +92,7 @@ material already has the property.
 
 Unsplit, you stand at a rock face and a number appears — a UI, not a
 world. Split gives an **assayer you know by name** with a queue and a
-reputation; a **satchel of labelled samples** that makes a prospector
+reputation; a **satchel of labeled samples** that makes a prospector
 *read* as a prospector (the legibility the parent slate already values);
 and **salting** — a real, historical, commitable fraud, with the
 certified assayer existing precisely to catch it.
@@ -302,9 +302,9 @@ builds:
 
 - **Blood typing is ONE lab function, not the whole of `test`.** The
   clinical build shipped a bespoke `test` verb that names a blood type
-  over a drawn unit (the epistemic `labelled` flag). That is the narrow
+  over a drawn unit (the epistemic `labeled` flag). That is the narrow
   door; the general one is a **diagnostic lab** that runs panels
-  (chemistry, haematology), **cultures** (the `Contaminable` silent
+  (chemistry, hematology), **cultures** (the `Contaminable` silent
   population — grow it to name it, the honest counterpart to the spoilage
   build's invisible load), **pathology** (read a tissue sample), and later
   **imaging**. Blood typing is the first, simplest assay in that room.
@@ -312,15 +312,15 @@ builds:
   bespoke.** Testing blood groups needs reagents/kits (antisera) and,
   past the field card, a bench — exactly the parent slate's
   instrument-gated `analyze` + a consumable reagent. The bespoke `test`
-  verb is the medicine build's stopgap (like `steep` was, now generalised
+  verb is the medicine build's stopgap (like `steep` was, now generalized
   to platform infusion); the honest end state is `analyze <sample>`
-  producing a diagnosis banded by the analyser's grade and gated on the
+  producing a diagnosis banded by the analyzer's grade and gated on the
   reagent in hand. Decide at that build whether `test` becomes an
   `analyze` alias or is retired.
 - **The sample object is shared.** A blood tube, a swab, a biopsy are the
   same `Sample`-with-provenance this slate's open question 3 is deciding —
   the medical vertical is a second consumer of that decision, and
-  chain-of-custody matters more here (a mislabelled tube is a real harm).
+  chain-of-custody matters more here (a mislabeled tube is a real harm).
 - **First consumers:** the infirmary (the `bloodBank`'s typed stock wants
   a typed sample), the [blood-slate](../engine/blood-slate.md) sector (screening a
   donation), and diagnosis-before-treatment in the recovery loop.
@@ -337,7 +337,7 @@ placeholder the lab build replaces.
   this slate constrains its shape (Part 7) without doing it.
 - **The mining game itself** — [mining-slate](./mining-slate.md) owns
   prospecting, depth, push-your-luck; only its `assay` tier is touched.
-- **The university as an institution** — campus governance, enrolment,
+- **The university as an institution** — campus governance, enrollment,
   lab access policy live in
   [eternal-university-slate](../world/eternal-university-slate.md) /
   [college-slate](../society/college-slate.md). This slate only says the lab is a

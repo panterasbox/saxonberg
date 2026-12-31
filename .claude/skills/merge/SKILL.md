@@ -73,7 +73,7 @@ the gap instead, and show your working in the table:
 2. **Every source commit since the record is judged the same way** — a
    commit of this branch's own or a merge of master alike (owner,
    2026-12-11: *"can't you look at what merged and actually make a
-   judgement about what to rerun?"*). `git show --stat <commit>` (or
+   judgment about what to rerun?"*). `git show --stat <commit>` (or
    `git diff --stat <merge>^1 <merge>`) — name the files, and say for each
    whether the drive's or the walk's flows go through it (its verbs, the
    subsystems its steps read). Untouched → ✔, with the reasoning written
@@ -84,7 +84,7 @@ the gap instead, and show your working in the table:
 The suite (check 4) is NOT judged this way: it is recorded mechanically,
 and a fingerprint change always re-runs it. Only the drive and the walk,
 which are too slow to re-run on every merge of somebody else's code, get
-this judgement — and it is a judgement you must show, never assume.
+this judgment — and it is a judgment you must show, never assume.
 
 ## 2. Report — one table, then one of two endings
 

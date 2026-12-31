@@ -16,7 +16,7 @@
  * had to work out the way in.
  *
  * ⭐⭐ **Undressing costs time too, and this is where it bites.** Heavy
- * armour in deep water, or a burning building: the minutes it takes to
+ * armor in deep water, or a burning building: the minutes it takes to
  * get a hauberk off are the same minutes it took to get it on, and they
  * are now real. See `mortality.md` before tuning the dial.
  *

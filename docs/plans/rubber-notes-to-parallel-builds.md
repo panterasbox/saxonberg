@@ -32,7 +32,7 @@ this note is each build's share of it. Rubber's DECISIONS live in
 | `Attired.immerse(parts?)` | **ice** |
 | the envelope heat formula: `RoomHeatExchange {fixedW, conductanceWperK, anchorK}`, `envelopeSteadyStateK` | **ice** |
 | the ice material's move to `/stuff/idea/material/bulk/ice` | **ice** |
-| `enclosure:`/`roof:` on places (layered, `'none'` legal for both, getters return the RAW authored form); `Structure.storeys`; `exposure()`; `lint:biome-sky` and its ceiling list | **rubber** |
+| `enclosure:`/`roof:` on places (layered, `'none'` legal for both, getters return the RAW authored form); `Structure.levels`; `exposure()`; `lint:biome-sky` and its ceiling list | **rubber** |
 | `/stuff/idea/material/ceramic/brick`, `/stuff/idea/material/textile/canvas`, `/stuff/idea/material/mineral/sulfur` | **rubber** |
 | `Attired.exposeToRain` (rain on the outermost layer, each distinct garment wetted once by its covered share) | **rubber** |
 | one per-face transmission method on `Exposure`, which sky light and solar gain both call | **rubber** |
@@ -57,7 +57,7 @@ Every other shared piece is "keep both". The conflict map lists them.
 3. **Rubber builds its solar gain and room-to-room heat as terms in your
    `RoomHeatExchange` protocol:**
    - solar gain is a `fixedW` per segment;
-   - each interior face is `{conductanceWperK, anchorK: neighbour's last
+   - each interior face is `{conductanceWperK, anchorK: neighbor's last
      temperature}`.
    
    Keep the protocol's names as your plan states them. When rubber
@@ -93,7 +93,7 @@ Every other shared piece is "keep both". The conflict map lists them.
    bottling row.
 8. **The Alloyed split (your W0).** If it reaches
    `FireController.ts:325–362` (the alloy merge), keep that block's
-   shape. Rubber's cure branch and its mould seam sit right there.
+   shape. Rubber's cure branch and its mold seam sit right there.
 9. **Your `Casting` cast fallback.** Rubber's raw-rubber, rubber,
    ebonite and rubber-scorched rows will author their own
    `castTemplate`, so they never fall to `/stuff/thing/Casting`.
@@ -138,8 +138,8 @@ Every other shared piece is "keep both". The conflict map lists them.
      gains an enclosure.
 6. **Rubber's goods are one-piece casts.** Rubber boots, gloves and apron
    don't `extend` leather-boots and carry no bill. So you mend them by
-   your monolith path, under the boot-mould's `castDiscipline`
-   (chemistry), and a moulded boot is never mended as stitched leather.
+   your monolith path, under the boot-mold's `castDiscipline`
+   (chemistry), and a molded boot is never mended as stitched leather.
    - They are the first real content consumers of `castDiscipline`, so
      your "no shipped cast composes Crafted except the Wheel" no longer
      holds once rubber lands.
@@ -149,15 +149,15 @@ Every other shared piece is "keep both". The conflict map lists them.
    could mend a rubber good under your soft-goods donor rule. A patch of
    raw rubber is the honest mend, and it's in neither plan. Record it as
    your seam.
-8. **Moulds as things to mend.** Rubber's five moulds and its coagulating
-   pan will state their material (iron for the moulds, so your metal path
+8. **Molds as things to mend.** Rubber's five molds and its coagulating
+   pan will state their material (iron for the molds, so your metal path
    applies).
-9. **Shared files.** `Mould.ts` (rubber changes `holdsCast`, you change
+9. **Shared files.** `Mold.ts` (rubber changes `holdsCast`, you change
    `carryPayload`: separate hunks), the general-store counter (keep all
    lines), `terminus/package.json` (you need `trade-forestry`; it isn't a
    dependency today, so add it), the lockfile (re-run `pnpm install`), and
    the field-meta golden and wiki-spoiler snapshot (regenerate).
-10. **`moulding-slate.md` lives only on your branch.** Rubber's mould seam
+10. **`molding-slate.md` lives only on your branch.** Rubber's mold seam
     cites it by branch path until you merge; fix the citation at your
     merge.
 
@@ -181,7 +181,7 @@ Every other shared piece is "keep both". The conflict map lists them.
      *interiors* that lack `enclosure:` **or** `roof:`.
    - A walled room does **not** have to stand in a building. A lone place
      with its own walls and roof is complete; a Structure is relations
-     only (members, storeys).
+     only (members, levels).
    - Your requirements § Collisions and CR:67/239–241 need that change.
 3. ⚠ **The lavoir (your D27) gets three things wrong:**
    - `enclosure: none` **is** legal; the lint only counts rows *lacking*
@@ -237,8 +237,8 @@ Every other shared piece is "keep both". The conflict map lists them.
     washboards, lines and tubs), `lint:lib-statics` and
     `CLOSED_VOCABULARY_CEILING`. Also regenerate the field-meta golden
     and the wiki-spoiler snapshot.
-11. **"Cure" now has four meanings:** food curing, rubber's vulcanising
-    cure, your soap cure by seasoning, and moulding's set process. Name
+11. **"Cure" now has four meanings:** food curing, rubber's vulcanizing
+    cure, your soap cure by seasoning, and molding's set process. Name
     yours explicitly in docs.
 
 ---
@@ -271,7 +271,7 @@ Rubber consumes ice's wet law (`Material.permeability()/wetProperty()`),
 narrowed `corrosiveTo`. ⚠ Repair W0–W6 lands BEFORE rubber, so rubber
 merges master over repair's `AssembledGarment` deletion and its
 `castDiscipline` on `carryPayload`: rubber's goods are one-piece
-`Garment`/`Tool` casts and its moulds get `castDiscipline` for free —
+`Garment`/`Tool` casts and its molds get `castDiscipline` for free —
 re-verify both at rubber's merge. **Shared ratchet set by the owner:**
 storage-and-ice's two boot entries are approved, `BOOT_ENTRY_CEILING`
 83 → 85; rubber boots nothing and must not move it.
@@ -289,10 +289,10 @@ rubber (repair answered all ten of ours in its plan § Parallel builds →
 2. **Rubber authors `base-library/.../material/ceramic/brick.yaml`**
    (density, specific heat, `thermalConductivity`, wAC); repair W7 adds
    its weathering fields.
-3. **The moulds' `discipline: chemistry` is deliberately the mending trade
+3. **The molds' `discipline: chemistry` is deliberately the mending trade
    of every rubber good.** At rubber's merge (repair W0–W6 already in),
-   `FireController.mould-shape.test.ts` gains an assertion that the cast
-   carries `castDiscipline: chemistry`. `Mould.ts`: rubber edits
+   `FireController.mold-shape.test.ts` gains an assertion that the cast
+   carries `castDiscipline: chemistry`. `Mold.ts`: rubber edits
    `holdsCast`, repair edits `carryPayload`.
 4. **`lint:biome-sky`'s ceiling is computed on the rebased tree**, and
    repair's new interiors (the cobbler shop; the tinker's rooms — Offstage
@@ -311,7 +311,7 @@ rubber (repair answered all ten of ours in its plan § Parallel builds →
 |---|---|---|---|
 | the wet law: `Material.permeability(): number` (0 when `wAC ≤ dial('wetness.impermeableBelowPct', 2)`, else `min(1, wAC / dial('textiles.clo.absorptionReference', 40))`), `Material.wetProperty(dry, fluid, saturation): number` (`dry + saturation × permeability() × (fluid − dry)`); the setting `wetness.impermeableBelowPct` (2) + its `AppSettings` key; cloth's `k_void` migration in `Wearable.getClo` | **ice** (its W1) | `lib/material/Material.ts`; `settings/wetness.yaml` | rubber: a local DROP-AT-MERGE copy of the two methods + the setting if W5 needs them before ice merges; **never touch `getClo`**. cleanliness consumes. |
 | `Attired.immerse(parts?)` — WITH an optional part filter that also limits the body's wetting to those parts (ice's plan has no filter: rubber has asked ice to add the optional param) | **ice** (its D11) | `lib/slot/Attired.ts` | rubber's flooded cell calls `immerse(foot parts)`; until ice adds the filter rubber's copy is DROP-AT-MERGE. cleanliness's `bathe` calls it. |
-| the envelope heat formula: `lib/thermal/RoomHeatExchange.ts` `{ fixedW, conductanceWperK, anchorK }` summed in `reconcileEnvelope`, and `AtmosphericMixin.envelopeSteadyStateK(outsideK, atS)` as the ONE formula `T_ss = (U_ext·T_out + Σ fixedW + driveW + Σ G_j·anchor_j) / (U_ext + Σ G_j)`, `τ = C / (same denominator)` | **ice** (its W2) | `lib/biome/Atmospheric.ts`, `lib/thermal/RoomHeatExchange.ts` | rubber builds W2/W3 on that shape from the start: D6 solar is a `fixedW` contribution per segment (evaluated at `atS`); D7 interior faces are `{ conductanceWperK: U_i, anchorK: neighbour.envelopeTemperatureLast() }` contributions. Local DROP-AT-MERGE copy of the protocol plumbing if ice has not merged. ⚠ **Merge-time step for rubber:** ice's `envelopeSteadyStateK` must fold in rubber's two term kinds after both land; re-run ice's icehouse arithmetic and rubber's hothouse tests. |
+| the envelope heat formula: `lib/thermal/RoomHeatExchange.ts` `{ fixedW, conductanceWperK, anchorK }` summed in `reconcileEnvelope`, and `AtmosphericMixin.envelopeSteadyStateK(outsideK, atS)` as the ONE formula `T_ss = (U_ext·T_out + Σ fixedW + driveW + Σ G_j·anchor_j) / (U_ext + Σ G_j)`, `τ = C / (same denominator)` | **ice** (its W2) | `lib/biome/Atmospheric.ts`, `lib/thermal/RoomHeatExchange.ts` | rubber builds W2/W3 on that shape from the start: D6 solar is a `fixedW` contribution per segment (evaluated at `atS`); D7 interior faces are `{ conductanceWperK: U_i, anchorK: neighbor.envelopeTemperatureLast() }` contributions. Local DROP-AT-MERGE copy of the protocol plumbing if ice has not merged. ⚠ **Merge-time step for rubber:** ice's `envelopeSteadyStateK` must fold in rubber's two term kinds after both land; re-run ice's icehouse arithmetic and rubber's hothouse tests. |
 | the ice material at `/stuff/idea/material/bulk/ice` (moved from bottling) | **ice** (its W0) | `base-library/.../material/bulk/ice.yaml` | rubber's `lightAbsorption ≈ 2/m` on ice is a MERGE-TIME one-liner on whichever path exists; rubber does not edit the ice row in its waves. |
 | `/stuff/idea/material/ceramic/brick` and `/stuff/idea/material/textile/canvas` (honest k/ρ/c/wAC) | **rubber** (W0) | `base-library/.../material/{ceramic/brick, textile/canvas}.yaml` | repair W7 adds `weatheringDays`/`laying` to them after (brick stays `weathers: false`). Stone: nobody — cleanliness uses `rock/granite` or `rock/limestone`. |
 | `/stuff/idea/material/mineral/sulfur`, authoring `heatOfCombustion` (≈ 9.3 MJ/kg) and `autoignitionTemperature` (≈ 505 K) honestly — rubber's bellowsed oven ≈ 482 K < 505, so the charge does not ignite | **rubber** (W4) | `base-library/.../material/mineral/sulfur.yaml` | cleanliness later adds `combustionProducts` (SO₂) to the same row. |
@@ -324,12 +324,12 @@ rubber (repair answered all ten of ours in its plan § Parallel builds →
 
 | file / region | owner of the region | merge rule |
 |---|---|---|
-| `lib/material/Material.ts` fieldMeta + getters | all four append (ice `getCastTemplate`/wet law; rubber `lightAbsorption`, `elasticity`, `crosslinking`; cleanliness `ashFraction`, `combustionProducts`, `flammableLimit`, `vapourLPerLPerHour`; repair `weathers`, `weatheringDays`, `laying`) | keep all; the wet methods exist ONCE (ice's) |
+| `lib/material/Material.ts` fieldMeta + getters | all four append (ice `getCastTemplate`/wet law; rubber `lightAbsorption`, `elasticity`, `crosslinking`; cleanliness `ashFraction`, `combustionProducts`, `flammableLimit`, `vaporLPerLPerHour`; repair `weathers`, `weatheringDays`, `laying`) | keep all; the wet methods exist ONCE (ice's) |
 | `lib/slot/Attired.ts` | rubber `exposeToRain`; ice `immerse`; cleanliness `doff` + a soil clause in the impression | keep all; ONE `immerse` (ice's, with the part filter) |
 | `lib/slot/Wearable.ts` | ice `getClo` migration; rubber `fitOn` stretch (W8); cleanliness shrink stamps | separate regions. ⭐ NOTE: rubber's stretch term ABSORBS cleanliness's wool shrink (a shrunk knit that still stretches fits) — an intended interaction, recorded, not a bug |
 | `lib/biome/Atmospheric.ts` `reconcileEnvelope` | **ice owns the formula**; rubber contributes terms by the protocol | fold rubber's `fixedW`/conductance terms into `envelopeSteadyStateK` at rubber's merge |
-| `platform/idea/cmd/device/FireController.ts` | rubber (`runFiring` hold + mould seam + crosslink branch); ice W0's `Alloyed` → `isComposition` split may touch `:325–362` | ice keeps rubber's merge-block shape; rubber re-applies the `isComposition` swap inside its rewritten `runFiring` if it lands after ice's edit |
-| `lib/mould/Mould.ts` | rubber `holdsCast`; repair `carryPayload` (`castDiscipline`) | separate hunks; keep both; re-run `Mould.test.ts`; rubber's mould-shape test asserts `castDiscipline` once repair lands |
+| `platform/idea/cmd/device/FireController.ts` | rubber (`runFiring` hold + mold seam + crosslink branch); ice W0's `Alloyed` → `isComposition` split may touch `:325–362` | ice keeps rubber's merge-block shape; rubber re-applies the `isComposition` swap inside its rewritten `runFiring` if it lands after ice's edit |
+| `lib/mold/Mold.ts` | rubber `holdsCast`; repair `carryPayload` (`castDiscipline`) | separate hunks; keep both; re-run `Mold.test.ts`; rubber's mold-shape test asserts `castDiscipline` once repair lands |
 | `lib/ground/Floor.ts` (+ `platform/thing/Floor.ts`) | rubber `isOnGrade`/snow gate/`floorDefaults`; ice `bears`/`supportIsSlotted` + `WaterSurface`/`IceSheet`; cleanliness soil/strewn | adjacent; ⚠ ice's `IceSheet` snow override must NOT call rubber's `rainReaches()` gate (a sheet on a mere is open sky by its own rule) |
 | `platform/idea/cmd/perception/SurveyController.ts` | rubber `waysideSpaces`; repair holding/fabric lines; cleanliness floor line | separate methods; one readout block per room; the last lander adds a test that all appear |
 | `lib/husbandry/Producing.ts` | rubber the `weather` window's air read; cleanliness `stampTheHand` | separate regions |
@@ -343,7 +343,7 @@ rubber (repair answered all ten of ours in its plan § Parallel builds →
 | `rejection/.../idea/deposit/quarry-hill.yaml` | rubber: coal −9…−10, sulfur −10…−10.4, halite −10.4…−12; cleanliness's chalk / fuller's earth go ABOVE coal and must not move coal or anything below −10 | keep both bands; rubber's quarry test digs −10.2 (sulfur) and −11 (salt) |
 | `base-library/.../material/bulk/vitriol.yaml` | rubber narrows `corrosiveTo`; cleanliness adds a `vitriol` tag on the `tags:` line | keep both |
 | root `package.json` + `terminus/package.json` + `pnpm-lock.yaml` | rubber adds the `trade-rubber` importer + terminus dep; ice adds `trade-ice`/`hollow-mere`; repair needs terminus→trade-forestry; cleanliness terminus→trade-fuel | keep all deps; **lockfile: re-run `pnpm install`, never hand-merge** |
-| docs (`thermal.md`, `ground.md`, `mould.md`, `crafting.md`, `textiles.md`, `light.md`, `glass.md`, `fire.md`, `content-packs.md` pack count, `structures-slate.md`, `slates/README.md`, `CLAUDE.md` map) | each adds | section by section; `/finalize` sweeps resolve |
+| docs (`thermal.md`, `ground.md`, `mold.md`, `crafting.md`, `textiles.md`, `light.md`, `glass.md`, `fire.md`, `content-packs.md` pack count, `structures-slate.md`, `slates/README.md`, `CLAUDE.md` map) | each adds | section by section; `/finalize` sweeps resolve |
 
 ### Shared ratchets
 
@@ -362,7 +362,7 @@ without a caller audit.
   wetness within the step in which it rains, never a step later.
 - washed leather boots conduct in the brine cell (the wet law, both
   readers).
-- a mould charged with solids reads *holding* per rubber's `holdsCast`
+- a mold charged with solids reads *holding* per rubber's `holdsCast`
   fix, and a cast rubber good carries repair's `castDiscipline:
   chemistry` — the cobbler quotes rubber boots as beyond him.
 - cleanliness's `Flued` soot on `Hearth`/`Oven` applies to rubber's works
@@ -378,7 +378,7 @@ From `origin/reqs/cleanliness:docs/plans/cleanliness-note-to-siblings.md`
    `Floor.isOnGrade()` keeps today's derivation for floor-material
    resolution (rung 3 ground-beneath, rung 4 `floorDefaults`); W1 does
    NOT route it through `exposure().onGrade`. The only floor `Exposure`
-   changes is an `on:` storey's — a roof terrace's floor is the roof
+   changes is an `on:` level's — a roof terrace's floor is the roof
    below. A test pins the ground kind byte-identical for every shipped
    structure member (the terminal's six rooms, every `Ship` cabin).
 2. **An authored `ambientSource` rung is NOT multiplied by
@@ -406,7 +406,7 @@ From `origin/reqs/cleanliness:docs/plans/cleanliness-note-to-siblings.md`
    stay below 505 K.
 6. **Stretch (amends D16).** The construction form contributes: `felted`
    (and any fulled or boiled form) gives ~zero stretch whatever the
-   fibre; the allowance is `elasticity/100 · formStretch`, with
+   fiber; the allowance is `elasticity/100 · formStretch`, with
    `formStretch` 0 for felted, 1 + loft for knitted, 1 otherwise.
 7. **The wet law has ONE home** — `Material.permeability()` /
    `wetProperty()`, owned by ice; no `MaterialLogic` copy (fixed in D12.1,
@@ -468,7 +468,7 @@ lands second" case below **rubber is second** and does the fold.
    (symmetric conductance); the control shed is a Structure of its own.
 6. **`FireController.runFiring`** — ice's W0 turns the alloy-merge
    narrowings (`:340`, `:360`) into `isComposition`; rubber KEEPS that
-   when it rewrites `runFiring` (its crosslink branch and mould seam sit
+   when it rewrites `runFiring` (its crosslink branch and mold seam sit
    beside it, and a composition-only lump keeps its fractions).
 7. **Also shared:** `Material.ts` fieldMeta (keep all; regenerate the
    field-meta golden, never hand-merge), `Wearable.getClo` (ice's

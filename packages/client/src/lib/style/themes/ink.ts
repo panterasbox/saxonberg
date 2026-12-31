@@ -18,7 +18,7 @@
  * Red on the navy field measures 2.66:1 and is unreadable as text. That
  * is not a defect to fix by lightening the red; it *is* the "red never
  * touches blue" rule expressed as a measurement. `ember` (#e8705c,
- * 5.57:1) is the alert-on-field colour, and `tokens.color.danger`
+ * 5.57:1) is the alert-on-field color, and `tokens.color.danger`
  * resolves to `ember`, never to `bad`. `bad` and `red` stay in the
  * vocabulary for the seal, the flag rule and the single committing
  * action per screen — surfaces that carry white separation.
@@ -31,8 +31,8 @@ import { BASE_REGISTERS, BASE_FONT_ROLES } from "./registers";
 import { INVARIANT_GROUND } from "./invariant";
 
 /**
- * Ink's concrete colour values — one of only three places in the client
- * where a colour literal may appear (the other two are `marble.ts` and
+ * Ink's concrete color values — one of only three places in the client
+ * where a color literal may appear (the other two are `marble.ts` and
  * `highContrast.ts`; `invariant.ts` holds the flag and the marks).
  * Ratios in comments are against `--surface` (#0d1c38) unless noted.
  */
@@ -57,7 +57,7 @@ const INK_GROUND: Ground = {
   paper: "#f2ebdc",
   "paper-ink": "#2a2418", // 12.97 against paper
   "paper-line": "#d8cdb4",
-  // ── Tier 1b — ember, the alert-on-field colour (reference art)
+  // ── Tier 1b — ember, the alert-on-field color (reference art)
   ember: "#e8705c", // 5.57
   // ── Tier 2 — derived chrome. `-lift`/`-press` move away from the
   //    ground's luminance, so on a dark ground `lift` is lighter.
@@ -70,7 +70,7 @@ const INK_GROUND: Ground = {
   "hatch-strong": "#1b2d49",
   shadow: "#00000099",
   scrim: "#040b17cc",
-  // Percentages, not colours: the saturation/lightness calibration for
+  // Percentages, not colors: the saturation/lightness calibration for
   // `GutterStripe`'s computed hue, hand-tuned to stay legible here.
   "stripe-s": "65%",
   "stripe-l": "50%",

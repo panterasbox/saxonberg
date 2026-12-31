@@ -185,7 +185,7 @@ it — so dying does not escape one.
 ### The sentence menu **[LEAN]**
 
 The law sets an exchange rate; the convict chooses — *thirty days' banishment, or six hours in the
-gaol, or a fine* (history: *"forty shillings or a month"*). Gaol hours count **only while online**:
+jail, or a fine* (history: *"forty shillings or a month"*). Jail hours count **only while online**:
 you choose to spend play, and nobody spends it for you.
 
 ### ⭐⭐ Penal geography **[DECIDED — the owner: dials]**
@@ -204,7 +204,7 @@ cannot leave."* History's differences are other dials:
 | **the place** | a small polity he ruled | a colony of convicts, emancipists and free settlers |
 | ⭐ **interior jurisdiction** — warden or inmates | — | — |
 
-- ⚠ **Labor is bounded.** The [unfree-labour slate](./unfree-labour-slate.md)'s proposed Tier A — *a
+- ⚠ **Labor is bounded.** The [unfree-labor slate](./unfree-labor-slate.md)'s proposed Tier A — *a
   real person is never registered, bound to forgo exit, or held in a coercive seat* — makes a
   player's colony confinement without assignment: they work to live, nobody compels them.
 - ⭐⭐ **The inmate polity — Escape from New York.** Turn interior jurisdiction to *inmates*: one rule

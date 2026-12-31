@@ -24,7 +24,7 @@
 
 
 > **Captured 2026-08-31**, out of the metal-chain design session, when the
-> user noticed the mine was *"modelling content on negative space — the
+> user noticed the mine was *"modeling content on negative space — the
 > space in between rooms actually has properties, and those properties
 > reveal themselves when you carve new positive space."*
 >
@@ -186,8 +186,8 @@ everything about how they feel to play:
 
 | | Cost to sample | What it becomes |
 |---|---|---|
-| **Weather** | free — look up | **atmosphere.** It colours everything and nobody specializes in it. |
-| **Geology** | labour, capital, risk, destruction | **a profession.** An entire epistemics grows on it: float, gossan, assay, the seismograph. |
+| **Weather** | free — look up | **atmosphere.** It colors everything and nobody specializes in it. |
+| **Geology** | labor, capital, risk, destruction | **a profession.** An entire epistemics grows on it: float, gossan, assay, the seismograph. |
 
 > ⭐⭐ **A field you read for free is scenery. A field you pay to read is a
 > career.**
@@ -459,7 +459,7 @@ chambers, *"the rowless mint D17 forbids"* — so:
   **authors one**. The engine never mints them; authors do, where they
   mean it.
 
-## ⭐⭐⭐ The sample-price law generalised — the career sits where the COST is
+## ⭐⭐⭐ The sample-price law generalized — the career sits where the COST is
 
 This slate's own law (*a field you read for free is scenery; a field you
 pay to read is a career*) extends past surveying once three RGOs are laid
@@ -540,7 +540,7 @@ The inversion worth building on:
   wild singles · no recipe slot absorbs them at scale.** ⭐ Three greps,
   and a candidate census-and-ratchet with a ceiling of zero.
 - ⭐ **And if it is lucrative anyway, that is the content.** A valuable
-  commons gets **enclosed** — game law, close seasons, licences, poaching
+  commons gets **enclosed** — game law, close seasons, licenses, poaching
   — which [hunting-slate](../trades/hunting-slate.md) already owns. So the
   lottery is not prevented, it is **answered**, and the answer is the
   polity noticing. A non-excludable reservoir with a recharge law *is* the
@@ -605,7 +605,7 @@ pass then broke the fourth. Patched here.
 Every shipped RGO assumes the answer is **you**: one axe, one rod, one hoe,
 one hand in the hive. Drilling cannot be done alone (a derrick raised, a
 beam worked continuously, weeks of cut-and-bail before anybody knows
-anything), and modelling that as **collaboration** would gate the content
+anything), and modeling that as **collaboration** would gate the content
 on how many players are online.
 
 > ⭐⭐⭐ **The act's slot is not "who performs it" but "whose time is
@@ -626,7 +626,7 @@ If a hired crew drills, who earns the Discipline? Decided by the user,
 | who | earns | because |
 |---|---|---|
 | **the owner** | the **survey / geology** competence | siting the well *is* an act — reading the structure, placing the bet, and **eating the dry hole** |
-| **the crew** | the **labour** Discipline | bailing, working the beam, running the casing |
+| **the crew** | the **labor** Discipline | bailing, working the beam, running the casing |
 
 > ⭐⭐ **Credit follows the act that was actually exercised — and a
 > reservoir drawn with bought time has two acts, not one.** Judgment under

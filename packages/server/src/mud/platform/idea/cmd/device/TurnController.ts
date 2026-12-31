@@ -3,7 +3,7 @@
  * handle by turning it (ceramics D25).
  *
  * ⭐ Dumb: the THING turns (`TurnableMixin`) and answers what that did, in
- * facts — a screw press bears down on the mould on its bed, and a charge
+ * facts — a screw press bears down on the mold on its bed, and a charge
  * with green strength comes free. The words are this controller's
  * (controllers-are-io D4); nothing else is decided here.
  */
@@ -120,10 +120,10 @@ export default class TurnController extends CommandController<TurnModel> {
       case 'squeezed':
         return Mml.compose`You heave the bar round and the platen bears down on the post, ${TIGHT[facts.tight]}; water runs from ${facts.sheets === 1 ? 'the sheet' : `${facts.sheets} sheets`} and away down the bed.`;
       case 'released':
-        return Mml.compose`You heave the bar round and the platen bears down, ${TIGHT[facts.tight]}. ${Mml.thing(facts.released)} takes the shape and comes free of the mould.`;
+        return Mml.compose`You heave the bar round and the platen bears down, ${TIGHT[facts.tight]}. ${Mml.thing(facts.released)} takes the shape and comes free of the mold.`;
       case 'pressed':
-        return facts.mould !== null
-          ? Mml.compose`You heave the bar round and the platen bears down on ${Mml.thing(facts.mould)}, ${TIGHT[facts.tight]}.`
+        return facts.mold !== null
+          ? Mml.compose`You heave the bar round and the platen bears down on ${Mml.thing(facts.mold)}, ${TIGHT[facts.tight]}.`
           : Mml.compose`You heave the bar round. The platen comes down on an empty bed.`;
       case 'let-go':
         return Mml.compose`You let go of the wheel of ${Mml.thing(target)}.`;

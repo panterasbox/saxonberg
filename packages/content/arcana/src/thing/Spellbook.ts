@@ -42,14 +42,14 @@
  * ## Books are physical, and identified (D16/D29)
  *
  * They have mass, they can be shelved, and they are **identified items
- * on the same axis as potions** — an unlabelled book is *a dog-eared
+ * on the same axis as potions** — an unlabeled book is *a dog-eared
  * book*, and reading an unidentified one is a gamble against your own
  * comprehension floor, with the bad copy as the losing outcome,
  * unchosen. Which puts the library in the right place: **a library's
  * product is the catalog, not the books.** New stock does not cause a
  * rush, it causes a *cataloguing backlog*, and early access to
  * uncatalogued material is the risky and valuable thing. The pacing is a
- * labour cost rather than a rule.
+ * labor cost rather than a rule.
  *
  * It affords `read` (from `Marked`) and `study` — never a per-book verb,
  * which would announce what the book teaches (D34).

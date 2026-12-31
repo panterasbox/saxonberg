@@ -1,6 +1,6 @@
 /**
  * Campfire — the demo combustion fixture, now a thin {@link BurnerMixin}
- * instance (the pinned-hot-while-fuelled pattern it seeded is generalized).
+ * instance (the pinned-hot-while-fueled pattern it seeded is generalized).
  *
  * Composition: `Burner + LightSource + Postured(warming log-seats) +
  * Reserved(fuel) + Thermal` over a `Thing`. A content-theme `fuel` reserve

@@ -6,7 +6,7 @@
 # synthetic alizarin plug into the same chain without the dyeing trade
 # changing a line, which is the door Perkin walked through in 1856.
 #
-# `mordant-dye`: alizarin needs a metal ion to bind, so the colour is
+# `mordant-dye`: alizarin needs a metal ion to bind, so the color is
 # decided at the mordant bath. Alum gives a clear red, iron saddens it
 # to maroon, tannin softens it to brick.
 extends: /trade/farming/idea/material/kind/dyestuff
@@ -14,7 +14,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/earth, strength: 30 }]
   name: madder
   keywords: [alizarin, madder]
-  appearance: gritty brick-coloured madder
+  appearance: gritty brick-colored madder
   density: 700
   thermalConductivity: 0.08
   hardness: 2

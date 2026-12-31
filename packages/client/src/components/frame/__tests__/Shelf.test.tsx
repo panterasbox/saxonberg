@@ -1,7 +1,7 @@
 /**
  * The widget shelf — nine rows, three live, six honestly hatched.
  *
- * ⚠ **No test here asserts a resolved colour.** jsdom does not
+ * ⚠ **No test here asserts a resolved color.** jsdom does not
  * substitute `var()`, so every claim about hatched GROUND is e2e
  * (`e2e/tests/shelf.spec.ts`). What is assertable here — and what
  * actually carries the convention — is `data-figure-state`, the reason
@@ -35,7 +35,7 @@ const LIVE_FIGURES: SelfFigureRecord = {
   playStanding: { band: 'nascent' },
   makeStanding: { band: 'dormant' },
   renown: { value: 4 },
-  practisingCompetence: { discipline: 'metalwork', band: 'apprentice' },
+  practicingCompetence: { discipline: 'metalwork', band: 'apprentice' },
 };
 
 function groups(): HTMLElement[] {
@@ -210,11 +210,11 @@ describe('Shelf', () => {
      */
     it('tells a null competence from an absent one', () => {
       useStore.setState({
-        shelfFigures: { stuffId: 'me', practisingCompetence: null },
+        shelfFigures: { stuffId: 'me', practicingCompetence: null },
       });
       const { unmount } = render(<Shelf />);
       expect(groupFor('SKILL').getAttribute('aria-label')).toContain(
-        'nothing being practised',
+        'nothing being practiced',
       );
       unmount();
 
@@ -378,7 +378,7 @@ describe('Shelf', () => {
      * ⚠ The rule is WRAPS, NEVER SCROLLS: nothing the player pinned may
      * be out of sight, and a horizontal scroller hides figures behind a
      * gesture. Asserted on the emitted CSS rule, which jsdom does give
-     * us — unlike a resolved `var()` colour.
+     * us — unlike a resolved `var()` color.
      */
     it('wraps rather than scrolling', () => {
       pinAll();
@@ -465,7 +465,7 @@ describe('Shelf', () => {
 
     /*
      * ⭐ Preview EQUALS send — asserted as one claim rather than as two
-     * behaviours that happen to agree. That equality is the axiom the
+     * behaviors that happen to agree. That equality is the axiom the
      * status bar advertises, so a test that checked them separately
      * would be testing the wrong thing.
      */
@@ -558,7 +558,7 @@ describe('Shelf', () => {
       expect(next?.renown).toEqual({ value: 9 });
       // The untouched fields survived.
       expect(next?.playStanding).toEqual({ band: 'nascent' });
-      expect(next?.practisingCompetence).toEqual({
+      expect(next?.practicingCompetence).toEqual({
         discipline: 'metalwork',
         band: 'apprentice',
       });

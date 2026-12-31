@@ -84,7 +84,7 @@ with no verdict attached.
 > **evidence of what changed** rather than **a judgment of who you are.**
 
 Which is exactly what the tree already does in its best places and has
-never generalised: `look`'s body line in
+never generalized: `look`'s body line in
 [exertion.md](../subsystems/exertion.md) (*reach as a body read, never a
 number*), the mirror's routine-qualitative mode, bands rather than
 decimals, a deed written to the chronicle. **All Swiffer-shaped.** None
@@ -278,9 +278,9 @@ design's feedback posture as currently built, and it is the honest
 reading of the table above. For a platform whose product is *learning*,
 being mistakable for an exam is a specific and serious risk.
 
-⚠⚠ **"Less feedback = dirtier floor" generalises to the economy.** If
+⚠⚠ **"Less feedback = dirtier floor" generalizes to the economy.** If
 evidence of progress drives how often somebody does the thing, then the
-trades with the thinnest feedback will be the least practised — and
+trades with the thinnest feedback will be the least practiced — and
 nothing measures which those are. ⭐ The gym pattern would see it, which
 is the **sixth** ask for it.
 

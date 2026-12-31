@@ -107,7 +107,7 @@ came from** (*Twitch 41 · in-game 12 · YouTube 6*) so three audiences are neve
 carriers' own poll features stay available; ours merges every carrier with the game and is on the
 record. ⭐ **Side by side, not summed** **[DECIDED — lens 1]**: a combined total of three
 self-selected audiences is the *Literary Digest* mistake (§ 3, sampled polls); any combined figure is
-labelled *self-selected, not a sample*. ⚠ **Brigading** (another stream's chat raiding a poll) shows
+labeled *self-selected, not a sample*. ⚠ **Brigading** (another stream's chat raiding a poll) shows
 in the attribution; **chat handles cannot be verified as one person per carrier** — stream polls are
 entertainment, never evidence.
 

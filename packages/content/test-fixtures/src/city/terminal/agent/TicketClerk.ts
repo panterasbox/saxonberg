@@ -1,6 +1,6 @@
 /**
  * TicketClerk — the Terminus ticket-office NPC. Tootie, reborn as a real
- * employee: she procures replacement TPA cards for travellers who've lost
+ * employee: she procures replacement TPA cards for travelers who've lost
  * theirs, and she is the city-budget Business's paid employee (the wage
  * recipient that closes the conserved city-budget loop).
  *
@@ -20,7 +20,7 @@
  */
 
 // ⭐ `Cast` IS `CastMixin(NPC)`; this class re-composed that chain by
-// hand until the base-class narrowing. Behaviour-identical, honest
+// hand until the base-class narrowing. Behavior-identical, honest
 // lineage in the composition panel.
 import { Cast } from "@saxonberg/server/mud/platform/agent/Cast";
 import type { CommandContributions } from "@saxonberg/server/mud/api/command";

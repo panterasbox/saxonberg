@@ -158,7 +158,7 @@ the Hydrator; per-field invariants ride accessor pairs.
   solvent-dependent output (tincture vs tea vs oil), extraction efficiency
   and hot/cold kinetics are deferred to a real cooking-infusion build.
   `MixinApi.isSteepable`. ⚠ Shipped medicine-only with a hardcoded output
-  in the clinical-medicine build, then generalised in review — the honest
+  in the clinical-medicine build, then generalized in review — the honest
   substrate, so it does not poison the well for cooking.
 - **`CraftedMixin`** (`Crafted.ts`, composes `GradedMixin(Base)`) — the
   per-instance **maker's mark**. Own persistent fields `{maker (templatePath),
@@ -178,7 +178,7 @@ the Hydrator; per-field invariants ride accessor pairs.
   (`Crafted.renderVerdict`, the vessel's line; `help pour`: *the vessel
   keeps its own making*).
 - ⚠ **`MakerMixin` (`Maker.ts`) is GONE** — retired by the
-  trades-and-labor build. *Who fulfils an order here* is the SEAT's
+  trades-and-labor build. *Who fulfills an order here* is the SEAT's
   (`Position.fulfills`, read off the shift), never a mixin. It was never
   used to gate `serve`/`mix` (those are general agent verbs; maker = the
   giver), and that is unchanged.
@@ -235,7 +235,7 @@ a **`Document`** managed by a catalogue singleton — the
   round-trip guard):
 
   - `RecipeInputSlot` is discriminated by `kind`: absent/`'bulk'` is
-    the bar's slot (`measureL` litres); `kind: 'item'` is a
+    the bar's slot (`measureL` liters); `kind: 'item'` is a
     discrete/glob slot (`count` units of a reachable Tangible whose
     Material carries the `category` tag — an ingot, a root vegetable;
     ungraded stock derives at `fair`).
@@ -244,7 +244,7 @@ a **`Document`** managed by a catalogue singleton — the
     as big (a cup out of a 25 kg sack of rice, a knob off a lump of suet) and
     the rest stays (`RecipeSlot.cutFrom`). By hand `pour rice into pot --amount
     0.2L` measures it; a whole sack tipped in is a leftover, and no recipe.
-  - ⭐ **A poured slot takes a food that has SET** (`Ingredient.setLitres`): lard
+  - ⭐ **A poured slot takes a food that has SET** (`Ingredient.setLiters`): lard
     goes hard in its crock in a cold pantry and butter in any room, and the
     cook cuts the measure off the lump. By hand it goes in the pot as it is,
     and is matched as the pour it melts to.
@@ -449,7 +449,7 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
    `Graded`, not `Crafted`, so it is stock as before.
 4. **Match input slots** — dispatched per slot on `kind`. Bulk: a
    bottle whose `Material` carries the `category` tag, `grade ≥
-   minGrade`, available litres ≥ `measureL`, per-bottle claims
+   minGrade`, available liters ≥ `measureL`, per-bottle claims
    tracked. Item: `count` units drawn greedily across candidates by
    the same tag rule (a glob covers many units, a discrete Tangible
    one; ungraded stock counts `fair`), or `massKg` of them, off a piece
@@ -949,18 +949,18 @@ the present on-shift maker.
 
   `wash`'s target already required `CraftedMixin`, and a `Garment`
   composes it — so the laundry branch needed **no arg change and no new
-  verb**. Each wash strips colour in proportion to `1 − fastness`, so an
+  verb**. Each wash strips color in proportion to `1 − fastness`, so an
   un-mordanted piece comes out of the first tub pale and a well-mordanted
   one survives many washes.
 
   ⭐ **This is where the dyer's craft is measured.** Hue comes from the
   dyestuff; *durability comes from the craft*, which is why competence
-  in dyeing buys fastness and repeatability and never a brighter colour.
+  in dyeing buys fastness and repeatability and never a brighter color.
 
   ⚠⚠ **Three concepts share the word, and they are not folded together.**
   The soil mark (`Serviceable`) is *is this claimable for a fill* and the
   pathogen load (`Contaminable`) is *is it dirty* — both binary by
-  necessity. What laundering does to a garment is *how much colour is
+  necessity. What laundering does to a garment is *how much color is
   still bound*, which is continuous. So the routing reads all three:
   a `Dyed` target that is **neither** serviceware nor a contamination
   carrier is a garment and takes `launderGarment`; anything else takes
@@ -1034,10 +1034,10 @@ the daiquiri).
 ⭐ **The match is the vessel kind (`category`, [bulk.md](./bulk.md)), not
 the template path** — `outputVesselKind` reads the output row's own
 `category`, and a row that declares none falls back to path-matching, the
-behaviour before kinds existed. This is what makes a washed-out vessel
+behavior before kinds existed. This is what makes a washed-out vessel
 and a factory-fresh one the **same input to a fill**, which is what a
 real line does. Path-matching meant a drained can of cola could never be
-refilled — walked past in favour of one nobody had drunk from — so an
+refilled — walked past in favor of one nobody had drunk from — so an
 emptied vessel was economically dead the moment it was emptied, and the
 returns loop was blocked at its first step. The claimed glass is marked
 `soiled` at fill; `serve`/`order` hand over the claimed glass. `tangible`
@@ -1534,7 +1534,7 @@ recipes no verb reaches at all, is
 The 20 cocktails author `discipline: mixology` (the four presses and the
 coffee stay `bartending` — a squeezed lime is not mixology). That only works
 because `Employed.isFulfilling` **walks `specializes`**: a `bartending` seat
-fulfils every specialization of bartending. ⚠⚠ Without the walk, moving the
+fulfills every specialization of bartending. ⚠⚠ Without the walk, moving the
 rows would have made every bartender seat in the realm stop fulfilling every
 cocktail — `order` answering *"There's no one on hand to make that"* in a
 bar with four barkeeps in it. See [employment.md](./employment.md).
@@ -1566,16 +1566,16 @@ the named antipattern):
 
 ⭐ **A casting is MADE (B95).** `Casting`, `Ingot` and `MetalCasting`
 compose `CraftedMixin`: a cast carries its maker (the pool's, else the
-mould's), a grade (the mould's, capped by its making faults) and its cast
+mold's), a grade (the mold's, capped by its making faults) and its cast
 record (`castFrom`: the impression it was taken from and the trade of the
-mould it set in). Crafting still takes them as STOCK, because what melts
+mold it set in). Crafting still takes them as STOCK, because what melts
 back exists to be worked (`isItemCandidate`: crafted but `Meltable`, like
 converted wood's `Seasoning`). A cured or fired product is capped by its
 stock's grade: weakest link.
 
 `Crafted` also carries `madeFrom` (B104): the MATERIAL a thing was made
 from (a wheel of cheese, *made from ewe's milk*). It rides a set (the
-mould's cast) and a transform that keeps the thing (a wheel salted). It
+mold's cast) and a transform that keeps the thing (a wheel salted). It
 was a duck-probed interface on dairying's wheel.
 
 **Broken is capability loss, not a state machine**:
@@ -1612,7 +1612,7 @@ The condition comes up to the ceiling, never down; the grade loss
 COMPOUNDS (a second untrained mend loses another band). The trade is
 `disciplineOf(line)` — the recipe that made the member, else the recipe
 that makes its row (`RecipeCatalogue.recipeFor`, `tangible` recipes
-only), else the trade of the mould it was cast in (`Crafted.getCastFrom().discipline` —
+only), else the trade of the mold it was cast in (`Crafted.getCastFrom().discipline` —
 the one cast record, review R2-D6);
 a part with no knowable trade is mended as if competent (`lint:bills`
 arm 8 names every such part). The instrument is the PART's material's:
@@ -1641,7 +1641,7 @@ non-metal** (a material with a melting point and no `metal` tag — glass,
 wax) → a re-meltable `/stuff/thing/casting/Casting` (`CompositionMixin` only —
 see [glass.md](./glass.md) § Composition vs temper) **whole** (rate
 1.0), carrying the piece's instance alloying, because breaking is not melting and glass pays its
-entropy in colour rather than mass (the one-way-toward-green arrow, not
+entropy in color rather than mass (the one-way-toward-green arrow, not
 a mass sink — glass build D7); anything else → an `/stuff/thing/Scrap`
 stack (a `StackableMixin(Good)`, material-stamped, **quantity by mass**
 at 0.1 kg units). Conservation asserted **per branch** (Σ output ≤ Σ
@@ -1790,7 +1790,7 @@ own cook's ([§ A dish as an ingredient](#a-dish-as-an-ingredient)).
 one in reach — held kit before the table — dirties it, and says so; with
 nothing to hand you eat with your fingers. ⚠ **Same act, same nutrition,
 same grade; only the sentence differs.** Food you can only eat with the
-right implement is a lock dressed up as flavour, and this must never
+right implement is a lock dressed up as flavor, and this must never
 become one.
 
 A utensil is an ordinary `CraftVessel` with its interior slot never
@@ -1874,7 +1874,7 @@ washed at the basin, counted on the house par. `CraftVessel` overrides
 **neither needs a guard**.
 
 ⚠⚠ **What it fixed.** The cutlery was a `CraftVessel` — its row argued
-for it, correctly, on the claim/soil/wash/par behaviour — and paid three
+for it, correctly, on the claim/soil/wash/par behavior — and paid three
 prices: an interior bulk slot it never fills, an ice charge, and a
 `wash()` that opened with *"⚠ … `getBulk` THROWS on a host that has no
 such slot"*. **A method that throws on part of its own host set is the
@@ -1908,7 +1908,7 @@ question had never been settled.
 ⛔ **No recipe may slot `category: sweetener`.** It is the FAMILY tag —
 useful for a read, a label, a `taste`, a shelf — and matching on it
 would mean a cocktail accepting granulated sugar and a dough accepting
-honey, which is not a distinction any cook would recognise. The three
+honey, which is not a distinction any cook would recognize. The three
 specific tags are what a slot asks for.
 
 ⭐ The practical payoff, and the reason the vocabulary was worth writing
@@ -1944,12 +1944,12 @@ wardrobe and the tailor's fitting cost **zero verbs**.
 is a real slow bacterial ferment, so `MaturingMixin` runs it
 unchanged; the bleaching green is that shape applied to weather. What
 you do is judge the moment — and the pit has four days' grace before
-`turnedMaterial` (vinegar's mechanism, verbatim) makes the fibre
+`turnedMaterial` (vinegar's mechanism, verbatim) makes the fiber
 worthless.
 
 ⚠ Every one of these competence answers keeps the trade rule: **it never
 buys yield.** Overreaching on `spin` does not make worse yarn, it makes
-**less** yarn; a poor mordant does not make a duller colour, it makes
+**less** yarn; a poor mordant does not make a duller color, it makes
 one that washes out. Full detail in
 [textiles.md](./textiles.md).
 
@@ -2085,7 +2085,7 @@ fuel is a material row and no code. ⚠ And the turf is a thing somebody
 shipped words (*"It is too sodden to catch."*). An item slot could never
 see moisture; that was the seam this closes.
 
-**`Recipe.volatiles: [{material, litresPerKg}]`** is the sibling for what
+**`Recipe.volatiles: [{material, litersPerKg}]`** is the sibling for what
 leaves as a GAS rather than staying in the output: wood → charcoal **+
 tar**, coal → coke **+ coal tar + coal gas**. Routed by the thermal
 transition through the holding chamber's `Burner.receiveVolatiles` hook (a
@@ -2131,7 +2131,7 @@ stuck mash. So a brewer's grind and a baker's grind are different acts on
 one machine, derived from the feed rather than chosen on a dial.
 
 ⚠ A grind also **kept nothing**: `fill()` cloned a fresh sack and stamped
-only the plan's composition and water, so any per-litre concentration on
+only the plan's composition and water, so any per-liter concentration on
 the feed was dropped. It folds the source payload through
 `BulkableApi.blendPayloads` now.
 
@@ -2193,17 +2193,17 @@ the feed was dropped. It folds the source payload through
   answer; which host answers — a compound, a knead vessel that compounds
   nothing (a dough trough — a dough is stiff), a build, a liquid — is the
   target's, never a controller arm.
-- ⭐ **A mould is not a recipe** — the cheese hoop, the ingot mould and the
+- ⭐ **A mold is not a recipe** — the cheese hoop, the ingot mold and the
   ice pan decide the shape of what sets in them with no verb, no recipe
-  and no deed; a pour into a mould credits its discipline. See
-  [mould.md](./mould.md).
+  and no deed; a pour into a mold credits its discipline. See
+  [mold.md](./mold.md).
 - The commons **pail is a `CraftVessel`** (washable, a surface load).
 
 ## What making dirties, and the kitchen tier (2026-10-17)
 
 `Recipe.soils` (and `WorkResult.soils`; a tap's is derived — cleanliness B49) name what a
 making deposits and where; the maker lands it (`Hygiene.soilFrom`). A
-Soilable tool short of *sanitised* — and a dirty hand — inoculates the
+Soilable tool short of *sanitized* — and a dirty hand — inoculates the
 perishable inputs before the working's kill. A pot on the boil (what is in it) and
 `heat <instrument>` stamp the heat the clean tiers read. See [cleanliness.md](./cleanliness.md).
 

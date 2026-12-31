@@ -71,7 +71,7 @@ loaded at the read. `lint:census` walks `nodes[].stocks[].species`.
 bound — a toxin is a `max` with a margin, there is no second shape), the
 season is `0/1`, and **the fit is the minimum**, with the parameter at
 the minimum returned as `limiting`. An unauthored parameter is factor
-`1` (soil's *unmodelled is not zero*); a `null` habitat is fit `0`.
+`1` (soil's *unmodeled is not zero*); a `null` habitat is fit `0`.
 Interactions live in the derivation of the **state** (warm water holds
 less oxygen), never in the combining rule.
 
@@ -157,13 +157,13 @@ large*), the apex named *a royal fish* and **the one factor that limits
 each species the water does not suit** at proficient. The band words
 read `level / full` (the capacity at a perfect fit), so a species the
 water barely suits reads *a few* and the limiter line says why. Never a
-number. ⛔ The room's own `look` adds nothing. The read is memoised per
+number. ⛔ The room's own `look` adds nothing. The read is memoized per
 cited feature on the place (refreshed per 6 game hours, when the ref
 moves, or while pending); a look before it lands says *the water is hard
 to read yet*.
 
 ⭐ **The ice** (the climate build): the physical read ends *"Ice lies on
-it from bank to bank."* (or *grey and rotten*) when the reach carries a
+it from bank to bank."* (or *gray and rotten*) when the reach carries a
 sheet, *"It is open water."* when it is too warm — still no number. The
 sheet is `WatercourseCatalogue.iceAt` (watershed.md § ice), and a failed
 ice read leaves the rest of the shore's read intact. `analyze water`
@@ -179,7 +179,7 @@ and `release` share — asks the shore's `drawAt(key, room)` gate
 refuses *"The water is frozen over; you would need a hole."*; a `cut hole`
 in an ice sheet (0.1 m², the ice saw) or a cut channel is open water, and
 fishing through it is the same reach and unchanged. Ice-fishing gear and
-behaviour are the fishing slate's.
+behavior are the fishing slate's.
 
 ⚠ The room's own `look` does not carry the read — a prop contributes
 nothing to its room's prose (only the floor puddle has a kernel hook). A
@@ -308,7 +308,7 @@ market says `offShift: out`), replaceable through
 `house appoint`; the fisher fishes the confluence bare-hooked on his own
 cadence and **reads the water aloud from the record** (`reads-water`, an
 `engage` responder building a one-beat tree from `readFor` at the
-practised band — his lines keyed *empty / thin / holds / apex*, `{{read}}`
+practiced band — his lines keyed *empty / thin / holds / apex*, `{{read}}`
 filled by the registry; the record holds no names, so neither does he).
 ⚠ Once he has introduced himself his keywords are his NAME (`talk tull`).
 
@@ -321,7 +321,7 @@ take a fillet unchanged.
 
 `packages/wire/tests/fishing.dirty.wire.test.ts` — 21 steps, green on
 the merged tree (run 24, 2026-09-22; the run-by-run record lived on the
-plan and is summarised on MR !268). Pre-existing content it caught: the
+plan and is summarized on MR !268). Pre-existing content it caught: the
 city's intake and outfall were **off** (`Switchable` defaults off; the
 Kestrel below Terminus had never been fouled), and the baker's, miller's
 and farmer's `introduces` had an unknown trigger (`witness:arrival`) and
@@ -363,10 +363,10 @@ It found three things wire could not:
    as a card, the card column does not scroll to it, and with two older
    cards above it the card the player just asked for sits **below the
    fold** (measured: card top 794 px, viewport 720 px, the column at
-   `scrollTop: 0`). The build's centrepiece read is one silent scroll
+   `scrollTop: 0`). The build's centerpiece read is one silent scroll
    away. The card surface's, not fishing's — recorded on
    [card-surface.md](./card-surface.md).
-3. ⚠ **`look cane` prompts with two buttons both labelled *a cane rod***
+3. ⚠ **`look cane` prompts with two buttons both labeled *a cane rod***
    (the shelf's `par: 2`) — a choice that cannot be made. The
    `distinguishing` form exists for exactly this
    ([presentation.md](./presentation.md)); the prompt does not use it.

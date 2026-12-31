@@ -80,7 +80,7 @@ asks for the real comb → honey → cake → candle walk in its place.
 > last one**, and the census had already flagged it as the only remaining
 > family that is a genuinely *new shape*: every shipped RGO derives yield
 > from the parcel, reach or stand under your feet, and a hive derives it
-> from **a neighbourhood you do not own**.
+> from **a neighborhood you do not own**.
 >
 > Not scheduled yet: the envelope build and then a dedicated **template
 > inheritance** build land first (hive types are a textbook `extends:` case —
@@ -188,7 +188,7 @@ near **308 K** by clustering and shivering, and it **burns honey to do it.**
 
 `ThermalMixin` is Newton cooling — so **winter consumption is a function of
 ambient temperature and hive insulation**, which means the question at the
-centre of the whole trade (*how much do I leave her?*) has a **computable
+center of the whole trade (*how much do I leave her?*) has a **computable
 answer that varies by winter and by hive.** Not a constant, not a dial.
 
 ### ⭐⭐⭐ And as of the envelope build (merged 2026-09-25) it is FREE
@@ -239,14 +239,14 @@ Both insect rows declare `lifecycleStates: ["alive", "dead"]`, and that is
 right here: since individuals are not agents, **brood is a fraction of the
 colony record** — eggs → larvae → pupae → workers, with a ~21-day lag.
 
-⭐ That one lag produces several behaviours: a queenless colony dies on a
+⭐ That one lag produces several behaviors: a queenless colony dies on a
 clock, varroa breeds on the brood cycle, and a split takes three weeks to
 become a colony. ⚠ And **foulbrood eats larvae specifically**, so
 brood-as-a-stock is what the disease consumes — the stages are not decoration.
 
 ### ⭐⭐ Haplodiploidy is already declared, and the MATING is the economics
 
-The row ships `sexDeterminationSystem: haplodiploid` — unfertilised eggs become
+The row ships `sexDeterminationSystem: haplodiploid` — unfertilized eggs become
 drones. The load-bearing fact is the mating: **a queen mates once, in flight,
 with many drones, and stores sperm for life.** So **you cannot control what
 your queen mated with unless you isolate the mating** — hence island mating
@@ -316,7 +316,7 @@ Four rungs, a wealth ladder and an epoch ladder at once:
 4. **Split your own** — the self-financing rung.
 
 ⭐ **The swarm is the direct payoff of "swarming is derived, not rolled."**
-Swarms come out of *somebody's under-supered hive*, so a neighbour's
+Swarms come out of *somebody's under-supered hive*, so a neighbor's
 husbandry failure is your free colony, the swarm has a traceable source, and
 a careless beekeeper visibly stocks the district. Nobody scripts it. It is
 also the trade's one public event: first come.
@@ -553,7 +553,7 @@ verb as rows. But two of these afford **nothing**, and that is the finding:
 |---|---|
 | ⭐ **smoker** | **not a verb** — a held instrument that changes the outcome of opening the hive |
 | **veil · gloves · suit** | **not a verb** — worn covering that changes the same outcome |
-| **hive tool** | prising apart boxes and frames propolised shut |
+| **hive tool** | prying apart boxes and frames propolized shut |
 | **frames · supers** | the room you give the colony; **supering is `place`** |
 | **extractor** | spinning honey out without destroying comb (the advance rung) |
 
@@ -562,7 +562,7 @@ verb as rows. But two of these afford **nothing**, and that is the finding:
 ⚠ `trade-cooking` ships `content/trade/cooking/cmd/crafting/smoke.yaml` —
 smoking food is a preservation act — and **a second view claiming a shipped
 verb SHADOWS the first silently** (the consequence build paid for that once).
-That hazard **disappears** once the smoker is modelled as what it actually is:
+That hazard **disappears** once the smoker is modeled as what it actually is:
 
 > **A held instrument that mitigates, exactly as worn covering does.** Two
 > mitigations, one shape, **no new verb**, and nothing to shadow.
@@ -759,7 +759,7 @@ with nobody doing anything.
 When it does land, the treatment ladder is four different kinds of answer:
 drone-brood trapping (husbandry, free, pure skill) · a screened board
 (equipment) · miticide (⭐ another pharma indication) · and **breeding for
-hygienic behaviour**, which lands back on the queen breeder alongside docility.
+hygienic behavior**, which lands back on the queen breeder alongside docility.
 Two traits, one vocation, both colony record fields. And varroa's harm is
 **indirect** — it vectors viruses, so mites and infection together are what
 kill, which teaches something true and slightly counterintuitive about
@@ -775,7 +775,7 @@ frenzy, which is true), and a weak colony beside a strong one dies.
 
 ⭐ **And it is the disease vector.** Robbing moves contaminated honey between
 hives — so robbing and foulbrood compose into an outbreak **without either
-mechanism knowing about the other.** That is what you get from modelling two
+mechanism knowing about the other.** That is what you get from modeling two
 things honestly instead of wiring a third.
 
 ### Absconding — the colony's exit option
@@ -800,7 +800,7 @@ nothing to say about an apiary and **backyard beekeeping on a residential lot
 is legal by default** — which is exactly why real municipalities have bee
 ordinances. An apiary is also a **LULU** in
 [settlement-model.md](../../settlement-model.md)'s existing taxonomy (bees
-sting neighbours). The code has no criterion here, so **the polity needs one
+sting neighbors). The code has no criterion here, so **the polity needs one
 (tier C)** — governance arriving because the simulation produced the problem
 first.
 
@@ -899,7 +899,7 @@ with it. What it changed:
 
 ⚠ **Re-run 2026-09-30 against the reviewed rubric** (seven lenses; lens 3 split
 into immersion and participation; economy and governance carved apart). ⭐ Each
-answer is **levelled** — `invariant` binds every game built here, `grain` binds
+answer is **leveled** — `invariant` binds every game built here, `grain` binds
 nothing but is what the substrate is *for*, `title` binds only this one —
 because the rubric holds that a pass omitting the grain is worse than one that
 mis-levels.
@@ -1003,11 +1003,11 @@ From the 2026-09-30 re-run:
 - ⭐⭐⭐ **the bee-board is gone** — lens 3b and the chain walk condemned it
   independently for deleting the vacancy the build creates. The kit is Terminus's
   general store's, where importing is a shop's job; the valley has no supplier,
-  and one labelled line (a nucleus, par 1, in a shop) is the only place life is
+  and one labeled line (a nucleus, par 1, in a shop) is the only place life is
   minted from nothing;
 - **the forage read declares its provenance**, and the false docstring is deleted
   rather than computed on;
-- **every answer is levelled**, and two that read as doctrine turn out to be
+- **every answer is leveled**, and two that read as doctrine turn out to be
   `grain`: the no-numbers rule, and forage having no title.
 
 ## ⚠ Open tail — the one observation the browser never got, and the route for it
@@ -1151,6 +1151,6 @@ What is left:
   half of the same build; the refining step is the saltern's pan and brine
   hearth with a different feedstock, and `milling` is its Discipline. ⚠ The
   plantation history is authorable honestly (the mechanism — cut cane inverts
-  within hours, so the mill and the field must be co-located, so labour
+  within hours, so the mill and the field must be co-located, so labor
   concentrates — is what drove the history) but it is a deliberate authoring
   choice, not one to stumble into.

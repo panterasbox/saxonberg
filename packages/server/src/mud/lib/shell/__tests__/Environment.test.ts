@@ -192,7 +192,7 @@ describe('EnvironmentMixin', () => {
     it('setVar coerces non-string input via String()', () => {
       // Cast: setVar is typed string but production callsites are the
       // command layer where type-coerce already happens. The runtime
-      // behaviour is what we assert.
+      // behavior is what we assert.
       (host.setVar as unknown as (n: string, v: unknown) => void)(
         'count',
         42,

@@ -121,7 +121,7 @@ export interface RouteRefusal {
   reason: RouteRefusalReason;
   expanded: number;
   /**
-   * ⭐ The **mode break**: set when a way exists but this traveller
+   * ⭐ The **mode break**: set when a way exists but this traveler
    * cannot use all of it. `needs` is the media the first refused leg
    * admits — the difference between *"there is no way to the island"*
    * and *"the way stops at the quay; north needs water"*. One of those

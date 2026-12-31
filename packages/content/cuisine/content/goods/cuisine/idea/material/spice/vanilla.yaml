@@ -13,6 +13,6 @@ data:
   elasticity: 12
   # A quarter water, and most of that held by its sugar.
   waterActivity: 0.59
-  nutrientAmounts: { water: 250000, fibre: 250000, carb: 60000, sugar: 220000, protein: 45000, fat: 100000 }
+  nutrientAmounts: { water: 250000, fiber: 250000, carb: 60000, sugar: 220000, protein: 45000, fat: 100000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia, tissueType: fruit }
   tags: [food, spice, vanilla]

@@ -1,5 +1,5 @@
 /**
- * `nurses` brain — ⭐ **the physician who actually practises** (recovery D9).
+ * `nurses` brain — ⭐ **the physician who actually practices** (recovery D9).
  *
  * On a cadence, while on shift, the physician reads the room, TRIAGES the
  * bodies in it — dying first, then open bleeds, then the worst untreated

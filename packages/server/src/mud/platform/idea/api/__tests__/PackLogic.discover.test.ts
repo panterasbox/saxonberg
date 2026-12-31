@@ -57,7 +57,7 @@ describe('discovery', () => {
 });
 
 describe('the shipped packs (real discovery, no install)', () => {
-  it('fifty-one ship; the trade packs order after generic-objects (wave 4a); the venues after their trades (wave 4b); the localities after residence (residences D18); every consigner after distribution (fermentation D10); the localities after water (watershed W9); the metal chain after ITS trades; every locality with a terminal after tpa (the TPA reform); ranching after farming (farmstead P9 — pasture is a field); the lanes and the haulier after transport (logistics); the textile chain after farming; the city after every trade whose premises it hosts (economic bootstrap D6)', () => {
+  it('fifty-one ship; the trade packs order after generic-objects (wave 4a); the venues after their trades (wave 4b); the localities after residence (residences D18); every consigner after distribution (fermentation D10); the localities after water (watershed W9); the metal chain after ITS trades; every locality with a terminal after tpa (the TPA reform); ranching after farming (farmstead P9 — pasture is a field); the lanes and the hauler after transport (logistics); the textile chain after farming; the city after every trade whose premises it hosts (economic bootstrap D6)', () => {
     const ids = PackApi.contentRoots().map((root) => root.split('/').slice(-2)[0]!);
     // ⭐ 43 → 46: the grain chain adds `trade-milling`, `trade-baking`
     // and `hearts-delight`; 46 → 47: forestry adds `trade-forestry`;
@@ -252,7 +252,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     for (const upstream of ['trade-farming', 'distribution']) {
       expect(ids.indexOf('trade-textiles')).toBeGreaterThan(ids.indexOf(upstream));
     }
-    // Dyeing consumes farming's dyestuff materials and colours
+    // Dyeing consumes farming's dyestuff materials and colors
     // textiles' cloth, so it orders after both.
     for (const upstream of ['trade-farming', 'trade-textiles']) {
       expect(ids.indexOf('trade-dyeing')).toBeGreaterThan(ids.indexOf(upstream));

@@ -209,7 +209,7 @@ describe('Wave 2 — consumables', () => {
   // ─────────────────────── AC 4 — dose response ───────────────────────
 
   it('AC4 — a graded dose scales continuously with the volume consumed', () => {
-    const spec = Dose.validate({ response: 'graded', referenceLitres: 0.25 });
+    const spec = Dose.validate({ response: 'graded', referenceLiters: 0.25 });
     expect(Dose.scaleFor(spec, 0.25)).toBe(1);
     expect(Dose.scaleFor(spec, 0.125)).toBe(0.5); // half a flask, half a dose
     expect(Dose.scaleFor(spec, 0.05)).toBeCloseTo(0.2);
@@ -223,8 +223,8 @@ describe('Wave 2 — consumables', () => {
   it('AC4 — a threshold dose does NOTHING below its minimum, then all of it', () => {
     const spec = Dose.validate({
       response: 'threshold',
-      referenceLitres: 0.25,
-      minimumLitres: 0.2,
+      referenceLiters: 0.25,
+      minimumLiters: 0.2,
     });
     expect(Dose.scaleFor(spec, 0.19)).toBe(0); // a sip achieves nothing
     expect(Dose.isEffective(spec, 0.19)).toBe(false);
@@ -235,8 +235,8 @@ describe('Wave 2 — consumables', () => {
 
   it('AC4 — a malformed dose is refused at authoring time, not at the bottom of a flask', () => {
     expect(() => Dose.validate({ response: 'sort-of' })).toThrow(/response/);
-    expect(() => Dose.validate({ referenceLitres: 0 })).toThrow(/positive/);
-    expect(() => Dose.validate({ minimumLitres: -1 })).toThrow(/non-negative/);
+    expect(() => Dose.validate({ referenceLiters: 0 })).toThrow(/positive/);
+    expect(() => Dose.validate({ minimumLiters: -1 })).toThrow(/non-negative/);
     // A missing blob is the neutral default, not an error.
     expect(Dose.validate(undefined)).toEqual(Dose.DEFAULT);
   });
@@ -252,7 +252,7 @@ describe('Wave 2 — consumables', () => {
     actingAs(drinker);
     await scroll.dischargeAt(drinker, { potencyScale: 0.5 });
     // The multiplication itself is asserted through the context builder
-    // in EffectContext.test.ts; here we pin that the option is honoured
+    // in EffectContext.test.ts; here we pin that the option is honored
     // at all rather than silently dropped.
     const out = await scroll.dischargeAt(drinker, {
       potencyScale: 0,
@@ -332,7 +332,7 @@ describe('Wave 2 — consumables', () => {
     const verbs = new Set(
       scrollContributions('environment').flatMap((d) => d.verbs),
     );
-    // `read` from MarkedMixin, `label` from LabelledMixin. Each written
+    // `read` from MarkedMixin, `label` from LabeledMixin. Each written
     // ONCE, on its capability — the scroll declares neither.
     expect(verbs.has('read')).toBe(true);
     expect(verbs.has('label')).toBe(true);

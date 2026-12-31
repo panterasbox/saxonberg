@@ -4,7 +4,7 @@
  *
  * The predecessor's drive (`whiskey.dirty.wire.test.ts`) proves the
  * CHAIN: barley to a bottle, and a bad cut that poisons somebody. This
- * one proves the chain produces **more than one whisky**, which is the
+ * one proves the chain produces **more than one whiskey**, which is the
  * charge its own lens pass recorded and left open:
  *
  * > *"with six rungs, which one decides the outcome? If the cut decides
@@ -17,7 +17,7 @@
  *  - the MALTING rung picks the smoke axis (`kiln-malt` or
  *    `kiln-malt-peated`) — and because phenols come over LATE, it also
  *    moves where the right cut falls;
- *  - the CEREAL rung picks the kind (malt or grain whisky);
+ *  - the CEREAL rung picks the kind (malt or grain whiskey);
  *  - the CUT decides safety, and how much of the smoke you keep;
  *  - the CASK decides character, and `productAtFraction` makes *when to
  *    bottle* a cash-flow fork against the Lounge's `minGrade: fair`;
@@ -85,7 +85,7 @@ import {
  */
 export const DIRTY_REASON =
   'kilns the still-house’s barley over its turf stack, grinds and ' +
-  'ferments and distils charges that nothing puts back within a run, ' +
+  'ferments and distills charges that nothing puts back within a run, ' +
   'and fills both casks';
 
 declareFile({
@@ -299,7 +299,7 @@ suite('⭐⭐ 2. the five new recipes are installed', () => {
       'kiln-malt-peated',
       'wash-mash',
       'grain-wash-mash',
-      'vat-whisky',
+      'vat-whiskey',
     ]) {
       const r = await say(k, `order "${step}"`);
       expect(

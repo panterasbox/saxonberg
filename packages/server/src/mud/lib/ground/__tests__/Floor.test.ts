@@ -221,7 +221,7 @@ describe('onGrade — the derivation, and what it is NOT', () => {
     expect(f.isOnGrade()).toBe(true);
   });
 
-  it('an upper storey is not on grade', () => {
+  it('an upper level is not on grade', () => {
     const room = makeStuff(() => new Location());
     room.setCoordinates([0, 0, 2]);
     const f = bareFloor();
@@ -297,12 +297,12 @@ describe('rung 3 — the ground beneath, through GroundSourceMixin', () => {
     expect(source.asked).toHaveLength(1);
   });
 
-  it('⭐ the spot crosses in METRES, not cells', async () => {
+  it('⭐ the spot crosses in METERS, not cells', async () => {
     const source = makeStuffAtPath(
       () => new TestSource(),
-      '/test/ground/metres'
+      '/test/ground/meters'
     ) as unknown as TestSource;
-    const room = onGradeRoom({ deposit: '/test/ground/metres' }, 5, [2, 3, -4]);
+    const room = onGradeRoom({ deposit: '/test/ground/meters' }, 5, [2, 3, -4]);
     const f = bareFloor();
     room.addFixture(f, 'floor');
 

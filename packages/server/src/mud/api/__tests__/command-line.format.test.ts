@@ -23,7 +23,7 @@ function reparse(input: string) {
 /**
  * Round-trip equivalence cares about classification and content,
  * not the literal source slice or byte offsets — those naturally
- * shift when format() canonicalises the input.
+ * shift when format() canonicalizes the input.
  */
 function semanticTokens(tokens: RawToken[]): unknown[] {
   return tokens.map((t) => {

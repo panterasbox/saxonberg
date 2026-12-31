@@ -154,19 +154,19 @@ describe('the retort', () => {
       // by their own heat transitions, and the tar and gas are the
       // transitions' third product, wherever the charge is held.
       const wood = new KineticChange(transition('stuff/idea/material/wood/hazel.yaml', 'char'));
-      expect(wood.getVolatiles()).toEqual([{ material: TAR, litresPerKg: 0.08 }]);
+      expect(wood.getVolatiles()).toEqual([{ material: TAR, litersPerKg: 0.08 }]);
       const coal = new KineticChange(transition('stuff/idea/material/organic/coal.yaml', 'coke'));
       expect(coal.getVolatiles().map((v) => v.material)).toEqual([COAL_TAR, COAL_GAS]);
     });
 
-    it('⚠ a misspelt volatiles key fails at READ, not silently', () => {
+    it('⚠ a misspelled volatiles key fails at READ, not silently', () => {
       // A retort that quietly made no tar would still produce its char
       // and still look right, which is the shape of defect this refuses.
       const base = transition('stuff/idea/material/wood/hazel.yaml', 'char');
       const withVolatiles = (v: unknown): KineticSpec =>
         ({ ...base, volatiles: v }) as KineticSpec;
-      expect(() => new KineticChange(withVolatiles([{ material: TAR, litresPerKG: 0.08 }]))).toThrow(/litresPerKg/);
-      expect(() => new KineticChange(withVolatiles([{ material: TAR, litresPerKg: 0 }]))).toThrow(/litresPerKg/);
+      expect(() => new KineticChange(withVolatiles([{ material: TAR, litersPerKG: 0.08 }]))).toThrow(/litersPerKg/);
+      expect(() => new KineticChange(withVolatiles([{ material: TAR, litersPerKg: 0 }]))).toThrow(/litersPerKg/);
     });
 
     it('⭐⭐ the charges are told apart by MATERIAL — wood chars, coal cokes', () => {
@@ -213,7 +213,7 @@ describe('the retort', () => {
       expect(airOf(TAR)).toBe(0);
       const charge = makeStuff(() => new Good());
       ContainmentApi.move(charge as never, r as never);
-      expect(BiomeApi.vent({ from: charge, material: TAR, litres: 10 })).toEqual({ chamber: 0, room: 10, sky: 0 });
+      expect(BiomeApi.vent({ from: charge, material: TAR, liters: 10 })).toEqual({ chamber: 0, room: 10, sky: 0 });
       expect(airOf(TAR)).toBeGreaterThan(0);
     });
 
@@ -223,7 +223,7 @@ describe('the retort', () => {
       ContainmentApi.move(c as never, r as never, Placements.ON);
       const charge = makeStuff(() => new Good());
       ContainmentApi.move(charge as never, r as never);
-      expect(BiomeApi.vent({ from: charge, material: TAR, litres: 10 }).chamber).toBeCloseTo(10);
+      expect(BiomeApi.vent({ from: charge, material: TAR, liters: 10 }).chamber).toBeCloseTo(10);
       expect(c.getBulkAmount('interior').rawValue()).toBeCloseTo(10);
       expect(airOf(TAR)).toBe(0);
     });
@@ -273,7 +273,7 @@ describe('the retort', () => {
       ContainmentApi.move(c as never, r as never, Placements.ON);
       r.receiveVolatiles(TAR, 20);
       expect(c.getBulkAmount('interior').rawValue()).toBeCloseTo(5);
-      // ⭐ The other 15 L is vapour in the yard. A run you did not watch
+      // ⭐ The other 15 L is vapor in the yard. A run you did not watch
       // loses what it loses, visibly.
       expect(airOf(TAR)).toBeGreaterThan(0);
     });

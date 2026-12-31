@@ -116,7 +116,7 @@ const FIELDS: Record<CharGenField, FieldHandler> = {
 
 ⭐⭐ **This table is the single definition of a char-gen field, and the
 wire payload is PROJECTED from it** (`projectFields`). It used to define
-only a field's *behaviour* while the emitter separately hand-assembled
+only a field's *behavior* while the emitter separately hand-assembled
 its *description*, so a new concept was a table entry plus a payload
 edit plus a client edit — and the client grew an `optionsFor(field)`
 switch to adapt the mismatch. **A new field is now one entry here and
@@ -196,7 +196,7 @@ The payload is **layout-agnostic**: one self-describing entry per field,
 and the `missing` set.
 
 ⚠ An **inapplicable** field is still emitted, carrying
-`applicable: false`. The predecessor signalled inapplicability with an
+`applicable: false`. The predecessor signaled inapplicability with an
 EMPTY option array, which conflated *this species has no sexes* with
 *sexes are not authored yet* — a distinction the client needs and could
 not make. The client renders whatever
@@ -244,7 +244,7 @@ for species, a `SpeciesDossier` (below).
 > to the intake's own extensibility.
 >
 > ⚠ An inapplicable field is now **emitted** carrying
-> `applicable: false`, rather than being signalled by an empty option
+> `applicable: false`, rather than being signaled by an empty option
 > array. The old encoding conflated *this species has no sexes* with
 > *sexes are not authored yet*.
 >
@@ -483,7 +483,7 @@ sequence, in order:
    the new person (`bound: true` — worthless to anyone else), moved onto
    the body and `stow`ed into the first pocket it fits. Today one Hollis
    Pal phone. ⚠ The free implant is a GUEST's now; a player is tuned by the
-   phone in their pocket. Skip with a diagnostic, never the enrolment.
+   phone in their pocket. Skip with a diagnostic, never the enrollment.
 6. **Hand off**: `ConnectionApi.transfer(interactive, avatar)`, then
    `avatar.enter(interactive, { firstArrival: true })`, then destruct
    `Login`.
@@ -632,7 +632,7 @@ parser, but a character is not an it. (`name` used to be inapplicable
 until a species was chosen; since culture-language it is always open —
 the name is the culture's.)
 
-⚠ A **two-part text field** (given + surname) is signalled by its
+⚠ A **two-part text field** (given + surname) is signaled by its
 `suggestion` carrying a `surname`. There is deliberately no second
 mechanism — a `parts` array would be the same duplication the projected
 payload removed.

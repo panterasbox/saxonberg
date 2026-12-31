@@ -1,5 +1,5 @@
 # The circlemere crossing — across the new ice, once it bears a person.
-# On the day the cold comes it is thin and grey; a day later it holds.
+# On the day the cold comes it is thin and gray; a day later it holds.
 class: /system/transport/idea/IceCrossingExit
 data:
   media: [ground]

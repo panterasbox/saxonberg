@@ -13,7 +13,7 @@
  *  - 11 (fray before part) raises `cordage.chafePerUse` for the climb so a
  *    handful of climbs show the whole wear ladder — the staged twin of
  *    "climb it until it frays"; the dial is put back after.
- *  - 19 reads that `ropework` is on the transcript; a practised knot
+ *  - 19 reads that `ropework` is on the transcript; a practiced knot
  *    keeping more is unit-tested (the band ladder needs many deeds).
  *
  * ⭐ Every checkpoint asserts the verb was UNDERSTOOD and a state change or

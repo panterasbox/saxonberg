@@ -257,7 +257,7 @@ describe('the rows', () => {
     };
     const white = label('white-loaf');
     const wholemeal = label('wholemeal-loaf');
-    expect(wholemeal.fibre).toBeGreaterThan(white.fibre ?? 0);
+    expect(wholemeal.fiber).toBeGreaterThan(white.fiber ?? 0);
     expect(wholemeal.protein).toBeGreaterThan(white.protein ?? 0);
     expect(white.carb).toBeGreaterThan(wholemeal.carb ?? 0);
 

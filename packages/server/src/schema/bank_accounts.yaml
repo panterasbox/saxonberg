@@ -15,7 +15,7 @@ purpose: |
 invariants:
   - >-
     Fully rebuildable from `bank_ledger`; a disagreement is resolved in
-    the ledger's favour.
+    the ledger's favor.
   - >-
     `accountId` is unique — it is the key ledger legs name.
   - >-

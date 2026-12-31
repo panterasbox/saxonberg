@@ -10,6 +10,6 @@ data:
   sensations: [{ type: /base-library/sensations/cool, amount: 0.15 }]
   # mg per kg — real figures; the `vitamin-c` tag fills the body's store.
   nutrients: ["water", "sugar", "vitamin-c"]
-  nutrientAmounts: {water: 790000, sugar: 20000, vitamin-c: 310, fibre: 80000}
+  nutrientAmounts: {water: 790000, sugar: 20000, vitamin-c: 310, fiber: 80000}
   tags: ["solid", "food", "produce", "mint", "herb"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata, tissueType: leaf }

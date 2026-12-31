@@ -483,7 +483,7 @@ organization is not up admits nobody (one diagnostic, fail closed).
 The soul committee's group (`soul`, holding `/expression`) is held by
 the **Minister of Culture's office** (`holder: { office:
 minister-of-culture }` in the platform manifest; it was the PM's until
-culture-language W7): the seat appoints its members; nobody self-enrols.
+culture-language W7): the seat appoints its members; nobody self-enrolls.
 With the seat vacant the Prime Minister acts. ⚠ A group-held path admits
 only members — the PM does not write `/expression` directly, but adds
 members (itself included) through the holder's pen.
@@ -572,8 +572,8 @@ Reported 2026-08-02, not yet diagnosed.
 
 `office assign <player> <office>` answers **"No such player."** for a
 character that is demonstrably online in a second live session.
-Reproduced with a randomised handle and with a plain one (`grover`), so
-it is not name tokenisation. The subcommand's `target` arg is
+Reproduced with a randomized handle and with a plain one (`grover`), so
+it is not name tokenization. The subcommand's `target` arg is
 `type: object`, then `scope: "online"` (the seed retired with naming-overhaul B3b; `["~peers", "~contacts"]` now).
 
 If it reproduces outside the e2e harness, the consequence is large: this

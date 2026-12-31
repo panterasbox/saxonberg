@@ -37,7 +37,7 @@
  *     should come off (a seed is not chattel);
  *  2. a **content gap** — the thing IS that and somebody owes rows
  *     (the mine's unauthored air);
- *  3. **behaviour with no authored surface** — the mixin is doing its
+ *  3. **behavior with no authored surface** — the mixin is doing its
  *     job through minted or derived state and has no field an author
  *     would ever write. `ChattelMixin`'s `_chattelId` is STAMPED, not
  *     authored; `WetMixin` is derived. Both would read zero here and

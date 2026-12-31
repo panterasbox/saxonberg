@@ -115,11 +115,11 @@ suite('the Terminus registry', () => {
    *
    * ⓘ What is NOT established: whether this is a regression and from
    * where. `design/dossier` is in flight in a sibling worktree and
-   * touches this area, which makes it a likely neighbour but not a
+   * touches this area, which makes it a likely neighbor but not a
    * finding. Reported, not diagnosed.
    *
    * The affected checkpoints below are marked `it.fails` — they assert
-   * the behaviour the identity build shipped, they document that it is
+   * the behavior the identity build shipped, they document that it is
    * currently broken, and **they will start failing the moment somebody
    * fixes it**, which is the only kind of marker that cleans itself up.
    */
@@ -214,7 +214,7 @@ suite('the watchpost', () => {
     // answer with "a watchful sentry" (MQL matches a prefix), and
     // `competence dave` used to answer with "Dave's Bar".
     expect(await c.prose('competence watch')).toMatch(
-      /body of people, not somebody who practises/i
+      /body of people, not somebody who practices/i
     );
   });
 });

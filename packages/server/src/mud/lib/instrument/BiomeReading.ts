@@ -81,7 +81,7 @@ export default abstract class BiomeReading extends Reading {
     }
     // ⭐⭐ The figure is the world's and is the SAME for everybody; what
     // the band decides is the bracket around it. The tag is unbracketed
-    // on purpose — *hot* is a judgement about the reading, not a second
+    // on purpose — *hot* is a judgment about the reading, not a second
     // measurement, and hedging a word would be hedging twice.
     const actor = this.actorOf(context);
     const seed = this.seedFor(actor, scope, param);

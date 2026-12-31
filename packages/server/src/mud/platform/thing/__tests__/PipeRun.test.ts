@@ -43,8 +43,8 @@ function mat(path: string, tags: string[], leachMg = 0): Metal {
   }, path) as unknown as Metal;
 }
 
-/** Cellulose or cloth: a fibre, which is what absorbs water and can be sodden. */
-function fibre(path: string): Fiber {
+/** Cellulose or cloth: a fiber, which is what absorbs water and can be sodden. */
+function fiber(path: string): Fiber {
   return makeStuffAtPath(() => {
     const m = new Fiber();
     m.setName(path.split('/').pop()!);
@@ -192,9 +192,9 @@ describe('⭐⭐ frost: lead bulges, iron cracks, and the thaw leaks', () => {
       fn();
       return {} as never;
     }) as typeof ScheduleApi.schedule);
-    const paper = fibre('/stuff/idea/material/_pipe/paper');
+    const paper = fiber('/stuff/idea/material/_pipe/paper');
     paper.setWetStrength(0.1);
-    const linen = fibre('/stuff/idea/material/_pipe/linen');
+    const linen = fiber('/stuff/idea/material/_pipe/linen');
     const r = run(lead);
     const rm = room(frostNight);
     ContainmentApi.move(r, rm);

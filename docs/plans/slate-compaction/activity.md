@@ -104,7 +104,7 @@ real graduation, not bulk cutting.
 - `## Once shaped into formal requirements` (not yet done — no
   requirements/plan doc exists)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - none — this slate is pure backlog design, no separable thesis section
 
 ### Uncertain — kept

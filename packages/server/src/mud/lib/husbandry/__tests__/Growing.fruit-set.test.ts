@@ -42,7 +42,7 @@ function polycarp(over: Partial<GrowthProfileData> = {}): GrowthProfileData {
   return {
     moistureHappyAt: 0.35,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0,
+    litersPerGameDay: 0,
     luxHappyAt: 0,
     luxDarkAt: 0,
     rootDemand: { seedling: 0.1, young: 0.3, established: 0.8, mature: 2 },

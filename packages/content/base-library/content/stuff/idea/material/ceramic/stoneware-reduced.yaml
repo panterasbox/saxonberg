@@ -1,10 +1,10 @@
 # Reduced stoneware — fired starved of air, the iron in the body and glaze
-# turned to the grey-green the Chinese called celadon. ⭐ The reducing twin.
+# turned to the gray-green the Chinese called celadon. ⭐ The reducing twin.
 extends: /stuff/idea/material/kind/fired-ceramic
 data:
   name: celadon stoneware
-  keywords: [stoneware, celadon, grey, reduced, fired]
-  appearance: grey-green celadon stoneware, fired starved of air
+  keywords: [stoneware, celadon, gray, reduced, fired]
+  appearance: gray-green celadon stoneware, fired starved of air
   density: 2300
   electricalConductivity: 1.0e-7
   waterAbsorptionCapacity: 1.2

@@ -94,5 +94,5 @@ settings:
   # ── nutrition: one serving of a material whose row authors no
   # `servingKg`, in liters at its density — the unit of every toxin
   # dose (ceramics re-plan R1-D1).
-  - key: nutrition.servingLitres
+  - key: nutrition.servingLiters
     value: "0.25"

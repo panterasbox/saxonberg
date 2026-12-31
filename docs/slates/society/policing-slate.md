@@ -697,7 +697,7 @@ genuine historical guild role, an obvious lever for the
 thread, and a fine source of conflict when the guild refuses
 someone.
 
-## The levelling mechanic — police don't need to win, they need to not lose
+## The leveling mechanic — police don't need to win, they need to not lose
 
 **The reframe that solves "how do guards constrain very powerful
 players":** a constable who survives thirty seconds and gets a

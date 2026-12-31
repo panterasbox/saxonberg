@@ -8,7 +8,7 @@ data:
   longDescription: A long linen towel, loosely woven and soft with washing, frayed a little at one end.
   _materialPath: /stuff/idea/material/textile/linen
   mass: 0.5
-  # ⭐ The weave's, not the fibre's: linen yarn holds a fifth of its weight,
+  # ⭐ The weave's, not the fiber's: linen yarn holds a fifth of its weight,
   # a loose towel about twice (a 0.5 kg towel takes ~1 kg — three baths'
   # worth of skin film before it is sodden).
   absorbency: 2

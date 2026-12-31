@@ -23,7 +23,7 @@ data:
   constructionForm: hafted
   gradeBand: fine
   mass: 0.6
-  # A quick, light club — a favourable emergent-tempo hook (see combat Tempo).
+  # A quick, light club — a favorable emergent-tempo hook (see combat Tempo).
   balanceFactor: 1.4
   # One-handed — claims a single hand slot (wield it in either hand).
   slotClaims:

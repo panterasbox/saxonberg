@@ -116,10 +116,10 @@ describe('the sun fades a fugitive pigment', () => {
     sign.weatherCoats([month], 0, 1);
     const fadedLake = panel.getCoats('outside')[0]!.faded ?? 0;
     expect(fadedLake).toBeGreaterThan(0.5);
-    const fresh = new Paint(lakePaint).colour(0);
-    const after = new Paint(lakePaint).colour(fadedLake);
+    const fresh = new Paint(lakePaint).color(0);
+    const after = new Paint(lakePaint).color(fadedLake);
     expect(after.lightness()).toBeGreaterThan(fresh.lightness());
     const o = new Paint(ochrePaint);
-    expect(o.colour(sign.getCoats('outside')[0]!.faded ?? 0).nearestTag()).toBe(o.colour(0).nearestTag());
+    expect(o.color(sign.getCoats('outside')[0]!.faded ?? 0).nearestTag()).toBe(o.color(0).nearestTag());
   });
 });

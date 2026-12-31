@@ -67,12 +67,12 @@ describe("eating by weight", () => {
     const c = eater();
     const egg = piece(0.05, matter(1031, EGG));
     expect((await c.eat(egg)).ok).toBe(true);
-    const litres = 0.05 / 1.031;
-    expect(c.solidVolume).toBeCloseTo(litres, 9);
+    const liters = 0.05 / 1.031;
+    expect(c.solidVolume).toBeCloseTo(liters, 9);
     // 106 g of fat a kilogram is 1.77 plain foods' worth, 126 of protein is
     // past twice and counts as twice.
-    expect(c.digestionPools.fat).toBeCloseTo(90 * litres * (106 / 60), 6);
-    expect(c.digestionPools.protein).toBeCloseTo(70 * litres * METABOLIC_DEFAULTS.RICHNESS_CAP, 6);
+    expect(c.digestionPools.fat).toBeCloseTo(90 * liters * (106 / 60), 6);
+    expect(c.digestionPools.protein).toBeCloseTo(70 * liters * METABOLIC_DEFAULTS.RICHNESS_CAP, 6);
     expect(egg.isDestroyed()).toBe(true);
   });
 
@@ -117,10 +117,10 @@ describe("eating by weight", () => {
 
   it("⭐ no room refuses the whole bite: nothing goes in and nothing comes off", async () => {
     const c = eater();
-    c.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITRES - 0.1);
+    c.setSolidVolume(METABOLIC_DEFAULTS.SOLID_CAP_LITERS - 0.1);
     const loaf = piece(0.8, matter(280, BREAD));
     expect(await c.eat(loaf)).toMatchObject({ ok: false, reason: "too-full" });
-    expect(c.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.SOLID_CAP_LITRES - 0.1, 9);
+    expect(c.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.SOLID_CAP_LITERS - 0.1, 9);
     expect(c.digestionPools).toEqual({});
     expect(loaf.getMass().rawValue()).toBe(0.8);
     expect(loaf.getBites()).toBe(0);

@@ -14,7 +14,7 @@ Read when writing a mixin, a Stuff class or a value class under `lib/` or `platf
 A keyword exists so a player can type `get coupe` and the binder can find
 the coupe. That is its whole job. The moment engine logic asks *"is this
 water?"* by looking at a keyword — or at a display name, or a substring
-of one — it has stopped modelling the world and started parsing English.
+of one — it has stopped modeling the world and started parsing English.
 
 **Identity for matter lives on the `Material`:** its **tags** (the
 semantic vocabulary recipes already match on — a `kind: item` slot with
@@ -47,7 +47,7 @@ match — and it fails in both directions: a "waterfall" prop or a
 typed the word does not.
 
 **If several materials legitimately answer to one idea** (fresh water,
-rain water, brine), that is a modelling question — a shared tag, or a
+rain water, brine), that is a modeling question — a shared tag, or a
 `composition` that names the base — **not** a wider net of words.
 
 ### The one legitimate use
@@ -821,7 +821,7 @@ A third, narrower: **glob identity**. `stackIdentity` is declared in
 identity keys on must be a field.
 
 The upshot: a "data-only" mixin is usually still a mixin.
-`LabelledMixin` is three accessors and no logic, yet it carries a
+`LabeledMixin` is three accessors and no logic, yet it carries a
 setter invariant the Hydrator routes through, contributes the `label`
 verb, is narrowed on by the recognition face, vetoes stack merges, and is
 authorable. **A mixin is a TYPE; a prop is a VALUE.**
@@ -871,7 +871,7 @@ you reach for the wrong one:
 - **Mixin predicate (`MixinApi.isX(obj)`)** — for "is this Stuff
   capable of X?" Use whenever a mixin defines the capability and
   the caller wants the narrowed surface.
-- **Virtual method on the base class** — for *behavioural*
+- **Virtual method on the base class** — for *behavioral*
   questions that genuinely make sense across every subclass. Good:
   `Stuff.canEvict(): boolean` (every Stuff can answer "may I be
   culled from residency?"). Bad:
@@ -882,7 +882,7 @@ you reach for the wrong one:
   absent."
 - **`instanceof Class`** — for "what TYPE are you?" Genuinely
   useful when the *only* honest answer requires the subclass's
-  specific surface and there's no behavioural reframing that's
+  specific surface and there's no behavioral reframing that's
   natural. Rare in this codebase, but real.
 - **Cast-by-invariant** — when an external invariant guarantees
   the relationship (e.g. `CartesianZone.addLocation` rejects
@@ -894,13 +894,13 @@ you reach for the wrong one:
 The wrong move is to lift a subclass-specific *value* onto the
 base just to avoid `instanceof`. If the base method's docstring
 needs to say "returns null on most subclasses," the abstraction is
-wrong. Either it's a behavioural question (then the method
+wrong. Either it's a behavioral question (then the method
 returns `false`/`null` for "I don't do that," which is fine), or
 it's a value extraction (then leave it on the subclass and reach
 through the invariant from the caller).
 
 For "is this Stuff capable of X?" use `MixinApi.isX(obj)`.
-For behavioural polymorphism, use a virtual method whose default
+For behavioral polymorphism, use a virtual method whose default
 answer is meaningful on every subclass.
 For cartesian-only-on-the-cartesian-side cases, lean on the
 invariant and cast — don't pollute the base.
@@ -1042,7 +1042,7 @@ shipped two mechanisms and no abstraction over them.
   `Stuff` once, let the predicate narrow. Don't re-cast to access
   `X`'s surface after narrowing — the narrowed type IS the type.
 - Match the question to the tool: mixin predicates for "capable of
-  X?", virtual methods for behavioural polymorphism whose default
+  X?", virtual methods for behavioral polymorphism whose default
   answer is meaningful on every subclass, cast-by-invariant for
   subclass-specific values whose existence is guaranteed by an
   external relationship, `instanceof` only as a last resort. Don't
@@ -1369,7 +1369,7 @@ Each way's verdict carried `flee: true` — *"leaving by this way is fleeing
 a fight."* But a fight is a fact about the VIEWER: if you are fighting,
 every way out of the room said `flee`, and if you are not, none did. The
 marker never varied by way. *"Why is this a property of the exit? I just
-don't understand what state is being modelled here."*
+don't understand what state is being modeled here."*
 
 ### BAD (a viewer fact copied onto every way)
 
@@ -1445,12 +1445,12 @@ that respects the contract automatically.
 
 | Don't | Do |
 |---|---|
-| A reconcile-on-read getter (`getTemperature`, a mould's `getContents`, a body's `getReserve`) that integrates state to now, reached by the light walk, the sound gather, the smell fold or a card's projection | The walk holds the world still (`ExecutionContextApi.holdWorldStill`) and the getter answers **as banked** inside it; a thing's state advances at **its own changes** and on **its own game-clock wake** (`MouldMixin.wakeAtS` is the shape) |
+| A reconcile-on-read getter (`getTemperature`, a mold's `getContents`, a body's `getReserve`) that integrates state to now, reached by the light walk, the sound gather, the smell fold or a card's projection | The walk holds the world still (`ExecutionContextApi.holdWorldStill`) and the getter answers **as banked** inside it; a thing's state advances at **its own changes** and on **its own game-clock wake** (`MoldMixin.wakeAtS` is the shape) |
 | A size read or a sight gate that integrates a BODY (a crossing's fit check reconciled every bystander's metabolism) | Read the stored stock (`reserves['flesh']`, `this.conditions`) — the `withBodyComposition` precedent; a body integrates at its own acts and deliberate reads |
 | A vital-sign getter that integrates the body to now and stamps (the core temperature did, until organism-biology W6b) — so a body nobody looked at never cooled, and every `look` moved it | The getter **projects**: the reconcile's own slices run on a probe and the read returns what the reconcile WOULD store, writing nothing; the reconcile is the only writer, and a resident body arms a game-clock wake at its next threshold crossing (`ThermalRegulation.thermalWakeAtS`, capped at one game hour) — see [thermal.md § Reading a body never changes it](../subsystems/thermal.md) |
 
 **Why.** Whatever the room reads for everyone runs as often as people
-look, so the world comes to depend on WHO LOOKED: a mould watched every
+look, so the world comes to depend on WHO LOOKED: a mold watched every
 minute set at a different moment from one left alone, and a cast member in
 a busy square starved while one in a quiet shop did not (crowded-rooms,
 2026-11). Inside a hold every write chokepoint throws `WalkWriteError` in a
@@ -1490,7 +1490,7 @@ could author it:
   `/platform/idea/Party` with `/platform/idea/party/<uuid>` as its
   identity, exactly as an Avatar does. So does the eval scratch.
 - ~~Transient single-use vessels~~ — *"a template would be a seed row
-  nothing ever edits"* was the strike's defence. A row nobody edits is
+  nothing ever edits"* was the strike's defense. A row nobody edits is
   still a row somebody CAN.
 
 **What survives, enumerated and gated** (`pnpm lint:create-sites`,
@@ -1600,7 +1600,7 @@ value-object-statics slate, 2026-09):
 > ⭐⭐⭐ **Statics are INHERITED, so call sites use the SUBCLASS name.**
 > `Document.findById` is called as `User.findById(…)` — a grep for
 > `Document.findById(` finds nothing and concludes it is dead. `tsc`
-> caught it after 60 statics had already been privatised.
+> caught it after 60 statics had already been privatized.
 
 Recount by matching `.<method>(` on **any** receiver — which over-counts
 callers, and therefore errs toward leaving things public.
@@ -1624,7 +1624,7 @@ captureSlice · restoreSlice · settings`.
 > callers is a fact about today, not about what the type offers.
 
 And ⭐ **an unused factory is not an unwanted one** — six statics were
-privatised and then reverted because rung 1 (is it type-level?) was
+privatized and then reverted because rung 1 (is it type-level?) was
 applied *after* rung 2 instead of before. Run the ladder in order.
 
 ### ⭐⭐⭐ Therefore: not one of the 18 "homeless" subsystems needs an Api
@@ -1646,7 +1646,7 @@ almost breaking something.
 |---|---|---|
 | **type-predicate narrowing** — `MixinApi.isX(o): o is Stuff & X` | a TS type predicate must NAME its type, so the narrowing that makes it worth having is exactly what forbids a generic. 156 of them. | reading `MixinApi`'s 175 |
 | **framework-reflective contract** — `cleanupOnDestruct`, `fieldMeta`, `captureSlice` | reached by `hasOwnProperty`, never imported. Looks dead to every grep. | `Warren.cleanupOnDestruct` nearly made `private` |
-| ⭐ **polymorphic `this`** — `Document.find<T>(this: DocumentConstructor & {new(): T})` | `User.find()` returns `User[]` because `this` carries the subclass. An Api static cannot know the subclass without being handed the constructor — which `this` is already doing. | `tsc`, after 60 statics were wrongly privatised |
+| ⭐ **polymorphic `this`** — `Document.find<T>(this: DocumentConstructor & {new(): T})` | `User.find()` returns `User[]` because `this` carries the subclass. An Api static cannot know the subclass without being handed the constructor — which `this` is already doing. | `tsc`, after 60 statics were wrongly privatized |
 
 ### ⭐⭐ And a fourth: a record class's finders belong to the record class
 
@@ -1656,7 +1656,7 @@ subclasses** — `Template`, `StoredDocument`, `ChattelRecord`,
 `DescriptorBank` — covering **523 caller files**.
 
 They are not the antipattern. `TemplateApi`'s own docstring already
-records the split as deliberate: *"Templates themselves are modelled as
+records the split as deliberate: *"Templates themselves are modeled as
 `Template extends Document` — the standard CRUD surface lives there,
 alongside the `findByPath` and `findDescendants` helpers. This Api class
 layers on…"*. And `Template.findByPath` exists **precisely because**

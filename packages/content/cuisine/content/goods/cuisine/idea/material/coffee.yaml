@@ -35,5 +35,5 @@ data:
   servingKg: 0.25
   # It boils as the water it nearly is.
   boilingPoint: 373
-  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /stuff/idea/material/gas/water-vapor
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, tissueType: seed }

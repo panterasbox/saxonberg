@@ -15,7 +15,7 @@
  *
  * This build ships the **substrate** — the log, the append/read seams, and
  * (later phases) the per-scope aggregate + recompute. It wires **no
- * consumer**: governance influence, NPC behaviour, and disguise/notoriety
+ * consumer**: governance influence, NPC behavior, and disguise/notoriety
  * read `renownOf` later.
  *
  * This Api is a thin forwarding shell: the logic lives in the

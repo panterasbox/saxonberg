@@ -27,6 +27,6 @@ data:
         - [0, '']
         - [0.2, 'The pulp has gone cloudy and thin, and it smells of beer.']
         - [0.6, 'The pulp has run off and the beans are browning. They smell of vinegar.']
-  nutrientAmounts: { water: 550000, fat: 200000, sugar: 70000, fibre: 60000, protein: 45000, carb: 45000, caffeine: 900 }
+  nutrientAmounts: { water: 550000, fat: 200000, sugar: 70000, fiber: 60000, protein: 45000, carb: 45000, caffeine: 900 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malvales/malvaceae/theobroma/cacao, tissueType: seed }
   tags: [food, wet-cocoa, raw]

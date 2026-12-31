@@ -129,9 +129,9 @@ open water is cited*.
 That is what "adjacency" was tracking the whole time:
 
 - **linear** — one dimension. Position is **a fraction along it**. **Two
-  neighbours.** A river stretch, a canal, a strait.
+  neighbors.** A river stretch, a canal, a strait.
 - **areal** — two dimensions. Position is **a coordinate**. **No
-  neighbours.** The open sea, the middle of Superior.
+  neighbors.** The open sea, the middle of Superior.
 
 ⭐⭐ **So the horizon, co-presence and traffic only exist on AREAL
 passages.** Rivers and canals need none of that machinery — they get
@@ -169,7 +169,7 @@ is not a category.* The test is only ever: **can you see across it.**
 
 An areal passage's frame. Strip the water out and the model is: a large
 extent with no implicit adjacency · fields varying across it · sparse
-venues that are genuinely places · real positions without neighbours ·
+venues that are genuinely places · real positions without neighbors ·
 traversal as a durative act by a vehicle · co-presence by radius · and
 **the resource in the extent rather than at the venues.**
 
@@ -192,7 +192,7 @@ on a coordinate frame** — and `mixin-on-the-wrong-host`'s tell is exactly
 
 | | |
 |---|---|
-| **`SpatialZone`** | the frame + a registry of **positioned Stuff**, stamping `Stuff.zone`. Keeps `stocks`/`favours`/`blessingOdds` — ⭐ already justified as *"only a region in space can stock goods"*, which is **where an expanse's resource field belongs** |
+| **`SpatialZone`** | the frame + a registry of **positioned Stuff**, stamping `Stuff.zone`. Keeps `stocks`/`favors`/`blessingOdds` — ⭐ already justified as *"only a region in space can stock goods"*, which is **where an expanse's resource field belongs** |
 | **`LocationZoneMixin`** | the room-specific surface and invariants — the cardinal-only-intra-zone exit rule, the Location narrowing |
 | **`CartesianZone`** | composes both, unchanged |
 | **`Expanse`** | the frame **without** the Location mixin |
@@ -285,7 +285,7 @@ participates in?"*
 
 ⛔ **Geometrically yes; practically almost never — and we must not pretend
 otherwise.** On land the binding term is **obstruction**, and we have no
-line-of-sight model and no terrain heightfield. **Modelling curvature
+line-of-sight model and no terrain heightfield. **Modeling curvature
 while ignoring obstruction produces a lie:** you would see a town twelve
 miles off *through a mountain.* Confidently wrong nearly everywhere it
 fired is worse than absent.
@@ -456,9 +456,9 @@ facts, with nobody authoring a tension.
 Designed 2026-10-08. ⭐ **The question that unlocks it:** on a *place* you
 are in a room, cardinal exits work, `go north` goes north, and there is
 no navigation. On a **linear** passage there are exactly **two
-neighbours**, so you cannot get lost in a canal either. Navigation exists
+neighbors**, so you cannot get lost in a canal either. Navigation exists
 in precisely one place — and it exists there because **an areal passage
-has no neighbours at all.**
+has no neighbors at all.**
 
 ⭐⭐⭐ **There is no exit to take.** So movement on an expanse cannot be
 *choose a destination*; it must be **set a course** — a heading and a
@@ -609,7 +609,7 @@ of these arguments gets re-derived from scratch next time.
 | ⚠ **Sea of Thieves** | proves **navigating by looking is pleasurable** — but it is 1:1 continuous, so its uncertainty lives in the player's head and it **cannot** tell us how to do this over an abstraction |
 
 **Literature** — ⭐⭐⭐ **Twain, *Life on the Mississippi*** is not an
-analogy: he held the licence, and the book contains the moving channel,
+analogy: he held the license, and the book contains the moving channel,
 the unteachable knowledge in both directions and by night, the **Pilots'
 Benevolent Association** (an actual licensing monopoly — the lens-7
 structure, attested), and ⭐ **the obsolescence**, written by a man who
@@ -639,8 +639,8 @@ corrected above), which is the whole value of having run it.
 - ✅ ⭐⭐ **Depth is not a graph problem.** `underwater-slate` already
   decided that **medium is derived from `level − elevation`**, so depth is
   a property of where you are **in the medium**, orthogonal to position
-  **on** the expanse. No third graph dimension, no neighbours, nothing
-  re-modelled. ⭐ And the consequence is right: **the sub and the ship
+  **on** the expanse. No third graph dimension, no neighbors, nothing
+  re-modeled. ⭐ And the consequence is right: **the sub and the ship
   above it are at the same node.** They are in the same place and cannot
   find each other.
 - ✅ **Crush depth is already derivable** — `response = f(mechanism,
@@ -684,7 +684,7 @@ atmosphere-as-clock and depth under pressure.
 ## 4. ⭐⭐⭐ Expressiveness — the lens-2 audit, and the Deliverance gap
 
 ⚠ Lens 2 is **not** *how cheaply can you make a standard one.* It is
-**how much can you customise your individual instance through content and
+**how much can you customize your individual instance through content and
 code — where can you take it.** Audited that way:
 
 > **The hydrology and the law are richly variable. The *experience* is
@@ -767,7 +767,7 @@ those facts is either derived to something else or smoothed out.
 
 ⭐ **This is the deepest item in the slate**, because *"a reach has a
 character of its own"* — gradient, bed, width, obstruction — is a claim
-about **what water is** rather than about how water is organised, and it
+about **what water is** rather than about how water is organized, and it
 changes what is authored on every node in both halves.
 
 #### ⭐⭐⭐ And the underwater slate states it sharply, by contrast
@@ -838,7 +838,7 @@ belongs to whoever's land it is on.
 
 ⭐⭐ And it *sharpens* the design rather than weakening it. A
 water-holder's only assets are **passage** and **stock**, so its only
-revenue instruments are **a toll** and **a licence** — which is exactly
+revenue instruments are **a toll** and **a license** — which is exactly
 why § 5's fishery case and the canal's chokepoint case came out as the
 only two shapes available. **It has no berths to let, because it has no
 land.**
@@ -859,7 +859,7 @@ Liebig habitat fit × abundance × length, **only `drawn` is state**."*
 
 ⭐ The holder *can* author the water's physics — temperature, depth,
 current — but those are **physical, cascading and `measure`-able**, so
-favouring your own ground means making the water genuinely different
+favoring your own ground means making the water genuinely different
 there where anyone can check. **Gaming it is possible and legible**,
 which is the right place for it to land. *Derive, don't track* defused
 this on its way past.
@@ -917,7 +917,7 @@ Self-punishing on a delay, which is a *story* rather than a rule.
 ⚑ **The lens-7 question that remains: can the water be held by somebody
 who works it?** A whaling outfit that acquires title to its own ground
 pays the stock's capacity, levies a duty on itself (a wash) and then sets
-the season and the licence for every competitor. **Regulatory capture
+the season and the license for every competitor. **Regulatory capture
 arriving as a lawful land acquisition, with no rule broken.**
 
 ⭐ Per the subsection above, **the criterion lives in the charter** — so
@@ -1322,9 +1322,9 @@ district**. None is a different object."*
 
 #### 1. ⚠ The bed↔conduit join does not exist
 
-Rain already waters a bed — *"a bed multiplies the millimetres by its
-land area to get litres of soil moisture; a reach multiplies the same
-millimetres by its catchment area to get cubic metres of river. One walk,
+Rain already waters a bed — *"a bed multiplies the millimeters by its
+land area to get liters of soil moisture; a reach multiplies the same
+millimeters by its catchment area to get cubic meters of river. One walk,
 two scales."* **Irrigation is that same number arriving by pipe instead
 of by sky**, and nothing wires a `Conduit`'s delivery into a bed's
 moisture. Soil's input becomes `rain + delivered`. No new mechanism —
@@ -1346,7 +1346,7 @@ Then the consequence, which is why it is worth building:
 > **Efficiency upstream is an injury downstream.**
 
 Real doctrine (the *no-injury* rule is why conservation improvements get
-scrutinised in western US water law), completely counterintuitive, and a
+scrutinized in western US water law), completely counterintuitive, and a
 perfect lens-4 object: **the engine computes both sides exactly,
 *"improve your efficiency"* turns out not to be obviously good, and
 nobody is wrong.** Same shape as climate-slate's mild-winter catastrophe
@@ -1426,7 +1426,7 @@ value**).
   decision that entry notes we are short of. ⭐
   [`7-endogenous-value`](../../lenses/7-endogenous-value.md): **a priority
   date is pure endogenous value** — worthless outside the game, enormous
-  inside it, and **created by law rather than by labour.**
+  inside it, and **created by law rather than by labor.**
   [`33-rules`](../../lenses/33-rules.md): a district writing and amending
   its own rotation is the house-rule-to-written arrow at farm scale.
 
@@ -1593,7 +1593,7 @@ would do.
 torch, written long before any vessel design. And `logistics-slate` **D5**
 has *"a vehicle is a `Mobile ExitableVessel` — a room that moves"*,
 written for **D4's list: back / cart / wagon / barge.** ⛔ Neither is a
-ship ruling, and generalising D5 past its evidence produced the first
+ship ruling, and generalizing D5 past its evidence produced the first
 wrong draft.
 
 ### Why a ship cannot be one vessel-interior
@@ -1664,7 +1664,7 @@ The second draft gave a ship **a hull (a Thing) plus a warren
 | claimed for the hull | where it actually belongs |
 |---|---|
 | **its position** | ⭐⭐⭐ the **Structure** — by the slate's own justification test (below) |
-| **mass / draught** | **derived** from Structure membership — size plus what is in the holds |
+| **mass / draft** | **derived** from Structure membership — size plus what is in the holds |
 | **hull material / crush depth** | `response = f(mechanism, material, **construction**)`, and the envelope build put **construction on the ROOM** — so a hull's resistance is the deck's and the hold's, per space |
 | **the outside description a lookout sights** | ⚠ **backwards** — the structures slate already gives a Structure *"a unit of description, read from outside"*. **The Structure is what you sight.** |
 | **chattel identity** | ⚠ **wrong** — `architecture.md`: `Chattel`+`Concealable` are `Good`'s because *"those are what it means to be carried off"*, and **a ship cannot be.** |
@@ -1684,7 +1684,7 @@ belongs to the Structure by the test**, and a Parcel's extent and a
 Locality's coverage are the precedent for a coordinator holding spatial
 data. The only new thing is that it **changes.**
 
-⭐⭐ **Draught falls out derived, which is the same test a third time**:
+⭐⭐ **Draft falls out derived, which is the same test a third time**:
 it gates shallow water, it is `f(size, load)`, and the cargo lives in the
 **holds** — so the load is **a sum over membership.** ⭐ Which also means a
 ship rides higher as it empties, and a whaler coming home full draws more
@@ -1721,7 +1721,7 @@ affordance gating.**
 #### ⛔⛔ REJECTED — "the strip", an intra-space linear-position primitive
 
 A draft of this section proposed promoting § 1's **linear passage** to an
-intra-space primitive (position as a fraction along, two neighbours),
+intra-space primitive (position as a fraction along, two neighbors),
 claiming a ladder, a corridor, a mine drift, a boat and a river as
 consumers. **The owner refused it and was right.** Recorded because the
 reasoning is reusable:
@@ -1829,7 +1829,7 @@ one.**
 | register | a position is | wants to look like | content |
 |---|---|---|---|
 | **the grid** | a room with cardinal exits | **a map** | everything shipped |
-| **the field** | a **coordinate with no neighbours** | **a bearing and a distance**, plus the reckoned-position plot (§ 3b) | the `Expanse` |
+| **the field** | a **coordinate with no neighbors** | **a bearing and a distance**, plus the reckoned-position plot (§ 3b) | the `Expanse` |
 | **stations** | **which `Chamber` you are in** | ⛔ **not an exit list** | a boat, a coach, a cockpit |
 
 ⚠ **The presentational mistake to avoid: rendering four stations as four
@@ -2007,7 +2007,7 @@ clock. ⛔ **No hidden competence modifier.**
 
 ⭐⭐⭐ **And the lay gives it teeth: hired hands take a lay too.** Filling
 your boat with NPCs **costs you shares**, so a player crewmate who is good
-is *worth* a bigger lay than a hireling — **the labour market prices
+is *worth* a bigger lay than a hireling — **the labor market prices
 competence in shares against a known alternative.** The cleanest answer to
 *why bring other players*: not a gate, a preference you can compute.
 
@@ -2199,7 +2199,7 @@ little, or cure it for years for a lot* — the ice house's and the cask's
 shape. (Curing in the open is the crofting/sponge path, not a vessel's
 clock.)
 
-⚠⚠ **But "who buys it" is a CONSERVATION problem, not a flavour one.** A
+⚠⚠ **But "who buys it" is a CONSERVATION problem, not a flavor one.** A
 buyer who pays coin for a good nobody consumes is **a money faucet**,
 which `banking.md`'s chokepoint forbids. So:
 

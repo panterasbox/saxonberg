@@ -106,7 +106,7 @@ describe('loadSchemaDocs', () => {
           'collection: wiki',
           'owner: none',
           'subsystem: wiki.md',
-          'summary: Mislabelled.',
+          'summary: Mislabeled.',
           'purpose: |',
           '  The stem must be the collection name.',
           'sandbox: pass',

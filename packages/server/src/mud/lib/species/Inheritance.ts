@@ -31,7 +31,7 @@ export type BodyLocus = 'stature' | 'foot';
 
 /** One measure as the kind has it: what is usual, and how it varies. */
 export interface LocusSpec {
-  /** The kind's mean, metres. */
+  /** The kind's mean, meters. */
   readonly mean: number;
   /** The coefficient of variation: one standard deviation over the mean. */
   readonly spread: number;
@@ -108,7 +108,7 @@ export interface BodyHeritage extends Heritage {
 /** The measure this one goes with, and how closely. */
 export interface GoesWith<L extends string = BodyLocus> {
   readonly of: Inheritance<L>;
-  /** The other measure as this body has it, metres (drawn or stated). */
+  /** The other measure as this body has it, meters (drawn or stated). */
   readonly value: number;
   /** Their correlation in the kind, −1 to 1. */
   readonly correlation: number;

@@ -3,10 +3,10 @@
  * (load-on-use W3: a document named by its path, `/trade/dyeing/dyestuffs/madder`,
  * served by `DyestuffCatalogue` and found by the material it dyes with).
  *
- * ⭐⭐ **Authors author DYES, not colours.** A dyed thing stores the
- * application stack and never a colour word; the colour it *reads* as
+ * ⭐⭐ **Authors author DYES, not colors.** A dyed thing stores the
+ * application stack and never a color word; the color it *reads* as
  * derives. What this row carries is the position each
- * `(dyestuff, mordant)` pair lands at in a small colour space — so
+ * `(dyestuff, mordant)` pair lands at in a small color space — so
  * **overdyeing is arithmetic** (blue over yellow *is* green, not a
  * table row), **fading is desaturation**, and the palette is only a
  * lookup for prose.
@@ -14,18 +14,18 @@
  * ## ⚠⚠ Two chemistries, and the row says which
  *
  * `chemistry: mordant` — alizarin and luteolin need a metal ion to
- * bind, so the mordant decides the colour family before anyone can see
+ * bind, so the mordant decides the color family before anyone can see
  * it, and an un-mordanted piece washes straight out.
  *
  * `chemistry: vat` — indigotin does not dissolve. It is reduced in an
- * alkaline, oxygen-poor vat and **oxidised in the air** afterwards, and
+ * alkaline, oxygen-poor vat and **oxidized in the air** afterwards, and
  * it takes **no mordant at all**. A mordant applied before a woad vat
  * is wasted alum, and the trade refuses it rather than silently
  * ignoring it — because the point is that dyeing is two chemistries.
  *
  * ⭐ The asymmetry worth knowing: **mordant dyes EXHAUST** (first dip
  * deep, second paler) and **vat dyes ACCUMULATE** (each dip builds
- * depth). Two chemistries, two opposite bath behaviours, one verb.
+ * depth). Two chemistries, two opposite bath behaviors, one verb.
  */
 
 /** One `(mordant → outcome)` row of the shade table. */
@@ -36,11 +36,11 @@ export interface ShadeAvatar {
    * The prose phrase the VAT SCENE says as the cloth comes out — *"a
    * clear red"*.
    *
-   * ⚠ This is a sentence, not the colour. What the cloth reads as
+   * ⚠ This is a sentence, not the color. What the cloth reads as
    * afterwards is derived from the triple below and named by the
    * kernel palette, so an overdyed piece gets a word nobody wrote here.
    */
-  colour: string;
+  color: string;
   /**
    * How well the bond holds, `0..1`. ⭐ This is the CRAFT's half: the
    * dyestuff decides the hue, the mordant decides how long you keep it.
@@ -51,7 +51,7 @@ export interface ShadeAvatar {
    * transmits per channel, `0..1`. Subtractive, so a yellow dye is one
    * that passes red and green and eats blue.
    *
-   * This is the "position in a small colour space" the model always
+   * This is the "position in a small color space" the model always
    * claimed and never had. It is copied onto the cloth at dye time,
    * and the stack multiplies — which is what makes **blue over yellow
    * actually green** instead of whichever was stronger.

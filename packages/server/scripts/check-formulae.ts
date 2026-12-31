@@ -15,7 +15,7 @@
  * `Formula` object, one home per relationship) works against this
  * codebase's grain everywhere else: verbs live on objects, free helpers
  * are banned, barrels were rejected. So the honest order is to look at
- * the population before deciding whether it wants centralising — and if
+ * the population before deciding whether it wants centralizing — and if
  * the answer is "leave them local", this report IS the index and nothing
  * needs to move at all.
  *
@@ -357,7 +357,7 @@ function main(): void {
 
   const pure = all.filter((f) => f.impurities.length === 0);
   const gauges = all.filter((f) => f.impurities.includes("bound to `this`"));
-  const dialled = all.filter((f) => f.impurities.includes("operator dial"));
+  const dialed = all.filter((f) => f.impurities.includes("operator dial"));
   const cited = all.filter((f) => f.derivation !== "" || f.equation !== "");
   // ⭐ The extraction candidates: free (not bound to a subject) and a
   // function of their arguments. Everything else is either a GAUGE — whose
@@ -383,7 +383,7 @@ function main(): void {
     `THE FORMULA INDEX — ${all.length} arithmetic relationship(s) in lib/, platform/ and the packs\n` +
       `  ${pure.length} are functions of their arguments · ${all.length - pure.length} are not\n` +
       `  ${gauges.length} are bound to \`this\` (a GAUGE, not a free formula)\n` +
-      `  ${dialled.length} read an operator dial — output depends on a setting the signature does not name\n` +
+      `  ${dialed.length} read an operator dial — output depends on a setting the signature does not name\n` +
       `  ${cited.length} state their equation or cite a derivation IN THE DOCSTRING\n` +
       `  ${candidates.length} are FREE and PURE — the actual extraction candidates\n` +
       `  ${anon} transcendental site(s) have NO NAME — arithmetic inline in a method,\n` +
@@ -471,7 +471,7 @@ function main(): void {
     },
     {
       name: "TRIVIAL numeric helpers",
-      note: "rounding, 0..1 rolls, angle normalisation. Duplicated, worth deduplicating — but nobody would put them in a textbook index.",
+      note: "rounding, 0..1 rolls, angle normalization. Duplicated, worth deduplicating — but nobody would put them in a textbook index.",
       rows: rest.filter(
         (f) => !f.impurities.includes("bound to `this`") && TRIVIAL.test(short(f)),
       ),

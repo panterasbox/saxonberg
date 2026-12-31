@@ -23,7 +23,7 @@ import { ContainableMixin } from '../../../../lib/spatial/Containable';
 import { NamedMixin } from '../../../../lib/description/Named';
 import { VisibleMixin } from '../../../../lib/description/Visible';
 import { PerceptibleMixin } from '../../../../lib/description/Perceptible';
-import { LabelledMixin } from '../../../../lib/description/Labelled';
+import { LabeledMixin } from '../../../../lib/description/Labeled';
 import { StatusMixin } from '../../../../lib/status/Status';
 import { OrganismMixin } from '../../../../lib/species/Organism';
 import { PersonaMixin } from '../../../../lib/character/Persona';
@@ -50,7 +50,7 @@ class Animal extends StatusMixin(
   PerceptibleMixin(VisibleMixin(OrganismMixin(NamedMixin(ContainableMixin(Idea))))),
 ) {}
 
-class Item extends LabelledMixin(PerceptibleMixin(VisibleMixin(NamedMixin(ContainableMixin(Idea))))) {}
+class Item extends LabeledMixin(PerceptibleMixin(VisibleMixin(NamedMixin(ContainableMixin(Idea))))) {}
 
 /** A sight gate that refuses: the "cannot see them" situation. */
 class Blind extends Idea {
@@ -189,7 +189,7 @@ describe('what a viewer reads is unchanged — captured from master', () => {
     `);
   });
 
-  it('a labelled item', () => {
+  it('a labeled item', () => {
     const v = makeStuff(() => new Viewer());
     const i = makeStuffAtPath(() => new Item(), `/obj/thing/recog-${n++}`);
     i.setShortDescription('brown jar');

@@ -11,7 +11,7 @@
 
 See also — the parents: [preservation-slate](./preservation-slate.md)
 (⭐ **read first.** Its *mechanism* half shipped; this slate is its
-*endeavour* half plus a centre it did not have. Its § *terms, not methods*
+*endeavor* half plus a center it did not have. Its § *terms, not methods*
 is the completeness doctrine and is **inherited unchanged**) ·
 [disease-slate](../engine/disease-slate.md) (⚠ **the boundary.** This build fills
 `ProgressionSpec` and leaves `ContagionSpec` untouched — see Part 4) ·
@@ -113,5 +113,5 @@ each is a seam that now exists and has nobody using it yet.
 - **A durative `cook`** — the day someone wants to pull a roast early, an
   engagement is the honest shape and `holdS` becomes its *default* rather
   than its ceiling.
-- **Rancidity** — fat oxidising is its own small law, not another term in
+- **Rancidity** — fat oxidizing is its own small law, not another term in
   the growth equation. It wants a build, not a field.

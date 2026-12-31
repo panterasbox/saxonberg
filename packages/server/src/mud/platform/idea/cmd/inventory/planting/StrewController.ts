@@ -4,7 +4,7 @@
  *
  * ⭐ The floor decides (`FloorMixin.strew`): a floor that takes no soil —
  * open water, a sheet of ice — refuses. The strewing then drinks up what
- * is spilt on it (blood, grease), and the next sweep takes the lot.
+ * is spilled on it (blood, grease), and the next sweep takes the lot.
  */
 
 import { CommandController } from '../../../../../lib/command/CommandController';

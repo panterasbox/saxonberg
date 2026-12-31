@@ -83,12 +83,12 @@ function vat(): Vat {
   return v;
 }
 
-function pail(band: string, litres: number): Pail {
+function pail(band: string, liters: number): Pail {
   const p = makeStuff(() => new Pail());
   (p as unknown as { interiorBulk: boolean }).interiorBulk = true;
   p.setInteriorCapacity(Quantity.of(50, 'L'));
   (p as unknown as { interiorMaterial: string }).interiorMaterial = MUST;
-  p.setInteriorAmount(Quantity.of(litres, 'L'));
+  p.setInteriorAmount(Quantity.of(liters, 'L'));
   slotOf(p).setPayload({ grade: band as GradeBand });
   return p;
 }
@@ -106,10 +106,10 @@ function slotOf(v: unknown) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function fill(from: unknown, to: unknown, litres: number): void {
+function fill(from: unknown, to: unknown, liters: number): void {
   BulkableApi.transfer(slotOf(from), slotOf(to), {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'strict',
   });
 }

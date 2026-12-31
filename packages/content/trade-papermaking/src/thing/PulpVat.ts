@@ -1,9 +1,9 @@
 /**
  * PulpVat — the vat the vatman works at (paper W2): pulp hanging in water,
- * kept stirred, and a mould dipped in it lifts a sheet.
+ * kept stirred, and a mold dipped in it lifts a sheet.
  *
- * ⭐ The BATH affords `dip` (the platform's verb): `dip mould in vat` lays a
- * wet sheet on the mould's wire. Its COLOR is the vat's water: the vat
+ * ⭐ The BATH affords `dip` (the platform's verb): `dip mold in vat` lays a
+ * wet sheet on the mold's wire. Its COLOR is the vat's water: the vat
  * reads the river it stands on, and a persistent load in it — iron off the
  * mine at the headwaters — makes brown paper. Authored nowhere: a second
  * mill on cleaner water makes white. Its EVENNESS is the vatman's hand —
@@ -24,12 +24,12 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Sheet from '@saxonberg/server/mud/platform/thing/Sheet';
 import WatercourseCatalogue, { WATERCOURSE_CATALOGUE_PATH } from '@saxonberg/content-water/src/idea/WatercourseCatalogue';
-import PaperMould from './PaperMould';
+import PaperMold from './PaperMold';
 import Stamper from './Stamper';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
-/** Litres of stuff a sheet takes off the vat. */
-const SHEET_LITRES = 1;
+/** Liters of stuff a sheet takes off the vat. */
+const SHEET_LITERS = 1;
 /** A persistent load above this in the vat's water makes brown paper. */
 const BROWN_AT = 0.05;
 /** The hand's evenness, by band. */
@@ -56,12 +56,12 @@ export default class PulpVat extends DipBathMixin(CompoundingVessel) {
   public sheetTemplate = '';
 
   /** Pulp from the stamper. */
-  public addPulp(litres: number): void {
+  public addPulp(liters: number): void {
     const self = this as unknown as Stuff;
-    if (!MixinApi.isBulkable(self) || !(litres > 0)) return;
+    if (!MixinApi.isBulkable(self) || !(liters > 0)) return;
     const have = self.getBulkAmount('interior').rawValue();
     const cap = self.getBulkCapacity('interior')?.rawValue() ?? Infinity;
-    self.setBulkAmount('interior', Quantity.of(Math.min(cap, have + litres), 'L'));
+    self.setBulkAmount('interior', Quantity.of(Math.min(cap, have + liters), 'L'));
   }
 
   /** ⭐ The color the vat's water gives a sheet. */
@@ -81,12 +81,12 @@ export default class PulpVat extends DipBathMixin(CompoundingVessel) {
 
   public override async dipPlanFor(req: DipRequest): Promise<DipPlan | DipRefusal | null> {
     const self = this as unknown as Stuff;
-    const mould = req.target;
-    if (mould === null) return null;
-    if (!(mould instanceof PaperMould)) return { ok: false, reason: 'not-a-mould', facts: { bath: self, mould } };
-    if (mould.sheetOnWire() !== null) return { ok: false, reason: 'mould-full', facts: { mould } };
+    const mold = req.target;
+    if (mold === null) return null;
+    if (!(mold instanceof PaperMold)) return { ok: false, reason: 'not-a-mold', facts: { bath: self, mold } };
+    if (mold.sheetOnWire() !== null) return { ok: false, reason: 'mold-full', facts: { mold } };
     await this.settleStamper();
-    if (!MixinApi.isBulkable(self) || self.getBulkAmount('interior').rawValue() + 1e-9 < SHEET_LITRES) {
+    if (!MixinApi.isBulkable(self) || self.getBulkAmount('interior').rawValue() + 1e-9 < SHEET_LITERS) {
       return { ok: false, reason: 'no-pulp', facts: { bath: self } };
     }
     const actor = req.actor;
@@ -96,16 +96,16 @@ export default class PulpVat extends DipBathMixin(CompoundingVessel) {
       ok: true,
       durationMs: 20_000,
       effortW: 90,
-      facts: { kind: 'sheet', bath: self, mould },
+      facts: { kind: 'sheet', bath: self, mold },
       onComplete: async (): Promise<ActDone<DipDone, DipRefusal>> => {
         if (!MixinApi.isBulkable(self)) return { ok: true, facts: { kind: 'gone' } };
         const have = self.getBulkAmount('interior').rawValue();
-        if (have + 1e-9 < SHEET_LITRES) return { ok: false, reason: 'vat-ran-short' };
-        self.setBulkAmount('interior', Quantity.of(have - SHEET_LITRES, 'L'));
+        if (have + 1e-9 < SHEET_LITERS) return { ok: false, reason: 'vat-ran-short' };
+        self.setBulkAmount('interior', Quantity.of(have - SHEET_LITERS, 'L'));
         const sheet = await StuffApi.clone<Stuff>(this.sheetTemplate || '/platform/thing/sheet');
         if (!(sheet instanceof Sheet)) return { ok: true, facts: { kind: 'gone' } };
         sheet.formAt(color, EVENNESS[band] ?? EVENNESS.untrained);
-        ContainmentApi.move(sheet, mould as unknown as Stuff & Placing, Placements.ON);
+        ContainmentApi.move(sheet, mold as unknown as Stuff & Placing, Placements.ON);
         return { ok: true, facts: { kind: 'sheet' } };
       },
     };

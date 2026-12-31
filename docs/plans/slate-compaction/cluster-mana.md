@@ -32,7 +32,7 @@ durability) is entirely about TPA network *operations*, not mana economics.
 Its one mana mention is a already-cut, already-shipped pointer ("the mana
 charge shipped → fasttravel.md § The transit-fare economy"), i.e. a
 citation, not duplicated open design. **Scope: duplicated OPEN design
-only** — this is a thematic neighbour (both ride the TPA), not a cluster
+only** — this is a thematic neighbor (both ride the TPA), not a cluster
 member. Touched nothing; no link re-point needed (it does not name either
 mana file).
 
@@ -109,7 +109,7 @@ retired in full; its `Left` is folded into the canonical's `Left`.
 
 | file | lines | outcome |
 |---|---|---|
-| `tails/fast-travel-slate.md` | 159 (unchanged) | KEPT untouched — thematic neighbour only |
+| `tails/fast-travel-slate.md` | 159 (unchanged) | KEPT untouched — thematic neighbor only |
 | `builds/mana-economy-slate.md` | 401 → 0 | **retired** (`git rm`) |
 | `builds/mana-economy-design-pack.md` | 728 → 1031 | **canonical**, absorbed 8 sections + 4 open questions from the retired slate |
 

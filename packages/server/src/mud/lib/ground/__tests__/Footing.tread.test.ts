@@ -2,7 +2,7 @@
  * ⭐⭐ The ground on the foot, by arithmetic: a tight shoe blisters at the
  * distance its dial says and a fitting one never does; rough ground takes a
  * soft bare sole raw and a hard one not at all; a callus builds by distance and
- * fades by half-lives; ice is said once; and everything walked is per metre, so
+ * fades by half-lives; ice is said once; and everything walked is per meter, so
  * a sole's life is a number. Every sentence is told when its state begins.
  */
 import '../../../../test-bootstrap';
@@ -142,12 +142,12 @@ function pair(hardness = 5): Shoe {
   return s;
 }
 const wear = <P extends Piece>(c: Walker, p: P): P => (c.seatInSlots(p, ['feet']), p);
-/** Walk `metres` of `floor`, four at a time; how many it took for the first thing said. */
-function walk(c: Walker, floor: Floor, metres: number): number | null {
+/** Walk `meters` of `floor`, four at a time; how many it took for the first thing said. */
+function walk(c: Walker, floor: Floor, meters: number): number | null {
   const mode = LocomotionApi.modeOf('walk')!;
   const before = said.length;
   let first: number | null = null;
-  for (let m = 4; m <= metres; m += 4) {
+  for (let m = 4; m <= meters; m += 4) {
     c.tread(floor, 4, mode);
     if (first === null && said.length > before) first = m;
   }
@@ -179,7 +179,7 @@ describe('a shoe on a heel', () => {
     expect(walk(c, boards(), 400)).not.toBeNull();
   });
 
-  it('⭐ everybody\'s own issued pair, over ten kilometres: every people, the smallest foot to the largest', async () => {
+  it('⭐ everybody\'s own issued pair, over ten kilometers: every people, the smallest foot to the largest', async () => {
     for (const who of Object.keys(peoples) as People[]) {
       for (const share of [0.865, 0.9, 0.95, 0.965, 1, 1.035, 1.05, 1.1, 1.135]) {
         const c = walker(who, share);
@@ -372,10 +372,10 @@ describe('ice, and what lies on a floor', () => {
 
 describe('a shoe\'s own sole', () => {
   it('⭐ leather lasts 150 km of setts and canvas 37; a townsperson\'s week is a third of a canvas pair at most', () => {
-    const wornBy = (hardness: number, floor: Floor, metres: number): number => {
+    const wornBy = (hardness: number, floor: Floor, meters: number): number => {
       const c = walker();
       const s = wear(c, pair(hardness));
-      c.tread(floor, metres, LocomotionApi.modeOf('walk')!);
+      c.tread(floor, meters, LocomotionApi.modeOf('walk')!);
       return 1 - s.getWearCondition();
     };
     expect(wornBy(20, setts(), 75_000)).toBeCloseTo(0.5, 6);

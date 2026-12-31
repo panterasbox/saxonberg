@@ -1,0 +1,14 @@
+# ring mold — a rubber works' mold (rubber build): ⭐ a dairy `Mold` row.
+# Load it with raw rubber and sulfur, stand it in the oven, and `fire`
+# the oven: the charge comes out in this mold's shape — packing — and the
+# mold keeps it until you take it out. Reusable; it wears by a cast.
+# ⭐ `discipline: chemistry` is deliberately the MENDING trade of what it
+# casts: a molded good is one piece, and its mending is a chemist's.
+extends: /trade/rubber/thing/kind/mold
+data:
+  shortDescription: ring mold
+  keywords: [mold, ring-mold, "ring mold", "packing mold"]
+  longDescription: >-
+    A small bronze ring-cavity the size of a pump's plunger, for casting a packing cup.
+  castTemplate: /trade/rubber/thing/packing
+  mass: 1.5

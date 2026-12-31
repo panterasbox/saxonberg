@@ -25,7 +25,7 @@ like players to be doing real jobs for zorkmids and maybe even standing up their
 | kind of account | whose | |
 |---|---|---|
 | a person's | theirs | ships |
-| **a purse** (the word is a stand-in) | a piece of ground's, run by whoever holds it | new |
+| **coffers** (called *a purse* below; named 2026-12-31, and kept at the Compact's Land Bank unless the holder moves them) | a piece of ground's, run by whoever holds it | new |
 | a business's | a company somebody founds | ships; not what the alpha needs |
 
 - **The owner's hand on the bar's purse** is as chair and sole member of the bar's committee, a seat and not a person. It is
@@ -125,8 +125,12 @@ the payer's act. None is automatic but the tax.
 ## 7. To rule on
 
 1. ~~What a member is worth to the treasury~~ and ~~how the bar is kept open~~: § 0.
-2. ~~The newcomer's 20~~: § 0. What is left is how much, and how much of it is safe from rerolls.
-3. How much goes into the bar's purse to begin with, put there by hand and with a reason.
+2. ~~The newcomer's 20~~: § 0. **50, once for an account, from a purse of the Compact's filled by hand with 5,000 [for now — the owner,
+   2026-12-31: *"whatever works is fine. we're gonna have to reevaluate with the lineage char gen slate"*].** When it runs dry the
+   newcomer is let in and owed it. With rerolls, a first guess: 100, of which 50 cannot be spent on them. **Reopen with
+   [lineage-slate](./lineage-slate.md)**, whose pins and rerolls set what a budget is for.
+3. ~~How much goes into the bar's purse to begin with~~: **1,000 zorkmids, put in by hand with the reason on the record [DECIDED — the
+   owner, 2026-12-31]**. Nearly five days of wages if none of it came back.
 4. Who on a committee may take money out, when it has more than one member. What went in and out is there for all of them
    to read.
 

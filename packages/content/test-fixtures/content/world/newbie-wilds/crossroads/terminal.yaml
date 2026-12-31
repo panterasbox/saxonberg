@@ -1,5 +1,5 @@
 # The crossroads terminal — "the Line". The `both`-directional node the Gate A
-# paid route lands travellers at (its arrival room is the hub), and the
+# paid route lands travelers at (its arrival room is the hub), and the
 # departure origin of the FREE return leg back to the Terminus arrival node. A
 # single `both` terminal (the lounge precedent) means it cascade-loads as the
 # Gate A route target — no manifest entry needed. Floor-registered (Phase 6):
@@ -36,7 +36,7 @@ data:
   # gives a cell swap a schedule and gives the Teleport Authority its
   # first real job: somebody walks the frontier line changing cells.
   # Below `armingFloorTau` the gate is not a gate — it goes dark and
-  # refuses even a traveller offering their own mana, because there is
+  # refuses even a traveler offering their own mana, because there is
   # nothing left for the mana to arrive INTO.
   capacityTau: 1200
   armingFloorTau: 150

@@ -9,7 +9,7 @@ data:
   burning: [{ aroma: /base-library/aromas/works/smoke/wood-smoke, strength: 300 }]
   name: board
   keywords: [board, pasteboard, cardboard]
-  appearance: stiff grey pasteboard
+  appearance: stiff gray pasteboard
   density: 700
   thermalConductivity: 0.06
   hardness: 3

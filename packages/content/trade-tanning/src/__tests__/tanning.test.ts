@@ -75,19 +75,19 @@ function material(
   }, path) as unknown as Material;
 }
 
-/** A pit with `litres` of liquor and `barkKg` of bark, standing in the yard. */
-function pit(litres: number, barkKg: number): Tanpit {
+/** A pit with `liters` of liquor and `barkKg` of bark, standing in the yard. */
+function pit(liters: number, barkKg: number): Tanpit {
   const p = makeStuff(() => new Tanpit());
   (p as unknown as { interiorBulk: boolean }).interiorBulk = true;
   p.setInteriorCapacity(Quantity.of(2000, 'L'));
-  if (litres > 0) {
+  if (liters > 0) {
     p.setBulkMaterial(
       'interior',
       StuffApi.findByTemplatePath(
         '/stuff/idea/material/bulk/_test/water',
       ) as unknown as Material,
     );
-    p.setInteriorAmount(Quantity.of(litres, 'L'));
+    p.setInteriorAmount(Quantity.of(liters, 'L'));
   }
   p.addBark(barkKg);
   p.setContentsTemperature(288);
@@ -204,11 +204,11 @@ describe('the hide is what tans; the pit is the condition', () => {
   it('⭐ the shipped pit is RATED for about twenty skins', () => {
     // ⚠ Worth stating as a number once, here, because it is the figure a
     // tannery is authored against and it is not obvious from the dials:
-    // 2,000 L at `LITRES_PER_KG` covers 500 kg of hide, which is twenty
+    // 2,000 L at `LITERS_PER_KG` covers 500 kg of hide, which is twenty
     // 25 kg skins at full speed. The first draft of the test below used
     // twenty and found no crowding at all — correctly, and it was the
     // test that was wrong about the dial rather than the other way round.
-    const rated = (2000 / TANNING.LITRES_PER_KG) / 25;
+    const rated = (2000 / TANNING.LITERS_PER_KG) / 25;
     expect(rated).toBeCloseTo(20, 5);
 
     const p = pit(2000, 100);
@@ -420,7 +420,7 @@ describe('the pit', () => {
 
   it('⭐⭐⭐ the SHIPPED row is charged with BOTH — bark AND the water it is in', () => {
     // ⚠⚠ The row authored `barkKg: 100` and no liquor for one build, so
-    // the one working tannery in the game had a DRY pit: `liquorLitres()`
+    // the one working tannery in the game had a DRY pit: `liquorLiters()`
     // read an empty bulk slot, `tanLiquorFor` returned `null`, and every
     // `tan` in the realm refused `pit-dry`. **The solute without the
     // solvent** — a hundred kilos of bark in no water is not a charge,
@@ -446,11 +446,11 @@ describe('the pit', () => {
     expect(data['interiorAmount']).toBe(data['interiorCapacity']);
 
     // ⭐ And the arithmetic the two numbers have to satisfy together: a
-    // full charge is `BARK_KG_PER_LITRE × litres`, so the shipped pit
+    // full charge is `BARK_KG_PER_LITER × liters`, so the shipped pit
     // reads at full strength rather than merely non-dry.
-    const litres = Number(data['interiorAmount']);
+    const liters = Number(data['interiorAmount']);
     const bark = Number(data['barkKg']);
-    expect(bark / (litres * TANNING.BARK_KG_PER_LITRE)).toBeCloseTo(1, 2);
+    expect(bark / (liters * TANNING.BARK_KG_PER_LITER)).toBeCloseTo(1, 2);
   });
 });
 

@@ -78,7 +78,7 @@ Batch-wide findings a reviewer should know first:
 - `## Build order` Wave 2 and Wave 3+ — mixed paragraphs, kept whole (paragraph rule); see Uncertain
 - `## What this slate does NOT cover` — the four remaining scope bullets
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Why teleport` → paragraph 2 (129–134): *the network's reach is the un-genre thesis made navigable; the route map is a content surface for it (the EU staging Stop)*. Half thesis, half the unbuilt route map; the coordinator decides whether the thesis half belongs beside the graduated why in `fasttravel.md` or in `design-philosophy.md`
 
 ### Uncertain — kept
@@ -116,7 +116,7 @@ vehicle) is untouched.
 - `## ⭐⭐⭐⭐ A FOURTH guard` (226–246, 21) — code: `MagicApi.transferCharge`, `lib/magic/PriceList.ts`; doc: `magic-items.md § Recharging: three things, and a coupling that loses some` (the coupling table 0.6/0.85/0.98, *a lossless pump is a perpetual-motion machine*, `transfer` gated at `novice`), `§ Distribution` (`PriceList`). Heading kept as *— shipped* + pointer
 - `# Part 5 — ⭐⭐⭐ The TPA on mana` body (341–371, 31) — code: `arcana/src/lib/ManaPowered.ts` (`resolveSupply`, `SupplyMode` cell/main/contact), `tpa/src/thing/TpaTerminal.ts`, `tpa/content/settings/fasttravel.yaml` (`tpa.manaRate.mains 0.002` / `.cell 0.01`), `MagicLogic.relocationCostImpl` (mass + borne burden); doc: `fasttravel.md § ⭐ What the TPA reform changed`, `§ The gate runs on mana`, `§ The three supplies`, `§ The arming floor`, `§ The mana charge (D8a) — the rate is DERIVED`, `§ Terminus` (city gates line-fed, frontier posts on cells). All four of the slate's "buys" shipped. ⚠ Two stale facts left with it: `fasttravel.tpaAccount` is now `fasttravel.tpaBusinessPath`, and `Charge` carries **no** currency (`lib/magic/Charge.ts`, grep). Heading + pointer left; the *grid coverage = network coverage* half (a grid as a TREE) is carried by the kept Part 4
 - `## Capacitors as a storytelling primitive` body (504–518, 15) — code: `arcana/src/thing/ManaCell.ts` (`Slottable + Charged`, `Circulating`), the general-store row; doc: `magic-items.md § ChargedMixin's second consumer` (*a cell IS a charged shell, differing from a wand only in fitting a bay*), `fasttravel.md § The gate runs on mana`. Heading + pointer left; the narrative-tool rationale → Handoff (below)
-- `# Open questions` Q1 *the endpoint clause* (547–549, 3) — resolved: the traveller is the caster (`arcane-library/.../Spell/teleport.yaml` AC5; `arcane-science.md § Control·Body and the terminal network`) and the exemption is locality (`§ The Postulate`, revised 2026-08-11). Struck + resolution left
+- `# Open questions` Q1 *the endpoint clause* (547–549, 3) — resolved: the traveler is the caster (`arcane-library/.../Spell/teleport.yaml` AC5; `arcane-science.md § Control·Body and the terminal network`) and the exemption is locality (`§ The Postulate`, revised 2026-08-11). Struck + resolution left
 - `# Open questions` Q2 *charge one fungible quantity, or typed by form?* (550–553, 4) — resolved: one quantity — a shell's tank and a caster's pool share the τ denominator (`Unit` `'pt'`), form is priced at the effect by `PriceList` (`magic-items.md § The denominator is τ`). Struck + resolution left
 
 ### Graduated (SHIPPED · UNDOCUMENTED) — then cut
@@ -125,7 +125,7 @@ vehicle) is untouched.
 ### Superseded — cut
 - `# Part 0 — ⚠ The correction that opened it` body (61–87, 27) — by the 2026-08-11 revision: the correction's mechanism (*storage obeys ordinary energy density*) rested on `τ = kJ`; now matter holds mana by **mana density** and a device's ceiling is *what you can source, refine and carry* (`arcane-science.md § The second quantity`, `§ The caster's budget`). The `Focus` cut + *Charged is the only powered class* are `magic-items.md § The mana potion is metabolic` (the ⚠ box). Heading + note left
 - `# Part 1 — ⭐⭐⭐⭐ The governing principle` body (93–113, 21) — by `arcane-science.md § The second quantity` (*mana becomes energy; no amount of fuel becomes mana. There is no such thing as a mana generator*) and `§ The power level` (*you cannot build a mana plant; you can only own a mana deposit*). The slate's *"where does mana come from? wherever energy comes from — falling water, a furnace bank"* is exactly what the revision forbids. Heading + note left; the anti-deflation conclusion survives as the kept Guard 2 (rent-bearing, not manufacturable)
-- `# Part 6 — the endpoint clause` body incl. `## RESOLVED — the traveler IS the caster` + `## On teleporting matter at all` (377–427, 51) — the resolution shipped (`FastTravel.ride()` quotes `MagicApi.relocationCost` on the traveller; `relocate` lands on `ctx.actor` only; `fasttravel.md § 2 · The TPA ride`), and the *"real amendment to a shipped document"* the second half asked for was made the other way round — the exemption is LOCALITY, so no widening to matter was needed (`arcane-science.md § The Postulate`, `§ Control·Body`; the doc's audit log names the design pack). Heading + note left
+- `# Part 6 — the endpoint clause` body incl. `## RESOLVED — the traveler IS the caster` + `## On teleporting matter at all` (377–427, 51) — the resolution shipped (`FastTravel.ride()` quotes `MagicApi.relocationCost` on the traveler; `relocate` lands on `ctx.actor` only; `fasttravel.md § 2 · The TPA ride`), and the *"real amendment to a shipped document"* the second half asked for was made the other way round — the exemption is LOCALITY, so no widening to matter was needed (`arcane-science.md § The Postulate`, `§ Control·Body`; the doc's audit log names the design pack). Heading + note left
 
 ### Kept (UNBUILT)
 - the status block (re-stamped) · the *Captured 2026-08-04* framing + user quote · *Related* · *Not related: compute*
@@ -135,7 +135,7 @@ vehicle) is untouched.
 - `# Part 3 — The stack` · `# Part 4 — Grid vs. cell is a GEOGRAPHY` (see Uncertain) · `# Part 6b` §§ framing, Axis 1, Axis 2, *The portfolio* — no terminus-condition or access-mode anywhere in code
 - `# Open questions` Q3–Q6 — Q6: no `Drivable` composes `ChargedMixin`/`ManaPowered` (grep across `lib/slot/Drivable.ts` composers → none)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `# Part 7 — What this does to the wood question` — a thesis about magic's economic role (*magic does not replace an industry; it relocates one*). ⚠ Its second bullet's reason — *"because mana is energy"* — is now false (see Uncertain); the conclusion (*the postulate moves the energy you have; it does not make more* — `arcane-science.md § The power level`) still holds
 
 ### Uncertain — kept
@@ -201,7 +201,7 @@ body's build items were under-represented.
 - `## Part 5` → *the mana industry is MUNDANE* · *How it is sold: volume-tiered* · *The arbitrage floor* · *The dam and the refinery* · *The mana farm* (all four subsections) — no bulk mana material, no contract or pipe for it
 - `## Part 5b` whole (see Uncertain) · `## Part 5c` → the first paragraph of *devices that hold effects* + `### What this means for a home` (mixed; see Handoff) · `## Part 6` (vocations.md: prospector *shipped* for metal — l.125; mana refiner *designed*, pointing at this pack — l.135; no assayer row) · `## Part 7 — Designed to the format` whole (see Uncertain) · `## Part 8` fix 2 · `## Part 9 — Dangers` · `## Open questions` Q1–Q8 (Q3's ✅ is a DESIGN answer — the soil reserve is unbuilt — so it is not cut)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Part 10 — Pedagogy` — the teaching argument for the whole pack; no backlog item, nothing shipped. Home is the coordinator's call (`arcane-science.md`'s course table at l.75 already carries the *conserved quantities and coupling constants* row)
 - `## Part 5` → `### The consequence that shapes everything: the mana industry is MUNDANE` — a thesis (*mages are CUSTOMERS, not producers*; the spice model) that follows from decision 6; kept under UNBUILT above because the industry it describes is unbuilt, flagged here as doctrine too
 

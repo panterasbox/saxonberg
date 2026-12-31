@@ -4,7 +4,7 @@
 a crop and the work itself, and grows whatever is sown.
 
 - **The apparatus** the husbandry and smallholding substrate drives: the
-  tract and its fields, the garden bed, the pots, marl, the plough, scythe,
+  tract and its fields, the garden bed, the pots, marl, the plow, scythe,
   sickle, spade and seed drill, the soil kit.
 - **The crops nobody eats**: flax and hemp, the dye plants (madder, woad,
   weld, the kermes oak), clover and hay, the rubber dandelion.

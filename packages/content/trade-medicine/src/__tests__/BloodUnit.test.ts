@@ -56,7 +56,7 @@ describe('BloodUnit', () => {
     expect(blood).toBeTruthy();
     expect(blood!.type).toBe('A');
     expect(blood!.system).toBe('hominid');
-    expect(blood!.labelled).toBe(true);
+    expect(blood!.labeled).toBe(true);
     expect(blood!.donorIdentityPath).toBe('/corpo/goodkin/bloodworks');
   });
 
@@ -71,7 +71,7 @@ describe('BloodUnit', () => {
         speciesPath: '',
         system: 'fae',
         type: 'O',
-        labelled: false,
+        labeled: false,
         donorIdentityPath: '/who/a-player',
       },
     });

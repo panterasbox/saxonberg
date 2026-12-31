@@ -518,7 +518,7 @@ export default class Livestock extends LivestockBase {
       const prior = (await registry.overlayFor(herdId, index))?.driedOffAt ?? {};
       const out: Record<string, number> = {};
       for (const tap of this.taps()) {
-        if (tap.behaviour !== 'expire' || !this.isDriedOff(tap.key)) continue;
+        if (tap.behavior !== 'expire' || !this.isDriedOff(tap.key)) continue;
         const was = prior[tap.key];
         const rest = (tap.restDays ?? 0) * SECONDS_PER_GAME_DAY;
         out[tap.key] = typeof was === 'number' && nowS - was < rest ? was : nowS;

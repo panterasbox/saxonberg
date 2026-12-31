@@ -7,7 +7,7 @@
  * A value object (one worker, one instrument — possibly none) rather than a
  * method on what is worked, because what is worked is not one class: a
  * fleece is a `Provision`, the scutched source is any vessel of retted
- * fibre, and only what the chain MAKES is always a `TextileStock`.
+ * fiber, and only what the chain MAKES is always a `TextileStock`.
  *
  * ⭐⭐ The product is minted BEFORE the input is consumed (C29): a mint that
  * fails refuses `not-made` with everything still in hand, never "You get ."
@@ -49,7 +49,7 @@ type Stock = Stuff & { getQuantity(): number; setQuantity(n: number): void };
 
 /** ⭐ Every reason a textile act refuses — the controllers word each. */
 export type TextileRefusal =
-  /** Spin: not a fibre, or spun already. */
+  /** Spin: not a fiber, or spun already. */
   | ActRefusal<'not-spinnable'>
   /** Weave: not yarn. */
   | ActRefusal<'not-yarn'>
@@ -57,8 +57,8 @@ export type TextileRefusal =
   | ActRefusal<'nothing-to-work'>
   /** Scutch: still straw — it wants retting first. */
   | ActRefusal<'not-retted'>
-  /** Scutch: not a fibre at all. */
-  | ActRefusal<'not-fibre'>
+  /** Scutch: not a fiber at all. */
+  | ActRefusal<'not-fiber'>
   /** Scutch: retted too long; nothing to save. */
   | ActRefusal<'over-retted'>
   /** Not enough in hand (or in the vessel) for one act. */
@@ -89,7 +89,7 @@ export interface ScutchBegin {
 }
 /** What came off the board, by name and units. */
 export type ScutchDone =
-  | { kind: 'fibre'; made: ReadonlyArray<{ label: 'line' | 'tow' | 'shive'; units: number }>; hard: boolean }
+  | { kind: 'fiber'; made: ReadonlyArray<{ label: 'line' | 'tow' | 'shive'; units: number }>; hard: boolean }
   | { kind: 'gone' };
 
 export type SpinPlan = ActPlan<SpinBegin, SpinDone, TextileRefusal>;
@@ -105,12 +105,12 @@ export default class TextileWork {
   /** ⭐ Dials, not constants — the benches assert against them. */
   static readonly SCUTCH_BASE_MS_KEY = 'textiles.scutch.baseMs';
   static readonly SCUTCH_BASE_MS = 20 * 60 * 1000;
-  /** Litres of retted fibre one scutch works (⚠ LITRES — bulk is volumetric). */
-  static readonly SCUTCH_CHARGE_L_KEY = 'textiles.scutch.chargeLitres';
+  /** Liters of retted fiber one scutch works (⚠ LITERS — bulk is volumetric). */
+  static readonly SCUTCH_CHARGE_L_KEY = 'textiles.scutch.chargeLiters';
   static readonly SCUTCH_CHARGE_L = 4;
   static readonly SCUTCH_EFFORT_W = 400;
   /**
-   * ⚠⚠ Spinning is roughly six times weaving's labour per unit of cloth —
+   * ⚠⚠ Spinning is roughly six times weaving's labor per unit of cloth —
    * a LESSON, not a tuning accident: one weaver kept several spinners
    * busy. Do not "balance" this down.
    */
@@ -133,13 +133,13 @@ export default class TextileWork {
 
   /**
    * ⭐⭐ **Can you spin it? Ask the MATERIAL** — line, tow and a fleece all
-   * carry `fibre` — and it must not be spun ALREADY: yarn's material
-   * carries `fibre` too, and `yarnCount` (non-zero iff somebody drew it
+   * carry `fiber` — and it must not be spun ALREADY: yarn's material
+   * carries `fiber` too, and `yarnCount` (non-zero iff somebody drew it
    * out) is the construction fact no material tag could carry.
    */
   private static isSpinnable(stock: Stuff): boolean {
     if (!MixinApi.isTangible(stock)) return false;
-    if (stock.getMaterial()?.hasTag('fibre') !== true) return false;
+    if (stock.getMaterial()?.hasTag('fiber') !== true) return false;
     return !(stock instanceof TextileStock) || stock.getYarnCount() <= 0;
   }
 
@@ -190,8 +190,8 @@ export default class TextileWork {
       facts: { stock, overreach: overreach > 0 },
       onComplete: async (): Promise<ActDone<SpinDone, TextileRefusal>> => {
         if (source.isDestroyed()) return { ok: true, facts: { kind: 'gone' } };
-        // ⚠ Read the fibre BEFORE the input is consumed.
-        const fibre = MixinApi.isTangible(source) ? source.getMaterial() : null;
+        // ⚠ Read the fiber BEFORE the input is consumed.
+        const fiber = MixinApi.isTangible(source) ? source.getMaterial() : null;
         if (yieldUnits <= 0) {
           // The stock is consumed whether or not the thread held: that is
           // the waste, and it is the whole of the failure mode.
@@ -210,8 +210,8 @@ export default class TextileWork {
         if (MixinApi.isGraded(yarn)) yarn.setGrade(Grade.of(TextileWork.bandOf(source)));
         if (yarn instanceof TextileStock) {
           yarn.setYarnCount(count);
-          // ⭐⭐ The yarn is the FIBRE it was drawn from.
-          yarn.adoptFibre(fibre);
+          // ⭐⭐ The yarn is the FIBER it was drawn from.
+          yarn.adoptFiber(fiber);
         }
         if (MixinApi.isCrafted(yarn)) yarn.setMaker(this.actor.getIdentityPath() ?? '');
         TextileWork.handTo(yarn, this.actor);
@@ -251,7 +251,7 @@ export default class TextileWork {
       facts: { yarn },
       onComplete: async (): Promise<ActDone<WeaveDone, TextileRefusal>> => {
         if (thread.isDestroyed()) return { ok: true, facts: { kind: 'gone' } };
-        const fibre = thread.getMaterial();
+        const fiber = thread.getMaterial();
         let bolt: Stuff;
         try {
           bolt = await StuffApi.clone<Stuff>(BOLT_ROW);
@@ -263,11 +263,11 @@ export default class TextileWork {
         if (MixinApi.isStackable(bolt)) bolt.setQuantity(units);
         if (MixinApi.isConstructed(bolt)) await bolt.setConstructionForm(WEAVE_FABRIC[form]);
         if (MixinApi.isGraded(bolt)) bolt.setGrade(Grade.of(band));
-        // ⭐⭐ The cloth is the yarn's fibre, and answers to its name.
-        if (fibre && MixinApi.isTangible(bolt)) {
-          bolt.setMaterial(fibre);
+        // ⭐⭐ The cloth is the yarn's fiber, and answers to its name.
+        if (fiber && MixinApi.isTangible(bolt)) {
+          bolt.setMaterial(fiber);
           if (MixinApi.isPerceptible(bolt)) {
-            const words = fibre.getName().toLowerCase().split(/\s+/).filter(Boolean);
+            const words = fiber.getName().toLowerCase().split(/\s+/).filter(Boolean);
             bolt.setKeywords([...new Set([...bolt.getKeywords(), ...words])]);
           }
         }
@@ -279,8 +279,8 @@ export default class TextileWork {
   }
 
   /**
-   * `scutch <source> [--hard]`: beat the boon off retted fibre. ⚠⚠ The
-   * chain's entry point is the FIBRE tag, whatever produced it — naming
+   * `scutch <source> [--hard]`: beat the boon off retted fiber. ⚠⚠ The
+   * chain's entry point is the FIBER tag, whatever produced it — naming
    * the flax row would stop wool ever plugging in. Worked harder: more
    * line, shorter (one band down). ⭐ Most of a stem is boon.
    */
@@ -292,8 +292,8 @@ export default class TextileWork {
     const slot = BulkableApi.slotFor(source, undefined);
     const material = slot?.getMaterial() ?? null;
     if (!slot || slot.isEmpty() || !material) return { ok: false, reason: 'nothing-to-work' };
-    if (!material.hasTag('fibre')) {
-      return { ok: false, reason: material.hasTag('fibre-stock') ? 'not-retted' : 'not-fibre' };
+    if (!material.hasTag('fiber')) {
+      return { ok: false, reason: material.hasTag('fiber-stock') ? 'not-retted' : 'not-fiber' };
     }
     // ⚠ The over-ret: there is no path from here back into the chain.
     if (material.hasTag('spoiled')) return { ok: false, reason: 'over-retted' };
@@ -351,12 +351,12 @@ export default class TextileWork {
           // ⭐ The grade rides the shipped weakest-link rule.
           if (MixinApi.isGraded(m.stock)) m.stock.setGrade(Grade.of(outBand));
           // ⭐ Line and tow are the fiber that was retted (cordage D14).
-          if (m.stock instanceof TextileStock && m.label !== 'shive') m.stock.adoptFibre(material);
+          if (m.stock instanceof TextileStock && m.label !== 'shive') m.stock.adoptFiber(material);
           TextileWork.handTo(m.stock, this.actor);
         }
         return {
           ok: true,
-          facts: { kind: 'fibre', made: minted.map((m) => ({ label: m.label, units: m.units })), hard },
+          facts: { kind: 'fiber', made: minted.map((m) => ({ label: m.label, units: m.units })), hard },
         };
       },
     };

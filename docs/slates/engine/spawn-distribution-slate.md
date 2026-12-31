@@ -1,7 +1,7 @@
 # Spawn-distribution slate (working doc) — the dynamic populate substrate
 
 > **Status: PARTIAL** — the item half shipped as the residency **spawn
-> sweep**: `SpatialZone.stocks` / `favours` / `blessingOdds`,
+> sweep**: `SpatialZone.stocks` / `favors` / `blessingOdds`,
 > template-derived candidates, draw-until-decline per region, on a
 > recurring game-time cadence (not a one-shot boot fill) →
 > [residency.md](../../subsystems/residency.md)
@@ -37,7 +37,7 @@ the named cast is **outside** the table).
 
 (The item half's design — opt-in participation, a location drawing from a
 distribution, bias-and-renormalize — shipped as the residency spawn sweep,
-in a plainer shape than sketched here: region-scoped `stocks`/`favours`
+in a plainer shape than sketched here: region-scoped `stocks`/`favors`
 counts and overlays, not per-item rarity weights with depth/biome/tag
 eligibility. See [residency.md § Zone fields the spawn sweep
 reads](../../subsystems/residency.md#zone-fields-the-spawn-sweep-reads)

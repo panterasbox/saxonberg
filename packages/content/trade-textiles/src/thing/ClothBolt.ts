@@ -68,24 +68,24 @@ export default class ClothBolt extends ClothBoltBase {
   // present at runtime, but an anonymous mixin base's members do not
   // surface through `CraftedMixin` (the documented `Crafted.ts` cast
   // quirk — `GradedReceptacle` carries the same block for the same
-  // reason). `declare` only: no runtime slots, no behaviour change.
+  // reason). `declare` only: no runtime slots, no behavior change.
   declare getGradeBand: () => string;
   declare setGradeBand: (value: string) => void;
   declare getGrade: () => Grade;
   declare setGrade: (value: Grade) => void;
   /**
-   * ⭐ *bolt of wool* · *bolt of silk* — cloth is named for its fibre,
+   * ⭐ *bolt of wool* · *bolt of silk* — cloth is named for its fiber,
    * which `weave` carries from the yarn (and a finishing bath can change:
    * raw silk boils off its gum and becomes silk). The authored stem is the
    * fallback for a bolt whose material has no name.
    */
   override getShortDescription(): string {
-    const fibre = MixinApi.isTangible(this as unknown as Stuff)
+    const fiber = MixinApi.isTangible(this as unknown as Stuff)
       ? (this as unknown as { getMaterial(): { getName(): string } | null })
           .getMaterial()
           ?.getName()
       : '';
-    return fibre ? `bolt of ${fibre}` : super.getShortDescription();
+    return fiber ? `bolt of ${fiber}` : super.getShortDescription();
   }
 
   /**

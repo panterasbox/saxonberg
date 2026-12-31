@@ -22,7 +22,7 @@
  *
  * A cask is a vat raised from staves, heads and hoops by a cooper; a
  * carboy, a culture jar and a crock are vats of one piece. One class: the
- * family is `Durable` and `Assembled`, and every assembly behaviour here is
+ * family is `Durable` and `Assembled`, and every assembly behavior here is
  * total — a sprung stave or a slack hoop and a cask weeps (`getClosure`),
  * left standing empty it dries out and its hoops ride loose
  * (`reconcileDrying`); a vat with no joints does neither. (`Cask` folded
@@ -156,8 +156,8 @@ export default class Vat extends VatBase {
    * batch, so the second fill was not a fill and spent none of the
    * cask's character (the assembly drive, drive 17).
    */
-  public override debitBulk(affordance: BulkAffordance, litres: number): void {
-    super.debitBulk(affordance, litres);
+  public override debitBulk(affordance: BulkAffordance, liters: number): void {
+    super.debitBulk(affordance, liters);
     if (affordance === 'interior' && this.isBulkEmpty('interior')) {
       this.reconcileFerment();
     }

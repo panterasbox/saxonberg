@@ -106,7 +106,7 @@ const doneLine = (d: SplitDone & WorkLanding): string => String(splitWords().onD
 
 describe('a block of stone', () => {
   it('⭐⭐ weighs more than any body can lift — and that is a MASS, not a flag', () => {
-    // Half a cubic metre of granite. `get block` refuses on the carry-weight
+    // Half a cubic meter of granite. `get block` refuses on the carry-weight
     // gauge like anything else too heavy, with no special case anywhere.
     const b = block();
     expect(b.getMass().rawValue()).toBeGreaterThan(1000);

@@ -32,5 +32,5 @@ data:
   innateMixins: ["AetherMixin"]
   lifecycleStates: ["undead"]
   longDescription: >-
-    A grey, unsteady likeness of a person, thin as breath on glass — the
+    A gray, unsteady likeness of a person, thin as breath on glass — the
     shape of somebody who has not yet found their way back.

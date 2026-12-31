@@ -1,6 +1,6 @@
 /**
  * Crossing — the University Avenue street segment Gus guards. A
- * {@link Street} with one bespoke behaviour: a **dynamic `tower`
+ * {@link Street} with one bespoke behavior: a **dynamic `tower`
  * detail** that reports the accurate civic time on the terminal clock
  * tower across the avenue.
  *

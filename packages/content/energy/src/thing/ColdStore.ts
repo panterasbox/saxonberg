@@ -2,7 +2,7 @@
  * ColdStore — ⭐ **a powered cold appliance: a fridge, a freezer, an
  * actively-cooled cabinet.** The Thing half of the Thing≡Location proof: it
  * composes the SAME `ClimateControlMixin` a walk-in `ColdRoom` (a Location)
- * does, and gets the same behaviour — its interior air is driven toward a
+ * does, and gets the same behavior — its interior air is driven toward a
  * setpoint while its premises' meter is live, and drifts when the power is
  * cut.
  *

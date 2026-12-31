@@ -129,7 +129,7 @@ describe('the honeybee', () => {
     const production = (row(CONTENT, 'body-modules', 'crop-bee.yaml') as unknown as { parts: { produces: unknown }[] }).parts[0]!.produces as Array<{
       key: string;
       yieldRow: string;
-      behaviour: string;
+      behavior: string;
       windowDays: number;
     }>;
     expect(production).toHaveLength(1);
@@ -137,7 +137,7 @@ describe('the honeybee', () => {
     // ⭐ The yield of the tap is COMB, not honey: you take the comb away
     // and get the honey out of it afterwards, two ways (AC 11).
     expect(production[0]!.yieldRow).toBe('/trade/apiculture/thing/comb');
-    expect(production[0]!.behaviour).toBe('accrue');
+    expect(production[0]!.behavior).toBe('accrue');
     // Far above any box, so `Hive.combCapacityKg()` binds instead.
     expect(production[0]!.windowDays).toBeGreaterThan(300);
   });

@@ -39,9 +39,9 @@ export interface GroundSource {
   /**
    * What is the ground made of at this spot and depth?
    *
-   * @param spot `[x, y]` in metres, in the realm's own frame — the
+   * @param spot `[x, y]` in meters, in the realm's own frame — the
    *   horizontal position the floor is asking about.
-   * @param zM Vertical position in metres; `0` is the collar (grade),
+   * @param zM Vertical position in meters; `0` is the collar (grade),
    *   negative is below it. A source answers `null` outside the band it
    *   knows: a surface character knows its topsoil and nothing deeper, a
    *   column knows everything from the collar down.

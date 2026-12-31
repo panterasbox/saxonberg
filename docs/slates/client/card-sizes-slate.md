@@ -17,7 +17,7 @@
 > reports · the broadcast contract: which client facts the overlay
 > feed carries · ⭐ **card bodies** (2026-10-17): two base cards (subject,
 > set) with the re-run-touches and glance-on-expiry rules, the branch in
-> colour and icon, composition on every card, the place report and
+> color and icon, composition on every card, the place report and
 > cues, the Location, Zone, navigator and Warren bodies; the Agent card
 > by the agency ladder with the person marker everywhere, the `commands`
 > card, the Thing card's mixin-contributed sections, notable-or-quiet
@@ -106,7 +106,7 @@ or less of your attention.
 | **glance** | one line — the shelf, the status bar, a phone's bar | "3 new in *Dairy*" | "● watching pbox — live" | the balance |
 | **feed** | the scrolling column (today's only size) | title, last post, count | a still + title | balance + last few |
 | **focal** | the stage beside the terminal | the thread, readable, replyable | the 16:9 player | — |
-| **full** | the whole window; the terminal shrinks to a strip | thread + composer + the room's chat | theatre | — |
+| **full** | the whole window; the terminal shrinks to a strip | thread + composer + the room's chat | theater | — |
 
 - **A card declares the sizes it supports**, and a body per size. A
   wallet has no focal size; a video has no meaningful glance beyond its
@@ -310,8 +310,8 @@ cards about a document. The catalogue becomes *two shapes, many rows*.
 ### The branch is unmistakable
 
 Every card header, **and every link to a Stuff anywhere** — terminal,
-card, chip — carries its root branch in **colour AND icon** (never
-colour alone): **Agent** (a someone) · **Location** (a place) ·
+card, chip — carries its root branch in **color AND icon** (never
+color alone): **Agent** (a someone) · **Location** (a place) ·
 **Thing** (a something) · **Idea** (a concept) · **Shadow**, which is a
 layer riding a host rather than a peer of the others, so it also gets a
 different frame (dashed, a veil) and shows twice — as a marker on its
@@ -403,8 +403,8 @@ inside its parent's map. Each map is one zone's grid or chart.
 
 | | navigator (about you) | Zone card (about the zone) |
 |---|---|---|
-| map | a window **centred on you** | the whole **known** zone |
-| position | known, in a grid; on an expanse, **your plot** — a reckoning with an uncertainty ring that grows as you sail and collapses on a fix, labelled as a reckoning; never the true position (*nothing fixes you by being seen*, expanse.md) | — |
+| map | a window **centered on you** | the whole **known** zone |
+| position | known, in a grid; on an expanse, **your plot** — a reckoning with an uncertainty ring that grows as you sail and collapses on a fix, labeled as a reckoning; never the true position (*nothing fixes you by being seen*, expanse.md) | — |
 | horizon | your last `query horizon`, with its time — a button, never pushed | — |
 | compass, a `route` in progress | ✓ | — |
 | zone chain, coordinates line | ✓ | ✓ |
@@ -579,7 +579,7 @@ notable; everything else is one deliberate step away.**
   survive as their **chip in the composition strip**.
 - ⭐⭐ **The composition strip is the table of contents.** Each mixin chip
   is clickable and sends `sense <subject> --mixin <name>`. The full depth
-  is always one click away, labelled with the architecture itself — the
+  is always one click away, labeled with the architecture itself — the
   card reinforces the mixin model in the player's mind without dumping
   it at them.
 - **One method per mixin feeds both features** — its perceivable face,
@@ -733,7 +733,7 @@ No common body, but a common frame — and the mixin rule applies:
 
 ### The Shadow card — derived from what it touches
 
-A shadow is **per-instance behaviour riding a host**: it intercepts named
+A shadow is **per-instance behavior riding a host**: it intercepts named
 methods on one specific Stuff, shadows stack (last installed runs
 first), and detaching restores the host byte for byte (call-security.md
 § Shadow Subsystem). Buffs and debuffs, enchantments (a shadow over
@@ -746,7 +746,7 @@ it looks.
 
 #### Unperceived by default
 
-A shadow's whole job is to override behaviour **seamlessly**, so by
+A shadow's whole job is to override behavior **seamlessly**, so by
 default **nobody perceives it**. Anything visible is a deliberate
 declaration, and even then it is an **impression**, never the mechanism.
 

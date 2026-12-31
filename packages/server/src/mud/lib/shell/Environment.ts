@@ -100,7 +100,7 @@ export interface SettingsSchemaEntry<T = unknown> {
    * When true, `setSetting` also accepts `<key>.desktop` /
    * `<key>.mobile`, and `ShellApi.resolveSetting(host, key, factor)`
    * resolves `<key>.<factor>` → `<key>` → the schema default. A player
-   * who wants the same behaviour everywhere sets one value; two
+   * who wants the same behavior everywhere sets one value; two
    * independent keys guarantee eventual silent drift.
    *
    * ⚠⚠ **This does not break the no-`cockpit.formFactor` rule.** That
@@ -401,7 +401,7 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
          * lifetime used to be a world CONDITION (is that person still
          * here), and a clock on one of those would end something still
          * actionable. A relevance window is the husk-TTL argument
-         * generalised: how long an answer you asked for stays worth
+         * generalized: how long an answer you asked for stays worth
          * keeping on screen.
          *
          * ⚠ The window is not the sweep's CADENCE. The sweep is how

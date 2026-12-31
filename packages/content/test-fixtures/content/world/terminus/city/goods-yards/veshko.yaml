@@ -9,4 +9,4 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Veshko Yard
   cellSize: 3.0
-  favours: [spirit]
+  favors: [spirit]

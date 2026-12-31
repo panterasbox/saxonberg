@@ -195,7 +195,7 @@ Q6 and Q7 are still open and fold into `Left`.
   pointers to other slates/docs, still accurate (see Uncertain on the
   onboarding bullet)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Principle` (six one-line restatements of the load-bearing
   decisions) — kept whole rather than split, since 4 of 6 line up with
   cut/superseded decisions and 2 (items 4 and 6) still describe

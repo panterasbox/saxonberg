@@ -3,7 +3,7 @@
  * D13/D18): where the ground's water stands, by tape from the collar.
  * ⭐⭐ The ONLY reader of an aquifer's level, deliberately: every other
  * sense of a falling valley is a pump sucking air at somebody's own well.
- * The figure is metres below the collar, bracketed by hydrology.
+ * The figure is meters below the collar, bracketed by hydrology.
  */
 
 import Reading from '@saxonberg/server/mud/lib/instrument/Reading';
@@ -45,7 +45,7 @@ export default class WaterTableReading extends Reading {
     }
   }
 
-  /** Metres from the collar down to the aquifer's surface. */
+  /** Meters from the collar down to the aquifer's surface. */
   public override async truth(target: Stuff | null): Promise<number | null> {
     if (!(target instanceof ObservationWell)) return null;
     const path = target.getAquifer();

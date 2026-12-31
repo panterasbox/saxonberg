@@ -4,7 +4,7 @@ class: /platform/idea/material/Soil
 data:
   name: tidal mud
   keywords: [mud, silt]
-  appearance: grey, shining mud
+  appearance: gray, shining mud
   density: 1700
   thermalConductivity: 1
   specificHeat: 1500

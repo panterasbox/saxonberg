@@ -8,7 +8,7 @@ competence:
   band: competent
 bloodCostL: 0.15
 baseDurationS: 180
-anaesthesia: advised
+anesthesia: advised
 resolution: extraction
 difficulty: formidable
 # ⭐ An operation relieves another's harm: care, `aid` (tropes D11).

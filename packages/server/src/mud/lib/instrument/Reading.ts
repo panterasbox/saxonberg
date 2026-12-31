@@ -40,7 +40,7 @@
  * > **Competence resolves detail. It never resolves access.**
  *
  * Every rung of every channel is open to everybody. An untrained reader
- * gets a true answer, coarsely; a practised one gets the same answer
+ * gets a true answer, coarsely; a practiced one gets the same answer
  * narrowly; an instrument raises the CEILING of what practice can
  * realize, and never substitutes for it. So:
  *
@@ -657,9 +657,9 @@ export default abstract class Reading extends ReadingBase {
   }
 
   /**
-   * ⭐⭐ **The honest bracket.** A centre offset drawn from `seed` inside
+   * ⭐⭐ **The honest bracket.** A center offset drawn from `seed` inside
    * the band's half-width, and the invariant that `truth` is always
-   * inside `[centre − hw, centre + hw]`.
+   * inside `[center − hw, center + hw]`.
    *
    * ⚠ This is **epistemic** uncertainty, not resolutional: the roll
    * decides what you can TELL about the world, never what the world IS.
@@ -671,20 +671,20 @@ export default abstract class Reading extends ReadingBase {
     truth: number,
     band: CompetenceBandName,
     seed: number,
-  ): { centre: number; halfWidth: number } {
+  ): { center: number; halfWidth: number } {
     const halfWidth = this.halfWidthOf(truth, band);
-    if (halfWidth === 0) return { centre: truth, halfWidth: 0 };
-    // A centre anywhere in [truth − hw, truth + hw] keeps truth inside
-    // [centre − hw, centre + hw]; the seed picks where.
+    if (halfWidth === 0) return { center: truth, halfWidth: 0 };
+    // A center anywhere in [truth − hw, truth + hw] keeps truth inside
+    // [center − hw, center + hw]; the seed picks where.
     const unit = ((Math.sin(seed) + 1) / 2) * 2 - 1; // [-1, 1)
-    return { centre: truth + unit * halfWidth, halfWidth };
+    return { center: truth + unit * halfWidth, halfWidth };
   }
 
   /**
    * ⭐⭐ **The bracket, rendered.** A figure read at a band, as the
    * player sees it: `310 K ± 9 K`.
    *
-   * The centre is the observation and the half-width is what the reader
+   * The center is the observation and the half-width is what the reader
    * can honestly claim — and `truth` is always inside it, which is the
    * whole of *a coarse reading is vague, never wrong*. At `expert` the
    * bracket is narrow and still present: nobody reads a dial exactly,
@@ -718,11 +718,11 @@ export default abstract class Reading extends ReadingBase {
     band: CompetenceBandName,
     seed: number,
   ): Quantity<Unit> {
-    const { centre } = this.observe(value.rawValue(), band, seed);
-    return Quantity.of(centre, value.unit);
+    const { center } = this.observe(value.rawValue(), band, seed);
+    return Quantity.of(center, value.unit);
   }
 
-  /** `X ± Y`, from an already-observed centre. */
+  /** `X ± Y`, from an already-observed center. */
   protected bracketFor(
     shownValue: Quantity<Unit>,
     trueValue: Quantity<Unit>,
@@ -737,9 +737,9 @@ export default abstract class Reading extends ReadingBase {
     // the model is not making. So both numbers are rounded to the
     // decade the half-width justifies.
     const places = decimalsFor(rawHalf);
-    const centre = round(shownValue.rawValue(), places);
+    const center = round(shownValue.rawValue(), places);
     const halfWidth = round(rawHalf, places);
-    const shown = Quantity.of(centre, shownValue.unit);
+    const shown = Quantity.of(center, shownValue.unit);
     const spread = Quantity.of(halfWidth, shownValue.unit);
     const opts = channel ? { channel } : undefined;
     if (spread.format() === Quantity.of(0, shownValue.unit).format()) {

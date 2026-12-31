@@ -677,7 +677,7 @@ function App() {
    * the phone's confirm step is **one interception point for the entire
    * app** rather than a `isCompact` prop threaded into every renderer.
    * `MmlRenderer`, `EntityName` and `Shelf` need no changes at all, and
-   * an affordance added next year gets the behaviour for free.
+   * an affordance added next year gets the behavior for free.
    */
   const handleCommandClick = (command: string) => {
     if (isCompact) {

@@ -126,7 +126,7 @@ Sync sister of `create`. Same sentinel-flip + Proxy wrap + register
 guarantees, no content step, no `onCreate` await. **Throws if the
 constructed Stuff OVERRIDES `onCreate`** (compared on the raw target,
 before the Proxy wrap — see templates.md) — silently skipping
-`onCreate` would yield a half-initialised object, so the throw
+`onCreate` would yield a half-initialized object, so the throw
 forces such classes onto the async `create()` path.
 
 Used inside sync helpers where awaiting would force the caller (and its
@@ -166,7 +166,7 @@ class that composed without overriding, and a class that overrode
 *without* composing passed every predicate and never had its hook called.
 
 ⭐ **And the hook collected four different kinds of work under one name.**
-The hydration build's organising finding is that only two of them belong:
+The hydration build's organizing finding is that only two of them belong:
 
 1. **structural completion** — the object is not finished until this runs.
    A `Location` mints its floor, a `Boundary` mints its two anchors, a
@@ -210,7 +210,7 @@ ordering is load-bearing: an applier might resolve the in-flight object
 by id (e.g., a self-referencing exit), and that lookup must succeed.
 
 If any of those throws, the object is unregistered before
-the error propagates. Half-initialised objects never linger in the
+the error propagates. Half-initialized objects never linger in the
 registry.
 
 ## Synthetic Constructor Frame
@@ -236,7 +236,7 @@ await ExecutionContextApi.run(
 Anything those steps invoke sees `caller = StuffApi` and
 `target = <new instance>`. Inner `this.foo()` calls then appear as
 self-calls — the natural reading of construction-time
-self-initialisation. Without the frame, those calls would have
+self-initialization. Without the frame, those calls would have
 `caller = null` and policies like `SelfOnly` would behave inconsistently.
 
 `FrameKind.Constructor` is the typed marker. See
@@ -523,7 +523,7 @@ try {
 }
 ```
 
-The proxy is unregistered before the error bubbles up. Half-initialised
+The proxy is unregistered before the error bubbles up. Half-initialized
 objects don't linger.
 
 `createSync` short-circuits **before** registering when the class

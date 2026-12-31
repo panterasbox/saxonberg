@@ -102,7 +102,7 @@ suite REPORTS these; fixing them was an explicit non-goal.
 | the cookhouse ships ONE cut of meat and one stew's stock, and never produces more | trade-cooking |
 | …and ONE carcass and ONE boning knife, likewise | trade-cooking |
 | the tailor's shop has ONE set of shears, needle-case and book, takeable, never restocked — a second tailor cannot work | trade-tailoring |
-| the campus farm's yard holds ONE spade, scythe, kit and plough — a teaching farm that outfits exactly one student | eternal-university |
+| the campus farm's yard holds ONE spade, scythe, kit and plow — a teaching farm that outfits exactly one student | eternal-university |
 | the job board never expires an unclaimed gig; they accumulate forever | contract substrate |
 | `reserve issue` is a faucet with no sink — a test that needs money cannot give it back | banking ✅ **sink shipped**: `reserve retire` (test-world-lifecycle D10), and the wire purge retires what a run minted |
 | a written history is laid down once at birth; the seeder skips a host that already has one | identity |

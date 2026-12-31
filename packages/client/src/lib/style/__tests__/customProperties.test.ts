@@ -9,7 +9,7 @@
  * and does not render wrong in an obvious way: CSS **drops the
  * declaration** and the element inherits whatever its ancestor had. The
  * result is a page that looks nearly right, which is the worst outcome
- * available — the whole point of the layer is that colour resolves from
+ * available — the whole point of the layer is that color resolves from
  * the theme, and a silent inherit is exactly that guarantee failing
  * invisibly.
  *
@@ -25,10 +25,10 @@
  *
  * ⚠ Note on jsdom, because the next reader will assume a bug: jsdom
  * does **not** substitute `var()`. `getComputedStyle(el).color` on an
- * element whose colour is `var(--sx-fg)` returns the literal string
+ * element whose color is `var(--sx-fg)` returns the literal string
  * `"var(--sx-fg)"`, not a resolved rgb triple. Custom properties set on
  * `documentElement.style` *are* stored and readable, which is what makes
- * assertion 3 possible at all — and is why the resolved-colour half of
+ * assertion 3 possible at all — and is why the resolved-color half of
  * the acceptance criterion lives in `e2e/tests/theme.spec.ts`, against a
  * real browser.
  */
@@ -157,11 +157,11 @@ describe('4 — reverse: every role is consumed, or reserved on purpose', () => 
     // state.** Both of its entries named a future surface as their
     // consumer, and Build B is that surface:
     //
-    //   - `red` — Old Glory Red as the *official colour*, distinct from
+    //   - `red` — Old Glory Red as the *official color*, distinct from
     //     the `bad` semantic role. It awaited "a surface that can carry
     //     white separation", which is the top bar's SEAL: white glyph
     //     on red with a red border, read through `tokens.color.seal` /
-    //     `sealInk`. It stays a background/border colour and never
+    //     `sealInk`. It stays a background/border color and never
     //     text — `tokens.color.danger` still resolves to `ember`, so
     //     "red never touches blue" holds.
     //   - `fg-dim` — the published middle foreground step. The chrome

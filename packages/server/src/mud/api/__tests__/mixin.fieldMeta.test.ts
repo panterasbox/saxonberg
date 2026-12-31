@@ -26,7 +26,7 @@ class Base {
 
 class Middle extends Base {
   static fieldMeta: FieldMeta = {
-    colour: { persistent: true },
+    color: { persistent: true },
   };
 }
 
@@ -46,7 +46,7 @@ describe('MixinApi.getAllFieldMeta', () => {
     expect(Object.keys(meta).sort()).toEqual([
       'age',
       'balance',
-      'colour',
+      'color',
       'mass',
     ]);
   });
@@ -66,11 +66,11 @@ describe('MixinApi.getAllFieldMeta', () => {
     // Leaf's own keys, then Middle's, then Base's — matching the order
     // `getAllPersistentFields` produces by pushing chain-order and
     // deduping on first occurrence.
-    expect(Object.keys(meta)).toEqual(['balance', 'mass', 'colour', 'age']);
+    expect(Object.keys(meta)).toEqual(['balance', 'mass', 'color', 'age']);
     expect(Object.keys(meta).filter((k) => meta[k]!.persistent)).toEqual([
       'balance',
       'mass',
-      'colour',
+      'color',
       'age',
     ]);
   });

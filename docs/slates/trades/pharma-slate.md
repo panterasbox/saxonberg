@@ -1,8 +1,8 @@
 # Pharma slate — the game's first credence good
 
 > **Status: UNBUILT** — direction set 2026-08-02; nothing built.
-> **Left:** the actives/pharmacopoeia content · `neutralizedBy` + `rinse
-> [with <substance>]` (the first row of the pharmacopoeia) · extraction as
+> **Left:** the actives/pharmacopeia content · `neutralizedBy` + `rinse
+> [with <substance>]` (the first row of the pharmacopeia) · extraction as
 > a process · glass vessels · the assay instrument · the apothecary +
 > assayer vocations · the wild→cultivated quota (the first commons) · the
 > illicit branch · disposal · the batch/recall record · the manufactory
@@ -72,7 +72,7 @@ humane reasons. **Nothing has to be written to make quackery possible.**
 
 ### ⭐⭐⭐⭐ Which makes pharma where the game teaches STATISTICS
 
-The only defence against a credence good is **evidence at scale.**
+The only defense against a credence good is **evidence at scale.**
 
 > **One patient tells you nothing. A hundred tells you everything.**
 
@@ -95,7 +95,7 @@ The reason to build this industry rather than another craft:
 | **the record** | the only thing that beats anecdote |
 | **brands** | the mark is the only assessable property |
 | **the press** | somebody has to investigate the claim |
-| **assay / ratings** | a paid substitute for judgement |
+| **assay / ratings** | a paid substitute for judgment |
 | **the courts** | for when the substitute fails |
 
 **Every institutional mechanism this project has designed has a natural
@@ -148,7 +148,7 @@ already ships.**
 ### ⭐⭐⭐⭐ The closed-Material problem, resolved by the shipped architecture
 
 **Real tension**: the Material library is a **curated closed set** and
-recipe packs add **zero material rows** — but a pharmacopoeia needs
+recipe packs add **zero material rows** — but a pharmacopeia needs
 distinct actives.
 
 > **The closed set is MATERIALS. The open set is TAGS.**
@@ -204,7 +204,7 @@ Part 7f) create smuggling, and the consequence is **structural rather
 than authored**:
 
 > **The black market cannot use the institutions that substitute for
-> judgement.**
+> judgment.**
 
 No brand, no assay, no recall, no traceable batch.
 
@@ -348,7 +348,7 @@ this build — every entry in the table is an active with a mechanism
 (dilution, neutralization, saponification), and the wiki reveal question
 (`spoiler: 1` on `corrosiveTo`, decided by the injury build's audit)
 applies to `neutralizedBy` identically. Ship it as the first row of the
-pharmacopoeia, not as a verb fix.
+pharmacopeia, not as a verb fix.
 
 ## ⭐ A modern substance the model can already say: GLP-1 (noted 2026-09-18, deliberately WAITING)
 
@@ -368,7 +368,7 @@ machinery; a `Condition` seed with a `toxinBehavior`, like every active.
 worth waiting for: the nutrition build's two body stocks make weight
 loss *without exertion* draw down **both** fat and lean — which is the
 lean-mass loss the real-world data shows — and stopping the drug
-returns absorption to baseline while the appetite it never modelled
+returns absorption to baseline while the appetite it never modeled
 returns with it, so the **rebound** falls out of the months clock. The
 model would say the true things unprompted.
 
@@ -379,10 +379,10 @@ whose headline effect is faked is worse than none.
 
 **So: wait.** Three reasons, in order of weight — the real-world picture
 (lean loss, rebound, the cardiovascular and long-term data) is still
-moving and this world should not canonise a 2020s drug's outcomes before
+moving and this world should not canonize a 2020s drug's outcomes before
 they are known; the epoch lens (trades ship medieval and advance by
 discipline — a peptide agonist arrives with the discipline that makes
-it, not before); and the appetite gap. Author it into the pharmacopoeia
+it, not before); and the appetite gap. Author it into the pharmacopeia
 as a substance when it is wanted, with the hook mapping above so nobody
 thinks it needs machinery.
 
@@ -413,7 +413,7 @@ assayed with different instruments.
 1. ⭐ **Potency varies with the source, and standardizing it is what pharma sells.** Wild willow's salicin
    depends on the tree, soil and season: a grade from growing conditions farming and forestry already
    model. Raw herbs are unreliable doses; the assay plus standardization is the value added. **That is why
-   it's a credence good**, and why trust, brands and the pharmacopoeia standard exist.
+   it's a credence good**, and why trust, brands and the pharmacopeia standard exist.
 2. **The solvent decides what you extract.** Real partition chemistry: a tea and a tincture of the same
    herb are different drugs.
 3. **The dose makes the poison** (Paracelsus): a therapeutic window with a toxic dose above it, riding
@@ -453,14 +453,14 @@ Medicine classifies at once **by the body system acted on** (the WHO's **ATC** �
 Therapeutic Chemical: digestive · blood · heart · skin · hormones · anti-infectives · muscle and bone ·
 nervous system · lungs · sense organs; then therapeutic use, mechanism, compound), **by mechanism**
 (triggering or blocking a receptor, inhibiting an enzyme, blocking an ion channel), **by legal
-schedule** (abuse potential against medical use) and **by pharmacopoeia** (an official entry per
+schedule** (abuse potential against medical use) and **by pharmacopeia** (an official entry per
 substance: identity, purity, strength).
 
 - ⭐ **ATC's first level maps onto our anatomy** — [organism-biology](../engine/organism-biology-slate.md)
   builds bodies from organ systems, and the disease design lands routes on organs. A drug's first fact
   is **which organ system it acts on**; mechanism sits beneath.
 - **Schedules are the polity's** (tier C).
-- ⭐ **The pharmacopoeia is an institution** — whoever writes the standard turns a credence good into
+- ⭐ **The pharmacopeia is an institution** — whoever writes the standard turns a credence good into
   something checkable.
 
 ### P3 · Routes of administration are the spine
@@ -547,7 +547,7 @@ Trades ship medieval and advance by Discipline: a region's pharmacy reaches as f
   and **knowing what works**. The latitude above stands (no imported R&D apparatus): in-world,
   discovering what a plant does is information gathered from outcomes. Who owns it: **patents** (a
   right the polity grants — tier C) · **trade secrets** (a private formula — the recipes design) · the
-  **pharmacopoeia** (public domain) · **generics** once a patent lapses or a secret gets out.
+  **pharmacopeia** (public domain) · **generics** once a patent lapses or a secret gets out.
 - **Its market failures are its stories** — adulteration (chalk in pills, diluted quinine; the assay
   catches it) · price gouging in an epidemic (the polity's) · a monopoly on a cure · a counterfeit brand.
 - **Demand, from the sitting's designs** — inelastic (the sick pay) · ⭐ **seasonal by biome** (fever in
@@ -615,7 +615,7 @@ illness a drug holds off (insulin) · ⭐ pregnancy and development for persons 
 ## Open questions (for requirements)
 
 1. **How many actives, and how distinct?** *Leans: few, strongly
-   characterised* — the recognizability gate. A pharmacopoeia nobody can
+   characterized* — the recognizability gate. A pharmacopeia nobody can
    hold in their head is a spreadsheet.
 2. **Is potency a Grade, a blend ratio, or both?** Physiology § Part 7b
    leans **Grade becomes potency**; the ratio question is separate and

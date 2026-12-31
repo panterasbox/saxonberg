@@ -1,0 +1,38 @@
+# `damper <fire> <setting>` — the same act as damper-set.yaml with the
+# fire named first (controller-liquidity W7b; the owner's read names this
+# form: `damper <clamp> <setting>`). ⚠ Tried BEFORE damper-set.yaml:
+# an enum slot refuses rather than falling through, so the shape
+# whose first word may be a fire has to be asked first — `damper low`
+# shape-fails here (no setting after the fire) and binds there.
+verbs: [damper]
+category: device
+controller: /platform/idea/cmd/device/DamperSetController
+description: "Set a named fire's air: damper <fire> <setting>"
+help: |
+  `damper <fire> <setting>` — `damper clamp low`, `damper forge
+  wide`. The settings are `wide` (or `open`), `half`, `low` and
+  `banked`; anything else is refused with the five.
+examples:
+  - cmd: damper clamp low
+    note: Choke the clamp's vents down
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
+args:
+  # ⭐ `prepositions` without `prepositionRequired`: the fire binds bare
+  # (`damper forge low`) or after its word (`damper low at forge`), so
+  # the second line does not reach the setting slot as `at`.
+  - name: fire
+    type: object
+    required: true
+    prepositions: [on, at, in]
+    scope: ["~peers", "~person"]
+    default: "~reachable:[mixin.BurnerMixin]"
+    requires: BurnerMixin
+    validators:
+      - /lib/command/validators/canReach
+  - name: setting
+    type: enum
+    required: true
+    values: [wide, open, half, low, banked]

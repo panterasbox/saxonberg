@@ -22,7 +22,7 @@
  * measurement of the world rather than a tag.
  *
  * ⭐ It is also the first and only consumer of `Condition.contagion`,
- * which shipped authored, spoiler-levelled and read by nothing. Read as a
+ * which shipped authored, spoiler-leveled and read by nothing. Read as a
  * READ — the medic can say "this spreads by touch". Nothing spreads;
  * that is the disease build's.
  *

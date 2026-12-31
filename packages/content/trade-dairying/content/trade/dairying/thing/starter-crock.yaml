@@ -1,6 +1,6 @@
 # The starter crock (dairy D7) — a crock of WHEY, which is a living lactic
 # culture: pour some into a vat of milk to pitch it, pour milk into the
-# crock to feed it, and keep it from getting warm. Opens with a litre in it
+# crock to feed it, and keep it from getting warm. Opens with a liter in it
 # (the barm-jar precedent); a creamery that lets it die starts over from
 # the whey of a soured pail.
 extends: /stuff/thing/kind/culture-jar

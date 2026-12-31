@@ -188,7 +188,7 @@ export function CombustibleMixin<TBase extends MixinConstructor<Stuff>>(
      * resolves at runtime. The cast is the mixin-super idiom: `Base` is
      * generic, so the composed `ThermalMixin` / `ReservedMixin` members aren't
      * visible to the type system, only unified by the runtime proxy.
-     * Centralised here so the assertion lives in one place.
+     * Centralized here so the assertion lives in one place.
      */
     private get fireHost(): Stuff & Thermal & Reserved {
       return this as unknown as Stuff & Thermal & Reserved;

@@ -2,8 +2,8 @@
  * The rain edge (watershed W1) — **precipitation reaches the ground it
  * falls on**, at the cheapest scale the build has: a garden bed.
  *
- * `mm × m² = litres`, with the millimetres from the exact precipitation
- * integral and the square metres from the bed's authored land
+ * `mm × m² = liters`, with the millimeters from the exact precipitation
+ * integral and the square meters from the bed's authored land
  * requirement. Two things are actually at stake here and both get their
  * own tests:
  *
@@ -64,7 +64,7 @@ const setNow = (gameSeconds: number): void => {
 const clock = (): number => WorldClockApi.getNow().rawValue();
 
 /**
- * The liquid millimetres the sky delivered between two game-times, at
+ * The liquid millimeters the sky delivered between two game-times, at
  * the realm's default site (these rooms stand in no zone). ⚠ Since the
  * climate build the PHASE is the temperature's: a `rain` segment on a
  * cold night falls as snow and waters nothing, so the expectation is
@@ -81,7 +81,7 @@ const fellMm = (t0: number, t1: number): number => fell(t0, t1).liquid.rawValue(
 
 let seq = 0;
 
-/** A bed of `areaM2` productive ground with a `water`-litre reserve. */
+/** A bed of `areaM2` productive ground with a `water`-liter reserve. */
 function makeBed(areaM2: number, water = 200): GardenBed {
   seq += 1;
   return makeStuffAtPath(() => {
@@ -123,8 +123,8 @@ function makeRoom(open: boolean): AirRoom {
   }) as AirRoom;
 }
 
-/** Moisture litres currently in the bed. */
-function litres(bed: GardenBed): number {
+/** Moisture liters currently in the bed. */
+function liters(bed: GardenBed): number {
   return bed.getReserve(SOIL_MOISTURE_RESERVE_KEY)!.current.rawValue();
 }
 
@@ -144,11 +144,11 @@ afterEach(() => {
 });
 
 describe('the rain edge — ⚠⚠ unresolved reads UNKNOWN, never zero', () => {
-  it('a bed that has not resolved its sky reports null litres, not 0', async () => {
+  it('a bed that has not resolved its sky reports null liters, not 0', async () => {
     const bed = makeBed(4);
     // Deliberately never placed, so the resolve has nowhere to look.
     expect(bed.isWatershedResolved()).toBe(false);
-    expect(bed.rainfallAbsorbedLitres()).toBeNull();
+    expect(bed.rainfallAbsorbedLiters()).toBeNull();
     await bed.restampWatershed();
     // Still unresolved: an unplaced bed has no sky, and resolving it to
     // "nothing" here would swallow the rain it catches once put down.
@@ -177,8 +177,8 @@ describe('the rain edge — ⚠⚠ unresolved reads UNKNOWN, never zero', () => 
     setNow(3 * DAY);
     bed.reconcileSoil();
     expect(bed.rainClockStamp).toBe(opened); // the stamp HELD
-    expect(litres(bed)).toBe(0);
-    expect(bed.rainfallAbsorbedLitres()).toBeNull(); // UNKNOWN, not dry
+    expect(liters(bed)).toBe(0);
+    expect(bed.rainfallAbsorbedLiters()).toBeNull(); // UNKNOWN, not dry
 
     // The kick the reconcile fired lands…
     await bed.restampWatershed();
@@ -189,13 +189,13 @@ describe('the rain edge — ⚠⚠ unresolved reads UNKNOWN, never zero', () => 
     bed.reconcileSoil();
     const expected = fellMm(opened, closed) * 4;
     expect(expected).toBeGreaterThan(0);
-    expect(litres(bed)).toBeCloseTo(expected, 6);
-    expect(bed.rainfallAbsorbedLitres()).toBeCloseTo(expected, 6);
+    expect(liters(bed)).toBeCloseTo(expected, 6);
+    expect(bed.rainfallAbsorbedLiters()).toBeCloseTo(expected, 6);
   });
 });
 
 describe('the rain edge — a bed fills from the sky', () => {
-  it('a day of rain on 4 m² of open ground is mm × m² litres', async () => {
+  it('a day of rain on 4 m² of open ground is mm × m² liters', async () => {
     WeatherApi._forceTypeForTesting('rain');
     const bed = makeBed(4);
     await ContainmentApi.move(bed, makeRoom(true));
@@ -209,10 +209,10 @@ describe('the rain edge — a bed fills from the sky', () => {
 
     const mm = fellMm(opened, closed);
     expect(mm).toBeGreaterThan(0);
-    expect(litres(bed)).toBeCloseTo(mm * 4, 6);
+    expect(liters(bed)).toBeCloseTo(mm * 4, 6);
   });
 
-  it('replaying the same absence gives the same litres', async () => {
+  it('replaying the same absence gives the same liters', async () => {
     WeatherApi._forceTypeForTesting('rain');
     const readings: number[] = [];
     for (let run = 0; run < 2; run++) {
@@ -223,7 +223,7 @@ describe('the rain edge — a bed fills from the sky', () => {
       bed.reconcileSoil();
       setNow(2 * DAY + 5000);
       bed.reconcileSoil();
-      readings.push(litres(bed));
+      readings.push(liters(bed));
     }
     expect(readings[0]).toBe(readings[1]);
   });
@@ -238,9 +238,9 @@ describe('the rain edge — a bed fills from the sky', () => {
 
     setNow(5 * DAY);
     bed.reconcileSoil();
-    expect(litres(bed)).toBe(0);
+    expect(liters(bed)).toBe(0);
     // Resolved-to-sheltered is an ANSWER: zero, and it says so.
-    expect(bed.rainfallAbsorbedLitres()).toBe(0);
+    expect(bed.rainfallAbsorbedLiters()).toBe(0);
   });
 
   it('clear weather is dry ground — DROUGHT is now possible', async () => {
@@ -252,8 +252,8 @@ describe('the rain edge — a bed fills from the sky', () => {
 
     setNow(20 * DAY);
     bed.reconcileSoil();
-    expect(litres(bed)).toBe(0);
-    expect(bed.rainfallAbsorbedLitres()).toBe(0);
+    expect(liters(bed)).toBe(0);
+    expect(bed.rainfallAbsorbedLiters()).toBe(0);
   });
 
   it('snow does NOT water the soil — the pack releases later, elsewhere', async () => {
@@ -271,8 +271,8 @@ describe('the rain edge — a bed fills from the sky', () => {
     // enough to make rain is (a `snow` segment over a mild noon rains).
     const f = fell(opened, closed);
     expect(f.frozen.rawValue()).toBeGreaterThan(0);
-    expect(litres(bed)).toBeCloseTo(f.liquid.rawValue() * 4, 6);
-    expect(litres(bed)).toBeLessThan((f.liquid.rawValue() + f.frozen.rawValue()) * 4);
+    expect(liters(bed)).toBeCloseTo(f.liquid.rawValue() * 4, 6);
+    expect(liters(bed)).toBeLessThan((f.liquid.rawValue() + f.frozen.rawValue()) * 4);
   });
 
   it('rain never overfills — it is capped by the reserve headroom', async () => {
@@ -284,7 +284,7 @@ describe('the rain edge — a bed fills from the sky', () => {
 
     setNow(10 * DAY);
     bed.reconcileSoil();
-    expect(litres(bed)).toBe(5);
+    expect(liters(bed)).toBe(5);
   });
 
   it('⭐ a POT catches nothing — it draws no land, and is watered by hand', async () => {
@@ -296,7 +296,7 @@ describe('the rain edge — a bed fills from the sky', () => {
 
     setNow(10 * DAY);
     bed.reconcileSoil();
-    expect(litres(bed)).toBe(0);
+    expect(liters(bed)).toBe(0);
   });
 });
 
@@ -322,7 +322,7 @@ describe('the rain edge — ⭐⭐ a long window is walked, not lumped (cover B3
     expect(expected).toBeGreaterThan(fellMm(opened, closed) * 4 * 2);
     // Within a percent: walked a day at a time, the segment phase falls
     // a little differently than walked a month at a time.
-    expect(Math.abs(litres(bed) - expected) / expected).toBeLessThan(0.01);
+    expect(Math.abs(liters(bed) - expected) / expected).toBeLessThan(0.01);
   });
 
   it('ground that out-rains its drinkers stays wet whether read monthly or once a season', async () => {
@@ -343,7 +343,7 @@ describe('the rain edge — ⭐⭐ a long window is walked, not lumped (cover B3
     readOnce.reconcileSoil();
     // ⚠ Lumped, the season's rain overflowed the 200 L in one pour and
     // ninety days of drinking then emptied it: bone dry.
-    expect(litres(readMonthly)).toBeGreaterThan(150);
-    expect(litres(readOnce)).toBeGreaterThan(150);
+    expect(liters(readMonthly)).toBeGreaterThan(150);
+    expect(liters(readOnce)).toBeGreaterThan(150);
   });
 });

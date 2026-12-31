@@ -29,7 +29,7 @@ settings:
   - key: footing.sprainAtEnergy
     value: "1.5"
 
-  # ── The ground on the foot ── distances are metres walked: a room or a stretch
+  # ── The ground on the foot ── distances are meters walked: a room or a stretch
   # of street is about 4. What a foot takes and what a shoe takes for it.
   - key: footing.filthShare
     value: "0.5"

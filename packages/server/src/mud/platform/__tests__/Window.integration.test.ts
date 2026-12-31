@@ -2,7 +2,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach  } from 'vitest';
 import Window from '../thing/Window';
 import { Light } from '../../lib/perception/Light';
-import { Colour } from '../../lib/perception/Colour';
+import { Color } from '../../lib/perception/Color';
 import { LightSourceMixin } from '../../lib/perception/LightSource';
 import Location from '../../lib/place/Location';
 import CartesianZone from '../idea/zone/CartesianZone';
@@ -208,11 +208,11 @@ describe('Window — multi-room propagation integration', () => {
     expect(vision().lightAt(roomA).intensity.rawValue()).toBe(0);
   });
 
-  it('coloured pane MULTIPLIES: white light through a red window lands red in B, dimmer', async () => {
+  it('colored pane MULTIPLIES: white light through a red window lands red in B, dimmer', async () => {
     const { roomA, roomB } = setupTwoRoomsAcrossZones();
     const window = await StuffApi.create(() => new Window());
     window.setBaseTransmissivity(1);
-    window.setGlazing(Colour.of(1, 0.1, 0.1)); // red glass
+    window.setGlazing(Color.of(1, 0.1, 0.1)); // red glass
     window.open();
     await glaze(window, roomA, roomB);
 
@@ -223,18 +223,18 @@ describe('Window — multi-room propagation integration', () => {
     // A reads white at full strength.
     const a = vision().lightAt(roomA);
     expect(a.intensity.rawValue()).toBe(40);
-    expect(a.colour.r).toBe(1);
+    expect(a.color.r).toBe(1);
 
     // B reads RED, and LESS light than A (the pane subtracts g + b).
     const b = vision().lightAt(roomB);
-    expect(b.colour.r).toBeCloseTo(1, 5);
-    expect(b.colour.g).toBeLessThan(0.3);
-    expect(b.colour.b).toBeLessThan(0.3);
+    expect(b.color.r).toBeCloseTo(1, 5);
+    expect(b.color.g).toBeLessThan(0.3);
+    expect(b.color.b).toBeLessThan(0.3);
     expect(b.intensity.rawValue()).toBeGreaterThan(0);
     expect(b.intensity.rawValue()).toBeLessThan(40);
   });
 
-  it('two coloured windows ADD: a red and a blue window onto one room give magenta', async () => {
+  it('two colored windows ADD: a red and a blue window onto one room give magenta', async () => {
     // Three source-free zones: A (lit, red window to B), C (lit, blue
     // window to B), B (dark, reads the sum). Distinct zones isolate the
     // boundary path from cardinal exits.
@@ -253,13 +253,13 @@ describe('Window — multi-room propagation integration', () => {
 
     const red = await StuffApi.create(() => new Window());
     red.setBaseTransmissivity(1);
-    red.setGlazing(Colour.of(1, 0.1, 0.1));
+    red.setGlazing(Color.of(1, 0.1, 0.1));
     red.open();
     await glaze(red, roomA, roomB);
 
     const blue = await StuffApi.create(() => new Window());
     blue.setBaseTransmissivity(1);
-    blue.setGlazing(Colour.of(0.1, 0.1, 1));
+    blue.setGlazing(Color.of(0.1, 0.1, 1));
     blue.open();
     await glaze(blue, roomC, roomB, 'east');
 
@@ -272,9 +272,9 @@ describe('Window — multi-room propagation integration', () => {
 
     const b = vision().lightAt(roomB);
     // The two hues ADD across panes — high-r, high-b, low-g.
-    expect(b.colour.r).toBeGreaterThan(0.8);
-    expect(b.colour.b).toBeGreaterThan(0.8);
-    expect(b.colour.g).toBeLessThan(0.3);
+    expect(b.color.r).toBeGreaterThan(0.8);
+    expect(b.color.b).toBeGreaterThan(0.8);
+    expect(b.color.g).toBeLessThan(0.3);
   });
 
   it('removing the way cleanly removes the leak', async () => {

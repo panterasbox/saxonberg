@@ -57,7 +57,7 @@ const advanceGameS = (s: number): void => {
   expect(WorldClockApi.getNow().rawValue()).toBeGreaterThan(before);
 };
 
-/** A litre of `mat` in a flask, `startK` hot, in a room held at `roomK`. */
+/** A liter of `mat` in a flask, `startK` hot, in a room held at `roomK`. */
 function flaskOf(mat: Water, startK: number, roomK: number): Flask {
   const room = makeStuff(() => new TestRoom());
   const flask = makeStuff(() => new Flask());

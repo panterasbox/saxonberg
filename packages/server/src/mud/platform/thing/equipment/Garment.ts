@@ -25,7 +25,7 @@
  * - `DetailedMixin` — the parts a viewer can examine, and the surface a
  *   maker's authored prose rides on.
  * - `DyedMixin` — the dye application stack and its fastness, so a
- *   garment can be coloured, washed, and faded. Undyed is the sparse
+ *   garment can be colored, washed, and faded. Undyed is the sparse
  *   default (an empty stack), so this costs a shipped row nothing.
  * - ⭐ `PlacingMixin` over `ContainerMixin` (size and carrying D26/D27;
  *   W9, D-W9-13) — a garment OFFERS regions: a pocket is a named region
@@ -192,7 +192,7 @@ export default class Garment extends GarmentBase {
   // ── airing (cleanliness D21): the sun and the fumes ──
 
   /**
-   * ⭐ How far the sun has YELLOWED this (a protein fibre — wool — in
+   * ⭐ How far the sun has YELLOWED this (a protein fiber — wool — in
    * daylight), `0..1`; sulfur fume whitens it back. Read out in words.
    */
   public sunYellow = 0;
@@ -232,11 +232,11 @@ export default class Garment extends GarmentBase {
    * ⭐⭐ What washing does to CLOTH (cleanliness D10) — on top of the dirt
    * the mixin lifts:
    *
-   * - **boiling felts wool** — a protein fibre in water at a boil becomes
+   * - **boiling felts wool** — a protein fiber in water at a boil becomes
    *   `felted`, and shrinks hard (`textiles.wash.feltShrink`);
-   * - **hot water shrinks** — a fibre garment at or above
+   * - **hot water shrinks** — a fiber garment at or above
    *   `textiles.wash.shrinkAboveK` loses a little of its cut;
-   * - **the chemistry eats the fibre** — a cleanser whose material is
+   * - **the chemistry eats the fiber** — a cleanser whose material is
    *   corrosive to one of this garment's tags (lye on wool, vitriol on
    *   linen) wears it, and so does a full-strength bleach on cellulose;
    *   sand scratches what its row says it scratches;
@@ -244,14 +244,14 @@ export default class Garment extends GarmentBase {
    *   whatever else is in the water with it;
    * - and it comes out **wet**.
    *
-   * ⚠ Water must reach the fibre for any of it: a garment of rubber or a
-   * rubberized cloth carries no `fibre` tag and neither shrinks nor felts
+   * ⚠ Water must reach the fiber for any of it: a garment of rubber or a
+   * rubberized cloth carries no `fiber` tag and neither shrinks nor felts
    * (the one wet law, when it lands, decides how wet it comes out).
    */
   /**
    * ⭐ What a laundress sees before it goes in the water (cleanliness
    * D26), at her band — repair's *quote only what you can see*: a hand
-   * that reads cloth names the fibre and the stains; an untrained one sees
+   * that reads cloth names the fiber and the stains; an untrained one sees
    * a dirty shirt. Never the consequence: she says what she will do, not
    * what it will do to it.
    */
@@ -296,7 +296,7 @@ export default class Garment extends GarmentBase {
     kinds: string[];
   } {
     const material = this.getMaterial();
-    const wool = !!material?.hasTag('protein') && !!material.hasTag('fibre');
+    const wool = !!material?.hasTag('protein') && !!material.hasTag('fiber');
     const kinds = this.soilKinds();
     const subject: WashSubject = { wool, blood: kinds.includes(DirtKinds.BLOOD) };
     const name = this.getPresentation();
@@ -307,11 +307,11 @@ export default class Garment extends GarmentBase {
         kinds,
       };
     }
-    const fibre = material?.getName() ?? 'cloth';
+    const fiber = material?.getName() ?? 'cloth';
     const dirt = this.describeSoil();
     return {
       said:
-        `"${fibre.charAt(0).toUpperCase()}${fibre.slice(1)}` +
+        `"${fiber.charAt(0).toUpperCase()}${fiber.slice(1)}` +
         (dirt ? `, and ${dirt}` : ', and not much on it') +
         `. ${policy.sayMethod(subject)}."`,
       subject,
@@ -323,9 +323,9 @@ export default class Garment extends GarmentBase {
     const outcome = super.washSite(spec, site);
     const damage = [...outcome.damage];
     const material = this.getMaterial();
-    const fibre = material !== null && material.hasTag('fibre');
+    const fiber = material !== null && material.hasTag('fiber');
 
-    // The colour first: the bath strips what is not bound, and some of
+    // The color first: the bath strips what is not bound, and some of
     // what it strips goes onto what is washed with it.
     const before = this.dyeStrength();
     if (this.launder()) damage.push('faded');
@@ -341,7 +341,7 @@ export default class Garment extends GarmentBase {
       damage.push('bled');
     }
 
-    if (fibre) {
+    if (fiber) {
       if (material!.hasTag('protein') && spec.waterK >= FELT_ABOVE_K) {
         if (this.getConstructionForm() !== FELTED) {
           void this.setConstructionForm(FELTED).catch((err: unknown) =>
@@ -356,7 +356,7 @@ export default class Garment extends GarmentBase {
       }
     }
 
-    // The chemistry on the fibre: what a cleanser's material corrodes is
+    // The chemistry on the fiber: what a cleanser's material corrodes is
     // derived from the material row, never authored on the cleanser.
     const rot = dial(AppSettingKeys.textilesWashRotDose, 0.05);
     for (const c of spec.cleansers) {
@@ -367,13 +367,13 @@ export default class Garment extends GarmentBase {
         (tag) => material?.hasTag(tag) ?? false,
       );
       const bleaches =
-        c.row.action === 'oxidiser' && (material?.hasTag('cellulose') ?? false);
+        c.row.action === 'oxidizer' && (material?.hasTag('cellulose') ?? false);
       if (eats || bleaches) {
         this.wear(rot, 'corrosion');
         damage.push(eats ? 'burnt' : 'rotted');
       }
       for (const d of c.row.damages) {
-        if (d.effect === 'scratches' && material?.hasTag(d.fibreTag)) {
+        if (d.effect === 'scratches' && material?.hasTag(d.fiberTag)) {
           this.wear(rot, 'edge');
           damage.push('scratched');
         }
@@ -387,8 +387,8 @@ export default class Garment extends GarmentBase {
    * ⭐⭐ The bleach ladder, integrated (cleanliness D21) — a garment HUNG
    * somewhere (on a line, a green, a shut room's chair) gets the daylight
    * its place has had since it was last read, and the sulfur fume in the
-   * air. Daylight is an oxidiser-slow dose: stains fade, colour fades,
-   * linen whitens — and wool YELLOWS. Fume is an oxidiser: it whitens
+   * air. Daylight is an oxidizer-slow dose: stains fade, color fades,
+   * linen whitens — and wool YELLOWS. Fume is an oxidizer: it whitens
    * wool. Nothing at night, nothing indoors without fume, nothing for a
    * garment somebody is wearing or carrying (it is not hung out).
    *
@@ -426,13 +426,13 @@ export default class Garment extends GarmentBase {
     const fumeDose = Math.min(1, fume * (gapS / 3600) * FUME_DOSE_PER_FRACTION_HOUR);
     if (sunDose <= 0 && fumeDose <= 0) return;
 
-    // Stains and films that answer to an oxidiser fade by the dose.
+    // Stains and films that answer to an oxidizer fade by the dose.
     for (const kind of this.soilKinds('')) {
       const row = this.dirtKind(kind);
       const answers = this.isSoilSet(kind, '') ? row?.setAnswersTo : row?.answersTo;
       const dose =
-        (answers?.includes('oxidiser-slow') ? sunDose : 0) +
-        (answers?.includes('oxidiser') ? fumeDose : 0);
+        (answers?.includes('oxidizer-slow') ? sunDose : 0) +
+        (answers?.includes('oxidizer') ? fumeDose : 0);
       if (dose > 0) this.removeSoil(kind, Math.min(1, dose), '');
     }
     this.bleach(sunDose * 0.5 + fumeDose * 0.5);

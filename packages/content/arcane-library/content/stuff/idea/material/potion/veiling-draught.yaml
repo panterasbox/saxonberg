@@ -50,7 +50,7 @@ data:
   # ── the potion half: how it gets in, and what a partial dose means ──
   dose:
     response: graded
-    referenceLitres: 0.25
+    referenceLiters: 0.25
   # ── identification (D24/D26) ──
   # Identity rides the MATERIAL, so one identification covers every
   # flask of this draught.

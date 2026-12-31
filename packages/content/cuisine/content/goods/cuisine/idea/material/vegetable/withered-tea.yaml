@@ -33,6 +33,6 @@ data:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
-  nutrientAmounts: { water: 480000, fibre: 130000, carb: 110000, protein: 130000, fat: 22000, caffeine: 15000 }
+  nutrientAmounts: { water: 480000, fiber: 130000, carb: 110000, protein: 130000, fat: 22000, caffeine: 15000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/theaceae/camellia/sinensis, tissueType: leaf }
   tags: [food, withered-tea, raw]

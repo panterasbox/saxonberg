@@ -55,7 +55,7 @@ args:
     # and noted — `sample` first."* — and the binder refused one step
     # above it, so nobody could ever read it.
     #
-    # The default is also the behaviour the help recommends: "Bring
+    # The default is also the behavior the help recommends: "Bring
     # SEVERAL", because the furnace costs the same either way. Bare
     # `assay` now means the whole batch you are carrying, which is the
     # amortized trip the economics are built around.

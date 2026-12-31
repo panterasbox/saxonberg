@@ -72,7 +72,7 @@ describe('GroundCharacter — the seeded field', () => {
   });
 
   it('texture varies SMOOTHLY across a holding, not cell by cell', () => {
-    // A chequerboard of textures would be a lie about how ground works.
+    // A checkerboard of textures would be a lie about how ground works.
     let changes = 0;
     for (let x = 0; x < 40; x++) {
       if (sample(x, 0).texture !== sample(x + 1, 0).texture) changes += 1;

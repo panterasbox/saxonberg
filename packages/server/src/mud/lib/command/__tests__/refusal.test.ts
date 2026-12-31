@@ -272,7 +272,7 @@ describe('ReasonCatalogue — the code rule and the row', () => {
 
   it('refuses a malformed row', () => {
     const p = '/platform/reasons/x';
-    expect(() => reasons().parse({ says: 'hi', colour: 'red' }, p)).toThrow(/unknown key/);
+    expect(() => reasons().parse({ says: 'hi', color: 'red' }, p)).toThrow(/unknown key/);
     expect(() => reasons().parse({ facts: { a: 'blob' }, says: 'hi' }, p)).toThrow(/kind/);
     expect(() => reasons().parse({ says: '{{ target | item }} shut' }, p)).toThrow(/not a declared fact/);
     expect(() => reasons().parse({ facts: {}, says: '' }, p)).toThrow(/says/);

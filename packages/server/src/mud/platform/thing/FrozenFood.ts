@@ -57,14 +57,14 @@ export default class FrozenFood extends MeltableMixin(Provision) {
   }
 
   /** …and melted it is still that food: all of it in an empty vessel, its share in one that holds some. */
-  public override meltedInto(held: BulkPayload | null, heldL: number, litres: number): BulkPayload {
+  public override meltedInto(held: BulkPayload | null, heldL: number, liters: number): BulkPayload {
     const mine = this.asPour();
     const makeup = this.getMakeup();
-    const pool = BulkableApi.blendPayloads(makeup.length > 0 ? { ...mine, makeup: [...makeup] } : mine, litres, held, heldL);
+    const pool = BulkableApi.blendPayloads(makeup.length > 0 ? { ...mine, makeup: [...makeup] } : mine, liters, held, heldL);
     if (heldL <= 0) return { ...mine, ...pool };
-    const load = MaterialApi.blendSpoilageLoads(mine.freshness?.load ?? 0, litres, held?.freshness?.load ?? 0, heldL);
+    const load = MaterialApi.blendSpoilageLoads(mine.freshness?.load ?? 0, liters, held?.freshness?.load ?? 0, heldL);
     if (load > 0) pool.freshness = { load, stamp: mine.freshness?.stamp ?? held?.freshness?.stamp ?? 0 };
-    const pathogens = Contamination.blend(mine.pathogens ?? {}, litres, held?.pathogens ?? {}, heldL);
+    const pathogens = Contamination.blend(mine.pathogens ?? {}, liters, held?.pathogens ?? {}, heldL);
     if (!Contamination.isClean(pathogens)) {
       pool.pathogens = pathogens;
       pool.pathogenStamp = mine.pathogenStamp ?? held?.pathogenStamp;

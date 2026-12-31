@@ -108,7 +108,7 @@ paper adds are SEEN, not told. ⚠ Needs the owner: how far the client goes
 
 ## 6. Also for the build
 
-- **Type founding** — type metal cast in a hand mould (moulding, shipped);
+- **Type founding** — type metal cast in a hand mold (molding, shipped);
   the case's counts come from somewhere.
 - **The jobbing printer** — handbills, posters, tickets, forms, labels
   (paper slate § 6's demand); the Gazette's own run; Rejection's print shop

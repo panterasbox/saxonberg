@@ -11,7 +11,7 @@
  * ## ⭐⭐ Authored on the graph, answered on the chart
  *
  * (maritime review, 2026-10-13.) A band is AUTHORED as the nodes are —
- * points relative to its expanse's origin ({@link FocusRecord}, metres and
+ * points relative to its expanse's origin ({@link FocusRecord}, meters and
  * degrees) — and a corridor that names `endpoints` and no `from`/`to`
  * takes its ends FROM those nodes, so an edge can never disagree with
  * what it joins. the band turns the authored shape into

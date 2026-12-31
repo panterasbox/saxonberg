@@ -24,8 +24,8 @@ const WELD = '/stuff/idea/material/dyestuff/weld';
 /**
  * ⭐ Madder-with-alum's shipped position — what it TRANSMITS per
  * channel. A fixture stack without one folds to undyed and reads as no
- * colour at all, which is `colourOf`'s deliberate fail-toward-nothing:
- * a mordant marker is a real colourless entry, so the triple must stay
+ * color at all, which is `colorOf`'s deliberate fail-toward-nothing:
+ * a mordant marker is a real colorless entry, so the triple must stay
  * optional and an entry lacking it must contribute nothing rather than
  * multiply the cloth toward black.
  */
@@ -41,7 +41,7 @@ function cloth(
   return c;
 }
 
-describe('the application stack — never a colour word', () => {
+describe('the application stack — never a color word', () => {
   afterEach(() => StuffApi.clearAll());
 
   it('stores what was PUT ON, in order', () => {
@@ -54,7 +54,7 @@ describe('the application stack — never a colour word', () => {
     expect(c.getDyeStack()).toHaveLength(2);
   });
 
-  it('an undyed thing reads as no colour at all', () => {
+  it('an undyed thing reads as no color at all', () => {
     expect(cloth(0, []).getColorTag()).toBeNull();
   });
 
@@ -73,7 +73,7 @@ describe('the application stack — never a colour word', () => {
 describe('washing is what tests the craft', () => {
   afterEach(() => StuffApi.clearAll());
 
-  it('⭐ washing decays fastness AND strips colour', () => {
+  it('⭐ washing decays fastness AND strips color', () => {
     const c = cloth(0.9);
     const fastness = c.getFastness();
     const strength = c.getDyeStack()[0]!.strength;
@@ -84,7 +84,7 @@ describe('washing is what tests the craft', () => {
 
   it('⭐⭐ a POOR mordant fades faster — that is the whole trade', () => {
     // Hue comes from the dyestuff; DURABILITY comes from the craft.
-    // Competence in dyeing buys fastness, never a brighter colour, and
+    // Competence in dyeing buys fastness, never a brighter color, and
     // this is what makes that a mechanic rather than a claim.
     const good = cloth(0.9);
     const poor = cloth(0.2);
@@ -95,7 +95,7 @@ describe('washing is what tests the craft', () => {
     );
   });
 
-  it('⚠ un-mordanted colour washes STRAIGHT OUT on the first launder', () => {
+  it('⚠ un-mordanted color washes STRAIGHT OUT on the first launder', () => {
     // The missing failure mode: dye something without a mordant and it
     // does not hold. Real, nearly free, and it is the "something to be
     // bad at" every competence answer needs to be visible against.
@@ -113,7 +113,7 @@ describe('washing is what tests the craft', () => {
     expect(c.getColorTag()).toBeNull();
   });
 
-  it('a well-bound colour survives many washes', () => {
+  it('a well-bound color survives many washes', () => {
     const c = cloth(0.95);
     for (let i = 0; i < 4; i++) c.launder();
     expect(c.getColorTag()).not.toBeNull();

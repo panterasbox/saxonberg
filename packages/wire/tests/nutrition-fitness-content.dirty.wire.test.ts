@@ -116,9 +116,9 @@ suite('13 · two loaves from one wheat', () => {
     // harness cannot answer.
     const wholemeal = await H.prose('look me:i:wholemeal');
     const white = await H.prose('look me:i:white');
-    expect(wholemeal).toMatch(/fibre \d+mg/i);
-    expect(white).toMatch(/fibre \d+mg/i);
-    const fibre = (s: string): number => Number(/fibre (\d+)mg/i.exec(s)?.[1] ?? 0);
-    expect(fibre(wholemeal)).toBeGreaterThan(fibre(white));
+    expect(wholemeal).toMatch(/fiber \d+mg/i);
+    expect(white).toMatch(/fiber \d+mg/i);
+    const fiber = (s: string): number => Number(/fiber (\d+)mg/i.exec(s)?.[1] ?? 0);
+    expect(fiber(wholemeal)).toBeGreaterThan(fiber(white));
   }, 120_000);
 });

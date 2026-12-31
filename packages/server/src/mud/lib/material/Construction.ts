@@ -111,16 +111,16 @@ export type DeliveryForm = (typeof WEAPON_DELIVERY_FORMS)[number];
 
 /**
  * ⭐ The **stock** forms — how converted wood (or any worked stock) was
- * SHAPED from its parent, which decides how whole its fibres are. Closed,
+ * SHAPED from its parent, which decides how whole its fibers are. Closed,
  * kernel-only, and a third domain: neither a covering (it resists nothing
  * as a layer) nor a delivery (it strikes nothing), so every guard on
  * `responseFor` / `deliveryFor` / `getLayerDepth` holds and every hot path
  * that filters `isCovering()` keeps skipping it (assembly D10).
  *
- * - `riven` — split along the grain with a froe: the fibres run the whole
+ * - `riven` — split along the grain with a froe: the fibers run the whole
  *   length unbroken. A riven stave holds liquor; a riven haft does not
  *   snap across.
- * - `sawn` — cut by a saw, which crosses fibres wherever the grain wanders:
+ * - `sawn` — cut by a saw, which crosses fibers wherever the grain wanders:
  *   weaker under a blow and a jar, and it weeps.
  * - `hewn` — dressed with an axe or adze: mostly along the grain, some
  *   torn.
@@ -131,7 +131,7 @@ export type StockForm = (typeof STOCK_FORMS)[number];
 
 /**
  * How whole a stock form leaves the material, per channel — 1 is the
- * material's own figure, below 1 is fibre cut across. Grain constants (an
+ * material's own figure, below 1 is fiber cut across. Grain constants (an
  * author's numbers, recorded), read by {@link Construction.integrityFor}.
  * Channels not named read 1.
  */
@@ -187,9 +187,9 @@ export interface FabricSpec {
   /** How it hangs, `0..1`. Reserved: authored, not yet consumed. */
   drape: number;
   /**
-   * How far the construction lets its fibre give, as a multiple of the
+   * How far the construction lets its fiber give, as a multiple of the
    * material's own elasticity (rubber build). Absent = `1`, the
-   * fibre's own; `0` locks it (felting matts the fibres solid); a knit's
+   * fiber's own; `0` locks it (felting matts the fibers solid); a knit's
    * loops give more than the yarn does.
    */
   stretch?: number;
@@ -450,7 +450,7 @@ export class Construction {
    * multiplier on the material's own figure, 1 for every non-stock form
    * (a covering's or a weapon's shape is read by its own profile, never
    * here). A sawn stave is 0.7 of a riven one under a jar, because the saw
-   * cut the fibres the froe followed (assembly D10, AC 20).
+   * cut the fibers the froe followed (assembly D10, AC 20).
    */
   public integrityFor(channel: Channel): number {
     if (!isStockForm(this._form)) return 1;

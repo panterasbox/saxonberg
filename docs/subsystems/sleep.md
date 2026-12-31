@@ -31,7 +31,7 @@ The audit of every reader (D2). Four sites changed from *not conscious* to
 | site | asleep |
 |---|---|
 | `Vitals.painNow` | **feels pain** (the row still speaks) |
-| `Vitals.operable`, `OperateController` | **counts as awake**: the knife wakes, anaesthesia is still needed |
+| `Vitals.operable`, `OperateController` | **counts as awake**: the knife wakes, anesthesia is still needed |
 | `Vitals.noticeGripLost` | **keeps its grip** |
 | `requiresConscious` | refused, worded *"You are asleep."* |
 | locomotion landing, blood draw, `searchRefusal`, ears clearing, `isManned`, `HaulOut.isHelpless`, the phone's `canReadAScreen` | not conscious, as shipped |
@@ -512,7 +512,7 @@ beat after a night's logout retells the urge, at no more than *could*. See [sani
   `sleepThrottle` stays in `Metabolic`; `seeTo` teleports where
   `frequents` walks.
 - A body that stays when its player drops (absent-body-slate); a sleeping
-  draught, sleep that consolidates learning (pharma-slate,
+  draft, sleep that consolidates learning (pharma-slate,
   wellbeing-slate).
 
 **Open — found by the organism-sleep drive and walk, not fixed:**
@@ -621,7 +621,7 @@ organism-sleep-plan. Three shifts a reader starts from:
   clock and rules is a mixin, and a composition point holds none.
 - The drive also found, and the build fixed: a bed is a slot the body may
   take; a woken person gets up; a pinned kept animal says which cast line
-  it stands in for; a draught animal wakes before it is made to go; the
+  it stands in for; a draft animal wakes before it is made to go; the
   heat's sweat cap and a fight's work scale by the body's skin; a sleep
   change settles the heat first (a 24 h jump's drain fell from up to
   100 s to under 20 s).

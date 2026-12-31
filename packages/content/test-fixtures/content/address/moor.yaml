@@ -4,7 +4,7 @@
 # here), but the model still animates the intensity by season & time-of-day.
 # The higher-precedence hard pin outranks the procgen field and any climate
 # lean; every consumer downstream (wetness / puddle / strike / light / analyze)
-# reads the resolved storm exactly as it would a modelled one.
+# reads the resolved storm exactly as it would a modeled one.
 class: /platform/idea/Locality
 data:
   name: The Weeping Moor

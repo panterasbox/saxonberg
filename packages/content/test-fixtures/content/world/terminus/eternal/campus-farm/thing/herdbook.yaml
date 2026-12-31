@@ -52,7 +52,7 @@ data:
   # flat 400 days forever, which is what shipped first.
   foundingMeanAgeDays: 1100
   # The farm is the university's, so the herd is too — the same office
-  # that appoints its labourer.
+  # that appoints its laborer.
   holderRef: organization:/stuff/idea/Government/eternal-university
   homeExtent: /world/terminus/eternal/campus-field
   # ⭐ Where the herd starts (cover build D8) — applied once; after that

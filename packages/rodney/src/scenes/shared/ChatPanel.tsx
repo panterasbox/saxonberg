@@ -5,7 +5,7 @@ import { FACE_STACKS } from '../../tokens/faces';
 
 /** Type sizes for the two places the chat appears. */
 const DENSITY = {
-  /** Standby's centre column — read from across the room. */
+  /** Standby's center column — read from across the room. */
   roomy: { label: 18, text: 22, glyph: 22, pad: 24, gap: 12, chrome: true },
   /** The Live sidebar, 400 wide — the 720p legibility floor is ~26 → 17 px. */
   compact: { label: 15, text: 19, glyph: 18, pad: 16, gap: 9, chrome: false },

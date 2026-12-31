@@ -15,7 +15,7 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/meadow
   ambientIntensity: 660
   longDescription: |
-    Alluvium, flat as a table, the best ground in the valley and not a building on it. The road runs across it dead straight because there was never any reason for it to do anything else. Somebody has ploughed a strip a long way off to the west and left the rest.
+    Alluvium, flat as a table, the best ground in the valley and not a building on it. The road runs across it dead straight because there was never any reason for it to do anything else. Somebody has plowed a strip a long way off to the west and left the rest.
 
     You can see a great distance in every direction and there is nothing in any of them. Behind, the drove crossing. Ahead, eventually, a break in the line where the road meets another one.
   coords:
@@ -35,11 +35,11 @@ data:
     ground:
       keywords: [ground, soil, alluvium, flats, earth, land]
       description: |
-        Deep, dark, stoneless river silt, laid down by a river that has moved since. It is the reason anybody is ever going to build a town in this valley, and the reason the ploughed strip is where it is.
+        Deep, dark, stoneless river silt, laid down by a river that has moved since. It is the reason anybody is ever going to build a town in this valley, and the reason the plowed strip is where it is.
     strip:
-      keywords: [strip, plough, field, furrows]
+      keywords: [strip, plow, field, furrows]
       description: |
-        A single ploughed land, a long way off, with nobody working it. Somebody is holding ground here against the day the road brings a reason to farm it properly.
+        A single plowed land, a long way off, with nobody working it. Somebody is holding ground here against the day the road brings a reason to farm it properly.
     distance:
       keywords: [distance, skyline, hills, view, sky]
       description: |

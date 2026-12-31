@@ -30,7 +30,7 @@
  *
  * Rolling back restores that revision's anchors, which may be **fewer**
  * than the current ones. A citation to a newer section then dangles.
- * That is correct behaviour — the section genuinely is not there any
+ * That is correct behavior — the section genuinely is not there any
  * more — but it reads as a bug, so it is documented rather than
  * papered over (the plan's R-4).
  */
@@ -102,7 +102,7 @@ export class Sections {
    *
    * Operates on the **source**, not a parse tree, because sections are
    * a *source* concept: what a section edit replaces is a run of
-   * authored text, and round-tripping through a tree would normalise
+   * authored text, and round-tripping through a tree would normalize
    * parts of the body the author never touched — and, since the body
    * is markdown, would replace it with MML.
    */
@@ -197,7 +197,7 @@ export class Sections {
       const anchor = adopted || Sections.slugify(head.title);
       if (!anchor) continue;
       const written = out.slice(head.start, head.headEnd);
-      // Each form is rewritten in its OWN syntax. Normalising markdown
+      // Each form is rewritten in its OWN syntax. Normalizing markdown
       // headings to MML on the way past would rewrite the author's
       // source behind their back, which is the one thing every method
       // on this class is arranged not to do.

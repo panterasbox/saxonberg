@@ -102,7 +102,7 @@ describe('Boundary — one object, two sides', () => {
       expect(boundary.transmissivity('sound', 'A', 'B')).toBe(0.4);
     });
 
-    it('⚠ refuses an unknown channel key — a misspelt `ligth:` must not read as dark', async () => {
+    it('⚠ refuses an unknown channel key — a misspelled `ligth:` must not read as dark', async () => {
       const boundary = await StuffApi.create(() => new Boundary());
       expect(() =>
         boundary.setChannels({ open: { ligth: 0.5 } as never }),

@@ -125,7 +125,7 @@ crudest honest form (a mint is Compact-level, never a locality's own call).
 > authoritative cross-currency rate for free, which makes a price a
 > *property of a thing* rather than *an event between two parties*
 > (economy-slate Law 1). A **peg is an issuer's standing offer to redeem** —
-> reserves plus a published rate honoured at its own window, breakable when
+> reserves plus a published rate honored at its own window, breakable when
 > the reserves drain — and it belongs to that offer, not to the money.
 > A test asserts the record's shape carries no such field.
 
@@ -879,7 +879,7 @@ Lending / fractional reserve / interest / bank-failure + deposit insurance;
 the governed reserve (legislative fiscal cycle); the employment
 relationship (banking ships wage *payment* only); live/governed taxation;
 player-run banks; the corpo faction-approval consequence of an account's
-affiliation; the grey market; a full reporting/analytics surface (v1 ships
+affiliation; the gray market; a full reporting/analytics surface (v1 ships
 only the P&L + supply/reconcile consumers).
 
 ⭐ **A realm-level house bank** (deferred by the idea-rows build, ⚖ the

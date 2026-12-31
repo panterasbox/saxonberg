@@ -70,7 +70,7 @@
  * record look like it participated in the sense system. A map does not
  * know what a modality is.
  *
- * A value-object module: the shape and the vocabulary, no behaviour.
+ * A value-object module: the shape and the vocabulary, no behavior.
  *
  * ⭐⭐ **`told` came back, and `charted` with it — each WITH a writer**
  * (the maritime build). The cut above was right for its reason: an axis
@@ -112,7 +112,7 @@ export interface MapClaimPosition {
   x?: number;
   y?: number;
   z?: number;
-  /** The storey, on a grid. */
+  /** The level, on a grid. */
   level?: number;
   /** On a river's line: which course, and how far above the mouth (0.1 km). */
   line?: { course: string; km: number };

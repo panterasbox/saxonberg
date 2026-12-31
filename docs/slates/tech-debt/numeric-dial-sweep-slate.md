@@ -10,7 +10,7 @@ The Thermal review (B105) found `thermalDial(key, fallback)` — a module
 function that reads an app setting, parses it as a number, and falls back to
 a literal when it is unseeded, unparseable or the read throws. The same
 function exists in about **100 files** across the kernel and the packs under
-a hundred names (`mouldDial`, `integrityDial`, `ceramicsDial`, `dial`, …).
+a hundred names (`moldDial`, `integrityDial`, `ceramicsDial`, `dial`, …).
 `AppApi` offers only `setting(key): string`, so every consumer that wants a
 number writes its own.
 

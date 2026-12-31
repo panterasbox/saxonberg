@@ -4,7 +4,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/grain/flour, strength: 3 }]
   name: starch paste
   keywords: ["starch paste", paste, "flour paste"]
-  appearance: a smooth grey-white paste
+  appearance: a smooth gray-white paste
   density: 1100
   specificHeat: 2500
   thermalConductivity: 0.3

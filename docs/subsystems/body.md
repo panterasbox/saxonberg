@@ -73,8 +73,8 @@ plan's body, so nobody asks a person's sex and age to know where their arms are.
 `missing` (with `lostAtAgeDays`, `sealed` by heat or corrosion), its own
 wounds. The sever (`ConditionApi.sever`) takes a part and its subtree,
 lets go of what its slots held, and mints the part as a thing (a corpse of
-its subtree). A part that `regrows: moult` comes back at the species'
-moult unless sealed. A row may author `lostParts` (an ox) — seeded through
+its subtree). A part that `regrows: molt` comes back at the species'
+molt unless sealed. A row may author `lostParts` (an ox) — seeded through
 the delta half, never a sever.
 
 ⭐ **Why a stump seals.** A part lost to heat or corrosion — or a missing
@@ -96,7 +96,7 @@ instead of landing on a part the body does not have.
 | what comes off | the module's `comesOffAs` | butchery (`Species.dressOut`) |
 | gaits | `gait` | locomotion |
 
-⚠ An **unmodelled** body (a plan with no parts) breathes air as a person
+⚠ An **unmodeled** body (a plan with no parts) breathes air as a person
 does; a body with parts breathes only from its organs.
 
 ## The integument and fill
@@ -145,7 +145,7 @@ recipe — no source changed.
 
 - A per-species eye override, which would let a band shift derive from
   an eye's aperture (B36).
-- A lone silkworm ageing off its tray; a stack of one (B34).
+- A lone silkworm aging off its tray; a stack of one (B34).
 - A construct body (2026-11-29): construct modules, and a part **fitted** into a bay at runtime beside the
   `missing` delta — designed in [mind-slate § M6](../slates/engine/mind-slate.md).
 - Conception and calving (`pregnant` and `with-young` ship as staged

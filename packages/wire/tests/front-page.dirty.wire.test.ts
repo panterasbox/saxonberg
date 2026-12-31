@@ -302,7 +302,7 @@ const voters: Session[] = [];
 const voterHandles: string[] = [];
 const record: string[] = [];
 
-/** The bar's gin bottles' levels, litres, sorted (eval as the founder on the lounge committee). */
+/** The bar's gin bottles' levels, liters, sorted (eval as the founder on the lounge committee). */
 async function ginLevels(): Promise<number[]> {
   const said = await say(
     await theFounder(),

@@ -93,7 +93,7 @@ fuel yard's coppice is its `Panel` → [forestry.md](../../subsystems/forestry.m
 
 v1 ships **wood and charcoal only**. Coal→coke is the industrial
 revolution step and belongs to the temporal mirror: the medieval mine
-burns charcoal off a coppice it has to tend; the industrialised mine
+burns charcoal off a coppice it has to tend; the industrialized mine
 burns coal it digs itself and **stops needing the forest at all**. That
 is Delving 9 told as an energy transition, which is what actually
 happened historically, and it is a better use of coal than one more seam
@@ -148,7 +148,7 @@ was load-bearing: it claimed cassiterite "almost never occurs with
 copper," and therefore that bronze cannot be made locally anywhere. Too
 strong. The accurate version: the Bronze Age *civilizations* —
 Mesopotamia, Egypt, Anatolia, the Aegean — had copper and essentially no
-tin, so tin travelled thousands of kilometres (the Uluburun wreck carried
+tin, so tin traveled thousands of kilometers (the Uluburun wreck carried
 ~1 ton of tin to ~10 tons of copper, which is bronze's ratio). **But
 Cornwall had both**, zoned around its granite, and that is exactly why it
 spent two thousand years as the exporter. So the lesson is not "nobody
@@ -235,7 +235,7 @@ answer is better than both, and the deep-law already wrote it —
 
 **The commons ships in v1 — "that's the whole point"** (user's call). It
 is the political-economy payload and the reason the venue is worth
-building. It generalises the Rejection slate's seismic-network commons
+building. It generalizes the Rejection slate's seismic-network commons
 from optional to load-bearing.
 
 ### ⭐ Geometry is state; contribution is events
@@ -345,7 +345,7 @@ a venue did not cost us its lesson — it returns as the dressing floor.
 **Where it lives is decided by whether it needs a furnace.** Mechanical
 dressing (sort · crush · wash) is **`trade-mining`** — a hammer and
 water, at the pithead. **Roasting** — heating ore in air to drive off
-sulphur or carbonate before reduction — is a furnace act and belongs to
+sulfur or carbonate before reduction — is a furnace act and belongs to
 **`trade-smelting`**. A principled line, and it matches where the work
 physically happened.
 
@@ -457,7 +457,7 @@ Hinkley teaches the grant, Rejection teaches the claim, and **split
 estate is the real distinction between them**, not a contrivance to
 justify a second property venue.
 
-Build-3 already laid the track: ***"Unincorporated is modelled by
+Build-3 already laid the track: ***"Unincorporated is modeled by
 absence"*** — Heart's Delight ships no `Government` row — and decisively,
 ***"title works without government (property is Compact-level)."*** A
 claim can exist with no polity at all.
@@ -580,7 +580,7 @@ the claim field, and tutwork keeps the ore → mining.md § *Whose ore it is*.)*
 
 The bible resolved the physical fact independently: ***"vertical transit
 = a called lift"*** — capacity-limited, time-scaling with depth,
-signalled, **"the only way up for people."** Bulk ore is decoupled
+signaled, **"the only way up for people."** Bulk ore is decoupled
 (ore-pass → skip → surface tipple), which is why the cage is about
 *people and control*, not throughput.
 
@@ -659,7 +659,7 @@ free:
 So the gate is **roasting** — the step this slate already assigned to
 `trade-smelting` (§ *Beneficiation*: the line between the trades is the
 furnace). The chain closes on itself, and the bible's *"sour air and
-water"* stops being flavour: it is the sulfur you are about to drive off.
+water"* stops being flavor: it is the sulfur you are about to drive off.
 
 ### It explains the lapse, and gives prospecting something to find
 
@@ -758,7 +758,7 @@ the drive's `DIRTY_REASON` names *"burns the limekiln's fuel"* as something the
 world does not regenerate. A furnace is a consumer with no supplier.
 
 ⭐ The fuel chain is this slate's (`trade-fuel` ships `char`), so the question
-lands here: is refuelling an **act** somebody performs, a **par line** a venue
+lands here: is refueling an **act** somebody performs, a **par line** a venue
 stocks, or a brain's beat? It was the extraction plan's own risk 7 and it stayed
 unpriced through the whole build — deliberately, and recorded rather than
 pretended at.

@@ -79,7 +79,7 @@ class Patient extends SensorMixin(Creature) {
 }
 
 const FEVER = '/platform/idea/Condition/characterization/marsh-fever';
-const CHILL = '/platform/idea/Condition/characterization/gaol-chill';
+const CHILL = '/platform/idea/Condition/characterization/jail-chill';
 
 /** What the controller sent, joined. */
 let said: string[];
@@ -128,7 +128,7 @@ async function warmRoster(): Promise<void> {
   }, FEVER);
   const chill = makeStuffAtPath(() => {
     const c = new Condition();
-    c.setName('gaol chill');
+    c.setName('jail chill');
     c.setObservableSigns(['a high fever', 'a deep cough']);
     c.setResolution({ by: 'rest' });
     return c;
@@ -186,7 +186,7 @@ describe('⭐⭐ the diagnostic ladder', () => {
     const out = await read('competent');
     // Both rows share "a high fever", so both are consistent with what
     // the body is showing — and the read says so rather than picking.
-    expect(out).toMatch(/Consistent with: gaol chill, marsh fever/);
+    expect(out).toMatch(/Consistent with: jail chill, marsh fever/);
     expect(out).toMatch(/You would have to choose/);
     expect(out, 'what treats it is a band away').not.toMatch(/It wants/);
   });

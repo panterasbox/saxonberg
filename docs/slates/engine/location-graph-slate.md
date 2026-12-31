@@ -156,7 +156,7 @@ write path is per-template.
   published:   true      // from the parcel — indexed
   origin:      "template" | "plan" | "live"
 
-  // ⭐ the ZONE facts a router must read, denormalised onto the node so it
+  // ⭐ the ZONE facts a router must read, denormalized onto the node so it
   // does not re-read a covenant per hop (§10, §11)
   epochCeiling: "medieval" | null     // which wayfinding RUNG may be offered
   coverage:     "surveyed" | "partial" | "unmapped"   // derived — see §11
@@ -200,7 +200,7 @@ slices, three reveal rules (§9).
 | query | consumer | index |
 |---|---|---|
 | every room + exit in a zone | editor canvas, zone map | `{ zone }` |
-| my neighbours to depth N | the player minimap | `{ identity }` → `edges.to` |
+| my neighbors to depth N | the player minimap | `{ identity }` → `edges.to` |
 | **who points at me** | reciprocity lint, offline boundary | `{ "edges.to" }` |
 | the inter-zone skeleton | **pathfinding, level 1** | `{ crossesZone: true }` |
 | online rooms with an edge into dark content | the publish gate | `{ "edges.to": {$in}, published: true }` |
@@ -538,7 +538,7 @@ get where you are going. What changes is whether you can be lost.**
 
 Epoch is already *"a stamp on the **instrument**, never on the act."*
 **Coverage is the other half, and it is a state of the world produced by
-labour.** Which is why the two arrived a decade apart in reality: consumer
+labor.** Which is why the two arrived a decade apart in reality: consumer
 GPS was the instrument rung; Google Maps and OSM were the coverage rung,
 **and only the second one ended being lost.**
 
@@ -557,7 +557,7 @@ GPS was the instrument rung; Google Maps and OSM were the coverage rung,
 ```
                 no coverage                      surveyed
 modern kit   ⭐ you know your position to the     the ordinary
-                metre and have no idea            modern world
+                meter and have no idea            modern world
                 where to go
 medieval kit    genuinely lost                   you have directions
 ```
@@ -598,10 +598,10 @@ shared search has to take it as a parameter."*
 > functions over one graph**, and *choosing the cost function is the actual
 > skill.* That is operations research's real content: a Discipline with a
 > derivable right answer **once you have declared what you are
-> optimising** — and the declaration is the part that is not derivable.
+> optimizing** — and the declaration is the part that is not derivable.
 >
 > Which puts it on the declaration form: **a hauler declares what they are
-> optimising, and the measurement is whether the route they took matches
+> optimizing, and the measurement is whether the route they took matches
 > it.**
 
 ## 13. ⛔⛔ Published / offline — and there is no staging layer
@@ -783,7 +783,7 @@ touch each do — they read light, an acoustic field, a diffusion."*
 > without vision produces a **real map of another kind.**
 >
 > ⭐⭐ Which earns the Marshall Islands wave charts and the Inuit tactile
-> maps as substrate rather than flavour: **a chart of wave refraction is a
+> maps as substrate rather than flavor: **a chart of wave refraction is a
 > map in a non-visual modality.**
 
 ⭐ So a claim should carry **which modality produced it** — a trust
@@ -928,7 +928,7 @@ field rather than by file and nobody adjudicates anything.
 ### ⚠ And the dependency this creates
 
 **Annotation has to matter mechanically or the whole market collapses.** If
-*"the ford floods in spring"* is flavour text, nobody buys a map for it. It
+*"the ford floods in spring"* is flavor text, nobody buys a map for it. It
 has to be **what the router reads** — a route planner that knows about the
 ford because your map says so, and does not because it does not.
 
@@ -1051,7 +1051,7 @@ load-bearing**: your map's claim about the ford is what your router
    Options: route against *now* and re-plan on arrival, route against a
    departure window, or refuse to route through scheduled edges and let the
    player read the board. ⭐ The last one is cheapest and arguably the most
-   honest — **it is what a traveller actually does.**
+   honest — **it is what a traveler actually does.**
 8. ⛔⛔ **Confirm the `getDiscoveryKey()` collision against a running
    world** (§16). Found by reading, not executed. If it holds it is a live
    bug independent of this build and should be fixed on its own.

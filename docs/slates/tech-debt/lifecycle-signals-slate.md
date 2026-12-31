@@ -1,4 +1,4 @@
-# Lifecycle signals — the centre stops enumerating the periphery
+# Lifecycle signals — the center stops enumerating the periphery
 
 > **Status: UNBUILT** — `AppBootstrap.shutdown()` still enumerates its
 > subscribers by hand (code-verified 2026-09-19: `CompileWatcher` →
@@ -56,9 +56,9 @@ own interest**:
 | persistence | `aroundSave` / `aroundDelete` |
 | connection | `onLinkdead()` |
 
-`AppBootstrap.shutdown()` inverts it. The centre enumerates the
+`AppBootstrap.shutdown()` inverts it. The center enumerates the
 periphery, so the periphery cannot be extended without editing the
-centre — and a content pack, which can already ship classes and brains,
+center — and a content pack, which can already ship classes and brains,
 has no way to care about shutdown at all.
 
 ## The one real design question — ordering

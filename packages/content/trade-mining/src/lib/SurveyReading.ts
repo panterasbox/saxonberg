@@ -92,7 +92,7 @@ const ERROR_DEG: Readonly<Record<CompetenceBandName, number>> = {
  * How many measurement points a band can actually SOLVE a plane from.
  * ⭐ Competence decides whether an inference is available at all: three
  * green rocks under a novice are three green rocks, and the same three
- * points under a practised eye are a strike.
+ * points under a practiced eye are a strike.
  */
 const SOLVE_FROM: Readonly<Record<CompetenceBandName, number>> = {
   untrained: Number.POSITIVE_INFINITY,
@@ -130,12 +130,12 @@ export abstract class SurveyReading extends Reading {
   }
 
   /**
-   * The cell the actor is standing in, in **zone metres** — the deposit's
+   * The cell the actor is standing in, in **zone meters** — the deposit's
    * own units. A deposit is a fact about the rock and does not know what
    * cell size somebody chose for the workings cut through it, so the
    * multiply happens here exactly as it does in `Working`.
    */
-  protected metresAt(place: Stuff & Container): [number, number, number] {
+  protected metersAt(place: Stuff & Container): [number, number, number] {
     const coords = (place as unknown as {
       getCoordinates?(): [number, number, number];
     }).getCoordinates?.() ?? [0, 0, 0];
@@ -149,7 +149,7 @@ export abstract class SurveyReading extends Reading {
    * sample and the mineral's own row, or `null` where the ground is
    * barren.
    *
-   * ⚠ The instruments used to hardcode the colour of copper ore
+   * ⚠ The instruments used to hardcode the color of copper ore
    * (*"the ground here is stained green"*). That was fine while there
    * was one mineral and a lie the moment there were two, so the words
    * come off the `Material`'s `appearance` now: the fringe says rust
@@ -162,7 +162,7 @@ export abstract class SurveyReading extends Reading {
   ): Promise<{ sample: GroundSample; mineral: Material | null } | null> {
     const deposit = await this.depositAt(place);
     if (!deposit) return null;
-    const sample = deposit.sampleAt(this.metresAt(place), await this.seedAt(place));
+    const sample = deposit.sampleAt(this.metersAt(place), await this.seedAt(place));
     const mineral = sample.mineralPath
       ? MaterialApi.materials().need(sample.mineralPath)
       : null;

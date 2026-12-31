@@ -3,7 +3,7 @@
  * halves of the retired `survey <building>` (controller-liquidity W17):
  *
  *   - `measure paint <building>` — the job: the area to the weather, the
- *     litres one coat takes, and the structure's own word for what the
+ *     liters one coat takes, and the structure's own word for what the
  *     weather meets (*wall and roof*; a ship's *hull*). An instrument rung:
  *     no rule, no figure.
  *   - `analyze condition <building>` — the WHY on the condition word: the
@@ -105,12 +105,12 @@ describe('a building, read from its landing', () => {
     return said();
   }
 
-  it('⭐ `measure paint` gives the area, the surface and the litres one coat takes', async () => {
+  it('⭐ `measure paint` gives the area, the surface and the liters one coat takes', async () => {
     const house = makeStuff(() => new TestHouse());
     const body = await measurePaint(house, [await instrumentWith('gauging')]);
     expect(body).toMatch(/about 120 square meters of wall and roof/);
     // 120 m² × the 0.05 mm film fallback = 6 L.
-    expect(body).toMatch(/one coat of paint would take about 6 litres/);
+    expect(body).toMatch(/one coat of paint would take about 6 liters/);
   });
 
   it('a ship says *hull*', async () => {

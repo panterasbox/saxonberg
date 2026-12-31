@@ -50,7 +50,7 @@ floor route (`passage`) as the price of coming back cheap — authors
 atStage: 12}`. `VitalsMixin.expressionSuppression()` derives the live cost
 (two bands for six game-hours, one for six more, then clear) and
 `AdvancementMixin` applies it at its **four read surfaces**
-(`competenceBandFor`, `competenceBands`, `practisingCompetenceCached`,
+(`competenceBandFor`, `competenceBands`, `practicingCompetenceCached`,
 `competenceDigestCached`).
 
 ⚠⚠ **The Transcript is byte-identical before and after.** `chronicle`
@@ -309,7 +309,7 @@ it. One protocol (`ForkableMixin`), complementary slice families:
 ### Un-reanimatable by protocol, not policy
 
 `ForkableMixin.applyForkedState` applies a slice by calling
-`mergeSlice_<Name>` **on the target**. So if material body-state travelled
+`mergeSlice_<Name>` **on the target**. So if material body-state traveled
 that route, every `VitalsMixin` host would need a `mergeSlice_Vitals` —
 corpse and living body alike — and that method would be exactly the
 "trusted mixin escape" the design forbids. One call, and a corpse walks
@@ -337,7 +337,7 @@ a non-Agent the second question is Space (`Location`) vs Matter (`Thing`)
 vs Information (`Idea`). A corpse cannot act on its own behalf and never
 can again, so it is matter. ⚠ It lived on the Agent branch as
 `class Corpse extends Creature {}` until 2026-10-05, and three shipped
-behaviours were wrong for it the whole time — every consumer of
+behaviors were wrong for it the whole time — every consumer of
 `Stuff.isAgent()`: **nothing inside a corpse was reachable** (agents are
 excluded from `MixinApi.isOpenContainer`, which `mql/scope-walk` and
 `PerceptionApi.canReach` both gate on, so the loadout could not be
@@ -418,7 +418,7 @@ concludes, and can be wrong; the stamp is the answer key. Stages run
 
 At `spent` the corpse **stops vetoing `canEvict`** rather than destructing
 — withdrawing an objection, so goods on it evacuate through shipped
-container behaviour instead of dying with it.
+container behavior instead of dying with it.
 
 ### ⭐⭐ `sinceDeath()` is public, and butchering reads it
 
@@ -584,7 +584,7 @@ step.
 These look alike and behave oppositely, and confusing them is the defect
 this build exists to close.
 
-| | behaviour |
+| | behavior |
 |---|---|
 | `lifecycleState: 'dead'` on a persisted **body** | a dead end. `requiresAnimate` refuses every verb, and the state is itself restored, so the next login restores it again — forever. **This was the live bricking defect.** |
 | `Avatar.mortalArc` on the **identity** | always has re-embodiment as an exit. **This is the design.** |
@@ -713,7 +713,7 @@ avatar-family build measured which:
   because a shade has no gear, no keys, and very little it can do.
 
 ⭐⭐ **It has to become a declared, liftable property.** Not because
-the current behaviour is wrong, but because of what it blocks: an
+the current behavior is wrong, but because of what it blocks: an
 underworld content pack — a ghost doing things that matter, Orpheus —
 is *by definition* a shade advancing. A hardcoded absence blocks that
 pack before it is designed, and worse, blocks it invisibly: there is
@@ -732,7 +732,7 @@ rename.
 
 `ConditionApi.reembody(shade, container)` is the **entire** engine
 involvement, and it is content-facing: a temple, a clinic, a quest, someone
-owed a favour — anything that wants to offer a way back calls it when its
+owed a favor — anything that wants to offer a way back calls it when its
 own terms are satisfied.
 
 **No route type, no terms vocabulary, no registry.** An earlier design had
@@ -888,7 +888,7 @@ to hold.
 
 The discriminator is the receiver's circle stamp, not `instanceof
 SandboxAvatar`. `SandboxApi.respawnWireBody` was deleted — no production caller,
-and its behaviour is now wrong.
+and its behavior is now wrong.
 
 If the **field** body dies while its player is parked in a circle, exit
 composes with no extra plumbing: a parked avatar still reads as connected,
@@ -1218,7 +1218,7 @@ lifecycle state*.
 anything added to `MATERIAL_FORK_SLICES` — to any host.
 
 **Why.** `ForkableMixin.applyForkedState` applies a slice by calling
-`mergeSlice_<Name>` **on the target**. Material body-state travelling that
+`mergeSlice_<Name>` **on the target**. Material body-state traveling that
 route would need such a method on every `VitalsMixin` host, corpse and
 living body alike — and that method is the "trusted mixin escape" the fork
 protocol explicitly forbids. One call and a corpse walks again.

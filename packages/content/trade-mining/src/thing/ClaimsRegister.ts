@@ -7,7 +7,7 @@
  * about the other. The view binds it by class, and since
  * controller-liquidity W9 it decides the claim itself
  * ({@link ClaimsRegister.stakePlanFor}): a surface working by name, or a
- * block of ground by its centre cell; first come is the whole rule, and the
+ * block of ground by its center cell; first come is the whole rule, and the
  * refusal says whose the ground already is — yours included.
  *
  * ⚠ It holds NO claims. Title lives in `ParcelRecord`, written only by
@@ -26,7 +26,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import MineWarren, { type ClaimBlock } from '../idea/MineWarren';
 
-/** How big a staked block is, in cells, either side of its centre. */
+/** How big a staked block is, in cells, either side of its center. */
 const BLOCK_HALF = 3;
 /** …and its depth either side, in cells. */
 const BLOCK_HALF_DEPTH = 1;
@@ -111,7 +111,7 @@ export default class ClaimsRegister extends Thing {
    */
   /**
    * ⭐⭐ Record a claim for `actor` over `where` — a surface working's name
-   * in this book, or a block's centre cell as three numbers (`-4,-8,-2`).
+   * in this book, or a block's center cell as three numbers (`-4,-8,-2`).
    * Every refusal is decided here before the title is written; the plan's
    * completion subdivides beneath the mine's extent (the gated
    * `ParcelApi` — a content edit cannot forge a title) and registers the
@@ -122,8 +122,8 @@ export default class ClaimsRegister extends Thing {
     const owner: ParcelOwner = { kind: 'player', templatePath: actor.getIdentityPath() ?? '' };
     const yours = (o: ParcelOwner | null): boolean =>
       o !== null && o.kind === 'player' && o.templatePath === owner.templatePath;
-    const centre = this.cellOf(word);
-    const surface = centre === null ? this.surfaceWorkingFor(word) : null;
+    const center = this.cellOf(word);
+    const surface = center === null ? this.surfaceWorkingFor(word) : null;
     if (surface !== null) {
       const existing = await ParcelApi.coveringParcelOf(surface);
       if (existing !== null && existing.getExtent() === surface) {
@@ -142,9 +142,9 @@ export default class ClaimsRegister extends Thing {
       console.error(`ClaimsRegister: warren '${this.warrenPath}' did not resolve`, err);
       return { ok: false, reason: 'warren-unresolvable', facts: { path: this.warrenPath } };
     }
-    if (centre === null) return { ok: false, reason: 'no-block' };
-    const from: [number, number, number] = [centre[0] - BLOCK_HALF, centre[1] - BLOCK_HALF, centre[2] - BLOCK_HALF_DEPTH];
-    const to: [number, number, number] = [centre[0] + BLOCK_HALF, centre[1] + BLOCK_HALF, centre[2] + BLOCK_HALF_DEPTH];
+    if (center === null) return { ok: false, reason: 'no-block' };
+    const from: [number, number, number] = [center[0] - BLOCK_HALF, center[1] - BLOCK_HALF, center[2] - BLOCK_HALF_DEPTH];
+    const to: [number, number, number] = [center[0] + BLOCK_HALF, center[1] + BLOCK_HALF, center[2] + BLOCK_HALF_DEPTH];
     const existing = warren.overlappingClaim(from, to);
     if (existing) {
       // ⚠ Survey C21: this said "not yours" for your own block.

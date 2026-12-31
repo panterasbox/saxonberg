@@ -474,7 +474,7 @@ describe('the recipe substrate (1d)', () => {
     expect(after).toBeGreaterThan(before);
     expect(highball.getIceKg()).toBeLessThan(iceBefore);
     expect(tempK(highball)).toBeCloseTo(273, 3);
-    // Conservation: the litres gained are the kilograms melted.
+    // Conservation: the liters gained are the kilograms melted.
     expect(after - before).toBeCloseTo(iceBefore - highball.getIceKg(), 6);
   });
 
@@ -517,7 +517,7 @@ describe('the recipe substrate (1d)', () => {
     expect((withIt.output as CraftVessel).getLong()).toMatch(/muddled/);
   });
 
-  it('a dash slot at 0.001 L debits exactly one millilitre', async () => {
+  it('a dash slot at 0.001 L debits exactly one milliliter', async () => {
     ContainmentApi.move(makeGlass(COUPE), room);
     const bitters = room
       .getContents()

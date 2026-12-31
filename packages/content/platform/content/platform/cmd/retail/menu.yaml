@@ -26,7 +26,7 @@ args:
     # of a Menu, and of a shop's stock that has no recipes at all. The
     # split stays because the alternatives are worse: folding recipes
     # into PricedOffer conflates two concepts, and a `MenuMixin` for one
-    # class is a mixin per behaviour.
+    # class is a mixin per behavior.
     requires: [VisibleMixin, PricedOfferMixin]
   # ⭐ The tariff board of services — DECLARED, so the binder resolves it and the controller
   # just reads it. `from` keeps the typed grammar intact while making it

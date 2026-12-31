@@ -87,7 +87,7 @@ README lists every slate in it by status, with size and what is left.
   | pair | resolution |
   |---|---|
   | physiology § 7e ↔ blood | ✅ **merged into blood** — physiology keeps the blood-loss *axis* (it is a vital sign); blood owns the substance, the compatibility graph and the donation economy |
-  | health-vertical ↔ medic-judgment | ✅ **split by subject** — they gave *opposite* answers to "what is the diagnosis surface." medic-judgment owns the graded act (cues without names, the deed is the decision); health-vertical owns the world it is practised in (institutions, outbreaks, prevention, the vet track) |
+  | health-vertical ↔ medic-judgment | ✅ **split by subject** — they gave *opposite* answers to "what is the diagnosis surface." medic-judgment owns the graded act (cues without names, the deed is the decision); health-vertical owns the world it is practiced in (institutions, outbreaks, prevention, the vet track) |
   | physiology § 7b ↔ pharma | ✅ **already declared** — pharma cites physiology for the substance model and owns the industry (extraction, vessels, assay, vocations). No action; recorded so it is not "merged" by someone reading the two titles |
   | disease ↔ disease (pack) | ⏳ still open, listed above |
 

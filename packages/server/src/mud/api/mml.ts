@@ -165,7 +165,7 @@ export interface AugmentOpts {
  * shape). See `Mml.augment` for the public-surface docstring.
  */
 /**
- * ⭐ Neutralise angle brackets that are **not** MML.
+ * ⭐ Neutralize angle brackets that are **not** MML.
  *
  * A description is a MIX: mostly authored prose, sometimes markup that
  * CODE composed into it (`<sense channel="…">` from `BodyPlan` /
@@ -707,7 +707,7 @@ export class Mml {
    * `<speech>` describe *meaning*), but a thing's color is a real
    * property of what's perceived (visible light has color), so we name
    * it explicitly. The value is a theme-palette token / friendly color
-   * name (`purple`, `blue`, `red`, `grey`, …) resolved client-side
+   * name (`purple`, `blue`, `red`, `gray`, …) resolved client-side
    * through the palette, so it stays legible under any theme — never a
    * raw hex. Raw strings in the body are escaped; pass an `Mml`
    * fragment to nest markup (e.g. a clickable `<item>` whose label is
@@ -1172,7 +1172,7 @@ export class Mml {
       }
 
       if (ch === '&') {
-        // Try to decode an entity. Only the five we emit are recognised.
+        // Try to decode an entity. Only the five we emit are recognized.
         const semi = body.indexOf(';', i + 1);
         if (semi !== -1 && semi - i <= 6) {
           const entity = body.slice(i + 1, semi);
@@ -1290,7 +1290,7 @@ export class Mml {
       // same question — what should THIS recipient read in THIS
       // sentence.
       // ⚠ A thing destroyed between the emit and the render (a lost-wax
-      // mould the pour consumed) names nothing: it reads as "something",
+      // mold the pour consumed) names nothing: it reads as "something",
       // never a crash (the ceramics drive: `pour crucible into wax`).
       const named = this.payload.label ?? (stuff.isDestroyed() ? undefined : stuff.describeFor(viewer, form));
       const label = typeof named === 'string' && named.length > 0 ? named : 'something';

@@ -580,7 +580,7 @@ anyone else's projection of your body still reads it as banked.
 
 - **Inside the hold, a reconcile-on-read getter answers as banked** (owner
   ruling R1): `reconcileThermal`, `Bulkable`'s seeper and face-exchange
-  reconcilers, the mould's bank and the heap's percolation stand off.
+  reconcilers, the mold's bank and the heap's percolation stand off.
   `Thermal.getTemperature()` answers its banked curve read forward (toward
   the ambient it last saw), so a cooling pot still smells cooler with
   nothing stamped. There is no second "peek" getter — one mechanism.
@@ -654,7 +654,7 @@ The vision flux walk gained two guards for the same reason lighting a
 room made them reachable: it skips exits answering false to
 `Exit.hasSpatialDestination()` (a crossing exit names the wire, not a
 room, and resolving it lands on a non-Container), and it skips a
-destination that is destroyed — a reaped neighbour's proxy answers
+destination that is destroyed — a reaped neighbor's proxy answers
 every call with `undefined`, and `look` must not die because of it.
 
 ## History

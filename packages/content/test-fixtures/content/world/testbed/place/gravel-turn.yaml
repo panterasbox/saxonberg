@@ -6,7 +6,7 @@ data:
   keywords: [turning, circle, gravel, testbed]
   register: definite
   longDescription: |
-    The drive widens into a circle of raked grey gravel where a cart can turn. The way back is east.
+    The drive widens into a circle of raked gray gravel where a cart can turn. The way back is east.
   coords: { x: -5, y: -2, z: 0 }
   floor: { material: /stuff/idea/material/rock/gravel }
   exits:

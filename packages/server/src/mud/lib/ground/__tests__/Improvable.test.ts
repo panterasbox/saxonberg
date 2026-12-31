@@ -10,7 +10,7 @@
  *     revert*, not the whole ladder.
  *  2. ⭐ **Two plots of different character demand measurably different
  *     work** (D55) — the requirement is the GROUND's, so the player pays
- *     the difference in labour rather than reading it off a modifier.
+ *     the difference in labor rather than reading it off a modifier.
  *  3. ⭐⭐ **It goes back** (D58). Stop, and the scrub returns first, the
  *     drains silt up later and the lime leaches last — which is what
  *     walking onto an abandoned farm actually looks like, and what puts

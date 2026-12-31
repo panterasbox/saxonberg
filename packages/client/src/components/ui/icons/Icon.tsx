@@ -5,9 +5,9 @@
  * both its accessible name and its tooltip (a real one — tooltips W7), so the meaning survives a
  * missing or unfamiliar glyph (iconography-slate § 4.3).
  *
- * ⚠ Colour goes through CSS, never the `color` prop: Lucide writes that
+ * ⚠ Color goes through CSS, never the `color` prop: Lucide writes that
  * into the SVG's `stroke=` attribute, where a `var()` token silently
- * paints nothing. The stroke stays `currentColor` and the CSS colour
+ * paints nothing. The stroke stays `currentColor` and the CSS color
  * feeds it.
  */
 
@@ -21,7 +21,7 @@ export interface IconProps {
   /** The word for it — accessible name and tooltip. */
   label: string;
   size?: number;
-  /** A CSS colour (a token); default inherits. */
+  /** A CSS color (a token); default inherits. */
   color?: string;
   /** Decorative beside its own visible word: hidden from the a11y tree. */
   decorative?: boolean;

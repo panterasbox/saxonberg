@@ -63,7 +63,7 @@ the rows below saying so.
 **client-audio-slate is its own subject.** Its only contact with the
 three client slates is client-cockpit-slate § Non-goals → *"Voice /
 audio output — text + visual only in v1"* — a v1 non-goal, not an open
-design, and it does not cite the audio slate. Thematic neighbour; touched
+design, and it does not cite the audio slate. Thematic neighbor; touched
 nothing.
 
 ---
@@ -116,7 +116,7 @@ MOVED), or KEPT. Not retired — the remainder is client-slate's own.
 | secondary heading / item | outcome |
 |---|---|
 | Title, status block, framing paragraph (*"how the client shell is organized …"*), *See also* list | KEPT — spine. Status block re-stamped below. ⚠ *See also* still calls the CMS *"a separate tab"* — stale, already flagged by the card-surface ledger for the sweep; not touched (index-style line). |
-| `## Principle` (one bus, many surfaces; no universal status block; no universal nav) | KEPT — client-shell's own thesis (a doctrine section, already so labelled by the prior pass). |
+| `## Principle` (one bus, many surfaces; no universal status block; no universal nav) | KEPT — client-shell's own thesis (a doctrine section, already so labeled by the prior pass). |
 | `## Surfaces over the bus (the three front-ends)` — table + ¶ + the shipped CMS-is-a-mode pointer | KEPT — own (the public read-only surface is the open half; the CMS pointer is shipped). |
 | `## Shared primitives (composition, not inheritance)` — shipped pointer + `SearchInput` bullet | KEPT — own (`SearchInput` is the search item). |
 | `## Modes generalize the cockpit's mode axis` — ¶1, the shipped `COCKPIT_MODES` pointer, **its *Educational* clause** *"and *Educational* has no mode yet (the cockpit slate's `study`/`classroom`)"* + the `Left` item *the educational mode row* | **DUPLICATE → `client-cockpit-slate.md § Modes` (Mode catalogue · Mode-switching is server-driven · Study / Classroom layouts) + `§ Content surface (mode-bound)`** — the entire educational-mode design lives there and this slate's own *See also* names it as the owner. No differing detail to move: client-shell's only educational-specific content is the row's existence; the *how a mode is determined* mechanisms in ¶2 (vertical config defaults an education deploy; user-toggle RPG ↔ educational) are client-shell's Q1, not the mode's design, and stay. The clause is re-pointed in place (names the two canonical sections; *tracked only there since the cluster pass*), and *the educational mode row* is removed from `Left`. |
@@ -151,7 +151,7 @@ move), everything else KEPT. Not retired.
 
 ### What it absorbed
 
-- New labelled subsection under `## Panel inventory` → `### Notifications
+- New labeled subsection under `## Panel inventory` → `### Notifications
   (always-on)`, after the chip's table row: `#### Absorbed from
   client-slate — § 7.2 (the notification tray)` — the notifications
   clause moved verbatim as a blockquote (`[…]` marks the two sibling
@@ -204,7 +204,7 @@ reworded (cuts and moves only).
 No duplicate with any open item in the three client slates. The only
 contact is client-cockpit-slate `## Non-goals` → *"Voice / audio output
 — text + visual only in v1"*, a v1 non-goal that does not cite this
-slate; thematic neighbour, nothing touched. Status block unchanged
+slate; thematic neighbor, nothing touched. Status block unchanged
 (UNBUILT · a build).
 
 ---

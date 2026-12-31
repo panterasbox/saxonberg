@@ -97,7 +97,7 @@ the owner decided the caller.
 2. **The device declares what it reads** *(lens 1)*. A boat reads **power now** — speed, holding against a current. A
    capstan or windlass reads **work done** — the anchor comes up, or the whale turns, when the total arrives. The
    two-man saw is the smallest crew, two, where synchrony is the whole cut.
-3. **A draught team is the same mechanism with no players in it** *(lens 1)* — four horses are four propellers, and a
+3. **A draft team is the same mechanism with no players in it** *(lens 1)* — four horses are four propellers, and a
    trained team pulls together where a green one does not. The **sixth consumer**; haulage widens from one hauler to a
    team without a second mechanism.
 4. ⭐ **The caller is a seat that is also open** *(the owner: "seat that's also open works")*. The device has a
@@ -120,7 +120,7 @@ the owner decided the caller.
    ⭐ If it is one mechanism for both, its composers have **no common pack
    ancestor**, which is CLAUDE.md's own test for the kernel — but that
    wants the second real composer in hand first, not assumed.
-4. ✅ *Decided — § Decided 3.* **Is a draught animal team the same thing?** `conveyance.md` has
+4. ✅ *Decided — § Decided 3.* **Is a draft animal team the same thing?** `conveyance.md` has
    haulage (hitch/unhitch) and a four-horse team is N propellers with no
    players in it. ⭐ If yes, this has a sixth consumer and an NPC one.
 

@@ -11,11 +11,11 @@ takes the works.
 The subsystem that makes water **get somewhere**. Water already had
 physics everywhere and weather nowhere: it is bulk matter you can fill,
 pour and drink, the body has a `hydration` reserve, soil holds moisture
-in litres. What was missing was every connection between them.
+in liters. What was missing was every connection between them.
 
 One relation supplies all of it: **every place has a position on a
 watershed.** Flow, rights, diversion, storage, pollution and hydro power
-are readings of that single fact, and the organising primitive
+are readings of that single fact, and the organizing primitive
 underneath is **gravity** — `mgh`.
 ## ⭐⭐ `analyze power` — the equation finally has a consumer
 
@@ -103,9 +103,9 @@ gives the same answer as integrating it whole. That is what lets a place
 integrate an absence of arbitrary length on its first read back.
 
 **One walk, two consumers** (plan § P2). Soil multiplies `liquid` by a
-bed's land area for litres into the ground (W1); a watershed multiplies
+bed's land area for liters into the ground (W1); a watershed multiplies
 it by a catchment's area for inflow to a reach (W4). Designing it around
-one and generalising later is the trap the requirements exist to avoid,
+one and generalizing later is the trap the requirements exist to avoid,
 so the walk knows about neither.
 
 ### The rate table has to be authored
@@ -142,7 +142,7 @@ river force a drizzle instead (the `water.rate.rain` dial at 0.3).
 
 `WEATHER_DEFAULTS.PRECIPITATION_MAX_SEGMENTS` (120 segments = thirty
 game-days) bounds one walk. It is part of the integral rather than a
-later optimisation: "arbitrary absence" includes a place nobody has
+later optimization: "arbitrary absence" includes a place nobody has
 touched since the epoch, and uncapped, the first read after a long
 dormancy replays every segment since `t = 0`. The cap keeps the **tail**
 of the window — you come back to recent weather, not ancient weather —
@@ -152,16 +152,16 @@ to saturate, so it costs no observable water.
 ### What it does not see
 
 A **scope-tier** weather pin (one room overriding within an otherwise
-modelled locality) is invisible to the integral, which is keyed by
-locality. A **locality**-tier pin is honoured — every segment in the
+modeled locality) is invisible to the integral, which is keyed by
+locality. A **locality**-tier pin is honored — every segment in the
 walk is the pinned type, so a weeping valley rains through the year and
 a pinned drought never rains at all. This is a deliberate boundary: a
 per-scope walk would need a per-scope caller.
 
 ## Rain reaches soil (W1)
 
-`CultivableMixin` gained the sky edge. `mm × m² = litres`, with the
-millimetres from the integral and the square meters from the bed's
+`CultivableMixin` gained the sky edge. `mm × m² = liters`, with the
+millimeters from the integral and the square meters from the bed's
 authored `landRequirementM2` — the footprint land use already charges it
 for. **Drought becomes possible for the first time:** before this,
 soil moisture only ever went down (drain) or up by hand (`water`).
@@ -204,7 +204,7 @@ The discipline, in three parts:
    advance** while the ref is unresolved. The first successful resolve
    therefore integrates the entire absence.
 3. **Three states, not two.** `unresolved` reads `null` from
-   `rainfallAbsorbedLitres()`. `resolved-to-sheltered` reads `0`. Those
+   `rainfallAbsorbedLiters()`. `resolved-to-sheltered` reads `0`. Those
    are different statements, and only the second one means "no rain".
 
 The resolve is triggered on placement (`onMoved`, the shape
@@ -339,13 +339,13 @@ one in another basin; or the drainage contains a loop. A failed parse
 does not **stick** — the promise is dropped so the next read retries and
 re-reports, rather than inheriting a rejection forever.
 
-### One `branchesFrom`, two behaviours
+### One `branchesFrom`, two behaviors
 
 A course names one parent node. **Which end of it attaches there is
 derived from elevation**: whichever of the branch's own endpoints sits
 closest to the junction's height is the junction. A branch attached by
 its **last** node is a tributary joining; one attached by its **first**
-node is a distributary leaving. One authored structure, both behaviours,
+node is a distributary leaving. One authored structure, both behaviors,
 and no arrow anywhere.
 
 ### The compile: a reachability SET, not a graph walk
@@ -359,7 +359,7 @@ few thousand strings.
 
 A **set**, rather than the nested-set interval labels a tree would
 allow, because *a delta is not a tree*: a distributary gives one reach
-two downstream neighbours, and interval labels cannot express that. The
+two downstream neighbors, and interval labels cannot express that. The
 set is exact for any DAG and costs the same to read.
 
 `compare` returns four answers, and the fourth is load-bearing:
@@ -386,7 +386,7 @@ for HMR. ⭐ The ROWS it compiles from are tracked (sweep-2):
 the localities, so a row written or deleted under either is heard by the
 template write funnel and the next read compiles again — the drainage
 used to stand for the process whatever an author changed. The grid's
-`GridCatalogue.ROWS` is the same, by branch (`within: ['/idea/grid']`). A `boot:` manifest entry would be an optimisation, never a
+`GridCatalogue.ROWS` is the same, by branch (`within: ['/idea/grid']`). A `boot:` manifest entry would be an optimization, never a
 correctness requirement.
 
 ## A Locality declares its water (D21)
@@ -425,8 +425,8 @@ imports the pack**, and interpreting the citation is the pack's job.
 
 ### Flow is the integral's SECOND consumer
 
-A bed multiplies the millimetres by its land area to get litres of soil
-moisture; a reach multiplies the **same** millimetres by its catchment
+A bed multiplies the millimeters by its land area to get liters of soil
+moisture; a reach multiplies the **same** millimeters by its catchment
 area to get cubic meters of river. That is the whole spine of the build.
 
 `WatercourseCatalogue.flowAt(reach, nowS, draws)` returns a
@@ -508,7 +508,7 @@ all* — without it, seniority never binds and the whole allocation layer
 is decoration.
 
 The snowpack walk looks back to the last melt-out and is the most expensive
-read in the build, so natural flow is **memoised per weather segment**.
+read in the build, so natural flow is **memoized per weather segment**.
 Weather is piecewise-constant over six-hour segments, so the segment
 index is a cache key whose invalidation is *by construction* rather than
 enumerated.
@@ -544,7 +544,7 @@ enumerated.
   at 6 cm, a horse at 14, a loaded cart at 20.
 
 Read by `analyze water` (by `physics`), by a shore's look at its water, and by
-transport's `IceCrossingExit` (logistics.md). Memoised per weather
+transport's `IceCrossingExit` (logistics.md). Memoized per weather
 segment beside the flow memo.
 
 ⭐ **A patch has a history** (storage-and-ice): `iceAt(ref, t, history?)`
@@ -616,7 +616,7 @@ pool is rows.
   ⚠ No test round-trips it across a restart.
 - **The reach is bound from the pool's CITATION** on first use
   (`currentWaterRef`, sync for a still water) — a read still pending at
-  boot would have left a sheet reachless until restart. ⚠ A shore honours
+  boot would have left a sheet reachless until restart. ⚠ A shore honors
   a `waters:` key only when the place has a `details:` feature of the
   same name; `lint:water-citations` (ceiling 0) gates it — a pool citing
   a water that is none of its features answered *"There is no water
@@ -642,14 +642,14 @@ question terrain asks of every place, with three answers:
 
 | mode | requires | costs |
 |---|---|---|
-| **haul** | nothing | labour and encumbrance — *ships already* |
+| **haul** | nothing | labor and encumbrance — *ships already* |
 | **gravity conduit** | the source above the destination | capital only |
 | **pumped conduit** | power | capital **and** energy, forever |
 
 The last two are the same object; which one you have is the sign of
 `headM`, and nobody declares it.
 
-⛔ **Nothing inside the delivered extent is modelled** — no pipe
+⛔ **Nothing inside the delivered extent is modeled** — no pipe
 segments, no street network, no `Street.ts`. *Coverage is legal,
 connection is physical.* A conduit has two ends, and the review test for
 anything proposed here is **does this add a node between an intake and a
@@ -748,7 +748,7 @@ physics rather than a declaration.
 A reservoir, a water tower and a cistern are the same object with
 different numbers. What distinguishes a tower is that its elevation was
 **built** rather than found — and that is a field, not a type.
-`storageKind` is presentation only, and **no behaviour reads it**: a
+`storageKind` is presentation only, and **no behavior reads it**: a
 tower behaves like a tower because its elevation is above the ground it
 serves. The moment a rule branches on that field, elevation has stopped
 being the mechanism.
@@ -861,13 +861,13 @@ re-registration on materialize, and every one of those is a way for the
 roster to go quietly stale — a failure this codebase has paid for three
 times. A scan cannot go stale.
 
-⚠⚠ **And the scan is deliberately NOT memoised**, unlike natural flow.
+⚠⚠ **And the scan is deliberately NOT memoized**, unlike natural flow.
 Caching it looked free and was a correctness bug in waiting: a player
 who shut a sluice would have watched the river stay dirty for up to six
 game-hours, because the closed outfall was still sitting in a cache
 keyed on the *weather*. The walk is a `typeof` per resident object and
 costs microseconds; the expensive part is the snowpack integral it calls
-per withdrawer, and that is already memoised per reach per segment.
+per withdrawer, and that is already memoized per reach per segment.
 **Cache the expensive derivation, never the enumeration.**
 
 ⭐⭐ **It used to walk every object in the world** and duck-type each
@@ -879,14 +879,14 @@ check, over a set the size of the answer.
 ⭐⭐ **The row is the record; the live object is the override.** A work
 that is standing is read live (so a shut sluice stops drawing on the
 next query). One that is not is read from its ROW — one exact
-`findByPaths` query, memoised with the index — through the same two
+`findByPaths` query, memoized with the index — through the same two
 answers its class gives (`Conduit`: direction, `on`, `cut`, capacity,
 load and kind; `ControlStructure`: `passFraction`). So the outfall below
 the city fouls the confluence whether or not anybody ever walked onto
 the wharf, and a work's unpersisted live state comes back as its row
 says when it unloads.
 
-Nothing above changes. The ROW list is memoised — authored content only
+Nothing above changes. The ROW list is memoized — authored content only
 moves at install — while the LIVE resolution is not, so a shut sluice
 stops drawing on the very next query. ⚠ The roster has its **own** lazy
 slot rather than riding the compiled reach index: the two expire on
@@ -1077,13 +1077,13 @@ act), and the **phase engine** does the rest
 
 Purification is a property of the **material**, never of a verb. It is a
 change of material rather than a mutation, because a `Material` is a
-**shared reference Idea**: one row backs every litre of that stuff in
+**shared reference Idea**: one row backs every liter of that stuff in
 the world, so purifying by editing the material would clean every river
 at once. The closed-material doctrine says the same from the other side
 — *materials are a fixed set and blends derive*, so the way to say "this
 water is different now" is to name a different material.
 
-⭐ **The most important behaviour is still the one where boiling does
+⭐ **The most important behavior is still the one where boiling does
 nothing.** A material that declares no counterpart just gets hot, so
 boiling a lead-fouled river gives you hot lead-fouled river, and the
 player learns the difference between organic and persistent
@@ -1173,7 +1173,7 @@ system: the bare reading, which asks the drainage catalogue what is
 passing here, and which now simply imports it.
 
 The arg is declared `requires: any` deliberately: a waterworks is
-recognised by the shape it answers, not by a mixin. Ground that drains
+recognized by the shape it answers, not by a mixin. Ground that drains
 nowhere says so, and that is a normal state of the world.
 
 ## The realm on the water (W9)
@@ -1184,7 +1184,7 @@ nowhere says so, and that is a normal state of the world.
 |---|---|---|
 | **the Kestrel** | `kestrel` | the home trunk: headwaters 1400 m → falls 500 → **confluence 30** → estuary 0 |
 | **the Delight** | `kestrel` | the farming valley, joining at the confluence |
-| **the Holloway** | `holloway` | the neighbouring drainage; the moor sits on it |
+| **the Holloway** | `holloway` | the neighboring drainage; the moor sits on it |
 | **Cold Fell** | `cold-fell` | high, clean and **empty** — the aqueduct's source |
 
 Read the Kestrel downwards and it is the realm's political economy in
@@ -1197,7 +1197,7 @@ drinks last.
 ⭐⭐ **Cold Fell is over the ridge from Rejection, and that is the whole
 decision.** A neutral third basin would let money simply exit the
 politics. Routing the aqueduct past the town the city already fouled
-means its attempt to escape **re-entangles it with the same neighbours
+means its attempt to escape **re-entangles it with the same neighbors
 on worse terms** — the Owens Valley story. Capital becomes a move in the
 game rather than an exit from it, and Rejection, Heart's Delight and
 Hinkley are all still drinking the Kestrel.
@@ -1358,7 +1358,7 @@ installed is a dial that fails silently.
 - **Pipe segments and within-district networks.** *A conduit has two
   ends.* The review test for anything proposed here: **does this add a
   node between an intake and a delivery?** If yes, it is out of scope.
-- **Treatment as a modelled process.** It is an attribute of a conduit,
+- **Treatment as a modeled process.** It is an attribute of a conduit,
   not a plant with stages.
 - **Boats, swimming, on-water rooms.** Navigation is a *claim*; the
   vessel is fishing's and freight's. When that wave lands it will read a
@@ -1392,7 +1392,7 @@ each one is a rule rather than a detail:
   water belong to?"* was asked. The five-axis namespace taxonomy in
   CLAUDE.md is the answer, and its test is that **a system is true
   whether or not anyone is participating in it**.
-- **The world scan is deliberately UNCACHED.** Memoising it meant a
+- **The world scan is deliberately UNCACHED.** Memoizing it meant a
   player who shut a sluice watched the river stay dirty for six
   game-hours. ⭐ Cache the expensive *derivation*; never the
   *enumeration*.

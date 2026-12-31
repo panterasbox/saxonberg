@@ -67,7 +67,7 @@ function liquid(name: string): Material {
   }, `/test/respiration/material-${materialSeq}`) as unknown as Material;
 }
 
-function bowlOf(material: Material | null, litres = 2): TestBowl {
+function bowlOf(material: Material | null, liters = 2): TestBowl {
   return makeStuff(() => {
     const b = new TestBowl();
     b.setName('bowl');
@@ -75,7 +75,7 @@ function bowlOf(material: Material | null, litres = 2): TestBowl {
     b.setInteriorCapacity(Quantity.of(4, 'L'));
     if (material) {
       b.setBulkMaterial('interior', material);
-      b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+      b.setBulkAmount('interior', Quantity.of(liters, 'L'));
     }
     return b;
   });

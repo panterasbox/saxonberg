@@ -18,7 +18,7 @@ data:
   density: 1300
   specificHeat: 1700
   thermalConductivity: 0.2
-  # ⭐ Beer–Lambert α (1/m, rubber build): a horn pane a millimetre thick
+  # ⭐ Beer–Lambert α (1/m, rubber build): a horn pane a millimeter thick
   # passes ~0.8 — the lantern-horn of a thousand years.
   lightAbsorption: 200
   # Mechanical response (MPa / MJ·m⁻³): harder than leather, far softer

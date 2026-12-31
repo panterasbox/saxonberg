@@ -29,7 +29,7 @@
  * audited lump by lump, so high-grading — pocketing the rich pieces
  * before the lot is weighed — is a real theft that works *because* ore
  * pools. Stage A ships the pooling and the honest assay; high-grading as
- * an OFFENCE wants an adjudicator, and that is Stage B.
+ * an OFFENSE wants an adjudicator, and that is Stage B.
  */
 
 import Lump from '@saxonberg/server/mud/platform/thing/Lump';

@@ -44,4 +44,4 @@ data:
     # ⭐ 12 m, not 30 (the river build's drive): "a stream you could throw a
     # stone across" carrying ~2.5 m³/s in summer; spread across 30 m its ford
     # could never take anybody's feet in a year of water.
-    - { name: mouth, km: 0, elevation: 35, channelWidthM: 12, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/grey-mullet }, { species: /stuff/idea/species/shore-crab }] }
+    - { name: mouth, km: 0, elevation: 35, channelWidthM: 12, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/gray-mullet }, { species: /stuff/idea/species/shore-crab }] }

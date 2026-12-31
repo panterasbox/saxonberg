@@ -18,7 +18,7 @@
  * (maritime review, 2026-10-13.) Authors place things on the GRAPH,
  * relative to this expanse; sailors navigate on the CHART, in latitude
  * and longitude. The expanse authors the one bridge — its `origin`, where
- * the graph's centre lies on the chart — and every node's and band's
+ * the graph's center lies on the chart — and every node's and band's
  * chart position is derived through it (`GeoPosition.atFocus`). Move the
  * origin and the whole sea moves together; move a node and the edges
  * drawn to it follow. Both are Ideas, so
@@ -91,7 +91,7 @@ export interface ExpanseField {
 export interface Sighted {
   craft: Stuff;
   at: GeoPosition;
-  /** Its height as a target, metres. */
+  /** Its height as a target, meters. */
   heightM: number;
   /** A landmark that never moves (a light) — what a bearing fixes by. */
   fixed: boolean;
@@ -119,7 +119,7 @@ const TRAFFIC_KINDS = [
   'a coasting ketch',
 ];
 
-/** A craft seen as a target with no height of its own, metres. */
+/** A craft seen as a target with no height of its own, meters. */
 const SEEDED_TARGET_HEIGHT_M = 12;
 
 function numSetting(key: string, fallback: number): number {
@@ -169,7 +169,7 @@ export abstract class Expanse extends SingletonMixin(SpatialZone) implements Fra
   };
 
   /**
-   * ⭐ Where this expanse's graph is centred on the chart — the bridge
+   * ⭐ Where this expanse's graph is centered on the chart — the bridge
    * between the spherical graph and the sailor's lat/lon. `null` = an
    * expanse not yet sited: none of its nodes has a chart position.
    */
@@ -760,7 +760,7 @@ export abstract class Expanse extends SingletonMixin(SpatialZone) implements Fra
 
   /**
    * ⭐ The sighting core, SYNCHRONOUS: which of `candidates` an eye at
-   * `eye` metres over `here` perceives on `channel` — curvature for sight
+   * `eye` meters over `here` perceives on `channel` — curvature for sight
    * (scaled by `seeing`, the weather's factor), a flat range for a signal —
    * plus this hour's seeded traffic. {@link contactsFrom} feeds it this
    * sea's registry; the horizon (`PerceptionApi.horizonFor`, which cannot

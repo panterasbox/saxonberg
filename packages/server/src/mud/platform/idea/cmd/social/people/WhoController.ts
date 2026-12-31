@@ -97,7 +97,7 @@ export default class WhoController extends CommandController<WhoModel> {
      * so the card and the scrollback cannot disagree about who is here.
      *
      * ⚠ Opened BEFORE the frame is sent, so `carded` states a fact
-     * rather than a promise — a frame suppressed in favour of a card
+     * rather than a promise — a frame suppressed in favor of a card
      * that never appeared is a command that did nothing.
      */
     const opened = CardApi.open(context, 'who', {

@@ -17,7 +17,7 @@
  * bookkeeping: the act that makes the ground safe is the act that writes
  * the record.
  *
- * ⚠ No deed gate. Setting timber is labour.
+ * ⚠ No deed gate. Setting timber is labor.
  */
 
 import { MiningActController } from './MiningActController';

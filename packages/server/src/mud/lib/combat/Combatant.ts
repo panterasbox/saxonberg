@@ -9,7 +9,7 @@
  *     demonstrative gambits `strike` / `disarm` / `subdue` / `shove`),
  *     contributed statically and gated at **attempt-time** by
  *     `CombatApi.eligibilityFor` (the terminal-only build needs only the
- *     attempt-time reject; the client-card "menu greys itself" defers with
+ *     attempt-time reject; the client-card "menu grays itself" defers with
  *     the card);
  *   - the **innate attack** hook: a species-declared natural weapon
  *     (`naturalAttackChannel`, e.g. a wolf's `point` bite). Humanoids
@@ -160,7 +160,7 @@ export interface Combatant {
    * Resolve a SHOT's arrival — the launcher's twin of
    * {@link resolveThrown}. Separate because a throw derives its speed
    * from a dial (an arm is an arm) while a shot reads the launcher's
-   * muzzle speed and the projectile's mass and calibre.
+   * muzzle speed and the projectile's mass and caliber.
    */
   resolveShot(
     target: Stuff,
@@ -597,7 +597,7 @@ export function CombatantMixin<TBase extends MixinConstructor<Pick<Mobile, "befo
       return combatLogic().combatStateLineFor(this as unknown as Stuff, viewer);
     }
 
-    /** Yield — resolves the fight in the opponent's favour. */
+    /** Yield — resolves the fight in the opponent's favor. */
     public yieldFight(): boolean {
       return combatLogic().yieldFight(this as unknown as Stuff);
     }
@@ -703,7 +703,7 @@ export function CombatantMixin<TBase extends MixinConstructor<Pick<Mobile, "befo
     public async deliverThrown(item: Stuff, target: Stuff): Promise<ThrownOutcome> {
       const slot = BulkableApi.slotFor(item, undefined);
       const material = slot?.getMaterial() ?? null;
-      const litres = slot?.getAmount().rawValue() ?? 0;
+      const liters = slot?.getAmount().rawValue() ?? 0;
       // The VESSEL's own Material — what the flask is made of, not what it
       // holds. A mass that will not read is 0, which lands the arrival under
       // the inert floor rather than inventing a weight.
@@ -713,7 +713,7 @@ export function CombatantMixin<TBase extends MixinConstructor<Pick<Mobile, "befo
         this as unknown as Stuff,
         target,
         {
-          litres,
+          liters,
           massKg,
           brittle: vessel?.hasTag("brittle") ?? false,
           hardness: vessel

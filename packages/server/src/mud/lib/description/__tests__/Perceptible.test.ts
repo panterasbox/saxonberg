@@ -314,7 +314,7 @@ describe('PerceptibleMixin', () => {
     });
 
     it('⚠ a pinned value out of the pool still wins — and still warns', () => {
-      // "Unless otherwise specified" means the author's word is honoured.
+      // "Unless otherwise specified" means the author's word is honored.
       // But a click affordance sends `look <primaryKeyword>`, so a value
       // nothing answers to is a dead click — worth saying out loud at
       // the setter, and gated at build time by lint:presentation.

@@ -91,7 +91,7 @@ import { MaterialApi } from '../../api/material';
 // folder that owns the phase engine (the five-extender pattern — `ThermalDose`
 // adds `dose`, `Freshness` adds `freshness`). A pool at/below its melting
 // point banks the heat removed here and does not solidify until it equals
-// `mass × latentHeatOfFusion` — the plateau the melt path already honours,
+// `mass × latentHeatOfFusion` — the plateau the melt path already honors,
 // now mirrored for the freeze.
 declare module "../bulk/Bulkable" {
   interface BulkPayload {
@@ -105,7 +105,7 @@ declare module "../bulk/Bulkable" {
     boilHeldS?: number;
     boilCheckedS?: number;
     /**
-     * ⭐ Dissolved solids, kg per litre of these contents (sugar D1) —
+     * ⭐ Dissolved solids, kg per liter of these contents (sugar D1) —
      * what boiling concentrates. Absent: the material's own
      * `solidsKgPerL` (a fresh fill). The plateau rewrites it each time it
      * boils water off; a pour folds it by volume.
@@ -127,7 +127,7 @@ declare module "../bulk/Bulkable" {
      */
     purity?: number;
     /**
-     * ⭐ The spent liquor running out of a mould (D13): the game-second the
+     * ⭐ The spent liquor running out of a mold (D13): the game-second the
      * drain was last integrated to, and the one it is through. Both cleared
      * when it is.
      */
@@ -349,7 +349,7 @@ export interface Thermal {
    * crystallizing solution, or too impure ever to grain.
    */
   supersaturation(): { ratio: number; started: boolean } | null;
-  /** When a mould's spent liquor is through running out (D13), or `0`. */
+  /** When a mold's spent liquor is through running out (D13), or `0`. */
   getLiquorWakeAtS(): number;
   /** Set (or clear, `0`) that moment, and arm its wake. */
   setLiquorWakeAtS(value: number): void;
@@ -404,7 +404,7 @@ export interface Thermal {
   /** A cast continues the kinetic record of the piece it was poured from. */
   adoptKineticRecord(record: Readonly<KineticRecordData>): void;
   /**
-   * Resolves when every cast a rung handed THIS mould, or made of this
+   * Resolves when every cast a rung handed THIS mold, or made of this
    * charge, has been minted — so a firing's end can say what came out of it.
    */
   settleKinetics(): Promise<void>;
@@ -446,9 +446,9 @@ export interface Thermal {
    * ⭐ A pour lands: mix its heat with the vessel's — the incoming matter's
    * `m·c` at its temperature against what the vessel already holds AND its
    * own body (`mass × specific heat`), settling to the energy-weighted
-   * temperature. Call BEFORE the litres land.
+   * temperature. Call BEFORE the liters land.
    */
-  mixPour(litres: number, material: Material, temperatureK: number, how?: 'poured' | 'ladled'): void;
+  mixPour(liters: number, material: Material, temperatureK: number, how?: 'poured' | 'ladled'): void;
   /** Deposit `joules` of heat, raising temperature by ΔT = Q / C + re-anchor. */
   depositHeat(joules: number): void;
   /** Time constant τ = R·C. */
@@ -720,7 +720,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     };
 
     /**
-     * ⭐ Game-seconds the spent liquor in this mould has run out (D13), or
+     * ⭐ Game-seconds the spent liquor in this mold has run out (D13), or
      * `0`. Persisted and re-armed by {@link setLiquorWakeAtS}, so a restart
      * mid-drain empties the cone on time with nobody reading it.
      */
@@ -902,7 +902,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * cosmetic**: siblings like `Containable` are composed *outer* of
      * this mixin on some stacks (the `Creature` body wraps `Container`/
      * `Containable` around `Thermal`), so they are not in the static
-     * `Base` type — only the runtime proxy unifies them. Centralised here
+     * `Base` type — only the runtime proxy unifies them. Centralized here
      * so the assertion lives in exactly one place instead of per method.
      */
     private get thermalHost(): ThermalHost {
@@ -1016,10 +1016,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** Heat capacity (J/K) of a vessel's interior fluid, or 0 if empty. */
     protected contentsCapacity(vessel: Bulkable): number {
-      const litres = vessel.getBulkAmount("interior").rawValue();
+      const liters = vessel.getBulkAmount("interior").rawValue();
       const mat = vessel.getBulkMaterial("interior");
-      if (litres <= 0 || mat === null) return 0;
-      const massKg = (litres / 1000) * mat.getDensity().rawValue();
+      if (liters <= 0 || mat === null) return 0;
+      const massKg = (liters / 1000) * mat.getDensity().rawValue();
       let c = mat.getSpecificHeat().rawValue();
       if (c <= 0) c = THERMAL_DEFAULTS.DEFAULT_SPECIFIC_HEAT;
       return massKg * c;
@@ -1064,26 +1064,26 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * ```
      *
      * — so a drip barely moves a heavy pot, a kettle of boiling water still
-     * shocks a cold mug (ceramics D9), and a cold mould CHILLS the metal
-     * poured into it, as a founder's unheated mould does. The step the
+     * shocks a cold mug (ceramics D9), and a cold mold CHILLS the metal
+     * poured into it, as a founder's unheated mold does. The step the
      * wall feels is the step to that mixed temperature. Must run BEFORE the
-     * litres land (`C_held` is the pre-pour contents).
+     * liters land (`C_held` is the pre-pour contents).
      *
      * ⭐ Food is `ladled`, not poured: a spoonful at a time warms the wall as
      * it goes, so a hot stew settles at the same temperature and cracks no bowl.
      */
     public mixPour(
-      litres: number,
+      liters: number,
       material: Material,
       temperatureK: number,
       how: 'poured' | 'ladled' = 'poured',
     ): void {
       assertFiniteNonNeg(temperatureK, "ThermalMixin.mixPour");
-      if (!(litres > 0)) return;
+      if (!(liters > 0)) return;
       if (!this._thermalReconciling) this.reconcileThermal();
       let c = material.getSpecificHeat().rawValue();
       if (c <= 0) c = THERMAL_DEFAULTS.DEFAULT_SPECIFIC_HEAT;
-      const incoming = (litres / 1000) * material.getDensity().rawValue() * c;
+      const incoming = (liters / 1000) * material.getDensity().rawValue() * c;
       const self = this.thermalHost;
       const held =
         MixinApi.isBulkable(self) && self.hasInteriorBulk() ? this.contentsCapacity(self) : 0;
@@ -1934,7 +1934,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * Vaporize into the chamber holding this body, if hot enough there: the
-     * body becomes its material's VAPOR row (`vapourMaterial` — salt → salt
+     * body becomes its material's VAPOR row (`vaporMaterial` — salt → salt
      * vapor), vented by the one route (D16), which keeps it as the lit
      * chamber's air. ⚠ A material that vaporizes and names no vapor (or a
      * vapor with no density) is a row defect and throws.
@@ -1968,13 +1968,13 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
         return false;
       }
       if (!litChamber) return false;
-      const litres = vaporLitres(mat, self.getMass().rawValue());
-      if (litres === null) {
+      const liters = vaporLiters(mat, self.getMass().rawValue());
+      if (liters === null) {
         throw new TypeError(
-          `Thermal: ${mat.getTemplatePath() ?? mat.getName()} vaporizes above ${above} K but names no vapor with a density (vapourMaterial)`,
+          `Thermal: ${mat.getTemplatePath() ?? mat.getName()} vaporizes above ${above} K but names no vapor with a density (vaporMaterial)`,
         );
       }
-      BiomeApi.vent({ from: self as unknown as Stuff, material: mat.getVapourMaterial(), litres });
+      BiomeApi.vent({ from: self as unknown as Stuff, material: mat.getVaporMaterial(), liters });
       if (this.vaporWakeAtS !== 0) this.setVaporWakeAtS(0);
       void StuffApi.destruct(self as unknown as Stuff);
       return true;
@@ -2069,7 +2069,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
             BiomeApi.vent({
               from: self as unknown as Stuff,
               material: v.material,
-              litres: v.litresPerKg * (rec.data.originMassKg ?? 0) * dDegree,
+              liters: v.litersPerKg * (rec.data.originMassKg ?? 0) * dDegree,
             });
           }
         }
@@ -2116,7 +2116,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.kineticRecord = new KineticRecord(this.kineticRecord).succeededBy(path, nowS).toData();
     }
 
-    /** The piece's own share of an agent (ruling B) — never its neighbours'. */
+    /** The piece's own share of an agent (ruling B) — never its neighbors'. */
     private agentFractionFor(c: KineticChange): number {
       const agent = c.getAgent();
       if (agent === null) return 0;
@@ -2196,7 +2196,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * ⭐ A rung: the piece BECOMES the rung's material — or, standing in a
-     * mould that is not its own cast, hands the mould a pool and the mould
+     * mold that is not its own cast, hands the mold a pool and the mold
      * mints the shape (the rubber charge becomes boots). Identity is kept
      * otherwise: the same jug comes out of the kiln it went in.
      */
@@ -2230,15 +2230,15 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.kineticRecord = rec.toData();
       if (out.kind === "scorched" && MixinApi.isGraded(piece)) piece.setGrade(Grade.of("poor"));
 
-      // ⭐⭐ The mould seam (moulding-slate § 5): the shape is the mould's.
+      // ⭐⭐ The mold seam (molding-slate § 5): the shape is the mold's.
       const holder = self.getContainer() as unknown as Stuff | null;
-      if (holder !== null && MixinApi.isMould(holder) && holder.castTemplateFor(mat) !== piece.getTemplatePath()) {
+      if (holder !== null && MixinApi.isMold(holder) && holder.castTemplateFor(mat) !== piece.getTemplatePath()) {
         const massKg = self.getMass().rawValue();
         const record = rec.toData();
         const maker = MixinApi.isCrafted(piece) ? piece.getMaker() : "";
         const grade = MixinApi.isGraded(piece) ? piece.getGrade() : null;
         // ⭐ An agent's cure grades the cast as it is minted — the weaker of
-        // what the mould gives it and how far the cure went — and the record
+        // what the mold gives it and how far the cure went — and the record
         // keeps the cap, so the grade re-reads as the cure goes on.
         const cure =
           c.getAgent() !== null
@@ -2264,7 +2264,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
             if (!piece.isDestroyed()) await StuffApi.destruct(piece);
           })
           .catch((err: unknown) => {
-            console.error(`Thermal: '${c.getKey()}' could not cast in its mould`, err);
+            console.error(`Thermal: '${c.getKey()}' could not cast in its mold`, err);
           })
           .finally(() => castMade(ids, minting));
         const ids = [holder.stuffId, piece.stuffId];
@@ -2304,7 +2304,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * The held temperature (K) of a lit, fuelled `Burner` that is
+     * The held temperature (K) of a lit, fueled `Burner` that is
      * heating this body — the furnace **holding** it (a loaf in an
      * oven) or the furnace it **rests on** (a pot on a campfire) — or
      * `null` when nothing does. Read only by {@link restamp}: the
@@ -2319,7 +2319,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * ⭐ The lit, fuelled furnace heating this body — the one it is IN (a
+     * ⭐ The lit, fueled furnace heating this body — the one it is IN (a
      * loaf in an oven) or ON (a pot on a campfire) — or `null`. The fire
      * itself, so a reader can ask its power as well as its temperature
      * (sugar D2). Distinct from {@link reachableHeatSource}, which is
@@ -2337,10 +2337,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return (
         lit(holder) ??
         lit((self.getPlacement()?.host ?? null) as unknown as Stuff | null) ??
-        // ⭐ One hop through a MOULD (the mould seam, ceramics W0): a charge
-        // standing in a boot mould in a lit oven is in the oven's heat. Only
-        // a mould — a bag in a fire is somebody else's problem.
-        (holder !== null && MixinApi.isMould(holder) && MixinApi.isContainable(holder)
+        // ⭐ One hop through a MOLD (the mold seam, ceramics W0): a charge
+        // standing in a boot mold in a lit oven is in the oven's heat. Only
+        // a mold — a bag in a fire is somebody else's problem.
+        (holder !== null && MixinApi.isMold(holder) && MixinApi.isContainable(holder)
           ? lit(holder.getContainer() as unknown as Stuff | null)
           : null)
       );
@@ -2538,14 +2538,14 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 /* ────────────── the heat history (module-private) ────────────── */
 
 /**
- * Casts a rung has handed a mould and not yet minted (`castInto` clones a
+ * Casts a rung has handed a mold and not yet minted (`castInto` clones a
  * row, which is async; the reconcile that reached the rung is sync), by the
- * mould's id and by the charge's: a firing's end waits for its own. A
+ * mold's id and by the charge's: a firing's end waits for its own. A
  * firing's end awaits them so it can say what came out.
  */
 const CASTING = new Map<string, Set<Promise<unknown>>>();
 
-/** `minting` is over for the mould and the charge `ids` name. */
+/** `minting` is over for the mold and the charge `ids` name. */
 function castMade(ids: readonly string[], minting: Promise<unknown>): void {
   for (const id of ids) {
     const mine = CASTING.get(id);
@@ -2660,14 +2660,14 @@ function thermalDial(key: string, fallback: number): number {
 }
 
 /**
- * ⭐ Litres of `mat`'s VAPOR row that `kg` of it becomes (D16) — `kg` over the
+ * ⭐ Liters of `mat`'s VAPOR row that `kg` of it becomes (D16) — `kg` over the
  * vapor's density — or `null` when it names no vapor (or one with no
- * density). The vapor row loads with the material (`vapourMaterial` is a
+ * density). The vapor row loads with the material (`vaporMaterial` is a
  * constituent), so this is a sync read.
  */
-function vaporLitres(mat: Material, kg: number): number | null {
+function vaporLiters(mat: Material, kg: number): number | null {
   if (!MixinApi.hasVolatility(mat)) return null;
-  const path = mat.getVapourMaterial();
+  const path = mat.getVaporMaterial();
   if (path === "") return null;
   const density = MaterialApi.materials().need(path).getDensity().rawValue();
   if (!(density > 0)) return null;
@@ -2675,7 +2675,7 @@ function vaporLitres(mat: Material, kg: number): number | null {
 }
 
 /**
- * ⭐ The STEAM of a boil goes somewhere (D16): `boiledL` litres of liquid
+ * ⭐ The STEAM of a boil goes somewhere (D16): `boiledL` liters of liquid
  * left the pot, at `kgPerL`, as a vapor row — into the chamber the pot is
  * in, else the room's air, by the one route. ⭐ A SOLUTION boiling (`solids
  * > 0`) gives off its SOLVENT — the plateau keeps the solids and discards
@@ -2686,14 +2686,14 @@ function vaporLitres(mat: Material, kg: number): number | null {
  */
 function ventBoiled(v: Stuff, mat: Material, boiledL: number, kgPerL: number, solids: number): void {
   if (!(boiledL > 0) || !(kgPerL > 0)) return;
-  const ownVapor = MixinApi.hasVolatility(mat) && mat.getVapourMaterial() !== '';
+  const ownVapor = MixinApi.hasVolatility(mat) && mat.getVaporMaterial() !== '';
   const steamOf =
     !ownVapor && solids > 0 && MixinApi.hasSolution(mat)
       ? MaterialApi.materials().need(mat.getSolvent())
       : mat;
-  const litres = vaporLitres(steamOf, boiledL * kgPerL);
-  if (litres === null || !(litres > 0) || !MixinApi.hasVolatility(steamOf)) return;
-  BiomeApi.vent({ from: v, material: steamOf.getVapourMaterial(), litres });
+  const liters = vaporLiters(steamOf, boiledL * kgPerL);
+  if (liters === null || !(liters > 0) || !MixinApi.hasVolatility(steamOf)) return;
+  BiomeApi.vent({ from: v, material: steamOf.getVaporMaterial(), liters });
 }
 
 /**
@@ -2786,8 +2786,8 @@ function thermalCapacityOf(stuff: Stuff, mat: Material | null): number {
 /** How near its setting point a cream is when a stir begins to matter to its grain, K. */
 const SETTING_SLACK_K = 0.5;
 
-/** Litres of liquid `massKg` of `mat` becomes (`volume = mass / density`). */
-function massToLitres(massKg: number, mat: Material): number {
+/** Liters of liquid `massKg` of `mat` becomes (`volume = mass / density`). */
+function massToLiters(massKg: number, mat: Material): number {
   const density = mat.getDensity().rawValue();
   if (density <= 0) return 0;
   return (massKg / density) * 1000; // m³ → L
@@ -2840,7 +2840,7 @@ function reconcilePhaseImpl(stuff: Stuff, clock: PhaseClock): void {
  */
 function reconcileMelt(m: Stuff & Meltable & Thermal, clock: PhaseClock): void {
   const mp = m.getMeltingPointK();
-  if (mp <= 0) return; // does not melt in the modelled range
+  if (mp <= 0) return; // does not melt in the modeled range
   const temp = m.getTemperature().rawValue();
   if (temp < mp) return; // below the melting point — no transition yet
 
@@ -2898,9 +2898,9 @@ function meltDestination(
   return null;
 }
 
-/** A vessel a melt of `mat` can pool into: not a mould, empty or holding it. */
+/** A vessel a melt of `mat` can pool into: not a mold, empty or holding it. */
 function takesMelt(v: Stuff, mat: Material): boolean {
-  if (!MixinApi.isBulkable(v) || !MixinApi.isThermal(v) || MixinApi.isMould(v)) return false;
+  if (!MixinApi.isBulkable(v) || !MixinApi.isThermal(v) || MixinApi.isMold(v)) return false;
   if (!v.hasInteriorBulk()) return false;
   const held = v.getBulkMaterial("interior");
   const amount = v.getBulkAmount("interior").rawValue();
@@ -2912,18 +2912,18 @@ function doMelt(m: Stuff & Meltable, mat: Material | null): void {
   if (!mat) return;
   const solid = m as unknown as Stuff;
   const massKg = MixinApi.isTangible(solid) ? solid.getMass().rawValue() : 0;
-  const litres = massToLitres(massKg, mat);
+  const liters = massToLiters(massKg, mat);
   // Checked first: a melt with no place throws before anything is destroyed.
   const dest = meltDestination(solid, mat);
   // ⭐ What was dissolved in the piece goes with it into the pool, and whatever
   // else the piece says it was (`Meltable.meltedInto`): asked while it is there.
   const held = dest === null ? 0 : dest.into.getBulkAmount(dest.aff).rawValue();
-  const pool = dest?.aff === "interior" ? m.meltedInto(dest.into.getBulkPayload("interior"), held, litres) : {};
+  const pool = dest?.aff === "interior" ? m.meltedInto(dest.into.getBulkPayload("interior"), held, liters) : {};
   void StuffApi.destruct(solid);
-  if (dest === null || litres <= 0) return;
+  if (dest === null || liters <= 0) return;
   const { into, aff } = dest;
   if (held <= 0 || into.getBulkMaterial(aff) === null) into.setBulkMaterial(aff, mat);
-  into.setBulkAmount(aff, Quantity.of(held + litres, "L"));
+  into.setBulkAmount(aff, Quantity.of(held + liters, "L"));
   if (aff === "interior") into.setBulkPayload(aff, Object.keys(pool).length > 0 ? pool : null);
 }
 
@@ -3010,7 +3010,7 @@ function boilJoules(
 }
 
 /**
- * The thickest a boiling solution gets, kg of solids per litre — sugar
+ * The thickest a boiling solution gets, kg of solids per liter — sugar
  * with the last of its water gone. A pan never boils past it.
  */
 const SOLIDS_CEILING_KG_PER_L = 1.58;
@@ -3116,7 +3116,7 @@ function plateauHeatJ(
   if (above <= 1e-9) {
     // ⚠ AT (or below) the air the drift cannot say how long the pool sat
     // there: below it, the air warmed over the gap — a sunrise, or a damp
-    // mould's evaporative chill easing as it dried (run 29: a damp-blown
+    // mold's evaporative chill easing as it dried (run 29: a damp-blown
     // flask read once after three hours stayed liquid on the old figure).
     // So by the time the drift actually covered: on the plateau a pool loses
     // C·(mp − amb)/τ a second. No drift on record: the old figure.
@@ -3137,7 +3137,7 @@ function reconcileBulkPhase(
   if (!mat) return;
   const temp = v.getTemperature().rawValue();
 
-  // ⭐ A mould's spent liquor runs out over its days (matter-model-overlaps
+  // ⭐ A mold's spent liquor runs out over its days (matter-model-overlaps
   // D13) — integrated first, so what is left is what the rest reads.
   if (drainSpentLiquor(v, aff, clock.nowS)) {
     if (!(v.getBulkAmount(aff).rawValue() > 0)) return;
@@ -3184,7 +3184,7 @@ function reconcileBulkPhase(
     // with no latent heat still flashes, as the doc promises (`0` = an
     // instantaneous transition).
     const latent = MixinApi.hasVolatility(mat) ? mat.getLatentHeatOfVaporization().rawValue() : 0;
-    // What leaves is WATER: a solution loses a litre of it per kilogram,
+    // What leaves is WATER: a solution loses a liter of it per kilogram,
     // and keeps every gram of what was dissolved in it.
     const kgPerL = solids > 0 ? 1 : mat.getDensity().rawValue() / 1000;
     if (latent > 0 && kgPerL > 0) {
@@ -3227,7 +3227,7 @@ function reconcileBulkPhase(
   // ⭐ What is dissolved in it lowers it: a sweetened cream is still a cream at 273.
   const mp = MixinApi.hasFusion(mat) ? mat.meltsAtK(v.getBulkPayload(aff)?.makeup ?? []) : 0;
   if (MixinApi.hasFusion(mat) && mp > 0 && temp <= mp) {
-    // ⭐⭐ **Freezing honours its latent heat, the mirror of melting.** A
+    // ⭐⭐ **Freezing honors its latent heat, the mirror of melting.** A
     // pool below its melting point does not solidify on the instant: it
     // PLATEAUS at `mp` while the undershoot `(mp − T)·C` is banked into the
     // latent accumulator, and only when the bank reaches `mass ×
@@ -3255,7 +3255,7 @@ function reconcileBulkPhase(
     }
     if (!(need > 0) || removed < need) return; // still on the plateau
 
-    // ⭐ The ruin edge: a material freezing ruins (blood hemolyses) mints no
+    // ⭐ The ruin edge: a material freezing ruins (blood hemolyzes) mints no
     // cast. The pool stays liquid at `mp`, its freshness load is stamped
     // ruined (reads *rotten*; `transfuse` refuses *spoiled*), and the
     // accumulator clears so a thaw does not re-trigger the ruin.
@@ -3279,23 +3279,23 @@ function reconcileBulkPhase(
       : MixinApi.isContainable(v)
         ? (v.getContainer() as unknown as Stuff | null)
         : null;
-    if (!MixinApi.isMould(v) && (scope === null || !MixinApi.isContainer(scope))) {
+    if (!MixinApi.isMold(v) && (scope === null || !MixinApi.isContainer(scope))) {
       throw new DetachedError(`${v.getPresentation()} froze standing nowhere: what set in it has no place`);
     }
 
     // Solidify — the liquid becomes a cast solid of the same material.
-    // ⭐⭐ **The set site asks the CONTAINER first** (dairy D9): a mould
+    // ⭐⭐ **The set site asks the CONTAINER first** (dairy D9): a mold
     // keeps what set in it, in its own shape (an ice pan → a block; an
-    // ingot mould → an ingot); any other vessel falls back to the
+    // ingot mold → an ingot); any other vessel falls back to the
     // material's `castTemplate` (water → a lump of ice; a metal → the
     // generic `/stuff/thing/casting/Casting`), in it or beside it (above).
     const setPayload = v.getBulkPayload(aff);
     v.setBulkAmount(aff, Quantity.of(0, 'L'));
     v.setBulkMaterial(aff, null);
     v.setBulkPayload(aff, null);
-    if (MixinApi.isMould(v)) {
+    if (MixinApi.isMold(v)) {
       // ⭐ A metal is the same material molten or set, so the pool stamps
-      // the mould's shape row (one ingot row for copper, tin and iron); a
+      // the mold's shape row (one ingot row for copper, tin and iron); a
       // `liquid`-tagged pool (water) has its own solid row (ice), which the
       // shape row authors and keeps.
       const casting = v
@@ -3305,13 +3305,13 @@ function reconcileBulkPhase(
           payload: setPayload,
           stampMaterial: !mat.hasTag('liquid'),
           // ⭐ (ceramics D22) The pool sets at its melting point; what heat
-          // it was POURED with is the mould's record (`receivedPour`).
+          // it was POURED with is the mold's record (`receivedPour`).
           temperatureK: mp,
         })
         // A cast that cannot be made throws (B104); a freeze runs inside a
         // read, so nothing waits on it — said here, not left unhandled.
         .catch((err: unknown) => {
-          console.error('Thermal: what froze in the mould could not be cast', err);
+          console.error('Thermal: what froze in the mold could not be cast', err);
         });
       noteSetting(v, casting);
       return;
@@ -3333,7 +3333,7 @@ function reconcileBulkPhase(
  * they were: a lump, in the vessel or beside it.)
  */
 function staysInIt(v: Stuff & Bulkable, mat: Material): boolean {
-  if (!MixinApi.hasPerishability(mat) || !MixinApi.hasSolution(mat) || MixinApi.isMould(v)) return false;
+  if (!MixinApi.hasPerishability(mat) || !MixinApi.hasSolution(mat) || MixinApi.isMold(v)) return false;
   if (!MixinApi.isContainer(v) || MixinApi.isFractionating(v)) return true;
   return MixinApi.isMaturing(v) && v.getMaturationPhase() === "active";
 }
@@ -3350,7 +3350,7 @@ function noteSetting(v: Stuff, standing: Promise<unknown>): void {
 }
 
 /**
- * The lump a pool sets as in a vessel that is not a mould — the material's
+ * The lump a pool sets as in a vessel that is not a mold — the material's
  * own cast row, in the vessel when it holds things, else beside it. ⚠ A row that will not mint, or is not a
  * thing that can stand there, throws (B105 — it was swallowed and the pool,
  * already emptied, was lost).
@@ -3463,7 +3463,7 @@ function seedsOf(host: Stuff, into: CrystallizesTo): Stuff[] {
  *  - in any other vessel, a lump of crystals beside it (the product's own
  *    `castTemplate`), grown the same way.
  *
- * Its grade is the batch's, `min`'d with the mould's (`carryPayload`), one
+ * Its grade is the batch's, `min`'d with the mold's (`carryPayload`), one
  * band lower when the liquor started on its own. The crystals take out
  * solute ONLY, so the liquor left is less pure — `(S·p − x)/(S − x)` for `x`
  * set out of `S` solids — and its grade is read off that purity by the
@@ -3494,8 +3494,8 @@ function crystallizeIfOver(
   const hold = holdOf(v, aff, mat, tempK);
   if (hold === null) return false;
   const { held, solubility, into } = hold;
-  const litres = v.getBulkAmount(aff).rawValue();
-  if (!(litres > 0)) return false;
+  const liters = v.getBulkAmount(aff).rawValue();
+  if (!(liters > 0)) return false;
   const payload: BulkPayload = v.getBulkPayload(aff) ?? {};
   if (!(held > solubility + 1e-9)) {
     // Back under saturation: whatever started it has nothing left to start.
@@ -3514,12 +3514,12 @@ function crystallizeIfOver(
   if (!product) return false;
 
   // ⭐ Where the crystals go, checked before the liquor changes (B105): a
-  // mould keeps them; any other vessel sets them beside it, and one standing
+  // mold keeps them; any other vessel sets them beside it, and one standing
   // nowhere has no beside — the solids used to leave the liquor and vanish.
   const host = v as unknown as Stuff;
   const concentrating = MixinApi.isMaturing(host) && host.getMaturationPhase() === 'active';
-  const mould = MixinApi.isMould(host) ? host : null;
-  if (mould === null) {
+  const mold = MixinApi.isMold(host) ? host : null;
+  if (mold === null) {
     const at = MixinApi.isContainable(v) ? (v.getContainer() as unknown as Stuff | null) : null;
     if (at === null || !MixinApi.isContainer(at)) {
       throw new DetachedError(`${v.getPresentation()} set crystals standing nowhere: they have no place`);
@@ -3528,21 +3528,21 @@ function crystallizeIfOver(
   // (A mold's spent liquor runs off to what is under it by the one drip —
   // over nothing at all, it runs away: `drip` reports it `lost`.)
   // The crop's shape, and what the crop IS in that shape (D13).
-  const shape = mould ? mould.castTemplateFor(product) : MixinApi.hasFusion(product)
+  const shape = mold ? mold.castTemplateFor(product) : MixinApi.hasFusion(product)
     ? product.getCastTemplate()
     : '';
   const crop = MaterialApi.materials().peek(mat.productFor(shape)) ?? product;
 
   // ⭐ The mass balance (D12): the crystals are solute only.
-  const solidsKg = held * litres;
-  const excessKg = Math.min((held - solubility) * litres, solidsKg * purity);
+  const solidsKg = held * liters;
+  const excessKg = Math.min((held - solubility) * liters, solidsKg * purity);
   const leftKg = solidsKg - excessKg;
   const leftPurity = purity < 1 && leftKg > 0 ? Math.max(0, (solidsKg * purity - excessKg) / leftKg) : purity;
   // ⚠ The liquor keeps its volume: a solute's share of a solution's volume
   // is small, and the volume is what the water does (the evaporative window
   // moves it) — subtracting the crystals' volume made a pan whose window
   // had run ahead of its reads lose its whole liquor to the crop.
-  const liquorL = litres;
+  const liquorL = liters;
   const spentAs = concentrating ? mat : (MaterialApi.materials().peek(into.residue) ?? mat);
   const gradeLeft = purity < 1 && MixinApi.hasSolution(spentAs) ? spentAs.gradeAtPurity(leftPurity) : null;
   const liquorPayload: BulkPayload = {
@@ -3556,7 +3556,7 @@ function crystallizeIfOver(
   v.setBulkPayload(aff, liquorPayload);
   if (!concentrating) {
     if (spentAs !== mat && liquorL > 0) v.setBulkMaterial(aff, spentAs);
-    if (mould !== null && liquorL > 0) {
+    if (mold !== null && liquorL > 0) {
       const days = into.drainDays ?? 0;
       if (days > 0 && nowS !== null && nowS > 0) {
         // ⭐ It runs out over its days (D13): two stamps and one wake.
@@ -3568,7 +3568,7 @@ function crystallizeIfOver(
       } else {
         // ⭐ A spent pan's bittern runs to what is under it, and with
         // nothing under the pan, to the ground (the one drip) — at once.
-        BulkableApi.drip({ from: v.getBulk(aff), litres: liquorL });
+        BulkableApi.drip({ from: v.getBulk(aff), liters: liquorL });
       }
     }
     if (liquorL <= 0) {
@@ -3580,7 +3580,7 @@ function crystallizeIfOver(
   // ⭐ The crystals are the batch set solid: they take the liquor's payload
   // — its grade, maker and time made — as any pool sets into its cast (D3);
   // started on its own, they are a coarse mass a band lower (D13).
-  const cropPayload = terms.coarse ? coarsened(payload, mould) : payload;
+  const cropPayload = terms.coarse ? coarsened(payload, mold) : payload;
   void setCrystals(v, crop, shape, excessKg, cropPayload, into).catch((err: unknown) => {
     console.error('Thermal: the crystals could not be set', err);
   });
@@ -3589,36 +3589,36 @@ function crystallizeIfOver(
 
 /**
  * A crop that started on its own is a coarse mass (D13): its grade —
- * `min(batch, mould)` — one band lower. Neither graded: nothing to lower.
+ * `min(batch, mold)` — one band lower. Neither graded: nothing to lower.
  */
-function coarsened(payload: BulkPayload, mould: Stuff | null): BulkPayload {
+function coarsened(payload: BulkPayload, mold: Stuff | null): BulkPayload {
   const batch = payload.grade !== undefined && Grade.isBand(payload.grade) ? Grade.of(payload.grade) : null;
-  const own = mould !== null && MixinApi.isGraded(mould) ? mould.getGrade() : null;
+  const own = mold !== null && MixinApi.isGraded(mold) ? mold.getGrade() : null;
   const grade = own === null ? batch : batch === null ? own : own.min(batch);
   if (grade === null) return payload;
   return { ...payload, grade: Grade.fromOrdinal(grade.getOrdinal() - 1).getBand() };
 }
 
 /**
- * ⭐ A mould's spent liquor running out over the row's `drainDays` (D13):
+ * ⭐ A mold's spent liquor running out over the row's `drainDays` (D13):
  * the share of what is left that the time since the last integration is of
  * the time still to go, dripped by the one drip — all of it at the due
  * time, when the stamps and the wake clear. Returns true when it moved
  * anything.
  */
 function drainSpentLiquor(v: Stuff & Bulkable & Thermal, aff: BulkAffordance, nowS: number | null): boolean {
-  if (!MixinApi.isMould(v as unknown as Stuff)) return false;
+  if (!MixinApi.isMold(v as unknown as Stuff)) return false;
   const payload = v.getBulkPayload(aff);
   const due = payload?.liquorDrainDueS;
   if (payload === null || due === undefined || nowS === null || !(nowS > 0)) return false;
   const stamp = payload.liquorDrainStampS ?? nowS;
   if (!(nowS > stamp)) return false;
-  const litres = v.getBulkAmount(aff).rawValue();
+  const liters = v.getBulkAmount(aff).rawValue();
   const through = nowS >= due;
   const share = through ? 1 : (nowS - stamp) / (due - stamp);
-  if (litres > 0) {
+  if (liters > 0) {
     // Over nothing at all it runs away (the drip reports it `lost`).
-    BulkableApi.drip({ from: v.getBulk(aff), litres: litres * share });
+    BulkableApi.drip({ from: v.getBulk(aff), liters: liters * share });
   }
   const after = v.getBulkPayload(aff);
   if (through || !(v.getBulkAmount(aff).rawValue() > 1e-9)) {
@@ -3663,9 +3663,9 @@ async function setCrystals(
     minting.kg += kg;
     return;
   }
-  const mould = MixinApi.isMould(self) ? self : null;
+  const mold = MixinApi.isMold(self) ? self : null;
   const outer = MixinApi.isContainable(self) ? (self.getContainer() as unknown as Stuff | null) : null;
-  const scope = (mould ?? outer) as (Stuff & Container) | null;
+  const scope = (mold ?? outer) as (Stuff & Container) | null;
   if (scope === null || !MixinApi.isContainer(scope as Stuff)) {
     throw new DetachedError(`${self.getPresentation()} has no place for its crystals`);
   }
@@ -3685,8 +3685,8 @@ async function setCrystals(
   CROPS_MINTING.set(self.stuffId, crop);
   try {
     let cast: Stuff;
-    if (mould) {
-      cast = await mould.castInto({ material: product, massKg: kg, payload: liquor, stampMaterial: true });
+    if (mold) {
+      cast = await mold.castInto({ material: product, massKg: kg, payload: liquor, stampMaterial: true });
     } else {
       // ⚠ A row that will not mint, or cannot stand beside the vessel,
       // throws (B105 — it was swallowed, and the crop lost).
@@ -3718,7 +3718,7 @@ function freezeNowSeconds(): number {
 
 /**
  * ⭐ A vessel in `scope` that a melt of `mat` can pool into: `Bulkable &
- * Thermal`, not a mould, with an interior that is empty or already holds
+ * Thermal`, not a mold, with an interior that is empty or already holds
  * this material — the smelt's `crucibleIn` rule, here because a melt is
  * the phase engine's.
  */

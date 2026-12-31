@@ -158,7 +158,7 @@ export interface FieldMetaEntry {
    *   and the wrong one fails silently (a doubled jacket, a missing
    *   pair of shoes).
    * - `never` — the parent's value is not copied at all; only what the
-   *   child states. `exits` (neighbours are not inherited) and every
+   *   child states. `exits` (neighbors are not inherited) and every
    *   `Biome` field (biome resolves per READ by its own walk, so a
    *   clone-time merge would put the value on the child and make
    *   `trace atmosphere` name the wrong ancestor).
@@ -312,7 +312,7 @@ export interface FieldMetaEntry {
   /**
    * **Reveal level of this field's NAME** — the level at which a
    * reader learns the field *exists at all*. Defaults to
-   * {@link spoiler}, which is the whole-row behaviour: on a creature
+   * {@link spoiler}, which is the whole-row behavior: on a creature
    * whose `fireVulnerability` is a spoiler, knowing it HAS one is most
    * of the information, so name and value hide together.
    *
@@ -803,8 +803,8 @@ export const Mixins = {
   // driven by volume drawn rather than by a clock.
   Fractionating: 'FractionatingMixin',
   // ⭐ A vessel that decides the SHAPE of what sets in it, and keeps it —
-  // a cheese hoop, an ingot mould, an ice pan (dairy D9).
-  Mould: 'MouldMixin',
+  // a cheese hoop, an ingot mold, an ice pan (dairy D9).
+  Mold: 'MoldMixin',
   // ⭐ A porous SOLID a liquid seeps down through, carrying something out
   // of it — a clayed sugar loaf, later the lye hopper's ash (sugar D3).
   Percolating: 'PercolatingMixin',
@@ -985,7 +985,7 @@ export const Mixins = {
   KneadVessel: 'KneadVesselMixin',
   // "A hand can shape me" — a lump of clay coiled into a pot.
   Shapeable: 'ShapeableMixin',
-  // "I plan being carved" — green ware, a mould's riser, pattern stock.
+  // "I plan being carved" — green ware, a mold's riser, pattern stock.
   Carvable: 'CarvableMixin',
   PourTarget: 'PourTargetMixin',
   // "Being stirred means something here" — a compound, a build, a liquid.
@@ -1013,8 +1013,8 @@ export const Mixins = {
   // ⭐⭐ Green ware (ceramics M4) — "I am unfired clay, and my water decides
   // whether I can be trimmed, fired, or ruined by the weather".
   Greenware: 'GreenwareMixin',
-  // Burner — a Combustible-fuelled sustained heat source (forge/kiln/oven/
-  // campfire): pinned hot while lit + fuelled, bellows-boosted, heats the
+  // Burner — a Combustible-fueled sustained heat source (forge/kiln/oven/
+  // campfire): pinned hot while lit + fueled, bellows-boosted, heats the
   // Meltables in its scope. Generalizes the Campfire pin.
   Burner: 'BurnerMixin',
   // ⭐⭐ SpaceHeating — "this fire exists to warm where you stand". The
@@ -1055,7 +1055,7 @@ export const Mixins = {
   // perceive + decode, and an embossed text reads in the dark. See D33.
   Marked: 'MarkedMixin',
   // Charged — a BATTERY: supplies energy AND specification, spends on
-  // use, and LEAKS. The decay is load-bearing, not flavour: without it
+  // use, and LEAKS. The decay is load-bearing, not flavor: without it
   // stock grows without bound at any inflow throttle; with it, stock
   // settles at S* = inflow/d. The item is its own endpoint, so recoil
   // and waste heat land on it. See D5/D6/D7.
@@ -1072,11 +1072,11 @@ export const Mixins = {
   // true band. Cursed sticks — and a cursed CHARGED item discharges into
   // whoever is wearing it. See D11.
   Blessable: 'BlessableMixin',
-  // Labelled — a player-written name on a thing. General annotation, not
+  // Labeled — a player-written name on a thing. General annotation, not
   // a potions feature: it serves storage, shops and gifts too. It is the
   // fix for derived appearance's one cost — descriptors rotate, labels
   // do not, so a careful stash survives a turnover. See D28.
-  Labelled: 'LabelledMixin',
+  Labeled: 'LabeledMixin',
   // Memorized — the specifications a mind is currently HOLDING. Claim
   // lives in the chronicle (append-only, right for "I read of this");
   // sharpness lives here, because it decays. Competence never fades;
@@ -1099,7 +1099,7 @@ export type MixinName = typeof Mixins[keyof typeof Mixins];
  * How a mixin refuses, in the player's words.
  *
  * A command spec declares what a slot accepts with `requires:` (see
- * `FieldDefinition.requires`), and the framework synthesises the check.
+ * `FieldDefinition.requires`), and the framework synthesizes the check.
  * The refusal sentence has to come from somewhere, and it belongs
  * **here** rather than on the arg: the phrase is a property of the
  * capability, not of the verb. `SealableMixin` means the same thing to
@@ -1187,8 +1187,8 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   // the useful sentence.
   FractionatingMixin: "{} doesn't come off in fractions",
 
-  // A mould — the refusal names what one is for.
-  MouldMixin: "{} isn't a mould",
+  // A mold — the refusal names what one is for.
+  MoldMixin: "{} isn't a mold",
   // Percolation — the refusal names what it needs.
   PercolatingMixin: "nothing soaks down through {}",
   RipeningMixin: "{} doesn't ripen",
@@ -1321,8 +1321,8 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   KeenMixin: "{} doesn't take an edge",
   WearableMixin: "{} isn't something you can wear",
   /*
-   * ⚠ Dyeing is a property of the FIBRE, not of the object — a stone
-   * mug and a steel blade compose nothing that could take colour. The
+   * ⚠ Dyeing is a property of the FIBER, not of the object — a stone
+   * mug and a steel blade compose nothing that could take color. The
    * phrase says the material fact rather than the mixin's name.
    */
   DyedMixin: "{} won't take a dye",
@@ -1365,7 +1365,7 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   ChargedMixin: "{} doesn't hold a charge",
   MarkedMixin: "{} doesn't carry a mark",
   ChartedMixin: "{} has nothing to tell you about the water",
-  LabelledMixin: "{} can't be labelled",
+  LabeledMixin: "{} can't be labeled",
 
   // Conveyance & haulage.
   MountableMixin: "you can't ride {}",

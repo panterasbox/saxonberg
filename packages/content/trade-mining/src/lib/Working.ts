@@ -18,8 +18,8 @@
  *
  * | Read | Derived from |
  * |---|---|
- * | {@link Working.facesOf} | the neighbour cells' geology — a zone lookup by coordinate |
- * | {@link Working.stabilityAt} | span (which neighbours are open rooms — a zone lookup, **not** a ledger scan) · ground (the deposit's host material) · support (the timber sets in THIS room) · water |
+ * | {@link Working.facesOf} | the neighbor cells' geology — a zone lookup by coordinate |
+ * | {@link Working.stabilityAt} | span (which neighbors are open rooms — a zone lookup, **not** a ledger scan) · ground (the deposit's host material) · support (the timber sets in THIS room) · water |
  * | {@link Working.airAt} | a walk over the **exit graph** to a room that breathes |
  *
  * **A hand-authored room composing this mixin, at real coordinates in a
@@ -96,8 +96,8 @@ import { AccessApi } from '@saxonberg/server/mud/api/access';
  * A cell of the workings' grid — integer coordinates, z negative down.
  *
  * ⚠ **Not the deposit's units.** A cell is a room you cut; the deposit
- * speaks metres, because rock does not know what cell size somebody
- * chose. `Strata.metresOf` is the one conversion, and it reads the zone's
+ * speaks meters, because rock does not know what cell size somebody
+ * chose. `Strata.metersOf` is the one conversion, and it reads the zone's
  * own `cellSize`.
  *
  * ⭐ Re-exported from `/system/ground`, where it moved with the position
@@ -152,7 +152,7 @@ export interface Stability {
   /** 0 (about to run) … 1 (solid). */
   value: number;
   state: GroundState;
-  /** How many neighbouring cells stand open — the span you are holding up. */
+  /** How many neighboring cells stand open — the span you are holding up. */
   span: number;
   /** The host rock's hardness, MPa. */
   groundMPa: number;
@@ -190,7 +190,7 @@ const GROUND_REFERENCE_MPA = 200;
  */
 const GROUND_FLOOR = 0.5;
 /**
- * What one open neighbour costs.
+ * What one open neighbor costs.
  *
  * Calibrated so the two rocks say different things: a through-drift in
  * slate (two open sides) stands but is WORKING — the free telegraph — and
@@ -219,7 +219,7 @@ const AIR_REACH = 12;
  */
 const FOUL_BELOW = 0.34;
 
-/** The atmosphere a spent working holds — odourless, and only the bird reads it. */
+/** The atmosphere a spent working holds — odorless, and only the bird reads it. */
 const FOUL_ATMOSPHERE = 'blackdamp';
 
 /**
@@ -234,7 +234,7 @@ const FIREDAMP_RECHARGE_HALF_LIFE_S = 6 * 3600;
 /** How many lumps a fresh face holds before it is worked out. */
 const FACE_LUMPS = 8;
 
-// ───────────────────────── the labour acts' prices ─────────────────────────
+// ───────────────────────── the labor acts' prices ─────────────────────────
 // ⭐ Each act's metabolic watts were chosen to reproduce its old felt cost at
 // its reference duration on a fresh body; harder ground takes longer and so
 // costs proportionally more (controller-liquidity W9 moved them off the
@@ -299,7 +299,7 @@ export interface Working extends Strata {
   clearFace(direction: string): void;
   /** Record `lumps` won from `direction`. The only writer of the depletion. */
   recordWinning(direction: string, lumps: number): void;
-  // ⭐ `getCell` · `metresOf` · `getDeposit` · `getGroundSeed` ·
+  // ⭐ `getCell` · `metersOf` · `getDeposit` · `getGroundSeed` ·
   // `sampleHere` are inherited from `Strata` (`/system/ground`) — see the
   // interface's `extends` clause. A working is a place in the ground that
   // somebody also CUTS.
@@ -314,7 +314,7 @@ export interface Working extends Strata {
   drain(vessel: Stuff | null): Promise<DrainOutcome>;
   /** How much of the measures' gas has been drawn off, 0–1. */
   firedampDrawnFraction(): number;
-  /** Litres the measures behind this working hold. */
+  /** Liters the measures behind this working hold. */
   firedampReservoirL(): number;
   /** `f(span, ground, support, water)` — a threshold, never a roll. */
   stabilityAt(): Promise<Stability>;
@@ -348,7 +348,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
   Base: TBase,
 ): TBase & MixinCtor<Working> {
   // ⭐ Composed over `StrataMixin` (`/system/ground`), which owns the five
-  // position reads this mixin used to carry — `getCell`, `metresOf`,
+  // position reads this mixin used to carry — `getCell`, `metersOf`,
   // `getDeposit`, `getGroundSeed`, `sampleHere`. Knowing where you are in
   // the column is the GROUND's business; cutting it is the trade's, and
   // the quarry that arrives next needs the first without the second.
@@ -440,7 +440,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
     protected workedFaces: Record<string, number> = {};
 
     /**
-     * ⭐ Litres of gas drawn out of the measures behind this working.
+     * ⭐ Liters of gas drawn out of the measures behind this working.
      * The reservoir term: what you have taken, so that taking more gives
      * less and leaving it alone gives it back.
      */
@@ -520,7 +520,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
 
     // ───────────────────── the place, resolved ─────────────────────
     //
-    // ⭐ `getCell`, `metresOf`, `getDeposit`, `getGroundSeed` and
+    // ⭐ `getCell`, `metersOf`, `getDeposit`, `getGroundSeed` and
     // `sampleHere` come from `StrataMixin` (`/system/ground`) now — the
     // position reads are the GROUND's, and the quarry the extraction build
     // adds needs them without depending on a mine. This mixin's own reads
@@ -545,7 +545,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * the read that makes driving a decision. A direction whose cell
      * already holds a room is a **way on**, not a face.
      *
-     * Derived from the neighbour cells' geology and the zone's own grid.
+     * Derived from the neighbor cells' geology and the zone's own grid.
      * **Nothing here consults a warren**, which is what makes a
      * hand-authored mine work.
      */
@@ -565,7 +565,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * ⭐⭐ **A working's lump of its face** (what `samplePiece` takes): it has
      * faces, an ore row and a grade, none of which plain ground knows
      * about. One lump, no engagement, no tool — a sample is a piece you
-     * knock off with whatever is in your hand, and the JUDGEMENT is
+     * knock off with whatever is in your hand, and the JUDGMENT is
      * what costs you.
      *
      * ⚠ `SAMPLE_LUMPS` is deliberately NOT recorded against the face's
@@ -614,7 +614,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
         const off = NavigationApi.directionOffset(dir);
         if (!off) continue;
         const cell: Cell = [here[0] + off[0], here[1] + off[1], here[2] + off[2]];
-        const s = d.sampleAt(this.ground.metresOf(cell), seed);
+        const s = d.sampleAt(this.ground.metersOf(cell), seed);
         const won = this.workedFaces[dir] ?? 0;
         const ore = s.grade > 0;
         out.push({
@@ -638,7 +638,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * what your action did, and a collapse that comes up on a die is
      * exactly that.
      *
-     * Span comes from **the zone's grid** (which neighbouring cells stand
+     * Span comes from **the zone's grid** (which neighboring cells stand
      * open), ground from the deposit's host material, support from the
      * **timber sets in this room and their `Durable` condition** — a
      * decayed set is worth less than a sound one, which is what puts
@@ -730,13 +730,13 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       // § `lint:graph-walks`). What is this walk's own and therefore
       // stayed: `breathes` as the halt condition, `AIR_REACH` as both
       // the bound AND the divisor, and `destinationsOf` as the
-      // neighbour source — ⚠ deliberately `getExits()`, ALL of them,
+      // neighbor source — ⚠ deliberately `getExits()`, ALL of them,
       // where the perception walks read only the obvious ones. A
       // hidden heading still has air in it.
       const walk = new Traversal<Stuff & Container, number, void>({
         order: 'breadth-first',
         keyOf: (room) => room.stuffId,
-        neighbours: (room) => neighboursOf(room).map((node) => ({ node })),
+        neighbors: (room) => neighborsOf(room).map((node) => ({ node })),
         bound: { hops: AIR_REACH },
         enter: (room) => (breathes(room) ? ('halt' as const) : undefined),
         fold: (_room, depth) => depth,
@@ -780,10 +780,10 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * which is already true of something else in the model.
      *
      * ⚠ **It is the opposite hazard from blackdamp, and that is the
-     * whole design.** Blackdamp is air with nothing left in it: odourless,
+     * whole design.** Blackdamp is air with nothing left in it: odorless,
      * only the bird reads it, kills you quietly. Firedamp is breathable
      * at the fractions that matter — ⭐ so the canary SINGS, and the
-     * player who has learnt to trust the bird learns that the bird is
+     * player who has learned to trust the bird learns that the bird is
      * answering a different question. Its tell is the flame: a lamp burns
      * a blue cap in it, which is what a Davy lamp was FOR.
      *
@@ -828,13 +828,13 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       return f > 1 ? 1 : f < 0 ? 0 : f;
     }
 
-    /** Litres the measures behind this working hold. */
+    /** Liters the measures behind this working hold. */
     public firedampReservoirL(): number {
       const self = this as unknown as Atmospheric;
       const volume = self.getVolume?.() ?? null;
       if (volume === null) return 0;
-      const litres = volume.rawValue() * 1000;
-      return litres * FIREDAMP_RESERVOIR_MULTIPLE;
+      const liters = volume.rawValue() * 1000;
+      return liters * FIREDAMP_RESERVOIR_MULTIPLE;
     }
 
     /** Let the drawn total decay back toward zero over game time. */
@@ -873,18 +873,18 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
     public async drain(vessel: Stuff | null): Promise<DrainOutcome> {
       const found = await this.drainable(vessel);
       if (!found.ok) return found;
-      const { atm, material, litres } = found;
+      const { atm, material, liters } = found;
       const into = vessel as Stuff & Bulkable;
       const slot = into.getBulk('interior');
       if (found.fresh) into.setBulkMaterial('interior', material);
-      into.setBulkAmount('interior', Quantity.of(slot.getAmount().rawValue() + litres, 'L'));
+      into.setBulkAmount('interior', Quantity.of(slot.getAmount().rawValue() + liters, 'L'));
       // ⭐ Out of the air AND off the reservoir. The first makes the
       // heading workable; the second is what makes draining it twice
       // give less the second time.
-      atm.drawAtmosphereContent(found.gasPath, litres);
+      atm.drawAtmosphereContent(found.gasPath, liters);
       this.reconcileFiredampDrawn();
-      this.firedampDrawnL += litres;
-      return { ok: true, litres, material: material.getName() };
+      this.firedampDrawnL += liters;
+      return { ok: true, liters, material: material.getName() };
     }
 
     /**
@@ -893,7 +893,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      */
     protected async drainable(vessel: Stuff | null): Promise<
       | Exclude<DrainOutcome, { ok: true }>
-      | { ok: true; atm: Atmospheric; material: Material; litres: number; fresh: boolean; gasPath: string }
+      | { ok: true; atm: Atmospheric; material: Material; liters: number; fresh: boolean; gasPath: string }
     > {
       const self = this as unknown as Stuff & Container;
       if (!MixinApi.isAtmospheric(self)) return { ok: false, reason: 'no-gas' };
@@ -937,15 +937,15 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       if (existing !== null && existing !== gas.materialPath) {
         return { ok: false, reason: 'not-sealed' };
       }
-      const litres = Math.min(standingL, slot.remaining());
-      if (!(litres > 0)) return { ok: false, reason: 'no-room' };
-      return { ok: true, atm, material, litres, fresh: existing === null, gasPath: gas.materialPath };
+      const liters = Math.min(standingL, slot.remaining());
+      if (!(liters > 0)) return { ok: false, reason: 'no-room' };
+      return { ok: true, atm, material, liters, fresh: existing === null, gasPath: gas.materialPath };
     }
 
-    // ───────────────────────── the labour acts ─────────────────────────
+    // ───────────────────────── the labor acts ─────────────────────────
     //
     // ⚠⚠ **None of these carries a deed gate, and that is a decision.**
-    // They are LABOUR, not craft: a Discipline changes what you LEARN,
+    // They are LABOR, not craft: a Discipline changes what you LEARN,
     // never what the ground GIVES. A miner with no transcript cuts exactly
     // as much ore out of a face as a master does.
 
@@ -1188,7 +1188,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
           if (MixinApi.isAdvancing(actor)) {
             await actor.creditDeed({ discipline: 'mining', difficulty: 'standard', outcome: 'success' });
           }
-          return { ok: true, facts: { kind: 'drawn', material: out.material, litres: out.litres } };
+          return { ok: true, facts: { kind: 'drawn', material: out.material, liters: out.liters } };
         },
       };
     }
@@ -1205,13 +1205,13 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       // reach order. The skeleton is sync by design, and that costs
       // nothing here: `airAt` reads the topology and `getVentilated`,
       // never the `_atmosphere` it writes, so no room's answer depends
-      // on whether a neighbour has already been re-settled. Collecting
+      // on whether a neighbor has already been re-settled. Collecting
       // then awaiting is identical to interleaving.
       const reached: (Stuff & Container)[] = [];
       const walk = new Traversal<Stuff & Container, void, void>({
         order: 'breadth-first',
         keyOf: (room) => room.stuffId,
-        neighbours: (room) => neighboursOf(room).map((node) => ({ node })),
+        neighbors: (room) => neighborsOf(room).map((node) => ({ node })),
         bound: { hops: AIR_REACH * 2 },
         fold: (room) => {
           reached.push(room);
@@ -1238,12 +1238,12 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
  * SEALED one, or empty the one you have.
  */
 export type DrainOutcome =
-  | { ok: true; litres: number; material: string }
+  | { ok: true; liters: number; material: string }
   | { ok: false; reason: 'no-gas' | 'no-vessel' | 'not-sealed' | 'no-room' };
 
 // ───────────────────────── the acts' answers ─────────────────────────
 //
-// ⭐ controller-liquidity W9: the five labour acts (`hew`, `drift`/`sink`/
+// ⭐ controller-liquidity W9: the five labor acts (`hew`, `drift`/`sink`/
 // `raise`, `shore`, `drain`) are the WORKING's — its plans decide every
 // refusal before anything is written, and their completions do the work.
 // The controllers word what these say.
@@ -1310,7 +1310,7 @@ export type ShoreDone =
 export type ShorePlan = ActPlan<ShoreBegin, ShoreDone, never>;
 
 export type DrainRefusal = Exclude<DrainOutcome, { ok: true }>;
-export type DrainDone = { kind: 'drawn'; material: string; litres: number } | { kind: 'gone' };
+export type DrainDone = { kind: 'drawn'; material: string; liters: number } | { kind: 'gone' };
 export type DrainPlan = ActPlan<undefined, DrainDone, DrainRefusal>;
 
 /** In-session game-time (seconds), or null when no world clock runs. */
@@ -1334,7 +1334,7 @@ function breathes(room: Stuff & Container): boolean {
 }
 
 /** The rooms one step along the exit graph. */
-function neighboursOf(room: Stuff & Container): (Stuff & Container)[] {
+function neighborsOf(room: Stuff & Container): (Stuff & Container)[] {
   return destinationsOf(room);
 }
 

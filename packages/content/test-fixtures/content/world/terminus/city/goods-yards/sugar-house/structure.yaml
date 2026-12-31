@@ -11,5 +11,5 @@ data:
     floor are fogged, and it is reached through Veshko's yard, whose
     floor shares its west wall.
   heightM: 9
-  storeys:
+  levels:
     - { key: ground, extent: /world/terminus/city/goods-yards/sugar-house/place/ground }

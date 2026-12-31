@@ -11,7 +11,7 @@
 > below → [butchery.md](../../subsystems/butchery.md). ⚠ Its sibling
 > trade mints nothing on purpose: `chandlery` was NOT on this roster and
 > was considered and declined, because the dipping is trivial and what is
-> hard is *which fat you bought* — a market judgement, not a craft one.
+> hard is *which fat you bought* — a market judgment, not a craft one.
 > ⭐⭐ **That is a precedent worth keeping: a trade can be real without a
 > Discipline**, and this roster is a list of skills rather than of
 > livelihoods.
@@ -55,7 +55,7 @@ Each maps to existing machinery:
 | `debt` | a contract row |
 | `feud` | a relationship edge between two person records |
 | `holding` | a parcel claim |
-| `favour` | a person-record edge, unsettled |
+| `favor` | a person-record edge, unsettled |
 | `apprenticeship` | an employment position held open |
 | `missing` | an unresolved person record |
 
@@ -77,7 +77,7 @@ Localities are real seeds except where marked ⏳ (designed, unbuilt).
 |---|---|---|---|---|---|
 | **smallholder** | hinkley-hills, moor | agriculture, horticulture | land-share | holding, debt | the Turning |
 | **herdsman** | moor, hinkley-hills | ⭐animal-husbandry, agriculture | tools | debt, feud | the Turning, Cernunnos |
-| **forager** | moor, newbie-wilds | ⭐foraging, awareness | nothing | missing, favour | Cernunnos |
+| **forager** | moor, newbie-wilds | ⭐foraging, awareness | nothing | missing, favor | Cernunnos |
 | **groundskeeper** | eternal-campus | horticulture, services | a name | apprenticeship | Vesta |
 
 ### Extraction and material
@@ -88,7 +88,7 @@ Localities are real seeds except where marked ⏳ (designed, unbuilt).
 | **collier** | hearthworks, moor | ⭐fuelcraft | tools | debt | the Turning |
 | **smith** | hearthworks, terminus | smithing, recipe-knowledge | tools | apprenticeship, holding | Goibniu |
 | **founder** | hearthworks | ⭐metallurgy, smithing | tools | debt, feud | Goibniu |
-| **lineman** | substation, terminus | ⭐electrical-work | credential | favour, apprenticeship | Aletheia |
+| **lineman** | substation, terminus | ⭐electrical-work | credential | favor, apprenticeship | Aletheia |
 
 ### Making
 
@@ -96,19 +96,19 @@ Localities are real seeds except where marked ⏳ (designed, unbuilt).
 |---|---|---|---|---|---|
 | **carpenter** | terminus, hinkley-hills | ⭐carpentry | tools | holding, apprenticeship | Goibniu |
 | **mason** | terminus, eternal-campus | ⭐masonry | tools | debt, holding | Goibniu |
-| **tailor** | terminus | ⭐textiles — **SHIPPED 2026-09-03** | stock | favour, debt | Vesta |
+| **tailor** | terminus | ⭐textiles — **SHIPPED 2026-09-03** | stock | favor, debt | Vesta |
 | **tanner** | terminus, moor | ✅leatherwork (MINTED) | stock | feud, debt | — |
 | **potter** | hinkley-hills, terminus | ⭐ceramics | stock | apprenticeship | Vesta |
-| **glazier** | terminus, hearthworks | ⭐glasswork | tools | favour | Goibniu |
+| **glazier** | terminus, hearthworks | ⭐glasswork | tools | favor | Goibniu |
 
 ### Food and drink
 
 | Trade | Places | Knows | Means | Hooks | Faith lean |
 |---|---|---|---|---|---|
-| **cook** | the-lounge, eternal-campus | cooking, recipe-knowledge, hospitality-catering | a name | apprenticeship, favour | Vesta |
+| **cook** | the-lounge, eternal-campus | cooking, recipe-knowledge, hospitality-catering | a name | apprenticeship, favor | Vesta |
 | **baker** | terminus, hinkley-hills | ⭐baking, recipe-knowledge | stock | holding, debt | Vesta |
 | **brewer** | the-lounge, hinkley-hills | ⭐brewing, alcohol-tolerance | stock | debt, holding | the Turning |
-| **barkeep** | the-lounge | bartending, mixology, alcohol-tolerance | a name | favour, feud | Vesta, Aletheia |
+| **barkeep** | the-lounge | bartending, mixology, alcohol-tolerance | a name | favor, feud | Vesta, Aletheia |
 | **butcher** | terminus, moor | ⭐butchery, appraisal | stock | debt, feud | — |
 
 ### Trade and money
@@ -116,25 +116,25 @@ Localities are real seeds except where marked ⏳ (designed, unbuilt).
 | Trade | Places | Knows | Means | Hooks | Faith lean |
 |---|---|---|---|---|---|
 | **shopkeeper** | terminus/general-store | retail-sales, appraisal, business-administration | stock | holding, debt | — |
-| **factor** | terminus, counting-houses | appraisal, business-administration | coin | favour, feud | — |
-| **clerk** | counting-houses | ⭐bookkeeping, business-admin-law | credential | favour | Aletheia |
+| **factor** | terminus, counting-houses | appraisal, business-administration | coin | favor, feud | — |
+| **clerk** | counting-houses | ⭐bookkeeping, business-admin-law | credential | favor | Aletheia |
 | **carter** | terminus/terminal, last-counted-mile | ⭐haulage | tools | debt, missing | the Turning |
-| **pedlar** | last-counted-mile, moor | retail-sales, appraisal | stock | debt, missing | Cernunnos |
+| **peddler** | last-counted-mile, moor | retail-sales, appraisal | stock | debt, missing | Cernunnos |
 
 ### Care and letters
 
 | Trade | Places | Knows | Means | Hooks | Faith lean |
 |---|---|---|---|---|---|
-| **ward nurse** | terminus, eternal-campus | medicine, services | a name | favour, apprenticeship | Eir |
-| **apothecary** | terminus, eternal-campus | ⭐apothecary, medicine | stock | debt, favour | Eir |
-| **midwife** | hinkley-hills, terminus | medicine, ⭐midwifery | a name | favour, feud | Eir |
-| **tutor** | eternal-campus, university-avenue | ⭐letters, business-admin-law | credential | favour, apprenticeship | Aletheia |
+| **ward nurse** | terminus, eternal-campus | medicine, services | a name | favor, apprenticeship | Eir |
+| **apothecary** | terminus, eternal-campus | ⭐apothecary, medicine | stock | debt, favor | Eir |
+| **midwife** | hinkley-hills, terminus | medicine, ⭐midwifery | a name | favor, feud | Eir |
+| **tutor** | eternal-campus, university-avenue | ⭐letters, business-admin-law | credential | favor, apprenticeship | Aletheia |
 
 ### Order and risk
 
 | Trade | Places | Knows | Means | Hooks | Faith lean |
 |---|---|---|---|---|---|
-| **watchman** | terminus, eternal-campus | melee-combat, awareness, command | credential | feud, favour | — |
+| **watchman** | terminus, eternal-campus | melee-combat, awareness, command | credential | feud, favor | — |
 | **courier** | last-counted-mile, terminus | ⭐wayfinding, awareness | credential | missing, debt | Cernunnos |
 | **tout** | the-lounge, terminus | darts, sports, appraisal | coin | debt, feud | — |
 
@@ -142,7 +142,7 @@ Localities are real seeds except where marked ⏳ (designed, unbuilt).
 
 | Trade | Places | Knows | Means | Hooks | Faith lean |
 |---|---|---|---|---|---|
-| **practicum hand** | practicum, eternal-campus | magic-arcana, magic-sense | credential | apprenticeship, favour | Aletheia |
+| **practicum hand** | practicum, eternal-campus | magic-arcana, magic-sense | credential | apprenticeship, favor | Aletheia |
 | **wright** | substation, hearthworks | ⭐mechanisms, ⭐electrical-work | tools | apprenticeship, holding | Goibniu |
 
 **34 trades**, every one filling every column.
@@ -254,7 +254,7 @@ If the generator always matches them, cut the column.
    space, but the *plausible* combinations are far fewer than the
    cartesian product.
 3. **Second-generation trades.** Nothing here covers a household whose
-   trade is *no longer practised* — a reduced family, a closed shop.
+   trade is *no longer practiced* — a reduced family, a closed shop.
    `Standing: reduced` implies it; the roster does not model it.
 4. **Do the 18 `magic-*` Disciplines want trades at all?** Only
    `practicum hand` touches them. Either arcane households are genuinely

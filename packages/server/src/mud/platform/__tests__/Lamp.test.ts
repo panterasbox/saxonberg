@@ -199,7 +199,7 @@ describe("Lamp — a small furnace with a light on it", () => {
 /**
  * ⭐⭐ The hung lantern (thing-rows W5, D14, G2). Ten places were lit by a
  * wall sconce with a switch that burned nothing; each is lit by a `Lamp`
- * now — hung (`Adornment`), full of lamp oil (half a litre, about a pint),
+ * now — hung (`Adornment`), full of lamp oil (half a liter, about a pint),
  * lit, at the class's 300 W. It burns down while it hangs, goes dark when
  * the oil is gone, and the place stays dark until somebody fills it.
  *

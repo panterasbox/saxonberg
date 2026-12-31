@@ -113,7 +113,7 @@ re-argue:
 
 - ~~The routing catch-all cannot be deleted~~ — superseded: routed feeds were retired ([client-shell.md § Routed feeds were retired](../../subsystems/client-shell.md)); a frame is in every view whose predicate it satisfies, so nothing is routed out of sight.
 - **Engagement: render what is already recorded, do not invent a
-  mechanic.** The practice record (a portrait of a career — colour is
+  mechanic.** The practice record (a portrait of a career — color is
   the *trade*, not the intensity) is recommended; the standing curve
   pairs with it but reads as a guilt meter if put on the front door; the
   chronicle is the deepest hook and the slowest, and on day one reads as

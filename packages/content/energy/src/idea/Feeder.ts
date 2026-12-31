@@ -28,7 +28,7 @@
  *
  * Each node names the `Street` it stands on (`at`). The catalogue refuses (as a
  * compile problem + a diagnostic, never a throw) any consecutive pair whose
- * streets no exit joins — *a line may not leave the road* — which honours the
+ * streets no exit joins — *a line may not leave the road* — which honors the
  * slate's "service as an exit attribute" in substance without making service a
  * field on the transient, closed-schema `Exit`.
  *

@@ -147,7 +147,7 @@ own refusal is what `bankFor` answers. Goodkin's app is two rows in
 ## `which`
 
 `which` lists your apps in their own section headed by how your line reaches
-you (*Your line, through your Hollis Pal*), greyed with its mark (*dead —
+you (*Your line, through your Hollis Pal*), grayed with its mark (*dead —
 charge it*) when nothing shows it. `which --verb dm` answers *dm — Messages,
 on your line, through your Hollis Pal*; a shade's reads *by nature*. `which
 <carrier>` names what it is and what it carries.

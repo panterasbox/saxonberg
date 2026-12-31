@@ -80,7 +80,7 @@ acts, plus an aggregate:
 
 - **Specific counters** (the primary thing) — clean, homogeneous, authored
   counts of one act-type each: *contracts completed*, *fights won*, *leagues
-  travelled*, *drinks mixed*, *deeds witnessed*. Each is **specific** (means
+  traveled*, *drinks mixed*, *deeds witnessed*. Each is **specific** (means
   exactly one thing) and **authored** (the author declares what fires it and
   its weight) — the "specific authored dimension" the honest stack was
   missing. It is a **primary** signal, not a derived aggregation of

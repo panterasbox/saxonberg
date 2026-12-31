@@ -26,11 +26,11 @@ be rethought), so **nothing here depends on an authored occupant.**
 
 The clinical-medicine build (MR !290) shipped `operate` as a **durative,
 blood-costing, interruptible** act over a **data `Operation` catalogue**,
-gated on **posture · competence · kit · anaesthesia** — and *a second
+gated on **posture · competence · kit · anesthesia** — and *a second
 operation is a ROW.*
 
 > **An autopsy is that row with its danger parameters set to zero:
-> no anaesthesia to give, no blood to lose, no patient to keep alive.**
+> no anesthesia to give, no blood to lose, no patient to keep alive.**
 
 Which is exactly the user's original framing — *autopsy is safe surgery*
 — **expressed as data rather than as a separate mechanic.** The gates

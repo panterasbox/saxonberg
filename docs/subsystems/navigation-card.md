@@ -132,7 +132,7 @@ ones above) · horizon · structure · **here** (the place) · **you**.
   · held back · fighting. A field the server leaves out says so in words
   (*unknown*, *none*, *nobody else here*). A fixed vocabulary teaches; a
   change shows by contrast. ⚠ The rows expose real gaps — the lounge has
-  no roof or sky modelled, so *overhead* reads *unknown*. That is a
+  no roof or sky modeled, so *overhead* reads *unknown*. That is a
   content fact, not a card defect.
 - ⭐ **The `kept` row** (persistence-model D13, 2026-11-24): *kept — what
   you leave here stays* or *not kept — what you leave here is gone at the

@@ -74,13 +74,13 @@ trope. A sharp edge asks `footOpenToEdge()`: hardness times how whole the sole i
 
 `tread(floor, distanceM, mode)` runs after every crossing a body makes under its own power, beside `exertTraverse`
 (`LocomotionLogic.engageAround`), on the floor of the place it came into and over that place's linear extent. A
-rider, a body something else moves and a swimmer never tread. ⭐ Everything is **per metre**: no draw, no clock at the
+rider, a body something else moves and a swimmer never tread. ⭐ Everything is **per meter**: no draw, no clock at the
 step, and a line is told once, when its state begins.
 
 | on the foot | what happens |
 |---|---|
-| a shoe | rough ground wears it (`Durable.wear`, so a resoled boot's *wear* part) by `metres × roughness ÷ (hardness × footing.soleLifeM)`; worn through, it lets the ground in |
-| a shoe that pinches | `rub.heel` fills by `tightness × metres`; at 1 both heels blister. A pair that says nothing of its fit rubs nothing, so nobody blisters in what they were issued |
+| a shoe | rough ground wears it (`Durable.wear`, so a resoled boot's *wear* part) by `meters × roughness ÷ (hardness × footing.soleLifeM)`; worn through, it lets the ground in |
+| a shoe that pinches | `rub.heel` fills by `tightness × meters`; at 1 both heels blister. A pair that says nothing of its fit rubs nothing, so nobody blisters in what they were issued |
 | a soft bare sole | `rub.sole` fills on rough ground, less what the `callus` reserve takes; at 1 the soles are raw |
 | any bare sole | a mire to the ankle, waste, and a filthy floor's dirt (`Floor.foulBareFeetOf`, never more than a share of what lies there); ice and snow ache at once and freeze a foot in `footing.chillM`: *Your feet have gone numb and white.*, as the frostbite lands and not again while it lasts. Nothing worn lets the cold through, however thin |
 
@@ -168,7 +168,7 @@ is on their record; any issued shoe turns it. The testbed's cobbled yard is wher
 
 ## Dials
 
-`footing.*`, in the platform pack's `content/settings/body/footing.yaml`, each with what it comes to in metres or
+`footing.*`, in the platform pack's `content/settings/body/footing.yaml`, each with what it comes to in meters or
 steps, and read at use.
 
 ## Cost

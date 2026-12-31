@@ -66,11 +66,11 @@ export default class CompetenceController extends RecordControllerBase<Competenc
       }
       if (found.kind === "body") {
         // ⭐ A body of people has a record (`chronicle`), not a
-        // competence: an institution does not practise, its people do.
+        // competence: an institution does not practice, its people do.
         this.say(
           context,
           `${this.labelOf(found.stuff)} is a body of people, not somebody ` +
-            `who practises. Try \`chronicle\` for its record.`,
+            `who practices. Try \`chronicle\` for its record.`,
           "competence-not-a-person",
         );
         return;

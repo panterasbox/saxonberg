@@ -25,7 +25,7 @@ data:
   # is the soil, and phase 2 moved the water out of the plant and into the
   # ground it is rooted in. A pot is a bed with one slot, so the pot holds
   # it. NO `nitrogen` reserve — a houseplant is never nutrient-limited,
-  # and that is the seam that keeps phase 1's behaviour intact.
+  # and that is the seam that keeps phase 1's behavior intact.
   reserves:
     moisture:
       capacityValue: 0.35

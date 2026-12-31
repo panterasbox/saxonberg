@@ -8,7 +8,7 @@ class: /platform/thing/Book
 data:
   shortDescription: notebook
   keywords: [notebook, book, journal]
-  longDescription: A plain notebook, its boards covered in grey paper.
+  longDescription: A plain notebook, its boards covered in gray paper.
   _materialPath: /stuff/idea/material/organic/paper
   mass: 0.15
   pageCount: 16

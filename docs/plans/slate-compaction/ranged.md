@@ -20,18 +20,18 @@ Three things a reviewer should know first:
    `AimResolution`, `DeliveryProfile` (+`penetration`), `EnergySource`,
    `Launcher` (four fields: `energySource` · `muzzleSpeed` ·
    `projectileTemplate` · `readySeconds`, plus the `readyAtS` clock),
-   `Projectile` (`calibre` only), `shoot`, `throw`, `fight
+   `Projectile` (`caliber` only), `shoot`, `throw`, `fight
    advance/withdraw`, the splash consent gate, the `deliverAt` band gate.
    **Nothing else in the slate has code**: no `Cover` mixin
    (`AimResolution.ts:34` — *"`cover` resolves as `stand` until cover
-   exists"*), no point→blunt armour conversion
+   exists"*), no point→blunt armor conversion
    (`materials-response.md § Deferred` still names it), no fouling axis
    on anything but water, no `elasticity` anywhere, no cartridge /
    magazine / action / chambering fields (the flintlock musket row is
    `energySource: chemical · muzzleSpeed: 316 · readySeconds: 12` and
    nothing more), no archer / skirmisher / marksman / sentry brain, no
    `skirmish` / `firing-line` preset (four presets seeded), no band
-   preference on any role, no vista, no per-metre acoustics
+   preference on any role, no vista, no per-meter acoustics
    (`AudienceGather.ts:86` still `PER_HOP_TAU = 0.01`, `MAX_HOPS = 2`),
    and the lounge's "taser" is the melee `StunBaton`
    (`office-taser.yaml`'s own header: *"the less-lethal family (a real
@@ -80,8 +80,8 @@ Three things a reviewer should know first:
 - the status block (re-stamped) · the framing paragraph
 - `## The unifying abstraction` → the arrows-and-knives paragraph (mixed, see above)
 - `## The old GunCode, re-examined` — whole (no cartridge / magazine / jam / tracer code; the one gun row has no feed, action or reliability)
-- `## Guns — the worked hard case (the political architecture)` — whole, points 1–6 (no credential-locked issue, no powder recipe or its absence as policy, no use-of-force spec, no registration beyond the generic chattel stamp). Point 2's *"competence never gates whether a gun fires"* is realised (`resolve` takes no competence) and documented, but the point is one paragraph with the unbuilt four-rules / negligent-discharge design — kept whole
-- `## The field model` → the store-causes discipline paragraph (framing for the unbuilt fields) · `### Launcher` bow/crossbow/gun bullets + runtime state + derived · `### Projectile — family fields` (only `calibre` shipped; grain, profile, spine, fletching, head, thrown-balance do not exist) · `### Cartridge` · `### Magazine` · *the statute table and the collector table are the same table*
+- `## Guns — the worked hard case (the political architecture)` — whole, points 1–6 (no credential-locked issue, no powder recipe or its absence as policy, no use-of-force spec, no registration beyond the generic chattel stamp). Point 2's *"competence never gates whether a gun fires"* is realized (`resolve` takes no competence) and documented, but the point is one paragraph with the unbuilt four-rules / negligent-discharge design — kept whole
+- `## The field model` → the store-causes discipline paragraph (framing for the unbuilt fields) · `### Launcher` bow/crossbow/gun bullets + runtime state + derived · `### Projectile — family fields` (only `caliber` shipped; grain, profile, spine, fletching, head, thrown-balance do not exist) · `### Cartridge` · `### Magazine` · *the statute table and the collector table are the same table*
 - `## The Delivery Profile` → the fit-asymmetry paragraph
 - `## Resolution` → the aim-ladder bullet (see above) · *Suppression is a held aim* (roadmap W2) · *Placement class × Delivery Profile → the wound* (placement scales splash dose and gates miss/hit only — `CombatLogic.ts:4645`, `ShootController.ts:154`; no vitals-zone reach) · *Burst*
 - `## Mitigation` → `### Armor rides the response grid` whole (see Uncertain for truth 1) · `### Less-lethal` whole (the taser is a `StunBaton`; no `bag` form, no net, no spray, no NMI condition)
@@ -95,14 +95,14 @@ Three things a reviewer should know first:
 - `## Condition and crafting` — whole (no fouling on any weapon; `DurableMixin` + `Keen` are the two shipped axes; no assembly, no pattern keys, no catastrophic failure, no ammunition craft chain)
 - `## Open questions` — Q1–3, Q6–17, Q20–27
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Guns — the worked hard case` — the framing paragraph and point 4 (*the ceiling is the curriculum*; kernel neutrality) are the pedagogical thesis of the whole gun design
 - `## Gun policy — which layer holds what` → *What we encourage, and how* · *The design's own balance goals* (death consequential and uncommon; danger is geography) · *The worked case — the gun on campus* (*wall the checkpoint, don't camera the quad*)
 - `## Risk and the unskilled` → the user's stated cultural position · *The rail, in bold: risk must never come from dice* (also `uncertainty.md`'s resolutional ban) · *Why this is not a thumb on the scale*
 - `## Condition and crafting` → *Why (3) matters beyond mechanism: interchangeable parts is the industrialization story*
 
 ### Uncertain — kept
-- `### Armor rides the response grid` → truth 1 *Stab armor ≠ ballistic armor* (380–386) — **partly realised** by shipped `penetration` (`ranged.md § The Delivery Profile`: *an arrow beats mail by being a point, not by arriving at firearm pressure*) and `Construction.ts:230–235` (`mail: point: 'fail'`, `padded: point: 'poor'`); but no soft-ballistic textile construction exists, and the paragraph is inseparable from the unbuilt W2 armour design. Kept whole; requirements should treat the arrow-vs-bullet half as done
+- `### Armor rides the response grid` → truth 1 *Stab armor ≠ ballistic armor* (380–386) — **partly realized** by shipped `penetration` (`ranged.md § The Delivery Profile`: *an arrow beats mail by being a point, not by arriving at firearm pressure*) and `Construction.ts:230–235` (`mail: point: 'fail'`, `padded: point: 'poor'`); but no soft-ballistic textile construction exists, and the paragraph is inseparable from the unbuilt W2 armor design. Kept whole; requirements should treat the arrow-vs-bullet half as done
 - `## The old GunCode` → *the poker layer* paragraph (148–159) — says cover *"rides the concealment substrate (partial presence-concealment degrading targeting)"*; the slate's own later `## Cover` section separates cover from concealment (*cover ≠ concealment … two numbers*). Same-slate tension, kept for requirements to reconcile
 - `## Open questions` **Q3** cross-room fire and **Q9** energy weapons — both *parked* rather than resolved; `ranged.md § Deliberately out of scope` carries the parking. Kept as open because parking is not an answer
 - **Q11** *Multi-party ranged* — the first half (per-edge bands to A and B) is shipped and documented (`ranged.md § Bands`); the second half (can one held aim cover two approaches) is the kept *aim is a single-target commitment* design with no code. One item; kept whole
@@ -119,7 +119,7 @@ Three things a reviewer should know first:
 
 ### Status block
 - Status line: added *"and the injury build took `LauncherMixin`, `Projectile`, `shoot`, one-number readiness and `penetration`"* (the doc's own `§ What the injury build took off this roadmap`)
-- Left: *W2 cover + armor · W3 bows/crossbows/less-lethal/acoustics · W4 guns (the field model, reliability, registration) · the range, armory and accessory content* → the full roster: *W2 — authored cover (directional · destructible · leased) + overturnable furniture · armor on the response grid (point→blunt, proof marks) · suppression / held aim + aim decay · placement→wound zones · burst · the readout ladder + cross-reading · authored vistas · the formation band preference + `skirmish`/`firing-line` · W3 — graded archery fit + `elasticity` · per-metre sound attenuation · the less-lethal family + the incapacitation rung · the four NPC doctrines + NPC ammunition + reload commitment · shooting into a melee + its consent check · W4 — the gun field model (launcher · projectile · cartridge · magazine) + the GunCode conversions · the political architecture + the launch regime · negligent discharge + the ignorance-not-dice rail · fouling as the fast axis, the assembly, pattern keys, grade-buys-reliability, catastrophic failure, the ammunition craft chain · the gun-policy layer table · the range, armory and accessory content* (the body wins: every kept section was represented by one of four wave labels)
+- Left: *W2 cover + armor · W3 bows/crossbows/less-lethal/acoustics · W4 guns (the field model, reliability, registration) · the range, armory and accessory content* → the full roster: *W2 — authored cover (directional · destructible · leased) + overturnable furniture · armor on the response grid (point→blunt, proof marks) · suppression / held aim + aim decay · placement→wound zones · burst · the readout ladder + cross-reading · authored vistas · the formation band preference + `skirmish`/`firing-line` · W3 — graded archery fit + `elasticity` · per-meter sound attenuation · the less-lethal family + the incapacitation rung · the four NPC doctrines + NPC ammunition + reload commitment · shooting into a melee + its consent check · W4 — the gun field model (launcher · projectile · cartridge · magazine) + the GunCode conversions · the political architecture + the launch regime · negligent discharge + the ignorance-not-dice rail · fouling as the fast axis, the assembly, pattern keys, grade-buys-reliability, catastrophic failure, the ammunition craft chain · the gun-policy layer table · the range, armory and accessory content* (the body wins: every kept section was represented by one of four wave labels)
 - Size: a build → a build
 
 ---
@@ -157,9 +157,9 @@ questions banked from the magic build.
 - `## What this slate does NOT cover` → the per-character gambit-layer bullet
 - `### Magic interplay questions` — whole (see Uncertain): no range attenuation in `MagicLogic.deliverAt` (a band **gate** only, l.1371–1376); no interpose on a cast; cover does not exist; counterspell-vs-cover has no cover to contrast with
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - the provocation paragraph (*"not where games like this shine … coordinated, legible, social party strategy"*)
-- `## Principle` — the four principles (1, 3, 4 realised by `CombatGraph` and `CombatFormation`; 2 *codify emergent behavior* is the slate's thesis)
+- `## Principle` — the four principles (1, 3, 4 realized by `CombatGraph` and `CombatFormation`; 2 *codify emergent behavior* is the slate's thesis)
 - `### Why this is text/social/AI-native` + *"If a combat sentence ever goes in the README … it should be this, not arrows"* — the medium argument; the AI-tutor-as-master line is stated nowhere else
 
 ### Uncertain — kept
@@ -191,4 +191,4 @@ questions banked from the magic build.
 - Handoffs: 0
 - Slates deleted (ABSORBED): 0
 - Uncertain entries: 8 on ranged, 4 on combat-tactics
-- Hardest calls: (1) the aim-ladder bullet — kept whole for one undocumented clause (*aim decays on movement*) even though the ladder itself shipped; (2) Thesis 1 — cut as **superseded** rather than shipped, because what shipped is not what it designed (a binary lock vs a four-rung ladder; opt-in bands vs universal derived bands), and its one survivor contradicts a ruling; (3) the ranged slate's *Guns* and *Gun policy* sections — 150 lines with a few realised sentences inside unbuilt paragraphs, kept whole under the paragraph rule and labelled doctrine rather than trimmed; (4) the morale paragraph — superseded in shape (engine read, not brain doctrine), which also exposed the stale item in `ranged.md`'s own roadmap.
+- Hardest calls: (1) the aim-ladder bullet — kept whole for one undocumented clause (*aim decays on movement*) even though the ladder itself shipped; (2) Thesis 1 — cut as **superseded** rather than shipped, because what shipped is not what it designed (a binary lock vs a four-rung ladder; opt-in bands vs universal derived bands), and its one survivor contradicts a ruling; (3) the ranged slate's *Guns* and *Gun policy* sections — 150 lines with a few realized sentences inside unbuilt paragraphs, kept whole under the paragraph rule and labeled doctrine rather than trimmed; (4) the morale paragraph — superseded in shape (engine read, not brain doctrine), which also exposed the stale item in `ranged.md`'s own roadmap.

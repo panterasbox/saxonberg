@@ -33,7 +33,7 @@
  *    reboot produces for a singleton: destruct, re-mint, and the regard
  *    comes back from the collection with **no record and no hook**. The
  *    kept animal's half is `KeptAnimalPersistence.test.ts`, unchanged in
- *    behaviour by this build — which is exactly the point of step 5.
+ *    behavior by this build — which is exactly the point of step 5.
  *    Relog-after-restart is the browser walk.
  *  - ⚠⚠ **step 8, the coin's CMS go-live** — a REST write plus a
  *    go-live, two subsystems away from a socket. It is the MONEY step,

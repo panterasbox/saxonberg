@@ -114,7 +114,7 @@ export interface Visible {
   illustrationHung(previous: string | null): void;
   /**
    * What a portrait of this individual must show (*a notched left ear*,
-   * *grey at the muzzle*) — words, authored on the row; empty for nearly
+   * *gray at the muzzle*) — words, authored on the row; empty for nearly
    * everything, which is drawn from its description or its kind.
    */
   getIllustrationMarks(): readonly string[];

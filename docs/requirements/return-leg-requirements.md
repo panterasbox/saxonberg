@@ -10,7 +10,7 @@ the conserved loop the ranching slate names as its seam with farming:
 > **crops → feed → livestock → _?_ → crops**
 
 It is unusually small, because ⭐⭐ **the design already exists as an
-authored claim the world does not honour.** The byre archetype demands
+authored claim the world does not honor.** The byre archetype demands
 somewhere for the muck to go. The midden that satisfies it is a
 description. The slurry pit is half full of slurry that came from nowhere.
 Compost ships as a material whose keywords are *muck* and *manure*, and a
@@ -59,7 +59,7 @@ and both apply.
   anything else.
 - **The loop closes**: what a field grew, an animal ate, and the ground
   gets it back.
-- **A grazing animal fertilises the ground it stands on**, with nobody
+- **A grazing animal fertilizes the ground it stands on**, with nobody
   doing any work.
 - **Muck you do not gather is fertility you do not get** — a loss, never a
   punishment.
@@ -76,7 +76,7 @@ and both apply.
 - **Disease from foul housing** → the [disease
   slate](../slates/engine/disease-slate.md), which owns *good husbandry is
   immunity* and is where dirty bedding earns consequences.
-- **Smell as a modelled sense channel** → the senses tail. A midden can be
+- **Smell as a modeled sense channel** → the senses tail. A midden can be
   described as reeking without the engine having an opinion.
 - **Enforcing the byre's muck slot.** ⚠ The archetype is **reported, never
   enforced**, and must stay that way — a byre with nowhere to put its muck
@@ -133,7 +133,7 @@ that is why a thin cow gives less milk.
 > ⭐⭐ **A starving animal still mucks.** Muck is a residue of what went
 > *in*, not a product of what was left over.
 
-Modelling it as a yield would say something false about the animal, and it
+Modeling it as a yield would say something false about the animal, and it
 would make muck stop exactly when a struggling farm most needs to
 understand where its fertility went.
 
@@ -176,7 +176,7 @@ answers this season. Organic matter is soil's declared long game and today
 has **no input at all**, so muck becomes the thing that builds ground
 rather than merely feeding a crop.
 
-⭐ This is what stops muck being "cheap fertiliser." A sack of something
+⭐ This is what stops muck being "cheap fertilizer." A sack of something
 feeds one harvest; a decade of muck makes the field better.
 
 ### The consequence of neglect is loss, not punishment

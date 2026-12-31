@@ -16,10 +16,10 @@ import type { FieldMeta, MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 
 export interface Volatility {
-  getVapourLPerLPerHour(): number;
-  setVapourLPerLPerHour(value: number): void;
-  getVapourMaterial(): string;
-  setVapourMaterial(value: string): void;
+  getVaporLPerLPerHour(): number;
+  setVaporLPerLPerHour(value: number): void;
+  getVaporMaterial(): string;
+  setVaporMaterial(value: string): void;
   getVaporizesAboveK(): number;
   setVaporizesAboveK(value: number): void;
   getBoilingPoint(): Quantity<'K'>;
@@ -35,17 +35,17 @@ export function VolatilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     static fieldMeta: FieldMeta = {
       boilingPoint: { persistent: true, spoiler: 1, spoilerName: 0, marshaller: QuantityMarshaller.pathFor('K') },
       latentHeatOfVaporization: { persistent: true, spoiler: 1, spoilerName: 0, marshaller: QuantityMarshaller.pathFor('J/kg') },
-      vapourLPerLPerHour: { persistent: true, spoiler: 1, spoilerName: 0 },
+      vaporLPerLPerHour: { persistent: true, spoiler: 1, spoilerName: 0 },
       // ⭐ A constituent (the `chillsTo` precedent): the vapor row loads with
       // the material, so the one vapor route (D16) reads its density sync.
-      vapourMaterial: { persistent: true, spoiler: 1, spoilerName: 0, ref: 'identity:constituent' },
+      vaporMaterial: { persistent: true, spoiler: 1, spoilerName: 0, ref: 'identity:constituent' },
       vaporizesAboveK: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },
     };
 
     /**
      * Boiling point (`K`) — the liquid↔gas transition temperature (water
      * 373, iron ≈ 3134). the host's `reconcilePhase` boils a liquid past it
-     * to a gas emission (steam). `0` = does not boil in the modelled range.
+     * to a gas emission (steam). `0` = does not boil in the modeled range.
      */
     private _boilingPoint: Quantity<'K'> = Quantity.of(0, 'K');
 
@@ -82,32 +82,32 @@ export function VolatilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     }
 
     /**
-     * ⭐ How fast an open vessel of this liquid gives off its vapour, litres
-     * of gas per litre per game-hour (cleanliness D22) — `0` for anything
+     * ⭐ How fast an open vessel of this liquid gives off its vapor, liters
+     * of gas per liter per game-hour (cleanliness D22) — `0` for anything
      * that does not evaporate to speak of. Naphtha's is high; a rag of it by
      * the hearth is a fire.
      */
-    protected vapourLPerLPerHour = 0;
+    protected vaporLPerLPerHour = 0;
 
     /**
      * ⭐ The VAPOR this material gives off — the gas row its evaporation,
      * its boil or its vaporizing becomes (naphtha → naphtha vapor, water →
      * water vapor, salt → salt vapor). `''` = none.
      */
-    protected vapourMaterial = '';
-    /** Litres of vapour per litre per game-hour from an open vessel. */
-    public getVapourLPerLPerHour(): number {
-      return this.vapourLPerLPerHour;
+    protected vaporMaterial = '';
+    /** Liters of vapor per liter per game-hour from an open vessel. */
+    public getVaporLPerLPerHour(): number {
+      return this.vaporLPerLPerHour;
     }
-    public setVapourLPerLPerHour(value: number): void {
-      this.vapourLPerLPerHour = Number.isFinite(value) && value > 0 ? value : 0;
+    public setVaporLPerLPerHour(value: number): void {
+      this.vaporLPerLPerHour = Number.isFinite(value) && value > 0 ? value : 0;
     }
-    /** The gas row this liquid's vapour is, or `''`. */
-    public getVapourMaterial(): string {
-      return this.vapourMaterial;
+    /** The gas row this liquid's vapor is, or `''`. */
+    public getVaporMaterial(): string {
+      return this.vaporMaterial;
     }
-    public setVapourMaterial(value: string): void {
-      this.vapourMaterial = typeof value === 'string' ? value : '';
+    public setVaporMaterial(value: string): void {
+      this.vaporMaterial = typeof value === 'string' ? value : '';
     }
 
     /**

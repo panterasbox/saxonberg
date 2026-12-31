@@ -320,7 +320,7 @@ suite('the Exchange — scaffold', () => {
     await say(A, `drop meridian`);
   });
 
-  it('8 · a dead phone names the link; `which` keeps the section, greyed', async () => {
+  it('8 · a dead phone names the link; `which` keeps the section, grayed', async () => {
     await stage(`#${await idOf(A, 'pal')}`, 'setChargeFraction', 0);
     const refused = await say(A, 'calendar');
     expect(refused).toMatch(/Calendar can't reach your line: your Hollis Pal is dead\. Charge it\./i);

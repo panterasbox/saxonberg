@@ -14,7 +14,7 @@
  * is CLOSED at ten words, and a closed vocabulary is a promise that can be
  * broken two ways: by refusing the unanticipated (an author has to petition
  * the kernel), or by silently mis-answering it. The fold does neither — a
- * tag set it does not recognise is `contrived`, which is *"of no material
+ * tag set it does not recognize is `contrived`, which is *"of no material
  * anything underfoot has a word for"*, and everything downstream keeps
  * working. That is what lets an author invent matter without a kernel MR.
  */
@@ -42,7 +42,7 @@ type Doc = {
 
 const H = '/platform/idea/TemplateApplier';
 
-/** ⭐ The pink of Limbo Lane: a material nothing in the fold recognises. */
+/** ⭐ The pink of Limbo Lane: a material nothing in the fold recognizes. */
 const LIMBO_PINK = '/test/material/limbo-pink';
 
 const ROWS: Doc[] = [

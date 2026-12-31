@@ -102,7 +102,7 @@ describe('teleport — free movement is AUTHORIAL AUTHORITY (D11, AC19/AC20)', (
 
   it('AC20 — a USE-GRANT holder is denied, and gets that for free', async () => {
     const tenant = makeAvatar('tenant', loungeBar);
-    // ⭐ This is a PIN on existing behaviour, not new code.
+    // ⭐ This is a PIN on existing behavior, not new code.
     // `AccessRegistry.heldExtents` admits on `ParcelRecord.getOwner()`
     // and is structurally blind to `grants[]`, so a lease can never
     // widen it — nothing in this build had to exclude anything. A
@@ -115,7 +115,7 @@ describe('teleport — free movement is AUTHORIAL AUTHORITY (D11, AC19/AC20)', (
 describe('teleport — the anchored resolver (D10, AC16/AC17)', () => {
   /**
    * ⚠⚠ AC17, and it is asserted against the RESOLVER rather than
-   * inferred from behaviour: **no branch of the anchored resolver may
+   * inferred from behavior: **no branch of the anchored resolver may
    * issue a `world` query.** Resolving is not permission, and a world
    * scan would quietly turn "somewhere you hold in mind" into "anywhere
    * that exists" — plus it is the scan the world-scan-perf slate exists

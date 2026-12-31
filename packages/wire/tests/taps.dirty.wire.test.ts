@@ -752,7 +752,7 @@ suite('⭐⭐ 15, 20–22. a verb is known where something AFFORDS it', () => {
     //
     //  1. ⛔ **Scope.** It is offline automation, decided inside a build
     //     about tapping trees for syrup. Whether players may automate
-    //     labour at all is a lens-level question — pedagogy (what
+    //     labor at all is a lens-level question — pedagogy (what
     //     Discipline does an absent body exercise), participation,
     //     values, economy — and it needs its own conversation.
     //  2. ⛔ **It contradicts the absent-body doctrine**: *automate only

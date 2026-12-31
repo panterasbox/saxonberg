@@ -305,7 +305,7 @@ function requireViewer(interactive: Interactive): Stuff & Sensor {
  * ⚠ It is also **viewer-aware**, which the previous
  * `getPresentation()` was not: that answers *what does this Stuff call
  * ITSELF*, which is the wrong question for a prompt — a disguised
- * person was labelled by their real presentation rather than by what
+ * person was labeled by their real presentation rather than by what
  * the asker can actually see.
  */
 function projectMatches(

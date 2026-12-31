@@ -6,7 +6,7 @@
  *
  *   - getSandboxRoot points at a directory named `packages`.
  *   - resolvePath enforces the sandbox boundary, expands `~`,
- *     normalises `..`, treats leading-`/` as sandbox-rooted.
+ *     normalizes `..`, treats leading-`/` as sandbox-rooted.
  *   - joinLogical is sandbox-free path arithmetic for the template
  *     tree.
  *   - toDisplayPath inverts resolvePath cleanly.
@@ -57,7 +57,7 @@ describe('SourceTreeApi.getSandboxRoot', () => {
     expect(SourceTreeApi.getSandboxRoot()).toBe(SANDBOX_ROOT);
   });
 
-  it('is memoised — repeated calls return the same value', () => {
+  it('is memoized — repeated calls return the same value', () => {
     const a = SourceTreeApi.getSandboxRoot();
     const b = SourceTreeApi.getSandboxRoot();
     expect(a).toBe(b);
@@ -91,7 +91,7 @@ describe('SourceTreeApi.resolvePath', () => {
     expect(out).toBe(SANDBOX_ROOT);
   });
 
-  it('normalises ".." segments relative to cwd', () => {
+  it('normalizes ".." segments relative to cwd', () => {
     // cwd /server/src + ../sub → /server/sub (".." from src lands at server).
     const out = SourceTreeApi.resolvePath('/server/src', '../sub');
     expect(out).toBe(path.join(SANDBOX_ROOT, 'server', 'sub'));
@@ -148,11 +148,11 @@ describe('SourceTreeApi.joinLogical', () => {
     expect(SourceTreeApi.joinLogical('/x', '~')).toBe('/');
   });
 
-  it('normalises ".." segments past the cwd', () => {
+  it('normalizes ".." segments past the cwd', () => {
     expect(SourceTreeApi.joinLogical('/obj/sub', '../..')).toBe('/');
   });
 
-  it('honours ".." escape even past the logical root — sandbox-free', () => {
+  it('honors ".." escape even past the logical root — sandbox-free', () => {
     // joinLogical is for virtual paths and DOES NOT enforce a root.
     // Walking up past `/` just lands at `/`.
     expect(SourceTreeApi.joinLogical('/', '..')).toBe('/');

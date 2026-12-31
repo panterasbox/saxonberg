@@ -123,7 +123,7 @@ export interface BreathingSpec {
  * **1** across a plan. Enforced on shipped rows by `lint:anatomy`
  * clause (a); the setter checks only the per-field range, because test
  * fixtures author one-part bodies on purpose and the resolver
- * normalises.
+ * normalizes.
  */
 export interface TissueComposition {
   /** Material templatePath, e.g. `/stuff/idea/material/tissue/muscle`. */
@@ -149,7 +149,7 @@ export interface IntegumentLayer {
   weight?: number;
   /** Skin only: the covering form it resists as (`hide`, `plate`); bare skin authors none. */
   form?: string;
-  /** Coat/under: the depth of the layer at full growth, metres. */
+  /** Coat/under: the depth of the layer at full growth, meters. */
   depthM?: number;
   /** Coat/under: the share of the layer that is air (0..1). */
   loft?: number;
@@ -266,8 +266,8 @@ export interface BodyPart {
   fill?: BodyFill;
   /** ⭐ Its outside (D3) — set on EXTERIOR parts only: an organ has no skin. */
   integument?: Integument;
-  /** ⭐ It grows back (D7): `moult` — at the species' moult; a burned stump never does. */
-  regrows?: 'moult';
+  /** ⭐ It grows back (D7): `molt` — at the species' molt; a burned stump never does. */
+  regrows?: 'molt';
   /** ⭐⭐ What it senses (D11): an eye, an ear, a nose — the body's senses derive from these. */
   senses?: SenseOrgan[];
   /**
@@ -404,7 +404,7 @@ export default class BodyPlan extends SingletonMixin(Idea) {
   protected baseMass: number = 0;
 
   /**
-   * Reference **stature** in metres for a typical adult of this plan —
+   * Reference **stature** in meters for a typical adult of this plan —
    * the linear scale beside {@link baseMass}'s bulk. `0` means "no
    * body-grounded default" (the sessile plan, a test stub); readers
    * fall back gracefully.

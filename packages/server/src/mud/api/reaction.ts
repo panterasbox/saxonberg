@@ -77,7 +77,7 @@ export interface ScopedEmoteRequest {
 export interface ScopedEmoteDecision {
   /** True at/above threshold: skip the diegetic line, counter only. */
   suppressFanOut: boolean;
-  /** False when the act isn't a known reactable act (defence in depth). */
+  /** False when the act isn't a known reactable act (defense in depth). */
   reactable: boolean;
 }
 

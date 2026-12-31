@@ -1289,9 +1289,9 @@ async function wayOut(body: Stuff, from: ModerationNode): Promise<(Stuff & Conta
     const walk = new Traversal<Stuff & Container, null, void>({
       order: 'breadth-first',
       keyOf: (node) => node.stuffId,
-      neighbours: (node) =>
+      neighbors: (node) =>
         MixinApi.isExitable(node)
-          ? node.getObviousNeighbours({ through: 'all' }).map(({ dest }) => ({ node: dest }))
+          ? node.getObviousNeighbors({ through: 'all' }).map(({ dest }) => ({ node: dest }))
           : [],
       bound: { nodes: WALK_LIMIT },
       enter: (node) => (admits(node) ? 'halt' : undefined),

@@ -100,9 +100,9 @@ describe('Boat — the leak and bailing (harbors P21)', () => {
     const hand = { isDestroyed: () => false } as never;
     for (let i = 0; i < 30; i++) {
       now += 20;
-      const litres = await boat.liftInto(10, hand);
-      expect(litres).toBe(10);
-      if (i === 0) expect(String(await boat.bucketLanded(hand, { litres, vessel: null, tipped: 0, escaped: false }))).toMatch(/bucketful of water out over her side/);
+      const liters = await boat.liftInto(10, hand);
+      expect(liters).toBe(10);
+      if (i === 0) expect(String(await boat.bucketLanded(hand, { liters, vessel: null, tipped: 0, escaped: false }))).toMatch(/bucketful of water out over her side/);
     }
     expect(boat.bilgeNowL()).toBeLessThan(before - 50);
     expect(await boat.reconcileFloat()).toBe(false);

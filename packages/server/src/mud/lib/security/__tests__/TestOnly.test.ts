@@ -65,7 +65,7 @@ describe('SecurityApi.isTestEnvironment', () => {
 
   it('⭐ a world the suite BOOTED says so explicitly', () => {
     // The wire runner scrubs `VITEST` from the server environment it
-    // spawns, so a test world cannot be recognised by inheritance —
+    // spawns, so a test world cannot be recognized by inheritance —
     // this variable is the whole mechanism.
     expect(
       asProduction(() => {
@@ -75,7 +75,7 @@ describe('SecurityApi.isTestEnvironment', () => {
     ).toBe(true);
   });
 
-  it('honours NODE_ENV=test', () => {
+  it('honors NODE_ENV=test', () => {
     expect(
       asProduction(() => {
         process.env.NODE_ENV = 'test';
@@ -165,7 +165,7 @@ describe('@TestOnly', () => {
     expect(SecurityApi.withheldTestOnlySeams()).toContain('Recorded.gone');
   });
 
-  it('is idempotent — a second tail pass recognises its own stub', () => {
+  it('is idempotent — a second tail pass recognizes its own stub', () => {
     class Twice {
       @TestOnly
       static gone(): void {}

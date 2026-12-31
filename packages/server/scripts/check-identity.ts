@@ -40,7 +40,7 @@
  *      either `Cast`, or institutionally answerable.
  *
  *      The shipped watchpost sentry is exactly this case, and its own
- *      header documents the behaviour at risk — *"a player who ambushes
+ *      header documents the behavior at risk — *"a player who ambushes
  *      the sentry under lethal terms gets the imposed-terms crime
  *      marker."* It has no name, no employer, and stands on untitled
  *      ground, so it resolves to nothing and its crimes name nobody. It
@@ -62,7 +62,7 @@
  *   6. ⭐⭐ **A name-shaped key on an organism whose class cannot hold
  *      one.** `NamedMixin` is composed by `CastMixin` and by `Avatar`,
  *      and by any class that mints a proper name of its own (a pet, a
- *      named artefact) — it is NOT on the creature base. So a row that
+ *      named artifact) — it is NOT on the creature base. So a row that
  *      authors `name:` / `surname:` / `honorific:` / `nameSuffix:` /
  *      `alternateNames:` on an `Extra`, a corpse or a head of stock is
  *      writing a key the `TemplateApplier` will **discard without a word**,
@@ -459,7 +459,7 @@ function main(): void {
         `${classPath}, which does not compose NamedMixin — so the applier ` +
         `discards it in silence. A proper name belongs to somebody: put the ` +
         `row on the Cast rung, or compose NamedMixin on a class of its own ` +
-        `(that is what a named animal or a named artefact does).`,
+        `(that is what a named animal or a named artifact does).`,
     );
   }
 

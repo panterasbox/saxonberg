@@ -9,6 +9,6 @@ data:
   waterAbsorptionCapacity: 80
   smells: [{ aroma: /base-library/aromas/food/grain/flour, strength: 6 }]
   tastes: [{ type: sweet, amount: 4 }]
-  nutrientAmounts: { water: 120000, carb: 719000, protein: 72000, fibre: 46000, fat: 28000, sugar: 7000 }
+  nutrientAmounts: { water: 120000, carb: 719000, protein: 72000, fiber: 46000, fat: 28000, sugar: 7000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza/sativa, tissueType: seed }
   tags: [food, flour, rice-flour, baking, granular]

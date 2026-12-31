@@ -135,12 +135,12 @@ describe('⭐ the world, decayed in fact (D12)', () => {
     expect(marks(await mint('/platform/thing/mooring-ring'))).toEqual(['corrosion:bloom']);
   });
 
-  it('the Hearts Delight old plough: a bloom on its share — and the trade’s plough is new', async () => {
-    const old = await mint('/world/terminus/country/hearts-delight/farmstead/thing/old-plough');
+  it('the Hearts Delight old plow: a bloom on its share — and the trade’s plow is new', async () => {
+    const old = await mint('/world/terminus/country/hearts-delight/farmstead/thing/old-plow');
     expect(marks(old, 'share')).toEqual(['corrosion:bloom']);
     StuffApi.clearAll();
     rememberShippedJoints();
-    const kind = await mint('/trade/farming/thing/plough');
+    const kind = await mint('/trade/farming/thing/plow');
     expect(marks(kind, 'share')).toEqual([]);
   });
 

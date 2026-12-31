@@ -13,7 +13,7 @@
  * would type.
  *
  * ⭐ The WALK is not stubbed away: the fixture is a real three-room
- * neighbourhood with real doors, and the keeper walks it a `go` at a time
+ * neighborhood with real doors, and the keeper walks it a `go` at a time
  * (`ctx.goTo`, B107). The `go` verb is a stub that takes the room's real
  * exit, `LocomotionApi.go` is mocked (it writes through the
  * persistence layer), and the ROUTER is a planner over these three rooms'
@@ -175,7 +175,7 @@ async function dispatch(text: string): Promise<void> {
 
 beforeEach(async () => {
   // ⭐ Every exit is a clone of a kind row now, and this suite builds a
-  // real little neighbourhood with real doors.
+  // real little neighborhood with real doors.
   seedKernelContentStore();
   installV1QuantityMarshallers();
   StuffApi.clearAll();
@@ -184,7 +184,7 @@ beforeEach(async () => {
   vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) =>
     key === 'retail.stockingElasticity' ? '0.5' : key === 'retail.termsMargin' ? '0.25' : '') as never);
 
-  // ⭐ A real little neighbourhood, because the keeper now walks AUTHORED
+  // ⭐ A real little neighborhood, because the keeper now walks AUTHORED
   // directions through real doors — the walk is not mocked away, so a
   // wrong direction on her row fails the test the way it fails the shop.
   const zone = makeStuff(() => new CartesianZone());

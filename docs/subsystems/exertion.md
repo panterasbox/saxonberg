@@ -82,7 +82,7 @@ census of every step verb (28 `engageStep` sites + cast 300 W, study
 150 W, the mill 620 W, the smelt 425 W, hew 967 / drive 750 / shore
 900). The farming acts keep their authored felt cost and convert
 through `wattsForFeltCost(cost, durationS)` — body-independent, so the
-plough still costs `14 / draught` and a conditioned body feels it as
+plow still costs `14 / draft` and a conditioned body feels it as
 less.
 
 Inside `exert`, in order:
@@ -110,11 +110,11 @@ Inside `exert`, in order:
    halves the shedding), stopped past the wet-bulb ceiling. A shift at
    the anvil in a coat is a wetter, thirstier shift with no wiring of
    its own — and cold air does not stop it (the load sheds through the
-   cold branch too; you sweat shovelling snow). ⭐ **It is shed WHILE the
+   cold branch too; you sweat shoveling snow). ⭐ **It is shed WHILE the
    work goes on** (ceramics, 2026-10-22): `absorbHeatLoad(joules,
    durationS)` sweats off what `HEAT_SHED_W` (damped, ceilinged, paid in
    water) would over the act's own duration and carries only the rest. A
-   durative act is ONE exertion, and before this a nine-hour moulding
+   durative act is ONE exertion, and before this a nine-hour molding
    day's ~6 MJ landed at once — over 20 K of core — and killed a drive's
    brickmaker in spring fog.
 
@@ -305,7 +305,7 @@ requirements retired at the sweep; the slate's *tail* section carries
 what the plan's deferred seams named). Review added the soft-limit
 clamp (work never collapses a body) and the feedback surfaces (the
 `BODY` shelf row, the `self.body` cue); the browser walk removed
-conditioning stocks from the *practising* figure and from the
+conditioning stocks from the *practicing* figure and from the
 `competence` listing when untrained. Decisions the build made that the plan did not: the Vitals
 floor guard (D22), farming's felt cost converted through the body
 (D23), `char` declares no effort and the mill is 620 W (D24), the

@@ -32,7 +32,7 @@ Cross-references:
 |---|---|---|
 | `Exit` | concrete `Idea` | One-way passage between two `Container & Exitable` endpoints — and one SIDE of the boundary standing in it (`getBoundary()`, null for an open way). Carries direction, lazy-resolvable destination, traversal flags, custom messages; `wayState()` / `wayRecord()` are what every screen shows. |
 | `ExitableMixin` | mixin | Explicit exit map + zone-delegated lookup; `applyExits` attaches each authored `door:` side to the one boundary row; `removeExit` detaches the side; `edgeRefusal` is the hook `Location` answers with the zone's edge rules. |
-| `ExitableVessel` | concrete class | A Vessel you can enter. `ExitableMixin(AdornableMixin(AtmosphericMixin(Vessel)))` — ⭐ **`Atmospheric` since the base-class narrowing build: a thing you can go inside is a place with air** (see [biome.md](./biome.md)). Carries the authored `interiorVolume` the envelope runs on, and overrides `envelopeApplies` + `openExteriorOpenings` because a room's version of each is wrong about a vehicle. Synthesizes `'in'`/`'out'` exits, which carry no boundary: ⭐ **its own `Sealable` is its door** — a shut vessel drops its `out` from the walks' neighbours (`getObviousNeighbours`), so no light, sound or smell comes in. Resets the weather-locality memo on a move — a place that goes places has a new address. |
+| `ExitableVessel` | concrete class | A Vessel you can enter. `ExitableMixin(AdornableMixin(AtmosphericMixin(Vessel)))` — ⭐ **`Atmospheric` since the base-class narrowing build: a thing you can go inside is a place with air** (see [biome.md](./biome.md)). Carries the authored `interiorVolume` the envelope runs on, and overrides `envelopeApplies` + `openExteriorOpenings` because a room's version of each is wrong about a vehicle. Synthesizes `'in'`/`'out'` exits, which carry no boundary: ⭐ **its own `Sealable` is its door** — a shut vessel drops its `out` from the walks' neighbors (`getObviousNeighbors`), so no light, sound or smell comes in. Resets the weather-locality memo on a move — a place that goes places has a new address. |
 | `Door` | concrete `Thing` (`platform/thing/Door`) | `LockableMixin(platform Boundary)` — a boundary with a **bolt**: a door, a gate, a hatch, a gangway-to-be. `closesBehind` (a door on a weight or a latch); ⭐ `freeFrom` (the place whose side opens with no key). |
 | `SwitchableMixin` | mixin | Generic binary on/off toggle (`isOn()` / `setOn()`, `switchOn()` / `switchOff()`). The Sealable of the electrical world — a wall switch, a machine, the crossing `Beacon`. Driven by the `switch` verb (in the `device` category). Registered as `Switchable`, `MixinApi.isSwitchable`. |
 | `LockableMixin` | mixin | ⭐ **A keyway AND a bolt** (`lib/boundary/Lockable.ts`), composed onto `Door` (over the platform twin's `Sealable`), onto the gangway's `BerthExit`/`AshoreExit` (which delegate to the ship) and water's `Gate`. The bolt is `isLocked()` / `setLocked()` / `lock()` / `unlock()`; the keyway is `getLock()` / `opensFor(mover)` over `lib/lock/Lock`. `canPass = !isLocked() || opensFor(mover)`, so a key-holder passes a locked door and `unlock` is how you let everyone else through. `getLock()` is a policy seam (the keyed family reads its warren's keyway); the starting bolt is the row's `locked:`. Registered as `Lockable`, `MixinApi.isLockable`. |
@@ -41,7 +41,7 @@ Cross-references:
 | `AdornmentMixin` | mixin | Host-side back-reference (`adornedTo`) and not-portable invariant. Composed by content fixtures (e.g. `domain/lounge/NeonSign` = `Adornment(Branded(LightSource(Thing)))`) and the floor. Attached declaratively via the host's `adornments:` instruction field (see *Declarative adornments* below) or imperatively via `addFixture`. |
 | `Boundary` | `lib/boundary/Boundary` (base) + `platform/thing/Boundary` (twin) | ⭐ **The edge object.** Two weak sides (`getSides`, `sideOf`, `otherSide`), a channel table (`channels: {open, shut}`) read by `transmissivity(channel, from, to)` / `transmissivityInto(channel, side)`, an `opening`, `stateWord()`, the keyword fold. The twin composes `Sealable` and `fixed` (a grating that never shuts). |
 | `Conduit.ts` | vocabulary | `BoundarySide` (`A`/`B`), the closed `BOUNDARY_CHANNELS` (`movement · light · sight · sound · smell` — one per walk that reads it), `ChannelTable`, `BoundaryOpening`. The five conduit interfaces it used to hold retired with the boundary build. |
-| `Window` | concrete `Boundary` subclass | `SoilableMixin(platform Boundary)`: passes light, sight, sound and smell and **never a body**. `baseTransmissivity`, one-way `aToBOverride` / `bToAOverride`, `colorTint` / glazing (the light walk multiplies `transmittanceColour` in), grime. Authored as `door:` on the exits facing it on both sides. |
+| `Window` | concrete `Boundary` subclass | `SoilableMixin(platform Boundary)`: passes light, sight, sound and smell and **never a body**. `baseTransmissivity`, one-way `aToBOverride` / `bToAOverride`, `colorTint` / glazing (the light walk multiplies `transmittanceColor` in), grime. Authored as `door:` on the exits facing it on both sides. |
 | `BoundaryApi` | static API | `attach(boundary, ...sides)` (refuses a third side, an exit already on another boundary, the same exit twice), `detach(...sides)`, `mintKeyway()`. |
 
 ## Locks & keys (`lib/lock/`)
@@ -280,12 +280,12 @@ A door is now seen in the light of the viewer's room when that room's
 obvious exits carry it — which covers a one-way door with no anchors.
 Found by the rubber build's browser drive (the stove house, 2026-10-18).
 
-#### ⭐⭐ `getObviousNeighbours()` — the five guards, once
+#### ⭐⭐ `getObviousNeighbors()` — the five guards, once
 
 `getObviousExits()` answers *which exits are here*; the propagation
 walks need *which live rooms do my exits actually reach*, and every one
 of them carried its own copy of the same five guards before they
-reached for a neighbour:
+reached for a neighbor:
 
 1. an exit may name **no room at all** — the sandbox wardrobe passage
    names the WIRE, and walking it lands on a non-`Container`;
@@ -445,7 +445,7 @@ projecting one flag.
 no `kind:` clones the platform's **`/platform/idea/exits/passage`**, a
 bare passage that authors nothing. That is the point: an exit built in
 TypeScript could say nothing an author had written, and the code that
-built one kept apologising for it in comments.
+built one kept apologizing for it in comments.
 
 ⚠ `passage` authors an EMPTY `media` deliberately. An exit with no
 media admits the ground pace family (walk / sneak / run) with no
@@ -825,14 +825,14 @@ instances it; rows name the platform twin, `Door` or `Window`).
   0..1 per channel; a row names only what differs from the class default
   (all 1 open, all 0 shut — a door's numbers). ⚠ The vocabulary is CLOSED
   (`BOUNDARY_CHANNELS`) and an unknown key or an out-of-range value throws
-  at hydrate: a misspelt `ligth:` must not read as dark. A channel exists
+  at hydrate: a misspelled `ligth:` must not read as dark. A channel exists
   where a walk reads it; `water` is absent until its first reader.
 - **`transmissivity(channel, from, to)`** — the one question every walk
   asks; reads the open or shut table by `isOpen()`. `transmissivityInto
   (channel, side)` asks it for what flows INTO a side's place;
-  `colourInto(side)` for the light's colour (white unless a `Window` is
+  `colorInto(side)` for the light's color (white unless a `Window` is
   glazed). `passesBodiesWhenOpen()` is the window test.
-- **`opening`** — `{ width, height }` in metres (default 1 × 2): inside a
+- **`opening`** — `{ width, height }` in meters (default 1 × 2): inside a
   zone it must fit the face (§ The edge rules).
 - **`stateWord()`** — `open` / `closed`; `Door` adds `locked`, which wins
   because the traverse refuses a locked door before a shut one.
@@ -916,7 +916,7 @@ opening: {width: 0.9, height: 1.4}}`). See [size.md](./size.md).
 ⭐⭐ **A track — the long walk over open ground** (`kind:
 /platform/idea/exits/track`, `Exit.spansOpenGround()`). The sparse country
 (Rejection's outlying claims, Hearts Delight's lanes, Waponi's volcano)
-places rooms several cells apart on purpose — coords are metres, and the
+places rooms several cells apart on purpose — coords are meters, and the
 drilling geology is laid out on them. A track's far place lies **on its
 bearing** (the ground bearing rounds to its compass point, within 22.5°;
 `up`/`down` move the height that way), it may climb, **no room stands on
@@ -991,7 +991,7 @@ to (1,2) so its doorway and its window each join adjacent cells).
 Movement is 0 open or shut; the other four channels are the glass —
 `baseTransmissivity`, or a one-way override for what flows FROM side A or
 B, scaled by grime; nothing while the shutter is shut. Glazing / `colorTint`
-colour the light (`transmittanceColour`). A window's grime rides each
+color the light (`transmittanceColor`). A window's grime rides each
 room's record keyed `way:<direction>` (the fixtures capture slice).
 
 ## Switchable

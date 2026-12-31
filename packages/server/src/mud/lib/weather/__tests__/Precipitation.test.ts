@@ -69,7 +69,7 @@ describe('precipitationBetween — the exact segment walk', () => {
     );
   });
 
-  it('replaying the same window gives the same answer to the last millimetre', () => {
+  it('replaying the same window gives the same answer to the last millimeter', () => {
     const a = totalMm(1_000_000, 1_000_000 + 40 * L);
     const b = totalMm(1_000_000, 1_000_000 + 40 * L);
     expect(a).toBe(b);

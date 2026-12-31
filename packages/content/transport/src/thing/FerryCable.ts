@@ -1,7 +1,7 @@
 /**
  * FerryCable — ⭐ **a rope across the river that a ferry rides on** (river
  * D31): the not-crew-powered crossing. Made fast on both banks, with the
- * ferry slung to it on a traveller, she is set at an angle to the current
+ * ferry slung to it on a traveler, she is set at an angle to the current
  * and the current itself pushes her across — the reaction ferry. Nobody
  * poles; nobody is carried downstream.
  *

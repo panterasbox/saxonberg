@@ -17,7 +17,7 @@
  *
  * ## ⭐ The capability line
  *
- * Snippets **compose and parameterise; they do not reach live state.**
+ * Snippets **compose and parameterize; they do not reach live state.**
  * Only a registered component (a module a developer wrote) can touch
  * game state. An author can therefore build any presentation they like
  * and cannot reach anything they were not given — and that boundary is
@@ -148,7 +148,7 @@ export class Snippets {
 
   /**
    * Index of the `}}` closing the invocation that opened before
-   * `start`, honouring nesting. Returns -1 when unclosed.
+   * `start`, honoring nesting. Returns -1 when unclosed.
    */
   private static findClose(text: string, start: number): number {
     let depth = 1;

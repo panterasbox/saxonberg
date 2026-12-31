@@ -8,7 +8,7 @@
  * applies, and everything true of batteries is true here, including the
  * inconvenient part: they self-discharge.
  *
- * ## Why decay is load-bearing rather than flavour
+ * ## Why decay is load-bearing rather than flavor
  *
  * A depleted wand is a paperweight with a socket, so **the item count is
  * the wrong quantity to bound**. Charged *capability* is a flow, and a
@@ -25,7 +25,7 @@
  * settles instead of inflating. Everything the item economy wants falls
  * out of that one equation: recharging becomes a recurring service,
  * competence stays valuable when items are common, wealth cannot corner
- * the found channel (what money buys is caster-labour, which is capped),
+ * the found channel (what money buys is caster-labor, which is capped),
  * and shell inflation is harmless — so distribution can be generous.
  *
  * ## Two rates, not one

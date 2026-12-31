@@ -9,7 +9,7 @@ data:
   register: proper
   longDescription: |
     A steel-doored cold case along the collection-room wall, racked for
-    labelled units. Goodkin's carts fill it; the runner empties it toward
+    labeled units. Goodkin's carts fill it; the runner empties it toward
     the ward.
   businessPath: /world/terminus/city/infirmary/idea/bloodworks
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):

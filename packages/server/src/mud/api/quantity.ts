@@ -71,7 +71,7 @@ function logic(): QuantityLogic {
 
 export class QuantityApi {
   /**
-   * Resolve a natural-language unit token (`'cups'`, `'litre'`, `'mL'`)
+   * Resolve a natural-language unit token (`'cups'`, `'liter'`, `'mL'`)
    * to its canonical {@link Unit}, or `null` when unrecognized. Case-
    * insensitive; singular and plural both resolve. The single unit-word
    * lexicon for the formal `:{N unit}` parser and the natural-language

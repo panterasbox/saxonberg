@@ -15,7 +15,7 @@
  * for class decorators: TS legacy decorator emission rewrites
  * `@CallSecurity export class Foo {}` into `let Foo = class Foo {};
  * Foo = __decorate(...); export { Foo };`, which the AST walker
- * wouldn't recognise as a class export. Running pre lets the walker
+ * wouldn't recognize as a class export. Running pre lets the walker
  * see the untransformed `export class Foo {}` shape directly.
  *
  * Plain JS to match the loader-hook + transform siblings (see their

@@ -261,7 +261,7 @@ export class ParcelApi {
     parentExtent: string,
     owner: ParcelOwner,
     area = 0,
-    storeys = 1,
+    levels = 1,
     landUse: LandUse | null = null,
   ): Promise<ParcelRecord | null> {
     return logic().subdivide(
@@ -269,7 +269,7 @@ export class ParcelApi {
       parentExtent,
       owner,
       area,
-      storeys,
+      levels,
       landUse,
     );
   }
@@ -308,10 +308,10 @@ export class ParcelApi {
    * a child of a building:
    *
    * - on a **lot** — `allocated` is its buildings' footprints,
-   *   `unallocated` is the **yard**, `utilisation` is **site coverage**;
+   *   `unallocated` is the **yard**, `utilization` is **site coverage**;
    * - in a **building** — `allocated` is its units' floor area,
    *   `unallocated` is the **common area** (corridors, cores, stairs),
-   *   `utilisation` is **efficiency**.
+   *   `utilization` is **efficiency**.
    *
    * A building that has let 100% of its gross floor reports zero common
    * area, which is visibly absurd — this does not forbid it, it shows it.

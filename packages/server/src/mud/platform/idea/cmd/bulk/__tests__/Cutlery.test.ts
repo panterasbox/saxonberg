@@ -8,7 +8,7 @@
  *
  * ⚠ The failure mode this suite exists to prevent is a utensil becoming a
  * requirement. Food you can only eat with the right implement is a lock
- * dressed up as flavour, and both readings are asserted to SUCCEED.
+ * dressed up as flavor, and both readings are asserted to SUCCEED.
  */
 
 import "../../../../../../test-bootstrap";
@@ -99,7 +99,7 @@ function apple(loc: Stuff): Stuff {
     StuffApi.findByTemplatePath<Material>(APPLE) as unknown as Material,
   );
   // One portion of it: what a sitting takes.
-  t.setMass(Quantity.of(METABOLIC_DEFAULTS.EAT_PORTION_LITRES, "kg"));
+  t.setMass(Quantity.of(METABOLIC_DEFAULTS.EAT_PORTION_LITERS, "kg"));
   ContainmentApi.move(t as never, loc as never);
   return t as unknown as Stuff;
 }
@@ -185,7 +185,7 @@ describe("eating with cutlery (AC11a)", () => {
   it("⭐ with a spoon on the table: the act succeeds and the scene says so", async () => {
     const spoon = utensil("spoon", loc);
     await eat(apple(loc));
-    expect(eater.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.EAT_PORTION_LITRES);
+    expect(eater.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.EAT_PORTION_LITERS);
     expect(self!).toContain("with a spoon");
     expect(peers!).toContain("with a spoon");
     // …and the spoon is dirty, which is what puts it in the wash loop.
@@ -195,7 +195,7 @@ describe("eating with cutlery (AC11a)", () => {
 
   it("⭐ with NOTHING to hand: the same act succeeds, said differently", async () => {
     await eat(apple(loc));
-    expect(eater.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.EAT_PORTION_LITRES);
+    expect(eater.solidVolume).toBeCloseTo(METABOLIC_DEFAULTS.EAT_PORTION_LITERS);
     expect(self!).toContain("with your fingers");
     expect(peers!).toContain("with their fingers");
   });

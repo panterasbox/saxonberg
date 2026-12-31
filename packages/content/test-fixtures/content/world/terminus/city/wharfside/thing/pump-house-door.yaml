@@ -8,7 +8,7 @@ data:
   keywords: [door, "pump-house door", "iron door"]
   longDescription: >
     A narrow door of iron-bound planks, warm to the touch from the engine
-    behind it, with a heavy lock plate and a stencilled notice: WORKS — NO
+    behind it, with a heavy lock plate and a stenciled notice: WORKS — NO
     ADMITTANCE.
   locked: true
   keyway: terminus-works

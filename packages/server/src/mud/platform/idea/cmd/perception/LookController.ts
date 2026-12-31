@@ -66,7 +66,7 @@ interface LookModel extends CommandModel {
   target?: MqlOneResult;
 }
 
-/** `look` names this many things inline before it summarises (the `Mml.list` block threshold). */
+/** `look` names this many things inline before it summarizes (the `Mml.list` block threshold). */
 const LOOK_INLINE = 4;
 
 export default class LookController extends CommandController<LookModel> {
@@ -274,7 +274,7 @@ export default class LookController extends CommandController<LookModel> {
     // Vertical-space discipline: NO blank lines anywhere — the
     // player knows the convention (short first, then prose, then
     // system lines for exits/contents). Visual distinction comes
-    // from inline styling (the `<location>` tag colour-codes the
+    // from inline styling (the `<location>` tag color-codes the
     // header; `<exit>` and `<item>` tags style the affordances),
     // not from whitespace. Long descriptions with internal `\n\n`
     // paragraph breaks keep their own pacing; the surrounding
@@ -344,7 +344,7 @@ export default class LookController extends CommandController<LookModel> {
     // ⚠⚠ **It is sent SEPARATELY, and that is not style.** Everything
     // appended to `body` is handed to `CardApi.open` as `prose` and then
     // sent marked `carded`, which the client suppresses from the
-    // transcript in favour of the card — and the card is an MQL *field*
+    // transcript in favor of the card — and the card is an MQL *field*
     // projection of the room that never renders the handed prose. So a
     // room-level line folded into `body` reaches the wire and is invisible
     // to a player in a browser. Driving found it: `apply` refused with
@@ -539,7 +539,7 @@ export default class LookController extends CommandController<LookModel> {
           .send();
       }
 
-      // ⭐ The light is TINTED — a stained window on the far side colours
+      // ⭐ The light is TINTED — a stained window on the far side colors
       // what reaches the floor (W0). Its own uncarded scene, like the band
       // phrase and for the same reason: a room's light is not one of its
       // authored fields, so folding it into `body` would reach the card
@@ -598,7 +598,7 @@ export default class LookController extends CommandController<LookModel> {
   /**
    * ⭐ One sentence for a light seen in the dark, or `null`: a fire is seen
    * in the dark you cannot see BY. The model finds it
-   * (`VisionModality.brightestFireNear`); this words it — its colour by its
+   * (`VisionModality.brightestFireNear`); this words it — its color by its
    * own temperature (a fire's incandescence), and the way it lies.
    */
   private glowInTheDark(location: Stuff): Mml | null {
@@ -613,7 +613,7 @@ export default class LookController extends CommandController<LookModel> {
     if (fire === null) return null;
     // ⭐ A hot body glows on the one incandescence scale (R2-B3); a light
     // with no hot body to read (a lamp, a worked flame) by its authored
-    // colour.
+    // color.
     const glow = fire.heatK === null ? null : FireApi.incandescenceOf(fire.heatK);
     const k = fire.colorTemperatureK;
     const hue =
@@ -631,9 +631,9 @@ export default class LookController extends CommandController<LookModel> {
   }
 
   /**
-   * One sentence when the light in `location` carries a legible colour
-   * cast — a stained window colouring the floor — or `null`. Reads the
-   * raw vision signal (colour is not viewer-dependent), gates on the
+   * One sentence when the light in `location` carries a legible color
+   * cast — a stained window coloring the floor — or `null`. Reads the
+   * raw vision signal (color is not viewer-dependent), gates on the
    * `light.tintLegibleAt` dial and on the room being light enough to
    * describe, and names the cast with the palette's nearest word. Any
    * perception gap degrades to `null` — a missing tint never takes
@@ -651,9 +651,9 @@ export default class LookController extends CommandController<LookModel> {
         location as unknown as Stuff & Container,
       );
       if (signal.intensity.rawValue() <= 0) return null;
-      const colour = signal.colour;
-      if (colour.depth() < this.tintLegibleAt()) return null;
-      const word = colour.nearestTag();
+      const color = signal.color;
+      if (color.depth() < this.tintLegibleAt()) return null;
+      const word = color.nearestTag();
       return Mml.compose`The light here comes ${word}-tinted through the glass, and lies ${word} on the floor.`;
     } catch {
       return null;
@@ -820,7 +820,7 @@ export default class LookController extends CommandController<LookModel> {
     // through `PerceptionApi.perceives`' holder rules — on a person what is
     // in their hands and their outer layers, never what their clothes
     // cover; in a shut box nothing you cannot see through). Past four it
-    // summarises and says how to see the rest — the ledger is `query --ledger`.
+    // summarizes and says how to see the rest — the ledger is `query --ledger`.
     const v = seen.holds;
     if (v) {
       const keyword = MixinApi.isPerceptible(target) ? target.getPrimaryKeyword() ?? '' : '';

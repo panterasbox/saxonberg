@@ -140,7 +140,7 @@ export interface Footing {
    * cold, the dirt, and what it makes of a bare sole.
    */
   tread(floor: Stuff & Floor, distanceM: number, mode: LocomotionMode): void;
-  /** ⭐ How far this body has gone on its own feet since midnight, metres. */
+  /** ⭐ How far this body has gone on its own feet since midnight, meters. */
   walkedTodayM(): number;
   /**
    * ⭐ Is this a person on their own bare feet? Never an animal, a hoof, or a
@@ -410,7 +410,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     /** How far a shoe, the ground and the cold have got with these feet. */
     public rub: Rub = { heel: 0, sole: 0, chill: 0 };
 
-    /** How far they have gone on {@link walkedDay}, metres. */
+    /** How far they have gone on {@link walkedDay}, meters. */
     public walkedM = 0;
     /** The day {@link walkedM} is of: whole game days since the world began. */
     public walkedDay = -1;

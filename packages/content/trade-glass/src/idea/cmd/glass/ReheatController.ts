@@ -41,7 +41,7 @@ export default class ReheatController extends ManualBuildController<ReheatModel>
   protected static refusalWords(r: ReheatRefusal): ReturnType<typeof Mml.compose> {
     switch (r.reason) {
       case "no-furnace":
-        return Mml.compose`You need a lit, fuelled furnace — a glory hole — to reheat the glass in.`;
+        return Mml.compose`You need a lit, fueled furnace — a glory hole — to reheat the glass in.`;
       case "gone":
         return Mml.compose`There is no gather left on the pipe.`;
       default: {

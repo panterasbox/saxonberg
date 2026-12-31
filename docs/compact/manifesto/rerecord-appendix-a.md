@@ -97,7 +97,7 @@ people answer when they next log in — and asynchronous justice can leave someb
 and unresolved indefinitely. The module puts an outer bound on it.
 
 Two more sit in the same area. **Counsel** — whether you may be represented, which is what
-turns advocacy into a profession somebody practises. And a **punishment ceiling** — the
+turns advocacy into a profession somebody practices. And a **punishment ceiling** — the
 outer limit on what any sentence may do. Permanent death, total forfeiture, confinement
 without end: a community settles whether those are available before it is angry enough to
 want them.
@@ -198,7 +198,7 @@ Ch 1:
 | 2–5 | ⭐ **the panel is READ, area by area** — each beat is a crop onto real rows |
 | 6 | the module rows grow **dependency arrows** between themselves |
 | 7 | it is **filled three times**, side by side |
-| 8 | rows are **struck** — kernel, eternity, and a greyed BOUNDS column pushed off the edge |
+| 8 | rows are **struck** — kernel, eternity, and a grayed BOUNDS column pushed off the edge |
 
 ### ⭐⭐ Two scales, and cutting between them is the motion
 
@@ -226,7 +226,7 @@ video, and it is small and inset rather than a replacement shot.
 ### Per-beat
 
 - **0 — WIDE, corner.** Four familiar documents fanned out — **lease · handbook · HOA
-  declaration · server rules** — each with its rules greyed and its *filled-in settings*
+  declaration · server rules** — each with its rules grayed and its *filled-in settings*
   highlighted, so the two layers read before they are named. Then the same split, formal:
   **ARTICLES (the logic)** and **SCHEDULE (the configuration)**, a line marking them
   separate. A timeline tick: **provisional → [RATIFY] → committed.** Land on the whole
@@ -248,14 +248,14 @@ video, and it is small and inset rather than a replacement shot.
   flips from *abstains* to *blocks*. Same number above, opposite outcome below.
 - **3 — CROP, no-face.** The **judiciary** band, the longest hold in the video and the one
   that proves interleaving. `judiciary.pool_size` · `tenure_threshold` · **`overdraw_factor`**
-  (⭐ show the overdraw literally — twelve seats, fifteen drawn, three greyed no-shows) ·
+  (⭐ show the overdraw literally — twelve seats, fifteen drawn, three grayed no-shows) ·
   `filing_window` · `verdict_deadline` · `appeals_depth`, with the **due process**, **speedy
   trial**, **counsel** and **punishment ceiling** module switches sitting *in the same list*,
   not in a separate column. ⭐⭐ **That adjacency is the beat's whole argument** —
   `verdict_deadline` is a number and speedy trial is a module, and they are about the same
   worry.
 - **4 — CROP, no-face.** The **executive** band. `exec.confidence` carries an **eternity**
-  badge and is visibly un-clickable — the only greyed row in a lit panel. Beside it the two
+  badge and is visibly un-clickable — the only grayed row in a lit panel. Beside it the two
   live modules: **officer pay**, **succession**. On succession, a single row: *the premier is
   linkdead* → *who acts.*
 - **5 — CROP, no-face.** Two bands with **[OPEN]** stamped on them, shown as open rather than
@@ -275,17 +275,17 @@ video, and it is small and inset rather than a replacement shot.
   pre-filled Schedule panels that expand as each is named — **operator's table** (left; a
   jury pool of **1**, almost every module off) → **creator collective** (middle; property +
   expression lit, weight to labor, executive still held) → **full republic** (right; every
-  module lit, chambers level, founder rows greyed *lapsed*). ⭐⭐ **The three panels must be
+  module lit, chambers level, founder rows grayed *lapsed*). ⭐⭐ **The three panels must be
   visibly the SAME panel** — same rows, same order, different values. That is the whole
   proof. ⭐ **And it now pays off four minutes of teaching**: the viewer knows what a jury
   pool of 1 means because beat 3 showed them the row. Land on all three side by side.
 - **8 — WIDE, corner.** ⭐ **The three-things close, built as a subtraction.** Start on the
-  full Schedule lit. Grey out the **kernel** box ("not on the menu"), then the **eternity**
+  full Schedule lit. Gray out the **kernel** box ("not on the menu"), then the **eternity**
   rows ("only left behind"), then a third column appears beside MODULES and PARAMETERS —
-  **BOUNDS**, greyed, captioned *"not set here"* with a small forward arrow marked
+  **BOUNDS**, grayed, captioned *"not set here"* with a small forward arrow marked
   *ongoing*. What stays lit at the end **is** the community's configuration — and the shot
   should read as **mostly still lit**. ⭐ The subtraction only works if the remainder is
-  visibly the larger part; three greyed items beside a long lit Schedule.
+  visibly the larger part; three grayed items beside a long lit Schedule.
 
 ### Frames to generate
 
@@ -308,7 +308,7 @@ def schedule(band=None, level=0, lit=(), fill=None, strike=())
 | `apxa-07-clock` | `band="vote", lit=("clock",)` — two clock faces | 2 |
 | `apxa-08-denominator` | `band="vote", lit=("threshold_basis",)` | 2 |
 | `apxa-09-judiciary` | `band="judiciary"` — modules and numbers in ONE list | 3 |
-| `apxa-10-overdraw` | `lit=("overdraw_factor",)` — 12 seats, 15 drawn, 3 grey | 3 |
+| `apxa-10-overdraw` | `lit=("overdraw_factor",)` — 12 seats, 15 drawn, 3 gray | 3 |
 | `apxa-11-executive` | `band="exec", strike=("confidence",)` | 4 |
 | `apxa-12-open` | `band="emergency"` + `band="charter"`, **[OPEN]** stamped | 5 |
 | `apxa-13-founder` | `band="charter", lit=("capital_match","majority_margin")` | 5 |
@@ -328,7 +328,7 @@ rather than a slideshow.
 
 ⚠ Two house constraints from the generator header: **cam keep-out** (nothing load-bearing
 past `x>1500 AND y>820` — the three-panel frame at [7] runs wide and will need checking),
-and **no `fill-opacity`** (ImageMagick drops it) — so "dimmed" rows must be a *colour*
+and **no `fill-opacity`** (ImageMagick drops it) — so "dimmed" rows must be a *color*
 change (`DIM`/`DIMB`), never transparency. Both bite this appendix harder than any chapter,
 since it is nothing but dimmed and lit rows.
 
@@ -547,7 +547,7 @@ since it is nothing but dimmed and lit rows.
     alone, and it is the actual claim being made.
   - ⭐ **The presets are the evidence, and now have their own beat** (2026-08-04, user's
     call). Split out of the old combined [4]: presets **75s**, composition **26s**. They are
-    organised on **one axis — how much authority the operator gives up** — which is the same
+    organized on **one axis — how much authority the operator gives up** — which is the same
     dial Ch 1 closes on, so the beat pays off a thread rather than introducing one. Paid for
     by cutting [2]'s recap sentence (a restatement of the list immediately above it) and by
     [2] falling 110s → 98s.

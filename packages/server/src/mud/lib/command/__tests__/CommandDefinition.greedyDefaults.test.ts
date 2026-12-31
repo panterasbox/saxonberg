@@ -3,7 +3,7 @@
  *
  * `validateArgOrder` allows exactly one thing after a greedy arg:
  * *prepositional* args — precisely so a verb can read
- * `<subject...> with <instrument>`. The binder did not honour its own
+ * `<subject...> with <instrument>`. The binder did not honor its own
  * invariant: when the greedy field found no positionals it `return`ed,
  * and every later arg's `default:` was skipped.
  *

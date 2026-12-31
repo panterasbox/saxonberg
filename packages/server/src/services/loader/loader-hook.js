@@ -1,7 +1,7 @@
 /**
  * Node `module.register` loader hook for the tsx dev + production paths.
  *
- * Runs in a worker thread under Node's customisation hooks API. tsx
+ * Runs in a worker thread under Node's customization hooks API. tsx
  * also installs a loader (for TS → JS compilation); ours chains via
  * `nextLoad`. Order: our hook runs LAST in the chain so we see the
  * already-compiled JS source. We append the call-security stamp at

@@ -30,13 +30,13 @@ describe("check-object-verbs", () => {
 
   it.each([
     ["a function in a static field", "static pour = (vessel: Stuff) => 1;", ""],
-    ["a subject under a local name", "static pour(vessel: Vessel) {}", "type Vessel = Stuff & { litres: number };"],
+    ["a subject under a local name", "static pour(vessel: Vessel) {}", "type Vessel = Stuff & { liters: number };"],
     ["a destructured one", "static pour({ vessel }: { vessel: Stuff }) {}", ""],
   ])("%s is found", (_n, body, head) => {
     expect(found(api("PourApi", body, head))).toEqual(["PourApi.pour"]);
   });
 
   it("a local record that holds a Stuff is a request, not a subject", () => {
-    expect(found(api("PourApi", "static pour(matter: Matter) {}", "type Matter = { off: Stuff; litres: number };"))).toEqual([]);
+    expect(found(api("PourApi", "static pour(matter: Matter) {}", "type Matter = { off: Stuff; liters: number };"))).toEqual([]);
   });
 });

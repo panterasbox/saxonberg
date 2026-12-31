@@ -80,7 +80,7 @@ function lilyProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.35,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.08,
+    litersPerGameDay: 0.08,
     luxHappyAt: 25,
     luxDarkAt: 3,
     rootDemand: { seedling: 0.15, young: 1.2, established: 2.0, mature: 3.0 },

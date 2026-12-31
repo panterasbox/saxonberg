@@ -153,7 +153,7 @@ describe('FromTemplateMethod', () => {
     // A helper with no dispatched frame runs as its caller. This is what
     // lets a logic singleton keep its work in module-private functions —
     // and it is the same rule that makes a brain's `act()` unqualifiable,
-    // because a brain runs inside the NPC's behaviour tick.
+    // because a brain runs inside the NPC's behavior tick.
     const indirect = makeStuffAtPath(() => new IndirectHolder(), HOLDER);
     indirect.vault = vault;
     expect(indirect.knock()).toBe('open');

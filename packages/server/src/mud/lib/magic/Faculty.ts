@@ -105,7 +105,7 @@ export class Faculty {
   /**
    * The mana pool capacity (pt) a depth band derives.
    *
-   * ⚠ **Not parameterised, and that is the finding.** This does not READ a
+   * ⚠ **Not parameterized, and that is the finding.** This does not READ a
    * dial on its way to an answer — it IS the dial read. Giving it a
    * `value = dial(…)` parameter would produce `(x) => x`. A settings
    * accessor is a different thing from a formula that answers to a

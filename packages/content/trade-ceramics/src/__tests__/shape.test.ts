@@ -181,7 +181,7 @@ describe('a day at the brick table', () => {
     expect(few?.getQuantity()).toBe(10);
   });
 
-  it('a novice moulds fewer than a master in the same day', async () => {
+  it('a novice molds fewer than a master in the same day', async () => {
     const a = await standUp('novice', 20_000);
     await run(await (await table(a.shed)).shapePlanFor({ actor: a.actor, material: a.clay, formText: 'brick', commandText: '' }));
     const novice = (a.shed.getContents().find((c) => c instanceof Brick) as Brick).getQuantity();

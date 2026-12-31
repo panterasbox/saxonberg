@@ -18,7 +18,7 @@
  * ## Why `inventory/`
  *
  * Taking a renewable yield off a living thing is the harvest family, and
- * `HarvestController` is its neighbour. Not `crafting/` — nothing is
+ * `HarvestController` is its neighbor. Not `crafting/` — nothing is
  * made — and not a new category, which would be a module-category
  * invention for five verbs that already have homes.
  *
@@ -296,7 +296,7 @@ export abstract class TapActController<
    * The bound vessel, or `null`.
    *
    * ⭐ Whether `null` is acceptable is the HOST's answer, derived from
-   * the tap's `yieldShape` — litres need something to go in, a count and
+   * the tap's `yieldShape` — liters need something to go in, a count and
    * a mass do not. The controller never asks.
    */
   protected boundVessel(model: M): (Stuff & Bulkable) | null {

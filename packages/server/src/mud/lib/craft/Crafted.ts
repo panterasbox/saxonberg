@@ -36,7 +36,7 @@ import { StuffApi } from '../../api/stuff';
  * "maker").
  *
  * ⚠ **Why the vessel's own stamp is not enough.** A served dish reaches a
- * body as `(material, litres, payload)` — the eater never sees the bowl.
+ * body as `(material, liters, payload)` — the eater never sees the bowl.
  * So harm from a meal could name nothing, and serving a contaminated dish
  * to a paying customer was indistinguishable from eating it alone at
  * home. This is the field that makes the difference legible.
@@ -59,7 +59,7 @@ declare module '../bulk/Bulkable' {
      * a fine wine poured into a poor bottle stays fine, and the bottle
      * stays poor. `BulkableLogic.transfer` carries it into an empty
      * destination and folds a top-up to the lower of the two; a set's
-     * drainings never take it (the mould grades them). Absent means
+     * drainings never take it (the mold grades them). Absent means
      * ungraded — not `fair`.
      */
     grade?: GradeBand;
@@ -83,12 +83,12 @@ export interface Crafted extends Graded {
   getRecipe(): string;
   /**
    * ⭐ What this was cast from — the impression's kind, whose thing it was,
-   * and the trade of the mould it set in (ceramics M9, repair D1) — or
+   * and the trade of the mold it set in (ceramics M9, repair D1) — or
    * `null` when it was not cast. A cast part whose kind is a line's part
    * kind fits without a new joint (D27).
    */
   getCastFrom(): CastProvenance | null;
-  /** Record a cast's provenance (the mould's cast path writes it). */
+  /** Record a cast's provenance (the mold's cast path writes it). */
   setCastFrom(value: CastProvenance | null): void;
   /**
    * ⭐ The material it was made FROM (a material path), or `''` — a wheel
@@ -132,7 +132,7 @@ export interface Crafted extends Graded {
 export interface CastProvenance {
   /**
    * The template path of the kind the impression was taken from — `''`
-   * when it set in the mould's OWN shape (an ingot, a bell from its pit).
+   * when it set in the mold's OWN shape (an ingot, a bell from its pit).
    */
   kindPath: string;
   /** Whose thing it was — an identity path, or `''`. */
@@ -140,8 +140,8 @@ export interface CastProvenance {
   /** Game-second the impression was taken. */
   takenAtS: number;
   /**
-   * ⭐ The trade of the MOULD it set in (repair D1's third read) — who
-   * mends it. A value, not a ref: a consumed mould is gone after the cast.
+   * ⭐ The trade of the MOLD it set in (repair D1's third read) — who
+   * mends it. A value, not a ref: a consumed mold is gone after the cast.
    * The ONE cast record (review R2-D6; `Crafted.castDiscipline` retired).
    */
   discipline?: string;
@@ -165,7 +165,7 @@ export function CraftedMixin<TBase extends MixinConstructor>(Base: TBase) {
       recipe: { persistent: true, runtimeState: true },
       craftedAt: { persistent: true, runtimeState: true, clock: 's' },
       // ⭐ What a cast was cast FROM (ceramics M9) and in which trade's
-      // mould. Runtime state: only a pour (or a strike) writes it.
+      // mold. Runtime state: only a pour (or a strike) writes it.
       castFrom: { persistent: true, runtimeState: true },
       madeFrom: { persistent: true, runtimeState: true },
     };

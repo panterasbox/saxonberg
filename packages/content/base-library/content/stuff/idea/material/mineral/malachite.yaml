@@ -1,6 +1,6 @@
 # Malachite — Cu2CO3(OH)2. The visibly green copper carbonate of an
 # oxide cap, and the reason Stage A's ore can be found by LOOKING: it
-# stains the outcrop a colour nothing else in the country rock is.
+# stains the outcrop a color nothing else in the country rock is.
 #
 # ⭐ The metal fraction is CHEMISTRY, not a dial: two copper atoms out of
 # a 221.1 g/mol formula unit is 0.5748 by mass, and the smelt derives its
@@ -14,7 +14,7 @@ class: /platform/idea/material/Ore
 data:
   name: malachite
   keywords: [malachite]
-  # ⭐ The colour word the SURVEY reads. `measure strike` used to hardcode
+  # ⭐ The color word the SURVEY reads. `measure strike` used to hardcode
   # "the ground here is stained green"; it now asks the mineral it is
   # standing on, so the fringe says rust and the heart says verdigris
   # without the instrument knowing either word.

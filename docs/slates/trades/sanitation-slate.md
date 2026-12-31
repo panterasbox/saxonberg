@@ -33,7 +33,7 @@ narrates), [chattel.md](../../subsystems/chattel.md),
 ## ⚠ The rule that applies first
 
 **Do not give compute a diegetic face.** The standing correction:
-compute is a metaresource, honestly labelled, *never* dressed in
+compute is a metaresource, honestly labeled, *never* dressed in
 fiction — no "ley-lines of Terminus."
 
 **But none of that is needed here**, because:
@@ -55,7 +55,7 @@ inspecting it. That is the wrong question:
 > **Abandonment is an ACT, not a property.**
 
 You cannot detect junk. You *can* observe that someone left a thing on
-public ground and did not come back — **a fact about behaviour, not
+public ground and did not come back — **a fact about behavior, not
 about the object.** Which is exactly how real abandoned-property law
 works: municipal codes never ask *"is this valuable,"* they ask
 **"has it sat in a public place for N days."**
@@ -224,7 +224,7 @@ entirely:
 
 Real scrap dealers make their money **on the buy, not the break.**
 
-> **The salvage business is an information business wearing a labour
+> **The salvage business is an information business wearing a labor
 > business's clothes.**
 
 Knowing what is *in* something before taking it apart is the whole
@@ -234,8 +234,8 @@ schedule: **an assayer with an instrument reads composition; a novice
 sees "a metal bar."** Same readout ladder as the gun and `analyze`.
 
 It also keeps the standing rule clean: **competence buys the
-information about what is worth hauling**; skill and labour affect the
-*yield*, which is ordinary crafting behaviour.
+information about what is worth hauling**; skill and labor affect the
+*yield*, which is ordinary crafting behavior.
 
 ### ⭐ Three exits, and the third matters most
 
@@ -334,7 +334,7 @@ Why it belongs in *this* game specifically:
 > honest kernel data — but **perceiving** it takes competence or an
 > instrument.
 
-Most games either show every stat (**no** asymmetry) or randomise
+Most games either show every stat (**no** asymmetry) or randomize
 outcomes (**fake** asymmetry). Here a novice genuinely cannot tell a
 sound blade from a fatigued one, using **the same perception rule the
 world already applies to everything else.**
@@ -393,7 +393,7 @@ currently available.**
 ### ⭐⭐ Pawn is the credit face, and it belongs at the bottom
 
 The Gray already has a pawnshop. **Pawn is not a sale** — it is a
-**collateralised loan with a redemption period**, the **third instance
+**collateralized loan with a redemption period**, the **third instance
 of hold-and-redeem** after impound and the warehouse receipt.
 
 More importantly it is **the poor person's bank**: you do not sell your
@@ -440,9 +440,9 @@ Which teaches the flip side of everything the other three taught:
 2. **What counts as "public ground"** — the parcel walk answers it, but
    confirm the unowned/frontier case (probably: no collection service
    at all out there, which is why the frontier is littered).
-3. **Does collection need a licence**, or may anyone scavenge? (The
+3. **Does collection need a license**, or may anyone scavenge? (The
    informal sector argues for anyone; the municipal contract argues for
-   a licence. Possibly both, at different tiers.)
+   a license. Possibly both, at different tiers.)
 4. **Yard capacity pressure** — what happens when the impound yard is
    full? (Shorten the hold? Refuse intake? Both are real, and both are
    political.)

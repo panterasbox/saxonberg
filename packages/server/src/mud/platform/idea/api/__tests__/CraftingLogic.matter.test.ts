@@ -239,7 +239,7 @@ describe('matter, not mark — the gather predicate', () => {
     //
     // ⭐ The host was always marked, which is what hid it: `look` on the
     // glass reads "Made by X". But a drink reaches a body as
-    // `(material, litres, payload)` — the eater never sees the glass —
+    // `(material, liters, payload)` — the eater never sees the glass —
     // so `Metabolic.noteMealAccountability` reads the PAYLOAD's maker,
     // found none, and returned on its first line. Harm from something
     // you were served was indistinguishable from harm you did yourself.

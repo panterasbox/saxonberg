@@ -11,6 +11,6 @@ data:
   hardness: 30
   toughness: 3
   tastes: [{ type: sweet, amount: 12 }]
-  nutrientAmounts: { water: 104000, carb: 664000, protein: 94000, fibre: 73000, fat: 47000, sugar: 6400 }
+  nutrientAmounts: { water: 104000, carb: 664000, protein: 94000, fiber: 73000, fat: 47000, sugar: 6400 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays, tissueType: seed }
   tags: [food, grain, cereal, maize, feed]

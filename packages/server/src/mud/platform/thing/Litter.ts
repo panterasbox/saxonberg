@@ -1,6 +1,6 @@
 /**
  * Litter — **what you strew on a floor** (cleanliness D15): rushes, straw,
- * sawdust — dry, loose stuff that drinks up blood, grease and spilt milk
+ * sawdust — dry, loose stuff that drinks up blood, grease and spilled milk
  * and is swept up with them. `strew` is the litter's verb: carrying a
  * bundle of rushes is what lets you strew, anywhere. Whether a material
  * will strew is still its own (`granular` + `absorbent`, read by the
