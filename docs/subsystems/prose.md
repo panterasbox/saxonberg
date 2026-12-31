@@ -241,7 +241,7 @@ boundary](../architecture.md) only the Api tier may import it.
 `Prose` keeps the value-object half — the source string, an opaque
 `CompiledProse` handle, and the `Mml`-typed `render` surface callers
 speak — and reaches back through `ProseApi.compile` /
-`renderCompiled` / `registerFilter`. Author-facing behaviour is
+`renderCompiled` / `registerFilter`. Author-facing behavior is
 unchanged: `ProseApi.format` and `ProseApi.registerFilter` are still the
 surface, and the Mml-aware output escaping and filter semantics moved
 verbatim.

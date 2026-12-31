@@ -87,7 +87,7 @@ suite('⭐⭐ the fringe is a PLACE, and you walk to it', () => {
     );
   }, 180_000);
 
-  it('⭐⭐ and the stain has changed colour — this is not the copper ground', async () => {
+  it('⭐⭐ and the stain has changed color — this is not the copper ground', async () => {
     const said = await p.prose('look');
     expect(said).toMatch(/rust|rusty/i);
     // …and it does NOT read as the green band that runs out of the yard.
@@ -149,8 +149,8 @@ suite('⭐⭐ the charge decides what you made', () => {
   it('⭐ the survey names what you are standing on, and it is not malachite', async () => {
     const card = await m.prose('analyze ground');
     expect(card.length).toBeGreaterThan(0);
-    // ⭐⭐ The instrument says the mineral; the room says the colour.
-    // Neither lies, and a novice gets the colour without the name.
+    // ⭐⭐ The instrument says the mineral; the room says the color.
+    // Neither lies, and a novice gets the color without the name.
     expect(card).toMatch(/rust|goethite|underfoot|ferrow|measured/i);
   }, 60_000);
 });

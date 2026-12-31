@@ -99,7 +99,7 @@ Which does something no other entry in this deck does to its lens:
 > everywhere else* is where the subject matter already is.
 >
 > **The lens collapses into the genre**, and that is why it reads as the
-> favourite one: it is the lens that most directly licenses the thing
+> favorite one: it is the lens that most directly licenses the thing
 > already being done.
 
 ### ⚠⚠ But a lens that is automatically satisfied has no teeth
@@ -136,7 +136,7 @@ the distinction matters:**
 
 > ⭐⭐⭐ **The lens says do not take your moves from other jugglers. It does
 > not say juggling is not part of your life.** *"The little story that
-> plays out was my favourite thing"* is **an experience somebody had**, and
+> plays out was my favorite thing"* is **an experience somebody had**, and
 > an experience had while playing a game is still an experience. That is
 > question 1, answered legitimately.
 >
@@ -169,7 +169,7 @@ The inversion is the precise part:
 > say so without naming the distinction: `measurement.md`'s no-gauge rules,
 > **B5** (no variable-ratio reinforcement), the overjustification guard,
 > and [`64`](./64-juiciness.md)'s *a dry interface over an economy of
-> labour is a job.* ⭐ Every one of those refuses **mechanisms** while
+> labor is a job.* ⭐ Every one of those refuses **mechanisms** while
 > keeping the **method.**
 
 ### ⭐⭐⭐ And the proof is our own rubric
@@ -272,7 +272,7 @@ and the result is this lens's thesis with numbers on it.
 
 ```
 temple 81% · bank 76% · inn 71% · weapons 71% ·
-armoury 67% · general 67% · market 62%          ← the checklist
+armory 67% · general 67% · market 62%          ← the checklist
                                                    derived by authors
 library 29% · magic 19% · … pawn 10% ·             LOOKING AT EACH OTHER
 jeweller 10% · casino 5%                        ← where the distinctiveness
@@ -288,7 +288,7 @@ jeweller 10% · casino 5%                        ← where the distinctiveness
 > what.***
 
 ⭐⭐ And the control case is the one area the owner remembered three
-decades later, unprompted, by its author's name: **no temple, no armoury,
+decades later, unprompted, by its author's name: **no temple, no armory,
 no weapons shop, no general store, no market** — a bakery, a jeweller and
 a library, three of the four rarest institutions in 45,000 files.
 **You cannot buy armour there.** Its density is why it is *good*; **its

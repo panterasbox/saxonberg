@@ -787,15 +787,15 @@ export class BulkableLogic extends ApiLogic {
       to !== null &&
       toHolder !== null &&
       MixinApi.hasVolatility(material) &&
-      material.getVapourLPerLPerHour() > 0 &&
-      material.getVapourMaterial() !== '' &&
+      material.getVaporLPerLPerHour() > 0 &&
+      material.getVaporMaterial() !== '' &&
       to.getClosure() === 'open'
     ) {
       // The one vapor route (D16): the vessel's chamber, else the room.
       BiomeApi.vent({
         from: toHolder,
-        material: material.getVapourMaterial(),
-        litres: applied * material.getVapourLPerLPerHour() * 0.25,
+        material: material.getVaporMaterial(),
+        litres: applied * material.getVaporLPerLPerHour() * 0.25,
       });
     }
 

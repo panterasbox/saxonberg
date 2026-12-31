@@ -177,7 +177,7 @@ lie."*)**
 
 The **substrate** cost of restoring a building is zero. The **in-world**
 cost is not, if the world is honest: rebuilding consumes **materials**
-that were extracted and **labour** that was spent, which trace back to
+that were extracted and **labor** that was spent, which trace back to
 the one genuinely irreducible resource —
 
 > **Player time.** Every in-world price is ultimately denominated in
@@ -216,7 +216,7 @@ accounting).
 > **Insurance is the first product whose price is a claim about the
 > FUTURE rather than a fact about the PRESENT.**
 
-A sword's price is anchored by materials and labour you can see. A
+A sword's price is anchored by materials and labor you can see. A
 premium is anchored by a statistical assertion **nobody can check
 today** — bounded below by expected loss and above by what risk
 aversion will bear, but unobservable from the product.
@@ -1399,7 +1399,7 @@ The weather is **public in the instant** — anyone present sees it. What
 is private is that **nobody else wrote it down.** Exactly how real
 climatology works: *anyone could have measured; nobody did.*
 
-**⭐⭐⭐ So the labour is DILIGENCE, not brilliance** — showing up every
+**⭐⭐⭐ So the labor is DILIGENCE, not brilliance** — showing up every
 day and recording it. Boring, valuable, **unshortcuttable**: a rare
 vocation shape and a good fit for a patient player, in contrast to the
 appraiser's judgment or the assayer's instrument.

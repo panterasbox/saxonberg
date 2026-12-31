@@ -40,11 +40,11 @@ const SPECIES_PATH = '/stuff/idea/species/_test/beast';
 
 const TAPS: TapSpec[] = [
   // A dairy cow: twice a game day, and she dries off if you do not come.
-  { key: 'milk', yieldRow: '/x/milk', perGameDay: 20, behaviour: 'expire', windowDays: 1 },
+  { key: 'milk', yieldRow: '/x/milk', perGameDay: 20, behavior: 'expire', windowDays: 1 },
   // A hen: collect whenever, up to what a clutch holds.
-  { key: 'eggs', yieldRow: '/x/eggs', perGameDay: 0.2, behaviour: 'accrue', windowDays: 10 },
+  { key: 'eggs', yieldRow: '/x/eggs', perGameDay: 0.2, behavior: 'accrue', windowDays: 10 },
   // A sheep: it just keeps growing.
-  { key: 'wool', yieldRow: '/x/fleece', perGameDay: 0.008, behaviour: 'continuous', windowDays: 0 },
+  { key: 'wool', yieldRow: '/x/fleece', perGameDay: 0.008, behavior: 'continuous', windowDays: 0 },
 ];
 
 class TestBeast extends ProducingMixin(Creature) {
@@ -186,7 +186,7 @@ describe('the taps', () => {
 
 /* ──────────────────────────────────────────────────────────────────
  * TapSpec v2 — the window, and the three judgments the biology asks
- * for. ⭐ Each of these reads exactly ONE behaviour: `vigour` is milk's,
+ * for. ⭐ Each of these reads exactly ONE behavior: `vigor` is milk's,
  * `brooding` is the hen's, `worst` is the fleece's. A test that could
  * pass for two of them would mean the feedback law had been flattened
  * back into "they are all the same thing", which is the mistake this
@@ -261,7 +261,7 @@ describe('the window — when a tap is open at all', () => {
 
   it('⭐ `always` is the DEFAULT — every shipped row keeps its meaning', () => {
     const b = withTaps([
-      { key: 'x', yieldRow: '/x', perGameDay: 1, behaviour: 'accrue', windowDays: 10 },
+      { key: 'x', yieldRow: '/x', perGameDay: 1, behavior: 'accrue', windowDays: 10 },
     ]);
     expect(b.tapWindow('x')).toEqual({ open: true, reason: null });
   });
@@ -278,7 +278,7 @@ describe('the window — when a tap is open at all', () => {
         key: 'eggs',
         yieldRow: '/x/egg',
         perGameDay: 1,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 10,
         window: { kind: 'weather', daylightFrom: 0.5, daylightTo: 1, minK: 0, maxK: 1000 },
       },
@@ -312,7 +312,7 @@ describe('the window — when a tap is open at all', () => {
         key: 'eggs',
         yieldRow: '/x/egg',
         perGameDay: 1,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 10,
         window: { kind: 'weather', daylightFrom: 0.5, daylightTo: 1, minK: 0, maxK: 1000 },
       },
@@ -339,7 +339,7 @@ describe('the window — when a tap is open at all', () => {
         key: 'x',
         yieldRow: '/x',
         perGameDay: 1,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 10,
         // Deep winter either side of the turn.
         window: { kind: 'weather', daylightFrom: 0.9, daylightTo: 0.1, minK: 0, maxK: 1000 },
@@ -360,7 +360,7 @@ describe('the window — when a tap is open at all', () => {
         key: 'sap',
         yieldRow: '/stuff/idea/material/food/birch-sap',
         perGameDay: 3,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 4,
         yieldShape: 'volume',
         window: { kind: 'weather', ...band, rising, minK: 200, maxK: 400 },
@@ -394,7 +394,7 @@ describe('the window — when a tap is open at all', () => {
         key: 'sap',
         yieldRow: '/x/sap',
         perGameDay: 3,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 4,
         window: { kind: 'weather', daylightFrom: 0, daylightTo: 1, minK, maxK },
       },
@@ -437,7 +437,7 @@ describe('the window — when a tap is open at all', () => {
           key: 'sap',
           yieldRow: '/x/sap',
           perGameDay: 3,
-          behaviour: 'accrue',
+          behavior: 'accrue',
           windowDays: 4,
           // A band nothing could ever satisfy, if it were read at all.
           window: {
@@ -468,7 +468,7 @@ describe('the window — when a tap is open at all', () => {
         key: 'honey',
         yieldRow: '/x/comb',
         perGameDay: 0.5,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 400,
         window: { kind: 'biome' },
       },
@@ -525,7 +525,7 @@ describe('⭐ MILK: no judgment at the act, and the loss visible coming', () => 
       key: 'milk',
       yieldRow: '/stuff/idea/material/food/milk',
       perGameDay: 22,
-      behaviour: 'expire',
+      behavior: 'expire',
       windowDays: 0.6,
       yieldShape: 'volume',
     },
@@ -647,7 +647,7 @@ describe("⭐ the HEN's judgment: the clutch choice", () => {
       key: 'eggs',
       yieldRow: '/trade/ranching/thing/egg',
       perGameDay: 0.8,
-      behaviour: 'accrue',
+      behavior: 'accrue',
       windowDays: 10,
       yieldShape: 'count',
       ...(broodAfterDays === undefined ? {} : { broodAfterDays }),
@@ -746,7 +746,7 @@ describe("⭐ the FLEECE's judgment: the year it records", () => {
       key: 'wool',
       yieldRow: '/trade/ranching/thing/fleece',
       perGameDay: 0.008,
-      behaviour: 'continuous',
+      behavior: 'continuous',
       windowDays: 0,
       ...(capUnits === undefined ? {} : { capUnits }),
     },
@@ -868,7 +868,7 @@ function dayFraction(d: number): number {
 describe('⭐⭐ activeIn — the body says whether it is in milk (D9)', () => {
   const LACTATING = '/platform/idea/Condition/reproduction/lactating';
   const MILK: TapSpec[] = [
-    { key: 'milk', yieldRow: '/stuff/idea/material/food/milk', perGameDay: 22, behaviour: 'expire', windowDays: 0.6, yieldShape: 'volume', activeIn: LACTATING },
+    { key: 'milk', yieldRow: '/stuff/idea/material/food/milk', perGameDay: 22, behavior: 'expire', windowDays: 0.6, yieldShape: 'volume', activeIn: LACTATING },
   ];
   const cow = (): TestBeast => {
     const path = `${SPECIES_2}-active`;

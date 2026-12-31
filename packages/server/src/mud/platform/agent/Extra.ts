@@ -56,7 +56,7 @@ export class Extra extends NPC {
    * regard" is simply false.
    *
    * Recognition is untouched: an Extra still learns who you are for the
-   * session and can greet you by name. Knowing you is a role behaviour;
+   * session and can greet you by name. Knowing you is a role behavior;
    * having a view about you is not.
    *
    * The institution-held opinion this leaves room for

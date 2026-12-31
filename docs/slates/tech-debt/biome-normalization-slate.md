@@ -246,7 +246,7 @@ system could have carried it. Three jobs, in fact:
 |---|---|---|---|
 | **1 · the atmospheric field** | temperature, humidity, pressure, wind, gravity, sound level | the outward walk — a room inherits from *where it is* | a genuine field over space |
 | **2 · sky exposure** | outdoor / indoor / subterranean | a **subclass** (`SkyExposedBiome`) | a boolean about **construction**, not about air |
-| **3 · sensory dressing** | `_ambientSoundMml`, `_ambientSmellMml` | inherited like a field | authorial **flavour**, attached to a kind of place |
+| **3 · sensory dressing** | `_ambientSoundMml`, `_ambientSmellMml` | inherited like a field | authorial **flavor**, attached to a kind of place |
 
 ⚠ `_defaultAtmosphere` sits in the *"what arriving there is like"* group
 and is arguably an instrument reading — what medium you are breathing is

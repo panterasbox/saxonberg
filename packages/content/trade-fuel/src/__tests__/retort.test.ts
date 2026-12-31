@@ -273,7 +273,7 @@ describe('the retort', () => {
       ContainmentApi.move(c as never, r as never, Placements.ON);
       r.receiveVolatiles(TAR, 20);
       expect(c.getBulkAmount('interior').rawValue()).toBeCloseTo(5);
-      // ⭐ The other 15 L is vapour in the yard. A run you did not watch
+      // ⭐ The other 15 L is vapor in the yard. A run you did not watch
       // loses what it loses, visibly.
       expect(airOf(TAR)).toBeGreaterThan(0);
     });

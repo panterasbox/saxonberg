@@ -41,17 +41,17 @@ export type EntryVeto = VetoResult | { ok: false; reason?: undefined; refusal: R
 
 /**
  * One obvious exit and the live room it reaches — the propagation
- * walks' neighbour. ⭐ Both halves, because every caller needs the
+ * walks' neighbor. ⭐ Both halves, because every caller needs the
  * exit (for its direction, its conduit, its edge minutes) *and* the
  * room, and resolving the room twice is how the guards got copied.
  */
 
-export interface ObviousNeighbour {
+export interface ObviousNeighbor {
   exit: Exit;
   dest: Stuff & Container;
 }
 
-export interface ObviousNeighbourOptions {
+export interface ObviousNeighborOptions {
   /**
    * Which ways count. `'clear'` (the default) keeps only ways with NO
    * boundary in them — what a reach (a pull, a line, a bee) wants. `'open'`
@@ -138,11 +138,11 @@ export interface Exitable {
   obviousExitsFor(viewer: Stuff): Exit[];
   /**
    * ⭐⭐ The obvious exits that actually **reach a live room**, each
-   * paired with the room it reaches — the propagation walks' neighbour
+   * paired with the room it reaches — the propagation walks' neighbor
    * source. See the implementation for why the five guards live here
    * and not in four copies.
    */
-  getObviousNeighbours(opts?: ObviousNeighbourOptions): ObviousNeighbour[];
+  getObviousNeighbors(opts?: ObviousNeighborOptions): ObviousNeighbor[];
   /**
    * @hook Why the installed way `exit` (and `boundary`, if one stands in
    * it) is not true to the grid here, or null when it is. The base says
@@ -287,7 +287,7 @@ export interface BidirectionalExitOptions {
  *
  * ```yaml
  * exits:
- *   north:                                   # one edge; the neighbour's
+ *   north:                                   # one edge; the neighbor's
  *     destination: /narnia/castle/library    # template declares `south` back
  *   portal:
  *     destination: /narnia/dark-wood/clearing
@@ -415,7 +415,7 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       // (`applyExits` installs from the spec) and a live
       // `Map<string, Exit>` at runtime. `owned` is the runtime half —
       // an outbound Exit of a destroyed room has no remaining reader.
-      // ⚠ `never`: NEIGHBOURS ARE NOT INHERITED. A child of a room row
+      // ⚠ `never`: NEIGHBORS ARE NOT INHERITED. A child of a room row
       // is a different place, and quietly giving it its parent's doors
       // would wire two rooms to the same corridor — the one merge rule
       // that would be actively wrong rather than merely debatable.
@@ -629,14 +629,14 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
      * caller.
      *
      * `through` is the one axis callers genuinely differ on (see
-     * {@link ObviousNeighbourOptions.through}): the propagation walks take
+     * {@link ObviousNeighborOptions.through}): the propagation walks take
      * every way and ask each side's boundary; the openings counts want an
      * open doorway; a reach wants a clear one. The default is the reach's.
      */
-    getObviousNeighbours(
-      opts: ObviousNeighbourOptions = {},
-    ): ObviousNeighbour[] {
-      const out: ObviousNeighbour[] = [];
+    getObviousNeighbors(
+      opts: ObviousNeighborOptions = {},
+    ): ObviousNeighbor[] {
+      const out: ObviousNeighbor[] = [];
       const through = opts.through ?? 'clear';
       for (const exit of this.getObviousExits()) {
         const boundary = exit.getBoundary();

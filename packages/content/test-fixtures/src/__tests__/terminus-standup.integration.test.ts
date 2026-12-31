@@ -100,7 +100,7 @@ const CITY_GATE: Doc = { path: "/system/tpa/thing/kind/city-gate", class: "/syst
  * Forward-ref stubs (lounge terminal, crossroads, clerk, the avenue
  * crossing). This suite is about the TPA HUB standing up from a single
  * anchor; the rooms the hub's exits cascade into are stubbed so a heavy
- * neighbour cannot drag its whole cast in.
+ * neighbor cannot drag its whole cast in.
  *
  * ⚠ A stub must now WIN over a real row. University Avenue used to be
  * another pack's, so `loadSeeds` never saw it; it is this pack's street
@@ -217,7 +217,7 @@ describe("Terminus content standup (real seeds)", () => {
   it("declares every intra-zone connection explicitly on both sides", async () => {
     await boot();
     const HALL = "/world/terminus/city/terminal/place/hall";
-    // Each neighbour's OWN template declares its explicit exit back to the hall
+    // Each neighbor's OWN template declares its explicit exit back to the hall
     // (getExits() is the explicit map — grid-derived exits aren't in it). The
     // template is self-describing: read the room, know what it connects to.
     const backExit: Record<string, string> = {

@@ -88,7 +88,7 @@ function species(): Species {
         key: 'honey',
         yieldRow: '/trade/apiculture/thing/comb',
         perGameDay: 0.5,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 400,
       },
     ]);

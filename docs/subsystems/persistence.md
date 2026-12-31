@@ -954,7 +954,7 @@ keyed branch and clone a duplicate of a host that is already live.
 `key` is optional and simply **absent** (not null) on an unkeyed ref, so
 every record written before the change is byte-identical and restores
 unchanged, and keyless nested hosts (`DormRoom`, `ConsignmentShelf`) show no
-behaviour change.
+behavior change.
 
 Two related rules fall out:
 
@@ -1525,7 +1525,7 @@ is now a driver over three sources:
 | kind | count | where it comes from |
 |---|---|---|
 | **Authored** | 84 | the `indexes[]` of each schema doc |
-| **Text** | 3 of those | the same, with `text: true` — its drop-and-recreate-on-conflict recovery is BEHAVIOUR and stays in PM (`ensureIndex`, which since privacy-holes every planned index goes through: it also replaces a same-key index whose options conflict, codes 85/86) |
+| **Text** | 3 of those | the same, with `text: true` — its drop-and-recreate-on-conflict recovery is BEHAVIOR and stays in PM (`ensureIndex`, which since privacy-holes every planned index goes through: it also replaces a same-key index whose options conflict, codes 85/86) |
 | **Derived** | one loop | the `circleScope` partial on every STAMP collection (5 today) |
 
 The derived loop is a **consequence of another declaration**, not an

@@ -360,7 +360,7 @@ suite('⭐ 3–4. a lot on a tray, and leaf on the lot', () => {
 
 suite.skipIf(!isOwnedTestWorld())('⭐⭐⭐ 16. the house takes its crop off, stifles it, and sells it', () => {
   it('⭐⭐ AC 14 — while loaded, the hand takes the crop off, stifles it, and it is BOUGHT stifled at the counter', async () => {
-    // ⚠ Behaviour beats come every ~20 REAL seconds and a clock jump drains
+    // ⚠ Behavior beats come every ~20 REAL seconds and a clock jump drains
     // only game-time schedules, so each step is a small jump AND a real
     // wait (found by the drive). ⚠ And the mill's reeler buys off the same counter (that is
     // the chain), so what is asserted is that the player can BUY stifled
@@ -378,7 +378,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐⭐ 16. the house takes its crop off, s
           continue;
         }
         await advance('2 minutes');
-        // ⚠ Behaviour beats are REAL-time (~20 s); a clock jump drains only
+        // ⚠ Behavior beats are REAL-time (~20 s); a clock jump drains only
         // game-time schedules. Every brain step here needs a real beat.
         await s.listen(20_000);
       }
@@ -580,7 +580,7 @@ suite('⚠⚠ RECORDED GAPS — what the season keeps out of this file', () => {
       'stifling.test.ts — steps 6–7, 13, 15 (stifle vs scorch on a real oven, the deadline, the lay, h²×S)',
       'reel.test.ts — step 8 refusals and evenness',
       'depth.test.ts (dyeing) — step 11 (silk deeper than linen on alum; gum dyes thin)',
-      'labour.bench.test.ts — step 20',
+      'labor.bench.test.ts — step 20',
     ]).toHaveLength(5);
   });
 });

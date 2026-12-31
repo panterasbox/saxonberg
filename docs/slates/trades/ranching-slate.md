@@ -705,7 +705,7 @@ of this slate and gave each its own:
   the beekeeping year, forage range over the flowering census, honey and wax,
   the sting (and the allergy seam it unblocks), and mead. It is the **last
   RGO family**, and the census's one genuinely new shape: yield from a
-  neighbourhood you do not own. AC 14 is still the follow-on's first item.
+  neighborhood you do not own. AC 14 is still the follow-on's first item.
 - **[dairy-slate](./dairy-slate.md)** — because **nothing in the game consumes
   milk** (verified: zero recipes), which is the exact failure
   `design-lenses.md` uses as its own worked example of a bad economy. The
@@ -717,7 +717,7 @@ Three findings that belong to *this* slate rather than either of those:
    wrong place.** It lives in this pack's `src/lib/`, and three consumers are
    now real: ranching (milk · eggs · wool), forestry (maple sap · rubber
    latex — in design 2026-09-25), apiculture (honey). All three fit the
-   shipped three-behaviour table (`expire` · `accrue` · `continuous`) without
+   shipped three-behavior table (`expire` · `accrue` · `continuous`) without
    extending it. Promotion is tracked in
    [rgo-unification-slate](../tech-debt/rgo-unification-slate.md).
 2. ⭐⭐⭐ **The dairy is the first business that cannot be run alone.** At 12×,

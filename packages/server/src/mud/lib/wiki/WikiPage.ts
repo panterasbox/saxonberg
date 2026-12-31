@@ -7,7 +7,7 @@
  * never named by a template's `class:`, so the lib/obj taxonomy leaves
  * it here in `lib/`.
  *
- * ⚠ **Behaviour does not live here.** `@CallSecurity` is inert on a
+ * ⚠ **Behavior does not live here.** `@CallSecurity` is inert on a
  * Document — one is constructed with `new` and never passes through
  * `ProxyApi.wrap`, and instance-method gating is enforced by that
  * proxy. So every mutation lives on the gated `WikiRegistry` singleton
@@ -45,7 +45,7 @@ import type { SpoilerLevel } from './render';
  * are other Documents and **compilation units** — YAML files,
  * TypeScript modules, and interfaces, which is what a mixin is. The
  * case this design started from (a player understanding a thing's
- * architecture as a consumer and as labour) is a MIXIN, which has no
+ * architecture as a consumer and as labor) is a MIXIN, which has no
  * `domain` row at all.
  */
 export type SubjectKind = 'template' | 'mixin' | 'command' | 'composition';

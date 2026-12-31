@@ -350,7 +350,7 @@ describe('Plant — the growing object', () => {
     const another = makePot(3);
     expect(p.fitsSlot(thimble, PLANT_SLOT)).toBe(false);
     expect(p.fitsSlot(another, PLANT_SLOT)).toBe(true);
-    // …and the slot chokepoint honours it.
+    // …and the slot chokepoint honors it.
     expect(thimble.canOccupy(p, PLANT_SLOT)).toBe(false);
     expect(another.canOccupy(p, PLANT_SLOT)).toBe(true);
   });

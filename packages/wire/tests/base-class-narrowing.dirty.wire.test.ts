@@ -170,7 +170,7 @@ async function at(where: string, tag: string, seated = false): Promise<Session> 
  *
  * Whether bare `look` SHOULD fill an optional target from focus is a
  * live question for the perception subsystem and not this build's; the
- * drive states the behaviour rather than working around it silently.
+ * drive states the behavior rather than working around it silently.
  */
 async function roomText(s: Session): Promise<string> {
   await s.drainProse();
@@ -663,7 +663,7 @@ suite('D — the containers that lost their weather still hold things', () => {
  *
  * ⚠⚠ **Nothing ever stamped one, so nothing behaved differently**, which
  * is precisely why this part is written against the inverse panel and
- * not against a behaviour: there is no behaviour to catch. The defect
+ * not against a behavior: there is no behavior to catch. The defect
  * was entirely in what the classes CLAIMED, the claim is the documented
  * author surface, and the panel is where a player reads it.
  *
@@ -1085,7 +1085,7 @@ suite('G — a horse is not a person, and a wolf fights back', () => {
      * competence band (`HaulageRig.canHitch` — *"the ACTOR's competence
      * decides, not the hauler's"*), and a fresh founder has no
      * transcript, so the act legitimately refuses. That is shipped
-     * behaviour and not this build's. ⭐⭐ But `hitch-refused` is the
+     * behavior and not this build's. ⭐⭐ But `hitch-refused` is the
      * CONTROLLER's veto, and reaching it means the binder had already
      * resolved the horse against `requires: HaulerMixin` — which is the
      * whole question. A horse that had lost `Hauler` refuses EARLIER,

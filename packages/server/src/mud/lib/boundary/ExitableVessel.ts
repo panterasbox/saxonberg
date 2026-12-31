@@ -49,7 +49,7 @@
 
 import { Vessel } from '../stuff/Vessel';
 import { AtmosphericMixin } from '../biome/Atmospheric';
-import { ExitableMixin, type ObviousNeighbour, type ObviousNeighbourOptions } from './Exitable';
+import { ExitableMixin, type ObviousNeighbor, type ObviousNeighborOptions } from './Exitable';
 import { AdornableMixin } from './Adornable';
 import Exit from './Exit';
 import type { Stuff } from '../stuff/Stuff';
@@ -426,15 +426,15 @@ export default class ExitableVessel extends ExitableVesselBase {
   /**
    * ⭐ **For a vessel the SEAL is the door** — for the walks too (boundary
    * build). Its synthesized `out` carries no boundary (no row ever authored
-   * a vessel door), so a SHUT vessel drops that way from its neighbours:
+   * a vessel door), so a SHUT vessel drops that way from its neighbors:
    * light, sound and smell do not come in through a shut coach or a shut
    * wardrobe, exactly as `openExteriorOpenings` already keeps its air in.
    * The way is still there to `go` (the traverse reads the exit itself).
    */
-  public override getObviousNeighbours(
-    opts?: ObviousNeighbourOptions,
-  ): ObviousNeighbour[] {
-    const all = super.getObviousNeighbours(opts);
+  public override getObviousNeighbors(
+    opts?: ObviousNeighborOptions,
+  ): ObviousNeighbor[] {
+    const all = super.getObviousNeighbors(opts);
     const self = this as unknown as Stuff;
     if (!MixinApi.isSealable(self) || self.isOpen()) return all;
     if (opts?.channel && this.passesShut(opts.channel)) return all;

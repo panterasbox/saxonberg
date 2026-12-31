@@ -418,7 +418,7 @@ concludes, and can be wrong; the stamp is the answer key. Stages run
 
 At `spent` the corpse **stops vetoing `canEvict`** rather than destructing
 — withdrawing an objection, so goods on it evacuate through shipped
-container behaviour instead of dying with it.
+container behavior instead of dying with it.
 
 ### ⭐⭐ `sinceDeath()` is public, and butchering reads it
 
@@ -584,7 +584,7 @@ step.
 These look alike and behave oppositely, and confusing them is the defect
 this build exists to close.
 
-| | behaviour |
+| | behavior |
 |---|---|
 | `lifecycleState: 'dead'` on a persisted **body** | a dead end. `requiresAnimate` refuses every verb, and the state is itself restored, so the next login restores it again — forever. **This was the live bricking defect.** |
 | `Avatar.mortalArc` on the **identity** | always has re-embodiment as an exit. **This is the design.** |
@@ -713,7 +713,7 @@ avatar-family build measured which:
   because a shade has no gear, no keys, and very little it can do.
 
 ⭐⭐ **It has to become a declared, liftable property.** Not because
-the current behaviour is wrong, but because of what it blocks: an
+the current behavior is wrong, but because of what it blocks: an
 underworld content pack — a ghost doing things that matter, Orpheus —
 is *by definition* a shade advancing. A hardcoded absence blocks that
 pack before it is designed, and worse, blocks it invisibly: there is
@@ -732,7 +732,7 @@ rename.
 
 `ConditionApi.reembody(shade, container)` is the **entire** engine
 involvement, and it is content-facing: a temple, a clinic, a quest, someone
-owed a favour — anything that wants to offer a way back calls it when its
+owed a favor — anything that wants to offer a way back calls it when its
 own terms are satisfied.
 
 **No route type, no terms vocabulary, no registry.** An earlier design had
@@ -888,7 +888,7 @@ to hold.
 
 The discriminator is the receiver's circle stamp, not `instanceof
 SandboxAvatar`. `SandboxApi.respawnWireBody` was deleted — no production caller,
-and its behaviour is now wrong.
+and its behavior is now wrong.
 
 If the **field** body dies while its player is parked in a circle, exit
 composes with no extra plumbing: a parked avatar still reads as connected,

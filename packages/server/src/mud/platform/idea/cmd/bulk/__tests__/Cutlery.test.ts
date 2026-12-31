@@ -8,7 +8,7 @@
  *
  * ⚠ The failure mode this suite exists to prevent is a utensil becoming a
  * requirement. Food you can only eat with the right implement is a lock
- * dressed up as flavour, and both readings are asserted to SUCCEED.
+ * dressed up as flavor, and both readings are asserted to SUCCEED.
  */
 
 import "../../../../../../test-bootstrap";

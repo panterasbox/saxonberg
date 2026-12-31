@@ -197,7 +197,7 @@ Two consequences:
   everything).
 - **Feed beliefs, not facts.** The most characterful thing an NPC can be is
   *confidently wrong*, and the belief store is built for it — beliefs diverge
-  from truth and rumour mutates as it propagates. This is substrate almost
+  from truth and rumor mutates as it propagates. This is substrate almost
   nobody else has.
 
 ### Over-helpfulness is cured mechanically, not by prompting
@@ -345,7 +345,7 @@ characters × every utterance. Three levers in order:
    injection-safe operator channel, which matters when players type at the
    thing.
 
-Offline work — overnight reflection, rumour propagation, restock decisions —
+Offline work — overnight reflection, rumor propagation, restock decisions —
 goes through the Batch API at half price. Background characters can have a
 day's ambient lines generated overnight against *yesterday's real events*:
 static at runtime, zero latency, still about today.
@@ -366,7 +366,7 @@ build gave it a real supply chain, so there is state worth talking about
 today.
 
 What it is for: does perception-scoped context actually produce distinct
-behaviour; can the model drive the dispatcher without breaking it; what does
+behavior; can the model drive the dispatcher without breaking it; what does
 an hour really cost. Every expensive decision above is de-risked by that one
 number. The [Rejection](../world/rejection-slate.md) town is then a content build
 done because it is wanted — not a prerequisite.

@@ -319,7 +319,7 @@ clocks, with decisions.
 - **The downed** — the dying clock runs: stabilize, finish (the coup), or walk away, before
   witnesses.
 - **A prisoner** — a subdued person is captured, not killed; what that means is law (a polity's,
-  or the [unfree labour](../society/unfree-labour-slate.md) register's).
+  or the [unfree labor](../society/unfree-labor-slate.md) register's).
 - ⭐ **Spoils are honest** — taking the loser's things is a transfer of ownership chattel records:
   **lawful** when the fight's stakes said so (terms carry free-text stakes) or a polity's law
   allows spoils; **theft** otherwise, and the record says so.

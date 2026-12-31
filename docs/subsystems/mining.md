@@ -24,8 +24,8 @@ its zone:
 
 | Read | Derived from |
 |---|---|
-| `facesOf()` | the neighbour cells' geology — a zone lookup by coordinate |
-| `stabilityAt()` | span (which neighbours are open rooms — **a zone lookup, not a ledger scan**) · ground (the deposit's host material) · support (the timber sets in THIS room) · water |
+| `facesOf()` | the neighbor cells' geology — a zone lookup by coordinate |
+| `stabilityAt()` | span (which neighbors are open rooms — **a zone lookup, not a ledger scan**) · ground (the deposit's host material) · support (the timber sets in THIS room) · water |
 | `airAt()` | a walk over the exit graph to a room that breathes |
 | `groundTelegraph()` | the same number `stabilityAt` returns |
 
@@ -208,7 +208,7 @@ and the common case.
 
 ⭐⭐ **A pin can name a PLACE, and the place gets its own zone.** The
 Ferrow's `hush-mouth` pin lands you in the Hush, a `SphericalZone`,
-because *the grid represents what labour cut and a cavern was not cut* —
+because *the grid represents what labor cut and a cavern was not cut* —
 the zone boundary sits exactly where the authorship of the space
 changes. Both sides of the seam are explicit (the counting-houses
 precedent): the mouth is an authored `AuthoredWorking` singleton, not a
@@ -302,7 +302,7 @@ undercut face in unquiet ground is the one that runs — so the free
 telegraph (which rides the **same number** as the refusal) has already
 fired, and an attentive player is never hurt.
 
-### The acts are labour
+### The acts are labor
 
 The five acts are **engagements over game time**, paced by the face's
 hardness (`paceForGround`) and costing endurance — the cap on a shift is
@@ -317,7 +317,7 @@ expensive and yields only the room. A winze is **climbed, not walked** —
 `WinzeController` hands the vertical medium to the completion as a
 VALUE, since the controller is destructed before the heading breaks
 through. ⚠ **None of the acts carries a deed gate, and that is a
-decision**: they are labour, not craft, and gating labour on a can-make
+decision**: they are labor, not craft, and gating labor on a can-make
 deed is the band-gate violation wearing a different hat; a test reads
 the views and asserts no `requires`-a-deed appears.
 
@@ -344,7 +344,7 @@ continuous warning, an obvious unilateral escape, and **no rescue
 required**. Ground cannot kill; air can.
 
 ⭐⭐ **The canary is not redundant with a nose.** `stinkdamp` reeks and
-smell catches it; **`blackdamp` is odourless**, and the only free reading
+smell catches it; **`blackdamp` is odorless**, and the only free reading
 of it is a bird that stops singing. Nothing makes the canary die
 specially — it breathes what everybody breathes and succumbs first
 because its species row puts `spo2` survivable at 82 against a person's
@@ -652,7 +652,7 @@ the shelf's headroom. ⭐⭐ **Nothing the brain does is unavailable to a
 player**: every act is a forced literal verb, so the hand is subject to
 exactly the rules a person is — bad ground refuses it, a worked-out face
 refuses it, foul air will kill it. Its sibling `reads-air` is the canary:
-an **instrument whose readout is an animal's behaviour** — it sings in
+an **instrument whose readout is an animal's behavior** — it sings in
 good air, goes quiet as it thins, stops before a person feels anything,
 and dies through the ordinary respiration driver, never a script.
 
@@ -722,12 +722,12 @@ worth asking about the finding below.
 ### ⛔ OPEN — the Ferrow delve's NPC hewers cannot hew
 
 A live browser walk found the delve's hewers logging refusals on a repeating
-cadence, **two hewers, ten refusals in one short boot**. The mine's NPC labour
+cadence, **two hewers, ten refusals in one short boot**. The mine's NPC labor
 loop stands still.
 
 ⭐ **The build revealed this rather than caused it** — the hewers were hewing
 bare-handed all along, which is exactly what D16 set out to stop. But the
-consequence is a behaviour regression in the world, and it is unfixed.
+consequence is a behavior regression in the world, and it is unfixed.
 
 ⚠ **What has been eliminated, so nobody redoes it:** the verb, the binder and
 the default query are sound (a *player* with a pick hews fine); `capability.` is

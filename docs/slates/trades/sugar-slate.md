@@ -177,7 +177,7 @@ it. **Molasses is the missing input to a product the realm already sells.**
    Madeira's story, derived from the energy balance.
 4. **Values** — ⚠⚠ **the heaviest of any trade designed so far.** Sugar is
    the history of the Atlantic slave trade. The draft's non-goal (*no
-   plantation, no plantation labour*) is a legitimate scope line, and lens 4
+   plantation, no plantation labor*) is a legitimate scope line, and lens 4
    says a trade with this history cannot pretend not to have it, so it is
    recorded plainly here: ⛔ **the engine never models a coerced worker as a
    mechanic**; if a polity ever builds coercion, the **accountability

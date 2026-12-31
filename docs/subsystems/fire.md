@@ -108,7 +108,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   white ~1500. A kiln's spy-hole (`analyze temperature`), a glass gather on
   the pipe and a lit burner's glow seen in the dark (`look`, by the
   burner's own held heat) all speak it; only a light with no hot body (a
-  lamp, a worked flame) is worded by its authored colour temperature
+  lamp, a worked flame) is worded by its authored color temperature
   (ceramics review R2-B3).
 - **Consumption end-state (D4).** Fuel drains → the material transforms to its
   `charMaterialPath` (ash/char, embers cooling via passive `Thermal`); a
@@ -126,9 +126,9 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   zero work in empty rooms, no offline-arson grief). Each burning object drains
   its fuel + **radiates heat** (`depositHeat`) into co-located
   combustibles and, **through OPEN boundaries only** (a closed/locked door is a
-  firebreak — the `Sealable` read), into the adjacent scope's; a neighbour
+  firebreak — the `Sealable` read), into the adjacent scope's; a neighbor
   catches iff the delivered heat crossed its wetness-adjusted ignition point,
-  so a wet neighbour resists — emergent from the energy balance. A lone
+  so a wet neighbor resists — emergent from the energy balance. A lone
   `Burning` reconciles-on-read for `analyze`; the tick is the authoritative
   spread driver.
 - **The oxygen leg + complete/incomplete (D5).** ⭐⭐ **The air DERIVES

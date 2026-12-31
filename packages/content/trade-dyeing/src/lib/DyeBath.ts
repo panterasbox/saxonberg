@@ -41,7 +41,7 @@ export type MordantKey = 'alum' | 'iron' | 'tannin';
 /** ⭐ Every reason a bath refuses — the two controllers word each. */
 export type DyeBathRefusal =
   | ActRefusal<'empty-bath'>
-  /** Dye: the bath holds nothing that colours. */
+  /** Dye: the bath holds nothing that colors. */
   | ActRefusal<'not-a-dyestuff'>
   /** Dye: a mordanted cloth in a vat — the vat wants it bare. */
   | ActRefusal<'mordant-on-vat'>
@@ -56,7 +56,7 @@ export type DyeBathRefusal =
 
 /** What came of a dip. */
 export type DyeDone =
-  | { kind: 'dyed'; chemistry: 'mordant' | 'vat'; colour: string; gummed: boolean; thin: boolean }
+  | { kind: 'dyed'; chemistry: 'mordant' | 'vat'; color: string; gummed: boolean; thin: boolean }
   | { kind: 'gone' };
 /** What came of a mordant bath. */
 export type MordantDone = { kind: 'mordanted'; mordant: MordantKey } | { kind: 'gone' };
@@ -190,7 +190,7 @@ export default class DyeBath {
         }
         return {
           ok: true,
-          facts: { kind: 'dyed', chemistry, colour: shade.colour, gummed, thin: bondPenalty < 1 },
+          facts: { kind: 'dyed', chemistry, color: shade.color, gummed, thin: bondPenalty < 1 },
         };
       },
     };
@@ -199,7 +199,7 @@ export default class DyeBath {
   /**
    * `mordant <cloth> [in <bath>]` — the cloth takes the bath's mordant as
    * a zero-strength application: on the cloth, below legibility, deciding
-   * the colour before it can be seen. A dose is spent from the bath.
+   * the color before it can be seen. A dose is spent from the bath.
    */
   public mordantPlanFor(_actor: Stuff, target: DyedStuff): MordantPlan | DyeBathRefusal {
     const slot = this.slot;

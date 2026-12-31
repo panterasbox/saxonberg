@@ -144,7 +144,7 @@ conversation, and the existence of a developer dashboard suggests it is
 sanctioned.
 
 ⚠ **User-facing risk to surface in the UI:** posting through our client
-can get someone's **own dgg account** banned. Correct behaviour, and not
+can get someone's **own dgg account** banned. Correct behavior, and not
 obvious to a user who reads it as "the app's chat box."
 
 ### 4. The gate is a person, not a ToS

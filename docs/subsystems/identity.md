@@ -58,7 +58,7 @@ done the job.
 > world is a **run, not a capture**, so Equity's *principal · ensemble ·
 > understudy · swing · standby* maps where SAG's ladder does not, and
 > **swing** (covers several tracks, not in the show nightly) is the NPC
-> labour pool by another name. ⚠ Note the founding principle both unions
+> labor pool by another name. ⚠ Note the founding principle both unions
 > share and this doc already holds: **ensemble is a category of work, not a
 > lesser performer** — which is exactly *an `Extra` keeps its own identity
 > and is not anonymous.* See
@@ -335,7 +335,7 @@ than an `Extra`, so the question does not arise structurally: the rung
 carries no `EmployedMixin` to answer with.
 
 The shipped watchpost sentry was exactly this case, and its own row
-documented the behaviour at risk: *"a player who ambushes the sentry
+documented the behavior at risk: *"a player who ambushes the sentry
 under lethal terms gets the imposed-terms crime marker."* That marker
 named nobody. It worked only because there happens to be exactly one
 sentry, so the shared row *was* an individual — the accident this

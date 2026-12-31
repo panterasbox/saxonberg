@@ -1001,7 +1001,7 @@ function resolveBandStep(
   const wanted = RangeBand.step(current, direction);
   if (wanted === current) {
     // Already at the end of the ladder in this direction — the wasted
-    // beat is the only effect (the shipped already-inside behaviour).
+    // beat is the only effect (the shipped already-inside behavior).
     return;
   }
   if (!inward && RangeBand.beyond(wanted, arenaMaxBandFor(actor))) {
@@ -2436,7 +2436,7 @@ function wearWeaponOnStrike(weapon: Stuff | null, channel: Channel): void {
  * ceiling, and the ceiling is enough.
  *
  * ⭐ Called from inside {@link commitInflict} (and its shock twin) rather
- * than at each of the four blow sites the plan named. Same behaviour by
+ * than at each of the four blow sites the plan named. Same behavior by
  * construction and one fewer way to be wrong: a fifth blow path added
  * later inherits the edge instead of silently missing it, which is the
  * exact failure class this build exists to end.
@@ -6239,7 +6239,7 @@ function narrateFootingCapped(combatant: Stuff, deep: boolean): string {
     ? "The wound tells. Whatever you get back now, it will not be all of it."
     : "The cut nags at you — your guard will not settle quite as it did.";
   const peerTpl = deep
-    ? "{{c}} is favouring the wound; it is costing them."
+    ? "{{c}} is favoring the wound; it is costing them."
     : "{{c}} moves a shade more carefully than before.";
   for (const viewer of witnessesOf(combatant)) {
     const isSelf = (viewer as Stuff) === (combatant as Stuff);

@@ -119,7 +119,7 @@ describe('⭐ every social surface is actually mounted', () => {
  * down, and found the same way: by driving.
  *
  * The `shell.result` filter and the named-view filter lived inside
- * `CardFeed` (the DESKTOP rail), so the phone's inline stack honoured
+ * `CardFeed` (the DESKTOP rail), so the phone's inline stack honored
  * neither. The per-viewport override's whole payoff is on the phone,
  * and the phone was the path that ignored it. Both paths call
  * `visibleCards` now, and this asserts they still do.

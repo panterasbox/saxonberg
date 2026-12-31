@@ -1255,7 +1255,7 @@ export interface Vitals {
    */
   capacity(key: BodyCapacity): FunctionBand;
   /** The worst capacity scalar `[0,1]` across the body — 1 whole, 0 gone.
-   * The labour-indexed tariff prices the shortfall `1 − this` (D13). */
+   * The labor-indexed tariff prices the shortfall `1 − this` (D13). */
   minCapacityScalar(): number;
   /** Can the part behind this slot still close on something? */
   canGrip(slot: string): boolean;
@@ -3386,7 +3386,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * ⭐ The worst capacity scalar `[0, 1]` across every {@link
      * BODY_CAPACITIES} — how impaired the MOST impaired thing this body
-     * does is (1 = whole, 0 = gone). Read by the labour-indexed tariff
+     * does is (1 = whole, 0 = gone). Read by the labor-indexed tariff
      * (D13): the shortfall `1 − this` is how much the harm is costing the
      * body, which the clinic prices against.
      */

@@ -129,7 +129,7 @@ guild or Rejection's mining school is rows (lens 2).
 in this regard in advance of any potential [ed-tech] deal."*
 
 - **The curriculum is already written**: the trades and their subsystem docs are the syllabus —
-  absorbency and sizing, colour by Beer–Lambert, a lock's binding order. Each is a principle the
+  absorbency and sizing, color by Beer–Lambert, a lock's binding order. Each is a principle the
   simulation actually runs.
 - **Items come from two sources**: the **procedural generator** over the game's own code (the
   college slate's centerpiece — the answer is computed by the code that runs the world, so it

@@ -100,7 +100,7 @@ cleanly once you separate the two things Half B bundles:
 > ⭐⭐ **The changer survives, and so does a promise. The ORACLE does
 > not.** A person who will trade you zorkmids for scrip at a price they
 > choose is content. A person who *commits* to a price and can fail to
-> honour it is better content. A number the world agrees on is an FX
+> honor it is better content. A number the world agrees on is an FX
 > engine wearing a hat.
 
 ## ⭐⭐⭐ The peg is a promise, and the promise can break
@@ -265,7 +265,7 @@ retired `sovereign`/`crown` names had never been seen by a player"*).
    was abolished by statute in reality; leaving that fight *available* to
    the polity is probably better content than pre-deciding it.
 5. **Is there a floor on issuer obligations** — must an issuer redeem?
-   A currency nobody must honour is a pure confidence game, which may be
+   A currency nobody must honor is a pure confidence game, which may be
    exactly the point, or may be a griefing surface.
 
 ## From storage-and-ice (MR !378, 2026-10-18)

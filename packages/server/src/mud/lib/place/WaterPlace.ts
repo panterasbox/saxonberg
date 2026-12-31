@@ -148,7 +148,7 @@ export type WaterState = 'dry' | 'wading' | 'swimming' | 'frozen';
  * mouth beside the basin's dark band. *The bespoke case is authored
  * rooms beside the column.*
  */
-export interface ColumnNeighbour {
+export interface ColumnNeighbor {
   band: ColumnBand;
   /** The direction from the band to the room. */
   direction: string;
@@ -160,7 +160,7 @@ export interface ColumnNeighbour {
 
 /** What a surface says about the column under it. */
 export interface ColumnSpec {
-  neighbors?: ColumnNeighbour[];
+  neighbors?: ColumnNeighbor[];
 }
 
 /** Public shape added by WaterPlaceMixin. */
@@ -521,7 +521,7 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
     }
 
     public setColumn(value: ColumnSpec | null): void {
-      const out: ColumnNeighbour[] = [];
+      const out: ColumnNeighbor[] = [];
       for (const n of value?.neighbors ?? []) {
         if (!n || !(COLUMN_BANDS.includes(n.band) || /^dark-[2-9]\d*$/.test(n.band))) continue;
         if (typeof n.direction !== 'string' || typeof n.destination !== 'string') continue;

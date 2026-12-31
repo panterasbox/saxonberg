@@ -293,7 +293,7 @@ export default class Locality extends Zone {
    * still reaching it right now. The second is what makes a cut line or a
    * drained store darken the street the same second (`isServingNow` is sync
    * and live) rather than at the next settle. A money-only locality names no
-   * supply, so the second condition is vacuously true — envelope's behaviour.
+   * supply, so the second condition is vacuously true — envelope's behavior.
    */
   public isStreetLitTonight(streetPath: string): boolean {
     if (!this._lightingLitStreets.includes(streetPath)) return false;

@@ -143,7 +143,7 @@ Nothing but the increment and planting puts a tree back.
 on the mixin class — on a LOCATION host, *the people standing in it are
 its inventory* (`api/command.ts`), so `inventory` is what puts `fell` in a
 player's commands. Never `environment`/`peers` (those reach the zone and
-the neighbours). `bucketFilenames` unions the chain, so `Wood` declares
+the neighbors). `bucketFilenames` unions the chain, so `Wood` declares
 none of its own.
 
 **The reading** (`markupAugmenters` on the mixin, rendered into the

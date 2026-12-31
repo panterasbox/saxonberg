@@ -651,7 +651,7 @@ export class NavigationLogic extends ApiLogic {
     const walk = new Traversal<string, string[], void>({
       order: 'breadth-first',
       keyOf: (id) => id,
-      neighbours: (id) => {
+      neighbors: (id) => {
         const legs = this.legsOf(graph, id, traveller);
         for (const leg of legs) {
           edges.push({ from: id, to: leg.node, dir: leg.dir ?? '' });
@@ -838,8 +838,8 @@ export class NavigationLogic extends ApiLogic {
       // ⚠⚠ **The predecessor is recorded ON DEQUEUE, carried down the
       // leg — not on first sight.** A queued walk has no tree, so the
       // skeleton cannot hand back a path, and the obvious shortcut
-      // (note the predecessor in `neighbours`, where the legs are) is
-      // WRONG for a cheapest-first walk: `neighbours(start)` sees
+      // (note the predecessor in `neighbors`, where the legs are) is
+      // WRONG for a cheapest-first walk: `neighbors(start)` sees
       // every leg out of the start at once, so the destination's
       // predecessor would be whichever edge was authored first rather
       // than the cheapest arrival. The diamond fixture caught it —
@@ -851,7 +851,7 @@ export class NavigationLogic extends ApiLogic {
       const walk = new Traversal<string, void, StepCarry>({
         order: 'cheapest-first',
         keyOf: (id) => id,
-        neighbours: (id) => this.legsOf(graph, id, traveller),
+        neighbors: (id) => this.legsOf(graph, id, traveller),
         bound: { nodes: budget },
         cost: (leg) => cost(leg.edge as KnownWay),
         descend: (carry, leg) => ({
@@ -909,7 +909,7 @@ export class NavigationLogic extends ApiLogic {
     const walk = new Traversal<string, void, StepCarry>({
       order: 'breadth-first',
       keyOf: (id) => id,
-      neighbours: (id) => this.legsOf(graph, id, any),
+      neighbors: (id) => this.legsOf(graph, id, any),
       bound: { nodes: budget },
       descend: (carry, leg) => ({
         at: leg.node,

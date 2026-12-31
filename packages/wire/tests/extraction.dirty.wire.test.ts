@@ -172,7 +172,7 @@ suite('⭐⭐ the pit above the old workings — one face, worked down', () => {
 
   it('…and the WALL reads as a section, in words, with no figure in it', async () => {
     // ⭐ Banded on the reader's own `quarrying`: an untrained eye gets the
-    // colour and a quarryman gets the section top-down. A fresh character is
+    // color and a quarryman gets the section top-down. A fresh character is
     // untrained, so this is the vague read — which is the progression UI.
     const said = await q.prose('look');
     expect(said).toMatch(/cut of bare earth|pale rock|face/i);

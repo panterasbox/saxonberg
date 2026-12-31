@@ -56,7 +56,7 @@ wheel did not solve the spinning shortage. The machine that did was the
 a gap of six.
 
 ⚠ Retting is reported separately: ~14 game-days **elapsed**, zero
-attended. A wait is not labour.
+attended. A wait is not labor.
 
 ## Zero verbs where the world does the work
 

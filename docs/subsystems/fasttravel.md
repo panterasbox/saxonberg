@@ -20,7 +20,7 @@ stepping through a door.
 
 ### Why teleport, and not a train
 
-*Teleport, not conveyance* is load-bearing, not flavour: the network
+*Teleport, not conveyance* is load-bearing, not flavor: the network
 connects places that are not physically connectable. A tube or a train
 reaches only what shares its continuous ground, and this world is
 deliberately un-genred (see [design-philosophy.md](../design-philosophy.md))
@@ -109,9 +109,9 @@ directionality as a **diegetic status light** — the *color of the
 terminal's name* in a room listing (purple both-ways / blue arrival /
 red departure / grey out-of-service), via a `getPresentationMml`
 override that wraps the name in a `<color>` tag (see
-[message-rendering.md](./message-rendering.md)). The colour carries the
+[message-rendering.md](./message-rendering.md)). The color carries the
 meaning; the long description spells the same condition out in words
-(the non-colour-alone channel) on a deliberate `look`. The reform added
+(the non-color-alone channel) on a deliberate `look`. The reform added
 **amber** — running, but short for *this* ride — and made the grey
 band mean something (below).
 

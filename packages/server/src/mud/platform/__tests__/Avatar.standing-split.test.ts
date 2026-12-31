@@ -344,7 +344,7 @@ describe('standing splits by level', () => {
    * `User`, found it unset, and quietly fell back to the per-character
    * figure with nothing saying so.
    *
-   * ⚠ This is a deliberate BEHAVIOUR CHANGE. A body with no account —
+   * ⚠ This is a deliberate BEHAVIOR CHANGE. A body with no account —
    * a guest, or a directly-constructed one — used to report a make
    * band and now reports nothing at all. That is worse-looking and more
    * honest: the band it used to print was a per-character number under

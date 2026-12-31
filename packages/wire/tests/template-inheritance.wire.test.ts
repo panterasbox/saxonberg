@@ -20,7 +20,7 @@
  *    `TemplateLogic.codeGate.test.ts`, which drives the same gate with
  *    the same actor shape (a real `Avatar`, tagged through the runRoot
  *    bridge) and asserts BOTH limbs.
- *  - **step 9, the head bartender's restock beat** — a behaviour beat on a game-time
+ *  - **step 9, the head bartender's restock beat** — a behavior beat on a game-time
  *    cadence. `restocks.ts` counts glasses by clone template path and a
  *    `count:`-minted clone carries that path unchanged, which is a
  *    property of `Staged.count` and is asserted in

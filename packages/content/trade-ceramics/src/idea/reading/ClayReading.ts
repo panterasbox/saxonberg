@@ -2,7 +2,7 @@
  * ClayReading — `analyze clay <lump>`: ⭐ a clay read by hand and eye
  * (ceramics M3, D12). Fat or lean, iron-rich or pale, limy, how far a winter
  * has weathered it — in WORDS, and the words get finer with competence: a
- * novice tells fat from lean, a competent hand the colour it will fire, a
+ * novice tells fat from lean, a competent hand the color it will fire, a
  * practised one the lime and whether it would stand a furnace.
  *
  * Reads the subject's own composition through `Clay`'s methods (probed — a
@@ -81,11 +81,11 @@ export default class ClayReading extends Reading {
       );
     }
     if (CompetenceBand.atOrAbove(band, 'competent')) {
-      const colour = subject.firedColor();
+      const color = subject.firedColor();
       lines.push(
-        colour === 'red'
+        color === 'red'
           ? 'It is rusty with iron: it will fire red.'
-          : colour === 'buff'
+          : color === 'buff'
             ? 'There is a little iron in it: it will fire buff.'
             : 'There is hardly any iron in it: it will fire pale, nearly white.',
       );

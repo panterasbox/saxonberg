@@ -50,7 +50,7 @@ authority statements decide it:
   status block is the cluster's own three-way ownership statement (*this
   slate owns the story, the method, and the reusable engines; the EU slate
   owns the place; onboarding owns the journey mechanics*). KEEP entirely.
-- **`demo-slate.md`** — a demo build-list, a thematic neighbour, not a
+- **`demo-slate.md`** — a demo build-list, a thematic neighbor, not a
   duplicate: its only University touch (item 3, the conferral-ceremony
   beat) is designed by no cluster file. KEEP entirely, untouched.
 
@@ -195,7 +195,7 @@ here duplicates acquisition's open design any more. Untouched on disk.
 
 ### Status block — unchanged (Left · Size · Status all as before).
 
-## demo-slate.md — 94 → 94 · a thematic neighbour, not a duplicate
+## demo-slate.md — 94 → 94 · a thematic neighbor, not a duplicate
 
 Read whole. Untouched on disk. No heading duplicates any cluster file's
 open design; the file is a demo build-list whose one University touch is

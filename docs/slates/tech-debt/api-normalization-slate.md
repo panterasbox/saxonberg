@@ -329,7 +329,7 @@ split was for. Leave them alone.
 # Part 6 — re-measured at HEAD (2026-09-13), and five things the baseline did not say
 
 The slate says re-run rather than trust. Re-run, on `build/lib-statics`,
-during the `lib/` statics sweep — which is the neighbouring question
+during the `lib/` statics sweep — which is the neighboring question
 (*which surface may a static live on*) and kept walking into this one
 (*which Api should own it*).
 

@@ -92,15 +92,15 @@ describe('what a ferment breathes (D22)', () => {
 });
 
 describe('the material facts (D22, D24)', () => {
-  it('flammable limit, combustion products, vapour and ash round-trip', () => {
+  it('flammable limit, combustion products, vapor and ash round-trip', () => {
     const m = makeStuff(() => new FuelGas());
     m.setFlammableLimit(0.01);
     m.setCombustionProducts([{ material: '/g/so2', litresPerKg: 700 }, { material: '', litresPerKg: 1 }]);
-    m.setVapourLPerLPerHour(40);
+    m.setVaporLPerLPerHour(40);
     m.setAshFraction(0.01);
     expect(m.getFlammableLimit()).toBe(0.01);
     expect(m.getCombustionProducts()).toEqual([{ material: '/g/so2', litresPerKg: 700 }]);
-    expect(m.getVapourLPerLPerHour()).toBe(40);
+    expect(m.getVaporLPerLPerHour()).toBe(40);
     expect(m.getAshFraction()).toBe(0.01);
   });
 });
@@ -119,7 +119,7 @@ describe('the bleach ladder (D21, AC 10)', () => {
     return g;
   }
 
-  it('⭐ linen in the sun: the colour fades by DAY', async () => {
+  it('⭐ linen in the sun: the color fades by DAY', async () => {
     vi.spyOn(BiomeApi, 'isSkyExposed').mockReturnValue(true);
     vi.spyOn(BiomeApi, 'resolveAtmosphereContentsFor').mockReturnValue([]);
     vi.spyOn(CelestialApi, 'isDayAt').mockResolvedValue(true);

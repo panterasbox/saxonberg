@@ -669,7 +669,7 @@ where the only thing to do is the thing that requires other people.**
 ## ⭐⭐⭐⭐⭐ The pedagogy — and it is bigger than the lounge
 
 **Social competence is the most-valued and least-credentialed skill in
-the real labour market.** Every posting asks for communication,
+the real labor market.** Every posting asks for communication,
 collaboration, judgment with people; **nobody can evidence any of it**,
 and a résumé physically cannot carry it.
 
@@ -1057,7 +1057,7 @@ it requires other people to genuinely respond.**
 > social.**
 
 Every karma system died this way — and here it would be worse: wiring
-lounge behaviour into influence would give **the lounge the most
+lounge behavior into influence would give **the lounge the most
 consequential mechanics in the game, dressed as inclusivity.** The
 largest available violation of its own rule.
 
@@ -1367,7 +1367,7 @@ newcomers.
 making? Talk to Rhea, she's the one to ask."* The most valuable thing a
 newcomer needs and the easiest thing a veteran can give — and it
 **generates exactly the help-a-newcomer moments the soft-skills record
-depends on.** *The topping creates the occasions for the behaviour the
+depends on.** *The topping creates the occasions for the behavior the
 room exists to reward.*
 
 ### And the right kind of difference
@@ -1598,7 +1598,7 @@ Civic pedagogy delivered **without a word**: the city is safe *because
 people made it so*, and you know that **because you know what structural
 safety feels like.**
 
-**And it explains the behaviour exactly: you sort your bags where
+**And it explains the behavior exactly: you sort your bags where
 nothing can happen to you.** Gear management, bag-sorting, dumping
 trash — what every safe zone gets used for, and it is correct.
 
@@ -2289,7 +2289,7 @@ Deck    31 left                              Pot 40
 
 **`hand` is a LOOK, not a new verb** (`look at my hand` is the same
 thing) — which keeps it out of the verb budget. Suits render as glyphs
-**coloured by suit through MML** (free styling in the shipped renderer),
+**colored by suit through MML** (free styling in the shipped renderer),
 degrading to `c d h s` on a plain terminal. **The card pins the same two
 blocks so they stop scrolling away — the same content, not more of it.**
 

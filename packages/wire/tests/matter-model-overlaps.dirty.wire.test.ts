@@ -859,7 +859,7 @@ suite('⭐⭐ one wall exchange — a cask remembers (AC 3, 4)', () => {
     const loaf = await examine(boiler, `#${cone}:i`);
     expect(loaf, `the cast in the poor mold: ${loaf}`).toMatch(/loaf/i);
     expect(loaf).not.toMatch(/looks fine/i);
-    // ⚠ A loaf's `look` reads its COLOUR (head to foot, by grade, claying
+    // ⚠ A loaf's `look` reads its COLOR (head to foot, by grade, claying
     // lifts it), never a band word; the cast's grade is read back staged.
     const cast = (await evalOn(boiler, TERMINUS, TAG.cone7, `JSON.stringify(this.getContents().map((c) => c.getGrade?.()?.getBand?.() ?? null))`)) as Array<string | null>;
     note(`  [7] the cast's grade: ${JSON.stringify(cast)}`);

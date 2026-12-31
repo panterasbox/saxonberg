@@ -57,7 +57,7 @@ import Conduit from './Conduit';
 /**
  * What shape of store it is.
  *
- * ⚠ Presentation and authoring convenience only — **no behaviour reads
+ * ⚠ Presentation and authoring convenience only — **no behavior reads
  * this**. A tower behaves like a tower because its `elevationM` is
  * above the ground it serves, not because somebody typed `tower`. Keep
  * it that way: the moment a rule branches on this field, elevation has

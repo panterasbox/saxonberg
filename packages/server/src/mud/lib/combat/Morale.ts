@@ -13,7 +13,7 @@
  * `DEFAULT_TERMS.stopCondition` has always been `"yield"`, and **nothing
  * in the engine ever enforced it.** No brain, no NPC, no content class
  * has ever called `yieldFight` or `offerBreak`; the only morale-shaped
- * behaviour anywhere was the `combatant` brain going passive at
+ * behavior anywhere was the `combatant` brain going passive at
  * `broken`/`open`, which is not the same thing as giving up. So every
  * fight ran to incapacitation, whatever the terms said — and the
  * non-fighter's only honest exit from violence was to win it.

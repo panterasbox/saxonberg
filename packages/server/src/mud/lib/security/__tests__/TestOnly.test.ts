@@ -75,7 +75,7 @@ describe('SecurityApi.isTestEnvironment', () => {
     ).toBe(true);
   });
 
-  it('honours NODE_ENV=test', () => {
+  it('honors NODE_ENV=test', () => {
     expect(
       asProduction(() => {
         process.env.NODE_ENV = 'test';

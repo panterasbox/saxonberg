@@ -230,7 +230,7 @@ export interface Trauma {
    * ⭐⭐ **The agent is still on you** — set by `CAUSTIC_BEHAVIOR.onset`
    * and cleared by a rinse. While it is true the wound GROWS instead of
    * healing, which is what makes a caustic different in kind from
-   * everything else in this table rather than merely in flavour.
+   * everything else in this table rather than merely in flavor.
    *
    * ⚠ A runtime process flag on the value, exactly like `bleeding` — not
    * a second condition and not a stored timer. What stops it is an act.
@@ -1516,7 +1516,7 @@ export const PUNCTURE_BEHAVIOR: TraumaBehavior = {
  *
  * - `resolve` is a **no-op**. Dressing is pressure on a wound you can
  *   reach, and this one is inside a cavity. `TreatController` refuses it
- *   before it ever gets here, but the behaviour has to be honest on its
+ *   before it ever gets here, but the behavior has to be honest on its
  *   own — a no-op `resolve` means nothing can accidentally arrest it.
  * - `resolution: 'surgery'`, a token **nothing offers**. That is
  *   deliberate and it is the charter for the treatment build:

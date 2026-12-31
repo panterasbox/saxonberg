@@ -574,17 +574,17 @@ export default class Cocoons extends CocoonsBase implements CocoonSeedable {
     this.setGradeBand(GRADE_BANDS[Math.max(0, (i < 0 ? 1 : i) - bands)]!);
   }
 
-  /** The stack in words — heft, colour, and where it stands on its clock. */
+  /** The stack in words — heft, color, and where it stands on its clock. */
   public cocoonLine(): string {
     this.reconcileCocoons();
-    const colour = this.strain()?.getColour() ?? 'pale';
+    const color = this.strain()?.getColor() ?? 'pale';
     const heft =
       this.heftBand === 'heavy'
         ? 'heavy in the hand, the pick of the crop'
         : this.heftBand === 'light'
           ? 'light in the hand, the thinnest of the crop'
           : 'of a middling heft';
-    return `${capitalise(colour)} cocoons, ${heft}. ${this.clockLine()}`;
+    return `${capitalise(color)} cocoons, ${heft}. ${this.clockLine()}`;
   }
 
   private clockLine(): string {

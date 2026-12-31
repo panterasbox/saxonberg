@@ -6,7 +6,7 @@
  * a `===`/`!==` comparison rather than an exhaustive switch, so these are
  * the assertions standing in for a type error.
  *
- * Two behaviour changes are pinned here:
+ * Two behavior changes are pinned here:
  *
  *  1. **The re-seed bug** (plan §5 row 11) — `rangeBetween(...) === "close"`
  *     was doing duty as a "have these two met yet" sentinel, immediately
@@ -191,7 +191,7 @@ afterEach(() => {
 
 describe("CombatLogic — a pair's established band survives re-targeting", () => {
   /**
-   * The bug, stated as behaviour: two fighters open at `reach` (unequal
+   * The bug, stated as behavior: two fighters open at `reach` (unequal
    * weapon lengths), one closes to the clinch, and then the engine
    * re-picks the target. Before the fix, minting the forward edge reset
    * the pair to their reach-derived opening — undoing the close for free,

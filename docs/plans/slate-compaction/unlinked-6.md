@@ -24,7 +24,7 @@ Batch-wide findings first:
   that lands.
 - ⚠ The batch brief called odometer *"a tail of the recent grain-chain
   build"*. Nothing in the tree supports it — the only `odometer` in code is
-  the haulage trade honouring the slate's *bright line* (*the same act done
+  the haulage trade honoring the slate's *bright line* (*the same act done
   better is the odometer failure*). Treated as the code shows: UNBUILT.
 - **Substrate that shipped BESIDE a slate, recorded under Uncertain rather
   than cut**: `Avatar.lastSeen` (a recency stamp, read by character select
@@ -134,7 +134,7 @@ an odometer. The only `odometer` in code is a term of art: the haulage
 trade's *"the same act done better — the odometer failure"*
 (`packages/content/transport/src/thing/HaulageRig.ts:63`,
 `trade-haulage/src/idea/cmd/perception/MeasurePassageController.ts:13`,
-`teamstering.yaml:17`), which is this slate's *bright line* being honoured
+`teamstering.yaml:17`), which is this slate's *bright line* being honored
 by another build, not the odometer being built. ⚠ The batch brief called
 this *"a tail of the recent grain-chain build"*; nothing in the tree
 supports that — the grain chain shipped no counter — so it was treated as
@@ -151,7 +151,7 @@ what the code shows: UNBUILT. The ledgers it would read exist
 - `## What it is` · `## Milestones` · `## Nearly free — a readout over ledgers we already keep` · `## Subject-scoping` (see Uncertain) · `## Personal vs. social framing` · `## Settled decisions` 1–7 · `## Open questions` 1–5 (all open) · `## What this slate does NOT cover` · `## Once shaped into formal requirements` + the tests-gating paragraph
 
 ### Doctrine — kept, labelled
-- the load-inert rule blockquote (31–40) — *no system's felt-progression story may DEPEND on the odometer*; a standing review question for every build. Cited by `launch-worklist.md:141` and honoured in code by the haulage trade, but stated in no subsystem doc. Candidate home: `advancement.md § Why` or `docs/design-philosophy.md`
+- the load-inert rule blockquote (31–40) — *no system's felt-progression story may DEPEND on the odometer*; a standing review question for every build. Cited by `launch-worklist.md:141` and honored in code by the haulage trade, but stated in no subsystem doc. Candidate home: `advancement.md § Why` or `docs/design-philosophy.md`
 - `## Principle — XP fuses two things; the lie is the fusion` — the split (journey tally vs capability input); `advancement.md` carries derive-don't-track but not this framing
 - `## The bright line — downstream-inert` + `## Why this dissolves the balance problem` + `## Why a powerless counter is engaging` — the three arguments for a tally with no power. The first is the rule the haulage code cites as *the odometer failure*; it belongs beside advancement's *competence is derived, bands-only*
 

@@ -303,7 +303,7 @@ describe('⭐ components annotate; they never gate (54)', () => {
     expect((seen! as ComponentContext).pageId).toBe('page-1');
   });
 
-  it('a component’s DECLARED FLOOR is honoured (C3)', async () => {
+  it('a component’s DECLARED FLOOR is honored (C3)', async () => {
     // For a component whose very PRESENCE is a reveal.
     register(
       'secret',

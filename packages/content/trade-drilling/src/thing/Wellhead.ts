@@ -15,7 +15,7 @@
  * have made every hole in the realm a place, which is the invariant this
  * whole build was written against.
  *
- * ## 2 ⭐⭐ It is `Bulkable`, so withdrawal is SHIPPED behaviour
+ * ## 2 ⭐⭐ It is `Bulkable`, so withdrawal is SHIPPED behavior
  *
  * `fill <cask> from <wellhead>` is the platform's verb over the
  * platform's substrate. Nothing in this trade implements pouring,
@@ -139,7 +139,7 @@ const SAMPLE_CAP_S = 3_600;
 /** The Discipline the ANSWER credits — the owner's judgment, resolved. */
 const GEOLOGY = 'geology';
 
-/** The Discipline the labour credits. */
+/** The Discipline the labor credits. */
 const MINING = 'mining';
 
 
@@ -459,7 +459,7 @@ export default class Wellhead
    * hole it deepens. The refusals are the ground's (no column written
    * down, soft wet rock that wants lining, a bit swimming in standing
    * water); the stroke banks toward the next metre and credits the
-   * LABOUR discipline to whoever swung, which is this body whether it is
+   * LABOR discipline to whoever swung, which is this body whether it is
    * a player's or a hired hand's. ⚠ The owner never earns the skill they
    * bought — siting is theirs (`Bailer.spudPlanFor`), the beam is not.
    */

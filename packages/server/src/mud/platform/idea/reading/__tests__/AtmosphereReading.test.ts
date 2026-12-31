@@ -185,7 +185,7 @@ describe('AtmosphereReading', () => {
   });
 
   it('⭐⭐ a trace is below an untrained nose — which is why the lamp exists', async () => {
-    // 2 % of the room: an analyser finds it, a labourer does not. This is
+    // 2 % of the room: an analyser finds it, a laborer does not. This is
     // the firedamp case exactly, and the reason a canary and a safety
     // lamp are COMPLEMENTARY rather than redundant.
     room.addAtmosphereContent(SMOKE, 540);

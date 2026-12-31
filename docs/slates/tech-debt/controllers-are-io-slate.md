@@ -14,7 +14,7 @@
 > should just be making calls out to other objects and coordinating. All
 > the state mutation and making sure the objects involved are consistent is
 > not the job of the controller — if I were to write my own controller I
-> would want all that behaviour to remain constant. What does belong in the
+> would want all that behavior to remain constant. What does belong in the
 > controller is inputs and outputs: figuring out what the input model is
 > saying needs to happen, and generating the prose or whatever feedback is
 > necessary to respond to the player's request."*
@@ -40,7 +40,7 @@ This is about **where logic lives**, not about anything being buggy.
   (`Bulkable.holdsFood`, `Metabolic.claimUtensil`/`leaveCrumbs`,
   `Vitals.loseBlood`, inlined in `Floor.sweepInto`/`Burner.rakeGrate`).
 - **The test:** write a second controller for the same verb (or a brain that
-  performs the act for an NPC) — it must get identical behaviour by calling
+  performs the act for an NPC) — it must get identical behavior by calling
   the same methods.
 
 Prior art in the repo: the *mixin authoritative, controller dumb* working
@@ -75,7 +75,7 @@ inside `Hygiene.bathe`.
    repair build's).
 4. ⭐ **The order of homes** (user, 2026-10-18): first the OBJECT — a public
    instance method through its mixins or its class taxonomy; only when the
-   behaviour belongs to no one instance, an Api STATIC (taking a
+   behavior belongs to no one instance, an Api STATIC (taking a
    `…Request`). Never a `lib/` static, never a module function.
 
 ## ⭐ The ceramics review's contribution (2026-10-28)

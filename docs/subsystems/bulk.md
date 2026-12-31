@@ -838,7 +838,7 @@ that is a **concentration** (mg/L) rather than a per-serving amount, so it
 blends by volume on every pour and scales with litres drunk at the ingest.
 `lib/bulk` still never learns the word toxin.
 
-**⚠⚠ Two behaviour changes in `transfer`, and both are doctrinal:**
+**⚠⚠ Two behavior changes in `transfer`, and both are doctrinal:**
 
 1. **A top-up is weakest-link on the grade.** Identity rides into an
    empty destination only, as before — but quality is a property of the
@@ -912,7 +912,7 @@ the word (`lib/bulk` still learns neither):
 mean, and deliberately: an age statement means the youngest thing in the
 bottle.
 
-**⚠ One behaviour change.** `applyBulkOutput` now stamps
+**⚠ One behavior change.** `applyBulkOutput` now stamps
 `payload.appearance` from the recipe's `outputAppearance` on an
 authored-material output, which that branch had **ignored** — so 22
 shipped recipes authored prose that never rendered. Seven of them say

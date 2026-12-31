@@ -110,7 +110,7 @@ export default class TextileWork {
   static readonly SCUTCH_CHARGE_L = 4;
   static readonly SCUTCH_EFFORT_W = 400;
   /**
-   * ⚠⚠ Spinning is roughly six times weaving's labour per unit of cloth —
+   * ⚠⚠ Spinning is roughly six times weaving's labor per unit of cloth —
    * a LESSON, not a tuning accident: one weaver kept several spinners
    * busy. Do not "balance" this down.
    */

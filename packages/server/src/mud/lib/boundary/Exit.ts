@@ -347,7 +347,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     // `inverse` was HALF-symmetric: cleared on its own destruct, never
     // on its partner's, so destructing one exit left the other pointing
     // at a dead Exit. Declaring it makes the relationship whole — a
-    // behaviour change, which is why it is here and not in W6.
+    // behavior change, which is why it is here and not in W6.
     inverse: { ref: 'instance', lifetime: 'symmetric', inverse: 'inverse' },
     // The boundary standing in this way — shared with the far side, owned
     // by neither (a row singleton or its minter's). Weak: a destroyed
@@ -624,7 +624,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    * ⚠⚠ **The SOURCE, never the destination.** An exit has two ends and
    * the far one may sit in somebody else's extent; answering with the
    * source means *you own the door on your side of the wall*, and
-   * keeps this hook from becoming a way to reach into a neighbouring
+   * keeps this hook from becoming a way to reach into a neighboring
    * parcel. It is also the same end `getDiscoveryKey` already keys on,
    * for the same reason.
    */

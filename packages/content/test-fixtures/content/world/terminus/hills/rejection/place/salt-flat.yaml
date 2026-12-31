@@ -50,7 +50,7 @@ data:
     # fire does what the sun cannot, and the bittern is poured off into the
     # tub when the crop is raked out.
     - { template: /trade/quarrying/thing/salt-pan, on: /trade/quarrying/thing/brine-hearth }
-  # ⭐⭐⭐ **The labour pool stands AT THE WORK**, and the requirement's
+  # ⭐⭐⭐ **The labor pool stands AT THE WORK**, and the requirement's
   # own words are the reason: *a bore crew is hired at the bore, out of
   # whoever has walked up to it.* They were in the Dry for one revision
   # — which is the MINE's changing shack, a different business's

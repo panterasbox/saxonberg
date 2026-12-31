@@ -421,7 +421,7 @@ server/src/mud/lib/zone/SpatialZone.ts	climateOffsetK	SpatialZone	PLACE-FACT		cl
 server/src/mud/lib/zone/SpatialZone.ts	continentality	SpatialZone	PLACE-FACT		continentality
 server/src/mud/lib/zone/SpatialZone.ts	deposit	SpatialZone	PLACE-FACT	AMBIGUOUS	the orebody under the land is geology but sets the mining yield the economy takes as given
 server/src/mud/lib/zone/SpatialZone.ts	elevation	SpatialZone	PLACE-FACT		elevation
-server/src/mud/lib/zone/SpatialZone.ts	favours	SpatialZone	LEVER		spawn-table multiplier by material tag
+server/src/mud/lib/zone/SpatialZone.ts	favors	SpatialZone	LEVER		spawn-table multiplier by material tag
 server/src/mud/lib/zone/SpatialZone.ts	groundCharacter	SpatialZone	PLACE-FACT		soil character of the land
 server/src/mud/lib/zone/SpatialZone.ts	horizon	SpatialZone	PLACE-FACT	AMBIGUOUS	what may/must be seen from here: a sightline fact vs an author's presentational choice
 server/src/mud/lib/zone/SpatialZone.ts	latitude	SpatialZone	PLACE-FACT		latitude
@@ -447,7 +447,7 @@ server/src/mud/platform/idea/species/Species.ts	lifespanMin	Species	THING-NATURE
 server/src/mud/platform/idea/species/Species.ts	naturalAttacks	Species	THING-NATURE		species biology
 server/src/mud/platform/idea/species/Species.ts	production	Species	THING-NATURE		what the species yields while kept
 server/src/mud/platform/idea/species/Species.ts	stature	Species	THING-NATURE		species biology
-server/src/mud/platform/thing/Tariff.ts	labourIndexed	Tariff	INSTITUTION-POLICY		the house's pricing rule
+server/src/mud/platform/thing/Tariff.ts	laborIndexed	Tariff	INSTITUTION-POLICY		the house's pricing rule
 server/src/mud/platform/thing/Tariff.ts	serviceDisciplines	Tariff	INSTITUTION-POLICY		which trade a service's hand must hold
 server/src/mud/platform/thing/Tariff.ts	services	Tariff	INSTITUTION-POLICY		offer key to service mapping
 server/src/mud/platform/thing/WaterHose.ts	lengthM	WaterHose	THING-NATURE		hose length
@@ -730,7 +730,7 @@ content/trade-mining/src/thing/instrument/AssayBench.ts	setupS	AssayBench	THING-
 content/trade-printing/src/thing/TypeCase.ts	font	TypeCase	THING-NATURE		sorts held in the case by glyph
 content/trade-quarrying/src/thing/Block.ts	piecesLeft	Block	THING-NATURE		pieces remaining in the block
 content/trade-sericulture/src/idea/Strain.ts	broods	Strain	THING-NATURE		biology: broods a year
-content/trade-sericulture/src/idea/Strain.ts	colour	Strain	THING-NATURE		cocoon colour of the race
+content/trade-sericulture/src/idea/Strain.ts	color	Strain	THING-NATURE		cocoon color of the race
 content/trade-sericulture/src/idea/Strain.ts	heritability	Strain	THING-NATURE		genetics h²
 content/trade-sericulture/src/idea/Strain.ts	key	Strain	SYSTEM		stable key
 content/trade-sericulture/src/idea/Strain.ts	label	Strain	EXPRESSION		what a keeper calls it

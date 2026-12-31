@@ -1,9 +1,9 @@
-# Glass — the trade, the window, and the colour that is a grade
+# Glass — the trade, the window, and the color that is a grade
 
 The `trade-glass` pack (`/trade/glass`) turns three other trades'
 leftovers — the quarry's sand and lime, the collier's ash — into glass:
 see-through containment, chemical inertness, and the first window that
-colours the room it is set in. It rides four kernel seams shipped in the
+colors the room it is set in. It rides four kernel seams shipped in the
 same build (see § Kernel seams) and ships a Discipline, a pack `lib/`, the
 thing classes, a `Reading`, rows, dials and two archetypes — so a
 second glasshouse is rows.
@@ -32,7 +32,7 @@ second glasshouse is rows.
      heat transition: above the liquidus (1400 K — the bellows) it banks
      heat-work and, at its rung, the **same piece** becomes glass at 72 %
      of its mass, keeping everything dissolved in it. So the glass is the
-     colour of its sand, derivably, and the fired charge is gatherable
+     color of its sand, derivably, and the fired charge is gatherable
      while it is hot.
 3. **Work it hot** on a blowpipe through the **hot-work window** — the one
    new mechanism (see § The hot-work window): `dip` a gather (`dip pipe in melt` — the platform's `dip`; the melt is a dip bath; the `gob` alias is deleted), `shape` it
@@ -41,7 +41,7 @@ second glasshouse is rows.
 4. **Work it cold** at the bench: `scribe` a line, `snap` a scored sheet,
    `groze` an edge, `flatten` a scored cylinder into a pane at the furnace.
 5. **Glaze** a pane into a window (`glaze <pane> in <window>`): the pane's
-   derived colour becomes the window's, and the window colours the light
+   derived color becomes the window's, and the window colors the light
    it lets into the room.
 
 ⭐ **The cold bench is three acts on the sheet, not a `cut` mode**
@@ -53,17 +53,17 @@ work is the same shape (W12): `crack` asks `Gather.crackPlan`, `reheat`
 on `Window.canGlaze` (a window already glazed is refused, not overwritten —
 C14) before `GlassSheet.glazeInto` writes it.
 
-## Colour is a grade, never a choice (the firewall)
+## Color is a grade, never a choice (the firewall)
 
-A glass good's colour is **derived, never stored**. `TintedMixin`
+A glass good's color is **derived, never stored**. `TintedMixin`
 (`/trade/glass/lib/Tinted`, on glass goods only — never kernel `Package`)
 reads the piece's `AlloyedMixin` iron (and carbon, for amber) and answers
-`lightTransmittance(): Colour` by Beer–Lambert per channel: iron absorbs
+`lightTransmittance(): Color` by Beer–Lambert per channel: iron absorbs
 red and blue but barely green (→ green), carbon absorbs blue hard (→
 amber). More iron is greener and darker, monotonically. A bottle is green
-*because of* its sand, and no act at the furnace takes the colour out —
-which is the immersion firewall (no decorative colour a player could catch
-as a lie). The dials `glass.colour.*` tune the absorption and the band
+*because of* its sand, and no act at the furnace takes the color out —
+which is the immersion firewall (no decorative color a player could catch
+as a lie). The dials `glass.color.*` tune the absorption and the band
 edges.
 
 ## The hot-work window
@@ -74,7 +74,7 @@ own Newton drift the moment it leaves the pot — no new timing machinery.
 melting point). `HotWorkWatch` (a `SustainedEngagement` on `attention`,
 hosted by the blowpipe) ticks every `glass.hotwork.tickGameS`, narrates a
 work-band crossing (`workBand()`: runs · soft · stiffening · setting,
-relative to the working floor) coloured by the gather's own heat on the one
+relative to the working floor) colored by the gather's own heat on the one
 incandescence scale (`FireApi.incandescenceOf` — the kiln's and the smith's
 words; a gather at 1450 K glows yellow, never "white"), and when the gather goes cold converts it to cullet
 (`Gather.loseToCullet` — the verb on the object: full mass back, its iron
@@ -132,12 +132,12 @@ imparting into what melts in it, on the heat-work rung.
 
 > (rubber build, 2026-10) The glass ROW now carries a grey
 > `lightAbsorption` (α 8/m: 4 mm passes 0.97) — what a construction face
-> of glass reads, by Beer–Lambert. `Tinted`'s per-channel colour term is
+> of glass reads, by Beer–Lambert. `Tinted`'s per-channel color term is
 > unchanged and multiplies where both exist (a glazed `Window`).
 
-- **Colour on `Light`** (light.md) — `Light.colour`, a boundary's
-  `transmittanceColour`, the vision walk's chroma; a stained `Window`
-  colours the room through it, and two windows' colours add.
+- **Color on `Light`** (light.md) — `Light.color`, a boundary's
+  `transmittanceColor`, the vision walk's chroma; a stained `Window`
+  colors the room through it, and two windows' colors add.
 - **The firing carry** — since ceramics W0 the batch is a `CompoundingVessel`
   blend (alloying folded by mass) and the firing a heat transition on the
   batch material (`massRetained 0.72`, the piece keeps its alloying); a
@@ -194,7 +194,7 @@ The batch's slots are `flux` (the potash family: wood ash, potash, black
 salts, pearl ash) and `stabilizer` (quicklime) — lye is alkali but no
 stabilizer, so it fills no slot. The melt carries the flux's potash share
 (concentrated by the yield); the melt itself stays ungraded (the trade
-grades by colour). See [potash.md](potash.md).
+grades by color). See [potash.md](potash.md).
 
 ## History
 

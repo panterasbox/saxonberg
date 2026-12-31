@@ -232,7 +232,7 @@ suite('⭐⭐ the affordance rule, in both directions', () => {
      * `inventory` bucket, and carrying a garment is carrying a wearable.
      *
      * So the four were never testing the shop at all; they were testing
-     * that the character had nothing on. That is honest behaviour and
+     * that the character had nothing on. That is honest behavior and
      * the assertion was the wrong one — but *"a dressed character
      * affords `wear` everywhere"* is a real question for whoever owns
      * embodiment, and it is written down here rather than deleted.

@@ -1,4 +1,4 @@
-# Iconography slate — shape is identity, colour is state
+# Iconography slate — shape is identity, color is state
 
 > **Status: UNBUILT, and the debt is already written down in the client.**
 > `components/cards/Card.tsx:94` — *"⚠ **Glyphs for now, and they are
@@ -8,10 +8,10 @@
 > `packages/client/package.json`; no `src/assets/`; **two** files in the
 > whole client contain inline SVG (`frame/Seal.tsx`, three 24×24 glyphs
 > in `StartScreen.tsx`); `StatusBar`'s only glyph is the character `">"`.
-> **Left:** the colour-is-state decision · the four branch marks · the
+> **Left:** the color-is-state decision · the four branch marks · the
 > ~12 chrome icons · the direction/elevation set (⭐ the minimap is
 > already blocked on it) · the two-size question for the domain tier ·
-> the pack-colour fork · the `icon` key on a vocabulary row
+> the pack-color fork · the `icon` key on a vocabulary row
 > **Size:** ⭐ **the structural tier is a small build** (4 drawn marks +
 > 12 sourced + a contrast test, pointed at one surface). The domain tier
 > is a separate, larger one and should not be bundled.
@@ -30,16 +30,16 @@
 The first pass asserted icons must be **monochrome**, citing
 `components/ui/tokens.ts`'s warning about theme tokens in non-CSS
 contexts. **That was wrong, and `Seal.tsx` — the one piece of real
-artwork in the client — is already multicolour with four token-coloured
+artwork in the client — is already multicolor with four token-colored
 classes.** The actual rule is stated in its own docstring:
 
 > *"`tokens.color.*` are `var(--sx-…)` strings, and a `var()` in an SVG
 > **presentation attribute** (`fill="…"`) does not resolve — it silently
-> paints nothing. So every colour here is applied through a CSS rule on
+> paints nothing. So every color here is applied through a CSS rule on
 > a class, which is a real CSS-valued position."*
 
-> ⭐ **The constraint is `fill:` versus `fill=` — where the colour goes,
-> not how many there are.** An icon may carry as many colours as it has
+> ⭐ **The constraint is `fill:` versus `fill=` — where the color goes,
+> not how many there are.** An icon may carry as many colors as it has
 > classes. *A syntax hazard was promoted to a design law; the lesson is
 > the general one — a warning's scope is part of the warning.*
 
@@ -87,7 +87,7 @@ glyph set, opposite verdict, because the surface's job is different** —
 which is a reason to build the kind vocabulary even though the play
 surface's chip row will not consume it.
 
-## 2. ⭐⭐⭐ Colour is STATE; shape is identity
+## 2. ⭐⭐⭐ Color is STATE; shape is identity
 
 ### What already exists
 
@@ -117,7 +117,7 @@ the source says so:
 
 > **A rose icon and an `ember` danger state are the same pixel value in
 > the shipped theme.** Not hypothetical, and not avoidable by picking
-> other colours — only so many hues clear contrast on a navy ground, and
+> other colors — only so many hues clear contrast on a navy ground, and
 > the semantic roles already claimed them.
 
 `tokens.ts` adds that red/`bad` is *"reserved for the seal, the flag rule
@@ -125,7 +125,7 @@ and the single committing action per screen"*, and `warning`/`info` are
 *"narrow, high-meaning state only… **not for general decoration**."*
 
 ⭐⭐ **So the icon palette is a vocabulary-design problem, not an
-art-sourcing problem:** every colour an icon spends is a meaning it
+art-sourcing problem:** every color an icon spends is a meaning it
 either reuses honestly or counterfeits.
 
 ### ⭐⭐⭐ The codebase already hit this wall, and reached for a glyph
@@ -138,9 +138,9 @@ friend: { fg: SX["tint-emerald"], weight: "bold", prefix: "+" }
 
 against `ink`'s `friend: { fg: tint-emerald, weight: "bold" }` — **no
 prefix.** The high-contrast theme adds a *character* because at that
-contrast colour alone stopped carrying the distinction.
+contrast color alone stopped carrying the distinction.
 
-> **Meaning in shape, colour as accelerant, is already implemented in one
+> **Meaning in shape, color as accelerant, is already implemented in one
 > place — and the thing it reached for was a glyph channel.** Icons are
 > not a new idea in this client; they are the generalisation of a move it
 > already made under pressure.
@@ -149,9 +149,9 @@ contrast colour alone stopped carrying the distinction.
 
 | axis | verdict |
 |---|---|
-| colour **by branch** (4 hues for Location/Agent/Thing/Idea) | ⚠ weak — spends 4 of 8 tints on the *least* informative axis; once you have read the shape you know the branch |
-| colour **by family/subsystem** | ⚠ does not close — ~95 subsystems do not reduce to 8 hues, and it collides with reserved meanings hardest |
-| ⭐⭐⭐ colour **by STATE** — shape says *what*, colour says *how it is right now* | **the spine of this slate** |
+| color **by branch** (4 hues for Location/Agent/Thing/Idea) | ⚠ weak — spends 4 of 8 tints on the *least* informative axis; once you have read the shape you know the branch |
+| color **by family/subsystem** | ⚠ does not close — ~95 subsystems do not reduce to 8 hues, and it collides with reserved meanings hardest |
+| ⭐⭐⭐ color **by STATE** — shape says *what*, color says *how it is right now* | **the spine of this slate** |
 
 State is what **changes**, and what a player needs at a glance: lit/unlit
 · fresh/spoiling · powered/severed · open/locked · published/draft ·
@@ -161,12 +161,12 @@ without doubling the asset count.
 ⭐⭐ **And we already have a pervasive state vocabulary with no visual
 form:** `SupplyState`'s six words, the freshness bands, `Light.signalAt`,
 the competence bands, `Figure`'s live/empty/unwired. **That is the gap
-multicolour fills.**
+multicolor fills.**
 
-> ⭐⭐⭐ **It dissolves the reserved-colour problem rather than working
+> ⭐⭐⭐ **It dissolves the reserved-color problem rather than working
 > around it.** `ember` on a spoiling-food icon is not counterfeiting
 > ember's meaning — **it IS ember's meaning.** `warn` on an unmaintained
-> structure is `warn` used correctly. **The moment colour encodes state
+> structure is `warn` used correctly. **The moment color encodes state
 > rather than category, the reserved semantic palette stops being a
 > constraint and becomes the palette** — leaving the eight tints free for
 > the genuinely categorical work they were cut for.
@@ -212,10 +212,10 @@ multicolour fills.**
    to the chrome.** Glyphs in the world's prose is the single most
    immersion-damaging move available; the boundary is architectural, not
    a matter of taste.
-2. ⚠⚠ **An icon must never encode quality**, and colour makes the
+2. ⚠⚠ **An icon must never encode quality**, and color makes the
    temptation far stronger than shape did. A dim grey mark on somebody's
    content *says* this is lesser. Per
-   [feedback-slate](../platform/feedback-slate.md) and **B4**: a colour that means
+   [feedback-slate](../platform/feedback-slate.md) and **B4**: a color that means
    *well-rated* is **a gauge**.
 3. **Every icon surface degrades to the word.** Already the client's
    instinct — `CardBodies:634`: *"a missing asset is not information; **a
@@ -225,10 +225,10 @@ multicolour fills.**
    the mark needs a **naming authority**, and the honest one is whoever
    owns the vocabulary row. *The kernel ships the mechanism; the row
    carries the mark.*
-4. ⛔⛔ **A third-party pack cannot introduce a colour.**
-   `lib/style/__tests__/noHexLiterals.test.ts` permits colour values
+4. ⛔⛔ **A third-party pack cannot introduce a color.**
+   `lib/style/__tests__/noHexLiterals.test.ts` permits color values
    **only** in `src/lib/style/themes/` — hex, `rgb()`, `hsl()` *and named
-   CSS colours*, with one carve-out for a colour function composing a
+   CSS colors*, with one carve-out for a color function composing a
    `var(`. So a pack-supplied icon either uses existing tokens or is a
    raster outside the theme system, **which is a visible second class of
    asset.** This is § 7 Q2 and it should be decided before anything
@@ -236,7 +236,7 @@ multicolour fills.**
 
 ## 5. The asset strategy — four tiers
 
-| tier | count | shape source | colour | delivery |
+| tier | count | shape source | color | delivery |
 |---|---|---|---|---|
 | **structural** | ~15 | ⭐ **drawn** — the four branch marks encode *our* ontology and no existing set has "an Idea" | `fg` / `fgDim` / `accent` | inline React in `ui/icons/`, token classes (the `Seal` pattern) |
 | **state overlay** | ~8 | a dot · ring · corner tick — **not a separate icon** | ⭐⭐⭐ the **semantic** roles, for their actual meanings | a class on the structural icon |
@@ -292,7 +292,7 @@ load-bearing.
   - ⭐ **But one case genuinely wins with the font, and it is worth
     knowing the door exists:** a mark *inside a sentence*. The transcript
     is MML with font-by-register, so a glyph that must sit inline at the
-    prose's size and colour **in the right register** is a *typographic*
+    prose's size and color **in the right register** is a *typographic*
     problem, and the font is the only thing that composes with
     `registers.ts`. ⚠ Which § 4.1 says not to do — so the door stays
     shut, and the reason is recorded rather than rediscovered.
@@ -316,7 +316,7 @@ surface a player reads a hundred times an hour.
 
 ## 7. Open questions — values, not mechanism
 
-1. ⭐⭐⭐ **State or category for colour?** This slate argues **state**
+1. ⭐⭐⭐ **State or category for color?** This slate argues **state**
    hard (§ 2), but it is a real choice: state makes the UI *informative*;
    category makes it prettier and more learnable at a glance. Everything
    downstream hangs on it.
@@ -330,7 +330,7 @@ surface a player reads a hundred times an hour.
    only" is a much smaller build that misses the best surface.
 4. **Does the state overlay sit on the icon, or beside it?** On the icon
    is denser and reads faster; beside it survives a pack-supplied raster
-   that the overlay cannot recolour.
+   that the overlay cannot recolor.
 
 ## Cross-refs
 
@@ -347,6 +347,6 @@ surface a player reads a hundred times an hour.
   primitives the state overlay must agree with (`Figure`'s
   live/empty/unwired).
 - [feedback-slate.md](../platform/feedback-slate.md) + [measurement.md](../../measurement.md)
-  — **B4**: an icon colour that means *well-rated* is a gauge.
+  — **B4**: an icon color that means *well-rated* is a gauge.
 - [studio.md](../../subsystems/studio.md) — the surface where the
   mixin-kind glyph **does** pay off (§ 1).

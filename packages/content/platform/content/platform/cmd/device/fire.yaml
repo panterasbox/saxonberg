@@ -24,7 +24,7 @@ help: |
   it chars instead of burning. A charge loaded INTO a mould standing in
   the chamber comes out in the mould's shape.
 
-  Read the heat with `analyze temperature <kiln>` — the colour of the
+  Read the heat with `analyze temperature <kiln>` — the color of the
   glow is a reading anybody can take.
 examples:
   - cmd: fire the kiln

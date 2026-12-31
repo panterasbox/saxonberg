@@ -949,18 +949,18 @@ the present on-shift maker.
 
   `wash`'s target already required `CraftedMixin`, and a `Garment`
   composes it — so the laundry branch needed **no arg change and no new
-  verb**. Each wash strips colour in proportion to `1 − fastness`, so an
+  verb**. Each wash strips color in proportion to `1 − fastness`, so an
   un-mordanted piece comes out of the first tub pale and a well-mordanted
   one survives many washes.
 
   ⭐ **This is where the dyer's craft is measured.** Hue comes from the
   dyestuff; *durability comes from the craft*, which is why competence
-  in dyeing buys fastness and repeatability and never a brighter colour.
+  in dyeing buys fastness and repeatability and never a brighter color.
 
   ⚠⚠ **Three concepts share the word, and they are not folded together.**
   The soil mark (`Serviceable`) is *is this claimable for a fill* and the
   pathogen load (`Contaminable`) is *is it dirty* — both binary by
-  necessity. What laundering does to a garment is *how much colour is
+  necessity. What laundering does to a garment is *how much color is
   still bound*, which is continuous. So the routing reads all three:
   a `Dyed` target that is **neither** serviceware nor a contamination
   carrier is a garment and takes `launderGarment`; anything else takes
@@ -1034,10 +1034,10 @@ the daiquiri).
 ⭐ **The match is the vessel kind (`category`, [bulk.md](./bulk.md)), not
 the template path** — `outputVesselKind` reads the output row's own
 `category`, and a row that declares none falls back to path-matching, the
-behaviour before kinds existed. This is what makes a washed-out vessel
+behavior before kinds existed. This is what makes a washed-out vessel
 and a factory-fresh one the **same input to a fill**, which is what a
 real line does. Path-matching meant a drained can of cola could never be
-refilled — walked past in favour of one nobody had drunk from — so an
+refilled — walked past in favor of one nobody had drunk from — so an
 emptied vessel was economically dead the moment it was emptied, and the
 returns loop was blocked at its first step. The claimed glass is marked
 `soiled` at fill; `serve`/`order` hand over the claimed glass. `tangible`
@@ -1641,7 +1641,7 @@ non-metal** (a material with a melting point and no `metal` tag — glass,
 wax) → a re-meltable `/stuff/thing/casting/Casting` (`CompositionMixin` only —
 see [glass.md](./glass.md) § Composition vs temper) **whole** (rate
 1.0), carrying the piece's instance alloying, because breaking is not melting and glass pays its
-entropy in colour rather than mass (the one-way-toward-green arrow, not
+entropy in color rather than mass (the one-way-toward-green arrow, not
 a mass sink — glass build D7); anything else → an `/stuff/thing/Scrap`
 stack (a `StackableMixin(Good)`, material-stamped, **quantity by mass**
 at 0.1 kg units). Conservation asserted **per branch** (Σ output ≤ Σ
@@ -1790,7 +1790,7 @@ own cook's ([§ A dish as an ingredient](#a-dish-as-an-ingredient)).
 one in reach — held kit before the table — dirties it, and says so; with
 nothing to hand you eat with your fingers. ⚠ **Same act, same nutrition,
 same grade; only the sentence differs.** Food you can only eat with the
-right implement is a lock dressed up as flavour, and this must never
+right implement is a lock dressed up as flavor, and this must never
 become one.
 
 A utensil is an ordinary `CraftVessel` with its interior slot never
@@ -1874,7 +1874,7 @@ washed at the basin, counted on the house par. `CraftVessel` overrides
 **neither needs a guard**.
 
 ⚠⚠ **What it fixed.** The cutlery was a `CraftVessel` — its row argued
-for it, correctly, on the claim/soil/wash/par behaviour — and paid three
+for it, correctly, on the claim/soil/wash/par behavior — and paid three
 prices: an interior bulk slot it never fills, an ice charge, and a
 `wash()` that opened with *"⚠ … `getBulk` THROWS on a host that has no
 such slot"*. **A method that throws on part of its own host set is the
@@ -1949,7 +1949,7 @@ worthless.
 
 ⚠ Every one of these competence answers keeps the trade rule: **it never
 buys yield.** Overreaching on `spin` does not make worse yarn, it makes
-**less** yarn; a poor mordant does not make a duller colour, it makes
+**less** yarn; a poor mordant does not make a duller color, it makes
 one that washes out. Full detail in
 [textiles.md](./textiles.md).
 

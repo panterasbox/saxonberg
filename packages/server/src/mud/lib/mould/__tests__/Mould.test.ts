@@ -3,7 +3,7 @@
  *
  * A pool that sets in a mould takes the mould's shape and stays in it; the
  * same pool in a plain vessel falls back to the material's own cast and
- * drops beside the vessel (today's behaviour, pinned). Two set processes:
+ * drops beside the vessel (today's behavior, pinned). Two set processes:
  * freezing (the thermal reconcile) and draining (`Material.drainSetting`,
  * faster and drier under a weight placed ON the mould).
  *

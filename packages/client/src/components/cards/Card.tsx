@@ -51,7 +51,7 @@ const Shell = styled.article<{ $faded: boolean; $pinned: boolean; $kind?: string
   border: 1px solid
     ${(p) =>
       p.$pinned ? tokens.color.fgEmphasis : tokens.color.borderMuted};
-  /* The kind's colour down the left edge — what this card is about. */
+  /* The kind's color down the left edge — what this card is about. */
   ${(p) => (p.$kind ? `border-left: 3px solid ${p.$kind};` : "")}
   border-radius: ${tokens.radius.md};
   background: ${tokens.color.surface};
@@ -150,7 +150,7 @@ const Controls = styled.div`
 
 /*
  * ⚠ They read as BUTTONS, not as faint marks. A borderless glyph in a
- * dim colour is discoverable only to someone already looking for it,
+ * dim color is discoverable only to someone already looking for it,
  * and these are the three things you do to a card.
  */
 const IconButton = styled.button<{ $on?: boolean }>`

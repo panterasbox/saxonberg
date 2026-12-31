@@ -9,7 +9,7 @@
  * - a mage who will sit and fill other people's wands has a **recurring
  *   business**, and stays worth hiring however common wands become;
  * - **you find shells and buy charge**, so wealth cannot corner the
- *   found channel — what money buys is caster-labour, which is capped;
+ *   found channel — what money buys is caster-labor, which is capped;
  * - shell inflation is therefore **harmless**, and distribution can
  *   afford to be generous.
  *

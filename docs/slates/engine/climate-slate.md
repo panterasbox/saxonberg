@@ -240,7 +240,7 @@ seen a number below 276.
 | system | what a real winter does to it |
 |---|---|
 | **thermal** | ⭐⭐ the Newton-cooling couple starts mattering: an unheated interior goes cold, a thermos earns its keep, `reconcilePhase` finally has a reason to freeze something. ⚠ `Coolbox` exists and has never been needed |
-| **spoilage** | `f_T` collapses — ⭐ **winter IS the preservation technology**, and a cellar becomes a thing you want rather than a flavour |
+| **spoilage** | `f_T` collapses — ⭐ **winter IS the preservation technology**, and a cellar becomes a thing you want rather than a flavor |
 | **freshness / water activity** | drying stalls (`stallBelowK: 273` is already authored on three profiles and has never fired) |
 | **soil** | moisture stops moving; the `Winter` reconcile exists and is under-exercised |
 | **husbandry** | `cold` becomes a real limiting factor rather than a theoretical one |
@@ -718,7 +718,7 @@ Smaller, and each one a row or a place rather than a system.
 - **Polar night reorganizes a town's day.** Shifts park off-shift cast
   offstage; unlit interiors are pitch black. Three months of darkness
   means the town runs on **clock-time rather than daylight**, and the
-  lamp-oil civic bill becomes a budget line rather than flavour. The
+  lamp-oil civic bill becomes a budget line rather than flavor. The
   lights going out is a **governance failure**.
 - **Latitude as strategic geography.** Extreme latitude is where you put
   what you want far from everyone — a prison, a quarantine, a test range,

@@ -67,7 +67,7 @@ export default class TemperatureReading extends BiomeReading {
     param: string,
   ): Promise<void> {
     // ⭐⭐ A kiln reads by its GLOW (ceramics D31): incandescence is a
-    // colour anybody can see, and potters fired by it for millennia —
+    // color anybody can see, and potters fired by it for millennia —
     // dull red, cherry, orange, yellow, white. The eye reads the fire,
     // not a figure; a pyrometric cone in the spy-hole reads finer.
     if (target && MixinApi.isBurner(target) && target.isLit()) {
@@ -168,7 +168,7 @@ export default class TemperatureReading extends BiomeReading {
 }
 
 /**
- * ⭐ The colour of a fire's heat — the one incandescence scale
+ * ⭐ The color of a fire's heat — the one incandescence scale
  * (`FireApi.incandescenceOf`), worded for a kiln's interior.
  */
 function glowOf(kelvin: number): string {

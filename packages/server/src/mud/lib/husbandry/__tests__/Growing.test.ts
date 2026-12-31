@@ -44,7 +44,7 @@ import { DerivedStandingCache } from '../../standing/DerivedStandingCache';
  * assertion about the growth CURVE (drain rate, wilt ramp, step cap, death
  * latch) go on saying exactly what it said, which is the point of a
  * storage move: the fixtures move, the assertions do not. The bed's own
- * drain/competition behaviour is proven separately in GardenBed.test.ts.
+ * drain/competition behavior is proven separately in GardenBed.test.ts.
  */
 class GrowFixture extends GrowingMixin(ReservedMixin(Good)) {
   /** Test lever for the light window (no perception substrate here). */

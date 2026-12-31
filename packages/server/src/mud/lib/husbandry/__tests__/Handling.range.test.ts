@@ -7,7 +7,7 @@
  * purpose ("per-species floor and ceiling authored nowhere yet").
  *
  * ⚠ The silent-species fallback is the load-bearing test here: every
- * shipped head of stock authors nothing, and none of their behaviour may
+ * shipped head of stock authors nothing, and none of their behavior may
  * change until somebody declares a range.
  */
 
@@ -57,7 +57,7 @@ describe('the ceiling', () => {
     expect(b.getHandling()).toBeCloseTo(0.6, 3);
   });
 
-  it('⚠ a silent species keeps the shipped behaviour — anything reaches 1', () => {
+  it('⚠ a silent species keeps the shipped behavior — anything reaches 1', () => {
     clock();
     const b = makeStuff(() => new Beast());
     b.setSpecies(speciesWith(null));

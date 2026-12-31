@@ -610,7 +610,7 @@ literal rather than aspirational.
 `Traversal` owns the frontier, the visited set, the bounds, the
 recursion order and the expansion count. ⛔ **It owns no policy.**
 Hazard guards, atmosphere refusal, `published`, mode admission and cost
-caps all live in the caller's `neighbours` / `descend`. A skeleton that
+caps all live in the caller's `neighbors` / `descend`. A skeleton that
 knew about doors would be the twelfth walk with extra steps.
 
 Three orders: `depth-first` (the perception walks' fold-up),
@@ -689,10 +689,10 @@ A map planner that *could* reach the index would eventually consult it
 — not maliciously, but because it was convenient once, in one branch.
 The map **writer** (`Cartographer`) already had this property
 deliberately; routing extends it to the reader, because a firewall
-honoured by the careful is not a firewall.
+honored by the careful is not a firewall.
 `NavigationLogic.map-routing.test.ts` runs every case with the registry
 absent and its prototype spied, asserting zero calls: the test is of
-**reach**, not of behaviour.
+**reach**, not of behavior.
 
 ⭐⭐ **The one join a map plan may make.** An edge claim records
 `toLabel` — the far side's authored row path, read off the exit the
@@ -808,7 +808,7 @@ retired outright with no deprecated forward). Full detector, its two
 checks, and the three false positives that sharpening it cost:
 [lint-family.md § `lint:graph-walks`](../lint-family.md).
 
-⚠ Two callers keep their **own** neighbour reader, and both for a
+⚠ Two callers keep their **own** neighbor reader, and both for a
 reason: mine air reads `getExits()` — *all* of them, because a hidden
 heading still has air in it — and the forage census admits a
 destination that is not a `Container`, which the shared guards refuse

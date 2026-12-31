@@ -74,7 +74,7 @@ export interface SchemaIndex {
   readonly partialFilterExpression?: Readonly<Record<string, unknown>>;
   /**
    * A TEXT index — routed through PM's `ensureIndex`, which drops and
-   * recreates on a shape change. The recovery behaviour stays in PM; the
+   * recreates on a shape change. The recovery behavior stays in PM; the
    * doc only declares which index it applies to.
    */
   readonly text?: boolean;

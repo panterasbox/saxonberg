@@ -135,7 +135,7 @@ the classic mistake.
 
 - **Not a caster class.** No gate that says "mages only."
 - **Not a second mana.** Nothing to top up.
-- **Not a replacement for wands.** A wand is stored labour anyone can
+- **Not a replacement for wands.** A wand is stored labor anyone can
   spend; an implement is leverage for someone who already has power. Both
   should exist and they should not converge.
 

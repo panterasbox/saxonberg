@@ -63,7 +63,7 @@ the rows below saying so.
 **client-audio-slate is its own subject.** Its only contact with the
 three client slates is client-cockpit-slate § Non-goals → *"Voice /
 audio output — text + visual only in v1"* — a v1 non-goal, not an open
-design, and it does not cite the audio slate. Thematic neighbour; touched
+design, and it does not cite the audio slate. Thematic neighbor; touched
 nothing.
 
 ---
@@ -204,7 +204,7 @@ reworded (cuts and moves only).
 No duplicate with any open item in the three client slates. The only
 contact is client-cockpit-slate `## Non-goals` → *"Voice / audio output
 — text + visual only in v1"*, a v1 non-goal that does not cite this
-slate; thematic neighbour, nothing touched. Status block unchanged
+slate; thematic neighbor, nothing touched. Status block unchanged
 (UNBUILT · a build).
 
 ---

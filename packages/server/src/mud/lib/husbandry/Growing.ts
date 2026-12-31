@@ -1443,7 +1443,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
      * The set count LATCHED at the set moment, or 0 when nothing has set
      * (which is also how a plant persisted before this field existed
      * reads — {@link Growing.getFruitSetCount} falls back to the
-     * profile, so the old behaviour is the zero case).
+     * profile, so the old behavior is the zero case).
      */
     public _fruitSetCount = 0;
     /**

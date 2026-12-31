@@ -33,7 +33,7 @@ data:
     A squat shaft of stone lined with clay, taller than a man and open at
     the top, with a clay tuyère low on one side and a great leather
     bellows lashed to it. The slag scar down the front is a different
-    colour from the stone.
+    color from the stone.
   mass: 2400
   burnTemperatureK: 1420
   bellowsMultiplier: 1.12

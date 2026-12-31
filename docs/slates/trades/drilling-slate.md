@@ -170,7 +170,7 @@ always drilled or can it be mined?* The answer reshapes the vertical.
 - **`AirTank` ships** ([respiration.md](../../subsystems/respiration.md))
   — a worn gas vessel with a fill gauge.
 - **The damps ship** — `blackdamp` and `stinkdamp` as working atmospheres,
-  with the canary reading the odourless one.
+  with the canary reading the odorless one.
 
 ⚠ **And the tell: firedamp is NOT among them.** The mine models the
 suffocating damp and the stinking damp and omits **the explosive one** —
@@ -275,7 +275,7 @@ blocked behind drilling** and could go much sooner.
 `AirTank` treats gas as **incompressible bulk** (interior fill
 *fraction*). Real gas storage is a **pressure** question, not a volume
 one. The abstraction is probably legitimate — *it still costs somebody the
-vessel and the labour* — but once gas is a **traded commodity**, *"how
+vessel and the labor* — but once gas is a **traded commodity**, *"how
 much is in there"* gets asked in a way a fill fraction cannot answer
 honestly. Inherit this on purpose or not at all.
 
@@ -394,7 +394,7 @@ should sit on:
 
 | factor | readable? | how | cost |
 |---|---|---|---|
-| **structure** — is there a trap | ✅ **yes**, with a bracket | instrumented surface readings projected down | labour, instruments, competence, travel |
+| **structure** — is there a trap | ✅ **yes**, with a bracket | instrumented surface readings projected down | labor, instruments, competence, travel |
 | **charge** — is the trap full | ⛔ **no channel exists** | only the hole | the whole well |
 
 ### ⭐⭐ Why this permanently fixes the dilemma
@@ -568,7 +568,7 @@ expected — `trade-quarrying` ships the whole saltern:
 And the hearth's own header states the economics this rung plugs into:
 
 > *"the fuel is what somebody else wanted… salt's three sources are three
-> genuinely different cost structures — capital and labour at a rock-salt
+> genuinely different cost structures — capital and labor at a rock-salt
 > face, patience on the saltings, **fuel** here — and where a person lives
 > decides which one they use. The fuel competition was already designed as
 > part of the wood contest: the charcoal burner and the smelter want the
@@ -745,7 +745,7 @@ roster tick that relocates and covers.
   its last entry.
 - ⭐⭐ **It mirrors foraging exactly.** Foraging: no capital, your own time,
   alone. Drilling: all capital, other people's time, a crew. **The two ends
-  of the RGO ladder are the two ends of the labour axis** — which
+  of the RGO ladder are the two ends of the labor axis** — which
   retroactively justifies designing the pair together.
 - ⭐ **It gives the firm a reason to exist.** A partnership to spread the
   risk of a dry hole is why oil produced corporate forms, and Business

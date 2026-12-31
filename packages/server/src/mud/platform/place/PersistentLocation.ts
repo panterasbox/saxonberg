@@ -16,7 +16,7 @@
  * Nothing here is residential. A bank's bathroom and a bar's kitchen are the
  * same class with different `props:`; home-ness is supplied by the
  * **parcel above the room** — title, land use, the lease — never by the room.
- * Every candidate for residence-specific behaviour failed at this tier: the
+ * Every candidate for residence-specific behavior failed at this tier: the
  * lease lifecycle is generic to tenancy, owner-based persistence wants the
  * same rule for a shopkeeper's tools, sleep-as-logout works in an inn, and a
  * lease-gated door is the *door*. So the room stays plain, and the next
@@ -49,7 +49,7 @@
  * bedsit — bed, desk, footlocker, tap), and it has been carrying the
  * correct composition all along.
  *
- * The reserve is capability, not behaviour: `FireLogic` reads
+ * The reserve is capability, not behavior: `FireLogic` reads
  * `hasReserve('air')` and treats its absence as open air, so every room
  * that does not author one behaves exactly as it does today. The kitchen
  * authors one, because it is the room where you deliberately run a fire

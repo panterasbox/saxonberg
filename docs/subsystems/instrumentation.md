@@ -76,7 +76,7 @@ both tiers were deleted at review.
 ## The `Reading` class
 
 `lib/instrument/Reading.ts` — an abstract `Idea`, one singleton per
-channel, carrying both the row's data and the rungs' behaviour. **A
+channel, carrying both the row's data and the rungs' behavior. **A
 reading is an act performed by a channel, not a function of a
 subsystem**, which is why everything about it lives here rather than on
 an Api.

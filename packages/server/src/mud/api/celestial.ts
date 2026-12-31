@@ -298,7 +298,7 @@ export class CelestialApi {
    * off lay in short days, and the breeding season — ewes are short-day
    * breeders and lamb in late winter, cattle are near-aseasonal, horses
    * are long-day. **Lambing in spring is a consequence of the calendar,
-   * not a flavour decision anybody authors.**
+   * not a flavor decision anybody authors.**
    *
    * ⭐ And it is arithmetic on two calls this Api already had: the
    * declination comes from real orbital geometry, the hour angle at

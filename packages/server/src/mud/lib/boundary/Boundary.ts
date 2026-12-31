@@ -39,7 +39,7 @@ import {
 } from './Conduit';
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import type { FieldMeta } from '../mixin';
-import { Colour } from '../perception/Colour';
+import { Color } from '../perception/Color';
 import { NavigationApi } from '../../api/navigation';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
@@ -219,17 +219,17 @@ export class Boundary extends BoundaryBase {
   }
 
   /**
-   * The colour this boundary gives light passing `from` → `to`. White
+   * The color this boundary gives light passing `from` → `to`. White
    * (`UNDYED`) here; a stained `Window` answers its glazing.
    */
-  public transmittanceColour(_from: BoundarySide, _to: BoundarySide): Colour {
-    return Colour.UNDYED;
+  public transmittanceColor(_from: BoundarySide, _to: BoundarySide): Color {
+    return Color.UNDYED;
   }
 
-  /** The colour of light arriving INTO `nearSide`'s place. */
-  public colourInto(nearSide: Exit): Colour {
+  /** The color of light arriving INTO `nearSide`'s place. */
+  public colorInto(nearSide: Exit): Color {
     const near = this.sideOf(nearSide) ?? 'A';
-    return this.transmittanceColour(near === 'A' ? 'B' : 'A', near);
+    return this.transmittanceColor(near === 'A' ? 'B' : 'A', near);
   }
 
   /** What passes INTO `nearSide`'s place from across the way. */

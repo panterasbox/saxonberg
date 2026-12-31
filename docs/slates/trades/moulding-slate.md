@@ -53,9 +53,9 @@ contraction. One pattern, many casts, any material.
 
 **Quality is derived and decides the brick**: **plasticity** (fat clay cracks
 drying, so the quarry's sand tempers it) · **lime nodules** (lime blowing in
-the fired brick) · ⭐ **iron decides the fired colour** — red from iron,
+the fired brick) · ⭐ **iron decides the fired color** — red from iron,
 yellow and white from lime-rich or iron-poor clay (London's yellow stocks) —
-converging with glass's colour-from-iron. ⭐ **The brickmaker's year is the
+converging with glass's color-from-iron. ⭐ **The brickmaker's year is the
 climate**: won in autumn, **weathered** over winter (freeze–thaw breaks it),
 tempered in spring, moulded and dried in summer, fired in autumn.
 **Moulding sand** is quarry sand with a little clay as binder — *green sand*.
@@ -63,7 +63,7 @@ tempered in spring, moulded and dried in summer, fired in autumn.
 ### The lens delta
 
 1. **Pedagogy** — Chvorinov; chill vs sand; solubility vs freezing; the
-   shrinkage rule; draft; melt colour; green strength; the clay year.
+   shrinkage rule; draft; melt color; green strength; the clay year.
 2. **Expression** — an impression of anything, cast in anything that takes
    it, mass and function derived.
 3. **Immersion** — seams, a blown mould, a short cast. **Participation** —

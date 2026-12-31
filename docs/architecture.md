@@ -166,7 +166,7 @@ adding.
   ⭐⭐ **A parameterized ALGORITHM is one of these**, and the routing
   build added the first: `lib/place/Traversal` is a walk —
   a frontier, a visited set, three orders and three bounds — with its
-  policy supplied by the caller's `neighbours` / `descend` / `fold`.
+  policy supplied by the caller's `neighbors` / `descend` / `fold`.
   It owns no world knowledge and makes no decisions, which is what
   keeps it a value class rather than a logic singleton: there is no
   state to hot-reload and nothing to gate. Its three siblings
@@ -266,7 +266,7 @@ adding.
   2026-09 statics sweep found it had exactly one caller and inlined it
   there; the SHAPE is the contract, not the helper.) A kernel verb may not import a pack; it may declare the shape
   it will talk to. See [content-packs.md](./subsystems/content-packs.md)
-  § How a kernel VERB reaches pack behaviour. This is the fourth
+  § How a kernel VERB reaches pack behavior. This is the fourth
   category named so that an orphan type/constant has a home other than
   the forbidden `types.ts` / `constants.ts` reflex — see
   "One concept per module" below.
@@ -537,7 +537,7 @@ When you find a `lib/` file with `await import('../../api/...')` inside
 a method body, treat it as a refactor target, not an established
 pattern.
 
-### ⭐⭐ MQL is a VIEW over the model, never a home for behaviour
+### ⭐⭐ MQL is a VIEW over the model, never a home for behavior
 
 > **Anything expressible in MQL must also be expressible by function
 > call.** A predicate, a filter atom or a chain operator *delegates*
@@ -571,9 +571,9 @@ the algorithm nor invoke it another way.
 
 The placement build nearly did exactly this. `Container.getLooseContents()`
 — the presentation filter that keeps a bottle on the back-bar out of
-the room listing — was briefly proposed for deletion in favour of an
+the room listing — was briefly proposed for deletion in favor of an
 MQL `:loose` predicate. That would have been the first case of MQL
-owning behaviour nothing else could reach. The correct shape is both:
+owning behavior nothing else could reach. The correct shape is both:
 the method lives on `Container` (it reads one container's own list, so
 it is a method by the test above), and a `:loose` predicate, when it
 lands, is one line that calls it.
@@ -1477,7 +1477,7 @@ registry) lives in `lib/mixin.ts`.
 | `lib/supply/` | `BatteryMixin` | a battery in watt-hours on the shared `Reserve`: settles on acts, never on a timer — standby draw for a live bearer, charge from anything `Powered` it rests on (placement host, else container) read off the supply's trajectory, never from limbo. Composed by `Phone` and `Smartwatch`. See [aether-devices.md](./subsystems/aether-devices.md). |
 | `lib/vitals/` | `VitalsMixin` (+ `DressingMixin`) | body-state: vital-sign `Quantity` fields, per-species survivable-band lookup, derived `getConditionBand` / `getConsciousness` (computed, never stored), the anatomy resolver, the active-condition collection, and the death/consciousness seams — now including the **dying clock** (`DyingRecord`, the `dying` band, `beginDying`/`stabilize`, and the reconcile arm that deliberately does NOT freeze on linkdead) and the fork-only **material slices** + gated `adoptMaterialState` that make a corpse un-reanimatable. Also hosts the **reconcile-on-read wound driver** (`reconcileConditions` on the read path, driving the harm subsystem's bleed/heal/`exsanguination` off a persisted per-trauma `tickedAt`) + `isSlotImpairedByTrauma` / `drainForLimp`. `DressingMixin` is the first-aid dressing capability (`Bandage`); the harm producer facade is `ConditionApi`/`ConditionLogic`. Requires `OrganismMixin`. Composed by `Creature`. See [vitals.md](./subsystems/vitals.md) / [harm.md](./subsystems/harm.md). |
 | `lib/cleanliness/` | `HygieneMixin` | a BODY's cleanliness (cleanliness build): hand cleanliness read off the soil at the hand sites (no clock — `washedAt` retired), `washHands` / `bathe` / `soilFrom` / `soilBodyPart`, the doff transfer, and the `immerse` rinse override. Composed by `Creature` over `Attired`. See [cleanliness.md](./subsystems/cleanliness.md). |
-| `lib/cleanliness/` | `SoilableMixin` | dirt as STATE on a thing: deposits by site × kind (each kind a `DirtKind` row loaded by path), set stains, the wash/heat process stamps the clean tiers read, `washSite` (water wets what it washes), `brushOff`, `holdAtHeat`, `liftedBy` (what lifts a dirt, off its row), `soilOdour` (dirt that smells). Composed by `Garment`, `Floor`, `Rug`, `Cloth`, `Bandage`, `CraftVessel`, `Chair`, `Lamp`, `Window` and the body. See [cleanliness.md](./subsystems/cleanliness.md). |
+| `lib/cleanliness/` | `SoilableMixin` | dirt as STATE on a thing: deposits by site × kind (each kind a `DirtKind` row loaded by path), set stains, the wash/heat process stamps the clean tiers read, `washSite` (water wets what it washes), `brushOff`, `holdAtHeat`, `liftedBy` (what lifts a dirt, off its row), `soilOdor` (dirt that smells). Composed by `Garment`, `Floor`, `Rug`, `Cloth`, `Bandage`, `CraftVessel`, `Chair`, `Lamp`, `Window` and the body. See [cleanliness.md](./subsystems/cleanliness.md). |
 | `lib/mortality/` | `PostmortemMixin` | what a body does AFTER it stops: the decay clock (staged, degrading forensic readability while the cause stamp stays ground truth), and the `canEvict` veto that keeps a corpse in the world until it is spent. Runs unguarded — a corpse has no player to protect. Composed by `Creature` (inert on the living) and, explicitly, by
 `platform/thing/Corpse`, which is a Thing rather than a Creature since
 2026-10-05. See [mortality.md](./subsystems/mortality.md). |
@@ -1495,7 +1495,7 @@ registry) lives in `lib/mixin.ts`.
 | `lib/metabolism/` | `NutritionLabelMixin` | opt-in consumable affordance: appends an edible `Material`'s inspectable nutrition profile to the host's long description via the `markupAugmenter` seam. Composed by content onto labelled consumables (not every Stuff). See [metabolism.md](./subsystems/metabolism.md). |
 | `lib/respiration/` | `RespirationMixin` | the air-exchange driver and the first concrete engagement producer: an event-triggered bounded `RespirationDrain`/`RespirationRecovery` `SustainedEngagement` that drives `Vitals.spo2` past the consciousness floor to the anoxia death seam when the surrounding medium is unbreathable (drowning / vacuum), then recovers on return to air. Reads `BodyPlan.breathableMedia` (water-breather inversion) + the biome `breathable` column; W2 taps a worn `AirTank` `Bulkable`. Composed outer of `Metabolic` by `Creature`. No Api. See [respiration.md](./subsystems/respiration.md). |
 | `lib/perception/` | `AmbientLitMixin` | **inherent ambient light a scope exposes**, and since the envelope build it is DERIVED: `AmbientSource = 'sky' \| 'glow' \| 'none'` with `null` meaning *derived* — a scope open to the sky follows the sun because its biome says so, and one that is not has no ambient at all. `ambientIntensity` survives only as a **noon calibration**, `ambientOpening` names the detail a `'sky'` interior gets its daylight through, and `skyNoonFlux()` × the sky factor × the weather dim is the walk's leg (a). Composed at the `Location` base. See [light.md](./subsystems/light.md). |
-| `lib/perception/` | `LightingMixin` · `PublicLightingMixin` | **a place's fixed light is a property of the place** (alpha-places W10, 2026-12-12) — a row states `lighting:` (flux, colour temperature, a `detail` id, `drawW`; a street also `seniority`); whether it burns is derived (a room: its premises supplied by its feeder, dark when shed or cut; a street: the town's service, at dusk). **No lamp object for a fixed light** — `ElectricLight` retired; objects only for lights a verb binds (a lantern, a candle). `LightingMixin` is composed on `lib/place/Location`; `PublicLightingMixin` is the town's layer on `platform/place/Street`. ⚠ The Location host repeats the shape this row once warned against (a cellar or a mine heading answering for a lighting field) — kept as an owner question ([saxonberg-city-slate](./slates/world/saxonberg-city-slate.md) § Open after alpha-places). See [light.md](./subsystems/light.md), [energy.md](./subsystems/energy.md). |
+| `lib/perception/` | `LightingMixin` · `PublicLightingMixin` | **a place's fixed light is a property of the place** (alpha-places W10, 2026-12-12) — a row states `lighting:` (flux, color temperature, a `detail` id, `drawW`; a street also `seniority`); whether it burns is derived (a room: its premises supplied by its feeder, dark when shed or cut; a street: the town's service, at dusk). **No lamp object for a fixed light** — `ElectricLight` retired; objects only for lights a verb binds (a lantern, a candle). `LightingMixin` is composed on `lib/place/Location`; `PublicLightingMixin` is the town's layer on `platform/place/Street`. ⚠ The Location host repeats the shape this row once warned against (a cellar or a mine heading answering for a lighting field) — kept as an owner question ([saxonberg-city-slate](./slates/world/saxonberg-city-slate.md) § Open after alpha-places). See [light.md](./subsystems/light.md), [energy.md](./subsystems/energy.md). |
 | `lib/thermal/` | `SpaceHeatingMixin` | **a fire that warms the room it stands in**, `spaceHeatOutputW()` summed by the envelope's integration. Composed by `Hearth` and `Campfire` and NOT by `Forge` — *a lit forge must not warm the room it stands in* is kept by composition, so nothing anywhere asks "is this a forge". See [thermal.md](./subsystems/thermal.md). |
 | `lib/stuff/` | `CostumedMixin` | ⭐ **the third designation beside `props:` and `cast:`** — `costume:`, what a cast member wears, on a body rather than a place. Same rail: an `instruction:` field, a Phase-2 applier, a once-flag, and the class gated on `Mixins.Wearable` **before** anything is cloned. Composed by `NPC`. ⚠ Not `wardrobe` — that is `lib/slot/Wardrobe.ts`, a player's saved named outfits. See [persistence.md](./subsystems/persistence.md) § Props and cast. |
 | `lib/thermal/` | `ThermalMixin` | the generic heat-exchange capability: lazy Newton's-cooling-on-read (mirrors `Metabolic`) with a **sync** `getTemperature()` via a cached ambient refreshed at re-stamp events (`onMoved` / ambient-shift fan-out / seal toggle / bulk transfer); τ = R·C from `Tangible` mass × `Material` specific heat + the medium/wall conductivity series; a sealed `Sealable` host → vacuum barrier. Composed by any Tangible+Containable Stuff (`Receptacle`/`Flask`/`Campfire`) and by `Creature` (corpse algor mortis). No Api. See [thermal.md](./subsystems/thermal.md). |

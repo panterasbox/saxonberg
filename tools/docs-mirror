@@ -23,7 +23,7 @@
 # design — it will happily quote the dead one.
 #
 # A SUBSYSTEM DOC is the opposite: the source of truth for shipped
-# behaviour, kept current by the pre-merge sweep. That is the half a
+# behavior, kept current by the pre-merge sweep. That is the half a
 # stranger is actually asking about, so that is the half we publish.
 #
 #   published  — docs/subsystems/** (what is BUILT)
@@ -359,7 +359,7 @@ documentation and deliberately omits the deliberative half:
 
 | | |
 |---|---|
-| **published** | subsystem references (the source of truth for shipped behaviour), the governance instruments, the constitution and the Compact's papers, the site policies, and the standing top-level docs (the project's design doctrine included) |
+| **published** | subsystem references (the source of truth for shipped behavior), the governance instruments, the constitution and the Compact's papers, the site policies, and the standing top-level docs (the project's design doctrine included) |
 | **withheld** | design slates, the manifesto, show scripts, deployment/process docs, and the source tree |
 
 The omission is not secrecy — the canonical repository is public, and the

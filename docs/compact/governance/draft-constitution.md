@@ -353,7 +353,7 @@
 >   one hour a week"* — the voting-method move again). Our jury-by-lot design
 >   (seat · pool · drawn term; the large pool as probation; the small pool by
 >   review) is the founding law's grain. The guard is independence under ANY
->   selection — good-behaviour tenure: the term set at choosing (no packing or
+>   selection — good-behavior tenure: the term set at choosing (no packing or
 >   purging), removal only for cause, **never for a ruling**.
 > - **VI.4 — reasoned verdicts** (grounding · completeness · conformance in
 >   law): the guard against the rubber stamp.

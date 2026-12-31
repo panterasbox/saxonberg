@@ -338,7 +338,7 @@ Verified by opening files this cycle (2026-10-04). File paths are
   - **Singleton places** (`Locale`,
     `SphericalLocale`, `Offstage`, `Void`, the
     crossing's `Street` lineage) have no stamp and no key; their one
-    instance IS the row, so the row is the right handle — the behaviour
+    instance IS the row, so the row is the right handle — the behavior
     the bar's secret door relies on.
   - **Lounge satellites** (`lib/place/Warren.ts:365` `spawnMember` →
     `createMemberSerialized`) have no stamp, no key, and compose no
@@ -434,7 +434,7 @@ Verified by opening files this cycle (2026-10-04). File paths are
   `/system/residence/idea/HoldingWarren`) is the residence pack's field
   and is not plan topology.
 - **G-ZONE.** No zone declares an entrance. `lib/zone/SpatialZone.ts:44`
-  fieldMeta: `stocks`, `favours`, `blessingOdds`, `address`, `deposit`,
+  fieldMeta: `stocks`, `favors`, `blessingOdds`, `address`, `deposit`,
   `groundCharacter`, `celestialProfile`, `suppressesMagic`. Zone of a
   path is path-based: `api/zone.ts:159 resolveZoneForPath` →
   `ZoneLogic` walks `Template.ancestorPaths` nearest-first for a class
@@ -1899,7 +1899,7 @@ AC7.
 > The subsystem doc was written here rather than at B4: `lint:schema`
 > requires it the moment the collection exists, and it was right to.
 >
-> 15 + 8 + 7 tests; 254 across the touched neighbourhood. Typecheck
+> 15 + 8 + 7 tests; 254 across the touched neighborhood. Typecheck
 > clean, `lint:family` 66/66.
 
 **Original wave spec** — `build(location-graph B1): the world's shape is a collection, rebuilt at boot and kept at the chokepoint`
@@ -2082,7 +2082,7 @@ follows. Covers AC12, AC13.
 > directly. Exactly the silent-failure class the five reachability links
 > exist for.
 >
-> 12 + 13 tests; 414 across the perception/Avatar neighbourhood.
+> 12 + 13 tests; 414 across the perception/Avatar neighborhood.
 > Typecheck clean, `lint:family` 66/66.
 
 **Original wave spec** — `build(location-graph B3): a player owns a map of each locality they know, written when they look and never corrected`
@@ -2747,13 +2747,13 @@ declare, because every Stuff already has a host hook.
 ⚠ `getSource()`, not the destination. An exit has two ends and the far
 one may be in somebody else's extent; keying on the source means *you
 own the door on your side of the wall*, and keeps the hook from
-becoming a way to reach into a neighbour's parcel.
+becoming a way to reach into a neighbor's parcel.
 
 ### What is actually derivable, then
 
-Not membership — **behaviour, totality, and growth**:
+Not membership — **behavior, totality, and growth**:
 
-1. **Behaviour** — the trap reads the declared role in ONE place.
+1. **Behavior** — the trap reads the declared role in ONE place.
    `#boundaryExemptBases` and the twelve `_registerBoundaryExemptBase`
    calls are deleted.
 2. **Totality** — every `boundaryRole` declaration is a known value.

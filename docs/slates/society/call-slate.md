@@ -336,7 +336,7 @@ Eight questions a set of agents can be asked. Only one is unowned and real:
 
 | # | the question | verdict |
 |---|---|---|
-| 1 | who is **in** the set | ✅ shipped — the grouping facade; a crew **consumes** a provider (the contract is members + a coarse `owner\|admin\|member` role, with no room for behaviour) |
+| 1 | who is **in** the set | ✅ shipped — the grouping facade; a crew **consumes** a provider (the contract is members + a coarse `owner\|admin\|member` role, with no room for behavior) |
 | 2 | who **acts** on this request | ⭐ **this slate.** Per-request lifetime |
 | 3 | who **speaks** for us | same mechanism, standing lifetime. No consumer yet |
 | 4 | do we **all turn** at once | combat's inside a party, and it works; three constables are already routed to the shipped `vanguard`. The mob's pre-fight version is unowned and thin |
@@ -387,7 +387,7 @@ build stops at.
 
 1. ~~**Is a crew a `GroupProvider`?**~~ **It consumes one.** The provider
    contract is members plus a coarse `owner | admin | member` role and has
-   no room for behaviour; bolting routing onto it would violate its
+   no room for behavior; bolting routing onto it would violate its
    designed leanness. The party provider (stateless, reading straight
    through its own object graph) is the shape to copy if a crew ever also
    wants to answer membership.
@@ -674,7 +674,7 @@ caller-supplied*, for attribution.
 | **1** Pedagogy | ○ neutral |
 
 **And the cost was not only a field.** `ContractRecord` carries escrow and an
-append-only `contract_events` chain — money-adjacent code, in a behaviour
+append-only `contract_events` chain — money-adjacent code, in a behavior
 build.
 
 ### ⭐ Kept as the grain, with the attach point named

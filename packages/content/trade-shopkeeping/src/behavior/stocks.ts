@@ -115,7 +115,7 @@ export const brain = class {
 
     // ⚠ Standing somewhere else means last beat's walk home was refused
     // (a shut door, a blocked step). Come back the way she went, and
-    // only then trade — a keeper does not shop from a neighbour's floor.
+    // only then trade — a keeper does not shop from a neighbor's floor.
     const standing = keeper.getContainer()?.getTemplatePath() ?? '';
     if (standing !== homePath && !(await ctx.goTo(homePath))) return;
 

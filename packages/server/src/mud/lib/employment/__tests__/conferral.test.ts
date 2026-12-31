@@ -10,7 +10,7 @@
  *
  * ⚠ What this replaced (trades-and-labor D17): a Position's
  * `confers: ['MakerMixin']` list, folded into the AUGMENT walk by a
- * structural soft-lookup, gating a marker mixin with no behaviour. That
+ * structural soft-lookup, gating a marker mixin with no behavior. That
  * put a JOB through the implant mechanism — augment gating is for
  * physical implants and innate gifts — and, worse, made the grant
  * **unreachable by a player**: `MakerMixin` was composed only on

@@ -938,7 +938,7 @@ read `this.<field>`. All three are pinned in the fixture.
 ⚠ Neither class is a bug on its own — a hook one wave ahead of its first
 consumer is good sequencing. This is a **ceiling**, not a zero-gate: what
 it refuses is the *accumulation*, where the authored surface grows faster
-than the engine that honours it and a row that says what the author wants
+than the engine that honors it and a row that says what the author wants
 is silently ignored.
 
 Measured **21** on `design/consequence` before any build work.
@@ -2024,7 +2024,7 @@ machinery that exists in eleven copies has eleven behaviours. The
 routing build's census found eleven hand-written walks — a frontier, a
 visited set and a bound each — and **four of them were order-dependent
 in ways players can perceive**: all four perception walks thread one
-mutable `visited` through a DFS, so neighbour order decides which room
+mutable `visited` through a DFS, so neighbor order decides which room
 is charged at which depth, the dB a listener hears, and the compass
 direction printed with it. Nobody chose that; it is what a copy does.
 
@@ -2040,8 +2040,8 @@ loop itself consumes — including the nested-loop `frontier = next`
 level BFS, which is one frontier and not two loops); a **visited set**
 (one identifier receiving both `.has(` and `.add(`/`.set(`); and an
 **adjacency read** (`getExits`, `getObviousExits`, `obviousExitsFor`,
-`getObviousNeighbours`, `.edges`, `adjacency.get`, `succ.get`,
-`destinationsOf`, `neighboursOf`). Any two of the three is ordinary
+`getObviousNeighbors`, `.edges`, `adjacency.get`, `succ.get`,
+`destinationsOf`, `neighborsOf`). Any two of the three is ordinary
 code.
 
 ⚠⚠ **Both halves of that definition were paid for in false
@@ -2078,7 +2078,7 @@ callers know that. An allowlist would have hidden a real regression:
 if the skeleton ever grew a direct `getExits()` call, it *should* be
 counted.
 
-⚠ Two callers keep their own neighbour reader on purpose, and neither
+⚠ Two callers keep their own neighbor reader on purpose, and neither
 is laziness: mine air reads `getExits()` — **all** of them, because a
 hidden heading still has air in it — and the forage census admits a
 destination that is not a `Container` (a bee flying into a room-shaped
@@ -2094,13 +2094,13 @@ nothing under `api/`. That is the **evidence firewall** made
 structural: a per-player map plans over *claims*, and a module that
 cannot import the index cannot consult it by accident. The map
 *writer* (`Cartographer`) already had this property; the gate extends
-it to the reader, because a firewall honoured by the careful is not a
+it to the reader, because a firewall honored by the careful is not a
 firewall.
 
 ⚠ `FireLogic` is deliberately absent from the census and fails
 evidence 3 on its own: fire spread walks **contents** and ignition
 sources, never the graph's edges. `Traversal` is generic over its node
-type and a containment `neighbours` is one function away, but that is
+type and a containment `neighbors` is one function away, but that is
 the combustion build's decision, not this gate's.
 
 ### `lint:location-graph` — is the world's SHAPE sound, before anybody boots it? (2026-10)
@@ -2686,7 +2686,7 @@ with their rows and the reason; a listing whose rows are gone fails. ⚠ It
 compares names, so two names for one substance pass it.
 
 **`lint:water-citations` — a water a place cites is a feature of that
-place (ceiling 0; storage-and-ice build, 2026-10).** A shore honours a
+place (ceiling 0; storage-and-ice build, 2026-10).** A shore honors a
 `waters:` key only when the place also has a `details:` feature of that
 name — the feature is what a player names and what the water answers to.
 A key with no feature is cited by nothing: every draw refuses with

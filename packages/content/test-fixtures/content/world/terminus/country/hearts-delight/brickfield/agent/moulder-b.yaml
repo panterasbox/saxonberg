@@ -13,7 +13,7 @@ data:
   shortDescription: moulder with sand in her hair
   longDescription: >-
     A broad, slow, careful girl new to the tables this season, who still sands the mould twice for every brick and looks at each one before she lets it go.
-  archetype: labourer
+  archetype: laborer
   competence:
     - { discipline: brickmaking, asserting: novice }
   dispositions:

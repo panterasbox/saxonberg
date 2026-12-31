@@ -134,7 +134,7 @@ The convention is not invented here: `measuredRenownOf` already returns
 it: the live field omits (and the client hatches), the `score` digest
 omits `make`, and the `standing` verb says so in the machine voice.
 
-⚠ **This was a deliberate behaviour change.** A body with no account
+⚠ **This was a deliberate behavior change.** A body with no account
 used to report a make band and now reports none. That is worse-looking
 and more honest — the band it printed was a per-character number wearing
 an account-level label.

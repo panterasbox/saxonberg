@@ -342,7 +342,7 @@ design space. Designed but **not yet built**:
   — an epoch covenant restricts the instrument bound to a *regulated*
   act and never asks what you are carrying, which is what keeps
   *never cut players off from their peers* structural rather than an
-  exception. What epoch may flavour is privacy, latency, length, cost
+  exception. What epoch may flavor is privacy, latency, length, cost
   and attribution — *strange, not silent*. Design:
   [content-declaration-slate § 5](../slates/platform/content-declaration-slate.md).
 

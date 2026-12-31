@@ -18,8 +18,8 @@
  *
  * | Read | Derived from |
  * |---|---|
- * | {@link Working.facesOf} | the neighbour cells' geology — a zone lookup by coordinate |
- * | {@link Working.stabilityAt} | span (which neighbours are open rooms — a zone lookup, **not** a ledger scan) · ground (the deposit's host material) · support (the timber sets in THIS room) · water |
+ * | {@link Working.facesOf} | the neighbor cells' geology — a zone lookup by coordinate |
+ * | {@link Working.stabilityAt} | span (which neighbors are open rooms — a zone lookup, **not** a ledger scan) · ground (the deposit's host material) · support (the timber sets in THIS room) · water |
  * | {@link Working.airAt} | a walk over the **exit graph** to a room that breathes |
  *
  * **A hand-authored room composing this mixin, at real coordinates in a
@@ -152,7 +152,7 @@ export interface Stability {
   /** 0 (about to run) … 1 (solid). */
   value: number;
   state: GroundState;
-  /** How many neighbouring cells stand open — the span you are holding up. */
+  /** How many neighboring cells stand open — the span you are holding up. */
   span: number;
   /** The host rock's hardness, MPa. */
   groundMPa: number;
@@ -190,7 +190,7 @@ const GROUND_REFERENCE_MPA = 200;
  */
 const GROUND_FLOOR = 0.5;
 /**
- * What one open neighbour costs.
+ * What one open neighbor costs.
  *
  * Calibrated so the two rocks say different things: a through-drift in
  * slate (two open sides) stands but is WORKING — the free telegraph — and
@@ -219,7 +219,7 @@ const AIR_REACH = 12;
  */
 const FOUL_BELOW = 0.34;
 
-/** The atmosphere a spent working holds — odourless, and only the bird reads it. */
+/** The atmosphere a spent working holds — odorless, and only the bird reads it. */
 const FOUL_ATMOSPHERE = 'blackdamp';
 
 /**
@@ -234,7 +234,7 @@ const FIREDAMP_RECHARGE_HALF_LIFE_S = 6 * 3600;
 /** How many lumps a fresh face holds before it is worked out. */
 const FACE_LUMPS = 8;
 
-// ───────────────────────── the labour acts' prices ─────────────────────────
+// ───────────────────────── the labor acts' prices ─────────────────────────
 // ⭐ Each act's metabolic watts were chosen to reproduce its old felt cost at
 // its reference duration on a fresh body; harder ground takes longer and so
 // costs proportionally more (controller-liquidity W9 moved them off the
@@ -545,7 +545,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * the read that makes driving a decision. A direction whose cell
      * already holds a room is a **way on**, not a face.
      *
-     * Derived from the neighbour cells' geology and the zone's own grid.
+     * Derived from the neighbor cells' geology and the zone's own grid.
      * **Nothing here consults a warren**, which is what makes a
      * hand-authored mine work.
      */
@@ -638,7 +638,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * what your action did, and a collapse that comes up on a die is
      * exactly that.
      *
-     * Span comes from **the zone's grid** (which neighbouring cells stand
+     * Span comes from **the zone's grid** (which neighboring cells stand
      * open), ground from the deposit's host material, support from the
      * **timber sets in this room and their `Durable` condition** — a
      * decayed set is worth less than a sound one, which is what puts
@@ -730,13 +730,13 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       // § `lint:graph-walks`). What is this walk's own and therefore
       // stayed: `breathes` as the halt condition, `AIR_REACH` as both
       // the bound AND the divisor, and `destinationsOf` as the
-      // neighbour source — ⚠ deliberately `getExits()`, ALL of them,
+      // neighbor source — ⚠ deliberately `getExits()`, ALL of them,
       // where the perception walks read only the obvious ones. A
       // hidden heading still has air in it.
       const walk = new Traversal<Stuff & Container, number, void>({
         order: 'breadth-first',
         keyOf: (room) => room.stuffId,
-        neighbours: (room) => neighboursOf(room).map((node) => ({ node })),
+        neighbors: (room) => neighborsOf(room).map((node) => ({ node })),
         bound: { hops: AIR_REACH },
         enter: (room) => (breathes(room) ? ('halt' as const) : undefined),
         fold: (_room, depth) => depth,
@@ -780,7 +780,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * which is already true of something else in the model.
      *
      * ⚠ **It is the opposite hazard from blackdamp, and that is the
-     * whole design.** Blackdamp is air with nothing left in it: odourless,
+     * whole design.** Blackdamp is air with nothing left in it: odorless,
      * only the bird reads it, kills you quietly. Firedamp is breathable
      * at the fractions that matter — ⭐ so the canary SINGS, and the
      * player who has learnt to trust the bird learns that the bird is
@@ -942,10 +942,10 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       return { ok: true, atm, material, litres, fresh: existing === null, gasPath: gas.materialPath };
     }
 
-    // ───────────────────────── the labour acts ─────────────────────────
+    // ───────────────────────── the labor acts ─────────────────────────
     //
     // ⚠⚠ **None of these carries a deed gate, and that is a decision.**
-    // They are LABOUR, not craft: a Discipline changes what you LEARN,
+    // They are LABOR, not craft: a Discipline changes what you LEARN,
     // never what the ground GIVES. A miner with no transcript cuts exactly
     // as much ore out of a face as a master does.
 
@@ -1205,13 +1205,13 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       // reach order. The skeleton is sync by design, and that costs
       // nothing here: `airAt` reads the topology and `getVentilated`,
       // never the `_atmosphere` it writes, so no room's answer depends
-      // on whether a neighbour has already been re-settled. Collecting
+      // on whether a neighbor has already been re-settled. Collecting
       // then awaiting is identical to interleaving.
       const reached: (Stuff & Container)[] = [];
       const walk = new Traversal<Stuff & Container, void, void>({
         order: 'breadth-first',
         keyOf: (room) => room.stuffId,
-        neighbours: (room) => neighboursOf(room).map((node) => ({ node })),
+        neighbors: (room) => neighborsOf(room).map((node) => ({ node })),
         bound: { hops: AIR_REACH * 2 },
         fold: (room) => {
           reached.push(room);
@@ -1243,7 +1243,7 @@ export type DrainOutcome =
 
 // ───────────────────────── the acts' answers ─────────────────────────
 //
-// ⭐ controller-liquidity W9: the five labour acts (`hew`, `drift`/`sink`/
+// ⭐ controller-liquidity W9: the five labor acts (`hew`, `drift`/`sink`/
 // `raise`, `shore`, `drain`) are the WORKING's — its plans decide every
 // refusal before anything is written, and their completions do the work.
 // The controllers word what these say.
@@ -1334,7 +1334,7 @@ function breathes(room: Stuff & Container): boolean {
 }
 
 /** The rooms one step along the exit graph. */
-function neighboursOf(room: Stuff & Container): (Stuff & Container)[] {
+function neighborsOf(room: Stuff & Container): (Stuff & Container)[] {
   return destinationsOf(room);
 }
 

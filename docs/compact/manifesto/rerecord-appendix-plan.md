@@ -194,7 +194,7 @@ speech, process and franchise describes a life nobody in this game leads.
 > can you be fired, and must there be cause · **may workers combine** ·
 > company scrip · debt, and what happens when you cannot pay.
 
-⭐⭐ **Guilds are unions.** In a vocational game the guild *is* the labour
+⭐⭐ **Guilds are unions.** In a vocational game the guild *is* the labor
 organisation, and *"may workers combine"* is a real state-constitutional
 question. That connection is free and it is the video's spine.
 
@@ -228,7 +228,7 @@ vocational game needs.
 | ⭐ **corporations articles** | charter limits; what a corpo may be |
 | **banking articles** | live, given [currency-slate](../../slates/society/currency-slate.md) |
 | ⭐⭐ **education clauses** | *"thorough and efficient"* — straight into the education vertical |
-| **labour articles** | hours, safety, organising |
+| **labor articles** | hours, safety, organising |
 | **anti-monopoly** | corpos |
 | **public lands / commons** | `/compact`, parcels |
 | **debt limits on the state** | may the polity borrow? |
@@ -236,7 +236,7 @@ vocational game needs.
 
 ## Statutory bodies with direct analogues
 
-⭐⭐ **labour law** (the big one) · ⭐⭐ **occupational licensing** (live —
+⭐⭐ **labor law** (the big one) · ⭐⭐ **occupational licensing** (live —
 psychology as a credence good *demands* it) · ⭐⭐ **bankruptcy** ·
 **tort/negligence** (`accountability_events`) · **UCC/commercial**
 (contracts shipped) · **antitrust** · **consumer protection** ·

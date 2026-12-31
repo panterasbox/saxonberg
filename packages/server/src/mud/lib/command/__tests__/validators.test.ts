@@ -10,7 +10,7 @@
  * files: a slot declares `requires:` and the framework synthesises the
  * check. They are tested through the real spec-load path in
  * `api/__tests__/requires-declaration.test.ts`, which is where a
- * declaration's behaviour is now decided.
+ * declaration's behavior is now decided.
  */
 
 import "../../../../test-bootstrap";

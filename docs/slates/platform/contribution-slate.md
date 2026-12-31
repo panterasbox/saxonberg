@@ -290,14 +290,14 @@ domain, and we did not build it for this.
 
 > **Live reference resolution.** An external agent *guesses* whether
 > `/stuff/idea/material/oak` exists, whether that `class:` is
-> instanceable, what is in the neighbouring room, what the locality's
+> instanceable, what is in the neighboring room, what the locality's
 > voice sounds like. **An in-CMS agent can ask.**
 
 ⭐ Which inverts § 7's conclusion in a useful way rather than
 contradicting it: in-engine will never beat a checkout **for code** — but
 for **content** the advantage runs the other way, because content
 correctness is mostly *runtime facts* (resolvable paths, closed
-vocabularies, existing neighbours) and those live in the running world,
+vocabularies, existing neighbors) and those live in the running world,
 not in a schema.
 
 ⭐⭐ **And its tools largely ship.** `studio.md`: `StudioApi.listMixins` /
@@ -306,7 +306,7 @@ not in a schema.
 
 > **That catalogue is not documentation — it is a tool surface.**
 > `describeClass` is a function an agent calls. The toolset is: describe
-> mixins/classes · resolve a path · read neighbouring content · write a
+> mixins/classes · resolve a path · read neighboring content · write a
 > row (gated) · go-live — **nearly all existing gated Apis.**
 
 ### Why the running game needs this path at all

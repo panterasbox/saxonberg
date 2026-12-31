@@ -3,7 +3,7 @@
  * other two.**
  *
  * The two that shipped kill by DISPLACEMENT: blackdamp is air with
- * nothing left in it, odourless, and the bird is the only free reading;
+ * nothing left in it, odorless, and the bird is the only free reading;
  * stinkdamp reeks, which is why smell and the canary are complementary
  * rather than redundant. Firedamp is neither — ⭐ **it is breathable at
  * the fractions that will kill you**, so the bird sings right through it

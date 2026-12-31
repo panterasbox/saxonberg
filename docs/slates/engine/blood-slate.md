@@ -14,7 +14,7 @@
 > Titmuss paid-donor lever · the floor fee as a receivable (→ credit) ·
 > epoch-gated typing · ⭐ post-mortem body/organ donation as a standing
 > directive
-> **Size:** a wave — each rides the build that owns its neighbour
+> **Size:** a wave — each rides the build that owns its neighbor
 > (screening with disease/labs, the receivable with credit).
 > ⭐ **Sole home for the transfusion design since 2026-09-15** — absorbed
 > physiology-slate § Part 7e (see the section of that name below).
@@ -32,7 +32,7 @@
 > ⭐⭐ **What the consequence build hands this one (2026-09-08).**
 > the consequence build (MR!254, plan retired at its sweep) considered folding
 > transfusion in and **the user ruled it stays separate** — this slate
-> keeps its whole scope. Three things changed in its favour:
+> keeps its whole scope. Three things changed in its favor:
 >
 > - ⭐ **A sharper motivation than the gap above states.** That build's
 >   **D21** caps hydration's plasma restore at a *fraction* of the species
@@ -586,7 +586,7 @@ and the time scale makes it urgent:
 
 The review raised a design hazard from real-world blood donation: **you
 give once and the "blood people" never leave you alone.** Two findings for
-this slate to honour when it builds the sector:
+this slate to honor when it builds the sector:
 
 - **The "blood people" are an ORG, not a hardcoded NPC caste.** A blood
   service is a `Business`/`Office` over the shipped substrate — a bank
@@ -596,7 +596,7 @@ this slate to honour when it builds the sector:
   is who asks. This keeps the blood sector modellable with the same
   economy substrate every other trade uses (it is **separate from
   medical** — not scoped in the clinical-medicine build).
-- ⭐ **The no-badgering constraint is a design rule, not a flavour note.**
+- ⭐ **The no-badgering constraint is a design rule, not a flavor note.**
   A donor is never spammed. Any "come give again" summons must be
   **opt-in and bounded** — a standing request a player can decline once
   and be left alone, or a board posting they choose to read — never an

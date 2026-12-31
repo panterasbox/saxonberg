@@ -7,7 +7,7 @@
  * *today*, so that when W8 (the effect channel) and W11 (the twenty-three
  * rows) turn the absent edges on, the flip is a one-line edit to a test
  * that already names the edge — rather than a new test written after the
- * fact by somebody arguing the old behaviour was never intended.
+ * fact by somebody arguing the old behavior was never intended.
  *
  * ⚠ Three of these assertions are **negative on purpose**. Each is marked
  * `ABSENT`, names the wave that flips it, and asserts the *current* truth.

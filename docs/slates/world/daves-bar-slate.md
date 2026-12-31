@@ -703,7 +703,7 @@ The lounge needs pizza (*"at the very least we want pizza so people can feed the
   owned by a man who used to be somebody: two has-beens, one establishment. His chassis carries the lowercase aevex mark.
 - **A Cast tutor-bot** — the species ships (*Constructa metallica*: sentient, no diet, aperiodic, *powered* or
   *unpowered*). The owner: *"Cast tho not an Extra"* — a person with a name, while reading like one off a factory floor.
-- **Employed and paid like the staff** (~1z an hour working) — sentient, so never unpaid (the unfree-labour rule's
+- **Employed and paid like the staff** (~1z an hour working) — sentient, so never unpaid (the unfree-labor rule's
   shadow); the owner: *"I dont mind paying him."*
 - **He delivers** — walking his own **rounds** to occupied lounge rooms with no pie (or an empty one), through the real
   exits and the hub, so people see him go by; and `order pizza` from any room sends him (the shipped call rule). He also

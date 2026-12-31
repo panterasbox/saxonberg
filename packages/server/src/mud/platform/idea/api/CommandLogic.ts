@@ -588,7 +588,7 @@ async function worldRetry(
  *
  * Every candidate that matched the player's word and failed the kind is
  * counted, across every scope tried. `onFiltered` then decides whether
- * that is silent (`take`, the default and today's behaviour), spoken
+ * that is silent (`take`, the default and today's behavior), spoken
  * (`warn`), or refused (`error`).
  *
  * ⚠ The `firstRaw` fallback is unchanged: when NOTHING anywhere is
@@ -3798,7 +3798,7 @@ function bindPositionalsImpl(
        * ⚠⚠ **The first cut of this rule was too broad and the suite said
        * so.** It unquoted a lone quoted token on ANY greedy field, which
        * broke `say "hello world"` — a shipped, documented, tested
-       * behaviour where the quotes are the point: if you say *she said
+       * behavior where the quotes are the point: if you say *she said
        * "no"* you want the quotes in your speech.
        * `command-assembly.test.ts` pins it, correctly.
        *

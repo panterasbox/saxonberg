@@ -7,11 +7,11 @@
  * — `VisionModality.walkFluxAt`, `HearingModality.walkAt`,
  * `SmellModality.walkAt`, `AudienceGather.walkOutward` — onto one
  * shared skeleton. All four thread **one mutable `visited` set**
- * through a depth-first recursion, which means neighbour order decides
+ * through a depth-first recursion, which means neighbor order decides
  * which room is charged at which depth, how much a listener hears, and
  * **the compass direction printed with the sound**. Nobody chose that
- * behaviour; it is what four copies of a walk produce. It is also
- * behaviour a player can perceive, so the migration has to preserve it
+ * behavior; it is what four copies of a walk produce. It is also
+ * behavior a player can perceive, so the migration has to preserve it
  * exactly — and *exactly* is not something a handful of unit tests on
  * synthetic grids can establish.
  *
@@ -19,7 +19,7 @@
  * the lux, the dB, the odor units and every gather arrival **with its
  * direction**. The golden is captured from the UNMIGRATED walks (W1)
  * and must match byte-for-byte after the migration (W3). ⚠ That means
- * anyone later "tidying" neighbour order in a modality breaks this
+ * anyone later "tidying" neighbor order in a modality breaks this
  * test, which is the entire point: the order-dependence is pinned
  * deliberately (`routing-plan.md` § Risks 12), not blessed.
  *
@@ -109,7 +109,7 @@ interface PlaceReading {
   lux?: number;
   peakLux?: number;
   lightSources?: number;
-  colourTemperature?: number | null;
+  colorTemperature?: number | null;
   db?: number | null;
   soundSources?: number;
   ou?: number | null;
@@ -223,7 +223,7 @@ describe("perception characterization — every place in the realm", () => {
     // advances in real time. `peakLux` was byte-identical across runs
     // because `skyFactorDailyPeak()` is time-invariant — which is the
     // tell that found it. A golden that cannot reproduce proves
-    // nothing, and worse, its noise would MASK the behaviour change
+    // nothing, and worse, its noise would MASK the behavior change
     // this fixture exists to catch.
     //
     // Pinned to a fixed epoch rather than dropping the live reading:
@@ -291,7 +291,7 @@ describe("perception characterization — every place in the realm", () => {
     }
 
     // One ear per place, planted BEFORE any reading: the gather needs
-    // something to reach in every neighbour, and a direction to print.
+    // something to reach in every neighbor, and a direction to print.
     const earAt = new Map<string, string>();
     for (const { path, loc } of live) {
       const ear = await StuffApi.create(() => new Ear());
@@ -305,7 +305,7 @@ describe("perception characterization — every place in the realm", () => {
       const light = vision().signalAt(loc);
       reading.lux = round(light.intensity.rawValue());
       reading.lightSources = light.sources.length;
-      reading.colourTemperature = light.colorTemperature
+      reading.colorTemperature = light.colorTemperature
         ? round(light.colorTemperature.rawValue())
         : null;
       reading.peakLux = round(vision().peakSignalAt(loc).intensity.rawValue());
@@ -319,7 +319,7 @@ describe("perception characterization — every place in the realm", () => {
       reading.smell = smelled && smelled.dominantAroma ? PerceptionApi.aromas().wordOf(smelled.dominantAroma) : null;
 
       // ⭐ The gather in WALK ORDER — not sorted. The order is the
-      // behaviour being pinned, and `Scene` consumes `out` in it.
+      // behavior being pinned, and `Scene` consumes `out` in it.
       reading.gather = AudienceGather.gather(loc, 100).map((a) => ({
         at: earAt.get(a.sensor.stuffId) ?? `<unplaced:${a.sensor.stuffId}>`,
         db: round(a.db),

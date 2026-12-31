@@ -11,7 +11,7 @@
  * `Chattel` and `Concealable`. A shop counter is part of the shop: it is
  * nobody's chattel — the GOODS on it are, which is the whole point of
  * `stampChattel` at the sale — and you cannot hide it. The container
- * behaviour it wanted is one mixin, so it composes that mixin.
+ * behavior it wanted is one mixin, so it composes that mixin.
  *
  * Stock is authored declaratively: `stockLines` names each line
  * (`itemTemplatePath` + `par` + optional `brandKey`), the shelf inventory is

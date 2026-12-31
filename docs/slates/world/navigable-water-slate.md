@@ -129,9 +129,9 @@ open water is cited*.
 That is what "adjacency" was tracking the whole time:
 
 - **linear** — one dimension. Position is **a fraction along it**. **Two
-  neighbours.** A river stretch, a canal, a strait.
+  neighbors.** A river stretch, a canal, a strait.
 - **areal** — two dimensions. Position is **a coordinate**. **No
-  neighbours.** The open sea, the middle of Superior.
+  neighbors.** The open sea, the middle of Superior.
 
 ⭐⭐ **So the horizon, co-presence and traffic only exist on AREAL
 passages.** Rivers and canals need none of that machinery — they get
@@ -169,7 +169,7 @@ is not a category.* The test is only ever: **can you see across it.**
 
 An areal passage's frame. Strip the water out and the model is: a large
 extent with no implicit adjacency · fields varying across it · sparse
-venues that are genuinely places · real positions without neighbours ·
+venues that are genuinely places · real positions without neighbors ·
 traversal as a durative act by a vehicle · co-presence by radius · and
 **the resource in the extent rather than at the venues.**
 
@@ -192,7 +192,7 @@ on a coordinate frame** — and `mixin-on-the-wrong-host`'s tell is exactly
 
 | | |
 |---|---|
-| **`SpatialZone`** | the frame + a registry of **positioned Stuff**, stamping `Stuff.zone`. Keeps `stocks`/`favours`/`blessingOdds` — ⭐ already justified as *"only a region in space can stock goods"*, which is **where an expanse's resource field belongs** |
+| **`SpatialZone`** | the frame + a registry of **positioned Stuff**, stamping `Stuff.zone`. Keeps `stocks`/`favors`/`blessingOdds` — ⭐ already justified as *"only a region in space can stock goods"*, which is **where an expanse's resource field belongs** |
 | **`LocationZoneMixin`** | the room-specific surface and invariants — the cardinal-only-intra-zone exit rule, the Location narrowing |
 | **`CartesianZone`** | composes both, unchanged |
 | **`Expanse`** | the frame **without** the Location mixin |
@@ -456,9 +456,9 @@ facts, with nobody authoring a tension.
 Designed 2026-10-08. ⭐ **The question that unlocks it:** on a *place* you
 are in a room, cardinal exits work, `go north` goes north, and there is
 no navigation. On a **linear** passage there are exactly **two
-neighbours**, so you cannot get lost in a canal either. Navigation exists
+neighbors**, so you cannot get lost in a canal either. Navigation exists
 in precisely one place — and it exists there because **an areal passage
-has no neighbours at all.**
+has no neighbors at all.**
 
 ⭐⭐⭐ **There is no exit to take.** So movement on an expanse cannot be
 *choose a destination*; it must be **set a course** — a heading and a
@@ -639,7 +639,7 @@ corrected above), which is the whole value of having run it.
 - ✅ ⭐⭐ **Depth is not a graph problem.** `underwater-slate` already
   decided that **medium is derived from `level − elevation`**, so depth is
   a property of where you are **in the medium**, orthogonal to position
-  **on** the expanse. No third graph dimension, no neighbours, nothing
+  **on** the expanse. No third graph dimension, no neighbors, nothing
   re-modelled. ⭐ And the consequence is right: **the sub and the ship
   above it are at the same node.** They are in the same place and cannot
   find each other.
@@ -859,7 +859,7 @@ Liebig habitat fit × abundance × length, **only `drawn` is state**."*
 
 ⭐ The holder *can* author the water's physics — temperature, depth,
 current — but those are **physical, cascading and `measure`-able**, so
-favouring your own ground means making the water genuinely different
+favoring your own ground means making the water genuinely different
 there where anyone can check. **Gaming it is possible and legible**,
 which is the right place for it to land. *Derive, don't track* defused
 this on its way past.
@@ -1426,7 +1426,7 @@ value**).
   decision that entry notes we are short of. ⭐
   [`7-endogenous-value`](../../lenses/7-endogenous-value.md): **a priority
   date is pure endogenous value** — worthless outside the game, enormous
-  inside it, and **created by law rather than by labour.**
+  inside it, and **created by law rather than by labor.**
   [`33-rules`](../../lenses/33-rules.md): a district writing and amending
   its own rotation is the house-rule-to-written arrow at farm scale.
 
@@ -1721,7 +1721,7 @@ affordance gating.**
 #### ⛔⛔ REJECTED — "the strip", an intra-space linear-position primitive
 
 A draft of this section proposed promoting § 1's **linear passage** to an
-intra-space primitive (position as a fraction along, two neighbours),
+intra-space primitive (position as a fraction along, two neighbors),
 claiming a ladder, a corridor, a mine drift, a boat and a river as
 consumers. **The owner refused it and was right.** Recorded because the
 reasoning is reusable:
@@ -1829,7 +1829,7 @@ one.**
 | register | a position is | wants to look like | content |
 |---|---|---|---|
 | **the grid** | a room with cardinal exits | **a map** | everything shipped |
-| **the field** | a **coordinate with no neighbours** | **a bearing and a distance**, plus the reckoned-position plot (§ 3b) | the `Expanse` |
+| **the field** | a **coordinate with no neighbors** | **a bearing and a distance**, plus the reckoned-position plot (§ 3b) | the `Expanse` |
 | **stations** | **which `Chamber` you are in** | ⛔ **not an exit list** | a boat, a coach, a cockpit |
 
 ⚠ **The presentational mistake to avoid: rendering four stations as four
@@ -2007,7 +2007,7 @@ clock. ⛔ **No hidden competence modifier.**
 
 ⭐⭐⭐ **And the lay gives it teeth: hired hands take a lay too.** Filling
 your boat with NPCs **costs you shares**, so a player crewmate who is good
-is *worth* a bigger lay than a hireling — **the labour market prices
+is *worth* a bigger lay than a hireling — **the labor market prices
 competence in shares against a known alternative.** The cleanest answer to
 *why bring other players*: not a gate, a preference you can compute.
 
@@ -2199,7 +2199,7 @@ little, or cure it for years for a lot* — the ice house's and the cask's
 shape. (Curing in the open is the crofting/sponge path, not a vessel's
 clock.)
 
-⚠⚠ **But "who buys it" is a CONSERVATION problem, not a flavour one.** A
+⚠⚠ **But "who buys it" is a CONSERVATION problem, not a flavor one.** A
 buyer who pays coin for a good nobody consumes is **a money faucet**,
 which `banking.md`'s chokepoint forbids. So:
 

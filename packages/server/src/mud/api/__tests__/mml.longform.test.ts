@@ -8,7 +8,7 @@
  * `redactSource` silently rewrites bodies it was only meant to
  * filter).
  *
- * The chat dialect's own behaviour is pinned in `mml.corpus.test.ts`.
+ * The chat dialect's own behavior is pinned in `mml.corpus.test.ts`.
  */
 
 import { describe, it, expect } from 'vitest';

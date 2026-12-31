@@ -169,7 +169,7 @@
     "index": 1,
     "className": "Middle",
     "persistentFields": [
-      "colour"
+      "color"
     ],
     "fieldMarshallers": {},
     "instructionFields": [],
@@ -3396,7 +3396,7 @@
     "className": "SpatialZone",
     "persistentFields": [
       "stocks",
-      "favours",
+      "favors",
       "blessingOdds"
     ],
     "fieldMarshallers": {},

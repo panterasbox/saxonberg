@@ -41,7 +41,7 @@
 
 ### unlinked-1 · `docs/slates/engine/discovery-slate.md` (779 lines, unchanged — no insertable doc; graduations ride the Handoff)
 
-- unlinked-1 · discovery-slate · `## ⭐⭐⭐⭐ The function IS the design` — **GRADUATED → handoff (`magic-items.md`, new `## Why items exist — access, not loot` after the intro)**; the three item classes, the charge economy and the distribution channels shipped (`magic-items.md § The three item classes` / `§ Distribution`, `lib/residency/SpawnTable.ts`), and the doc opens with *what* the build makes first-class and *stored labour*, never *why* items exist in a game where competence is hours (the access thesis). Faithful compaction in the Handoff (user quote dropped); ⚠ the slate section stays until the coordinator inserts it, then cut with a pointer.
+- unlinked-1 · discovery-slate · `## ⭐⭐⭐⭐ The function IS the design` — **GRADUATED → handoff (`magic-items.md`, new `## Why items exist — access, not loot` after the intro)**; the three item classes, the charge economy and the distribution channels shipped (`magic-items.md § The three item classes` / `§ Distribution`, `lib/residency/SpawnTable.ts`), and the doc opens with *what* the build makes first-class and *stored labor*, never *why* items exist in a game where competence is hours (the access thesis). Faithful compaction in the Handoff (user quote dropped); ⚠ the slate section stays until the coordinator inserts it, then cut with a pointer.
 - unlinked-1 · discovery-slate · `## Variance as an equity mechanism` — **GRADUATED → handoff (`magic-items.md`, same new section)**; argues for the random draw + unidentifiability that shipped (`SpawnTable.draw`, `§ Identification`); the *upsets* argument and the wealth-gate guard (found must stay meaningful beside bought) are stated nowhere. Folded into the same Handoff insert; slate section stays until inserted.
 - unlinked-1 · discovery-slate · `## ⭐⭐⭐⭐ The hard constraint` — **GRADUATED → handoff (`magic-items.md § Distribution`, as a lead-in paragraph)**; the shipped sweep obeys it — `ResidencyLogic.runSpawnSweep` reads region `stocks`, tag `affinity`, `blessingOdds` and the census, never a player, competence or level — and no doc states the rule (`residency.md`, `magic-items.md`, `uncertainty.md` all silent on *reads the WORLD, never the PLAYER*). Verbatim in the Handoff; slate section stays until inserted.
 - unlinked-1 · discovery-slate · `### ⭐⭐⭐⭐ Which dissolves the continuity worry properly` — **STAYS**; the legibility it argues for (*locks, far out, certain nights, match the country*) is three-quarters unbuilt — no remoteness/traffic term, no lunar inflow (`CelestialApi` ships the moon, nothing reads it for stock), no concealment on placement; only material affinity shipped. `design-philosophy.md` is the fidelity axis only, so no MOVE target.
@@ -52,7 +52,7 @@
 - unlinked-1 · mind-slate · `## The hard rule` (*honest or not at all*) — **STAYS**; the accuracy bar for a subsystem with no code — `traits-stress` is still the inert `g(composure) ≡ 1` seam (`lib/combat/Sharpness.ts`, `combat.md:199`), no equanimity Reserve, no condition; it travels with the requirements.
 - unlinked-1 · mind-slate · `## ⚠ What to refuse` — **STAYS**; thirteen refusals over unbuilt mechanisms (no status readout, condition, dial or emote-evidence read exists to refuse anything on); the requirements doc's guardrail list.
 - unlinked-1 · mind-slate · `### ⭐⭐⭐⭐ The strongest result: THE ENVIRONMENT DETERMINES THE DISABILITY` — **STAYS**; argues for the masking-cost stress channel — unbuilt (nothing reads a mismatch between a dial and a job; `equanimity` / `sensoryLoad` / `transitionCost` appear nowhere under `packages/`).
-- unlinked-1 · mind-slate · `### ⭐⭐⭐⭐⭐ So: BUILD THE DIALS, NOT THE DIAGNOSIS` — **STAYS**; the four dials are unbuilt; `design-philosophy.md` is the fidelity axis only and `measurement.md` already carries the neighbouring *no gauge on a declared standard* — this is the case for a thing that does not exist.
+- unlinked-1 · mind-slate · `### ⭐⭐⭐⭐⭐ So: BUILD THE DIALS, NOT THE DIAGNOSIS` — **STAYS**; the four dials are unbuilt; `design-philosophy.md` is the fidelity axis only and `measurement.md` already carries the neighboring *no gauge on a declared standard* — this is the case for a thing that does not exist.
 - unlinked-1 · mind-slate · `### ⭐⭐ The general line this revealed` (*shape over time → condition; configuration → dial*) — **STAYS**; a classification rule for conditions and dials, neither of which exists in code.
 
 ### unlinked-1 · `docs/slates/society/tradition-slate.md` (731 → 698)
@@ -87,7 +87,7 @@
 
 Three graduations for **`docs/subsystems/magic-items.md`** (outside this batch's write list). The corresponding discovery-slate sections (`## ⭐⭐⭐⭐ The function IS the design` · `## Variance as an equity mechanism` · `## ⭐⭐⭐⭐ The hard constraint`) are left in the slate; cut each to a one-line pointer after inserting.
 
-### → `magic-items.md`, new `## Why items exist — access, not loot`, inserted after the intro's *stored labour* paragraph (before the `---`)
+### → `magic-items.md`, new `## Why items exist — access, not loot`, inserted after the intro's *stored labor* paragraph (before the `---`)
 
 Faithful compaction of discovery-slate `## The function IS the design` + `## Variance as an equity mechanism` (user quote dropped):
 
@@ -134,7 +134,7 @@ Verbatim from discovery-slate `## ⭐⭐⭐⭐ The hard constraint` (the shipped
 ## Coordinator (2026-09-22) — handoffs applied
 
 - `magic-items.md` — `## Why items exist — access, not loot` inserted after
-  the stored-labour paragraph; `### The hard constraint` inserted as the
+  the stored-labor paragraph; `### The hard constraint` inserted as the
   lead-in of `## Distribution`. The three discovery-slate sections →
   one-line pointers (discovery 779 → 735).
 - fishing-slate: intentionally excluded (build in flight).

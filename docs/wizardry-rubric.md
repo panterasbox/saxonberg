@@ -222,7 +222,7 @@ crosses the Api boundary.
 `eotl-craft`'s two incomparable 89%-and-144-room authors land in the same
 band by different routes: *Malifax made 166 rooms deep; this author made
 144 rooms coherent. Both work. **An author should know which one they are
-paying for.*** Knowing which you are paying for is the expert behaviour;
+paying for.*** Knowing which you are paying for is the expert behavior;
 neither depth nor coherence is the criterion on its own.
 
 ## 6. The firewalls

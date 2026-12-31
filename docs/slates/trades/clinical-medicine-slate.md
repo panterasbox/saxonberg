@@ -84,7 +84,7 @@ Three claims that make this one build, not three:
   Platform. The transfusion *door* does not exist yet.
 - **The `PLASMA_RESTORE_CEILING_FRAC = 0.85` seam** (`Metabolic.ts`) — rest
   restores lost blood only part-way, ON PURPOSE, so transfusion has a reason
-  to exist. ⚠ This build honours it: transfusion is how you close the last
+  to exist. ⚠ This build honors it: transfusion is how you close the last
   15%, not rest.
 - **`operate`** (recovery, `trade-medicine`) — the one-tick field act that
   closes a rupture. The honest minimum; this build deepens it into the first
@@ -116,7 +116,7 @@ Three claims that make this one build, not three:
   is `trigger: cadence:20s`; `trade-ranching`'s `farm-dog.yaml` already
   carries a comment diagnosing exactly this key, so the infirmary is
   the copy that was never fixed. Left here rather than fixed at a sweep
-  because turning two never-run brains on is a behaviour change this
+  because turning two never-run brains on is a behavior change this
   build should own, not a docs pass.
 
 > **Therefore what is genuinely new here is:** blood you can draw, store and
@@ -251,7 +251,7 @@ pack; the pack only holds the acts and the instruments.
    so one engine spans battlefield-crude to modern.
 6. **Economy & governance** — blood as a produced/consumed resource
    (donation → store → transfuse); the surgeon and nurse as two scarce
-   `employment` vocations; care priced by the shipped `labourIndexed` tariff.
+   `employment` vocations; care priced by the shipped `laborIndexed` tariff.
 
 ---
 
@@ -311,7 +311,7 @@ pack; the pack only holds the acts and the instruments.
   personhood. Its own future slate; collides with husbandry/ranching/pets.
 - **The pedagogy anchor (an ed-tech partner).** ⭐ Nursing here is the
   **NGN/NCLEX clinical-judgment cycle** (recognize cues → prioritize → act
-  → evaluate), and it honours the teachability boundary — the sim teaches
+  → evaluate), and it honors the teachability boundary — the sim teaches
   the **decision**, the real practicum owns the **motor** (phlebotomy/
   surgical hands), and the partner's catalog owns the **referent** (real pharmacology;
   our drugs are invented on purpose). A `nursing` competence is a portable

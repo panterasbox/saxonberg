@@ -320,10 +320,10 @@ export function CompoundingMixin<TBase extends NestingConstructor<Stuff>>(Base: 
       const self = this as unknown as Stuff;
       if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk()) return;
       const held = self.getBulkMaterial('interior');
-      if (held === null || !MixinApi.hasVolatility(held) || !(held.getVapourLPerLPerHour() > 0) || held.getVapourMaterial() === '') return;
+      if (held === null || !MixinApi.hasVolatility(held) || !(held.getVaporLPerLPerHour() > 0) || held.getVaporMaterial() === '') return;
       const litres = self.getBulkAmount('interior').rawValue();
       // The one vapor route (D16): a chamber holding it, else the room.
-      BiomeApi.vent({ from: self, material: held.getVapourMaterial(), litres: litres * held.getVapourLPerLPerHour() * 0.25 });
+      BiomeApi.vent({ from: self, material: held.getVaporMaterial(), litres: litres * held.getVaporLPerLPerHour() * 0.25 });
     }
 
     public payloadFor(_charge: readonly BuildContribution[]): BulkPayload | null {

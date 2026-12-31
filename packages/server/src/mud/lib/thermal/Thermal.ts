@@ -91,7 +91,7 @@ import { MaterialApi } from '../../api/material';
 // folder that owns the phase engine (the five-extender pattern — `ThermalDose`
 // adds `dose`, `Freshness` adds `freshness`). A pool at/below its melting
 // point banks the heat removed here and does not solidify until it equals
-// `mass × latentHeatOfFusion` — the plateau the melt path already honours,
+// `mass × latentHeatOfFusion` — the plateau the melt path already honors,
 // now mirrored for the freeze.
 declare module "../bulk/Bulkable" {
   interface BulkPayload {
@@ -1934,7 +1934,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * Vaporize into the chamber holding this body, if hot enough there: the
-     * body becomes its material's VAPOR row (`vapourMaterial` — salt → salt
+     * body becomes its material's VAPOR row (`vaporMaterial` — salt → salt
      * vapor), vented by the one route (D16), which keeps it as the lit
      * chamber's air. ⚠ A material that vaporizes and names no vapor (or a
      * vapor with no density) is a row defect and throws.
@@ -1971,10 +1971,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       const litres = vaporLitres(mat, self.getMass().rawValue());
       if (litres === null) {
         throw new TypeError(
-          `Thermal: ${mat.getTemplatePath() ?? mat.getName()} vaporizes above ${above} K but names no vapor with a density (vapourMaterial)`,
+          `Thermal: ${mat.getTemplatePath() ?? mat.getName()} vaporizes above ${above} K but names no vapor with a density (vaporMaterial)`,
         );
       }
-      BiomeApi.vent({ from: self as unknown as Stuff, material: mat.getVapourMaterial(), litres });
+      BiomeApi.vent({ from: self as unknown as Stuff, material: mat.getVaporMaterial(), litres });
       if (this.vaporWakeAtS !== 0) this.setVaporWakeAtS(0);
       void StuffApi.destruct(self as unknown as Stuff);
       return true;
@@ -2116,7 +2116,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.kineticRecord = new KineticRecord(this.kineticRecord).succeededBy(path, nowS).toData();
     }
 
-    /** The piece's own share of an agent (ruling B) — never its neighbours'. */
+    /** The piece's own share of an agent (ruling B) — never its neighbors'. */
     private agentFractionFor(c: KineticChange): number {
       const agent = c.getAgent();
       if (agent === null) return 0;
@@ -2662,12 +2662,12 @@ function thermalDial(key: string, fallback: number): number {
 /**
  * ⭐ Litres of `mat`'s VAPOR row that `kg` of it becomes (D16) — `kg` over the
  * vapor's density — or `null` when it names no vapor (or one with no
- * density). The vapor row loads with the material (`vapourMaterial` is a
+ * density). The vapor row loads with the material (`vaporMaterial` is a
  * constituent), so this is a sync read.
  */
 function vaporLitres(mat: Material, kg: number): number | null {
   if (!MixinApi.hasVolatility(mat)) return null;
-  const path = mat.getVapourMaterial();
+  const path = mat.getVaporMaterial();
   if (path === "") return null;
   const density = MaterialApi.materials().need(path).getDensity().rawValue();
   if (!(density > 0)) return null;
@@ -2686,14 +2686,14 @@ function vaporLitres(mat: Material, kg: number): number | null {
  */
 function ventBoiled(v: Stuff, mat: Material, boiledL: number, kgPerL: number, solids: number): void {
   if (!(boiledL > 0) || !(kgPerL > 0)) return;
-  const ownVapor = MixinApi.hasVolatility(mat) && mat.getVapourMaterial() !== '';
+  const ownVapor = MixinApi.hasVolatility(mat) && mat.getVaporMaterial() !== '';
   const steamOf =
     !ownVapor && solids > 0 && MixinApi.hasSolution(mat)
       ? MaterialApi.materials().need(mat.getSolvent())
       : mat;
   const litres = vaporLitres(steamOf, boiledL * kgPerL);
   if (litres === null || !(litres > 0) || !MixinApi.hasVolatility(steamOf)) return;
-  BiomeApi.vent({ from: v, material: steamOf.getVapourMaterial(), litres });
+  BiomeApi.vent({ from: v, material: steamOf.getVaporMaterial(), litres });
 }
 
 /**
@@ -3227,7 +3227,7 @@ function reconcileBulkPhase(
   // ⭐ What is dissolved in it lowers it: a sweetened cream is still a cream at 273.
   const mp = MixinApi.hasFusion(mat) ? mat.meltsAtK(v.getBulkPayload(aff)?.makeup ?? []) : 0;
   if (MixinApi.hasFusion(mat) && mp > 0 && temp <= mp) {
-    // ⭐⭐ **Freezing honours its latent heat, the mirror of melting.** A
+    // ⭐⭐ **Freezing honors its latent heat, the mirror of melting.** A
     // pool below its melting point does not solidify on the instant: it
     // PLATEAUS at `mp` while the undershoot `(mp − T)·C` is banked into the
     // latent accumulator, and only when the bank reaches `mass ×

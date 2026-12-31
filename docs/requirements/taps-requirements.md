@@ -71,7 +71,7 @@ build keeps its core untouched:
 exactly the axis that genuinely differs between taps — what neglect
 costs:
 
-| behaviour | neglect costs | shipped on |
+| behavior | neglect costs | shipped on |
 |---|---|---|
 | `expire` | **the season** — she dries off for that lactation | milk |
 | `accrue` | **the surplus** — past a clutch, they spoil in the nest | eggs, honey |
@@ -97,7 +97,7 @@ reading the table:
 ranching pack — so the engine already believes a tap is a **species
 fact**, not a livestock fact. Six blocks ship:
 
-| tap | `perGameDay` | `behaviour` | `windowDays` |
+| tap | `perGameDay` | `behavior` | `windowDays` |
 |---|---|---|---|
 | milk | 22 | `expire` | 0.6 |
 | honey | 0.5 | `accrue` | 400 |
@@ -474,7 +474,7 @@ complete frequent milking is what sustains and extends the lactation.
 
 > ⭐⭐⭐ **Milk is the only tap where taking more gets you more.** There
 > is no now-versus-later in it. The trade is **your attendance against
-> her rate** — which is not a judgment, it is **labour.**
+> her rate** — which is not a judgment, it is **labor.**
 
 That is *why* the dairy cow is a tyrant, and it means the right answer
 for milk is the **relief** and nothing else: the obligation is real, it
@@ -544,7 +544,7 @@ design conversation is the one part this build does not touch.
 ⚠ One narrow correction inside `continuous`: unbounded *growth* is
 deliberate (*"what neglect costs is QUALITY"*), but unbounded **mass** is
 not honest — a real fleece caps around 2–5 kg and then breaks and sheds.
-Past the cap the wool is **lost**, not banked, which fits the behaviour's
+Past the cap the wool is **lost**, not banked, which fits the behavior's
 own stated intent better than accumulating does.
 
 ### Eggs become countable
@@ -674,7 +674,7 @@ without having been pointed at them.
   durations by the fiction's physics, which is honest and **is not the
   same as chosen**. The entry's implication 1 asks for one chain to be
   answered on purpose; ⭐ this build declines, and names the pacing-gym
-  ask it declines in favour of — the relative measurement, not the
+  ask it declines in favor of — the relative measurement, not the
   absolute.
 - ⚠ **The meaningful-choice question is Schell's territory and the deck
   has no entry for it.** Recorded as an ask: the deck wants one.

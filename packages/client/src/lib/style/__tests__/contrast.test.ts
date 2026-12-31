@@ -18,9 +18,9 @@
  * ⭐ **The red rule as an assertion.** "Red never touches blue" is a
  * design rule until something checks it. `bad` is Old Glory Red at
  * 2.66:1 against Ink's navy surface — unreadable as text. Rather than
- * lighten the red (which would break the official colour) or drop the
+ * lighten the red (which would break the official color) or drop the
  * rule, `bad` is exempt from the floor **and** asserted to be reachable
- * from no `tokens.color` alias. The alert-on-field colour is `ember`.
+ * from no `tokens.color` alias. The alert-on-field color is `ember`.
  *
  * The WCAG relative-luminance / ratio pair below is test-local on
  * purpose: it is not an author-facing capability, so it is not an Api,
@@ -109,9 +109,9 @@ const ON_GROUND_PAIRS: Array<[GroundRole, GroundRole]> = [
  */
 const EXEMPT: Record<string, string> = {
   bad: '⭐ 2.66:1 in Ink BY DESIGN — Old Glory Red on the navy field is the "red never touches blue" measurement, not a defect. Asserted unconsumed by tokens below.',
-  red: 'the official colour; exact in every ground, never text on a field',
-  'stripe-s': 'a percentage, not a colour',
-  'stripe-l': 'a percentage, not a colour',
+  red: 'the official color; exact in every ground, never text on a field',
+  'stripe-s': 'a percentage, not a color',
+  'stripe-l': 'a percentage, not a color',
 };
 
 /**
@@ -217,12 +217,12 @@ describe('⭐ red never touches blue, as an assertion', () => {
     const ink = THEMES.ink.ground;
     expect(ratio(ink.bad, ink.surface)).toBeLessThan(FLOOR);
     expect(ink.bad).toBe('#BF0A30');
-    // ...and that `ember`, the colour that replaces it on a field, does
+    // ...and that `ember`, the color that replaces it on a field, does
     // clear.
     expect(ratio(ink.ember, ink.surface)).toBeGreaterThanOrEqual(FLOOR);
   });
 
-  it('the three official colours are identical in every ground', () => {
+  it('the three official colors are identical in every ground', () => {
     for (const role of ['field', 'red', 'white'] as const) {
       const values = Object.values(THEMES).map((t) => t.ground[role]);
       expect(new Set(values).size, `${role} diverges across themes`).toBe(1);

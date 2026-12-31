@@ -13,7 +13,7 @@ export interface Fact {
 }
 
 export const FACTS: Fact[] = [
-  { trade: "Glass", text: "Its color comes from the iron in the sand — dirtier sand makes a greener bottle.", strong: true, source: "glass.md § Colour is a grade", verbs: ["gob", "shape", "reheat", "glaze"] },
+  { trade: "Glass", text: "Its color comes from the iron in the sand — dirtier sand makes a greener bottle.", strong: true, source: "glass.md § Color is a grade", verbs: ["gob", "shape", "reheat", "glaze"] },
   { trade: "Glass", text: "A blown gather cools as you work it; dawdle and it sets and is lost to scrap.", strong: false, source: "glass.md § The hot-work window", verbs: ["gob", "shape", "reheat"] },
   { trade: "Glass", text: "One green shard in the remelt pot tints the whole batch — recycled glass only gets greener.", strong: false, source: "glass.md § Cullet goes one way", verbs: ["gob"] },
   { trade: "Glass", text: "A stained window really tints the light in the room it's set in.", strong: false, source: "glass.md § Kernel seams", verbs: ["glaze"] },
@@ -61,7 +61,7 @@ export const FACTS: Fact[] = [
   { trade: "Distilling", text: "The first drops off the still are poison — you decide by smell where to start and stop keeping.", strong: false, source: "fractionation.md § The read", verbs: ["distill"] },
   { trade: "Whiskey", text: "The same spirit in a plain cask and in a charred cask becomes two different whiskies.", strong: false, source: "maturation.md § imparts", verbs: [] },
   { trade: "Mead", text: "A crock left open catches wild yeast from the air; one sealed from the start never ferments.", strong: false, source: "maturation.md § Two spontaneous profiles", verbs: [] },
-  { trade: "Dyeing", text: "Yellow weld over blue woad makes green — dyes mix like real dyes, not like screen pixels.", strong: true, source: "textiles.md § The colour is subtractive", verbs: ["dye"] },
+  { trade: "Dyeing", text: "Yellow weld over blue woad makes green — dyes mix like real dyes, not like screen pixels.", strong: true, source: "textiles.md § The color is subtractive", verbs: ["dye"] },
   { trade: "Tailoring", text: "Gain or lose weight and your clothes stop fitting — they let out only as far as the seams allow.", strong: false, source: "trade-tailoring README", verbs: ["tailor", "fit"] },
   { trade: "Ranching", text: "Hay baled wet can heat up and burn the barn down weeks later.", strong: true, source: "ranching.md § Hazard", verbs: [] },
   { trade: "Ranching", text: "Leave a full clutch under a hen and she stops laying; take the eggs and she starts again.", strong: false, source: "ranching.md § The feedback law", verbs: [] },

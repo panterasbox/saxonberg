@@ -616,7 +616,7 @@ left a fork, the lens that chose is named.
   at competent), and `isLye(material)` (the read is honest only on a
   `lye`-tagged bulk). The pour blends it by volume in `BulkableLogic`
   through one private `blendScalar(field)` beside hardness (potash's one
-  line for this field is dropped at the merge in favour of sugar's fold).
+  line for this field is dropped at the merge in favor of sugar's fold).
   *Why kernel:* the hopper, the pot, the reading and the kettle all read
   it across three packs. *Decided by* the sibling rule (no parallel
   mechanism) and lens 5 (the same field answers the same reading under
@@ -1088,7 +1088,7 @@ history.
 ### W3 — pearl ash by fire; flux and stabilizer; the grade carry
 
 ✅ **Done — `93e77d982`.** Decisions: the glass melt stays UNGRADED (the
-glass trade has no grade anywhere — its quality is colour from iron), so
+glass trade has no grade anywhere — its quality is color from iron), so
 AC 3's "glass grade" rides only the melt's composition (the flux's potash
 share now concentrates into it); flagged for review. The black-salts cake
 ROW moved to W5 (`lint:reachability`: its minter is the pot). Pearl ash
@@ -1106,7 +1106,7 @@ comment line in it; potash's tests go in a new `describe` at the end).
 - `platform/idea/cmd/device/FireController.ts` — D12 (a)+(b);
   `FireController.test.ts` (fraction concentrates by `1/massYield`; the
   output's grade is the weakest input's; an ungraded output is untouched).
-  Re-pin any glass colour assertion that moved
+  Re-pin any glass color assertion that moved
   (`trade-glass/src/__tests__/*`).
 - `trade-potash/content/recipes/calcine.yaml`;
   `trade-potash/content/trade/potash/{thing/pearl-ash.yaml,idea/Discipline/ashery.yaml,idea/Cleanser/potash.yaml}`;
@@ -1469,7 +1469,7 @@ holding the boil holds the venues and the drive behind it.
   before adding.
 - Two Cast rows need dossiers (`lint:dossiers`): archetype `collier`-like
   for the ash-burner? Use `archetype: collier` for the burner and
-  `archetype: carter` (if it exists) or `labourer` for the ash-man — check
+  `archetype: carter` (if it exists) or `laborer` for the ash-man — check
   the archetype roster in W6.
 
 ---

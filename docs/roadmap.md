@@ -174,9 +174,9 @@ gained **`costume:`** as a third designation and `PopulatesMixin` became
 **`StagedMixin`** to pair with the `Offstage` room off-shift cast already
 wait in; and a browser walk **at solar noon** — the hour the wire drive
 can never reach, because it boots at midnight — found that an opening was
-passing its neighbour's whole flux, so a chain of bright rooms made each
+passing its neighbor's whole flux, so a chain of bright rooms made each
 other `blinding`. Light from another scope is capped at the brightest
-neighbour's illuminance now.
+neighbor's illuminance now.
 
 ## Foundation (shipped)
 

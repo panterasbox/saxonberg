@@ -48,7 +48,7 @@
  *
  * **Hidden until identified.** BUC is the paradigm hidden-state axis, so
  * it is also the paradigm leak risk: it must not escape through merge
- * behaviour, through an affordance list, or through anything else nobody
+ * behavior, through an affordance list, or through anything else nobody
  * thought of as a channel. Wave 5's `stackIdentityFields` uses the
  * **bucket**, never the true band, for exactly this reason.
  *
@@ -75,7 +75,7 @@ export type BlessingBand = (typeof BLESSING_BANDS)[number];
  * What a viewer who has not identified an item knows about its BUC.
  * `unknown` is the honest answer, and it is what stack identity keys on
  * — two unknown items merge regardless of their true state, so merge
- * behaviour leaks nothing.
+ * behavior leaks nothing.
  */
 export type BlessingBucket = 'unknown' | BlessingBand;
 

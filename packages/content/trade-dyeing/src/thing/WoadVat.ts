@@ -7,7 +7,7 @@
  * ```
  * > dye shirt in the woad vat
  *   You draw the linen out yellow-green. As the air takes it,
- *   the colour walks up through jade to a deep, even blue.
+ *   the color walks up through jade to a deep, even blue.
  * ```
  *
  * The change in air is real, it is the most striking moment in the

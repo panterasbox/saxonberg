@@ -325,7 +325,7 @@ suite('⭐ 1 — win the clay', () => {
     expect(await examine(digger, 'me:i:clay')).toMatch(/unweathered|fresh-dug/i);
   }, 120_000);
 
-  it('`analyze clay` reads its composition in words — fat, and the colour of its iron', async () => {
+  it('`analyze clay` reads its composition in words — fat, and the color of its iron', async () => {
     const read = await say(digger, 'analyze clay lump');
     expect(read, `analyze clay: ${read}`).toMatch(/fat/i);
     expect(read).not.toMatch(/\d+\s*%/); // words, never a figure

@@ -198,7 +198,7 @@ same line roughness draws, arriving from a different property.
    carves, carves do not scale, so an even sprinkle is unaffordable.
 4. ⭐ **State the egoless/personal split.** The substrate is nobody's;
    the content is everybody's. That resolves his fourth question in the
-   governance thesis's favour rather than leaving the two at odds.
+   governance thesis's favor rather than leaving the two at odds.
 5. **⚠ #92 Inner Contradiction has no entry.** It is one of Alexander's
    eight aspects that Schell promoted to a lens of its own, so it belongs
    beside this one — but the entry was written and deleted the same day

@@ -11,7 +11,7 @@
  *     mapping logic lives in one place;
  * (2) styling — a future theme stylesheet selects on
  *     `[data-stuff-id]` against the viewer's social-graph bucket
- *     (friend / foe / self) to colour the name. The component
+ *     (friend / foe / self) to color the name. The component
  *     emits the attribute today; bucket selectors land when the
  *     social-graph subsystem does.
  *

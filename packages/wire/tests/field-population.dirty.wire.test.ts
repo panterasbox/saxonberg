@@ -59,7 +59,7 @@ import {
 } from '../src/harness';
 
 /**
- * ⚠ Why this file cannot run twice: it takes a campus labourer seat,
+ * ⚠ Why this file cannot run twice: it takes a campus laborer seat,
  * ploughs, sows and cuts the university's home field, pulls stems off the
  * Delight's bench, ties a label to a plant in the home field, takes a pail
  * from the Delight byre and a can from the rubber works, and spends the
@@ -67,7 +67,7 @@ import {
  * the home field's fields by `eval`. None of that is regenerated.
  */
 export const DIRTY_REASON =
-  'takes a campus labourer seat, ploughs, sows and cuts the home field, ' +
+  'takes a campus laborer seat, ploughs, sows and cuts the home field, ' +
   'pulls stems off the Delight bench, labels a plant, takes a byre pail ' +
   'and a rubber-works can, spends the farm water and compost, and dries ' +
   "and starves the home field tract's fields by founder eval";
@@ -366,10 +366,10 @@ function fieldCondition(looked: string, part: string): number {
   return conditionOf(m[1]!);
 }
 
-/** Back onto the labourer's seat and on shift — a season away costs it. */
+/** Back onto the laborer's seat and on shift — a season away costs it. */
 async function onShift(): Promise<void> {
   await goTo(YARD);
-  await act(p, 'job apply for labourer');
+  await act(p, 'job apply for laborer');
   await goTo(HOME_FIELD);
   await act(p, 'clock on');
 }
@@ -436,7 +436,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     // one-word query is not name-ranked (W2's scorer rule).
     await doing(p, 'buy "compost sack"');
     await goTo(YARD);
-    await doing(p, 'job apply for labourer');
+    await doing(p, 'job apply for laborer');
     await goTo(HOME_FIELD);
     await act(p, 'clock on');
     // The home field is wanted for the plough (the cover drive's step 13).

@@ -242,7 +242,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // Material becomes (water → `/stuff/thing/casting/ice-block`). Resolved live at
     // the solidify edge of `reconcileBulkPhase`, and a rowless one is a
     // freeze that empties the pool and mints nothing. Read here rather than
-    // ignored, because the ref IS the behaviour.
+    // ignored, because the ref IS the behavior.
     'castTemplate',
     // ⭐ The maritime citations, every one resolved live and every one a
     // silent failure if rowless: a node's `destination` is the content
@@ -734,7 +734,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   }
   /*
    * ⭐ What a material gives off (cleanliness D22): each burnt product and
-   * the vapour a volatile liquid becomes are gas ROWS the fire and the
+   * the vapor a volatile liquid becomes are gas ROWS the fire and the
    * pour resolve by path — a misspelt one is a sulfur lump that fumes
    * nothing, silently.
    */
@@ -746,7 +746,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
       }
     }
   }
-  push('vapourMaterial', data.vapourMaterial);
+  push('vaporMaterial', data.vaporMaterial);
   // A floor's sweep heaps into this row (cleanliness D15).
   push('sweepsInto', data.sweepsInto);
   // ⭐ What a soaked-through good of a weak-wet material leaves.
@@ -765,7 +765,7 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
    *
    * ⚠ Read here rather than ignored, for the sharpest version of this
    * gate's own reason: the citation is resolved at the completion of a
-   * BAIL, several game-weeks of paid labour after the bore was sited.
+   * BAIL, several game-weeks of paid labor after the bore was sited.
    * A rowless or misspelt `fluid:` is a trap that reads perfectly well,
    * a crew that gets paid for a month, a hole that reaches the depth the
    * survey promised — and then brings up nothing, with no author
@@ -1029,7 +1029,7 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // Addresses resolve by AddressApi's longest-prefix walk, not by
   // template lookup.
   '_address',
-  // A behaviour names a brain MODULE, not a content row.
+  // A behavior names a brain MODULE, not a content row.
   'behaviors',
   // A conduit's / a store's served EXTENT is a coverage prefix resolved
   // longest-prefix, exactly like `_address` — not a citation of a row.

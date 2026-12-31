@@ -225,7 +225,7 @@ KIND: FP = not a whole-set iteration (keyed index read, accessor of the kept ind
 | 106 | mud/lib/belief/BeliefStore.ts:507 | db | BeliefDocument.find | loadFromCollection | beliefs INDEXED keys=viewerId | FP | - | - | - | indexed by viewerId |
 | 107 | mud/lib/belief/BeliefStore.ts:527 | db | BeliefDocument.find | writeRecordImpl | beliefs INDEXED keys=viewerId,realm,referent | FP | - | - | - | indexed |
 | 108 | mud/lib/belief/BeliefStore.ts:546 | db | BeliefDocument.find | deleteRecordImpl | beliefs INDEXED keys=viewerId,realm,referent | FP | - | - | - | indexed |
-| 109 | mud/lib/boundary/Exitable.ts:615 | mem | findAllByTemplatePath | ExitableMixin.getObviousNeighbours | StuffApi.findAllByTemplatePath(destPath) | - | - | - | trie keyed lookup per exit |  |
+| 109 | mud/lib/boundary/Exitable.ts:615 | mem | findAllByTemplatePath | ExitableMixin.getObviousNeighbors | StuffApi.findAllByTemplatePath(destPath) | - | - | - | trie keyed lookup per exit |  |
 | 110 | mud/lib/character/Avatar.ts:1868 | mem | for-of conn | Avatar.sendMessage | interactives | FP | - | - | - | per-object own interactives |
 | 111 | mud/lib/character/Persona.ts:394 | db | ChronicleEntry.find | PersonaMixin.recordChronicleOnce | chronicles INDEXED keys=owner,key | FP | - | - | - | indexed |
 | 112 | mud/lib/character/Persona.ts:414 | db | ChronicleEntry.find | PersonaMixin.ledger | chronicles INDEXED keys=owner | FP | - | - | - | indexed |

@@ -10,7 +10,7 @@
 # and the difference is worth about 20 % of every blow you land.
 # ⚠ Three bars and the lowest heat of the armour, because mail is not
 # forged hot — it is thousands of rings drawn, wound, cut, closed and
-# riveted one at a time. `hard` is the labour, not the temperature.
+# riveted one at a time. `hard` is the labor, not the temperature.
 name: Mail Hauberk
 keywords: [hauberk, mail]
 inputSlots:

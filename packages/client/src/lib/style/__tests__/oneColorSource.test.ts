@@ -2,17 +2,17 @@
  * > AC: *`Theme.palette` and the chrome tokens resolve through the same
  * > source — asserted, not just intended.*
  *
- * Before this build there were two independently-authored colour tables
+ * Before this build there were two independently-authored color tables
  * for one product: the switchable `Theme.palette` (transcript only) and
  * the static `components/ui/tokens.ts` (read by 52 files). Nothing
  * connected them, so they could drift — and "a face swap is one edit"
  * was a claim about a system that had two.
  *
  * "One source" is not a feeling about the code. Operationally it is:
- * **every colour-bearing value in the client is a `var(--sx-<role>)`
- * reference with `role ∈ GROUND_ROLES`**, and therefore the only colour
+ * **every color-bearing value in the client is a `var(--sx-<role>)`
+ * reference with `role ∈ GROUND_ROLES`**, and therefore the only color
  * *values* anywhere are the three `ground` records. That is exactly what
- * this file asserts, over every table that carries a colour.
+ * this file asserts, over every table that carries a color.
  *
  * The complement lives in `noHexLiterals.test.ts` (nothing outside the
  * theme modules holds a value) and `customProperties.test.ts` (every
@@ -35,7 +35,7 @@ function expectReference(label: string, value: unknown): void {
   expect(
     match,
     `${label} = ${JSON.stringify(value)} — expected a var(--sx-<role>) ` +
-      `reference. A raw value here is a colour that will not repaint.`,
+      `reference. A raw value here is a color that will not repaint.`,
   ).not.toBeNull();
   expect(KNOWN.has(match![1]!), `${label} → unknown role ${match![1]}`).toBe(
     true,

@@ -12,7 +12,7 @@
  *     water mill holds nothing of yours, so you can walk away from one
  *     and not the other.
  *
- * ⚠ And the fourth thing, which is a row check rather than a behaviour:
+ * ⚠ And the fourth thing, which is a row check rather than a behavior:
  * this pack does NOT depend on `content-water`. A mill reads its power
  * by duck-typing a room sibling, so a realm with no water pack still
  * installs and a mill with no wheel says it will not turn.

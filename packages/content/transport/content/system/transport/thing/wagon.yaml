@@ -3,7 +3,7 @@
 # ⭐ **A rig is DATA, not a subclass.** The shipped `Cart` note said
 # it first — *"variety (a heavy wagon, a light barrow, a dragged sledge)
 # is content + data, not subclassing"* — and this file, `dray.yaml` and
-# `sledge.yaml` are that claim honoured: one class, three rigs, and the
+# `sledge.yaml` are that claim honored: one class, three rigs, and the
 # only differences are `mass`, `draftFactor` and prose.
 #
 # `draftFactor: 0.03` — well-wheeled on a made road, better than the

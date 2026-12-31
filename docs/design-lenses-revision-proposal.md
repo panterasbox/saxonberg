@@ -216,7 +216,7 @@ actually care?"*
 This is the finding, and it is a better test than the mixin sentence:
 
 > Schell's #97 Expression works by **enumerating expression slots** —
-> Monopoly's twelve playing pieces, colouring dirt onto a character
+> Monopoly's twelve playing pieces, coloring dirt onto a character
 > card, *"a clothes shopping interface in the Sims."* A designer decides
 > how many knobs the player gets.
 >
@@ -285,7 +285,7 @@ about whether anyone is mayor. Two corrections follow:
 1. Even on its own terms the argument is half told. The GTA RP scene did
    not emerge from the simulation alone — it emerged on **servers with
    admin teams, whitelists, character applications and written rules.**
-   The honest sim made the behaviour *possible*; a polity made it
+   The honest sim made the behavior *possible*; a polity made it
    *durable*. ⭐ That is a better argument for the Compact than any in
    the governance docs, because it makes governance **a prerequisite for
    immersion** rather than a civics feature.
@@ -339,7 +339,7 @@ decision**. Same rule in another voice: *you can't farm a god* —
 > ones you would make in real life?**
 
 That inverts the standard gamification move: normally the game exists to
-*change* behaviour; here the **gap is the signal**, and the game's job is
+*change* behavior; here the **gap is the signal**, and the game's job is
 to make it legible rather than to close it.
 
 ⚠⚠ **It only works if lens 1 holds.** #8's argument is that the mind
@@ -370,11 +370,11 @@ independently, which is evidence the doctrine is right.
 > The polity's dial **stops at the fiction's edge.** Only the subject's
 > own dial is licensed to cross it.
 
-A legislature incentivising behaviour **in the world** is the product
+A legislature incentivising behavior **in the world** is the product
 working. A sensor reading your real life and interrupting — *"normally
 you'd do this, are you sure?"* — is licensed **only by a goal you set
 for yourself**; the same interruption driven by what a majority wants
-from your behaviour is not governance, it is coercion by people who are
+from your behavior is not governance, it is coercion by people who are
 not you, and no vote makes it otherwise. The interrupt therefore
 inherits the judging-a-person requirements pointed **inward**: the
 criterion must be readable by the person it is about and revocable by
@@ -451,8 +451,8 @@ menu-memorisation.
 > **Innate complexity is what you have to look up. Emergent complexity
 > is what you can derive.**
 
-And his neighbouring pair is the better prize: **"artificial balancing"**
-(adding rules until the behaviour comes out right) vs. **"natural
+And his neighboring pair is the better prize: **"artificial balancing"**
+(adding rules until the behavior comes out right) vs. **"natural
 balancing"** (the effect arises from the interactions). That is *model
 honestly, no fudge anywhere*, except it names the **tempting technique**
 rather than the bad outcome — useful in review, because nobody writes
@@ -544,7 +544,7 @@ judged. ⚠ That is odd, because
 [positioning.md](./positioning.md) now rests the whole
 *"why not Unity"* argument on **outputs coexisting** — if coexistence
 is the differentiator, the interaction question ought to be first-class
-and is not. Related: power-level mismatch between neighbouring content
+and is not. Related: power-level mismatch between neighboring content
 (the lightsaber next to a locality whose NPCs have no comparable
 armour), which is [#37](./lenses/37-fairness.md)'s even-contest problem
 arriving between *authors* rather than between players.

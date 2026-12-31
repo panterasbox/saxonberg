@@ -133,7 +133,7 @@ describe('SecurityPolicies', () => {
   });
 
   describe('FromTemplate / FromModule (Stage-2 — real)', () => {
-    // Detailed glob behaviour lives in PathPatternApi.test.ts;
+    // Detailed glob behavior lives in PathPatternApi.test.ts;
     // module-id stamping in ModuleApi.test.ts. Here we just
     // assert the fail-closed contract for null callers.
     it('FromTemplate denies null caller', () => {

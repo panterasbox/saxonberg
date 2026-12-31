@@ -82,7 +82,7 @@ export interface MarkdownOptions {
    * How much literal markup an author may write and have survive.
    *
    * Defaults to `'all'` under `longForm` and `'none'` otherwise — the
-   * behaviour every surface had before this option existed. A caller
+   * behavior every surface had before this option existed. A caller
    * sets it explicitly to open a *narrower* door: `'rich'` for a
    * forum post (presentation only, no affordance), `'spoiler'` for a
    * chat line. The rows are `TAG_POLICIES` in `tags.ts`.

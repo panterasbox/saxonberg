@@ -16,7 +16,7 @@
  * than a fact about bar tools — so a cheese-making pack could not have
  * `pressed` without a kernel MR.
  *
- * The effects are honest numbers, not flavour text: shaking with ice
+ * The effects are honest numbers, not flavor text: shaking with ice
  * chills harder and dilutes more than stirring, and aerates (cloudy); a
  * built drink is neither chilled nor diluted by the working itself (the
  * ice in the glass does that over time — see

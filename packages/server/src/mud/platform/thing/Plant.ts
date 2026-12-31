@@ -576,7 +576,7 @@ export default class Plant extends PlantBase {
    * labeled plant's roots still draw on the patch around them, so its
    * water and nitrogen are the BETTER of its root zone and its patch: a zone
    * run dry between cans never leaves the plant you were tending worse off
-   * than its untended neighbours.
+   * than its untended neighbors.
    */
   private static betterOf(zone: number | null, ground: number | null): number | null {
     if (zone === null) return ground;
@@ -599,7 +599,7 @@ export default class Plant extends PlantBase {
   /**
    * The nutrient level of the ground. A pot authors no nitrogen reserve,
    * so this reads `null` there and a houseplant is never nutrient-limited
-   * — the pot's behaviour is unchanged by the fourth factor's arrival.
+   * — the pot's behavior is unchanged by the fourth factor's arrival.
    * A root zone with nitrogen reads the better of its own and the
    * ground's (care can only help — see {@link Plant.betterOf}).
    */

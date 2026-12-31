@@ -226,7 +226,7 @@ definition of it (*lists are not wrong, they are unbounded*):
 |---|---|
 | a **staging host** | the millsite's `props:` and `cast:` — ⭐ **so the miller's volume is the millsite's parcel, and nobody owns a person** |
 | a **Warren** | a budded `MultiLocation` — the Warren's own budding policy caused it |
-| a **`SpatialZone`'s spawn sweep** | `stocks` / `favours` / `blessingOdds`, ⭐ *"because only a region in space can stock goods"* |
+| a **`SpatialZone`'s spawn sweep** | `stocks` / `favors` / `blessingOdds`, ⭐ *"because only a region in space can stock goods"* |
 | an **explicit clone** | a wizard's `clone` — and a player cannot clone, so the vector does not exist |
 | a **brain acting as a business** | `restocks` buying as the house, exactly as `wallet use house` already stamps |
 | ⭐ a **chattel owner** | **overrides the minter** once a stamp exists |

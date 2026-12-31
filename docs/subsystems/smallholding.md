@@ -33,7 +33,7 @@ own state.
 shipped pot seeds needed no change to become the degenerate case of the
 new thing.
 
-Every generalization in this phase reduces to phase 1's behaviour at
+Every generalization in this phase reduces to phase 1's behavior at
 N = 1, and the phase-1 suite passing untouched is how that is known.
 
 ### The one structural difference, and where it is NOT
@@ -128,7 +128,7 @@ because it *reverses* a decision recorded there.
 with its own cause line (*"The soil is spent."*). It reads `null` when the
 ground declares no nitrogen reserve, and `null` means 1 — **so a
 houseplant is never nutrient-limited, because a pot authors none.** That
-is the seam that keeps phase 1's behaviour intact while the axis exists.
+is the seam that keeps phase 1's behavior intact while the axis exists.
 
 Harvesting **exports** nitrogen; `feed` puts it back. An unfed bed yields
 worse each round, which is the whole loop.
@@ -180,7 +180,7 @@ on every branch nobody thought to zone. Stewardship's own gloss agrees —
 
 ### ⚠ It lives on the parcel row, never on the zone
 
-Land use **gates behaviour**, which makes it access-check data, and
+Land use **gates behavior**, which makes it access-check data, and
 [parcel.md](./parcel.md)'s governing invariant is explicit: title is
 declared in a pack manifest's `requires.title` and granted into the
 gated `parcels` collection — **never on the editable zone template**;
@@ -512,7 +512,7 @@ structure in would be pretending. (Which is also why the city's records
 office takes the payment for a lot: a paper government's finances look
 exactly like that.)
 
-Three rooms: the stop, the lane, the yard. The **unbuilt neighbouring
+Three rooms: the stop, the lane, the yard. The **unbuilt neighboring
 lots** are `details:` prose on the lane, not nine empty rooms — their
 emptiness is the story, and prose tells it better at a hundredth the cost.
 The **house is prose too**, deliberately: the residence build is furnishing
@@ -549,7 +549,7 @@ and green alone, and the cause is content shape rather than test code.
 Lot-1 is **pre-sold**, so its yard is provisioned exactly once and never
 reset. Every run that plants leaves a crop behind, the bed's slots fill
 permanently, and the soil bulk sits at capacity — so the drive's
-behaviour depends on the age of the database instead of on the code. A
+behavior depends on the age of the database instead of on the code. A
 crop in a bed slot is also not targetable by keyword (`destruct carrots`
 → "no match"), so the spec cannot tidy up after itself either.
 

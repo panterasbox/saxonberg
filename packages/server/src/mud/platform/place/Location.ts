@@ -45,7 +45,7 @@
  * reaches while the AUTHORED lane still enforced it meant one street
  * checked the invariant at one end and not the other. Same-name split
  * (`NPC`, `Vessel`, `Exit`, `Material`, `Biome`): the lib class is the
- * behaviour, this is the instanceable face, and the face adds nothing.
+ * behavior, this is the instanceable face, and the face adds nothing.
  */
 
 import LocationBase from "../../lib/place/Location";

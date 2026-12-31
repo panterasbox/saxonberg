@@ -240,7 +240,7 @@ describe('AC7 — the endpoint takes the reaction', () => {
   });
 
   it('a caster CASTING shove is displaced by their own working', () => {
-    // A deliberate behaviour change to the shipped spell: it previously
+    // A deliberate behavior change to the shipped spell: it previously
     // pushed off nothing at all, which conserved no momentum. Required
     // by arcane-science content rule 7.
     const room = makeRoom();

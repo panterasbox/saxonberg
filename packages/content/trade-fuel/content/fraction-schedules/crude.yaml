@@ -34,7 +34,7 @@
 # fraction's KEY is `kerosene` (what a refiner calls it) and its MATERIAL
 # is `lamp-oil` (what the realm already knows) — and the lamp, the store
 # and the bill needed nothing at all. Renaming the row would have been a
-# rename across five packs for no new behaviour.
+# rename across five packs for no new behavior.
 #
 # ⚠ `discipline: chemistry` — the platform's row, not a new one. Cutting
 # a barrel is knowing what comes over at what temperature, which is what

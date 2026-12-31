@@ -293,7 +293,7 @@ function isPlacementAnchor(stuff: Stuff): boolean {
  * Walk outward from `env` to the nearest anchor, collecting the template
  * paths of the containers passed on the way (outermost first). The
  * outermost container is the anchor when nothing above it qualifies —
- * today's behaviour, and the best a rootless chain can do.
+ * today's behavior, and the best a rootless chain can do.
  */
 function placementAnchorOf(env: Stuff): {
   anchor: Stuff;
@@ -2171,7 +2171,7 @@ export interface SnapshotCensus {
    * ⭐ Is the host this record keeps standing NOW — by `(scope, owner)`: a
    * live host filed under the record's scope AND keyed by its owner. A live
    * sibling under another key (one dorm room of many) does not make its
-   * neighbours' records resident. Asked in the same tick as the reader's
+   * neighbors' records resident. Asked in the same tick as the reader's
    * own read of the live world.
    */
   residentNow(scope: string, owner: string): boolean;

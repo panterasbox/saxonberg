@@ -156,7 +156,7 @@ entries, ~45 appear in work anyone will do.
 
 - ⭐ **Tier 0 is where quality lives** — `Detailed` is the only measurable
   craft signal in 45,000 files (§ 7).
-- ⭐⭐ **Tier 3 is where the labour savings live.** `timeguess` priced 18
+- ⭐⭐ **Tier 3 is where the labor savings live.** `timeguess` priced 18
   shops at 4.5 of 9 months, *"a week apiece, which includes coding up the
   items to be sold"* — tier 3 is the whole of that sentence.
 - ⭐ **Tier 5's lesson is not to learn it.** Know it exists and look it

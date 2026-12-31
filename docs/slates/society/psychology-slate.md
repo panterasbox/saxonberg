@@ -5,7 +5,7 @@
 > **Left:** the scoped disclosure grant · the therapist's file object ·
 > the psychology vocation + its Discipline · privilege and the conflict
 > class · the NPC clinic as the cheap institutional tier after the player
-> practitioner · reading from witnessed behaviour without a grant · whether
+> practitioner · reading from witnessed behavior without a grant · whether
 > `traits`/`score` keep self-reporting
 > **Size:** a build
 
@@ -18,7 +18,7 @@ position, and who owns that data — and turned into a vocation:
 > to know your traits you go to therapy. There's a real pedagogy to that
 > and it's honest."**
 
-And then the mechanic that makes it more than flavour:
+And then the mechanic that makes it more than flavor:
 
 > ⭐⭐⭐⭐ **User: "you have this personal record that's private (the engine
 > reads it but not other players directly). Choosing to share that record
@@ -66,7 +66,7 @@ disclose it."**
 
 # ⭐⭐⭐⭐ Disclosure IS discovery — the load-bearing mechanic
 
-Your `disposition_events` are your behavioural record. You choose **which
+Your `disposition_events` are your behavioral record. You choose **which
 slice** to disclose; the reading is built from that slice and nothing
 else.
 
@@ -262,7 +262,7 @@ lesson is:
 
 | | |
 |---|---|
-| **never a progression gate** | traits drive behaviour whether or not you know them. Knowing is for *your* understanding — the odometer rule, exactly |
+| **never a progression gate** | traits drive behavior whether or not you know them. Knowing is for *your* understanding — the odometer rule, exactly |
 | **not detect-alignment** | if a reading is a tactical edge in social conflict, the discipline is an intelligence tool and the care framing is cosmetic |
 | **slow and relational** | one session must not produce a full picture. Therapy that resolves in a transaction is the trivialising version — and given the accuracy standard [mind-slate](../engine/mind-slate.md) sets, that is the failure mode to design against hardest |
 | **no penalty for withholding** | or disclosure becomes coerced by mechanics rather than chosen |
@@ -273,7 +273,7 @@ lesson is:
 
 1. **Can a practitioner read WITHOUT a grant, at reduced fidelity?**
    Observing someone in play is how real impressions form. *Leans yes but
-   vague* — impressions from behaviour you witnessed, versus a reading
+   vague* — impressions from behavior you witnessed, versus a reading
    from a disclosed record. That preserves the asymmetry without making
    the grant pointless.
 2. ⚠ **Is the practitioner's file discoverable by a court?** The

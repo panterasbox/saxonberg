@@ -875,7 +875,7 @@ airSegmentsFor(scope, fromS, toS): AirSegment[]   // { air, durationS, rainMmPer
 ```
 
 `lib/material/Evaporation.ts` is the value object and **the one place that says
-how fast water leaves matter** — a vapour deficit × a wind term × a doubling per
+how fast water leaves matter** — a vapor deficit × a wind term × a doubling per
 10 K, capped at the boil (373 K), plus `rewets(moisture)`. It holds no statics,
 because `lint:lib-statics` is a ratchet.
 
@@ -911,7 +911,7 @@ zero): the kinetic volatiles, a solid past `vaporizesAboveK` in a lit chamber
 (salt → salt vapor), the boil plateau's steam (water → water vapor), a
 volatile poured into an open vessel, a volatile stirred in the open
 (`Compounding`), a solvent spent in a wash (`CleanserUse`). The vapor's row
-loads with the act (`ensureCited`), and a material's `vapourMaterial` is a
+loads with the act (`ensureCited`), and a material's `vaporMaterial` is a
 constituent, so it loads with the material. ⚠ `Condenser.emitIntoScope`
 (trade-fuel) is still its own exhaust walk: routing it through `vent` would
 hand the gas back to the retort it came from.
@@ -943,7 +943,7 @@ correct here, and saying so is the point.
 `BiomeApi.columnHeightOf(ΔP, ρ, g)` is the primitive two readings share,
 and `BiomeApi.suctionHeadFor(scope, ρ_fluid?)` = `P_here / (ρ_fluid·g)` is
 the ceiling of every pump that pulls. `AltitudeReading` is refactored onto
-the first (behaviour unchanged). Elevation lowers the pressure and so the
+the first (behavior unchanged). Elevation lowers the pressure and so the
 ceiling, with nobody authoring it. See [pump.md](./pump.md).
 
 ## Pitfalls

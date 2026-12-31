@@ -38,7 +38,7 @@
  * |---|---|
  * | `thermal` | temperature |
  * | `mass` | mass |
- * | `light` | intensity, luminous flux, colour temperature |
+ * | `light` | intensity, luminous flux, color temperature |
  * | `atmosphere` | pressure, humidity, wind, air density |
  * | `chemistry` | material density, molar mass |
  * | `electrical` | conductivity, contact resistance, potential |

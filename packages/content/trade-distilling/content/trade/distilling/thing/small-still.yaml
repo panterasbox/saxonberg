@@ -42,6 +42,6 @@ data:
   # `stoke` fills, and the vessel's size is a POWER rather than a
   # percentage-per-minute of nothing. What it reaches depends on what
   # is in it.
-  # The same, a quarter the size: a parlour still you stoke by the handful.
+  # The same, a quarter the size: a parlor still you stoke by the handful.
   maxBurnPowerW: 4000
   fuelCapacityKg: 12

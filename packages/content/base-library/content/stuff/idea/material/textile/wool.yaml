@@ -26,7 +26,7 @@ data:
   elasticity: 30
   # ⚠ `protein` is load-bearing, not decoration: a protein fibre takes a
   # metal mordant DIRECTLY, where cellulose needs a tannin pre-mordant
-  # first. It is why wool was the coloured cloth and linen was not.
+  # first. It is why wool was the colored cloth and linen was not.
   tags: ["textile", "fibre", "organic", "protein", "insulating", "once-living"]
   # ⭐⭐ It came off a SHEEP, and it says so. This row shipped with
   # `biologicalSource: null` and a scutching controller deliberately

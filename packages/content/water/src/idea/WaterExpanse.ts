@@ -2,7 +2,7 @@
  * WaterExpanse — a sea: the kernel's `Expanse` frame with a water column
  * under it, and a surface the wind works on.
  *
- * ⭐ The water tier exists because of the COLUMN, not for water-flavoured
+ * ⭐ The water tier exists because of the COLUMN, not for water-flavored
  * prose: depth, the bottom, and — derived from those with the wind and the
  * fetch — the sea state. A desert expanse would compose the kernel frame
  * directly; nothing here is needed for sand.

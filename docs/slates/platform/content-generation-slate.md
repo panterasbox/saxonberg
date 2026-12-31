@@ -242,7 +242,7 @@ The parish, the tenements, municipal ground the Compact cannot refuse.
 ⭐ **Not a degraded fallback — content.** Being from the wrong side of
 town is a real starting position with real consequences, and the lineage
 card's `Standing` cell already models it. Which in turn makes
-exclusionary neighbourhoods **safe to allow** — the guild pass already
+exclusionary neighborhoods **safe to allow** — the guild pass already
 established that institutions are allowed to be unfair.
 
 ---

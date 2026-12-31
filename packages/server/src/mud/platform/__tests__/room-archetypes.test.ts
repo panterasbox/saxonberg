@@ -226,7 +226,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
 
   it("the larder's lid is load-bearing — seeded OPEN so the gather walk reaches it", () => {
     // The craft gather walk descends one level into OPEN room containers;
-    // closed, the same larder is storage. Shipped behaviour the archetype
+    // closed, the same larder is storage. Shipped behavior the archetype
     // now depends on, so it is pinned here.
     expect(read("stuff/thing/fixture/larder.yaml").data?.open).toBe(true);
   });

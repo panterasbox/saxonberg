@@ -8,7 +8,7 @@
  * `evaporative` mechanism — a salt pan in the sun). Both ask *how dry is
  * this air, and how hard is it working*, and both get it from here.
  *
- * ⭐ **The physics, and it is the lesson.** Evaporation needs a **vapour
+ * ⭐ **The physics, and it is the lesson.** Evaporation needs a **vapor
  * deficit** — somewhere for the water to go. Three terms multiply:
  *
  *   - **the deficit** — `(equilibrium − humidity) / equilibrium`. At

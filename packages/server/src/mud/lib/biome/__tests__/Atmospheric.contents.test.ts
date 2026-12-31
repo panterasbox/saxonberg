@@ -247,7 +247,7 @@ describe('AtmosphericMixin — what the medium carries', () => {
     expect(BiomeApi.isBreathableMixture('air', [])).toBe(true);
     expect(BiomeApi.isBreathableMixture('water', [])).toBe(false);
     // ⚠ The threshold is a DISPLACEMENT figure: 0.76 air share leaves
-    // about 16 % oxygen, which is where a person starts labouring. 20 %
+    // about 16 % oxygen, which is where a person starts laboring. 20 %
     // exhaust is still breathable; 30 % is not.
     //
     // ⭐ It is NOT a toxicity figure, and the difference is load-bearing:

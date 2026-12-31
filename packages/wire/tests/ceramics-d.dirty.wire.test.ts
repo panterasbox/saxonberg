@@ -319,7 +319,7 @@ async function founderEvalOn(where: string, keyword: string, code: string, parce
 /**
  * ⭐ Stand a melt up (setup): fill the pot standing in `where` (the
  * foundry's crucible, the yard's ladle) to its brim with `materialPath`,
- * molten at `kelvin`. Reading the colour of it is the founder's own act.
+ * molten at `kelvin`. Reading the color of it is the founder's own act.
  */
 async function melt(
   where: string,

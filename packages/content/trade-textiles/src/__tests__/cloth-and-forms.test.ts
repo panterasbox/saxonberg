@@ -178,7 +178,7 @@ describe("⭐⭐ two bolts from different dye lots do not merge", () => {
     expect(novice1.canMergeWith(novice2 as unknown as Stuff)).toBe(false);
   });
 
-  it("⚠ a different MORDANT is a different colour entirely", () => {
+  it("⚠ a different MORDANT is a different color entirely", () => {
     // Iron saddens where alum brightens — same dyestuff, two cloths.
     const [a, b] = pair(
       { dye: [{ dyestuff: MADDER, mordant: "alum", strength: 0.8 }] },

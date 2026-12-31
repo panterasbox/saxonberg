@@ -6,7 +6,7 @@
 #
 # Exits are declared explicitly on BOTH sides (every template is self-
 # describing — you can read any room and know what it connects to). The hall
-# lists all five of its doorways; each neighbour lists its own way back. North
+# lists all five of its doorways; each neighbor lists its own way back. North
 # to the arrival gate (reoriented 2026-07-12 — the arrival alcove is now the
 # terminal's north frontage onto University Avenue), south to dead Departure
 # Gate C, east/west to departure gates A/B, up to the ticket office mezzanine.

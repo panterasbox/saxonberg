@@ -534,7 +534,7 @@ interface StoreState
    * confirmation"* is a commitment already begun. Desktop hover has a
    * moment before you commit; **on a phone a tap IS the commit**, so
    * the sheet is not a preview surface at all. The guard catching a
-   * reuse would be correct behaviour, not a false positive.
+   * reuse would be correct behavior, not a false positive.
    *
    * ⚠ ONE command, because that is what an affordance affords today:
    * `commandFor(node)` returns a single string. A sheet offering
@@ -1655,7 +1655,7 @@ export const useStore = create<StoreState>((set, get) => ({
      * per-player window and ships it with the welcome payload, so the
      * client buffer is a CACHE over it.
      *
-     * ⚠ This changes the meaning of an existing behaviour rather than
+     * ⚠ This changes the meaning of an existing behavior rather than
      * adding one, which is why `clearFrames` is deliberately left in
      * place below: the old path is not deleted until the backfill has
      * been driven live.

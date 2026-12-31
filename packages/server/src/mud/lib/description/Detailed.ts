@@ -998,7 +998,7 @@ function wrapDetailKeysAugmenter(
   // the SCROLL has an authored `hand` detail. The anchor alone answers
   // the question: this thing has a part called that. Lensing the key
   // list closes it, and lets the identified case keep the anchor, which
-  // is the behaviour worth having.
+  // is the behavior worth having.
   return wrapDetailKeywords(
     text,
     host as Detailed & { getLong?: () => string },

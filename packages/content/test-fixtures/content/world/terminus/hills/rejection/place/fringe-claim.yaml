@@ -32,7 +32,7 @@ data:
   # A staked claim on open ground.
   oreRow: /world/terminus/hills/rejection/thing/iron-ore
   longDescription: |
-    The band of stain has changed colour. It came up the hill green and it goes on from here the colour of a wet roof in autumn — rust-brown, standing a little proud of the slate around it because whatever it is has weathered harder than the country rock.
+    The band of stain has changed color. It came up the hill green and it goes on from here the color of a wet roof in autumn — rust-brown, standing a little proud of the slate around it because whatever it is has weathered harder than the country rock.
 
     Four posts stand at the corners of a block of it, squared up with a line, each with a board nailed to it and a number burned in. Somebody has been working the middle of the block with a pick, neatly, a small pile of broken rock beside the cut and a coat folded on top of it.
   coords: { x: 5, y: 7, z: 0 }

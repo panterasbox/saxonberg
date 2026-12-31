@@ -198,7 +198,7 @@ edible can be tasted.
 
 The whiskey-styles build needed matter to smell of something, found
 nothing to hang it on, and **invented a vocabulary** — `AROMAS`, eleven
-words with odour thresholds, closed, in the kernel. It works, it ships,
+words with odor thresholds, closed, in the kernel. It works, it ships,
 and its own site note concedes that a pack wanting `tar` needs a kernel
 MR.
 
@@ -384,7 +384,7 @@ properly; the others should move toward it, not it toward them.
 ## Absorbed from non-visual-senses — Hard constraints
 
 - ⛔ A pack must never need a kernel list edit. That rule is what this
-  slate exists to honour.
+  slate exists to honor.
 - ⚠ No digit may render in a sense reading, at any competence band.
 - ⚠ Competence resolves DETAIL, never ACCESS — a sub-threshold compound
   is invisible to an expert too.
@@ -417,7 +417,7 @@ Left as a line here rather than in a retired plan.
 
 ## Absorbed from non-visual-senses — ⬅ From the cleanliness build (2026-10-18, !380)
 
-Dirt smells now (`DirtKind.odour`, B57): an INSTANCE-layer emission derived
+Dirt smells now (`DirtKind.odor`, B57): an INSTANCE-layer emission derived
 from soil loads, read by `SmellModality`'s contents leg. ⚠ Its identities
 (*stale sweat*, *dung*, *sour milk*, *old blood*, *rancid fat*) are free
 text on the dirt rows — when the aroma vocabulary becomes rows (above),

@@ -654,7 +654,7 @@ The vision flux walk gained two guards for the same reason lighting a
 room made them reachable: it skips exits answering false to
 `Exit.hasSpatialDestination()` (a crossing exit names the wire, not a
 room, and resolving it lands on a non-Container), and it skips a
-destination that is destroyed — a reaped neighbour's proxy answers
+destination that is destroyed — a reaped neighbor's proxy answers
 every call with `undefined`, and `look` must not die because of it.
 
 ## History

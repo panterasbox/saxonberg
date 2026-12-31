@@ -29,7 +29,7 @@
  * falling ceiling: rooms that are not open to the sky, emit ambient light
  * anyway, and say nothing about where it comes from. Each one is either a
  * `glow`, a `sky` through an opening, or a value that meant *lit by day*
- * and should be deleted in favour of a lamp, a hearth, or spill.
+ * and should be deleted in favor of a lamp, a hearth, or spill.
  *
  * The other three are the sanctioned exceptions, each with a ceiling equal
  * to its own length so that adding one is a diff a reviewer reads:
@@ -220,7 +220,7 @@ export const SKYLIT_INTERIORS: readonly string[] = [
   '/world/terminus/city/goods-yards/brewing/place/floor', // high shuttered windows above the coppers
   '/world/terminus/city/goods-yards/vintner/place/floor', // square windows under the eaves, in thick green glass
   '/world/terminus/city/hearthworks/place/cookhouse', // a wide unglazed window over the wash bench
-  '/world/terminus/city/hearthworks/place/smithy', // a shuttered opening above the bellows — a smith must see the colour of the iron
+  '/world/terminus/city/hearthworks/place/smithy', // a shuttered opening above the bellows — a smith must see the color of the iron
   '/world/terminus/city/hearthworks/place/woodshed', // ⭐ the GAPS between the boards, which is what keeps the wood dry
   '/trade/cooking/place/kitchen', // a window over the work bench
   '/trade/distilling/place/warehouse', // roof lights along the ridge
@@ -243,7 +243,7 @@ export const SKYLIT_INTERIORS: readonly string[] = [
   '/world/terminus/city/goods-yards/rubber-works/place/ground/wing/store', // a small barred window high in the end wall
   '/world/terminus/city/goods-yards/rubber-works/place/loft/loft', // a dormer in the slope of the roof
   '/world/terminus/city/goods-yards/rubber-works/place/tower/tower', // a window in each wall
-  '/world/terminus/hills/rejection/place/foundry', // a row of high dusty windows along the moulding floor — a founder reads the melt's colour by it
+  '/world/terminus/hills/rejection/place/foundry', // a row of high dusty windows along the moulding floor — a founder reads the melt's color by it
 ];
 
 /**

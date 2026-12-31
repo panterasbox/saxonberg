@@ -30,7 +30,7 @@
  *
  * Rolling back restores that revision's anchors, which may be **fewer**
  * than the current ones. A citation to a newer section then dangles.
- * That is correct behaviour — the section genuinely is not there any
+ * That is correct behavior — the section genuinely is not there any
  * more — but it reads as a bug, so it is documented rather than
  * papered over (the plan's R-4).
  */

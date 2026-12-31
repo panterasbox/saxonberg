@@ -44,7 +44,7 @@
  * names a pack controller by absolute path. Zero new verbs.
  *
  * ⭐ And it is **free**, on purpose: the loss-leader that gets you into
- * the book and brings you back. Real retail behaviour, and it is what
+ * the book and brings you back. Real retail behavior, and it is what
  * makes the book fill up.
  */
 

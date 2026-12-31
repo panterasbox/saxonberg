@@ -92,7 +92,7 @@ const COUNT_OUT_BY: Readonly<Record<CompetenceBandName, number>> = {
 // PERSON rung to get them — which is how a pit pony came to carry
 // `CasterMixin`, `EmployedMixin` and `PersonaMixin`. See `Actor.ts`
 // for the three readers that were already asking the narrower question.
-// ⚠ This is behaviour-identical for every person by construction: the
+// ⚠ This is behavior-identical for every person by construction: the
 // same twenty mixins, five of them one rung lower.
 //
 // Order, for what remains:

@@ -92,13 +92,13 @@ export function EdibilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
     /**
      * ⭐ **The basic tastes this substance carries** — a closed five-word
      * vocabulary (`sweet` · `salty` · `sour` · `bitter` · `umami`), the
-     * physiology's own list and not a flavour-note bank.
+     * physiology's own list and not a flavor-note bank.
      *
      * ⚠ It is deliberately NOT prose. What a dish tastes *like* is derived
      * from what went into it, projected through the taster's own palate:
      * a novice cook gets the dominant tastes, someone competent picks out
      * the ingredients, and an expert reads the grade. Authoring a
-     * "flavour string" per dish is the retired per-dish-material
+     * "flavor string" per dish is the retired per-dish-material
      * anti-pattern wearing a different hat — see
      * [docs/subsystems/spoilage.md] and `crafting.md`.
      *

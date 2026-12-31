@@ -222,7 +222,7 @@ describe('⭐ kerosene is the SHIPPED material, and paraffin is a TAG', () => {
     expect((oil.tags ?? []) as string[]).toContain('lamp-oil');
     // ...and the row's own keywords already said `kerosene`, which is
     // why renaming it would have been a rename across five packs for no
-    // new behaviour.
+    // new behavior.
     expect((oil.keywords ?? []) as string[]).toContain('kerosene');
   });
 

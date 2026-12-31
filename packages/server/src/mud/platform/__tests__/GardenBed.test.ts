@@ -256,7 +256,7 @@ describe('a bed is a pot with a bigger N', () => {
   it('⭐ density is a trade-off: the same plant root-limits crowded, not alone', () => {
     // Identical soil per bed, identical species, identical light. The ONLY
     // difference is how many plants share it — and that is enough to make
-    // one of them root-limited. This is the new behaviour the shared-soil
+    // one of them root-limited. This is the new behavior the shared-soil
     // division buys, through the UNCHANGED satRoot curve.
     const room = makeStuff(() => new LitRoom());
     room.setAmbientFlux(300);
@@ -419,7 +419,7 @@ describe('fitsSlot measures the room a plant WOULD get', () => {
 
     expect(MixinApi.isCultivable(rack)).toBe(false);
     expect(makePlant().fitsSlot(rack, PLANT_SLOT)).toBe(false);
-    // …and the slot chokepoint honours the refusal.
+    // …and the slot chokepoint honors the refusal.
     expect(rack.canOccupy(makePlant(), PLANT_SLOT)).toBe(false);
   });
 });

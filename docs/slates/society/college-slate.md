@@ -663,7 +663,7 @@ research, source evaluation, writing for a public audience,
 collaboration — are the skills we want and cannot easily assess any
 other way.
 
-The difference in our favour: a student's Wikipedia edit can be
+The difference in our favor: a student's Wikipedia edit can be
 reverted by a stranger, whereas here the claim can be **checked against
 the world**, so the grading has a spine the real program lacks.
 

@@ -1,10 +1,10 @@
 # Potash alum — a MORDANT.
 #
-# Brightens — the "true" colour. The default, the expensive one, and the reason a bright red was a rich household’s red.
+# Brightens — the "true" color. The default, the expensive one, and the reason a bright red was a rich household’s red.
 #
-# ⚠ A mordant is not a dye. It carries no colour of its own; it is what
-# a colour BINDS TO, which is why the skill in this trade is
-# front-loaded: you commit to a colour family in the first bath, before
+# ⚠ A mordant is not a dye. It carries no color of its own; it is what
+# a color BINDS TO, which is why the skill in this trade is
+# front-loaded: you commit to a color family in the first bath, before
 # you can see anything at all.
 class: /platform/idea/material/Salt
 data:

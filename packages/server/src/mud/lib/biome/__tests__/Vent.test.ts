@@ -221,7 +221,7 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
       m.setMeltingPoint(Quantity.of(273, 'K'));
       m.setBoilingPoint(Quantity.of(373, 'K'));
       m.setLatentHeatOfVaporization(Quantity.of(2260000, 'J/kg'));
-      m.setVapourMaterial(vaporPath);
+      m.setVaporMaterial(vaporPath);
       return m;
     }, `/stuff/idea/material/_vent/water-${seq}`) as unknown as Water;
 
@@ -304,7 +304,7 @@ describe('⭐ a boil makes the room humid, and its air changes take it down (D17
       m.setSolidsKgPerL(0.6);
       return m;
     }, `/stuff/idea/material/_vent/raw-liquor-${seq}`) as unknown as Water;
-    expect(liquor.getVapourMaterial()).toBe('');
+    expect(liquor.getVaporMaterial()).toBe('');
 
     const zone = makeStuff(() => new CartesianZone());
     const floor = room(zone, 0);

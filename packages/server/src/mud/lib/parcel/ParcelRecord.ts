@@ -242,7 +242,7 @@ export class ParcelRecord extends Document {
 
   /**
    * How many **storeys** stand on this parcel. Default 1, which is every
-   * ground parcel and is behaviour-identical to not having the field.
+   * ground parcel and is behavior-identical to not having the field.
    *
    * The multi-storey correction (D17). Two different quantities get called
    * "area": **ground** area is conserved (children ≤ parent), **floor**
@@ -278,7 +278,7 @@ export class ParcelRecord extends Document {
    * `null` = **inherit** from the covering parcel (`ParcelApi.landUseOf`
    * walks upward); ground nothing claims answers `wild`, which admits
    * nothing. Declared here in the gated `parcels` collection and never on
-   * an editable zone template — it gates behaviour, so it is access-check
+   * an editable zone template — it gates behavior, so it is access-check
    * data. See `LandUse.ts`.
    */
   landUse: LandUse | null = null;

@@ -181,7 +181,7 @@ second pool a modelling error).*
 ### Instruments (the seam, symmetric to vitals / sound / light)
 
 *Superseded → [arcane-science.md § Instruments](../../arcane-science.md):
-there is no field and no affinity to read — the thaumometer is the honoured
+there is no field and no affinity to read — the thaumometer is the honored
 null result and measurement is done with plain physical instruments. The
 reserve gauge is `spells` (bands, self only).*
 
@@ -504,7 +504,7 @@ host does, so every memorized working reports competence rank **0**
 `return 0` that has waited long enough to be found by a census is worth
 a decision: fill it, or delete it and let the caller read competence
 directly. A hook one wave ahead of its consumer is good sequencing; one
-several builds ahead is a claim nobody is honouring.
+several builds ahead is a claim nobody is honoring.
 
 
 ---

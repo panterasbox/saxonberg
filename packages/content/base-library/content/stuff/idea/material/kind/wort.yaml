@@ -26,4 +26,4 @@ data:
   servingKg: 0.25
   # It boils as the water it mostly is, to water vapor.
   boilingPoint: 373
-  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  vaporMaterial: /stuff/idea/material/gas/water-vapor

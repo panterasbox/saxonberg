@@ -1,15 +1,15 @@
 /**
- * TintedMixin — a glass good whose COLOUR is derived from the iron (and,
+ * TintedMixin — a glass good whose COLOR is derived from the iron (and,
  * for amber ware, the carbon) dissolved in this particular piece.
  *
- * ## ⚠⚠ It stores no colour word — the colour is a function of the alloy
+ * ## ⚠⚠ It stores no color word — the color is a function of the alloy
  *
  * The iron fraction is an `AlloyedMixin` minor constituent (stamped at
  * the sand pit, carried through the melt and the gather, merged when
  * cullet re-melts). `lightTransmittance()` turns that fraction into a
  * per-channel transmittance by Beer–Lambert: iron absorbs red and blue
  * weakly and green hardly at all, so more iron ⇒ greener glass; carbon
- * (the amber colourant) absorbs blue hard. No colour is ever written to
+ * (the amber colorant) absorbs blue hard. No color is ever written to
  * an instance, which is the immersion firewall — a bottle is green
  * *because of* its sand, never decoratively (glass build D1).
  *
@@ -23,11 +23,11 @@
  * that the host is wrong.
  *
  * It answers the kernel's `LightFilter` duck-shape (`lightTransmittance():
- * Colour`) — so a tinted bottle is what light-strike reads to decide how
+ * Color`) — so a tinted bottle is what light-strike reads to decide how
  * fast the beer inside goes off, the same shape a stained `Window` answers.
  */
 
-import { Colour } from "@saxonberg/server/mud/lib/perception/Colour";
+import { Color } from "@saxonberg/server/mud/lib/perception/Color";
 import type { MixinConstructor, FieldMeta } from "@saxonberg/server/mud/lib/mixin";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { AppApi } from "@saxonberg/server/mud/api/app";
@@ -52,8 +52,8 @@ function dial(key: string, fallback: number): number {
   }
 }
 
-/** The colour-band word a piece reads as, by iron (then carbon) fraction. */
-export type GlassColourBand =
+/** The color-band word a piece reads as, by iron (then carbon) fraction. */
+export type GlassColorBand =
   | "clear"
   | "pale green"
   | "green"
@@ -67,11 +67,11 @@ type TintedBase = Stuff & {
 
 export interface Tinted {
   /** Per-channel transmittance of this piece's glass (the LightFilter shape). */
-  lightTransmittance(): Colour;
+  lightTransmittance(): Color;
   /** Alias for {@link lightTransmittance}. */
-  getColour(): Colour;
+  getColor(): Color;
   /** The palette-style band word. */
-  colourBand(): GlassColourBand;
+  colorBand(): GlassColorBand;
 }
 
 export function TintedMixin<TBase extends MixinConstructor<TintedBase>>(
@@ -95,7 +95,7 @@ export function TintedMixin<TBase extends MixinConstructor<TintedBase>>(
       return 1.0;
     }
 
-    public lightTransmittance(): Colour {
+    public lightTransmittance(): Color {
       const self = this as unknown as TintedBase;
       const fe = self.fractionOf(IRON);
       const c = self.fractionOf(CARBON);
@@ -103,52 +103,52 @@ export function TintedMixin<TBase extends MixinConstructor<TintedBase>>(
       // Beer–Lambert per channel: transmittance = exp(−(Σ kᵢ·cᵢ)·path).
       // Iron absorbs red and blue but barely green (→ green); carbon
       // absorbs blue hardest (→ amber/brown).
-      const kFeR = dial("glass.colour.iron.r", 1.6);
-      const kFeG = dial("glass.colour.iron.g", 0.35);
-      const kFeB = dial("glass.colour.iron.b", 1.1);
-      const kCR = dial("glass.colour.carbon.r", 0.3);
-      const kCG = dial("glass.colour.carbon.g", 1.2);
-      const kCB = dial("glass.colour.carbon.b", 6.0);
-      return Colour.of(
+      const kFeR = dial("glass.color.iron.r", 1.6);
+      const kFeG = dial("glass.color.iron.g", 0.35);
+      const kFeB = dial("glass.color.iron.b", 1.1);
+      const kCR = dial("glass.color.carbon.r", 0.3);
+      const kCG = dial("glass.color.carbon.g", 1.2);
+      const kCB = dial("glass.color.carbon.b", 6.0);
+      return Color.of(
         Math.exp(-(kFeR * fe * 100 + kCR * c * 100) * t),
         Math.exp(-(kFeG * fe * 100 + kCG * c * 100) * t),
         Math.exp(-(kFeB * fe * 100 + kCB * c * 100) * t),
       );
     }
 
-    public getColour(): Colour {
+    public getColor(): Color {
       return this.lightTransmittance();
     }
 
-    public colourBand(): GlassColourBand {
+    public colorBand(): GlassColorBand {
       // Edges are in PERCENT (Fe% / C%), the figures a glassmaker names.
       const self = this as unknown as TintedBase;
       const cPct = self.fractionOf(CARBON) * 100;
-      if (cPct >= dial("glass.colour.band.amberAt", 0.1)) return "amber";
+      if (cPct >= dial("glass.color.band.amberAt", 0.1)) return "amber";
       const fePct = self.fractionOf(IRON) * 100;
-      if (fePct >= dial("glass.colour.band.bottleAt", 0.6)) return "bottle-green";
-      if (fePct >= dial("glass.colour.band.greenAt", 0.2)) return "green";
-      if (fePct >= dial("glass.colour.band.paleAt", 0.08)) return "pale green";
+      if (fePct >= dial("glass.color.band.bottleAt", 0.6)) return "bottle-green";
+      if (fePct >= dial("glass.color.band.greenAt", 0.2)) return "green";
+      if (fePct >= dial("glass.color.band.paleAt", 0.08)) return "pale green";
       return "clear";
     }
   };
 }
 
 /**
- * Append the derived colour band to a glass good's long description —
+ * Append the derived color band to a glass good's long description —
  * the ordinary authored case the slate names, finally read. Gated on
  * `canMakeOutMarks` (the shipped light gate — you cannot tell a bottle's
- * colour in the dark), and carries the WORD with a client tint on top.
+ * color in the dark), and carries the WORD with a client tint on top.
  */
 function tintAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   const h = host as unknown as Partial<Tinted>;
-  if (typeof h.colourBand !== "function" || typeof h.getColour !== "function") {
+  if (typeof h.colorBand !== "function" || typeof h.getColor !== "function") {
     return text;
   }
   if (!PerceptionApi.canMakeOutMarks(viewer, host)) {
-    return `${text}\n\nToo dim to tell what colour the glass is.`;
+    return `${text}\n\nToo dim to tell what color the glass is.`;
   }
-  const band = h.colourBand();
-  const word = h.getColour().nearestTag();
+  const band = h.colorBand();
+  const word = h.getColor().nearestTag();
   return `${text}\n\nThe glass is ${Mml.color(word, band).toString()}.`;
 }

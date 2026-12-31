@@ -63,7 +63,7 @@ declare module '@saxonberg/types' {
   }
 }
 
-/** The behavioural abort reasons, as a runtime array. */
+/** The behavioral abort reasons, as a runtime array. */
 export const BEHAVIOR_ABORT_REASONS = ['called', 'outranked'] as const;
 
 /**

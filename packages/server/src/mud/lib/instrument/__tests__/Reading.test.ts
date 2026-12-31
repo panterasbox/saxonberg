@@ -43,7 +43,7 @@ class Listener extends SensorMixin(Idea) {
   }
 }
 
-/** A channel with nothing in it — the base's behaviour, exposed. */
+/** A channel with nothing in it — the base's behavior, exposed. */
 class BareReading extends Reading {
   public bandFor(actor: Stuff): Promise<CompetenceBandName> {
     return this.bandOf(actor);

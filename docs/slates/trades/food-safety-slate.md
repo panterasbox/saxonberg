@@ -11,7 +11,7 @@
 
 See also — the parents: [preservation-slate](./preservation-slate.md)
 (⭐ **read first.** Its *mechanism* half shipped; this slate is its
-*endeavour* half plus a centre it did not have. Its § *terms, not methods*
+*endeavor* half plus a centre it did not have. Its § *terms, not methods*
 is the completeness doctrine and is **inherited unchanged**) ·
 [disease-slate](../engine/disease-slate.md) (⚠ **the boundary.** This build fills
 `ProgressionSpec` and leaves `ContagionSpec` untouched — see Part 4) ·

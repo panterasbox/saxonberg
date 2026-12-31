@@ -39,7 +39,7 @@ export default class DyestuffCatalogue extends DocumentCatalogue<Dyestuff> {
         why(`fastness ${String(s?.fastness)} is outside 0..1`);
       }
       // ⚠ REQUIRED: a dye with no position cannot be mixed, and would
-      // fail silently — the cloth simply comes out uncoloured.
+      // fail silently — the cloth simply comes out uncolored.
       for (const k of ['transmitR', 'transmitG', 'transmitB'] as const) {
         const v = s?.[k];
         if (!Number.isFinite(v) || v! < 0 || v! > 1) {
@@ -48,7 +48,7 @@ export default class DyestuffCatalogue extends DocumentCatalogue<Dyestuff> {
       }
       shades.push({
         mordant: String(s.mordant ?? ''),
-        colour: String(s.colour ?? ''),
+        color: String(s.color ?? ''),
         fastness: s.fastness!,
         transmitR: s.transmitR!,
         transmitG: s.transmitG!,

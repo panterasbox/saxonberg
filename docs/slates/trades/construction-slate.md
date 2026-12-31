@@ -89,7 +89,7 @@ the completed product"*, the site can be good content of its own:
 | ⭐ a shipyard slip | the stocks · ⭐ **the mould loft** (the ship's lines drawn full size — *lofting*, her floorplan made physical) · ⭐ **the saw pit** (top-sawyer and pit-man) · the steam box (planks steamed to bend) · the caulkers' stage |
 | ⭐ a bridge site | the abutments · **the cofferdam** (a pumped-dry pit — the diver and the pump crew) · the centering (the timber arch a stone arch is built on, then struck) |
 
-- **The people** — the labourer and the hod carrier (exertion, encumbrance up
+- **The people** — the laborer and the hod carrier (exertion, encumbrance up
   the scaffold), the foreman sequencing the trades, the trades on their
   elements, deliveries at the gate; the **builder** (a business) coordinates;
   the **architect** authors the blueprint.
@@ -111,7 +111,7 @@ the completed product"*, the site can be good content of its own:
    structure untouched by its own construction.
 3. **Immersion** — a site you walk, the scaffold, the saw pit, the slip.
    **Participation** — the builder, the architect, the trades meeting on one
-   job, the labourer; *can the polity do something we didn't want?* —
+   job, the laborer; *can the polity do something we didn't want?* —
    jerry-building.
 4. **Values** — sound against cheap; codes against freedom; ⚠ collapse is the
    honest consequence and the hardest to make fair.

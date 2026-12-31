@@ -188,7 +188,7 @@ fork has a consumer that already shipped: the Lounge's whiskey sour takes
 `minGrade: fair`, so a cask opened too soon yields whiskey the bar will
 not buy. ⚠ **Vacuous at `p = 1`** — the product only exists where the
 maturity term is `masterful` and `min` leaves the other two untouched —
-so it cannot change behaviour nothing opted into.
+so it cannot change behavior nothing opted into.
 
 ⚠ It never RAISES a band. A `fair` cut left in oak for a year is still
 fair whisky: time improves whiskey, it does not absolve a distiller.

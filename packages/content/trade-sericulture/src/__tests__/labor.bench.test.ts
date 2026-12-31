@@ -1,8 +1,8 @@
 /**
- * ⭐⭐⭐ The labour bench — **a luxury is embodied HOURS at a wage** (silk
+ * ⭐⭐⭐ The labor bench — **a luxury is embodied HOURS at a wage** (silk
  * D14; silk-slate § 6).
  *
- * Labour in this game is commands, so a good is scarce only if its HOURS
+ * Labor in this game is commands, so a good is scarce only if its HOURS
  * are. The bench reads the shipped dials and rows — never restates a
  * duration — and computes the attended hours in one woven web (one
  * `weave`) of linen, of wool and of silk, and per kilogram of the fibre
@@ -15,7 +15,7 @@
  * each). That is the time commitment the slate found to be the real
  * scarcity — what a paid hand converts into money.
  *
- * ⚠ Retting and the moths' ten days are ELAPSED, not labour, and are
+ * ⚠ Retting and the moths' ten days are ELAPSED, not labor, and are
  * reported apart (the mill bench's rule).
  *
  * ⚠ The cocoon's price is FLOORED at one minor unit: a cocoon is a few
@@ -102,7 +102,7 @@ function silk(): Record<string, number> {
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 
-describe('the labour bench', () => {
+describe('the labor bench', () => {
   const s = silk();
   const silkHours = s.rearing! + s.reel! + s.throw! + s.weave!;
   const linenKg = YARN_PER_WEB * YARN_KG;
@@ -118,7 +118,7 @@ describe('the labour bench', () => {
       `\n  attended hours per web: linen ${r2(linenHours())} · wool ${r2(woolHours())} · silk ${r2(silkHours)}` +
         `\n    silk: rearing ${r2(s.rearing!)} (a tray is ${r2(s.trayHours!)} h of visits) · reel ${r2(s.reel!)} · throw ${r2(s.throw!)} · weave ${r2(s.weave!)}` +
         `\n  attended hours per kg: linen ${r2(perKg.linen)} · wool ${r2(perKg.wool)} · silk ${r2(perKg.silk)}` +
-        `\n  elapsed, not labour: retting ~a fortnight; the moths ${sx['sericulture.emergeDays']} days\n`,
+        `\n  elapsed, not labor: retting ~a fortnight; the moths ${sx['sericulture.emergeDays']} days\n`,
     );
     expect(perKg.silk / perKg.linen, 'the rows are wrong: silk must cost far more hours than linen').toBeGreaterThan(4);
     expect(perKg.silk / perKg.wool, 'the rows are wrong: silk must cost far more hours than wool').toBeGreaterThan(3);

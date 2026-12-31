@@ -98,7 +98,7 @@ states which of the seven it sharpens and what it demands.
 | **3b Participation** | [#86](./lenses/86-character-function.md) | the function list, and *every NPC doing two jobs is a vacancy we deleted* |
 | **4 Values** | [#63 Feedback](./lenses/63-feedback.md) · [#46 Reward](./lenses/46-reward.md) · [#55 Visible Progress](./lenses/55-visible-progress.md) · [#91 Character Transformation](./lenses/91-character-transformation.md) · [#110 Transformation](./lenses/110-transformation.md) | ⭐⭐⭐ **evidence, not praise — show the dirt, never the score** (*less feedback = dirtier floor*), and ⛔ **encouragement is the one feedback job with no doctrine**; the price of refusing variable reward; *ambient* vs *visible* progress; **the change gap** |
 | **5 Continuity** | ⛔ *nothing* | no lens in the deck asks it; see [#37](./lenses/37-fairness.md) on why the deck cannot |
-| **6 Economy** | [#64 Juiciness](./lenses/64-juiciness.md) · [#30 Emergence](./lenses/30-emergence.md) · [#7 Endogenous Value](./lenses/7-endogenous-value.md) · [#27 Time](./lenses/27-time.md) | ⭐⭐⭐ **a dry interface over an economy of labour is a job** — second-order motion is the simulation and we render almost none of it; ⭐⭐⭐ **the chain walk is the emergence generator** — add a consumer, derive the producers; and **borrow to the depth the combination needs, not the depth the source went**; **the roulette test** — *if the game needs the credential to be worth playing, it is roulette*; and *time is the currency every other is priced in* |
+| **6 Economy** | [#64 Juiciness](./lenses/64-juiciness.md) · [#30 Emergence](./lenses/30-emergence.md) · [#7 Endogenous Value](./lenses/7-endogenous-value.md) · [#27 Time](./lenses/27-time.md) | ⭐⭐⭐ **a dry interface over an economy of labor is a job** — second-order motion is the simulation and we render almost none of it; ⭐⭐⭐ **the chain walk is the emergence generator** — add a consumer, derive the producers; and **borrow to the depth the combination needs, not the depth the source went**; **the roulette test** — *if the game needs the credential to be worth playing, it is roulette*; and *time is the currency every other is priced in* |
 | **7 Governance** | [#33 Rules](./lenses/33-rules.md) · [#25 Judgment](./lenses/25-judgment.md) · [#37 Fairness](./lenses/37-fairness.md) · [#110 Transformation](./lenses/110-transformation.md) | ⭐⭐⭐ **the Compact is Parlett's feedback arrow promoted to a mechanic**, and the two axes — *who may amend* vs *who enforces* — with the rule that **implementing a law must not entrench it**; judging people *well* is a product, not only a hazard; the evidence lens 7 is unprecedented; and ⚠ **the incentives are pencil — Tier A is the responsibility statement** |
 
 ⚠ **Three of the seven have no instrument**, which is a fact about the
@@ -157,7 +157,7 @@ The design question is therefore always *can this be moved from the
 first kind to the second*. ⚠ And the tempting move has a name worth
 keeping, because nobody ever writes *"I am fudging"* — they write *"I
 added a clamp so the numbers come out right."* **Adding rules until the
-behaviour comes out right is artificial balance**; letting the effect
+behavior comes out right is artificial balance**; letting the effect
 fall out of the interactions is natural balance, and only the second one
 teaches anything.
 
@@ -244,7 +244,7 @@ from every character-customizer ever shipped:
 
 > The ordinary way to give players expression is to **enumerate
 > expression slots** — a dozen playing pieces, a wardrobe screen, a
-> colour picker. A designer decides in advance how many knobs there
+> color picker. A designer decides in advance how many knobs there
 > are.
 >
 > We do not build a customizer. The wardrobe is expressive because
@@ -437,7 +437,7 @@ it, and two things about that citation matter:
 
 1. It did not emerge from the simulation alone. It emerged on **servers
    with admin teams, whitelists, character applications and written
-   rules.** The honest sim made the behaviour *possible*; a polity made
+   rules.** The honest sim made the behavior *possible*; a polity made
    it *durable*. ⭐ Which makes governance **a prerequisite for
    immersion**, not a civics feature bolted beside it.
 2. It is still **theatre on top of a sim that does not care.** The mayor
@@ -531,7 +531,7 @@ ask of a shipped feature is not about the feature at all:
 > ones you would make in real life?**
 
 That inverts the usual gamification move. Normally the game exists to
-*change* behaviour; here **the gap is the signal**, and the job is to
+*change* behavior; here **the gap is the signal**, and the job is to
 make it legible rather than to close it.
 
 ⚠⚠ **It only works if lens 1 holds.** The transfer warrant runs both
@@ -549,7 +549,7 @@ reading admissible at all.** A fudged economy that makes you hoard tells
 you nothing about whether you hoard.
 
 ⭐⭐ **Incentives are neutral, and the dials belong to two parties — but
-they do not have the same reach.** Incentives produce bad behaviour as
+they do not have the same reach.** Incentives produce bad behavior as
 readily as good, so the platform ships the *mechanism* and is not
 opinionated about the direction. The dials are set by (1) **the player**,
 for what they want to work on, and (2) **the polity**, for what it wants
@@ -560,11 +560,11 @@ fiction's edge:
 > **The polity's dial stops at the fiction's edge. Only the subject's
 > own dial is licensed to cross it.**
 
-A polity incentivising behaviour **in the world** is the product
+A polity incentivising behavior **in the world** is the product
 working. A reading of your real life that interrupts you — *"normally
 you'd do this, are you sure?"* — is licensed **only by a goal you set
 for yourself**; the same interruption driven by what a majority wants
-from your behaviour is not governance, it is coercion by people who are
+from your behavior is not governance, it is coercion by people who are
 not you, and no vote makes it otherwise. Such an interrupt inherits
 lens 7's requirements pointed **inward**: the criterion must be readable
 by the person it is about and revocable by them, because they are the
@@ -700,7 +700,7 @@ for the ruining.
 ⭐⭐⭐ **And the obsolete half can be an INSTITUTION, not only a trade.**
 The pump's victim is the **ditch company** — a gravity ditch silts up and
 must be cleaned every year by people who individually gain too little to
-bother, so the medieval rung *requires* a labour commons; a pump serves
+bother, so the medieval rung *requires* a labor commons; a pump serves
 one farm, so **the technology that made irrigation cheaper made the
 institution unnecessary — and the institution was what kept the water
 allocated.** ⚠ A worse loss than a trade: when the ferryman goes, a

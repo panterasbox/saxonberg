@@ -112,7 +112,7 @@ function smellLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
   const out: Array<Leg<Stuff & Container>> = [];
 
   if (!MixinApi.isExitable(loc)) return out;
-  const ways = loc.getObviousNeighbours({ through: 'all', channel: 'smell' });
+  const ways = loc.getObviousNeighbors({ through: 'all', channel: 'smell' });
 
   // (d) Through a boundary — each side's own fraction.
   for (const { exit, dest } of ways) {
@@ -208,7 +208,7 @@ export class SmellModality extends Modality {
     const walk = new Traversal<Stuff & Container, Smell, void>({
       order: 'depth-first',
       keyOf: (node) => (node as unknown as Stuff).stuffId,
-      neighbours: smellLegs,
+      neighbors: smellLegs,
       bound: { hops: MAX_HOPS },
       visited: new Set<string>(),
       // A vacuum holds nothing, and the node is still entered and marked.

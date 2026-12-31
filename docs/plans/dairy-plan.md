@@ -82,7 +82,7 @@ and the resolution is named so the user can veto it.
    liquid. **Resolution (D7):** the starter crock is a `Vat` whose
    `whey`-tagged contents match a `culture`-kind profile, so a crock of whey
    IS a living starter (viability, feeding, kill) — same outcome, honest
-   mechanism. The requirement's observable behaviour is unchanged.
+   mechanism. The requirement's observable behavior is unchanged.
 
 7. **"Salt the curd" (step 15) / "salted curd set in a hoop."** No shipped
    act salts BULK matter: `cure` (trade-cooking, the salting trough) salts
@@ -169,7 +169,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   `speciesPath`, `tally`, `foundingMeanAgeDays`, `holderRef`, `homeExtent`
   and files the record in `onCreate`.
 - `taurus.yaml` (trade-ranching's commons tree) — the milk tap: `perGameDay:
-  22`, `behaviour: expire`, `windowDays: 0.6`, `yieldShape: volume`,
+  22`, `behavior: expire`, `windowDays: 0.6`, `yieldShape: volume`,
   `window: {kind: event}`; `adultMass: 550`; `butcheryYield` has offal,
   suet, gut, hide, bone and nine cuts — **no stomach**. `aries.yaml` —
   wool only (`continuous`, `capUnits 4`), `breeding: {daylightFrom: 0,
@@ -177,7 +177,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   **No `capra` row exists.** Two `Sus domesticus` rows exist
   (`trade-ranching/.../suidae/sus/domesticus.yaml` and
   `species-and-names/.../hog.yaml`) — noted, not touched.
-- `Species.ts` — `TapSpec` (l.432): `key, yieldRow, perGameDay, behaviour,
+- `Species.ts` — `TapSpec` (l.432): `key, yieldRow, perGameDay, behavior,
   windowDays, window?, yieldShape?, capUnits?, broodAfterDays?, takeMs?`;
   `TapWindowSpec` (l.496) `always | event | photoperiod | biome | weather`
   with `daylightFrom/To` and `rising`. `ButcheryYield` (l.60) `{cut, units,
@@ -668,7 +668,7 @@ null; template = mould?.castTemplateFor(mat) ?? mat.getCastTemplate();
 destination = mould ?? scope`, and when the cast is `Fresh`/`Contaminable`/
 `Crafted` the pool's `freshness`, `pathogens`, `maker` and `parts` are
 carried onto it (today the payload is nulled — right for an ingot, wrong
-for food). A plain vessel keeps today's behaviour exactly: the lump drops
+for food). A plain vessel keeps today's behavior exactly: the lump drops
 beside it. `platform/thing/Mould = MouldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))))`
 is the instanceable twin every row but the hoop names.
 
@@ -869,7 +869,7 @@ cannot launder: the dry-off is in the record, keyed by `(herdId, index)`.
 
 **D13 — Ewe's milk is a season; the goat follows the cow.** `aries.yaml`
 gains a second tap: `{key: milk, yieldRow: ewe-milk, perGameDay: 1.2,
-behaviour: expire, windowDays: 0.6, yieldShape: volume, sex: female,
+behavior: expire, windowDays: 0.6, yieldShape: volume, sex: female,
 restDays: 3, window: {kind: photoperiod, daylightFrom: 0.46, daylightTo:
 0.62}}` — opens as the days lengthen past lambing and closes at midsummer;
 no `rising` (a ewe milks on into the long days either way). The goat:
@@ -992,7 +992,7 @@ claim, and what it refuses.
 | `SettingPan` (`FractionatingMixin(CraftedMixin(ThermalMixin(BulkableMixin(Good))))`) | pack class, rows `setting-pan` | a vessel whose interior yields in fractions as drawn, after a rest. Crafted for `wash`; Thermal for the trajectory; no Container (nothing goes IN a pan). |
 | `Churn` (`ManualBuildMixin(FractionatingMixin(CraftedMixin(ThermalMixin(BulkableMixin(Good)))))`) | pack class, row `churn` (`capabilities: [churn]`, `rate`) | a build vessel (so `stir.yaml`'s `churn` reaches it) whose worked interior separates. Its `setBuildMethod` override is the host's own hook, no guard: a churn with no cream in it records `churned` and nothing breaks. |
 | `CheeseVat` | **none — a `Vat` row** (`/trade/dairying/thing/cheese-vat`, `category: cheese-vat`, 25 L, open) | ⭐ The vat IS the kernel's; the profiles do the work. A pack class here would claim nothing a row cannot. |
-| `MouldMixin` (`lib/mould/Mould.ts`) — `castTemplate`, `reusable`, `wearPerCast`, `discipline` (authorable); `setProgress`, `setStamp` (runtime) | `platform/thing/Mould` and `Hoop` | *when what is in me sets, it takes MY shape and stays in me until taken out.* ⛔ Not `Bulkable` (a pail is not a mould), not `CraftVessel` (a pot is not), not `Receptacle`. The freeze edge asks `MixinApi.isMould`; a host that is not one gets today's behaviour exactly. |
+| `MouldMixin` (`lib/mould/Mould.ts`) — `castTemplate`, `reusable`, `wearPerCast`, `discipline` (authorable); `setProgress`, `setStamp` (runtime) | `platform/thing/Mould` and `Hoop` | *when what is in me sets, it takes MY shape and stays in me until taken out.* ⛔ Not `Bulkable` (a pail is not a mould), not `CraftVessel` (a pot is not), not `Receptacle`. The freeze edge asks `MixinApi.isMould`; a host that is not one gets today's behavior exactly. |
 | `Mould` (class, `MouldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))))`) | `platform/thing/Mould`; rows `ice-pan` (commons), `ingot-mould` (smelting) | a made, wearing, washable vessel that casts. No `Placing` (a weight is the drain mould's fact), no `Contaminable` (an ingot mould is not food equipment). |
 | `Material.drainSetting` (authorable) | `Material` rows (`soft-curd`, `firm-curd`) | *this matter sets by losing water over time, faster under load, and becomes that.* Read only by `MouldMixin.reconcileSetting`; vacuous on every other material. ⛔ Not on the mould (how a thing sets is the thing's business, which is the requirements' own sentence). |
 | the set-site hook in `Thermal.reconcileBulkPhase` | kernel | *the container is asked first.* One `isMould` narrowing at the one place a pool becomes a solid; the payload carries onto a food cast. |
@@ -1114,7 +1114,7 @@ Checked against the tree, not recalled.
 ### W0 — the kernel seams (D2, D3, D4, D6, D7, D8, D9, D12, D20, D22) ✅
 
 **Goal.** Every seam a row or a pack class will lean on exists, is tested,
-and changes nothing shipped: every default is today's behaviour.
+and changes nothing shipped: every default is today's behavior.
 
 **Files.**
 - `packages/server/src/mud/lib/material/Freshness.ts` — `export interface
@@ -1234,7 +1234,7 @@ and changes nothing shipped: every default is today's behaviour.
 stamp moves; released, it spoils from where it was; a discrete host the
 same; a holder that does not answer is unchanged (byte-identical loads
 to the shipped fixture). `CompositionShare.test.ts` — the three milks'
-cream and curd shares, monotone in fat; floor/cap honoured; an empty spec
+cream and curd shares, monotone in fat; floor/cap honored; an empty spec
 is empty. `Maturing.transform.test.ts` — rennet into a pitched `milk`
 batch rekeys to `renneted-milk` with the strain, days and mark intact;
 rennet first then starter reaches the same state; a material with no
@@ -1263,7 +1263,7 @@ declines; a build vessel still latches. `StirController.test.ts` — `churn`
 records `churned`. `Mould.test.ts` — water in a `Mould` row authoring the
 ice block freezes to an `ice-block` INSIDE the pan and the pan reads
 *set*; the same water in a `Receptacle` freezes to a `Casting` lump
-BESIDE it (today's behaviour, pinned); a broken mould casts the lump; a
+BESIDE it (today's behavior, pinned); a broken mould casts the lump; a
 reusable mould wears by `wearPerCast`; a `drainSetting` material in a
 mould authoring `castTemplate` sets after `days` unloaded with
 `moisture.unloaded`, and in half the time with `moisture.loaded` under a
@@ -1393,7 +1393,7 @@ line; `lint:kept-animals` passes the goat).
   `DEFAULT_FEMALE_FRACTION` (0.85, the old literal). ⚠ A warm dev DB keeps
   its old ox record (get-or-create), whose oxen will draft 85 % female —
   drop the DB before the drive (dev DBs are droppable; no migration).
-- The lactation behaviour (draft → dry → return → redraft) is proved by
+- The lactation behavior (draft → dry → return → redraft) is proved by
   the drive (steps 4 and 26) rather than a controller-level test; the unit
   tests pin the record (`femaleFraction` round-trip, the seed's sex mix,
   the `driedOffAt` overlay fold) and the kernel half (`Producing.sex.test`).

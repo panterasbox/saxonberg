@@ -16,7 +16,7 @@ describe('LocomotionMode', () => {
     it('⭐ extends Idea via SingletonMixin, and is NOT Propertied', () => {
       /*
        * ⚠ Inverted by the base-class narrowing (2026-09-30), and not a
-       * weakening — it pinned a composition, never a behaviour.
+       * weakening — it pinned a composition, never a behavior.
        * `Propertied` is a per-INSTANCE bag and a `LocomotionMode` is a
        * SINGLETON: one `walk` for the whole world, so a prop set on it
        * is a global. Every `setProp`/`getProp` receiver in the tree is

@@ -178,7 +178,7 @@ describe('Material', () => {
   it('⭐ composes SingletonMixin and is NOT Propertied', () => {
     /*
      * ⚠⚠ This assertion is INVERTED from what it said, and it is not a
-     * weakening — it pinned a composition, never a behaviour, and no
+     * weakening — it pinned a composition, never a behavior, and no
      * test anywhere calls `getProp` on a material.
      *
      * `Propertied` is a per-INSTANCE bag of runtime state, and a

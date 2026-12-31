@@ -175,7 +175,7 @@ is a vacancy we deleted.* The maltster is named in `vocations.md` and
 nothing stands there.
 
 **4 values.** ⭐⭐ The lens that found the real gap. Two decisions with no
-derivable right answer: what counts as "amber" (colour has a real unit,
+derivable right answer: what counts as "amber" (color has a real unit,
 °L/EBC, so this is the familiar *number vs band* question — the no-gauge
 rules say the player reads bands); and ⭐⭐⭐ **whether the grain economy
 has a non-alcoholic branch at all**, which is a question about who the
@@ -195,7 +195,7 @@ trade.
 **7 governance.** ⭐ Does not bite structurally, but there is a real hook:
 **malt was excised at the maltings**, historically, because the kiln is
 the countable chokepoint — you can hide barley, you cannot hide a kiln.
-A locality-revenue mechanism with a reason attached rather than a flavour
+A locality-revenue mechanism with a reason attached rather than a flavor
 tax. Recorded, not scoped.
 
 ---

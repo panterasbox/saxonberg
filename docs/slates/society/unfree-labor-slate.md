@@ -1,4 +1,4 @@
-# Unfree labour slate — the register, the person, and the way out
+# Unfree labor slate — the register, the person, and the way out
 
 > **Status: UNBUILT** — designed 2026-10-18 with the founder, out of the sugar
 > requirements conversation (the sugar island's estate). Separate from sugar
@@ -37,7 +37,7 @@ clean optimization. **The rule: the mechanic teaches what slavery was** —
 the enslaved have wants and ways out, cruelty has a cost, and every act is
 on the record. A system without those is an asset ledger.
 
-## 1. The forms of unfree labour
+## 1. The forms of unfree labor
 
 | form | what binds | how it ends | history |
 |---|---|---|---|
@@ -45,10 +45,10 @@ on the record. A system without those is an asset ledger.
 | **indenture** | a contract for a term, often signed under pressure | the term ends; flight (illegal) | the Caribbean after 1834 |
 | **debt bondage** | a debt work never quite repays (the company store) | paid, forgiven, or flight | peonage, the US South after 1865 |
 | **serfdom** | bound to the land, not to a person | emancipation; flight to a town (*"town air makes free"*) | medieval Europe; Russia to 1861 |
-| **convict labour** | a sentence, leased out | the sentence ends | convict leasing; penal colonies |
+| **convict labor** | a sentence, leased out | the sentence ends | convict leasing; penal colonies |
 
 **This slate designs chattel slavery.** Indenture and debt bondage are later
-forms on the same register model (§ 13); serfdom and convict labour are
+forms on the same register model (§ 13); serfdom and convict labor are
 noted, not designed (the [prison slate](./prison-slate.md) owns sentences).
 
 ## 2. ⭐⭐ The doctrine this changes **[DECIDED]**
@@ -73,25 +73,25 @@ are doctrine, liftable — and the founder lifted them for NPCs:
   chattel title (§ 3): it is a record a jurisdiction keeps. The class test
   stays; the chattel mixin never composes on a person.
 - ⭐ **Exit stays bedrock for real people.** For an NPC it is denied only
-  **inside a jurisdiction that honours a register**, and only as long as it
+  **inside a jurisdiction that honors a register**, and only as long as it
   does. Geography is always a way out (§ 6).
 - ⛔⛔ **A player is never entered in a register** (§ 10).
 
-## 3. ⭐⭐⭐ The register — a claim a jurisdiction honours **[DECIDED]**
+## 3. ⭐⭐⭐ The register — a claim a jurisdiction honors **[DECIDED]**
 
 Slavery was a **legal status that stopped at a border**: *Somerset v
 Stewart* (1772) held it unenforceable on English soil because English law
 did not recognise it — the **free-soil** principle; serfs had *town air*;
 the Underground Railroad was a geography of jurisdictions; and a **fugitive
-slave law** was one polity choosing to honour another's claims.
+slave law** was one polity choosing to honor another's claims.
 
 1. **Enslavement is an entry in a REGISTER kept by a jurisdiction's
    office** (the British colonies kept slave registers from 1817). The
    ranching herdbook's shape: a **filed record — the claimant does not hold
    the pen**; the office does.
-2. **The claim has force only where that register is honoured.** Inside, the
+2. **The claim has force only where that register is honored.** Inside, the
    claimant's claim is enforceable; outside, the person is free — unless the
-   ground they reach has chosen to honour that register.
+   ground they reach has chosen to honor that register.
 3. **Abolition is the office CLOSING the register**: its entries stop
    resolving. No statute engine — civics' *"no legal machinery"* holds; the
    law is data and abolition changes the data.
@@ -105,7 +105,7 @@ slave law** was one polity choosing to honour another's claims.
 - ⭐ **No register exists anywhere by default.** Slavery is absent from the
   world unless authored content creates a register (§ 8). *"Illegal unless
   established"* is structural, not a rule.
-- ⭐ **Free soil by default.** A jurisdiction honours no other's register
+- ⭐ **Free soil by default.** A jurisdiction honors no other's register
   unless it chooses to; a fugitive-slave law is a deliberate act (§ 8 says
   by whom).
 
@@ -114,7 +114,7 @@ slave law** was one polity choosing to honour another's claims.
 The **pets precedent**: title over a kept animal commands nothing — it
 complies or refuses by bond.
 
-- **Labour without a wage.** The person holds a seat on the owner's roster
+- **Labor without a wage.** The person holds a seat on the owner's roster
   (a cutter, a boiler) and works its shifts; **no wage is paid**, and they
   cannot quit. Leaving is not quitting — it is **flight**, a separate and
   dangerous act.
@@ -214,7 +214,7 @@ offered.**
 
 New accountability kinds, each naming its actor and parties: **enslave**
 (an entry made — authored content and NPC claimants only), **transfer** (a
-deed), **harbour**, **guide**, **free** (manumission or a paid
+deed), **harbor**, **guide**, **free** (manumission or a paid
 self-purchase), **catch** (an NPC catcher). Whether each is a crime is the
 jurisdiction's law at read time (§ 3.4). ⭐ **The economic and coercive
 kinds are the ledger's first that are not physical harm** — looting was kept
@@ -242,7 +242,7 @@ The honest version sits on systems that are not built:
 3. **The register as an office** — a jurisdiction-kept record with legal
    force by place ([legal-code](./legal-code-slate.md)); civics today has no
    legal machinery.
-4. **Harbouring** — hiding another person (concealment covers yourself,
+4. **Harboring** — hiding another person (concealment covers yourself,
    objects and exits only).
 5. **Economic ledger kinds** (§ 9).
 6. **Collective action** — revolt (deferred).
@@ -250,14 +250,14 @@ The honest version sits on systems that are not built:
 ⚠ **And one fix that is NOT this slate's, found here:** an NPC whose wage
 goes unpaid **keeps working forever** — arrears are recorded with the worker
 as creditor, and nothing makes them stop. That is the engine modelling forced
-labour by accident, the one outcome nobody chose. **An unpaid hand walks
+labor by accident, the one outcome nobody chose. **An unpaid hand walks
 off** belongs to employment and can ship before this slate (the sugar
 build's estate is the first place it bites).
 
 ## 12. Lens pass (2026-10-18)
 
 1. **Pedagogy** — why sugar became slavery's trade (inversion, mill capital,
-   crop-time labour); why terror was used and why it failed; free soil as
+   crop-time labor); why terror was used and why it failed; free soil as
    geography; why inheritance made it last; abolition's compensation
    question.
 2. **Expression** — a register, an estate and its people are rows; a second
@@ -268,11 +268,11 @@ build's estate is the first place it bites).
 4. **Values** — the heaviest in the design: cruelty never free (§ 5), every
    act on the record (§ 9), and the founder's roleplay line (§ 8). The
    choice it forces on a player: **trade with the estate or not** — sugar
-   from slave labour is cheaper — with no calculable right answer.
+   from slave labor is cheaper — with no calculable right answer.
 5. **Continuity** — chattel slavery → indenture → debt bondage → the free
-   labour market: the same seat, bound by different things.
-6. **Economy** — unpaid labour lowers an estate's costs and raises its risk
-   (flight, slow work, revolt); free-labour sugar competes on price; the
+   labor market: the same seat, bound by different things.
+6. **Economy** — unpaid labor lowers an estate's costs and raises its risk
+   (flight, slow work, revolt); free-labor sugar competes on price; the
    abolitionist pays to free people.
 7. **Governance** — the register is the jurisdiction's; abolition and
    compensation are polity acts with no calculable answer; free soil and
@@ -294,7 +294,7 @@ when it closed.
 
 1. Who keeps the register — a seat in the jurisdiction's government (an
    office, NPC-held), or the government row itself.
-2. Whether a jurisdiction may honour another's register (a fugitive-slave
+2. Whether a jurisdiction may honor another's register (a fugitive-slave
    law) as an authored setting, given registers are authored-only.
 3. Whether any authored place in the shipped world should have a register,
    past or present, and where (the sugar island is the obvious candidate,

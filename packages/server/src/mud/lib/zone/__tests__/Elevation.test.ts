@@ -163,7 +163,7 @@ describe('elevation — a zone field that inherits', () => {
   it('⭐ a folder has no height to declare — geography is the spatial region\'s', () => {
     // The field lived on `Zone`, which offered a latitude to `/wiki` and to
     // Animalia. A `FolderZone` declares none of the four, so a row that
-    // authored one would be discarded rather than silently honoured.
+    // authored one would be discarded rather than silently honored.
     for (const field of ['elevation', 'latitude', 'continentality', 'climateOffsetK']) {
       expect(FolderZone.fieldMeta[field], field).toBeUndefined();
       expect(SpatialZone.fieldMeta[field], field).toBeDefined();

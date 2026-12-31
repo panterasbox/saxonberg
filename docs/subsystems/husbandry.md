@@ -445,10 +445,10 @@ of them are **placeholders for a running game**.
 | `husbandry.band.{thriving,healthy,stressed}At` | 0.8 / 0.55 / 0.3 | the band ladder |
 | `husbandry.warmth{Factor,ReferenceK}` | 0.03 / 295 | transpiration accelerant |
 
-Behaviour the shipped literals produce: a peace lily (0.08 L a game day) in its
+Behavior the shipped literals produce: a peace lily (0.08 L a game day) in its
 full 0.35 L starter pot, never watered (`Growing.test.ts`):
 
-| behaviour | lands at |
+| behavior | lands at |
 |---|---|
 | the pot runs dry | ~4½ game days |
 | → `stressed` | within a game day of that |

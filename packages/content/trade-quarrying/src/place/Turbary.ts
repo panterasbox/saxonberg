@@ -12,11 +12,11 @@
  *    choice is *the fuel or the field, and not both*, and neither answer is
  *    wrong.
  *
- * ⚠⚠ **And whoever drains upslope destroys a neighbour's turbary without ever
+ * ⚠⚠ **And whoever drains upslope destroys a neighbor's turbary without ever
  * entering their land.** That externality is real in the fiction and **absent
  * from the mechanism** in this build: nothing in the shipped watershed couples
  * a ditch in one room to the water table of another, so the bank is drained by
- * ditching the bank itself, which anybody standing on it may do (labour is not
+ * ditching the bank itself, which anybody standing on it may do (labor is not
  * title-gated — the farming rule). ⭐ The honest ship is the externality
  * *without* the remedy, **said out loud**, and the remedy owed to the
  * watershed's rights records where an appropriation can already be contested.

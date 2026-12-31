@@ -10,9 +10,9 @@ because the game is genre-plural by design.
 Storybook warmth is **quarantined**. It appears only where an author supplied an
 illustration (a *plate*), never as a theme over the terminal. See "Registers".
 
-## Colour
+## Color
 
-The three official colours are exact and non-negotiable.
+The three official colors are exact and non-negotiable.
 
 ```
 Old Glory Blue   #002868   (PMS 281 C)

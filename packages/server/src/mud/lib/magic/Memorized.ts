@@ -100,10 +100,10 @@ export interface Memorized {
   /** The mana cost multiplier this holder's copy of `spellPath` implies. */
   costMultiplierFor(spellPath: string): number;
   /**
-   * How many OTHER held specifications sit in a neighbouring grid cell.
+   * How many OTHER held specifications sit in a neighboring grid cell.
    * The repertoire limiter's input.
    */
-  neighbourCount(spellPath: string): number;
+  neighborCount(spellPath: string): number;
 
   // ---------- storage (public for the applier) ----------
   memorized: MemorizedSpec[];
@@ -174,7 +174,7 @@ export function MemorizedMixin<TBase extends MixinConstructor>(Base: TBase) {
         maturity: spec.maturity,
         competenceRank: this.competenceRankFor(spec.verb, spec.noun),
         complexity: spec.complexity,
-        neighbours: this.neighbourCount(spec.spellPath),
+        neighbors: this.neighborCount(spec.spellPath),
       };
     }
 
@@ -239,10 +239,10 @@ export function MemorizedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return Fade.costMultiplier(spec.sharpness, spec.defective);
     }
 
-    public neighbourCount(spellPath: string): number {
+    public neighborCount(spellPath: string): number {
       const self = this.memorized.find((s) => s.spellPath === spellPath);
       if (!self) return 0;
-      // Neighbouring = sharing a verb or a noun. Spells in adjacent grid
+      // Neighboring = sharing a verb or a noun. Spells in adjacent grid
       // cells are the most alike things a holder could carry, which is
       // exactly why interference bites hardest on a generalist.
       return this.memorized.filter(

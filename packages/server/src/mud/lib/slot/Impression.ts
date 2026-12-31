@@ -8,13 +8,13 @@
  * description. The inspection card already *enumerates* the worn stack
  * (the `worn` projection); prose that enumerated it again would just be
  * a worse card. So this summarizes **in aggregate** — a quality read, an
- * upkeep read, later a fit and a colour read — and it **names no
+ * upkeep read, later a fit and a color read — and it **names no
  * individual garment**, ever.
  *
  * ## Why a fold over facets, and why absent facts are the normal case
  *
  * The facts arrive across the build: grade and condition exist today,
- * fit arrives with the cut-to stamp, colour with dyeing. The line is
+ * fit arrives with the cut-to stamp, color with dyeing. The line is
  * therefore written as a fold over **whatever resolves** — each facet
  * contributes a clause or nothing — which is what lets it ship before
  * the chain that eventually feeds it.

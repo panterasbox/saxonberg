@@ -201,7 +201,7 @@ first boiling white → later darker there).
 4. **Values** — ⚠ forest glass consumed Europe's woods; colonial potash came
    from clearing; ⚠ **the kelp boom drove the Highland Clearances** (tenants
    moved to the coast to burn kelp for the landlord); Leblanc poisoned its
-   neighbours. *A forest or a glasshouse* has no right answer — lens 4 and
+   neighbors. *A forest or a glasshouse* has no right answer — lens 4 and
    the accountability ledger, never an engine rule.
 5. **Continuity** — ash → soda → Leblanc → Solvay fill the same roles;
    `burn` rides `char`.

@@ -20,7 +20,7 @@
  *
  * | mode | requires | costs |
  * |---|---|---|
- * | **haul** | nothing | labour and encumbrance — *ships already* |
+ * | **haul** | nothing | labor and encumbrance — *ships already* |
  * | **gravity conduit** | the source above the destination | capital only |
  * | **pumped conduit** | power | capital **and** energy, forever |
  *
@@ -109,7 +109,7 @@ export interface ConduitReading {
   deliveredM3S: number;
   /** What was asked of it. */
   demandM3S: number;
-  /** Meters of head in its favour; negative means it must be pumped. */
+  /** Meters of head in its favor; negative means it must be pumped. */
   headM: number | null;
   /** Watts the pump is drawing to deliver that, or 0 when gravity-fed. */
   pumpWatts: number;
@@ -268,7 +268,7 @@ export default class Conduit
   public ownerRef = '';
 
   /**
-   * Meters of head in the conduit's favour, resolved **once at
+   * Meters of head in the conduit's favor, resolved **once at
    * construction** and stored.
    *
    * ⭐ This is the P0 discipline in one field. Elevation resolution is
@@ -739,7 +739,7 @@ export default class Conduit
    * fitted and running.
    */
   public isLifting(): boolean {
-    // A head known to be in its favour runs on gravity, pump or no pump.
+    // A head known to be in its favor runs on gravity, pump or no pump.
     if (this.headM !== null && this.headM >= 0) return true;
     const pump = this.pump();
     // ⚠ An UNKNOWN head with a pump fitted is a pumped main: somebody set a
@@ -1036,7 +1036,7 @@ export default class Conduit
       lines.push(`its head has never been surveyed — unknown, not flat`);
     } else if (this.headM >= 0) {
       lines.push(
-        `${this.headM.toFixed(0)} m of head in its favour — it runs on gravity, and costs nothing to run`,
+        `${this.headM.toFixed(0)} m of head in its favor — it runs on gravity, and costs nothing to run`,
       );
     } else {
       lines.push(...this.pumpLines(reading));

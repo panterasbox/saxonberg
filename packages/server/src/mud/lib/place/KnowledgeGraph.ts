@@ -21,7 +21,7 @@
  * leads to the index, and `lint:graph-walks`' second check enforces
  * it with no ceiling. ⭐ The map **writer** (`Cartographer`) already
  * had this property, deliberately; this extends it to the reader,
- * because a firewall honoured by the careful is not a firewall.
+ * because a firewall honored by the careful is not a firewall.
  *
  * ⚠ So the materialisers take **plain arrays**, and the caller — the
  * registry for the world, `NavigationLogic` for the map — does the

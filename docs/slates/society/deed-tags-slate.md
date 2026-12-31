@@ -100,7 +100,7 @@ every faith being re-authored.
 2. **Additive-only; never redefined.** Tier A's append-only invariant
    extends here: **a tag's meaning is part of the record.** Deprecate by
    superseding, keep the row forever.
-3. ⚠ **`since` on every row, and consumers must honour it.** The
+3. ⚠ **`since` on every row, and consumers must honor it.** The
    vocabulary has a history. A derivation must not read *absence of tag*
    as *absence of act* for entries that predate the tag. **This is
    subtle and it will bite whoever builds the fall** — a faith whose
@@ -176,7 +176,7 @@ is a producer emitting a tag it already knows, not new modelling.
    [amendment-library](./amendment-library-slate.md)'s lego set, the
    forums' Subject layer, or a document-store branch under `/compact`?
    *(Lean: `/compact`, since it is a publication and not a law.)*
-3. **Retiring `crime` is a behaviour change** with a live consumer path
+3. **Retiring `crime` is a behavior change** with a live consumer path
    (the blame ledger reads the crime marker). Sequence it with the
    accountability work rather than as a drive-by.
 4. **How deep should paths go?** `combat.kill.nonconsented` is three

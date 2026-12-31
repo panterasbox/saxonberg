@@ -356,7 +356,7 @@ field, large payoff:
 
 | Question | Routes |
 |---|---|
-| ore grade | vision (colour) · an assay scale |
+| ore grade | vision (color) · an assay scale |
 | chemistry | smell · taste · a gas analyzer |
 | a weapon's balance | **touch** (heft) |
 | rot | smell · vision |

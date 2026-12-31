@@ -1,7 +1,7 @@
 /**
  * The Saxonberg seal — and the one rule that governs it.
  *
- * ⚠ These are structural assertions, not colour ones: jsdom substitutes
+ * ⚠ These are structural assertions, not color ones: jsdom substitutes
  * no `var()`, so the *resolved* red and white are e2e territory. What is
  * assertable here is that the rim EXISTS and that the artwork sits
  * inside it — which is the part a refactor would silently drop.
@@ -66,9 +66,9 @@ describe('Seal', () => {
   });
 
   /*
-   * ⭐ The casing is STRUCTURAL. Each ring carries a field-coloured
+   * ⭐ The casing is STRUCTURAL. Each ring carries a field-colored
    * stroke beneath its ink stroke; that casing is what interrupts the
-   * ring passing underneath. Drop it and three same-coloured rings
+   * ring passing underneath. Drop it and three same-colored rings
    * simply stack, no crossing reads, and the Borromean claim — no two
    * linked, yet all three hold — becomes false.
    */

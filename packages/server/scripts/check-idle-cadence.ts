@@ -1,7 +1,7 @@
 /**
  * check-idle-cadence — ⭐ **what the realm costs when nobody is looking.**
  *
- * Every `trigger: cadence:<n>` behaviour spec in the content tree arms its
+ * Every `trigger: cadence:<n>` behavior spec in the content tree arms its
  * own timer, forever, whether or not a single player is in the room. The
  * cost is not one timer — it is **Σ 60 000 / interval** across every
  * authored row, and nothing anywhere added it up. A row that drops a
@@ -411,7 +411,7 @@ function main(): void {
     for (const spec of row.specs) {
       const trigger = spec.trigger.trim();
       if (!trigger) {
-        failures.push(`${row.file}: a behaviour spec with no 'trigger:'.`);
+        failures.push(`${row.file}: a behavior spec with no 'trigger:'.`);
         continue;
       }
       if (spec.brain) namedBrains.add(spec.brain);
@@ -566,7 +566,7 @@ function main(): void {
 
   if (rounded > IDLE_CADENCE_CEILING_PER_MIN) {
     failures.push(
-      `the content tree fires ${rounded} behaviour beat(s) per minute from ` +
+      `the content tree fires ${rounded} behavior beat(s) per minute from ` +
         `AUTHORED TIMERS with nobody watching, above the ceiling of ` +
         `${IDLE_CADENCE_CEILING_PER_MIN}. ⭐ The census may fall, never rise ` +
         `— a row that wants a timer of its own has to make room, and the ` +

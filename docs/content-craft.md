@@ -649,7 +649,7 @@ contract is a surface for commentary on nature** — specifically on
 documented at length. The abstraction can be the joke, because the
 abstraction is ours and the audience can read it.
 
-⚠ Expectations set this way are the material. **Humour and drama both
+⚠ Expectations set this way are the material. **Humor and drama both
 live in defying them.**
 
 ---
@@ -864,7 +864,7 @@ in a situation that was already yours.**
 **Sue passes it.** Take out the dead husband and the diner has no reason
 to exist. ⚠ **The ancestor's 48 `set_quest` files do not** — remove any
 one and the town is exactly as it was, which is why nobody remembered a
-single one of them. Of 36 applicants naming their favourite object across
+single one of them. Of 36 applicants naming their favorite object across
 eighteen years, **not one named a quest.**
 
 ⭐ What they named instead, repeatedly, was *extended ordinary
@@ -961,7 +961,7 @@ layer has to capture.**
 | 1 | **the job is not what it said** — you are hauling crates; the crates are something else | an author |
 | 2 | **the client is not who they said** | an author |
 | 3 | ⭐ **the counterparty becomes a person** | regard and belief, nearly free |
-| 4 | ⭐⭐ **two obligations that cannot both be honoured** | **the world** — real contracts, real parties |
+| 4 | ⭐⭐ **two obligations that cannot both be honored** | **the world** — real contracts, real parties |
 | 5 | **completion costs more than the fee** — finishing is worse than defaulting | either |
 | 6 | ⭐⭐ **somebody wants it *not* done** — and here that somebody is a player | **the world** |
 | 7 | **the deadline collides with the world** — winter, a flood, a death | the world |
@@ -1169,7 +1169,7 @@ Added 2026-10-09, from the tourism pass
 § 2). A cheap authoring tool that § 9's cultural-content rule implies and
 nobody had stated.
 
-> ⭐⭐⭐ **You learn what a neighbourhood is by what its shops sell.
+> ⭐⭐⭐ **You learn what a neighborhood is by what its shops sell.
 > Nobody needs a sign.**
 
 A bakery on the tourist pier selling one famous loaf, a downtown bakery
@@ -1290,7 +1290,7 @@ there.**
    axes and is used by nobody; Dave would be its first consumer.
 3. ✅ **Everyday versus exceptional — largely answered in § 8b.** The
    ancestor's ratio was **48 `set_quest` in 45,380 files, 0.1 %**, and of
-   36 applicants naming a favourite object **not one named a quest.** The
+   36 applicants naming a favorite object **not one named a quest.** The
    answer is not a ratio, it is a relationship: ⭐ **the world supplies
    the beginning and the quest supplies the turn**, so the exceptional is
    the ordinary machinery pointed at one moment. ⚑ **What is left open is

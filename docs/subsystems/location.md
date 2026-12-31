@@ -251,7 +251,7 @@ without first materialising a `/home/<playerId>` Zone (paths in
 `templatePath`-stamped Stuff don't go through the persistence
 chokepoint).
 
-The empty body is deliberate: future home-tier behaviour
+The empty body is deliberate: future home-tier behavior
 (per-player permissions, quotas, customisation hooks) layers onto
 this class without churning callers.
 
@@ -723,7 +723,7 @@ place its cell:
 | the place | its cell |
 |---|---|
 | an authored row (`Locale`, `Street`…) | its own `coords:` in its zone |
-| a minted circulation node (a reach of lane, a dorm or Seznick corridor) | `Location.plotBesideNeighbour`, from `CirculationWarren.ensureNode` — one step from the neighbour it was wired to (a corridor `down` to a lobby at (0,1,0) is at (0,1,1)); it refuses rather than overwrite a held cell |
+| a minted circulation node (a reach of lane, a dorm or Seznick corridor) | `Location.plotBesideNeighbor`, from `CirculationWarren.ensureNode` — one step from the neighbor it was wired to (a corridor `down` to a lobby at (0,1,0) is at (0,1,1)); it refuses rather than overwrite a held cell |
 | a lounge satellite, a mine cell | its warren (`LoungeWarren.wireHubExit`, `MineWarren.placeInGrid`) |
 | a holding's or a ship's room (a house, a let unit, a dorm room, a field, a deck) | its plan row's own `coords:` — on the grid of the COPY's zone, reflected when the copy is mirrored ([zone.md § Copies](./zone.md)) |
 | a circle's floor, a tombstone | the origin of a frame of its own |

@@ -16,7 +16,7 @@
 > assemblies · a building naming the warren inside it · how else a ship is
 > got (commissioned, claimed abandoned, inherited) · a second register,
 > re-flagging, flags of convenience, the stateless ship · false and struck
-> colours, the horizon reading the flown flag · letters of marque,
+> colors, the horizon reading the flown flag · letters of marque,
 > navigation acts · archetypes on all three Structure kinds, media by
 > parts, the hovercraft · the craft catalogue · the anchorage reached by
 > boat, anchorage dues · leased berths and the liveaboard's address ·
@@ -51,7 +51,7 @@ clock) · [location.md](../../subsystems/location.md) (Warrens) ·
 (marks) · [content-packs.md](../../subsystems/content-packs.md) (the
 `archetype` document kind) · [assembly.md](../../subsystems/assembly.md) ·
 [underwater-slate](../engine/underwater-slate.md) (and build-4's plan: the
-`ColumnWarren`, D7 neighbours, D9 sinking) · [river-slate](../world/river-slate.md)
+`ColumnWarren`, D7 neighbors, D9 sinking) · [river-slate](../world/river-slate.md)
 § 10 · [construction-slate](./construction-slate.md) ·
 [decomposition-slate](../engine/decomposition-slate.md) ·
 [wellbeing-slate](../engine/wellbeing-slate.md) · the sleep slate (cleanliness
@@ -170,8 +170,8 @@ the degenerate case … there is no singleton-vs-multi branch."*
   **both** the port's and the flag's in harbor; **flags of convenience** —
   a polity can compete for registrations (lens 4 and 7); **an unregistered
   ship is stateless** and unprotected.
-- **The flown flag is a Thing; the registered flag a record** — false colours
-  (a ruse of war), striking colours (surrender), and the horizon reads the
+- **The flown flag is a Thing; the registered flag a record** — false colors
+  (a ruse of war), striking colors (surrender), and the horizon reads the
   flown flag at signal range. **A flag is a government's brand row** (the corpo
   subsystem's marks).
 - **Hooks**: letters of marque (privateering); navigation acts and
@@ -290,7 +290,7 @@ the bed band by *the wreck of the …*, her rooms under water, cargo and title
 intact; a boat sinks with what is in her. What remains:*
 
 - ⭐⭐ **Sinking** — build-4's plan supplies the pieces (the `ColumnWarren`'s
-  bands keyed `<surface>/<band>`; D7's authored neighbours beside a band; D9's
+  bands keyed `<surface>/<band>`; D7's authored neighbors beside a band; D9's
   *sinking goes to the bed band*):
   - ⭐ **Air pockets** — a sealed upper compartment holds trapped air (build-4's
     air pocket, Boyle).
@@ -363,7 +363,7 @@ What falls out of shipped and designed work:
 | how the world works | `/system/water` ✅ | the expanse Warren; water rooms knowing their ships; tides (underwater build) |
 | | `/system/transport` ✅ | ⭐ the watercraft and harbor mechanism — minted Durable boats; **berths, moorings, slipways** as fixtures; davits; mooring by `course` |
 | | the kernel | `Ship` (floorplan, keyed rooms, `(extent, key)` membership); **civics' ship registers** and the flag state's law |
-| who makes | ⭐ **`trade-seafaring`** (new) | the mariner's trade — crews, masters, mates, the watch, seamanship and navigation (pilotage its discipline), shipping businesses, the sailor's labour market |
+| who makes | ⭐ **`trade-seafaring`** (new) | the mariner's trade — crews, masters, mates, the watch, seamanship and navigation (pilotage its discipline), shipping businesses, the sailor's labor market |
 | | `trade-haulage` ✅ | ⭐ widened to **carrying by any conveyance** — the **lighterman**, **stevedores and porters**, sea freight as hauls, the **waterman** and **the ferryman** (London's watermen and lightermen were one guild) |
 | | `trade-fishing` ✅ | the fleet's boats, the fish quay and market |
 | | `trade-diving` (build-4) | harbor works below the waterline |
@@ -407,7 +407,7 @@ estuary mouth (harbors P26, P4).*
    foul air, the scaffold and the saw pit, the wreck with her cargo still in her
    hold. **Participation** — seafaring, watermen and lightermen, the
    harbormaster, the pilot, the shipwright, boatbuilder and caulker, the
-   builder, architect and labourer, the lifeboat crew; *can the polity do
+   builder, architect and laborer, the lifeboat crew; *can the polity do
    something we didn't want?* — flags of convenience, quarantine, jerry-building.
 4. **Values** — ⚠ crimping and the press gang, steerage and emigrant ships,
    prison hulks, collapse: **coercion is never a mechanic**; stranding someone is
@@ -629,7 +629,7 @@ almshouses) and **the Company of Watermen and Lightermen** (1555 — the river's
 boatmen; licensing who may ply for hire, regulated fares, seven-year
 apprenticeship). The guild slate's own rules: *the grain of a guild is a
 career* (deep-sea and river are two careers, two trades); *wings, never forks*
-is for flavours of one vocation, not two vocations. So: **the mariners' guild
+is for flavors of one vocation, not two vocations. So: **the mariners' guild
 lives** (the proving case — public functions, the map room, the call to
 distress, recognition in any port); **the watermen's charter ships as a RUIN**
 — a shuttered Watermen's Hall in the harbor district, its charter readable on

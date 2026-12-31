@@ -18,7 +18,7 @@
  * never what it yields. Stony ground is dear to clear and cheap to fence;
  * wet ground wants ditching; sour ground wants lime. That is why some
  * land was farmed for a thousand years and some was never farmed at all,
- * and the player pays the difference in labour rather than reading it off
+ * and the player pays the difference in labor rather than reading it off
  * a modifier.
  */
 

@@ -14,7 +14,7 @@ settings:
   #
   # ⚠⚠ **This is a DISPLACEMENT figure: how much of the medium has to
   # still be medium for a body to get oxygen out of it.** 0.76 leaves
-  # about 16 % oxygen, which is where a person starts labouring. It is
+  # about 16 % oxygen, which is where a person starts laboring. It is
   # NOT a toxicity figure, and the difference matters: a first pass set
   # this to 0.95 by reasoning from carbon dioxide being dangerous to
   # breathe at 5 %, and ⛔ that broke firedamp — a heading holding 14 %

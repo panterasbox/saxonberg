@@ -353,7 +353,7 @@ And then:
 
 - **hover / focus** → `<title>` plus a detail strip: *"recorded 40 days ago
   · Faradhi · by sight · awareness 5"*
-- ⭐⭐⭐ **a provenance overlay toggle** → the whole map recolours by age or
+- ⭐⭐⭐ **a provenance overlay toggle** → the whole map recolors by age or
   by source. **Provenance is one of the overlays, not permanent clutter.**
 - ⚠ **Conflicts are always on.** A badge on the cell — because **a stale
   claim is information and a contradiction is a hazard**, and those deserve

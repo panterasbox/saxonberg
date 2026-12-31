@@ -158,7 +158,7 @@ export interface FieldMetaEntry {
    *   and the wrong one fails silently (a doubled jacket, a missing
    *   pair of shoes).
    * - `never` — the parent's value is not copied at all; only what the
-   *   child states. `exits` (neighbours are not inherited) and every
+   *   child states. `exits` (neighbors are not inherited) and every
    *   `Biome` field (biome resolves per READ by its own walk, so a
    *   clone-time merge would put the value on the child and make
    *   `trace atmosphere` name the wrong ancestor).
@@ -312,7 +312,7 @@ export interface FieldMetaEntry {
   /**
    * **Reveal level of this field's NAME** — the level at which a
    * reader learns the field *exists at all*. Defaults to
-   * {@link spoiler}, which is the whole-row behaviour: on a creature
+   * {@link spoiler}, which is the whole-row behavior: on a creature
    * whose `fireVulnerability` is a spoiler, knowing it HAS one is most
    * of the information, so name and value hide together.
    *
@@ -1055,7 +1055,7 @@ export const Mixins = {
   // perceive + decode, and an embossed text reads in the dark. See D33.
   Marked: 'MarkedMixin',
   // Charged — a BATTERY: supplies energy AND specification, spends on
-  // use, and LEAKS. The decay is load-bearing, not flavour: without it
+  // use, and LEAKS. The decay is load-bearing, not flavor: without it
   // stock grows without bound at any inflow throttle; with it, stock
   // settles at S* = inflow/d. The item is its own endpoint, so recoil
   // and waste heat land on it. See D5/D6/D7.
@@ -1322,7 +1322,7 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   WearableMixin: "{} isn't something you can wear",
   /*
    * ⚠ Dyeing is a property of the FIBRE, not of the object — a stone
-   * mug and a steel blade compose nothing that could take colour. The
+   * mug and a steel blade compose nothing that could take color. The
    * phrase says the material fact rather than the mixin's name.
    */
   DyedMixin: "{} won't take a dye",

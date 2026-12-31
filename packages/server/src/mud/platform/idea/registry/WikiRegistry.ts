@@ -1653,7 +1653,7 @@ export default class WikiRegistry extends WikiRegistryBase {
       asInstaller?: string;
       /**
        * Metadata the installer applies beside the body (a pack file's
-       * frontmatter). Honoured under `asInstaller` only.
+       * frontmatter). Honored under `asInstaller` only.
        */
       fields?: {
         title?: string;

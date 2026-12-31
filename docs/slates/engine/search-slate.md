@@ -97,7 +97,7 @@ Both of them:
 - **Deliberate placement** — a declared par on a `ResettableMixin`
   holder, topped toward by the reset sweep.
 - **Random draw** — the weighted table on the third self-maintenance
-  sweep, with rarity **derived** as the inverse of stored labour off
+  sweep, with rarity **derived** as the inverse of stored labor off
   `PriceList.ts`.
 
 Neither touches concealment, so **every minted item lands `obvious`**.

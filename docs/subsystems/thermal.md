@@ -212,7 +212,7 @@ For each dose-law change:
   and the same integrand as `ThermalDose`);
 - **degree** `= min(1, dose/fullDoseS) · min(1, agent/optimum)`, the agent
   read off the piece's OWN composition (`fractionOf(agent.material)`) — never
-  summed from neighbours (ruling B);
+  summed from neighbors (ruling B);
 - a **rung** is reached when the degree passes its `atDegree`: the piece's
   MATERIAL swaps (its reducing twin when the dose-weighted burner
   completeness sat below `thermal.heatWork.reducingBelow` — the dial keeps
@@ -228,7 +228,7 @@ For each dose-law change:
   any other LIT chamber keeps them as its own air less
   `fire.chamber.leakShare`), and the rest goes into the air of the place.
   ⭐ A solid past its material's `vaporizesAboveK` in a lit chamber
-  (`vaporizeIfHot`) becomes its `vapourMaterial` row by the same route —
+  (`vaporizeIfHot`) becomes its `vaporMaterial` row by the same route —
   litres = kg ÷ the vapor row's density — and a material that vaporizes but
   names no vapor throws (a row defect). The kinetic `vapor:` map is keyed
   by the VAPOR row the chamber's air carries (salt-vapor → salt glaze);
@@ -796,7 +796,7 @@ Honest engineering numbers, game-tuned — not CFD.
 > `enclosure:`/`roof:` (one layer, a list in series, or `none`), its loss
 > area from `Exposure.exteriorAreaM2()` (a face onto an enclosed member of
 > its structure loses nothing to the weather), solar gain through a
-> transparent face, and heat shared with its neighbours (shut ⇒
+> transparent face, and heat shared with its neighbors (shut ⇒
 > conduction, open ⇒ flow), all as terms of one closed form. The prose
 > below describes the base it extends.
 
@@ -1141,9 +1141,9 @@ warm its kitchen this build). The attach point is exact — the Thing
 composer answers `spaceHeatOutputW()` the day COP exists; a walk-in's
 condenser is outdoors and answers nothing.
 
-### ⭐⭐ Phase change both ways — the freeze honours its latent heat too
+### ⭐⭐ Phase change both ways — the freeze honors its latent heat too
 
-The melt plateau always honoured latent heat; the **freeze** used to be a
+The melt plateau always honored latent heat; the **freeze** used to be a
 threshold flip (zero the pool, mint a cast the instant `T ≤ mp`). The
 cold-storage build made it the mirror: a pool at/below its melting point
 **plateaus at `mp`** while the undershoot `(mp − T)·C` is banked into
@@ -1322,7 +1322,7 @@ passes under it.
   the liquid HOLDS at the boil while it lasts (the boil twin of
   `reconcileMelt`); a material with no latent heat still flashes.
 - ⭐⭐ **The steam goes somewhere** (matter-model-overlaps D16–D17). What
-  boils off leaves as the material's `vapourMaterial` row (water →
+  boils off leaves as the material's `vaporMaterial` row (water →
   `/stuff/idea/material/gas/water-vapor`), litres = boiled kg ÷ the vapor's
   density, by the one vapor route (`BiomeApi.vent`): into the chamber the
   pot stands IN when it is a lit one, else the room's air — where, tagged

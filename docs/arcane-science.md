@@ -212,7 +212,7 @@ ends of it.
 
 Which is why a practised caster **braces** — plants, and lets friction
 carry the recoil into the ground — exactly as a rifle is braced
-against a shoulder. Bracing is not flavour text; it is the difference
+against a shoulder. Bracing is not flavor text; it is the difference
 between spending 200 τ and spending 400 τ, and between shoving
 someone and shoving yourself. It also means **Control·Body is one of
 the most expensive things in the roster**, which is the correct
@@ -402,7 +402,7 @@ all three are commonly gotten wrong:
   caster working steadily is spending **about the metabolic cost of
   walking**, and a high-band caster rather more.
 
-That second one is a derived prediction, not flavour, and it is
+That second one is a derived prediction, not flavor, and it is
 testable against the shipped metabolism subsystem: **working magic
 should make you hungry and warm**, on the same order as a brisk walk of
 the same duration.
@@ -434,7 +434,7 @@ three reasons, and they are independent — which is why the result is
 robust rather than a balance decision.**
 
 **1. You cannot manufacture the input.** Mana is found, never made: the
-coupling runs one way, so no quantity of coal, water or labour produces
+coupling runs one way, so no quantity of coal, water or labor produces
 a single thaum. Every other industrial input can be scaled by building
 another plant.
 
@@ -770,7 +770,7 @@ you have to know the temperatures.
 > all chemical or phase — a band spanning ~10³), which is why `PriceList`'s
 > `create: 2` is the second-**cheapest** verb · ⚠⚠ **`PriceList.ts`'s
 > docstring cites this 10⁶ over a table reading `transform: 1000`**, and
-> `VERB_LABOUR` is a labour multiplier rather than a mana cost — so the
+> `VERB_LABOR` is a labor multiplier rather than a mana cost — so the
 > ruling is enforced by a **rarity knob**, which makes the verb *dead* rather
 > than *expensive* · ⚠ and **the specification argument below is a
 > DIFFICULTY axis used as a second prohibition**, which is what a skill
@@ -1219,7 +1219,7 @@ precisely where precision matters most: on a nearly-empty reserve, the
 measurement is a meaningful fraction of what is left.
 
 This is a genuine observer effect, and the reason it belongs here is
-that it was **not imported for flavour** — nobody added it to make the
+that it was **not imported for flavor** — nobody added it to make the
 science feel quantum. It is forced by a postulate written for other
 reasons, which is exactly how real theoretical constraints behave.
 
@@ -1298,7 +1298,7 @@ worth.
 > the postulate **neither measures anything that exists** — there is
 > no field, and there is no affinity (there is species faculty band
 > and there is learned competence). Do not author them as working
-> instruments. The thaumometer survives only as above: the honoured
+> instruments. The thaumometer survives only as above: the honored
 > apparatus that reads zero.
 
 ---
@@ -1714,7 +1714,7 @@ answered: it comes from the caster, and the books balance.
 2. **Distance dependence.** No term observed under ~30 m. Nobody has
    measured further. Nobody should say "there is no term."
 3. **The suppression mechanism.** Extremely well characterised
-   behaviourally — it blocks assertion, not energy, and it can
+   behaviorally — it blocks assertion, not energy, and it can
    discriminate by grid address — and completely unexplained.
 4. **Efficiency scatter.** Two casters of identical competence do not
    deliver identically. The species faculty profile predicts most of
@@ -1879,7 +1879,7 @@ to.
 **Build cost.** Nearly nothing. The belief substrate already models
 per-viewer recognition, so the relationship is *already true of the
 running world.* The anomaly is not authored; it is **measured off
-shipped behaviour that nobody has written down.**
+shipped behavior that nobody has written down.**
 
 That last point is the general principle and the reason anomalies are
 the best content in this subject: the world already computes more

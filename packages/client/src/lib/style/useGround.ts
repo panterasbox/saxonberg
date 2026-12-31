@@ -2,7 +2,7 @@
  * useGround — write the active theme's {@link Ground} onto
  * `documentElement` as `--sx-*` custom properties.
  *
- * This is the emission half of the colour layer: `styles/ground.ts`
+ * This is the emission half of the color layer: `styles/ground.ts`
  * declares the vocabulary and the `var()` references, each theme module
  * supplies one record of values, and this module puts those values where
  * the references can find them.
@@ -30,7 +30,7 @@
  * ⚠ **Do not add a cleanup that removes the properties.** A cleanup on
  * the simulated unmount is precisely how #3601 bites; the ground is
  * global page state with a single writer, and leaving the last-applied
- * values in place is the correct behaviour on unmount anyway.
+ * values in place is the correct behavior on unmount anyway.
  */
 
 import { useEffect } from "react";

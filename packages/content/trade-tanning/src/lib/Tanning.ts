@@ -149,7 +149,7 @@ const BAND_LINES: Record<TanBand, string> = {
   nearly:
     'Most of the way. A thumbnail still finds soft grain near the spine, and another week would see it right.',
   ready:
-    'Tanned through — firm, even-coloured, and it has stopped being something that rots.',
+    'Tanned through — firm, even-colored, and it has stopped being something that rots.',
   overdone:
     'It has had far too long. The grain has gone hard and dark and it cracks rather than folds. Nothing will bring it back.',
 };

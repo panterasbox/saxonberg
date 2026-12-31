@@ -492,7 +492,7 @@ ensure the courts stay independent"* — and: *"what I want is a simple constitu
 thousands of provisions like state constitutions. that's what the code itself is for, along with statutory law written
 by the legislature."*
 
-- **In the constitution — one clause** (draft Art. VI §8, after the federal Article III's *good behaviour* and
+- **In the constitution — one clause** (draft Art. VI §8, after the federal Article III's *good behavior* and
   *compensation not diminished*): *the judiciary keeps its own record and its own rules of procedure, and no other branch
   may alter either; pay for judicial service may not be diminished while it is being served.*
 - **In statute** (the legislature's; the founder's provisional versions until then): changes to the court's code are

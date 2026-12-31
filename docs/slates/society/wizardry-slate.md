@@ -31,7 +31,7 @@ for the right reason.
 
 An earlier pass put authoring work on
 [contract.md](../../subsystems/contract.md)'s gig board: posted, taken,
-completed, verifiable. ⚠ **Wrong — that is non-diegetic labour wearing
+completed, verifiable. ⚠ **Wrong — that is non-diegetic labor wearing
 the fiction's apparatus**, which is the `compute-is-a-metaresource`
 correction one level up.
 
@@ -222,7 +222,7 @@ that keeps compute out of mana.
 | **a guild** | ⭐⭐ **player-formed, not shipped** — `guilds-as-player-institutions`: *claims MUSTERED not bought; SHIP RUINS not institutions* |
 | **the syllabus** | ⭐⭐⭐ **the lenses + `eotl-craft`** — § 2, already written |
 | **lore** | § 6's cosmology |
-| ⚠ **businesses** | open — a scriptorium? a commissioning house? The labour market for authoring is `contract.md`'s, **non-diegetically** (§ 1) |
+| ⚠ **businesses** | open — a scriptorium? a commissioning house? The labor market for authoring is `contract.md`'s, **non-diegetically** (§ 1) |
 
 ## 8a. ⭐⭐⭐ The syllabus, and why it is the first curriculum
 

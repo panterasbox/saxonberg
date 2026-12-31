@@ -657,7 +657,7 @@ already guards.**
 
 **Where it rewinds:**
 
-| Case | Behaviour |
+| Case | Behavior |
 |---|---|
 | within a run | `anchor + realElapsed × scale`, with `reanchor()` before every `setScale`/`pause`/`resume` — no jump. ⚠ but the real source is `Date.now`, so an **NTP step backwards moves it backwards** |
 | graceful restart (SIGTERM/SIGINT) | full snapshot written; resumes exactly. No rewind |
@@ -786,7 +786,7 @@ thin.
 | P5 | **Characters, not accounts** | act on an account — only the Compact's extreme process (disenfranchisement) does |
 | P6 | **Death takes the body and the purse, never the character** | — |
 | P7 | **A player answers for every NPC** — there is always a defendant | — |
-| P8 | **No real person is compelled to labor** | register, bind or seat a player coercively (moved here from the unfree-labour slate's proposed Tier A — it protects a person, not the record) |
+| P8 | **No real person is compelled to labor** | register, bind or seat a player coercively (moved here from the unfree-labor slate's proposed Tier A — it protects a person, not the record) |
 | P9 | **You can always leave the world** — logout is never refused | — |
 
 ⭐⭐ **Enforced by code first** (Art. I § 7: *where the law is mechanically applicable it shall be

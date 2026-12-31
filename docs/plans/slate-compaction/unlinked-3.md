@@ -118,7 +118,7 @@ salvage`. Three cuts.
 - `## Open questions` 1–4, 6 — still open
 
 ### Doctrine — kept, labelled
-- `## ⚠ The rule that applies first` — *do not give compute a diegetic face; build sanitation because cities have sanitation* — the metaresource line applied; already the standing correction in memory / `docs/uncertainty.md`'s neighbourhood, not a backlog item
+- `## ⚠ The rule that applies first` — *do not give compute a diegetic face; build sanitation because cities have sanitation* — the metaresource line applied; already the standing correction in memory / `docs/uncertainty.md`'s neighborhood, not a backlog item
 - `### ⭐⭐ Three businesses, three monopoly shapes — the arc completes` + `### ⭐⭐ The capstone: this market structurally resists monopoly` — competition-policy pedagogy (geography / network effect / vertical integration / none); candidate for `docs/compact-political-science.md` or `docs/design-lenses.md` (lens 1)
 - `### ⭐⭐⭐ The marquee is the LEMONS PROBLEM` — *the lemons problem is REAL here, not simulated; it needs naming, not machinery*; a thesis about honest asymmetry, consumed by the instrumentation and perception designs too
 

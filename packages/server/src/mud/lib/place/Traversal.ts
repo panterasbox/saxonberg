@@ -7,7 +7,7 @@
  * thing; it is **eleven behaviours**, and four of them were
  * order-dependent in ways a player can perceive. The three perception
  * modalities and the audience gather each thread one mutable `visited`
- * set through a depth-first recursion, so neighbour order decides
+ * set through a depth-first recursion, so neighbor order decides
  * which room is charged at which depth, the dB a listener hears, and
  * the compass direction printed beside it. Nobody chose that; it is
  * what a copy does.
@@ -16,7 +16,7 @@
  * the visited set, the bounds, the recursion order and the expansion
  * count. Hazard guards, atmosphere refusal, `published`, mode
  * admission, cost caps — every one of those lives in the **caller's**
- * `neighbours` or `descend`. A skeleton that knew about doors would be
+ * `neighbors` or `descend`. A skeleton that knew about doors would be
  * the twelfth walk with extra steps.
  *
  * ⚠ **The skeleton is deliberately SYNCHRONOUS.** The perception
@@ -34,11 +34,11 @@
  * is what holds this; see `routing-plan.md` § Risks 12.
  *
  * Generic over the node type `N`, the fold result `R`, and the carry
- * `C` — so a containment walk is one `neighbours` function away
+ * `C` — so a containment walk is one `neighbors` function away
  * (deferred; `routing-requirements.md` § Non-goals).
  */
 
-/** One step to a neighbour. `edge` is the caller's own edge value. */
+/** One step to a neighbor. `edge` is the caller's own edge value. */
 export interface Leg<N> {
   node: N;
   dir?: string | null;
@@ -74,10 +74,10 @@ export interface TraversalSpec<N, R, C = void> {
   /** The visited identity — a `stuffId`, a template path, a node ref. */
   keyOf(node: N): string;
   /**
-   * ORDERED neighbours. ⚠ The order IS behaviour for a depth-first
+   * ORDERED neighbors. ⚠ The order IS behavior for a depth-first
    * walk; the caller's own guards belong here.
    */
-  neighbours(node: N, depth: number): readonly Leg<N>[];
+  neighbors(node: N, depth: number): readonly Leg<N>[];
   bound: Bound;
   /**
    * Transform the carry along a leg. Return `null` to **refuse the
@@ -93,7 +93,7 @@ export interface TraversalSpec<N, R, C = void> {
   enter?(node: N, depth: number, carry: C): R | 'halt' | undefined;
   /**
    * Post-order: this node's own contribution, plus its children's
-   * results **in neighbour order**. Runs on every node the walk
+   * results **in neighbor order**. Runs on every node the walk
    * entered, leaves included (`children = []`).
    */
   fold(
@@ -237,7 +237,7 @@ export class Traversal<N, R, C = void> {
     if (early !== undefined) return early;
 
     const children: { leg: Leg<N>; result: R }[] = [];
-    for (const leg of spec.neighbours(node, depth)) {
+    for (const leg of spec.neighbors(node, depth)) {
       const next = spec.descend
         ? spec.descend(carry, leg, depth + 1)
         : (carry as C);
@@ -328,7 +328,7 @@ export class Traversal<N, R, C = void> {
       last = spec.fold(entry.node, entry.depth, entry.carry, []);
       folded = true;
 
-      for (const leg of spec.neighbours(entry.node, entry.depth)) {
+      for (const leg of spec.neighbors(entry.node, entry.depth)) {
         if (state.visited.has(spec.keyOf(leg.node))) continue;
         const next = spec.descend
           ? spec.descend(entry.carry, leg, entry.depth + 1)

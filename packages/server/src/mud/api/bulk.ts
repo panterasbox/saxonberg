@@ -277,7 +277,7 @@ export class BulkableApi {
    *
    * ⭐ **One fold, three call sites**, which is the point of it existing:
    *
-   *   - a **pour** (`transfer` step 5) — the shipped behaviour;
+   *   - a **pour** (`transfer` step 5) — the shipped behavior;
    *   - a **recipe's bulk output** (`CraftingLogic.applyBulkOutput`) —
    *     which carried NO input payload before this, so a vatting recipe
    *     **laundered the dose**: two badly-cut bottles blended came out

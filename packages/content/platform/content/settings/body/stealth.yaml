@@ -32,8 +32,8 @@ settings:
 
   # How many concealment band-ranks a fully conspicuous (or fully quiet)
   # worn covering is worth in the hide score. ⭐ Derived from the
-  # garment's own colour and weave — a pack authoring a new dye gets
-  # concealment behaviour for free, and nobody writes `isCamouflage`.
+  # garment's own color and weave — a pack authoring a new dye gets
+  # concealment behavior for free, and nobody writes `isCamouflage`.
   # ⚠ ABSOLUTE, not terrain-matched: real camouflage is a relationship
   # to a background and belongs to the search slate.
   - key: stealth.hide.coveringWeight

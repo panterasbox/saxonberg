@@ -126,10 +126,10 @@ realm currently populates, and **a court that only ever hears
 constitutional questions is a court nobody has used.**
 
 ⚠ And the dark institutional end exists and is real: **the Magdalene
-laundries** — laundry as confinement and unpaid labour. Where this trade
+laundries** — laundry as confinement and unpaid labor. Where this trade
 meets governance and the **appeal** mechanism, and the strongest argument
 that institutional laundry is **a LULU with people in it.** To be handled
-as history, not as colour.
+as history, not as color.
 
 *The washerwoman is content (`wharfside/lavoir/agent/washerwoman`). The
 Washer at the Ford → [washer-at-the-ford-slate](../world/washer-at-the-ford-slate.md)
@@ -151,7 +151,7 @@ urine as a `Cleanser` row (its collection → sanitation) —
 | ⭐⭐ **Pentiment** | a historical world where **social knowledge is the mechanic** and you interview people at their work — the closest existing thing to the washerwoman as a source |
 | ⭐ **Return of the Obra Dinn** | **deduction from physical evidence** with no hand-holding: the laundress-as-forensic-accident, at domestic scale |
 | ⭐ **Disco Elysium** | information comes from people with unglamorous jobs, played **with complete seriousness** — the tonal model for not making her comic |
-| ⭐ **Spirited Away** | a **bathhouse as an entire social world**, with a labour hierarchy and **dignity in cleaning work**; the stink-spirit sequence is cleaning as a set-piece |
+| ⭐ **Spirited Away** | a **bathhouse as an entire social world**, with a labor hierarchy and **dignity in cleaning work**; the stink-spirit sequence is cleaning as a set-piece |
 | ⛔ **Graveyard Keeper** | **the anti-example** — and `stewardship-doctrine.md`'s anti-treadmill survey already worries about exactly this. Upkeep **with no judgment in it** is a treadmill. Contrast **Stardew / Animal Crossing**, where upkeep is pleasant **ritual**: the difference is whether the player is **deciding or complying** |
 
 ---

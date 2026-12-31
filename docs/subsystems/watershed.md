@@ -153,7 +153,7 @@ to saturate, so it costs no observable water.
 
 A **scope-tier** weather pin (one room overriding within an otherwise
 modelled locality) is invisible to the integral, which is keyed by
-locality. A **locality**-tier pin is honoured — every segment in the
+locality. A **locality**-tier pin is honored — every segment in the
 walk is the pinned type, so a weeping valley rains through the year and
 a pinned drought never rains at all. This is a deliberate boundary: a
 per-scope walk would need a per-scope caller.
@@ -359,7 +359,7 @@ few thousand strings.
 
 A **set**, rather than the nested-set interval labels a tree would
 allow, because *a delta is not a tree*: a distributary gives one reach
-two downstream neighbours, and interval labels cannot express that. The
+two downstream neighbors, and interval labels cannot express that. The
 set is exact for any DAG and costs the same to read.
 
 `compare` returns four answers, and the fourth is load-bearing:
@@ -616,7 +616,7 @@ pool is rows.
   ⚠ No test round-trips it across a restart.
 - **The reach is bound from the pool's CITATION** on first use
   (`currentWaterRef`, sync for a still water) — a read still pending at
-  boot would have left a sheet reachless until restart. ⚠ A shore honours
+  boot would have left a sheet reachless until restart. ⚠ A shore honors
   a `waters:` key only when the place has a `details:` feature of the
   same name; `lint:water-citations` (ceiling 0) gates it — a pool citing
   a water that is none of its features answered *"There is no water
@@ -642,7 +642,7 @@ question terrain asks of every place, with three answers:
 
 | mode | requires | costs |
 |---|---|---|
-| **haul** | nothing | labour and encumbrance — *ships already* |
+| **haul** | nothing | labor and encumbrance — *ships already* |
 | **gravity conduit** | the source above the destination | capital only |
 | **pumped conduit** | power | capital **and** energy, forever |
 
@@ -748,7 +748,7 @@ physics rather than a declaration.
 A reservoir, a water tower and a cistern are the same object with
 different numbers. What distinguishes a tower is that its elevation was
 **built** rather than found — and that is a field, not a type.
-`storageKind` is presentation only, and **no behaviour reads it**: a
+`storageKind` is presentation only, and **no behavior reads it**: a
 tower behaves like a tower because its elevation is above the ground it
 serves. The moment a rule branches on that field, elevation has stopped
 being the mechanism.
@@ -1083,7 +1083,7 @@ at once. The closed-material doctrine says the same from the other side
 — *materials are a fixed set and blends derive*, so the way to say "this
 water is different now" is to name a different material.
 
-⭐ **The most important behaviour is still the one where boiling does
+⭐ **The most important behavior is still the one where boiling does
 nothing.** A material that declares no counterpart just gets hot, so
 boiling a lead-fouled river gives you hot lead-fouled river, and the
 player learns the difference between organic and persistent
@@ -1184,7 +1184,7 @@ nowhere says so, and that is a normal state of the world.
 |---|---|---|
 | **the Kestrel** | `kestrel` | the home trunk: headwaters 1400 m → falls 500 → **confluence 30** → estuary 0 |
 | **the Delight** | `kestrel` | the farming valley, joining at the confluence |
-| **the Holloway** | `holloway` | the neighbouring drainage; the moor sits on it |
+| **the Holloway** | `holloway` | the neighboring drainage; the moor sits on it |
 | **Cold Fell** | `cold-fell` | high, clean and **empty** — the aqueduct's source |
 
 Read the Kestrel downwards and it is the realm's political economy in
@@ -1197,7 +1197,7 @@ drinks last.
 ⭐⭐ **Cold Fell is over the ridge from Rejection, and that is the whole
 decision.** A neutral third basin would let money simply exit the
 politics. Routing the aqueduct past the town the city already fouled
-means its attempt to escape **re-entangles it with the same neighbours
+means its attempt to escape **re-entangles it with the same neighbors
 on worse terms** — the Owens Valley story. Capital becomes a move in the
 game rather than an exit from it, and Rejection, Heart's Delight and
 Hinkley are all still drinking the Kestrel.

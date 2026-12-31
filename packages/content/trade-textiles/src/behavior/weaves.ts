@@ -4,7 +4,7 @@
  *
  * The `farms` shape applied to a manufactory. Each beat, at the mill:
  * take a bale of retted flax off the input shelf, `scutch` it into line (and
- * tow, and shive — the byproducts are objects, not vapour), `spin` the
+ * tow, and shive — the byproducts are objects, not vapor), `spin` the
  * line into yarn, `weave` the yarn into a bolt, and `put` the bolt in
  * the mill's stock, where the weaver's `consigns` beat already finds it
  * and carries it to the general store's counter.

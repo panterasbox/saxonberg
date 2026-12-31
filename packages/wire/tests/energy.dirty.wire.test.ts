@@ -29,7 +29,7 @@
  * ⭐ So what the socket proves is the **wiring**: the valley's ways declare the
  * lighting service, the `lamps` detail binds, and the mixin renders a coherent,
  * epoch-correct state — never "you don't see any lamps", never "broken". The
- * LIT behaviour, the seniority drawdown and the money are proven where they can
+ * LIT behavior, the seniority drawdown and the money are proven where they can
  * be:
  *
  *  - the settle lighting via a supply, and a cut/dry supply darkening live —

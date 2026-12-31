@@ -3,7 +3,7 @@
  *
  * A dead body runs on game-time whether or not anyone is watching and
  * whether or not the person who used to live in it ever returns. That
- * independence is what makes forensics a discipline rather than a flavour
+ * independence is what makes forensics a discipline rather than a flavor
  * string: the cause is stamped ground truth, the readable signs rot, and
  * the gap between them is where an examiner can be wrong.
  *

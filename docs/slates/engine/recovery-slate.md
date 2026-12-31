@@ -2,8 +2,8 @@
 
 > **Status: PARTIAL — recovery vertical shipped 2026-09-24 (MR !278)** — the
 > convalescence rate model, every wound treatable, offline mend, the clinic
-> that practises, hygiene + sepsis, the mend spell, labour-priced care, and
-> scars + re-injury. Durable behaviour is in
+> that practises, hygiene + sepsis, the mend spell, labor-priced care, and
+> scars + re-injury. Durable behavior is in
 > [harm.md](../../subsystems/harm.md) / [vitals.md](../../subsystems/vitals.md).
 > **Left:** the deferred lens-tails, each now its own slate — prosthetics → [augmentation-slate](./augmentation-slate.md) · the absent body → [absent-body-slate](./absent-body-slate.md) · surgery + blood (transfusion / donation) → the [clinical-medicine-slate](../trades/clinical-medicine-slate.md) umbrella (which pulls in [blood-slate](./blood-slate.md) for the deep blood economy) · whether a sprain limps (§ the last).
 > **Size:** a build — the remainder (surgery + blood, one build) plus small tails.
@@ -132,7 +132,7 @@ engagement over the shipped attendant/activity substrate — and **triage as a
 queue policy** (physiology: *"the most morally loaded queue in the game, and
 its substrate already ships"*). Give **Aldis a thin brain** that runs the
 shipped treat loop over that queue, so someone competent finally stands behind
-the counter. **Outcome:** the medic is a **vocation**, priced by labour
+the counter. **Outcome:** the medic is a **vocation**, priced by labor
 restored (see L2).
 
 **C5 — Infection-as-deadline + the body washing state.**
@@ -154,8 +154,8 @@ magic-expression grid merged in MR !260. **The lens hit:** magic and medicine
 are one axis (a cure spell is a *bill paid in self*), and the player choice
 becomes *spend coin, or spend yourself.*
 
-**L2 — Care priced by labour restored. (Lens 1: pedagogy · Lens 4 · Lens 5.)**
-Index the shipped `Tariff` to the **labour a treatment returns** — *"the same
+**L2 — Care priced by labor restored. (Lens 1: pedagogy · Lens 4 · Lens 5.)**
+Index the shipped `Tariff` to the **labor a treatment returns** — *"the same
 injury is worth more to a miner than a scribe,"* so *"the clinic near the mine
 is a different business from the clinic downtown."* Keep the **humane free
 floor** explicit: *"nobody dies of poverty; they heal at the unassisted rate."*
@@ -201,7 +201,7 @@ build if scope balloons.
 
 1. **Pedagogy** — `medicine` (ISCED 0913) improved by doing; **triage**; the
    **function-vs-structure diagnosis gap**; **health economics** priced by
-   labour restored (L2); hand-washing / germ theory (C5). Multiple Disciplines
+   labor restored (L2); hand-washing / germ theory (C5). Multiple Disciplines
    exercised in one loop.
 2. **Creative expression** — a clinic is **rows** (a second needs zero pack
    code); healer is a **vocation**; **prosthetics and scars are authored
@@ -246,7 +246,7 @@ the verb controllers are **kernel** (`platform/idea/cmd/medical/` + the
 vitals/condition substrate). The verb **views** are platform content
 (`medical` category; L1 rides `magic`). The **instruments, prosthetics and the
 nurse vocation** are the **`trade-medicine`** pack. The **infirmary upgrade**
-(cot tier, brain, labour-priced tariff) is **terminus** content. ⭐ A second
+(cot tier, brain, labor-priced tariff) is **terminus** content. ⭐ A second
 clinic needs **zero pack code** — the test passes.
 
 ---
@@ -288,7 +288,7 @@ Physiology's proof, made concrete and lens-maxed:
 6. Get **poisoned** → `dose` clears the burden (C2).
 7. Dirty hands → the wound goes **septic**; washed hands → it does not (C5).
 8. A **caster** `mend`s you → *they* tire while *you* mend (L1).
-9. Pay the **labour-indexed tariff** as a miner, then as a scribe — different
+9. Pay the **labor-indexed tariff** as a miner, then as a scribe — different
    bills; a destitute body still heals at the **free floor** (L2).
 10. Go back to swinging a pick on a **half-knit bone** → it re-breaks (L3); a
     grievous wound leaves a **scar**, or a lost limb takes a **prosthetic** (L4).

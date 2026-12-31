@@ -189,7 +189,7 @@ declared nowhere** — `Employed.institution` declares it
 
 ### Status block
 - Status: PARTIAL → PARTIAL (the tail is real: five undeclared sites + six unhooks; not rounded to ABSORBED)
-- Left: *four undeclared instance-ref sites (`SandboxCrossingExit.crossing`, the `ExitableVessel` caches, `LoungeWarren._reapTimers`, the `DormWarren` maps) · the six held-side R2.4 unhooks · the identity axis, declared nowhere* → *the undeclared instance-ref sites still guarding by hand (`SandboxCrossingExit.crossing` · the `ExitableVessel` caches · `LoungeWarren._reapTimers` · the warren maps, now `CirculationWarren._holdingsByKey` / `_circulationByNode` / `_entriesByKey` and `HoldingWarren._roomsByKey`) · the six held-side R2.4 unhooks folded into declarations (open question below)* — the identity-axis item dropped: it is declared (`Employed.institution`), and the doc says the axis carries no runtime behaviour by design, so there is no work
+- Left: *four undeclared instance-ref sites (`SandboxCrossingExit.crossing`, the `ExitableVessel` caches, `LoungeWarren._reapTimers`, the `DormWarren` maps) · the six held-side R2.4 unhooks · the identity axis, declared nowhere* → *the undeclared instance-ref sites still guarding by hand (`SandboxCrossingExit.crossing` · the `ExitableVessel` caches · `LoungeWarren._reapTimers` · the warren maps, now `CirculationWarren._holdingsByKey` / `_circulationByNode` / `_entriesByKey` and `HoldingWarren._roomsByKey`) · the six held-side R2.4 unhooks folded into declarations (open question below)* — the identity-axis item dropped: it is declared (`Employed.institution`), and the doc says the axis carries no runtime behavior by design, so there is no work
 - Size: a tail → a tail
 
 ---

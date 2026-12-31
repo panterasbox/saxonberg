@@ -195,7 +195,7 @@
  *     requirements' own table (§ 6) is the content; the chemistry is the
  *     lesson, and the textiles band reads it before a wash.
  *   - `Material.combustionProducts` / `.flammableLimit` /
- *     `.vapourLPerLPerHour` / `.vapourMaterial` / `.ashFraction` —
+ *     `.vaporLPerLPerHour` / `.vaporMaterial` / `.ashFraction` —
  *     `spoiler: 1, spoilerName: 0`, the tag `heatOfCombustion` and
  *     `toxicity` carry: that sulfur burns to something, that a dust can
  *     flash, that a fuel leaves ash is public; the figures are measured.

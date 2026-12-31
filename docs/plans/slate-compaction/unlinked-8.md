@@ -28,7 +28,7 @@ Batch-wide findings first:
   does not: that slate never claimed the distribution was missing.
 - **The nearest-kin trap.** implements-slate's design (*passive mage gear,
   nothing to top up, specialisation by inventory*) has a shipped
-  neighbour, `ConduitMixin`, whose docblock cites the slate by name as
+  neighbor, `ConduitMixin`, whose docblock cites the slate by name as
   the thing it is NOT. The status line now names it so requirements do
   not mistake it for the implement — or re-derive the three leans it
   already settled (no second clock · `Durable` wear · no membership
@@ -240,7 +240,7 @@ to it, which still holds. One cut; the file grew by nine lines because the
 status block grew.
 
 ### Cut (SHIPPED · DOCUMENTED)
-- `## What already exists to build on` → *"The substrate is shipped too — `Biome`'s outward-walking chain, Zone field inheritance, `SpatialZone.stocks` / `favours` / `blessingOdds`, and `SpawnTable.draw`…"* (68–70, 3) — code: `lib/residency/SpawnTable.ts`, `ResidencyLogic.runSpawnSweep`, `Zone.lookupField`; doc: `biome.md`, `zone.md § Declared spawn fields — stocks, favours`, `residency.md § Zone fields the spawn sweep reads` + `§ The sweep is a faucet`. Replaced by a two-line parenthetical pointer; the two discovery-slate quotes above it are KEPT (the next section reads *Override the exception* off them)
+- `## What already exists to build on` → *"The substrate is shipped too — `Biome`'s outward-walking chain, Zone field inheritance, `SpatialZone.stocks` / `favors` / `blessingOdds`, and `SpawnTable.draw`…"* (68–70, 3) — code: `lib/residency/SpawnTable.ts`, `ResidencyLogic.runSpawnSweep`, `Zone.lookupField`; doc: `biome.md`, `zone.md § Declared spawn fields — stocks, favors`, `residency.md § Zone fields the spawn sweep reads` + `§ The sweep is a faucet`. Replaced by a two-line parenthetical pointer; the two discovery-slate quotes above it are KEPT (the next section reads *Override the exception* off them)
 
 ### Kept (UNBUILT)
 - the status block (re-stamped) · `## The forcing case, in one room` (verified line by line) · `## What already exists to build on` → the two quotes · `## What it does NOT cover — the actual gap` 1–4 + the no-verb paragraph (see Uncertain) · `## The concrete follow-on: fungiculture` (see Uncertain for the `ramp` detail) · `## Open questions for the design pass` (all four open) · *Related*
@@ -419,7 +419,7 @@ only. The file grew by ten lines because the status block grew.
 operations** (every one SHIPPED · DOCUMENTED; no Superseded, no
 Graduated); no heading removed anywhere — each cut left its heading and
 a pointer. Handoffs: **0**. Status: every slate stays UNBUILT (nothing in
-the batch shipped *from* its slate; the three shipped neighbours are
+the batch shipped *from* its slate; the three shipped neighbors are
 recorded in the status lines). Five files grew because the status block
 grew; the net is −8 lines. Stale doc facts flagged for the coordinator
 (outside my list): `vocations.md:282` repeats *there is no `tallow`*

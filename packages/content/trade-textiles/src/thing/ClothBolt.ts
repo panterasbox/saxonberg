@@ -68,7 +68,7 @@ export default class ClothBolt extends ClothBoltBase {
   // present at runtime, but an anonymous mixin base's members do not
   // surface through `CraftedMixin` (the documented `Crafted.ts` cast
   // quirk — `GradedReceptacle` carries the same block for the same
-  // reason). `declare` only: no runtime slots, no behaviour change.
+  // reason). `declare` only: no runtime slots, no behavior change.
   declare getGradeBand: () => string;
   declare setGradeBand: (value: string) => void;
   declare getGrade: () => Grade;

@@ -1,5 +1,5 @@
 /**
- * Shadow — runtime per-instance behaviour modification.
+ * Shadow — runtime per-instance behavior modification.
  *
  * Shadows are the call-security framework's answer to LPMUD-style
  * function shadowing: attach a Shadow to a host Stuff and the host's
@@ -46,7 +46,7 @@
  * auto-enrol model, a shadow that composed `Containable` purely to
  * react to an `onMoved` Witness hook would have silently intercepted
  * `setContainer` / `getContainer` with mixin defaults, masking
- * the host's real behaviour. Forcing explicit declaration sidesteps
+ * the host's real behavior. Forcing explicit declaration sidesteps
  * the trap.
  *
  * Inside a shadow's intercepting method:

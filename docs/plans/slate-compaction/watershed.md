@@ -252,7 +252,7 @@ of location — no indoor/outdoor special case was ever needed).
 
 ### Note — a lean the code contradicted (logged per the skill's
 "statement proven false" rule, no doc edit needed since watershed.md
-already documents the shipped behaviour correctly)
+already documents the shipped behavior correctly)
 - Open question 2 asked *"does the cached ref persist, or re-resolve
   per boot?"* and leaned **transient, re-resolved**. The shipped code
   does the opposite: `rainClockStamp`, `_rainLocalityPath`,

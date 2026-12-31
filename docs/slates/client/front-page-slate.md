@@ -246,7 +246,7 @@ you into saxonberg using the login method you prefer based on your viewing prefe
   - **their provider moves to the top of the sign-in panel**, with a plain note: *"You came from
     Twitch."* / *"You came from YouTube — sign in with the Google account you watch on."*
 - ⚠ **A refinement of the co-equal providers rule**, written into it rather than overriding it: the
-  start screen gives every provider the same treatment because favouring one *"states a partnership
+  start screen gives every provider the same treatment because favoring one *"states a partnership
   that does not exist."* Ordering by **the visitor's own origin** states their choice, not ours, so it
   keeps the rule's reason. **With no signal, the order is neutral** (Google · Twitch · Kick, as today)
   and every button keeps the same look.
@@ -411,7 +411,7 @@ For the front-page-sources requirements (build 1, MR !686, retired at its sweep;
 | the archive | `GET /api/press/archive` (signed-in) | generalize: an anonymous public-only variant |
 | an event's date | `ReleaseData` has `publishedAtS`/`expiresAtS` only | new field on the release |
 | the next show | `Program.nextShow` free text | replace with a schedule (weekly slot + returns-on); words derived |
-| open gigs world-wide | `contracts` collection, `findByKind('gig','open')`, lazy `expireStale` | reuse; must honour `postingExpiresAt` |
+| open gigs world-wide | `contracts` collection, `findByKind('gig','open')`, lazy `expireStale` | reuse; must honor `postingExpiresAt` |
 | open seats | `Organization.openings()`, `EmploymentApi.noticesAt`; roster tick (live businesses only); no business catalogue | ⚠ world-wide needs a source that does not load every business — the plan's hardest call |
 | goods a house wants | `StockLine.par`, `buys: true` lines, `sell`; `pricing: stocking` | reuse: "short of par on a bought line" |
 | a tick-written public summary | the Gazette's `prints` beat (posts a release from `BankingApi.priceIndex()`) | precedent; ⚠ document-store.md § derivable state must not persist |

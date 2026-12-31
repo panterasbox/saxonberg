@@ -79,7 +79,7 @@ refused, a jug made of that clay is the reclaim.
 
 `/trade/ceramics/idea/reading/clay` (`ClayReading`) — no instrument: roll a
 worm of it (fat / workable / lean, for anybody), how it will dry (novice), the
-colour it will fire (competent), lime, fireclay or common, and whether a
+color it will fire (competent), lime, fireclay or common, and whether a
 winter has been at it (proficient). Words, never a figure.
 
 ## ⭐⭐ Green ware — the water decides (M4, R2)
@@ -364,7 +364,7 @@ kneading. The *vessel* names the glaze — there is no
 dominant-flux naming.
 
 ⭐ **Salt glaze is a row** (matter-model-overlaps D16 — no longer deferred).
-Salt authors `vaporizesAboveK: 1350` and `vapourMaterial:
+Salt authors `vaporizesAboveK: 1350` and `vaporMaterial:
 /stuff/idea/material/gas/salt-vapor`; the clay's stoneware firing authors
 `vapor: { …/gas/salt-vapor: /stuff/idea/material/glaze/salt }`. `put salt
 in kiln` while a load fires (the kiln is a Container): at the peak the salt
@@ -416,7 +416,7 @@ the step that would move it).
   clay in hand thrown into the next form in turn while the boards hold
   fewer than 6; else dig. ⚠ She throws the clay as it comes out of the
   ground, and a fat clay that dries fast checks — the clay's honest
-  behaviour.
+  behavior.
 
 ⚠ Nothing in the valley is booted: the brickfield runs while something
 loads it (a visitor, the general store keeper's errand).

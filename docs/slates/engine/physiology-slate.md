@@ -929,7 +929,7 @@ only*):
 
 The remote fight is about **the shared screen**, never about access to the
 medium — so the whole remote/seizure design holds intact. In-fiction
-dressing stays available as flavour where it is fun (*"cute, not
+dressing stays available as flavor where it is fun (*"cute, not
 load-bearing"*); **it just can never become a gate.**
 
 ### ⭐⭐⭐⭐ Which gives the inn a real product
@@ -1010,7 +1010,7 @@ v1**; noted as a refinement.)*
 *Time is the free heal; everything else buys time* — so treatment prices
 against the hours it returns:
 
-> **A treatment is worth the LABOUR IT RESTORES.**
+> **A treatment is worth the LABOR IT RESTORES.**
 
 Not a balance heuristic — **the human-capital approach to valuing health
 interventions**, i.e. real health economics, and teachable. A splint that
@@ -1337,7 +1337,7 @@ already exists as the demonstrator for one of them.
 > **A drug is an INPUT to the body. A spell is an OVERRIDE of it.**
 
 Medicine enters the metabolism pipeline; magic writes the condition layer
-directly. **Not flavour — consequences**, and a player can *derive* why
+directly. **Not flavor — consequences**, and a player can *derive* why
 the potion takes ten minutes:
 
 | | Medicine | Magic |
@@ -1767,7 +1767,7 @@ DOCUMENTED as of 2026-09-20; cut here. See
     bank; **implied consent in emergency** as a `getConsciousness`
     predicate; non-consented doses appending to the accountability
     ledger.
-13. **The care economy** — labour-restored pricing, the perishable
+13. **The care economy** — labor-restored pricing, the perishable
     apothecary, triage as a queue policy; **controlled substances as the
     legislative object.**
 14. **Animals & NPC fidelity** — reduced body plans (not a reduced code
@@ -1887,7 +1887,7 @@ engine currently teaches the opposite.
 - **A per-part cold "dose"** that becomes a `frostbite` trauma at that
   part through `ConditionApi.inflict` on the `cold` channel — the same
   door a frost spell uses, so the fold and the function axis (a numb
-  hand cannot grip) apply for free. No new trauma, no new behaviour: a
+  hand cannot grip) apply for free. No new trauma, no new behavior: a
   new **producer** of an existing wound.
 - **The extremity order falls out of the anatomy**: hands and feet have
   the smallest mass and therefore the least thermal inertia and the
@@ -1958,7 +1958,7 @@ work *around*, not a limb restored.
 
 **3. What a stump MEANS — the reason any of this matters.** A mechanic
 nobody feels is decoration. The economy of a one-handed character (which
-verbs refuse, what a maimed labourer earns), the visible mark
+verbs refuse, what a maimed laborer earns), the visible mark
 (`describeFor` already appends "missing the left hand"; does it change how
 you are *regarded*), whether an NPC is ever authored already-maimed (a
 one-eyed mercenary, a beggar with no legs) as a piece of the world's

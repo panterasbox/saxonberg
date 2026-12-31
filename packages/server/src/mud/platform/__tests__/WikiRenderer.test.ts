@@ -100,7 +100,7 @@ function raw(): WikiRenderer {
 beforeEach(() => {
   vi.restoreAllMocks();
   // No settings rows in a unit test — the budget falls through to
-  // RenderBudget.DEFAULTS, which is the documented behaviour.
+  // RenderBudget.DEFAULTS, which is the documented behavior.
   vi.spyOn(AppApi, 'setting').mockReturnValue('');
   renderer = makeStuff(() => new WikiRenderer());
   reader = principal();

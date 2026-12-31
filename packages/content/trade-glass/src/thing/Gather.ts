@@ -1,7 +1,7 @@
 /**
  * Gather — a blob of hot glass on the end of a blowpipe (glass build
  * D10). `AlloyedMixin(ThermalMixin(Good))`: it carries the melt's iron
- * (so the bottle it becomes is the right colour) and it COOLS by the
+ * (so the bottle it becomes is the right color) and it COOLS by the
  * kernel's own Newton drift the moment it leaves the pot — which is the
  * whole of the hot-work window. No new timing machinery: the gather's
  * clock is the thermal substrate every object already runs.
@@ -48,7 +48,7 @@ export const GLASSWORK_TOPIC = "act.deed";
 
 /**
  * How workable the gather is, most fluid first — RELATIVE to the glass's
- * own working floor, which the window watch narrates. Its COLOUR is the one
+ * own working floor, which the window watch narrates. Its COLOR is the one
  * incandescence scale (`FireApi.incandescenceOf`), never this band.
  */
 export type WorkBand = "runs" | "soft" | "stiffening" | "setting";
@@ -231,7 +231,7 @@ export default class Gather extends GatherBase implements Formable {
    * controller-liquidity W12). A formed, still-workable gather becomes its
    * product — the `Form` row's, recorded when it took the form — carrying
    * the gather's mass minus the moil and its alloying, so the bottle is the
-   * colour of its sand, and stamped with the blower's hand. The moil comes
+   * color of its sand, and stamped with the blower's hand. The moil comes
    * away as cullet beside you. Anything else (unformed, or gone cold) is
    * lost to cullet (`loseToCullet`, which tells it).
    */

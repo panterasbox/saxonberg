@@ -233,7 +233,7 @@ export class CelestialLogic extends ApiLogic {
     // ⭐ Sampled rather than solved for: the curve has one broad maximum
     // a day, and a closed form for "when is the sun highest" would have
     // to carry the moon term too. A coarse scan, then a second pass
-    // across the winning sample's two neighbours — which is what makes
+    // across the winning sample's two neighbors — which is what makes
     // the answer a true bound. ⚠ Without the refinement the coarse grid
     // straddles solar noon and under-reports the peak by ~0.2%, so
     // `signalAt` at noon came out ABOVE `peakSignalAt`, and a "peak"

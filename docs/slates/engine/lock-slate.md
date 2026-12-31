@@ -208,7 +208,7 @@ record for the polity to read. → § 1 and § 2.
 - **[#93 Nameless quality](../../lenses/93-the-nameless-quality.md) —
   *does the substrate impose properties nobody asked for?*** ⚠
   `boltedByDefault()` is exactly that. The overridable seam is the
-  honest form and it preserves shipped behaviour, but it is an
+  honest form and it preserves shipped behavior, but it is an
   **imposition** and should be read as one rather than as a neutral
   default.
 - **[#7 Endogenous value](../../lenses/7-endogenous-value.md).** A key

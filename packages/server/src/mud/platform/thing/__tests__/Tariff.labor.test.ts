@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ The labour-indexed tariff (recovery D13) — a treatment's bill bends
+ * ⭐⭐ The labor-indexed tariff (recovery D13) — a treatment's bill bends
  * with the CUSTOMER's wage × how badly the harm impaired them. A well-paid
  * body with a failing leg pays more than an unemployed one with the same
  * wound; an unhurt or destitute body pays the base.
@@ -21,7 +21,7 @@ function tariff(): Tariff {
   (t as unknown as { services: Record<string, string> }).services = {
     treatment: 'treatment',
   };
-  t.setLabourIndexed(true);
+  t.setLaborIndexed(true);
   return t;
 }
 
@@ -31,11 +31,11 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-describe('Tariff.labourIndexFor', () => {
+describe('Tariff.laborIndexFor', () => {
   it('⭐ an unhurt body pays base (shortfall 0 → multiplier 1)', () => {
     const t = tariff();
     const body = makeStuff(() => new Creature());
-    expect(t.labourIndexFor(body as unknown as Stuff)).toBeCloseTo(1, 5);
+    expect(t.laborIndexFor(body as unknown as Stuff)).toBeCloseTo(1, 5);
   });
 
   it('⭐⭐ an UNEMPLOYED body pays base (wage 0 → the destitute pay base, whatever the harm)', () => {
@@ -50,7 +50,7 @@ describe('Tariff.labourIndexFor', () => {
     // A Creature is not Employed, so wage is 0 → multiplier 1 regardless of
     // shortfall. The wage × shortfall math is pinned in the next test.
     expect(MixinApi.isEmployed(body as unknown as Stuff)).toBe(false);
-    expect(t.labourIndexFor(body as unknown as Stuff)).toBeCloseTo(1, 5);
+    expect(t.laborIndexFor(body as unknown as Stuff)).toBeCloseTo(1, 5);
   });
 
   it('⭐⭐ a wage-1.5 body with a half-lost capacity pays 1.5× (wage × shortfall)', () => {
@@ -71,8 +71,8 @@ describe('Tariff.labourIndexFor', () => {
     vi.spyOn(StuffApi, 'findByTemplatePath').mockReturnValue(
       fakeOrg as never,
     );
-    // 1 + LABOUR_INDEX(1) × (1.5/1.5) × (1 − 0.5) = 1.5
-    expect(t.labourIndexFor(body)).toBeCloseTo(1.5, 5);
+    // 1 + LABOR_INDEX(1) × (1.5/1.5) × (1 − 0.5) = 1.5
+    expect(t.laborIndexFor(body)).toBeCloseTo(1.5, 5);
   });
 });
 
@@ -83,11 +83,11 @@ describe('Tariff.priceFor', () => {
     (t as unknown as { services: Record<string, string> }).services = {
       treatment: 'treatment',
     };
-    // labourIndexed is false by default.
+    // laborIndexed is false by default.
     expect(t.priceFor('treatment')).toBe(1200); // 12 zorkmids, in hundredths
   });
 
-  it('⭐ a labour-indexed tariff falls back to base with no acting customer', () => {
+  it('⭐ a labor-indexed tariff falls back to base with no acting customer', () => {
     // No execution-context author in a bare unit test → base.
     const t = tariff();
     expect(t.priceFor('treatment')).toBe(1200);

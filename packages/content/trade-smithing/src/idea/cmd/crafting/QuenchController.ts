@@ -75,7 +75,7 @@ export default class QuenchController extends ManualBuildController<QuenchModel>
   protected static beginWords(b: QuenchBegin, piece: Stuff): Composed {
     return b.manner === 'finish'
       ? Mml.compose`You plunge ${Mml.thing(piece)} into the slack tub with a hiss of steam.`
-      : Mml.compose`You bring ${Mml.thing(piece)} up to colour and hold it over the slack tub.`;
+      : Mml.compose`You bring ${Mml.thing(piece)} up to color and hold it over the slack tub.`;
   }
 
   protected static beginPeerWords(b: QuenchBegin, giver: Stuff, piece: Stuff): Composed {

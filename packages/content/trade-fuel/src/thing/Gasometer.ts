@@ -39,7 +39,7 @@ export default class Gasometer extends GasometerBase {
   /**
    * Take gas in off a condenser's outlet. ⭐ The same `receive` shape the
    * condenser answers to, so the chain is *retort → condenser →
-   * gasometer* with no class knowing more than its neighbour.
+   * gasometer* with no class knowing more than its neighbor.
    */
   public override receive(materialPath: string, litres: number): number {
     if (!(litres > 0)) return 0;

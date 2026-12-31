@@ -19,7 +19,7 @@ Added by the taps build (2026-10-01), and the reason is one sentence:
 **a world whose slow systems are reconcile-on-read cannot be DRIVEN
 without moving time.** A game day is about five hours and forty real
 minutes (4.25×; two real hours when this was written, at 12×), so every seasonal
-behaviour the game has shipped — a lactation curve, a fleece's year, a
+behavior the game has shipped — a lactation curve, a fleece's year, a
 nectar flow, a sap run — was invisible to any test or drive that
 finished. `taps.dirty.wire.test.ts` is the first drive in the repo that
 walks a season.
@@ -611,7 +611,7 @@ and it is **synchronous**, because the light walk is: every room, every
 
 ⭐ `skyFactorDailyPeak()` is its coarser twin — **the brightest the sky
 gets today**, memoized per game *day* rather than per minute, found by
-scanning the day and refining across the winning sample's neighbours.
+scanning the day and refining across the winning sample's neighbors.
 It answers *how good is this place* where `skyFactorNow()` answers
 *what is it doing right now*, and the two have different consumers:
 perception reads the instant, a growth model reads the peak. See
@@ -852,7 +852,7 @@ through the harness route).
 
 ⭐⭐ **The consequence is a whole class of mechanism being unobservable
 rather than merely slow.** A game day is ~2 real hours, so every
-subsystem whose behaviour is *seasonal or multi-day* can be proven only
+subsystem whose behavior is *seasonal or multi-day* can be proven only
 by arithmetic in a unit test: apiculture's swarming, winter burn,
 absconding, starvation and fruit set; maturation's cellar; spoilage's
 clocks; husbandry's growth. Apiculture's requirements drive even had a
@@ -920,7 +920,7 @@ altitude 0 falls out of it, and daylength is `2·H0/360` of a rotation.
 
 It drives three systems: crop dormancy, hens going off lay in short days,
 and the breeding season — so **lambing in spring is a consequence of the
-calendar, not a flavour decision anybody authors.**
+calendar, not a flavor decision anybody authors.**
 
 ⚠ Polar day answers the whole rotation and polar night answers zero,
 which are the honest limits rather than special cases: at 66.5° and

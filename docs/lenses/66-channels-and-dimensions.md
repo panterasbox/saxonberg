@@ -48,7 +48,7 @@ pedagogical mechanism here, not a cosmetic one.
 ## ⭐⭐⭐ Why our design prompts it — we are the inverse of his assumption
 
 Schell assumes **many channels, each with a few dimensions**. Visuals,
-audio, haptics, a HUD, colour, animation — so his design problem is
+audio, haptics, a HUD, color, animation — so his design problem is
 *which channel carries what*, and his examples are about moving data off
 a crowded screen onto a sound.
 
@@ -170,7 +170,7 @@ way too:
 > ⭐⭐⭐ **A real unit is a falsifiable precision claim. A point is not.**
 > Nobody expects hitpoints to feel like injury. **Everybody expects
 > losing a pint of blood to feel like blood loss.** Choosing litres
-> writes a cheque the simulation must honour; choosing points asks for no
+> writes a cheque the simulation must honor; choosing points asks for no
 > belief and promises none.
 
 ⚠⚠ **Which yields a warning the tree does not carry: a real unit on a

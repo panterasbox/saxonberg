@@ -242,7 +242,7 @@ function computeGolden(): Golden {
           key: t.key,
           yieldRow: t.yieldRow,
           perGameDay: t.perGameDay ?? null,
-          behaviour: t.behaviour ?? null,
+          behavior: t.behavior ?? null,
           window: (t.window as { kind?: string } | undefined)?.kind ?? null,
         })),
       };

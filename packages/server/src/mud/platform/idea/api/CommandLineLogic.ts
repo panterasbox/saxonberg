@@ -34,7 +34,7 @@ function isWhitespace(ch: string | undefined): boolean {
  * Process escape sequences inside a `"..."` body. Recognized escapes:
  *   \"  \\  \n  \t  \r
  * Anything else stays verbatim with the leading `\` (existing parser
- * behaviour, kept).
+ * behavior, kept).
  *
  * Returns the unescaped value plus the index *after* the closing `"`
  * (or end-of-input if the quote was never closed — lenient).

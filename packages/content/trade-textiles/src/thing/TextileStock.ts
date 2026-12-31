@@ -3,7 +3,7 @@
  * and yarn.
  *
  * One class, four rows, because they differ in **prose and numbers**
- * rather than in behaviour: each is a graded, stackable quantity of
+ * rather than in behavior: each is a graded, stackable quantity of
  * something that is on its way to being cloth (or, in shive's case, on
  * its way to the fire).
  *
@@ -35,7 +35,7 @@ export default class TextileStock extends TextileStockBase {
   // present at runtime, but an anonymous mixin base's members do not
   // surface through `CraftedMixin` (the documented `Crafted.ts` cast
   // quirk — `GradedReceptacle` carries the same block for the same
-  // reason). `declare` only: no runtime slots, no behaviour change.
+  // reason). `declare` only: no runtime slots, no behavior change.
   declare getGradeBand: () => string;
   declare setGradeBand: (value: string) => void;
   declare getGrade: () => Grade;

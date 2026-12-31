@@ -375,7 +375,7 @@ export class Moisture {
    *   its default — so the body is a function of its arguments and the
    *   signature names the setting the answer moves with.
    * @param drying the drying half: the air ({@link Evaporation}, which
-   *   carries the vapour deficit, the wind and the heat) and how much of
+   *   carries the vapor deficit, the wind and the heat) and how much of
    *   the matter that air reaches. ⚠ `drying.air.humidityPct` and
    *   `humidityPct` describe the same air; the argument is kept separate so
    *   the enclosed callers' signature is untouched.

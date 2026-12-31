@@ -58,7 +58,7 @@ publish path consults an office at all**, the Prime Minister's included.
 
 Its honest consequence: **an organization with no comms director publishes
 nothing**, and its appointing authority's first act is to appoint one
-(possibly themselves). That is correct behaviour, and it is the gazette slate's own
+(possibly themselves). That is correct behavior, and it is the gazette slate's own
 *"a locality with no gazette is a fact about that locality."*
 
 ### 3. A release lives in the document tree, not a system collection

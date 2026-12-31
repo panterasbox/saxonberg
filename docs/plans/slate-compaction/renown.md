@@ -54,7 +54,7 @@ edit to that doc.
 ### Cut (SHIPPED · DOCUMENTED)
 - Second (narrative) status block (9 lines) — one-status-block rule; the
   canonical block above already says the same thing.
-- `**Propagation asymmetry (flavour)**` paragraph — code: `renown.decayHalfLives`
+- `**Propagation asymmetry (flavor)**` paragraph — code: `renown.decayHalfLives`
   in `platform/idea/api/RenownLogic.ts`; doc: `renown.md` § The value-function.
 - `**Frontier reset**` paragraph — code: `RenownLogic`'s per-scope derive
   (`lib/standing/RenownStanding.ts`); doc: `renown.md` § Scope.

@@ -397,7 +397,7 @@ export class BankingApi {
    * ⭐ `opts.fromOwnerPath` sources the money from **that owner's** primary
    * account instead of the realm treasury — a locality paying its own bill
    * from its own budget Business. Absent = the realm treasury (the default,
-   * envelope's behaviour). A transfer either way; the sealed chokepoint and
+   * envelope's behavior). A transfer either way; the sealed chokepoint and
    * conservation are untouched.
    */
   public static async appropriate(

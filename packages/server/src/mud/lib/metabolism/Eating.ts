@@ -37,7 +37,7 @@ import type { EngagementStartedNote } from "@saxonberg/types";
 /**
  * What `eat` did — or why not. ⭐ The act is the EATER's (review: a
  * controller does input and output, and an alternate `eat` controller — or
- * a brain feeding an animal — must get the same behaviour); the verb only
+ * a brain feeding an animal — must get the same behavior); the verb only
  * words this.
  */
 export type EatOutcome =

@@ -13,7 +13,7 @@ enactment:
   when: ""
   deliberation:
     - docs/subsystems/construction.md § The one rule (light)
-    - docs/subsystems/glass.md § Colour is a grade, never a choice
+    - docs/subsystems/glass.md § Color is a grade, never a choice
     - docs/subsystems/underwater.md § The medium
 departs:
   - Under water, light falls as a whole and its color shifts by a warmth figure; the colors are not folded one by one.
@@ -42,7 +42,7 @@ articles:
           holds back blue. More iron is greener and darker. No act makes glass
           a color its contents do not.
         enforcement: wall
-        deliberation: [trade-glass TintedMixin — per-channel; colour is a grade, never a choice]
+        deliberation: [trade-glass TintedMixin — per-channel; color is a grade, never a choice]
       - id: "1.4"
         text: >-
           In water, light falls to a hundredth of the surface's at the depth of

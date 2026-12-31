@@ -285,7 +285,7 @@ problem:
 | list-shaped, mints Stuff | `props`, `cast`, `adornments`, `exits`, `routes` | the hazard — see below |
 
 ⛔ **`exits:` must never inherit.** Two rooms sharing a parent would
-inherit each other's neighbours.
+inherit each other's neighbors.
 
 ### ⚠ The faucet is already plugged — the risk is something else
 

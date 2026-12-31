@@ -338,7 +338,7 @@ exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade
 | **carpenter · joiner** | **shipped** ([assembly](./subsystems/assembly.md) · `trade-carpentry`) | **`carpentry`** Discipline + tools | ⭐⭐ *a haft on a pick-head is the same assembly shape as a chair* — and since the repair build (2026-10-17) a split haft is a carpenter's mend: an expert smith with no carpentry brings a worn haft back only to serviceable |
 | ⭐ **tinker** | **shipped** (repair, 2026-10-17 — `terminus` wharfside) | a seat on a ROUND (roster slots with stations) | anyone on his road — ⭐ *the mender who comes to you*: iron well where there is a fire, wood and leather only well enough, and he says which before he takes your coin |
 | ⭐ **cobbler** | **shipped** (repair, 2026-10-17 — the testbed's, `/world/testbed/cobbler`) | **`leatherwork`** novice — a piece-rate seat a player can hold | wearers, per mend — ⭐ *the seat pays by the pair, so the wage lands the moment a mend is paid for*; the same seat makes boots and shoes to one person's foot (the cordwainer; wearables, 2026-12, `commission` in [retail](./subsystems/retail.md)) |
-| **stevedore / docker** | **GAP** | employment | ⭐ **Wharfside already has a dockers' hall**; the labour half of the depot |
+| **stevedore / docker** | **GAP** | employment | ⭐ **Wharfside already has a dockers' hall**; the labor half of the depot |
 | **icehouse keeper / ice cutter** | **GAP** | premises + thermal read | ⭐⭐ **THIS IS THERMAL'S MISSING VOCATION** — and it is what makes the refrigeration arc possible before machines |
 | tanner | **shipped** — see § Secondary | premises (industrial zoning) | the classic nuisance trade, and ⭐ the LULU zone is what expresses its unity with the chandler rather than a shared package |
 | **charcoal burner / collier** | **shipped** ([mining](./subsystems/mining.md)) | skill | ⭐⭐ *a judgment craft with a real downside — too much air and the charge goes to ash, too little and you draw half-burnt brands, and you can lose a whole burn.* Fuel for everything above, and the mine's timber comes off the same stand — *which is the FORESTER's since the forestry build; the collier is its customer* |
@@ -488,7 +488,7 @@ where "someone should clean your house" is a no.
 
 **So one vocation survives, not a family: the steward.** Gate: the Discipline
 (the causal read) **plus capacity**. Ladder: your own home is not a job → a
-neighbour's stores while they travel → several holdings → the absent owner's
+neighbor's stores while they travel → several holdings → the absent owner's
 estate. Failure modes are real and both are the gate's own shadow — misread
 the binding constraint, or over-commit capacity and let a client's stores
 spoil. *Estate manager* is the top rung of that ladder, never a separate row.

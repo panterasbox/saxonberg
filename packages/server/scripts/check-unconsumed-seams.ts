@@ -40,7 +40,7 @@
  * of its first consumer is good sequencing, and this gate is a **ceiling,
  * not a zero-gate**: the count may fall and may never rise. What it
  * refuses is the *accumulation* — the drift where the surface grows
- * faster than the engine that honours it, so that an author writes a row
+ * faster than the engine that honors it, so that an author writes a row
  * that says what they want and the world silently ignores it.
  *
  * `KNOWN_EXTENSION_ONLY` starts **empty on purpose**, so the first

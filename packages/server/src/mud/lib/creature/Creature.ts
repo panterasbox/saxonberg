@@ -142,7 +142,7 @@ import type { AnyActRefusal } from '../craft/ActPlan';
 // its provenance and cannot be sold cleanly, exactly as in life.
 //
 // ⭐ Nothing was ever stamped on the person side, so this is byte-identical
-// for people: the narrowing removes a CLAIM, not a behaviour. That is the
+// for people: the narrowing removes a CLAIM, not a behavior. That is the
 // point — the claim is the author surface.
 //
 // ⚠⚠ **`BrandedMixin` was here and is not any more** (the base-class

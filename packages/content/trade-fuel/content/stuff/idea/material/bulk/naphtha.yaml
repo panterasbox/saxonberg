@@ -1,6 +1,6 @@
 # Naphtha — coal tar's light cut (cleanliness D22, D25): the solvent for
 # grease and oil water cannot touch. ⭐ VOLATILE: an open dish of it gives off
-# a vapour heavier than air, and a little over one part in a hundred of it by
+# a vapor heavier than air, and a little over one part in a hundred of it by
 # a naked flame is a fire.
 class: /platform/idea/material/Hydrocarbon
 data:
@@ -16,8 +16,8 @@ data:
   boilingPoint: 350
   autoignitionTemperature: 520
   heatOfCombustion: 44
-  vapourLPerLPerHour: 40
-  vapourMaterial: /stuff/idea/material/gas/naphtha-vapour
+  vaporLPerLPerHour: 40
+  vaporMaterial: /stuff/idea/material/gas/naphtha-vapor
   tags: [liquid, fuel, volatile, naphtha]
   # ⭐ What it washes as (cleanliness B50): the wash reads this row,
   # loaded with the material — never a search of cleansers by tag.

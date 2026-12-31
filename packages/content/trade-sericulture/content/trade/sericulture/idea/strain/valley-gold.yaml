@@ -5,7 +5,7 @@ class: /trade/sericulture/idea/Strain
 data:
   key: valley-gold
   label: valley gold
-  colour: gold
+  color: gold
   broods: 2
   heritability: 0.4
   meanShellMg: 380

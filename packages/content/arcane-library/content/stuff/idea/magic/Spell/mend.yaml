@@ -1,8 +1,8 @@
 # ⭐⭐ Mend — control·body, the healing spell that spends the HEALER
 # (recovery D12). It afflicts the target with `mending` (which triples
 # their convalescence for four game-hours), and it drains the CASTER's
-# vigour (`endurance`, `self: true`) — magic spends *you*, and metabolism
-# rebuilds that vigour from satiation and hydration. No new Effect kind:
+# vigor (`endurance`, `self: true`) — magic spends *you*, and metabolism
+# rebuilds that vigor from satiation and hydration. No new Effect kind:
 # `afflict` already exists, and the healing is the ordinary mend law read
 # through the `convalescence` condition effect.
 #
@@ -23,7 +23,7 @@ data:
   effects:
     - kind: afflict
       conditionPath: /platform/idea/Condition/magic/mending
-    # ⭐ The freight is the caster's own vigour — the adjust-reserve
+    # ⭐ The freight is the caster's own vigor — the adjust-reserve
     # executor lands the negative delta on `self` (the caster), never the
     # target. "Something is drawn away."
     - kind: adjust-reserve

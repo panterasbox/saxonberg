@@ -1,6 +1,6 @@
 /**
  * ClimateControlMixin — ⭐⭐ **the active twin of the furnace, and the proof
- * that a Thing and a Location compose one mixin and get one behaviour.**
+ * that a Thing and a Location compose one mixin and get one behavior.**
  *
  * A furnace pins a *body* at a fuelled temperature; a climate control drives
  * an *air* toward a setpoint while its supply is live, and lets it drift

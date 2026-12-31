@@ -2,7 +2,7 @@
 # stem, scutched clean, spun and woven. The launch fibre of the textile
 # chain, and the one everything else is measured against.
 #
-# ⭐ Cool rather than warm, and that is arithmetic, not flavour: it
+# ⭐ Cool rather than warm, and that is arithmetic, not flavor: it
 # conducts ~25% better than wool and lies flat in a plain weave, so the
 # same mass of it insulates less. What it has instead is strength wet,
 # and a smoothness that made it the shirt against the skin for four
@@ -11,7 +11,7 @@
 # ⚠ `cellulose` is a load-bearing TAG, not decoration. Cellulose does
 # not hold metal ions, so a cellulose fibre needs a tannin pre-mordant
 # before a metal mordant will bind at all — which is exactly why linen
-# was historically worn undyed or bleached and wool was the coloured
+# was historically worn undyed or bleached and wool was the colored
 # cloth. The dyeing trade reads this tag; nothing else distinguishes a
 # plant fibre from a protein one.
 extends: /stuff/idea/material/kind/bast-fiber

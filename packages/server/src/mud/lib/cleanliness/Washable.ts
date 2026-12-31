@@ -8,7 +8,7 @@
  * at the water in reach by ONE wash's chemistry (`WashSpec` — the water's
  * heat and hardness, the cleansers, the effort). What washing it means is
  * the thing's: a good is washed by its own `washSite` with the rest of the
- * load as its co-wash (where an unfast dye's colour goes); a BODY washed by
+ * load as its co-wash (where an unfast dye's color goes); a BODY washed by
  * its owner washes the layer at each hand (`HygieneMixin` overrides — the
  * gloves come clean and the hands under them stay as they were).
  *

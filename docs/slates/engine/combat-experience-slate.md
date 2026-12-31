@@ -594,7 +594,7 @@ plan doc retires and these would go with it.
   carries the name and the section header reads *"fleeing (disengage)"* —
   but today a flight that empties a session goes `removeParticipant` →
   `dissolve()` and records **no resolution at all**, which also means it
-  fires no aftermath. ⚠ Wiring it is a behaviour change (a successful
+  fires no aftermath. ⚠ Wiring it is a behavior change (a successful
   flight would start emitting the W6 aftermath read), so it is a wave and
   not a cleanup. ⭐ Note the collision: `intervention-slate` open question
   7 also wants `disengage` for a fight that gets broken up. Two

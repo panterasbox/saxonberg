@@ -20,7 +20,7 @@ import {
   GroundWorkController,
   GROUND_TOPIC,
   AGRICULTURE,
-  LABOUR_PER_ACT,
+  LABOR_PER_ACT,
 } from '@saxonberg/server/mud/platform/idea/cmd/ground/GroundWorkController';
 import type { CommandModel } from '@saxonberg/server/mud/api/command';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -40,7 +40,7 @@ import type { Soil } from '@saxonberg/server/mud/lib/husbandry/Soil';
  * them is churn with no reader.
  */
 export const FIELD_TOPIC = GROUND_TOPIC;
-export { AGRICULTURE, LABOUR_PER_ACT };
+export { AGRICULTURE, LABOR_PER_ACT };
 export type { GroundStepOptions as FieldStepOptions } from '@saxonberg/server/mud/platform/idea/cmd/ground/GroundWorkController';
 
 /** A tract, its resolved character, and the bill that character implies. */

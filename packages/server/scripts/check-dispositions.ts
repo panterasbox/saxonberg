@@ -31,7 +31,7 @@
  *      authored 500 reads exactly as 100 and the author never learns it.
  *   3. ERROR — a dialogue guard `fact: trait:<key>` whose key is not in
  *      `DISPOSITION_KEYS`.
- *   4. ⭐⭐ ERROR — a behaviour pool entry whose `kind:` names a channel
+ *   4. ⭐⭐ ERROR — a behavior pool entry whose `kind:` names a channel
  *      the row's CLASS cannot speak on: `kind: say` on a class that does
  *      not reach `VocalMixin`, `kind: emote` on one that does not reach
  *      `SoulMixin`.
@@ -170,7 +170,7 @@ function inspect(
       found.push({
         file,
         message:
-          `a behaviour pool entry is \`kind: say\`, and ${speaks.klass} does ` +
+          `a behavior pool entry is \`kind: say\`, and ${speaks.klass} does ` +
           `not compose VocalMixin — \`BrainContext.say\` no-ops on it, so ` +
           `the beat is silent with no error. Use \`kind: free\`, which ` +
           `renders as a deed peers can see.`,
@@ -180,7 +180,7 @@ function inspect(
       found.push({
         file,
         message:
-          `a behaviour pool entry is \`kind: emote\`, and ${speaks.klass} ` +
+          `a behavior pool entry is \`kind: emote\`, and ${speaks.klass} ` +
           `does not compose SoulMixin — \`BrainContext.emote\` no-ops on ` +
           `it, so the beat is silent with no error. Use \`kind: free\`.`,
       });

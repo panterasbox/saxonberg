@@ -117,7 +117,7 @@ suite('the realm is contiguous', () => {
   }, 180_000);
 
   it('Rejection is still Rejection — the road did not replace it', async () => {
-    // The outcrop's colour is authored prose with no projected field
+    // The outcrop's color is authored prose with no projected field
     // behind it: a counted read, and honestly one.
     expect(await p.prose('look outcrop')).toMatch(/green|malachite|verdigris/i);
   });

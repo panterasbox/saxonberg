@@ -80,7 +80,7 @@ asks for the real comb → honey → cake → candle walk in its place.
 > last one**, and the census had already flagged it as the only remaining
 > family that is a genuinely *new shape*: every shipped RGO derives yield
 > from the parcel, reach or stand under your feet, and a hive derives it
-> from **a neighbourhood you do not own**.
+> from **a neighborhood you do not own**.
 >
 > Not scheduled yet: the envelope build and then a dedicated **template
 > inheritance** build land first (hive types are a textbook `extends:` case —
@@ -316,7 +316,7 @@ Four rungs, a wealth ladder and an epoch ladder at once:
 4. **Split your own** — the self-financing rung.
 
 ⭐ **The swarm is the direct payoff of "swarming is derived, not rolled."**
-Swarms come out of *somebody's under-supered hive*, so a neighbour's
+Swarms come out of *somebody's under-supered hive*, so a neighbor's
 husbandry failure is your free colony, the swarm has a traceable source, and
 a careless beekeeper visibly stocks the district. Nobody scripts it. It is
 also the trade's one public event: first come.
@@ -759,7 +759,7 @@ with nobody doing anything.
 When it does land, the treatment ladder is four different kinds of answer:
 drone-brood trapping (husbandry, free, pure skill) · a screened board
 (equipment) · miticide (⭐ another pharma indication) · and **breeding for
-hygienic behaviour**, which lands back on the queen breeder alongside docility.
+hygienic behavior**, which lands back on the queen breeder alongside docility.
 Two traits, one vocation, both colony record fields. And varroa's harm is
 **indirect** — it vectors viruses, so mites and infection together are what
 kill, which teaches something true and slightly counterintuitive about
@@ -800,7 +800,7 @@ nothing to say about an apiary and **backyard beekeeping on a residential lot
 is legal by default** — which is exactly why real municipalities have bee
 ordinances. An apiary is also a **LULU** in
 [settlement-model.md](../../settlement-model.md)'s existing taxonomy (bees
-sting neighbours). The code has no criterion here, so **the polity needs one
+sting neighbors). The code has no criterion here, so **the polity needs one
 (tier C)** — governance arriving because the simulation produced the problem
 first.
 
@@ -1151,6 +1151,6 @@ What is left:
   half of the same build; the refining step is the saltern's pan and brine
   hearth with a different feedstock, and `milling` is its Discipline. ⚠ The
   plantation history is authorable honestly (the mechanism — cut cane inverts
-  within hours, so the mill and the field must be co-located, so labour
+  within hours, so the mill and the field must be co-located, so labor
   concentrates — is what drove the history) but it is a deliberate authoring
   choice, not one to stumble into.

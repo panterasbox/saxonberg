@@ -55,7 +55,7 @@ export const AppSettingKeys = {
 
   /**
    * Reactions — at/above this many reactions on one act, the per-emote
-   * fan-out line is suppressed in favour of the batched counter. See
+   * fan-out line is suppressed in favor of the batched counter. See
    * docs/subsystems/reactions.md.
    */
   reactionsThreshold: "reactions.threshold",
@@ -315,7 +315,7 @@ export const AppSettingKeys = {
    * **covering locality** (its own treasury) rather than the realm, when the
    * locality holds a treasury of its own; the remainder goes to the realm.
    * A `config` dial the polity can move (governance tier C). `0` (or unset)
-   * sends the whole tax to the realm — envelope's behaviour. See
+   * sends the whole tax to the realm — envelope's behavior. See
    * docs/subsystems/banking.md.
    */
   bankingLocalTaxShare: "banking.localTaxShare",
@@ -750,7 +750,7 @@ export const AppSettingKeys = {
   residencySpawnMode: "residency.spawn.mode",
   /** Residency — spawn-sweep cadence, game-seconds. *Calibrate at launch.* */
   residencySpawnIntervalS: "residency.spawn.intervalS",
-  /** Residency — how much a region's declared `favours` material tag
+  /** Residency — how much a region's declared `favors` material tag
    * multiplies a candidate's draw weight. Shifts WHICH item fills a
    * region's stock, never how much of it there is (that is the item's
    * `regionTarget`, overridden by the zone's `stocks`).
@@ -1934,9 +1934,9 @@ export const AppSettingKeys = {
   /** Light — the color of daylight, Kelvin (place-rows build). ONE value
    * for the realm: every place lit by the sky — a yard, a window-lit
    * room — answers this, and no row states its own. 5800 reads "cold and
-   * blue, the colour of a north window" in `analyze light`. */
+   * blue, the color of a north window" in `analyze light`. */
   lightSkyColorK: "light.sky.colorK",
-  /** Light — the minimum colour DEPTH (0..1) at which `look` says a room's
+  /** Light — the minimum color DEPTH (0..1) at which `look` says a room's
    * light is tinted. Below this a faint cast is not worth a sentence; a
    * stained pane clears it easily. Read by `LookController`. */
   lightTintLegibleAt: "light.tintLegibleAt",
@@ -2710,14 +2710,14 @@ export const AppSettingKeys = {
    */
   equipBaseMs: "equip.baseMs",
   equipMsPerKg: "equip.msPerKg",
-  /** Textiles — fraction of remaining colour a FULLY UNBOUND dye loses
+  /** Textiles — fraction of remaining color a FULLY UNBOUND dye loses
    * per wash. Scaled by `1 − fastness`, so a well-mordanted piece keeps
    * nearly all of it and an un-mordanted one washes straight out. */
   textilesDyeWashLoss: "textiles.dye.washLoss",
   /** Textiles — how much the BOND itself weakens per wash. Why even
    * good work eventually needs redoing. */
   textilesDyeBondLoss: "textiles.dye.bondLoss",
-  /** Textiles — application strength below which a colour no longer
+  /** Textiles — application strength below which a color no longer
    * reads at all, and the thing is undyed again. */
   textilesDyeLegibleAt: "textiles.dye.legibleAt",
   /** Textiles — the water temperature (K) at or above which a fibre
@@ -2728,7 +2728,7 @@ export const AppSettingKeys = {
   /** Textiles — the cut a FELTED garment shrinks to (× each): boiled wool
    * does not come back. */
   textilesWashFeltShrink: "textiles.wash.feltShrink",
-  /** Textiles — the share of the colour an unfast dye loses in a wash that
+  /** Textiles — the share of the color an unfast dye loses in a wash that
    * goes onto whatever else is in the water with it. */
   textilesWashBleedFraction: "textiles.wash.bleedFraction",
   /** Textiles — wear done by a wash the cleanser's chemistry eats the

@@ -794,7 +794,7 @@ thin guild look right rather than play right.
 | | small N | why |
 |---|---|---|
 | **outward-facing** — the mark, the credential, the hall | ✅ works | value comes from the **world** respecting it. A mark means something with one maker, because the mark outlives the maker. A credential means something if contracts require it. |
-| **inward-facing** — the mutual, standards enforcement, labour power, training depth | ❌ fails | value comes from **pooling members**. Insurance at N=3 is not insurance; it is three people who will be ruined together. |
+| **inward-facing** — the mutual, standards enforcement, labor power, training depth | ❌ fails | value comes from **pooling members**. Insurance at N=3 is not insurance; it is three people who will be ruined together. |
 
 ⭐ **Build the outward functions first.** They are honest at launch scale
 and they do not degrade — a mark only gets more valuable as more people
@@ -911,7 +911,7 @@ Two modifiers shape the distribution rather than flattening it:
 
 A guild's domain becomes **alive — it can shrink.** Lose the only master
 of a discipline (quit, died, defected) and the claim lapses for someone
-else to take. That makes mentorship *urgent* rather than flavourful, it
+else to take. That makes mentorship *urgent* rather than flavorful, it
 gives succession a reason to exist (which is what apprenticeship was
 for), and it gives schism real stakes: **a breakaway bloc takes part of
 the map with it**, and the parent's charter shrinks to what it can still
@@ -1078,7 +1078,7 @@ asymmetry down as a known political problem the members manage.**
 
 | form | where | politics |
 |---|---|---|
-| **wing** | inside one hall | corpo flavour, sponsorship, prestige competition *(already designed above)* |
+| **wing** | inside one hall | corpo flavor, sponsorship, prestige competition *(already designed above)* |
 | **chapter** | another hall, same charter | geographic autonomy — union locals, masonic lodges. ~~Dave's Bar is already called a chapter of the Victuallers~~ (⛔ 2026-12-26) |
 | **schism** | its own charter | rivalry — ⭐ and under the claim rule **it takes part of the map with it** |
 
@@ -1259,7 +1259,7 @@ changes. **The map room is a chart its readers keep feeding.**
 | principle | what organizes them | precedent |
 |---|---|---|
 | ⭐ **the supply chain** (the lean) | each guild sits at a position — **extract** (delvers, foresters), **transform** (smiths, ceramics, victuallers), **move** (watermen, carriers, mariners), **serve** (physic, the Chorus, landwrights) | `vocations.md` already organizes the vocations register by chain position |
-| the discipline map | each guild a region of the catalogue; neighbours by shared disciplines | the claim rule |
+| the discipline map | each guild a region of the catalogue; neighbors by shared disciplines | the claim rule |
 | the paymaster | market · polity paper · patronage | the audit test (*who pays?*) |
 | precedence and federation | ranked or grouped by the polity — London's **Great Twelve** livery companies; a **trades council** | a governance choice — the polity's, never the engine's |
 

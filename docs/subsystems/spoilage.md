@@ -65,7 +65,7 @@ than a punishment on a clock. See [taps.md](./taps.md).
 ⚠ The general lesson is this doc's own thesis pointed at a design:
 **spoilage is a CLOCK**, and reaching for it to express *you should have
 come sooner* is reaching for the wrong instrument when the honest answer
-is that the animal changed its behaviour.
+is that the animal changed its behavior.
 
 
 ## The rate law
@@ -159,8 +159,8 @@ rate/h = freshness.lightStrike.ratePerHour
 - **`light-sensitive`** is a Material tag (on `ale`/`lager`; wine and oil
   may follow). No material gets light-strike without it.
 - **The holder is the filter.** `lightStrikeRatePerHour` duck-probes the
-  holder for the `LightFilter` shape (`lightTransmittance(): Colour`,
-  declared beside `Colour`) — a stained `Window` and the glass pack's
+  holder for the `LightFilter` shape (`lightTransmittance(): Color`,
+  declared beside `Color`) — a stained `Window` and the glass pack's
   `Tinted` both answer it; a holder that does not (a steel keg, a barrel)
   is opaque and gets **zero**, the honest default. The term reads the
   holder's **blue** transmittance, because photochemistry lives in the
@@ -734,7 +734,7 @@ the shared walk does for every exposed host, segment by segment:
 this air will let it get* — and is what green clay's states are bands of.
 
 ⭐ **The rate itself is `lib/material/Evaporation.ts`** — one value object,
-no statics, `evaporationFactor(equilibriumRhPct = 100)` = the vapour
+no statics, `evaporationFactor(equilibriumRhPct = 100)` = the vapor
 deficit × the wind term × a doubling per 10 K, capped at 373 K. Read
 through `BiomeApi.airFor(scope)` (sync; the containment walk plus the live
 weather deviation where the scope is sky-exposed and its `Locality` is

@@ -252,7 +252,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     for (const upstream of ['trade-farming', 'distribution']) {
       expect(ids.indexOf('trade-textiles')).toBeGreaterThan(ids.indexOf(upstream));
     }
-    // Dyeing consumes farming's dyestuff materials and colours
+    // Dyeing consumes farming's dyestuff materials and colors
     // textiles' cloth, so it orders after both.
     for (const upstream of ['trade-farming', 'trade-textiles']) {
       expect(ids.indexOf('trade-dyeing')).toBeGreaterThan(ids.indexOf(upstream));

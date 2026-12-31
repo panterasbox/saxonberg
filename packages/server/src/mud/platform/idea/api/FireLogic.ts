@@ -373,7 +373,7 @@ function douseImpl(stuff: Stuff): boolean {
  * Advance one burning object one tick: reconcile the fuel drain (which
  * self-extinguishes + chars / latches burn-through at fuel exhaustion), then
  * destruct a structural object that has burned through. Phase 4 layers the
- * neighbour heat deposits + spread on top; Phase 5 the oxygen leg + smoke.
+ * neighbor heat deposits + spread on top; Phase 5 the oxygen leg + smoke.
  */
 function advanceImpl(stuff: Stuff): void {
   if (!MixinApi.isCombustible(stuff)) return;
@@ -386,7 +386,7 @@ function advanceImpl(stuff: Stuff): void {
 /**
  * The presence-gated fire tick — fan out over **occupied** scopes only (the
  * weather-boundary / storm-strike precedent), advancing each burning object
- * and spreading to neighbours. An unwatched fire freezes (zero server work in
+ * and spreading to neighbors. An unwatched fire freezes (zero server work in
  * empty rooms, no offline-arson grief surface).
  */
 function onFireTickImpl(): void {
@@ -398,7 +398,7 @@ function onFireTickImpl(): void {
  * chars / destructs at fuel exhaustion), then spread — radiate heat into
  * co-located combustibles and, through **open** boundaries only (a closed /
  * locked door is a firebreak), into the adjacent scope's combustibles. A
- * neighbour catches iff the delivered heat crossed its (wetness-adjusted)
+ * neighbor catches iff the delivered heat crossed its (wetness-adjusted)
  * ignition point — so a wet log resists, emergent from the energy balance.
  */
 function advanceFireInRoom(room: Stuff & Container): void {
@@ -504,7 +504,7 @@ function advanceFireInRoom(room: Stuff & Container): void {
     if (MixinApi.isThermal(cs)) cs.depositHeat(radiant);
     tryAutoigniteImpl(cs);
   }
-  for (const dest of openNeighboursOf(room)) {
+  for (const dest of openNeighborsOf(room)) {
     for (const c of liveCombustiblesIn(dest)) {
       if (c.isBurning()) continue;
       const cs = c as unknown as Stuff;
@@ -809,7 +809,7 @@ function liveCombustiblesIn(room: Stuff & Container): (Stuff & Combustible)[] {
  * Skips an exit whose destination hasn't materialized (fire doesn't reach an
  * unbuilt room).
  */
-function openNeighboursOf(room: Stuff & Container): (Stuff & Container)[] {
+function openNeighborsOf(room: Stuff & Container): (Stuff & Container)[] {
   if (!MixinApi.isExitable(room)) return [];
   const out: (Stuff & Container)[] = [];
   for (const exit of room.getExits().values()) {

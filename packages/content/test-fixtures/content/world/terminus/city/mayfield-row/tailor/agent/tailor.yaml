@@ -2,7 +2,7 @@
 #
 # ⭐ NPC reaction to dress lives HERE, in a brain, in a pack — never as
 # a kernel gauge. *Engine measures; subject values.* What the engine
-# knows is grade, condition, fit, colour and mark; what Vasca makes of
+# knows is grade, condition, fit, color and mark; what Vasca makes of
 # them is Vasca's, and another shopkeeper could reasonably make
 # something else of the same facts.
 class: /platform/agent/Cast

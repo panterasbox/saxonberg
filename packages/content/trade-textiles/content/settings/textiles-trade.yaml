@@ -3,7 +3,7 @@
 # ⭐⭐ **Durations are DIALS, and that is load-bearing.** The whole point
 # of this trade is that spinning is the observable bottleneck and buying
 # the wheel moves the constraint to the loom — a lesson that lives
-# entirely in the `spin`:`weave` labour ratio. Arbitrary constants would
+# entirely in the `spin`:`weave` labor ratio. Arbitrary constants would
 # lose it silently and nothing would fail; as dials, the bench can
 # assert the ratio and an operator can tune it without a recompile.
 settings:
@@ -13,7 +13,7 @@ settings:
   - key: textiles.scutch.chargeLitres
     value: "4"
 
-  # ⚠⚠ SPINNING IS THE BOTTLENECK — roughly six times weaving's labour
+  # ⚠⚠ SPINNING IS THE BOTTLENECK — roughly six times weaving's labor
   # per unit of cloth. That is not a tuning accident: it is why one
   # weaver kept several spinners busy, and why mechanising spinning
   # first was both so profitable and so socially disruptive. Do not

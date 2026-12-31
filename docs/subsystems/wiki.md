@@ -18,11 +18,11 @@ A **community-maintained encyclopedia of the world's nouns** — materials,
 biomes, species, places — plus lore, guides and system pages.
 
 The difference from the help system is not subject matter but
-**substance**: in this engine a thing's behaviour *is* its mixin
+**substance**: in this engine a thing's behavior *is* its mixin
 composition, so an article can carry a **live architecture panel**
 beside its authored prose. Help tells you what `plant` does; the wiki
 tells you what oak *is*, and therefore what you can do with it as a
-consumer and how you work it as labour. The panel is derived at read
+consumer and how you work it as labor. The panel is derived at read
 time and cannot go stale.
 
 ---
@@ -65,7 +65,7 @@ shipped shape for a gated, state-owning singleton with no Api face
 > ⚠ **`@CallSecurity` is INERT on a `Document`.** `ProxyApi.wrap` is
 > called only from `StuffApi.create`/`clone`/`createSync`; a Document is
 > constructed with `new`, never wrapped, and instance-method gating is
-> enforced *by that proxy*. This is why behaviour lives on two `Idea`
+> enforced *by that proxy*. This is why behavior lives on two `Idea`
 > singletons rather than on `WikiPage` — a gate there would silently do
 > nothing.
 
@@ -118,7 +118,7 @@ Typed rather than a bare `domain` path because **not everything is
 Stuff**. A Template describes Stuff; the things that are not are other
 Documents and *compilation units* — YAML files, modules, and interfaces,
 which is what a mixin is. The case this design started from (a player
-understanding a thing's architecture as consumer and as labour) is a
+understanding a thing's architecture as consumer and as labor) is a
 **mixin**, which has no `domain` row at all. The kind set is open: a new
 kind adds a resolver rather than reinterpreting a string.
 

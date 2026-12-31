@@ -666,7 +666,7 @@ async function compileLane(
  * That rule is `TravelProfile.admits` now, in one place, rather than
  * three lines here.
  *
- * ⚠⚠ **The stated behaviour swap: a FLOODED FORD is now in the lane.**
+ * ⚠⚠ **The stated behavior swap: a FLOODED FORD is now in the lane.**
  * This walk used to call `refreshCrossing()` by shape and skip a
  * crossing the river had closed, so a lane recompiled in spring simply
  * did not contain the ford. The index is a projection of authored

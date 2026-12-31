@@ -19,7 +19,7 @@
  *
  * ⚠ The potter throws the clay as it comes out of the ground: a fat
  * alluvial clay that dries too fast checks, and some of her ware does.
- * That is the clay's honest behaviour, not a defect here.
+ * That is the clay's honest behavior, not a defect here.
  *
  * ⭐ Salt glazing (matter-model-overlaps D16): while a load with a salted
  * form in it fires, she throws salt in — `get salt`, `put salt in kiln`. The

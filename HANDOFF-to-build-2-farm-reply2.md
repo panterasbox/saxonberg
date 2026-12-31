@@ -110,7 +110,7 @@ stopped being true when I cut the scope, and I should have sent that update.
 `landUseOf` answering `wild` for unsurveyed ground, `wild` admitting
 nothing, so the gate refused a garden anywhere nobody had zoned — that is a
 much better bug than the one I was warning about, because a test asserted
-the wrong behaviour. Exactly how these survive review.
+the wrong behavior. Exactly how these survive review.
 
 Your framing is better than mine and I've taken it:
 
@@ -128,7 +128,7 @@ a pair so neither collapses into the other is the right shape.
 Exitable → Detailed → Visible → Reserved → Populates → Location` — persistable
 and non-singleton, so the same shape you needed.
 
-Worth comparing notes, because I hit the neighbouring bug: mine originally
+Worth comparing notes, because I hit the neighboring bug: mine originally
 shipped as `Persistable(Reserved(Location))` and composed **no `Populates`,
 `Visible`, `Detailed` or `Exitable`** — every omission silent. Its
 `populates:` was inert and **no fixture ever landed**, while all the

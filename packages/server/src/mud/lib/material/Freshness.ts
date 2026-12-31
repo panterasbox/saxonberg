@@ -456,7 +456,7 @@ function advanceFreshnessOverHost(
  * ⭐ The photochemical spoilage rate (per hour) a light-sensitive material
  * accrues in its holder's light — the glass build's light-strike (D8).
  * Zero unless the material is tagged `light-sensitive` AND the holder
- * answers the {@link LightFilter} shape (`lightTransmittance(): Colour`,
+ * answers the {@link LightFilter} shape (`lightTransmittance(): Color`,
  * duck-probed — a holder that does not answer is opaque, the honest
  * default for a keg). The rate is
  *

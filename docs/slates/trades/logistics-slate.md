@@ -227,7 +227,7 @@ the smallholder cannot get.
 
 | | contributes |
 |---|---|
-| **Banished / Farthest Frontier** | ⭐ **the labourer walks, and that walk is the cost.** The whole optimization is *put the barn nearer the field.* |
+| **Banished / Farthest Frontier** | ⭐ **the laborer walks, and that walk is the cost.** The whole optimization is *put the barn nearer the field.* |
 | **Manor Lords** | ⭐ **the ox is scarce capital with a queue on it.** Not everyone has a cart. |
 | **Foundation** | roads emerge from paths — let use cut the network |
 | **Transport Fever** | ⭐ **you configure lines; you never drive.** The verb is scheduling. |

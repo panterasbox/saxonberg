@@ -17,7 +17,7 @@
 > reports · the broadcast contract: which client facts the overlay
 > feed carries · ⭐ **card bodies** (2026-10-17): two base cards (subject,
 > set) with the re-run-touches and glance-on-expiry rules, the branch in
-> colour and icon, composition on every card, the place report and
+> color and icon, composition on every card, the place report and
 > cues, the Location, Zone, navigator and Warren bodies; the Agent card
 > by the agency ladder with the person marker everywhere, the `commands`
 > card, the Thing card's mixin-contributed sections, notable-or-quiet
@@ -310,8 +310,8 @@ cards about a document. The catalogue becomes *two shapes, many rows*.
 ### The branch is unmistakable
 
 Every card header, **and every link to a Stuff anywhere** — terminal,
-card, chip — carries its root branch in **colour AND icon** (never
-colour alone): **Agent** (a someone) · **Location** (a place) ·
+card, chip — carries its root branch in **color AND icon** (never
+color alone): **Agent** (a someone) · **Location** (a place) ·
 **Thing** (a something) · **Idea** (a concept) · **Shadow**, which is a
 layer riding a host rather than a peer of the others, so it also gets a
 different frame (dashed, a veil) and shows twice — as a marker on its
@@ -733,7 +733,7 @@ No common body, but a common frame — and the mixin rule applies:
 
 ### The Shadow card — derived from what it touches
 
-A shadow is **per-instance behaviour riding a host**: it intercepts named
+A shadow is **per-instance behavior riding a host**: it intercepts named
 methods on one specific Stuff, shadows stack (last installed runs
 first), and detaching restores the host byte for byte (call-security.md
 § Shadow Subsystem). Buffs and debuffs, enchantments (a shadow over
@@ -746,7 +746,7 @@ it looks.
 
 #### Unperceived by default
 
-A shadow's whole job is to override behaviour **seamlessly**, so by
+A shadow's whole job is to override behavior **seamlessly**, so by
 default **nobody perceives it**. Anything visible is a deliberate
 declaration, and even then it is an **impression**, never the mechanism.
 

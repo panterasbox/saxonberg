@@ -11,7 +11,7 @@
  * defined".
  *
  * ⚠ Nothing renders a reserve — that is the measurement doctrine, not an
- * omission — so every checkpoint here is a BEHAVIOUR: a `pace-broken`
+ * omission — so every checkpoint here is a BEHAVIOR: a `pace-broken`
  * note, a band in words, a line that is or is not there, a mass that
  * moved.
  *

@@ -199,7 +199,7 @@ The chain's goods are titled by the kernel's fresh-good rule
   kelp burn, a fresh hen's egg as a hand tool, a solid put into a filled vat
   re-matching, person-to-person purchase, river freight — see the potash
   slate and the plan's deferred seams.
-- ⚠ The glass melt is **ungraded** (the glass trade grades by colour, never a
+- ⚠ The glass melt is **ungraded** (the glass trade grades by color, never a
   band), so the strength that reaches glass rides only the melt's
   composition.
 

@@ -183,7 +183,7 @@ const LINES = {
 } as const;
 
 /** The urine line: *pale* above 60 % hydration, *yellow* 30–60 %, *dark* below. */
-const flushedWith = (colour: 'pale' | 'yellow' | 'dark'): string => `You use the toilet, and flush. Your urine is ${colour}.\n${LINES.better}`;
+const flushedWith = (color: 'pale' | 'yellow' | 'dark'): string => `You use the toilet, and flush. Your urine is ${color}.\n${LINES.better}`;
 
 // ── reading ────────────────────────────────────────────────────────────────
 

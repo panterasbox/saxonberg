@@ -11,7 +11,7 @@
 > recurring charge, sublet, valuation + resale) · the general
 > `give`/`sell`/`claim` surface + lease-on-chattel · the release gate for
 > unreleased power + home-personalization Tier 2 · coord-region parcels +
-> zone-proliferation perf · prestige-as-allowance + the safer-neighbourhood
+> zone-proliferation perf · prestige-as-allowance + the safer-neighborhood
 > policy attribute · credit routing on a furnished sale
 > **Size:** a build
 

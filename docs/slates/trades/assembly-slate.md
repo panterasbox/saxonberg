@@ -69,7 +69,7 @@ parts, three failures, three repairs.**
 ## 2. ⭐⭐⭐ Why it is epoch-defining: the axis is the JOINT
 
 A factory is an assembly of assemblies; **interchangeable parts is *the*
-industrial innovation**; and the division of labour means nothing unless
+industrial innovation**; and the division of labor means nothing unless
 the thing divided is an assembly. So without this model there is no door
 to the industrial epoch — bigger furnaces and more chemistry, and still
 never a factory.
@@ -293,7 +293,7 @@ variant.**
 *"spawning a barrel also spawns all of its parts, given someone can
 disassemble it."* An empty bill yields **nothing**, so a spawned barrel
 would salvage into nothing while a crafted one yields thirty staves — a
-**behavioural** divergence discovered at use time, which is worse than a
+**behavioral** divergence discovered at use time, which is worse than a
 compositional one.
 
 | | what it says | where it lives |
@@ -303,7 +303,7 @@ compositional one.
 
 > `salvage` reads the **kind** for *what comes out* and the **instance**
 > for *whose and what grade.* **A spawned barrel yields thirty generic oak
-> staves at default grade** — identical behaviour, and the only thing
+> staves at default grade** — identical behavior, and the only thing
 > missing is provenance detail, which is **honestly** missing because
 > nobody knows who made it.
 
@@ -355,7 +355,7 @@ worse than the usual vendor arbitrage, because floor stock's price is
 > competence.**
 
 ⭐ **And the precedent is the glass build's own resolution: *entropy paid
-in colour*** — recycling made lossy in a **quality** dimension, with
+in color*** — recycling made lossy in a **quality** dimension, with
 cullet one-way-toward-green. **Salvage already costs grade by established
 doctrine.**
 
@@ -601,7 +601,7 @@ restart, read it again), ⛔ not from the `master` worktree.
 ## 12. The lens pass — and almost none of it is about barrels
 
 - **1 Pedagogy** — ⭐⭐⭐ assembly teaches what transformation cannot:
-  **a system's behaviour comes from how its parts are CONNECTED, not only
+  **a system's behavior comes from how its parts are CONNECTED, not only
   what they are made of.** And localized failure teaches **diagnosis** —
   *which part broke* — which is how you fix anything, ever.
 - **2 Creative expression** — the strongest hit. *Personalization is a
@@ -624,7 +624,7 @@ restart, read it again), ⛔ not from the `master` worktree.
 - **5 Continuity** — ⭐⭐⭐ § 2. And the test passes: **`fit` answers the
   same command whether the method is a hoop or a bolt.**
 - **6 Economy** — § 10, plus **interchangeability becomes an economic
-  fact rather than flavour.**
+  fact rather than flavor.**
 - **7 Governance** — ⭐⭐⭐ **who certifies a standard?** A thread pitch,
   a cask capacity — and the historical office is **the GAUGER**, an excise
   officer whose entire job was *measuring your casks to tax their
@@ -681,7 +681,7 @@ service is **shaving and re-charring the inside**, which restores it.
 
 > **Re-charring a spent cask is literally recharging a depleted
 > reservoir** — the only maintainable depleting asset in the realm, and
-> the only place maintenance restores a **flavour** rather than a
+> the only place maintenance restores a **flavor** rather than a
 > function.
 
 ⭐ So a distiller's cask inventory **depreciates** on books nobody keeps,
@@ -757,7 +757,7 @@ parts.**
 - [chattel.md](../../subsystems/chattel.md) ·
   [persistence.md](../../subsystems/persistence.md) — § 11's constraint
 - [glass.md](../../subsystems/glass.md) ·
-  [glass-slate](./glass-slate.md) — *entropy paid in colour*, and the
+  [glass-slate](./glass-slate.md) — *entropy paid in color*, and the
   bottle we shipped instead of the cask
 - [logistics-slate](./logistics-slate.md) — **D11**, the standard as an
   agreement about a slot dimension

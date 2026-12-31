@@ -5,15 +5,15 @@
  * > has been unenforced since it was written.
  *
  * The claim being defended is not "hex is ugly". It is that **the only
- * colour values in the client are the three `ground` records**, which is
+ * color values in the client are the three `ground` records**, which is
  * what makes a theme swap complete rather than mostly-complete. One
  * literal left behind is a component that does not repaint, and nothing
- * about a wrong-coloured element on a light ground announces itself as a
+ * about a wrong-colored element on a light ground announces itself as a
  * missed migration rather than a design choice.
  *
  * ## Scope
  *
- * Allowed to contain colour values: **only** `src/lib/style/themes/`.
+ * Allowed to contain color values: **only** `src/lib/style/themes/`.
  *
  * Excluded from scanning: `**\/__tests__\/**`. A test may legitimately
  * assert a concrete value — `themes.test.ts` asserts high-contrast's
@@ -30,13 +30,13 @@
  *   - `rgb()` / `rgba()` — rewriting `#2a2a2a` as `rgb(42,42,42)` is a
  *     mechanical dodge with no downside for whoever does it;
  *   - `hsl()` / `hsla()` — same;
- *   - **named CSS colours.** `color: white` is not hex and would sail
+ *   - **named CSS colors.** `color: white` is not hex and would sail
  *     past a hex-only regex. There were two live instances, plus a third
  *     the plan's measured list missed.
  *
- * So all three are banned — with one carve-out: a colour function whose
+ * So all three are banned — with one carve-out: a color function whose
  * arguments include a `var(` is permitted, because composing with the
- * ground is the *correct* way to keep a computed colour theme-aware.
+ * ground is the *correct* way to keep a computed color theme-aware.
  * `GutterStripe.colorForTopic` is the single site that needs it (the
  * hue is hashed from a topic string; the saturation and lightness are
  * the ground's calibration). It is a pattern permission, not a file
@@ -72,7 +72,7 @@ function scannableFiles(): string[] {
 
 /**
  * Strip block and line comments, and the contents of `/* … *\/` inside
- * styled-components templates. Prose is allowed to *name* a colour —
+ * styled-components templates. Prose is allowed to *name* a color —
  * the alias table in `tokens.ts` documents that `fgEmphasis` was
  * `#d7ba7d`, and a guard that made that undocumentable would be worse
  * than the guard is good. What matters is emitted CSS, not commentary.
@@ -118,35 +118,35 @@ function scan(): Offence[] {
         record(`hex literal ${m[0]}`);
       }
 
-      // A colour function whose argument list contains no `var(`.
+      // A color function whose argument list contains no `var(`.
       for (const m of line.matchAll(/\b(rgba?|hsla?)\(([^)]*)\)/g)) {
         if (m[2]!.includes('var(')) continue;
         record(`${m[1]}() with no var() argument`);
       }
 
-      // A bare named colour in a colour-bearing declaration position.
+      // A bare named color in a color-bearing declaration position.
       // Small, and it closes the cheapest evasion of all.
       if (
         /\b(color|background|background-color|border[a-z-]*|fill|stroke|outline[a-z-]*)\s*:\s*[^;]*\b(white|black)\b/.test(
           line,
         )
       ) {
-        record('named CSS colour (white / black) in a colour position');
+        record('named CSS color (white / black) in a color position');
       }
     });
   }
   return out;
 }
 
-describe('no colour value outside the theme modules', () => {
-  it('the whole client resolves colour through the token layer', () => {
+describe('no color value outside the theme modules', () => {
+  it('the whole client resolves color through the token layer', () => {
     const offences = scan();
     const report = offences
       .map((o) => `  ${o.file}:${o.line}  ${o.why}\n      ${o.text}`)
       .join('\n');
     expect(
       offences,
-      `Colour values found outside src/lib/style/themes/. Every one of ` +
+      `Color values found outside src/lib/style/themes/. Every one of ` +
         `these is a component that will NOT repaint on a theme change:\n` +
         report,
     ).toEqual([]);
@@ -175,10 +175,10 @@ describe('no colour value outside the theme modules', () => {
     }
   });
 
-  it('permits a colour function composed from the ground', () => {
+  it('permits a color function composed from the ground', () => {
     // The GutterStripe pattern. The hue is computed; the calibration is
     // the ground's. This must NOT be an offence, or the only correct way
-    // to keep a computed colour theme-aware would be banned.
+    // to keep a computed color theme-aware would be banned.
     const composed = 'hsl(210 var(--sx-stripe-s) var(--sx-stripe-l))';
     const fn = /\b(rgba?|hsla?)\(([^)]*)\)/.exec(composed);
     expect(fn).not.toBeNull();

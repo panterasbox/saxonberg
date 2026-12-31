@@ -15,13 +15,13 @@ would get.
 
 ## ⭐⭐⭐ The feedback law — what actually distinguishes these products
 
-`TapSpec.behaviour` says what NEGLECT costs. It does not say the thing
+`TapSpec.behavior` says what NEGLECT costs. It does not say the thing
 that decides how each product should PLAY, which is **whether the act of
 taking feeds back on the rate**:
 
 | | feedback | the judgment, and where it lives |
 |---|---|---|
-| **milk** | ⭐ direct — lactation is demand-driven, so removal stimulates synthesis and residual suppresses it | ⚠ and therefore **nothing to decide at the act.** A take always empties her. What the player trades is **attendance against her rate** — labour — and ⛔ **nothing in the game discharges it yet**: the standing-instruction relief was cut in review (§ The relief), so AC 7 is unmet. `look` bands the window clock so the loss is at least visible coming |
+| **milk** | ⭐ direct — lactation is demand-driven, so removal stimulates synthesis and residual suppresses it | ⚠ and therefore **nothing to decide at the act.** A take always empties her. What the player trades is **attendance against her rate** — labor — and ⛔ **nothing in the game discharges it yet**: the standing-instruction relief was cut in review (§ The relief), so AC 7 is unmet. `look` bands the window clock so the loss is at least visible coming |
 | **eggs** | ⭐ through a state the act PREVENTS — a hen is an indeterminate layer, so a clutch left standing makes her brood and stop | `TapState.brooding` + `fullSince`, armed by `broodAfterDays`. Take the clutch and she starts again |
 | **wool · honey · sap** | none | nothing to decide at the act; `TapState.worst` records what the YEAR put in, read at the take |
 
@@ -29,13 +29,13 @@ taking feeds back on the rate**:
 of them were one mechanism with different dials (*"make it work like
 honey"*). They are not, and the biology is what says so. Every per-tap
 field exists because of that table, and each is read by exactly ONE
-behaviour.
+behavior.
 
 ⚠ Two mechanisms were specified and then DELETED for failing it, which
 is worth recording because both came from the plan rather than the
 requirements:
 
-- **`TapState.vigour`** (a milk suppression curve). Unimplementable:
+- **`TapState.vigor`** (a milk suppression curve). Unimplementable:
   `ceiling = perGameDay × windowDays`, so a cow fills to her ceiling
   exactly as her window closes, and the region where she sits full and
   suppresses herself is *empty by construction* — it begins where the
@@ -57,7 +57,7 @@ reads `organism.getBody()?.producers()`, so the udder exists only on the
 body whose sex delta adds it (a bull has no milk tap at all, and `TapSpec`
 lost its `sex` field), the fleece is the sheep's coat, sap and latex sit on
 a tree's `sapwood` part and honey on the bee's `crop`. The feedback law
-(`behaviour`, `windowDays`, `broodAfterDays`, …) is authored on the gland.
+(`behavior`, `windowDays`, `broodAfterDays`, …) is authored on the gland.
 **A wounded gland makes less**: the fill is multiplied by the part's
 function band — full 1, impaired ½, failing or lost 0 (`glandFactor`); a
 hive and a tree take no wounds and fill at 1. ⚠ The store stays
@@ -72,7 +72,7 @@ restores by it.
 | `key` | what comes out — the word the verbs and the register speak |
 | `yieldRow` | the row a take mints — ⚠ **or the MATERIAL, when `yieldShape` is `volume`**: the vessel is the object, so there is nothing to clone |
 | `perGameDay` | units per GAME day at full production. ⚠ Never "daily" — a game day is about five hours and forty real minutes at the shipped 4.25× scale |
-| `behaviour` | `accrue` · `expire` · `continuous` — what neglect costs |
+| `behavior` | `accrue` · `expire` · `continuous` — what neglect costs |
 | `windowDays` | the `expire` cliff, and the `accrue` ceiling's divisor |
 | `window?` | ⭐ **when the tap is open at all.** Absent = `always` |
 | `yieldShape?` | `mass` (default) · `volume` · `count` — ⭐ and therefore **whether a vessel is needed**, never a second flag |
@@ -325,7 +325,7 @@ a player's body could keep a milking round while they were offline. It
 was removed before the MR merged, on two objections:
 
 1. ⛔ **Scope.** It is offline automation, decided inside a build about
-   tapping trees for syrup. Whether players may automate labour at all
+   tapping trees for syrup. Whether players may automate labor at all
    is a lens-level question — pedagogy (what Discipline does an absent
    body exercise?), participation, values, economy — and it needs its
    own conversation rather than a wave.
@@ -339,7 +339,7 @@ was removed before the MR merged, on two objections:
 ⚠ **So acceptance criterion 7 is UNMET, and the dairy cow's attendance
 cost is unrelieved.** That is the honest state of the design: the
 feedback law says milk has nothing to decide at the act, so what the
-player trades is attendance against her rate — *labour* — and nothing
+player trades is attendance against her rate — *labor* — and nothing
 in the game currently discharges it. `look` bands the window clock so
 the loss is at least visible coming.
 

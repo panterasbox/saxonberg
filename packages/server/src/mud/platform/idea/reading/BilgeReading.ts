@@ -46,7 +46,7 @@ export default class BilgeReading extends Reading {
     let body = Mml.compose`${words}`;
     if (CompetenceBand.rank(band) >= CompetenceBand.rank('competent')) {
       const st = await ship.bilgeState();
-      // ⚠ Hoisted: the bracketing call's neighbours are read as a channel.
+      // ⚠ Hoisted: the bracketing call's neighbors are read as a channel.
       const height = Quantity.of(st.heightM, 'm');
       const seed = this.seedFor(giver, null, param);
       const shown = this.bracketed(height, band, seed, 'spatial');

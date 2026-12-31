@@ -209,7 +209,7 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
      * gram of the solids and gives off a litre of water a kilogram (its
      * `kgPerL = 1`), so the steam off a copper of sugar liquor, a brine
      * pan or a lye kettle is the solvent's vapor — water's
-     * `vapourMaterial` — whatever is dissolved in it.
+     * `vaporMaterial` — whatever is dissolved in it.
      */
     public getSolvent(): string {
       return SOLVENT_PATH;
@@ -229,7 +229,7 @@ export function SolutionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     /**
      * ⭐ How far the boiling point climbs as the solution thickens (sugar
      * D1): `[[w, ΔK], …]`, `w` ascending in `[0, 1]`, read piecewise
-     * linearly. Empty — water's behaviour — means no elevation.
+     * linearly. Empty — water's behavior — means no elevation.
      */
     protected boilingPointElevation: Array<[number, number]> = [];
 

@@ -141,14 +141,14 @@ export const MATURATION_LINES: Record<
   },
   photochemical: {
     // ⚠ No bubbles, no breath, no smell. Light is doing this.
-    starting: 'It has barely begun to lift — the colour is still all there.',
-    working: 'The colour is drawing out of it a shade at a time, evenly.',
+    starting: 'It has barely begun to lift — the color is still all there.',
+    working: 'The color is drawing out of it a shade at a time, evenly.',
     finished: 'It has come as pale as it is going to come.',
     // Unreachable while no photochemical profile authors a
     // `turnedMaterial` — kept so the record is total rather than
     // relying on a `null` that a later row could quietly falsify.
     turned: 'It has gone past pale into a thin, chalky grey.',
-    stalled: 'Nothing is reaching it. The colour sits exactly where it was.',
+    stalled: 'Nothing is reaching it. The color sits exactly where it was.',
     killed: 'It has scorched rather than bleached, and will not come back.',
   },
   chemical: {
@@ -285,7 +285,7 @@ export default class MaturationProfile {
    * ⚠⚠ But retting really IS fermentation (pectinolytic bacteria
    * digesting the pectin that glues bast fibre to the woody core) and
    * **grass-bleaching really is not**: it is photochemistry, UV and
-   * oxygen oxidising the residual colour bodies. `textiles.md` argues
+   * oxygen oxidising the residual color bodies. `textiles.md` argues
    * exactly that when it refuses a glowlight — *"bleaching is
    * photochemistry; a glowlight is illumination"* — while the data
    * modelled it as a ferment. On a platform that teaches, a data model

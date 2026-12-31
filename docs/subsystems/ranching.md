@@ -343,13 +343,13 @@ semantics, which is a faucet wearing a hat. The rate scales with
 
 ### ⭐⭐⭐ The feedback law — and two of the three rows changed
 
-`behaviour` says what NEGLECT costs. What decides how each product PLAYS
+`behavior` says what NEGLECT costs. What decides how each product PLAYS
 is whether the act of taking feeds back on the rate, and asking that
 question reversed two of these three:
 
-| | behaviour | neglect | the judgment at the act |
+| | behavior | neglect | the judgment at the act |
 |---|---|---|---|
-| **milk** | `expire` | she **dries off** for that lactation — a large **slope**, not a cliff | ⭐ **none, and that is the finding.** Lactation is demand-driven, so a take always empties her and holding some back would suppress her rather than save it. What the player trades is **attendance against her rate** — labour |
+| **milk** | `expire` | she **dries off** for that lactation — a large **slope**, not a cliff | ⭐ **none, and that is the finding.** Lactation is demand-driven, so a take always empties her and holding some back would suppress her rather than save it. What the player trades is **attendance against her rate** — labor |
 | **eggs** | `accrue` | ⚠ **REVERSED.** Not *they spoil in the nest* — a clean unwashed egg keeps for weeks. A hen is an **indeterminate layer**: a full clutch left sitting makes her **broody**, and she stops laying | ⭐ take the clutch and she starts again, or leave it and she stops. One state flag, no invented punishment |
 | **wool** | `continuous` | a worse fleece, and a hot sheep | none at the act — but ⭐ the year is **recorded** now (`TapState.worst`), carried away by the take and stamped onto the fleece's grade band. A ewe who went hungry in February carries the break in June, and feeding her up afterwards does not heal it |
 
@@ -399,7 +399,7 @@ not *what is it doing*.
 Recorded because both came from the plan rather than the requirements,
 and the test suite is what caught both:
 
-- **`TapState.vigour`** (a milk suppression curve) is
+- **`TapState.vigor`** (a milk suppression curve) is
   **unimplementable**: `ceiling = perGameDay × windowDays`, so she fills
   to her ceiling exactly as her window closes and the region where she
   sits full and suppresses herself is *empty by construction*.
@@ -430,7 +430,7 @@ A boar cut young is a barrow and a cockerel a capon; the herd-scale acts
 (cut this year's calves, milk the herd) are
 [population-biology-slate](../slates/engine/population-biology-slate.md)'s. So
 **lambing in spring is a consequence of the calendar** rather than a
-flavour decision. The refusal names the daylength, because *"the days are
+flavor decision. The refusal names the daylength, because *"the days are
 still too long, she will not take"* is something a player can act on.
 Nobody authors a lambing date, and that is the whole idea.
 

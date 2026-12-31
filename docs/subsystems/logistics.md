@@ -862,7 +862,7 @@ Two substrate fields, and the second is not optional:
   room. `materialize()` always returned `Stuff & Container`; the only
   thing binding archetypes to locations was one constant.
 - **`roomsScope`** (`surveyScope` until controller-liquidity W17, when
-  the `survey` verb became `analyze rooms`) — `space` (today's behaviour)
+  the `survey` verb became `analyze rooms`) — `space` (today's behavior)
   · `corridor` (the rooms of the way you stand on, at once) · `off-room`
   (never reported from a room). ⚠ Without it, five new industry-less
   archetypes would print on **every `analyze rooms` in the game**, in
@@ -993,7 +993,7 @@ What changed, decision by decision:
   second edge set that was supposed to trigger promotion had already
   arrived ten times over.
 
-⚠ **The behaviour swap worth knowing about:** a flooded ford is now in
+⚠ **The behavior swap worth knowing about:** a flooded ford is now in
 the lane. The old compile asked each crossing to refresh itself and
 skipped a closed one, so a lane recompiled in spring did not contain
 the ford; the index is a projection of authored rows and cannot know
@@ -1096,7 +1096,7 @@ over. ⭐ **Decided at review (2026-09-04):**
    rig, aboard a barge — and whether the gate reads as the cart being
    heavy or as the game saying no. That playtest is the deciding
    evidence and it has not been run.
-3. ✅ **Accept it** — the shipped behaviour. `journey` is a convenience
+3. ✅ **Accept it** — the shipped behavior. `journey` is a convenience
    (one command, passengers, a readable trip, a vehicle really in every
    room) and freight speed is not a hard constraint.
 

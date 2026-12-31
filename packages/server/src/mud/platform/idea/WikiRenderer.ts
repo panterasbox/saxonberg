@@ -604,7 +604,7 @@ export default class WikiRenderer extends Idea {
   /**
    * Stage 2 — snippet expansion. **Wave 4 fills this**; until then a
    * `{{Snippet}}` invocation is literal text, which is the honest
-   * behaviour for a feature that has not shipped.
+   * behavior for a feature that has not shipped.
    *
    * It exists as a no-op now so the stage ORDER is settled before
    * anything is written against its absence — expansion must run
@@ -758,7 +758,7 @@ export default class WikiRenderer extends Idea {
   /**
    * Stage 3 — `[[Page]]` and `[[Page|label]]` resolution.
    *
-   * A missing page renders a **redlink**: a coloured, clickable
+   * A missing page renders a **redlink**: a colored, clickable
    * affordance that runs `wiki create <name>`. Wikis run on redlinks —
    * they are how a reader who noticed a gap becomes the author who
    * filled it, and they are the input to `wiki wanted`, which is the
@@ -1200,16 +1200,16 @@ function link(href: string, label: string): MmlNode {
  * A **redlink** — a link to a page that does not exist yet, which runs
  * `wiki create` instead of `wiki`.
  *
- * Coloured through the shipped `<color>` vocabulary rather than a new
- * tag: the colour IS the convention every wiki reader already knows,
+ * Colored through the shipped `<color>` vocabulary rather than a new
+ * tag: the color IS the convention every wiki reader already knows,
  * and inventing a `<redlink>` tag would mean a new flatten entry, a new
  * renderer arm and a new client treatment to say the same thing.
  *
  * ⚠ **The `<color>` goes INSIDE the `<link>`, and the order is not
  * cosmetic.** The client's clickable-affordance span sets its own
- * colour, and a `<color>` *wrapping* it loses — the renderer documents
+ * color, and a `<color>` *wrapping* it loses — the renderer documents
  * this as "the inner color wins". Nested the other way round the
- * redlink renders in the ordinary link colour and is indistinguishable
+ * redlink renders in the ordinary link color and is indistinguishable
  * from a page that exists, which defeats the entire point: a redlink
  * only works if a reader can SEE that nobody has written it. Found by
  * driving it in a browser; the unit test now pins the nesting.

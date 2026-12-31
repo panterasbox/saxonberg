@@ -30,7 +30,7 @@
  *
  * A **set**, rather than the interval labels a tree would allow,
  * because a delta is not a tree: a distributary gives one reach two
- * downstream neighbours, and nested-set labels cannot express that.
+ * downstream neighbors, and nested-set labels cannot express that.
  * The set is exact for any DAG and costs the same to read.
  *
  * ## Direction is derived, including at a junction
@@ -392,11 +392,11 @@ interface CompiledIndex {
   reaches: Map<ReachRef, CompiledReach>;
   /** For each reach, every reach downstream of it. */
   downstream: Map<ReachRef, Set<ReachRef>>;
-  /** Immediate downstream neighbours (a delta has more than one). */
+  /** Immediate downstream neighbors (a delta has more than one). */
   successors: Map<ReachRef, ReachRef[]>;
   /** Course key → its reaches, source-first. */
   byCourse: Map<string, ReachRef[]>;
-  /** Immediate upstream neighbours — the inverse of `successors`, for the chemistry mix. */
+  /** Immediate upstream neighbors — the inverse of `successors`, for the chemistry mix. */
   predecessors: Map<ReachRef, ReachRef[]>;
   /** Course key → its authored water chemistry seed (fishing D22). */
   waterByCourse: Map<string, WatercourseWater>;
@@ -479,7 +479,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
   private iceCacheSegment = -1;
   /** The compiled index once loaded — what the sync ice read uses. */
   private loaded: CompiledIndex | null = null;
-  /** Reaches the async read found running (the sync read honours it). */
+  /** Reaches the async read found running (the sync read honors it). */
   private runningRefs = new Set<ReachRef>();
   /** Staged flows, m³/s, by reach — see {@link setFlowPin}. A test world's only. */
   private flowPins = new Map<ReachRef, number>();
@@ -844,7 +844,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
     return [...(index.downstream.get(ref) ?? [])];
   }
 
-  /** The immediate downstream neighbours (a delta has more than one). */
+  /** The immediate downstream neighbors (a delta has more than one). */
   public async successorsOf(ref: ReachRef): Promise<ReachRef[]> {
     const index = await this.index();
     return [...(index.successors.get(ref) ?? [])];
@@ -2567,7 +2567,7 @@ function interpolate(
 }
 
 /**
- * Immediate downstream neighbours. Within a course, node `i` runs to
+ * Immediate downstream neighbors. Within a course, node `i` runs to
  * node `i + 1`. Across courses, `branchesFrom` attaches one end of the
  * branch to a node of its parent — and **which end is derived from
  * elevation**, so a tributary and a distributary need no separate

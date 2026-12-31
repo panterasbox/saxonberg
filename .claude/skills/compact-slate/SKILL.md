@@ -254,7 +254,7 @@ siblings that grew the same section. The cluster pass merges those, and
 it is the one place this skill MOVES text instead of only cutting it, so
 it carries a conservation rule.
 
-**Scope: duplicated OPEN design only.** Thematic neighbours are not a
+**Scope: duplicated OPEN design only.** Thematic neighbors are not a
 cluster. If two slates merely cite each other, touch nothing and say so
 in the ledger.
 

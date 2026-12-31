@@ -15,7 +15,7 @@
  * iff their systems match — so a sapiens and a robustus who share the
  * `hominid` system can cross-transfuse, while two elves of the `fae` system
  * who mismatch ABO cannot. A species that declares no system is its own
- * system (its own path), which is the flat per-species behaviour every
+ * system (its own path), which is the flat per-species behavior every
  * unauthored species keeps. The field is called `system` for this reason;
  * it holds a species path only for the default (own-system) case.
  *

@@ -1,5 +1,5 @@
 # ⭐ A JUNCTION — where ways meet, and where the ground has the most to
-# hold up. The span cost in `stabilityAt` is per open neighbour, so a
+# hold up. The span cost in `stabilityAt` is per open neighbor, so a
 # four-way junction in slate genuinely wants timber and the same junction
 # in granite does not. The prose says which without saying the number.
 class: /trade/mining/place/MineRoom

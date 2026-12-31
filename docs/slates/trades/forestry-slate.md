@@ -78,7 +78,7 @@ destroyed arguments this slate used to hold. The vocation rows are in
 
 ⭐ **Oak bark closes hide → leather**, which farmstead D68 left with a reagent
 and no source. And bark stripping is properly seasonal — spring, when the sap
-rises and the bark peels — so it is a real labour spike, not a stock you draw on.
+rises and the bark peels — so it is a real labor spike, not a stock you draw on.
 
 **The wood contest is now at least four-way** for one stand: charcoal, mine
 timber, hearth firewood, and construction. `cordwood.yaml` already calls the
@@ -297,7 +297,7 @@ are placed where they belong:
 
 ⚠ The tempting wrong answer: the `sessile` `BodyPlan` is **empty on
 purpose** (zero slots, zero ports). A tree's anatomy is details and
-slots, not body parts; felling is labour, not harm.
+slots, not body parts; felling is labor, not harm.
 
 **The tree in the house** — a Christmas tree walked end to end: a
 panel of spruce on an eight-year rotation → *a good one* is the

@@ -129,7 +129,7 @@ the sea.
 - **Sideways at depth follows the surface's water exits**, copied by the
   Warren — dive at the north cell, walk the bed south, surface in the south
   cell, whatever zone it is in.
-- **Authored rooms below are external neighbours** (the Warren's own test:
+- **Authored rooms below are external neighbors** (the Warren's own test:
   their existence does not depend on its policy) — a wreck, a reef,
   Atlantis's airlock, joined by ordinary exits.
 - **A band can appear or vanish** as the depth changes; the Warren reaps an
@@ -227,7 +227,7 @@ ranking body type is a productivity stat.
 
 A `Medium` row carries **physical properties** — density, thermal
 conductivity, how sound carries, whether it supports combustion, light
-attenuation and colour transmittance per metre, breathability — and the
+attenuation and color transmittance per metre, breathability — and the
 water's own row supplies per-water numbers (clarity, temperature, salinity,
 dissolved oxygen). Vacuum and smoke are later rows on the same shape.
 
@@ -271,7 +271,7 @@ collapse onto these seams, and the drive proves the list empty:
    `plough`).
 9. **Posture and floor** — `sit`, `kneel`, `dig`, `plant`, `ditch` work in
    mid-water; § 3's floorless bands fix most.
-10. **Sight has no attenuation or colour filter** — `look`, `search`,
+10. **Sight has no attenuation or color filter** — `look`, `search`,
     `survey`, `sense` should degrade.
 11. **An exit with no `media` admits walking anywhere** — the gate must read
     the destination's medium (maritime's far-side rule).
@@ -292,7 +292,7 @@ kelp, and money (the implant).
 |---|---|
 | no fire, no lamp, no forge | combustion's air share (seam 2) |
 | no speech; sound carries far and **without direction** | `Vocal` and the medium's sound property |
-| sight to turbidity; **red goes first, blood looks black** | attenuation + `Colour` transmittance (the glass build) |
+| sight to turbidity; **red goes first, blood looks black** | attenuation + `Color` transmittance (the glass build) |
 | cold as a clock | conductivity, ~25× air |
 | spears work, swords do not | drag (§ 6) |
 | shock catches everyone touching the water | electricity's conduction spread (shipped) |
@@ -595,7 +595,7 @@ waterline on a schedule physics sets**. *Upkeep is somebody's income.*
 - Wet welding and riveting (1930s →) are the same job at a later rung.
 
 Kept from the audit: **the pumped diver is dependent** — his life held by a
-man turning a crank, paid by the hour — the most interesting labour
+man turning a crank, paid by the hour — the most interesting labor
 relationship in it, and ⚠ **who goes down** (pearling fleets ran on
 indentured and Indigenous divers) is lens 4's, recorded on the
 **accountability ledger** (*you sent him down*), never resolved by it.
@@ -810,7 +810,7 @@ human diver beside them cannot, and cannot be heard on the dock.
    speed (a float and log) and water temperature (a thermometer); competence
    sharpens them.
 2. **Expression** — the ordinary case is a row citing a water with a
-   `depthM`; the bespoke is authored rooms as external neighbours; boats and
+   `depthM`; the bespoke is authored rooms as external neighbors; boats and
    gear are assembly rows with supply-chain depth.
 3. **Immersion** — the census was this lens working. ⚠ The new risk is ours:
    **derived band and stretch rooms will read generic** — *"you are in a

@@ -11,8 +11,8 @@
  * around.** If binding an archetype ever needs `src/`, the archetype is
  * the wrong shape.
  *
- * The check is a fact about the FILES rather than about behaviour,
- * deliberately: behaviour can be made to work with a helper, and the
+ * The check is a fact about the FILES rather than about behavior,
+ * deliberately: behavior can be made to work with a helper, and the
  * claim is precisely that no helper exists.
  */
 
@@ -107,14 +107,14 @@ describe('the campus farm', () => {
     expect(water!.default).toBeUndefined();
   });
 
-  it('⭐⭐⭐ rung ZERO: a labourer’s post with no gate on it (AC 63)', () => {
+  it('⭐⭐⭐ rung ZERO: a laborer’s post with no gate on it (AC 63)', () => {
     // No parcel, no lot, no capital, no prerequisite. You go to the farm
     // and work, and the acts you do for the wage are the same acts a
     // holder does on their own ground.
     const unit = parse(
       readFileSync(`${FARM_DIRS[0]}/idea/farm-unit.yaml`, 'utf8'),
     ) as { data: { positions: Array<Record<string, unknown>> } };
-    const post = unit.data.positions.find((p) => p.key === 'labourer');
+    const post = unit.data.positions.find((p) => p.key === 'laborer');
     expect(post).toBeDefined();
     // ⭐ The gate is the ABSENCE of `requires:` — the closed vocabulary of
     // hiring criteria (trades-and-labor D10/D18). A seat that authors

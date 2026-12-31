@@ -1,5 +1,5 @@
 /**
- * `ExitableMixin.getObviousNeighbours` — the five hazard guards, in
+ * `ExitableMixin.getObviousNeighbors` — the five hazard guards, in
  * the one place they now live.
  *
  * ⚠⚠ **Every guard here is a real incident, not a hypothesis**, and
@@ -24,7 +24,7 @@ import {
   seedKernelContentStore,
 } from '../../security/__tests__/test-setup';
 
-describe('getObviousNeighbours', () => {
+describe('getObviousNeighbors', () => {
   let zone: CartesianZone;
   let here: Location;
   let there: Location;
@@ -41,7 +41,7 @@ describe('getObviousNeighbours', () => {
 
   it('pairs each obvious exit with the live room it reaches', async () => {
     await here.addBidirectionalExit(there, 'north');
-    const out = here.getObviousNeighbours();
+    const out = here.getObviousNeighbors();
     expect(out).toHaveLength(1);
     expect(out[0]!.dest).toBe(there);
     expect(out[0]!.exit.getDirection()).toBe('north');
@@ -53,7 +53,7 @@ describe('getObviousNeighbours', () => {
     );
     exit.setHidden(true);
     await here.addExit(exit);
-    expect(here.getObviousNeighbours()).toEqual([]);
+    expect(here.getObviousNeighbors()).toEqual([]);
   });
 
   describe("boundaries — `through`, the one axis callers genuinely differ on", () => {
@@ -61,8 +61,8 @@ describe('getObviousNeighbours', () => {
       const door = makeStuff(() => new Door());
       await here.addBidirectionalExit(there, 'north', { boundary: door });
       door.setOpen(true);
-      expect(here.getObviousNeighbours()).toEqual([]);
-      expect(here.getObviousNeighbours({ through: 'clear' })).toEqual([]);
+      expect(here.getObviousNeighbors()).toEqual([]);
+      expect(here.getObviousNeighbors({ through: 'clear' })).toEqual([]);
     });
 
     it("'open' keeps an OPEN door and drops a shut one (an opening)", async () => {
@@ -70,24 +70,24 @@ describe('getObviousNeighbours', () => {
       await here.addBidirectionalExit(there, 'north', { boundary: door });
 
       door.setOpen(true);
-      expect(here.getObviousNeighbours({ through: 'open' })).toHaveLength(1);
+      expect(here.getObviousNeighbors({ through: 'open' })).toHaveLength(1);
 
       door.setOpen(false);
-      expect(here.getObviousNeighbours({ through: 'open' })).toEqual([]);
+      expect(here.getObviousNeighbors({ through: 'open' })).toEqual([]);
     });
 
     it("'open' never keeps a WINDOW, even an open one — no body crosses it", async () => {
       const glass = makeStuff(() => new Window());
       await here.addBidirectionalExit(there, 'north', { boundary: glass });
       glass.setOpen(true);
-      expect(here.getObviousNeighbours({ through: 'open' })).toEqual([]);
+      expect(here.getObviousNeighbors({ through: 'open' })).toEqual([]);
     });
 
     it("'all' keeps every way — the propagation walks ask each boundary", async () => {
       const door = makeStuff(() => new Door());
       await here.addBidirectionalExit(there, 'north', { boundary: door });
       expect(door.isOpen()).toBe(false);
-      const out = here.getObviousNeighbours({ through: 'all' });
+      const out = here.getObviousNeighbors({ through: 'all' });
       expect(out).toHaveLength(1);
       expect(out[0]!.exit.getBoundary()).toBe(door);
     });
@@ -98,7 +98,7 @@ describe('getObviousNeighbours', () => {
       await here.addBidirectionalExit(there, 'north');
       const exit = here.getExit('north')!;
       vi.spyOn(exit, 'hasSpatialDestination').mockReturnValue(false);
-      expect(here.getObviousNeighbours()).toEqual([]);
+      expect(here.getObviousNeighbors()).toEqual([]);
     });
 
     it('2 · a destination template with NO live clone is dropped, not resolved', async () => {
@@ -111,7 +111,7 @@ describe('getObviousNeighbours', () => {
         '/test/nowhere/unminted',
       );
       expect(StuffApi.findAllByTemplatePath('/test/nowhere/unminted')).toHaveLength(0);
-      expect(here.getObviousNeighbours()).toEqual([]);
+      expect(here.getObviousNeighbors()).toEqual([]);
     });
 
     it('3 · a THROWING getDestination is caught, not propagated', async () => {
@@ -121,8 +121,8 @@ describe('getObviousNeighbours', () => {
       vi.spyOn(exit, 'getDestination').mockImplementation(() => {
         throw new Error('resolve failed');
       });
-      expect(() => here.getObviousNeighbours()).not.toThrow();
-      expect(here.getObviousNeighbours()).toEqual([]);
+      expect(() => here.getObviousNeighbors()).not.toThrow();
+      expect(here.getObviousNeighbors()).toEqual([]);
     });
 
     it('4 · a far side that is not a CONTAINER is dropped', async () => {
@@ -132,13 +132,13 @@ describe('getObviousNeighbours', () => {
       vi.spyOn(exit, 'getDestination').mockReturnValue(
         makeStuff(() => new Exit({ direction: 'x', source: here, destination: there })) as never,
       );
-      expect(here.getObviousNeighbours()).toEqual([]);
+      expect(here.getObviousNeighbors()).toEqual([]);
     });
 
     it('5 · a room REAPED MID-WALK is dropped — a destroyed proxy answers undefined', async () => {
       await here.addBidirectionalExit(there, 'north');
       vi.spyOn(there, 'isDestroyed').mockReturnValue(true);
-      expect(here.getObviousNeighbours()).toEqual([]);
+      expect(here.getObviousNeighbors()).toEqual([]);
     });
   });
 });

@@ -19,7 +19,7 @@
 
 If names are not unique, then **two people called Mitch in one room are
 indistinguishable in prose**, and that is this slate's problem rather
-than the renderer's. The wanted behaviour is the obvious one:
+than the renderer's. The wanted behavior is the obvious one:
 
 > `Mitch` until there are two, then `Mitch H.`, then
 > `Mitch Hodgemeyere` — **the shortest form that still separates them,
@@ -49,7 +49,7 @@ the escalation ladder are yours.
 
 ⚠ Deliberately **not** taken into the presentation build, which is a
 tidy refactor whose acceptance bar is *a player cannot tell it happened*.
-This is a visible new behaviour and does not belong there.
+This is a visible new behavior and does not belong there.
 
 
 **Captured 2026-08-12**, from a design conversation about the cost of the

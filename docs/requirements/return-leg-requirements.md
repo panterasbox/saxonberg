@@ -10,7 +10,7 @@ the conserved loop the ranching slate names as its seam with farming:
 > **crops → feed → livestock → _?_ → crops**
 
 It is unusually small, because ⭐⭐ **the design already exists as an
-authored claim the world does not honour.** The byre archetype demands
+authored claim the world does not honor.** The byre archetype demands
 somewhere for the muck to go. The midden that satisfies it is a
 description. The slurry pit is half full of slurry that came from nowhere.
 Compost ships as a material whose keywords are *muck* and *manure*, and a

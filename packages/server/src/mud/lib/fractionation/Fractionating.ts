@@ -627,7 +627,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ The best-graded fraction anywhere in the window — the nose
       // hears what it wants to hear. Three samples are enough because a
       // fraction cannot be narrower than the window without the window
-      // already covering its neighbours.
+      // already covering its neighbors.
       const candidates = [
         here,
         this.fractionAtL(schedule, Math.max(0, this.drawnL - blur)),
@@ -724,7 +724,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       // Clamp at the boundary of the fraction the next litre is in, so a
       // draw stops where the substance changes: you draw until the
       // character changes and you change casks. That is what *joint
-      // production* means at the tap, and it is the one behaviour that
+      // production* means at the tap, and it is the one behavior that
       // makes the barrel a sequence of decisions rather than a number.
       //
       // ⚠ A pot still does the opposite on purpose — a pour that

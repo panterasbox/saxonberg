@@ -344,7 +344,7 @@ Warren wires) and lists the bundle's fixtures by reference.
 > rooms and cite the generic bathroom. The four archetypes are content
 > the world now instantiates, and `analyze rooms` reads them back
 > ([holding.md](./holding.md)). The warning is kept because the SPINE
-> behaviour it documents is unchanged and still catches people: a bare
+> behavior it documents is unchanged and still catches people: a bare
 > `clone` of an archetype row still gives you prose and no fixtures, and
 > still correctly so.
 >
@@ -357,7 +357,7 @@ Warren wires) and lists the bundle's fixtures by reference.
 >
 > Verified in a live world: cloning `/stuff/place/room/bathroom` and walking in
 > gives the room's **prose** and **no fixtures at all**. That is correct
-> spine behaviour, not a defect — but the consequence is sharper than
+> spine behavior, not a defect — but the consequence is sharper than
 > "Wave 6 is deferred": **the four archetypes are content that nothing in
 > the world currently instantiates.** The fixtures work individually (a
 > cloned tub accepts `lie`, a cloned toilet flushes where its premises
@@ -384,11 +384,11 @@ fills the cockpit embed from anywhere, so a TV object would model nothing.
 
 The one authored decision with teeth. A kitchen is the only room where you
 deliberately run a fire indoors, so it authors a finite `air` reserve:
-`FireLogic` computes `ventilated = isSkyExposed || openNeighbours > 0`, and
+`FireLogic` computes `ventilated = isSkyExposed || openNeighbors > 0`, and
 a lit range behind a closed door burns **incomplete** — smoke and carbon
 monoxide, an un-breathable medium, and the fire self-smothers.
 
-Forgiving by construction: any open neighbour ventilates. Deleting the
+Forgiving by construction: any open neighbor ventilates. Deleting the
 block restores `airReserveOf → null` → open air, nothing else touched.
 
 ## The posted designation

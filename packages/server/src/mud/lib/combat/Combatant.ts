@@ -597,7 +597,7 @@ export function CombatantMixin<TBase extends MixinConstructor<Pick<Mobile, "befo
       return combatLogic().combatStateLineFor(this as unknown as Stuff, viewer);
     }
 
-    /** Yield — resolves the fight in the opponent's favour. */
+    /** Yield — resolves the fight in the opponent's favor. */
     public yieldFight(): boolean {
       return combatLogic().yieldFight(this as unknown as Stuff);
     }

@@ -53,7 +53,7 @@ export const COLOR_ALIASES: Record<string, string> = {
   green: 'emerald',
   gold: 'amber',
   yellow: 'amber',
-  // ⭐⭐ The DYE vocabulary. `Colour.nearestTag()` names a dyed thing
+  // ⭐⭐ The DYE vocabulary. `Color.nearestTag()` names a dyed thing
   // from a continuous subtractive space, so it emits words no UI
   // palette was ever going to contain — 'russet', 'oatmeal', 'woad
   // blue'. Every one of them has to land here, because an unlisted
@@ -971,7 +971,7 @@ function renderNode(
       // Explicit literal-color tag — tint content by the palette
       // (friendly names resolved in paletteFor). When it wraps a
       // clickable label the inner color wins, so the affordance stays
-      // clickable but takes the colour.
+      // clickable but takes the color.
       return (
         <ColorSpan key={key} $tint={paletteFor(node.attrs.value)}>
           {children}

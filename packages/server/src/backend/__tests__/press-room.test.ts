@@ -249,7 +249,7 @@ describe("GET /api/press/releases — the anonymous press room", () => {
     expect(res.status).toBe(400);
   });
 
-  it("clamps limit and honours a bounded one", async () => {
+  it("clamps limit and honors a bounded one", async () => {
     publisher(PRESS, PRESS_FEED, "ooc", "public", "the Compact");
     for (let i = 0; i < 4; i++) await publish(PRESS, `n${i}`);
     const one = await request(makeApp()).get("/api/press/releases?limit=1");

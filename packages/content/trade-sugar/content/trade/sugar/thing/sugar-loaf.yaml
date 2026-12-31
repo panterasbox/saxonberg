@@ -1,5 +1,5 @@
 # A sugar loaf — what a cone of strike sets into. Its grade is the pan's;
-# its colour is read head to foot.
+# its color is read head to foot.
 class: /trade/sugar/thing/SugarLoaf
 data:
   # What this vessel makes of its charge (load-on-use W8: content, not code).

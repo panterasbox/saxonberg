@@ -74,13 +74,13 @@ cluster (warehouse · impound · auction house · bank · inn).
 | coal yard / ore pile | open heaps | little | weathering; ⚠ coal self-heats |
 | tank farm / cistern | liquids | sealed | evaporation, leaks |
 | stockyard / pen | live animals | feed, water | they eat; they die |
-| powder magazine | explosives | isolation | ⚠ a hazard to neighbours |
+| powder magazine | explosives | isolation | ⚠ a hazard to neighbors |
 | strongroom / vault | value | security | theft only |
 
 **The five axes that separate them:** the goods' **form** (fungible by
 grade · bulk · alive · unique), the **climate** the store gives, what
 **time** does (decay · improvement · nothing), **custody** (own ·
-bailment · pooled), and **danger to neighbours**. Only fungible goods
+bailment · pooled), and **danger to neighbors**. Only fungible goods
 become a count; unique goods (a named cask, a painting) stay objects in
 the depot as today, and live animals are ranching's herdbook.
 
@@ -275,7 +275,7 @@ legitimate world state, refused at the validator.
    how a run is handled have no right answer.
 5. **Continuity** — an icehouse, a cold store, a bonded warehouse and a
    container yard answer the same deposit / withdraw / receipt.
-6. **Economy** — the store's carrying cost is its loss and its labour;
+6. **Economy** — the store's carrying cost is its loss and its labor;
    the demand already ships (every icebox restocks).
 7. **Governance** — loss is decided by printed terms and the courts,
    never by the engine; the grade bands are an institution's rule.

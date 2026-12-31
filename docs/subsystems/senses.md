@@ -549,20 +549,20 @@ frontier, the visited set and the depth gate — and four copies of a
 frontier is four behaviours nobody chose.
 
 ⚠⚠ **The order-dependence is PRESERVED DELIBERATELY.** All four thread
-one mutable `visited` through a depth-first recursion, so neighbour
+one mutable `visited` through a depth-first recursion, so neighbor
 order decides which room is charged at which depth, the dB a listener
 hears and the **compass direction printed beside it**. That is
-behaviour a player can perceive, so
+behavior a player can perceive, so
 `scripts/__tests__/golden/perception-characterization.json` pins every
 shipped place's lux, peak lux, dB, ppm and gather arrivals — captured
 before the migration and matched byte-for-byte after. ⭐ Anyone later
-"tidying" neighbour order in a modality breaks that golden, which is
+"tidying" neighbor order in a modality breaks that golden, which is
 the point. The depth gate also still fires **before** the visited mark,
 because a node refused at depth 3 must stay reachable at depth ≤ 2 by
 another path; marking it would silently darken rooms.
 
 ⭐ Two helpers moved to the hosts that own the data rather than being
-copied a fifth time: `ExitableMixin.getObviousNeighbours()` (the five
+copied a fifth time: `ExitableMixin.getObviousNeighbors()` (the five
 hazard guards — see [boundary.md](./boundary.md)) and
 `AtmosphericMixin.getInlineAtmosphere()` / `atmosphereBlocks()`, which
 existed in three identical private copies, two of them annotating the
@@ -570,7 +570,7 @@ v1 limitation as *"shared verbatim"* — a comment admitting the
 duplication while making another copy of it.
 
 The walks share structural shape (ambient + contents-side emitters +
-fixture-side emitters + each way's boundary (`getObviousNeighbours
+fixture-side emitters + each way's boundary (`getObviousNeighbors
 ({ through: 'all' })`, asking the side's boundary `transmissivityInto
 (channel, exit)`) + each open way at `EXIT_TAU`, depth-capped via `MAX_HOPS = 2`, cycle-guarded via a
 `visited` set, vacuum scope blocks at the recipient):

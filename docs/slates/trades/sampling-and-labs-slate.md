@@ -35,7 +35,7 @@ what it costs, and what you carry to it.**
 three gates, the aether line, siting-by-anatomy — **read first**).
 **First consumer:** [mining-slate](./mining-slate.md) (`assay`, the
 prospecting-as-deduction layer — **amended, not overturned**, see Part 4).
-**Neighbours:** [discovery-slate](../engine/discovery-slate.md),
+**Neighbors:** [discovery-slate](../engine/discovery-slate.md),
 [eternal-university-slate](../world/eternal-university-slate.md) (the campus the
 labs sit on), [college-slate](../society/college-slate.md),
 [vocations.md](../../vocations.md) (the assayer this mints),

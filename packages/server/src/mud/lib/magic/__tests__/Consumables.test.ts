@@ -252,7 +252,7 @@ describe('Wave 2 — consumables', () => {
     actingAs(drinker);
     await scroll.dischargeAt(drinker, { potencyScale: 0.5 });
     // The multiplication itself is asserted through the context builder
-    // in EffectContext.test.ts; here we pin that the option is honoured
+    // in EffectContext.test.ts; here we pin that the option is honored
     // at all rather than silently dropped.
     const out = await scroll.dischargeAt(drinker, {
       potencyScale: 0,

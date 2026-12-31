@@ -10,7 +10,7 @@
  *
  * Criterion 28's enumerating audit is its own file
  * (`wiki-spoiler-fields.snapshot.test.ts`) — a snapshot belongs apart
- * from behavioural assertions, because its failures mean something
+ * from behavioral assertions, because its failures mean something
  * completely different: "review this diff", not "this broke".
  */
 
@@ -324,7 +324,7 @@ describe('⭐ the mixin panel and its INVERSE', () => {
 
   it('⭐ answers "what in this world can burn" — the question no template can', async () => {
     // A template page asks what oak composes; a mixin page asks what
-    // composes Combustible. The inverse is the labour-facing view, and
+    // composes Combustible. The inverse is the labor-facing view, and
     // it is a thing the wiki can do that a help page cannot.
     const out = await panel({ kind: 'mixin', of: 'CombustibleMixin' });
     expect(out).toContain('/stuff/thing/Torch');

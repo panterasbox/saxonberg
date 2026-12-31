@@ -221,8 +221,8 @@ walls; tile-laying in a room-graph MUD is a placement puzzle pretending to be
 construction. `contract.md` already ships clauses over verifiable conditions,
 escrow, a board and the custodian rule; `ManualBuildStep` + `SchedulerApi`
 ship durative work; `employment.md` ships rosters and shifts. So a building
-is a **project** with a bill of materials and a bill of labour — a
-multi-person economic event, and the labour market's first big-ticket job.
+is a **project** with a bill of materials and a bill of labor — a
+multi-person economic event, and the labor market's first big-ticket job.
 Lenses 1 and 2 both pick it: pedagogy gets a bill of quantities and a
 critical path, and an author writes a row rather than a wall layout.
 

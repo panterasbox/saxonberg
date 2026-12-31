@@ -257,7 +257,7 @@ and that remains the ordinary case.
 Decided 2026-09-03 (the TPA reform sweep), after the build shipped the
 wrong cut and it was caught in review. See
 [content-packs.md](../subsystems/content-packs.md) § How a kernel VERB
-reaches pack behaviour.
+reaches pack behavior.
 
 ---
 

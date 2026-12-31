@@ -41,7 +41,7 @@ thing between being waste and being gone, and who does it.
    so carrying it there IS the collection. Generalize: does every kind of
    waste need moving to a sink (a midden, a cesspit, the river, a
    scrap-heap) to stop being a nuisance — and is the sink the only place it
-   is destroyed? The moving is where the labour, and so the trades, are.
+   is destroyed? The moving is where the labor, and so the trades, are.
 2. **Transformation on the way** — by MATERIAL, derived: organic matter
    rots toward compost (a clock the freshness model already runs); glass and
    metal never rot, so they persist until salvaged (the meltable salvage

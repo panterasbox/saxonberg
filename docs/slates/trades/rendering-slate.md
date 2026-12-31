@@ -253,7 +253,7 @@ anyone inventing a need.
    pack says *"nothing in this build soils anything."* Sweat does:
    build-4's heat load sheds by sweating, and the nutrition plan's
    `exert()` is the act that should deposit on a `Soilable` body. The
-   gym makes you dirty; the bathhouse is the gym's neighbour — the
+   gym makes you dirty; the bathhouse is the gym's neighbor — the
    workout has a destination, and the destination has a bar *and a
    bath*. Recorded in the nutrition plan as a deferred seam at
    `depositWorkHeat`.

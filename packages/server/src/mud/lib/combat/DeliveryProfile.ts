@@ -28,7 +28,7 @@
  * not this module's.
  *
  * ⭐⭐ `penetration` **has its consumer now** (the injury build), and the
- * wait was the right call: it is a sectional-behaviour axis that only
+ * wait was the right call: it is a sectional-behavior axis that only
  * earns its keep against armour, and until armour was reachable there
  * was nothing to keep the number honest. It is **derived, never
  * authored** — `energyJ / area` against a reference — so an author
@@ -91,7 +91,7 @@ export interface DeliveryInputs {
    *
    * Absent for anything that is not a projectile shaped to concentrate
    * its energy (a thrown rock, a chair leg), which reads as penetration
-   * 1 — i.e. the shipped behaviour exactly.
+   * 1 — i.e. the shipped behavior exactly.
    */
   calibreM?: number;
   /** True when the projectile is purpose-made to fly (a thrown blade,

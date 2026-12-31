@@ -326,7 +326,7 @@ export function WetMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       // this thing is a person or is held by one — worn or carried, up the
       // holder chain — so a logged-out swimmer and the shirt on her stay
       // as they were, together. A shirt on a line, a heap of sawdust, a
-      // dropped cloak has no absence to honour: it dries over its whole gap.
+      // dropped cloak has no absence to honor: it dries over its whole gap.
       const self = this as unknown as Stuff;
       const body = this.interactiveHolder();
 

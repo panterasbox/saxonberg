@@ -1799,7 +1799,7 @@ Each leaves as a slate line, not a plan section.
   structure tier replaces a body rather than editing arithmetic inside
   `envelopeCoefficients` and a loop inside `openExteriorOpenings`. Both
   are `protected` `@hook`s with today's answer as the default, and both
-  carry the account of what today's answer gets wrong. Behaviour is
+  carry the account of what today's answer gets wrong. Behavior is
   byte-identical — 603 tests across the touched trees say so.
 
   ⭐ Each also has an **honest override available before the tier
@@ -2241,7 +2241,7 @@ scope the room line and the object gate, and a detail gate touches every
 
 ⭐ The instrument line the drive prints at the top is worth keeping in
 view, because it is the build's whole thesis in one sentence — a dark
-crossroads at midnight, lit only by what the neighbouring streets spill
+crossroads at midnight, lit only by what the neighboring streets spill
 over the boundary:
 
 ```
@@ -2385,7 +2385,7 @@ things seven waves of `test:near` never touched:
    - `CelestialApi.skyFactorDailyPeak()` — the brightest the sky gets
      today, memoized per game day beside `skyFactorNow()`. Found by a
      coarse scan plus a refinement pass across the winning sample's
-     neighbours. ⚠ Without that second pass the grid straddles solar
+     neighbors. ⚠ Without that second pass the grid straddles solar
      noon and under-reports by ~0.2%, so `signalAt` at noon came out
      **above** `peakSignalAt` — and a peak a reading can exceed is not
      a peak. The unit test is the one that caught it.
@@ -2477,7 +2477,7 @@ band's sentence, the stale-card treatment, or nothing at all.
 
 #### ⓘ A note on the method, for the next walk
 
-The dev clock runs at **12×**, so a night-behaviour walk has roughly one
+The dev clock runs at **12×**, so a night-behavior walk has roughly one
 game hour per five real minutes of setup. The sun rose mid-walk (`analyze
 sky`: *"Daylight over the lower climb… sun altitude 6.78 degrees"*) and a
 street correctly read *"good working light"* — which for a moment looked
@@ -2498,7 +2498,7 @@ found two defects, both player-facing, both in the headline feature.
 #### A. Outdoor rooms read `blinding` at midday, because spill is not attenuated
 
 `EXIT_TAU = 1.0` — *"no extra dimming on exit traversal"* — so the
-cross-exit leg adds each neighbour's **entire accumulated flux**,
+cross-exit leg adds each neighbor's **entire accumulated flux**,
 undimmed, to `MAX_HOPS = 2`, and then divides by the **receiving** room's
 area. A room in a chain of bright rooms therefore reads brighter than any
 of the rooms lighting it.

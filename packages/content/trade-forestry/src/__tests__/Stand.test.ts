@@ -120,7 +120,7 @@ describe('the stand', () => {
       CommandApi.collectContributions(TestClearing, bucket).map((d) => d.verbs).flat();
     expect(verbs('self')).not.toContain('fell'); // a giver's bucket, never a place's
     expect(verbs('inventory')).toContain('fell');
-    // NOT outward — for a location those reach the zone and the neighbours.
+    // NOT outward — for a location those reach the zone and the neighbors.
     expect(verbs('environment')).not.toContain('fell');
     expect(verbs('peers')).not.toContain('fell');
   });

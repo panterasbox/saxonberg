@@ -43,7 +43,7 @@
  * host, *the people standing in it are its inventory*
  * (`api/command.ts`), so `inventory` is what puts `fell` in a player's
  * commands while they stand on the ride. ⚠ NOT `environment`/`peers`:
- * for a room those reach the zone and the neighbouring rooms. A row's
+ * for a room those reach the zone and the neighboring rooms. A row's
  * `commandContributions:` is dead silently; the affordance is a static
  * on a class, and `bucketFilenames` unions the chain, so the host class
  * declares none of its own.

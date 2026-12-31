@@ -71,7 +71,7 @@ Three things the correction buys:
 
 ⭐ **And narration-for-the-player is a different product**: the automata
 in *narrator mode* — scoped to you, funded from the automata line,
-colouring your experience anywhere. The player's voice over the world's
+coloring your experience anywhere. The player's voice over the world's
 voice, and the lines stay apart because the deciders do.
 
 ## 3. ⭐⭐⭐ Three units, one per layer
@@ -180,7 +180,7 @@ people's keys at all is a real decision rather than a solved one.
 
 1. ⭐⭐ **The style is a shared asset.** A style row declares a prompt
    block, palette, avoid list, model floor and supported channels — and
-   **a different provider cannot honour it.** BYO breaks the one
+   **a different provider cannot honor it.** BYO breaks the one
    mechanism [illustration-slate](./illustration-slate.md)'s gallery
    depends on.
 2. The output is a **durable shared artifact** — it lands in our bucket
@@ -252,7 +252,7 @@ would be write amplification for data the warehouse holds better.
 > **You cannot sell what you never held.** There is no balance; the share
 > is recomputed on every read and the quota expires.
 
-⚠⚠ **And a tradeable share inverts the behaviour we want: the optimal
+⚠⚠ **And a tradeable share inverts the behavior we want: the optimal
 play becomes acquire-and-hold-for-resale.** You would get a quiet world
 with a liquid market in its own voice.
 
@@ -343,7 +343,7 @@ problem returns in the other currency.
 
 ## 9. The cap stack
 
-| | guard | behaviour when hit |
+| | guard | behavior when hit |
 |---|---|---|
 | **A** | **per-actor rate** (token bucket) | ⭐ the burst guard — a week's quota cannot go in ten minutes |
 | **B** | **per-actor soft cap** (~80%) | ⭐ **a report, not a block.** You learn the declaration was low *before* the throttle |
@@ -445,7 +445,7 @@ Error rate, 429s, p99 latency. And the reason it is a *cost* guard:
 consult is worse than no consult.* "Your automaton is thinking slowly
 today" beats a twelve-second hang.
 
-### Behaviour
+### Behavior
 
 - **tool-loop detection** for the brain — task budgets are *advisory*; a
   breaker is enforcement;

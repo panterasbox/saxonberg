@@ -1,6 +1,6 @@
 # Water vapor — ⭐ what a boil gives the air (matter-model-overlaps D16–D17).
 #
-# Water's `vapourMaterial`: the steam off a copper or a kettle is vented into
+# Water's `vaporMaterial`: the steam off a copper or a kettle is vented into
 # the chamber holding the pot, else the room's air, by the one vapor route
 # (`BiomeApi.vent`). In the room it is HUMIDITY: the tag `water-vapor` is what
 # the humidity read counts, its fraction over what saturates the air at the

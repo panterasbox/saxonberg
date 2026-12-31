@@ -349,7 +349,7 @@ cast clone with its line (`Persistable.setCastLine`, `<host handle>/<part>`
 animal, while a duplicate line, or the same row cast in another place,
 still mints its own; the pinned set is read once per staging pass. ⚠ A
 kept animal keyed before this (a bare uuid) no longer suppresses its line.
-The mechanism is [persistence.md § Props and cast](./persistence.md). Who may honour a pin is
+The mechanism is [persistence.md § Props and cast](./persistence.md). Who may honor a pin is
 [eager-residency-slate](../slates/tech-debt/eager-residency-slate.md).
 
 `[mine]` (MQL) is the explicit stamp, or title over an extent — never
@@ -380,7 +380,7 @@ reversals, and a lens pass. The durable lessons:
 
 - **A refusal is only honest if something lifts it** — the cat shipped
   untameable while every suite was green. The wire files assert the lift.
-- **Prose asserting behaviour the model does not back** is the immersion
+- **Prose asserting behavior the model does not back** is the immersion
   lens's failing pattern, and it shipped twice ("it waits until you step
   back", "it moves off as you look at it" over nothing).
 - **The marker-mixin ordering trap, ⛔ now unwriteable.**

@@ -502,7 +502,7 @@ reintroduction of weighting.
 
 ⚠ **(d) And the nearly-invisible one.** A sampler recording which
 template is executing a thousand times a second, with player Avatars as
-targets, is **a behavioural trace at far higher resolution than the frame
+targets, is **a behavioral trace at far higher resolution than the frame
 store** — the dossier A3 forbids.
 
 > ⭐⭐⭐ The fix falls out of the design: **the histogram is keyed on
@@ -802,13 +802,13 @@ clock rate. `extends:` is *"resolved at read, never flattened"*, so:
 > somebody already minted.** A supply-chain exposure accounting alone
 > cannot answer.
 
-⭐⭐ **The answer that preserves the doctrine: behaviour resolves at
+⭐⭐ **The answer that preserves the doctrine: behavior resolves at
 read; the COST BASIS is pinned at mint.**
 
 - the holder is charged at the rating in effect **when they minted**;
 - a re-rate is **an event they must acknowledge** before it applies to
   existing stock;
-- **nothing is flattened** — behaviour still resolves through the parent.
+- **nothing is flattened** — behavior still resolves through the parent.
 
 > ⭐ Exactly how a utility tariff change works: the supplier may change
 > the price, but must notify, and you get to react.
@@ -1132,7 +1132,7 @@ patching their own torch.**
 
 ⭐⭐⭐ **The test for where to apply it:** *abstract if a parcel would
 want to change it; concrete if changing it would be wrong.* A torch's
-description is parcel flavour; copper's density is physics — and
+description is parcel flavor; copper's density is physics — and
 materials are a **closed** vocabulary, so those stay shared. Same
 altitude rule: invariant · grain · title.
 

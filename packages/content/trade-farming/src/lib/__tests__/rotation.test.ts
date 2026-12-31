@@ -77,7 +77,7 @@ describe('the four courses, as authored', () => {
     );
   });
 
-  it('⭐⭐ saffron is LABOUR, barley is LAND — and the masses say so', () => {
+  it('⭐⭐ saffron is LABOR, barley is LAND — and the masses say so', () => {
     // A sack of barley is a field's work and weighs twenty-five kilos; a
     // paper of saffron is a morning on your knees and weighs ten grams.
     // The inverse relationship is authored in two numbers and nowhere

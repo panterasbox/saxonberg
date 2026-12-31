@@ -1,5 +1,5 @@
 /**
- * Condenser — ⭐ a coil of pipe that turns vapour back into a liquid, and
+ * Condenser — ⭐ a coil of pipe that turns vapor back into a liquid, and
  * the object that decides whether a retort's by-product is money or a
  * poisoned room.
  *
@@ -91,7 +91,7 @@ export default class Condenser extends CondenserBase {
     }
 
     // A liquid: it condenses in here, up to what the coil's receiver
-    // will hold. ⭐ The overflow goes to the air as vapour, which is what
+    // will hold. ⭐ The overflow goes to the air as vapor, which is what
     // a run you did not watch actually does.
     const slot = (this as unknown as {
       getBulk(a: 'interior'): ReturnType<Condenser['getBulk']>;

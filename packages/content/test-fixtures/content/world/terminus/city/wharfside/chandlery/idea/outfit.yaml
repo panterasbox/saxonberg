@@ -1,7 +1,7 @@
 # The Wharfside chandlery — a Business with ⭐⭐ **a seat anybody can
 # take.**
 #
-# ⚠⚠ **No `requires:` at all**, and the contrast with its two neighbours
+# ⚠⚠ **No `requires:` at all**, and the contrast with its two neighbors
 # is the point. The tanner needs `leatherwork` at novice and the knacker
 # needs `butchery` at novice, because those are trades you have to have
 # done. Dipping a wick in fat is not, and the pack mints no Discipline to

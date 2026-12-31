@@ -3,7 +3,7 @@
  * sword.
  *
  * It was deliberately absent from the ranged build: *"a sectional-
- * behaviour axis that only earns its keep against armor, and armor is a
+ * behavior axis that only earns its keep against armor, and armor is a
  * later wave — adding it now would mean authoring a number with no
  * consumer to keep it honest."* That wait was right, and its consumer is
  * here now.
@@ -35,7 +35,7 @@ const profile = (over: Partial<DeliveryInputs>): DeliveryProfile =>
 describe('penetration is DERIVED, never authored', () => {
   it('⭐ a projectile with no calibre reads exactly 1 — every shipped throw', () => {
     // A rock, a chair leg, a flask: nothing shaped to concentrate its
-    // energy. Byte-identical to the shipped behaviour.
+    // energy. Byte-identical to the shipped behavior.
     expect(profile({}).penetration).toBe(1);
   });
 

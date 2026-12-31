@@ -141,7 +141,7 @@ From [towns-slate](../world/towns-slate.md)'s frame:
 
 Every settlement has exactly one reason to exist — the mine, the valley,
 the subdivision — and that thing is unique. It then needs the **same four
-or five support venues**, differing only in flavour:
+or five support venues**, differing only in flavor:
 
 | the support kit | Rejection | Heart's Delight | Hinkley |
 |---|---|---|---|
@@ -389,7 +389,7 @@ because the parties would not have to live together:
   ranchers. So the valley's one working institution has no instrument for
   water **and** no membership for half its land — the *built for the wrong
   commons* point from a second angle.
-- **The fence.** Open range versus enclosure, between neighbours, in one
+- **The fence.** Open range versus enclosure, between neighbors, in one
   polity, with one side already losing on water.
 
 ### ⭐ But the serious range is not a town

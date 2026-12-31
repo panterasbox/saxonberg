@@ -324,7 +324,7 @@ contradicting the act in flight; see [message-rendering.md] /
 
   > ⚠ `know()` assigns `believedName` **unconditionally whenever
   > `typeKnown` is written**, rather than guarding it like its
-  > neighbours. A type-learning act *replaces* what you believe the type
+  > neighbors. A type-learning act *replaces* what you believe the type
   > is, and an honest identification omits the field — so omitting it has
   > to CLEAR a planted name. Guarded, a curse would be permanent, and
   > finding out is the whole of how a holder recovers.

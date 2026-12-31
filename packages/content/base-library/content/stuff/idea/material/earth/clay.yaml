@@ -28,7 +28,7 @@ data:
   # the word. The other four tags are what the ground build authored.
   tags: ["earth", "solid", "soil", "plastic", "clay"]
   # ⭐ A clay is a COMPOSITION (ceramics M3): its plasticity, its drying
-  # cracks, the colour it fires and how much heat it stands all derive from
+  # cracks, the color it fires and how much heat it stands all derive from
   # what is in it. A common red-burning subsoil clay: half clay mineral, a
   # third sand, a little iron (it fires red), a little lime and organic
   # matter. A lump's own `makeup` records what was kneaded in after.

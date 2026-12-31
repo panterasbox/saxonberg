@@ -801,7 +801,7 @@ it again in a year with none of this context.**
 | **naming the platform's accommodation** | **a good accommodation is invisible**; naming it creates the category |
 
 **Vehicles, for tier 3: BOTH, NPC FIRST** — the NPC version proves the
-behavioural model without altering anyone's play.
+behavioral model without altering anyone's play.
 
 ---
 

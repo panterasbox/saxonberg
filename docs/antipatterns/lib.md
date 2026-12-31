@@ -871,7 +871,7 @@ you reach for the wrong one:
 - **Mixin predicate (`MixinApi.isX(obj)`)** — for "is this Stuff
   capable of X?" Use whenever a mixin defines the capability and
   the caller wants the narrowed surface.
-- **Virtual method on the base class** — for *behavioural*
+- **Virtual method on the base class** — for *behavioral*
   questions that genuinely make sense across every subclass. Good:
   `Stuff.canEvict(): boolean` (every Stuff can answer "may I be
   culled from residency?"). Bad:
@@ -882,7 +882,7 @@ you reach for the wrong one:
   absent."
 - **`instanceof Class`** — for "what TYPE are you?" Genuinely
   useful when the *only* honest answer requires the subclass's
-  specific surface and there's no behavioural reframing that's
+  specific surface and there's no behavioral reframing that's
   natural. Rare in this codebase, but real.
 - **Cast-by-invariant** — when an external invariant guarantees
   the relationship (e.g. `CartesianZone.addLocation` rejects
@@ -894,13 +894,13 @@ you reach for the wrong one:
 The wrong move is to lift a subclass-specific *value* onto the
 base just to avoid `instanceof`. If the base method's docstring
 needs to say "returns null on most subclasses," the abstraction is
-wrong. Either it's a behavioural question (then the method
+wrong. Either it's a behavioral question (then the method
 returns `false`/`null` for "I don't do that," which is fine), or
 it's a value extraction (then leave it on the subclass and reach
 through the invariant from the caller).
 
 For "is this Stuff capable of X?" use `MixinApi.isX(obj)`.
-For behavioural polymorphism, use a virtual method whose default
+For behavioral polymorphism, use a virtual method whose default
 answer is meaningful on every subclass.
 For cartesian-only-on-the-cartesian-side cases, lean on the
 invariant and cast — don't pollute the base.
@@ -1042,7 +1042,7 @@ shipped two mechanisms and no abstraction over them.
   `Stuff` once, let the predicate narrow. Don't re-cast to access
   `X`'s surface after narrowing — the narrowed type IS the type.
 - Match the question to the tool: mixin predicates for "capable of
-  X?", virtual methods for behavioural polymorphism whose default
+  X?", virtual methods for behavioral polymorphism whose default
   answer is meaningful on every subclass, cast-by-invariant for
   subclass-specific values whose existence is guaranteed by an
   external relationship, `instanceof` only as a last resort. Don't

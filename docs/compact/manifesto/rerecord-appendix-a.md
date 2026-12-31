@@ -328,7 +328,7 @@ rather than a slideshow.
 
 ⚠ Two house constraints from the generator header: **cam keep-out** (nothing load-bearing
 past `x>1500 AND y>820` — the three-panel frame at [7] runs wide and will need checking),
-and **no `fill-opacity`** (ImageMagick drops it) — so "dimmed" rows must be a *colour*
+and **no `fill-opacity`** (ImageMagick drops it) — so "dimmed" rows must be a *color*
 change (`DIM`/`DIMB`), never transparency. Both bite this appendix harder than any chapter,
 since it is nothing but dimmed and lit rows.
 

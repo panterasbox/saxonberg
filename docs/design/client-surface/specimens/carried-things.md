@@ -38,8 +38,8 @@ Thing base is `Wet(Visible(Detailed(Perceptible(Tangible(Containable(Stuff))))))
 `smell|listen|taste|feel <thing>` (non-thermal) → header + `getMarkupLong(actor, {filter:[channel]})`.
 Because untagged prose survives the strip and most augmenters ignore `opts.filter`, **these verbs replay the whole
 `look` long, minus only the few filter-aware lines** (Freshness/WaterActivity/ThermalDose: vision|smell only;
-Kinetic: per-change `senses`; Soilable: marks→vision, odour→smell). Empty result → `You don't perceive anything notable about {name}.`
-- `SmellController`/`ListenController` override only the *location* branch (room odour / sound modality).
+Kinetic: per-change `senses`; Soilable: marks→vision, odor→smell). Empty result → `You don't perceive anything notable about {name}.`
+- `SmellController`/`ListenController` override only the *location* branch (room odor / sound modality).
 - **`FeelController` (78–123): any `Thermal` target short-circuits to ONE line**: `{Shown} feels {band}.` with band from
   surface K: cold <273, cool <290, comfortable <305, warm <320, hot <345, else scalding (Touch.ts) — the long is never read.
   Scalding also inflicts a hand burn.
@@ -108,7 +108,7 @@ Census helper agreed with all three sets.
   interior 0.25 L of `/trade/medicine/idea/material/grey-draught` (material `appearance: a cloudy grey infusion`, toxicity anaesthesia 4). No vessel material/mass.
 - potion-of-mana: short `stoppered glass flask`, long *"A squat glass flask with a waxed stopper. Whatever is in it is thick, and clings to the glass when tilted."*,
   interior 0.25 L `mana-draught` (`descriptorClass: potion`, `identifiedName: a mana draught`, `selfIdentifying: false`).
-  Bank `content/arcana/content/descriptor-banks/potion.yaml`: colour × clarity (azure, crimson, viridian… × limpid, turbid, effervescent…),
+  Bank `content/arcana/content/descriptor-banks/potion.yaml`: color × clarity (azure, crimson, viridian… × limpid, turbid, effervescent…),
   `unidentifiedLong` + `unidentifiedDetails.surface`.
 
 ### 1c. `look`
@@ -141,7 +141,7 @@ It is one piece.
 ```
 - `bulkContentsAugmenter` (Bulkable.ts 1012–1058): `getContentsDescriptionFor` (835–860) → material is Identifiable →
   `material.describeFor(viewer)` → unidentified: `{a|an} {descriptor} potion` where descriptor is the generation's draw from
-  the colour×clarity bank (exact word order from `Appearance.renderFor` not verified); prior-generation record →
+  the color×clarity bank (exact word order from `Appearance.renderFor` not verified); prior-generation record →
   `… — you once knew {old descriptor} to mean a mana draught`; identified → **`It holds a mana draught.`**
   Empty slot: says nothing unless `isVesselKind` with a category (`The {kind} is empty.`) — neither vial row has one,
   so **a drained flask still reads "Whatever is in it is thick…"**.
@@ -298,11 +298,11 @@ Protection — edge ●○○○ · point ●○○○ · blunt ●○○○ · 
 It is one piece.
 ```
 (pip counts illustrative; the real cells come from `MaterialApi.previewBand(channel, linen, woven, grade, condition, clo)` — not statically computable here.)
-- Dyed (Dyed.ts 358–389): `getColorMix()` null → silent. Dyed → `<color …>Dyed {nearestTag}.</color>`; faded below 2×legible → `Dyed {tag}, and washing out.`; too dark to make out marks → `Too dim to tell what colour it is.` No filter gate.
+- Dyed (Dyed.ts 358–389): `getColorMix()` null → silent. Dyed → `<color …>Dyed {nearestTag}.</color>`; faded below 2×legible → `Dyed {tag}, and washing out.`; too dark to make out marks → `Too dim to tell what color it is.` No filter gate.
 - Constructed (Constructed.ts 108–170): woven is a covering → `Protection — {channel} {pips}` over edge, point, blunt, heat, cold, corrosion + `shock {pips}` from conductivity. No filter gate.
 - Durable: `It is worn.` (condition <0.8) / `It is badly worn.` / `It is broken.` + `It has been mended by {name}.`
 - Assembled: `It is one piece.` (no bill; `sew` doesn't record parts unless inputs were assembled, CraftingLogic.ts 2460–2480).
-- Soilable (Soilable.ts 797–821; Garment 326–331): marks → `It is {band}, {adjectives}.` (`a little {adj}` when merely marked; bands marked/soiled/filthy; adjectives from DirtKind rows: sweat-stained, muddy, bloodied, greasy, floury, sooty…), odour ≥10 ppm → `It smells of {identity}.` / `It reeks of …` (≥100 ppm; e.g. *stale sweat*, *old blood*, *dung*), sun-bleach ≥0.25 → `The sun has yellowed it.` Marks gated to vision, odour to smell.
+- Soilable (Soilable.ts 797–821; Garment 326–331): marks → `It is {band}, {adjectives}.` (`a little {adj}` when merely marked; bands marked/soiled/filthy; adjectives from DirtKind rows: sweat-stained, muddy, bloodied, greasy, floury, sooty…), odor ≥10 ppm → `It smells of {identity}.` / `It reeks of …` (≥100 ppm; e.g. *stale sweat*, *old blood*, *dung*), sun-bleach ≥0.25 → `The sun has yellowed it.` Marks gated to vision, odor to smell.
 - Wet: damp/wet/soaked line. A Garment's `look` first runs `reconcileAiring` (line drying, sun yellowing, fume).
 
 States:
@@ -311,7 +311,7 @@ States:
   ⚠ "It is worn." (wear-condition) reads as "being worn" on a garment.
 
 ### 3d. Other senses
-Not Thermal → `feel shirt` falls through to the base → full long **including Dyed colour, Protection pips, condition, "one piece"**, minus soil marks and odour (touch ≠ vision/smell). `smell shirt` → everything except marks, plus `It smells of stale sweat.` `taste/listen` similar to feel. No sense reports fit, warmth (clo) or texture.
+Not Thermal → `feel shirt` falls through to the base → full long **including Dyed color, Protection pips, condition, "one piece"**, minus soil marks and odor (touch ≠ vision/smell). `smell shirt` → everything except marks, plus `It smells of stale sweat.` `taste/listen` similar to feel. No sense reports fit, warmth (clo) or texture.
 
 ### 3e. Card
 displayName `a plain linen shirt`; long as look; bulkMaterial linen (not rendered); **"Mass 0.25 kg"**; no clo/fit/dye/soil fields. Not a Container → no Here list.
@@ -325,7 +325,7 @@ Carried (env bucket): `throw`, `fit`, `repair`, `salvage`, `name`, `wear`, `remo
 | fit | only the moment you put it on | `analyze figure` reads the *person*, not the shirt |
 | clo / warmth | **never** (docstring says the card needs it; no descriptor) | — |
 | dye depth/fade | look (vision-agnostic in code) | — |
-| soil kinds/odour/set stains | look + smell; room smell modality emits soil odour | `analyze cleanliness` (sites, set stains, last wash, fit-for-wound) |
+| soil kinds/odor/set stains | look + smell; room smell modality emits soil odor | `analyze cleanliness` (sites, set stains, last wash, fit-for-wound) |
 | condition/mends | look line | `analyze condition` (mend count, roughest hand, grade "X work") |
 | sun yellowing | look | — |
 | grade (`fair`) | only in `analyze condition` | — |
@@ -333,7 +333,7 @@ Carried (env bucket): `throw`, `fit`, `repair`, `salvage`, `name`, `wear`, `remo
 | label | replaces name: `{label} (…)` | — |
 
 ### 3h. Gaps & noise
-Protection pip line on a shirt; "It is one piece." on every garment; "It is worn." ambiguity; colour/pips leak into feel/smell/taste; fit and warmth never inspectable; maker invisible.
+Protection pip line on a shirt; "It is one piece." on every garment; "It is worn." ambiguity; color/pips leak into feel/smell/taste; fit and warmth never inspectable; maker invisible.
 
 ---
 
@@ -420,7 +420,7 @@ A pale scar marks the left forearm.
 
 ### 5d. Other senses
 - `feel body` → Thermal: **`The body of a ewe feels warm.`** fresh (≈310 K) drifting to `comfortable` / `cool` (algor mortis, passive drift) — the one plain-sense clock.
-- `smell body` → the full long (+ missing parts, scars). **Decay has no smell**: no Freshness on Corpse, Postmortem has no augmenter, and the room smell modality only emits Soilable odours and SmellSources (SmellModality.ts 150–176); a Corpse is neither. A week-dead body smells of nothing.
+- `smell body` → the full long (+ missing parts, scars). **Decay has no smell**: no Freshness on Corpse, Postmortem has no augmenter, and the room smell modality only emits Soilable odors and SmellSources (SmellModality.ts 150–176); a Corpse is neither. A week-dead body smells of nothing.
 - `taste/listen body` → full long.
 
 ### 5e. Card

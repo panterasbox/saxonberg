@@ -347,7 +347,7 @@ splash) and a spilled vial corrosion for free. No new disciplines —
 purely for lack of spell rows.
 
 ⭐ **A wand for each, so a non-caster can wield them** (the `firebolt`
-wand precedent) — `zap` spends the maker's stored labour, not competence,
+wand precedent) — `zap` spends the maker's stored labor, not competence,
 which is the whole point of the item class. The mechanical wands
 band-vary through the working's own `energy: [1,2,4]`; `acid-splash`,
 being a `conjure`, had no band axis, so it gained a band-varying

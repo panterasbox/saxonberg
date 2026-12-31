@@ -1,7 +1,7 @@
 /**
  * **Marble** — the light ground.
  *
- * Marble ships in the same build as Ink on purpose. A theme-aware colour
+ * Marble ships in the same build as Ink on purpose. A theme-aware color
  * layer with exactly one theme is untested by construction: nothing
  * distinguishes a component that resolves at render time from one that
  * read a constant at import time. Marble is the second variant that
@@ -21,7 +21,7 @@
  *   red-never-touches-blue rule is about red against the *blue field*,
  *   which Marble does not use as its reading surface. So `ember`
  *   collapses onto Old Glory Red here rather than needing an invented
- *   value — two of its three cells are published colours.
+ *   value — two of its three cells are published colors.
  */
 
 import type { Theme } from "../types";

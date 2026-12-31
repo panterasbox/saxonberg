@@ -8,7 +8,7 @@
  *
  * That is what turns tailoring from a one-time purchase into a
  * **recurring service**: letting out, taking in, and coming back. It is
- * the retention loop for tailoring the way recolouring is for dyeing,
+ * the retention loop for tailoring the way recoloring is for dyeing,
  * and neither of them is a subscription bolted on — both are what the
  * physics already said.
  *

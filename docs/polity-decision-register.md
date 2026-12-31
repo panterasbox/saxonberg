@@ -348,7 +348,7 @@ flagged for the polity to revisit.
   **2 Published weights** — the first screen is the syllabus; conditioning
   requires opacity, publishing is what makes it teaching; **3
   Amendability, and by whom** — Tier C legitimate, Tier B most
-  conservative, Tier A almost nothing behavioural; **4 Plurality** — many
+  conservative, Tier A almost nothing behavioral; **4 Plurality** — many
   raters with different weights is a *reputation*, one rater with
   universal reach is a *score*; **5 No coupling to unrelated goods** — if
   standing gates travel or housing it is social credit; if it is what
@@ -384,7 +384,7 @@ marked as such so an empty seam is never mistaken for a settled answer.
   method.
 - **⭐ What conduct confers standing, and at what weight — the mint.**
   *How consumer standing is minted is the ballgame*: with it a polity can
-  affect every other element of play (the vote, the market, the labour
+  affect every other element of play (the vote, the market, the labor
   supply, who is heard). Deliberately **not** ours to decide. Both opening
   arguments are handed over intact in
   [slates/society/standing-mint-slate.md](./slates/society/standing-mint-slate.md)

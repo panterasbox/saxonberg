@@ -99,7 +99,7 @@ never vetoes a traverse — `patrols`, `wanders`, `wary`, and no blocker).
 - `## Concern 2 — Intentional blocking` whole (`BlockerBehavior` capability · block-validator chain · multi-blocker UX · block timing · per-actor exception lists) — the decision-half spec the `guards` brain implements; kept verbatim per the slate's own decomposition block (see Uncertain: two-slates overlap)
 - `## Concern 3 — Pushing` → `### Pushable mixin` · `### Push verbs` · `### PushActivity` · the kept second paragraph of *Shoving* · `### "Sleeping body in the doorway"` (the shipped default IS *walk past trivially* — no capacity, no blocker — but the section's other half, the authored obstacle, is unbuilt; kept whole)
 - `## Worked scenario — the gate guard` · `## Worked scenario — the cart in the way` — worked examples of unbuilt mechanics
-- `## What this stresses for existing slates` (all four) — placement guidance for unbuilt classes; the neighbours it names (Wearable/Wieldable/Postured/Mountable/Drivable, the engagement-slot model, `Quantity<kg>`) shipped, `Pushable`/`PushActivity` did not
+- `## What this stresses for existing slates` (all four) — placement guidance for unbuilt classes; the neighbors it names (Wearable/Wieldable/Postured/Mountable/Drivable, the engagement-slot model, `Quantity<kg>`) shipped, `Pushable`/`PushActivity` did not
 - `## Open questions` 1–12 — none resolved in code (see Uncertain for 7)
 - `## Build order` · `## What this slate does NOT cover` · `## Once shaped into formal requirements` — the build surface
 

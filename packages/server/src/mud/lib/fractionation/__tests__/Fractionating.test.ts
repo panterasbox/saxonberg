@@ -414,7 +414,7 @@ describe('the read — lagged, never gated, and silent', () => {
     // ⭐ `bandFor` asks `MixinApi.isAdvancing(viewer)` BEFORE it reads any
     // digest, so a stub on a host that does not compose the mixin is
     // ignored entirely and the read comes back untrained. That is the
-    // honest behaviour — a body with no transcript has no competence —
+    // honest behavior — a body with no transcript has no competence —
     // and it is recorded here because it cost a pair of
     // identical-looking passing tests: the world test's "expert" and
     // "untrained" distillers made the SAME cut and both cases passed.

@@ -80,7 +80,7 @@ describe('MoistureMixin — the water state a treatment changes', () => {
   it('⭐⭐ untreated matter derives the Food\'s tabulated a_w EXACTLY', () => {
     // The single most load-bearing assertion in the build. If this drifts,
     // every row in the Hearthworks pantry, the general store and Dave's
-    // Bar changes behaviour on day one.
+    // Bar changes behavior on day one.
     for (const aw of [0.15, 0.6, 0.85, 0.97, 0.99]) {
       const mat = material(MEAT_EA, aw);
       expect(mat.waterActivityOf(null)).toBe(aw);

@@ -190,11 +190,11 @@ Its first tray is authored mid-spin, so a crop is there in any season.
 The Wharfside mill's **reeler** (wage 3 — the bottleneck seat paid least)
 runs `stocks` (walks to the house and buys cocoons for the crib), `reels`
 (reel → throw → weave → the silk shelf) and `consigns` (silk bolts to the
-general store at the labour bench's ask).
+general store at the labor bench's ask).
 
-## The labour bench — a luxury is hours
+## The labor bench — a luxury is hours
 
-`trade-sericulture/src/__tests__/labour.bench.test.ts` reads the shipped
+`trade-sericulture/src/__tests__/labor.bench.test.ts` reads the shipped
 dials and rows and prints attended hours per web and per kg of fibre —
 linen ~2.6 h/kg, wool ~2.2, **silk ~170** — with a rearing priced as
 ATTENDANCE (two 15-minute visits a day for the four feeding weeks), and
@@ -217,6 +217,6 @@ supplied line is the attach point (fuel/markets slate) ·
 Bait from pupae (fishing's closed `BAIT_KINDS`) · `FinishingMixin` on a
 garment, wool scouring, piece-bleaching (textiles-slate) · a booted house
 (unobserved-economy-slate) · microscope certification of a lot
-(optics-slate) · a fibre's own base colour in the dye mix (textiles-slate)
-· the conditioning house, status demand, the finite labour pool
+(optics-slate) · a fibre's own base color in the dye mix (textiles-slate)
+· the conditioning house, status demand, the finite labor pool
 (markets-slate).

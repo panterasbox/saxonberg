@@ -272,7 +272,7 @@ describe('Deposit — the geology field', () => {
    * an iron-rich distal fringe, because the metals dropped out of the
    * same fluid at different distances from the source.
    *
-   * Everything below defaults to the shipped behaviour when the new
+   * Everything below defaults to the shipped behavior when the new
    * numbers are absent, which is asserted first and is why the fifteen
    * cases above did not move.
    */

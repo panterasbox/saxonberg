@@ -33,7 +33,7 @@
  * to tidy it. (`TravelNetwork` is the more honest alternative if this
  * is ever revisited.) Content calls it the Teleport Authority.
  *
- * The mixin supplies state/behaviour; the `teleport` / `register` verbs
+ * The mixin supplies state/behavior; the `teleport` / `register` verbs
  * are commands gated per-fork — it does not "grant a verb".
  */
 

@@ -2,7 +2,7 @@
 #
 # ⭐ She feeds the vat bran and lime on a schedule she has not needed to
 # write down in eleven years, which is the whole of what this trade's
-# competence is: not a brighter colour, but the same colour twice and a
+# competence is: not a brighter color, but the same color twice and a
 # vat that is still alive next spring.
 class: /platform/agent/Cast
 extends: /stuff/agent/account-holder
@@ -25,9 +25,9 @@ data:
   # ── the dossier ─────────────────────────────────────────────────
   # ⚠ `lint:dossiers` (identity-ledgers): a Cast row is a named person.
   # She holds the dyehouse's wage seat (`dyer`), so `hand` — the shipped
-  # archetype for floor labour — as the mill's spinner and weaver are.
+  # archetype for floor labor — as the mill's spinner and weaver are.
   #
-  # ⭐ Proficient: eleven years of the same colour twice, which is the
+  # ⭐ Proficient: eleven years of the same color twice, which is the
   # whole of what dyeing's competence buys (fastness and repeatability).
   archetype: hand
   competence:

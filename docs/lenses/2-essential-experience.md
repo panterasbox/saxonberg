@@ -38,7 +38,7 @@ a single artifact. See [#7](./7-endogenous-value.md) § *asked at the
 wrong altitude*.
 
 **2 · One kind of participant — and he says *player* where he means
-*consumer*.** In a game that is free: labour and capital are outside the
+*consumer*.** In a game that is free: labor and capital are outside the
 artifact, building it. **Here all three are inside it**, and the Compact
 is the thing arranging them. So Q1 has **three subjects**, and the deck
 has no way to ask that.
@@ -106,7 +106,7 @@ are the changeable part.
 ⚠ **Two amendments this entry proposes and cannot make** — ratification
 is the founder's and the doc records its dates:
 
-1. ⭐ **effort → contribution.** *Effort* is **labour's** input. Add
+1. ⭐ **effort → contribution.** *Effort* is **labor's** input. Add
    capital and the sentence stops covering the room: funding is a
    contribution and is not effort. *Real contribution, recognized*
    covers play, work and risk. **Standing is the output all three
@@ -196,9 +196,9 @@ economic turn (*effort* and *recognized* are economic words, and *what
 you make persists* became property law). It is short against the polity
 and short against capital.
 
-⚠ **"Real contribution, recognized" is a labour-movement sentence**, and
+⚠ **"Real contribution, recognized" is a labor-movement sentence**, and
 that is a feature until it is read by capital. The capital leg — *your
-stake is honoured and cannot buy the outcome* — is the most novel claim
+stake is honored and cannot buy the outcome* — is the most novel claim
 in the project and is either the breakthrough or the thing nobody signs
 up for. The entry should not pretend that is settled while the
 constitution is draft.

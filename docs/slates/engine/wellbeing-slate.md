@@ -128,7 +128,7 @@ as you live well).
    stranger as one; NPC regard and prices follow.
 
 **For NPCs** pleasure lands fully — **demand** (they buy what they like and
-return to the cook), **regard** (they remember who fed them well), **behaviour**
+return to the cook), **regard** (they remember who fed them well), **behavior**
 (a brain's urgency).
 
 **The doctrine guards:**

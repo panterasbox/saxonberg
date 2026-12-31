@@ -192,7 +192,7 @@ export interface OpenWorking extends Strata, Diggable {
 /**
  * *"a face of pale rock, with earth over it"* — appended on `look`, and
  * ⭐ **banded on the viewer's own `quarrying`**: an untrained eye gets the
- * colour, a quarryman gets the rock, the thickness and how far it has been
+ * color, a quarryman gets the rock, the thickness and how far it has been
  * worked. The fishery read's shape (`FisheryRegistry.readFor`), one trade over.
  *
  * ⚠ Synchronous, because `look` is: it renders the LAST resolved read and
@@ -721,7 +721,7 @@ export function OpenWorkingMixin<
       const parts: string[] = [];
 
       if (!rank) {
-        // ⚠ The vague read: colour and a gesture, no rock named and no
+        // ⚠ The vague read: color and a gesture, no rock named and no
         // figure. An untrained eye genuinely cannot tell limestone from
         // chalk, and saying so is the progression UI.
         const stone = faces.find((f) => !f.earth);

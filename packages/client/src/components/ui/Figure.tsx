@@ -89,7 +89,7 @@ export interface FigureProps {
   label: string;
   /** Which honest state this figure is in. Not optional — ever. */
   figure: FigureState;
-  /** 0–1 band fill. Honoured in `live` only; ignored otherwise. */
+  /** 0–1 band fill. Honored in `live` only; ignored otherwise. */
   fill?: number;
   /**
    * `card` (default) — the Build A block, label over value over band.

@@ -151,7 +151,7 @@ otherwise read as a corner cut:
 > ⭐⭐⭐ **Borrow to the depth the combination needs, not to the depth the
 > source went.** Europa Universalis simulates an RGO to grand-strategy
 > depth because RGOs are its main loop. Here an RGO is **one input to a
-> labour market**, so the honest depth is shallower — and that is
+> labor market**, so the honest depth is shallower — and that is
 > **correct scoping, not a compromise.** We do not need EU-grade RGOs; we
 > need RGOs interesting enough that *hiring somebody to work one* is a
 > decision.
@@ -162,13 +162,13 @@ case where you are importing a system whose original game went ten times
 deeper because that system **was** its game.
 
 ⭐⭐ **And it is why the claim is not competitive.** Europa Universalis'
-RGOs have no labour market with people in them. Transport Fever's network
+RGOs have no labor market with people in them. Transport Fever's network
 has no polity deciding where the road goes. A MUD has rooms and verbs and
 nothing underneath them. Each is deeper in its own game than it will ever
 be here — **and none of them has ever had to coexist with the others in
 one world people live in.** The synthesis is the moat: a competitor has
 to copy a combination, not a feature.
-[positioning.md](../positioning.md) makes the neighbouring argument about
+[positioning.md](../positioning.md) makes the neighboring argument about
 Unity (*outputs never coexist*) and does not make this one.
 
 ⚠⚠ **But the provenance is undocumented, and that is a design defect
@@ -219,12 +219,12 @@ by arithmetic. On Schell's formula that forfeits a whole multiplicative
 term that checkers has for free.
 
 > ⭐⭐⭐ **We get it back through institutions rather than pieces.** A
-> roster you hired, the NPC labour pool, the parents as backstop,
+> roster you hired, the NPC labor pool, the parents as backstop,
 > delegation, agency, a firm, a committee you chair. **You do not control
 > multiple subjects — you direct them, and they can refuse.**
 
 That is a more interesting answer than checkers', and it is the reason
-the **labour market is load-bearing for emergence** and not only for the
+the **labor market is load-bearing for emergence** and not only for the
 economy: every hire is a subject added to the formula, with its own
 schedule, competence and willingness.
 

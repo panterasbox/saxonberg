@@ -148,7 +148,7 @@ impersonates customers because **that is the job**. The control was never
 > ⭐⭐⭐ **Not WHETHER, but WHY — and did you say so.**
 
 **HIPAA is the exact model:** you may read a chart for treatment, payment
-or operations; reading your neighbour's is a firing offence. **Same act,
+or operations; reading your neighbor's is a firing offence. **Same act,
 different purpose** — declared, not inferred.
 
 ## ⭐⭐ Break-glass already is the corpus's vocabulary

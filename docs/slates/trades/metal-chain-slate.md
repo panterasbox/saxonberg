@@ -659,7 +659,7 @@ free:
 So the gate is **roasting** — the step this slate already assigned to
 `trade-smelting` (§ *Beneficiation*: the line between the trades is the
 furnace). The chain closes on itself, and the bible's *"sour air and
-water"* stops being flavour: it is the sulfur you are about to drive off.
+water"* stops being flavor: it is the sulfur you are about to drive off.
 
 ### It explains the lapse, and gives prospecting something to find
 

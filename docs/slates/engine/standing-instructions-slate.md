@@ -1,7 +1,7 @@
-# Standing instructions — may a player automate labour at all?
+# Standing instructions — may a player automate labor at all?
 
 > **Status: UNBUILT** — a design question, unopened.
-> **Left:** the whole of it — first, *may a player automate labour at
+> **Left:** the whole of it — first, *may a player automate labor at
 > all?*
 > **Size:** a build if the answer is *yes*; ⚠ unknown until the first
 > question is answered, because a *no* is a legitimate and cheap answer.
@@ -16,7 +16,7 @@ and **should be read as a prototype of one shape, not as a proposal.**
 
 ## The question, in order
 
-**1. Should players be able to automate labour at all?** ⛔ Answer this
+**1. Should players be able to automate labor at all?** ⛔ Answer this
 first and on its own. Everything below is moot if the answer is no, and
 *no* is cheap: the cost is that some obligations stay unrelieved, which
 is a statement about the game rather than a defect.
@@ -30,13 +30,13 @@ genuine open question and none of them was asked:
 
 | lens | the question nobody asked |
 |---|---|
-| **1 pedagogy** | What Discipline does an absent body exercise? If the answer is *none*, automated labour is time that buys goods and teaches nothing — and the platform's whole claim is that the activity is the lesson. ⚠ This is the strongest argument against. |
+| **1 pedagogy** | What Discipline does an absent body exercise? If the answer is *none*, automated labor is time that buys goods and teaches nothing — and the platform's whole claim is that the activity is the lesson. ⚠ This is the strongest argument against. |
 | **2 creative expression** | Is the ordinary case codeless? A per-verb opt-in made it an author's chore; see *The mechanism finding* below. |
 | **3a immersion** | A body that works with nobody home is a body the fiction has to explain. |
 | **3b participation** | ⭐ Does it make the economy's blacksmith-shaped hole *less* player-shaped? An obligation somebody must discharge is exactly the kind of hole another player can fill — and automation fills it with nobody. |
 | **4 values** | It forces a choice: *attend, pay somebody, or automate*. Automation that is strictly cheapest deletes the other two limbs. |
-| **5 continuity** | Does the capability survive the epoch? A medieval cowhand and an industrial milking parlour are the same affordance at different costs, which is a point in favour. |
-| **6 economy** | ⚠ **What does it consume?** W4's version consumed nothing — it was free labour. A relief that costs nothing is a yield multiplier wearing a convenience hat. |
+| **5 continuity** | Does the capability survive the epoch? A medieval cowhand and an industrial milking parlor are the same affordance at different costs, which is a point in favor. |
+| **6 economy** | ⚠ **What does it consume?** W4's version consumed nothing — it was free labor. A relief that costs nothing is a yield multiplier wearing a convenience hat. |
 | **7 governance** | None obviously. |
 
 **4. If yes — is automation even the right relief?** The requirements

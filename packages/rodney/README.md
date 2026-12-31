@@ -96,6 +96,6 @@ were removed from three.js in r125. Material upgraded to `MeshStandardMaterial` 
 
 ## Brand tokens
 
-`src/tokens/palette.ts` is `docs/design/handoff/DESIGN-SYSTEM.md` § Colour (the Ink
+`src/tokens/palette.ts` is `docs/design/handoff/DESIGN-SYSTEM.md` § Color (the Ink
 theme); `src/tokens/faces.ts` is its § Type, two voices. Fonts are self-hosted under
 `public/fonts/` (copied from saxonberg's client, no CDN — safe for OBS).

@@ -269,7 +269,7 @@ time.
 ### #5 Vapor and smell
 
 - `S/lib/material/Volatility.ts` — `boilingPoint`,
-  `latentHeatOfVaporization`, `vapourLPerLPerHour`, `vapourMaterial`,
+  `latentHeatOfVaporization`, `vaporLPerLPerHour`, `vaporMaterial`,
   `vaporizesAboveK`.
 - `Thermal.vaporizeIfHot` (1589) → `holder.addChamberVapor(<the solid's
   path>, kg)`. `Thermal.routeVolatile` (2194): the holder Burner's
@@ -824,7 +824,7 @@ pour.
 **D16 — One vaporization, one route.** The two points stay two fields
 (`boilingPoint` for a liquid, `vaporizesAboveK` for a solid — a solid's
 vaporizing point is not its boiling point); what merges is everything
-after the point: a **vapor row** (`vapourMaterial`) and **one receiver
+after the point: a **vapor row** (`vaporMaterial`) and **one receiver
 chain**, `BiomeApi.vent({ from, material, litres })`, beside the room
 air's own receiver (`BiomeApi` already owns `resolveAtmosphereContentsFor`
 and `airFor`; a dish of naphtha, a copper's steam and a cleaning rag are
@@ -842,7 +842,7 @@ not fire's). The chain, walking `from`'s holders outward:
    decay.
 
 Callers, all four: the kinetic volatiles (was `routeVolatile`); the boil
-plateau's steam (water's `vapourMaterial` is the new water-vapor row);
+plateau's steam (water's `vaporMaterial` is the new water-vapor row);
 `vaporizeIfHot` (salt's is the new salt-vapor row); the open-pour
 evaporation and the two cleaning sites (opened in W6).
 `Burner.chamberVapors` becomes litres keyed by VAPOR row, and the kinetic
@@ -975,7 +975,7 @@ files above.
 - **P7 load on use** — every new material path loads through a restoring
   setter (the `setCoats` precedent) or the act that names it.
 - **P8 names** — mixins are adjectives or protocol names; no class is
-  renamed; shipped `Mould` and `vapourMaterial` are not renamed
+  renamed; shipped `Mould` and `vaporMaterial` are not renamed
   piecemeal.
 - **Lint gates** — the whole family (`pnpm -C packages/server
   lint:family`), and by name the ones this build moves:
@@ -1431,7 +1431,7 @@ the plan did not make:
 - `SmellModality.ownSmell`; the held-still guard and the restore door on
   `Atmospheric`.
 - Rows: water-vapor, salt-vapor (with their aromas; new aroma rows if
-  none fits), `vapourMaterial` on water and salt, the stoneware `vapor:`
+  none fits), `vaporMaterial` on water and salt, the stoneware `vapor:`
   entry, the potter's brain spec and shop props.
 - Docs: `D/fire.md` § The burner's hooks and § The clamp and the retort;
   `D/thermal.md` § Kinetics (the volatiles) and § The bath, and the boil;
@@ -1453,7 +1453,7 @@ default keeps 0.9 when lit); `ventChamberAir` on `_goOut`/`_setLit(false)`
 (Flued → sky, else `vent` into the room). Decisions the plan did not make:
 - "Enclosed" = the chamber HOLDS the source (a pot ON a fire sits in the room) and
   is lit; `flameEnclosed` (the safety lamp's gauze) is unrelated. Litres for a kg
-  source = kg ÷ the vapor row's density; `vapourMaterial` became `ref:
+  source = kg ÷ the vapor row's density; `vaporMaterial` became `ref:
   identity:constituent` (the `chillsTo` precedent) so the vapor row loads with the
   material; `vaporizesAboveK` with no vapor row THROWS. A boil vents only when the
   material names a vapor — solutions (sugar liquor, brine) author none, so the
@@ -1467,7 +1467,7 @@ default keeps 0.9 when lit); `ventChamberAir` on `_goOut`/`_setLit(false)`
   `lint:duck-typing` 469 → 467. `Condenser.emitIntoScope` stays its own exhaust walk
   (through `vent` it would hand gas back to the retort). New aromas `damp`,
   `salt-fume`. The two gas rows added 10 material-kinds gaps; filled with real values
-  (both vapors' and ammonia/SO₂/CO₂/naphtha-vapour latent heats, salt's
+  (both vapors' and ammonia/SO₂/CO₂/naphtha-vapor latent heats, salt's
   `formula`/`molarMass`) — ceiling 5950 held. The salting step is `salt: { word,
   forms }` on `pots`; salt is `/stuff/thing/salt-crystals` ×3 in the shop.
 - No pinned smell value moved in the touched suites (no shipped smell test had
@@ -1566,9 +1566,9 @@ Each link fails closed and silent; each is named so the build checks it.
 | patch a hole | `repair` | `item` in `here/peers/person` | the flaw; the hull's material | — | ⚠ `requires: DurableMixin` (Boat is, D7); ⚠ a SHIP binding as `item` is W0's check |
 | wash a cask | `wash` | reachable | `absorbed` | — | ⚠ `requires: SoilableMixin` — hence Soilable on `Vat` |
 | hole a boat by play | `paddle` | the boat | `obstruction` on the reach | the river line is the warren's | — |
-| salt a kiln | `put salt in kiln` | the kiln is a Container | `vaporizesAboveK`, `vapourMaterial`, the body's `vapor:` | ⚠ the vapor row and the coat row load with the salt and the body (the setters' `ensureCitedIn`) | — |
+| salt a kiln | `put salt in kiln` | the kiln is a Container | `vaporizesAboveK`, `vaporMaterial`, the body's `vapor:` | ⚠ the vapor row and the coat row load with the salt and the body (the setters' `ensureCitedIn`) | — |
 | smell the air | `smell`, `analyze atmosphere` | the room | air contents | ⚠ a restored room's air — the new restore door | — |
-| humidity from steam | `measure humidity` | the room | water's `vapourMaterial`; tag `water-vapor` | as above | — |
+| humidity from steam | `measure humidity` | the room | water's `vaporMaterial`; tag `water-vapor` | as above | — |
 | the wall gives | (on read) | — | `imparts` on the wall's material; the coats | the body's material is resident with the vessel; a coat's with `setCoats` | — |
 | the NPC seeds | the brain's command lines | sugar in the boiler's reach | `props:` on the boiling floor | — | W0 confirms the bind |
 
@@ -1786,7 +1786,7 @@ standing after run 7.
 | 4 | ✅ | drive: brine staged at 0.34 kg/L (the row saturates at 0.317 and holds to 1.1×; the first draft's 0.37 started on its own, as D14 says); crystals already at the mouth counted first. |
 | 5 | ✅ | drive: Crowsfoot's standpipe draws nothing (no premises supply — a water-supply finding) and a pail is a craft vessel, not `WaterDrawable` (the wash help says "a pail"); water handed in a pail, wash water in a waterskin. |
 | 6 | ✅ | code: tasting a recipe-less batch (a still's cut) could never read its making (e1e139112); no line named a cask's cooper — the vat's own maker's mark (f311270c4). |
-| 7 | ✅ | drive: a loaf's look reads colour, not a band — the cast's grade read staged. |
+| 7 | ✅ | drive: a loaf's look reads color, not a band — the cast's grade read staged. |
 | 8 | ✅ | drive: a card's projection holds the world still, so `liters` looks first. 25 → 16.7 L in the hour; fitted, it holds. |
 | 9 | ✅ | drive: the crack's rate is by √head (4 L/h at a meter → 0.78 L in the half hour at 3.5 L), not 0.8 L flat. |
 | 10 | ✅ | code: the oak churn could not be washed (no Soilable — b0dcd3ab1); the first run passed on the memory's own fading. Now 0.77 → 0.49 OU. |

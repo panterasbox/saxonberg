@@ -198,7 +198,7 @@ export function PostmortemMixin<TBase extends MixinConstructor<Stuff>>(
      * a destruct: at `'spent'` the corpse simply stops vetoing and the
      * ordinary residency sweep may reclaim it. No new lifecycle, no special
      * cleanup path, and the goods on it evacuate through the shipped
-     * container behaviour rather than being destroyed with it.
+     * container behavior rather than being destroyed with it.
      */
     public canEvict(context: EvictionContext): VetoResult {
       const self = this as unknown as Stuff;

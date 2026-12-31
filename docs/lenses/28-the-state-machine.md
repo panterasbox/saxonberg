@@ -54,7 +54,7 @@ claim, and it is shipped rather than aspirational.
 ⚠ **Written 2026-09-29 against `build/narrowing` (MR !303, unmerged).**
 The plan decisions and the census tool it cites are on that branch and
 have not landed; the citations are to artifacts that exist and are stable
-rather than to shipped behaviour. **Nothing here prescribes what the
+rather than to shipped behavior. **Nothing here prescribes what the
 Idea, Agent or Location passes should decide** — the lens's business is
 the question each of them should be able to answer.
 
@@ -217,7 +217,7 @@ an epistemology of attributes:
 >    should come off (a seed is not chattel);*
 > 2. *a **content gap** — the thing IS that and somebody owes rows (the
 >    mine's unauthored air);*
-> 3. ***behaviour with no authored surface** — `ChattelMixin`'s
+> 3. ***behavior with no authored surface** — `ChattelMixin`'s
 >    `_chattelId` is STAMPED, not authored; `WetMixin` is derived. Both
 >    would read zero here and both are load-bearing."*
 
@@ -351,7 +351,7 @@ correct — it is the clause that stops a census becoming a verdict — but
 it means the Idea, Agent and Location passes each cost a human read of
 every class, and the temptation under schedule pressure will be to let
 clauses 1 and 2 stand alone. **Passing 1 and 2 while the concept is true
-is reading 2, a content gap, and narrowing it deletes real behaviour's
+is reading 2, a content gap, and narrowing it deletes real behavior's
 future.**
 
 ⚠ **The census measures authoring, and authoring is not use.** Its own

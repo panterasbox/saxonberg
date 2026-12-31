@@ -15,7 +15,7 @@
 > **Status: design surface, unbuilt, no phase gate passed.** Spun out of the
 > farmstead *(retired artifact)* design pass
 > (2026-09-03), which put flowers into the *industrial* economy — clover as
-> nitrogen and forage and bee plant (D43), saffron as the labour-intensive
+> nitrogen and forage and bee plant (D43), saffron as the labor-intensive
 > smallholder crop (D44), pollination as a positive externality (D35), and
 > textiles' three dyestuffs already shipped. Everything **social** about
 > flowers was deliberately left out of that build and lives here.
@@ -63,7 +63,7 @@ a costly action is credible precisely because it is costly), and the
 **handicap principle** (Zahavi, 1975 — the waste *is* the message).
 
 > ⭐⭐ **The unification, carried over from farmstead D44.** A flower evolved
-> as a costly signal to an insect: colour, scent and nectar are all an
+> as a costly signal to an insect: color, scent and nectar are all an
 > advertisement, and their expense is what makes them believable. Humans then
 > use the identical object as a costly signal **to each other.** The
 > mechanism does not need translating — it is the same mechanism, aimed at a
@@ -151,10 +151,10 @@ That is worth building deliberately rather than apologising for:
 ## Breeding ornamentals — where novelty itself is the value
 
 The third consumer of the shared `Genome` layer, after crops and livestock —
-and the one that selects on **form and colour** rather than yield.
+and the one that selects on **form and color** rather than yield.
 
 The economics invert: for grain, a better variety is worth more because it
-*produces* more. For an ornamental, **a new colour is worth more because
+*produces* more. For an ornamental, **a new color is worth more because
 nobody else has it.** Value from scarcity of the thing itself rather than from
 what it does — which is the positional good again, arriving from the genetics
 side.
@@ -190,9 +190,9 @@ the message, one more time.
 
 A polity that zones for lawns is **choosing amenity over production**, and
 *"you may not keep hens in this district"* is a live argument with two genuine
-sides — the neighbour who wants a quiet street and the household that wanted
+sides — the neighbor who wants a quiet street and the household that wanted
 eggs. Land use is already declared on the parcel record and already gates
-behaviour, so this is a fight the existing substrate can host without inventing
+behavior, so this is a fight the existing substrate can host without inventing
 anything.
 
 That also makes the lawn the **cheapest possible entry point** to this whole

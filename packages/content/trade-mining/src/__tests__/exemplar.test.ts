@@ -373,7 +373,7 @@ describe('the venue itself', () => {
       '/world/terminus/hills/rejection/ferrow/hush-mouth',
     );
     // ⭐ Cartesian workings, spherical cavern: the grid represents what
-    // labour cut, and a cavern was not cut.
+    // labor cut, and a cavern was not cut.
     expect(row('content/world/terminus/hills/rejection/hush.yaml').class).toBe(
       '/platform/idea/zone/SphericalZone',
     );

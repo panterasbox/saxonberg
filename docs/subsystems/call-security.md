@@ -1155,7 +1155,7 @@ caller.**
   logic singleton keep its work in free functions.
 - ⚠ …but only its **immediate** dispatched caller. A helper called from
   `knockViaHelper` runs as `knockViaHelper`, not as anything further up.
-- An **NPC brain's `act()`** is attributed to the behaviour tick that
+- An **NPC brain's `act()`** is attributed to the behavior tick that
   called it, so a brain can never hold one of these gates — which is why
   the `maintains` brain reads a pack catalogue instead.
 - A **timer or network callback** sits on a synthetic `Root` frame,

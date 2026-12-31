@@ -147,7 +147,7 @@ Hinkley both score 4 of 16, and need completely different lists.
 ## 3. ⭐⭐⭐ Specialization — a city is where the general store fragments
 
 The difference between a village and a city is not *more*. It is Adam
-Smith: **the division of labour is limited by the extent of the market.**
+Smith: **the division of labor is limited by the extent of the market.**
 
 > **In a village one shop meets many needs. In a city many shops each meet
 > one.**
@@ -742,7 +742,7 @@ no law needed) → **Heart's Delight** (seasonal, custom-governed) →
 
 | game | the lesson |
 |---|---|
-| **Banished** | ⭐ **no tools = everyone works at 25 %.** Tools are a multiplier on *all* labour, which makes the smithy the most load-bearing building in a settlement. And there is no money at all — the economy is **time**. |
+| **Banished** | ⭐ **no tools = everyone works at 25 %.** Tools are a multiplier on *all* labor, which makes the smithy the most load-bearing building in a settlement. And there is no money at all — the economy is **time**. |
 | **Farthest Frontier** | **food variety** — a monotonous diet sickens. That single rule is why a settlement needs more than one farm type, and it is an argument for the six farm shapes that is not "realism". Also per-field soil and rotation. |
 | **Manor Lords** | ⭐⭐ **the burgage plot** — the residential parcel *is* the production unit. And **housing tiers gate on reachable services**, which is a far better residence ladder than square footage: the support venues are what upgrade your home. |
 | **Foundation** | ⭐ **paint a zone, let individuals build in it** — the only one of the five whose model matches our doctrine. Plus the **monument builder** (freeform authored construction as *expression* inside a sim — our version is facades + furnishing + studio) and the **three estates** (development as a *political* choice: which power the settlement serves). |

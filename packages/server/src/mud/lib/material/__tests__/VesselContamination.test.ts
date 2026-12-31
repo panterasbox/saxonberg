@@ -166,7 +166,7 @@ describe('a vessel carries two loads', () => {
     expect(pot.getPathogenLoads()).toEqual({});
     expect(pot.getPathogenLoad('vessel-bug')).toBe(0);
     // …and the contents went down the sink with the dregs, which is the
-    // vessel's own wash behaviour and not a cure: a pot of bad stew is
+    // vessel's own wash behavior and not a cure: a pot of bad stew is
     // emptied, never disinfected in place.
     expect(slot(pot).isEmpty()).toBe(true);
   });

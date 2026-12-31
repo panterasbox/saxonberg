@@ -18,7 +18,7 @@
  */
 
 import type Material from './Material';
-import { Colour } from '../perception/Colour';
+import { Color } from '../perception/Color';
 import type { ColorTag } from '../perception/Light';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
@@ -72,8 +72,8 @@ export class Paint {
    * lampblack greys a lot of chalk) — or the binder's own body when there
    * is no pigment in it (a lime is white).
    */
-  public colour(faded = 0): Colour {
-    const base = this.binderColour();
+  public color(faded = 0): Color {
+    const base = this.binderColor();
     let r = 0;
     let g = 0;
     let b = 0;
@@ -90,12 +90,12 @@ export class Paint {
       weight += w;
     }
     if (!(weight > 0)) return base;
-    return Colour.of(r / weight, g / weight, b / weight);
+    return Color.of(r / weight, g / weight, b / weight);
   }
 
   /** The nearest named color — what a look calls it. */
   public colorTag(faded = 0): ColorTag {
-    return this.colour(faded).nearestTag();
+    return this.color(faded).nearestTag();
   }
 
   /**
@@ -166,9 +166,9 @@ export class Paint {
     return m && MixinApi.hasCoating(m) ? m.getPigment() : null;
   }
 
-  private binderColour(): Colour {
+  private binderColor(): Color {
     const own = this.pigmentOf(this.binder());
-    return own ? Colour.of(own.transmitR, own.transmitG, own.transmitB) : Colour.UNDYED;
+    return own ? Color.of(own.transmitR, own.transmitG, own.transmitB) : Color.UNDYED;
   }
 
   private materialAt(path: string): Material | null {

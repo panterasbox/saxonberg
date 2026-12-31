@@ -7,7 +7,7 @@
 #
 # ⭐⭐ **The `Kiln` CLASS is gone, and this row is why it could go.** `Forge`
 # and `Kiln` were byte-identical — the same imports and the same composition
-# — so the forge/kiln distinction was two class names over one behaviour and
+# — so the forge/kiln distinction was two class names over one behavior and
 # a row's dials. And `Oven`'s own comment gave the only real distinction
 # there is: *"`ContainerMixin` INSIDE `ThermalMixin`: an oven is a chamber you
 # put bread in. A `Forge` and a `Kiln` are deliberately NOT containers — a

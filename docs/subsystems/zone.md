@@ -41,7 +41,7 @@ like any other instanceable Idea.
 ## ⚠ What belongs on `Zone` itself
 
 ⭐⭐ **`Zone` declares exactly one field — `name` — and the inheritance
-walk.** Every zone flavour inherits it: a `FolderZone` (`/wiki`), a
+walk.** Every zone flavor inherits it: a `FolderZone` (`/wiki`), a
 `Clade` (Animalia), the `HomeZone`, every spatial region. So a field on
 `Zone` is offered, in the studio, for all of them.
 
@@ -67,7 +67,7 @@ Two more precedents, one old and one recent. Ownership/access fields
 (`ownerGroup` / `accessGroups`) were **removed** from `Zone` in property
 phase 0a, because title belongs in the gated `parcels` collection rather
 than on an editable zone template. And the spawn sweep's region fields
-(`stocks` / `favours` / `blessingOdds`) landed on `Zone` in the libations
+(`stocks` / `favors` / `blessingOdds`) landed on `Zone` in the libations
 build and were **moved down to `SpatialZone`** on review: a `FolderZone`
 is a namespace root (`/wiki`, `/home`, `/studio`), so "how many bottles
 of vodka stand here" is not a question it can answer — yet an
@@ -136,7 +136,7 @@ CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/zone/)
   directly. Exits are authored explicitly on rooms; the zone is the
   coordinate grid + its invariants, never an exit source.
   ⭐ Also the home of the **region fields** the spawn sweep reads —
-  `stocks`, `favours`, `blessingOdds` ([residency.md](./residency.md)) —
+  `stocks`, `favors`, `blessingOdds` ([residency.md](./residency.md)) —
   because only a region *in space* can stock goods; and of the region's
   **geography** (`elevation`, `latitude`, `continentality`,
   `climateOffsetK`, folded by `climateSite()`). A region that only
@@ -419,11 +419,11 @@ Adding a new Zone subclass to satisfy a folder need is the right move
 when no existing class fits. `FolderZone` is the generic answer when
 the folder doesn't carry domain-specific behavior.
 
-## Declared spawn fields — `stocks`, `favours`
+## Declared spawn fields — `stocks`, `favors`
 
 `Zone` declares `stocks: Record<censusKey, number> | null` and
-`favours: string[] | null` (persistent + authorable; `getStocks` /
-`setStocks`, `getFavours` / `setFavours`). The residency spawn sweep reads
+`favors: string[] | null` (persistent + authorable; `getStocks` /
+`setStocks`, `getFavors` / `setFavors`). The residency spawn sweep reads
 both through `lookupField`, so they inherit down the zone tree and a child
 narrows. ⚠ They were read before libations but never **declared** — the
 Hydrator reflects only `fieldMeta` fields, so an authored `stocks:` was
@@ -441,13 +441,13 @@ forever and looks finished. It has now happened five times:
 
 | field | reader | how long it was dead |
 |---|---|---|
-| `stocks` / `favours` | the residency spawn sweep | until libations |
+| `stocks` / `favors` | the residency spawn sweep | until libations |
 | `address` (now `_address`) | `AddressLogic`'s documented step 2 | never worked |
 | `deposit` | `Working.getDeposit` | found by a live drive |
 | `groundCharacter` | `Field` + three farming verbs | found by a cold boot |
 | `celestialProfile`, `suppressesMagic` | `CelestialLogic`, `MagicLogic` | never worked |
 
-`SpatialZone`'s spatial fields (`stocks`, `favours`, `blessingOdds`,
+`SpatialZone`'s spatial fields (`stocks`, `favors`, `blessingOdds`,
 `_address` — the place branch's spelling since idea-rows, so a zone and a
 room declare an address one way — `deposit`, `groundCharacter`, `celestialProfile`,
 `suppressesMagic`) are declared **there** rather than on `Zone` for the

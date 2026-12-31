@@ -36,7 +36,7 @@ export interface Face {
   /** On the weather (true), or shared with an enclosed member (false). */
   exterior: boolean;
   /** The member across an interior face. */
-  neighbour?: Stuff;
+  neighbor?: Stuff;
   /** The opening that joins them, if any. */
   exit?: Exit;
 }

@@ -71,7 +71,7 @@ const TYPE_ROWS = {
   fall: '/world/fx-mine/place/fall',
 };
 
-/** The harness actor, plus the reserve labour is paid out of and a body
+/** The harness actor, plus the reserve labor is paid out of and a body
  *  a bruise can land on. */
 class Miner extends VitalsMixin(ReservedMixin(TestActor)) {}
 type Runnable = Stuff & { execute(model: never, ctx: CommandContext): unknown };
@@ -343,7 +343,7 @@ describe('ground support', () => {
   });
 
   it('sound ground never runs, however hard the face is worked', async () => {
-    const here = room([0, 0, -1]); // no neighbours, no span
+    const here = room([0, 0, -1]); // no neighbors, no span
     expect((await here.stabilityAt()).state).toBe('sound');
     ContainmentApi.move(actor as unknown as Stuff & Containable, here as unknown as Stuff & Container);
     const faces = await here.facesOf();

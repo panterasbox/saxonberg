@@ -15,7 +15,7 @@
  * ## Where a use lives, and why not on the zone
  *
  * On `ParcelRecord`, in the gated `parcels` collection — **never** on
- * the editable `domain` zone template. Land use *gates behaviour* (a bed
+ * the editable `domain` zone template. Land use *gates behavior* (a bed
  * refuses ground whose use forbids cultivation), which makes it access-check
  * data, and access-check data on editable content is forgeable: a content
  * author could rezone their own land. This is the same rule that retired the

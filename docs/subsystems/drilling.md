@@ -244,7 +244,7 @@ The owner earns the skill they **used**, never the skill they **bought**.
 | `measure structure` | `geology` | the reader |
 | `measure head` | `physics` | the reader |
 
-⭐ An owner who pays a crew for a month of beam work advances **no labour
+⭐ An owner who pays a crew for a month of beam work advances **no labor
 discipline at all**. And the *answer* credits success even when the
 answer is no: a dry hole is a fact somebody paid for, the judgment was
 exercised, and the world answered.

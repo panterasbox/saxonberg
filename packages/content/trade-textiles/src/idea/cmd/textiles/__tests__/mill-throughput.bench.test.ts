@@ -2,7 +2,7 @@
  * ⭐⭐⭐ The bottleneck bench — **spinning is the observable bottleneck,
  * and buying the wheel measurably moves the constraint to the loom.**
  *
- * The lesson lives entirely in the `spin`:`weave` labour ratio.
+ * The lesson lives entirely in the `spin`:`weave` labor ratio.
  * Arbitrary durations would lose it silently and nothing would fail,
  * which is exactly why this exists: it reads the shipped DIALS through
  * the real controllers' own pacing, fixes the unit of account at one
@@ -14,7 +14,7 @@
  *
  * The plan expected the wheel to make the loom the maximum attended
  * step. **It cannot, at any honest ratio** — spinning is five to ten
- * times weaving's labour per unit of cloth and a wheel is a factor of
+ * times weaving's labor per unit of cloth and a wheel is a factor of
  * three. That is the history: the wheel did not solve the spinning
  * shortage, and the machine that did was the JENNY, at eight spindles.
  * Fitting the durations until a wheel flipped it would have deleted the
@@ -30,10 +30,10 @@
  * to be eternal, so the scoping is in this file's own name and in the
  * assertion's message rather than left implicit.
  *
- * ## ⚠ Retting is reported SEPARATELY, because a wait is not labour
+ * ## ⚠ Retting is reported SEPARATELY, because a wait is not labor
  *
  * The pit takes a fortnight and costs nobody an hour of attention. It
- * is elapsed time, not work, and folding it into the labour figure
+ * is elapsed time, not work, and folding it into the labor figure
  * would make the preparation stage look like the bottleneck when it is
  * the one step you can walk away from.
  */
@@ -140,7 +140,7 @@ describe("the mill, at the SHIPPED tech level (spindle and hand loom)", () => {
      *
      * The plan expected the wheel to make the LOOM the maximum attended
      * step. At a historically honest ratio it cannot, and no reasonable
-     * tuning makes it: spinning is five to ten times weaving's labour
+     * tuning makes it: spinning is five to ten times weaving's labor
      * per unit of cloth (the shipped dials sit at six, dead centre),
      * and a wheel is a factor of three. Three does not clear six.
      *
@@ -200,9 +200,9 @@ describe("the mill, at the SHIPPED tech level (spindle and hand loom)", () => {
     expect(flipRate).toBeGreaterThan(rate);
   });
 
-  it("⚠ retting is reported separately — a wait is not labour", () => {
+  it("⚠ retting is reported separately — a wait is not labor", () => {
     // The pit takes a fortnight of ELAPSED time and costs nobody an hour
-    // of attention. Folding it into the labour figure would make
+    // of attention. Folding it into the labor figure would make
     // preparation look like the bottleneck when it is the one step you
     // can walk away from.
     const profile = YAML.parse(

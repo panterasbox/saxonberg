@@ -662,7 +662,7 @@ suite('9–14. a good`s name is a PHRASE', () => {
     // thing. `mill sack of wheat` reads `sack` as the grain, `of` as the
     // extraction and `wheat` as the stones, because the binder applies no
     // type gate to a positional. The help text says that in terms; this
-    // pins the behaviour so whoever adds a numeric gate is told the help
+    // pins the behavior so whoever adds a numeric gate is told the help
     // needs rewriting with it.
     const bare = await say(miller, 'mill sack of wheat');
     expectUnderstood(bare, 'mill sack of wheat');

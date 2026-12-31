@@ -1,7 +1,7 @@
 # trade-tailoring — the acts' durations.
 #
 # ⚠ Dials rather than constants, for the same reason the textile trade's
-# are: the price ladder is DERIVED from labour time, so a duration that
+# are: the price ladder is DERIVED from labor time, so a duration that
 # only exists in code cannot be checked against the price it implies.
 settings:
   # ⭐ Cutting is the skilled minute and sewing is the long hour, which

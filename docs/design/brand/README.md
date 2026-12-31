@@ -17,7 +17,7 @@ either repo as-is or inline them.
 **Red never touches blue.** White is the separator, exactly as on the flag. That
 is why the applied versions are seals rather than plain red marks: the white rim
 is simultaneously the required separation and what makes the mark read as struck
-rather than printed. Never place `saxonberg-rings-white.svg` recoloured to red
+rather than printed. Never place `saxonberg-rings-white.svg` recolored to red
 directly on the blue field — use the seal.
 
 ## Standalone vs applied
@@ -29,17 +29,17 @@ directly on the blue field — use the seal.
 
 ## The casing is structural, not styling
 
-Each ring carries a ground-coloured stroke beneath its ink stroke. That casing is
-what interrupts the ring passing underneath — without it three same-colour rings
+Each ring carries a ground-colored stroke beneath its ink stroke. That casing is
+what interrupts the ring passing underneath — without it three same-color rings
 simply stack and no crossing reads at all.
 
-So **the casing colour must match whatever is behind the mark.** In
+So **the casing color must match whatever is behind the mark.** In
 `-white.svg` it is hard-coded to `#002868`. On any other ground, edit that
 value or use the `-mono` version, which exposes it.
 
 ## Topology
 
-Genuine Borromean: each ring passes over one neighbour and under the other, so
+Genuine Borromean: each ring passes over one neighbor and under the other, so
 **no two are linked yet all three hold** — cut any one and the remaining two fall
 apart untouched. That is the Make / Fund / Play argument, and it is only true if
 each pair is *consistently* one-over-the-other. If you edit the paths, both

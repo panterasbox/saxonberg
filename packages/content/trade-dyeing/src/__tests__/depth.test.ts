@@ -106,7 +106,7 @@ beforeEach(async () => {
   StuffApi.singletonSync('/trade/dyeing/idea/DyestuffCatalogue', () => new DyestuffCatalogue()).remember(
     '/trade/dyeing/dyestuffs/madder',
     new Dyestuff('/trade/dyeing/dyestuffs/madder', MADDER, 'mordant', [
-      { mordant: 'alum', colour: 'a clear red', fastness: 0.8, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 },
+      { mordant: 'alum', color: 'a clear red', fastness: 0.8, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 },
     ]),
   );
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {

@@ -135,7 +135,7 @@ vacancy deleted; historically they were different people in different
 seasons). NPCs in seats run **the same verbs a player types** (the
 `restocks` precedent): a crew of six is six people cutting. No
 multiplier, no progress bar (#64: *a dry interface over an economy of
-labour is a job*).
+labor is a job*).
 
 ### Timing is a real bet
 
@@ -251,7 +251,7 @@ bailee (a brewery's ice, for a fee).
 - **Natural-ice contamination** (the typhoid history) →
   [cold-chain-slate](./cold-chain-slate.md) § natural-ice contamination
   (attach: `IceSheet.cutBlock` reading the reach's contamination).
-- **Ice-fishing gear and behaviour** (tip-ups, shanties, cold-water bite)
+- **Ice-fishing gear and behavior** (tip-ups, shanties, cold-water bite)
   → [fishing-slate](./fishing-slate.md). The build makes frozen water
   fishable only through a hole.
 - **Who holds the water licenses the cut** — the shipped holding is enough

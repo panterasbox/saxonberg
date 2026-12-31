@@ -103,7 +103,7 @@ of the hole.
 > wells were produced by bailing before anybody fitted a pump.
 
 So drilling ships **complete** — bail to clear, bail to produce, slow and
-labour-hungry and functional at any depth — and the pump is a
+labor-hungry and functional at any depth — and the pump is a
 **throughput upgrade**: continuous and unattended instead of a man on a
 windlass. ⭐ Which also preserves the decline curve as designed: flowing →
 **bailed** → pumped → stripper → abandoned, with the pump *extending* the

@@ -169,7 +169,7 @@ const clayAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
     host.getWeatheredDays(),
     ceramicsDial('ceramics.weathering.ceilingDays', 40),
   );
-  // ⭐ The colour is the CLAY's, not the row's: one lump row serves every
+  // ⭐ The color is the CLAY's, not the row's: one lump row serves every
   // band that wins it, so the Delight's red river clay must not read as the
   // quarry's grey (the ceramics drive).
   const looks = host.getMaterial()?.getAppearance();
@@ -294,7 +294,7 @@ export default class Clay extends ClayBase implements Formable {
     return MaterialApi.dryingCrackRiskOf(this.effectiveMakeup());
   }
 
-  /** The colour it fires, by the iron in it. */
+  /** The color it fires, by the iron in it. */
   public firedColor(): 'red' | 'buff' | 'white' {
     const iron = this.shares().iron;
     return iron >= 0.04 ? 'red' : iron >= 0.015 ? 'buff' : 'white';

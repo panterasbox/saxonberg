@@ -294,7 +294,7 @@ The area band is a **LOT** band, checked only on a subdivided child. A
 subdivided out of.
 
 Both fields are declared here in the gated `parcels` collection for the
-same reason `owner` is — land use **gates behaviour**, which makes it
+same reason `owner` is — land use **gates behavior**, which makes it
 access-check data, and access-check data on an editable zone template is
 forgeable. See [smallholding.md](./smallholding.md) for the consumer.
 

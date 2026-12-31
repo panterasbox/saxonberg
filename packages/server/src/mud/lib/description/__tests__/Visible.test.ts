@@ -62,7 +62,7 @@ describe('VisibleMixin', () => {
       expect(visible.getLong()).toBe('a rusty sword');
     });
 
-    it('the fallback honours the register', () => {
+    it('the fallback honors the register', () => {
       visible.setShortDescription('rusty sword');
       visible.setRegister('definite');
       expect(visible.getLong()).toBe('the rusty sword');

@@ -978,7 +978,7 @@ export function SaxonbergClientMixin<
      * would make `client-layout viewer` ambiguous with no way for the
      * player to say which they meant — so the collision is refused at
      * save time, where it can still be explained, rather than resolved
-     * silently at recall time in favour of whichever we happened to
+     * silently at recall time in favor of whichever we happened to
      * check first.
      */
     public validateArrangementName(

@@ -72,7 +72,7 @@ sentinel (`0`, `false`, `null`, `[]`, `{}`, a zero-amount toxicity).
 | **perishable** | 104 | water activity, spoilage activation energy |
 | **combustible** | 59 | heat of combustion, autoignition, flammable limit, what burning imparts and produces, ash fraction, alkali share, smoke point |
 | **fusible** | 60 | melting point, latent heat of fusion, cast template, chill arrows, drain setting, ruined by freezing |
-| **volatile** | 52 | boiling point, latent heat of vaporization, vapour |
+| **volatile** | 52 | boiling point, latent heat of vaporization, vapor |
 | **aqueous** | ~60 | solubility, crystallization, boiling-point elevation, concentration, purification by boiling, dissolved solids, pH, leaching, filtering |
 | **tissue** | 48 | biological source, muscle work |
 | **kinetic** | 32 | kinetics — change over time at a temperature-set rate (firing, staling, calcining): cross-cutting |

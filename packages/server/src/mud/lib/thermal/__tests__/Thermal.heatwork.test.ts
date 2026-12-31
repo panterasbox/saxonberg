@@ -393,7 +393,7 @@ describe('vapor in the chamber’s air', () => {
       m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
       m.setDensity(Quantity.of(2160, 'kg/m³'));
       m.setVaporizesAboveK(1350);
-      m.setVapourMaterial(vaporPath);
+      m.setVaporMaterial(vaporPath);
       return m;
     }, `/stuff/idea/material/_heatwork/salt-${++seq}`) as unknown as Material;
     const kiln = await litChamber(() => new Oven(), 1500);
@@ -421,7 +421,7 @@ describe('vapor in the chamber’s air', () => {
       m.setThermalConductivity(Quantity.of(0.6, 'W/(m·K)'));
       m.setDensity(Quantity.of(2160, 'kg/m³'));
       m.setVaporizesAboveK(1350);
-      m.setVapourMaterial(vaporPath);
+      m.setVaporMaterial(vaporPath);
       return m;
     }, `/stuff/idea/material/_heatwork/salt-${++seq}`) as unknown as Material;
     // The world's clock stands (a wake is set on it).

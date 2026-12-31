@@ -298,7 +298,7 @@ beforeAll(async () => {
   // ⭐ The figure is large on purpose: this drive pays two hands for
   // several game-days, and the whole point of the trade is that the
   // payroll is the cost. A thin account would fail as an arrear, which
-  // is correct behaviour and would hide every later checkpoint.
+  // is correct behavior and would hide every later checkpoint.
   k = await Session.open(handle, { startLocation: BANK_HALL });
   expectOk(await k.cmd('bank open'));
   const gov = await Session.open('founder', { startLocation: BANK_HALL });
@@ -770,7 +770,7 @@ suite('7. the crew — presence is depth, and depth is wages', () => {
     // themselves, and that they are on shift is the wage bill.
     // ⚠⚠ `tall`, NOT `roustabout`. Both hands are standing here by now,
     // so the bare noun matches two and the binder raises a
-    // disambiguation PROMPT — which is correct engine behaviour and
+    // disambiguation PROMPT — which is correct engine behavior and
     // fatal to a wire drive: nothing answers it, the frame never
     // returns, and **the session stays wedged on the open prompt so
     // every later checkpoint times out too.** One ambiguous noun cost

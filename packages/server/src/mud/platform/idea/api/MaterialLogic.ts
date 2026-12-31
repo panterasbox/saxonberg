@@ -896,7 +896,7 @@ function dial(key: string, fallback: number): number {
 /**
  * `dial`'s sibling for a setting whose value is a WORD rather than a
  * number — today only `response.corrosion.previewCorrosiveTo`, a material
- * tag. Same shape and the same swallow-and-default behaviour; kept
+ * tag. Same shape and the same swallow-and-default behavior; kept
  * separate rather than making `dial` generic, because a numeric dial
  * returning a string silently would be the worse failure.
  */

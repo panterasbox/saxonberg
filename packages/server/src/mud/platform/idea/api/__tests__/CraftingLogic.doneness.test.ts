@@ -1,7 +1,7 @@
 /**
  * Doneness and the hold (docs/subsystems/thermal.md § doneness).
  *
- * Two behaviour changes, both in the direction of "the physics decides":
+ * Two behavior changes, both in the direction of "the physics decides":
  *
  * 1. ⭐⭐ **The kill is a rate, and the hold is never zero.**
  *    `resolveSpoilage` used to short-circuit TWICE — once below the
@@ -165,7 +165,7 @@ beforeEach(async () => {
 
   store.recipes!.push(
     // A lazy warm-through: over the kill (333) but barely, and stating no
-    // hold. This is the recipe whose behaviour D3 changes.
+    // hold. This is the recipe whose behavior D3 changes.
     recipeDoc('lazy-warm', { requiresHeatK: 340 }),
     // A proper sear: far over the kill, no hold stated.
     recipeDoc('proper-sear', { requiresHeatK: 500 }),

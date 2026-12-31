@@ -176,8 +176,8 @@ const KG_PER_DRAUGHT = 70;
 const PLOW_BASE_MS = 14_000;
 /** Felt cost of a bout by hand, percentage points; divided by the draught. */
 const PLOW_FELT_COST = 14;
-/** Labour one bout banks per unit of draught (`improvementBill` units). */
-const PLOW_LABOUR_PER_ACT = 1;
+/** Labor one bout banks per unit of draught (`improvementBill` units). */
+const PLOW_LABOR_PER_ACT = 1;
 /**
  * Condition one bout takes off the plough — which lands on its share.
  * Twenty-five bouts to a share: about one field turned.
@@ -934,7 +934,7 @@ export default class Tract extends TractBase {
         }
         // ⭐⭐ The ox works ground a person cannot, at the same rate — the
         // multiplier is the animal's mass, not a number here.
-        const after = this.bankWork('clearing', PLOW_LABOUR_PER_ACT * draught, bill);
+        const after = this.bankWork('clearing', PLOW_LABOR_PER_ACT * draught, bill);
         await this.creditAgriculture(actor, bill.clearing + bill.stonePicking);
         return {
           ok: true,

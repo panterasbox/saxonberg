@@ -149,7 +149,7 @@ export abstract class SurveyReading extends Reading {
    * sample and the mineral's own row, or `null` where the ground is
    * barren.
    *
-   * ⚠ The instruments used to hardcode the colour of copper ore
+   * ⚠ The instruments used to hardcode the color of copper ore
    * (*"the ground here is stained green"*). That was fine while there
    * was one mineral and a lie the moment there were two, so the words
    * come off the `Material`'s `appearance` now: the fringe says rust

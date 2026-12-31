@@ -7,7 +7,7 @@
  *
  * The rule the recipe doc already states for every other arm is
  * *`outputMaterial` empty ⇒ the output material comes from the matched
- * input.* The item arm has always honoured it (a steel bar makes a steel
+ * input.* The item arm has always honored it (a steel bar makes a steel
  * knife); the **bulk** arm threw instead, so the only way to ship a candle
  * was to weld one material onto the recipe — and then to ship a second
  * recipe for the other feedstock, which is two recipes for one act.

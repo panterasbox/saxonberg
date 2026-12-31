@@ -37,9 +37,9 @@ class Wardrobe extends SealableMixin(ExitableVessel) {}
  * room it stands in.**
  *
  * That is the same defect the sweep's browser walk found at city scale: a
- * doorless exit passed its neighbour's whole flux and a chain of bright
+ * doorless exit passed its neighbor's whole flux and a chain of bright
  * roads made each other `blinding`. The walk caps light from other scopes
- * at the brightest neighbour's illuminance now — *an opening cannot make
+ * at the brightest neighbor's illuminance now — *an opening cannot make
  * you brighter than what is through it* — so an open wardrobe door
  * delivers the room's **lux**.
  *

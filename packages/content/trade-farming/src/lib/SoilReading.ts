@@ -30,7 +30,7 @@
  * `soil-science` Discipline, and they speak farming prose. In an install
  * without `trade-farming`, `measure texture` is advertised in `measure`'s
  * help and dies on dispatch with a legible `controller-error` note —
- * which is the shipped behaviour for `measure strike` without the mining
+ * which is the shipped behavior for `measure strike` without the mining
  * pack.
  *
  * ⚠ **`analyze ground` is NOT this.** That stanza is mining's and reads

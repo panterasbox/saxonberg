@@ -8,7 +8,7 @@
  * for starting a hole); this verb only swings.
  *
  * The hole plans the stroke (`Wellhead.swingPlan`): its refusals are the
- * ground's, its pace is the rock's, and the labour credit goes to whoever
+ * ground's, its pace is the rock's, and the labor credit goes to whoever
  * swung. This controller says it.
  */
 

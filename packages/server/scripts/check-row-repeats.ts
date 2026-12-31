@@ -409,7 +409,7 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "work",
   "chillsTo",
   "castTemplate",
-  "vapourMaterial",
+  "vaporMaterial",
   // species — who this one is, how big, how long it lives, where
   "binomial",
   "commonNames",

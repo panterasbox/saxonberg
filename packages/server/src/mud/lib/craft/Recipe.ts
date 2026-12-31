@@ -353,7 +353,7 @@ export class Recipe {
    * warm-through three different recipes rather than one boolean.
    *
    * ⭐ **Absent (`0`) means "the working was as long as it needed"** —
-   * byte-identical to the behaviour before holds existed, which is what
+   * byte-identical to the behavior before holds existed, which is what
    * keeps every recipe already in the world cooking exactly as it did. A
    * number is a claim that the hold was NOT sufficient, and is therefore
    * always a deliberate authoring act.

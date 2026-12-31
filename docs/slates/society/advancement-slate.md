@@ -381,7 +381,7 @@ player who has never forged anything and is deciding whether to learn.
    ⭐ Removing it also deletes a write from every credit path, which is
    a hot-path simplification, not only a subtraction.
 3. **[advancement.md](../../subsystems/advancement.md) § Conferral** —
-   the doc describes shipped behaviour and must follow the code, not
+   the doc describes shipped behavior and must follow the code, not
    lead it.
 4. **The band's remaining job is unchanged** — Competence stays
    derive-on-read, bands-only, the honesty firewall intact. Retiring

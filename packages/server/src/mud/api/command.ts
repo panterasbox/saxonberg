@@ -686,7 +686,7 @@ export type OnExcessPolicy = 'top' | 'take-all' | 'prompt' | 'truncate' | 'error
  * scope walk.
  *
  * - `'take'` — bind the admissible ones silently. **The default**, and
- *   it is exactly today's behaviour, so declaring the policy changes
+ *   it is exactly today's behavior, so declaring the policy changes
  *   nothing until an author asks it to.
  * - `'warn'` — bind them AND emit a `candidates-filtered` note naming
  *   what was dropped. This is the one that teaches: *"the painting
@@ -985,7 +985,7 @@ export interface FieldDefinition {
 
   /**
    * Policy when a candidate matched the player's word but failed this
-   * slot's `requires:`. Default `'take'` — today's behaviour.
+   * slot's `requires:`. Default `'take'` — today's behavior.
    * See {@link OnFilteredPolicy}.
    */
   onFiltered?: OnFilteredPolicy;

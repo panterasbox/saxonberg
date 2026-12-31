@@ -1,7 +1,7 @@
 /**
  * WorldClockApi scheduling tests — after / at / every, the cancel
  * family, host-destruct auto-cancel, and handle introspection
- * (acceptance AC5), plus the deferred-not-skipped `at` behaviour
+ * (acceptance AC5), plus the deferred-not-skipped `at` behavior
  * (AC4). Game-time is driven through the `_advanceForTesting` seam at
  * scale 1 (game-ms ≈ advance-ms).
  *
@@ -110,14 +110,14 @@ describe('WorldClockApi scheduling (AC5 / AC4)', () => {
       expect(count).toBe(5);
     });
 
-    it('honours a runs cap', () => {
+    it('honors a runs cap', () => {
       let count = 0;
       WorldClockApi.every(Quantity.of(1, 's'), () => count++, { runs: 2 });
       WorldClockApi._advanceForTesting(10_000);
       expect(count).toBe(2);
     });
 
-    it('honours startAt', () => {
+    it('honors startAt', () => {
       let count = 0;
       WorldClockApi.every(Quantity.of(1, 's'), () => count++, {
         startAt: Quantity.of(5, 's'),

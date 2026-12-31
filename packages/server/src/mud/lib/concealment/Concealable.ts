@@ -91,7 +91,7 @@ export function ConcealableMixin<TBase extends MixinConstructor>(Base: TBase) {
      * the persisted field is the author's claim about the thing itself,
      * and the read folds in what is true right now. A camouflaged
      * covering shifts it down, a conspicuous one up — and the offset's
-     * sign comes from content (the outermost layer's colour and weave),
+     * sign comes from content (the outermost layer's color and weave),
      * never from an `isCamouflage` flag.
      *
      * ⚠ Non-`Slotted` hosts (a trapdoor, a cached letter) read exactly

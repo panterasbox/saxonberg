@@ -641,7 +641,7 @@ function maybeSustain(
 /** The game-time at which a freshly-latched tetany's after-grip releases,
  * or undefined when no world clock is running (a pre-boot / unit context
  * that never advances — the record then rides the circuit re-probe alone,
- * the pre-window behaviour). */
+ * the pre-window behavior). */
 function tetanyReleaseAt(): number | undefined {
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     return undefined;

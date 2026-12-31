@@ -160,7 +160,7 @@ shapes this can take and they cost wildly different amounts.
 > *sounds* like it needs, the one a single author cannot test, and the one
 > that cost the fediverse most.
 
-### ⭐⭐⭐ And you get bilateral behaviour out of unilateral declarations free
+### ⭐⭐⭐ And you get bilateral behavior out of unilateral declarations free
 
 `culhaven/doc/city.doc`: the underground issues a **badge**; the Dwarven
 Patrol kills anyone carrying one. **Neither party negotiated.** One
@@ -497,7 +497,7 @@ than routed around:
 > restricts the instrument bound to a *regulated* act and **never asks
 > what you are carrying**, which is what keeps *never cut players off
 > from their peers* structural rather than an exception. What epoch may
-> flavour is privacy, latency, length, cost and attribution — **strange,
+> flavor is privacy, latency, length, cost and attribution — **strange,
 > not silent.**"*
 
 ⭐⭐⭐ **The resolution is that a no-modern-tech rule is not ABOUT
@@ -521,7 +521,7 @@ incidentally. **The invariant (never silent) is untouched; only the
 mechanism that protects it moves from *"we never ask"* to *"every band
 has an instrument."***
 
-#### ⭐⭐⭐ Which makes the implant OPT-IN a governance requirement, not a flavour choice
+#### ⭐⭐⭐ Which makes the implant OPT-IN a governance requirement, not a flavor choice
 
 Today the **Avatar bootstrap installs the `AetherImplant`** — everyone
 has one and nobody chose it.
@@ -602,7 +602,7 @@ legal or not by what is bound to it."*
 > rather than a customs post, and protects the peers rule structurally
 > instead of by exception.
 
-⭐ **What epoch *may* flavour is every other property of the channel** —
+⭐ **What epoch *may* flavor is every other property of the channel** —
 privacy, latency, length, cost, attribution — because **the rule forbids
 silence, and a shared band makes you public, not unreachable.** That is
 where morse belongs: **compression for a narrow crowded channel**, so the

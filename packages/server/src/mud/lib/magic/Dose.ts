@@ -10,7 +10,7 @@
  * The answer is real pharmacology, and it is the same split the effect
  * union already has:
  *
- * | Response | Behaviour | Maps onto |
+ * | Response | Behavior | Maps onto |
  * |---|---|---|
  * | **graded** | scales continuously with the dose | impulse magnitude, modifier duration |
  * | **threshold** | nothing at all below its minimum, then full | all-or-nothing effects |

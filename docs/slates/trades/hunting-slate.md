@@ -99,7 +99,7 @@ tragedy** — you can decide to strip a patch, and that is a legitimate decision
 with a cost you bear.
 
 **Game breaks that, and the break is the whole reason this is a separate
-slate.** Because the animals move, *your neighbour's hunting depletes your
+slate.** Because the animals move, *your neighbor's hunting depletes your
 deer*. You cannot fence it, you cannot husband it privately, and restraint by
 one party is a gift to everyone else. That is the tragedy of the commons
 proper — the version foraging deliberately avoids — and it is why real game

@@ -67,7 +67,7 @@ export default class ToolRack extends ToolRackBase {
    * ⚠ Scoping by id rather than by template path is load-bearing: a
    * second farm ships its own rack and its own spade off the same row,
    * and a rack that reclaimed *"any live `/trade/farming/thing/spade`"*
-   * would teleport the neighbour's spade out of their field.
+   * would teleport the neighbor's spade out of their field.
    */
   public _lent: string[] = [];
 

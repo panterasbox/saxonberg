@@ -507,7 +507,7 @@ three lines: the status line records the verification and the omission.
 
 ### Uncertain — kept
 - `## What already exists` + `Left`'s *bouncer content* + Q4 + Q6 (53–66, 228–238) — the `enforces` brain predates the slate and is missing from its *verified* table. It answers Q4 for the shipped world (*does breaking up a fight compose out of `subdue`?* — today, yes: that is all a bouncer can do) and half of Q6 (*do NPCs do this?* — one does, partisan, with a read-the-room aggressor heuristic the slate's design would have to keep or replace). The `guards` brain `combat-slate.md:6,688` still names is unbuilt; `enforces` is its taproom cousin. Requirements should start from `enforces` as the first consumer to **rehost**, not from a blank
-- `## ⚠ What must not happen` → *double-counting with the ambient read* (196–201) — `enforces`'s proprietor is exactly this case today: he counts as an onlooker until `subdue` joins him, then stops. Whether the shipped behaviour double-counts him for a beat was not checked
+- `## ⚠ What must not happen` → *double-counting with the ambient read* (196–201) — `enforces`'s proprietor is exactly this case today: he counts as an onlooker until `subdue` joins him, then stops. Whether the shipped behavior double-counts him for a beat was not checked
 - Q7 (239–243) — `disengage` has **two** claimants per the slate (fleeing, and this); `CombatSession.ts:72` declares it and nothing resolves to it. Still exactly as described
 - Overlaps for the cluster pass: `combat-slate` (the `guards` brain; pursuit); `combat-experience-slate` T12 / T13; `legal-code-slate` (adjudication); the bouncer as an employment position ↔ `employment.md` (shipped) + `bar-fight` memory (*anti-lounge; OPEN: live drive*)
 

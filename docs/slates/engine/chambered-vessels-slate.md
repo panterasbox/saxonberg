@@ -89,7 +89,7 @@ And the consumers are spread across them: a **fridge** (Vessel) · a **hive**
 ⚠ **`MultiChamberedVessel extends Vessel` fails at consumer two.** `Oven` is
 *also* built on Vessel, so an oven with racks would have to extend
 `MultiChamberedVessel` — forcing **every** oven to be chambered — or duplicate
-the behaviour. Same for the ship. That is the lens-2 failure the rubric names
+the behavior. Same for the ship. That is the lens-2 failure the rubric names
 outright: *"a feature whose second instance requires a kernel edit."*
 
 Whereas `ChamberedMixin(Vessel)`, `ChamberedMixin(Oven)`,

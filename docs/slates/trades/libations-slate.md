@@ -10,11 +10,11 @@
 > supplier · menu v2's line (dairy / egg / the blender) · the generic
 > drain's remaining direction (Part 7) · ⭐ **the whiskey tails** (§ below
 > — salvaged from the two whiskey plans at their sweep, 2026-10-06):
-> a sherry-seasoned cask · whisky colour · `vat-malts` ·
+> a sherry-seasoned cask · whisky color · `vat-malts` ·
 > cask-strength and dilution · the grappa/pomace schedule
 > **Size:** a tail
 
-Seeds and neighbours: [daves-bar-slate](../world/daves-bar-slate.md) (the
+Seeds and neighbors: [daves-bar-slate](../world/daves-bar-slate.md) (the
 experience — this slate builds its supply half),
 [supply-chain-slate](./supply-chain-slate.md) (⭐ *the magic is four
 lines and the fix is a deletion*; the store is the hinge; a business
@@ -39,7 +39,7 @@ iff someone could make a living at it). Substrate:
 
 Not this build, but named so the drain has a direction — the rest of
 `generic-objects` by the same rule: `arms/` + `armor/` → the smithing
-trade (what it makes) with a future armoury; `gear/{anvil,smiths-hammer}`
+trade (what it makes) with a future armory; `gear/{anvil,smiths-hammer}`
 → trade-smithing (already its stations' twins); `items/{cuts, logs,
 rations}` → hearth-cooking / a butchery trade / forestry as each arrives;
 `instrument/` → a scientific-instruments trade (the instrumentation
@@ -104,8 +104,8 @@ it; since matter-model-overlaps (MR !644) it is the WALL's give
 mechanism as coopering, one step further: what the cask held last changes
 what it gives next.
 
-**Whisky colour** — appearance as a function of `imparts`. Today a dram's
-colour is the material's and a 90-day charred-cask whisky looks exactly
+**Whisky color** — appearance as a function of `imparts`. Today a dram's
+color is the material's and a 90-day charred-cask whisky looks exactly
 like a 23-day plain-cask one, which the nose can tell apart and the eye
 cannot.
 

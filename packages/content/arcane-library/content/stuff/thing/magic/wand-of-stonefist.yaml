@@ -1,6 +1,6 @@
 # A wand of stonefist — a non-caster's fist of stone. Carries the SHIPPED
 # `stonefist` working (an item is a new trigger, never a new mechanism);
-# `zap` spends the maker's stored labour, so it delivers a blunt blow a
+# `zap` spends the maker's stored labor, so it delivers a blunt blow a
 # person who never trained could not throw.
 extends: /stuff/thing/kind/wand
 data:

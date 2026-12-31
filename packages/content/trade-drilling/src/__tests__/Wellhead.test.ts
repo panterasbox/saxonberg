@@ -154,7 +154,7 @@ function hole(
     Quantity.of(60, 'L');
   // ⚠ No Locality resolves over a bare fixture room, so the ground
   // address would be `''` — and an empty address files nothing, which is
-  // correct behaviour and useless for a test of the books.
+  // correct behavior and useless for a test of the books.
   (w as unknown as { getGroundAddress(): Promise<string> }).getGroundAddress =
     async () => 'terminus/test';
   return w;

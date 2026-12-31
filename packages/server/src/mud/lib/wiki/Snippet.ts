@@ -148,7 +148,7 @@ export class Snippets {
 
   /**
    * Index of the `}}` closing the invocation that opened before
-   * `start`, honouring nesting. Returns -1 when unclosed.
+   * `start`, honoring nesting. Returns -1 when unclosed.
    */
   private static findClose(text: string, start: number): number {
     let depth = 1;

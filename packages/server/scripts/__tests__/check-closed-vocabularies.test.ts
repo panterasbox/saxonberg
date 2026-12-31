@@ -132,14 +132,14 @@ export function remaining(done: Set<string>): readonly string[] {
     const root = fixture({
       'lib/x/Doc.ts': `
 /**
- * The colours. A caller that passes an unknown one would throw, if
+ * The colors. A caller that passes an unknown one would throw, if
  * anything validated it — nothing does, and this list is prose-only.
  */
-export const COLOURS: readonly string[] = ['red', 'blue'];
+export const COLORS: readonly string[] = ['red', 'blue'];
 `,
     });
     try {
-      expect(scan(root).map((v) => v.name)).not.toContain('COLOURS');
+      expect(scan(root).map((v) => v.name)).not.toContain('COLORS');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

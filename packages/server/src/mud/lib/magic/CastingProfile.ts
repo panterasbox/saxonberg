@@ -9,7 +9,7 @@
  *
  * - **`requiredBand`** — a competence gate. A wand deliberately bypasses
  *   it: the maker passed the gate at manufacture, and the user is
- *   spending stored labour, not their own competence.
+ *   spending stored labor, not their own competence.
  * - **`castSeconds`** — the time to *shape* a specification. A wand is
  *   fast because its specification is already formed.
  *

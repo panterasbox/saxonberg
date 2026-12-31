@@ -39,13 +39,13 @@ import {
 
 /**
  * ⚠ Why this file cannot run twice: it hires itself onto the campus
- * farm's labourer seat, ploughs and sows the university's home field and
+ * farm's laborer seat, ploughs and sows the university's home field and
  * cuts it to stubble, cuts a swath of the Delight's wheat, moves the
  * college herd, grubs out and replants a Waponi cane piece, and eats into
  * the dairy's rick. None of that is regenerated.
  */
 export const DIRTY_REASON =
-  'takes a campus labourer seat, ploughs, sows and cuts the home field, ' +
+  'takes a campus laborer seat, ploughs, sows and cuts the home field, ' +
   'cuts the Delight bench, moves the college herd, grubs and replants a ' +
   'Waponi smallholding, and draws down the dairy rick';
 
@@ -391,8 +391,8 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     await doing(p, 'go field');
     await refused(p, 'plant wheat', 'not-held');
     await doing(p, 'go yard');
-    // Hired: the labourer's seat.
-    await doing(p, 'job apply for labourer');
+    // Hired: the laborer's seat.
+    await doing(p, 'job apply for laborer');
   }, 600_000);
 
   it('3. on shift, the herd goes to the paddock and the field is ploughed for the season — once', async () => {
@@ -581,7 +581,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     const bare = await working(p, 'harvest wheat --at "the gate end"');
     expect(bare).toMatch(/pull it by hand|not yet enough to make up a load|cut a swath/i);
     await doing(p, 'get sickle');
-    // The take is the university's, not the labourer's.
+    // The take is the university's, not the laborer's.
     expect((await p.query('me:i:wheat:mine')).length).toBe(0);
     let looked = '';
     // A third of a hectare is days of work: rest when tired, and stop at
@@ -726,7 +726,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage B — grazing', () => {
     // more" (soak run 2026-11-17).
     await daylight();
     await goTo(YARD);
-    await act(p, 'job apply for labourer');
+    await act(p, 'job apply for laborer');
     await doing(p, 'clock on');
     // ⚠ (soak lane, 12-24) `move` is the book's or a drafted head's: draft
     // one on shift in the yard, walk it into the field, move from beside it.

@@ -1156,7 +1156,7 @@ fed `"dog loaf"` bound the quotes along with it. The rule now:
 ⚠⚠ The first cut of this rule unquoted a lone quoted token on ANY greedy
 field, and the full suite caught it on `say` —
 `command-assembly.test.ts > keeps quotes literal inside the greedy slice`
-had pinned the behaviour, correctly, and `collectLaterPrepositions` is
+had pinned the behavior, correctly, and `collectLaterPrepositions` is
 what tells the two rungs apart. ⭐ The test is whether the grammar CAN
 bound the field, never whether the player used the boundary.
 
@@ -1582,7 +1582,7 @@ room holding a chest and a painting has always opened the chest and never
 mentioned the painting — which is exactly how a player fails to learn
 that `second box` exists.
 
-- `take` — **the default**, and exactly today's behaviour. Declaring the
+- `take` — **the default**, and exactly today's behavior. Declaring the
   policy changes nothing until an author asks it to; 183 slots declare
   `requires:` and none of them asked for a new voice.
 - `warn` — bind the admissible one AND emit a `candidates-filtered` note

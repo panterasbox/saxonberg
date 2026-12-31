@@ -495,7 +495,7 @@ edit:
 | `owner-all` | all of it is yours (a bought house) |
 
 The term says who *owes* the upkeep. It does **not** say who *may*
-perform it — `maintain` refuses nobody, because a neighbour who paints
+perform it — `maintain` refuses nobody, because a neighbor who paints
 your window frames has painted them, and modelling permission there
 would be modelling permission where the world models work.
 

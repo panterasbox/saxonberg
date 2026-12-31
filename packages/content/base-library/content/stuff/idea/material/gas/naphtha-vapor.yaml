@@ -1,13 +1,13 @@
-# Naphtha vapour — what an open dish of naphtha gives off (cleanliness D22):
+# Naphtha vapor — what an open dish of naphtha gives off (cleanliness D22):
 # heavier than air, it pools, and at a little over one part in a hundred a
 # naked flame sets it off. A rag of naphtha by the hearth is a fire.
 class: /platform/idea/material/FuelGas
 data:
   smells: [{ aroma: /base-library/aromas/works/oil/petroleum/naphtha, strength: 3000 }]
   burning: [{ aroma: /base-library/aromas/works/smoke/oil-smoke, strength: 100 }]
-  name: naphtha vapour
-  keywords: [vapour, naphtha, fumes]
-  appearance: a shimmer of vapour over the floor
+  name: naphtha vapor
+  keywords: [vapor, naphtha, fumes]
+  appearance: a shimmer of vapor over the floor
   density: 3.5
   boilingPoint: 300
   # Light naphtha's heat of vaporization, J/kg.
@@ -16,4 +16,4 @@ data:
   electricalConductivity: 1.0e-12
   heatOfCombustion: 44
   flammableLimit: 0.012
-  tags: [gas, vapour]
+  tags: [gas, vapor]

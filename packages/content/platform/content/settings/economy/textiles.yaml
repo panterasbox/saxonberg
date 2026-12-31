@@ -87,12 +87,12 @@ settings:
     value: "0.35"
 
   # ── the dye bath ──
-  # Fraction of remaining colour a FULLY UNBOUND dye loses per wash. It
+  # Fraction of remaining color a FULLY UNBOUND dye loses per wash. It
   # is scaled by `1 − fastness`, so ⭐ this number IS the failure mode:
-  # dye something un-mordanted and the colour does not hold, which is
+  # dye something un-mordanted and the color does not hold, which is
   # the "something to be bad at" every competence answer needs to be
   # visible against.
-  # ⭐ Near-total on purpose: at fastness 0 the colour goes below
+  # ⭐ Near-total on purpose: at fastness 0 the color goes below
   # legibility in ONE wash, so an un-mordanted piece really does wash
   # straight out. Lower it and the failure mode stops being felt.
   - key: textiles.dye.washLoss
@@ -104,7 +104,7 @@ settings:
   - key: textiles.dye.bondLoss
     value: "0.05"
 
-  # Application strength below which a colour stops reading at all and
+  # Application strength below which a color stops reading at all and
   # the thing is undyed again. ⭐ Fading is desaturation; this is where
   # desaturation bottoms out.
   - key: textiles.dye.legibleAt
@@ -124,7 +124,7 @@ settings:
   # and does not stretch back: a felted jumper no longer fits anyone it did.
   - key: textiles.wash.feltShrink
     value: "0.85"
-  # The share of the colour an unfast dye loses in a wash that goes onto
+  # The share of the color an unfast dye loses in a wash that goes onto
   # whatever else is in the water — the red sock in the white wash.
   - key: textiles.wash.bleedFraction
     value: "0.3"

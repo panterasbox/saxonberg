@@ -113,7 +113,7 @@ build's review-log entry kept, `pnpm install` for the lock,
    enclosure/roof authoring; rebase on our `kitchen.yaml` Window (and its
    dropped `ambientSource: sky`) if we landed first.
 5. **W7 `Material.ts` / `wood/oak.yaml`:** expect our `ashFraction`,
-   `combustionProducts`, `flammableLimit`, `vapourLPerLPerHour`; union.
+   `combustionProducts`, `flammableLimit`, `vaporLPerLPerHour`; union.
    ⚠ `wood/ash.yaml` is the TREE; our residue is `organic/ash.yaml`.
 6. **W7 `SurveyController`:** put `fabricReport` lines after the holding
    line and before our floor line; the digit regex covers both.

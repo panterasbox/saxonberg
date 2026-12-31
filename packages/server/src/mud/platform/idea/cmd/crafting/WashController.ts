@@ -312,8 +312,8 @@ function describeOutcome(name: string, o: WashOutcome, verb: string): string {
   if (d.has("burnt")) parts.push("The cleanser has eaten into the cloth.");
   if (d.has("rotted")) parts.push("The bleach has weakened the cloth.");
   if (d.has("scratched")) parts.push("It is scratched.");
-  if (d.has("bled")) parts.push("Its colour runs into the rest of the wash.");
-  else if (d.has("faded")) parts.push("Some of the colour comes away with the water.");
+  if (d.has("bled")) parts.push("Its color runs into the rest of the wash.");
+  else if (d.has("faded")) parts.push("Some of the color comes away with the water.");
   parts.push(o.band === "clean" ? "It comes up clean." : `It is still ${o.band}.`);
   return parts.join(" ");
 }

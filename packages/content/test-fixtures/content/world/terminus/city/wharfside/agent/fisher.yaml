@@ -32,7 +32,7 @@ data:
     and would know the instant it moved.
   archetype: fisher
   prologue:
-    - "Has fished the confluence since the intake was a rumour, and says so."
+    - "Has fished the confluence since the intake was a rumor, and says so."
     - "Eats what he catches and sells nothing; has never once explained why."
   competence:
     - { discipline: fishing, asserting: expert }

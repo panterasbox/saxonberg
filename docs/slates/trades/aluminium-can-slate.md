@@ -240,7 +240,7 @@ followed its interest, and investigative journalism was available as
 
 ### 7.3 ⭐⭐⭐⭐ The emergent nobody designed
 
-Germany's *Pfand* is €0.25 — high enough to actually move behaviour;
+Germany's *Pfand* is €0.25 — high enough to actually move behavior;
 return rates run in the high 90s. What emerged, that no legislator
 intended: an informal economy of people collecting cans from bins and
 parks. The middle class abandons deposits; people who need money collect

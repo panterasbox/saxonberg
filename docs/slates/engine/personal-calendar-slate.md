@@ -240,7 +240,7 @@ time with it (or as a floor follow-up).
 - [comms.md](../../subsystems/comms.md) — the aether implant (the v1 surface).
 - [time.md](../../subsystems/time.md) — game-time (distinct from this).
 - [harm.md](../../subsystems/harm.md) / [vitals.md](../../subsystems/vitals.md)
-  — the notify alarm this divides labour with.
+  — the notify alarm this divides labor with.
 - [contract.md](../../subsystems/contract.md) · [employment.md](../../subsystems/employment.md)
   · [banking.md](../../subsystems/banking.md) — future writers of red-letter dates.
 - [design-lenses.md](../../design-lenses.md) — the lens pass above.

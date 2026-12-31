@@ -2,13 +2,13 @@ id: trade-dyeing
 version: 0.1.0
 root: /trade/dyeing
 description: >-
-  The dyeing trade — colour, and ⚠⚠ TWO CHEMISTRIES rather than one.
+  The dyeing trade — color, and ⚠⚠ TWO CHEMISTRIES rather than one.
   Madder and weld are MORDANT dyes: they need a metal ion to bind, so
-  what colour you get is decided at the mordant bath before you can see
+  what color you get is decided at the mordant bath before you can see
   it. Woad is a VAT dye — insoluble, reduced in an alkaline vat,
   oxidised in the AIR to blue, and taking no mordant at all. ⭐ Competence
   buys fastness and repeatability, never a brighter hue: the dye decides
-  the colour, the craft decides whether it stays.
+  the color, the craft decides whether it stays.
 requires:
   # The trade is placeless (economic bootstrap D6/D7): its mechanism is
   # held by the Ministry of Trade — a seat, never a committee. Its

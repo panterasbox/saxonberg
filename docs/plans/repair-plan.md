@@ -384,7 +384,7 @@ these files changed in dairy.
   author (the customer) is the maker; then `tariff.collect(key)`.
   Transfusion is the durative precedent (`:270–330`).
 - `platform/thing/Tariff.ts` — `SERVICE_KINDS = repair · treatment ·
-  burial · transfusion`, `services`, `labourIndexed`, `priceFor`
+  burial · transfusion`, `services`, `laborIndexed`, `priceFor`
   override; `PricedOffer.collect(key, reason)`
   (`lib/commerce/PricedOffer.ts:114`) resolves the house **self-first**
   (`ensureOperatorAt(selfPath)`) then the container, settles
@@ -416,7 +416,7 @@ these files changed in dairy.
   `thing/mending-slate.yaml` (`repair: 7`, propped at
   `location/provisioning.yaml:42`; the storekeeper has no `fulfills`).
   Infirmary `infirmary/thing/tariff.yaml` (`treatment: 12`, `repair: 8`,
-  `labourIndexed`).
+  `laborIndexed`).
 
 ### Legibility
 
@@ -645,7 +645,7 @@ these files changed in dairy.
   carries neither); **D3** storeys as relations on the structure; **D4**
   (`:466`) `lib/spatial/Exposure.ts`, `exposure()` per room — `top:
   'open' | 'roof' | 'ceiling'`, `roof: Face | null`, `walls: Face[]`,
-  `Face {material, areaM2, exterior, neighbour?, exit?}`,
+  `Face {material, areaM2, exterior, neighbor?, exit?}`,
   `exteriorAreaM2()`; **D14** the census of interiors lacking
   `enclosure:` or `roof:` ratchets down. Rubber's W0 (`:1148`) lands the
   vocabulary + `Exposure`, its W7 the content pass (the works authors
@@ -780,7 +780,7 @@ and restates `condition` as a `stackIdentity` field, so a worn haft
 never merges with a sound one (the `constructionForm` precedent) — the
 price of AC 11's *a worn part removed is still worn*.
 
-**D6 — `Cask`, `Lantern`, `AssembledChair` behaviour moves onto `Vat`,
+**D6 — `Cask`, `Lantern`, `AssembledChair` behavior moves onto `Vat`,
 `Lamp`, `Chair` and is total.** `Vat.getClosure()` is `'open'` while
 `leaks()` (false with no lines or joints); `reconcileDrying` returns
 at once with no joints; `emptySince` persists on every vat (0 = wet).
@@ -1455,7 +1455,7 @@ tinker's rows.)
   `platform/thing/equipment/{AssembledWeapon,AssembledLauncher,AssembledGarment}.ts`,
   `content/trade-mining/src/thing/instrument/AssembledSurveyInstrument.ts`,
   `content/trade-textiles/src/thing/AssembledSpinningTool.ts`, and
-  their tests (move the behaviour tests onto Vat/Lamp/Chair).
+  their tests (move the behavior tests onto Vat/Lamp/Chair).
 - Re-point rows (`class:` only): the 7 `AssembledTool` → `/platform/thing/Tool`;
   armchair, bed → `/platform/thing/Chair`; the 5 `Cask` →
   `/platform/thing/Vat`; general-store lantern → `/platform/thing/Lamp`;
@@ -1507,7 +1507,7 @@ touched pack's vitest.
 >   rows (a shovel blade, a dial body…) and either splitting each trade's
 >   one-step make or growing arm 8's census — scope the requirements never
 >   touched. **Decided: 7b is census-then-ratchet** (`UNDECLARED_ASSEMBLIES`,
->   seven named with why, may only fall), the shipped behaviour for those
+>   seven named with why, may only fall), the shipped behavior for those
 >   six is unchanged (the mint already recorded slot-named lines on an
 >   Assembled output — the assembly build's *the pick needs no bill*), and
 >   each is its trade's to declare. Lens 2 decided: they already work as
@@ -1830,7 +1830,7 @@ cobbler's seat, moves the clock by hours); `docs/plans/repair-plan.md`
 § Drive record; `docs/subsystems/*` final pass; `CLAUDE.md` index lines
 are left to the sweep.
 
-**Drive notes the build must honour.** Hold the thing (held is not
+**Drive notes the build must honor.** Hold the thing (held is not
 floor). `look` the stop room before asserting the tinker (the arrival
 look is what brings his house current). Stoke and light the smelter
 furnace at Rejection before step 6 (`stoke charcoal into furnace`,
@@ -2237,7 +2237,7 @@ generated file.
 | sawdust | **ice's row** (`/stuff/idea/material/wood/sawdust`); repair authors nothing on it (`weathers` false, `laying` null by default); W7's AC 15a test uses a **fixture** material, never ice's row. |
 | the icehouse opt-in (D20a) | `WeatheringMixin` goes in the kernel's `lib/`; D20a and Deferred seams name **ice's two `Structure` rows** (or their programme) as the future composers. Ice does nothing now. |
 | Timber in a store (ice's deferred timber-yard-on-a-store) | a Durable poolable keys its condition band into `poolKey()`; a store never calls `wear()` (the two clocks). Ice records it on storage-slate. |
-| repair Risk 11's wording | after ice lands, *"tailoring's `cut` is the cloth-pattern act"* is stale (`cut` becomes a kernel view over `Cuttable`); reword, behaviour unchanged. |
+| repair Risk 11's wording | after ice lands, *"tailoring's `cut` is the cloth-pattern act"* is stale (`cut` becomes a kernel view over `Cuttable`); reword, behavior unchanged. |
 
 ### Repair × rubber
 

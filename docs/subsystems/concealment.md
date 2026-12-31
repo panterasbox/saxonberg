@@ -43,7 +43,7 @@ Both are the same trap: a literal `0` that was correct only while
   `obvious`, which is incoherent — a hide degraded to obvious is not a
   hide — and `conspicuous` is not something walking can do to you
   anyway; you get there by what you are wearing. It now floors at
-  `rankOf('obvious')`, which restores the shipped behaviour exactly.
+  `rankOf('obvious')`, which restores the shipped behavior exactly.
 - `isConcealed` (above).
 
 ### ⚠ The honest limit: `perceives` saturates below `obvious`
@@ -72,9 +72,9 @@ authored band, so every shipped concealment row behaves identically to
 before.
 
 ⭐ **The offset's sign comes from content, not a flag.** It is the
-surface-weighted outermost layer's colour (the dye stack's strength)
+surface-weighted outermost layer's color (the dye stack's strength)
 against a neutral, plus the form's weave density — so a pack authoring a
-new dye gets concealment behaviour for free, and **nobody ever writes
+new dye gets concealment behavior for free, and **nobody ever writes
 `isCamouflage: true`**. A washed-out garment goes quiet again on its
 own, because fading is desaturation and desaturation is exactly what
 stops somebody being easy to spot.

@@ -207,7 +207,7 @@ describe('⭐ apply — the player moves first', () => {
     expect(said).toMatch(/taken on as hand/);
     expect(said).toMatch(/clock on/);
     // ⭐ By its NAME, never its path (the browser walk: the campus farm's
-    // hand was "taken on as labourer at" its template path — a business is
+    // hand was "taken on as laborer at" its template path — a business is
     // a publisher too, and a publisher's label falls back to its path).
     expect(said).not.toMatch(new RegExp(BIZ));
     expect(said).toMatch(/taken on as hand at Tolley's yard/);

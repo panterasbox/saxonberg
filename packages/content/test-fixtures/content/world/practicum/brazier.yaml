@@ -9,7 +9,7 @@ data:
     burn all day.
   # Alight, and deliberately: "its coals banked to burn all day" is the
   # whole point of the warded cell — a mundane fire suppression never
-  # touches. Explicit since the envelope build; the behaviour is
+  # touches. Explicit since the envelope build; the behavior is
   # unchanged.
   lit: true
   # ⭐⭐ "Banked to burn all day" is now the MECHANISM and not just the

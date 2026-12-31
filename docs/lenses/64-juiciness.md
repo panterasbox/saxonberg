@@ -116,7 +116,7 @@ Our economy **is work.** Trades, shifts, wages, hauling, the chain walk's
 [#30](./30-emergence.md) established that the trade backlog is the
 roadmap; this lens says what determines whether that roadmap is playable:
 
-> ⭐⭐⭐ **A dry interface over an economy of labour is a job.** If the
+> ⭐⭐⭐ **A dry interface over an economy of labor is a job.** If the
 > product is *learning as the side effect of a life you are choosing to
 > lead*, and the life is work, then **juiciness is what converts the work
 > into the life.** It is load-bearing, not decorative — and
@@ -130,7 +130,7 @@ strongest argument in the deck for that, and it comes from a mop.
 
 | | graphical | text |
 |---|---|---|
-| screen shake · particles · sound · a number popping · a colour flash | **all land at once** | — |
+| screen shake · particles · sound · a number popping · a color flash | **all land at once** | — |
 | three consequences of one act | — | **land one after another** |
 
 > ⭐⭐⭐ **Juice is parallel in graphics and serial in text.** So our
@@ -213,7 +213,7 @@ practice frequency rather than vibes.
    state change* — so the one piece of guidance that governs prose juice
    exists where prose is written.
 4. ⭐⭐ **Say that juiciness is lens 6's problem.** *A dry interface over
-   an economy of labour is a job* belongs in
+   an economy of labor is a job* belongs in
    [interaction-philosophy.md](../interaction-philosophy.md) beside the
    honest-downsides section, because it is the reason prose quality is
    engineering.

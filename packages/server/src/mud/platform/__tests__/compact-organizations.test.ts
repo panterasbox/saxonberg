@@ -3,7 +3,7 @@
  *
  * Checked against the seed files, because these are claims a runtime test
  * cannot keep proving: both organizations ship **unfilled**, so any
- * behavioural assertion about them is either about the empty state or has
+ * behavioral assertion about them is either about the empty state or has
  * to appoint somebody first — and the thing most likely to break is an
  * edit to the seeds themselves.
  *

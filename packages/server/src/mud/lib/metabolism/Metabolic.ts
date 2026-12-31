@@ -1497,7 +1497,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      * and hard-limited by what the tanks can actually pay for.
      *
      * Generalized from one consumer to N (magic-items D10). The single-
-     * consumer behaviour is preserved exactly — with only `endurance`
+     * consumer behavior is preserved exactly — with only `endurance`
      * declared this reduces line-for-line to what shipped — and the
      * characterization suite in
      * `__tests__/Metabolic.coupled.characterization.test.ts` is what

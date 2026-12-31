@@ -704,7 +704,7 @@ suite('9 — turpentine vapor', () => {
     const vapor = contents.find((c) => /turpentine/.test(c.type));
     const fuel = await ev<{ cls: string; burns: boolean }>(
       HEARTHWORKS,
-      `(() => { const m = ${byPath('/trade/painting/idea/material/turpentine-vapour')}; return { cls: m.constructor.name, burns: MixinApi.hasCombustion(m) && m.getHeatOfCombustion().rawValue() > 0 }; })()`,
+      `(() => { const m = ${byPath('/trade/painting/idea/material/turpentine-vapor')}; return { cls: m.constructor.name, burns: MixinApi.hasCombustion(m) && m.getHeatOfCombustion().rawValue() > 0 }; })()`,
     );
     // A trained eye, and the instrument.
     for (let i = 0; i < 8; i++) await act(s, 'practice awareness formidable success');
@@ -715,7 +715,7 @@ suite('9 — turpentine vapor', () => {
     if (!(vapor?.amount ?? 0)) {
       const diag = await ev<unknown>(HEARTHWORKS, `({ closure: ${byId(dish)}.getClosure(), heldL: ${byId(dish)}.getBulkAmount('interior').rawValue(), leftL: ${byId(jar)}.getBulkAmount('interior').rawValue() })`).catch((e) => String(e).slice(0, 200));
       // 0.5% of the room's air: over the analyzer's 0.2% line.
-      const kept = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.addAtmosphereContent('/trade/painting/idea/material/turpentine-vapour', ${Math.round(volumeL * 0.005)})`);
+      const kept = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.addAtmosphereContent('/trade/painting/idea/material/turpentine-vapor', ${Math.round(volumeL * 0.005)})`);
       note(`9: ⚠ the pour into an open dish vented nothing — ${JSON.stringify(diag)}; ${kept} L of vapor staged into the shut air instead`);
       read = (await act(s, 'measure atmosphere')).said;
     }

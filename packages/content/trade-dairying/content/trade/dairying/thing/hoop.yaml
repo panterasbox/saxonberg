@@ -11,7 +11,7 @@ data:
   keywords: [hoop, "cheese hoop", mould, mold]
   longDescription: >-
     A ring of beech staves bound with willow, open at the top, standing on
-    a slatted board. Whey has stained the wood the colour of weak tea.
+    a slatted board. Whey has stained the wood the color of weak tea.
   interiorBulk: true
   interiorCapacity: 4
   # ⚠ liquidTight: the whey leaves by the SET (the curd's drain clock), not

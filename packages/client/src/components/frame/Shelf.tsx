@@ -36,7 +36,7 @@
  * is the `contrast.test.ts` totality-gate pattern: a row must be
  * classified, the categories are three strings in one table, and a test
  * asserts they are pairwise distinct. A per-row free-text reason decays
- * into the generic one the first time somebody copies a neighbouring
+ * into the generic one the first time somebody copies a neighboring
  * line — which is the decay the acceptance criterion defends against.
  *
  * ## Pinning is a command

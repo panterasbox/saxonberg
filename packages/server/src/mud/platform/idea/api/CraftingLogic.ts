@@ -142,7 +142,7 @@ const GENERIC_COOKED_PORTION_L = 0.3;
 
 /**
  * The templates a re-meltable lump clones. ⭐ Composition-only for any
- * material (glass keeps its iron, wax its colour, ice its grade); the
+ * material (glass keeps its iron, wax its color, ice its grade); the
  * METAL lump also carries a temper, because heat treatment is a fact
  * about steel (storage-and-ice D17).
  */
@@ -591,7 +591,7 @@ function asPoolGlass(stuff: Stuff): Partial<PoolGlass> {
  * factory-fresh one the same input to a fill — which is what a real
  * line does, and what the whole returns loop depends on. Matching the
  * path meant a drained can of cola could never be refilled: it would be
- * walked straight past in favour of a can nobody had drunk from, and an
+ * walked straight past in favor of a can nobody had drunk from, and an
  * emptied vessel was economically dead the moment it was emptied.
  *
  * `wantKind` is the output row's own `category`, resolved by the caller
@@ -601,7 +601,7 @@ function asPoolGlass(stuff: Stuff): Partial<PoolGlass> {
  * The **vessel kind** the recipe's output row declares (`can`, `coupe`,
  * `keg`), or `''` for a row that declares none — in which case
  * {@link claimGlass} falls back to matching the template path, the
- * behaviour before kinds existed.
+ * behavior before kinds existed.
  *
  * Read from the template row rather than from an instance: the pool may
  * hold nothing but drained products, which is exactly the case the kind
@@ -4730,7 +4730,7 @@ async function refireGate(
  *     `metal` tag — glass, wax) → a re-meltable Casting at rate **1.0**,
  *     WHOLE, carrying the piece's instance alloying (its iron history),
  *     because breaking is not melting and glass pays its entropy in
- *     colour, not mass (D7);
+ *     color, not mass (D7);
  *   - anything else → a Scrap stack (quantity by mass). The rest is
  *     dross (the entropy sink).
  * Conservation asserted per-branch (Σ output ≤ Σ branch ceilings + ε,

@@ -230,7 +230,7 @@ function defaultRuleFor(viewer: Stuff, ref: GroupRef): NotifyRule {
  * The reserved ids that resolve at the **head** of the effective list (the
  * `effectiveRuleList` virtual head), in baseline-rank order: `foes` before
  * `friends`. `everyone-else` / `strangers` are tail baselines and keep the
- * default append behaviour when materialized.
+ * default append behavior when materialized.
  */
 const HEAD_RESERVED: readonly ReservedId[] = [RESERVED.foes, RESERVED.friends];
 

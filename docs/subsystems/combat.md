@@ -506,7 +506,7 @@ afford existing gambits bodily — see
 **Attempt-time cross-gating** (`combatant.gambitEligibility`): a gambit needing
 an impaired slot is *rejected when attempted* (`Vitals.isSlotImpairedByTrauma`
 → the wielding grip's `bodyPart`), and `disarm` is rejected when the
-opponent is unarmed. This is the "injury edits the menu" behaviour — the
+opponent is unarmed. This is the "injury edits the menu" behavior — the
 visible menu-greying is a client-card concern, deferred with the card; the
 terminal build needs only the reject. **Fisticuffs shipped (the bar-fight
 build):** every humanoid (`homo/*` clade) species row declares a
@@ -1171,7 +1171,7 @@ Named at their sites; nothing inherited:
   [lenses/27-time.md](../lenses/27-time.md) files it as one of the two
   deliberate exceptions to *absence never costs a living player* — *you
   can't rage-quit a fight* — and argues the answer to its cost is not a
-  blanket freeze but **player-authored disconnect behaviour** (disengage
+  blanket freeze but **player-authored disconnect behavior** (disengage
   or flee on standing instructions), which preserves the reason while
   removing most of the bill.
 - **Known engine seams** — the `act.combat` topic wants a client

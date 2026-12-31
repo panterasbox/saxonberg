@@ -5,7 +5,7 @@ does a bore work*, and nothing that answers *what is under this hill*.
 
 - **The acts** — `spud`, `bore`, `bail`, `line` — as `content/trade/drilling/cmd/drilling/` views with their
   controllers in `src/idea/cmd/drilling/`. ⚠ None carries a deed gate:
-  sinking a hole is labour, and the owner's skill is exercised at the
+  sinking a hole is labor, and the owner's skill is exercised at the
   **siting**, not at the beam.
 - **`Wellhead`** (`src/thing/Wellhead.ts`) — the hole itself, and the
   reason this build needs no new verbs to get fluid out of the ground.

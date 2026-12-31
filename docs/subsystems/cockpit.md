@@ -286,7 +286,7 @@ list is that mode's default. `watch` ships two (`viewer`, `streamer`).
   their mode to find it would be worse — a recall is not a mode change.
 - **No silent shadowing.** A saved name may never shadow a shipped
   default, and the collision is refused at **save** time, where it can
-  still be explained, rather than resolved at recall time in favour of
+  still be explained, rather than resolved at recall time in favor of
   whichever list happened to be checked first.
 - **Bounded.** Names are player input that become persisted map keys and
   get rendered back: 32 characters, no spaces.

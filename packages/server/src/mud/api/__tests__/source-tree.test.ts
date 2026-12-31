@@ -152,7 +152,7 @@ describe('SourceTreeApi.joinLogical', () => {
     expect(SourceTreeApi.joinLogical('/obj/sub', '../..')).toBe('/');
   });
 
-  it('honours ".." escape even past the logical root — sandbox-free', () => {
+  it('honors ".." escape even past the logical root — sandbox-free', () => {
     // joinLogical is for virtual paths and DOES NOT enforce a root.
     // Walking up past `/` just lands at `/`.
     expect(SourceTreeApi.joinLogical('/', '..')).toBe('/');

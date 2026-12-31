@@ -594,7 +594,7 @@ list. Composition rides the resolver, cached per `stuff-id`.
 Every binding records the **source Stuff** that afforded it
 (`RecencyEntry.source`). When a verb can be granted by more than one
 kind of source — a wielded instrument, a learned skill object, a worn
-implant, or innate `'self'` — a consumer that wants to vary behaviour
+implant, or innate `'self'` — a consumer that wants to vary behavior
 (prose, precision, cost) inspects *that source object's* own state and
 interface. The source's type **is** the discriminator; there is no
 provisioning-category enum. A skill that grants `analyze` arrives as a

@@ -24,7 +24,7 @@
  *
  * `busy` and `pending` are runtime-only, like `AttendantMixin._queue`. A
  * queue that survived a restart would be a promise the world clock can
- * no longer keep — the timers are gone — so the honest behaviour is that
+ * no longer keep — the timers are gone — so the honest behavior is that
  * a restart empties the bench, and nothing was taken from anybody
  * because the samples are still in it.
  */

@@ -1,7 +1,7 @@
 /**
  * The widget shelf — nine rows, three live, six honestly hatched.
  *
- * ⚠ **No test here asserts a resolved colour.** jsdom does not
+ * ⚠ **No test here asserts a resolved color.** jsdom does not
  * substitute `var()`, so every claim about hatched GROUND is e2e
  * (`e2e/tests/shelf.spec.ts`). What is assertable here — and what
  * actually carries the convention — is `data-figure-state`, the reason
@@ -378,7 +378,7 @@ describe('Shelf', () => {
      * ⚠ The rule is WRAPS, NEVER SCROLLS: nothing the player pinned may
      * be out of sight, and a horizontal scroller hides figures behind a
      * gesture. Asserted on the emitted CSS rule, which jsdom does give
-     * us — unlike a resolved `var()` colour.
+     * us — unlike a resolved `var()` color.
      */
     it('wraps rather than scrolling', () => {
       pinAll();

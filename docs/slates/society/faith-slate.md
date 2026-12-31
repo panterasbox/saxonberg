@@ -6,7 +6,7 @@
 > (chronicle, trait arithmetic, belief/perception, grouping, governance).
 > **Left:** the deed-tag vocabulary + the four tags Part 1 needs
 > (`aid.treat`, `aid.attend-dying`, `harm.nonconsented`, `ritual.attend`,
-> honouring `since`) · `liturgy`/`transgressions` on `Tradition` · the
+> honoring `since`) · `liturgy`/`transgressions` on `Tradition` · the
 > derive-on-read fall with NO readable fidelity · the surprising-write
 > narration · `CongregationGroupProvider` (the fifth) · the witness path
 > over belief · the ritual engagement on `cron` minting chronicle `who` ·
@@ -381,7 +381,7 @@ Four properties fall out, none bolted on:
 |---|---|
 | **falling short** | a *deviation*, not a state. No fallen flag to set or clear |
 | ⭐ **redemption** | **the mean reversion.** The good-floor stops being a mercy rule and becomes arithmetic |
-| ⭐ **apostasy** | sustained contrary behaviour moving `equilibrium`. Not a menu action — *it happens to you, and you recognize it later at the Chapel* |
+| ⭐ **apostasy** | sustained contrary behavior moving `equilibrium`. Not a menu action — *it happens to you, and you recognize it later at the Chapel* |
 | **anti-farming** | *cheap to look pious this week, expensive to be pious* |
 
 > ⚠⚠ **And the fidelity value is never readable. By anyone. Ever.**
@@ -576,7 +576,7 @@ attendance lands in `chronicles`.
    consequences land directly on this slate:
    - ⭐ **An unregistered tag matches no precept** — a new subsystem's
      new tag can never retroactively make anyone a sinner.
-   - ⚠ **`since` must be honoured by the fall derivation.** A precept
+   - ⚠ **`since` must be honored by the fall derivation.** A precept
      naming a tag added last winter must not conclude everyone was
      faithless before then. **This is the trap in building Part 1.**
    - A precept naming an unknown tag **fails at seed validation**, so

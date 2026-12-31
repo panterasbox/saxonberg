@@ -1,4 +1,4 @@
-# Potions — colour × clarity.
+# Potions — color × clarity.
 #
 # ⚠ Note what is NOT here. D32's original sketch proposed *clear,
 # cloudy, murky* for the clarity axis — and all three are already
@@ -8,18 +8,18 @@
 # have had two answers. The axis below says the same thing with words
 # the materials vocabulary has not spoken for.
 #
-# A colour word means a POTION. That is the one strict global rule — not
+# A color word means a POTION. That is the one strict global rule — not
 # for disambiguation (the noun already does that) but for rotation
 # hygiene and prose that reads cleanly.
-primaryAxis: colour
+primaryAxis: color
 primary:
   # ⚠ `saffron` was removed here by the farmstead build, and the gate is
   # why: saffron became a real MATERIAL, and a descriptor that names a
   # material is a parser ambiguity (`look at saffron` would have two
-  # answers) and a modelling lie besides. The colour survives as
+  # answers) and a modelling lie besides. The color survives as
   # `ochre`; the substance is now a thing you can grow.
   # ⚠ And `ochre` went the same way (the paint build): ochre is a pigment
-  # you dig and grind now, so the colour survives as `tawny`.
+  # you dig and grind now, so the color survives as `tawny`.
   [azure, crimson, viridian, violet, umber, tawny, magenta,
    cerulean, russet, chartreuse, indigo]
 secondaryAxis: clarity

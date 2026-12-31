@@ -84,7 +84,7 @@ The clamp and its grades by position — shipped:
   from its firing, and **W7's weathering rate depends on it**: soft brick in
   an outside wall needs `maintain` far sooner — **the brick's grade becomes
   the building's upkeep bill**, and § 1's demand sustains itself.
-- Colour from iron and the draught — shipped: [ceramics.md § Clay is a
+- Color from iron and the draught — shipped: [ceramics.md § Clay is a
   composition](../../subsystems/ceramics.md) (`firedColor`), § *The clamp*
   (the reducing blue brick).
 - **The kiln is the next rung** — the Scotch kiln fired through arches burns
@@ -147,9 +147,9 @@ Discipline ships in the pack (`idea/Discipline/masonry`;
 1. **Pedagogy** — frost weathering (the freeze-thaw count); the temper
    window; drying shrinkage and the oversize mould; why moulding stops before
    frost; firing temperature → vitrification → absorption → weathering;
-   oxidizing vs reducing colour; carbonation; ⭐ the hard-mortar spall.
+   oxidizing vs reducing color; carbonation; ⭐ the hard-mortar spall.
 2. **Expression** — the ordinary case is rows (a clay deposit, a brickfield,
-   a second works); a realm's bricks have its own clay's colour; bonds are
+   a second works); a realm's bricks have its own clay's color; bonds are
    prose.
 3. **Immersion** — the smoking clamp, the capped hacks, a red town or a
    yellow one by its clay. **Participation** — the brickmaster, the moulder

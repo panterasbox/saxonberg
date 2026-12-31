@@ -220,7 +220,7 @@ because it is the only body that was allocating the water.
 
 The engine's version is the nearest thing to hand and the realm already
 has him: **the man on the windlass.** Bailing a well is slow and
-labour-hungry and *it is somebody's job* — and the engine's whole
+labor-hungry and *it is somebody's job* — and the engine's whole
 proposition is continuous and unattended. ⭐ So the first engine in the
 realm is also the realm's first redundancy, and the design should know
 whose it is before it ships one.

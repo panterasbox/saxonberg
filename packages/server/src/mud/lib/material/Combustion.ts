@@ -2,7 +2,7 @@
  * CombustionMixin — *it BURNS.*
  *
  * What a fire reads off a fuel: the heat it gives, the temperature it lights
- * at, what share of the air its vapour flashes at, what it puts into food
+ * at, what share of the air its vapor flashes at, what it puts into food
  * worked over it and into the room, the ash it leaves and how alkaline that
  * ash is, the smoke point of a fat — and `burning`, what burning it gives the
  * air (moved here from `Odor`: the smell of a thing burning is a fact of its
@@ -186,7 +186,7 @@ export function CombustionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
      * ⭐ The share of the air (a volume fraction) at which this, suspended in
      * the air, FLASHES on a spark — its own lower flammable limit
      * (cleanliness D22). `0` = the global dial (`fire.flammable.ignitesAt`).
-     * Mill dust and naphtha vapour author theirs: a dusty mill explodes.
+     * Mill dust and naphtha vapor author theirs: a dusty mill explodes.
      */
     protected flammableLimit = 0;
 

@@ -49,7 +49,7 @@
  * product is the catalog, not the books.** New stock does not cause a
  * rush, it causes a *cataloguing backlog*, and early access to
  * uncatalogued material is the risky and valuable thing. The pacing is a
- * labour cost rather than a rule.
+ * labor cost rather than a rule.
  *
  * It affords `read` (from `Marked`) and `study` — never a per-book verb,
  * which would announce what the book teaches (D34).

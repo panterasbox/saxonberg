@@ -97,7 +97,7 @@ shipped shape, in the consolidated block).
   (`collectSpawnCandidates`, `regionStockFor`, `SpawnTable.draw`); doc:
   `residency.md` § "Zone fields the spawn sweep reads" / § "The sweep is
   a faucet". SUPERSEDED, not a clean match: shipped as region-scoped
-  `stocks`/`favours`/`blessingOdds` counts + overlays keyed on a
+  `stocks`/`favors`/`blessingOdds` counts + overlays keyed on a
   template's authored `container:` zone, not the sketched per-item
   rarity weight + depth/biome/tag eligibility filter (grepped
   `ResidencyLogic.ts` for `eligib`/`depth`/`biome` — no hits beyond the

@@ -556,7 +556,7 @@ This machine's honest floor is **±6%, with occasional 50% excursions.**
 | run | wall | note |
 |---|---|---|
 | baseline-1 | 1238.6s | |
-| baseline-2 | **1804.4s** | no code change from either neighbour |
+| baseline-2 | **1804.4s** | no code change from either neighbor |
 | baseline-3 | 1165.5s | |
 
 **Nothing under ~10% is attributable to a change.** Run 2 is not a

@@ -264,7 +264,7 @@ export class SandboxWriteRefusedError extends Error {
  * This is deliberately NOT a `SandboxWriteRefusedError`: that error says
  * *this collection holds field-real state a sandbox may not mutate*,
  * which is a policy decision about the collection. This one says *the
- * engine cannot honour the policy you selected*, which is a defect in
+ * engine cannot honor the policy you selected*, which is a defect in
  * the engine. Building overlay deletes this class.
  */
 export class SandboxOverlayUnimplementedError extends Error {
@@ -1823,7 +1823,7 @@ export class PersistenceManager {
    *      comment nobody could read from in-game.
    *   2. **Text** — an authored index with `text: true`; it and every
    *      other index go through {@link ensureIndex}, whose
-   *      drop-and-recreate-on-conflict recovery is BEHAVIOUR and stays
+   *      drop-and-recreate-on-conflict recovery is BEHAVIOR and stays
    *      here.
    *   3. **Derived** — the loop over another vocabulary: the
    *      `circleScope` partial index on every STAMP collection. It is a

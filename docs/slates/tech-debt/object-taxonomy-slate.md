@@ -178,7 +178,7 @@ paraphrase: the reason is the teaching.*
 **The view is content; the controller is code; and that split is already
 right.** `suture.yaml` is pure declaration — verbs, controller path, help
 prose, three validators, and args with scopes and an MQL default
-`"me:i:[capability.suture]"`. No behaviour. The controller decides, so it
+`"me:i:[capability.suture]"`. No behavior. The controller decides, so it
 is TypeScript.
 
 **The binding is a third thing and it is neither:** a statement by a kind

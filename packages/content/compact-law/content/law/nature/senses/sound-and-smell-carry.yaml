@@ -34,7 +34,7 @@ articles:
           at a transmissivity of 1. A place whose own air is a vacuum
           receives neither.
         enforcement: wall
-        deliberation: [getObviousNeighbours; MAX_HOPS = 2; EXIT_TAU = 1; transmissivityInto('sound' | 'smell'); atmosphereBlocks]
+        deliberation: [getObviousNeighbors; MAX_HOPS = 2; EXIT_TAU = 1; transmissivityInto('sound' | 'smell'); atmosphereBlocks]
   - id: "2"
     title: Sound
     provisions:

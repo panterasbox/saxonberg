@@ -18,7 +18,7 @@ data:
   keywords: [tannery, tanyard, yard, pits, tanning]
   register: definite
   longDescription: |
-    Two long pits sunk in the ground with boards laid over the gaps between them, and the smell arrives a good while before you do — sour bark, wet hair, and something underneath that you decide not to think about. A leat runs in off the river at one end and out at the other, and what goes out is not the colour of what came in.
+    Two long pits sunk in the ground with boards laid over the gaps between them, and the smell arrives a good while before you do — sour bark, wet hair, and something underneath that you decide not to think about. A leat runs in off the river at one end and out at the other, and what goes out is not the color of what came in.
 
     Skins hang on a rail along the wall in every condition from wet grey to dark brown. A shelf holds bundles of bark, split and stacked, and a scraping beam leans against it.
 
@@ -38,7 +38,7 @@ data:
     pits:
       keywords: [pits, pit, liquor, boards]
       description: |
-        Oblong, deeper than they look, lined with pitched boards gone black at the waterline. The liquor in them is the colour of strong tea and perfectly still. Hides are weighted down under it, out of sight, and there is no way to tell what is happening to them except to pull one out and look.
+        Oblong, deeper than they look, lined with pitched boards gone black at the waterline. The liquor in them is the color of strong tea and perfectly still. Hides are weighted down under it, out of sight, and there is no way to tell what is happening to them except to pull one out and look.
     rail:
       keywords: [rail, skins, hides, hooks]
       description: |

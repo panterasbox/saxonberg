@@ -220,8 +220,8 @@ export default class FeelController extends SingleSenseControllerBase {
     if (env.solarW > 0 && inside > env.outsideK + 0.5) {
       return `the sun through the ${material} warms it.`;
     }
-    if (env.warmestNeighbour && inside > env.outsideK + 0.5) {
-      return `warmth comes through from ${env.warmestNeighbour}.`;
+    if (env.warmestNeighbor && inside > env.outsideK + 0.5) {
+      return `warmth comes through from ${env.warmestNeighbor}.`;
     }
     // Within a degree of outside AND standing open: the door is the
     // reason, and it is the one a player can do something about.

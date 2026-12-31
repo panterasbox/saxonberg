@@ -45,7 +45,7 @@ class PassthroughShadow extends Shadow {
 }
 
 // Shadow that overrides `describe()` and ignores callDown — fully
-// replaces the host's behaviour for that method.
+// replaces the host's behavior for that method.
 class ReplaceShadow extends Shadow {
   describe(): string {
     return 'REPLACED';

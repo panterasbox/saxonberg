@@ -455,7 +455,7 @@ forever. Changing it is **rezoning**, and should be a fight.
 
    | tier | what it says | shape |
    |---|---|---|
-   | **Compact** (entrenchment A/B) | the floor nobody below may waive: a player is never coercive; unfree labor exists only as an authored jurisdiction register ([unfree-labour-slate](./unfree-labour-slate.md)); title gates hold | the measurement.md tiers |
+   | **Compact** (entrenchment A/B) | the floor nobody below may waive: a player is never coercive; unfree labor exists only as an authored jurisdiction register ([unfree-labor-slate](./unfree-labor-slate.md)); title gates hold | the measurement.md tiers |
    | **Locality government** (tier C) | its **operating classes** — *smallholding · estate · plantation* or whatever its law names — each a **row** with optional limits (stocking per ha, hired hands, a license to hold, runoff duties) | rows in the government's data, a second realm invents its own (lens 2) |
    | **Title holder** | which class a parcel carries, set at the grant | the covenant row |
    | **Tenant** | a lease narrows it further — *"no more than twelve head; no cane"* | the tenure terms already shipped |

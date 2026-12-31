@@ -336,14 +336,14 @@ load-bearing:
    container.* An item that fits the bay goes in the bay; one that does
    not is ordinary containment.
 
-⭐ Condition 3 is why **no existing target changed behaviour**: a seed
+⭐ Condition 3 is why **no existing target changed behavior**: a seed
 still just goes in the pot, because a seed is not a `Plant`. `on` is
 never a slot (a placing `ContainmentApi.move` owns placements).
 
 **`get X`** is the reverse and needed exactly one thing: vacate the slot
 before the move, through `tryReleaseFromSlots` — otherwise the bay stays
 full of a cell that is now in somebody's pocket. The occupant's refusal
-(a cursed thing) is honoured, and it is all-or-nothing across the host's
+(a cursed thing) is honored, and it is all-or-nothing across the host's
 slots. The actor's own body is skipped: taking your own worn thing is
 `remove`.
 

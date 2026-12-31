@@ -4,7 +4,7 @@
  * ⚠⚠ **A separate file from `websocket.test.ts` on purpose.** That file
  * is one of the three the reconnect machine is frozen behind, and the
  * requirement is that it shows a zero diff — if exposing the backoff
- * delay had needed it edited, that would be the signal that *behaviour*
+ * delay had needed it edited, that would be the signal that *behavior*
  * moved where only *reporting* should have. New assertions about new
  * fields belong beside it, not inside it.
  *

@@ -227,7 +227,7 @@ talkers / 214 askable gap:
 > **ask them questions about things they have heard from the other
 > people on the streets.**"*
 
-**Shallow ambient rumour from a shared list; depth only where you carry a
+**Shallow ambient rumor from a shared list; depth only where you carry a
 topic and `ask`.** The chatter doubles as navigation, so it is never
 wasted. *Derive the crowd, simulate the cast* — applied to information
 rather than to characters.
@@ -379,7 +379,7 @@ splits cleanly:
 
 ```
 temple 81% · bank 76% · inn 71% · weapons 71% ·
-armoury 67% · general 67% · market 62%        ← the checklist
+armory 67% · general 67% · market 62%        ← the checklist
 --------------------------------------------------------
 smith 48% · jail 48% · bar 43%                ← the shelf
 --------------------------------------------------------
@@ -396,7 +396,7 @@ each other.**
 
 ⭐⭐⭐ **And this is measurably why Gnomelands does not blend in.** Its
 institutions are `bakery bank bar inn jeweller library` — **no temple, no
-weapons shop, no armoury, no general store, no market**, and three of the
+weapons shop, no armory, no general store, no market**, and three of the
 four rarest institutions in the corpus.
 
 > **You cannot buy armour in Gnomelands.** The 89% detail is what makes
@@ -620,7 +620,7 @@ someday..** )"*.
 ⭐⭐⭐ **And its shape is a real datum: 4.5 of the 9 months is shops**, *"a
 week apiece, which includes coding up the items to be sold."* **The
 expensive unit of content is a shop** — a building plus an inventory plus
-the behaviour of everything in it. Not rooms. Not NPCs. Commerce.
+the behavior of everything in it. Not rooms. Not NPCs. Commerce.
 
 ---
 
@@ -1186,7 +1186,7 @@ set("day_long","a diner");
 set("exits", ([ "east" : ROOM "road2" ]) );
 ```
 
-**Eighty-five lines of characterized behaviour in Sue. "A diner" for the
+**Eighty-five lines of characterized behavior in Sue. "A diner" for the
 room she lives in.**
 
 ⭐⭐⭐ Which makes five instances of one failure, in five orientations,

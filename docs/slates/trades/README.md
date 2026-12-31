@@ -110,5 +110,5 @@ block, never this file. Back to [all slates](../README.md).
 |---|---|---|---|
 | [glass](./glass-slate.md) | tail | BUILT | optics (`optics-slate`) · molds (the dairy build) · the buy-side `sell` counter + the returns loop (retail, then the glass follow-on) · the converter/tube/instrument bench … |
 | [paint](./paint-slate.md) | wave | SHIPPED | the corrosion jar (vinegar on lead or copper → white lead, verdigris) and the madder-lake strike — the colorman stocks them · white lead sold ready ground since food-and-drink W11 cut the recipe nothing fed, so the corrosion jar brings back the cake, its grinding and the lead dust; it wants a lead ore first · thinning oil paint with turpentine (a pour joins only like with like) · glue on `fit`'s replace arm … |
-| [silk](./silk-slate.md) | tail | SHIPPED | the conditioning house · the leaf market · status demand and the finite labour pool (markets-slate) · a booted silk house (unobserved-economy-slate) … |
+| [silk](./silk-slate.md) | tail | SHIPPED | the conditioning house · the leaf market · status demand and the finite labor pool (markets-slate) · a booted silk house (unobserved-economy-slate) … |
 | [sugar](./sugar-slate.md) | tail | BUILT | the deferred seams table · the four follow-ons opened in review (cover/arable · mountain · substitution … |

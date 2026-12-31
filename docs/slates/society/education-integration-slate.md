@@ -105,7 +105,7 @@ grind.
 - college-slate: treats the lab purely as **assessment.**
 
 > ⭐⭐⭐ **Fuse them. The vocational classroom IS a crafting venue** (the
-> Dave's-Bar four-tuple: inputs, tools, recipes, supervised labour).
+> Dave's-Bar four-tuple: inputs, tools, recipes, supervised labor).
 > Supervised practice produces real — lower-grade, provenance-stamped —
 > goods. **The student earns *while* learning; the lab section is a
 > workshop with an exam attached.**
@@ -173,7 +173,7 @@ Two honest external payers are already designed:
 
 ⚠ **Sponsorship's two costs, both already fenced by credit-slate:**
 
-- It attaches a **purpose** to education (train labour for the sponsor),
+- It attaches a **purpose** to education (train labor for the sponsor),
   which can distort learning-for-its-own-sake. A feature at the vertical
   scale (education majors *want* a placement) but watch the mission.
 - The income-share / indenture shape brushes the **13th module** — so it

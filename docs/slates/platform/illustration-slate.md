@@ -95,13 +95,13 @@ is N images and a selector.
 > ⭐⭐⭐ **The illustration is identity. The overlay is state.**
 >
 > The same split [iconography-slate](../client/iconography-slate.md) reached for
-> icons (*shape is identity, colour is state*), arriving independently
+> icons (*shape is identity, color is state*), arriving independently
 > here. The plate shows the lamp; the state overlay says it is lit. One
 > asset, N states, and the state channel costs nothing.
 
 ### ⚠ The derived-appearance boundary — and § 3 reopens it
 
-Textiles computes colour through a subtractive dye stack **with fade**;
+Textiles computes color through a subtractive dye stack **with fade**;
 `magic-items` has derived appearance + descriptor banks + the
 defective-copy loop; crafting has grade. A raster cannot show a
 dyed-green-then-faded tunic without being generated per instance, which
@@ -270,8 +270,8 @@ bring-your-own ([llm-economy-slate § 5a](./llm-economy-slate.md)):
 
 1. ⭐⭐ **The style is a shared asset.** A style row declares a prompt
    block, a palette, an avoid list, a model floor and its supported
-   channels — and **a different provider cannot honour it.** The tuning is
-   against one model's behaviour; another produces something else from the
+   channels — and **a different provider cannot honor it.** The tuning is
+   against one model's behavior; another produces something else from the
    same words. **BYO breaks the gallery's one mechanism.**
 2. The output is a **durable shared artifact** — our bucket, every
    player, part of the world's look.
@@ -315,14 +315,14 @@ in an afternoon.
 > svg and 'paint it' on the render… so sometimes we want pngs and
 > sometimes svgs."**
 
-A flat monochrome SVG plus a **computed** colour applied as `fill` is a
+A flat monochrome SVG plus a **computed** color applied as `fill` is a
 **per-instance dyed tunic from one asset at zero marginal cost** — which
 is a better answer than § 1's raster restriction, and it retires it.
 
 It composes with the rule [iconography-slate § 0](../client/iconography-slate.md)
-already established: **colour through a CSS rule on a class, never an SVG
+already established: **color through a CSS rule on a class, never an SVG
 `fill=` presentation attribute** (a `var()` in an attribute silently
-paints nothing — the `Seal` pattern, four token-coloured classes on one
+paints nothing — the `Seal` pattern, four token-colored classes on one
 drawing).
 
 **What the channel unlocks beyond dye:**
@@ -443,11 +443,11 @@ author may change), never the law.
 
 The sharpest consequence, and the reason §§ 3 and 6 are one decision:
 
-> **A painterly watercolour cannot be tinted. A flat, shape-based style
+> **A painterly watercolor cannot be tinted. A flat, shape-based style
 > can.**
 >
 > Choosing Potter **forecloses the SVG channel** for that content;
-> choosing a flat line-and-colour style opens it. So raster-vs-vector is
+> choosing a flat line-and-color style opens it. So raster-vs-vector is
 > not mainly a per-asset choice — **it is largely decided by the style
 > row, which is why the row must declare its supported channels.**
 
@@ -457,11 +457,11 @@ The sharpest consequence, and the reason §§ 3 and 6 are one decision:
 has to carry an establishing shot, an object plate, a portrait **and** a
 48px thumbnail.
 
-| direction | colour | SVG-able | weakest job |
+| direction | color | SVG-able | weakest job |
 |---|---|---|---|
 | Arthur Rackham | more, moodier | no | thumbnails — too sinuous |
 | Dulac / Kay Nielsen | ⭐ jewel palettes, gold | partly | objects — too decorative |
-| ⭐⭐ **illuminated manuscript / herbal** | flat jewel colours, gold | **yes** | portraits — stylised faces. *On-theme for a medieval epoch* |
+| ⭐⭐ **illuminated manuscript / herbal** | flat jewel colors, gold | **yes** | portraits — stylised faces. *On-theme for a medieval epoch* |
 | ⭐⭐ **hand-tinted engraving / botanical plate** | saturated washes over line | **yes** | atmosphere — plates are object-first. ***Literally the field-guide form*** |
 | ligne claire (Hergé) | flat, bright | **yes** | atmosphere — weak at mood |
 | Mary Blair / mid-century | very saturated, flat | **yes** | identification — shape over detail |
@@ -535,7 +535,7 @@ unread**:
 2. ⭐⭐ **the biome** — the outward-walking chain, plus `SkyExposed`.
 3. ⭐⭐⭐ **`publicLighting`.** The crossing declares
    `flux: 400, colorTemperature: 2200`. **2200 K is a painting
-   instruction** — it is the colour of gaslight, sitting in the row
+   instruction** — it is the color of gaslight, sitting in the row
    unused.
 
 Plus the seven **details** (each its own subject), **adornments** (the
@@ -670,7 +670,7 @@ should be the loop's inner step, costing nothing per iteration.
   bodies an image-first or list-of-images layout needs; the five image
   jobs; *renderers before assets*.
 - [iconography-slate.md](../client/iconography-slate.md) — ⭐ *shape is identity,
-  colour is state*, which § 1 generalises; and the `fill:` not `fill=`
+  color is state*, which § 1 generalises; and the `fill:` not `fill=`
   rule § 3 depends on.
 - [llm-content-slate.md](./llm-content-slate.md) § Distinctness + § Cost
   shape — the measured dilution precedent, and the token appropriation.

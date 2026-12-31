@@ -10,7 +10,7 @@
  * void** (`platform/place/Void`, the one class that extends this bare).
  * Everything else extends `Location` or `SphericalLocation`: an authored
  * row says its `coords:`; a place a warren mints takes the cell its
- * wiring says it is in (`Location.plotBesideNeighbour`); a holding lays
+ * wiring says it is in (`Location.plotBesideNeighbor`); a holding lays
  * its rooms out on the cells their rows author, a zone of its own.
  *
  * Root for spatial containers in the world.

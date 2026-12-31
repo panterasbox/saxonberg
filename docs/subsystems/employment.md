@@ -822,7 +822,7 @@ one line per opening, so a venue with an open seat *cannot fail to
 advertise*: the notice comes off the same arithmetic that decides the seat
 is open at all. ⚠ It rides its **own uncarded scene**, not the room body —
 a body handed to `CardApi.open` is suppressed from the transcript in
-favour of a card that never renders it, which made the sign invisible in a
+favor of a card that never renders it, which made the sign invisible in a
 browser until the live drive found it. See
 [carded-prose-slate](../slates/client/carded-prose-slate.md).
 
@@ -1718,7 +1718,7 @@ hand who walks off leaves an opening that the help-wanted sign and
 (the hand's own `job quit` record), so an unloaded NPC never shows as a
 phantom vacancy.
 
-This came from the unfree-labour slate: nobody works for nothing by
+This came from the unfree-labor slate: nobody works for nothing by
 accident.
 
 ## History

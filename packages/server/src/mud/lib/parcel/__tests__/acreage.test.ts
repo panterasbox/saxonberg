@@ -176,7 +176,7 @@ describe("the named regression — unmeasured land is untouched", () => {
     expect(await ParcelApi.workableAreaOf(LOT)).toBe(0);
   });
 
-  it("storeys defaults to 1 — a ground parcel is behaviourally identical", async () => {
+  it("storeys defaults to 1 — a ground parcel is behaviorally identical", async () => {
     await ParcelApi.subdivide(LOT, "", LANDLORD, 800);
     const row = col("parcels").find((d) => d.extent === LOT);
     expect(row?.storeys).toBe(1);

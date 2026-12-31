@@ -1,6 +1,6 @@
 # The general store's walk-in cold room — the LOCATION half of the
 # Thing≡Location proof. It composes the SAME ClimateControlMixin the blood
-# fridge (a Thing) does, over a Location, and gets the same behaviour: its
+# fridge (a Thing) does, over a Location, and gets the same behavior: its
 # air is driven cold while the store's meter is live and warms when the
 # avenue is cut. Food kept here outlasts food on the shop floor. A thick
 # cork-lined wall (the enclosure) holds the cold longer than a thin fridge.

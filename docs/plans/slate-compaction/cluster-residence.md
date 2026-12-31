@@ -192,7 +192,7 @@ multi-occupant case is nobody else's subject.
 | `### The two shapes of household are the two shapes of tenure` | KEPT | the roommate SHAPE (one owner + N grants) — the ladder pack's moved *co-lease / roommate* bullet points here for it |
 | `## Part 2 — ⭐⭐⭐ The commons, in three lines` | KEPT | the collective gate is the multi-occupant VARIANT of the ladder's gate, not a copy. ⚠ Its last three sentences (*"property condition's two biggest inputs are act-deposited and freeze in absence … Presence is still never the meter"*) restate `residence-ladder § Part 1`'s premise — the one the compaction pass flagged UNCERTAIN against the shipped calendar shell clock in BOTH files. Inside one paragraph with the exit clause → below paragraph granularity, kept; requirements reconcile it once, in the ladder pack |
 | `## Part 3 — ⭐⭐ The who-did-what read: aggregate, never report` | KEPT | doctrine; cited by the tenancy pack's Part 2 subsection and by `room-condition § blame ledger` — citations |
-| `## Part 4 — The money half is the contract substrate` | KEPT | the roommate agreement is the household's instrument; the tenancy pack's deposit is a different instrument on the same substrate (each cites the other). ⚠ Its first sentence lists *"utilities, parcel tax, the shared bill"* — a **parcel tax** is banned by `residence-ladder § Part 1`'s 2026-08-11 correction and the recurring-charge call (and `stewardship-slate § Premises` still lists *"Tax. The parcel tax (property Phase 1)"*). A three-way inconsistency across the cluster and its neighbour; not edited — coordinator note |
+| `## Part 4 — The money half is the contract substrate` | KEPT | the roommate agreement is the household's instrument; the tenancy pack's deposit is a different instrument on the same substrate (each cites the other). ⚠ Its first sentence lists *"utilities, parcel tax, the shared bill"* — a **parcel tax** is banned by `residence-ladder § Part 1`'s 2026-08-11 correction and the recurring-charge call (and `stewardship-slate § Premises` still lists *"Tax. The parcel tax (property Phase 1)"*). A three-way inconsistency across the cluster and its neighbor; not edited — coordinator note |
 | `## Part 5 — Dissolution is already computed` | KEPT | the *SAFETY property* blockquote (evicted, never stripped) is doctrine the compaction pass labelled; the tenancy pack's Part 5 item 1 cites it in one sentence |
 | `## Part 6 — Marriage: the same primitive, plus what you opted into` | KEPT | nowhere else |
 | `## Part 7 — Designed to the format` | KEPT | |
@@ -222,7 +222,7 @@ multi-occupant case is nobody else's subject.
 
 Status block unchanged (UNBUILT · 4 items · a build). No file in the
 cluster links to it and it links to none; it sits on `persistence.md` /
-`chattel.md` / `furnishing.md`, not on the ladder. A thematic neighbour by
+`chattel.md` / `furnishing.md`, not on the ladder. A thematic neighbor by
 directory only.
 
 ## bathroom-slate.md — 144 → 144 · untouched

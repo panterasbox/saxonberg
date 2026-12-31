@@ -67,7 +67,7 @@ settings:
   # The water must be at least this hot (a lit fire in reach).
   - key: sericulture.reel.waterK
     value: "330"
-  # ---- the labour bench (src/__tests__/labour.bench.test.ts) ----
+  # ---- the labor bench (src/__tests__/labor.bench.test.ts) ----
   # ⭐ A rearing is not long acts, it is ATTENDANCE: the tray must be
   # visited and fed twice a day for the four weeks the worms eat. The
   # bench prices each visit at this many minutes of a hand's time — the

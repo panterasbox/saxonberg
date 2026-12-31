@@ -299,7 +299,7 @@ export class PlayerLogic extends ApiLogic {
      *
      * It is the same mistake `Stuff.getPlayerId`'s docstring warns
      * about at length: **keying a PERSON question on LINEAGE.** That
-     * one cost a shared bank account and a dead labour market.
+     * one cost a shared bank account and a dead labor market.
      */
     return stuff instanceof Avatar;
   }

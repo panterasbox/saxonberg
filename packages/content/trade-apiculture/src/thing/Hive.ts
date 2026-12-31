@@ -356,7 +356,7 @@ export default class Hive extends HiveBase implements Splittable {
    * ⚠ This was `RobController.mint` until the taps build. It moved
    * because the controller had to stash the target on itself in an
    * `execute` override to reach the forage at all — a controller holding
-   * state about its subject is the tell that the behaviour belongs on the
+   * state about its subject is the tell that the behavior belongs on the
    * subject.
    */
   protected override async mintTake(
@@ -759,9 +759,9 @@ export default class Hive extends HiveBase implements Splittable {
     // ground, the one level into a bed, the rival-colony count, and
     // both of today's cost inequalities.
     //
-    // ⚠⚠ This walk keeps its OWN neighbour reader and must: it admits
+    // ⚠⚠ This walk keeps its OWN neighbor reader and must: it admits
     // a destination that is not a `Container`, which
-    // `ExitableMixin.getObviousNeighbours` refuses. A bee flying into
+    // `ExitableMixin.getObviousNeighbors` refuses. A bee flying into
     // a room-shaped nothing contributes no bloom but still spends a
     // hop, and spends it at the right distance — routing this through
     // the shared guards would quietly change the radius.
@@ -773,7 +773,7 @@ export default class Hive extends HiveBase implements Splittable {
     const walk = new Traversal<Stuff, void, number>({
       order: 'breadth-first',
       keyOf: (at) => at.stuffId,
-      neighbours: (at) => {
+      neighbors: (at) => {
         if (!MixinApi.isExitable(at)) return [];
         const out: Array<{ node: Stuff; minutes: number }> = [];
         for (const exit of at.getObviousExits()) {

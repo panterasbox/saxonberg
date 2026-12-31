@@ -56,7 +56,7 @@ const SAP: TapSpec[] = [
     key: 'sap',
     yieldRow: '/stuff/idea/material/food/birch-sap',
     perGameDay: 3,
-    behaviour: 'accrue',
+    behavior: 'accrue',
     windowDays: 4,
     yieldShape: 'volume',
     window: {

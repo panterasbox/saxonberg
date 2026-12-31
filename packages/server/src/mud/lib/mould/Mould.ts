@@ -9,7 +9,7 @@
  * (`outputTemplate`). A mould is the claim that the **container** decides,
  * and that the recipe owns no shape. So the set site asks the container
  * first and falls back to the material: a plain vessel keeps today's
- * behaviour exactly (a lump drops beside it), and a mould keeps what set in
+ * behavior exactly (a lump drops beside it), and a mould keeps what set in
  * it, in its shape, until somebody takes it out.
  *
  * ⭐⭐ **The shared thing is the cavity** (ceramics M2). Its shape is an

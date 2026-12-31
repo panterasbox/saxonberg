@@ -179,7 +179,7 @@ and `release` share — asks the shore's `drawAt(key, room)` gate
 refuses *"The water is frozen over; you would need a hole."*; a `cut hole`
 in an ice sheet (0.1 m², the ice saw) or a cut channel is open water, and
 fishing through it is the same reach and unchanged. Ice-fishing gear and
-behaviour are the fishing slate's.
+behavior are the fishing slate's.
 
 ⚠ The room's own `look` does not carry the read — a prop contributes
 nothing to its room's prose (only the floor puddle has a kernel hook). A

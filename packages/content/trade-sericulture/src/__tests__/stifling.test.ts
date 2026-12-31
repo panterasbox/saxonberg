@@ -90,7 +90,7 @@ function fixtures(): void {
     makeStuffAtPath(() => {
       const s = new Strain();
       s.setKey('valley-gold');
-      s.setColour('gold');
+      s.setColor('gold');
       s.setBroods(2);
       s.setHeritability(0.4);
       s.setMeanShellMg(380);

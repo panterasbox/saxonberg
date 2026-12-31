@@ -7,7 +7,7 @@
  *
  * `measurement.md`'s split is **engine measures · subject values**. The
  * engine knows five real facts about how somebody is dressed — grade,
- * condition, fit, colour and mark — and every one of them is a
+ * condition, fit, color and mark — and every one of them is a
  * measurement of an object. What any of it *means* is a person's, and
  * a different shopkeeper could reasonably read the same facts the other
  * way.

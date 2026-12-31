@@ -180,7 +180,7 @@ export class KeptAnimal extends KeptAnimalBase {
    * its owner's login without anybody asking for it, because everything
    * that makes it a pet rather than a chair is something it *does* while
    * nobody is looking — wanders, comes to a door, gets fed by a
-   * neighbour, starves in front of somebody instead of retroactively.
+   * neighbor, starves in front of somebody instead of retroactively.
    * Reconcile-on-read keeps its clocks honest; only residency lets it
    * emit. The unnamed animal never reaches the roll (no row, no key).
    *

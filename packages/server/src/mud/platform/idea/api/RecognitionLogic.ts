@@ -529,7 +529,7 @@ function recognitionOf(viewer: Stuff | undefined, target: Stuff, baseline: strin
   //
   // ⭐ Which is what makes a named animal findable at all. An unnamed
   // stray is "a thin cat" to the whole street; the moment somebody names
-  // it, it is "Mouse" to the whole street, including to a neighbour who
+  // it, it is "Mouse" to the whole street, including to a neighbor who
   // has never met it. *It has a name, and names are public.* That is the
   // second route by which a lost animal gets home, and it costs nothing
   // but this narrowing.

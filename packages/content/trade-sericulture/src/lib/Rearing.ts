@@ -322,7 +322,7 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
         case 'eggs':
           return 'A scatter of eggs, waiting for warmth.';
         case 'collapsed':
-          return `A tray of dead worms, limp and discoloured.${specks}`;
+          return `A tray of dead worms, limp and discolored.${specks}`;
         case 'wandering':
           return `The worms have stopped eating and are wandering, heads up, looking for somewhere to spin.${specks}`;
         case 'spinning':

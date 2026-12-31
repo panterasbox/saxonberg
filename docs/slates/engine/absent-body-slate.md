@@ -263,7 +263,7 @@ log out in a dungeon* — priced by the world rather than forbidden by a rule.
   stance (already decided), the medic vertical, and — honestly — **that is
   what the bedroll and the inn are for.** A real risk; not to be smoothed
   over.
-- ⚠ **And "never tax absence" is retired as a doctrine** in favour of
+- ⚠ **And "never tax absence" is retired as a doctrine** in favor of
   *absence has a diegetic mechanism with a price*. Anybody citing the old
   phrase after this should be pointed here.
 
@@ -308,7 +308,7 @@ fine; two of its advantages are not):
 ## The rule that describes what SHIPS — a clock versus a situation
 
 ⚠ **Superseded as a direction by § *logout is sleep* above**; kept because it
-accurately describes today's behaviour and explains why the shipped mix is
+accurately describes today's behavior and explains why the shipped mix is
 coherent rather than sloppy.
 
 Asked 2026-09-30: *does your body thirst while netdead, and will it drink

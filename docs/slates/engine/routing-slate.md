@@ -50,7 +50,7 @@ this file holds only what was deliberately not built.
   output. That is why the durable handle is load-bearing here and
   `#<stuffId>` is only a convenience (it resolves iff the room is
   resident).
-- ⚠ **Two callers keep their own neighbour reader**, each for a reason:
+- ⚠ **Two callers keep their own neighbor reader**, each for a reason:
   mine air reads `getExits()` (a hidden heading still has air in it)
   and the forage census admits a destination that is not a
   `Container`. Routing either through the shared guards would quietly
@@ -65,7 +65,7 @@ this file holds only what was deliberately not built.
 | **Hierarchical search (HPA\*)** | `source: 'world'` + `extent` already materialises one subtree sync after an async load; `interzoneSkeleton` is the coarse graph | a tail beside `map-slate`, when the realm has a fourth corridor |
 | **Service legs** | `RouteLeg` grows `kind: 'exit' \| 'service'` with `{board, fee, departures}` from `node.travel`, admitted only when `departures === null`; timetabled routes stay refused | `fast-travel-slate` |
 | **The compute allowance** | every outcome carries `expanded` — the meter's input, and nothing else is built | parcel / governance |
-| **Containment-graph walks** | `Traversal` is generic over `N`; a containment `neighbours` is one function. ⚠ `FireLogic` is the standing case and the gate records why it is excluded | a named later wave |
+| **Containment-graph walks** | `Traversal` is generic over `N`; a containment `neighbors` is one function. ⚠ `FireLogic` is the standing case and the gate records why it is excluded | a named later wave |
 | **Client-side planning** | the core's import allowlist is the property that lets it move; `fromClaims` + `Traversal` + `RoutePlan` are wire-shippable today | `map-slate` |
 | **`told` provenance on claims** | *"somebody said"* as an assumption source | accountability, as already filed |
 | **The tour / several-stop verb** | `costMatrix` + the `route between` reader | cargo |

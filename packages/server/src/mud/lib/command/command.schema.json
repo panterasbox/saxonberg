@@ -379,7 +379,7 @@
             "warn",
             "error"
           ],
-          "description": "Policy when a match was discarded for failing this slot's `requires:`. Default 'take' (silent, today's behaviour). See command-spec.md."
+          "description": "Policy when a match was discarded for failing this slot's `requires:`. Default 'take' (silent, today's behavior). See command-spec.md."
         }
       }
     },

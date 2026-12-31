@@ -78,7 +78,7 @@ export class DissolvedAromatics {
 
   /**
    * Stamp the set outright. An empty set removes the field rather than
-   * storing `[]`, so matter nothing flavoured stays byte-identical to a
+   * storing `[]`, so matter nothing flavored stays byte-identical to a
    * payload from before this existed.
    */
   stamp(tags: readonly AromaTag[]): void {
@@ -108,7 +108,7 @@ declare module "../bulk/Bulkable" {
     /**
      * Aroma compounds **per litre** of this matter, mg/L. Blend by volume
      * on every pour, every recipe output and every grind. Absent on
-     * matter nothing flavoured — which is almost everything.
+     * matter nothing flavored — which is almost everything.
      */
     dissolvedAromatics?: AromaTag[];
   }

@@ -55,7 +55,7 @@ import {
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
-  'takes the labourer seat on the campus farm and the Hesper lookout seat, ' +
+  'takes the laborer seat on the campus farm and the Hesper lookout seat, ' +
   'and advances the world clock to daylight — none of it is produced again';
 
 declareFile({
@@ -159,7 +159,7 @@ suite('2. a house that advertises is NOT booted, and its opening shows on the fi
   });
 
   it('⭐⭐ the campus farm: HELP WANTED, and `apply` takes the seat that asks nothing', async () => {
-    const farm = await Session.open(uniqueHandle('labourer'), { startLocation: FARM_YARD });
+    const farm = await Session.open(uniqueHandle('laborer'), { startLocation: FARM_YARD });
     try {
       await daylight(farm);
       const seen = await look(farm);

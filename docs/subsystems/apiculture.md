@@ -39,7 +39,7 @@ exactly as it shipped.* What moved is where the code lives:
 - ⭐⭐ **`RobController.mint` moved onto `Hive.mintTake`.** The
   controller used to stash its target on `this` in an `execute` override
   just to reach the hive's forage — *a controller holding state about
-  its subject is the tell that the behaviour belongs on the subject* —
+  its subject is the tell that the behavior belongs on the subject* —
   and the comb composition, the per-frame minting and the forage blend
   all live on the hive now. `RobController` is twelve lines.
 - `rob` gains a short **duration** (it is an engagement like every other

@@ -1,11 +1,11 @@
 /**
  * Reference-lifetime pins — the ORACLE for the `fieldMeta` conversion.
  *
- * Every assertion here describes behaviour that ships TODAY, written
+ * Every assertion here describes behavior that ships TODAY, written
  * from the doc's claim rather than from the code. Waves W4b and W6
  * replace hand-written self-heal getters and hand-written destruct
  * cascades with declarations (`ref: 'instance'` + a `lifetime`); these
- * pins are what proves the mechanism reproduced the behaviour. A pin
+ * pins are what proves the mechanism reproduced the behavior. A pin
  * that fails is a finding, not an assertion to adjust.
  *
  * ## Why each `owned` pin asserts the CASCADE

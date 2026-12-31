@@ -83,7 +83,7 @@ No penalty mechanic, and there is a test pinning that the draw is **inert
 to growth**, so a future "helpful" yield multiplier fails a named test
 rather than sliding in.
 
-I did **not** build `available = area − draw`. That formula neighbours
+I did **not** build `available = area − draw`. That formula neighbors
 your `workableAreaOf` and your productive-children correction, both in
 flight, and two people deriving the same quantity differently is how you
 get two answers. **Yours to own; call it and I will consume it.**

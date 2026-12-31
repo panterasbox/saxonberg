@@ -37,14 +37,14 @@ and building codes, and insurance — because of **conflagration**:
 one house takes the block (London 1666, Chicago 1871).
 
 So the design question is **not** *"how much damage does fire do to your
-building"* but ***"does it reach your neighbour."*** Which puts fire
+building"* but ***"does it reach your neighbor."*** Which puts fire
 somewhere already modelled:
 
 > **Fire is [the emission model](../society/zoning-slate.md)'s catastrophic
 > case** — a spillover that crosses parcel boundaries.
 
 A **nuisance and an externality**, not a new destruction system. It is
-about neighbours — which is the interesting part, and what justifies a
+about neighbors — which is the interesting part, and what justifies a
 *public* service at all.
 
 ### ⭐⭐⭐ Ignition needs a SOURCE, and sources are things you left running
@@ -110,7 +110,7 @@ here as fire's dependency, **not designed here.**
 A fire spreads on a beat, so it is a **durable activity** like the
 Journey and the auction — but a **public** one:
 
-> **A burning street is a call to the neighbourhood**, and anyone
+> **A burning street is a call to the neighborhood**, and anyone
 > present can join.
 
 **Bucket brigade → volunteer company → paid service** is the three-rung
@@ -159,7 +159,7 @@ it could not derive the smoke from the fire; it had to declare it as
 `Recipe.imparts` with the turf as an item slot.
 
 ⚠ **Two fires in the fiction, one in the model**: the kiln's reserve
-supplies the heat while the turf in the slot supplies the flavour, and a
+supplies the heat while the turf in the slot supplies the flavor, and a
 player cannot tell. What keeps it honest meanwhile is that the turf is
 visibly consumed, so the fact stays derivable at the bench even though
 the mechanism is declared.

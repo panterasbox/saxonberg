@@ -168,7 +168,7 @@ export interface CardDefinition {
    * ⚠ This card **cannot degrade to prose**. A Monaco editor has no
    * terminal rendering, and without the declaration a `terminal`-only
    * `shell.result` setting would silently take the authoring surface
-   * away. The filter honours it: `terminal` suppresses the card only
+   * away. The filter honors it: `terminal` suppresses the card only
    * where this is absent.
    */
   readonly noProse?: true;

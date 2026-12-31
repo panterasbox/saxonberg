@@ -186,8 +186,8 @@ everything about how they feel to play:
 
 | | Cost to sample | What it becomes |
 |---|---|---|
-| **Weather** | free — look up | **atmosphere.** It colours everything and nobody specializes in it. |
-| **Geology** | labour, capital, risk, destruction | **a profession.** An entire epistemics grows on it: float, gossan, assay, the seismograph. |
+| **Weather** | free — look up | **atmosphere.** It colors everything and nobody specializes in it. |
+| **Geology** | labor, capital, risk, destruction | **a profession.** An entire epistemics grows on it: float, gossan, assay, the seismograph. |
 
 > ⭐⭐ **A field you read for free is scenery. A field you pay to read is a
 > career.**
@@ -626,7 +626,7 @@ If a hired crew drills, who earns the Discipline? Decided by the user,
 | who | earns | because |
 |---|---|---|
 | **the owner** | the **survey / geology** competence | siting the well *is* an act — reading the structure, placing the bet, and **eating the dry hole** |
-| **the crew** | the **labour** Discipline | bailing, working the beam, running the casing |
+| **the crew** | the **labor** Discipline | bailing, working the beam, running the casing |
 
 > ⭐⭐ **Credit follows the act that was actually exercised — and a
 > reservoir drawn with bought time has two acts, not one.** Judgment under

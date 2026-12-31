@@ -113,10 +113,10 @@ describe("MmlRenderer", () => {
 
     it("decodes &lt; &gt; &quot; &apos; in plain text", () => {
       const { container } = renderRenderer(
-        "5 &lt; 7 &gt; 3, said &quot;Bob&apos;s neighbour&quot;"
+        "5 &lt; 7 &gt; 3, said &quot;Bob&apos;s neighbor&quot;"
       );
       expect(container.textContent).toBe(
-        "5 < 7 > 3, said \"Bob's neighbour\""
+        "5 < 7 > 3, said \"Bob's neighbor\""
       );
     });
 
@@ -343,10 +343,10 @@ describe("⭐ the quote hint is a tappable suggestion (controller-liquidity D3)"
   });
 });
 
-describe("⚠⚠ the dye colour vocabulary resolves — no silent grey", () => {
+describe("⚠⚠ the dye color vocabulary resolves — no silent grey", () => {
   /*
    * `paletteFor` falls through to `neutral` for a token it does not
-   * know, and says nothing. So a colour word the server can emit but
+   * know, and says nothing. So a color word the server can emit but
    * the client has never heard of renders GREY, and the only symptom
    * is that a whole textile economy looks drab — which reads as a
    * design choice, not a bug. `DYE_COLOR_TAGS` is shared so both ends

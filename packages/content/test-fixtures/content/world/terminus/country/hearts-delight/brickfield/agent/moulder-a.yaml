@@ -13,7 +13,7 @@ data:
   shortDescription: moulder with red mud to the elbows
   longDescription: >-
     A wiry young man moulding at a pace you can hardly follow — throw, strike, turn out — who has not stopped talking since dawn.
-  archetype: labourer
+  archetype: laborer
   competence:
     - { discipline: brickmaking, asserting: proficient }
   dispositions:

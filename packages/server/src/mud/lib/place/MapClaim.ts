@@ -70,7 +70,7 @@
  * record look like it participated in the sense system. A map does not
  * know what a modality is.
  *
- * A value-object module: the shape and the vocabulary, no behaviour.
+ * A value-object module: the shape and the vocabulary, no behavior.
  *
  * ⭐⭐ **`told` came back, and `charted` with it — each WITH a writer**
  * (the maritime build). The cut above was right for its reason: an axis

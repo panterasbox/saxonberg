@@ -85,7 +85,7 @@ can be forbidden outright.
 > most.
 
 ⚠ `CreditRouting` routes to the author of the **covering zone**.
-*"Labourers who worked on it"* is a wider set than `authorOf`, and
+*"Laborers who worked on it"* is a wider set than `authorOf`, and
 widening it is exactly that deferred contributor-set.
 
 ## 3. ⭐⭐ It is participatory budgeting, not Reddit
@@ -100,14 +100,14 @@ votes do not do at all.
 
 The real institution is **participatory budgeting** (Porto Alegre, and
 forty years of study since): citizens vote on how capital is allocated
-among neighbourhood projects, projects are delivered or not, and the
+among neighborhood projects, projects are delivered or not, and the
 delivery record feeds the next cycle. That is this loop, in a real polity,
 with a real literature — and it is the right register for
 [compact-political-science.md](../../compact-political-science.md), which
 already teaches sortition through Ostbelgien rather than through theory.
 
 > ⛔⛔ **And it hands us the empirically-confirmed failure mode:
-> participatory budgeting is reliably captured by organised neighbourhoods
+> participatory budgeting is reliably captured by organised neighborhoods
 > and reliably ignored by unmobilised ones. Turnout concentrates where
 > turnout already was.**
 
@@ -139,7 +139,7 @@ is never a gauge**:
 
 ⭐ And the phrasing matters more than the mechanism. Of the candidates —
 *did you like this* (a taste poll, and it invites *"I rated it 1 because
-of the colour"*), *was this worth your time* (an opportunity-cost read),
+of the color"*), *was this worth your time* (an opportunity-cost read),
 *did this work* (a defect report — that is
 [diagnostics.md](../../subsystems/diagnostics.md), a different
 institution) — the one to ship is:
@@ -188,7 +188,7 @@ Two further breakages: it **cannot express change** (a room improved in
 immutable), and it **cannot express the repeat relationship**, which is
 the thing you most want to know about a *place*.
 
-### ⭐⭐⭐ So the division of labour
+### ⭐⭐⭐ So the division of labor
 
 > **Revealed demand measures ATTENDANCE. The explicit signal measures
 > ENDORSEMENT** — *a trace you left by behaving* versus **a claim you are
@@ -518,7 +518,7 @@ visitors a day wants comments curated and the one number. A memorial wants
 a guestbook that only adds. **A dungeon wants anonymous, because the
 honest note is *your puzzle is unfair* and nobody signs that.**
 
-⭐ **Scale enters in exactly one real way: moderation is labour.** An open
+⭐ **Scale enters in exactly one real way: moderation is labor.** An open
 comment thread on a busy parcel is a recurring job — a manhours cost
 ([contract.md](../../subsystems/contract.md)'s board), which the committee
 may have to fund. **Opening comments is a spending decision**, which

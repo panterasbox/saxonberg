@@ -188,8 +188,8 @@ suite('the herdbook — you file, you do not hold the pen', () => {
     // liquidity D9): a hand on shift for the farm that works the herd's
     // ground. Refused, `draft 3` answers "the college herd is not yours to
     // draft from" — which the alternation below would have passed on. So
-    // the labourer's seat, and clock on (the cover drive's shape).
-    expectOk(await p.cmd('job apply for labourer'));
+    // the laborer's seat, and clock on (the cover drive's shape).
+    expectOk(await p.cmd('job apply for laborer'));
     expectOk(await p.cmd('clock on'));
     await p.drainProse();
   }, 60_000);

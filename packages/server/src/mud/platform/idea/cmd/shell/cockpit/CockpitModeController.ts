@@ -108,9 +108,9 @@ export default class CockpitModeController extends CommandController<CockpitMode
     /*
      * ⭐⭐ **A mode switch OPENS its arrangement's cards, server-side.**
      *
-     * S3 shipped arrangements as storage, not behaviour: nothing opened
+     * S3 shipped arrangements as storage, not behavior: nothing opened
      * or closed a card on recall, on either side, so a saved workspace
-     * was a name that did nothing. This is that behaviour.
+     * was a name that did nothing. This is that behavior.
      *
      * ⚠ The client sends ONE command and renders what arrives. It never
      * learns what an arrangement means, which is what keeps *the client

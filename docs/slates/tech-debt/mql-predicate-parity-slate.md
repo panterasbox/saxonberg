@@ -20,7 +20,7 @@
 ## The rule this slate sits under
 
 Settled during that review and now in
-[architecture.md](../../architecture.md#mql-is-a-view-over-the-model-never-a-home-for-behaviour):
+[architecture.md](../../architecture.md#mql-is-a-view-over-the-model-never-a-home-for-behavior):
 
 > **Anything expressible in MQL must also be expressible by function
 > call.** A predicate delegates; it never owns an algorithm.
@@ -40,7 +40,7 @@ Predicate registry. Cut 2026-11-07.*
 ## What to add
 
 Each row is one predicate or atom, delegating to a method. **None of
-them may be the only way to reach the behaviour.**
+them may be the only way to reach the behavior.**
 
 | add | delegates to | buys |
 |---|---|---|

@@ -279,7 +279,7 @@ kind: temperament
 label: the Connector
 summary: >
   Gregarious, bold, a harmless gossip. The buzz of a room and its
-  rumour-mill; knows who is talking to whom and enjoys saying so.
+  rumor-mill; knows who is talking to whom and enjoys saying so.
 dispositions:
   - { disposition: sociability, valence:  70 }
   - { disposition: boldness,    valence:  70 }

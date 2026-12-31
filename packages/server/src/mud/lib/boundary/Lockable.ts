@@ -29,7 +29,7 @@
  * ```
  *
  * A key-holder never has to `unlock` to get through — that is the
- * keyed-exit behaviour this preserves exactly. **Unlocking is for
+ * keyed-exit behavior this preserves exactly. **Unlocking is for
  * letting everyone ELSE through**, which is the capability the old model
  * had no way to express.
  *

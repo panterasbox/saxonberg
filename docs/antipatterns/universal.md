@@ -88,7 +88,7 @@ twin `cutTo`.
 **The tell**, and it is visible without knowing any of the above: the
 optional-call line sits *directly beside* lines doing the same job
 properly (`if (MixinApi.isWearable(pieces)) pieces.setCutTo(...)`). When
-one field in a cluster is reached differently from its neighbours, the
+one field in a cluster is reached differently from its neighbors, the
 odd one out is usually the one whose home is wrong.
 
 ⚠ Optional chaining on a *value* (`getConstruction()?.getFabric()`) is
@@ -111,7 +111,7 @@ it is a named pattern rather than three anecdotes:
 |---|---|---|
 | `trade-forestry`'s `hanging-wood.test.ts` required every room in a folder to author an `ambientIntensity` | every outdoor row authored a number | ambient became **derived**, and half those rooms turned out to be interiors the test had been asserting were daylit |
 | `GrowingMixin.sampleLux` credited a growth window at one instantaneous reading | a room's lux was an authored **constant**, so instant == typical | a sky-lit room swung `pitch-black` → `bright` daily, and a lily starved because its owner watered it in the evening |
-| the vision walk's cross-exit leg added each neighbour's **entire** flux (`EXIT_TAU = 1.0`) and divided by the receiver's area | no outdoor row carried more than a few hundred lumens | rows carried **24 000**, and a chain of bright rooms made each other `blinding` — a road authoring 1.5 lux read as glare |
+| the vision walk's cross-exit leg added each neighbor's **entire** flux (`EXIT_TAU = 1.0`) and divided by the receiver's area | no outdoor row carried more than a few hundred lumens | rows carried **24 000**, and a chain of bright rooms made each other `blinding` — a road authoring 1.5 lux read as glare |
 
 **The tell, and it is the useful part:** the reader's *name* still sounds
 right. `sampleLux` does sample lux. The forestry test does check
@@ -1063,7 +1063,7 @@ try {
 ```
 
 ⭐ **Tolerate, but never silently.** Returning `null` is often the right
-*behaviour* — a zone with no deposit really does read barren. What is
+*behavior* — a zone with no deposit really does read barren. What is
 never right is making an authoring fault indistinguishable from the
 ordinary empty answer, because then the symptom is a plausible sentence
 and the cause is unfindable. Log it, or decline with a reason of its

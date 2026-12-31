@@ -142,7 +142,7 @@ describe('the frame store', () => {
     /*
      * `shell.control` and `self.group` carry everything in `payload`,
      * which the row deliberately drops. Stored, they come back on
-     * backfill as bare coloured bars in the transcript — and measured
+     * backfill as bare colored bars in the transcript — and measured
      * live they were 43% of every row in the collection, so nearly half
      * the retention window went to frames that can never be rendered.
      */

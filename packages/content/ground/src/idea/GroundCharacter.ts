@@ -21,7 +21,7 @@
  * costs ditching, steep ground costs terracing, sour ground costs lime.
  * *That* is why some land was farmed for a thousand years and some was
  * never farmed at all — not a lower yield, but improvement costing more
- * than it returned. A player who pays the difference in **labour**
+ * than it returned. A player who pays the difference in **labor**
  * learns something a yield modifier could never teach them.
  *
  * ## Three layers, exactly as `Deposit` has them
@@ -367,7 +367,7 @@ export default class GroundCharacter extends GroundSourceMixin(Idea) {
   // ---------- what character is FOR ----------
 
   /**
-   * ⭐⭐ **D55 — what this ground costs to bring in**, in relative labour
+   * ⭐⭐ **D55 — what this ground costs to bring in**, in relative labor
    * units. Nothing here is a yield modifier, and that omission is the
    * decision: the player pays the difference in work.
    *
@@ -451,7 +451,7 @@ export default class GroundCharacter extends GroundSourceMixin(Idea) {
    * The **ribbon test's** answer: the texture class, in the words the
    * procedure actually produces. A real ribbon test tells you how the
    * wet soil behaves between your fingers, and the class is the
-   * conclusion you draw from that — so the phrase is the behaviour and
+   * conclusion you draw from that — so the phrase is the behavior and
    * the class is named after it.
    */
   public static ribbonPhrase(texture: TextureClass): string {

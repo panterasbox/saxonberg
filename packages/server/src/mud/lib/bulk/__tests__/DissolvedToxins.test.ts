@@ -5,7 +5,7 @@
  * Three facts are under test and each one is a decision:
  *
  *   1. **The arithmetic**, computed in the test rather than read off the
- *      implementation (the subtractive-colour lesson: a blend you did not
+ *      implementation (the subtractive-color lesson: a blend you did not
  *      work out by hand is a blend you are asserting from the code you are
  *      checking).
  *   2. **The laundering case** — tipping a poisoned bottle into a clean

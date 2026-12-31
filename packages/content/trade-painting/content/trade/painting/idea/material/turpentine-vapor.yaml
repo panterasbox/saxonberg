@@ -19,4 +19,4 @@ data:
   toxicity:
     - type: turpentine
       amount: 40
-  tags: [gas, vapour]
+  tags: [gas, vapor]

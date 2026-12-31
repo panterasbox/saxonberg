@@ -274,7 +274,7 @@ export interface Employed {
    * The plan's third tier was `ParcelApi.ownerOf(<declared home>)`.
    * Deferred, for three reasons that compound:
    *
-   *   - **It is async**, and an await here would be a real behaviour
+   *   - **It is async**, and an await here would be a real behavior
    *     change bought for a tier with no consumer;
    *   - **it has no consumer**: tier 3's only input is
    *     `Character.getDomicileAddress()`, authored on exactly ONE row in

@@ -61,7 +61,7 @@ function fixtures(): void {
     makeStuffAtPath(() => {
       const s = new Strain();
       s.setKey('valley-gold');
-      s.setColour('gold');
+      s.setColor('gold');
       return s;
     }, STRAIN);
   }

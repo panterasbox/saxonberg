@@ -8,7 +8,7 @@
  * a lone pen, an open-fronted shed, a row that says nothing under each
  * kind of biome, and a vessel.
  *
- * Exits are stubbed at `getObviousNeighbours` — the read the face rule
+ * Exits are stubbed at `getObviousNeighbors` — the read the face rule
  * makes — exactly as the envelope tests stub `openExteriorOpenings`.
  */
 
@@ -76,13 +76,13 @@ function place(
 
 /** Stub the exits the face rule reads: `[direction, dest, doored?]`. */
 function link(r: Room, exits: Array<[string, Stuff, boolean?]>): void {
-  (r as unknown as { getObviousNeighbours: () => unknown[] }).getObviousNeighbours =
+  (r as unknown as { getObviousNeighbors: () => unknown[] }).getObviousNeighbors =
     () =>
       exits.map(([dir, dest, doored]) => ({
         exit: { getDirection: () => dir, getBoundary: () => (doored ? { isOpen: () => false, passesBodiesWhenOpen: () => true } : null) },
         dest,
       }));
-  // The exposure re-checks its neighbours at most once a second; a test
+  // The exposure re-checks its neighbors at most once a second; a test
   // that rewires a room's exits says so (an authored change does too).
   r.setRoof(r.getRoof());
 }
@@ -171,7 +171,7 @@ describe('a structure: the storey tree decides the top', () => {
     const { floor, stove } = works();
     const e = floor.exposure();
     const interior = e.interiorFaces();
-    expect(interior.map((f) => f.neighbour)).toContain(stove);
+    expect(interior.map((f) => f.neighbor)).toContain(stove);
     // the stair to the loft couples but consumes no wall: one shared wall
     // (the stove house), three exterior walls, and no roof face.
     expect(e.walls.filter((w) => w.exterior)).toHaveLength(3);

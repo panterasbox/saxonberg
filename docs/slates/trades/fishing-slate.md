@@ -351,7 +351,7 @@ soil-leaching → nitrate join land in the RGO unification pass, not here.
 
 ## From storage-and-ice (MR !378, 2026-10-18)
 
-- **Ice-fishing gear and behaviour** (tip-ups, shanties, the cold-water
+- **Ice-fishing gear and behavior** (tip-ups, shanties, the cold-water
   bite). Frozen water is fished only through a hole: the attach point is
   the frozen gate in `FishingController.reachFor` (the shore's
   `drawAt(key, room)`). A hole is `cut hole` with the ice saw today;

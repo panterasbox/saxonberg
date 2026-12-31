@@ -421,7 +421,7 @@ daylight or an instrument.
 underground substitute for daylight**, and why the Assay Shed sits on the
 surface as its own room. All of it falls out of a shipped table.
 
-#### The mine is where the sensorium stops being flavour
+#### The mine is where the sensorium stops being flavor
 
 Vision fails underground; the other four modalities are all you have. And
 the content bible's own *"reading the signs"* list is **already
@@ -579,8 +579,8 @@ which change is legible**:
 
 The canary is only the *domesticated* version of what the wild fauna does
 for free. That is the argument for shipping the ambient tier rather than
-treating it as flavour: **it is the mine's early-warning system**, and it
-is real animal behaviour.
+treating it as flavor: **it is the mine's early-warning system**, and it
+is real animal behavior.
 
 #### v1 scope — seven species, and they make a food web
 
@@ -607,8 +607,8 @@ shipped brain modules, `idles` · `patrols` · `reacts` cover most of it.
 > support** — a big, rare, high-consequence event that wants a population
 > to be survivable and meaningful.
 
-Ship the web; let the thing at the bottom stay **a rumour the mute NPCs
-pass around**, which is what the town's rumour layer exists for
+Ship the web; let the thing at the bottom stay **a rumor the mute NPCs
+pass around**, which is what the town's rumor layer exists for
 ([rejection-slate](../world/rejection-slate.md) § *The rule that makes muteness
 diegetic*). Its life cycle (whelps by heat, firedrakes by fire and the far
 band) lands with it.
@@ -664,7 +664,7 @@ steel, extract a refugee, sabotage the optimization. The good mine is where you
 
 *(SUPERSEDED by the code: competence buys resolution and the availability of an
 inference, never outcome, and no act is competence- or deed-gated → mining.md
-§ *Surveying*, § *The acts are labour*. The Disciplines shipped as `geology` and
+§ *Surveying*, § *The acts are labor*. The Disciplines shipped as `geology` and
 `mining`.)*
 
 ## The automation tail — the machine does the swing, not the sense **[LEAN]**
@@ -728,7 +728,7 @@ oppression, **stasis**. So the paradox splits:
 > (*"Veshko is quietly circling to buy the claim outright; independents holding
 > their ground against a corpo"*). Everything below stays canon **as fiction**
 > — Delving 9 is what the mine *becomes* if the corpo wins, and a state the
-> players can steer it away from. It is a future, not a neighbour.
+> players can steer it away from. It is a future, not a neighbor.
 > The locality: [rejection-slate](../world/rejection-slate.md).
 
 The carve that teaches the grammar **system × residue × mirror**: every object
@@ -1108,7 +1108,7 @@ written down.
 
 ### ⚠ The roster has a hole, and it is the interesting one
 
-[mining.md](../../subsystems/mining.md) ships **`blackdamp`** (odourless —
+[mining.md](../../subsystems/mining.md) ships **`blackdamp`** (odorless —
 *"the only free reading of it is a bird that stops singing"*) and
 **`stinkdamp`** (reeks; smell catches it), as derived working atmospheres
 with every downstream consequence already wired.

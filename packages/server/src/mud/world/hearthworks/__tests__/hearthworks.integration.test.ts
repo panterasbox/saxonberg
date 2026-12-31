@@ -7,7 +7,7 @@
  * location, composed here locally because the class ships in the pack) drive
  * the shipped `FireApi` behaviours in a room-shaped scene:
  *
- *  - the woodshed — a lit log spreads to a dry neighbour, a wet one resists;
+ *  - the woodshed — a lit log spreads to a dry neighbor, a wet one resists;
  *  - the smithy — a bellows-fed forge melts an iron ingot to a molten pool;
  *  - the sealed cellar — an enclosed fire fills the room with smoke and
  *    self-smothers (kills by CO, not flame).
@@ -123,7 +123,7 @@ describe('The Hearthworks — the fire demonstrators', () => {
     StuffApi.clearAll();
   });
 
-  it('the woodshed: a lit log spreads to a dry neighbour, a wet one resists', async () => {
+  it('the woodshed: a lit log spreads to a dry neighbor, a wet one resists', async () => {
     const zone = makeStuff(() => new CartesianZone());
     const shed = makeStuff(() => new Location());
     zone.addLocation(shed, 0, 0, 0);

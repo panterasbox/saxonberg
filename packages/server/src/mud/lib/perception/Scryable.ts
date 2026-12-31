@@ -5,7 +5,7 @@
  * remote perception of a target through the per-target predicate
  * `canScryFor(target)`. v1 ships no concrete instruments — the
  * mixin exists so content authors can compose it onto a `Mirror`
- * or `CrystalBall` class and stamp the right behaviour without a
+ * or `CrystalBall` class and stamp the right behavior without a
  * one-off interface dance.
  *
  * Composes on `Visible` because scry is "perceive a remote target

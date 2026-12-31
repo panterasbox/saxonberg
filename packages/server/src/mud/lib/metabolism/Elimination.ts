@@ -6,8 +6,8 @@
  * produces waste (`WasteMixin` on its species, D4) keeps two stocks in
  * physical units — the **bladder** in litres and the **bowel** in kg — and
  * fills them on metabolism's own slice, so every freeze metabolism already
- * honours (linkdead, out of the story, the night's slices, a world held
- * still) is honoured here for free. There is no second clock.
+ * honors (linkdead, out of the story, the night's slices, a world held
+ * still) is honored here for free. There is no second clock.
  *
  * ⭐ **Stocks, not reserves** (D1). A reserve would appear in every reserve
  * reader and inherit the floor-effect cascades; a bladder is not a pool the
@@ -150,7 +150,7 @@ export type ExcretionReason =
 /** The facts a refusal's row words: the vessel's name, its article. */
 export type ExcretionRefusal = ActRefusal<ExcretionReason, Readonly<Record<string, string>>>;
 
-/** How hydrated the body was, by the colour of what it passed (D7). */
+/** How hydrated the body was, by the color of what it passed (D7). */
 export type UrineRead = 'pale' | 'yellow' | 'dark';
 
 /** What going did — the controller words this and nothing else. */
@@ -659,7 +659,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       return new CarriedLoads(out);
     }
 
-    /** The body's own water, as the colour of what it passed (D7). */
+    /** The body's own water, as the color of what it passed (D7). */
     private urineRead(): UrineRead {
       const pct = this.hydrationPct();
       return pct > 60 ? 'pale' : pct >= 30 ? 'yellow' : 'dark';

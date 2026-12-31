@@ -449,7 +449,7 @@ export class ModuleApi {
    *
    * Files outside known roots return the absolute path with extension
    * stripped — they'll typically be `node_modules` or scripts and won't
-   * match any policy glob, which is the right behaviour.
+   * match any policy glob, which is the right behavior.
    */
   static #normaliseUrl(rawUrl: string): string {
     // Force forward slashes first — `import.meta.url` is already

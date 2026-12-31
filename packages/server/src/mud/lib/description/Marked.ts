@@ -6,7 +6,7 @@
  *
  * > **read = perceive(the marks) + decode(the script)**
  *
- * `read` is not a flavour of `look`. Looking is one sense channel
+ * `read` is not a flavor of `look`. Looking is one sense channel
  * resolving; reading is perception **plus symbolic decoding**, and the
  * two come apart in *both* directions — a sighted illiterate perceives
  * and cannot decode; a reader of embossed text decodes fine through a

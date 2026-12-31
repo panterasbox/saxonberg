@@ -16,10 +16,10 @@
  *   - `baseTransmissivity` (default 1.0) — the symmetric pass-through.
  *   - `directionalOverrides` (`{ aToB?, bToA? }`) — one-way glass: either
  *     side's value replaces the base for what flows FROM that side.
- *   - `colorTint` — the authored stained-glass colour, by word.
+ *   - `colorTint` — the authored stained-glass color, by word.
  *   - `glazeR/glazeG/glazeB` — the per-channel transmittance the `glaze`
  *     act writes; overrides `colorTint`. The light walk multiplies
- *     {@link Window.transmittanceColour} into what passes.
+ *     {@link Window.transmittanceColor} into what passes.
  */
 
 import Boundary from './Boundary';
@@ -30,7 +30,7 @@ import type {
   ChannelTable,
 } from '../../lib/boundary/Conduit';
 import type { ColorTag } from '../../lib/perception/Light';
-import { Colour } from '../../lib/perception/Colour';
+import { Color } from '../../lib/perception/Color';
 import type { FieldMeta } from '../../lib/mixin';
 
 // ⭐ Soilable (cleanliness D19): every pane may grime — soot from the
@@ -210,15 +210,15 @@ export default class Window extends WindowBase {
   }
 
   /**
-   * The glaze colour, or `null` when this window has not been glazed.
+   * The glaze color, or `null` when this window has not been glazed.
    * A partial glaze (some channel null) is treated as unglazed — the
    * act always writes all three together.
    */
-  public getGlazing(): Colour | null {
+  public getGlazing(): Color | null {
     if (this._glazeR === null || this._glazeG === null || this._glazeB === null) {
       return null;
     }
-    return Colour.of(this._glazeR, this._glazeG, this._glazeB);
+    return Color.of(this._glazeR, this._glazeG, this._glazeB);
   }
 
   /**
@@ -231,32 +231,32 @@ export default class Window extends WindowBase {
     return this.getGlazing() === null;
   }
 
-  /** Set (or clear, with `null`) the glaze colour — the `glaze` act's writer. */
-  public setGlazing(colour: Colour | null): void {
-    if (colour === null) {
+  /** Set (or clear, with `null`) the glaze color — the `glaze` act's writer. */
+  public setGlazing(color: Color | null): void {
+    if (color === null) {
       this._glazeR = null;
       this._glazeG = null;
       this._glazeB = null;
       return;
     }
-    this._glazeR = colour.r;
-    this._glazeG = colour.g;
-    this._glazeB = colour.b;
+    this._glazeR = color.r;
+    this._glazeG = color.g;
+    this._glazeB = color.b;
   }
 
   /**
-   * ⭐ The colour this window imparts to light passing through it, for
+   * ⭐ The color this window imparts to light passing through it, for
    * the {@link LightFilter} shape and the light walk. Glazing wins over
    * the authored `colorTint` word, which wins over clear; a shut window
-   * passes no light, so it imparts no colour (`UNDYED`) — the walk has
+   * passes no light, so it imparts no color (`UNDYED`) — the walk has
    * already zeroed its flux via `transmissivity`.
    */
-  public lightTransmittance(): Colour {
-    if (!this.isOpen()) return Colour.UNDYED;
+  public lightTransmittance(): Color {
+    if (!this.isOpen()) return Color.UNDYED;
     const glazing = this.getGlazing();
     if (glazing) return glazing;
-    if (this._colorTint) return Colour.fromTag(this._colorTint) ?? Colour.UNDYED;
-    return Colour.UNDYED;
+    if (this._colorTint) return Color.fromTag(this._colorTint) ?? Color.UNDYED;
+    return Color.UNDYED;
   }
 
   /**
@@ -290,8 +290,8 @@ export default class Window extends WindowBase {
     return 1 - 0.6 * (Math.max(0, rank) / 3);
   }
 
-  /** The colour the glass gives light passing through it. */
-  public override transmittanceColour(_from: BoundarySide, _to: BoundarySide): Colour {
+  /** The color the glass gives light passing through it. */
+  public override transmittanceColor(_from: BoundarySide, _to: BoundarySide): Color {
     return this.lightTransmittance();
   }
 }

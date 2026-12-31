@@ -70,7 +70,7 @@ function beeSpecies(): Species {
         key: 'honey',
         yieldRow: '/trade/apiculture/thing/comb',
         perGameDay: 0.5,
-        behaviour: 'accrue',
+        behavior: 'accrue',
         windowDays: 400,
       },
     ]);
@@ -276,7 +276,7 @@ describe('the forage read', () => {
   });
 
   it('⚠ an exit whose destination does not resolve is not an edge', async () => {
-    // A deferred destination, a reaped room, a broken clone. A neighbour
+    // A deferred destination, a reaped room, a broken clone. A neighbor
     // going wrong must not take a colony's forage down with it.
     const yard = makeStuff(() => new Location());
     const dangling = makeStuff(

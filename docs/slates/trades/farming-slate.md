@@ -999,10 +999,10 @@ and **cotton is the industrial revolution's fibre**, while textiles ships wool
 and flax only.
 
 ⚠ The family carries the same authoring sensitivity as sugar (plantation
-labour), which is an argument for treating it as **one family with one
+labor), which is an argument for treating it as **one family with one
 decision** rather than five separate content gaps. The honest mechanism — a
 crop that must be processed within hours, so the works and the field must be
-co-located, so labour concentrates — is what drove the history, and it is
+co-located, so labor concentrates — is what drove the history, and it is
 already expressible.
 
 ## Pots nobody sells (from the water-supply review, 2026-11-06)

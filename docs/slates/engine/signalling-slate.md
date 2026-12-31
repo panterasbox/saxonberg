@@ -40,7 +40,7 @@ aboard a craft only:
    'signal', hour)`) — real ships, or **seeded traffic** (the sea's
    deterministic field of passers-by, not Stuff) — by substring of the
    contact's name; a real ship's people are told, a passer-by "dips her
-   colours in answer and stands on".
+   colors in answer and stands on".
 
 Signal range is `expanse.signalRangeNm`, regardless of height, and
 *"a signal is heard and unaffected"* by weather (expanse.md) — though
@@ -66,7 +66,7 @@ receiver asks *is that me?* by the shared naming rule.
   named quay; the roads, and why — the office shut, too little water over
   the bar for her draft until the flood).
 - **Seeded traffic** is part of the sea's field: a passing collier that
-  sees you dips her colours. The sea saw it, so nothing needs to be made
+  sees you dips her colors. The sea saw it, so nothing needs to be made
   queryable.
 - **Ashore works for free** — a signal station on a headland flies its
   flags and the passing ship sees them. Nothing needs a deck.

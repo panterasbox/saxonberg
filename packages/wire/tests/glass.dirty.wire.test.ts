@@ -16,7 +16,7 @@
  *
  *   - the venue BOOTS and connects (the glasshouse, the sand pit, the hut);
  *   - `analyze iron` reads the sand's grade LIVE, and it SPLITS clean
- *     (clear ware) from dirty (green) — the colour-is-a-grade headline, the
+ *     (clear ware) from dirty (green) — the color-is-a-grade headline, the
  *     one thing no unit test can show because it is the deposit, the mint
  *     and the Reading meeting in a booted world;
  *   - every new verb REACHES its controller (`fire`, `gob`, `scribe`,
@@ -32,7 +32,7 @@
  * loop live: that is time- and fuel-dependent at the game clock's scale,
  * and it is pinned where the arithmetic lives — `batch.test` (the pot
  * folds the sand's iron; the batch fires to glass keeping it),
- * `Thermal.pool-composition` (a remelt keeps its colour), `Tinted.test` (iron → colour),
+ * `Thermal.pool-composition` (a remelt keeps its color), `Tinted.test` (iron → color),
  * `hotwork.test` (the gather cools to cullet), `coldwork.test` (a green
  * pane glazes a window green), `Freshness.test` (light-strike). ⚠ A wire
  * world boots at `t = 0`, which is MIDNIGHT, so the drive advances the
@@ -240,7 +240,7 @@ suite('⭐⭐ glass — the batch is MIXED in a pot, then FIRED (ceramics W0)', 
   }, 300_000);
 });
 
-suite('⭐⭐ glass — the sand, and the colour it decides (LIVE)', () => {
+suite('⭐⭐ glass — the sand, and the color it decides (LIVE)', () => {
   // ⚠ `analyze iron GRIT` — "grit" is a keyword of the won sand LOAD only,
   // never of the face room (whose keywords include "sand"), so the reading
   // lands on the load and not on the ground it came out of.

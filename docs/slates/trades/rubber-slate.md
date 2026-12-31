@@ -99,7 +99,7 @@ Better than magic, which is inquiry's own showcase, for four reasons:
 
 | piece | state |
 |---|---|
-| **latex** | ⭐ resin's mechanism *exactly* — a **wound response**, `behaviour: accrue`, a `production:` block on a species row. → [tapping-slate](./tapping-slate.md) builds the act; rubber adds one tree. |
+| **latex** | ⭐ resin's mechanism *exactly* — a **wound response**, `behavior: accrue`, a `production:` block on a species row. → [tapping-slate](./tapping-slate.md) builds the act; rubber adds one tree. |
 | **sulfur** | ⚠ does not ship — only `alloy/sulfurous-iron`. The extraction census already priced this shape for gems and precious metals: **a deposit row + a material, not an RGO family.** Cheap, and volcanic/quarry sourcing is honest. |
 | **heat** | ships — the `Oven` family; `brine-hearth` is the exemplar (an `Oven` row whose `ContainerMixin` lets `ThermalMixin.heatSourceK()` read the fire with no new coupling) |
 | **`vulcanize`** | a **recipe**, gated on the crosslinking `Law`. Not a verb — crafting resolves it. |
@@ -253,7 +253,7 @@ the natural and the synthetic material.
 
 **Produces:** an insulating / waterproof / sealing material · a new
 garment line · a capability (the mine pump) · ⭐ and **knowledge as a
-good**. **Consumes:** latex (seasonal tapping labour) · sulfur · fuel ·
+good**. **Consumes:** latex (seasonal tapping labor) · sulfur · fuel ·
 time. **Who pays:** whoever buys boots, and the mine that wants to work
 below the water table.
 

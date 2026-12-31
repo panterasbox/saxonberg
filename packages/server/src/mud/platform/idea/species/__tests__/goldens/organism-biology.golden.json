@@ -3695,7 +3695,7 @@
           "key": "honey",
           "yieldRow": "/trade/apiculture/thing/comb",
           "perGameDay": 0.5,
-          "behaviour": "accrue",
+          "behavior": "accrue",
           "window": "biome"
         }
       ]
@@ -3710,7 +3710,7 @@
           "key": "eggs",
           "yieldRow": "/trade/ranching/thing/egg",
           "perGameDay": 0.8,
-          "behaviour": "accrue",
+          "behavior": "accrue",
           "window": null
         }
       ]
@@ -3725,7 +3725,7 @@
           "key": "milk",
           "yieldRow": "/stuff/idea/material/food/milk",
           "perGameDay": 22,
-          "behaviour": "expire",
+          "behavior": "expire",
           "window": null
         }
       ]
@@ -3740,7 +3740,7 @@
           "key": "milk",
           "yieldRow": "/stuff/idea/material/food/goat-milk",
           "perGameDay": 3,
-          "behaviour": "expire",
+          "behavior": "expire",
           "window": null
         }
       ]
@@ -3758,14 +3758,14 @@
           "key": "wool",
           "yieldRow": "/trade/ranching/thing/fleece",
           "perGameDay": 0.008,
-          "behaviour": "continuous",
+          "behavior": "continuous",
           "window": null
         },
         {
           "key": "milk",
           "yieldRow": "/stuff/idea/material/food/ewe-milk",
           "perGameDay": 1.2,
-          "behaviour": "expire",
+          "behavior": "expire",
           "window": null
         }
       ]
@@ -3782,7 +3782,7 @@
           "key": "sap",
           "yieldRow": "/stuff/idea/material/food/birch-sap",
           "perGameDay": 3,
-          "behaviour": "accrue",
+          "behavior": "accrue",
           "window": "weather"
         }
       ]
@@ -3799,7 +3799,7 @@
           "key": "latex",
           "yieldRow": "/stuff/idea/material/organic/latex",
           "perGameDay": 0.3,
-          "behaviour": "accrue",
+          "behavior": "accrue",
           "window": "weather"
         }
       ]
@@ -3816,7 +3816,7 @@
           "key": "sap",
           "yieldRow": "/stuff/idea/material/food/maple-sap",
           "perGameDay": 2,
-          "behaviour": "accrue",
+          "behavior": "accrue",
           "window": "freeze-thaw"
         }
       ]
@@ -3833,7 +3833,7 @@
           "key": "gum",
           "yieldRow": "/trade/forestry/idea/material/pine-gum",
           "perGameDay": 0.04,
-          "behaviour": "accrue",
+          "behavior": "accrue",
           "window": "weather"
         }
       ]

@@ -8,7 +8,7 @@ not the chart, and her course is a planned passage — see
 `SeaWarren`). It is the second and third spatial registers beside the
 room grid:
 
-| register | what a position is | neighbours |
+| register | what a position is | neighbors |
 |---|---|---|
 | the **grid** | a room with cardinal exits | the exits |
 | a **passage** | a fraction along one dimension (a channel over a bar) | its two ends |

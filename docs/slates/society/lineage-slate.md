@@ -315,7 +315,7 @@ all of which already have machinery.
 
 #### ⭐⭐ `Hook` is two columns wearing one hat
 
-`debt` · `feud` · `missing` are **obligations**. `holding` · `favour` ·
+`debt` · `feud` · `missing` are **obligations**. `holding` · `favor` ·
 `apprenticeship` are **openings**. They share one slot, so a card can
 draw all-cost — which is exactly how the *forager · herdsman* card in
 the worked gallery ended up reading as a punishment.
@@ -405,7 +405,7 @@ with its BKT constants.
 | obligations | | openings | |
 |---|---|---|---|
 | `debt` −2 | `feud` −2 | `apprenticeship` +2 | `holding` +2 |
-| `missing` −1 | | `favour` +1 | |
+| `missing` −1 | | `favor` +1 | |
 
 **Standing** — `respected` +2 · `steady` 0 · `rough` −1 · `reduced` −2 ·
 `notorious` −1 ⭐ (*mixed, not merely low — notorious is high renown with
@@ -1128,7 +1128,7 @@ Default `when` **by kind**, matching the sibling ledger (a chronicle
 | `deed` | the clock | an event is always located in time |
 | `claim` | **`null`** — timeless | `now - (when ?? now) === 0` ⇒ full weight forever |
 
-…and give `ClaimSeed` an optional `when`, forwarded verbatim, honouring an
+…and give `ClaimSeed` an optional `when`, forwarded verbatim, honoring an
 **explicit null** (`!== undefined`, not `??`).
 
 ⭐ **The design conclusion holds either way, and it is the reason to want
@@ -1482,7 +1482,7 @@ over beats, over acts — lands on the demo in four places.
 *(Decided 2026-08-25.)*
 
 > **User: "one right now, with very very simple cards — maybe even just
-> shit like eye/skin/hair colour that doesn't actually matter. Then
+> shit like eye/skin/hair color that doesn't actually matter. Then
 > later, after we've built out all our content packs for all our
 > different trades plus whatever other packs we build for localities,
 > we'll come back and do the real procgen algo based on all the
@@ -1588,12 +1588,12 @@ Today: `species · sex · name · pronouns · aspiration`.
 
 > **User: "I dunno what's so bad about `getEyeColor()` — most games
 > literally let you set an RGB hex, it's immersive. But obviously you
-> don't want to sort people into camps based on eye colour."**
+> don't want to sort people into camps based on eye color."**
 
 ⚠ An earlier draft of this section proposed making appearance
 structurally unreadable — no accessor anywhere. **That solves the wrong
 problem.** Rendering *"hazel eyes"* in a description is the immersive
-thing you want anyway. The harm is not reading one person's eye colour;
+thing you want anyway. The harm is not reading one person's eye color;
 it is being able to **enumerate everyone who has it.**
 
 > **Appearance may be described. It may never be *selectable*.**
@@ -1762,7 +1762,7 @@ create a market ([vocations.md](../../vocations.md)).
 
 ### ⭐⭐⭐ The invariant: a backstop has an infinite reservation wage
 
-The parents live off **retirement savings**, which is not flavour. It is
+The parents live off **retirement savings**, which is not flavor. It is
 the mechanism that makes them a backstop rather than a workforce:
 
 > **They are economically *inactive* by default, so they never bid
@@ -1802,7 +1802,7 @@ content rather than consuming it.
 harvest the estate* fails by construction: the trigger for death is
 **having nothing left**, so you inherit a depleted account. The only way
 to get anything out of them is to have kept them alive — which is the
-behaviour the design wanted anyway.
+behavior the design wanted anyway.
 
 ### ⭐⭐⭐ What it actually is: lens 4's strongest instance
 

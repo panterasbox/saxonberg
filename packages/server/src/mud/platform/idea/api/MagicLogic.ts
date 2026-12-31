@@ -805,7 +805,7 @@ async function resolveCastImpl(
   }
 
   // The effect context — for a cast, one object plays origin, actor and
-  // source, so this collapses to exactly the shipped behaviour. The tag
+  // source, so this collapses to exactly the shipped behavior. The tag
   // names the caster as BOTH specifier and firer, which is the honest
   // reading: they specified it and they fired it.
   const potency = await potencyFactor(caster, spell);
@@ -885,7 +885,7 @@ async function resolveCastImpl(
  * 1. **No band gate and no cast time.** Those are the
  *    {@link CastingProfile} — the caster-assuming half — and an item
  *    ignores the profile *wholesale* (D3). The maker passed the gate at
- *    manufacture; the user is spending stored labour, not competence.
+ *    manufacture; the user is spending stored labor, not competence.
  *    This is the whole of *"a novice using a master-made wand genuinely
  *    outperforms that novice casting."*
  * 2. **No Transcript credit.** Firing a wand is not practising the art —
@@ -1150,7 +1150,7 @@ async function suppressionAtDeepImpl(
  *
  * **The self-effect fallback is `ctx.actor`, never `ctx.origin`.** For a
  * cast the two are the same object, so this reads identically to the
- * shipped behaviour; for an item they differ, and getting it wrong
+ * shipped behavior; for an item they differ, and getting it wrong
  * silently retargets a spell at the wand. See requirements D1.
  */
 async function executeEffect(
@@ -1731,7 +1731,7 @@ async function execMove(
  * (requirements D6):
  *
  * - A **cast** — source is the caster, so the caster takes it. This is a
- *   deliberate behaviour change to the shipped `shove`, which previously
+ *   deliberate behavior change to the shipped `shove`, which previously
  *   pushed off nothing at all and conserved no momentum.
  * - A **focus** — supplies specification only, so the *user* pays and
  *   the user is displaced. A focus that shoves recoils onto you.

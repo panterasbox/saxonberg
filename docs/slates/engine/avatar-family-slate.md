@@ -396,7 +396,7 @@ overrides. Sorted honestly:
 |---|---|
 | `getPlayerId` · `getIdentityPath` | ⛔ **defect.** `mortality.md`'s own table says identity is *the same path* — so `playerId` / `wirePlayerId` / `shadePlayerId` are **three fields holding one value, and three overrides normalizing them back** |
 | `shouldPersist` · `startAutoSave` | ⚠ an invariant (*exactly one body may write the identity snapshot*) **expressed as a negation**. Part 2 makes it structural |
-| `announceSessionPresence` · `onLinkdead` | ✅ legitimately different behaviour |
+| `announceSessionPresence` · `onLinkdead` | ✅ legitimately different behavior |
 | `toString` | trivial |
 
 ⚠ **Do NOT re-derive the composition as parallel sibling stacks.**
@@ -599,7 +599,7 @@ bodies. Nothing takes a player id that is not yours.
 ⭐⭐ **Consequence: the driver/identity line is not observable.** Death
 discriminates identity from body and is shipped. Nothing discriminates
 driver from identity, because one human is one account is one person —
-both buckets "follow the human" and no behaviour can tell them apart.
+both buckets "follow the human" and no behavior can tell them apart.
 The three-way sort is **a two-way sort plus a prediction about an
 unbuilt verb**, and the survey already disagrees with this slate about
 `Author`'s bucket with no way to settle it.
@@ -667,7 +667,7 @@ writes, of which 11 and 14 are cockpit controllers.
    (`Forkable.ts:39-40` walks the prototype chain for `forkSlice_`).
    Move the pair to a mixin some host does not compose and it stops
    firing **with no compile error** — losing exactly the
-   preferences-across-the-boundary behaviour it was written to fix.
+   preferences-across-the-boundary behavior it was written to fix.
 2. ⚠ **`snapshotClientState` :1140/:1144 is the one CS→COCKPIT
    back-edge** — the generic snapshot hard-codes `cockpit.mode` and
    `cockpit.arrangements`. Break it and the split is acyclic; leave it
@@ -680,7 +680,7 @@ writes, of which 11 and 14 are cockpit controllers.
 4. ⚠ **Splitting changes `Login`'s verb set.** `commandContributions`
    (:683-699) ships the cockpit tree from the CONN mixin; `Login`
    composes it and its own comment calls the extra verb *"harmless"*.
-   A behaviour change wearing a refactor's clothes.
+   A behavior change wearing a refactor's clothes.
 5. ⚠ **`Display` writes cockpit state from a world object**
    (`Display.ts:345-355, 382-387` write `cockpit.watch` and push it), so
    *"the cockpit is not a driver"* is complicated: a screen in a room
@@ -781,7 +781,7 @@ Nothing in this slate surveyed the class body. 1,649 lines:
 
 ⚠ **`EstateMixin` declares `static fieldMeta = {}` — zero fields — while
 `Avatar` carries `escheatedAt` (:305,:316) and `beneficiary` (:306,:332)
-as class fields.** The mixin holds the behaviour and the class holds the
+as class fields.** The mixin holds the behavior and the class holds the
 state. (Its `_estate` map is transient, rebuilt by `restoreSlice`.)
 
 **⛔ `ShadeAvatar` and `SandboxAvatar` are the same eight overrides twice:**
@@ -877,7 +877,7 @@ Avatar                    abstract — a human's handle in the world
 `SandboxAvatar.ts:5-9` gives the real reason for subclassing — *"the crossing
 must preserve the whole verb surface… re-deriving it as a parallel stack
 would be drift by construction"* — which argues for a **shared base**
-and says nothing in favour of answering one policy on two sibling
+and says nothing in favor of answering one policy on two sibling
 leaves.
 
 ### Where the Avatar-only mixins fall out

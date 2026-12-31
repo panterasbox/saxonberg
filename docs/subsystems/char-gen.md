@@ -116,7 +116,7 @@ const FIELDS: Record<CharGenField, FieldHandler> = {
 
 ⭐⭐ **This table is the single definition of a char-gen field, and the
 wire payload is PROJECTED from it** (`projectFields`). It used to define
-only a field's *behaviour* while the emitter separately hand-assembled
+only a field's *behavior* while the emitter separately hand-assembled
 its *description*, so a new concept was a table entry plus a payload
 edit plus a client edit — and the client grew an `optionsFor(field)`
 switch to adapt the mismatch. **A new field is now one entry here and

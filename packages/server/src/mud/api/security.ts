@@ -1181,7 +1181,7 @@ export class SecurityApi {
    *
    * Runtime responsibilities (in order, per dispatch):
    *
-   *   (a) Honour `ShadowApi`'s bypass marker — `Shadow.callBypass()`
+   *   (a) Honor `ShadowApi`'s bypass marker — `Shadow.callBypass()`
    *       and `callDown()` at the bottom of the chain set it to mean
    *       "this single onward read/invocation should run raw,
    *       skipping every check below."

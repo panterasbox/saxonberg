@@ -66,7 +66,7 @@ function standFixtures(): void {
       const s = new Strain();
       s.setKey('valley-gold');
       s.setLabel('valley gold');
-      s.setColour('gold');
+      s.setColor('gold');
       s.setBroods(2);
       s.setHeritability(0.4);
       s.setMeanShellMg(380);

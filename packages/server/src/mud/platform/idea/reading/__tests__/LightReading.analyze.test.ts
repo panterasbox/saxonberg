@@ -117,7 +117,7 @@ describe('LightReading', () => {
     const frame = avatar.received[0] as { body: string };
     // Aggregate lux + color appear as canonical quantity markup.
     // ⭐⭐ At `proficient` the eye gives the WORKING: what the light is
-    // good for, how many things are making it, its colour, and which
+    // good for, how many things are making it, its color, and which
     // source is carrying the room.
     expect(frame.body).toContain('Light at');
     expect(frame.body).toContain('what is carrying it:');

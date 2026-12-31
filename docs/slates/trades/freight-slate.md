@@ -829,5 +829,5 @@ line, with a rung for each.
   draw at one store and a deposit at the other with a bill of lading
   between (storage-slate § 4 has the user's deferral and the hold note).
 - **Handling at scale** — poling blocks down a channel, hooking, the
-  icehouse elevator; tongs as a gate rather than flavour. Today a block is
+  icehouse elevator; tongs as a gate rather than flavor. Today a block is
   an ordinary `get` under the soft encumbrance.

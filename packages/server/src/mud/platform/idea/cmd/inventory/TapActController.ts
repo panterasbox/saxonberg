@@ -18,7 +18,7 @@
  * ## Why `inventory/`
  *
  * Taking a renewable yield off a living thing is the harvest family, and
- * `HarvestController` is its neighbour. Not `crafting/` — nothing is
+ * `HarvestController` is its neighbor. Not `crafting/` — nothing is
  * made — and not a new category, which would be a module-category
  * invention for five verbs that already have homes.
  *

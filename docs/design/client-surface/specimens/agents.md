@@ -41,7 +41,7 @@ fold order on a person is fixed by composition depth:
 | 2 | Organism (`lib/species/Organism.ts:132-144`) | `ageAugmenter` | lifeStage `aged` → `It is grey about the muzzle and slow to rise.`; `senescent` → `It is very old.` `getLifeStage()` is null for any HasInteractive body (:305) and null when the species has no `ageCurve` (`platform/idea/species/Species.ts:1621`) | effectively cat only (sapiens/sensitivus/caballus-major have no `ageCurve`) |
 | 3 | Attired (`lib/slot/Attired.ts:352-368`, phrasings `lib/slot/Impression.ts:78-167`) | `impressionAugmenter` | non-empty `wornStack()` + body plan → ≤2 clauses (quality = mean `gradeBand`; upkeep = wet/soil/condition; brand when one mark covers the whole stack). Phrase chosen by FNV seed of **(host id, facet digest, viewer id)** → e.g. `Dressed plainly.` / `Turned out well, but grubby.` | anyone wearing graded garments |
 | 4 | Vitals (`lib/vitals/Vitals.ts:697-728`) | `missingPartsAugmenter`, `scarsAugmenter` | `Missing the left hand.` / `A pale scar marks the <part>.` | all |
-| 5 | Soilable (`lib/cleanliness/Soilable.ts:797-821`; Creature override `lib/creature/Creature.ts:436-468`) | `soilAugmenter` | vision: bare-skin soil only → `Their hands are bloodied.` (`Your` if self); smell (≥ `cleanlinessOdourNoticedPpm`, default 10): `It smells of X.` / ≥100 `It reeks of X.` (body + worn layers, `Creature.soilOdour` :389) | all |
+| 5 | Soilable (`lib/cleanliness/Soilable.ts:797-821`; Creature override `lib/creature/Creature.ts:436-468`) | `soilAugmenter` | vision: bare-skin soil only → `Their hands are bloodied.` (`Your` if self); smell (≥ `cleanlinessOdorNoticedPpm`, default 10): `It smells of X.` / ≥100 `It reeks of X.` (body + worn layers, `Creature.soilOdor` :389) | all |
 | 6 | Visible (`lib/description/Visible.ts:174,391-419`) | `senseStripAugmenter` | drops `<sense channel>` regions outside filter∩sensorium; **runs AFTER 1–5**, so it never touches their lines | all |
 | 7 | Combatant (`lib/combat/Combatant.ts:648-662`) | `combatStateAugmenter` | in a CombatApi session → `In combat — <poise>[, flags][, down].` poise ∈ steady/pressed/reeling/broken/open (`lib/combat/Poise.ts:36`), flags ∈ disarmed/prone/grappled/inspired (`lib/combat/CombatFlags.ts:18`). **Ignores viewer** (no CombatFog). | all |
 | 8 | Bonded (`lib/husbandry/Bonded.ts:210-235`) | `bondAugmenter` | handling phrase + asking + bond-with-viewer line | cat |
@@ -83,7 +83,7 @@ no `<detail>` keyword wrapping in a person's long.
 ### 0.4 `sense` / `listen` / `smell` / `feel` / `taste`
 
 - `sense <x>` (`SenseController.ts:244-284`): header + `getMarkupLong(actor,{filter: full sensorium})`; no Wearing/Holding lines, no glance, no card.
-- Single-sense (`SingleSenseControllerBase.ts:176-215`): `getMarkupLong(actor,{filter:[channel]})`. `Mml.stripBySense` (`api/mml.ts:957`) removes only `<sense>` regions — **untagged prose always survives**. None of the four specimen rows author any `<sense>` region, so `listen dave` / `smell horse` print the full visual long description plus every augmenter line except soil (soilAugmenter honours the filter: marks only under `vision`, odour only under `smell`).
+- Single-sense (`SingleSenseControllerBase.ts:176-215`): `getMarkupLong(actor,{filter:[channel]})`. `Mml.stripBySense` (`api/mml.ts:957`) removes only `<sense>` regions — **untagged prose always survives**. None of the four specimen rows author any `<sense>` region, so `listen dave` / `smell horse` print the full visual long description plus every augmenter line except soil (soilAugmenter honors the filter: marks only under `vision`, odor only under `smell`).
 - ⚠ `look` passes **no** filter (`LookController.ts:584`) although Visible's docstring says `look` passes `['vision']`; consequence: `look` prints the smell line too.
 
 ### 0.5 Presentation forms actually used for these surfaces
@@ -209,7 +209,7 @@ In good flesh.
 Runtime variants: wet → `It is damp.` inserted FIRST (right after the long); bloodied hands → `Their hands are bloodied.` after impression; reeking shirt → `It smells of stale sweat.`; enforcing a fight → `In combat — pressed, grappled.` before the body line; lost a hand → `Missing the left hand.`. Sitting in the office chair: nothing. Under taser/wounds: nothing (only `assess`).
 
 ### d. sense/listen/smell
-Identical long description (no `<sense>` authoring) — `listen dave` "hears" the whole visual portrait, the impression line and `In good flesh.`; soil marks drop, odour appears only on `smell`/`sense`/`look`.
+Identical long description (no `<sense>` authoring) — `listen dave` "hears" the whole visual portrait, the impression line and `In good flesh.`; soil marks drop, odor appears only on `smell`/`sense`/`look`.
 
 ### e. Card wire (stranger viewer)
 `displayName: "Dave the Barkeep"` (→ `"Dave"` once introduced), `primaryKeyword: "dave"` (always, viewer-blind), `shortDescription: "Dave the Barkeep"`, `longDescription:` augmented text above, `illustration: "species/sapiens.png"`, `bulkMaterial`, `mass: {value, unit:'kg'}`, `contents: []` (no props), `worn: [shirt, trousers, shoes]` outermost-first, `holds: true`. Client renders title, sapiens picture, description, Worn list, "What it affords: talk", Composition chips (includes `NamedMixin`, `SingletonMixin`, `CastMixin`, `EmployedMixin`…).
@@ -264,7 +264,7 @@ No `Holding:` line — the pick is in his pockets. Whether `delves` wields it wh
 Targeting (`distinguishing`): `hewer on tutwork wearing <first Wearable in slot order>` — likely the **shirt**, which the jacket covers. Authored keyword **`miner` never resolves** (persons get perceived tokens only).
 
 ### d. sense/listen/smell
-Same as Dave's pattern. Working face: soil on bare hands → `Their hands are …` (vision) and odour (smell) once deposited.
+Same as Dave's pattern. Working face: soil on bare hands → `Their hands are …` (vision) and odor (smell) once deposited.
 
 ### e. Card wire
 `displayName/shortDescription: hewer on tutwork`, `primaryKeyword: hewer`, illustration sapiens, `mass`, `bulkMaterial`, `worn` ×4, **`contents: [miner's pick, set of mine timber, stoppered jar of glowcap]`** — pockets on the wire to any viewer (client hides). `holds: true`.
@@ -291,7 +291,7 @@ Augmenters horse: Wet, Organism, Attired (nothing worn → silent), Vitals×2, S
 
 ### b. Authored data
 Horse: `shortDescription: heavy draft horse`, indefinite, keywords `[horse, draft-horse, carthorse, shire, team, heavy, draft]`, `mass: 700`, long "Seventeen hands of deliberate animal with feathered feet … The collar has moulded itself to its shoulders over years." (the collar is prose, not an object), idles pool ×4. Species has no `ageCurve`, no illustration.
-Cat: `shortDescription: thin cat`, `primaryKeyword: cat`, keywords `[cat, thin, stray, moggy]`, `handling: 0.25` (→ `flighty`, `lib/husbandry/Handling.ts:167`), long "A thin cat, grey where it is not dust-coloured … It watches you without any especial concern.", behaviors follows/feeds/homes. Species cat has `ageCurve` and `handlingRange`.
+Cat: `shortDescription: thin cat`, `primaryKeyword: cat`, keywords `[cat, thin, stray, moggy]`, `handling: 0.25` (→ `flighty`, `lib/husbandry/Handling.ts:167`), long "A thin cat, grey where it is not dust-colored … It watches you without any especial concern.", behaviors follows/feeds/homes. Species cat has `ageCurve` and `handlingRange`.
 
 ### c. `look horse` / `look cat`
 ```
@@ -360,7 +360,7 @@ In good flesh.
 - In combat: `In combat — reeling, prone.` true band to all.
 
 ### d. sense/listen/smell
-Same pattern; `smell <player>` reads the sum of skin + worn-layer odour.
+Same pattern; `smell <player>` reads the sum of skin + worn-layer odor.
 
 ### e. Card wire (viewer ≠ target)
 `displayName: "a human"` / `"Odile"`; `primaryKeyword` omitted; **`shortDescription: ""`**; longDescription (species + augmenters); `illustration: species/sapiens.png`; `bulkMaterial`; **`mass: {value: kg}`**; **`contents: [every pocketed, unconcealed item]` ← privacy leak**; `worn`; `placement`; `holds: true`. Held weapon/tool: on no field. Client: title, generic species picture, description, Worn list, no action row (no subject verbs enabled), Composition chips listing ~80 mixin names (AetherMixin, PartyMemberMixin, EstateMixin, …).

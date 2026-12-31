@@ -295,7 +295,7 @@ Five fields on every descriptor put those answers in the data:
 | Facet | Values | What the client does with it |
 |---|---|---|
 | `address` | `direct` · `personal` · `ambient` · `broadcast` | Badging and notification. `direct` earns a push; `ambient` never does. |
-| `actor` | `self` · `person` · `world` · `system` | Gutter colour and voice — replaces colour-by-family, which encoded the *emitter*. |
+| `actor` | `self` · `person` · `world` · `system` | Gutter color and voice — replaces color-by-family, which encoded the *emitter*. |
 | `weight` | `consequence` · `activity` · `chatter` · `diagnostic` | Default filter levels. "Quiet mode" is `weight ≤ activity` — **one rule**, not sixty paths. |
 | `audience` | `player` · `author` · `all` | Which surface it belongs to. |
 | `durable` | boolean | Keep in scrollback and transcripts, or let it age out. |

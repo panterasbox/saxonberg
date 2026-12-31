@@ -232,7 +232,7 @@ export default class Location extends LocationBase {
    * Cartesian cells are sized by the ZONE (`cellSize`, default 3.0),
    * which means a cramped shop and an open hall in the same zone could
    * not differ — the one gap the ranged build named as its single
-   * dependency. `null` (the default) keeps the shipped behaviour
+   * dependency. `null` (the default) keeps the shipped behavior
    * exactly: fall through to the zone.
    *
    * It is deliberately ONE number rather than a combat-only field.
@@ -269,17 +269,17 @@ export default class Location extends LocationBase {
   }
 
   /**
-   * ⭐ **Take the cell beside a plotted neighbour** — how a place a warren
+   * ⭐ **Take the cell beside a plotted neighbor** — how a place a warren
    * MINTS gets its coordinates (a reach of lane, a corridor per floor).
    * Its exits already say where it is: an exit `down` to a lobby at
    * (0,1,0) puts this room at (0,1,1). The first cardinal exit to a
-   * neighbour that is on this room's zone grid decides, and the room
+   * neighbor that is on this room's zone grid decides, and the room
    * joins that grid there.
    *
    * Refuses (returns `false`, and says why) rather than overwriting when
    * another place already holds the cell — the grid itself does not check.
    */
-  public plotBesideNeighbour(): boolean {
+  public plotBesideNeighbor(): boolean {
     const self = this as unknown as Stuff;
     const zone = this.getZone();
     if (!zone) return false;
@@ -299,7 +299,7 @@ export default class Location extends LocationBase {
       const cell: [number, number, number] = [x - off[0], y - off[1], z - off[2]];
       if (zone.hasRoomAt(...cell)) {
         console.warn(
-          `Location.plotBesideNeighbour: ${self.getIdentityPath() ?? self.stuffId} ` +
+          `Location.plotBesideNeighbor: ${self.getIdentityPath() ?? self.stuffId} ` +
             `wants (${cell.join(',')}) beside ${near.getIdentityPath() ?? near.stuffId}, ` +
             `and another place holds it — left off the grid.`,
         );

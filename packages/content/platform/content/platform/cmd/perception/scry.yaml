@@ -14,7 +14,7 @@ help: |
 
   ⭐ An instrument does not reach everywhere. Whether a particular one
   can find a particular target is a question about the PAIR, not about
-  the instrument — so a glass that shows you the harbour may refuse a
+  the instrument — so a glass that shows you the harbor may refuse a
   person on the far side of the world, and it will say why.
 validators:
   - /lib/command/validators/requiresAwake

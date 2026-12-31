@@ -5,7 +5,7 @@
  * Wraps `node:fs/promises` with a single sandbox root: every operation
  * resolves paths against the configured project's `packages/`
  * directory and refuses any path that escapes it. Directory traversal
- * (`..`) is silently honoured by Node's `path.resolve`; the sandbox
+ * (`..`) is silently honored by Node's `path.resolve`; the sandbox
  * check after resolution is what catches escape attempts.
  *
  * Exposed surface:

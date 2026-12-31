@@ -36,7 +36,7 @@ import { MaterialApi } from '../../../api/material';
  * ⭐ The fraction at or above which an untrained person simply notices
  * that the air is thick with something. Below it, telling one invisible
  * gas from another is the skill the reading measures — and the reason
- * firedamp at an ignitable fraction says nothing to a labourer, which is
+ * firedamp at an ignitable fraction says nothing to a laborer, which is
  * the whole historical point of the canary and the lamp.
  *
  * ⚠ The scale is the DISPLACEMENT one: a fire starves at a sixth of its

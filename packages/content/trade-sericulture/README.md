@@ -29,7 +29,7 @@ D19), afforded by the reel.
   race needs; the spoiler load.
 - `src/thing/Cocoons.ts` — a heft stack, with every fact about it as
   stack identity.
-- `src/idea/Strain.ts` — reference data: colour, broods, h², mean and
+- `src/idea/Strain.ts` — reference data: color, broods, h², mean and
   spread of the shell.
 
 Subsystem doc: [docs/subsystems/sericulture.md](../../../docs/subsystems/sericulture.md).

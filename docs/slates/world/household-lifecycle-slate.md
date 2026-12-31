@@ -1,4 +1,4 @@
-# Household lifecycle slate — the parents, the neighbourhood, and the estate
+# Household lifecycle slate — the parents, the neighborhood, and the estate
 
 > **Status: UNBUILT** — and much smaller than it looks, because **the
 > estate machine already ships** (`credit.md § The three estate states`:
@@ -92,16 +92,16 @@ forced out.
 
 ---
 
-## The neighbourhood is a `Locality`, and it already exists
+## The neighborhood is a `Locality`, and it already exists
 
 - `address.md`: **"One concept, variable depth… There are no `Region` /
-  `Block` / `Spot` classes."** A neighbourhood is a Locality with a
+  `Block` / `Spot` classes."** A neighborhood is a Locality with a
   deeper prefix. Nothing to build.
-- ⚠ Honour the stated limit — *"never a street-address model."*
+- ⚠ Honor the stated limit — *"never a street-address model."*
   **A street is a Locality; a house is a parcel under it.**
   `terminus/hinkley-hills/larkspur-row` is a node; the houses on it are
   `PlatBook` lots with titles. No "123 Elm Street" anywhere.
-- `settlement-model.md` already answers the *two kinds of neighbourhood*
+- `settlement-model.md` already answers the *two kinds of neighborhood*
   question, and better than the framing that raised it:
 
 > ⭐⭐ **The street does not decide; the parcel does.** Some plats have
@@ -115,7 +115,7 @@ remaining**, not residential-vs-commercial. (The doc names the two axes
 that correlate and are not the same: *frontage availability* is a fact
 about the plat; *bespoke vs archetype* is a fact about the business.)
 
-### ⭐ No hidden neighbourhoods — empty lots
+### ⭐ No hidden neighborhoods — empty lots
 
 An earlier draft of this design had households as a *seeded field*
 revealed by char-gen. **Dropped, and the simpler answer is more honest:**
@@ -172,13 +172,13 @@ exchange for board and lodging. The retiree holds land and a larder,
 never cash.
 
 ⭐ **The two halves of the design solve each other**: the parents need a
-residence for the neighbourhood, and the residence is the pension for the
+residence for the neighborhood, and the residence is the pension for the
 money. Neither works alone.
 
 - A retired NPC is **off the ledger** — no balance, nothing to reconcile.
   Conserved by construction.
 - Employ them and **your money pays them.** A transfer.
-- ⭐ So the labour factory is honest: **labour enters the economy only
+- ⭐ So the labor factory is honest: **labor enters the economy only
   when somebody pays for it.** You cannot conjure workers; you pay wages
   out of revenue.
 - *"If the player wants to keep them alive, the player funds the
@@ -220,7 +220,7 @@ Which closes the settlement model's lifecycle into a **loop**:
 > new ground → frontage → built out → secondary market → **vacancy →
 > decay → ruin → cheap ground**
 
-⭐ A pressure valve nobody has to tune: a neighbourhood that outgrows its
+⭐ A pressure valve nobody has to tune: a neighborhood that outgrows its
 population does not accumulate empty houses forever, it **visibly goes to
 seed.** Which is what happens to towns, and it is content rather than a
 garbage collector.
@@ -248,7 +248,7 @@ house people, badly, and *"where do the hewers sleep?"* has an honest
 answer with politics attached — a barracks, a lodging house, **company
 housing**. And Rejection is the realm's only **stake** market (first
 come, enforced against a register) rather than *sell*, so its housing
-would be **squatters and shacks, not lots** — a third neighbourhood shape
+would be **squatters and shacks, not lots** — a third neighborhood shape
 distinct from both Hinkley's and Terminus's, and the one that would teach
 the most.
 
@@ -260,9 +260,9 @@ the most.
    specialised store. Graduation is the argument.
 2. **The generator is an author**, writing rows a wizard could have
    written.
-3. **A neighbourhood is a `Locality`; a street is a Locality; a house is
+3. **A neighborhood is a `Locality`; a street is a Locality; a house is
    a parcel.** No street-address model.
-4. **No hidden neighbourhoods — empty lots.**
+4. **No hidden neighborhoods — empty lots.**
 5. **A retired NPC is off the ledger; the parcel is the pension.**
 6. **An NPC parent never names a beneficiary.**
 7. **Death is terminal — no reclaim.**

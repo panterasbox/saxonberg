@@ -6,7 +6,7 @@
  * stored energy rather than yours. That is the whole of D5's first
  * class, and it is why a novice with a master-made wand genuinely
  * outperforms that novice casting: the maker passed the competence gate
- * at manufacture, and the user is spending stored labour.
+ * at manufacture, and the user is spending stored labor.
  *
  * `Wand` is the generic concrete class rings, amulets and orbs share the
  * substrate with — what distinguishes those is `alwaysOn` (D8), not a

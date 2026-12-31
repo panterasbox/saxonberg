@@ -2,12 +2,12 @@
 #
 # ⚠⚠ Indigotin, and a VAT dye: insoluble, reduced in an alkaline oxygen-poor vat to be absorbed at all, then OXIDISED IN THE AIR to blue. It takes NO MORDANT — the single shade below is keyed to the empty mordant, so `shadeFor('alum')` returns null and the verb refuses rather than silently ignoring. ⭐ The chemistry does the refusing; the verb only reports it.
 #
-# ⭐ AUTHORS AUTHOR DYES, NOT COLOURS. A dyed thing stores the
-# application stack and never a colour word; what this row carries is
+# ⭐ AUTHORS AUTHOR DYES, NOT COLORS. A dyed thing stores the
+# application stack and never a color word; what this row carries is
 # where each `(dyestuff, mordant)` pair lands. Overdyeing is therefore
 # arithmetic rather than a table row, and fading is desaturation.
 #
-# ⚠ `fastness` is the CRAFT's half — how many washes the colour
+# ⚠ `fastness` is the CRAFT's half — how many washes the color
 # survives. Competence in dyeing adds to it and never to the hue.
 #
 # ⭐⭐ `transmitR/G/B` IS the position — what this (dye, mordant)
@@ -22,7 +22,7 @@ material: /trade/farming/idea/material/woad
 chemistry: vat
 shades:
   - mordant: ""
-    colour: "a deep even blue"
+    color: "a deep even blue"
     fastness: 0.88
     # transmits R/G/B — subtractive, so this is what SURVIVES the dye.
     transmitR: 0.12

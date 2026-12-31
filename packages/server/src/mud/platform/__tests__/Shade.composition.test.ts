@@ -200,7 +200,7 @@ describe('⭐ the reaping is the family\'s, not a shade\'s', () => {
    * `ShadeAvatar.onDestruct` used to stop the autosave, unregister and
    * detach — and then call `super`, which does those same three itself.
    * Six lines that changed nothing. Deleting an override is only safe
-   * if something proves the behaviour it duplicated still happens, so
+   * if something proves the behavior it duplicated still happens, so
    * this is that proof.
    */
   it('destructing a shade still unregisters it', async () => {

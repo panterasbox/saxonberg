@@ -24,7 +24,7 @@ data:
     # [cursed · uncursed · blessed] — how much caustic is collected. A
     # cursed working musters half a measure and a blessed one twice it,
     # and the substance-contact seam scales the burn by the litres, so
-    # the band ladder is a real difference in the wound, not just flavour.
+    # the band ladder is a real difference in the wound, not just flavor.
     - kind: conjure
       bulkMaterial: vitriol
       litres: [0.5, 1, 2]

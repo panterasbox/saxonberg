@@ -2,9 +2,9 @@
  * **High contrast** — the accessibility ground, re-based on civic.
  *
  * Its acceptance gate is unchanged and is the reason it exists: every
- * treatment that sets a colour also sets at least one **non-colour cue**
+ * treatment that sets a color also sets at least one **non-color cue**
  * (weight, italic, prefix, chip), so the theme stays legible with the
- * colour channel removed. Colour-alone semantics is the failure this
+ * color channel removed. Color-alone semantics is the failure this
  * theme is the test for, and `themes.test.ts` audits it.
  *
  * Re-basing on civic means it now supplies the same 44-role `ground` as

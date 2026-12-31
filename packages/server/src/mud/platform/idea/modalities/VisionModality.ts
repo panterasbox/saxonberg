@@ -26,7 +26,7 @@ import {
   REQUIRED_BAND_FOR_DETAIL,
   type LightSourceRef,
 } from '../../../lib/perception/Light';
-import { Colour } from '../../../lib/perception/Colour';
+import { Color } from '../../../lib/perception/Color';
 import type {
   LightBand,
   ShadowQuality,
@@ -51,8 +51,8 @@ interface FluxAccumulator {
   /**
    * ⭐ Flux-weighted per-channel sums — the chroma. A white contribution
    * adds its `flux` to all three channels, so for unfiltered light every
-   * channel equals `flux` and the normalised colour is white. Passage
-   * through a coloured pane multiplies the sub-walk's channels, so a
+   * channel equals `flux` and the normalised color is white. Passage
+   * through a colored pane multiplies the sub-walk's channels, so a
    * room lit only through a green window accumulates more g than r/b.
    */
   chroma: { r: number; g: number; b: number };
@@ -177,12 +177,12 @@ export class VisionModality extends Modality {
     const lux = scale > 0 ? acc.flux / scale : acc.flux;
     const sources = finalizeSources(acc.sources);
     const colorTemperature = Light.mixColorTemperature(sources);
-    const colour = Colour.normalised(acc.chroma.r, acc.chroma.g, acc.chroma.b);
+    const color = Color.normalised(acc.chroma.r, acc.chroma.g, acc.chroma.b);
     return Light.from({
       intensity: Quantity.of(lux, 'lux'),
       colorTemperature,
       sources,
-      colour,
+      color,
     });
   }
 
@@ -257,11 +257,11 @@ export class VisionModality extends Modality {
    * (a burning clamp seen from the hacks next door). `direction` is the way
    * it lies, `null` when it is here. Read off the emitters, not
    * {@link signalAt}'s attribution: that keeps its three strongest sources,
-   * and outdoors at night the sky over a place and its neighbours fills them
+   * and outdoors at night the sky over a place and its neighbors fills them
    * (the ceramics drive A, run 32). The sky and a street's public lighting
    * are not things giving light, so a dark place with no fire near reads
    * none. A burner gives light only while lit and fuelled. `heatK` is a
-   * lit burner's own temperature (its glow's colour), `null` for a light
+   * lit burner's own temperature (its glow's color), `null` for a light
    * with no hot body to read.
    */
   public brightestFireNear(
@@ -275,7 +275,7 @@ export class VisionModality extends Modality {
         const flux = c.getEmittedFlux().rawValue();
         if (!(flux > 0) || (best !== null && flux <= best.flux)) continue;
         // ⭐ A burner's glow is its own heat (R2-B3): a clamp at 1250 K
-        // glows orange whatever colour its light was authored.
+        // glows orange whatever color its light was authored.
         const heatK = MixinApi.isBurner(c) && c.isLit() ? c.getHeldTemperatureK() : null;
         best = { flux, colorTemperatureK: c.getEmittedColorTemperature()?.rawValue() ?? null, heatK, direction };
       }
@@ -474,7 +474,7 @@ function addContribution(
   if (flux <= 0) return;
   acc.flux += flux;
   // A direct emitter / ambient contributes WHITE: its flux into every
-  // channel. Only passage through a coloured pane (mergeAttenuated)
+  // channel. Only passage through a colored pane (mergeAttenuated)
   // diverges the channels.
   acc.chroma.r += flux;
   acc.chroma.g += flux;
@@ -497,13 +497,13 @@ function finalizeSources(sources: LightSourceRef[]): LightSourceRef[] {
  * the FAR side's area — which `mergeCapped` needs to work out what an
  * opening onto it can be worth.
  */
-type SpillLeg = { tau: number; area: number; colour: Colour };
+type SpillLeg = { tau: number; area: number; color: Color };
 
 /**
  * ⭐ The legs out of `loc`: the ways WITH a boundary first (d), then the open
  * ways (e) — the order this walk has always taken them.
  *
- * ⚠⚠ **The order is behaviour.** One mutable `visited` set is shared
+ * ⚠⚠ **The order is behavior.** One mutable `visited` set is shared
  * across the whole walk, so whichever leg reaches a room first is the
  * depth that room is charged at — and `mergeCapped` is not
  * commutative in the presence of the cap. The characterization golden
@@ -514,12 +514,12 @@ type SpillLeg = { tau: number; area: number; colour: Colour };
  * boundary hung on both rooms; it walks the place's own ways now and asks
  * each side's boundary (`transmissivityInto`). A boundary passes its own
  * fraction (an open door 1, glass its glazing); an open way passes
- * `EXIT_TAU`. Same numbers, one source of neighbours.
+ * `EXIT_TAU`. Same numbers, one source of neighbors.
  */
 function lightLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
   const out: Array<Leg<Stuff & Container>> = [];
   if (!MixinApi.isExitable(loc)) return out;
-  const ways = loc.getObviousNeighbours({ through: 'all', channel: 'light' });
+  const ways = loc.getObviousNeighbors({ through: 'all', channel: 'light' });
 
   // (d) Through a boundary. ⭐ Collected, not merged: legs (d) and (e) are
   // both light from ANOTHER scope, so they share one cap — see
@@ -530,14 +530,14 @@ function lightLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
     const tau = boundary.transmissivityInto('light', exit);
     if (!(tau > 0)) continue;
     // ⭐⭐ The pane's TINT, from the glass build (merged 2026-10-09). A
-    // coloured pane multiplies the sub-walk's channels, so light through
+    // colored pane multiplies the sub-walk's channels, so light through
     // green glass arrives green; anything else is `UNDYED`.
-    const colour = boundary.colourInto(exit);
-    out.push({ node: dest, tau, edge: { tau, area: readSizeScale(dest), colour } });
+    const color = boundary.colorInto(exit);
+    out.push({ node: dest, tau, edge: { tau, area: readSizeScale(dest), color } });
   }
 
   // (e) Through an open way. The five hazard guards are
-  // `ExitableMixin.getObviousNeighbours`' now, in ONE copy; this file is
+  // `ExitableMixin.getObviousNeighbors`' now, in ONE copy; this file is
   // where four of them were first written down, with the dates they took
   // `look` down for a whole room.
   for (const { exit, dest } of ways) {
@@ -546,7 +546,7 @@ function lightLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
     out.push({
       node: dest,
       tau: EXIT_TAU,
-      edge: { tau: EXIT_TAU, area: readSizeScale(dest), colour: Colour.UNDYED },
+      edge: { tau: EXIT_TAU, area: readSizeScale(dest), color: Color.UNDYED },
     });
   }
 
@@ -708,7 +708,7 @@ function walkFluxAt(
   const walk = new Traversal<Stuff & Container, FluxAccumulator, void>({
     order: 'depth-first',
     keyOf: (node) => (node as unknown as Stuff).stuffId,
-    neighbours: lightLegs,
+    neighbors: lightLegs,
     bound: { hops: MAX_HOPS },
     visited,
     fold: (node, _d, _carry, children) => {
@@ -718,7 +718,7 @@ function walkFluxAt(
         ...((leg.edge as SpillLeg | undefined) ?? {
           tau: leg.tau ?? 1,
           area: 1,
-          colour: Colour.UNDYED,
+          color: Color.UNDYED,
         }),
       }));
       mergeCapped(acc, spill, readSizeScale(node));
@@ -736,19 +736,19 @@ function mergeAttenuated(
   parent: FluxAccumulator,
   sub: FluxAccumulator,
   tau: number,
-  colour: Colour,
+  color: Color,
 ): void {
   if (sub.flux === 0 && sub.sources.length === 0) return;
   if (tau <= 0) return;
   // ⭐ The chroma passes through the pane: each channel of the sub-walk
-  // is multiplied by `tau × colour[channel]`. The FLUX that gets through
+  // is multiplied by `tau × color[channel]`. The FLUX that gets through
   // is the mean of the three filtered channels — for a clear pane
-  // (colour = white) that is exactly `sub.flux * tau`, so an uncoloured
-  // boundary behaves precisely as before; a coloured pane passes less,
+  // (color = white) that is exactly `sub.flux * tau`, so an uncolored
+  // boundary behaves precisely as before; a colored pane passes less,
   // and the surviving light carries the hue.
-  const fr = sub.chroma.r * tau * colour.r;
-  const fg = sub.chroma.g * tau * colour.g;
-  const fb = sub.chroma.b * tau * colour.b;
+  const fr = sub.chroma.r * tau * color.r;
+  const fg = sub.chroma.g * tau * color.g;
+  const fb = sub.chroma.b * tau * color.b;
   parent.chroma.r += fr;
   parent.chroma.g += fg;
   parent.chroma.b += fb;
@@ -767,13 +767,13 @@ function mergeAttenuated(
  * side of it**, and more openings onto the same day do not stack.
  *
  * Light arriving from OTHER scopes — through a doorway or a window —
- * is therefore capped at the **brightest neighbour's illuminance**,
+ * is therefore capped at the **brightest neighbor's illuminance**,
  * while a scope's own light (its ambient, its contents, its fixtures,
  * what you are carrying) sums normally. Three windows onto a 45-lux
  * afternoon give you an afternoon, not three of them.
  *
  * ⚠⚠ **Why this exists.** `EXIT_TAU` is `1.0` — *no extra dimming on
- * exit traversal* — so the leg added each neighbour's ENTIRE flux and
+ * exit traversal* — so the leg added each neighbor's ENTIRE flux and
  * then divided by the RECEIVER's area, and a room in a chain of bright
  * rooms came out brighter than every room lighting it. At midday
  * `delight-road/crossroads` — which authors **600 lumens over 400 m²**,
@@ -792,7 +792,7 @@ function mergeCapped(
     sub: FluxAccumulator;
     tau: number;
     area: number;
-    colour: Colour;
+    color: Color;
   }[],
   receiverArea: number,
 ): void {
@@ -807,10 +807,10 @@ function mergeCapped(
   if (rawFlux <= 0) return;
   // Scale every contribution by one factor, so `analyze light`'s
   // per-source attribution still adds up to what the room actually reads.
-  // The cap is on FLUX; the colour multiply rides inside mergeAttenuated.
+  // The cap is on FLUX; the color multiply rides inside mergeAttenuated.
   const scale = rawFlux > capFlux ? capFlux / rawFlux : 1;
-  for (const { sub, tau, colour } of spill) {
-    mergeAttenuated(parent, sub, tau * scale, colour);
+  for (const { sub, tau, color } of spill) {
+    mergeAttenuated(parent, sub, tau * scale, color);
   }
 }
 

@@ -29,7 +29,7 @@ See also — the chain: [fishing](./fishing-slate.md) (the driver) ·
 [crafting](./crafting-slate.md) (the preserving branch) ·
 [economy](../society/economy-slate.md) (**Law 2** — read it first) ·
 [disease](../engine/disease-slate.md) (**the same equation** — see below) ·
-[food-safety](./food-safety-slate.md) (the endeavour half, shipped;
+[food-safety](./food-safety-slate.md) (the endeavor half, shipped;
 its `f_pH` attach point absorbed here 2026-09-21). Substrates:
 [metabolism.md](../../subsystems/metabolism.md) (the toxicity socket
 + `ptomaine`) · [weather.md](../../subsystems/weather.md) (**the wetness

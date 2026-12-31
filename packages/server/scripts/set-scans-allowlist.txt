@@ -86,7 +86,7 @@ M2 | packages/server/src/mud/lib/banking/Currency.ts | Currency.of | _records.ke
 D1 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.warm | SupplyAggregate.find | LEGIT | boot warm builds supply index
 M2 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.allCached | index.entries() | FP | ACCESSOR of the warmed index
 M1b | packages/server/src/mud/lib/behavior/restocks.ts | isFungible | findAllByTemplatePath | FP | trie keyed lookup, takes [0]
-M1b | packages/server/src/mud/lib/boundary/Exitable.ts | ExitableMixin.getObviousNeighbours | findAllByTemplatePath | FP | trie keyed lookup per exit
+M1b | packages/server/src/mud/lib/boundary/Exitable.ts | ExitableMixin.getObviousNeighbors | findAllByTemplatePath | FP | trie keyed lookup per exit
 D1 | packages/server/src/mud/lib/chattel/ChattelRecord.ts | ChattelRecord.findAll | ChattelRecord.find | LEGIT | boot index rebuild source
 M1 | packages/server/src/mud/lib/command/CommandController.ts | CommandController.resolveScreen | findByMixin | sweep-5 | census WARM; keep: index displays by paired driver on pair/unpair
 D1 | packages/server/src/mud/lib/config/AppSettings.ts | AppSettings.warm | AppSettings.find | LEGIT | boot warm

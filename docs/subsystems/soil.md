@@ -205,7 +205,7 @@ know.
 yield term** anywhere in the class. Stony ground costs stone-picking, wet
 ground ditching, steep ground terracing, sour ground lime — *that* is why
 some land was farmed for a thousand years and some never was, and the
-player pays the difference in **labour** rather than reading it off a
+player pays the difference in **labor** rather than reading it off a
 modifier.
 
 ---

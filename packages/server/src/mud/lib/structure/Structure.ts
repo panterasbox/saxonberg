@@ -327,7 +327,7 @@ export default class Structure extends NamedMixin(
    * standing: the room does not hold its own air, and one of its exits
    * leads into a member that is enclosed or is this structure's entrance —
    * or has this structure lying alongside it (a ship at a quay). A closet
-   * holds air; a neighbour's parlour is a member of another structure; a
+   * holds air; a neighbor's parlor is a member of another structure; a
    * sailed ship's berth has nothing alongside. A member courtyard open to
    * the sky passes: it is a landing of its own building.
    *

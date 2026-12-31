@@ -171,9 +171,9 @@ export interface AgeCurveSpec {
  * D25, D93).
  *
  * Three renewable products, three genuine consequences, and no invented
- * punishments. The behaviour is the whole spec:
+ * punishments. The behavior is the whole spec:
  *
- * | | behaviour | neglect |
+ * | | behavior | neglect |
  * |---|---|---|
  * | **milk** | `expire` — taken twice a **game** day | she **dries off** for that lactation. ⚠ A large **slope**, not a cliff: the next lactation is unaffected |
  * | **eggs** | `accrue` — collect whenever | they **spoil** in the nest past what a clutch will hold |
@@ -197,7 +197,7 @@ export interface AgeCurveSpec {
  *
  * | | does the take change the rate? | the judgment that follows |
  * |---|---|---|
- * | **milk** | ⭐ **yes, directly** — lactation is demand-driven, so removal stimulates synthesis and residual suppresses it | ⚠ and therefore **nothing to decide at the act**: a take always empties her. The trade is **attendance against her rate** — i.e. labour — which is why the relief is milk's whole answer, and why milk adds no field here |
+ * | **milk** | ⭐ **yes, directly** — lactation is demand-driven, so removal stimulates synthesis and residual suppresses it | ⚠ and therefore **nothing to decide at the act**: a take always empties her. The trade is **attendance against her rate** — i.e. labor — which is why the relief is milk's whole answer, and why milk adds no field here |
  * | **eggs** | ⭐ **yes, through a state the act PREVENTS** — a hen is an indeterminate layer, so a clutch left standing makes her brood and stop | the choice is *take the clutch or let her sit on it* |
  * | **wool · honey · sap** | **no** | nothing to decide at the act; what varies is the QUALITY the year put in, read at the take |
  *
@@ -205,7 +205,7 @@ export interface AgeCurveSpec {
  * three were one mechanism with different dials ("make it work like
  * honey"). They are not, and the biology is what says so. The fields
  * below exist because of that table, and each one is read by exactly
- * one behaviour.
+ * one behavior.
  */
 export interface TapSpec {
   /** What comes out — the key the verbs and the register speak. */
@@ -215,7 +215,7 @@ export interface TapSpec {
   /** Units per GAME day at full production (D89 — never "daily"). */
   perGameDay: number;
   /** How it behaves when nobody comes. */
-  behaviour: 'accrue' | 'expire' | 'continuous';
+  behavior: 'accrue' | 'expire' | 'continuous';
   /**
    * Game-days after which an untaken `expire` tap gives up for the
    * season, or an `accrue` tap starts losing what is standing.

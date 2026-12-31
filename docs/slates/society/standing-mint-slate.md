@@ -22,7 +22,7 @@ question wearing a small hat.*
 
 > **How consumer standing is minted is the ballgame.** With it you can
 > affect change over every other element of gameplay — the vote, the
-> market, the labour supply, who gets heard. Every other design decision
+> market, the labor supply, who gets heard. Every other design decision
 > is downstream of this one. — the founder, this session
 
 The balance slate already supplies the vocabulary: *every global ledger
@@ -57,7 +57,7 @@ things."
    requires opacity; publishing the weights is what makes it teaching.
 3. **Amendability, and by whom.** Tier C (the polity) is legitimate;
    Tier B (whoever ships the code) is where we must be most
-   conservative; Tier A should contain almost nothing behavioural.
+   conservative; Tier A should contain almost nothing behavioral.
 4. **Plurality.** Many raters with different weights is a *reputation*;
    one rater with universal reach is a *score*.
 5. **No coupling to unrelated goods.** If standing gates travel or
@@ -96,7 +96,7 @@ them **in full, on both sides** (Part 9).
 
 ⚠⚠ **The bartender is not a villain.** A bartender arguing that
 bartending should confer more standing is doing exactly what a polity is
-*for*. Hospitality labour is systematically undervalued in real
+*for*. Hospitality labor is systematically undervalued in real
 economies; the bartender may simply be **right**. Special pleading is
 ordinary interest-representation, not corruption. Any design that treats
 "you benefit from this proposal" as disqualifying disqualifies everyone,
@@ -157,17 +157,17 @@ same failure as an abstraction that costs nobody the activity
 ## Part 8 — ⭐⭐⭐⭐⭐ Intrinsic vs extrinsic: same at the measured point, different everywhere else
 
 The founder's challenge: *whether you recycle for intrinsic or extrinsic
-reasons, the behaviour is the same — what's the difference?*
+reasons, the behavior is the same — what's the difference?*
 
 At the measured point, none. The difference is mechanical, not moral,
-and it is entirely in the **unmeasured neighbourhood**:
+and it is entirely in the **unmeasured neighborhood**:
 
-1. ⭐⭐ **The unmeasured neighbours.** Paid per can, you return the can
+1. ⭐⭐ **The unmeasured neighbors.** Paid per can, you return the can
    and leave the wrapper beside it. To the intrinsically motivated the
    can and the wrapper are one act; to the extrinsically motivated they
    are two, and one pays. **The commons is mostly made of unmeasured
-   neighbours.**
-2. **Unobserved behaviour.** Where measurement lapses — no scheme in
+   neighbors.**
+2. **Unobserved behavior.** Where measurement lapses — no scheme in
    this locality, nobody watching — extrinsic goes to zero and intrinsic
    does not. In a world with real partial observability (concealment,
    perception, belief are all shipped), that is *testable*, not

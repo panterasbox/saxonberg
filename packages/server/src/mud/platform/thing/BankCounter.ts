@@ -9,7 +9,7 @@
  * base-class narrowing (D14) `Vessel` sits on `Good`, which composes
  * `Chattel` and `Concealable` — a teller's counter is bolted to the floor of
  * a bank: it is not somebody's chattel and you cannot hide it. The container
- * behaviour it actually wanted is one mixin, so it composes that mixin.
+ * behavior it actually wanted is one mixin, so it composes that mixin.
  *
  * The `BankMixin` demonstrator class, homed beside the mixin (the
  * `TravelCredential` precedent).

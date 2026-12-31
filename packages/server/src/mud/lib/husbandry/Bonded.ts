@@ -171,7 +171,7 @@ const NOSE_THRESHOLD: Record<string, number | null> = {
 
 /**
  * Why an animal did not eat. ⚠ Every one of these renders as the SAME
- * behaviour to the player — the reason is for the code, never the prose.
+ * behavior to the player — the reason is for the code, never the prose.
  */
 export type FoodRefusal = 'not-edible' | 'not-hungry' | 'turned' | 'sensed-bad';
 
@@ -343,7 +343,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * than a cat — and it would quietly make *lost* impossible.
      */
     public trail: string[] = [];
-    /** Told to stay: `follows` and `homes` both honour it. */
+    /** Told to stay: `follows` and `homes` both honor it. */
     public waiting = false;
     /** Who it has followed home — the gate on being allowed to name it. */
     public followedKeys: string[] = [];
@@ -725,7 +725,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * the title and chain of title (⚠ and so the metabolic clock starts
      * integrating its owner's absences — *yes iff somebody owns it*), and
      * every witness who can perceive it learning the name (the `introduce`
-     * shape — a neighbour can return it). Every refusal before any write.
+     * shape — a neighbor can return it). Every refusal before any write.
      * ⭐ Naming confers NO persistence (persistence-model D8 — the "wand"
      * objection): a kept animal already keeps itself, because it chose
      * somebody; the name is captured with it.

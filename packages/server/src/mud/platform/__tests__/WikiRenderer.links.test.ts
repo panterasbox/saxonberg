@@ -84,7 +84,7 @@ describe('[[Page]] resolution (22)', () => {
     expect(await render('[[oak]]', { oak: OAK })).toContain('>Oak<');
   });
 
-  it('honours an explicit label with [[Page|label]]', async () => {
+  it('honors an explicit label with [[Page|label]]', async () => {
     expect(await render('made of [[oak|oak wood]]', { oak: OAK })).toBe(
       'made of <link href="mudcmd:wiki main:oak">oak wood</link>',
     );
@@ -101,9 +101,9 @@ describe('[[Page]] resolution (22)', () => {
 
   it('⚠ the <color> nests INSIDE the <link>, not around it', async () => {
     // Not cosmetic. The client's clickable-affordance span sets its own
-    // colour and a WRAPPING `<color>` loses to it ("the inner color
+    // color and a WRAPPING `<color>` loses to it ("the inner color
     // wins", per MmlRenderer) — so nested the other way round a redlink
-    // renders in the ordinary link colour and a reader cannot tell the
+    // renders in the ordinary link color and a reader cannot tell the
     // page is unwritten, which defeats the whole mechanism. Caught by
     // driving it in a browser, not by any unit test.
     const out = await render('[[mimic]]');
@@ -183,7 +183,7 @@ describe('what link resolution must NOT touch', () => {
   });
 
   it('does nothing at all when no resolver is supplied', async () => {
-    // Wave 2's behaviour: with no injected resolver the stage is a
+    // Wave 2's behavior: with no injected resolver the stage is a
     // documented no-op rather than a half-resolution.
     const out = await ExecutionContextApi.runRoot(null, 'r', async () => {
       ExecutionContextApi.tagActingAuthor(reader);

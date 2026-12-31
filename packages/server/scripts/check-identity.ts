@@ -40,7 +40,7 @@
  *      either `Cast`, or institutionally answerable.
  *
  *      The shipped watchpost sentry is exactly this case, and its own
- *      header documents the behaviour at risk — *"a player who ambushes
+ *      header documents the behavior at risk — *"a player who ambushes
  *      the sentry under lethal terms gets the imposed-terms crime
  *      marker."* It has no name, no employer, and stands on untitled
  *      ground, so it resolves to nothing and its crimes name nobody. It

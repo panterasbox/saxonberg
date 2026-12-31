@@ -55,7 +55,7 @@ inspecting it. That is the wrong question:
 > **Abandonment is an ACT, not a property.**
 
 You cannot detect junk. You *can* observe that someone left a thing on
-public ground and did not come back — **a fact about behaviour, not
+public ground and did not come back — **a fact about behavior, not
 about the object.** Which is exactly how real abandoned-property law
 works: municipal codes never ask *"is this valuable,"* they ask
 **"has it sat in a public place for N days."**
@@ -224,7 +224,7 @@ entirely:
 
 Real scrap dealers make their money **on the buy, not the break.**
 
-> **The salvage business is an information business wearing a labour
+> **The salvage business is an information business wearing a labor
 > business's clothes.**
 
 Knowing what is *in* something before taking it apart is the whole
@@ -234,8 +234,8 @@ schedule: **an assayer with an instrument reads composition; a novice
 sees "a metal bar."** Same readout ladder as the gun and `analyze`.
 
 It also keeps the standing rule clean: **competence buys the
-information about what is worth hauling**; skill and labour affect the
-*yield*, which is ordinary crafting behaviour.
+information about what is worth hauling**; skill and labor affect the
+*yield*, which is ordinary crafting behavior.
 
 ### ⭐ Three exits, and the third matters most
 

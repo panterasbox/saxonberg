@@ -7,7 +7,7 @@
  *
  * The store is a working in-memory `PersistenceManager` rather than
  * call-assertions (see `wiki-test-db.ts`): what most of these criteria
- * claim is behaviour ACROSS several writes — create then edit then roll
+ * claim is behavior ACROSS several writes — create then edit then roll
  * back, rename and check both names resolve, delete and check a
  * moderator still sees it — and a call-recording mock proves the
  * registry made calls, not that the wiki works.

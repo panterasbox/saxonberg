@@ -85,10 +85,10 @@ distinct."*
 
 `ProducingMixin` lives at `packages/content/trade-ranching/src/lib/Producing.ts`
 — a pack lib. A **tap** is a recurring, non-lethal draw on a living thing's
-surplus, rate-limited by the organism's condition, with a neglect behaviour.
+surplus, rate-limited by the organism's condition, with a neglect behavior.
 `ranching.md § The taps` already ships three behaviours:
 
-| | behaviour | neglect |
+| | behavior | neglect |
 |---|---|---|
 | **milk** | expire | she dries off for that lactation — a slope, not a cliff |
 | **eggs** | accrue | they spoil in the nest past what a clutch holds |
@@ -337,7 +337,7 @@ is the institution the technology requires.**
 | rung | what moves the water | command area set by | institution required | the reservoir |
 |---|---|---|---|---|
 | **flood recession** | nothing — **the planting moves** | the flood's reach | a **calendar** | the river, **visible** |
-| **gravity ditch** | the contour | **topography** | a **labour commons** (the annual clean-out) | the river, **visible** |
+| **gravity ditch** | the contour | **topography** | a **labor commons** (the annual clean-out) | the river, **visible** |
 | **pump (surface)** | energy | **money** | optional | the river, **visible** |
 | **pump (ground)** | energy | money | **none** | ⚠⚠ **an aquifer — invisible, recharge ≈ 0** |
 | **drip / pivot** | energy + control | money | none | both, metered |
@@ -352,7 +352,7 @@ is the institution the technology requires.**
 - ⭐⭐⭐ **The pump breaks the tyranny of contour — and dissolves the
   commons.** Command area stops being set by topography and starts being
   set by money; and because a pump serves ONE farm, **you no longer need
-  your neighbours.** *The gravity ditch forced cooperation; the pump lets
+  your neighbors.** *The gravity ditch forced cooperation; the pump lets
   you defect* — and **the institution was the thing keeping the water
   allocated.** (Historically exact: acequia systems ran four centuries;
   the centrifugal pump ended cooperative water management in one
@@ -369,8 +369,8 @@ is the institution the technology requires.**
   water argument factual for everybody, and **a well has no gauge.**
 - ⭐⭐ At the **modern** rung, efficiency becomes maximally destructive:
   drip is ~95% efficient, so there is **almost no return flow**, and every
-  downstream user living on his neighbour's waste is destroyed by his
-  neighbour's environmental improvement. **The most efficient irrigation
+  downstream user living on his neighbor's waste is destroyed by his
+  neighbor's environmental improvement. **The most efficient irrigation
   is the most legally destructive**, and it arrives dressed as
   conservation. (See
   [navigable-water-slate](../world/navigable-water-slate.md) § 5c.)
@@ -621,7 +621,7 @@ directly:
 1. Does the tap promotion carry the three **neglect behaviours** as a closed
    vocabulary, or does a pack declare its own?
 2. Does honey's "surplus you may take, and the colony dies if you take more"
-   fit the tap, or is it a fourth behaviour?
+   fit the tap, or is it a fourth behavior?
 3. Who owns the sweetener vocabulary — the commons (`/stuff`), or a
    `sweetener` category on the recipe side only?
 4. Does the pin walk's home want to be the same module as the field

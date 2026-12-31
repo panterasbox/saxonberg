@@ -402,7 +402,7 @@ export interface Soilable {
    */
   liftedBy(kind: string, site?: string): DirtLift;
   /**
-   * ⭐ What this smells of, from its dirt (B57): each kind's row `odour` ×
+   * ⭐ What this smells of, from its dirt (B57): each kind's row `odor` ×
    * its load, summed; the identity is the strongest kind's. `null` when
    * nothing it carries smells. A body adds what it wears. The smell walk
    * reads it beside a `SmellSource`'s stored emission.

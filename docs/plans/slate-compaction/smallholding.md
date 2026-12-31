@@ -40,7 +40,7 @@ Slates: `docs/slates/society/zoning-slate.md`,
   is cut from zoning-slate as superseded-by-doctrine rather than kept
   duplicated in two places.
 - No code anywhere implements an emission/nuisance model
-  (`emissionAt`, boundary caps, odour testimony, nonconforming-use
+  (`emissionAt`, boundary caps, odor testimony, nonconforming-use
   bookkeeping, a derived settlement-type/use-profile, a necropolis
   cumulative-ceiling class, or any stockyard/abattoir content). All of
   zoning-slate's `Left` items are confirmed still open.
@@ -121,7 +121,7 @@ Slates: `docs/slates/society/zoning-slate.md`,
 - `## ⭐ Nonconforming use — free from the founding fiction`
 - `## The emission model` and every subsection except the water-relation
   one cut above (not a new propagation system; three kinds of
-  externality; `signalAt`-shaped measurement; odour-by-testimony; the
+  externality; `signalAt`-shaped measurement; odor-by-testimony; the
   activity emits not the building; the instrument reads the total; cap
   at the boundary; remedies)
 - `## Open questions` items 4–7 (use-profile caching, nonconforming-use

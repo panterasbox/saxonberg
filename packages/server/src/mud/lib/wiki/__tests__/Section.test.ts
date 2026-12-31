@@ -17,7 +17,7 @@ const ARTICLE =
   '<h1 anchor="oak">Oak</h1>intro' +
   '<h2 anchor="uses">Uses</h2>furniture' +
   '<h3 anchor="joinery">Joinery</h3>detail' +
-  '<h2 anchor="working">Working</h2>labour';
+  '<h2 anchor="working">Working</h2>labor';
 
 describe('listing sections', () => {
   it('finds every heading with its anchor and title', () => {
@@ -49,7 +49,7 @@ describe('listing sections', () => {
 
   it('the last section runs to the end of the body', () => {
     expect(Sections.extract(ARTICLE, 'working')).toBe(
-      '<h2 anchor="working">Working</h2>labour',
+      '<h2 anchor="working">Working</h2>labor',
     );
   });
 

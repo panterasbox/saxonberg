@@ -66,7 +66,7 @@ we author nothing on it. Asks back:
 
 ## To cleanliness (build-2)
 
-1. **`Lantern.ts` is deleted by repair W1** (its behaviour folds into
+1. **`Lantern.ts` is deleted by repair W1** (its behavior folds into
    `Lamp`). Compose `SoilableMixin` on **`Lamp`**; `Lamp.getEmittedFlux`
    is the one funnel for pane state — our failed panes and your soot both
    scale it through facing lines whose material is glass.

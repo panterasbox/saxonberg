@@ -14,7 +14,7 @@ import { Mml } from '@saxonberg/server/mud/api/mml';
 
 export default class SmokeController extends PreserveController {
   /**
-   * Smoking dries as it smokes: the smoke is flavour and a little phenol,
+   * Smoking dries as it smokes: the smoke is flavor and a little phenol,
    * and the keeping is the water it took out — so the axis is `moisture`,
    * the same one `dry` moves.
    */

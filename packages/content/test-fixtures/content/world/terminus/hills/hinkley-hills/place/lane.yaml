@@ -13,7 +13,7 @@
 # frontage sells (`lots/road-segment.yaml`), and Hinkley Court branches
 # off the second reach.
 #
-# The unbuilt neighbouring lots are `details:` PROSE, not nine empty
+# The unbuilt neighboring lots are `details:` PROSE, not nine empty
 # rooms. Their emptiness is the story — a subdivision drawn for a hundred
 # families that got one — and prose tells it better than a hundred
 # identical rooms would, at a hundredth the cost. Room-spec rule: prose is

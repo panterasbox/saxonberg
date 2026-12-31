@@ -210,7 +210,7 @@ What falls out, with no wiring of its own:
   interop, and build-4 made the two insulation models agree (a layer's
   thermal block reads the garment's real `getClo()`).
 - Past the **wet-bulb ceiling** or with no water left, nothing sheds:
-  the labourer in a steam-filled cellar has nowhere to put the heat.
+  the laborer in a steam-filled cellar has nowhere to put the heat.
 - Unshed load is a real core offset (`ΔT = Q / m·c`) and hyperthermia
   now spawns at **setpoint + 2.5 K** — heat stroke on the haul is a
   consequence the model reaches honestly, and the physician's `assess`
@@ -218,7 +218,7 @@ What falls out, with no wiring of its own:
 
 ⚠ The efficiency `η` and the producers' effort figures are the dials
 that decide whether ordinary work in ordinary clothes cooks people: a
-400 W nude shed ceiling against a labourer's ~500 W of heat means a
+400 W nude shed ceiling against a laborer's ~500 W of heat means a
 working body in a coat *must* sweat harder or strip. Plausible, and
 exactly what the drive has to prove rather than the suite.
 
@@ -226,7 +226,7 @@ exactly what the drive has to prove rather than the suite.
 
 - **Engagements** ([activity.md](../../subsystems/activity.md)) — a quern
   that holds your `hands` for the whole grind, hauling, hewing, the
-  plough. An engagement with a duration and a labour term IS an
+  plough. An engagement with a duration and a labor term IS an
   exertion; the producers emit it at completion.
 - **Locomotion** — a `run` pace over ground, a climb, a swim. The
   traverse ripple already knows the distance and the mode.

@@ -2,7 +2,7 @@
  * ⭐⭐ **Salt has three sources, and this file is the wiring that makes that
  * one good rather than three.**
  *
- * A face you cut (capital and labour) · pans the sun works (patience, and rain
+ * A face you cut (capital and labor) · pans the sun works (patience, and rain
  * sets you back) · brine you boil (fast, and the fuel is what the charcoal
  * burner also wants). One good, three cost structures, and **where a person
  * lives decides which one they use** — which is only true if all three end in
@@ -10,7 +10,7 @@
  *
  * ⚠ So this test reads the shipped ROWS rather than the mechanism. The
  * arithmetic is the kernel's (`lib/maturation/__tests__/Evaporative.test.ts`
- * pins the concentrate/dilute/finish/boil behaviour on a synthetic profile);
+ * pins the concentrate/dilute/finish/boil behavior on a synthetic profile);
  * what only a pack test can see is whether the profile's `inputCategory`
  * actually matches the tag the sea water carries, and whether the three
  * sources name one path.

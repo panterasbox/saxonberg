@@ -206,7 +206,7 @@ L:
 # shock ladder: perception → the let-go threshold (above which muscle
 # tetany prevents release) → sustained tetanic contraction →
 # ventricular fibrillation. Real-world-grounded (let-go ≈ 10 mA,
-# fibrillation ≈ 100 mA); the engine's behavioural cutoffs are the
+# fibrillation ≈ 100 mA); the engine's behavioral cutoffs are the
 # `electricity.*` dials, this table is the banded read `analyze`
 # surfaces. Banding is presentation, never security.
 A:

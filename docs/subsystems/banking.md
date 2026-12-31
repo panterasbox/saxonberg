@@ -125,7 +125,7 @@ crudest honest form (a mint is Compact-level, never a locality's own call).
 > authoritative cross-currency rate for free, which makes a price a
 > *property of a thing* rather than *an event between two parties*
 > (economy-slate Law 1). A **peg is an issuer's standing offer to redeem** —
-> reserves plus a published rate honoured at its own window, breakable when
+> reserves plus a published rate honored at its own window, breakable when
 > the reserves drain — and it belongs to that offer, not to the money.
 > A test asserts the record's shape carries no such field.
 

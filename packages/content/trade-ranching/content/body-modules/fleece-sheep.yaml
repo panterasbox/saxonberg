@@ -5,5 +5,5 @@ parts:
 - key: ''
   tissues: []
   produces:
-  - {key: wool, yieldRow: /trade/ranching/thing/fleece, perGameDay: 0.008, behaviour: continuous, windowDays: 0,
+  - {key: wool, yieldRow: /trade/ranching/thing/fleece, perGameDay: 0.008, behavior: continuous, windowDays: 0,
     capUnits: 4}

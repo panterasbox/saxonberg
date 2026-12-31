@@ -31,7 +31,7 @@ and everything needs to report to some caching layer that's maintaining these co
 3. **Asking what a host is instead of letting it answer.** `isMould`/`isGreenware`/`isMaturing` inside Thermal;
    `fuelSource().kind === 'worked'` ×7 in Burner; `isGrowing && isAreaCrop` in Container; a run of receiver checks in
    the pour. Four mixins have exactly one host, so "what every host has" quietly became "what Creature/Plant has".
-4. **A subsystem with a doc but no Logic lands in its neighbour** (~7,000 lines): credit in ContractLogic, the
+4. **A subsystem with a doc but no Logic lands in its neighbor** (~7,000 lines): credit in ContractLogic, the
    broadcast half in StreamLogic, mortality in ConditionLogic, assembly in CraftingLogic, routing and the map in
    NavigationLogic, spawning in ResidencyLogic.
 

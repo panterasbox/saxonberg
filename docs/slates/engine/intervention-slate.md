@@ -263,7 +263,7 @@ only `employment.md` (positions). The cheaper answer is positions.
   hand one a reason to exist.
   *(Cluster pass 2026-09-21: there is now — [courts-slate](../society/courts-slate.md),
   2026-09-18; the offence is still legal-code's, the hearing is courts'.)*
-- **Crowd behaviour as a simulation** — a room that riots, a mob. Nothing
+- **Crowd behavior as a simulation** — a room that riots, a mob. Nothing
   here models the onlookers as agents; they are a count. → nowhere,
   deliberately.
 - **The bar's own staffing** — a bouncer as an employment position with a

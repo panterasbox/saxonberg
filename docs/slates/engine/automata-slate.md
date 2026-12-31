@@ -156,7 +156,7 @@ output budget · model floor · thinking on/off · and ⭐⭐ **readers** —
 what else it may query.
 
 > ⭐⭐ **A mode declares which readers it gets**, and that is where modes
-> stop being flavour. A **tutor** needs the help index. A **steward**
+> stop being flavor. A **tutor** needs the help index. A **steward**
 > needs your chronicle. A **navigator** needs *your discovered* portion of
 > the location graph. A **narrator** needs the biome, the ground, the
 > weather, the hour.

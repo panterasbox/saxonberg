@@ -20,7 +20,7 @@
  */
 
 // ⭐ `Cast` IS `CastMixin(NPC)`; this class re-composed that chain by
-// hand until the base-class narrowing. Behaviour-identical, honest
+// hand until the base-class narrowing. Behavior-identical, honest
 // lineage in the composition panel.
 import { Cast } from "@saxonberg/server/mud/platform/agent/Cast";
 import type { CommandContributions } from "@saxonberg/server/mud/api/command";

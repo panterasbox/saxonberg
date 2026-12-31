@@ -25,7 +25,7 @@
  * - `DetailedMixin` — the parts a viewer can examine, and the surface a
  *   maker's authored prose rides on.
  * - `DyedMixin` — the dye application stack and its fastness, so a
- *   garment can be coloured, washed, and faded. Undyed is the sparse
+ *   garment can be colored, washed, and faded. Undyed is the sparse
  *   default (an empty stack), so this costs a shipped row nothing.
  * - ⭐ `PlacingMixin` over `ContainerMixin` (size and carrying D26/D27;
  *   W9, D-W9-13) — a garment OFFERS regions: a pocket is a named region
@@ -325,7 +325,7 @@ export default class Garment extends GarmentBase {
     const material = this.getMaterial();
     const fibre = material !== null && material.hasTag('fibre');
 
-    // The colour first: the bath strips what is not bound, and some of
+    // The color first: the bath strips what is not bound, and some of
     // what it strips goes onto what is washed with it.
     const before = this.dyeStrength();
     if (this.launder()) damage.push('faded');
@@ -387,7 +387,7 @@ export default class Garment extends GarmentBase {
    * ⭐⭐ The bleach ladder, integrated (cleanliness D21) — a garment HUNG
    * somewhere (on a line, a green, a shut room's chair) gets the daylight
    * its place has had since it was last read, and the sulfur fume in the
-   * air. Daylight is an oxidiser-slow dose: stains fade, colour fades,
+   * air. Daylight is an oxidiser-slow dose: stains fade, color fades,
    * linen whitens — and wool YELLOWS. Fume is an oxidiser: it whitens
    * wool. Nothing at night, nothing indoors without fume, nothing for a
    * garment somebody is wearing or carrying (it is not hung out).

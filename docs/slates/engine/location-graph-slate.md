@@ -200,7 +200,7 @@ slices, three reveal rules (§9).
 | query | consumer | index |
 |---|---|---|
 | every room + exit in a zone | editor canvas, zone map | `{ zone }` |
-| my neighbours to depth N | the player minimap | `{ identity }` → `edges.to` |
+| my neighbors to depth N | the player minimap | `{ identity }` → `edges.to` |
 | **who points at me** | reciprocity lint, offline boundary | `{ "edges.to" }` |
 | the inter-zone skeleton | **pathfinding, level 1** | `{ crossesZone: true }` |
 | online rooms with an edge into dark content | the publish gate | `{ "edges.to": {$in}, published: true }` |
@@ -538,7 +538,7 @@ get where you are going. What changes is whether you can be lost.**
 
 Epoch is already *"a stamp on the **instrument**, never on the act."*
 **Coverage is the other half, and it is a state of the world produced by
-labour.** Which is why the two arrived a decade apart in reality: consumer
+labor.** Which is why the two arrived a decade apart in reality: consumer
 GPS was the instrument rung; Google Maps and OSM were the coverage rung,
 **and only the second one ended being lost.**
 
@@ -783,7 +783,7 @@ touch each do — they read light, an acoustic field, a diffusion."*
 > without vision produces a **real map of another kind.**
 >
 > ⭐⭐ Which earns the Marshall Islands wave charts and the Inuit tactile
-> maps as substrate rather than flavour: **a chart of wave refraction is a
+> maps as substrate rather than flavor: **a chart of wave refraction is a
 > map in a non-visual modality.**
 
 ⭐ So a claim should carry **which modality produced it** — a trust
@@ -928,7 +928,7 @@ field rather than by file and nobody adjudicates anything.
 ### ⚠ And the dependency this creates
 
 **Annotation has to matter mechanically or the whole market collapses.** If
-*"the ford floods in spring"* is flavour text, nobody buys a map for it. It
+*"the ford floods in spring"* is flavor text, nobody buys a map for it. It
 has to be **what the router reads** — a route planner that knows about the
 ford because your map says so, and does not because it does not.
 

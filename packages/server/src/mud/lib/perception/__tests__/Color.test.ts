@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ The colour model, and the one claim it exists to make true.
+ * ⭐⭐ The color model, and the one claim it exists to make true.
  *
  * `Dyed.ts` and `Dyestuff.ts` have said *"overdyeing is arithmetic —
  * blue over yellow IS green"* since they shipped, and until this model
@@ -15,13 +15,13 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
-import { Colour } from '../Colour';
+import { Color } from '../Color';
 
 /** The shipped positions — see `trade-dyeing/.../dyestuff/*.yaml`. */
-const MADDER_ALUM = Colour.of(0.74, 0.1, 0.14);
-const MADDER_IRON = Colour.of(0.34, 0.1, 0.2);
-const WELD_ALUM = Colour.of(0.88, 0.78, 0.14);
-const WOAD = Colour.of(0.12, 0.4, 0.75);
+const MADDER_ALUM = Color.of(0.74, 0.1, 0.14);
+const MADDER_IRON = Color.of(0.34, 0.1, 0.2);
+const WELD_ALUM = Color.of(0.88, 0.78, 0.14);
+const WOAD = Color.of(0.12, 0.4, 0.75);
 
 /**
  * What `DyeController` actually applies. A mordant dye on a full bath
@@ -50,7 +50,7 @@ describe('⭐⭐ overdyeing is arithmetic', () => {
     // is the historical order: you dye yellow and then dip for green.
     const yellow = WELD_ALUM.atStrength(MORDANT_BATH);
     const blue = WOAD.atStrength(vatDepthAfter(8));
-    expect(Colour.stack([yellow, blue]).nearestTag()).toBe('green');
+    expect(Color.stack([yellow, blue]).nearestTag()).toBe('green');
   });
 
   it('⭐⭐ and it takes a DEEP vat — three dips is still olive', () => {
@@ -64,9 +64,9 @@ describe('⭐⭐ overdyeing is arithmetic', () => {
      * one at authoring time.
      */
     const yellow = WELD_ALUM.atStrength(MORDANT_BATH);
-    const shallow = Colour.stack([yellow, WOAD.atStrength(vatDepthAfter(1))]);
-    const three = Colour.stack([yellow, WOAD.atStrength(vatDepthAfter(3))]);
-    const deep = Colour.stack([yellow, WOAD.atStrength(vatDepthAfter(8))]);
+    const shallow = Color.stack([yellow, WOAD.atStrength(vatDepthAfter(1))]);
+    const three = Color.stack([yellow, WOAD.atStrength(vatDepthAfter(3))]);
+    const deep = Color.stack([yellow, WOAD.atStrength(vatDepthAfter(8))]);
 
     expect(shallow.nearestTag()).not.toBe('green');
     expect(three.nearestTag()).not.toBe('green');
@@ -77,12 +77,12 @@ describe('⭐⭐ overdyeing is arithmetic', () => {
     expect(deep.lightness()).toBeLessThan(three.lightness());
   });
 
-  it('order does not change the colour — filters commute', () => {
-    const a = Colour.stack([
+  it('order does not change the color — filters commute', () => {
+    const a = Color.stack([
       WELD_ALUM.atStrength(MORDANT_BATH),
       WOAD.atStrength(vatDepthAfter(3)),
     ]);
-    const b = Colour.stack([
+    const b = Color.stack([
       WOAD.atStrength(vatDepthAfter(3)),
       WELD_ALUM.atStrength(MORDANT_BATH),
     ]);
@@ -90,7 +90,7 @@ describe('⭐⭐ overdyeing is arithmetic', () => {
   });
 
   it('red over blue is a purple nobody authored', () => {
-    const tag = Colour.stack([
+    const tag = Color.stack([
       MADDER_ALUM.atStrength(MORDANT_BATH),
       WOAD.atStrength(vatDepthAfter(3)),
     ]).nearestTag();
@@ -151,15 +151,15 @@ describe('fading is desaturation, and it falls out', () => {
     const nothing = MADDER_ALUM.atStrength(0);
     expect(nothing.depth()).toBe(0);
     // Which is exactly why the mordant's zero-strength entry can sit on
-    // the stack as a marker without colouring the cloth.
-    expect(Colour.stack([nothing]).toHex()).toBe(Colour.UNDYED.toHex());
+    // the stack as a marker without coloring the cloth.
+    expect(Color.stack([nothing]).toHex()).toBe(Color.UNDYED.toHex());
   });
 });
 
 describe('the arithmetic itself', () => {
   it('UNDYED is the identity for `over`', () => {
-    expect(MADDER_ALUM.over(Colour.UNDYED).toHex()).toBe(MADDER_ALUM.toHex());
-    expect(Colour.stack([]).toHex()).toBe(Colour.UNDYED.toHex());
+    expect(MADDER_ALUM.over(Color.UNDYED).toHex()).toBe(MADDER_ALUM.toHex());
+    expect(Color.stack([]).toHex()).toBe(Color.UNDYED.toHex());
   });
 
   it('⚠ RGB would get the headline case wrong — the reason for the model', () => {
@@ -169,8 +169,8 @@ describe('the arithmetic itself', () => {
      * product is the only one of the three that is green. If someone
      * "simplifies" this to RGB later, this is the sentence they meet.
      */
-    const yellow = Colour.of(1, 1, 0.15);
-    const blue = Colour.of(0.15, 0.5, 1);
+    const yellow = Color.of(1, 1, 0.15);
+    const blue = Color.of(0.15, 0.5, 1);
     const mixed = yellow.over(blue);
     expect(mixed.g).toBeGreaterThan(mixed.r);
     expect(mixed.g).toBeGreaterThan(mixed.b);
@@ -179,10 +179,10 @@ describe('the arithmetic itself', () => {
   });
 
   it('clamps out of range and treats NaN as opaque rather than propagating', () => {
-    expect(Colour.of(2, -1, Number.NaN).toHex()).toBe('#ff0000');
+    expect(Color.of(2, -1, Number.NaN).toHex()).toBe('#ff0000');
   });
 
-  it('dimming walks toward grey, because scotopic vision is colourless', () => {
+  it('dimming walks toward grey, because scotopic vision is colorless', () => {
     const lit = MADDER_ALUM.atStrength(MORDANT_BATH);
     const dim = lit.dimmed(0.3);
     const dark = lit.dimmed(0);
@@ -193,8 +193,8 @@ describe('the arithmetic itself', () => {
     expect(lit.dimmed(1).toHex()).toBe(lit.toHex());
   });
 
-  it('toHex is a well-formed six-digit colour', () => {
-    expect(Colour.UNDYED.toHex()).toBe('#ffffff');
+  it('toHex is a well-formed six-digit color', () => {
+    expect(Color.UNDYED.toHex()).toBe('#ffffff');
     expect(MADDER_ALUM.toHex()).toMatch(/^#[0-9a-f]{6}$/);
   });
 
@@ -209,12 +209,12 @@ describe('the arithmetic itself', () => {
      *
      * Half the photons through is 0xBC, not 0x80.
      */
-    expect(Colour.of(0.5, 0.5, 0.5).toHex()).toBe('#bcbcbc');
+    expect(Color.of(0.5, 0.5, 0.5).toHex()).toBe('#bcbcbc');
     // The endpoints are fixed points of the transfer either way, which
     // is exactly why the bug hid: every test that used toHex as an
     // equality fingerprint still passed.
-    expect(Colour.of(1, 1, 1).toHex()).toBe('#ffffff');
-    expect(Colour.of(0, 0, 0).toHex()).toBe('#000000');
+    expect(Color.of(1, 1, 1).toHex()).toBe('#ffffff');
+    expect(Color.of(0, 0, 0).toHex()).toBe('#000000');
   });
 });
 
@@ -223,58 +223,58 @@ describe('⚠⚠ the palette does not drift from the client', () => {
     /*
      * The failure this exists to stop is SILENT: `MmlRenderer`'s
      * `paletteFor` falls through to `neutral` for a token it does not
-     * know, so a colour word added here and forgotten there renders
+     * know, so a color word added here and forgotten there renders
      * grey with nothing raised. `DYE_COLOR_TAGS` lives in
      * `@saxonberg/types` precisely so both ends can be checked, and
      * this is the server end.
      */
-    expect([...Colour.tags()].sort()).toEqual([...Colour.sharedTags()].sort());
+    expect([...Color.tags()].sort()).toEqual([...Color.sharedTags()].sort());
   });
 
   it('every shared word is reachable — no dead vocabulary', () => {
     // The other direction: a word nobody can ever be named is a word
     // the client maps for nothing, and it hides a palette gap.
-    const emitted = new Set(Colour.tags());
-    for (const tag of Colour.sharedTags()) expect(emitted.has(tag)).toBe(true);
+    const emitted = new Set(Color.tags());
+    for (const tag of Color.sharedTags()) expect(emitted.has(tag)).toBe(true);
   });
 });
 
-describe('Colour.fromTag — the word → position inverse', () => {
+describe('Color.fromTag — the word → position inverse', () => {
   it('a palette word round-trips to a position that names itself', () => {
-    const green = Colour.fromTag('green');
+    const green = Color.fromTag('green');
     expect(green).not.toBeNull();
     expect(green!.nearestTag()).toBe('green');
   });
 
-  it('an unknown word is null (so a caller can fall back, not mis-colour)', () => {
-    expect(Colour.fromTag('chartreuse-neon')).toBeNull();
+  it('an unknown word is null (so a caller can fall back, not mis-color)', () => {
+    expect(Color.fromTag('chartreuse-neon')).toBeNull();
     // ⚠ `magenta` is deliberately NOT in the palette (W0 risk 5).
-    expect(Colour.fromTag('magenta')).toBeNull();
+    expect(Color.fromTag('magenta')).toBeNull();
   });
 });
 
-describe('Colour.normalise — the hue, stripped of total light', () => {
+describe('Color.normalise — the hue, stripped of total light', () => {
   it('scales the largest channel to 1 and keeps the ratios', () => {
-    const n = Colour.normalised(0.4, 0.04, 0.04);
+    const n = Color.normalised(0.4, 0.04, 0.04);
     expect(n.r).toBeCloseTo(1, 6);
     expect(n.g).toBeCloseTo(0.1, 6);
     expect(n.b).toBeCloseTo(0.1, 6);
   });
 
   it('a dim red and a bright red normalise to the same hue', () => {
-    const dim = Colour.of(0.2, 0.02, 0.02).normalise();
-    const bright = Colour.of(1, 0.1, 0.1).normalise();
+    const dim = Color.of(0.2, 0.02, 0.02).normalise();
+    const bright = Color.of(1, 0.1, 0.1).normalise();
     expect(dim.r).toBeCloseTo(bright.r, 6);
     expect(dim.g).toBeCloseTo(bright.g, 6);
     expect(dim.b).toBeCloseTo(bright.b, 6);
   });
 
-  it('all-zero chroma is UNDYED (no colour information → white)', () => {
-    expect(Colour.normalised(0, 0, 0)).toBe(Colour.UNDYED);
+  it('all-zero chroma is UNDYED (no color information → white)', () => {
+    expect(Color.normalised(0, 0, 0)).toBe(Color.UNDYED);
   });
 
   it('white normalises to white', () => {
-    const n = Colour.UNDYED.normalise();
+    const n = Color.UNDYED.normalise();
     expect(n.r).toBe(1);
     expect(n.g).toBe(1);
     expect(n.b).toBe(1);

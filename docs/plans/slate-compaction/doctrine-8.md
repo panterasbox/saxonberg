@@ -128,7 +128,7 @@ Source: `docs/slates/engine/combat-tactics-slate.md` § *Why this is text/social
 
 Source: `combat-tactics-slate` § *Principle* 2, the half the build kept (the *tune its rewards* half was superseded by the no-knob economy):
 
-> Master-Apprentice exists to **codify emergent behaviour rather than fight it**: players will power-level, kite and exploit, and in a multiplayer world that cannot be stopped — so the preset names the practice and rules it, and the mentored pair does it by the engine's rules instead of around them.
+> Master-Apprentice exists to **codify emergent behavior rather than fight it**: players will power-level, kite and exploit, and in a multiplayer world that cannot be stopped — so the preset names the practice and rules it, and the mentored pair does it by the engine's rules instead of around them.
 
 ### → `docs/subsystems/harm.md § The medic vertical` — after the `analyze patient` bullet, as a short paragraph
 
@@ -175,7 +175,7 @@ Source: `docs/slates/trades/health-vertical-slate.md` § *The clinical-reasoning
 ## Coordinator (2026-09-22) — handoffs applied
 
 - `combat-formations.md` — `## Why formations — text, social, AI-native`
-  inserted after the intro; the codify-emergent-behaviour sentence
+  inserted after the intro; the codify-emergent-behavior sentence
   appended to § The command Discipline. combat-tactics § Why this is
   text/social/AI-native → a pointer.
 - `harm.md § The medic vertical` — the diagnosis-loop-is-a-trainer

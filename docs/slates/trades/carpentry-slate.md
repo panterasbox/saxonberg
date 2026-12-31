@@ -19,7 +19,7 @@
 > (the **sawdust** half, by kerf, is the ice build's →
 > [ice-trade-slate § 6](./ice-trade-slate.md)).
 > **Size:** a build — `trade-carpentry` is its pack; forestry, smithing
-> and shopkeeping are its neighbours.
+> and shopkeeping are its neighbors.
 
 Opened 2026-10-14 out of the assembly review. The owner's question:
 
@@ -168,7 +168,7 @@ Three linked questions:
 - **The pit saw takes two.** The top-sawyer guides; the pit-man pulls.
   Alone, the rate halves (or the saw will not cut — a fork); with a
   second person engaged, it runs at the row's figure, and the wage is
-  real. This is a labour market the economy can grow without a script —
+  real. This is a labor market the economy can grow without a script —
   the [employment](../../subsystems/employment.md) call already exists.
 
 ### E. The lathe — carve's next rung (lens 5)

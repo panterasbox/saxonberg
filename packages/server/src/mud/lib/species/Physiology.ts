@@ -164,7 +164,7 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
      * cross-transfuse (a `hominid` cluster over dwarf/halfling/human), while
      * two members of species in different systems always react. Unauthored
      * (`undefined`) = the species is its own system (its own path), which is
-     * the flat per-species behaviour every shipped species keeps.
+     * the flat per-species behavior every shipped species keeps.
      */
     protected bloodGroups: {
       alleles: Record<string, number>;

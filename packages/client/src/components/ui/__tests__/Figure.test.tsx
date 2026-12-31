@@ -50,7 +50,7 @@ describe('live — the only state that shows a number', () => {
     expect(container.textContent).toBe(`${LABEL}74`);
   });
 
-  it('honours fill on the band', () => {
+  it('honors fill on the band', () => {
     const { container } = renderFigure({ state: 'live', value: '74' }, 0.5);
     const bar = container.querySelector('i');
     expect(bar).not.toBeNull();
@@ -125,7 +125,7 @@ describe('visually distinct — three states, three renderings', () => {
 
   it('unwired alone gets a dashed border and a hatched ground', () => {
     // ⚠ Asserted on the EMITTED styled-components CSS, not on resolved
-    // colours: jsdom leaves `var()` unsubstituted, so a colour-based
+    // colors: jsdom leaves `var()` unsubstituted, so a color-based
     // comparison here would compare two identical reference strings and
     // pass no matter what.
     const live = renderFigure({ state: 'live', value: '74' });

@@ -3,7 +3,7 @@
  * house kills everything** (D50), and the surplus is the whole point.
  *
  * It does not take one bird. It kills the lot and carries off one, which
- * is real fox behaviour and is what makes a hen house a **sudden total
+ * is real fox behavior and is what makes a hen house a **sudden total
  * loss** (D52) rather than an attrition. That shape teaches why you
  * insure and why you diversify, and it is the only failure in this build
  * that arrives in one night.
@@ -19,8 +19,8 @@
  * abatement is *"hazard abatement for landholders — parcel owners pay to
  * clear traps/beasts"*, which is a **hired job on the shipped
  * work-contract substrate**, not a grind. The seam is that this brain
- * takes no notice of who owns the ground: a fox is the neighbourhood's
- * problem, and the neighbourhood is where the answer lives.
+ * takes no notice of who owns the ground: a fox is the neighborhood's
+ * problem, and the neighborhood is where the answer lives.
  *
  * ⚠⚠ **Nothing here rolls to decide what the fox DID.** It arrives on a
  * cadence, it finds what is there, and it kills what it finds. The

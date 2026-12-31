@@ -3,7 +3,7 @@
  * front of you.**
  *
  * The animal holds position until you call it or greet it. `follows` and
- * `homes` both honour the flag, so a dog told to stay does not trail you
+ * `homes` both honor the flag, so a dog told to stay does not trail you
  * out of the room and does not wander off home either.
  *
  * ⭐⭐ **`stay` came back from combat to be here**, and the reasoning

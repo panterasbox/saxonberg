@@ -282,7 +282,7 @@ describe('⭐⭐ a consumed input contributes its PARTS, not its identity', () =
 
   it('⭐⭐⭐ THE PIN: a parts-less blend still yields one part per material', async () => {
     // Every cocktail, juice and stew shipped before this build. If this
-    // ever fails, the flow-through has changed behaviour it had no
+    // ever fails, the flow-through has changed behavior it had no
     // business touching.
     holder(FLOUR, 3);
     holder(WATER, 3);

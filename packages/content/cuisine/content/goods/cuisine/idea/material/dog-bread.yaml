@@ -76,7 +76,7 @@ data:
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
   waterActivity: 0.55
-  # Coarse and savoury, and nothing about it is sweet.
+  # Coarse and savory, and nothing about it is sweet.
   tastes: [{ type: umami, amount: 1 }, { type: bitter, amount: 0.01 }]
   # ⚠ **No `fibre`**, and the absence is checked rather than assumed.
   # `NUTRIENT_ROUTING` in `lib/metabolism/Metabolic.ts` routes exactly

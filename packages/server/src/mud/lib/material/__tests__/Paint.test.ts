@@ -46,7 +46,7 @@ describe('a paint is what went into it', () => {
       m.setPigment({ transmitR: 0.95, transmitG: 0.95, transmitB: 0.93, hidingPower: 0.2, lightfastness: 1 }),
     );
     const p = new Paint({ binder: oil, pigments: [{ material: black, share: 0.3 }, { material: white, share: 0.7 }], solidsFraction: 0.6 });
-    expect(p.colour().lightness()).toBeLessThan(0.5);
+    expect(p.color().lightness()).toBeLessThan(0.5);
   });
 
   it('litres and thickness are the solids arithmetic', () => {

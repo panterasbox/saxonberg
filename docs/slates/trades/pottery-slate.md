@@ -16,7 +16,7 @@
 
 **Sits on:** [brickmaking-slate](./brickmaking-slate.md) ·
 [moulding-slate](./moulding-slate.md) § 0a · [glass.md](../../subsystems/glass.md)
-(`shape`, the batch, colour from iron) · [assembly.md](../../subsystems/assembly.md)
+(`shape`, the batch, color from iron) · [assembly.md](../../subsystems/assembly.md)
 (`fit`, parts, wear) · [materials-response.md](../../subsystems/materials-response.md)
 (brittle) · [metabolism.md](../../subsystems/metabolism.md) (the toxin route)
 · [spoilage.md](../../subsystems/spoilage.md) · [thermal.md](../../subsystems/thermal.md)
@@ -107,7 +107,7 @@ re-pointed lines). Wares by barge and breakage in transit are in its
 
 1. **Pedagogy** — firing temperature → vitrification → porosity (the brick
    rule); leather-hard as a window; moisture mismatch cracking joints;
-   bisque vs glaze; reduction colour; thermal shock; a glaze is a glass;
+   bisque vs glaze; reduction color; thermal shock; a glaze is a glass;
    expansion mismatch (crazing); acidity × lead (leaching); evaporative
    cooling in a porous jar.
 2. **Expression** — the ordinary case is rows (forms, glazes, a second

@@ -27,7 +27,7 @@ as the primary remedy, the sentence menu, penal geography, the inmate polity) an
 the symmetric trap), [courts-slate](./courts-slate.md), [civics.md](../../subsystems/civics.md),
 [access.md](../../subsystems/access.md) / [parcel.md](../../subsystems/parcel.md) (the exclusion
 machinery confinement inverts), [residence.md](../../subsystems/residence.md) (cells on the spine),
-[settlement-model.md](../../settlement-model.md) § 1 (the needs), [unfree-labour-slate](./unfree-labour-slate.md).
+[settlement-model.md](../../settlement-model.md) § 1 (the needs), [unfree-labor-slate](./unfree-labor-slate.md).
 
 ⭐ **The doctrine this slate supplies to the rubric:** a rule with no stated damage is an advisory
 rule ([lens #33 · Rules](../../lenses/33-rules.md)). It sits on two axes — **who may amend** versus

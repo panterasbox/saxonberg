@@ -652,7 +652,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
             // the way along, young and poor and sellable to nobody
             // fussy; `gradeBatch`'s maturity term is what prices
             // the impatience. Every shipped profile leaves it at 1, where
-            // this is the old behaviour exactly.
+            // this is the old behavior exactly.
             if (
               this.fractionConverted >= profile.getProductAtFraction() &&
               this.fractionConverted < 1
@@ -900,7 +900,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       // `productAtFraction: 1` the product only exists at full
       // conversion, where `maturityBand` is `masterful` and `min` leaves
       // the other two terms untouched — so this cannot change any
-      // behaviour that was not opted into by a row.
+      // behavior that was not opted into by a row.
       // ⭐ **The scald — a fourth weakest link** (dairy D6). A profile
       // authoring `scaldAboveK` sets badly past it whatever else went
       // right; vacuous for every profile that authors none.
