@@ -27,7 +27,7 @@ Each has a proposal. These are the places where the American word is already tak
 | -our → -or | 3,970 | colour, behaviour, labour, neighbour, vapour, flavour, favour, honour, odour, parlour, armour, harbour, rumour |
 | litre, metre → liter, meter | 3,590 | and milli-, centi-, kilo-. Printed amounts change: *two liters* |
 | mould → mold | 2,770 | mouldboard → moldboard, moulder → molder, smoulder → smolder |
-| -re → -er | 1,600 | fibre → fiber, centre → center, theatre → theater, calibre → caliber, nitre → niter |
+| -re → -er | 1,820 | fibre → fiber, centre → center, theatre → theater, calibre → caliber, nitre → niter |
 | doubled L → single | 1,690 | labelled, traveller, modelled, fuelled, signalling, levelled, jeweller |
 | -ise, -yse → -ize, -yze | 970 | normalise, recognise, organise, optimise, analyse |
 | grey → gray | 700 | and the invented herb: greywort → graywort, grey-draught → gray-draught |
