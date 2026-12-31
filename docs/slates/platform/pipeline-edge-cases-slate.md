@@ -349,6 +349,25 @@ Read 2026-12-31, in `PackLogic` and what it calls. Every pack has been ours, so 
 All five are one mistake: **the installer trusts whoever wrote the pack, because it was always us.** The rule that shuts them is
 the one that was already there: *whose pen is it?*
 
+## 17. The shared lists
+
+Read 2026-12-31 (read, not run). A pack ships about sixty kinds of document. Most are found by their path, so they
+belong to whoever holds the ground. Some are gathered from everywhere into one list the whole game uses, and there the path
+stops mattering: only the last word of it counts.
+
+| # | | today | how it is shut *(proposed)* |
+|---|---|---|---|
+| 17.1 | ⭐⛔ **anybody's recipe works for everybody** | `RecipeCatalogue.warm` gathers every `recipe` document there is, homes included. Anybody may save one in their own home from the browser, with no pack and no review, and it is live at once | a recipe in a home or a studio works in its writer's sandbox and nowhere else. `TropeCatalogue` already leaves homes out this way |
+| 17.2 | ⭐⛔ **a recipe says what comes out** | it may name any output, and `outputMaterial` overrides what went in: a kilogram of iron may come out a kilogram of gold. Nothing compares the two sides. The weight is kept; the substance is not | the limit is where a thing enters the world, and this is a way in. A recipe gives back only what went in. Changing one substance into another is the substance's own business, in its row, under its owner's pen |
+| 17.3 | ⛔ **a second recipe of the same name replaces the first** | the list is keyed by the last word of the path and recipes need not be unique, so a stranger's `martini` can become the bar's | a recipe is known by its whole path. A place uses its own first, and two that tie are asked about |
+| 17.4 | ⛔ **a word taken is taken from everybody** | eight kinds must be unique (emote, trope, beat, topic, reason, language, archetype, illustration pen), and so must the name of a kind. A home may hold one. Our next pack that ships the same word then fails to install | what is in a home or a studio holds no word. Between published packs, first come first served, and a clash is told to both and never stops an install |
+| 17.5 | ⛔ **a pack may add to the book of tropes** | the book leaves out homes and studios, and takes a trope from any pack on any ground | the owner ruled the book is one book, tightly kept: a trope or a beat enters it only from its own ground. Anybody may put one forward |
+
+**The rule:** *a list everybody uses has a holder, and only what the holder has let in is on it.* What you keep at home is
+yours and does nothing to anybody else.
+
+**Not settled:** what a stranger's command view may do with one of the platform's controllers.
+
 ## The rules so far
 
 Most of the above is a handful, said again:
