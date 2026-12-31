@@ -1192,6 +1192,41 @@ bartender I can meet them where they're at most times. but I also went to bars l
   third. They remember who did.
 - **On the ladder** it is nothing new: a bad night moves things a step, chat down and temper up, for as long as it lasts.
 
+### ⭐⭐⭐ The bar as a soap opera on a sitcom's set (2026-12-31) **[the owner's, as quoted; the scheme PROPOSED]**
+
+*"I like something like a soap opera something like a sitcom. I may even have a writers room for the bar and we may come up
+with a new plotline … it's best when we can do things with just content changes and maybe some kind of scheduler … the bar
+itself is like a soap opera where it's just kinda rewriting itself whenever it needs, but like a sitcom in that it's
+basically a static set … you want the game orchestrating your narratives but you also want a human to be able to step in and
+'make it more human' when the narratives call for it."*
+
+⚠ This is how the owner runs **this bar**: *"I'm willing to put myself first in these choices … another content author might
+run it a different way."* The scheme is for any place; the taste is his house's.
+
+**Sorted by what is left afterwards** (*"some things can repeat right? and some things fire once and that's a singular event
+in the bar's history"*):
+
+| | at the bar | how often | after |
+|---|---|---|---|
+| **routine** | Tolla counts | nightly | as it was |
+| **running gag** | Jory is late; the ring on the bar | often, never two nights running | as it was |
+| **episode** | one night's trouble | a night | as it was |
+| **storyline** | Jory gets dumped | weeks | something is different |
+| **event** | the wedding; the night Dave sat down | once, ever | in the bar's history |
+
+- ⭐ **The first three are the sitcom, and staged; the last two are the soap, and persist.** The owner expects more to cross
+  over in time: *"I think over time more and more of the bar experience would be persistent … why not let the bartender set
+  the menu out of their own experience."* That waits for more of the game to stand.
+- **A storyline is a few beats, each waiting for its moment**, never a date: *he gets an order wrong (it is busy)* · *he
+  tells somebody (it is slow, and one of his regulars is in)*. A beat whose moment never comes happens unseen, and somebody
+  tells you.
+- **The game pitches from what really happened** (*Jory has been late four times, and Tolla short with him all week*). The
+  room takes it or does not.
+- ⭐⭐ **The writers have the last word [the owner: "everything here comes from the pen"].** The game picks the night. It never
+  writes, and customers change an ending only where one was written for them. The pen may hold, skip or rewrite a beat while
+  a storyline runs.
+- **A storyline is content**, a piece of its own, shipped without touching the people in it.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
