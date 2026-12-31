@@ -699,7 +699,9 @@ Two ways in, with different dangers, so they need not open together.
 **Made here is nearly built.** The commission asks for the Prime Minister's seat and nothing else. To open it:
 
 1. **The seat check becomes the pen check**: whoever holds the ground may commission for what stands on it, and hang it there.
-2. **An allowance**, since each draft is real money: so many a month for a place, by law. Past it, they wait or bring their own.
+2. **An allowance**, since each draft is real money: so many a month, by law, **the same for everybody [DECIDED — the owner,
+   2026-12-31]**. *Proposed:* it belongs to the person and not the place, or cutting one place into ten makes ten allowances.
+   They spend it on any ground they hold; a committee's place spends its members'. Past it, they wait or bring their own.
    The month's total has a hard stop.
 3. **Their own pens, later.** To start, authors use ours. A pen that says *after* a living artist stays ours to rule on.
 4. **An outside author's words are read before they are drawn**, by the same check that reads a page.
