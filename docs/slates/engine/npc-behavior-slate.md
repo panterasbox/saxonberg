@@ -1155,8 +1155,22 @@ nothing is summed.
 
 **Talk rides the same ladder**, which is the owner's first complaint about the bar (*spark conversations and fill the void,
 but step back if players are already interacting*). *Say something* is a notice: down to idle while players talk to each
-other · down a step when another of the staff just spoke · up a step after a quiet spell · up a step for somebody sitting
-alone · up a step when two people who would get along are both alone. It replaces chatter on a timer.
+other · down a step when another of the staff just spoke · up a step when the speaker has nothing to do · up a step when two people
+who would get along are both alone. It replaces chatter on a timer.
+
+⭐⭐ **How a barkeep comes to talk to you [the owner, 2026-12-31]:** *"everyone needs to say something eventually when their
+drink goes empty. if a barkeeper's gonna talk to me it's usually because they're themselves looking for something interesting
+to do with their time, so they might just see if I want anything else and depending on my response engage me further. if I
+keep things short they'll probably move on but if I sound like I have something to say (and it's usually not hard to tell)
+then the barkeep will let me talk."*
+
+- **The want is theirs, not yours.** They are bored; you are not lonely. *(A draft raised it for somebody sitting alone,
+  which makes a bartender who bothers everybody.)*
+- **The empty glass is the occasion.** They offer a drink, never a talk. ⚠ Nothing notices a glass going empty yet.
+- **Your answer decides.** *Proposed* for a dumb brain: did you say more than the question needed? Then they stay.
+- **Letting you talk is an act**: leaning in, drying a glass, *"no kidding."* Called away, they come back.
+- **They remember** who likes to be left alone.
+- Who drifts over is who they are: sociability and how little there is to do.
 
 What a brain does is a command, or `affect()`
 ([content-authority-slate](../platform/content-authority-slate.md) § 3).
