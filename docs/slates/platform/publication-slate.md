@@ -420,6 +420,10 @@ an emergency · a receiver taking over · a version struck by the court.
 
 **Things people own change with the version**, better or worse ([content-authority-slate](./content-authority-slate.md) § 9).
 
+### ⭐⭐⭐ The test **[DECIDED — the owner, 2026-12-31: "yeah that's the test, write it down"]**
+
+> **A stranger opens their first place, and nobody else in the game notices anything except a new door.**
+
 ## 10. Asking for ground **[PROPOSED 2026-12-30, in conversation]**
 
 A pack that runs in a home still needs somewhere to stand. Today title comes from a holder who divides what they have
