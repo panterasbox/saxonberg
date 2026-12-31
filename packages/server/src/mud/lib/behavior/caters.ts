@@ -168,15 +168,15 @@ function houseIsOwed(ctx: BrainContext, state: CookState): boolean {
   const everyS = positive(ctx.config.houseEveryS);
   if (everyS === 0 || (state.houseAtS !== undefined && nowS() - state.houseAtS < everyS)) return false;
   const kitchen = typeof ctx.config.kitchen === 'string' ? StuffApi.findByTemplatePath(ctx.config.kitchen) : null;
-  return !(kitchen && MixinApi.isContainer(kitchen) && kitchen.getContents().some((t) => isPie(ctx, t) && isGood(t)));
+  return !(kitchen && MixinApi.isContainer(kitchen) && kitchen.getContents().some((t) => isPie(ctx, t) && isGood(t) && isHis(ctx.host, t)));
 }
 
 /** Some of it left, and none of it turned: how long it has stood is nothing to somebody hungry. */
 function isGood(pie: Pie): boolean {
-  return pie.getPortionsLeft() > 0 && !(MixinApi.isFresh(pie) && pie.getFreshnessBand() !== 'fresh');
+  return pie.getPortionsLeft() > 0 && !hasTurned(pie);
 }
 
-/** The rooms with somebody in them and no pie, the nearest first: the one it is in, the first room, the rest. */
+/** The rooms with somebody in them and no pie fit to eat, the nearest first: the one it is in, the first room, the rest. */
 function owedRooms(ctx: BrainContext, cook: Cook): Room[] {
   const warren = warrenOf(ctx);
   if (!warren) return [];
@@ -184,7 +184,7 @@ function owedRooms(ctx: BrainContext, cook: Cook): Room[] {
   const far = (r: Room): number => (r === here ? 0 : warren.isCurrentHost(r) ? 1 : 2);
   return warren
     .getMembers()
-    .filter((r) => r.getContents().some(eats) && !r.getContents().some((t) => isPie(ctx, t) && t.getPortionsLeft() > 0))
+    .filter((r) => r.getContents().some(eats) && !r.getContents().some((t) => isPie(ctx, t) && isGood(t)))
     .sort((a, b) => far(a) - far(b));
 }
 
@@ -201,15 +201,27 @@ function isPie(ctx: BrainContext, thing: Stuff): thing is Pie {
   return dishesOf(ctx).some((d) => CraftingApi.recipes().getRecipeAt(d.recipe)?.getRecipeId() === made);
 }
 
-/** Its own, stood too long or gone off: nobody is going to eat it now. */
+/**
+ * ⭐ Is it his to take up and hand out: titled to nobody, or to him, or of his own
+ * making and no other person's? A pie somebody left in the kitchen is theirs.
+ */
+function isHis(cook: Stuff, pie: Pie): boolean {
+  const owner = MixinApi.isChattel(pie) ? pie.stampedOwner() : null;
+  if (owner === null) return true;
+  if (owner.kind === 'player') return owner.templatePath === cook.getIdentityPath();
+  return pie.getMaker() === cook.getIdentityPath();
+}
+
+/** Gone off, and his to throw out whoever made it; or his own, stood too long. Nobody is going to eat it now. */
 function isStale(ctx: BrainContext, cook: Cook, pie: Pie): boolean {
+  if (!isHis(cook, pie)) return false;
+  if (hasTurned(pie)) return true;
   if (pie.getMaker() !== cook.getIdentityPath()) return false;
-  if (MixinApi.isFresh(pie) && pie.getFreshnessBand() !== 'fresh') return true;
   const staleAfterS = positive(ctx.config.staleAfterS);
   return staleAfterS > 0 && nowS() - pie.getCraftedAt() > staleAfterS;
 }
 
-/** A stale one of its own standing in a room it serves. */
+/** A stale one standing in a room it serves. */
 function staleIn(ctx: BrainContext, cook: Cook): { pie: Pie; room: Room } | null {
   for (const room of warrenOf(ctx)?.getMembers() ?? []) {
     for (const thing of room.getContents()) if (isPie(ctx, thing) && isStale(ctx, cook, thing)) return { pie: thing, room };
@@ -303,7 +315,7 @@ async function bake(ctx: BrainContext, cook: Cook, room: Room | null): Promise<P
   if (!kitchen || dishes.length === 0 || !(await walkTo(ctx, cook, kitchen))) return null;
   // One that came back for want of anybody to eat it is still a pie; the house's own is theirs.
   const ready = (): Pie | undefined =>
-    kitchen.getContents().find((t): t is Pie => isPie(ctx, t) && !isStale(ctx, cook, t) && t.stuffId !== state.housePie);
+    kitchen.getContents().find((t): t is Pie => isPie(ctx, t) && isGood(t) && isHis(cook, t) && !isStale(ctx, cook, t) && t.stuffId !== state.housePie);
   const kept = ready();
   if (kept) return inHand(ctx, cook, kept, room);
   await makeReady(ctx, cook, kitchen);

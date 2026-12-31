@@ -485,6 +485,62 @@ describe('caters', () => {
     expect(await beat(c)).toBe('idle');
   });
 
+  describe('⛔ a pie he did not make', () => {
+    beforeEach(() => {
+      vi.spyOn(KitchenBin.prototype, 'takeRefuse').mockImplementation(async (thing) => {
+        await StuffApi.destruct(thing);
+        return { ok: true, name: 'pie' };
+      });
+    });
+    const left = (where: Room, owner: string | null, band = 'fresh'): PortionedFood => {
+      cookPie('cook pizza');
+      made = [];
+      const pie = pies(stew)[0]!;
+      pie.stamp({ maker: '/test/somebody', grade: Grade.of('fair'), recipe: 'pizza', craftedAt: clock } as never);
+      pie.setShortDescription('their pizza');
+      vi.spyOn(pie, 'stampedOwner').mockReturnValue(owner === null ? null : { kind: 'player', templatePath: owner });
+      vi.spyOn(pie, 'getFreshnessBand').mockReturnValue(band as never);
+      ContainmentApi.move(pie as never, where as never);
+      return pie;
+    };
+
+    it('is never carried off to the lounge when it is somebody’s, and keeps no pie from the house', async () => {
+      const lounge = openRoom();
+      left(kitchen, '/test/somebody');
+      const c = ctx();
+      c.config.houseEveryS = DAY;
+      enter(lounge);
+      await beat(c);
+      expect([names(lounge), names(kitchen)]).toEqual([['red pizza'], ['their pizza']]);
+      await beat(c);
+      expect(names(kitchen)).toEqual(['their pizza', 'red pizza with olives']);
+    });
+
+    it('is taken out when it is nobody’s and good, and never when it has turned', async () => {
+      const lounge = openRoom();
+      enter(lounge);
+      left(kitchen, null);
+      await beat(ctx());
+      expect(names(lounge)).toEqual(['their pizza']);
+      await StuffApi.destruct(pies(lounge)[0]!);
+      left(kitchen, null, 'rotten');
+      await beat(ctx());
+      expect(names(lounge)).toEqual(['red pizza']);
+    });
+
+    it('⭐ gone off in a room it is no pie: nobody’s is cleared away, somebody’s is left, and a good one comes', async () => {
+      const lounge = openRoom();
+      enter(lounge);
+      const off = left(lounge, null, 'rotten');
+      await beat(ctx());
+      expect(stew.typed).toContain(`get #${off.stuffId}`);
+      expect(names(lounge)).toEqual([]);
+      left(lounge, '/test/somebody', 'rotten');
+      await beat(ctx());
+      expect(names(lounge)).toEqual(['their pizza', 'red pizza']);
+    });
+  });
+
   describe('⭐⭐ the house’s own (R31)', () => {
     const forHouse = (): BrainContext => {
       const c = ctx();
