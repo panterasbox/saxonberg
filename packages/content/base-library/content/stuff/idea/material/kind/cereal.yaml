@@ -18,7 +18,7 @@ data:
   ph: 6.3
   # One serving: 45 g, the label's figure for a dry cereal.
   servingKg: 0.045
-  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  # What heat does to it: see the soft-tissue kind.
   # ⭐ Wet heat alone makes porridge of it. Bread is the browning.
   kinetics:
     - key: cooking

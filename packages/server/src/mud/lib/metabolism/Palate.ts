@@ -21,7 +21,7 @@
  *
  * All of it is state on the spine for a body that keeps a record. An authored
  * character has none, so what it learns lasts until a restart, and its childhood is
- * seeded at each mint (food and drink R27): a grown person is always as far from it
+ * seeded at each mint: a grown person is always as far from it
  * as on the day the row first made them. A usual drink is authored: `favorites`.
  *
  * ⚠ `liking` stops at a read: nothing imposes on it yet. It is the signed input

@@ -58,7 +58,7 @@ describe('the farm animals yield named joints, from their bodies', () => {
     expect(rowsOf(PLAN('quadruped')).has('suet')).toBe(true);
   });
 
-  it('⭐ what a sow gives is pork, joint for joint (food-and-drink W11)', () => {
+  it('⭐ what a sow gives is pork, joint for joint', () => {
     const plan = yaml<{ data: { modules: { module: string }[] } }>(PLAN('swine'));
     const cuts = plan.data.modules.flatMap(
       (m) => yaml<{ comesOffAs?: { tissue: string; cut: string }[] }>(moduleFile(m.module)).comesOffAs ?? [],

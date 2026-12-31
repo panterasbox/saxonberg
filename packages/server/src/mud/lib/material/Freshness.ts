@@ -26,7 +26,7 @@
  *     whole reason salt, sugar, honey and spirits keep: they are
  *     shelf-stable *by physics*, with no shelf-stable flag anywhere.
  *
- *   - **`f_pH`** is acid (food-and-drink D34): full at pH 6 and above, a
+ *   - **`f_pH`** is acid: full at pH 6 and above, a
  *     straight line down to {@link MaterialApi.acidTerm}'s floor. That is why a
  *     vinegar pickle keeps, with no pickled flag anywhere. ⚠ It never reaches
  *     nothing: molds and yeasts live where the bacteria cannot, or a lemon

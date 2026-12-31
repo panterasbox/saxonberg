@@ -1,5 +1,5 @@
 /**
- * What a recipe leaves to the cook (food-and-drink D20–D25): choices, a dish as
+ * What a recipe leaves to the cook: choices, a dish as
  * an ingredient and whose dish it may not be, the fat that comes back, and a
  * dish worked in two stretches. The hand build is checked against the one-shot
  * wherever both can make the same thing.
@@ -754,7 +754,7 @@ describe('⭐⭐ a dish worked in two stretches', () => {
   });
 });
 
-describe('⭐ a cut whole is as many as its portions (D31)', () => {
+describe('⭐ a cut whole is as many as its portions', () => {
   function wheel(kg = 4, cut = true): PortionedFood {
     const w = makeStuff(() => new PortionedFood());
     w.setShortDescription('wheel of cheese');
@@ -823,7 +823,7 @@ describe('⭐ a cut whole is as many as its portions (D31)', () => {
   });
 });
 
-describe('⭐⭐ a count means that many (R26)', () => {
+describe('⭐⭐ a count means that many', () => {
   const COOK_VIEW = 'trade-cooking/content/trade/cooking/cmd/crafting/cook.yaml';
   /** What the shipped view binds of the line, cooked. */
   const type = async (line: string): Promise<CraftOutcome> => {
@@ -868,7 +868,7 @@ describe('⭐⭐ a count means that many (R26)', () => {
   });
 });
 
-describe('⭐⭐ which fire, and which pan: the cook says (R24)', () => {
+describe('⭐⭐ which fire, and which pan: the cook says', () => {
   function fire(name: string, atK: number, lit = true): Firebox {
     const f = makeStuff(() => new Firebox());
     f.setShortDescription(name);

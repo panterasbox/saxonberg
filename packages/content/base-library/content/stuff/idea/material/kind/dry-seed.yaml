@@ -1,5 +1,5 @@
 # ⭐ The DRY SEED kind — a cereal, a pulse, a malt: starch and protein with a tenth
-# of it water (food-and-drink W10).
+# of it water.
 #
 # ABSTRACT: a kind, not a material — every member row extends it and nothing
 # stands it up (the material catalogue and every bulk reader skip abstract rows).

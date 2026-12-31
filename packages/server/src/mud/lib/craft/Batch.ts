@@ -1,5 +1,5 @@
 /**
- * Batch — ⭐⭐⭐ **the record of one making** (food-and-drink D4): what went in,
+ * Batch — ⭐⭐⭐ **the record of one making**: what went in,
  * how spoiled it was, what the heat did to it, who made it and how well. The
  * one writer of that record, on every route: the one-shot craft and the
  * by-hand mint, a pool and a piece.
@@ -189,7 +189,7 @@ export class Batch {
             kind: 'bulk',
             material,
             kg: material?.kilogramsIn(keptL) ?? 0,
-            // The banked pour remembers what its source was made of (D25).
+            // The banked pour remembers what its source was made of.
             makeup: c.makeup,
             payload: c.imparted ?? null,
             litres: keptL,
@@ -324,7 +324,7 @@ export class Batch {
   }
 
   /**
-   * ⭐ What `litres` of the fat it was fried in tastes of afterward (D24): a
+   * ⭐ What `litres` of the fat it was fried in tastes of afterward: a
    * little of everything fried. Onions in it, and next week's potatoes know.
    */
   public flavorLeftIn(fat: Material, litres: number, makeup: readonly CompositionEntry[] | undefined): readonly CompositionEntry[] {
@@ -337,7 +337,7 @@ export class Batch {
   // ---------- where it lands ----------
 
   /**
-   * ⭐ A dish comes to the table as hot as it was cooked (food-and-drink W5): the
+   * ⭐ A dish comes to the table as hot as it was cooked: the
    * food goes into the bowl at the heat it came off at, never over what its own
    * water boils at, and warms the bowl a spoonful at a time. ⚠ Before the food
    * lands, as every calorimetric pour. Without it a stew straight off the fire
@@ -481,7 +481,7 @@ export class Batch {
   }
 
   /**
-   * ⭐⭐ **What the made matter remembers of its parts** (D4, D5): their folded
+   * ⭐⭐ **What the made matter remembers of its parts**: their folded
    * shares, by path and by mass. Everything read off a food (what it tastes and
    * smells of, its label, its toxins) is a function of this.
    *
@@ -531,7 +531,7 @@ export class Batch {
   }
 
   /**
-   * ⭐ What a PIECE keeps that its makeup cannot say (D14): the smoke of the fire
+   * ⭐ What a PIECE keeps that its makeup cannot say: the smoke of the fire
    * it was cured over, what was dissolved in the dough it was baked of, and the
    * poison the dough had made. The concentrations are per liter and a loaf is
    * four times the size of its dough, so they are spread over what it came out
@@ -728,7 +728,7 @@ export class Batch {
   }
 
   /**
-   * ⭐⭐ **What the working's heat did to the flavor of each part** (D13): the
+   * ⭐⭐ **What the working's heat did to the flavor of each part**: the
    * heat the setup delivered, for as long as the recipe holds it, stretch by
    * stretch. The one-shot and the hand build both come through here with the
    * same figures, so the same onions over the same fire are the same onions. A
@@ -762,7 +762,7 @@ export class Batch {
   }
 
   /**
-   * ⭐ Each stretch in its turn, under its own medium's boil (D25). What a later
+   * ⭐ Each stretch in its turn, under its own medium's boil. What a later
    * stretch is worked in was not in the pot for the ones before it: the wine a
    * braise simmers in never met the sear.
    */

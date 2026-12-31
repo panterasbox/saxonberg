@@ -1,4 +1,4 @@
-# `cut` a food that is in portions already (food-and-drink, the transcript).
+# `cut` a food that is in portions already.
 facts:
   portions: text
 says: "It's already in {{ portions }}."

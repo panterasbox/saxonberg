@@ -1,4 +1,4 @@
-# The pig book (food-and-drink W11) — four sows on the register. ⚠ TEST-ONLY.
+# The pig book — four sows on the register. ⚠ TEST-ONLY.
 class: /trade/ranching/thing/Herdbook
 data:
   shortDescription: pig book

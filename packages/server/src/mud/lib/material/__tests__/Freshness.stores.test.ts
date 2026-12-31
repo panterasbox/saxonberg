@@ -1,5 +1,5 @@
 /**
- * ⭐ A plant's own winter stores keep (food-and-drink review, 2026-12-29): a raw
+ * ⭐ A plant's own winter stores keep: a raw
  * bulb, tuber or root is alive and asleep in its skin. The row says it by the part
  * of the plant it came from; a leaf and a cooked one rot as they did.
  */

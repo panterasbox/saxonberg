@@ -1,6 +1,6 @@
 /**
  * `lint:material-classes`, arm (d): a blank is a gap, but for the four fields a
- * material may honestly have none of (food-and-drink, owner 2026-12-27).
+ * material may honestly have none of.
  */
 import { describe, expect, it } from 'vitest';
 import { ABSENCE_IS_THE_ANSWER, FAIR_DEFAULTS, capabilityFields, materialRows } from '../check-material-classes';

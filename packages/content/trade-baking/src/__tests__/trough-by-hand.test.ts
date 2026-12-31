@@ -1,5 +1,5 @@
 /**
- * Dough in the trough by hand (food-and-drink R14): water dipped out of a butt
+ * Dough in the trough by hand: water dipped out of a butt
  * goes in with the flour, whichever is poured first, and a leaven poured on a
  * dough that is there already is the dough's.
  */

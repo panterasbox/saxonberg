@@ -49,7 +49,7 @@ data:
   name: quarry-hill
   stratigraphy:
     - { toZ: -1, host: /stuff/idea/material/bulk/drift, wins: /trade/quarrying/thing/spoil }
-    # ⭐ (food-and-drink W11) The iron pan on top of the clay: the colorman's
+    # ⭐ The iron pan on top of the clay: the colorman's
     # ochre, which was sold and never dug.
     - { toZ: -1.1, host: /stuff/idea/material/mineral/ochre-clay, wins: /trade/quarrying/thing/ochre-clay }
     - { toZ: -1.6, host: /stuff/idea/material/earth/clay, wins: /trade/quarrying/thing/clay }

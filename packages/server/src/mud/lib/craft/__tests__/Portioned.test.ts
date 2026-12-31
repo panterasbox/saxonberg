@@ -1,5 +1,5 @@
 /**
- * ⭐ A whole food in portions (food-and-drink D28, D29, D69): eight slices
+ * ⭐ A whole food in portions: eight slices
  * weigh the whole, bites and slices never count twice, a knife helps and never
  * gates, and a slice carried away is the pie: its matter, its maker, its poison
  * and its owner.
@@ -410,7 +410,7 @@ describe('a whole food in portions', () => {
   });
 });
 
-describe('⭐⭐ into how many: the player says (R24)', () => {
+describe('⭐⭐ into how many: the player says', () => {
   const VIEW = 'platform/content/platform/cmd/crafting/cut.yaml';
   let me: Body;
   let lines: string[];

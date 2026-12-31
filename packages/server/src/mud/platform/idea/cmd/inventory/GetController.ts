@@ -74,7 +74,7 @@ export default class GetController extends CommandController<GetModel> {
       return;
     }
     // ⭐ *A slice* is not a thing until it is taken: the pizza answers for its
-    // own portions before anything loose is looked for (food-and-drink D69).
+    // own portions before anything loose is looked for.
     const portions = source && MixinApi.isPortioned(source) ? source.portionsAsked(raw, quantity) : null;
     if (source && MixinApi.isPortioned(source) && portions !== null) {
       return this.takePortions(source, portions, context);

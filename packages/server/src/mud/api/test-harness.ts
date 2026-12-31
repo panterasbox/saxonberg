@@ -429,7 +429,7 @@ export class TestHarnessApi {
   }
 
   /**
-   * ⭐ Stage what a body has eaten (food-and-drink D68): `foodId`'s mouthful
+   * ⭐ Stage what a body has eaten: `foodId`'s mouthful
    * `times` over, spread back over `over` (`28d`; `''` for one sitting) — the
    * month a drive cannot wait for. Nothing is swallowed. `body` as
    * {@link bodyReport}'s.

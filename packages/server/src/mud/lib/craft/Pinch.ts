@@ -1,6 +1,6 @@
 /**
  * Pinch — ⭐ **one seasoning's worth, in the hand**: how much of what, and
- * everything it brings to the food it goes in (food-and-drink D32). A thing
+ * everything it brings to the food it goes in. A thing
  * says what a pinch of it is ({@link Ingredient.pinch}); the food takes it in
  * (`Freshness.steepIn`, `Contamination.catchFrom`, {@link Pinch.stirInto},
  * `Builds.takePinch`), and its source gives it up ({@link Pinch.leaveSource}).
@@ -86,7 +86,7 @@ export class Pinch {
   /**
    * What `kg` of a food, `litres` of it, is steeped in once the pinch is. ⭐ A dose
    * the seasoning brought is its maker's and what was there is the `cook`'s, so
-   * each is signed before they meet (D6): poison in the salt names whoever made
+   * each is signed before they meet: poison in the salt names whoever made
    * the salt.
    */
   public steeped(held: Steeped, litres: number, kg: number, cook: string): Steeped {

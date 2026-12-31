@@ -23,7 +23,7 @@ data:
     A low-ceilinged room with no furniture to speak of, because the floor is the furniture: rugs laid over rugs, sharp geometric patterns beside faded ones, and floor cushions stitched with fans, brought from everywhere by whoever passed through. In the middle stands one low brass table. Someone has taped up a hand-lettered sign that just reads BE NICE.
 
     A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the restroom.
-  # ⭐ What people sit, eat and sleep on (food-and-drink D65), and where Stew sets
+  # ⭐ What people sit, eat and sleep on, and where Stew sets
   # the pie: in this row, so every room that opens has both.
   floor: { template: /world/lounge/thing/floor/cushioned-floor }
   props:

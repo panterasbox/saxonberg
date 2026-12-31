@@ -1,5 +1,5 @@
 /**
- * ⭐ Food held out to a person (food-and-drink G8, drive 29): they are asked, an
+ * ⭐ Food held out to a person: they are asked, an
  * NPC answers for itself, and a yes is one mouthful. Asleep or full, nobody is
  * asked at all; a made body has no use for it; and an animal is offered food
  * exactly as it always was.

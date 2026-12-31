@@ -217,7 +217,7 @@ describe('Recipe schema round-trip', () => {
     expect(at(slot({ kind: 'item', measureL: 2 }))).toBe('inputSlots[0].measureL');
   });
 
-  describe('what a recipe can say (food-and-drink D20–D26)', () => {
+  describe('what a recipe can say', () => {
     const base = {
       inputSlots: [{ slot: 'dough', category: 'dough', minGrade: 'poor', kind: 'item', count: 1 }],
       outputTemplate: '/t',
@@ -293,7 +293,7 @@ describe('Recipe schema round-trip', () => {
       expect(fails({ outputApplication: 'tangible', portionKg: 0.1 })).toBe('portionKg');
     });
 
-    it('⭐ a flight is small pours of other drinks (D70): it round-trips, and a pour is the same drink made small', () => {
+    it('⭐ a flight is small pours of other drinks: it round-trips, and a pour is the same drink made small', () => {
       const pour = { recipe: '/x/recipes/sour', measureL: 0.03, called: 'a sour' };
       const row = {
         name: 'Flight',

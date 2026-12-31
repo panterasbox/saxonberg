@@ -2,7 +2,7 @@
  * ⭐ A list slot (`multiple: true`): the command line splits it, on its own words
  * and never on its text, and each name is a value of its own. Through the shipped
  * views and the real binder. *and* between two names is a comma, and inside one
- * (food-and-drink R21) it is part of the name, which only the world can say.
+ * it is part of the name, which only the world can say.
  */
 
 import '../../../../test-bootstrap';

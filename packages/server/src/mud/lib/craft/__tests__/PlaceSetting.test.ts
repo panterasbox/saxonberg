@@ -1,4 +1,4 @@
-/** A `place-setting` row read, or refused where its author wrote it (food-and-drink D62). What laying one does is `ArrangeController.test`. */
+/** A `place-setting` row read, or refused where its author wrote it. What laying one does is `ArrangeController.test`. */
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { CraftingApi } from '../../../api/crafting';

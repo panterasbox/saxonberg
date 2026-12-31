@@ -1,5 +1,5 @@
 # ⭐ The SOFT-TISSUE kind — an animal's flesh, and every meat there is: muscle,
-# organ, gut, a butcher's cut (food-and-drink W4).
+# organ, gut, a butcher's cut.
 #
 # ABSTRACT: a kind, not a material — every member row extends it and nothing
 # stands it up (the material catalogue and every bulk reader skip abstract rows).
@@ -33,7 +33,7 @@ data:
   wetStrength: 1
   # One serving: 100 g, the figure a diet table is written in.
   servingKg: 0.1
-  # ⭐ What heat does to the flavor of it (food-and-drink D10, D11): curves in
+  # ⭐ What heat does to the flavor of it: curves in
   # share turned an hour, by kelvin, each part of a dish moved by its own.
   # `cooking` is wet-heat doneness, held back by how fast heat gets in, so a
   # ten-second sear leaves the middle raw. `browning` is Maillard: nothing at

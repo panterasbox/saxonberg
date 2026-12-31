@@ -55,7 +55,7 @@ data:
       # player-filled job we're launching with"*).
       headcount: 5
       duties:
-        # ⭐ The day's juice (requirements R22): whoever is on presses a lime or
+        # ⭐ The day's juice: whoever is on presses a lime or
         # a lemon into the bottle when it runs low, so no sour is refused while
         # there is fruit. The back loop's own brain, with only this to do.
         - brain: /lib/behavior/restocks
@@ -205,7 +205,7 @@ data:
               glasses: "collects the empty glasses."
               carry: "carries {{ thing }} to the lost-and-found box."
               broken: "notes the toilet is broken and tells Dave."
-    # ⭐⭐ The cook (food-and-drink D42; requirements R12): free pizza for whoever
+    # ⭐⭐ The cook: free pizza for whoever
     # is in the lounge. Nobody orders it. A lounge room with somebody in it and no
     # pie gets the next in turn, baked in the kitchen and walked out to them. ONE
     # place, Stew's, with no player opening (owner, 2026-12-25). The restroom comes
@@ -227,7 +227,7 @@ data:
             bar: /world/lounge/place/bar
             serves: /world/lounge/idea/warren
             setsOn: /world/lounge/thing/brass-table
-            # In turn. What is on one means nothing (requirements R17).
+            # In turn. What is on one means nothing.
             dishes:
               - { recipe: /goods/cuisine/recipes/baking/pizza, by: cook pizza }
               - { recipe: /goods/cuisine/recipes/baking/pizza, by: cook pizza with olives }
@@ -247,7 +247,7 @@ data:
             retryS: 1800
             staleAfterS: 86400
             # ⭐ One a day for the staff, on the kitchen counter, whoever is in the
-            # lounge (food-and-drink R31): free, like the rest.
+            # lounge: free, like the rest.
             houseEveryS: 86400
             lines:
               serves: 'sets {{ dish }} down on {{ table }}. "Mind. It is hot."'
@@ -346,7 +346,7 @@ data:
       station: /world/lounge/place/bar
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }
-    # ⭐ …and cooks, in the same hours: two seats, one body (requirements R12).
+    # ⭐ …and cooks, in the same hours: two seats, one body.
     # ⚠ After his `cleaner` slot: one record a house, and it is the seat that pays.
     - positionKey: cook
       assignee: /world/lounge/agent/stew
@@ -503,7 +503,7 @@ data:
     # ⭐ The restroom's supplies (sanitation D25): paper counted by the sheet
     # (three rolls), soap by the bar. Bought on Market Street like the glass,
     # and the runner brings them back; `put` restocks a holder or a dish.
-    # ⭐ The kitchen's (food-and-drink D45): what a pie is made of. Olives are the
+    # ⭐ The kitchen's: what a pie is made of. Olives are the
     # bar's line above. Kept on the back-bar like the rest, where the par sheet is
     # read; Stew takes it through to the kitchen a bag at a time. The flour is a
     # miller's good wherever somebody mills.

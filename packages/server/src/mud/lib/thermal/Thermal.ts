@@ -616,7 +616,7 @@ function driftTowardMoving(
 
 /**
  * The shut `Coolbox` holding this body, or null: the nearest one outward, so a
- * thing in a jug in the icebox is in the icebox (food-and-drink W9: a cream that
+ * thing in a jug in the icebox is in the icebox (a cream that
  * set in its jug sat in the cold and warmed to the kitchen). It stops at the
  * first thing with air of its own, and at a holder with something poured in it,
  * whose heat is the bath's to say.
@@ -639,7 +639,7 @@ function enclosingCoolbox(host: Stuff): (Stuff & Coolbox & Thermal) | null {
 
 /**
  * ⭐ **The vessel this body lies in**, or null — the second holder rung
- * (silk W4, food-and-drink W13a): a solid in a vessel made to hold a pour is at
+ * (silk W4): a solid in a vessel made to hold a pour is at
  * the vessel's temperature, not the room's air. Under a bath that is the
  * bath's: a bolt of raw silk in a copper of simmering water, a wheel in brine,
  * a fish in a keepnet. In a dry one it is the vessel's own: a steak in a
@@ -796,7 +796,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     public noteAgitated(): boolean {
       const self = this as unknown as Stuff;
       if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk()) return false;
-      // ⭐ A cream worked while it sets (food-and-drink D37): the dasher breaks
+      // ⭐ A cream worked while it sets: the dasher breaks
       // the crystals as they form. Too early, and it does nothing for the grain.
       const held = self.getBulkPayload('interior');
       const mat = self.getBulkMaterial('interior');
@@ -1630,7 +1630,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * ⭐⭐ **What is hot goes on cooking** (food-and-drink D13): the parts of a
+     * ⭐⭐ **What is hot goes on cooking**: the parts of a
      * food, and of a food this vessel holds, change in flavor along the
      * stretch this reconcile has just drifted — a pan left on the hob, a loaf
      * left in the oven. Every hot second is billed once, by the body's own
@@ -2099,7 +2099,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * ⭐ A piece that has finished becoming something ELSE goes on by that
-     * matter's own changes, from now (food-and-drink W11): withered tea wants
+     * matter's own changes, from now: withered tea wants
      * firing, a dried coffee bean colors in the pan. Until the ladder is done,
      * and for ever when what it became has no changes of its own, the record
      * stays with what the piece was: a clay climbs three rungs as clay.

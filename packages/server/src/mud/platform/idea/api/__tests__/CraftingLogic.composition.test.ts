@@ -329,7 +329,7 @@ describe('⭐ a tangible can be made entirely of bulk (D11) and carries its part
 
   it('⭐ one thing wholly turned into another is the new thing: bread, not "dough, 100 %"', async () => {
     // Nobody recorded what the dough was, so the bread's own row speaks for
-    // the loaf (food-and-drink D5) and its label is bread's.
+    // the loaf and its label is bread's.
     holder(DOUGH, 3);
     cook.setReachableHeat(500);
     const loaf = await craftAs(cook, { recipeRef: 'bake-loaf', makerMode: 'self' });
@@ -340,7 +340,7 @@ describe('⭐ a tangible can be made entirely of bulk (D11) and carries its part
   });
 });
 
-// ── one record on every route (food-and-drink W2) ───────────────────────
+// ── one record on every route ───────────────────────
 
 const MEAT = '/stuff/idea/material/food/comp-meat';
 const HONEY = '/stuff/idea/material/food/comp-honey';
@@ -544,7 +544,7 @@ describe('⭐⭐ one record on every route', () => {
   });
 });
 
-// ── what heat does to the parts, and what a piece keeps (food-and-drink W4) ──
+// ── what heat does to the parts, and what a piece keeps ──
 
 const BURNS = { taste: 'burnt', amount: 45 };
 const MEAT_CHANGES: KineticSpec[] = [
@@ -674,7 +674,7 @@ describe('⭐⭐ heat is recorded on the part it was done to', () => {
   });
 });
 
-describe('⭐⭐ a piece keeps the poison and the smoke it was made with (D14)', () => {
+describe('⭐⭐ a piece keeps the poison and the smoke it was made with', () => {
   /** A dough gone properly off. */
   function badDough(): void {
     const m = StuffApi.findByTemplatePath<Food>(DOUGH)!;

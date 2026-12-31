@@ -1,5 +1,5 @@
 /**
- * A floor laid to live on (food-and-drink D65): cushions over it. It
+ * A floor laid to live on: cushions over it. It
  * rests whoever lies down on nothing, keeps no dirt, and is what you see and
  * sit on in place of the ground.
  */

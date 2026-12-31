@@ -1,6 +1,6 @@
 /**
  * SeasonController — `season <food> with <seasoning>`: a pinch, a spoonful or a
- * splash (food-and-drink D32).
+ * splash.
  *
  * ⭐ Dumb: it binds the food and everything in reach that answers to each
  * seasoning's name, reads how much was said of it, asks, and words what came back. How much a hand takes is

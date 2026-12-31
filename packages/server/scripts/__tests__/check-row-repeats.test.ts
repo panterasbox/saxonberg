@@ -431,7 +431,7 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(65);
     expect(counts.get("place")).toBe(419);
-    expect(counts.get("thing")).toBe(840); // front-page W5: −1, the produce bag a Vessel; culture-language W5: −4 (markForm/markScript individual); sanitation W5: +1, the wall light's `on: true` (D71); sanitation W8: −2, a locker and a fitted holder say `fixedInPlace` once (D95); first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
+    expect(counts.get("thing")).toBe(840); // front-page W5: −1, the produce bag a Vessel; culture-language W5: −4 (markForm/markScript individual); sanitation W5: +1, the wall light's `on: true`; sanitation W8: −2, a locker and a fitted holder say `fixedInPlace` once; first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
     expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);
 });

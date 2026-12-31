@@ -3,7 +3,7 @@
  *
  * A material CLASS (material decomposition): what the substance is.
  * Composes `Edibility`, `Perishability`, `Solidity`, `Porosity`, `Mixture`,
- * and `Kinetic` (heat cooks and browns it, food-and-drink W4).
+ * and `Kinetic` (heat cooks and browns it).
  * Consumers never narrow on a material class — they ask for a capability
  * (`MixinApi.has<Capability>`).
  */

@@ -1,5 +1,5 @@
 /**
- * What a batch was made of, once time has worked on it (food-and-drink D5):
+ * What a batch was made of, once time has worked on it:
  * a ferment turns its parts into its product, a leavening does not.
  */
 

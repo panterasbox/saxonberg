@@ -1,4 +1,4 @@
-# Food held out to somebody with no room for a mouthful of it (food-and-drink G8).
+# Food held out to somebody with no room for a mouthful of it.
 facts:
   who: text
 says: "{{ who | cap }} is too full."

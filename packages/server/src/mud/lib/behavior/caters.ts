@@ -1,6 +1,6 @@
 /**
- * `caters` brain — ⭐⭐ **a cook who takes food out to people** (food-and-drink
- * D42–D44): the cook seat's duty. Nobody orders. A room of the warren it
+ * `caters` brain — ⭐⭐ **a cook who takes food out to people**:
+ * the cook seat's duty. Nobody orders. A room of the warren it
  * serves with somebody in it and no pie is *owed* one, and the cook bakes the
  * next in turn, walks it there and sets it down.
  *
@@ -11,7 +11,7 @@
  *    goes in the bin;
  * 2. a pie of its own gone stale in a room is carried off to the bin;
  * 3. a room is owed a pie: bake, and take it out;
- * 4. ⭐ the house's own are owed theirs, once in `houseEveryS` (R31): bake, and leave
+ * 4. ⭐ the house's own are owed theirs, once in `houseEveryS`: bake, and leave
  *    it on the kitchen counter, free as any other. The hungry of the house find it
  *    there themselves (`Patron.setOutAtWork`). While one there is still good he bakes
  *    no second, and he takes it to no room.
@@ -157,7 +157,7 @@ export const brain = class {
 /**
  * ⭐ Which pie: the next in turn, then the ones after it for want of the makings, whoever
  * is in `room` (`null` for the house's own). The one place that is decided. It takes the
- * room so that what a pie means there can be read later; it means nothing now (R17).
+ * room so that what a pie means there can be read later; it means nothing now.
  */
 function dishesInTurn(dishes: readonly Dish[], _room: Room | null, turn: number): Dish[] {
   return dishes.map((_, i) => dishes[(turn + i) % dishes.length]!);

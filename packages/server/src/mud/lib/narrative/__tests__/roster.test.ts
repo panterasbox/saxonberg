@@ -304,7 +304,7 @@ describe('the commons tropes (sanitation)', () => {
 });
 
 /**
- * ⭐ The table's tropes (food-and-drink W16): a little, and less each time; once
+ * ⭐ The table's tropes: a little, and less each time; once
  * for each pair who had not met; and nothing is told anybody.
  */
 describe('the tropes of the table', () => {

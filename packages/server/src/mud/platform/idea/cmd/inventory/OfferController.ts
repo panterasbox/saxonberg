@@ -31,7 +31,7 @@
  * have instead is an animal that sometimes won't eat, which is what a
  * real one gives you.
  *
- * ⭐ **A person answers for themself** (food-and-drink G8, `DiningMixin`): one at
+ * ⭐ **A person answers for themself** (`DiningMixin`): one at
  * a keyboard is asked, an NPC says at once, and a yes is a mouthful of it from
  * your hand. This says what was held out and what came of it.
  */

@@ -237,7 +237,7 @@ interface MatchedItemInput {
   count: number;
   /** True ⇒ quantity debit (stack); false ⇒ destruct the whole Tangible. */
   stack: boolean;
-  /** True ⇒ `count` portions off a cut whole, which stays (food-and-drink D31). */
+  /** True ⇒ `count` portions off a cut whole, which stays. */
   portion?: true;
   /** ⭐ Only this much cut or measured off it, kg; the rest of it stays (a cup out of a sack of rice). */
   drawnKg?: number;
@@ -793,7 +793,7 @@ async function collectCandidate(
   const making = (path: string | null): readonly string[] => recipes?.wordsMaking(path ?? '') ?? [];
   if (MixinApi.isTool(c)) into.tools.push(c);
   // A Crafted bulk vessel is a glass — the output pool — and, with something in
-  // it, a source as well (food-and-drink D23): the sauce on the counter is
+  // it, a source as well: the sauce on the counter is
   // stock for the pizza. ⚠ A martini is not the base of the next one all the
   // same: a batch with no substance of its own answers only to the recipe that
   // names it, and to nobody but its owner (`Ingredient`).
@@ -2014,7 +2014,7 @@ interface GivenBack {
 }
 
 /**
- * ⭐ **The fat a dish was fried in goes back in the crock** (D24), tasting a
+ * ⭐ **The fat a dish was fried in goes back in the crock**, tasting a
  * little of what was fried ({@link Batch.flavorLeftIn}).
  * ⭐ Water does not: what a pudding was boiled in is tipped out, never back in
  * the butt for the whole house to drink. A fat is what has a smoke point.
@@ -2730,7 +2730,7 @@ async function workedBuild(
     contributions.map((c) => (c.materialPath ? StuffApi.singleton<Material>(c.materialPath) : null)),
   );
   // ⭐ The kitchen tier, food only as at the bench: the dish it goes into and
-  // the hand that made it (D14).
+  // the hand that made it.
   const perishable = materials.some((m) => MaterialApi.isPerishable(m));
   const batch = new Batch({
     recipe,
@@ -3035,7 +3035,7 @@ async function mintWorkpiece(
 }
 
 /**
- * ⭐ The namer for a build that comes to a thing you hold (food-and-drink R14):
+ * ⭐ The namer for a build that comes to a thing you hold:
  * a loaf, a cured cut. The by-hand twin of {@link applyTangibleOutput}: the
  * recipe's row, made of its material at the weight of what went in, with the
  * whole record of it.
@@ -3083,7 +3083,7 @@ async function mintPiece(recipe: Recipe, build: MintBuild): Promise<CraftOutcome
  * its belly becomes the product (the named material, else the recipe's,
  * else the generic pot-luck) once the charge is consumed; the glass finish
  * is a glass's, so a tub does not take it. The mark — grade, maker, time
- * made — rides the contents' payload, never the vessel (D2), written by
+ * made — rides the contents' payload, never the vessel, written by
  * {@link Batch.intoPool} as the one-shot's is.
  */
 async function mintVessel(
@@ -3312,7 +3312,7 @@ function stirIntoPiece(piece: Stuff & Tangible & Composition, pinch: Pinch): voi
 }
 
 /**
- * ⭐⭐ **A pinch into a food that is made** (food-and-drink D32). See
+ * ⭐⭐ **A pinch into a food that is made**. See
  * {@link CraftingApi.season}. The dish stays its cook's, its grade and its name
  * with it, and nothing here says *too much*: a tongue does, because salt's own
  * liking turns past its peak.
@@ -3434,7 +3434,7 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
 }
 
 /**
- * ⭐ A flight (food-and-drink D70): several small drinks on one board. Each is
+ * ⭐ A flight: several small drinks on one board. Each is
  * its own recipe made small by the one craft path, so each keeps its own record
  * and its maker's mark; the board only carries them. How hard it is to serve is
  * the flight's own row's to say, as a house batches what it pours by the inch.
@@ -3669,7 +3669,7 @@ async function matchCraft(
   // gets whichever is lower, the fire or what the medium can carry: a wet
   // recipe demanding 450 K declines at a roaring forge because the water
   // stops at 373. Boiling cannot brown, and no table anywhere says so.
-  // ⭐ Stretch by stretch (D25): each has its own demand, its own medium and so
+  // ⭐ Stretch by stretch: each has its own demand, its own medium and so
   // its own ceiling, and every one of them has to be met.
   //
   // What is kept is what the setup DELIVERED, medium cap included: *was the

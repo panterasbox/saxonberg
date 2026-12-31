@@ -1,4 +1,4 @@
-# Places laid on something that is no surface (food-and-drink D62).
+# Places laid on something that is no surface.
 facts:
   what: text
 says: "You can't lay places on {{ what }}."

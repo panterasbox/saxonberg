@@ -1,4 +1,4 @@
-# ⭐ The VEGETABLE kind — root, stem and leaf, raw (food-and-drink W4). Fruit is
+# ⭐ The VEGETABLE kind — root, stem and leaf, raw. Fruit is
 # farming's own kind; a grain is a cereal.
 #
 # ABSTRACT: a kind, not a material — every member row extends it and nothing
@@ -33,7 +33,7 @@ data:
   ph: 6
   # One serving: 85 g, the label's figure for a vegetable.
   servingKg: 0.085
-  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  # What heat does to it: see the soft-tissue kind.
   kinetics:
     - key: cooking
       order: 1

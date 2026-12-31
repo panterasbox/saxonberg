@@ -366,7 +366,7 @@ afterAll(() => {
 /** Stock a kitchen able to cook the whole roster, from the shipped rows. */
 async function stockKitchen(): Promise<void> {
   await stock(`${ROOT}/thing/cook-pot`);
-  // The cookware by what it does (D27): a pan to fry in, a sheet, a spit.
+  // The cookware by what it does: a pan to fry in, a sheet, a spit.
   for (const kit of ['cookware/skillet', 'cookware/baking-sheet', 'spit']) await stock(`${ROOT}/thing/${kit}`);
   await stock(`${ROOT}/thing/kitchen-sieve`);
   await stock(`${ROOT}/thing/fruit-press`);
@@ -435,7 +435,7 @@ describe('trade-cooking — the roster resolves (AC12)', () => {
       if (!out.ok) return;
       expect(litres(out.output), id).toBeGreaterThan(0);
       // ⭐ It comes to the table as hot as it was cooked, and warms the dish
-      // without cracking it (food-and-drink W5).
+      // without cracking it.
       const dish = out.output;
       if (!CraftingApi.recipes().getRecipe(id)!.isServedHot()) continue;
       if (!MixinApi.isThermal(dish) || !MixinApi.isFlawed(dish)) continue;
@@ -447,7 +447,7 @@ describe('trade-cooking — the roster resolves (AC12)', () => {
   }, 120_000);
 });
 
-describe('⭐⭐ a dish by hand is the dish in one go (food-and-drink R14)', () => {
+describe('⭐⭐ a dish by hand is the dish in one go', () => {
   /** What the `pour` verb does, without the seconds it takes. */
   async function pour(into: CookPot, source: Stuff, amount?: string): Promise<void> {
     const answer = await into.receivePour({ by: cook, source, ...(amount ? { amount } : {}) });

@@ -1,5 +1,5 @@
 /**
- * A kitchen's bin (food-and-drink W18) is a midden that takes a kitchen's
+ * A kitchen's bin is a midden that takes a kitchen's
  * scraps: food in any state and the paper it came in. A yard's midden takes
  * only what is refuse already.
  */

@@ -524,8 +524,8 @@ export const Mixins = {
   // What breaks it down in its surroundings — rust, rot, mold, fade, frost (decomposition).
   Degradation: 'DegradationMixin',
   Edibility: 'EdibilityMixin',
-  // It is felt in the mouth: a fizz, a dryness, a cool, a heat (food-and-drink D16).
-  // It is added by the pinch: a seasoning (food-and-drink D32).
+  // It is felt in the mouth: a fizz, a dryness, a cool, a heat.
+  // It is added by the pinch: a seasoning.
   Toxicity: 'ToxicityMixin',
   // What a wall of it gives what it holds — a leach, an aroma (matter-model-overlaps D11).
   Extraction: 'ExtractionMixin',
@@ -870,7 +870,7 @@ export const Mixins = {
   SeatIssuer: 'SeatIssuerMixin',
   AppWorks: 'AppWorksMixin',
   Cuttable: 'CuttableMixin',
-  // ⭐ *A whole food made to be divided* (food-and-drink D28): a pizza, a loaf, a cheese.
+  // ⭐ *A whole food made to be divided*: a pizza, a loaf, a cheese.
   Portioned: 'PortionedMixin',
   CutPlanner: 'CutPlannerMixin',
   // ⭐ The cutting acts that are not `cut` (controller-liquidity D14).

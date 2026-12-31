@@ -1,4 +1,4 @@
-# ⭐ The FRUIT kind — the sweet wet flesh round a seed (food-and-drink W4). Farming's
+# ⭐ The FRUIT kind — the sweet wet flesh round a seed. Farming's
 # own fruit kind extends it with what a crop feeds.
 #
 # ABSTRACT: a kind, not a material — every member row extends it and nothing
@@ -26,7 +26,7 @@ data:
   wetStrength: 1
   # One serving: 140 g, the label's figure for fruit.
   servingKg: 0.14
-  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  # What heat does to it: see the soft-tissue kind.
   kinetics:
     - key: cooking
       order: 1

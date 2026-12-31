@@ -1,4 +1,4 @@
-# ⭐ The PORK kind — a pig's muscle, as a butcher cuts it (food-and-drink W11).
+# ⭐ The PORK kind — a pig's muscle, as a butcher cuts it.
 #
 # ⭐⭐ **What tells one animal from another is mostly its fat, and its sugar.** Lean
 # is lean. A pig's is paler than an ox's, holds a third of the iron, and keeps more
@@ -16,7 +16,7 @@ data:
   tastes: [{ type: umami, amount: 1.2 }, { type: sweet, amount: 5 }]
   # Pork shoulder and loin averaged, raw (the label's own figures).
   nutrientAmounts: { water: 720000, protein: 200000, fat: 60000 }
-  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  # What heat does to it: see the soft-tissue kind.
   kinetics:
     - key: cooking
       order: 1

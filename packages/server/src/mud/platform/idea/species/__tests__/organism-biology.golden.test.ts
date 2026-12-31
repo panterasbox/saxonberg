@@ -348,7 +348,7 @@ describe('⭐⭐ organism-biology goldens — today’s behavior, frozen at W0',
     for (const [path, old] of Object.entries(frozen.dressOut)) {
       const now = computed.carcass[path];
       const rows = new Set([...(now?.adult ?? []).map((l) => l.row), ...(now?.newborn ?? [])]);
-      // A pig's cuts are pork since food-and-drink W11: the same joint, its own row.
+      // A pig's cuts are pork: the same joint, its own row.
       const pork = (row: string): string =>
         row.replace('/thing/cut/cut-', '/thing/cut/pork/').replace('/stuff/thing/items/prime-cut', '/trade/cooking/thing/cut/pork/tenderloin');
       for (const l of (old as { lines: { row: string }[] }).lines) {

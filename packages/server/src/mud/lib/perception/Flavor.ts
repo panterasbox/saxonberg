@@ -24,9 +24,9 @@ import type { Scent, Smell } from './Smell';
 
 /**
  * The five basic tastes — the physiology's own closed list, and the whole
- * authored flavour vocabulary. Everything a player reads about how a dish
+ * authored flavor vocabulary. Everything a player reads about how a dish
  * tastes is DERIVED from these plus what went into it; nothing anywhere
- * authors a per-dish flavour string.
+ * authors a per-dish flavor string.
  */
 export const BASIC_TASTES: readonly string[] = [
   'sweet',

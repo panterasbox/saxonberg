@@ -1,4 +1,4 @@
-# Every piece of it stands there already (food-and-drink D62).
+# Every piece of it stands there already.
 facts:
   table: text
 says: "The {{ table }} is already laid."

@@ -1182,7 +1182,7 @@ const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', '
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // A menu's offered recipes (`/goods/cuisine/recipes/cocktail/martini`).
   offeredRecipes: 'recipes',
-  // ⭐ A person's favorites (food-and-drink D57): dishes by recipe. One named by
+  // ⭐ A person's favorites: dishes by recipe. One named by
   // its material is a row, and `refsOf` reads it.
   favorites: 'recipes',
   patterns: 'recipes',

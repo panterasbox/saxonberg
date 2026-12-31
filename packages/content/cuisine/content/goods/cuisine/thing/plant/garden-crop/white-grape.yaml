@@ -24,6 +24,6 @@ data:
       young: 30
       established: 90
       mature: 200
-    # The fruit cycle (D1/D2): the PAIR is the polycarp marker.
+    # The fruit cycle: the PAIR is the polycarp marker.
     fruitSetCount: 12
     fruitFillDays: 25

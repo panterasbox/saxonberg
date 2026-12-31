@@ -368,8 +368,8 @@ export default class MaturationProfile {
   public offGas: { material: string; litresPerDay: number } | null = null;
 
   /**
-   * ⭐⭐ **What the working MAKES in the batch, and how much** (food-and-drink
-   * D35): cabbage packed in a crock turns its own sugar into lactic acid, one
+   * ⭐⭐ **What the working MAKES in the batch, and how much**:
+   * cabbage packed in a crock turns its own sugar into lactic acid, one
    * part in a hundred of it by the end. It is matter like the rest, so it goes
    * into the record as the batch converts: the taste turns sharp and then sour,
    * the pH falls, and by then the acid keeps what the culture kept while it

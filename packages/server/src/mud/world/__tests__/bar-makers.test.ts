@@ -1,5 +1,5 @@
 /**
- * What the bar pours, made from the ground (food-and-drink W12) — the shipped
+ * What the bar pours, made from the ground — the shipped
  * rows, read as arithmetic: a made spirit is as strong as the bottle says and a
  * made liqueur as sweet, a drink corked on its yeast gets its gas and one left
  * open does not, and two musts and two worts are told apart by what goes in.

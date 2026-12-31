@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ A payment card is made out to one person (food-and-drink R28): it pays for
+ * ⭐⭐ A payment card is made out to one person: it pays for
  * whoever owns the account, or buys for the house that does, whoever's hand it is in.
  * A stolen one, a found one and a dead man's pay nobody; one lent and handed back
  * pays its owner as before. An NPC's own is made out as its belongings are first

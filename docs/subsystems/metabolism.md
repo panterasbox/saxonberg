@@ -337,7 +337,8 @@ the felt curve at the margins; the basal end is the body's day.
 (tag → mg in a kilogram) and `toxicity` reshaped to **`ToxinTag[]`**
 (`{type, amount}` per SERVING — the row's `servingKg`, else a quarter liter at
 its density, `Material.servingKgOf`; ⭐ a label leaves out a dose under its
-condition row's `harmlessUnder`, so brined roots are not *Contains: salt-poisoning* — a list of flat objects,
+condition row's `harmlessUnder`, so brined roots are not *Contains: salt-poisoning*, and
+every dose a germ made (`ToxinTag.silent`): nobody can see one, so nothing says so — a list of flat objects,
 default-Hydrator round-trip like `composition`). The label prints what is in the
 piece or the vessel in front of you: an egg's six grams of protein. The **render** is `NutritionLabelMixin`
 (`lib/metabolism/NutritionLabel.ts`) — an **opt-in consumable affordance**

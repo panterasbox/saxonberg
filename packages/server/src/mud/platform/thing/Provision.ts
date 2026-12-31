@@ -139,7 +139,7 @@ class Provision extends ProvisionBase {
     this.reconcileDose();
   }
 
-  /** ⭐ What is hot goes on cooking (food-and-drink D13), each part of it at its own rate. */
+  /** ⭐ What is hot goes on cooking, each part of it at its own rate. */
   protected override heatOwnParts(curve: () => Piecewise): void {
     const material = this.getMaterial();
     if (material === null || !MixinApi.hasEdibility(material)) return;

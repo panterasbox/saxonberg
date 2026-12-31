@@ -206,7 +206,7 @@ describe("eating with cutlery (AC11a)", () => {
     expect(self!).toContain("with a spoon");
   });
 
-  it("a SOILED utensil is passed over for a clean one, and used when it is the only one they named (R24)", async () => {
+  it("a SOILED utensil is passed over for a clean one, and used when it is the only one they named", async () => {
     const dirty = utensil("spoon", loc);
     dirty.markUsed();
     const clean = utensil("table-knife", loc);
@@ -392,7 +392,7 @@ describe('⭐ eating a MEAL out of the dish it came in', () => {
   });
 });
 
-describe('⭐⭐ how much, off what, and with what: the player says (R24)', () => {
+describe('⭐⭐ how much, off what, and with what: the player says', () => {
   const VIEW = 'platform/content/platform/cmd/bulk/eat.yaml';
   let me: TestEater;
   let room: Stuff;
@@ -448,7 +448,7 @@ describe('⭐⭐ how much, off what, and with what: the player says (R24)', () =
     return no ? no.reason : Mml.flatten(self ?? '');
   }
 
-  describe('⭐ a count means that many (R26)', () => {
+  describe('⭐ a count means that many', () => {
     const olives = (n: number): Good[] =>
       Array.from({ length: n }, () => {
         const o = apple(room) as Good;

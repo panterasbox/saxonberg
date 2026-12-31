@@ -51,7 +51,7 @@ data:
           scale: { body.head: 1.6, body.leg.frontLeft: 1.25, body.leg.frontRight: 1.25, body.leg.rearLeft: 1.25, body.leg.rearRight: 1.25 }
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
   # ⭐ Horned, both sexes, as cattle are that nobody has bred otherwise
-  # (food-and-drink W11): the horn a bow is tipped with came off one of these.
+  #: the horn a bow is tipped with came off one of these.
   body:
     add:
       - { module: /species/body-modules/horn, as: [body.head.horn.left, body.head.horn.right], at: body.head }

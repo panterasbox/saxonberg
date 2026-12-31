@@ -1,7 +1,7 @@
 /**
  * DiningMixin — ⭐ **a person at a meal**: they sit down to food and take it a
  * bite at a time, they may be offered it by somebody, and whoever they eat with
- * is company (food-and-drink D46–D51, D64, D71, G8).
+ * is company.
  *
  * `EatingMixin`, beneath it, is the mouth's: what goes down and what it leaves,
  * for every creature. This is what a person makes of it, so it composes on
@@ -285,7 +285,7 @@ export function DiningMixin<
         this.beat('share-meal', { eater: idOf(this), companion: idOf(other) }, {}),
       );
       const { maker, food, dish } = helping.facts;
-      // ⭐ Eaten in company it is remembered fondly (D71), and nothing says so.
+      // ⭐ Eaten in company it is remembered fondly, and nothing says so.
       if (company.length > 0 && dish !== '' && MixinApi.isPalate(this)) this.rememberFondly(dish);
       if (helping.isCleared() && maker !== '' && maker !== idOf(this) && this.isHere(maker)) {
         beats.push(this.beat('finish-plate', { eater: idOf(this), cook: maker }, {}));

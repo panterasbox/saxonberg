@@ -1,5 +1,5 @@
 /**
- * `caters` — the cook's rounds (food-and-drink D42–D44): a room with somebody
+ * `caters` — the cook's rounds: a room with somebody
  * in it and no pie is owed the next in turn; an empty room never; the restroom
  * first; and with nothing to bake with, nothing happens and nothing is said.
  * The baking itself is `CraftingApi`'s: here it answers what a kitchen would.
@@ -405,7 +405,7 @@ describe('caters', () => {
     const setOut = vi.spyOn(PortionedFood.prototype, 'setOutBy');
     await beat(c);
     expect(names(kitchen)).toEqual(['red pizza']);
-    // ⭐ Set down, it is nobody's (R25): asked by the cook who set it down.
+    // ⭐ Set down, it is nobody's: asked by the cook who set it down.
     expect(setOut).toHaveBeenCalledWith(stew);
     enter(lounge);
     await beat(c);
@@ -541,7 +541,7 @@ describe('caters', () => {
     });
   });
 
-  describe('⭐⭐ the house’s own (R31)', () => {
+  describe('⭐⭐ the house’s own', () => {
     const forHouse = (): BrainContext => {
       const c = ctx();
       c.config.houseEveryS = DAY;

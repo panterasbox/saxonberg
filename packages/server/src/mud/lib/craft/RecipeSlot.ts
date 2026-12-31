@@ -2,7 +2,7 @@
  * RecipeSlot — one thing a recipe asks for, and the decision whether a given
  * thing answers it.
  *
- * ⭐ A slot is asked for in one of four ways (food-and-drink D20):
+ * ⭐ A slot is asked for in one of four ways:
  *
  *   - `category` — it must be filled, with that;
  *   - `oneOf: [fat, suet]` — it must be filled, with any one of these; the

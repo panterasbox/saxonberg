@@ -1000,7 +1000,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * ⭐⭐ **The batch becomes `material`, and what it was made of goes unless
-     * it is still the same stuff** (food-and-drink D5). A ferment, a set or a
+     * it is still the same stuff**. A ferment, a set or a
      * culture turns its parts into something else: wine is not grape juice and
      * mead is not honey and water, so the product's own row speaks for it,
      * its drink included. A dough that has risen is still dough (the product

@@ -210,7 +210,7 @@ export class Reserve {
       // one new condition this build ships, and it rides the shipped
       // cascade exactly as emaciation does.
       'vitamin-c': seeded(100, 'scurvy'),
-      // ⭐ What sweat carries off with the water (food-and-drink D63). Full on
+      // ⭐ What sweat carries off with the water. Full on
       // every body; only a person's sweat spends any. ⚠ No floor
       // effect: a body with none is not ill, it just keeps less of what it
       // drinks.

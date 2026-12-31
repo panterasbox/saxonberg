@@ -63,7 +63,7 @@ async function logic(): Promise<NarrativeLogic> {
  * illness that remembers whose hands carried it (`trace` — `VitalsMixin`),
  * and a shift judged at its end against the places its seat keeps (`soil`
  * or `tidy` with `duty: shift` — `EmployedMixin`).
- * ⭐ And a meal (food-and-drink D64, v4): the eater's body is the one that holds
+ * ⭐ And a meal (v4): the eater's body is the one that holds
  * the cook, the company and whoever fed them as it finishes (`share-meal`,
  * `finish-plate`, `provide` — `DiningMixin`).
  * The BEAT is persisted nowhere (the owner, 2026-12-21); what the seats

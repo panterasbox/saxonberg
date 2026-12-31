@@ -4,7 +4,7 @@
  * dish's name uses for it.
  *
  * One read, so the cook who reaches for a thing and the hands that tip it into
- * the pot agree about it (food-and-drink D22, D23). A slot decides what it
+ * the pot agree about it. A slot decides what it
  * takes ({@link RecipeSlot.takes}); this says what is offered.
  *
  * ⭐ A made BATCH with no substance of its own (a sauce, a broth, a stew) is an

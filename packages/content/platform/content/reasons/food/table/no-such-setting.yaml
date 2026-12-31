@@ -1,4 +1,4 @@
-# A setting no pack ships; `known` lists the ones that are (food-and-drink D62).
+# A setting no pack ships; `known` lists the ones that are.
 facts:
   word: text
   known: text

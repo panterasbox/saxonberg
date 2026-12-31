@@ -1,5 +1,5 @@
 /**
- * CushionedFloor — ⭐ **a floor laid to live on** (food-and-drink D65): rugs over
+ * CushionedFloor — ⭐ **a floor laid to live on**: rugs over
  * rugs and cushions over those. The cushions are what you see and what you sit
  * on, so the ground beneath says nothing of itself, as it says nothing under deep
  * snow; and crumbs and mud do not stay on it. What is dropped here lies where it

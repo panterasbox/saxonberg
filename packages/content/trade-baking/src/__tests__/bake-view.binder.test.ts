@@ -90,7 +90,7 @@ describe('bake — the forms the help text promises', () => {
   });
 });
 
-describe('⭐⭐ which oven and which kit, in either order (R24)', () => {
+describe('⭐⭐ which oven and which kit, in either order', () => {
   const line = (text: string): unknown => {
     const def = CommandDefinition.fromYaml(readFileSync(VIEW, 'utf8'), 'bake.yaml');
     return CommandApi.assemble(CommandLineApi.parsePipeline(text).commands[0]!, def, {

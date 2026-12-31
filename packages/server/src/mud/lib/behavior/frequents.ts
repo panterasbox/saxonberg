@@ -18,8 +18,8 @@
  * - `home` — optional: where to go when the visit ends. Absent: back to
  *   wherever it set out from.
  *
- * ⭐ Seated where something is sold, it has ONE round a visit (food-and-drink
- * D60): `Patron.orderRound()` says what, by its own taste and purse, and the next
+ * ⭐ Seated where something is sold, it has ONE round a visit:
+ * `Patron.orderRound()` says what, by its own taste and purse, and the next
  * beat has it. Nobody is told why it was that one.
  *
  * ⚠ It never works a shift's hours: an employed host that is on shift is

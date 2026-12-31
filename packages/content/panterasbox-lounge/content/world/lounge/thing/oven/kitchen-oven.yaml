@@ -1,4 +1,4 @@
-# The kitchen's oven (food-and-drink D45): hot enough for a pizza, on the
+# The kitchen's oven: hot enough for a pizza, on the
 # lounge's own mana line, so there is no wood to carry and no smoke to clear. With the
 # line shut it goes dark, and no pie comes.
 class: /system/arcana/thing/ManaOven

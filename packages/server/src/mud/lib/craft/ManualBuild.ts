@@ -204,7 +204,7 @@ export interface Builds {
   getHeatedToK(): number;
   /**
    * ⭐ Every heat this build was taken to, in order, each with how much was in
-   * it by then: a sear, then a simmer (food-and-drink D25).
+   * it by then: a sear, then a simmer.
    */
   getHeats(): readonly BuildHeat[];
   /** Reset the buffer (the terminal step clears it after minting). */
@@ -328,7 +328,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      * whole (the cooking `add`).
      *
      * ⭐ Water out of a butt, a bucket or a tap goes in like anything else, at
-     * `fair`, the grade the one-shot gives it (R14). Two pours are the plain
+     * `fair`, the grade the one-shot gives it. Two pours are the plain
      * holder's all the same, and only while nothing is being made: an ungraded
      * liquid into a vessel that holds liquid is a pot of water, and stays one
      * until something goes in with it ({@link takeInBelly}); and a liquid into a

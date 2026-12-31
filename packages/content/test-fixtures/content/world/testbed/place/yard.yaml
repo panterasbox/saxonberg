@@ -22,7 +22,7 @@ data:
     # ⭐ The annex's bare field (cast-in-winter step 9) — test-only.
     south:
       destination: /world/testbed/place/bare-field
-    # ⭐ The pigs (food-and-drink W11) — test-only.
+    # ⭐ The pigs — test-only.
     southeast:
       destination: /world/testbed/place/pigpen
       media: [ground]

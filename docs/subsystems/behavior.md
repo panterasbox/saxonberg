@@ -870,8 +870,8 @@ dangling brain path is caught at author time, not silently at spawn. A house's
 
 `lib/behavior/caters.ts`, the cook seat's duty (Stew's second, on Dave's Bar). ⭐ Nobody orders: the rooms say
 what is owed. A member of the warren it `serves` with a person in it who could eat, and none of the seat's
-`dishes`, is owed the next in turn. One beat does the first that applies: a pie in hand goes to the nearest room
-owed one (else back to the kitchen); a stale one of its own is carried to the bin; a room owed one gets one baked
+`dishes` fit to eat, is owed the next in turn. One beat does the first that applies: a pie in hand goes to the nearest room
+owed one (else back to the kitchen); a stale one of its own, or one of nobody's that has turned, is carried to the bin (a person's is theirs, and he touches neither it nor its slices); a room owed one gets one baked
 and walked out; ⭐ and last, once in `houseEveryS`, the house's own get one, left on the kitchen counter (R31): the hungry of
 the house find it by `Patron.setOutAtWork`. While one there is good he bakes no second, and it goes out to no room.
 

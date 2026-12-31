@@ -1,5 +1,5 @@
 /**
- * ⭐ Salt on ice, and what sets in it (food-and-drink D37): a melting point is
+ * ⭐ Salt on ice, and what sets in it: a melting point is
  * lowered by the salt and the sugar in the water, so salted ice sits colder than
  * ice while it melts and a sweetened cream sets in one and not in the other. A
  * cream worked while it sets is fine and one left alone is a band poorer; out of

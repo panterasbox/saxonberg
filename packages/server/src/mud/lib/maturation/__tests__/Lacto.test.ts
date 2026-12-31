@@ -1,5 +1,5 @@
 /**
- * ⭐ A crock that makes its own acid (food-and-drink D35), off the SHIPPED
+ * ⭐ A crock that makes its own acid, off the SHIPPED
  * profile: day by day the pH falls and the sour comes, the parts stay what they
  * were, and what the culture kept while it worked the acid keeps after.
  */

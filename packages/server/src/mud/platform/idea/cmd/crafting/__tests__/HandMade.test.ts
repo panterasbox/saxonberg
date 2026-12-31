@@ -1,5 +1,5 @@
 /**
- * A first time by hand (food-and-drink R14): dough turned onto a sheet is a
+ * A first time by hand: dough turned onto a sheet is a
  * loaf and not bread in a dish, the recipe that asked more exactly wins it, and
  * barley laid in a malting floor's water is steeped and learned.
  */

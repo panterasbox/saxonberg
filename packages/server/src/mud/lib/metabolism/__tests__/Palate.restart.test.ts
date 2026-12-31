@@ -1,6 +1,6 @@
 /**
  * What an authored character has learned to like lasts until a restart, and no
- * longer (food and drink R27): made again from the row, it is raised again and has
+ * longer: made again from the row, it is raised again and has
  * eaten nothing. Nothing of a palate is written anywhere by this door.
  */
 

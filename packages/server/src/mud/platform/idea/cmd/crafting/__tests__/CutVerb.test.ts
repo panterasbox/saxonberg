@@ -151,7 +151,7 @@ describe('one cut — the planner decides', () => {
     expect(rejected(none)).toBe('no-target');
   });
 
-  it('⭐ food divided with no knife is seen to be torn, not cut (food-and-drink R21)', async () => {
+  it('⭐ food divided with no knife is seen to be torn, not cut', async () => {
     const seen = async (what: string, noun: string, ragged: boolean): Promise<string> => {
       class Food extends CuttableMixin(Good) {
         public override async cutPlan(): Promise<CutAnswer> {

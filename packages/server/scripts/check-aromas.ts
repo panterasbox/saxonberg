@@ -113,7 +113,7 @@ function aromasIn(data: unknown, into: { field: string; aroma: unknown }[] = [])
           into.push({ field: key, aroma: (tag as Record<string, unknown>)?.[pathKey] });
         }
       } else if (key === 'flavor' && value && typeof value === 'object') {
-        // A flavor change on a `kinetics:` entry (food-and-drink D10): what it
+        // A flavor change on a `kinetics:` entry: what it
         // brings, and what it takes away by path.
         const { fades = [], gains = [] } = value as { fades?: unknown[]; gains?: Record<string, unknown>[] };
         for (const note of fades) {

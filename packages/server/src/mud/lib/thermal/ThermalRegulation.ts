@@ -392,7 +392,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
     }
 
     /**
-     * ⭐ Sweat is not only water (food-and-drink D63): a person's takes salt too,
+     * ⭐ Sweat is not only water: a person's takes salt too,
      * by the heat it carried off, which is what a liter of sweat is for; and food
      * is what puts it back. ⚠ An animal's costs it none yet.
      */

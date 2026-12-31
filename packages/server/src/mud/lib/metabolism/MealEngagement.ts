@@ -1,6 +1,6 @@
 /**
  * MealEngagement — ⭐ **a meal: a helping eaten a bite at a time, sitting
- * down** (food-and-drink D47–D50).
+ * down**.
  *
  * It holds the `hands` and nothing else, so you may talk, look about, drink and
  * season it while it lasts, and it never stands in anybody's way: whatever the

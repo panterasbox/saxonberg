@@ -122,7 +122,7 @@ export function CoolboxMixin<
 
     /**
      * ⭐ The lid is about to move, so everything inside is brought up to now
-     * under the air it has had (food-and-drink W9). A body drifts on read, by
+     * under the air it has had. A body drifts on read, by
      * what holds it WHEN IT IS READ: a box shut for a night and then opened
      * billed its food the whole night at the kitchen's heat, and nothing inside
      * can be read while it is shut.

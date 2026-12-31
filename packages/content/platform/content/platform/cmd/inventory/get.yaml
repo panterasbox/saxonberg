@@ -74,7 +74,7 @@ args:
     # to what you can reach, not merely to the room.
     scope: "~reachable"
     # ⭐ Or a whole food: its portions are not things until one is taken, and
-    # the whole answers for them (food-and-drink D69).
+    # the whole answers for them.
     requires: [VisibleMixin, ContainerMixin|PlacingMixin|PortionedMixin]
     validators:
       - /lib/command/validators/canReach

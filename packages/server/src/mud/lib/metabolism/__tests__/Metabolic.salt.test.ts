@@ -1,5 +1,5 @@
 /**
- * ⭐ Salt (food-and-drink D63, drive 31): sweat takes it, what tastes salty puts
+ * ⭐ Salt: sweat takes it, what tastes salty puts
  * it back, and a body short of it keeps less of the water it drinks. Nobody is
  * told, and ordinary hours cost none.
  */

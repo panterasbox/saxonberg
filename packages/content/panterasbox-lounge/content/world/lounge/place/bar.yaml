@@ -114,7 +114,7 @@ data:
       concealment: hidden
       hint: A hairline seam runs up the north wall behind the taps, and a thread of cooler air leaks from it — as though a door were pretending to be a wall.
       bidirectional: false
-    # The kitchen, where Stew bakes (food-and-drink D41).
+    # The kitchen, where Stew bakes.
     east:
       destination: /world/lounge/place/kitchen
       media: [ground]
@@ -238,7 +238,7 @@ data:
     - { template: /world/eternal-city/grocer/thing/syrup, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/vinegar, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/ice, count: 3, on: /trade/hospitality/thing/back-bar }
-    # What the kitchen bakes with (food-and-drink W18). Stew takes it through as
+    # What the kitchen bakes with. Stew takes it through as
     # he runs short, and the par sheet sees it gone.
     - { template: /world/eternal-city/grocer/thing/flour, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/yeast, on: /trade/hospitality/thing/back-bar }
@@ -269,5 +269,5 @@ data:
     # of the time ("Dave keeps to the back these days").
     - /world/lounge/agent/dave
     # Stew keeps the restroom on his round (sanitation D27) and cooks
-    # (food-and-drink D42).
+    #.
     - /world/lounge/agent/stew

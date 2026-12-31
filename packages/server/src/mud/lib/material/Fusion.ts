@@ -206,7 +206,7 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
     /**
      * ⭐⭐ Where a piece or a pool of this melts and sets, given what is dissolved
      * in it: the row's point, less 1.86 K for every mole of
-     * particles in a kilogram of its water (food-and-drink D37). Sugar is one
+     * particles in a kilogram of its water. Sugar is one
      * particle, and so is alcohol; a salt is two. Salted ice is therefore colder
      * than ice while it melts, a sweetened cream sets in it and not in plain
      * ice, and wine sets some four kelvin below milk.

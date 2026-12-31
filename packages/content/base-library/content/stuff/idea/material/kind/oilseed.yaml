@@ -1,5 +1,5 @@
 # ⭐ The OILSEED kind — a nut, or any seed that is mostly oil: almond, hazelnut,
-# sesame, cocoa (food-and-drink W10).
+# sesame, cocoa.
 #
 # ABSTRACT: a kind, not a material — every member row extends it and nothing
 # stands it up (the material catalogue and every bulk reader skip abstract rows).
@@ -27,7 +27,7 @@ data:
   servingKg: 0.03
   nutrients: [fat, protein, fibre]
   smells: [{ aroma: /base-library/aromas/food/nuts, strength: 6 }]
-  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11). ⭐ It
+  # What heat does to it: see the soft-tissue kind. ⭐ It
   # browns sooner than bread does, and its own oil carries the heat in: ten minutes
   # in a slack oven, and two more are too many.
   kinetics:

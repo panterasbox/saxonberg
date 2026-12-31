@@ -76,7 +76,7 @@
  * Not presence-gated and not ambient: the back loop runs unwatched, on
  * the authored cadence.
  *
- * ⭐ **And the day's juice** (food-and-drink R22): any seat lent this brain with
+ * ⭐ **And the day's juice**: any seat lent this brain with
  * `presses: [{ juice, by, keepL }]` presses a fruit into the bottle when what is
  * behind the bar runs under `keepL`, one a beat, and stands the bottle back on
  * `shelf`. The bartender's seat has it with nothing else to do.

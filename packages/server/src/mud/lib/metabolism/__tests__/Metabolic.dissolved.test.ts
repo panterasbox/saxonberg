@@ -57,7 +57,7 @@ describe('a dissolved dose scales with the litres drunk', () => {
 
   it('⭐ and a FORMED toxin goes by the portion: a sip of a bad pot is a sip of it', () => {
     // Its amount is mg in 0.4 kg (`FORMED_PORTION_KG`), so what is swallowed in
-    // sips adds up to what was in the bowl (food-and-drink W4).
+    // sips adds up to what was in the bowl.
     const sip = makeStuff(() => new Creature());
     sip.ingest(spirit(), Quantity.of(0.03, 'L'), 'liquid', {
       formedToxins: [{ type: 'ptomaine', amount: 10 }],

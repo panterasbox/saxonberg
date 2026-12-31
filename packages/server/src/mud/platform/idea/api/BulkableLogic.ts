@@ -661,7 +661,7 @@ export class BulkableLogic extends ApiLogic {
       // was. Without this, topping a bad bottle up from a good cask would
       // LAUNDER it. One side ungraded: the other's stands. The recipe and
       // the time made are untouched.
-      // ⭐⭐ **And the maker is never lost** (food-and-drink D6): a splash of
+      // ⭐⭐ **And the maker is never lost**: a splash of
       // stock nobody signed used to make the cook's stew nobody's, and the
       // harm it did nobody's either. An unsigned vessel takes the maker of
       // what is poured in; between two makers, the larger share's stands.

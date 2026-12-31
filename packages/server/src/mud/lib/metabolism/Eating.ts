@@ -308,7 +308,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this as unknown as Stuff & Metabolic;
       // ⭐ A made body runs on no food, and has no mouth for it.
       if (MixinApi.isOrganism(self) && self.isMadeBody()) return { ok: false, reason: 'not-an-eater' };
-      // ⭐ Under the water nothing goes in by mouth but the water (D29).
+      // ⭐ Under the water nothing goes in by mouth but the water.
       const ingest = self.canIngest();
       if (!ingest.ok) return { ok: false, reason: 'airway', line: ingest.line };
       if (much?.kind === 'several' && MixinApi.isBulkable(food) && food.holdsFood()) {

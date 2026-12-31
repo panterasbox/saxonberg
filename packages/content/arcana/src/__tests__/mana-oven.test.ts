@@ -1,5 +1,5 @@
 /**
- * ManaOven (food-and-drink D45): an oven that is hot while its supply answers
+ * ManaOven: an oven that is hot while its supply answers
  * and dark when it does not, with no fuel, no smoke and no air wanted; and it
  * is what a craft asks of a heat.
  */

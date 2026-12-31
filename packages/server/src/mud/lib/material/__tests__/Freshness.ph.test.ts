@@ -1,5 +1,5 @@
 /**
- * ⭐ Acid keeps food (food-and-drink D34). The growth term, the pH of a food made
+ * ⭐ Acid keeps food. The growth term, the pH of a food made
  * of parts, and the two together: cucumbers in vinegar sound at two game weeks
  * beside fresh ones that are not. Nothing is flagged pickled.
  */

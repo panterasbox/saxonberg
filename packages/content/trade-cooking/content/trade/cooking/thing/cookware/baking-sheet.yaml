@@ -1,5 +1,5 @@
 # A baking sheet: what goes into the oven on it comes out of the oven on it.
-# ⭐ And the hand's way to a first loaf (food-and-drink R14): dough turned onto
+# ⭐ And the hand's way to a first loaf: dough turned onto
 # the sheet, the sheet taken to the oven's heat, and the loaf turned out.
 extends: /trade/cooking/thing/kind/cookware
 data:

@@ -19,7 +19,7 @@ data:
   spoilActivationEnergy: 60000
   composition:
     - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.04 }
-  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  # What heat does to it: see the soft-tissue kind.
   kinetics:
     - key: cooking
       order: 1

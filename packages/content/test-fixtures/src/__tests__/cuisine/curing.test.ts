@@ -1,7 +1,7 @@
 /**
- * ⭐⭐ Wet cocoa left warm becomes cocoa (food-and-drink W10): the shipped rows
+ * ⭐⭐ Wet cocoa left warm becomes cocoa: the shipped rows
  * on a real good, by the clock and the air alone, with nobody doing anything.
- * Left cold, it does not. And tea (W11): a day on the floor of a warm room, then
+ * Left cold, it does not. And tea: a day on the floor of a warm room, then
  * the fire, and never the fire alone; and a coffee cherry dried down to its bean.
  */
 import '@saxonberg/server/test-bootstrap';

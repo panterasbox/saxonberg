@@ -4052,7 +4052,7 @@ const isBare = (t: WordToken | undefined): t is WordToken => t !== undefined && 
 
 /**
  * ⭐ The ONE name at `pi`: how many words it takes, and what MQL is asked. It is
- * a word, or a determiner MQL reads and the word it counts (W5, D3): `<n> <unit>
+ * a word, or a determiner MQL reads and the word it counts: `<n> <unit>
  * <name>` · `<n> <name>` · `all <name>` · `<ordinal> <name>`. A word that opens a
  * later slot (`drop 2 in box`) is never swallowed.
  *

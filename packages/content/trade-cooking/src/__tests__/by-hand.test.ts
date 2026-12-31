@@ -1,5 +1,5 @@
 /**
- * ⭐ Every dish in the recipe book can be worked out by hand (food-and-drink R14): put in the
+ * ⭐ Every dish in the recipe book can be worked out by hand: put in the
  * pot what its row asks for, take it to the heat, and it is THAT dish. Read off
  * every shipped recipe and the shipped matter, so a new recipe that asks for the
  * same things says so here rather than at somebody's hearth.

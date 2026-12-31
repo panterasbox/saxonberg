@@ -1,4 +1,4 @@
-# More things named than the slot that takes them holds (food-and-drink D21).
+# More things named than the slot that takes them holds.
 facts:
   dish: text
   takes: text

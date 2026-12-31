@@ -2440,7 +2440,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         const floor = room && MixinApi.isAdornable(room) ? (room.getFloor() as unknown as Stuff | null) : null;
         if (dirty(host) || dirty(floor)) reasons.push('soiled');
       } else if (MixinApi.isPosed(self) && self.getPosture() !== Postures.Stand) {
-        // ⭐ Lying on nothing is lying on the room's floor (food-and-drink D65),
+        // ⭐ Lying on nothing is lying on the room's floor,
         // and a floor laid to be slept on (the lounge's cushions) is not *the
         // ground*. Every bare floor rests as the ground always has, 1.0.
         const room = MixinApi.isContainable(self) ? self.getContainer() : null;

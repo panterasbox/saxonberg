@@ -88,7 +88,7 @@ const FLAVOR_KEYS: readonly string[] = [
 ];
 
 /**
- * ⭐ One stretch of a working at one heat (food-and-drink D25): seared dry,
+ * ⭐ One stretch of a working at one heat: seared dry,
  * then simmered. Each has its own medium, so its own ceiling on how hot the
  * food can get.
  */
@@ -125,7 +125,7 @@ export interface RecipePortions {
 }
 
 /**
- * ⭐ One small pour of a flight (food-and-drink D70): which drink, how much of
+ * ⭐ One small pour of a flight: which drink, how much of
  * it, and what it is called on the board. `of` narrows what a drink of one
  * pour is drawn from, where its own row would take any (a pint of any beer).
  */
@@ -439,7 +439,7 @@ export class Recipe {
   soils: SoilSpec[] = [];
 
   /**
-   * ⭐⭐ **Worked in stretches** (D25): sear the meat dry, then add the water and
+   * ⭐⭐ **Worked in stretches**: sear the meat dry, then add the water and
    * simmer it. In place of the single `requiresHeatK · holdS · maxHeatK ·
    * medium`, which then read as the LAST stretch's: the heat the dish came to
    * the table from, and the one it goes on cooking against.
@@ -1259,7 +1259,7 @@ export class Recipe {
   }
 
   /**
-   * ⭐⭐ **What this making will put in each slot** (D21), from what the cook
+   * ⭐⭐ **What this making will put in each slot**, from what the cook
    * named after `with`. Nothing named ⇒ the plain dish: the required slots, the
    * first listed of a `oneOf`, and never an optional ingredient spent.
    *
@@ -1416,10 +1416,10 @@ export class Recipe {
    *    t_i|` is within the tolerance. `measureL: 0` is presence-only.
    *  - **The scale floor.** The measured mass must reach `minScale` of the
    *    recipe's: a half measure is still a martini, a thimble is a taste.
-   *  - **Item slots are COUNTED** (R1-D3), or weighed when the slot is a weight:
+   *  - **Item slots are COUNTED**, or weighed when the slot is a weight:
    *    as many pieces as reach it, and no more. A whole sack where a cup was wanted
    *    is a leftover: a hand measures it out (`pour … --amount`).
-   *  - ⭐ **What the plain dish leaves out may be left out** (D22): an optional
+   *  - ⭐ **What the plain dish leaves out may be left out**: an optional
    *    slot by none, an `upTo` by none to N, a `oneOf` by any of them, and none
    *    of that moves the proportion. A chosen pour still has to be about as
    *    much as the recipe says beside the rest.

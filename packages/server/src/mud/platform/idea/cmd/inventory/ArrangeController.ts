@@ -1,6 +1,6 @@
 /**
  * ArrangeController — `arrange <table> [for <n>] [as <setting>] [with <pieces>]`:
- * places laid from what is about (food-and-drink D62).
+ * places laid from what is about.
  *
  * ⭐ Dumb: which setting is the catalogue's to say, what can be laid and with
  * whose things is the setting's, and a refusal's words are its reason's row.

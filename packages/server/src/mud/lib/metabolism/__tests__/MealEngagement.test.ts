@@ -1,5 +1,5 @@
 /**
- * ⭐ A meal (food-and-drink D46–D49): sitting down, it goes down a bite at a
+ * ⭐ A meal: sitting down, it goes down a bite at a
  * time and feeds exactly what the same food feeds eaten at once; whatever ends
  * it says one line and leaves the food as eaten so far; and the room hears two
  * lines, never a bite.
@@ -280,7 +280,7 @@ describe('a meal', () => {
     expect(d.getMarkupLong(diner() as unknown as Stuff)).toMatch(/^[A-Z<].* is eating a bowl of stew\.$/m);
   });
 
-  describe('⭐ every way it ends (D49)', () => {
+  describe('⭐ every way it ends', () => {
     async function halfway(b = bowl()): Promise<{ d: Diner; b: CraftVessel }> {
       const d = diner();
       await as(d, () => d.eat(b));
@@ -423,7 +423,7 @@ describe('a meal', () => {
     expect(litresIn(c)).toBe(0.4);
   });
 
-  describe('what a finished meal was (D64, D71)', () => {
+  describe('what a finished meal was', () => {
     it('⭐ eaten beside somebody, each shared it; eaten alone, nothing', async () => {
       const [a, b, onlooker] = [diner(), diner(), diner()];
       await as(a, () => a.eat(bowl()));
@@ -546,7 +546,7 @@ describe('a meal', () => {
   });
 });
 
-describe('⭐ so much of it as they said (R24)', () => {
+describe('⭐ so much of it as they said', () => {
   it('two slices are one meal, twice as long as one and more; without room for both, none', async () => {
     const [one, two] = [diner(), diner()];
     const p = pizza(2.4);

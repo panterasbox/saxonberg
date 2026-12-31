@@ -105,7 +105,7 @@ export interface ToxinTag {
   /**
    * Whose hand put this dose in, by identity path, when it was not the food's
    * maker: a poison that came in with the salt is the salt's maker's and never
-   * the cook's (food-and-drink D6). Absent ⇒ the food's own maker answers.
+   * the cook's. Absent ⇒ the food's own maker answers.
    */
   maker?: string;
   /**
@@ -211,7 +211,7 @@ interface NutrientRoute {
   yieldPerLitre: number;
   /**
    * ⭐ The amount, mg in a kilogram of food, at which a liter gives
-   * {@link yieldPerLitre} (food-and-drink D7). Half as much feeds half as
+   * {@link yieldPerLitre}. Half as much feeds half as
    * well; see {@link METABOLIC_DEFAULTS.RICHNESS_CAP} for the other end.
    */
   referenceMgPerKg: number;
@@ -425,7 +425,7 @@ const LETHAL_SEC: Record<string, number> = {
 /**
  * What each nutrient feeds, and how much of it is a plain food's worth.
  *
- * ⭐ **One reference per route, fitted once** (food-and-drink D7), to the
+ * ⭐ **One reference per route, fitted once**, to the
  * plated stew: 49 g of carbohydrate, 18 g of fat and 45 g of protein in a
  * kilogram. `BASAL_SATIATION_PER_MIN` was set from it (three plain 0.4 L meals a
  * game day), so its portion still gives 24 points of satiation and 28 of
@@ -447,7 +447,7 @@ const NUTRIENT_ROUTING: Record<string, NutrientRoute> = {
   // restores ~29 %, which clears scurvy at the cascade's shipped 15 %
   // hysteresis. The stew has none, so half an orange's richness is plain.
   "vitamin-c": { reserve: "vitamin-c", absorbPerMin: 2.0, yieldPerLitre: 75, referenceMgPerKg: 265 },
-  // ⭐ Salt (food-and-drink D63), by the salted dish: 8 g in a kilogram. A gram
+  // ⭐ Salt, by the salted dish: 8 g in a kilogram. A gram
   // is about 24 points, what two liters of a person's sweat took. No row states it:
   // it is what the food tastes salty with ({@link MetabolicMixin.richnessOf}).
   // It goes in with the water, so a salted broth is kept better than plain.
@@ -1263,8 +1263,8 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
     }
 
     /**
-     * ⭐ How much of the water it takes in a body holds on to (food-and-drink
-     * D63): all of it while it has its salt, half with none. The rest runs
+     * ⭐ How much of the water it takes in a body holds on to:
+     * all of it while it has its salt, half with none. The rest runs
      * through. Nobody is told; the thirst just goes more slowly.
      */
     private waterKept(): number {
@@ -1905,7 +1905,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       share = 1,
     ): void {
       const pools = this.digestionPools;
-      // ⭐ By amount (D7): what the mouthful holds of each nutrient, against a
+      // ⭐ By amount: what the mouthful holds of each nutrient, against a
       // plain food's worth of it. A blend payload speaks for the actual meal;
       // the material row is its generic base.
       for (const [tag, richness] of Object.entries(this.richnessOf(material, payload))) {

@@ -1,5 +1,5 @@
 /**
- * ⭐ `season` (food-and-drink D32): the approved lines word for word, and what
+ * ⭐ `season`: the approved lines word for word, and what
  * a pinch does to a pool, a pot being filled, a whole and a slice. By weight,
  * both ways; the dish stays its cook's; a poison in the salt is the salt's
  * maker's.
@@ -340,7 +340,7 @@ describe('⭐ every refusal, and nothing is spent on one', () => {
   });
 });
 
-describe('⭐⭐ how much, and of what: the player says (R24)', () => {
+describe('⭐⭐ how much, and of what: the player says', () => {
   const VIEW = 'platform/content/platform/cmd/crafting/season.yaml';
   let bowl: Receptacle;
   let salt: Receptacle;

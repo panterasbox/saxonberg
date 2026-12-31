@@ -140,7 +140,7 @@ export interface CraftRequest {
 }
 
 /**
- * `season <food> with <seasoning>, <seasoning>…` (food-and-drink D32): the food,
+ * `season <food> with <seasoning>, <seasoning>…`: the food,
  * and each word the person used for a seasoning with everything in reach that
  * answers to it, and how much of it they said. Whoever does it is the one acting,
  * never passed.

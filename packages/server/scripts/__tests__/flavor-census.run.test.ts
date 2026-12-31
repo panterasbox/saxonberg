@@ -1,5 +1,5 @@
 /**
- * The door to `flavor-census` (food-and-drink D9) — a tool shaped like a
+ * The door to `flavor-census` — a tool shaped like a
  * test, because only a test may say who a craft's author is.
  *
  *     FLAVOR_CENSUS=<stage> pnpm -C packages/server flavor-census

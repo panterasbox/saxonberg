@@ -1,7 +1,7 @@
 /**
  * PaymentCard — the carryable payment credential: a `Thing` you hold (and
- * can lose), 1:1 with one account. ⭐ It is made out to one person (food-and-drink
- * R28): it pays for whoever owns that account, or buys for the house that does, and
+ * can lose), 1:1 with one account. ⭐ It is made out to one person:
+ * it pays for whoever owns that account, or buys for the house that does, and
  * for nobody else. A finder is refused, so a lost one costs a new card and no money.
  *
  * ⭐ Listed in an NPC's `props:` it is made out to that NPC, once, as their belongings

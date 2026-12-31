@@ -194,7 +194,7 @@ export const TemplatePaths = {
   thermalTorpor: "/platform/idea/Condition/thermal/torpor",
   thermalSluggish: "/platform/idea/Condition/thermal/sluggish",
 
-  /** A tongue burnt on food eaten too hot (food-and-drink G9). */
+  /** A tongue burnt on food eaten too hot. */
   metabolismBurntTongue: "/platform/idea/Condition/metabolism/burnt-tongue",
 
   // Respiration anoxia condition — the affliction the drain accrues

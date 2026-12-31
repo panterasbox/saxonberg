@@ -370,7 +370,7 @@ export interface MindReport {
   readonly band: string;
 }
 
-/** What `testharness pool` set (mind W1). */
+/** What `testharness palate-stage` taught: one food, so often, over so long. */
 export interface PalateStageReport {
   readonly body: string;
   readonly food: string;
@@ -378,6 +378,7 @@ export interface PalateStageReport {
   readonly over: string;
 }
 
+/** What `testharness pool` set (mind W1). */
 export interface ReserveReport {
   readonly body: string;
   readonly key: string;

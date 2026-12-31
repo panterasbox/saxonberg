@@ -69,7 +69,7 @@ import type { BusinessStuff } from '../../api/employment';
 // (the ice crew's saws, a hewer's pick). Undeclared until the
 // storage-and-ice sweep, so a `Cast` row's `props:` were dropped in
 // silence; the troupe half (`cast:`) stays a PLACE's (`StagedMixin`).
-// ⭐ `PatronMixin` — it buys its own supper and its own round (food-and-drink D59).
+// ⭐ `PatronMixin` — it buys its own supper and its own round.
 const NPCBase = PropsMixin(
   PatronMixin(
     CostumedMixin(
@@ -1070,7 +1070,7 @@ export class NPC extends NPCBase {
     return null;
   }
 
-  /** @hook ⭐ A card among its belongings is made out to it as they are first stood up (food-and-drink R28), never after. */
+  /** @hook ⭐ A card among its belongings is made out to it as they are first stood up, never after. */
   public override async applyProps(specs: PropSpec[]): Promise<void> {
     const first = !this._propsStaged;
     await super.applyProps(specs);

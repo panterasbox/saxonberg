@@ -1,5 +1,5 @@
 /**
- * ⭐ Food by weight (food-and-drink D7, D8): a bite takes its own weight and
+ * ⭐ Food by weight: a bite takes its own weight and
  * no more, what is left stays, and a food feeds by what it holds.
  */
 

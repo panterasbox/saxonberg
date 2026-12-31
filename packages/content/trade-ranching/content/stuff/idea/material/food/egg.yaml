@@ -32,7 +32,7 @@ data:
   ph: 7.4
   # One egg out of its shell.
   servingKg: 0.05
-  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  # What heat does to it: see the soft-tissue kind.
   kinetics:
     - key: cooking
       order: 1

@@ -1,5 +1,5 @@
-# The seasoning named is not to hand, or is a shop's to sell (food-and-drink, the
-# transcript).
+# The seasoning named is not to hand, or is a shop's to sell.
+# 
 facts:
   what: text
 says: "There's no {{ what }} in reach."

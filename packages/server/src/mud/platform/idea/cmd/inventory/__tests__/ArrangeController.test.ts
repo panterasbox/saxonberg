@@ -1,5 +1,5 @@
 /**
- * ⭐ `arrange` (food-and-drink D62): every approved line, word for word, off the
+ * ⭐ `arrange`: every approved line, word for word, off the
  * shipped settings and the shipped refusals; whose things may be laid and whose
  * may not; and which setting a table gets when nobody says.
  */
@@ -294,7 +294,7 @@ describe('⭐ a shop window and an altar are rows', () => {
   });
 });
 
-describe('⭐⭐ which pieces first: the player says (R24)', () => {
+describe('⭐⭐ which pieces first: the player says', () => {
   const VIEW = 'platform/content/platform/cmd/inventory/arrange.yaml';
   async function say(line: string): Promise<string> {
     self = [];

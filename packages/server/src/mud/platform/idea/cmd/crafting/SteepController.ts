@@ -65,7 +65,7 @@ export default class SteepController extends CommandController<SteepModel> {
     }
     // ⭐ Two things a steeping can come to: an infusion, which the solute names;
     // or the thing itself, soaked (barley on a malting floor), which a recipe
-    // does (food-and-drink R14). So a trade's steep is learned by doing it.
+    // does. So a trade's steep is learned by doing it.
     const steepsInto = solute.getSteepsInto();
     const soaks =
       steepsInto === "" && MixinApi.isTangible(solute)

@@ -1,5 +1,5 @@
 /**
- * KitchenBin — ⭐ **a midden indoors** (food-and-drink W18): it takes what a kitchen
+ * KitchenBin — ⭐ **a midden indoors**: it takes what a kitchen
  * throws out, food in any state and the paper it came in, and rots it down as a
  * heap does. A yard's midden takes only what is refuse already.
  */

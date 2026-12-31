@@ -1,4 +1,4 @@
-# `eat` in the middle of a meal (food-and-drink D49): one thing at a time.
+# `eat` in the middle of a meal: one thing at a time.
 facts:
   what: text
 says: "You're already eating the {{ what }}."

@@ -248,7 +248,7 @@ data:
     - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/cocoa, par: 2 }
     - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/apple, par: 2 }
     - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/almond, par: 2 }
-    # ⭐ …and what is drunk (W11).
+    # ⭐ …and what is drunk.
     - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/coffee, par: 2 }
     - { itemTemplatePath: /goods/cuisine/thing/seed/tree-seed/tea, par: 2 }
     - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/hops, par: 2 }

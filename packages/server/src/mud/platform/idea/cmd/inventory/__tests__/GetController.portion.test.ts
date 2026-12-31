@@ -1,5 +1,5 @@
 /**
- * ⭐ `get slice from pizza` and what the room sees (food-and-drink D69), with
+ * ⭐ `get slice from pizza` and what the room sees, with
  * `cut`'s own words: the approved lines, word for word.
  */
 import '../../../../../../test-bootstrap';

@@ -1,5 +1,5 @@
 /**
- * What somebody with a burnt tongue is told (food-and-drink G9): the approved
+ * What somebody with a burnt tongue is told: the approved
  * line, in place of the taste, from all three verbs that put a thing in a
  * mouth, and the plain reading again once it has healed.
  */

@@ -1,4 +1,4 @@
-# More places than have an edge to sit at (food-and-drink D62).
+# More places than have an edge to sit at.
 facts:
   places: text
 says: "There's room for {{ places }}."

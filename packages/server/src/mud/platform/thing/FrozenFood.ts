@@ -4,7 +4,7 @@
  * what it stands in.
  *
  * `MeltableMixin` over `Provision`. What it is made of is the liquid's own
- * material. ⭐⭐ **A food that sets is the same food** (food-and-drink D37): its
+ * material. ⭐⭐ **A food that sets is the same food**: its
  * cook, its grade, what lives in it and what was in it that no ingredient names
  * all go with it, both ways, or a freezer would be a way to clean a bad cream.
  * Heat decides WHEN it sets and melts (`Thermal`); what it keeps is said here.

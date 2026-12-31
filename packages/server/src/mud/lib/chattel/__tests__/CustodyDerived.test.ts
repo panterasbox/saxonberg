@@ -226,7 +226,7 @@ describe("custody derived by the movement primitive", () => {
   });
 });
 
-describe("⭐ set out for anybody (food and drink R25)", () => {
+describe("⭐ set out for anybody", () => {
   type Titled = Stuff & Chattel & Containable;
   it("its owner sets it out, and it is nobody's, wherever it goes and whoever picks it up", async () => {
     const alice = makeStuffAtPath(() => new Person(), ALICE);

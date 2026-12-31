@@ -1,5 +1,5 @@
 /**
- * The bar can serve its menu (food-and-drink requirements R22), over the real
+ * The bar can serve its menu, over the real
  * rows: who can make what, asked of the kernel's own rule; the day's juice
  * pressed when it runs low; and a finished glass set down on the bar, where
  * whoever clears the glasses finds it.
@@ -234,7 +234,7 @@ describe('⭐ a finished glass goes on the bar', () => {
     StuffApi.clearAll();
   });
 
-  it('⭐ by the verb anybody uses (R29), and it is loose in the room for whoever clears it', async () => {
+  it('⭐ by the verb anybody uses, and it is loose in the room for whoever clears it', async () => {
     const bar = makeStuffAtPath(() => new Place(), '/test/bar-menu/room');
     const counter = makeStuff(() => new AttendancePoint());
     counter.setShortDescription('bar');

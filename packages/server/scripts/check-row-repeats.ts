@@ -233,10 +233,10 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // shared with a drop-in, and none should be.
   // 1742 (master merge, sanitation !918, 2026-12-24): base 1744,
   // culture-language W2 −4, sanitation W5 +2 → 1742, measured.
-  // 1740 (food-and-drink W4): −2, measured; the soft-tissue, vegetable,
+  // 1740: −2, measured; the soft-tissue, vegetable,
   // fruit, sugar and cheese kinds took the heat, hardness and spoilage
   // figures their members each stated (−121 lines of rows).
-  // 1732 (food-and-drink W5): −8, measured; the four sweet mixers and soda
+  // 1732: −8, measured; the four sweet mixers and soda
   // water extend one `soda` kind.
   // 1732 (food-and-drink W10a: −2): the new foods' figures against six new
   // kinds — `dry-seed`, `grain`, `flour`, `pulse`, `fresh-juice`, `must` —

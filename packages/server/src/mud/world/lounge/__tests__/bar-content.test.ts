@@ -267,7 +267,7 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
     const lines = (bar.data?.parLines ?? []) as { level: number }[];
     const carriage = lines.length * 3;
     // ⚠ The kitchen's nine and the keg of brakk made it 60, and the sum by the line passed the
-    // advance (food-and-drink W18). What the house pays on its first day is the
+    // advance. What the house pays on its first day is the
     // three opening orders and one run, 57; the number is the owner's.
     expect(carriage).toBe(180);
     expect(bar.data?.openingAdvance).toBe(170);

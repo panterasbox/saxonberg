@@ -24,7 +24,7 @@ data:
     water: 720000
     protein: 200000
     fat: 70000
-  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  # What heat does to it: see the soft-tissue kind.
   kinetics:
     - key: cooking
       order: 1

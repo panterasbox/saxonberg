@@ -847,7 +847,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       }
       const payload: BulkPayload = { ...(base ?? {}) };
       // ⭐ What comes over is not what went in: a spirit drawn off a wash of
-      // molasses and water is no part molasses (food-and-drink D5). Its own
+      // molasses and water is no part molasses. Its own
       // row speaks for it, and the maker and the aromatics ride on.
       delete payload.makeup;
       if (worst !== null) payload.grade = worst.getBand();

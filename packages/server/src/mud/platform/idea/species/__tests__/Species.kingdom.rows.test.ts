@@ -66,7 +66,7 @@ describe('the kingdom is inherited (idea-rows D8, census 1)', () => {
   // 87 until species W2 (D17): the half species and the tutor-bot's row
   // retired (−3), four peoples added (+4).
   // 88 until species W5 (D16): the lambret and the ringtail (+2).
-  // 90 until food and drink (W10, W11): the plants its new foods come from (+38).
+  // 90 until food and drink: the plants its new foods come from (+38).
   it('128 species ship, and every one has a kingdom', () => {
     expect(all).toHaveLength(128);
     const none = all.filter((r) => kingdomOf(r.data.clade) === null);

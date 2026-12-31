@@ -861,7 +861,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this as unknown as Stuff;
       const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
       if (!MixinApi.isTangible(food) || !material) return false;
-      // ⭐ The bite a person takes, by the same arithmetic (food-and-drink D8);
+      // ⭐ The bite a person takes, by the same arithmetic;
       // refused whole when there is no room, so nothing is half swallowed.
       // ⚠ Off the whole of it, never a slice: a dog does not eat by the slice.
       const bite = new Bite(food.getMass().rawValue(), material, 'portion');

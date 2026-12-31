@@ -114,7 +114,7 @@ export default class CutController extends ManualBuildController<CutModel> {
     return `${r} ${r === 1 ? 'meter' : 'meters'}`;
   }
 
-  /** ⭐ The words for a refused cut (D4) — every reason, exhaustively; `null` when its row has them. */
+  /** ⭐ The words for a refused cut — every reason, exhaustively; `null` when its row has them. */
   private static refusalWords(out: CutRefusal, thing: Stuff): Composed | null {
     switch (out.reason) {
       case 'not-cuttable':

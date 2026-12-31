@@ -115,7 +115,7 @@ args:
     default: "~reachable:[mixin.ToolMixin]"
     scope: ["~reachable"]
     requires: [ToolMixin]
-  # ⭐ WHAT THE BLOOD IS CAUGHT IN (food-and-drink W11). Bare, it is what you
+  # ⭐ WHAT THE BLOOD IS CAUGHT IN. Bare, it is what you
   # are carrying, as `milk`'s pail is; `into` names one that is standing by. The
   # carcass takes the roomiest that is empty or already holds blood, and with
   # none the blood is lost, as it is.

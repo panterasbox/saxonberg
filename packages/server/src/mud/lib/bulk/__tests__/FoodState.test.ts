@@ -1,5 +1,5 @@
 /**
- * What is in a vessel says how it stands (food-and-drink, drive step 7, and
+ * What is in a vessel says how it stands (the drive's burnt pan, and
  * § The screen): burnt, for a burnt dish tasted *burnt* and looked only *poor*,
  * because the doneness line is a piece's and a dish is a pool; and hot or cold, in
  * the two lines the owner approved, of a pool and of a piece alike.

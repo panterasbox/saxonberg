@@ -312,7 +312,7 @@ describe('the bad BOTTLE names the hand that cut it', () => {
 });
 
 /**
- * ⭐⭐ **The maker survives everything** (food-and-drink D6): whatever is done
+ * ⭐⭐ **The maker survives everything**: whatever is done
  * to a dish between the cook and the mouth, the harm still names the cook.
  */
 describe('the cook is named however the food got to the plate', () => {

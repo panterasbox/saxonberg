@@ -1,5 +1,5 @@
 /**
- * ManaOven — **an oven with no fire in it** (food-and-drink D45): mana goes in
+ * ManaOven — **an oven with no fire in it**: mana goes in
  * and heat comes out.
  *
  * The kernel's `Oven` on `ManaPoweredMixin`, with the lamp's battery bay. It is

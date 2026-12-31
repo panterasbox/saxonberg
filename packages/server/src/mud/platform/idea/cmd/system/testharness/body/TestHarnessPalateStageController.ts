@@ -1,7 +1,7 @@
 /**
  * TestHarnessPalateStageController — `testharness palate-stage <body> <food>
  * <times> [over <duration>]` — a body that has eaten a dish that often over that
- * long (food-and-drink D68): the month a drive cannot wait for. IO only; the
+ * long: the month a drive cannot wait for. IO only; the
  * logic judges the body, the food and the count (over
  * {@link TestHarnessControllerBase}).
  */

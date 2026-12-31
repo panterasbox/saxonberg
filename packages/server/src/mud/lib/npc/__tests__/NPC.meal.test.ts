@@ -1,8 +1,8 @@
 /**
  * What a hungry hand has, and what a regular has at the bar. ⭐ A loaf is several
- * meals (food-and-drink D8), so it finishes the one it bought before it buys
+ * meals, so it finishes the one it bought before it buys
  * another; and of what the boards sell it takes what it expects to like best, at
- * a quarter of its purse and under (D59). The verbs are stubbed; what this proves
+ * a quarter of its purse and under. The verbs are stubbed; what this proves
  * is the choice.
  */
 
@@ -282,7 +282,7 @@ describe('⭐⭐ what they would have', () => {
   });
 });
 
-describe('⭐ and how they eat it (food-and-drink W16)', () => {
+describe('⭐ and how they eat it', () => {
   let hall: Location;
   let lines: string[];
   let hot: boolean;
@@ -340,7 +340,7 @@ describe('⭐ and how they eat it (food-and-drink W16)', () => {
   });
 });
 
-describe('⭐ a pizza standing in the house’s kitchen (R25)', () => {
+describe('⭐ a pizza standing in the house’s kitchen', () => {
   const KITCHEN = '/test/npc-setout/place/kitchen';
   let kitchen: Location;
   let hand: NPC;

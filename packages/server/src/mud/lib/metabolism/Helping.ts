@@ -1,6 +1,6 @@
 /**
  * Helping — ⭐ **one sitting's share of a food, whichever carries it**
- * (food-and-drink D46, D48): a portion off a solid, or a portion out of a
+ *: a portion off a solid, or a portion out of a
  * served dish; how much it is, what a sentence calls it, and how it goes down.
  *
  * ⭐⭐ Eaten at once or a bite at a time, it is the same helping. The bites of a
@@ -113,7 +113,7 @@ export class Helping {
   }
 
   /**
-   * ⭐ `toucher`'s hands are in it (food-and-drink R8): what they carry, the food
+   * ⭐ `toucher`'s hands are in it: what they carry, the food
    * catches, for whoever eats from it next. Clean hands leave nothing.
    */
   public touchedBy(toucher: Stuff): void {

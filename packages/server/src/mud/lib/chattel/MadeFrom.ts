@@ -88,7 +88,7 @@ export function MadeFromMixin<TBase extends MixinConstructor<Stuff>>(
     // the bar's run titled to whoever ordered the drink that first read
     // the tap — rung 3, the acting person where they stand), or a whole food
     // a portion is taken off, whose slice is as titled as it is
-    // (food-and-drink D69: a slice of somebody's pizza is theirs), or a
+    // (a slice of somebody's pizza is theirs), or a
     // meltable piece saying it of ITSELF as it sets out of a pour
     // (`Meltable.setFrom`: somebody's milk frozen is still theirs).
     // ⭐ And only of a thing not yet placed anywhere (controllers-are-io

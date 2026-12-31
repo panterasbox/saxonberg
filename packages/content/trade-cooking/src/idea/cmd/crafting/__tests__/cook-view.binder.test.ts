@@ -1,7 +1,7 @@
 /**
  * `cook <dish> [with <ingredient>, <ingredient>…]` through the REAL binder and
  * the shipped view: a list of names, and the four refusals in their rows' own
- * words (food-and-drink D21).
+ * words.
  */
 
 import "@saxonberg/server/test-bootstrap";
@@ -63,7 +63,7 @@ describe('cook takes a list', () => {
     expect(COOK.getHelpText()).toContain('cook <dish> [with <ingredient>, <ingredient>…]');
   });
 
-  it('⭐⭐ with, on and using, in whatever order they are said (R24)', () => {
+  it('⭐⭐ with, on and using, in whatever order they are said', () => {
     const parts = ['with olives, ham and basil', 'on range', 'using skillet, "wooden spoon"'];
     const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
     for (const order of orders) {

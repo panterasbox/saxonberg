@@ -1,5 +1,5 @@
 /**
- * ⭐ Any drinkable food freezes, and thaws as it was (food-and-drink, review
+ * ⭐ Any drinkable food freezes, and thaws as it was (the owner's review
  * ruling 2). Milk and juice set as the one generic frozen thing, called by what
  * they are made of, and melt back with their whole record. Wine sets below milk.
  * What a block could not stand in, or would be the end of, keeps what it holds.

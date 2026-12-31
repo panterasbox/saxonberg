@@ -396,7 +396,7 @@ describe('trade-hospitality — the venue from the archetype', () => {
   });
 });
 
-describe('trade-hospitality — the tasting flight (food-and-drink D70)', () => {
+describe('trade-hospitality — the tasting flight', () => {
   const on = (board: Stuff): Stuff[] => (MixinApi.isPlacing(board) ? [...board.getPlaced()] : []);
   const read = (board: Stuff): string => (MixinApi.isVisible(board) ? board.getLong() : '');
 
