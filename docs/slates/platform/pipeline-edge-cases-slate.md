@@ -239,7 +239,7 @@ somebody else, and no language it does not know. What it may do with that is thr
 | 6.2 | votes already cast with it | — | a count still open drops them. One already certified stands, as a real election's does | rule |
 | 6.3 | what innocent visitors earned there | — | they keep it, unless they were in on it. They did the deed | case |
 | 6.4 | the author has gone | designed | Estate Act; receivership | — |
-| 6.5 | the judge is the accused | ⛔ the pool is one person | a second person in the pool before anybody else holds a pen | — |
+| 6.5 | the judge holds the place | the pool is one person | **[DECIDED — the owner]** the Prime Minister keeps the final say over their own bar. It is marked on the record and not barred (content-authority-slate) | — |
 
 ### Striking a version: what comes back, and from whom **[DECIDED — the owner, 2026-12-31: "yeah that matches"]**
 

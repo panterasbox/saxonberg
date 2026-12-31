@@ -233,8 +233,9 @@ They have one shape: a complaint about **a place or a version** instead of a per
 short list of orders. So it is one new kind of case, not four.
 
 **While the community is small, the owner judges most of these [the owner: "yeah that's fine"].** The jury pool is only the
-founder in code today, so nothing changes until it grows. *Proposed:* nobody sits on a case about their own place, the owner
-included. ⚠ With a pool of one, a complaint about the bar then has no judge.
+founder in code today, so nothing changes until it grows. A drawn juror does not sit on a case about
+their own place; the higher court may, and says so on the record
+([content-authority-slate](./content-authority-slate.md) § *Holding an office and holding land*).
 
 ## The gaps, in the order they block somebody
 

@@ -169,8 +169,25 @@ Two pools and one difference between them: how old an account has to be.
   After that it takes a new case.
 - **It ends by turning a knob.** When the higher court's tenure is set, others may be drawn to it. When that happens is the
   legislature's, and the alpha's terms say it has not happened yet.
-- ⚠ **Its one weak place** is a case about the bar. Nobody judges their own, so there the court's verdict is the last word.
-  Until the lower pool holds somebody else there is nobody to give one.
+- **A case about the Prime Minister's own place goes the same way as any other**, and the higher court still has the last word
+  (below).
+
+### ⭐⭐ Holding an office and holding land **[DECIDED — the owner, 2026-12-31]**
+
+*"I still have final say in dave's bar it's my bar. you're going to have to reconcile the fact that the lines between public and
+private sectors here aren't so simple. someone has to be the PM and they have their own content. I understand there's a
+conflict of interest there but I mean even something like a US president, if they have their own land in arizona … they can
+figure out some way to do it and the governor is fairly limited in what they can do about it. a lot of this is through soft
+power too not just federalism and its limits."*
+
+- **Taking an office costs nobody their land.** Whoever is Prime Minister has a place of their own, and goes on holding it. The
+  bar is the owner's: title and pen both, and the final say.
+- **The conflict is shown and not barred.** A decision by somebody about their own place is marked so on the record: *decided by
+  the bar's own holder.* That is all the law does about it, for this office or any other.
+- **What holds it in check is soft.** Everybody can read it; people may drink elsewhere; other holders remember; and a
+  legislature, when there is one, may say what it thinks. A ruler who is always right about their own bar pays for it there.
+- **Everybody else's final say is the same thing one size down**: over their own ground, until a court finds they reached past
+  it, cheated, or did harm. The higher court is simply one that the Prime Minister sits on.
 
 **The pool, as it is and as it needs to be.** Today one question makes a juror: is the account old enough
 (`court.juryTenure`; unset, only the oldest account, which is the owner). ⚠ There is **no opt-in** (checked 2026-12-31: the
@@ -182,7 +199,8 @@ court's `inJuryPool` asks tenure and nothing else), and jurors earn nothing. *Pr
 | **willing?** | one switch of your own, for each of three kinds: *conduct* (the court's cases) · *places* · *code*. Off until you turn it on |
 | **able?** | conduct and places: anybody. Code: you have had code go live here and stand, or somebody already in the code pool vouched for you, by name |
 
-And one refusal at the act: not on your own case, your own place, or your own committee's.
+And one refusal at the act, for a drawn juror: not on your own case, your own place, or your own committee's. (The higher court
+is not drawn; § *Holding an office and holding land*.)
 
 **What a juror earns [the owner: "juries should earn"; the scale PROPOSED].** So much for each, by its **size** and never by
 how the place does afterward: paid by success, nobody would read for a small place. Three sizes, worked out by the machine
