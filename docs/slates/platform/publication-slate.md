@@ -261,7 +261,14 @@ packages/                          on the live box
   `/world/hartwell`; the copy under `/home` fills `/home/<you>/hartwell`, in your sandbox only.
 - **Not submodules.** The engine's repo would need a commit for every save. The outside clones are folders it ignores.
   ⚠ It does not ignore them today.
-- **Only packs are in the repo.** Mail, maps, papers and drafts under `/home/<you>` are records in Mongo and never go to git.
+- **Only packs, and a login script, are in the repo.** Mail, maps, papers and drafts under `/home/<you>` are records in Mongo
+  and never go to git.
+- ⭐⭐ **A new home is empty but for a login script [the owner, 2026-12-31]:** *"nothing but the one thing we may want to stock for
+  them is a login script. I dunno what it would do by default but things like player settings might go in there so a player
+  makes sure certain things are always reset when they sign in if they got changed."* *Proposed:* an `msh` script of ordinary
+  commands, which every player has, GitLab or no · it arrives as a few lines with comments, the first script most people
+  read · it runs as its owner after they are in the world, and only they may write it · ⚠ a broken one says so and never
+  keeps anybody out.
 - ⚠ **In a home, `edit` must write the file and install it.** Today a content edit writes Mongo alone.
 - **Moving from a home to a studio** changes the path, and must not change who anybody is
   ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § B).
