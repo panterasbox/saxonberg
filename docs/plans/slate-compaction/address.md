@@ -107,7 +107,7 @@ declare no `_address` (the `eternal-campus` Locality now exists at
 ### Doctrine — kept, labelled
 - `## ⭐ The frame: every town is two halves` — economic base theory as the generator of the support half (*what does this work do to the people who do it*). Neither shipped nor a backlog item; D1 restates it. Candidate home: `settlement-model.md` (which does not carry the two-halves frame — grep: no *support half*, *economic base*)
 - `## ⭐⭐ The realm geometry — Terminus is the clearing house` — *the towns trade with each other THROUGH Terminus*; capital / entry / knowledge as the three shipped centralities. D2 restates it. Candidate home: `settlement-model.md § 8` (which has the six networks and *information is a complete graph, goods are a star* but not the clearing-house thesis)
-- `## The connective tissue` → the von Thünen triple (*process at the source · preserve or be close · residential outbids agriculture near the centre*) — pedagogy; `freight-slate` and `settlement-model.md § 8` both gesture at it
+- `## The connective tissue` → the von Thünen triple (*process at the source · preserve or be close · residential outbids agriculture near the center*) — pedagogy; `freight-slate` and `settlement-model.md § 8` both gesture at it
 
 ### Handoff (belongs in a doc outside my list)
 - → `settlement-model.md § 8 › the six networks table`: the **roads** row reads *"⚠ three rooms"* and the § 2 type table's Heart's Delight row reads *"being bypassed"* — both stale since logistics (three corridors, thirteen rooms: `logistics.md § The corridors`) and the farmstead (`hearts-delight` pack). Doc rot, not a graduation; the sweep's call

@@ -214,7 +214,7 @@ cut square across the top. It is the sort of bread people who can afford it buy.
 <thing>a white loaf</thing>
 
 A high pale loaf, the crust thin and even, cut square across the top. It is the sort of bread people who can afford it buy.
-Nutrition: carb 6360000mg, protein 748600mg, fibre 86000mg
+Nutrition: carb 6360000mg, protein 748600mg, fiber 86000mg
 
 The crumb is fine and very white.
 ```
@@ -230,7 +230,7 @@ Per augmenter:
 - WaterActivity (WaterActivity.ts 161–175, 426–464): default moisture 1/solute 0 → silent. Dries only when air reaches it
   (on a shelf/rack/ground, not in a pack): `It has been partly dried.` (<0.85) / `It has been thoroughly dried.` (≤0.5); salting adds `lightly|heavily salted`. vision|smell.
 - NutritionLabel (NutritionLabel.ts 35–75, 90–124): composition non-empty → `BlendLabel.amountsOf` sums `material.nutrientAmounts × servings`
-  (flour carb 810000/protein 92000; bran carb 210000/protein 155000/fibre 430000) → values above (computed; exact in IEEE).
+  (flour carb 810000/protein 92000; bran carb 210000/protein 155000/fiber 430000) → values above (computed; exact in IEEE).
   Appended with **a single `\n`** (not a paragraph), **no filter gate**, no unit/"per" context: a 0.8 kg loaf claims 6.36 million mg of carbohydrate.
 - Loaf crumb (Loaf.ts): bran share 0.2/8.0 = 0.025 < 0.06 → `The crumb is fine and very white.` (other bands: `pale, with a faint fleck` <0.15, `brown and speckled through` <0.24, `dark and coarse, the bran plain in it`). No filter gate.
 - Chattel on a baker's counter: `…buy. The shop asks {price}.` glued onto the first paragraph (it runs *before* the label lines).

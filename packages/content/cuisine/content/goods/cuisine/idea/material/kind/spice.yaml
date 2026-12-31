@@ -25,7 +25,7 @@ data:
   # jar, which is another matter.
   spoilActivationEnergy: 45000
   waterActivity: 0.5
-  nutrients: [fibre]
+  nutrients: [fiber]
   # A teaspoon, ground: 2 g.
   servingKg: 0.002
   # An hour at the boil leaves four fifths of it in the pot.

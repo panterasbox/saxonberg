@@ -490,9 +490,9 @@ never derived from geometry: parcels are titled over PATHS and a claim is
 a region of coordinate space. ⭐ A static mine needs none of it — authored
 rooms have real paths and longest-prefix resolution answers directly.
 
-⚠⚠ **First come is a test against the BLOCK, not the centre.** `stake`
+⚠⚠ **First come is a test against the BLOCK, not the center.** `stake`
 records a 7×7×3 block around the cell you named, and its refusal asked
-only whether that *centre cell* sat inside a recorded claim — so two
+only whether that *center cell* sat inside a recorded claim — so two
 claims four cells apart overlapped by three and both were registered, and
 `claimFor` then answered with whichever block it found first. The
 question a register has to answer is *does the parcel I am about to write

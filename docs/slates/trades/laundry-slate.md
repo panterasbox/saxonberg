@@ -146,7 +146,7 @@ urine as a `Cleanser` row (its collection → sanitation) —
 | source | the transferable thing |
 |---|---|
 | ⭐⭐⭐ **Zola, *L'Assommoir*** | **the** text. Its famous early set-piece is a **brawl in a public washhouse**, and Gervaise is a laundress whose whole arc runs through the trade. The *lavoir* as **arena** — researched on site, 1877 |
-| ⭐⭐ **Strange Horticulture** | the mechanical model to steal: **identification under uncertainty using a reference book** — not a skill check, a **deduction.** Which is the laundress's real problem (*what fibre, what stain, what will ruin it*). Proves the loop is a game without being a minigame, and it is **text-native** |
+| ⭐⭐ **Strange Horticulture** | the mechanical model to steal: **identification under uncertainty using a reference book** — not a skill check, a **deduction.** Which is the laundress's real problem (*what fiber, what stain, what will ruin it*). Proves the loop is a game without being a minigame, and it is **text-native** |
 | ⭐⭐ **Dwarf Fortress / RimWorld** | cleanliness where **the stakes arrive later and elsewhere** (miasma; infection chance in surgery off room cleanliness). ⭐ A mundane upkeep system earns its place when its failure **surfaces in a crisis it did not cause**, and is legible in retrospect |
 | ⭐⭐ **Pentiment** | a historical world where **social knowledge is the mechanic** and you interview people at their work — the closest existing thing to the washerwoman as a source |
 | ⭐ **Return of the Obra Dinn** | **deduction from physical evidence** with no hand-holding: the laundress-as-forensic-accident, at domestic scale |

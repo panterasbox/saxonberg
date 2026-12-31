@@ -232,7 +232,7 @@ channel's own discipline is empty because a nose bands per word
   Over a band that authors its own depth it is a FIX. No eye rung.
 - **`latitude`** (`/platform/idea/reading/here/latitude`) — `measure latitude`
   on the SAME `sighting` capability the shipped sextant offers `measure
-  elevation`: a second reading on one tool is a row. The centre is the
+  elevation`: a second reading on one tool is a row. The center is the
   true latitude and the bracket is by band, so a novice and a practised
   hand get the same answer with a different bracket. Refused under any
   non-`clear` sky in the sky's own word, and with the sun down.

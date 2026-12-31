@@ -118,7 +118,7 @@ build's review-log entry kept, `pnpm install` for the lock,
 6. **W7 `SurveyController`:** put `fabricReport` lines after the holding
    line and before our floor line; the digit regex covers both.
 7. Optional: a spread form of `wear()` on `AssembledMixin` for chemistry
-   that soaks every line of one fibre; otherwise we document the
+   that soaks every line of one fiber; otherwise we document the
    single-line limit.
 8. Cobbler shop: consider `PersistentLocale` once we land
    (its traffic-soiled floor survives a restart); author `enclosure:` +

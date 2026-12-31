@@ -18,9 +18,9 @@ data:
   # to it, and that is a different material's job).
   spoilActivationEnergy: 60000
   waterActivity: 0.95
-  # No vitamin C to speak of; an olive is oil and fibre (mg per kg).
-  nutrients: ["water", "fat", "fibre"]
-  nutrientAmounts: {water: 750000, fat: 110000, fibre: 32000}
+  # No vitamin C to speak of; an olive is oil and fiber (mg per kg).
+  nutrients: ["water", "fat", "fiber"]
+  nutrientAmounts: {water: 750000, fat: 110000, fiber: 32000}
   # Green olives in brine, 3.6 to 4.6 (the FDA table).
   ph: 4
   # ⭐ Cooked, an olive is still an olive: only a black heat changes it.

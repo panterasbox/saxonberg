@@ -3,7 +3,7 @@
 # ⚠⚠ The stage is `finish`, and bleaching is not its name. FULLING is
 # wool's instance of the same stage, and `full` does not ship here: it
 # works because wool scales interlock, linen cannot be fulled, and the
-# same scales are why plant fibres do not felt at all. When wool
+# same scales are why plant fibers do not felt at all. When wool
 # arrives, fulling arrives with it as its own profile — and this pack
 # does not change.
 #
@@ -28,7 +28,7 @@
 # illumination*. The engine used to render this green as bubbling
 # with a yeasty breath rising off it.
 mechanism: photochemical
-# The greige fibre's own tag — see `/stuff/idea/material/textile/linen`.
+# The greige fiber's own tag — see `/stuff/idea/material/textile/linen`.
 inputCategory: greige
 stallBelowK: 280
 happyK: 293

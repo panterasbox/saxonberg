@@ -134,7 +134,7 @@ const GARDEN_LINES = [
   // clock needs something a person can buy that is not bread, and the
   // distributor gets the farm's citrus by consignment, not by par.
   "/goods/cuisine/thing/produce/orange",
-  // ⭐ The fibre and dye packets (textiles B1) — the chain's left edge
+  // ⭐ The fiber and dye packets (textiles B1) — the chain's left edge
   // on the same counter as the pots and the soil, because the
   // suburban-garden path already starts here.
   "/trade/farming/thing/seed/flax",

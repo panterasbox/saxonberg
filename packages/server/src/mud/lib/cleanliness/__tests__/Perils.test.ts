@@ -123,7 +123,7 @@ describe('the bleach ladder (D21, AC 10)', () => {
     vi.spyOn(BiomeApi, 'isSkyExposed').mockReturnValue(true);
     vi.spyOn(BiomeApi, 'resolveAtmosphereContentsFor').mockReturnValue([]);
     vi.spyOn(CelestialApi, 'isDayAt').mockResolvedValue(true);
-    const g = onTheLine(['textile', 'fibre', 'cellulose']);
+    const g = onTheLine(['textile', 'fiber', 'cellulose']);
     g.applyDye({ dyestuff: '/d', mordant: '', strength: 0.8, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 });
     await g.reconcileAiring(); // stamp
     atGameSeconds(1_000_000 + 3 * 86_400);
@@ -136,7 +136,7 @@ describe('the bleach ladder (D21, AC 10)', () => {
     vi.spyOn(BiomeApi, 'isSkyExposed').mockReturnValue(true);
     vi.spyOn(BiomeApi, 'resolveAtmosphereContentsFor').mockReturnValue([]);
     vi.spyOn(CelestialApi, 'isDayAt').mockResolvedValue(false);
-    const g = onTheLine(['textile', 'fibre', 'cellulose']);
+    const g = onTheLine(['textile', 'fiber', 'cellulose']);
     g.applyDye({ dyestuff: '/d', mordant: '', strength: 0.8, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 });
     await g.reconcileAiring();
     atGameSeconds(1_000_000 + 3 * 86_400);
@@ -148,7 +148,7 @@ describe('the bleach ladder (D21, AC 10)', () => {
     vi.spyOn(BiomeApi, 'isSkyExposed').mockReturnValue(true);
     const contents = vi.spyOn(BiomeApi, 'resolveAtmosphereContentsFor').mockReturnValue([]);
     const day = vi.spyOn(CelestialApi, 'isDayAt').mockResolvedValue(true);
-    const g = onTheLine(['textile', 'fibre', 'protein']);
+    const g = onTheLine(['textile', 'fiber', 'protein']);
     await g.reconcileAiring();
     atGameSeconds(1_000_000 + 5 * 86_400);
     await g.reconcileAiring();

@@ -5,7 +5,7 @@
  * because what it reads is different in kind. A throw's energy comes out
  * of an arm and a dial; a shot's comes out of a **launcher** — the
  * muzzle speed, the energy source, and the ammunition's mass and
- * calibre. The consequence is the whole tech curve in one line: the
+ * caliber. The consequence is the whole tech curve in one line: the
  * energy stops being a fact about the wielder, so a body can fight past
  * its own strength and armour has to answer pressure rather than effort.
  *
@@ -141,7 +141,7 @@ export default class ShootController extends CommandController<ShootModel> {
       // and a ball are both `point` today, but a sling stone would not
       // be, and the launcher has no business deciding what its load does.
       channel: 'point',
-      calibreM: this.calibreOf(ammo),
+      caliberM: this.caliberOf(ammo),
       brittle: material?.hasTag('brittle') ?? false,
       hardness: material
         ? MixinApi.hasSolidity(material)
@@ -260,8 +260,8 @@ export default class ShootController extends CommandController<ShootModel> {
     return MixinApi.isTangible(item) ? item.getMass().rawValue() : 0;
   }
 
-  private calibreOf(item: Stuff): number | undefined {
-    return item instanceof Projectile ? item.getCalibre().rawValue() : undefined;
+  private caliberOf(item: Stuff): number | undefined {
+    return item instanceof Projectile ? item.getCaliber().rawValue() : undefined;
   }
 
   private materialOf(item: Stuff): Material | null {

@@ -26,6 +26,6 @@ data:
         - [0, '']
         - [0.3, 'The skins have gone dark and wrinkled.']
         - [0.8, 'They are black and hard as raisins, and they rattle.']
-  nutrientAmounts: { water: 650000, sugar: 60000, fibre: 90000, protein: 40000, carb: 100000, fat: 30000, caffeine: 4000 }
+  nutrientAmounts: { water: 650000, sugar: 60000, fiber: 90000, protein: 40000, carb: 100000, fat: 30000, caffeine: 4000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, tissueType: fruit }
   tags: [food, coffee-cherry, raw]

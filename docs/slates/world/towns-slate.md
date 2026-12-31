@@ -814,7 +814,7 @@ wants a venue** — and ⭐ **the gaps are the character, not a to-do list.**
 | food, retail | ✓ Provisioning | ⚠ the shop | ⚠ the store |
 | water | ⚠⚠ **none, and it fouls a river** | ✓✓ standpipe + tank | ⚠ pump house + tower |
 | fuel | ✓ the fuel yard | im | ⚠ a woodlot |
-| clothing | im | im | ⚠ ← where fibre goes |
+| clothing | im | im | ⚠ ← where fiber goes |
 | health | ⚠⚠ | im | ⚠ |
 | tools | im (sold, not made) | im | ⚠ ← Hendy's seat |
 | repair | ⚠ the sharpening shop | ⚠ or a home workshop | ⚠ implement smith |

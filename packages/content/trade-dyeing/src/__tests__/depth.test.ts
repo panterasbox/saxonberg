@@ -44,10 +44,10 @@ class Bath extends BulkableMixin(Good) {
 }
 
 const MADDER = '/trade/farming/idea/material/madder';
-const fibres = {
-  silk: { path: '/trade/sericulture/idea/material/silk', tags: ['fibre', 'protein'] },
-  linen: { path: '/stuff/idea/material/textile/linen', tags: ['fibre', 'cellulose'] },
-  rawSilk: { path: '/trade/sericulture/idea/material/raw-silk', tags: ['fibre', 'protein', 'gummed'] },
+const fibers = {
+  silk: { path: '/trade/sericulture/idea/material/silk', tags: ['fiber', 'protein'] },
+  linen: { path: '/stuff/idea/material/textile/linen', tags: ['fiber', 'cellulose'] },
+  rawSilk: { path: '/trade/sericulture/idea/material/raw-silk', tags: ['fiber', 'protein', 'gummed'] },
 };
 
 let room: Place;
@@ -76,10 +76,10 @@ function bath(): Bath {
   return b;
 }
 
-/** A piece of `fibre`, mordanted with alum (the pending zero-strength entry). */
-function cloth(fibre: keyof typeof fibres): Cloth {
+/** A piece of `fiber`, mordanted with alum (the pending zero-strength entry). */
+function cloth(fiber: keyof typeof fibers): Cloth {
   const c = makeStuff(() => new Cloth());
-  c.setMaterial(material(fibres[fibre].path, fibre, fibres[fibre].tags));
+  c.setMaterial(material(fibers[fiber].path, fiber, fibers[fiber].tags));
   c.applyDye({ dyestuff: '/trade/dyeing/idea/material/alum', mordant: 'alum', strength: 0 });
   ContainmentApi.move(c, dyer as never);
   return c;
@@ -157,7 +157,7 @@ describe('⭐ C9 — the mordant is the bath, and a dose is spent (controller-li
   }
   function bare(): Cloth {
     const c = makeStuff(() => new Cloth());
-    c.setMaterial(material(fibres.silk.path, 'silk', fibres.silk.tags));
+    c.setMaterial(material(fibers.silk.path, 'silk', fibers.silk.tags));
     ContainmentApi.move(c, dyer as never);
     return c;
   }

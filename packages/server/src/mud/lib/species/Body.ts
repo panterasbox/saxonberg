@@ -481,7 +481,7 @@ export class Body {
    * ⭐ What a coat or underlayer of `material` weighs on a body of
    * `liveKg` (D5): it has depth, not a tissue share. The body's surface by
    * Meeh's law (`0.1 · M^(2/3)` m²), times each present exterior part's
-   * share of it, times the layer's depth and its FIBRE density (the loft
+   * share of it, times the layer's depth and its FIBER density (the loft
    * is air). `densityOf` reads the material (this class imports nothing).
    */
   public coatMassKg(

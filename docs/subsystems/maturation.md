@@ -94,7 +94,7 @@ outgrew the name. The shape is *put it somewhere, time and conditions
 transform it, judge when to stop* — and fermentation is one mechanism
 with that shape, not the only one. Flax **retting** joined it (genuinely
 fermentation: pectinolytic bacteria digesting the pectin that glues bast
-fibre to the woody core) and so did **grass-bleaching linen**, which is
+fiber to the woody core) and so did **grass-bleaching linen**, which is
 not fermentation at all but photochemistry.
 
 ⚠⚠ **A data model that asserts a false mechanism is a defect on a

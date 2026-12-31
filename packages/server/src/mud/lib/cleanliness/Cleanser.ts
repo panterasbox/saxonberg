@@ -37,12 +37,12 @@ export const CLEANSER_ACTIONS = [
 ] as const;
 export type CleanserAction = (typeof CLEANSER_ACTIONS)[number];
 
-/** A non-corrosive damage a cleanser does to a fibre. ⭐ Burning and
+/** A non-corrosive damage a cleanser does to a fiber. ⭐ Burning and
  * rotting are NOT authored here — they derive from the agent material's
- * `corrosiveTo` ∩ the fibre's tags, so they can never disagree with it. */
+ * `corrosiveTo` ∩ the fiber's tags, so they can never disagree with it. */
 export interface CleanserDamage {
   /** A material tag on the washed thing (`glass`, `protein`). */
-  fibreTag: string;
+  fiberTag: string;
   effect: "felts" | "scratches" | "yellows";
   /** Only at or above this water temperature. */
   aboveK: number | null;

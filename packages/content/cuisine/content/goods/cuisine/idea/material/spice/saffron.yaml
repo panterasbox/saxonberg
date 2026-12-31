@@ -16,8 +16,8 @@ data:
   electricalConductivity: 1.0e-11
   waterAbsorptionCapacity: 20
   hardness: 1
-  nutrients: [carb, fibre]
+  nutrients: [carb, fiber]
   # USDA's figures for the dried stigma.
-  nutrientAmounts: { water: 119000, carb: 615000, fibre: 39000, protein: 114000, fat: 58500, vitamin-c: 808 }
+  nutrientAmounts: { water: 119000, carb: 615000, fiber: 39000, protein: 114000, fat: 58500, vitamin-c: 808 }
   tags: ["food", "spice", "dye", "luxury", "labor-intensive"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus, tissueType: stigma }

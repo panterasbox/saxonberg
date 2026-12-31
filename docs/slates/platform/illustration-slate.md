@@ -163,7 +163,7 @@ a cup is one nobody will ever read.
 ### The fix is `StagedMixin`
 
 `lib/stuff/Staged.ts` declares the **authored born-with content** in
-theatre vocabulary — *"staging a scene means dressing the set
+theater vocabulary — *"staging a scene means dressing the set
 (`props:`), filling it with the troupe (`cast:`), and putting them in
 costume (`costume:`)"* — and `_propsStaged` / `_castStaged` are
 **persistent fields.**

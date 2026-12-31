@@ -125,7 +125,7 @@ describe("two chemistries, and the rows say which", () => {
 
   it("⭐⭐ TANNIN ships, because on linen it is the workhorse", () => {
     // Cellulose does not hold metal ions. Every mordant dye must offer
-    // a tannin route or a plant fibre cannot be dyed at all — which is
+    // a tannin route or a plant fiber cannot be dyed at all — which is
     // exactly why linen was worn undyed and wool was the colored
     // cloth, and why this trade is harder now and easier when wool
     // arrives.

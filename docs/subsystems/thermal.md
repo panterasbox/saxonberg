@@ -579,7 +579,7 @@ form traps air:
 ```
 clo   = (t / k_eff) / R_CLO           R_CLO = 0.155 m²·K/W
 t     = mass / (density × A_covered)
-k_eff = k_fibre·(1 − loft) + k_void·loft
+k_eff = k_fiber·(1 − loft) + k_void·loft
 k_void = material.wetProperty(k_air, k_water, wetness)
 ```
 

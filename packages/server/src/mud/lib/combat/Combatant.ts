@@ -160,7 +160,7 @@ export interface Combatant {
    * Resolve a SHOT's arrival — the launcher's twin of
    * {@link resolveThrown}. Separate because a throw derives its speed
    * from a dial (an arm is an arm) while a shot reads the launcher's
-   * muzzle speed and the projectile's mass and calibre.
+   * muzzle speed and the projectile's mass and caliber.
    */
   resolveShot(
     target: Stuff,

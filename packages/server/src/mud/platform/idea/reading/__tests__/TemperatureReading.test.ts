@@ -103,7 +103,7 @@ describe('TemperatureReading', () => {
   it('emits canonical Kelvin + thermal tag when the actor has a thermometer', async () => {
     const room = makeStuff(() => new TestLocation());
     // ⚠⚠ **340 K, not 310 K — the band word must not depend on what DAY
-    // it is.** `observe()` offsets the reported centre by a seeded amount
+    // it is.** `observe()` offsets the reported center by a seeded amount
     // inside the band's half-width, and `seedFor` hashes the game DAY into
     // that seed. The thermal tag table makes `hot` only [305, 320) wide
     // while the untrained half-width is 8 K, so a true 310 K reports

@@ -206,7 +206,7 @@ than once.**
 | category | state |
 |---|---|
 | **malt** | `mash` needs it; nothing outputs it. ⚠ **Barley is not a shipped species.** |
-| **fibre** | textiles needs it; flax/cotton/wool none shipped |
+| **fiber** | textiles needs it; flax/cotton/wool none shipped |
 | **nitrogen** | ⚠⚠ a faucet at **both ends** — see § 8 |
 | **apricot / plum** | the valley's signature fruit; `prunus avium` (cherry) ships, the others do not. Same genus, cheap. |
 

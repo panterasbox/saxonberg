@@ -138,7 +138,7 @@ export default class WashController extends ManualBuildController<WashModel> {
             : Mml.compose`You step to ${Mml.thing(water.source)} to wash your ${what}${handSoap}.`;
         }
         const names = b.items.map((t) => t.getPresentation()).join(", ");
-        const warn = WashController.fibreWarning(b.items, water);
+        const warn = WashController.fiberWarning(b.items, water);
         return inIt
           ? Mml.compose`You wash ${names} in the water round you${soap}.${warn}`
           : Mml.compose`You take ${names} to ${Mml.thing(water.source)}${soap}.${warn}`;
@@ -196,12 +196,12 @@ export default class WashController extends ManualBuildController<WashModel> {
    * access) — the textiles band tells you *wool — it will felt if boiled*.
    * An untrained hand finds out after.
    */
-  protected static fibreWarning(targets: readonly Stuff[], water: WashWater): string {
+  protected static fiberWarning(targets: readonly Stuff[], water: WashWater): string {
     if (water.waterK < 363) return "";
     for (const t of targets) {
       if (!MixinApi.isTangible(t)) continue;
       const m = t.getMaterial();
-      if (m?.hasTag("protein") && m.hasTag("fibre")) {
+      if (m?.hasTag("protein") && m.hasTag("fiber")) {
         return ` The water is near boiling, and ${t.getPresentation()} is wool.`;
       }
     }

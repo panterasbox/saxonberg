@@ -13,7 +13,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 15 }]
   tastes: [{ type: sweet, amount: 9 }, { type: bitter, amount: 0.02 }]
   waterActivity: 0.99
-  nutrientAmounts: { water: 950000, sugar: 12000, fibre: 21000, protein: 12000, fat: 3000, vitamin-c: 40 }
+  nutrientAmounts: { water: 950000, sugar: 12000, fiber: 21000, protein: 12000, fat: 3000, vitamin-c: 40 }
   # Lettuce, 5.8 to 6.2 (the FDA table).
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/lactuca/sativa, tissueType: leaf }
   tags: [food, produce, salad, leaf, lettuce, raw]

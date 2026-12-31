@@ -283,7 +283,7 @@ export default class MaturationProfile {
    * correctly — for flax retting and for grass-bleaching linen.
    *
    * ⚠⚠ But retting really IS fermentation (pectinolytic bacteria
-   * digesting the pectin that glues bast fibre to the woody core) and
+   * digesting the pectin that glues bast fiber to the woody core) and
    * **grass-bleaching really is not**: it is photochemistry, UV and
    * oxygen oxidising the residual color bodies. `textiles.md` argues
    * exactly that when it refuses a glowlight — *"bleaching is

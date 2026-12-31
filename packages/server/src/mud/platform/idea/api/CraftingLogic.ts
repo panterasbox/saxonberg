@@ -1819,7 +1819,7 @@ async function applyTangibleOutput(
     if (fractions.length > 0) output.setSeasonedFraction(Math.min(...fractions));
   }
 
-  // ⭐ …and so does how the stock was SHAPED. Fibres a saw cut stay cut:
+  // ⭐ …and so does how the stock was SHAPED. Fibers a saw cut stay cut:
   // a haft carved from a sawn board is sawn, whatever the haft's row
   // says, and a rail hewn from a riven blank is hewn (the axe tore some).
   // So the output is the WEAKEST of its own row's stock form and every

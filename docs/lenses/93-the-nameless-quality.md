@@ -37,7 +37,7 @@ does it have? Could it have more? And where does the design feel like
 >
 > Of the fifteen he dwells on **gradients** (qualities that change
 > gradually) · **echoes** (unifying repetition — a boss with something
-> in common with his minions) · **the void** (a still centre held
+> in common with his minions) · **the void** (a still center held
 > against surrounding clutter: a church, the human heart, a boss in a
 > large hollow room) · **simplicity and inner calm** (few rules,
 > emergent, well balanced) · **not-separateness** · and **roughness**.

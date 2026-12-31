@@ -4481,7 +4481,7 @@ export interface AffordanceResultEnvelope {
    */
   composition: CompositionEntry[];
   /**
-   * What the subject IS, to this viewer — the centre chip's middle
+   * What the subject IS, to this viewer — the center chip's middle
    * term (*"cast-iron anvil · thing · 6 mixins"*).
    *
    * ⚠ Viewer-aware, via the same `RecognitionApi.kindOf` gates the

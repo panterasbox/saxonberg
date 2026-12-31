@@ -241,7 +241,7 @@ premise in the requirements or the task brief, it says so.
   (`/line` or `/tow`), so a stackable fleece still dies in the
   controller. `line.yaml`/`tow.yaml` are `/trade/textiles/thing/TextileStock`
   (`StackableMixin(CraftedMixin(Good))`, `TextileStock.ts`); their
-  material `linen.yaml` and `wool.yaml` both carry the tag **`fibre`**.
+  material `linen.yaml` and `wool.yaml` both carry the tag **`fiber`**.
   `spin` compares `stock.getQuantity() ≥ CHARGE` (a dial).
 - Eggs: no consumer. `egg` material at `/stuff/idea/material/food/egg`
   (ranching's content).
@@ -477,7 +477,7 @@ keywords `[egg, eggs]`); the hen authors `perGameDay: 0.8` eggs.
 /trade/textiles/thing/TextileStock`, `quantity` set by the take; the
 `spin` arg gate is then true by composition — ⛔ not widened to an
 alternation. `isSpinnable()` becomes `MixinApi.isTangible(stock) &&
-stock.getMaterial()?.hasTag('fibre')` (linen and wool both carry it; the
+stock.getMaterial()?.hasTag('fiber')` (linen and wool both carry it; the
 "distinction is the material" rule). Blast radius: the fleece loses
 `Freshness/WaterActivity/Contaminable/Composed/Sampled` (wool does not
 rot — correct; `lint:perishable` indifferent since wool's material has
@@ -1010,8 +1010,8 @@ promoted base's existing consumers), `tsc` clean, lint roster green.
 >   the real test.
 >
 > **⚠⚠ Found: `spin fleece` had a FOURTH gate, and fixing three would
-> have left it dead.** `isSpinnable` now reads the material's `fibre`
-> tag — but yarn's material is linen and carries `fibre` too, so the
+> have left it dead.** `isSpinnable` now reads the material's `fiber`
+> tag — but yarn's material is linen and carries `fiber` too, so the
 > material test alone would have let you **spin yarn into yarn**. The old
 > path test (`/line` or `/tow`) refused that by accident. The honest
 > discriminant is `yarnCount > 0` — a CONSTRUCTION fact, which is why no
@@ -1044,7 +1044,7 @@ Implements D6–D10 (the content half), the look line.
 - `Livestock.ts`: `static markupAugmenters` appending
   `productionRead()` lines to `look` (the `Character.bodyAugmenter`
   shape; the stockman line stays where it is).
-- Textiles: `SpinController.isSpinnable` → material `fibre`; confirm the
+- Textiles: `SpinController.isSpinnable` → material `fiber`; confirm the
   charge against a fleece's quantity.
 - Baking: `trade-baking/content/recipes/enriched-dough.yaml` (`flour`
   1 L, `water` 0.4 L, `egg` `kind: item, count: 2, category: egg`, salt
@@ -1455,7 +1455,7 @@ closed and silent.
 | `rob` | unchanged | `Hive.peers` | `window: biome` | — | `requires: ProducingMixin` — same string post-promotion |
 | the boil | platform `pour`/`fill`/`ignite` (shipped) | the pan and arch are props in the sugarbush | profiles keyed on `inputCategory: birch-sap/maple-sap`; sap tagged so | profile roster warm | — |
 | syrup → cocktail | `order`/`make` (shipped) | the Lounge menu | the syrup's `syrup` tag | — | the recipe slot's `category: syrup` |
-| `spin fleece` | unchanged | the wheel (unchanged) | fleece `class: TextileStock`; `wool` has `fibre` | — | `requires: StackableMixin` now true by composition; `isSpinnable` reads the material |
+| `spin fleece` | unchanged | the wheel (unchanged) | fleece `class: TextileStock`; `wool` has `fiber` | — | `requires: StackableMixin` now true by composition; `isSpinnable` reads the material |
 | eggs → dough | `make` (shipped) | — | `egg` tag on the egg material; the recipe row | the recipe installs with the baking pack | `kind: item, category: egg` |
 | `instruct` | `platform/cmd/system/instruct.yaml` → `InstructController` | `Avatar.commandContributions.self` | the view key `standing: true` on four views | `BehavedMixin.postRegister` rewires persisted rounds at reconnect | `instruct keep <line>`: the line's verb must resolve and declare `standing` |
 | the clock | none (⛔) | `eval` (wizard, shipped) | — | — | `SANDBOX_NAMES` includes `WorldClockApi` |

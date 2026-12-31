@@ -17,7 +17,7 @@ data:
   # Hung to dry they lose the water and keep.
   spoilActivationEnergy: 70000
   waterActivity: 0.98
-  nutrients: [water, fibre, vitamin-c]
+  nutrients: [water, fiber, vitamin-c]
   # A sprig or two on a plate: 5 g.
   servingKg: 0.005
   # ⭐ What a soft herb smells of is an oil that leaves with the steam. Ten minutes

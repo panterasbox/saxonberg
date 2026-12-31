@@ -14,7 +14,7 @@
 class: /platform/idea/material/Water
 data:
   name: saltpeter liquor
-  keywords: [liquor, "saltpeter liquor", "nitre liquor"]
+  keywords: [liquor, "saltpeter liquor", "niter liquor"]
   appearance: clear, faintly yellow liquor
   density: 1400
   thermalConductivity: 0.55

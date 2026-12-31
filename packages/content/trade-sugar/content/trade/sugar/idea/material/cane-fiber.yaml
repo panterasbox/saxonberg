@@ -1,4 +1,4 @@
-# Cane fibre — bagasse: what is left of the cane after the mill. ⭐ It
+# Cane fiber — bagasse: what is left of the cane after the mill. ⭐ It
 # burns — about half as well as dry wood — and it is the boiling house's
 # fuel, if it is dry.
 class: /platform/idea/material/Fiber
@@ -8,8 +8,8 @@ data:
   smells: [{ aroma: /base-library/aromas/living/cut-leaves/straw, strength: 10 }]
   burning: [{ aroma: /base-library/aromas/works/smoke/straw-smoke, strength: 300 }]
   name: bagasse
-  keywords: [bagasse, fibre, trash, megass]
-  appearance: shredded pale fibre, damp and sweet-smelling
+  keywords: [bagasse, fiber, trash, megass]
+  appearance: shredded pale fiber, damp and sweet-smelling
   density: 150
   specificHeat: 1800
   thermalConductivity: 0.1

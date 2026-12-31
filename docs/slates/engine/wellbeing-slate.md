@@ -151,7 +151,7 @@ return to the cook), **regard** (they remember who fed them well), **behavior**
    the real deficiency diseases, each slow, legible and rescuable, never a
    death-check: **scurvy** (no fresh food — the sailor's disease and the
    maritime cargo of citrus), **beriberi** (polished rice), **pellagra** (maize
-   without **nixtamalization** — a technique that saves you), **goitre**
+   without **nixtamalization** — a technique that saves you), **goiter**
    (iodine, inland — the sea's salt fixes it), night blindness, rickets. A realm
    eating only bread sickens slowly; **trade and cuisine become medicine**.
 2. ⭐ **Food is social** — eating together builds **regard** between diners;

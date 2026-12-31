@@ -47,7 +47,7 @@ const setNow = (s: number) => {
 
 // Globally-unique fixture paths (the Thermal harness rule).
 const STRAW = '/stuff/idea/sugarfree-test/idea/material/test-straw';
-const FIBRE = '/stuff/idea/sugarfree-test/idea/material/test-fibre';
+const FIBER = '/stuff/idea/sugarfree-test/idea/material/test-fiber';
 const RUINED = '/stuff/idea/sugarfree-test/idea/material/test-ruined';
 const PROFILE = '/stuff/idea/sugarfree-test/idea/maturation/test-ret';
 
@@ -60,19 +60,19 @@ function standFixtures(): void {
     m.setName('test straw');
     // ⭐ The whole point: tags match the profile, and there is NO sugar
     // — no `nutrients`, no `nutrientAmounts`. A stem, not a must.
-    m.setTags(['organic', 'fibre-stock', 'test-ret']);
+    m.setTags(['organic', 'fiber-stock', 'test-ret']);
     return m;
   }, STRAW);
   makeStuffAtPath(() => {
     const m = new Material();
-    m.setName('test fibre');
-    m.setTags(['fibre']);
+    m.setName('test fiber');
+    m.setTags(['fiber']);
     return m;
-  }, FIBRE);
+  }, FIBER);
   makeStuffAtPath(() => {
     const m = new Material();
-    m.setName('test ruined fibre');
-    m.setTags(['fibre', 'ruined']);
+    m.setName('test ruined fiber');
+    m.setTags(['fiber', 'ruined']);
     return m;
   }, RUINED);
   rememberProfile(() => {
@@ -83,7 +83,7 @@ function standFixtures(): void {
     p.setHappyK(295);
     p.setDamageAboveK(305);
     p.setRatePerDay(0.1); // ten days to ready — round numbers
-    p.setProductMaterial(FIBRE);
+    p.setProductMaterial(FIBER);
     p.setTurnedMaterial(RUINED);
     p.setTurnDays(4);
     return p;
@@ -147,7 +147,7 @@ describe('a sugar-free ferment', () => {
 
     setNow(11 * DAY);
     expect(pit.getMaturationPhase()).toBe('finished');
-    expect(pit.getBulkMaterialPath('interior')).toBe(FIBRE);
+    expect(pit.getBulkMaterialPath('interior')).toBe(FIBER);
   });
 
   it('⚠⚠ over-runs into ruin if it is left in — the one failure you cause', () => {
@@ -172,8 +172,8 @@ describe('a sugar-free ferment', () => {
 
   it('an UNMATCHED material still idles — the phase keeps its meaning', () => {
     const pit = makePit();
-    const fibre = StuffApi.findByTemplatePath<Material>(FIBRE)!;
-    pit.setBulkMaterial('interior', fibre);
+    const fiber = StuffApi.findByTemplatePath<Material>(FIBER)!;
+    pit.setBulkMaterial('interior', fiber);
     pit.setBulkAmount('interior', Quantity.of(20, 'L'));
     expect(pit.getMaturationPhase()).toBe('idle');
     expect(pit.getMaturationProfilePath()).toBe('');

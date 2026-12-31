@@ -204,7 +204,7 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
 
   it('⚠⚠ authors no unrouted nutrient', () => {
     // `NUTRIENT_ROUTING` routes exactly six tags and an unrouted one is
-    // SILENTLY IGNORED — authored nourishment that does nothing. `fibre`
+    // SILENTLY IGNORED — authored nourishment that does nothing. `fiber`
     // was in the first draft of this row and is a material TAG, not a
     // thing a body banks.
     const ROUTED = ['water', 'carb', 'sugar', 'fat', 'protein', 'vitamin-c'];

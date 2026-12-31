@@ -9,7 +9,7 @@ data:
   density: 820
   smells: [{ aroma: /base-library/aromas/living/earth, strength: 4 }]
   tastes: [{ type: sweet, amount: 6 }, { type: umami, amount: 0.6 }, { type: bitter, amount: 0.015 }]
-  nutrientAmounts: { water: 83000, carb: 507000, protein: 246000, fibre: 107000, sugar: 20000, fat: 11000, vitamin-c: 45 }
+  nutrientAmounts: { water: 83000, carb: 507000, protein: 246000, fiber: 107000, sugar: 20000, fat: 11000, vitamin-c: 45 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/lens/culinaris, tissueType: seed }
   tags: [food, pulse, lentil]
   # ⭐ Thin, so the heat is through it in no time: half an hour at the boil.

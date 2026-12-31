@@ -118,7 +118,7 @@ we author nothing on it. Asks back:
 - Sulfur: one row (rubber's); cleanliness authors `heatOfCombustion` ≈
   9.2 MJ/kg and an ignition point ≥ 505 K (the bellows oven reaches
   ~482 K); rubber tests that a firing does not ignite its charge.
-- Washing hot shrinks only `textile`/`protein`/`cellulose` fibres — not
+- Washing hot shrinks only `textile`/`protein`/`cellulose` fibers — not
   rubber gloves or boots. Lye's `corrosiveTo` never lists `organic`.
 - The quarry column: cleanliness's fuller's earth and chalk stay above
   −10 (rubber's sulfur sits at −10.2..−10.4).

@@ -3,7 +3,7 @@
  * mud to water and time, grease only to soap or an alkali, blood cold
  * first (hot water SETS it, and then only a bleach answers), soap scums in
  * hard water and soda softens it; and what washing does to CLOTH — boiled
- * wool felts and shrinks, hot linen shrinks, a corrosive eats the fibre,
+ * wool felts and shrinks, hot linen shrinks, a corrosive eats the fiber,
  * an unfast red bleeds onto the whites, and everything comes out wet.
  */
 
@@ -148,7 +148,7 @@ describe('the chemistry (D10)', () => {
 
 describe('what washing does to cloth (D10, AC 4–5)', () => {
   it('⭐⭐ boiling felts wool — and felted wool is small', async () => {
-    const wool = material('wool', ['textile', 'fibre', 'protein']);
+    const wool = material('wool', ['textile', 'fiber', 'protein']);
     const jumper = garment(wool);
     jumper.setSlotClaim('/stuff/idea/species/BodyPlan/_t', ['torso']);
     jumper.setCutToBodyPlan('/stuff/idea/species/BodyPlan/_t');
@@ -162,7 +162,7 @@ describe('what washing does to cloth (D10, AC 4–5)', () => {
   });
 
   it('⭐ hot water shrinks linen a little; cold does not', () => {
-    const linen = material('linen', ['textile', 'fibre', 'cellulose']);
+    const linen = material('linen', ['textile', 'fiber', 'cellulose']);
     const shirt = garment(linen);
     shirt.setCutToBodyPlan('/stuff/idea/species/BodyPlan/_t');
     (shirt as unknown as { cutToStature: number }).cutToStature = 1.8;
@@ -183,8 +183,8 @@ describe('what washing does to cloth (D10, AC 4–5)', () => {
   it('⭐ the cleanser\'s material decides what it EATS — lye rots wool, not linen', () => {
     const lyeMaterial = material('lye', ['liquid', 'caustic', 'lye'], ['protein', 'tissue']);
     const LYE = cleanser({ key: 'lye', action: 'alkali-strong' }, lyeMaterial.getTemplatePath());
-    const wool = garment(material('wool', ['textile', 'fibre', 'protein']));
-    const linen = garment(material('linen', ['textile', 'fibre', 'cellulose']));
+    const wool = garment(material('wool', ['textile', 'fiber', 'protein']));
+    const linen = garment(material('linen', ['textile', 'fiber', 'cellulose']));
     const before = wool.getCondition();
     expect(wool.washSite(spec({ cleansers: [LYE] })).damage).toContain('burnt');
     expect(wool.getCondition()).toBeLessThan(before);
@@ -192,10 +192,10 @@ describe('what washing does to cloth (D10, AC 4–5)', () => {
   });
 
   it('⭐ an unfast red bleeds onto the whites in the same water', () => {
-    const red = garment(material('linen', ['textile', 'fibre', 'cellulose']));
+    const red = garment(material('linen', ['textile', 'fiber', 'cellulose']));
     red.applyDye({ dyestuff: '/m/madder', mordant: '', strength: 0.9, transmitR: 0.9, transmitG: 0.2, transmitB: 0.2 });
     red.setFastness(0.1);
-    const white = garment(material('linen', ['textile', 'fibre', 'cellulose']));
+    const white = garment(material('linen', ['textile', 'fiber', 'cellulose']));
     const out = red.washSite(spec({ coWashed: [red, white] }));
     expect(out.damage).toContain('bled');
     expect(white.getDyeStack().length).toBe(1);
@@ -203,7 +203,7 @@ describe('what washing does to cloth (D10, AC 4–5)', () => {
   });
 
   it('⭐ AC 5 — it comes out soaked', () => {
-    const g = garment(material('wool', ['textile', 'fibre', 'protein']));
+    const g = garment(material('wool', ['textile', 'fiber', 'protein']));
     g.washSite(spec());
     expect(g.getWetnessBand()).toBe('soaked');
   });

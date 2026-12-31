@@ -33,11 +33,11 @@ cycle, behind four stacked gates — each failing closed and silent, with
    precedent) and the consumer owns the class a spinner can read.
 3. `isSpinnable()` was a **template-path** test (`endsWith('/line') ||
    endsWith('/tow')`), so a stackable fleece still died in the
-   controller. It reads the material's `fibre` tag now — the rule this
+   controller. It reads the material's `fiber` tag now — the rule this
    doc already states: **the distinction is the material** — so a new
-   fibre is a tag and not an edit.
+   fiber is a tag and not an edit.
 4. ⚠⚠ and that alone would have let you **spin yarn into yarn**, because
-   yarn's material is linen and carries `fibre` too (the old path test
+   yarn's material is linen and carries `fiber` too (the old path test
    refused it by accident). The honest discriminant is `yarnCount > 0`:
    a **construction** fact, which is why no material tag could ever have
    carried it.
@@ -313,7 +313,7 @@ green was actually made. RGB appears only at the edge, as `toHex()`.
 | **product** | `0.42, 0.52, 0.26` | **a green no row contains** |
 
 ⭐ **`strength` is the lerp toward undyed**, so fading is desaturation
-for free and cloth walks continuously back toward the fibre instead of
+for free and cloth walks continuously back toward the fiber instead of
 falling off the `legibleAt` cliff. Strength 0 is the identity — which
 is exactly why the mordant's zero-strength marker can sit on the stack
 without coloring anything, and why the triple is **optional**: a
@@ -331,14 +331,14 @@ filter.** The metal ion is part of the chromophore, so alum-madder (a
 clear red lake) and iron-madder (a purple-brown one) are different
 pigments. "Iron saddens everything" would be tidier and false.
 
-⭐⭐ **Dyeing is TWO chemistries, and the fibre is the third axis.**
+⭐⭐ **Dyeing is TWO chemistries, and the fiber is the third axis.**
 Madder and weld are *mordant* dyes — the metal decides the color family
 and the bath **exhausts** dip by dip; woad is a *vat* dye — no mordant
 (alum offered to it is wasted), and the bath **builds**. What ships is
 two mordant dyes × four mordants (alum · iron · tannin · none) plus woad
 as the deliberate exception — eight outcomes plus one, not the false
 twelve a uniform grid would teach, and `two-chemistries.test.ts` pins
-it. The fibre participates through a load-bearing `cellulose` tag:
+it. The fiber participates through a load-bearing `cellulose` tag:
 cellulose will not hold a metal ion on its own, so linen wants a tannin
 bath first and a metal mordant laid straight on it comes up thin — which
 is why linen was worn undyed and wool was the colored cloth. Wool
@@ -355,11 +355,11 @@ one plan on `TextileWork(actor, instrument)` — the good is minted before
 its inputs are consumed (C29), and yarn is whatever has a count (C23, so
 hemp yarn weaves).
 
-**`jute`** is in the fibre vocabulary (`base-library/…/material/textile/jute.yaml`)
+**`jute`** is in the fiber vocabulary (`base-library/…/material/textile/jute.yaml`)
 — hessian is jute, and the sack rows in `trade-cooking` and `trade-bottling`
 name it (graduated from the bulkable slate, 2026-09).
 
-⚠ **The base is neutral white today.** The honest base is the fibre's
+⚠ **The base is neutral white today.** The honest base is the fiber's
 own color — unbleached linen is fawn, wool cream to brown — which is
 what makes *"linen was worn undyed and wool was the colored cloth"*
 true rather than asserted. That needs a color on `Material` rows and
@@ -419,7 +419,7 @@ the deposits are `SoilableMixin`'s now — see
 takes the stain* (`outermostAt`); the act names the dirt and the wearer
 lands it there. What WASHING does to cloth is the garment's override of
 the wash: boiling felts wool (and shrinks the cut), hot water shrinks a
-fibre, a corrosive cleanser eats the fibre its material names, an unfast
+fiber, a corrosive cleanser eats the fiber its material names, an unfast
 dye bleeds onto everything in the same water, the sun fades and yellows,
 and a washed garment comes out wet.
 
@@ -495,13 +495,13 @@ is just a worse card.
   color — which makes wool's arrival a real event rather than a second
   row.
 - **`full`** — fulling works because wool scales interlock; **linen
-  cannot be fulled**, and the same scales are why plant fibres do not
+  cannot be fulled**, and the same scales are why plant fibers do not
   felt at all. The `felted` fabric row ships **unreachable** (the
   `chalcopyrite` precedent) so the vocabulary is honest rather than a
   promise in prose.
 - **Cotton and silk** — ⚠ this line used to call them *"a second
-  cellulose fibre … no new lesson"*, which was wrong for silk: silk is a
-  **protein** fibre (it takes alum directly, as `trade-dyeing` already
+  cellulose fiber … no new lesson"*, which was wrong for silk: silk is a
+  **protein** fiber (it takes alum directly, as `trade-dyeing` already
   reads) and the richest lesson in the vertical. Silk →
   [silk-slate](../slates/trades/silk-slate.md); cotton is its own slate,
   later.
@@ -657,7 +657,7 @@ and the pack does not change.
 ### ⭐ Three seams cut so the ladder stays open
 
 1. **The stage is `prepare`, not `ret`** (above).
-2. **The chain begins at *fibre-exists-as-a-material***. `scutch` and
+2. **The chain begins at *fiber-exists-as-a-material***. `scutch` and
    `spin` gate on a MATERIAL tag, never on the flax row; `dye` takes a
    dyestuff material, never a crop. ⭐ That second one is the seam
    **Perkin walks through** — mauveine (1856) destroyed madder and
@@ -684,7 +684,7 @@ bolt:
 | weave | 0.5 h | 0.5 h |
 | spin : weave | **6×** | **2×** |
 
-Six is dead centre of the historical band — five to ten spinners kept
+Six is dead center of the historical band — five to ten spinners kept
 one hand-loom weaver supplied.
 
 ⚠⚠ **The wheel closes the gap threefold and does NOT flip it**, and the
@@ -794,7 +794,7 @@ doing work rather than being recited.
 the lesson.** The bottleneck is spinning (the bench above), and spinning
 is neither an energy problem nor a chemistry problem — it is fine
 repetitive motor work over hours, and there is no grid cell for *twist
-fibre consistently all afternoon*. So the one step where a mage would be
+fiber consistently all afternoon*. So the one step where a mage would be
 worth most is the one step magic cannot touch: **magic does not
 shortcut the bottleneck; capital does** — the wheel, then the jenny.
 Kell's Partition puts a mage in a mill in the same category as the
@@ -834,12 +834,12 @@ contradicting Kell, not extending it.
 [maturation.md](./maturation.md) ·
 [content-packs.md](./content-packs.md)
 
-## The fibre carries through, and cloth is finished in the piece (silk build, 2026-10-18)
+## The fiber carries through, and cloth is finished in the piece (silk build, 2026-10-18)
 
 - ⭐ **`spin` and `weave` keep the input's MATERIAL and stamp the maker.**
   Until the silk build they cloned their fixed rows (linen) and set only a
   count and a band, so spun wool was *a skein of linen yarn*. Now the yarn
-  and the bolt take the fibre, answer to its name, and derive their short
+  and the bolt take the fiber, answer to its name, and derive their short
   description from it (*skein of wool yarn*, *bolt of raw silk*); line,
   tow and a reeled skein (`yarnCount` 0) keep their authored words.
 - ⭐ **`FinishingMixin`** (`trade-textiles/src/lib/Finishing.ts`) on
@@ -859,11 +859,11 @@ contradicting Kell, not extending it.
 Hemp rides the chain as flax does: a hemp sheaf (`trade-farming`) rets on
 its own profile (`retting-hemp`, product hemp, turned rotted hemp — its
 own input category so the flax profile never also matches), scutches into
-**hemp line** and tow, and spins. ⭐ `TextileStock.adoptFibre(material)`
-(spin's `carryFibre`, folded into the class) carries the retted fiber onto
+**hemp line** and tow, and spins. ⭐ `TextileStock.adoptFiber(material)`
+(spin's `carryFiber`, folded into the class) carries the retted fiber onto
 what scutch and spin mint: its material, its name among the keywords, and
 — when it is not the row's own fiber — its name in the words (*hank of hemp
-line*, `fibreWord`). The straw refusal reads `fibre-stock`, so either straw
+line*, `fiberWord`). The straw refusal reads `fiber-stock`, so either straw
 is told to go to the pit. Rope yarn is the cordage pack's.
 
 ## History

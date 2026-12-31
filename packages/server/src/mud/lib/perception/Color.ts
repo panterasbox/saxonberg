@@ -208,7 +208,7 @@ export class Color {
    *
    * **Fading is desaturation, for free.** A washed-out application
    * approaches `UNDYED` continuously, so cloth walks back toward the
-   * fibre rather than falling off a legibility cliff. At `strength` 0
+   * fiber rather than falling off a legibility cliff. At `strength` 0
    * this is the identity for {@link over}, which is why a mordanted
    * but undyed piece (strength 0, on purpose) correctly shows nothing.
    */

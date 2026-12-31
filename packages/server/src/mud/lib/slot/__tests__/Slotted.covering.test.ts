@@ -106,7 +106,7 @@ function dressableBody(): Creature {
   return body;
 }
 
-function fibre(
+function fiber(
   name: string,
   opts: {
     density: number;
@@ -123,11 +123,11 @@ function fibre(
   return m;
 }
 
-/** The two shipped fibres, verbatim from their rows. */
+/** The two shipped fibers, verbatim from their rows. */
 const wool = () =>
-  fibre('wool', { density: 1310, conductivity: 0.04, absorption: 33 });
+  fiber('wool', { density: 1310, conductivity: 0.04, absorption: 33 });
 const linen = () =>
-  fibre('linen', { density: 1500, conductivity: 0.05, absorption: 20 });
+  fiber('linen', { density: 1500, conductivity: 0.05, absorption: 20 });
 
 function garment(
   material: Material,
@@ -186,7 +186,7 @@ describe('derived `clo` — physics, never an authored number', () => {
     // The greatcoat a new player finds in the dorm footlocker: 3.5 kg of
     // felted (boiled) wool, the highest-loft shipped form. ⚠ R13, recorded
     // rather than hidden: this derivation reads a garment as one solid
-    // layer of its fibre and its own loft, with no air trapped BETWEEN
+    // layer of its fiber and its own loft, with no air trapped BETWEEN
     // layers, so a real greatcoat (≈ 1.5 clo on the torso) reads lower —
     // the figure below is the derivation's, filed against textiles, and
     // the coat still offers what it is worth. Pinned so a change to the
@@ -294,7 +294,7 @@ describe('wet cloth is a different object', () => {
     const body = dressableBody();
     body.setMass(Quantity.of(70, 'kg'));
     body.setMaterial(
-      fibre('flesh', { density: 1000, conductivity: 0.5, absorption: 25 }),
+      fiber('flesh', { density: 1000, conductivity: 0.5, absorption: 25 }),
     );
     const dry = body.getMass().rawValue();
     body.wet(1);

@@ -2,7 +2,7 @@
  * Cloth — a piece of cloth you wipe, rub or dry with: a towel, a rag, a
  * dishcloth (cleanliness B56).
  *
- * ⭐ What a cloth holds is its WEAVE's, not its fibre's: linen yarn takes
+ * ⭐ What a cloth holds is its WEAVE's, not its fiber's: linen yarn takes
  * up a fifth of its weight in water, a linen towel about twice its weight,
  * because the water sits between the threads. So the row authors
  * `absorbency` — kg of water per kg of cloth — and the water a cloth holds

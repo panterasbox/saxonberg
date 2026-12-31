@@ -363,7 +363,7 @@ It found three things wire could not:
    as a card, the card column does not scroll to it, and with two older
    cards above it the card the player just asked for sits **below the
    fold** (measured: card top 794 px, viewport 720 px, the column at
-   `scrollTop: 0`). The build's centrepiece read is one silent scroll
+   `scrollTop: 0`). The build's centerpiece read is one silent scroll
    away. The card surface's, not fishing's — recorded on
    [card-surface.md](./card-surface.md).
 3. ⚠ **`look cane` prompts with two buttons both labelled *a cane rod***

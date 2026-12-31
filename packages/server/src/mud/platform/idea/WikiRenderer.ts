@@ -512,7 +512,7 @@ export default class WikiRenderer extends Idea {
    *     `/wiki` root zone (wizard-axis D6 — the wizard axis is authoring
    *     TypeScript and confers no reading privilege).
    *   - **2** — may mutate the namespace zone (its owner role). If you
-   *     can roll the page back, hiding its content from you is theatre.
+   *     can roll the page back, hiding its content from you is theater.
    *   - **1** — may edit in the namespace, **or is simply a player**.
    *   - **0** — a guest, or an unresolved principal.
    *

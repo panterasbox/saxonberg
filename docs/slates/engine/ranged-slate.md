@@ -252,7 +252,7 @@ one schema, and it is true.
 
 Shipped → ranged.md § The Delivery Profile (`lib/combat/DeliveryProfile.ts`;
 `penetration` shipped in the injury build as pressure — energy over the
-calibre's cross-section, dividing the mechanical attenuation).
+caliber's cross-section, dividing the mechanical attenuation).
 
 **The fit asymmetry (designed on purpose):** guns have **hard fit**
 (chambering is binary — `accepts`/`fitsSlot`, refusal on mismatch);

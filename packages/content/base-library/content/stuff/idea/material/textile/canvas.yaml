@@ -6,7 +6,7 @@
 # walls are `none`. Opaque (it authors no `lightAbsorption` — a canvas
 # roof shades), sheds a shower until it is soaked, and conducts little.
 #
-# ⚠ `cellulose`, like linen: it is a plant fibre, and the narrowed
+# ⚠ `cellulose`, like linen: it is a plant fiber, and the narrowed
 # vitriol list names cellulose, so acid still eats a canvas awning.
 extends: /stuff/idea/material/kind/bast-fiber
 data:
@@ -25,4 +25,4 @@ data:
   waterAbsorptionCapacity: 25
   # The weave gives more than the thread does.
   elasticity: 9
-  tags: ["textile", "fibre", "organic", "plant", "cellulose", "once-living"]
+  tags: ["textile", "fiber", "organic", "plant", "cellulose", "once-living"]

@@ -364,7 +364,7 @@ accident. Make it deliberate.
 **The warming house.** Not a tavern — a civic room the town heats so
 forty households need not each heat their own, because heating one room
 is cheaper and **the thermal system already does that arithmetic**. A
-polar town's social centre exists for a thermodynamic reason, and the
+polar town's social center exists for a thermodynamic reason, and the
 room has a demographic: who is in it at three in the morning is the
 people who cannot afford their own fire.
 
@@ -440,7 +440,7 @@ clear and warm and the river is in flood. The correct instrument is a
 spring" but that a watershed is **storage with a lag**, and the lag is
 what every downstream decision is about.
 
-⭐⭐⭐ **The mild winter catastrophe — the centrepiece.** A warm winter
+⭐⭐⭐ **The mild winter catastrophe — the centerpiece.** A warm winter
 means precipitation falls as **rain instead of snow**, so it arrives
 *now* instead of in May. The pack never builds. **January floods, and
 then August has nothing coming off the mountain.** A pleasant winter ruins

@@ -30,7 +30,7 @@ const SHEET_ROW = '/test/thing/sheet';
 
 function material(path: string, tags: string[]): void {
   makeStuffAtPath(() => {
-    // Paper is cellulose (a fibre, which can be sodden); ink and ash are residues.
+    // Paper is cellulose (a fiber, which can be sodden); ink and ash are residues.
     const m = path === PAPER ? new Fiber() : new Residue();
     m.setName(path.split('/').pop()!);
     m.setDensity(Quantity.of(900, 'kg/m³'));

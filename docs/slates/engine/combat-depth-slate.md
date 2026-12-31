@@ -368,7 +368,7 @@ A **ruleset** — a document a sport or club authors — extends terms:
 |---|---|---|
 | lethality and gear | non-lethal, no maiming; gloves, a blunted foil, a mask, wasters | terms; maiming already respects terms |
 | rounds | how long; ⭐ **the rest between is a small after-act** — the corner | the clock; § 8f |
-| ⭐ scoring | a touch, a clean blow, a knockdown; **fencing's valid target differs by weapon** (torso for foil, the whole body for épée, above the waist for sabre) — aiming as a sport's rules | per-site blows (shipped) |
+| ⭐ scoring | a touch, a clean blow, a knockdown; **fencing's valid target differs by weapon** (torso for foil, the whole body for épée, above the waist for saber) — aiming as a sport's rules | per-site blows (shipped) |
 | fouls | forbidden moves and their penalties | the move list |
 | stopping | first touch, a count of touches, a knockout, the ten-count, a submission, the referee | terms' stop condition |
 | the referee | a seat that can stop, warn and separate | [intervention](./intervention-slate.md); employment seats |

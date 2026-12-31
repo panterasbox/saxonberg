@@ -686,7 +686,7 @@ server/src/mud/platform/thing/Sheet.ts	color	Sheet	THING-NATURE		paper color fro
 server/src/mud/platform/thing/Sheet.ts	page	Sheet	THING-NATURE		which page of the edition
 server/src/mud/platform/thing/Sheet.ts	sized	Sheet	THING-NATURE		sheet is sized
 server/src/mud/platform/thing/WaterSurface.ts	areaM2	WaterSurface	PLACE-FACT		water surface area
-server/src/mud/platform/thing/equipment/Projectile.ts	calibre	Projectile	THING-NATURE		diameter of the striking face
+server/src/mud/platform/thing/equipment/Projectile.ts	caliber	Projectile	THING-NATURE		diameter of the striking face
 server/src/mud/platform/thing/equipment/Weapon.ts	balanceFactor	Weapon	THING-NATURE		inert reserved balance override
 server/src/mud/platform/thing/equipment/Weapon.ts	exercises	Weapon	THING-NATURE		disciplines the weapon trains
 server/src/mud/platform/thing/equipment/Weapon.ts	length	Weapon	THING-NATURE		weapon length

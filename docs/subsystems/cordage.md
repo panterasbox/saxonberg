@@ -124,7 +124,7 @@ but its end is re-minted only by untying and tying again.
 - **Hemp** (`trade-farming`): *Cannabis sativa*, one species; the fiber
   variety is the plant row (`plant/hemp`); its seed is on the general store.
   The textile chain rets it (`retting-hemp`), scutches it into *hemp line*
-  (`TextileStock.adoptFibre`) and spins it.
+  (`TextileStock.adoptFiber`) and spins it.
 
 ## The rogue's yarn
 

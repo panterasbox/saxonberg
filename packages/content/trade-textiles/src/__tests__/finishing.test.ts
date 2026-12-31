@@ -56,9 +56,9 @@ function fixtures(): void {
       return m;
     }, path);
   };
-  mat(RAW, 'raw silk', ['fibre', 'protein', 'gummed']);
-  mat(SILK, 'silk', ['fibre', 'protein']);
-  mat(LINEN, 'linen', ['fibre', 'cellulose']);
+  mat(RAW, 'raw silk', ['fiber', 'protein', 'gummed']);
+  mat(SILK, 'silk', ['fiber', 'protein']);
+  mat(LINEN, 'linen', ['fiber', 'cellulose']);
   mat(WATER, 'water', ['liquid', 'solvent'], (m) => {
     m.setDensity(Quantity.of(1000, 'kg/m³'));
     m.setSpecificHeat(Quantity.of(4186, 'J/(kg·K)'));

@@ -207,7 +207,7 @@ There is no runtime transition to build. Identity is a stamp and
 directions (the food-safety build paid for it — a corpse under `cast:`
 refused to hydrate and took the login with it). A role-filling NPC *is*
 `Behaved` and goes under `cast:`, so "prop NPC" would make one word mean
-two things one level apart. Theatre owns the right word: an **extra** is
+two things one level apart. Theater owns the right word: an **extra** is
 exactly *a guard, a fisherman*.
 
 ⭐ And resist making `Cast` rich. The difference between the rungs is

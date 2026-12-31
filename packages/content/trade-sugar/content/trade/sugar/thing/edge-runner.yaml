@@ -20,6 +20,6 @@ data:
   extractionDefault: 0.8
   residueFraction: 0.25
   productMaterial: /trade/sugar/idea/material/cane-juice
-  residueMaterial: /trade/sugar/idea/material/cane-fibre
+  residueMaterial: /trade/sugar/idea/material/cane-fiber
   productVessel: /trade/sugar/thing/juice-tub
   residueVessel: /trade/sugar/thing/juice-tub

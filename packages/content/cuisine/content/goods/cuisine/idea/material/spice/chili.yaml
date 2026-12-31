@@ -10,6 +10,6 @@ data:
   smells: [{ aroma: /base-library/aromas/food/spice/chili, strength: 30 }]
   tastes: [{ type: sweet, amount: 12 }, { type: bitter, amount: 0.03 }, { type: sour, amount: 1 }]
   sensations: [{ type: /base-library/sensations/heat, amount: 4 }]
-  nutrientAmounts: { water: 80000, carb: 191000, fibre: 272000, sugar: 103000, protein: 120000, fat: 173000, vitamin-c: 760 }
+  nutrientAmounts: { water: 80000, carb: 191000, fiber: 272000, sugar: 103000, protein: 120000, fat: 173000, vitamin-c: 760 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/frutescens, tissueType: fruit }
   tags: [food, spice, chili]

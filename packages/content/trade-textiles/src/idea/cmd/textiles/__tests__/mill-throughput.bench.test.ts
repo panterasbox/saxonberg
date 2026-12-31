@@ -141,7 +141,7 @@ describe("the mill, at the SHIPPED tech level (spindle and hand loom)", () => {
      * The plan expected the wheel to make the LOOM the maximum attended
      * step. At a historically honest ratio it cannot, and no reasonable
      * tuning makes it: spinning is five to ten times weaving's labor
-     * per unit of cloth (the shipped dials sit at six, dead centre),
+     * per unit of cloth (the shipped dials sit at six, dead center),
      * and a wheel is a factor of three. Three does not clear six.
      *
      * ⭐ **That IS the history.** The wheel did not solve the spinning

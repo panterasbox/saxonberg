@@ -16,13 +16,13 @@
  *
  * ## ⭐⭐⭐ Linen is hard to dye, and that RETIRES the degenerate-axis worry
  *
- * > **Cellulose does not hold metal ions.** Protein fibres — wool, silk
+ * > **Cellulose does not hold metal ions.** Protein fibers — wool, silk
  * > — take alum directly. Cotton and linen need a **tannin pre-mordant**
  * > to give the metal something to bind to.
  *
  * Which is exactly why linen was historically worn undyed or bleached
- * and **wool was the colored fabric**. So one fibre does not make
- * `f(dyestuff, mordant, fibre)` degenerate — **it makes dyeing the hard
+ * and **wool was the colored fabric**. So one fiber does not make
+ * `f(dyestuff, mordant, fiber)` degenerate — **it makes dyeing the hard
  * case**, and three good things follow: tannin is not one option of
  * four but the workhorse; wool's arrival becomes a genuine unlock
  * rather than a second row; and the trade is **harder now and easier

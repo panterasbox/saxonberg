@@ -228,7 +228,7 @@ Singletons are **institutions afloat**; minted craft are **property**.
 | carrying | the coaster or packet (a kind; the *Hesper* its singleton) · the lighter · the barge (horse-drawn on the towpath) · the ferry (a singleton on its crossing) · the wherry · ⭐ the **bumboat** (a shop afloat, selling to ships at anchor) |
 | taking from the water | the fishing boat, then the smack · the whaler and her whaleboats · ⭐ the **dredger** (keeps channels deep — a public-works gig) |
 | ⭐ knowing the water | the **university's research vessel** (soundings, sampling, dredging, currents — and **charts that publish to the location graph**: the survey makes the sea known) · the **training ship** (*the university only teaches*: seamanship taught aboard) |
-| leisure and spectacle | ⭐ the **punt** · the excursion boat (tourism) · ⭐ **racing** (the regatta, a rowing eight) · ⭐ the **state barge** (ceremony) · ⭐ the **showboat** (a theatre afloat; possibly a floating studio) |
+| leisure and spectacle | ⭐ the **punt** · the excursion boat (tourism) · ⭐ **racing** (the regatta, a rowing eight) · ⭐ the **state barge** (ceremony) · ⭐ the **showboat** (a theater afloat; possibly a floating studio) |
 | service and the state | the pilot cutter · ⭐ the **lifeboat** (rescue — drowning is the most rescuable death) · ⭐ the **lightship** · the revenue cutter and the smuggler's lugger · the gunboat (at-sea mechanics) |
 | living and ending | the narrowboat and houseboat · ⭐ the **hulk** (warehouse, quarantine, ⚠ prison) · ⭐ the **funeral boat** (mortality's passage, a rite) · ⭐ the **iceboat** (winter on Hollow Mere's sheet) · the submarine (underwater's trench) · ⭐ the **hovercraft** |
 

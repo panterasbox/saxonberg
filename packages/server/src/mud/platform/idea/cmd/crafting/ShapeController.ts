@@ -88,7 +88,7 @@ export default class ShapeController extends ManualBuildController<ShapeModel> {
       beginSelf: (b) => {
         switch (b.kind) {
           case 'throw':
-            return Mml.compose`You centre the clay on ${Mml.thing(b.instrument)}, open it with your thumbs and draw the wall up for a ${b.form}.`;
+            return Mml.compose`You center the clay on ${Mml.thing(b.instrument)}, open it with your thumbs and draw the wall up for a ${b.form}.`;
           case 'mold':
             return Mml.compose`You sand the brick mold, throw the first clot of clay into it and strike it off. It is going to be a long day.`;
           case 'blow':

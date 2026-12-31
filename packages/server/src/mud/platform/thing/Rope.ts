@@ -413,7 +413,7 @@ export default class Rope extends TieableMixin(
 
   /**
    * ⭐ A rope's room is its own cylinder, `π(d/2)²·L` (size and carrying
-   * D2) — the fibre and the air laid between its strands.
+   * D2) — the fiber and the air laid between its strands.
    */
   public override getVolumeM3(): number | null {
     const r = this.diameterMm / 2000;

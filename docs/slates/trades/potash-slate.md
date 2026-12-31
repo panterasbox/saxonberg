@@ -104,7 +104,7 @@ glass LEAN is resolved (the glass melt is ungraded — potash.md § Limits).*
 | dyeing | the woad and indigo vat needs an alkali | a hook for the dye trade |
 | glazes | ash glaze | waits on pottery (the molding slate puts it after brick) |
 | fertilizer | potassium for the field | waits on **soil's potassium reserve** (§ 7) |
-| saltpetre | nitre-earth leached through wood ash | a hook for a powder epoch |
+| saltpetre | niter-earth leached through wood ash | a hook for a powder epoch |
 
 **Competition is the markets doctrine**: glass and soap bid on the same line
 (*dealing is a bid on a line of any counter*), and **imports set the

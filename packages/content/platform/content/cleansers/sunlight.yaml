@@ -4,4 +4,4 @@ agent: sunlight
 action: oxidiser-slow
 ambient: true
 damages:
-- {fibreTag: protein, effect: yellows}
+- {fiberTag: protein, effect: yellows}

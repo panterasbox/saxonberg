@@ -377,7 +377,7 @@ container furnaces run **50–90%** cullet.
 
 ⭐⭐ **Glass is the only common packaging material that recycles with no
 downgrade.** Aluminium drifts alloy (`aluminium-can-slate`'s own
-3004-body/5182-lid point); paper loses fibre length; plastic loses chain
+3004-body/5182-lid point); paper loses fiber length; plastic loses chain
 length. Glass does not degrade.
 
 ⚠⚠ **Except in color, which is the binding constraint.** Mixed cullet
@@ -582,7 +582,7 @@ furnace.
 | **flat / sheet** | crown & cylinder → rolled → float | windows, mirrors, glazing, blanks |
 | **container** | blown → mold-blown → IS machine | bottles, jars, vials |
 | **tube & rod** | hand-drawn → Danner / Vello | ⭐ instruments, lamps, ampoules, neon, sight glasses |
-| **fibre** | drawn / spun | insulation, composite reinforcement |
+| **fiber** | drawn / spun | insulation, composite reinforcement |
 | **pressed ware** | plunger | insulators, blocks, lenses, cheap tableware |
 
 ### ⭐⭐ The tube already has customers, with no supplier

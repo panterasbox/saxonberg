@@ -88,7 +88,7 @@ async function mint(key: string, docs: Doc[]): Promise<Stuff & Degradation> {
 afterEach(() => vi.restoreAllMocks());
 
 describe('the kinds that break down', () => {
-  it('metal, wood, plant fibre, hide and horn, and the fired bodies compose it', () => {
+  it('metal, wood, plant fiber, hide and horn, and the fired bodies compose it', () => {
     for (const ctor of [Metal, Wood, Ceramic]) {
       expect(MixinApi.hasMixin(ctor as never, 'DegradationMixin')).toBe(true);
     }

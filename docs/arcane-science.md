@@ -1015,7 +1015,7 @@ breaks.
 > up* and *what is feeding this gate*, and neither is a number anybody
 > tuned.
 
-This is the honest centre of the field's ignorance, and it is where a
+This is the honest center of the field's ignorance, and it is where a
 course should locate its "we don't know." It is a gap in explanation,
 not a violation of physics — which is exactly the kind of open problem
 a real discipline has, and exactly the kind that teaches students how

@@ -14,11 +14,11 @@
  * oversight.
  *
  * ⚠⚠ **An honest limit, stated rather than fudged.** This whitens the
- * FIBRE, in bulk, because that is what the shipped substrate models
+ * FIBER, in bulk, because that is what the shipped substrate models
  * with no new mechanism. PIECE bleaching — laying the woven cloth
  * itself out — wants a durative gauge on a discrete object, which is a
  * mixin and therefore kernel; it is a real deferral and not a pretence
- * that fibre-bleaching is the same act. Yarn and fibre bleaching are
+ * that fiber-bleaching is the same act. Yarn and fiber bleaching are
  * both historically real, so what ships is true, just narrower than the
  * picture.
  */

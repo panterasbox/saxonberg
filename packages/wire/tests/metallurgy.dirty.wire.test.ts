@@ -10,7 +10,7 @@
  * ⚠⚠ **Why this file exists at all, and it is not a formality.** Before
  * this build `smelt` was afforded by NOTHING — no class named its view,
  * so the verb was unreachable in every room in the world and the metal
- * chain's centrepiece had never once run in a booted game. Ten thousand
+ * chain's centerpiece had never once run in a booted game. Ten thousand
  * unit tests did not notice, because a unit test dispatches a controller
  * directly and never asks whether a player could have reached it. The
  * four reachability links — verb, affordance, data, boot — each fail

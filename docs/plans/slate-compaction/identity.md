@@ -119,7 +119,7 @@ four open questions plus the spine and one vocabulary note.
 - `## Build shape (sketch)` (805–843, 39) — steps 1–4, 7, 8 shipped (MR !248); 5 is Q2, 6 is Q3. One line left
 
 ### Graduated (SHIPPED · UNDOCUMENTED) — then cut
-- `### The naming — Extra, not "prop"` (364–378, 15) + `### The class difference is exactly one thing` (402–408, 7) — code: `platform/agent/Extra.ts` (the class exists under that name; its header does not say why), `lib/npc/Cast.ts` (*SingletonMixin, and that is the whole enforcement*) → inserted at `identity.md § The two rungs` as a new `### Why Extra and not "prop" — and why the difference is ONE thing` after `### Promotion is an authoring act` (16 lines: the `props:`/`cast:` designation collision the food-safety build paid for; theatre's word; *resist making Cast rich — the difference is entitlement to an individual ledger, everything else a consequence*)
+- `### The naming — Extra, not "prop"` (364–378, 15) + `### The class difference is exactly one thing` (402–408, 7) — code: `platform/agent/Extra.ts` (the class exists under that name; its header does not say why), `lib/npc/Cast.ts` (*SingletonMixin, and that is the whole enforcement*) → inserted at `identity.md § The two rungs` as a new `### Why Extra and not "prop" — and why the difference is ONE thing` after `### Promotion is an authoring act` (16 lines: the `props:`/`cast:` designation collision the food-safety build paid for; theater's word; *resist making Cast rich — the difference is entitlement to an individual ledger, everything else a consequence*)
 
 ### Superseded — cut
 - the second status block `> **Status: ✅ SHIPPED 2026-09** … This slate is now a tail` (20–25, 6 + blank) — by the canonical block, which says the same

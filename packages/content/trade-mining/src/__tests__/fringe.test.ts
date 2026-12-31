@@ -197,7 +197,7 @@ describe('the claim geometry the fringe rooms were placed to satisfy', () => {
       const c = (row(rel).data as { coords: { x: number; y: number; z: number } }).coords;
       return [c.x, c.y, c.z];
     };
-    /** `MineWarren.claimFor` — it tests the CENTRE cell, and only that. */
+    /** `MineWarren.claimFor` — it tests the CENTER cell, and only that. */
     const claimFor = (cell: [number, number, number]) =>
       blocks.find((b) =>
         cell.every((v, i) => v >= b.from[i]! && v <= b.to[i]!),
@@ -210,19 +210,19 @@ describe('the claim geometry the fringe rooms were placed to satisfy', () => {
     expect(claimFor(cellOf('place/far-fringe.yaml'))).toBeNull();
   });
 
-  it('⭐⭐ the two blocks do not RUN INTO each other — extents, not centres', () => {
+  it('⭐⭐ the two blocks do not RUN INTO each other — extents, not centers', () => {
     const a = (row('place/fringe-claim.yaml').data as { coords: { x: number; y: number } }).coords;
     const b = (row('place/far-fringe.yaml').data as { coords: { x: number; y: number } }).coords;
     // ⚠ Seven cells of clearance on an axis, not four. A block is
-    // BLOCK_HALF each way, so two centres four apart still SHARE nine
+    // BLOCK_HALF each way, so two centers four apart still SHARE nine
     // columns of ground — which `stake` used to admit, because it tested
-    // the centre cell instead of the block. The far fringe moved out to
+    // the center cell instead of the block. The far fringe moved out to
     // (10,14,0) when that was fixed.
     const clear =
       Math.abs(a.x - b.x) > BLOCK_HALF * 2 || Math.abs(a.y - b.y) > BLOCK_HALF * 2;
     expect(
       clear,
-      `blocks centred ${JSON.stringify(a)} and ${JSON.stringify(b)} overlap — ` +
+      `blocks centered ${JSON.stringify(a)} and ${JSON.stringify(b)} overlap — ` +
         `a staked claim there would be refused and the drive would break`,
     ).toBe(true);
   });

@@ -585,7 +585,7 @@ all** — they are limited by **specification**, and:
 
 > **"nobody knows what fixes the specification."**
 
-The field's admitted centre of ignorance. And what fixes specification is
+The field's admitted center of ignorance. And what fixes specification is
 plausibly **the caster's own cognition.**
 
 ⭐ **But do not answer it** — that document is right that holding the

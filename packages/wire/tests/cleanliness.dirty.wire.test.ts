@@ -648,7 +648,7 @@ suite('⭐⭐ drive 16 — the ward: a boiled bandage, a kit in the flame (AC 18
 });
 
 suite('⭐⭐ drive 18 — the laundress at her band, and the house that pays (AC 19)', () => {
-  it('⭐ Bet names the fibre and the price; yes, and it comes back washed', async () => {
+  it('⭐ Bet names the fiber and the price; yes, and it comes back washed', async () => {
     const s = await goTo(cookHandle, LAVOIR);
     // eslint-disable-next-line no-console -- the drive's own record
     console.log(`  [drive] at the lavoir: ${await examine(s, 'here')}`);

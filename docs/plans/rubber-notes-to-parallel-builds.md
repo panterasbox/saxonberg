@@ -406,7 +406,7 @@ From `origin/reqs/cleanliness:docs/plans/cleanliness-note-to-siblings.md`
    stay below 505 K.
 6. **Stretch (amends D16).** The construction form contributes: `felted`
    (and any fulled or boiled form) gives ~zero stretch whatever the
-   fibre; the allowance is `elasticity/100 · formStretch`, with
+   fiber; the allowance is `elasticity/100 · formStretch`, with
    `formStretch` 0 for felted, 1 + loft for knitted, 1 otherwise.
 7. **The wet law has ONE home** — `Material.permeability()` /
    `wetProperty()`, owned by ice; no `MaterialLogic` copy (fixed in D12.1,

@@ -88,7 +88,7 @@ afterEach(() => {
 
 describe("the hand's band chooses the method (D26)", () => {
   it('⭐⭐ a novice boils the wool jumper and felts it; a competent hand does not', () => {
-    const woolM = material('wool', ['textile', 'fibre', 'protein']);
+    const woolM = material('wool', ['textile', 'fiber', 'protein']);
     const a = garment(woolM);
     const b = garment(woolM);
     const subject = { wool: true, blood: false };
@@ -105,8 +105,8 @@ describe("the hand's band chooses the method (D26)", () => {
     expect(new WashPolicy('untrained').methodFor({ wool: false, blood: false }).reachesFor).toBe('lye');
   });
 
-  it('⭐ she names the fibre and the dirt only at a band that reads cloth', () => {
-    const shirt = garment(material('linen', ['textile', 'fibre', 'plant']));
+  it('⭐ she names the fiber and the dirt only at a band that reads cloth', () => {
+    const shirt = garment(material('linen', ['textile', 'fiber', 'plant']));
     shirt.soil('/platform/dirt/mud', 1);
     const read = shirt.describeForLaundress(new WashPolicy('competent'));
     expect(read.said.toLowerCase()).toContain('linen');

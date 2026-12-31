@@ -63,8 +63,8 @@ Three claims that make this one build, not three:
    finish. Build either alone and it is half a mechanic. The combat payoff —
    a medic with compatible blood on hand keeps a bleeding fighter in the
    fight — is the reason blood matters here and not just in a clinic.
-2. **Surgery is a *catalogue of operations*, not a theatre.** We are
-   **not** building the abstract operating-theatre/team meta as a system
+2. **Surgery is a *catalogue of operations*, not a theater.** We are
+   **not** building the abstract operating-theater/team meta as a system
    (user direction, 2026-09-24). We are building concrete operations, each a
    gameplay loop with real inputs and a real during-state. Anaesthesia,
    asepsis and instrument grade enter as **per-operation inputs**, not as a
@@ -154,7 +154,7 @@ economy* is a later cut.
 
 ---
 
-## Leg 2 — Operations (concrete, not the theatre)
+## Leg 2 — Operations (concrete, not the theater)
 
 **Deepen `operate`** from the one-tick stub into a **durative, interruptible
 engaged step with a during-clock that consumes blood** — the patient keeps
@@ -177,7 +177,7 @@ anaesthesia input (conscious vs not — pain and thrash if not).*
 | **rupture repair** | the internal bleed `operate` shipped for | deepen the shipped verb into row #1 |
 | **compound-fracture setting** | a break that broke the skin | beyond a `splint`; the surgical version |
 
-**Out (deferred):** the abstract theatre/team/anaesthesia *meta as a
+**Out (deferred):** the abstract theater/team/anaesthesia *meta as a
 system*. Anaesthesia is a per-operation input here, not a designed subsystem;
 the surgical *team* (an assistant passing instruments, a dedicated
 anaesthetist) is a richness a later build can add on top of the catalogue.
@@ -328,7 +328,7 @@ pack; the pack only holds the acts and the instruments.
 - [recovery-slate](../engine/recovery-slate.md) — where `operate`, the carer/treater
   seam, `medicine`, and the 0.85 plasma ceiling shipped.
 - [health-vertical-slate](./health-vertical-slate.md) — the College of
-  Physic (who may cut), public health, the teaching theatre.
+  Physic (who may cut), public health, the teaching theater.
 - [medic-judgment-slate](./medic-judgment-slate.md) — diagnosis (not this
   build's).
 - [augmentation-slate](../engine/augmentation-slate.md) — the prosthetics the

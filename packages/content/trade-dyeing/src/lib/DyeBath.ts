@@ -136,12 +136,12 @@ export default class DyeBath {
     const shade = dyestuff.shadeFor(chemistry === 'vat' ? '' : (pending ?? ''));
     if (!shade) return { ok: false, reason: 'no-shade' };
 
-    const fibre = MixinApi.isTangible(target) ? target.getMaterial() : null;
+    const fiber = MixinApi.isTangible(target) ? target.getMaterial() : null;
     // ⭐⭐⭐ Cellulose does not hold metal ions without a tannin first; and
     // GUM holds nothing either (raw silk dyes thin until boiled off).
-    const cellulose = fibre?.hasTag('cellulose') ?? false;
+    const cellulose = fiber?.hasTag('cellulose') ?? false;
     const tanninFirst = target.getDyeStack().some((a) => a.mordant === 'tannin');
-    const gummed = fibre?.hasTag('gummed') ?? false;
+    const gummed = fiber?.hasTag('gummed') ?? false;
     const bondPenalty =
       gummed || (chemistry === 'mordant' && cellulose && !tanninFirst && pending !== 'tannin') ? 0.5 : 1;
 

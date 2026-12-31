@@ -1422,7 +1422,7 @@ lesson. So:
 A structural reason for both practices to exist, and it yields a piece of
 worldbuilding for free:
 
-> ⭐⭐⭐ **The operating theatre is WARDED for the same reason it is
+> ⭐⭐⭐ **The operating theater is WARDED for the same reason it is
 > STERILE — you control what enters.**
 
 Nobody wants uncontrolled magic near an open patient. It also makes the

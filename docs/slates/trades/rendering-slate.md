@@ -42,7 +42,7 @@ Substrate: [crafting](../../subsystems/crafting.md) ·
 Siblings: [ranching](./ranching-slate.md) (**the gate**) ·
 [zoning](../society/zoning-slate.md) (⭐ the nuisance trades) ·
 [preservation](./preservation-slate.md) ·
-[textiles](./cosmetics-slate.md) *(fibre's sibling — leather is not fibre)* ·
+[textiles](./cosmetics-slate.md) *(fiber's sibling — leather is not fiber)* ·
 [../../settlement-model.md](../../settlement-model.md) § 1
 
 ---
@@ -154,7 +154,7 @@ grade of the leather). Chandling probably does not.
   could easily become fabricated demand if hygiene is made an obligation
   rather than an advantage.
 - **Is leather textiles' business or this pack's?** ⚠ Leather is **not**
-  fibre — different process, different substrate — but a player will
+  fiber — different process, different substrate — but a player will
   expect one place to buy both. Probably: this pack makes it, textiles'
   venues sell it.
 - **Does the knacker collect, or do you bring it?** Collection is a

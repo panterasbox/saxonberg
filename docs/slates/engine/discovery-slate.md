@@ -156,7 +156,7 @@ patch you exhausted is the reason somebody starts a farm.**
 
 ## What you find — and the boundary
 
-Not only herbs: **food, fibres, dyes, fuel, fungi, resins**, and things
+Not only herbs: **food, fibers, dyes, fuel, fungi, resins**, and things
 that were never alive — a fallen branch, a good stone.
 
 > ⭐ **Scavenging takes what people DISCARDED. Foraging takes what the

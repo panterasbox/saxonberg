@@ -1321,7 +1321,7 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   KeenMixin: "{} doesn't take an edge",
   WearableMixin: "{} isn't something you can wear",
   /*
-   * ⚠ Dyeing is a property of the FIBRE, not of the object — a stone
+   * ⚠ Dyeing is a property of the FIBER, not of the object — a stone
    * mug and a steel blade compose nothing that could take color. The
    * phrase says the material fact rather than the mixin's name.
    */

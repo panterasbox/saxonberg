@@ -1,6 +1,6 @@
-# Silk — ⭐ degummed: the fibre itself, soft, white and lustrous, a protein
+# Silk — ⭐ degummed: the fiber itself, soft, white and lustrous, a protein
 # that takes a metal mordant directly and drinks a dye deeper than any
-# other fibre. What boiling raw silk in the piece leaves behind.
+# other fiber. What boiling raw silk in the piece leaves behind.
 class: /platform/idea/material/StructuralTissue
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
@@ -15,7 +15,7 @@ data:
   toughness: 6
   electricalConductivity: 1.0e-12
   waterAbsorptionCapacity: 11
-  tags: ["textile", "fibre", "protein", "organic", "once-living"]
+  tags: ["textile", "fiber", "protein", "organic", "once-living"]
   biologicalSource:
     speciesPath: /stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori
     tissueType: cocoon

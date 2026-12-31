@@ -11,7 +11,7 @@
  * `lint:inert-weapon` would rightly object to a `Weapon` row with no
  * melee delivery.
  *
- * ⭐⭐ **`calibre` is the one field this class adds**, and it is what makes
+ * ⭐⭐ **`caliber` is the one field this class adds**, and it is what makes
  * the whole tech curve work. `DeliveryProfile` derives `penetration` from
  * energy over cross-section, so an author writes the diameter of the
  * thing — a physical fact they would write anyway — and armour answers
@@ -27,16 +27,16 @@ const ProjectileBase = StackableMixin(Good);
 
 export default class Projectile extends ProjectileBase {
   static fieldMeta: FieldMeta = {
-    calibre: { persistent: true, authorable: true },
+    caliber: { persistent: true, authorable: true },
   };
 
   /**
    * The diameter of the face that meets the target (m). Read by
-   * `DeliveryProfile.derive` as `calibreM` — see the class doc.
+   * `DeliveryProfile.derive` as `caliberM` — see the class doc.
    */
-  public calibre: Quantity<'m'> = Quantity.of(0, 'm');
+  public caliber: Quantity<'m'> = Quantity.of(0, 'm');
 
-  public getCalibre(): Quantity<'m'> {
-    return this.calibre;
+  public getCaliber(): Quantity<'m'> {
+    return this.caliber;
   }
 }

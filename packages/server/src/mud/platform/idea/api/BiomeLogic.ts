@@ -607,7 +607,7 @@ export class BiomeLogic extends ApiLogic {
           // its floor to a quarter steam and the boiler could not breathe).
           // The air holds water vapor only up to what saturates it at its
           // temperature, less what its own humidity already holds; the rest
-          // condenses on the walls and the louvre and is gone from the air.
+          // condenses on the walls and the louver and is gone from the air.
           const row = MaterialApi.materials().peek(material);
           let toAir = left;
           if (row !== null && row.hasTag(WATER_VAPOR_TAG)) {

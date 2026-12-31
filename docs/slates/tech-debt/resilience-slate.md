@@ -129,7 +129,7 @@ less observed of the two.
 
 Two consequences, and they govern the rest of this document:
 
-1. **Hardening one door is theatre.** A timeout on `eval`, or curating
+1. **Hardening one door is theater.** A timeout on `eval`, or curating
    its context, buys nothing in security terms while `write` sits
    unlogged next to it. Either the whole set is treated uniformly or the
    effort is wasted. *(The eval timeout is still worth doing — as

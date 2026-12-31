@@ -995,7 +995,7 @@ biome expressible *as a climate* rather than as a room class by another name.
 one unresolved root after salt shipped), and `coffee` + `tea`, whose
 **materials ship with no plant and no producer** (no `coffea`, no `camellia`
 species row). `tobacco`, `cotton`, `cocoa` and spices do not exist at all —
-and **cotton is the industrial revolution's fibre**, while textiles ships wool
+and **cotton is the industrial revolution's fiber**, while textiles ships wool
 and flax only.
 
 ⚠ The family carries the same authoring sensitivity as sugar (plantation

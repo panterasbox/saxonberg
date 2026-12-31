@@ -5,7 +5,7 @@
  * Labor in this game is commands, so a good is scarce only if its HOURS
  * are. The bench reads the shipped dials and rows — never restates a
  * duration — and computes the attended hours in one woven web (one
- * `weave`) of linen, of wool and of silk, and per kilogram of the fibre
+ * `weave`) of linen, of wool and of silk, and per kilogram of the fiber
  * that went into it. Silk must sit far above both, or the rows are wrong.
  * Then it checks that the silk prices on the shelves are those hours at
  * the seats' wages.
@@ -108,7 +108,7 @@ describe('the labor bench', () => {
   const linenKg = YARN_PER_WEB * YARN_KG;
   const silkKg = (s.cocoonsPerWeb! * STRAIN_MG) / 1e6;
 
-  it('⭐⭐ silk is far above linen and wool, per kilogram of fibre', () => {
+  it('⭐⭐ silk is far above linen and wool, per kilogram of fiber', () => {
     const perKg = {
       linen: linenHours() / linenKg,
       wool: woolHours() / linenKg,

@@ -486,7 +486,7 @@ collapsed away.
   the teaching.
 - A `pending-operand` verb opens the right prompt rather than guessing,
   and the entry names the field.
-- The centre chip is *name · kind · N mixins*. The **kind** is the
+- The center chip is *name · kind · N mixins*. The **kind** is the
   server's answer via `kindFor`, running the same gates
   the prose path uses, so a masked being reads `npc` in the menu and in
   the scrollback alike rather than one surface giving the other away.

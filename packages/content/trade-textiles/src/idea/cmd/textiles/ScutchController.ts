@@ -11,13 +11,13 @@
  * | ordinary | most of it | the rest | as retted |
  * | `--hard` | more | less | **one band lower** |
  *
- * ⚠⚠ Working it harder gets more fibre out and BREAKS some of what it
- * gets. That is not a balance knob: long unbroken fibre is the whole
+ * ⚠⚠ Working it harder gets more fiber out and BREAKS some of what it
+ * gets. That is not a balance knob: long unbroken fiber is the whole
  * value of flax, and the trade-off is why "scutch" and "hackle" were
  * different jobs done by different people.
  *
  * ⭐ **Byproducts, because byproducts are what make a trade economic.**
- * Tow is short fibre — coarse yarn, rope, stuffing. Shive is the woody
+ * Tow is short fiber — coarse yarn, rope, stuffing. Shive is the woody
  * boon — fuel and litter. Neither is waste, and a chain where the
  * off-cuts vanish is a chain that has quietly stopped being an economy.
  */
@@ -42,7 +42,7 @@ interface ScutchModel extends CommandModel {
 }
 
 /**
- * ⭐ The fibre gate, the charge, the split into line/tow/shive, the band,
+ * ⭐ The fiber gate, the charge, the split into line/tow/shive, the band,
  * the dust and the mint are the stock's (`TextileWork.scutchPlan` —
  * controller-liquidity W11); this controller words the plan.
  */
@@ -79,8 +79,8 @@ export default class ScutchController extends ManualBuildController<ScutchModel>
         return Mml.compose`${Mml.thing(source)} is empty.`;
       case 'not-retted':
         return Mml.compose`That is still straw. It wants a pit and a fortnight before it wants a knife.`;
-      case 'not-fibre':
-        return Mml.compose`${Mml.thing(source)} holds nothing you could work into a fibre.`;
+      case 'not-fiber':
+        return Mml.compose`${Mml.thing(source)} holds nothing you could work into a fiber.`;
       case 'over-retted':
         return Mml.compose`It has gone past. Grey, slimy and short — there is nothing in there to save.`;
       case 'too-little':

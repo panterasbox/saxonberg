@@ -20,7 +20,7 @@ Three things a reviewer should know first:
    `AimResolution`, `DeliveryProfile` (+`penetration`), `EnergySource`,
    `Launcher` (four fields: `energySource` · `muzzleSpeed` ·
    `projectileTemplate` · `readySeconds`, plus the `readyAtS` clock),
-   `Projectile` (`calibre` only), `shoot`, `throw`, `fight
+   `Projectile` (`caliber` only), `shoot`, `throw`, `fight
    advance/withdraw`, the splash consent gate, the `deliverAt` band gate.
    **Nothing else in the slate has code**: no `Cover` mixin
    (`AimResolution.ts:34` — *"`cover` resolves as `stand` until cover
@@ -81,7 +81,7 @@ Three things a reviewer should know first:
 - `## The unifying abstraction` → the arrows-and-knives paragraph (mixed, see above)
 - `## The old GunCode, re-examined` — whole (no cartridge / magazine / jam / tracer code; the one gun row has no feed, action or reliability)
 - `## Guns — the worked hard case (the political architecture)` — whole, points 1–6 (no credential-locked issue, no powder recipe or its absence as policy, no use-of-force spec, no registration beyond the generic chattel stamp). Point 2's *"competence never gates whether a gun fires"* is realised (`resolve` takes no competence) and documented, but the point is one paragraph with the unbuilt four-rules / negligent-discharge design — kept whole
-- `## The field model` → the store-causes discipline paragraph (framing for the unbuilt fields) · `### Launcher` bow/crossbow/gun bullets + runtime state + derived · `### Projectile — family fields` (only `calibre` shipped; grain, profile, spine, fletching, head, thrown-balance do not exist) · `### Cartridge` · `### Magazine` · *the statute table and the collector table are the same table*
+- `## The field model` → the store-causes discipline paragraph (framing for the unbuilt fields) · `### Launcher` bow/crossbow/gun bullets + runtime state + derived · `### Projectile — family fields` (only `caliber` shipped; grain, profile, spine, fletching, head, thrown-balance do not exist) · `### Cartridge` · `### Magazine` · *the statute table and the collector table are the same table*
 - `## The Delivery Profile` → the fit-asymmetry paragraph
 - `## Resolution` → the aim-ladder bullet (see above) · *Suppression is a held aim* (roadmap W2) · *Placement class × Delivery Profile → the wound* (placement scales splash dose and gates miss/hit only — `CombatLogic.ts:4645`, `ShootController.ts:154`; no vitals-zone reach) · *Burst*
 - `## Mitigation` → `### Armor rides the response grid` whole (see Uncertain for truth 1) · `### Less-lethal` whole (the taser is a `StunBaton`; no `bag` form, no net, no spray, no NMI condition)

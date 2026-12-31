@@ -26,6 +26,6 @@ data:
     - { template: /stuff/thing/fixture/fitting/clothes-line, count: 2 }
   details:
     windows:
-      keywords: [louvers, louvres, windows, slats, light]
+      keywords: [louvers, louvers, windows, slats, light]
       description: |
         Wooden louvers all round the loft, angled down against the rain, with daylight and moving air coming in between every slat.

@@ -10,7 +10,7 @@
 
 ⭐ **The next build is surgery + blood** (user direction, 2026-09-24),
 scoped as the [clinical-medicine-slate](../trades/clinical-medicine-slate.md) umbrella:
-concrete operations (not the theatre-as-a-concept) + blood donation /
+concrete operations (not the theater-as-a-concept) + blood donation /
 transfusion + the nurse/doctor profession split, pulling in
 [blood-slate](./blood-slate.md) for the deferred deep blood economy. ⚠ The
 recovery build deliberately left `PLASMA_RESTORE_CEILING_FRAC` at **0.85**

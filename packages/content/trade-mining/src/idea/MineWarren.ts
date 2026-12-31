@@ -262,8 +262,8 @@ export default class MineWarren extends MineWarrenBase {
    *
    * ⚠⚠ `claimFor` answers *"which claim is this CELL in"*, which is the
    * right question for `holderOf` and the wrong one for staking: a block
-   * is three cells each way, so two centres four cells apart pass a
-   * centre test while their extents share nine columns of ground. The
+   * is three cells each way, so two centers four cells apart pass a
+   * center test while their extents share nine columns of ground. The
    * register then holds two claims over the same rock and `holderOf`
    * answers with whichever was written first — *first come is the whole
    * rule* quietly becoming *first come, and then whoever overlaps you*.

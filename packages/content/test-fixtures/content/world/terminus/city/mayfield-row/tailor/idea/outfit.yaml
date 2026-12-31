@@ -73,7 +73,7 @@ data:
   #
   # ⚠⚠ The category is `textile`, not `cloth`. A par line matches a good
   # by `getCategory()` or a MATERIAL TAG, and linen's tags are
-  # `textile · fibre · organic · plant · cellulose · greige · once-living`
+  # `textile · fiber · organic · plant · cellulose · greige · once-living`
   # — there is no `cloth` among them and no class answers `cloth`, so
   # `cloth` counted nothing on the cutting table and nothing delivered to
   # it would ever have satisfied the line either.

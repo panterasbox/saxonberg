@@ -76,7 +76,7 @@ const StageBody = styled.div`
  * species plate + certificate in the middle, and "what you are typing"
  * as a full right column.
  *
- * ⚠ An earlier cut was a single narrow centred column with the command
+ * ⚠ An earlier cut was a single narrow centered column with the command
  * log squeezed into a strip at the foot. That buried the teaching
  * surface — the log is not a footnote, it is half the point of the
  * screen.

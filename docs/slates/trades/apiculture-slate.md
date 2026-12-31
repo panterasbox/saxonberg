@@ -188,7 +188,7 @@ near **308 K** by clustering and shivering, and it **burns honey to do it.**
 
 `ThermalMixin` is Newton cooling — so **winter consumption is a function of
 ambient temperature and hive insulation**, which means the question at the
-centre of the whole trade (*how much do I leave her?*) has a **computable
+center of the whole trade (*how much do I leave her?*) has a **computable
 answer that varies by winter and by hive.** Not a constant, not a dial.
 
 ### ⭐⭐⭐ And as of the envelope build (merged 2026-09-25) it is FREE

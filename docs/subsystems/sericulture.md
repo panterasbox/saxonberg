@@ -160,7 +160,7 @@ reeler's mark, and a handful of pupae (food). The `reels` brain says
 ## Downstream
 
 Raw silk (`gummed`, `sericin`) carries its material through `spin` and
-`weave` ([textiles.md](textiles.md) — the chain keeps a fibre's material).
+`weave` ([textiles.md](textiles.md) — the chain keeps a fiber's material).
 A bolt boils off its gum in a **copper** (the textiles pack's
 `FinishingMixin` + the degumming profile here, through the kernel's
 immersion rung — [thermal.md](thermal.md)) and comes out **silk**, white
@@ -172,7 +172,7 @@ soap and lye; the model is the water's heat alone (`degumming.yaml`:
 water cannot reach, so only something that is not water could over-boil
 it). So cleanliness's cleanser `damages` rule has no consumer in this
 trade, and lye never meets the silk in its own chain — the laundress's
-tub is where a protein fibre meets lye, not the finishing copper.
+tub is where a protein fiber meets lye, not the finishing copper.
 
 ## The silk house and the mill
 
@@ -195,7 +195,7 @@ general store at the labor bench's ask).
 ## The labor bench — a luxury is hours
 
 `trade-sericulture/src/__tests__/labor.bench.test.ts` reads the shipped
-dials and rows and prints attended hours per web and per kg of fibre —
+dials and rows and prints attended hours per web and per kg of fiber —
 linen ~2.6 h/kg, wool ~2.2, **silk ~170** — with a rearing priced as
 ATTENDANCE (two 15-minute visits a day for the four feeding weeks), and
 asserts the silk prices are those hours at the seats' wages (the cocoon
@@ -217,6 +217,6 @@ supplied line is the attach point (fuel/markets slate) ·
 Bait from pupae (fishing's closed `BAIT_KINDS`) · `FinishingMixin` on a
 garment, wool scouring, piece-bleaching (textiles-slate) · a booted house
 (unobserved-economy-slate) · microscope certification of a lot
-(optics-slate) · a fibre's own base color in the dye mix (textiles-slate)
+(optics-slate) · a fiber's own base color in the dye mix (textiles-slate)
 · the conditioning house, status demand, the finite labor pool
 (markets-slate).

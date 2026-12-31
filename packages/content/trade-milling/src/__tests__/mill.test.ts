@@ -290,7 +290,7 @@ beforeEach(async () => {
   material(BRAN, 'bran', ['food', 'bran', 'feed'], 250, {
     carb: 210000,
     protein: 155000,
-    fibre: 430000,
+    fiber: 430000,
   });
   // The two sack rows the controller clones.
   for (const [path, mat] of [

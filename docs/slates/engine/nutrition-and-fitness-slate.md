@@ -234,7 +234,7 @@ exactly what the drive has to prove rather than the suite.
 - **The gym** — a `sports` practice, a lift, a bout; the gym is the
   place whose fixtures afford exertion *for its own sake*.
 
-⭐ Your observation, and it is the design's centre of gravity: **most
+⭐ Your observation, and it is the design's center of gravity: **most
 minted vocations are blue-collar. If you are engaged with the game, your
 character is already earning the signal.** Fitness is a consequence of a
 life lived. Nobody needs a gym to be fit; the gym is for the person who
@@ -377,14 +377,14 @@ about what went into it*. Micronutrients are now **derivable rather than
 declared**:
 
 - **The bran fraction IS the whole-vs-white story.** A 0.72 extraction
-  and a wholemeal loaf are one material with different parts; the fibre
+  and a wholemeal loaf are one material with different parts; the fiber
   and the B-vitamins ride the bran. The chain already computes the thing
   that decides it — nothing is authored per loaf.
 - **The citrus roster is already planted**, and nobody eats it. Scurvy's
   cure exists as bar garnish. Part 7 makes fruit food.
 - **A small kind vocabulary on materials**, carried through composition
   and `BulkPayload` like the macros: a handful of kinds real data
-  supports (vitamin C · iron · the B group · calcium · fibre — the
+  supports (vitamin C · iron · the B group · calcium · fiber — the
   content decides the exact list, the engine only carries it).
 - **Curated deficiency `Reserve`s**, few, driven by the metabolism
   reconcile: **scurvy** the canonical (no vitamin C → a progressing

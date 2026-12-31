@@ -890,7 +890,7 @@ and *"it is one social space"* are the same statement —
 ### ⭐⭐⭐⭐⭐ Themed booths around a central bar — and the pizza is the décor
 
 **(User's SF reference: booths each themed as a different *kind* of bar
-— dive, sports, tiki — radiating from a bar in the centre.)** That is
+— dive, sports, tiki — radiating from a bar in the center.)** That is
 **exactly our topology**, and it fixes the weakest part of the flavor
 system:
 
@@ -1218,7 +1218,7 @@ forgotten one turn later.*
 
 **Hidden** incentives produce **quiet optimisation** — someone farming
 greetings in a corner; grind, and nobody enjoys watching it. **Visible**
-incentives produce **posturing** — and **posturing is theatre**, which
+incentives produce **posturing** — and **posturing is theater**, which
 is what a social space is *for*.
 
 *"Look at Mr Big Shot grabbing the remote like he owns the place"* is

@@ -1,4 +1,4 @@
-# Hemp — plant-bast textile: the rope fibre (cordage). Retted from the
+# Hemp — plant-bast textile: the rope fiber (cordage). Retted from the
 # stalks of Cannabis sativa grown tall and close for fiber, scutched, and
 # spun hard. Long, coarse and the strongest of the bast fibers in tension,
 # which is why a rope is hemp before it is anything else: a hemp rope of a
@@ -22,7 +22,7 @@ data:
   tensileStrengthMPa: 60
   waterAbsorptionCapacity: 20
   elasticity: 1.9
-  tags: ["textile", "fibre", "organic", "plant", "cellulose", "once-living"]
+  tags: ["textile", "fiber", "organic", "plant", "cellulose", "once-living"]
   heatOfCombustion: 16
   combustionImparts:
     - type: /base-library/aromas/works/smoke

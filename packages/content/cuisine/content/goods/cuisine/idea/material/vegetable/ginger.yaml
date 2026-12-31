@@ -33,6 +33,6 @@ data:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
-  nutrientAmounts: { water: 789000, carb: 140000, fibre: 20000, sugar: 17000, protein: 18000, fat: 7500, vitamin-c: 50 }
+  nutrientAmounts: { water: 789000, carb: 140000, fiber: 20000, sugar: 17000, protein: 18000, fat: 7500, vitamin-c: 50 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber/officinale, tissueType: stem }
   tags: [food, produce, ginger, raw]

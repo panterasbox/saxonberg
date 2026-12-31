@@ -528,9 +528,9 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       const material = MaterialApi.materials().peek(layer.material);
       if (!material) return 0;
       const loft = layer.loft ?? 0;
-      const kFibre = material.getThermalConductivity().rawValue();
+      const kFiber = material.getThermalConductivity().rawValue();
       const kVoid = MixinApi.hasPorosity(material) ? material.wetProperty(K_AIR, K_WATER, wetness) : K_AIR;
-      const kEff = kFibre * (1 - loft) + kVoid * loft;
+      const kEff = kFiber * (1 - loft) + kVoid * loft;
       return kEff > 0 ? depth / kEff / M2K_PER_W_PER_CLO : 0;
     }
 

@@ -197,7 +197,7 @@ of opacity**, and it is not a style preference:
 
 > ⭐⭐⭐ **This game is inspectable all the way down, and the Compact is
 > why.** A constitution over people who cannot see what they govern is
-> theatre. **You cannot amend Tier C if you cannot read Tier C** — so
+> theater. **You cannot amend Tier C if you cannot read Tier C** — so
 > inspectability is a *precondition of self-government*, which is **B3
 > (*any measurement the platform makes of you is one you can read*)
 > generalised from measurements to the whole machine.**
@@ -305,7 +305,7 @@ overload warning arriving from a different door.
    · model · measurements · content · code · spoilers · roles are seven
    layers of one property, documented in seven places, and the reason they
    are all true is **the Compact needs them to be.** *A constitution over
-   people who cannot see what they govern is theatre* belongs in
+   people who cannot see what they govern is theater* belongs in
    [positioning.md](../positioning.md) next to the substrate claim — it
    is a better answer to *“why is the engine open source”* than the licence
    is.

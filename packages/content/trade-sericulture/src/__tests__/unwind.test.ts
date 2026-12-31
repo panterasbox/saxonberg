@@ -53,7 +53,7 @@ function fixtures(): void {
     makeStuffAtPath(() => {
       const m = new StructuralTissue();
       m.setName('spun silk');
-      m.setTags(['fibre', 'protein', 'gummed']);
+      m.setTags(['fiber', 'protein', 'gummed']);
       return m;
     }, SHELL);
   }

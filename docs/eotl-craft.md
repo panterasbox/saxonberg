@@ -533,7 +533,7 @@ the curse **cannot leave you**. And `anticurse.c` deletes any
 > anywhere.** A change to how you are presented to everyone else, that
 > you cannot see, shipped with a `/* buggy */` annotation. Lens 62's
 > verdict was *"a constitution over people who cannot see what they
-> govern is theatre."* This is the theatre.
+> govern is theater."* This is the theater.
 
 ## ⚠ The connective tissue rots first
 

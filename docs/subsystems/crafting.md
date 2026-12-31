@@ -1944,7 +1944,7 @@ wardrobe and the tailor's fitting cost **zero verbs**.
 is a real slow bacterial ferment, so `MaturingMixin` runs it
 unchanged; the bleaching green is that shape applied to weather. What
 you do is judge the moment — and the pit has four days' grace before
-`turnedMaterial` (vinegar's mechanism, verbatim) makes the fibre
+`turnedMaterial` (vinegar's mechanism, verbatim) makes the fiber
 worthless.
 
 ⚠ Every one of these competence answers keeps the trade rule: **it never

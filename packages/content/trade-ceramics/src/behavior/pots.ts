@@ -78,7 +78,7 @@ export const brain = class {
   static urgency(ctx: BrainContext): Urgency {
     const host = ctx.host;
     if (MixinApi.isEmployed(host) && !host.isFulfilling()) return new Urgency('idle');
-    return new Urgency('wanted', 'kicks the wheel round and centres a ball of clay');
+    return new Urgency('wanted', 'kicks the wheel round and centers a ball of clay');
   }
 
   static async act(ctx: BrainContext): Promise<void> {

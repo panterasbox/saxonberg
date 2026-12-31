@@ -25,7 +25,7 @@ was whatever the house that saved you cared to charge.
 The Decree let a house keep **two** links and made it give up the
 **third**. Goodkin — like the others — chose which to shed by the ledger,
 and the giving-away was the least profitable link: a window that takes no
-money from a donor and little enough from a patient is a cost centre, not
+money from a donor and little enough from a patient is a cost center, not
 a mine. So Goodkin kept **collection** and **carting** (where the money
 was) and divested the **window**.
 

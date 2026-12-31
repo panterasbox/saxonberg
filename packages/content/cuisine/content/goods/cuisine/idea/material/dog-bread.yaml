@@ -5,7 +5,7 @@
 # when it was the only bread they could afford, and a game that refused it
 # would be making a class judgement the world should be making with a
 # price instead. It is poor food rather than not-food: plenty of protein
-# and fibre, very little of what makes bread pleasant.
+# and fiber, very little of what makes bread pleasant.
 #
 # ⭐ The `feed` tag is what the pets chain reads, and it is what makes
 # this a *manufactured* feed rather than a scrap thrown on the ground.
@@ -78,11 +78,11 @@ data:
   waterActivity: 0.55
   # Coarse and savory, and nothing about it is sweet.
   tastes: [{ type: umami, amount: 1 }, { type: bitter, amount: 0.01 }]
-  # ⚠ **No `fibre`**, and the absence is checked rather than assumed.
+  # ⚠ **No `fiber`**, and the absence is checked rather than assumed.
   # `NUTRIENT_ROUTING` in `lib/metabolism/Metabolic.ts` routes exactly
   # six tags — water, carb, sugar, fat, protein, vitamin-c — and an
   # unrouted nutrient is **silently ignored**, which would have read as
-  # authored nourishment that does nothing. The fibre is real and it is a
+  # authored nourishment that does nothing. The fiber is real and it is a
   # material TAG on bran; it is not a thing a body banks.
   nutrients: [protein, fat, carb]
   nutrientAmounts:

@@ -75,7 +75,7 @@ built.
 - ⚠⚠ **The draft's fuel trade-off was backwards; the truth is better.**
   Pressing harder gets **more juice** (more water to boil off — latent heat,
   ~2.26 MJ/kg) **and drier bagasse** (which burns better); bagasse's fuel is
-  set mostly by its fibre. **The shortfall comes from the boil's EFFICIENCY**:
+  set mostly by its fiber. **The shortfall comes from the boil's EFFICIENCY**:
   open kettles over a poor arch need more heat than the bagasse gives, and
   the difference is **firewood**. ⭐ History's lesson — **Madeira**
   (Portuguese for *wood*) and **Barbados** were stripped of forest to boil

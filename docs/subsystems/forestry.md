@@ -239,7 +239,7 @@ rives at all is **`Material.cleavability`** (0–1, authored on every wood
 row: oak 0.9, ash 0.85, hazel/pine 0.8, willow 0.75, beech/yew 0.6, birch
 0.55, maple 0.45, elm 0.1 — elm's interlocked grain is why it was the
 wood for hubs and keels). Below `RIVE_FLOOR` (0.3) the verb refuses and
-says why (*the fibres interlock, and nothing follows them — saw it, or
+says why (*the fibers interlock, and nothing follows them — saw it, or
 burn it*); between the floor and
 `CLEAN_CLEAVE` (0.8) it yields fewer billets from the same length. The
 grain form the billet carries is the input to the carpentry chain's

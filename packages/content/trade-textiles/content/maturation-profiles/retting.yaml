@@ -28,7 +28,7 @@ inputCategory: retting
 # Cold water stalls it — the reason retting is a summer job.
 stallBelowK: 283
 happyK: 295
-# Warm water runs it fast and coarsens the fibre.
+# Warm water runs it fast and coarsens the fiber.
 damageAboveK: 305
 # Roughly a fortnight in a happy pit — the historical figure for dew
 # or pond retting, and slow enough that judging it is a real act.

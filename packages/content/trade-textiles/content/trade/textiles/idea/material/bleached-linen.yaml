@@ -1,4 +1,4 @@
-# Bleached linen — the same fibre, whitened.
+# Bleached linen — the same fiber, whitened.
 #
 # ⭐ Sun-bleaching is retting's shape applied to WEATHER: you lay it out
 # and the world does it, over days, with no verb at all. Sun, dew and
@@ -22,7 +22,7 @@ data:
   hardness: 5
   toughness: 2
   waterAbsorptionCapacity: 20
-  tags: ["textile", "fibre", "organic", "plant", "cellulose", "bleached", "once-living"]
+  tags: ["textile", "fiber", "organic", "plant", "cellulose", "bleached", "once-living"]
   formula: C6H10O5
   molarMass: 162.14
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, tissueType: stem }

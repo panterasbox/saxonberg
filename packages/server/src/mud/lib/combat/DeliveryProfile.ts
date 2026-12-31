@@ -32,7 +32,7 @@
  * earns its keep against armour, and until armour was reachable there
  * was nothing to keep the number honest. It is **derived, never
  * authored** — `energyJ / area` against a reference — so an author
- * writes a calibre, which is a fact about the projectile they would
+ * writes a caliber, which is a fact about the projectile they would
  * write anyway.
  */
 
@@ -85,7 +85,7 @@ export interface DeliveryInputs {
   /** Projectile material hardness (MPa) — low deforms. */
   hardness?: number;
   /**
-   * ⭐⭐ **Projectile calibre (m)** — the diameter of what actually meets
+   * ⭐⭐ **Projectile caliber (m)** — the diameter of what actually meets
    * the armour, and the whole of what makes a bullet different from a
    * sword thrust.
    *
@@ -93,7 +93,7 @@ export interface DeliveryInputs {
    * its energy (a thrown rock, a chair leg), which reads as penetration
    * 1 — i.e. the shipped behavior exactly.
    */
-  calibreM?: number;
+  caliberM?: number;
   /** True when the projectile is purpose-made to fly (a thrown blade,
    * fletched arrow) rather than merely thrown (a flask, a chair leg). */
   balancedForFlight?: boolean;
@@ -171,10 +171,10 @@ export class DeliveryProfile {
    * and a half kilojoules over two square centimeters, and the second
    * number is two orders of magnitude larger.
    *
-   * ⚠ **Derived, never authored.** An author writes a `calibre`, which is
+   * ⚠ **Derived, never authored.** An author writes a `caliber`, which is
    * a fact about the projectile they would write anyway; nobody writes an
    * "armour-piercing: 3" that has to be kept honest by hand. And a thing
-   * with no calibre — a rock, a chair leg — reads exactly `1`, so every
+   * with no caliber — a rock, a chair leg — reads exactly `1`, so every
    * shipped thrown object is byte-identical.
    */
   private static derivePenetration(
@@ -182,7 +182,7 @@ export class DeliveryProfile {
     inputs: DeliveryInputs,
     config: DeliveryProfileConfig,
   ): number {
-    const d = inputs.calibreM ?? 0;
+    const d = inputs.caliberM ?? 0;
     if (!(d > 0) || !(energyJ > 0)) return 1;
     const areaM2 = Math.PI * (d / 2) * (d / 2);
     if (!(areaM2 > 0)) return 1;

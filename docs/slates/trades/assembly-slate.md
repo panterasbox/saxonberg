@@ -461,7 +461,7 @@ seed branch is the staged cellar; the restore branch is the
 player-supplied one.
 
 ⭐ **Mode A already has its vocabulary and its metaphor**: `props:` is the
-author's staging, `_propsStaged` is the flag, and `StagedMixin`'s theatre
+author's staging, `_propsStaged` is the flag, and `StagedMixin`'s theater
 model supplies the words — **a set is restored between performances.**
 Which names a benefit nobody would list: ⭐⭐ **a prop a player breaks is a
 prop the author gets back. You cannot grief a set.**

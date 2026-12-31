@@ -35,6 +35,6 @@ data:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
-  nutrientAmounts: { water: 750000, fibre: 80000, carb: 40000, protein: 45000, fat: 40000, vitamin-c: 500 }
+  nutrientAmounts: { water: 750000, fiber: 80000, carb: 40000, protein: 45000, fat: 40000, vitamin-c: 500 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus, tissueType: fruit }
   tags: [food, produce, herb, hops]

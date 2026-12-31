@@ -10,7 +10,7 @@
  * Stackable, so thirty staves are one object until a cooper raises a cask
  * from them; Seasoning, so it dries at its species' rate where it stands;
  * Constructed, so riven and sawn are a construction form the materials
- * response reads (`riven` whole along the grain, `sawn` fibres cut across);
+ * response reads (`riven` whole along the grain, `sawn` fibers cut across);
  * Crafted, so the riving or the sawing stamps it.
  *
  * ⚠ Riven and sawn, quarter-sawn and through-sawn, are stack identity: a
@@ -73,21 +73,21 @@ export default class Timber extends TimberBase {
   /**
    * ⭐ How it was opened, read off the end grain — in words, because it is
    * the trade's whole lesson and a player must be able to SEE it: riven
-   * stock does not snap across (the fibres were followed), sawn stock has
+   * stock does not snap across (the fibers were followed), sawn stock has
    * them cut; a through-sawn board cups as it dries, a quartered one stays
    * flat. `''` for a piece with no stock form.
    */
   public override seasonGrainLine(): string {
     switch (this.getConstructionForm()) {
       case 'riven':
-        return 'It was split along the grain, and the fibres run unbroken the length of it.';
+        return 'It was split along the grain, and the fibers run unbroken the length of it.';
       case 'hewn':
         return 'It was hewn with an axe — along the grain mostly, torn in places.';
       case 'sawn':
         // A narrow piece has no face to cup across — what the saw did to it
-        // is cut its fibres.
+        // is cut its fibers.
         if (!this.isWideFace()) {
-          return 'It was sawn: the saw ran across its fibres wherever the grain wandered.';
+          return 'It was sawn: the saw ran across its fibers wherever the grain wandered.';
         }
         if (this.isQuarterSawn()) {
           return 'It was sawn on the quarter: the rings run straight through it, edge to edge, and it has stayed flat.';

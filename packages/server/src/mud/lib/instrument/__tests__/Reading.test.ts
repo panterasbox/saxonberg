@@ -55,7 +55,7 @@ class BareReading extends Reading {
     truth: number,
     band: CompetenceBandName,
     seed: number,
-  ): { centre: number; halfWidth: number } {
+  ): { center: number; halfWidth: number } {
     return this.observe(truth, band, seed);
   }
   public lowerOf(a: CompetenceBandName, b: CompetenceBandName): CompetenceBandName {
@@ -78,11 +78,11 @@ describe('Reading — the honest bracket', () => {
     for (const band of COMPETENCE_BANDS) {
       for (let seed = 0; seed < 200; seed += 1) {
         for (const truth of [0.4, 7, 310, 101325, -12]) {
-          const { centre, halfWidth } = r.observeFor(truth, band, seed);
+          const { center, halfWidth } = r.observeFor(truth, band, seed);
           expect(
-            truth >= centre - halfWidth - 1e-9 &&
-              truth <= centre + halfWidth + 1e-9,
-            `${band} seed ${seed} truth ${truth}: ${centre} ± ${halfWidth}`,
+            truth >= center - halfWidth - 1e-9 &&
+              truth <= center + halfWidth + 1e-9,
+            `${band} seed ${seed} truth ${truth}: ${center} ± ${halfWidth}`,
           ).toBe(true);
         }
       }
@@ -111,7 +111,7 @@ describe('Reading — the honest bracket', () => {
 
   it('a zero figure has a zero bracket — nothing to be vague about', () => {
     expect(bare().observeFor(0, 'untrained', 1)).toEqual({
-      centre: 0,
+      center: 0,
       halfWidth: 0,
     });
   });
@@ -290,7 +290,7 @@ class BandedReader extends SensorMixin(AdvancingIdea) {
 const TRUTH = 310;
 
 class FigureReading extends Reading {
-  public seen: Array<{ centre: number; halfWidth: number }> = [];
+  public seen: Array<{ center: number; halfWidth: number }> = [];
   protected override async measure(
     context: CommandContext,
     _t: Stuff | null,
@@ -341,8 +341,8 @@ describe('⭐⭐⭐ competence resolves DETAIL, never access', () => {
       });
       const last = reading.seen.at(-1)!;
       // ⭐ THE invariant: the truth is inside what every reader says.
-      expect(last.centre - last.halfWidth).toBeLessThanOrEqual(TRUTH);
-      expect(last.centre + last.halfWidth).toBeGreaterThanOrEqual(TRUTH);
+      expect(last.center - last.halfWidth).toBeLessThanOrEqual(TRUTH);
+      expect(last.center + last.halfWidth).toBeGreaterThanOrEqual(TRUTH);
       widths.push(last.halfWidth);
     }
     // …and the better reader's answer is strictly narrower, with the

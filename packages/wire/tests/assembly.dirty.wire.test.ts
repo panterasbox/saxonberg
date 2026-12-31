@@ -539,7 +539,7 @@ suite('⭐ the exemplar span (drive 13, 20, 21; AC 5, 13)', () => {
 /**
  * ⭐⭐ **The cut — what the grain is FOR** (the review's lens pass on
  * carpentry). Two lessons the help had promised and the world had not
- * kept: a part carved from a sawn board is sawn (the saw cut the fibres),
+ * kept: a part carved from a sawn board is sawn (the saw cut the fibers),
  * and a through-sawn board cups as it dries — which a glue line cannot
  * forgive, so a shield-maker pays for quartered boards.
  */

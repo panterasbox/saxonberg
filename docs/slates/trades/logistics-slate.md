@@ -280,7 +280,7 @@ been: not a wall, a funnel. You build the bridge, then you stand on it.
 The cost of evasion is the detour, the terrain, and what you can carry on
 your back instead of in a wagon — all already modelled. And it makes the
 checkpoint's *siting* meaningful: a post on the only bridge is powerful,
-a post on an open moor is theatre.
+a post on an open moor is theater.
 
 ## The four powers, and they are separable
 

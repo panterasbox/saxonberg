@@ -590,7 +590,7 @@ Three worth naming:
   any good"* — it names a good with **no material row and no producer**. Not a
   conservation hole (the currency is deliberately not gold-backed, which that
   doc is emphatic about), but the doc references something that does not exist.
-- ⭐ **Saltpetre** was **farmed from dung heaps** (nitre beds), so it couples
+- ⭐ **Saltpetre** was **farmed from dung heaps** (niter beds), so it couples
   straight to ranching's muck → midden → field return leg: a medieval RGO
   manufactured from manure.
 - ⭐ **Potash** is wood ash — a **forestry byproduct** that is simultaneously

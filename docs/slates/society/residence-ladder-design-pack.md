@@ -257,7 +257,7 @@ anti-hoarding trade, computable).
   the deferred coordinate-region primitive.
 - **The allowance meter** — ships inert; the city rungs' scarcity/apportionment
   ride it.
-- **A second city** — the political layer (apportionment as governance) is theatre
+- **A second city** — the political layer (apportionment as governance) is theater
   with one locality.
 
 None of these block the **frontier ladder + property condition + the ascent gate**,

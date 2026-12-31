@@ -4709,7 +4709,7 @@ export interface ThrownDelivery {
  * "ballistic arrival", because what they read is genuinely different: a
  * throw derives its speed from a dial (an arm is an arm), while a shot
  * reads the **launcher's** muzzle speed and energy source and the
- * **projectile's** mass, channel and calibre. Merging them would produce
+ * **projectile's** mass, channel and caliber. Merging them would produce
  * one function with two disjoint halves and a flag.
  *
  * ⚠ **No splash and no shares.** A bullet carries no contents; the
@@ -4724,7 +4724,7 @@ function resolveShotImpl(
     speedMs: number;
     massKg: number;
     channel: Channel;
-    calibreM?: number;
+    caliberM?: number;
     brittle?: boolean;
     hardness?: number;
   },
@@ -4744,7 +4744,7 @@ function resolveShotImpl(
     envelope,
     brittle: shot.brittle,
     hardness: shot.hardness,
-    calibreM: shot.calibreM,
+    caliberM: shot.caliberM,
     // ⭐ Ammunition is purpose-made to fly — that is the difference
     // between an arrow and a thrown chair leg, and it is why a shot
     // places better than a throw at the same range.

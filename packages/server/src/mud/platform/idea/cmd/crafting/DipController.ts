@@ -159,7 +159,7 @@ export default class DipController extends ManualBuildController<DipModel> {
       case 'gather':
         return Mml.compose`You lower the pipe into ${Mml.thing(f.bath)}.`;
       case 'sheet':
-        return Mml.compose`You dip ${Mml.thing(f.mold)} into ${Mml.thing(f.bath)} and lift it level, shaking the wire so the fibres lie every way at once.`;
+        return Mml.compose`You dip ${Mml.thing(f.mold)} into ${Mml.thing(f.bath)} and lift it level, shaking the wire so the fibers lie every way at once.`;
       default: {
         const never: never = f;
         return never;

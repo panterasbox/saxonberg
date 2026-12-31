@@ -604,7 +604,7 @@ used: `props:`, `cast:` and `costume:` are **row keys an author writes**;
 staging purpose. In the fiction, props are objects and cast are people —
 nobody in Terminus says "prop."
 
-> ⭐⭐ **The theatre metaphor names the AUTHORING and STAGING layer. The
+> ⭐⭐ **The theater metaphor names the AUTHORING and STAGING layer. The
 > fiction gets plain words.**
 
 So **Troupe** would be right for a company an author assembles, and **Crew**

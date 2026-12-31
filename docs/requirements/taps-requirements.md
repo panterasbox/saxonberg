@@ -491,7 +491,7 @@ invented.
 Wool grows continuously from the follicle regardless of anything done at
 shearing time, so there is no choice at the act worth calling one. The
 real mechanism is the **break**: a stretch of poor nutrition leaves a
-weak point along *every* fibre, and the whole fleece is downgraded.
+weak point along *every* fiber, and the whole fleece is downgraded.
 
 > **Quality records her worst stretch, not her average.**
 
@@ -508,7 +508,7 @@ from shipped precedent, and worth more than making four verbs look
 alike.
 
 **Plus a second, smaller judgment that IS at the act:** shear fast and
-risk second cuts — short fibres that downgrade the clip — or shear slow
+risk second cuts — short fibers that downgrade the clip — or shear slow
 and clean. A real shearer's tradeoff.
 
 **Is a cost that lands a year later fair?** Yes, and

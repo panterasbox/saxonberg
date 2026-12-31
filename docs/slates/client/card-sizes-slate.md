@@ -106,7 +106,7 @@ or less of your attention.
 | **glance** | one line — the shelf, the status bar, a phone's bar | "3 new in *Dairy*" | "● watching pbox — live" | the balance |
 | **feed** | the scrolling column (today's only size) | title, last post, count | a still + title | balance + last few |
 | **focal** | the stage beside the terminal | the thread, readable, replyable | the 16:9 player | — |
-| **full** | the whole window; the terminal shrinks to a strip | thread + composer + the room's chat | theatre | — |
+| **full** | the whole window; the terminal shrinks to a strip | thread + composer + the room's chat | theater | — |
 
 - **A card declares the sizes it supports**, and a body per size. A
   wallet has no focal size; a video has no meaningful glance beyond its
@@ -403,7 +403,7 @@ inside its parent's map. Each map is one zone's grid or chart.
 
 | | navigator (about you) | Zone card (about the zone) |
 |---|---|---|
-| map | a window **centred on you** | the whole **known** zone |
+| map | a window **centered on you** | the whole **known** zone |
 | position | known, in a grid; on an expanse, **your plot** — a reckoning with an uncertainty ring that grows as you sail and collapses on a fix, labelled as a reckoning; never the true position (*nothing fixes you by being seen*, expanse.md) | — |
 | horizon | your last `query horizon`, with its time — a button, never pushed | — |
 | compass, a `route` in progress | ✓ | — |

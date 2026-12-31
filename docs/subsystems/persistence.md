@@ -1804,7 +1804,7 @@ room's capture caught it wherever it happened to stand, BOTH records could
 carry it, and the next boot restored it twice: `expected singleton, found
 2`, boot dead. Verified live in the farming build (2026-08-31); the
 designation became **declared** the day after. A template authors its
-born-with content in the theatre vocabulary:
+born-with content in the theater vocabulary:
 
 - **`props:`** — the set dressing (fixtures, stock, furniture). Ordinary
   content: captured into the host's record and written back; the record is
@@ -1855,7 +1855,7 @@ non-Behaved one under `cast:`, or a thing you can only carry under
 >
 > ⭐ **Why `costume` and not `wardrobe`:** `lib/slot/Wardrobe.ts` already
 > means a *player's saved named outfits* (`wear formal` in one command).
-> The theatre distinction settles it — **wardrobe is the department and
+> The theater distinction settles it — **wardrobe is the department and
 > its rail of sets; a costume is what a given character wears in the
 > show** — so the two words are doing different jobs, correctly.
 Two touches carry the lifecycle:

@@ -278,7 +278,7 @@ charm has no lens in our six. Left as an open question (Part 5).
 
 ⚠ **The GTA exemplar undersells the design and teaches the wrong
 lesson.** The mayor of an RP server is not changing how GTA Online runs.
-GTA's roleplay is **theatre on top of a sim that does not care**; every
+GTA's roleplay is **theater on top of a sim that does not care**; every
 institution in it is staged by players because the game has no opinion
 about whether anyone is mayor. Two corrections follow:
 
@@ -383,7 +383,7 @@ them, because they are the only one who authored it.
 ⚠ **And non-opinionated has a price:** the platform must be able to
 incentivise something its authors disapprove of. If it cannot — if
 there is a quiet clamp — the dials are decorative and tier C is
-theatre. Either players can answer the moral question wrong, or they are
+theater. Either players can answer the moral question wrong, or they are
 not answering it.
 
 **C4d. ⭐⭐ Stewardship is lens 4's worked example, and it already
@@ -490,7 +490,7 @@ only what was actually cut.
 
 **#84 The Lens of the World is about *transmedia* worlds** — multiple
 gateways, franchise coherence, *"How is my world better than the real
-world? …Is my world centred on a single story, or could many stories
+world? …Is my world centered on a single story, or could many stories
 happen here?"* If the entry is about worldbuilding coherence (which is
 what the README's blurb says), its footnote cites a lens that does not
 say what the entry needs. **Read before building anything on it.**

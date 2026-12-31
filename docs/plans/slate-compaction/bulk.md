@@ -143,7 +143,7 @@ So the backlog is real and the cuts are the two shipped stretches.
 ### Cut (SHIPPED · DOCUMENTED)
 - `## 4. The ideal can, as rows` body (132–156, 25) — code: `packages/content/trade-bottling/content/trade/bottling/thing/can.yaml` (`category: can`, `closure: sealed`, `open: true`, `interiorCapacity: 0.33`, `_materialPath: …/element/aluminium`) + `can-of-cola.yaml` (`open: false`, `interiorMaterial`/`interiorAmount`, `censusKey: mixer:cola-can`); doc: bulk.md § `category` (*the empty vessel row `/trade/bottling/thing/can` and the product row … the shared `category` string IS the relationship*). Heading + pointer left; the pointer names the two authoring differences (`_materialPath`; the empty authors no `censusKey`, the census derives `vessel:<category>`)
 - `## 6.` → the *✅ DONE in the libations MR* paragraph (172–182, 11) — code: the eight vessel rows, `Bottle.getCensusKey()` state-derive, `base-library/…/element/aluminium.yaml`, the bottling README; doc: bulk.md § `category` (census bullet), residency.md (the census). Replaced by one pointer line
-- `## 6.` → the *✅ `jute` added to the fibre vocabulary* paragraph (197–198, 2) — code: `base-library/content/stuff/idea/material/textile/jute.yaml`, named by `trade-cooking`'s `salt-sack`/`coffee-sack` rows; a content row is its own record, but textiles.md never names the fibre → Handoff (one line)
+- `## 6.` → the *✅ `jute` added to the fiber vocabulary* paragraph (197–198, 2) — code: `base-library/content/stuff/idea/material/textile/jute.yaml`, named by `trade-cooking`'s `salt-sack`/`coffee-sack` rows; a content row is its own record, but textiles.md never names the fiber → Handoff (one line)
 
 ### Graduated (SHIPPED · UNDOCUMENTED) — then cut
 - none — bulk.md § `category` already carries the empty↔product decision and its why (*template inheritance does not exist*), the three readers, and the move to `VesselKindMixin`
@@ -171,9 +171,9 @@ So the backlog is real and the cuts are the two shipped stretches.
 - Overlaps for the cluster pass: the deposit ↔ `builds/legal-code-slate.md` (law as content) + `contract.md`'s escrow leg; the pallet/truck ↔ `logistics-slate` / `freight-slate`; primary production + `Recipe.energyKWh` ↔ `metal-chain-slate` / `mining-slate` (iron+steel shipped, aluminium's Bayer/Hall–Héroult has no owner); carbonation-goes-flat ↔ the spoilage/thermal reconcile-on-read pattern; 7.5 ↔ `builds/blood-slate.md` + `builds/standing-mint-slate.md` (the slate already points there)
 
 ### Handoff (belongs in a doc outside my list)
-- → `textiles.md` (the fibre vocabulary / the `cellulose` tag passage, l.226–233), verbatim from the cut § 6 paragraph:
+- → `textiles.md` (the fiber vocabulary / the `cellulose` tag passage, l.226–233), verbatim from the cut § 6 paragraph:
 
-  > ✅ **`jute` added to the fibre vocabulary** (founder's call) — hessian is
+  > ✅ **`jute` added to the fiber vocabulary** (founder's call) — hessian is
   > jute, and all four sack rows now name it.
 
   (Row: `base-library/content/stuff/idea/material/textile/jute.yaml`; the sack rows in `trade-cooking` and `trade-bottling`.)

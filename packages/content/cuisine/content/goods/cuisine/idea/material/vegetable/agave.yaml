@@ -10,7 +10,7 @@ data:
   toughness: 1.5
   smells: [{ aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 10 }]
   tastes: [{ type: bitter, amount: 0.08 }, { type: sweet, amount: 8 }]
-  nutrients: [water, fibre]
+  nutrients: [water, fiber]
   # A quarter of it is inulin, which is no sugar until it breaks: slowly at 373 K,
   # quicker in an oven, and the browning comes with it.
   kinetics:
@@ -32,6 +32,6 @@ data:
           - { taste: burnt, amount: 45 }
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
-  nutrientAmounts: { water: 650000, carb: 240000, fibre: 90000, sugar: 10000, protein: 5000 }
+  nutrientAmounts: { water: 650000, carb: 240000, fiber: 90000, sugar: 10000, protein: 5000 }
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/asparagaceae/agave/tequilana, tissueType: stem }
   tags: [food, agave, raw]

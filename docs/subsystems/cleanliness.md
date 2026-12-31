@@ -56,7 +56,7 @@ twin, `Window`, `Furniture` (seats, beds, the `Tub`), `Lamp`, `Bandage`,
   oxidiser`), non-corrosive `damages`, `hardWaterPenalty`, `softens`,
   `consumesPerWash`, `skinHarshness`, `ambient` (sunlight, sulfur fume —
   read from the room). ⭐ Burning and rotting are DERIVED from the agent
-  material's `corrosiveTo` ∩ the fibre's tags, never authored twice.
+  material's `corrosiveTo` ∩ the fiber's tags, never authored twice.
 
 ⭐ **No roster warms** (B50 — the scan sweep's rule: load by an authored
 reference, never by searching); each family's catalogue is a memory of
@@ -145,7 +145,7 @@ hardness, zero or more cleansers, and the effort (`wash --hard` is 3 with a brus
 what a cleanser's action answers to comes off, scaled by heat, effort and
 hardness (soap scums in hard water; soda softens it); blood washed hot
 SETS — in a thing that `holdsSetStains()`; skin does not (B37). A host adds what washing does to IT by override — a `Garment`
-felts (protein fibre at a boil), shrinks (≥ 333 K), rots or burns
+felts (protein fiber at a boil), shrinks (≥ 333 K), rots or burns
 (`corrosiveTo`), fades and bleeds an unfast dye onto everything in the
 same water. Cleansers are spent by use (B12).
 
@@ -311,7 +311,7 @@ hygienic one.
   (`Garment.describeForLaundress`), names a price (`Tariff.quoteFor`),
   checks you can pay, asks; then washes it HER way: `WashPolicy` — the
   band chooses the METHOD (untrained boils and reaches for lye, novice
-  boils with soap, competent reads the fibre, a master never shrinks it)
+  boils with soap, competent reads the fiber, a master never shrinks it)
   and the cloth decides what that does. Ruined comes back with the house's
   posted `cover`, paid by `BankingApi.indemnify` — never to one of the
   house's own seats (B26). ⚠ **Shut for the alpha** (money-sweep W10;

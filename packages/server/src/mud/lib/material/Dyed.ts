@@ -24,7 +24,7 @@
  * ## Fastness is the craft's, and washing is what tests it
  *
  * `fastness` (`0..1`) is how well the color is BOUND — a property of
- * `(dyestuff, mordant, fibre)`, set when the bath is drawn. ⭐ The hue
+ * `(dyestuff, mordant, fiber)`, set when the bath is drawn. ⭐ The hue
  * comes from the dyestuff; **the durability comes from the craft**, and
  * that is why competence in dyeing buys fastness and repeatability and
  * never a brighter color.
@@ -293,7 +293,7 @@ export function DyedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
        * that door open at no cost.
        *
        * ⚠ The base is UNDYED WHITE, deliberately and temporarily. The
-       * honest base is the FIBRE's own color — unbleached linen is
+       * honest base is the FIBER's own color — unbleached linen is
        * fawn, wool is cream to brown — which is what makes "linen was
        * worn undyed and wool was the colored cloth" true, and it is
        * exactly what `DyeController`'s prose already leans on. That
@@ -408,7 +408,7 @@ function dyeColorAugmenter(
   /*
    * ⭐ The fade is worth saying out loud. Knowing WHEN to re-dye is the
    * mechanic the whole fastness half exists for, and a color that
-   * only silently drifts toward the fibre gives the player nothing to
+   * only silently drifts toward the fiber gives the player nothing to
    * act on. The threshold is the same `legibleAt` the stack filter
    * uses, doubled — near enough the bottom to be a warning.
    */

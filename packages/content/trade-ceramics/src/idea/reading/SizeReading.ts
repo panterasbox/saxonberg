@@ -73,7 +73,7 @@ export default class SizeReading extends StatuteReading {
     // read off it is blurred by the reader's hand (the seeded bracket).
     const stdVolume = std.length * std.width * std.depth * per * per * per;
     const trueLength = std.length * Math.cbrt(volume / stdVolume);
-    const length = this.observe(trueLength, band, this.seedFor(actor, subject, param)).centre;
+    const length = this.observe(trueLength, band, this.seedFor(actor, subject, param)).center;
     const standing = this.standing(length, std.length);
     const words = (n: number): string => (Math.round(n * 4) / 4).toString();
     const line =

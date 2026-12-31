@@ -14,5 +14,5 @@ data:
   hardness: 4
   toughness: 3
   waterAbsorptionCapacity: 60
-  tags: ["plant", "organic", "once-living", "fibre-stock", "retting-hemp"]
+  tags: ["plant", "organic", "once-living", "fiber-stock", "retting-hemp"]
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, tissueType: stem }

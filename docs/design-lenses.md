@@ -196,7 +196,7 @@ purpose.
 
 > *"If the smelt flattens grade, then prospecting — the one genuinely
 > new primitive the mining slate commits to, the reason the trade is
-> interesting — is theatre: a deduction game whose answer doesn't
+> interesting — is theater: a deduction game whose answer doesn't
 > matter."*
 
 The yield derives from the lump's actual composition, so grade stays
@@ -440,7 +440,7 @@ it, and two things about that citation matter:
    rules.** The honest sim made the behavior *possible*; a polity made
    it *durable*. ⭐ Which makes governance **a prerequisite for
    immersion**, not a civics feature bolted beside it.
-2. It is still **theatre on top of a sim that does not care.** The mayor
+2. It is still **theater on top of a sim that does not care.** The mayor
    of an RP server is not changing how the game runs. Every institution
    in it is staged by the players, because the game has no opinion about
    whether anyone is mayor.

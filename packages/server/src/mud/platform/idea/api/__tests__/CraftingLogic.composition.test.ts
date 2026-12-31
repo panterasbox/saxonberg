@@ -171,7 +171,7 @@ beforeEach(async () => {
   });
 
   material(FLOUR, 'flour', ['flour', 'food'], { carb: 1000, protein: 80 });
-  material(BRAN, 'bran', ['bran', 'food'], { carb: 200, protein: 150, fibre: 430 });
+  material(BRAN, 'bran', ['bran', 'food'], { carb: 200, protein: 150, fiber: 430 });
   material(WATER, 'water', ['water'], {});
   material(DOUGH, 'dough', ['dough', 'food'], { carb: 500 });
   material(BREAD, 'bread', ['bread', 'food'], { carb: 100 });

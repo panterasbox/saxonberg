@@ -7,7 +7,7 @@
 > operation is a ROW, so the extensible spine is done. This slate is the
 > RICHNESS the trunk was deliberately kept thin of.
 > **Left:** ⚠ **`operate` writes no accountability event** (a go-live item, § 3 below) · the operations-demand audit (which ops, and is there demand) ·
-> the harm-profile / violent-engagement gap check · the theatre (a room
+> the harm-profile / violent-engagement gap check · the theater (a room
 > that matters) · the surgical team (anaesthetist + assistant) · asepsis
 > as a system · instrument grade (the `gradeConditionScale(kit)` hook left
 > at 1.0) · complications (an op that CAUSES a new problem) · elective vs
@@ -71,7 +71,7 @@ build:
 
 ## The specialty richness (each its own leg)
 
-- **The theatre** — a `theatre` capability on a Location that buys
+- **The theater** — a `theater` capability on a Location that buys
   duration / efficacy / asepsis. Today an op is as good in a ditch as in a
   ward; the room should matter. (The catalogue row's `instrument` +
   `anaesthesia` fields are the dials; a room bonus is the new axis.)
@@ -207,7 +207,7 @@ question.
   decide which operations are survivable**, never levels.
 - **The room matters through what it reports** — light (an unlit room is pitch black; old theaters had
   skylights), cleanliness (the cleanliness subsystem's dirt by site), temperature — rather than the
-  *theatre* flag proposed above.
+  *theater* flag proposed above.
 - **Complications have causes, never rolls** — competence against difficulty (a nicked vessel),
   instrument grade (the `gradeConditionScale` hook), light, dirt, anesthetic depth (too deep stops the
   breathing; too light and they wake), and the wound class of what is opened.
@@ -225,5 +225,5 @@ question.
 - `docs/subsystems/harm.md` — the ten trauma behaviors + the operation
   catalogue; the surgical-only resolutions (`surgery`, `extraction`).
 - [health-vertical-slate](./health-vertical-slate.md) — the College of
-  Physic (who may cut), the teaching theatre.
+  Physic (who may cut), the teaching theater.
 - `docs/vocations.md` — the demand test the operations audit runs.

@@ -33,7 +33,7 @@ const profile = (over: Partial<DeliveryInputs>): DeliveryProfile =>
   DeliveryProfile.derive({ ...base, ...over });
 
 describe('penetration is DERIVED, never authored', () => {
-  it('⭐ a projectile with no calibre reads exactly 1 — every shipped throw', () => {
+  it('⭐ a projectile with no caliber reads exactly 1 — every shipped throw', () => {
     // A rock, a chair leg, a flask: nothing shaped to concentrate its
     // energy. Byte-identical to the shipped behavior.
     expect(profile({}).penetration).toBe(1);
@@ -45,7 +45,7 @@ describe('penetration is DERIVED, never authored', () => {
     const ball = profile({
       massKg: 0.03,
       speedMs: 316, // ½·0.03·316² ≈ 1.5 kJ
-      calibreM: 0.016,
+      caliberM: 0.016,
     });
     expect(ball.energyJ).toBeGreaterThan(1400);
     expect(ball.penetration).toBeGreaterThan(3);
@@ -59,26 +59,26 @@ describe('penetration is DERIVED, never authored', () => {
     const arrow = profile({
       massKg: 0.03,
       speedMs: 58, // ≈ 50 J
-      calibreM: 0.008,
+      caliberM: 0.008,
       balancedForFlight: true,
     });
     expect(arrow.penetration).toBeLessThan(2);
   });
 
   it('⭐ a NARROWER ball at the same energy penetrates more — it is pressure', () => {
-    const wide = profile({ massKg: 0.03, speedMs: 316, calibreM: 0.02 });
-    const narrow = profile({ massKg: 0.03, speedMs: 316, calibreM: 0.01 });
+    const wide = profile({ massKg: 0.03, speedMs: 316, caliberM: 0.02 });
+    const narrow = profile({ massKg: 0.03, speedMs: 316, caliberM: 0.01 });
     expect(narrow.penetration).toBeGreaterThan(wide.penetration);
   });
 
   it('never falls BELOW 1 — armour is never made better by being shot', () => {
-    const feeble = profile({ massKg: 0.001, speedMs: 2, calibreM: 0.05 });
+    const feeble = profile({ massKg: 0.001, speedMs: 2, caliberM: 0.05 });
     expect(feeble.penetration).toBe(1);
   });
 
-  it('a zero or negative calibre is ignored rather than dividing by zero', () => {
-    expect(profile({ calibreM: 0 }).penetration).toBe(1);
-    expect(profile({ calibreM: -1 }).penetration).toBe(1);
+  it('a zero or negative caliber is ignored rather than dividing by zero', () => {
+    expect(profile({ caliberM: 0 }).penetration).toBe(1);
+    expect(profile({ caliberM: -1 }).penetration).toBe(1);
   });
 
   it('the reference is a config value, not a magic number', () => {
@@ -86,7 +86,7 @@ describe('penetration is DERIVED, never authored', () => {
   });
 
   it('⭐ …and it rides the InflictSpec, so the fold can see it', () => {
-    const ball = profile({ massKg: 0.03, speedMs: 316, calibreM: 0.016 });
+    const ball = profile({ massKg: 0.03, speedMs: 316, caliberM: 0.016 });
     const spec = ball.toInflictSpec('body.torso');
     expect(spec).not.toBeNull();
     expect(

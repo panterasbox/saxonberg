@@ -152,7 +152,7 @@ And the observer half is done with unusual discipline. From the affordance
 envelope: *“Both lists are filtered, and **filtering means DELETION**. A
 verb the viewer is not entitled to know about is absent — never present
 and flagged — because a response that admits a hidden verb exists leaks
-the fact that it exists. **Same for a concealed mixin.**”* The centre
+the fact that it exists. **Same for a concealed mixin.**”* The center
 chip's kind is viewer-aware the same way, and *“a third ‘unknown’ value
 would announce **that** something is being withheld.”*
 

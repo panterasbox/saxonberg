@@ -52,7 +52,7 @@ the shape, it falls out of it.
 
 ## Geometry, if you need to regenerate
 
-Rings: `R = 26`, centres `33` apart on an equilateral triangle (vertices taken
+Rings: `R = 26`, centers `33` apart on an equilateral triangle (vertices taken
 off the circumcircle at 210° / 330° / 90°), ink stroke `4.7`, casing `× 2.55`.
 Measured against `docs/compact/manifesto/background.png`, the existing flag.
 

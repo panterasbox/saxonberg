@@ -301,7 +301,7 @@ resolves by `dressing` like any other bleed.
 
 ## ⭐⭐ The function axis — a wound costs a CAPACITY
 
-The build's centre. A wound stops costing a number and starts costing
+The build's center. A wound stops costing a number and starts costing
 grip, gait or consciousness.
 
 - **`VitalsMixin.functionAt(part)`** — `min` over the part's own tissue
@@ -827,7 +827,7 @@ documents path identity build, 2026-11-09.)
 
 What is still deferred is the **richness**, not the mechanism →
 [surgery-specialty-slate](../slates/trades/surgery-specialty-slate.md):
-the theatre as a room that matters, the surgical team (anaesthetist +
+the theater as a room that matters, the surgical team (anaesthetist +
 assistant), asepsis as a system, instrument grade (the
 `gradeConditionScale(kit)` hook left at 1.0), complications, and elective
 vs unsalvageable amputation.

@@ -1,5 +1,5 @@
-# Linen — the bast fibre of flax (Linum usitatissimum), retted from the
-# stem, scutched clean, spun and woven. The launch fibre of the textile
+# Linen — the bast fiber of flax (Linum usitatissimum), retted from the
+# stem, scutched clean, spun and woven. The launch fiber of the textile
 # chain, and the one everything else is measured against.
 #
 # ⭐ Cool rather than warm, and that is arithmetic, not flavor: it
@@ -9,17 +9,17 @@
 # thousand years.
 #
 # ⚠ `cellulose` is a load-bearing TAG, not decoration. Cellulose does
-# not hold metal ions, so a cellulose fibre needs a tannin pre-mordant
+# not hold metal ions, so a cellulose fiber needs a tannin pre-mordant
 # before a metal mordant will bind at all — which is exactly why linen
 # was historically worn undyed or bleached and wool was the colored
 # cloth. The dyeing trade reads this tag; nothing else distinguishes a
-# plant fibre from a protein one.
+# plant fiber from a protein one.
 extends: /stuff/idea/material/kind/bast-fiber
 data:
   burning: [{ aroma: /base-library/aromas/works/smoke/paper-smoke, strength: 300 }]
   name: linen
   keywords: [flax, linen]
-  # ⚠ A material must not assert a CONSTRUCTION. Linen is the fibre;
+  # ⚠ A material must not assert a CONSTRUCTION. Linen is the fiber;
   # `woven` / `knit` are forms a garment carries, not something the
   # substance is.
   appearance: cool smooth linen
@@ -44,7 +44,7 @@ data:
   # ⚠ `greige` is the tag the bleaching green matches on — unbleached,
   # loom-state linen. It is what this row IS until somebody lays it out
   # in the sun for a month.
-  tags: ["textile", "fibre", "organic", "plant", "cellulose", "greige", "once-living"]
+  tags: ["textile", "fiber", "organic", "plant", "cellulose", "greige", "once-living"]
   formula: C6H10O5
   molarMass: 162.14
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, tissueType: stem }

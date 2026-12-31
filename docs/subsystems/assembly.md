@@ -451,7 +451,7 @@ Trade verbs for rung-1/2 transformations, not assembly's budget:
 `STOCK_FORMS = riven · sawn · hewn`, with `isCovering()`/`isWeapon()`
 false so every existing guard holds. `integrityFor(channel)`: riven is
 the reference (1.0); sawn `blunt 0.7, shock 0.7, point 0.85` (the saw cut
-across the fibres); hewn `blunt 0.85, shock 0.85`.
+across the fibers); hewn `blunt 0.85, shock 0.85`.
 
 ⭐ **The tangible arm carries both wood axes, weakest link** (D16): the
 output's stock form is the weakest (by shock integrity) of its own row's

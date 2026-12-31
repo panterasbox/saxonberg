@@ -7,7 +7,7 @@
 > **Left:** the conditioning house · the leaf market · status demand and
 > the finite labor pool (markets-slate) · a booted silk house
 > (unobserved-economy-slate) · microscope certification of a lot
-> (optics-slate) · the fibre's own base color in the dye mix
+> (optics-slate) · the fiber's own base color in the dye mix
 > (textiles-slate) · ⚠ the shared `reel` verb is a false unification to
 > undo (`command-taxonomy-slate.md` item 7) · the silk laundress drive line
 > (§ *Absorbed from sericulture-slate*).
@@ -30,7 +30,7 @@ written.*
 | R3 | `throw` — a verb? | **No — twisting a reeled skein rides `spin`**, unless the build finds twist is a decision distinct from the count. A verb exists where a decision exists | the collision ladder's first rung |
 | R4 | placement | **`trade-sericulture` at `/trade/sericulture`** owns the mulberry, the worms, the egg lot and `reel`. Rearing at **Hinkley Hills** (household by-employment on a smallholding); the reeling house beside the **Wharfside mill** in Terminus. Textiles and dyeing take the products unchanged | trade = mechanism, locality = expression |
 | R5 | the feeding cadence | **Scale, not a mode switch** — one tray is a hobby you can keep alone; a rearing house is a business that needs hands; standing comes only from your own hand (§ 6) | lens 6 + #27 Time + lens 4 |
-| R6 | disease | **In scope.** Pébrine is seeded per egg lot; detection before optics is by outcome and provenance, after optics by microscope (§ 4) | lens 1 — it is the pedagogy's centre |
+| R6 | disease | **In scope.** Pébrine is seeded per egg lot; detection before optics is by outcome and provenance, after optics by microscope (§ 4) | lens 1 — it is the pedagogy's center |
 | R7 | selection | **In scope**, as one line: R = h²S (§ 5) | lens 1 (Darwin opens *Origin* here) + lens 2 (a player's own line) |
 | R8 | kill the pupa? | **The trade stifles (grain).** Peace silk is always possible — do not heat them — and costs reelability; the price follows. The engine has no opinion | lens 4 — undecidable, decided anyway |
 | R9 | status demand | **Recorded as a gap, not invented.** Silk will sell mostly to the bespoke tailor until something makes status consumption real. → markets-slate | lens 6 — never invent a need |
@@ -93,12 +93,12 @@ precision claim, so the reading is banded by competence (#66).
 | stifle | `heat` (an oven) or the sun | heat is the platform's |
 | degum | a `MaturationProfile` | retting's shape — judge the moment |
 | twist (throwing) | `spin` on a reeled skein (R3) | |
-| spun silk | `spin` — the `fibre` tag already admits it | |
+| spun silk | `spin` — the `fiber` tag already admits it | |
 | weave, dye | shipped | dyeing reads `protein` already: silk takes alum directly, saturated color with **no code change** |
 
-⚠ **The textiles doc called silk "a second cellulose fibre: more
+⚠ **The textiles doc called silk "a second cellulose fiber: more
 content, no new lesson."** Both halves were wrong — silk is a protein
-fibre and the richest lesson in the vertical. Fixed with this slate in
+fiber and the richest lesson in the vertical. Fixed with this slate in
 [textiles.md](../../subsystems/textiles.md) and
 [textiles-slate.md](./textiles-slate.md).
 
@@ -345,7 +345,7 @@ filature's mark, the cloth.
    a drawloom or a Jacquard: same commands. Who held the obsolete half:
    the **drawboy** (Jacquard, 1804), **all of Europe's sericulture** (a
    disease, not a machine), **Japan's silk households** (nylon, 1939 —
-   entering at the fibre-as-material seam). A trade worth building with
+   entering at the fiber-as-material seam). A trade worth building with
    its obsolescence dated, like ice.
 6. **Economy** — produces raw and spun silk, pupae, frass, mulberry fruit
    and wood; consumes land, a month of labor, fuel, water, lye. ⚠ **The
@@ -368,7 +368,7 @@ mulberry; existing verbs gain objects) · #17 The Toy + #13 Inspiration
 Feedback (show the dirt) · #64 Juiciness (the rain) · #66 Channels (the
 denier) · #86 Character Function (one person per seat) · #7 Endogenous
 Value (silk's worth to the WORLD comes from its material row — toughness
-for its weight through the materials-response grid, lustre, dye uptake,
+for its weight through the materials-response grid, luster, dye uptake,
 regain). ⭐ **Two unwritten lenses silk argues for**: **#90 Status** (the
 first good whose demand IS status) and **#99 Griefing** (selling an
 infected lot; smoke into a neighbor's rearing house — worms are

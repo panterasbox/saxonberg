@@ -132,14 +132,14 @@ part.** See [location-graph-slate](../engine/location-graph-slate.md).
   adapter reads **live templates**, or waits on the changeset model.
 - ⛔⛔ **Live Stuff cannot answer a whole-world map.** Everything is
   lazy-loaded, so runtime state is only *what players have visited and
-  what has not been reaped.* Good enough for a player-centred minimap;
+  what has not been reaped.* Good enough for a player-centered minimap;
   useless for a zone view, a route, or a publish gate.
 
 **So there are three sources, and the third is the one that makes the
 whole-world modes possible:**
 
 - **Editor / authoring** — **templates**, read live (no overlay exists).
-- **Game minimap** — **live Stuff**, player-centred, discovery-filtered.
+- **Game minimap** — **live Stuff**, player-centered, discovery-filtered.
 - ⭐⭐⭐ **Everything else** — the **persisted location-graph index**: a
   derived projection of every location and its exits, keyed on
   `getIdentityPath()`, indexed by zone and by reverse edge, with a
@@ -222,7 +222,7 @@ cause is structural rather than a skill gap:
 ```
 
 Rooms at `0.8` with a `0.2` gutter so connectors read; `<line>` between
-cell centres; **8-way diagonals free.** Resizing the card is one attribute.
+cell centers; **8-way diagonals free.** Resizing the card is one attribute.
 
 ### Four reasons SVG beats canvas here — and the last is near-disqualifying
 

@@ -3,7 +3,7 @@
  *
  * Flax and the three dyestuffs are **farming** rows, not textiles ones:
  * cultivation is farming's mechanism, and textiles' begins at the
- * retting pit. ⭐ That split is what makes the fibre the chain's ENTRY
+ * retting pit. ⭐ That split is what makes the fiber the chain's ENTRY
  * POINT rather than the pit — so wool, cotton and one day a synthetic
  * plug into the same chain without the textile trade changing a line.
  *
@@ -37,7 +37,7 @@ function data(file: string): Record<string, unknown> {
 
 const CROPS = ["flax", "madder", "weld", "woad"] as const;
 
-describe("the fibre and dye crops", () => {
+describe("the fiber and dye crops", () => {
   it.each(CROPS)("%s has a seed, a plant, a species and a harvest", (key) => {
     const seed = data(join(FARMING, "thing", "seed", `${key}.yaml`));
     const plant = data(join(FARMING, "thing", "plant", `${key}.yaml`));
@@ -79,8 +79,8 @@ describe("the fibre and dye crops", () => {
     expect(kind.__class).toMatch(/GradedReceptacle$/);
   });
 
-  it("⚠ the harvest is STRAW, and straw is not a fibre", () => {
-    // The whole reason the chain has a preparation stage: the fibre is
+  it("⚠ the harvest is STRAW, and straw is not a fiber", () => {
+    // The whole reason the chain has a preparation stage: the fiber is
     // bast, glued into the stem by pectin. `retting` is the tag the pit
     // matches on — the MATERIAL says what can be done to it, so wool's
     // scouring arrives later as its own profile with the trade
@@ -88,7 +88,7 @@ describe("the fibre and dye crops", () => {
     const straw = data(join(FARMING, "idea", "material", "flax-straw.yaml"));
     const tags = straw.tags as string[];
     expect(tags).toContain("retting");
-    expect(tags).toContain("fibre-stock");
+    expect(tags).toContain("fiber-stock");
     expect(tags).not.toContain("textile");
   });
 

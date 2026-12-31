@@ -1,6 +1,6 @@
 # Cosmetics slate — giving appearance an input, so its scarcity is grown rather than declared
 
-> **Status: PARTIAL** — the dye chain (dyestuff × mordant × fibre,
+> **Status: PARTIAL** — the dye chain (dyestuff × mordant × fiber,
 > fastness, overdyeing as arithmetic, the dye-plant crops) shipped with
 > textiles → [textiles.md](../../subsystems/textiles.md); cosmetics is
 > now the second customer it was designed to be
@@ -87,7 +87,7 @@ is a `DyeVat` / `WoadVat`, `mordant` then `dye` are the verbs. The
 
 # ⭐⭐⭐ The mordant — why this is a trade and not a vending machine
 
-*Shipped — the color is `f(dyestuff, mordant, fibre)` and never a
+*Shipped — the color is `f(dyestuff, mordant, fiber)` and never a
 palette; four independent entries per dye because the metal ion is part
 of the chromophore → textiles.md § Dye, wash and fade.*
 
@@ -228,7 +228,7 @@ the one appearance axis that could be *acted on*. It must still never be
    the same dyestuffs.*
 3. *Resolved — yes: cellulose needs a tannin pre-mordant, protein takes
    alum directly → textiles.md § Dye, wash and fade. Hair is keratin,
-   i.e. wool's chemistry; whether the carrier models it as a fibre is
+   i.e. wool's chemistry; whether the carrier models it as a fiber is
    its call.*
 4. *Resolved for cloth — color fades per wash in proportion to
    `1 − fastness` → textiles.md § Dye, wash and fade. Whether `Looks`

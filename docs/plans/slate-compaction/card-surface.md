@@ -177,7 +177,7 @@ Three things a reviewer should know first:
   > opened in a browser.** Stripped text preserves *what words appear* and
   > destroys *how they are arranged* — so a one-page form was built as a
   > five-screen wizard, a banded hero was built as a two-column rail, and a
-  > three-column workspace was built as a single centred column. All three
+  > three-column workspace was built as a single centered column. All three
   > were caught only when the user looked at the built screens.
   >
   > ⭐ **The method fix, for every wave from here:** render the mock and

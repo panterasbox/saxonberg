@@ -7,7 +7,7 @@
  * price. The producer-annex edge the whole build leans on was inert.
  *
  * ⭐⭐ The reason a brain answers that rather than a faucet on the
- * finished goods: **cloth must exist because somebody worked fibre into
+ * finished goods: **cloth must exist because somebody worked fiber into
  * it.** The `delves` lesson from the metal chain says the other half —
  * *supply must not be a function of concurrency*, a smelter whose input
  * dries up on a quiet night is not an economy — and between them they
@@ -133,7 +133,7 @@ describe('the weaves beat is bounded and literal', () => {
     // it mis-resolves: `spin line` with no line found the bale.
     expect(CODE).toContain('held(hand, YARN) >= WEAVE_CHARGE');
     expect(CODE).toContain('held(hand, LINE) >= SPIN_CHARGE');
-    expect(CODE).toContain('bale !== null && baleHasFibre(bale)');
+    expect(CODE).toContain('bale !== null && baleHasFiber(bale)');
   });
 
   it('measures a stack by QUANTITY, not by object count', () => {
@@ -161,7 +161,7 @@ describe('the weaves beat is bounded and literal', () => {
 
 describe('the mill has an input, and it is at the RAW end', () => {
   it('⭐ the bale holds the retting PRODUCT — what `scutch` gates on', () => {
-    // `scutch` wants a `fibre` material; flax-straw is what goes into a
+    // `scutch` wants a `fiber` material; flax-straw is what goes into a
     // pit, and the refusal for it is one of the trade's better lines.
     expect(BALE.data.interiorMaterial).toBe('/stuff/idea/material/textile/linen');
     expect(BALE.data._materialPath).toBe('/stuff/idea/material/textile/linen');

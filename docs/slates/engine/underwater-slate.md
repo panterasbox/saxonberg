@@ -502,7 +502,7 @@ elasticity and toughness (rubber).
 ## 9. Domes and air pockets **[LEAN]**
 
 Atlantis's dominant shape is **a town that happens to be underwater** —
-EotL's 490 rooms are mostly a theatre, shops, a whodunit and a shuttle.
+EotL's 490 rooms are mostly a theater, shops, a whodunit and a shuttle.
 
 - **A dome is a Structure on the bed whose rooms are dry by ENVELOPE**, not
   elevation — the room envelope (`enclosure:` material + thickness, the

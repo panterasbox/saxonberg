@@ -192,7 +192,7 @@ data:
     # stocks copper"). The dyehouse's copper is a prop; a player's own is
     # the smith's to make.
     - { itemTemplatePath: /goods/cuisine/thing/seed/juniper, par: 2 }
-    # ⭐ The fibre and dye line (textiles B1). Flax is the chain's whole
+    # ⭐ The fiber and dye line (textiles B1). Flax is the chain's whole
     # left edge; the three dyestuffs are what makes cloth worth
     # recoloring. Deliberately on the SAME counter as the pots and the
     # soil: the suburban-garden path already starts here, and this is

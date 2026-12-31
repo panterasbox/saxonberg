@@ -18,7 +18,7 @@
  * (maritime review, 2026-10-13.) Authors place things on the GRAPH,
  * relative to this expanse; sailors navigate on the CHART, in latitude
  * and longitude. The expanse authors the one bridge — its `origin`, where
- * the graph's centre lies on the chart — and every node's and band's
+ * the graph's center lies on the chart — and every node's and band's
  * chart position is derived through it (`GeoPosition.atFocus`). Move the
  * origin and the whole sea moves together; move a node and the edges
  * drawn to it follow. Both are Ideas, so
@@ -169,7 +169,7 @@ export abstract class Expanse extends SingletonMixin(SpatialZone) implements Fra
   };
 
   /**
-   * ⭐ Where this expanse's graph is centred on the chart — the bridge
+   * ⭐ Where this expanse's graph is centered on the chart — the bridge
    * between the spherical graph and the sailor's lat/lon. `null` = an
    * expanse not yet sited: none of its nodes has a chart position.
    */

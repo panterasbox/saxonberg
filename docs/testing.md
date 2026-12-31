@@ -901,7 +901,7 @@ silently reduces it to `expect([]).toEqual([])`.
 > The `docs/design/handoff/*.dc.html` mocks were once audited by stripped
 > text, which preserves *what words appear* and destroys *how they are
 > arranged* — a one-page form was built as a five-screen wizard, a banded
-> hero as a two-column rail, a three-column workspace as a single centred
+> hero as a two-column rail, a three-column workspace as a single centered
 > column, and all three were caught only when the built screens were
 > looked at. Render the mock and compare by eye; pin a phase flag in a
 > scratch copy to reach panels behind a step. Reading the source is a
