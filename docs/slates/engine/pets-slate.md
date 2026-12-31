@@ -398,7 +398,7 @@ Two carry the design:
   the Sunken Delve and a poorly-bonded animal may not find its way back —
   NetHack's pets-left-behind-on-a-level stake, honestly earned. It is **lost,
   not dead and never deleted**: a findable pet is a quest hook, and the belief
-  substrate means it still recognises you when you get there.
+  substrate means it still recognizes you when you get there.
 - **"Someone else's favorite" is the best thing this model produces.** A pet
   can be taken from you by **kindness** — no theft mechanic, just another player
   who was reliably the one with food. And because **custody is chattel while
@@ -540,7 +540,7 @@ are `sentient: false`:
 
 The reason the coup exists is that killing should be deliberate, telegraphed and
 answerable; what makes it weighty is not the victim's inner life but that it is
-a **chosen killing of something that belongs to someone**. That generalises past
+a **chosen killing of something that belongs to someone**. That generalizes past
 pets — killing a farmer's cow should be blameworthy too, and rustling is a real
 crime — so it is a **chattel consequence, not a pet special case**. The enabling
 fact is already on the Wave 1 list: `ChattelMixin` on the Creature stack is what

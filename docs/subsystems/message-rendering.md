@@ -95,7 +95,7 @@ import it directly — see "Module isolation rule" below.
 Server-authoritative markdown parsing. Clients never re-parse markdown;
 what reaches the client is canonical MML.
 
-Recognised forms (from `api/mml/markdown.ts`):
+Recognized forms (from `api/mml/markdown.ts`):
 
 - `**bold**`, `*italic*` / `_italic_`, `` `code` ``, ` ```block``` `,
   `> quote`, `~~strike~~`
@@ -594,7 +594,7 @@ rest. Under `lib/style/__tests__/`:
 |---|---|
 | ⭐ `customProperties.test.ts` | definition (every theme covers the vocabulary) · **reference** (every `--sx-*` in source is a real role — the typo guard for a hand-written `var(--sx-surace)` that bypassed `SX`) · emission (the applier writes all 44, idempotently) · reverse (every role consumed, or reserved **with a reason**) |
 | `noHexLiterals.test.ts` | no color value outside `themes/`. Bans hex, `rgb()`/`hsl()` **without** a `var(` argument, and bare `white`/`black` in a color position — a hex-only guard has three evasions and two were live |
-| `contrast.test.ts` | every foreground pair against **`--surface`**, all three grounds, plus a ⭐ totality gate (a new role must be categorised) and the ⭐ red rule as an assertion |
+| `contrast.test.ts` | every foreground pair against **`--surface`**, all three grounds, plus a ⭐ totality gate (a new role must be categorized) and the ⭐ red rule as an assertion |
 | `oneColorSource.test.ts` | every token and every treatment fg/bg is `var(--sx-<role>)` — and, the other direction, a `ground` entry is never itself a `var()` |
 
 ⚠ Also **`e2e/tests/theme.spec.ts`**, which is not optional garnish:

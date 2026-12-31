@@ -31,7 +31,7 @@ is pouring from makes no progress, which is the whole reason the skill is
 | the act | wait, then draw | draw, and the drawing *is* the run |
 | the skill | keeping the band | knowing when to stop |
 
-⭐ The mechanism generalises the **lees split** — `maturation.md`'s
+⭐ The mechanism generalizes the **lees split** — `maturation.md`'s
 rack-floor rule, which is amount-triggered rather than time-integrated —
 from one boundary to many.
 
@@ -238,7 +238,7 @@ smoke at the hearts' grade.
 charge **per grade band below `masterful`**, and shifts every boundary but
 the last by the same absolute amount. A `poor` wash has roughly twice the
 head of a `masterful` one, its hearts start later and run shorter, and
-there is no liter count anybody can memorise. Seeded from the charge,
+there is no liter count anybody can memorize. Seeded from the charge,
 never drawn ([uncertainty.md](../uncertainty.md)).
 
 ⚠ The figure is small on purpose. It was `0.02` for an afternoon: the
@@ -354,7 +354,7 @@ code, as the proof that a different product is rows.
   **eight** domain insertions now (freshness, water, pathogens, blood,
   thermal, the payload copy, the identity carry, and this build's
   dissolved blend). `bulk.md` and `maturation.md` both named poisons as
-  the moment to generalise to a host-side hook. Filed with the count
+  the moment to generalize to a host-side hook. Filed with the count
   rather than done, per *census then ratchet*: refactoring four shipped
   blends inside a feature build would have hidden the feature.
 

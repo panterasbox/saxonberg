@@ -6,7 +6,7 @@ relates to what is grown on it**, and it lands directly on you. Full write-up:
 
 ---
 
-## The one thing to internalise
+## The one thing to internalize
 
 > **Land's job is to make production scarce — and today it does not.**
 

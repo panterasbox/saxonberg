@@ -553,7 +553,7 @@ export class NavigationApi {
   /**
    * The all-pairs cost between `places`.
    *
-   * ⭐⭐ **The matrix, and deliberately no optimiser.** This is the
+   * ⭐⭐ **The matrix, and deliberately no optimizer.** This is the
    * input a traveling-salesman solver needs; shipping it without the
    * solver is the decision rather than the omission. The engine
    * computes what the roads cost; **the player decides which stop to

@@ -459,7 +459,7 @@ chambers, *"the rowless mint D17 forbids"* — so:
   **authors one**. The engine never mints them; authors do, where they
   mean it.
 
-## ⭐⭐⭐ The sample-price law generalised — the career sits where the COST is
+## ⭐⭐⭐ The sample-price law generalized — the career sits where the COST is
 
 This slate's own law (*a field you read for free is scenery; a field you
 pay to read is a career*) extends past surveying once three RGOs are laid

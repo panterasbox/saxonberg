@@ -135,7 +135,7 @@ Every vocation so far passes the demand test by pointing at an unmet material
 need: somebody wants bread, cloth, ore. A florist passes it **only if the
 culture decided flowers matter.**
 
-That is worth building deliberately rather than apologising for:
+That is worth building deliberately rather than apologizing for:
 
 - It is a real distinction — **derived demand versus constructed demand** —
   and no other trade in the game can teach it.
@@ -228,7 +228,7 @@ which is the whole platform doing exactly what it claims to do.
 
 > ⚠ **Get the history right, because the honest version is the better
 > lesson.** The popular story of ruined Dutchmen leaping into canals is
-> largely 19th-century moralising; Anne Goldgar's archival work found the real
+> largely 19th-century moralizing; Anne Goldgar's archival work found the real
 > economic damage was modest and concentrated among a small circle of dealers.
 > *The myth outgrew the record* — and a game whose thesis is about honest
 > measurement should teach the gap between the two rather than reproduce the

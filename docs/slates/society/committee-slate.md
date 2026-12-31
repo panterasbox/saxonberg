@@ -7,12 +7,12 @@
 > `feedback-slate` (parcel committees allocate) — **all reference
 > committees, none defines one.**
 > **Left:** the three-question facade · per-committee **seats**
-> (generalising `OFFICE_APPARATUS`) · the model menu as rows · the
+> (generalizing `OFFICE_APPARATUS`) · the model menu as rows · the
 > optional `answerableFor` resolver + its shipped implementations · the
 > binding-authority act list · the appeal-exhausted assertion and its
 > record
 > **Size:** ⭐ **a build, and smaller than it looks** — most of it is
-> generalising shipped Office machinery and writing a short facade.
+> generalizing shipped Office machinery and writing a short facade.
 
 **Captured 2026-10-04.**
 
@@ -95,7 +95,7 @@ the same mandate-reverts-to-the-executive rule `client-parcel-slate § 6`
 arrived at independently.
 
 ⚠ **Two gaps:** those five are **constitutional** seats, so
-**per-committee seats are the generalisation**; and *"every v1 office is
+**per-committee seats are the generalization**; and *"every v1 office is
 singular"* with juries deferred (*"a jury is a selection from a pool, not
 a seat"*) — so ⚠ **a sortition-based committee model is blocked on the
 jury pool.**

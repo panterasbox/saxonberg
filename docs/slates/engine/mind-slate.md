@@ -174,7 +174,7 @@ because **emoting is something you did.**
 > ⭐⭐⭐ **The lounge doctrine applied to expression: EVIDENCE IN, NO
 > EFFECTS OUT.**
 
-No combat emotes, no buff emotes, nothing to optimise — and it is **the
+No combat emotes, no buff emotes, nothing to optimize — and it is **the
 honest instrument** for the discovery model below, because it is how
 people actually read each other:
 
@@ -404,7 +404,7 @@ verb: **function now, cost later, and you want it.**
 > ⭐⭐⭐⭐ **So the game does not need to punish you for stopping the
 > medication. It needs to make you not want to take it.**
 
-**The most common real reason people stop mood stabilisers**, and far
+**The most common real reason people stop mood stabilizers**, and far
 better than a pill timer. ⚠ **With the guard: you must be able to SEE IT
 COMING AND CHOOSE ANYWAY.** A surprise is a gotcha; a visible tradeoff
 taken because it feels good is **the truth**.
@@ -524,7 +524,7 @@ anyone else would abort.
 Not a superpower, not a deficit — **you do not choose when it arrives.**
 Threads between the two framings people with ADHD most object to.
 
-### ⭐⭐⭐⭐ Time blindness proves the CHANNEL principle generalises
+### ⭐⭐⭐⭐ Time blindness proves the CHANNEL principle generalizes
 
 Poor sense of duration and future time — *now* and *not now* rather than a
 graded timeline. **The mechanism is already ours:**
@@ -650,7 +650,7 @@ specification quality, publish it, and argue about it — **teaching
 *correlation without mechanism* by making people live it.**
 
 ⚠ **With an edge worth naming rather than avoiding**: in-world researchers
-studying and categorising minds is **dark, and it should be.** The
+studying and categorizing minds is **dark, and it should be.** The
 evidence firewall and the consent thread already exist to make that **a
 live tension rather than an oversight.**
 
@@ -706,7 +706,7 @@ Everything it would need decomposes into settings **anyone** could have:
 **Every one is DIMENSIONAL, not categorical — which is also the actual
 science.**
 
-> **BUILD THE DIALS, NOT THE DIAGNOSIS. Let people recognise themselves
+> **BUILD THE DIALS, NOT THE DIAGNOSIS. Let people recognize themselves
 > without being named.**
 
 A character who finds the crowded market exhausting, the routine job a
@@ -788,7 +788,7 @@ it again in a year with none of this context.**
 |---|---|
 | **a stat or a debuff** | reduces a person to a modifier |
 | **a visible status readout** | models the **outside** view — the thing that makes it misunderstood |
-| **a cure** (for tier 3) | false, and it trivialises the management |
+| **a cure** (for tier 3) | false, and it trivializes the management |
 | **a permanent penalty** | cruel, and not what these conditions are |
 | **randomness as the mechanism** | patterns and precipitants, not dice — **the one games get wrong every time** |
 | **broadcasting state** | mood spam ⇒ **nobody is important** |

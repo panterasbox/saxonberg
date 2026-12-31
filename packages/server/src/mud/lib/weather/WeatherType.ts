@@ -500,7 +500,7 @@ export const WEATHER_DEFAULTS = {
    * `precipitationBetween` walk will ever sum, counted back from the END
    * of the window.
    *
-   * ⚠ **The cap is part of the integral, not a later optimisation.**
+   * ⚠ **The cap is part of the integral, not a later optimization.**
    * The walk is exact over an arbitrary absence, and "arbitrary"
    * includes a place nobody has touched since the epoch: uncapped, a
    * first read after a long dormancy replays every segment since

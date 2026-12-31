@@ -328,7 +328,7 @@ carve mortality already made. And it flips the problem:
 
 > **The bed's product is RECOVERY TIME.**
 
-*Beds optimise your logged-out state* was already the design and the
+*Beds optimize your logged-out state* was already the design and the
 innkeeper was already a vocation looking for a reason. **This is the
 reason.** Rough ground vs a real bed vs a clinic cot = **a rate
 multiplier on the thing you were going to do anyway** — the best shape a
@@ -548,7 +548,7 @@ architecture** rather than chosen.
 
 > **The default heal is rest and shelter.**
 
-Half-designed already — beds optimise the logged-out state, the innkeeper
+Half-designed already — beds optimize the logged-out state, the innkeeper
 exists, metabolism handles nutrition. **Recovery is diegetic downtime, not
 a consumable.**
 
@@ -571,7 +571,7 @@ resource spend, exactly what painkillers and stimulants really do, and the
 natural home for **tolerance** — a curve, not a punishment.
 
 ⚠ **Chemistry, never morality.** Dose-response and tolerance are physics;
-the game does not editorialise in either direction.
+the game does not editorialize in either direction.
 
 ### ⭐⭐⭐ Buffs: change what is POSSIBLE, not what is OPTIMAL
 
@@ -849,7 +849,7 @@ works. Hooking the internet to dreams is exactly the mystification the
 
 **Same rate logged in or out.** The body does not know whether anyone is
 watching ⇒ **no idling incentive, no penalty for leaving.** Staying
-connected becomes **a choice about presence, never an optimisation.**
+connected becomes **a choice about presence, never an optimization.**
 
 ### ⭐⭐⭐ So the reason to sleep logged in is a clean trade
 
@@ -981,7 +981,7 @@ baseline and survivable floor, drained by hemorrhage, and
 
 Blood regenerates slowly in reality, which at 12× **with offline
 healing** is fine — it behaves like the **structure** axis (§ Part 4b):
-**stabilised in minutes, weak for days.** The *functional-long-before-
+**stabilized in minutes, weak for days.** The *functional-long-before-
 healed* pattern showing up in a shipped vital sign, for free.
 
 *(A fast-volume / slow-carriage split — fluids restore volume, red cells
@@ -1020,7 +1020,7 @@ returns you to work two days early is worth up to two days' wages.
 
 So clinics price by clientele, and **the clinic near the mine is a
 different business from the clinic downtown** — location-driven
-specialisation for free, and **slightly uncomfortable in exactly the way
+specialization for free, and **slightly uncomfortable in exactly the way
 real health economics is.**
 
 ### ⭐⭐⭐⭐ Which is what "time is free" was really for
@@ -1032,7 +1032,7 @@ Priced treatment + an empty purse still recovers. Slowly, but it recovers.
 **Nobody dies of poverty; they heal at the unassisted rate.** A humane
 floor built into the *physics* rather than bolted on as a rule — which
 makes the interesting question **available** to the legislature instead of
-unavoidable: *should care be subsidised, and by how much?*
+unavoidable: *should care be subsidized, and by how much?*
 
 **The pizza line at a serious scale** — a free floor, a paid accelerator,
 and an argument about where the line sits.
@@ -1161,7 +1161,7 @@ what is happening, never with how many exist.**
 
 ### ⭐⭐ Offline healing covers NPCs too — and that is what stops depopulation
 
-The linkdead-freeze divergence (§ Part 4b) generalises: **nobody watching
+The linkdead-freeze divergence (§ Part 4b) generalizes: **nobody watching
 means healing runs.** An injured NPC nobody attends **recovers** rather
 than quietly dying, so **the world does not erode.**
 
@@ -1657,7 +1657,7 @@ involves quadrupeds.** No new Discipline, no new gating, and it is
 transcript that says so.
 
 **The codebase's own pattern — don't add a track, FILTER THE EVIDENCE** —
-and it likely generalises well past medicine.
+and it likely generalizes well past medicine.
 
 ### Malpractice, and the trap
 
@@ -1746,7 +1746,7 @@ DOCUMENTED as of 2026-09-20; cut here. See
    never authoritative.
 6. **Pain** — derived; the precondition for masking.
 7. **Substances** — ⚠ **mostly written already** (§ Part 7b). The real
-   work: **generalise the sign** (beneficial bands on the same burden
+   work: **generalize the sign** (beneficial bands on the same burden
    machinery) · **the topical route** (local application against a part —
    needs the function axis first) · **inhalation** (new, probably last) ·
    **the liver multiplier** (trivial once function exists). **This pulls

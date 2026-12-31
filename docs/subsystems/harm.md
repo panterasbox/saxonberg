@@ -524,7 +524,7 @@ it: a driver outside the condition collection owns their clock (the
 metabolic collapse gate, respiration's `spo2`, thermal's temperature).
 
 ⚠⚠ **The `burden` law runs above the world-clock guard**, and that is
-load-bearing rather than an optimisation: a toxin's stage is a live
+load-bearing rather than an optimization: a toxin's stage is a live
 *read* of how much of it the body is carrying, not a counter that
 accumulates. Behind the clock guard — or behind the presence-freeze
 guards — a body that had just drunk would read sober until enough
@@ -591,7 +591,7 @@ command category plus `assess` in `perception`.
 - **Dressing is a capability, not a class.** `DressingMixin` (`lib/vitals/`,
   `Mixins.Dressing` + `MixinApi.isDressing`, the `ToolMixin` pattern)
   carries a 0..1 dressing quality — ⭐ DERIVED from its clean tier since
-  the cleanliness build (raw 0.3, washed 0.6, sanitised 0.8, boiled 1;
+  the cleanliness build (raw 0.3, washed 0.6, sanitized 0.8, boiled 1;
   [cleanliness.md](./cleanliness.md)) — and is **single-use**. `Bandage =
   DressingMixin(Good)` (`obj/Bandage.ts`, the `Coin`
   precedent) is the canonical concrete one; any dressing-capable item

@@ -38,7 +38,7 @@ this file holds only what was deliberately not built.
 - ⭐⭐ **Incomparable plans both come back** and the engine does not
   pick. ⚠ Stated plainly: that is a per-axis subset of the Pareto
   front, not a full multi-objective search.
-- ⭐ **The matrix ships without an optimiser**, deliberately. The
+- ⭐ **The matrix ships without an optimizer**, deliberately. The
   engine computes what the roads cost; the player decides which stop
   to make first.
 - ⭐ **A budget is a PERFORMANCE bound, never a knowledge one.** What a
@@ -62,7 +62,7 @@ this file holds only what was deliberately not built.
 
 | what | the seam that exists | → |
 |---|---|---|
-| **Hierarchical search (HPA\*)** | `source: 'world'` + `extent` already materialises one subtree sync after an async load; `interzoneSkeleton` is the coarse graph | a tail beside `map-slate`, when the realm has a fourth corridor |
+| **Hierarchical search (HPA\*)** | `source: 'world'` + `extent` already materializes one subtree sync after an async load; `interzoneSkeleton` is the coarse graph | a tail beside `map-slate`, when the realm has a fourth corridor |
 | **Service legs** | `RouteLeg` grows `kind: 'exit' \| 'service'` with `{board, fee, departures}` from `node.travel`, admitted only when `departures === null`; timetabled routes stay refused | `fast-travel-slate` |
 | **The compute allowance** | every outcome carries `expanded` — the meter's input, and nothing else is built | parcel / governance |
 | **Containment-graph walks** | `Traversal` is generic over `N`; a containment `neighbors` is one function. ⚠ `FireLogic` is the standing case and the gate records why it is excluded | a named later wave |

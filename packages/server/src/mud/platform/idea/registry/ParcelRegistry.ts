@@ -1231,25 +1231,25 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * The same three numbers read differently by tier, because `area` means
    * ground for a child of a lot and floor for a child of a building:
    *
-   * | tier | `allocated` | `unallocated` | `utilisation` |
+   * | tier | `allocated` | `unallocated` | `utilization` |
    * |---|---|---|---|
    * | a **lot** | its buildings' footprints | the yard | **site coverage** |
    * | a **building** | its units' floor area | **common area** — corridors, cores, stairs | **efficiency** |
    *
    * So a building that has let 100% of its gross floor reports
-   * `utilisation: 1` and zero common area, which is visibly absurd — the
+   * `utilization: 1` and zero common area, which is visibly absurd — the
    * number does not forbid it, it *shows* it. Real buildings land around
    * 0.75–0.85; the gap is the circulation you had to build to reach the
    * units.
    *
-   * `utilisation` is 0 for unmeasured land rather than a divide-by-zero:
+   * `utilization` is 0 for unmeasured land rather than a divide-by-zero:
    * a parcel that declares no area makes no claim about how full it is.
    */
   @CallSecurity(ParcelApiCallers)
   public async spaceOf(extent: string): Promise<ParcelSpace> {
     const parcel = await ParcelRecord.findByExtent(extent);
     if (!parcel) {
-      return { capacity: 0, allocated: 0, unallocated: 0, utilisation: 0 };
+      return { capacity: 0, allocated: 0, unallocated: 0, utilization: 0 };
     }
     const capacity = parcel.getGrossFloorArea();
     const allocated = await this.childAreaTotal(extent, "");
@@ -1257,7 +1257,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       capacity,
       allocated,
       unallocated: Math.max(0, capacity - allocated),
-      utilisation: capacity > 0 ? allocated / capacity : 0,
+      utilization: capacity > 0 ? allocated / capacity : 0,
     };
   }
 

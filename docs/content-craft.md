@@ -800,14 +800,14 @@ live**: not in a rule, not in a counter, **in somebody's reaction.**
 ### Why this is the cheap version
 
 A judgment in the mechanics has to be designed, balanced, tuned, and
-defended — and the moment it is a number, the player optimises it instead
+defended — and the moment it is a number, the player optimizes it instead
 of feeling it (§ 5a: *"if it punished you, you would be solving an
 incentive"*).
 
 A judgment in the cast costs **one idle line and one disappointed
 child**, ports to any axis, needs no balancing, and cannot be farmed.
 ⭐ And it scales the right way: ten NPCs with opinions give you ten
-judgments; ten rules give you an optimisation problem.
+judgments; ten rules give you an optimization problem.
 
 ### ⭐ The corollary — a wrong name is content; ignorance is only absence
 
@@ -876,7 +876,7 @@ was the spot to join the assassins guild. **I was clearly mistaken.**"*
 **No author wrote that quest. The player wrote it, and the place let
 them.**
 
-### Optimise for the first run
+### Optimize for the first run
 
 ⭐ Some quests may repeat, and **there are genuine second runs** — more
 than one character per player, concurrently if they like. ⭐⭐ That makes
@@ -885,7 +885,7 @@ person is behind both and can deliberately probe a branch rather than
 hearing about it secondhand. (It also means the second character knows
 things the first did not, which is its own content problem.)
 
-**But the first experience is the real one, and that is what to optimise
+**But the first experience is the real one, and that is what to optimize
 for** even where more is allowed.
 
 ### The models, by where the drama lives
@@ -1027,7 +1027,7 @@ Five tells, and the last is the one worth building on.
    stores (§ 3).
 2. ⭐ **It knows something only a person would have noticed.** *"The owner
    of the plant kicks in money to help 'em out once a month."* Nobody
-   systematises that. **An irrelevant true detail is a human signature.**
+   systematizes that. **An irrelevant true detail is a human signature.**
 3. **Somebody has an opinion about it** (§ 8a). A generated quest has no
    attitude; Snappy's bread costs 48 because he is *proud* of it.
 4. **It is one person's problem, not a category.** *Earl will not
@@ -1102,7 +1102,7 @@ says, read by somebody looking for where it pinches.
 The ancestor's clearest failure case is the Africa cabal, and the cause is
 legible in its own documents.
 
-Its `doc/GeneralPlan`, in full, is six lines apologising for a missing map
+Its `doc/GeneralPlan`, in full, is six lines apologizing for a missing map
 plus: *"Africa is about the many adventures that you can have in a vast
 range of land. From lions and monkeys, to a castle and a fabled land of
 dinosaurs, **Africa is not for the weak or incompetent.**"*

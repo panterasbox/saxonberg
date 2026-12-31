@@ -18,7 +18,7 @@
  * it, and an un-mordanted piece washes straight out.
  *
  * `chemistry: vat` — indigotin does not dissolve. It is reduced in an
- * alkaline, oxygen-poor vat and **oxidised in the air** afterwards, and
+ * alkaline, oxygen-poor vat and **oxidized in the air** afterwards, and
  * it takes **no mordant at all**. A mordant applied before a woad vat
  * is wasted alum, and the trade refuses it rather than silently
  * ignoring it — because the point is that dyeing is two chemistries.

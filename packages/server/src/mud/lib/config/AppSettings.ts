@@ -1212,7 +1212,7 @@ export const AppSettingKeys = {
   /** Poise the closer spends attempting to close the gap. */
   combatReachCloseCost: "combat.reach.closeCost",
   /** Poise/energy edge the longer weapon strikes with while the foe is at
-   * `reach` (and the shorter weapon is penalised). */
+   * `reach` (and the shorter weapon is penalized). */
   combatReachAdvantageEnergy: "combat.reach.advantageEnergy",
   /** The reach-holder's contest strength when a foe tries to close. */
   combatReachContestStrength: "combat.reach.contestStrength",
@@ -3049,7 +3049,7 @@ export const AppSettingKeys = {
   /** What pests add to an open food's spoilage rate, per hour, while the
    * floor has them (cleanliness D17). */
   cleanlinessPestsRatePerHour: "cleanliness.pests.ratePerHour",
-  /** The severity a board, knife or hand short of sanitised puts on the
+  /** The severity a board, knife or hand short of sanitized puts on the
    * food it touches (cleanliness D14). */
   kitchenSurfaceInoculum: "kitchen.surfaceInoculum",
   /** Cleanliness — the row a hearth's raked-out ash is minted as. */

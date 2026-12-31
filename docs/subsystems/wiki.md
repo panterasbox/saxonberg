@@ -250,12 +250,12 @@ two different numbers:
 
 | axis | what it is | what happens above it |
 |---|---|---|
-| **capability** | the reader's *ceiling*, derived from identity | **DELETED server-side** — never serialised, never on the wire |
+| **capability** | the reader's *ceiling*, derived from identity | **DELETED server-side** — never serialized, never on the wire |
 | **appetite** | the reader's declared *preference* | **KEPT and TAGGED** `<spoiler level="n">` for the client to collapse |
 
 Conflating them leaks. `level > ceiling` deletes; `ceiling >= level >
 appetite` keeps and wraps. **Every test asserts on the emitted string** —
-a tree can carry the right levels and still serialise the wrong bytes.
+a tree can carry the right levels and still serialize the wrong bytes.
 
 ### ⚠⚠ What reveal does NOT answer — appetite is not epistemics
 
@@ -415,7 +415,7 @@ render(body):
   3. resolveLinks       [[Page]] → <link> / redlink
   4. resolveComponents  path-resolved, budgeted
   5. gate               MAXIMUM levels → omit / tag
-  6. emit               serialise back to MML
+  6. emit               serialize back to MML
 ```
 
 ### ⭐ Stage 1 is a **conversion**, and it lives at READ time
@@ -555,7 +555,7 @@ Above the ceiling a fragment is **absent** — not redacted, not counted,
 no "1 change hidden". A redaction marker is the leak in miniature.
 
 It returns its input **byte-identical when nothing was removed**: parse
-/serialise normalise entities, so re-emitting would rewrite bodies it
+/serialize normalize entities, so re-emitting would rewrite bodies it
 was only meant to filter.
 
 ---
@@ -839,7 +839,7 @@ reads. A second guild's handbook is a zone row and a claim.
 
 `snippet` is the one namespace that tightens to `editors`, and the
 reason is **blast radius**: an article is read by whoever opens it, but
-a snippet is *transcluded*, so vandalising one vandalises every page
+a snippet is *transcluded*, so vandalizing one vandalizes every page
 using it.
 
 ### ⚠ The guest floor — beneath every rung
@@ -917,7 +917,7 @@ the chat one silently.
 Added: `<h1>`–`<h3>` with **sticky `{#anchor}` suffixes**, indent-nested
 lists, pipe tables, `<spoiler level="n">`. Every tag defines `flatten`.
 
-**Tag passthrough.** The article dialect emits a recognised tag
+**Tag passthrough.** The article dialect emits a recognized tag
 verbatim instead of escaping it, so markdown and MML mix in one body —
 which is what lets an author write `<composition of="…"/>` or wrap a
 paragraph in `<spoiler level="2">` while writing markdown everywhere
@@ -976,7 +976,7 @@ still strip it.
 > composer emits on the server's authority, so a player who could write
 > `<speech>` could attribute words to somebody else. `<color>` is mere
 > presentation and still excluded: staff and system styling are
-> recognisable by it.
+> recognizable by it.
 
 Two conversational surfaces take `spoiler` because **chat is where a
 spoiler gets blurted** — a channel hears "the boss is a mimic" long

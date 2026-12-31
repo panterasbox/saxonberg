@@ -445,7 +445,7 @@ subscription.** Carry into requirements as a real risk.
 
 ### ⭐⭐⭐ Where CONSENT finally lands
 
-Transfusion forces it, but it generalises — **treatment is something done
+Transfusion forces it, but it generalizes — **treatment is something done
 TO a body.** Real medicine already has the elegant rule:
 
 > **IMPLIED CONSENT IN AN EMERGENCY.** A dying body may be treated by

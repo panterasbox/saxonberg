@@ -131,7 +131,7 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
 
     /**
      * ⭐ Whether freezing RUINS this material rather than casting it — blood
-     * hemolyses, it does not become a usable ice block. At the solidify edge
+     * hemolyzes, it does not become a usable ice block. At the solidify edge
      * of such a material no cast is minted: the pool stays liquid at its
      * melting point, its freshness load is stamped ruined, and the latent
      * accumulator clears so a thaw does not re-trigger. Authorable; default

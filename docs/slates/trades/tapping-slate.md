@@ -362,7 +362,7 @@ table anywhere.
    fine** — keep the pretty verbs, share the shape. Lean: keep them.
 3. **Which trees.** Resin: Scots pine ships. Sap: birch is thoroughly
    Old World (Baltic, Scandinavian, Russian) and therefore the safest
-   in-epoch choice; maple is the recognisable one. ⚠ Note this has **no
+   in-epoch choice; maple is the recognizable one. ⚠ Note this has **no
    epoch problem either way** — a spile and an open pan are medieval or
    earlier. That is the contrast with rubber.
 4. **The window predicate's shape** — a declared band the host evaluates,
@@ -409,7 +409,7 @@ build:
 So rubber is a **demand-side vertical**, not an RGO gap. Opening it means
 building its consumers first — waterproofing, gaskets, elastic, insulation
 for the electricity subsystem, tyres and therefore vehicles — and
-pre-vulcanisation latex is a curiosity, which collides with *trades ship
+pre-vulcanization latex is a curiosity, which collides with *trades ship
 medieval and advance by Discipline*.
 
 ⭐ **The payoff of doing tapping properly is that rubber then costs almost

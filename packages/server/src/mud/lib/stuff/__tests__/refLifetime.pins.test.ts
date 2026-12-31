@@ -108,7 +108,7 @@ describe('reference-lifetime pins', () => {
     // These getters are BACKSTOPS: on the normal path the R2.4
     // chokepoints (evacuation, untrack, unhitch) clear the slot eagerly
     // and the self-heal never fires. To exercise the branch at all a
-    // test has to synthesise the stale ref — stamp a destroyed Stuff
+    // test has to synthesize the stale ref — stamp a destroyed Stuff
     // into the slot by cast, simulating a bypass of the chokepoint.
     // That is the tree's established idiom for this
     // (`Container.destruct.test.ts`, `Haulable.test.ts`) and is used

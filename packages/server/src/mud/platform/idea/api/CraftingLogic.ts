@@ -1231,7 +1231,7 @@ const KITCHEN_FLORA = 'staph-aureus';
 /**
  * ⭐ **The kitchen tier** (cleanliness D14) — the mirror of
  * {@link contaminateTools}: what the kit and the hands put INTO the food.
- * Each Soilable tool short of `sanitised` inoculates it by how far short
+ * Each Soilable tool short of `sanitized` inoculates it by how far short
  * (`kitchen.surfaceInoculum × (1 − rank/4)`, raw or dirty the whole dose,
  * merely clean three quarters), and the maker's hands by how dirty they
  * are. Added before the working's kill, so a stew boiled long enough is
@@ -1243,11 +1243,11 @@ function kitInoculum(
 ): PathogenLoads {
   const dose = kitchenSurfaceInoculum();
   let loads: PathogenLoads = {};
-  const sanitised = CLEAN_TIERS.indexOf('sanitised');
+  const sanitized = CLEAN_TIERS.indexOf('sanitized');
   for (const tool of tools) {
     if (!MixinApi.isSoilable(tool)) continue;
     const idx = CLEAN_TIERS.indexOf(tool.cleanTier());
-    if (idx >= sanitised) continue;
+    if (idx >= sanitized) continue;
     const rank = Math.max(0, idx - 1);
     loads = Contamination.contaminate(loads, KITCHEN_FLORA, dose * (1 - rank / 4));
   }

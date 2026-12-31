@@ -367,7 +367,7 @@ export default class Garment extends GarmentBase {
         (tag) => material?.hasTag(tag) ?? false,
       );
       const bleaches =
-        c.row.action === 'oxidiser' && (material?.hasTag('cellulose') ?? false);
+        c.row.action === 'oxidizer' && (material?.hasTag('cellulose') ?? false);
       if (eats || bleaches) {
         this.wear(rot, 'corrosion');
         damage.push(eats ? 'burnt' : 'rotted');
@@ -387,8 +387,8 @@ export default class Garment extends GarmentBase {
    * ⭐⭐ The bleach ladder, integrated (cleanliness D21) — a garment HUNG
    * somewhere (on a line, a green, a shut room's chair) gets the daylight
    * its place has had since it was last read, and the sulfur fume in the
-   * air. Daylight is an oxidiser-slow dose: stains fade, color fades,
-   * linen whitens — and wool YELLOWS. Fume is an oxidiser: it whitens
+   * air. Daylight is an oxidizer-slow dose: stains fade, color fades,
+   * linen whitens — and wool YELLOWS. Fume is an oxidizer: it whitens
    * wool. Nothing at night, nothing indoors without fume, nothing for a
    * garment somebody is wearing or carrying (it is not hung out).
    *
@@ -426,13 +426,13 @@ export default class Garment extends GarmentBase {
     const fumeDose = Math.min(1, fume * (gapS / 3600) * FUME_DOSE_PER_FRACTION_HOUR);
     if (sunDose <= 0 && fumeDose <= 0) return;
 
-    // Stains and films that answer to an oxidiser fade by the dose.
+    // Stains and films that answer to an oxidizer fade by the dose.
     for (const kind of this.soilKinds('')) {
       const row = this.dirtKind(kind);
       const answers = this.isSoilSet(kind, '') ? row?.setAnswersTo : row?.answersTo;
       const dose =
-        (answers?.includes('oxidiser-slow') ? sunDose : 0) +
-        (answers?.includes('oxidiser') ? fumeDose : 0);
+        (answers?.includes('oxidizer-slow') ? sunDose : 0) +
+        (answers?.includes('oxidizer') ? fumeDose : 0);
       if (dose > 0) this.removeSoil(kind, Math.min(1, dose), '');
     }
     this.bleach(sunDose * 0.5 + fumeDose * 0.5);

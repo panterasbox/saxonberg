@@ -1,5 +1,5 @@
 /**
- * Retort — ⭐⭐ **the clamp's capitalised sibling, and the moment the
+ * Retort — ⭐⭐ **the clamp's capitalized sibling, and the moment the
  * fuel trade stops throwing half of its feedstock away.**
  *
  * A clamp chars wood by starving a fire of air: what it keeps is the

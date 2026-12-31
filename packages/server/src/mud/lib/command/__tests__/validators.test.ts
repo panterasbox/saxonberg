@@ -7,7 +7,7 @@
  * ⚠ Only relational validators live here now. The kind checks that used
  * to fill this file — `mustBeVisible`, `mustBeContainable`,
  * `mustBeSurfaced`, `mustBeAgent`, `mustBePutTarget` — are no longer
- * files: a slot declares `requires:` and the framework synthesises the
+ * files: a slot declares `requires:` and the framework synthesizes the
  * check. They are tested through the real spec-load path in
  * `api/__tests__/requires-declaration.test.ts`, which is where a
  * declaration's behavior is now decided.

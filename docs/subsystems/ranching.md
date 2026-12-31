@@ -225,7 +225,7 @@ otherwise write in fall out of the ordering: underfeed and production dies
 first, then growth, then condition, then the animal; a cold snap raises
 maintenance (`ThermalRegulation` spends satiation to hold the setpoint), so
 milk drops at constant feed and shelter is load-bearing rather than
-decorative. Two optimisation idioms on one reconcile engine — a player who
+decorative. Two optimization idioms on one reconcile engine — a player who
 learns both has learned two real things, not one thing twice. (Graduated
 from the ranching slate, 2026-09-19.)
 

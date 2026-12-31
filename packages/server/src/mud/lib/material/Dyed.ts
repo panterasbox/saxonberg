@@ -126,14 +126,14 @@ export interface Dyed {
   launder(): boolean;
 
   /**
-   * ⭐ An oxidiser's dose fades it (cleanliness D21) — the sun on the green,
+   * ⭐ An oxidizer's dose fades it (cleanliness D21) — the sun on the green,
    * the sulfur fume in the shut room: every application's strength ×
    * `(1 − dose)`. Returns whether anything changed.
    */
   bleach(dose: number): boolean;
   /**
    * ⭐ The sun law (decomposition D8, moved from the garment's airing): the
-   * sun's oxidiser dose over `dayHours` of daylight on a line, saturating
+   * sun's oxidizer dose over `dayHours` of daylight on a line, saturating
    * at 1 — what one airing does to stains and to the dye.
    */
   sunDose(dayHours: number): number;
@@ -147,7 +147,7 @@ export interface Dyed {
 }
 
 /**
- * ⭐ The sun's oxidiser dose per daylight hour on a line — a week of good
+ * ⭐ The sun's oxidizer dose per daylight hour on a line — a week of good
  * days whitens a stained shirt (the airing law; decomposition D8 moved it
  * here from `Garment`, so a dyed thing fades by ONE law).
  */

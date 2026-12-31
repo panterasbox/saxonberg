@@ -15,7 +15,7 @@
  * role is still somebody filling a post. So the wolf composed
  * `CasterMixin`, `MemorizedMixin`, `EmployedMixin`, `PersonaMixin`,
  * `CommandGiverMixin`, `AdvancementMixin`, `SoulMixin` and
- * `VocalMixin`: it could cast spells, memorise them, hold a job, claim
+ * `VocalMixin`: it could cast spells, memorize them, hold a job, claim
  * a written bio, and type commands. ⭐ The tell was in
  * `Extra`'s own docstring, which had grown the sentence *"An animal
  * answers to nobody forever"* — a line about animals living in a class

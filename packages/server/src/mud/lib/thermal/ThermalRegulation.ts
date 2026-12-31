@@ -549,7 +549,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
      * `Thermal`/`Metabolic`/`Vitals`/`Reserved` (inner) while `Container`/
      * `Containable` wrap it from *outside*, so no single static `Base`
      * type captures the full intersection — only the runtime proxy
-     * unifies it. Centralised here so the assertion lives in one place.
+     * unifies it. Centralized here so the assertion lives in one place.
      */
     private get regHost(): RegulationHost {
       return this as unknown as RegulationHost;
@@ -746,7 +746,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
      * re-trigger the reconcile). The `super.getVitalSign` cast is the
      * mixin-super idiom — `Base` is generic, so the inherited method
      * isn't visible to the type system; it resolves to `VitalsMixin`'s
-     * implementation at runtime. Centralised here so it lives in exactly
+     * implementation at runtime. Centralized here so it lives in exactly
      * one place.
      */
     private innerVitalSign(sign: VitalSign): Quantity<Unit> {

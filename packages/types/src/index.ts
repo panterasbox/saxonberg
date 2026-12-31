@@ -1253,7 +1253,7 @@ export interface PromptEnvelope {
  * transport handle that dies on reconnect — so it can name a card for
  * the length of one socket and nothing longer. Anything durable that
  * refers to a card (a saved arrangement, a pin, a future authored
- * layout) needs an identity the server issues and can still recognise
+ * layout) needs an identity the server issues and can still recognize
  * tomorrow. That is this.
  *
  * ⚠ **Naming a card is not the same as describing one.** The client

@@ -62,7 +62,7 @@ export class SourceSlot extends BulkSlot {
     const read = this.read();
     if (read === null || read.pending) return 'You cannot tell what you would be drawing yet.';
     if (read.frozen) {
-      return `${capitalise(read.name)} is frozen from bank to bank; nothing comes up but ice.`;
+      return `${capitalize(read.name)} is frozen from bank to bank; nothing comes up but ice.`;
     }
     if (read.draw === null) return 'Nothing comes up.';
     return null;
@@ -163,6 +163,6 @@ export class SourceSlot extends BulkSlot {
   }
 }
 
-function capitalise(s: string): string {
+function capitalize(s: string): string {
   return s.length === 0 ? s : s[0]!.toUpperCase() + s.slice(1);
 }

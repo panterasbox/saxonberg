@@ -76,7 +76,7 @@ export default class AtmosphereReading extends Reading {
     const contents = BiomeApi.resolveAtmosphereContentsFor(scope);
     const lines: string[] = [`Atmosphere: ${medium}`];
     // The instrument names everything it can find, in levels. A band
-    // resolves DETAIL, never ACCESS: a novice with an analyser reads the
+    // resolves DETAIL, never ACCESS: a novice with an analyzer reads the
     // same substances, in coarser words.
     const noticeable = noticeableFraction();
     const listed = contents
@@ -92,7 +92,7 @@ export default class AtmosphereReading extends Reading {
   /**
    * ⭐ The free read: standing in a place and judging its air. Words
    * only, and what a person can tell depends on what they know — the
-   * row caps `eyeCeiling` at `competent`, so the analyser sells
+   * row caps `eyeCeiling` at `competent`, so the analyzer sells
    * everything above naming-what-you-can-feel.
    */
   protected override async analyze(

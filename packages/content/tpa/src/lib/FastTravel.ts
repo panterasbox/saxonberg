@@ -129,7 +129,7 @@ export interface TravelRoute {
   fee: number;
 }
 
-/** Raw seed shape for a route, normalised by {@link applyRoutes}. */
+/** Raw seed shape for a route, normalized by {@link applyRoutes}. */
 interface RawRoute {
   to?: string;
   warren?: string;

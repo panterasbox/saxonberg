@@ -365,7 +365,7 @@ no separate "custom event index" — registration is uniform.
 
 `EventRegistry.defaultPropAccess` is overridden to deny everything,
 which closes the auto-init bypass: PropertiedMixin's `setProp`
-auto-initialises unknown props by calling `initProp(prop)` with no
+auto-initializes unknown props by calling `initProp(prop)` with no
 options, which falls back to `defaultPropAccess`. With deny-all
 defaults, that path produces an inaccessible prop — only the
 EventApi-mediated path (which calls `initProp` with a real

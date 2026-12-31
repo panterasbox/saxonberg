@@ -3594,7 +3594,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // which had three separate holes: a FRACTURED leg cost nothing (the
       // wrong wound types), a MISSING leg cost nothing (a severed part
       // carries no wound — the avulsion that took it heals and clears),
-      // and a wound to the spine that paralysed the leg cost nothing
+      // and a wound to the spine that paralyzed the leg cost nothing
       // (the site was not `body.leg.*`). One read over the capacity
       // closes all three, because every one of them lowers it.
       const shortfall = 1 - this.capacityScalar('locomotion');

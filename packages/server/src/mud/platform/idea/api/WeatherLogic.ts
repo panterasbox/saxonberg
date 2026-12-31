@@ -436,7 +436,7 @@ function resolveWeatherPin(
  * ⭐ **This is the build's spine, and it is designed once for two
  * consumers.** A bed multiplies the liquid figure by its land area to
  * get liters into soil; a reach multiplies it by its catchment area to
- * get inflow. Writing it around one of them and generalising later is
+ * get inflow. Writing it around one of them and generalizing later is
  * exactly the trap the requirements exist to avoid, so the walk knows
  * about neither: it answers "how much fell here, between then and now",
  * in millimeters, and hands back the frozen half separately.
@@ -488,7 +488,7 @@ function precipitationRateOf(type: WeatherType): number {
  * ⭐ **This is the build's spine, and it is designed once for two
  * consumers.** A bed multiplies the liquid figure by its land area to
  * get liters into soil; a reach multiplies it by its catchment area to
- * get inflow. Writing it around one of them and generalising later is
+ * get inflow. Writing it around one of them and generalizing later is
  * exactly the trap the requirements exist to avoid, so the walk knows
  * about neither: it answers "how much fell here, between then and now",
  * in millimeters, and hands back the frozen half separately.
@@ -554,7 +554,7 @@ function integratePrecipitation(
  *
  * Callback-shaped rather than array-returning because the integral runs
  * on every soil reconcile and allocating a hundred descriptor objects to
- * throw them away would be the wrong trade; the materialising variant
+ * throw them away would be the wrong trade; the materializing variant
  * builds its array on top.
  *
  * Returns the game-seconds actually walked — less than the window iff

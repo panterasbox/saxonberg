@@ -138,7 +138,7 @@ export class MagicApi {
 
   /**
    * ⭐ **The appearance generation, derived on read** — which cohort of
-   * randomised descriptors the world is currently showing, and how far
+   * randomized descriptors the world is currently showing, and how far
    * through the changeover it is.
    *
    * Outside the transition window `progress` is 0 and every item of a

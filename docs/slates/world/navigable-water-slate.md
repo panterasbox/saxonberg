@@ -684,7 +684,7 @@ atmosphere-as-clock and depth under pressure.
 ## 4. ⭐⭐⭐ Expressiveness — the lens-2 audit, and the Deliverance gap
 
 ⚠ Lens 2 is **not** *how cheaply can you make a standard one.* It is
-**how much can you customise your individual instance through content and
+**how much can you customize your individual instance through content and
 code — where can you take it.** Audited that way:
 
 > **The hydrology and the law are richly variable. The *experience* is
@@ -767,7 +767,7 @@ those facts is either derived to something else or smoothed out.
 
 ⭐ **This is the deepest item in the slate**, because *"a reach has a
 character of its own"* — gradient, bed, width, obstruction — is a claim
-about **what water is** rather than about how water is organised, and it
+about **what water is** rather than about how water is organized, and it
 changes what is authored on every node in both halves.
 
 #### ⭐⭐⭐ And the underwater slate states it sharply, by contrast
@@ -1346,7 +1346,7 @@ Then the consequence, which is why it is worth building:
 > **Efficiency upstream is an injury downstream.**
 
 Real doctrine (the *no-injury* rule is why conservation improvements get
-scrutinised in western US water law), completely counterintuitive, and a
+scrutinized in western US water law), completely counterintuitive, and a
 perfect lens-4 object: **the engine computes both sides exactly,
 *"improve your efficiency"* turns out not to be obviously good, and
 nobody is wrong.** Same shape as climate-slate's mild-winter catastrophe
@@ -1593,7 +1593,7 @@ would do.
 torch, written long before any vessel design. And `logistics-slate` **D5**
 has *"a vehicle is a `Mobile ExitableVessel` — a room that moves"*,
 written for **D4's list: back / cart / wagon / barge.** ⛔ Neither is a
-ship ruling, and generalising D5 past its evidence produced the first
+ship ruling, and generalizing D5 past its evidence produced the first
 wrong draft.
 
 ### Why a ship cannot be one vessel-interior

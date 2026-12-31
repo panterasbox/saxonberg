@@ -371,7 +371,7 @@ should expect someone to use it.
 
 ### ⭐⭐ Upkeep may only demand what the economy can supply
 
-Generalised from the repair build's material opt-in (*"a layer of a
+Generalized from the repair build's material opt-in (*"a layer of a
 material nobody produces and nobody moves to where it is needed must not
 demand it — that is a time bomb, not an economy"*):
 
@@ -435,7 +435,7 @@ that cannot buy the materials leaves its building to weather.
 | ✅ | **The Sims** | bills scale with household value; maids for hire; *neat vs slob* as a trait | the scaling (derived, not declared) · tolerance for mess as a **trait** — a slob does not mind your floor |
 | ⛔ | **The Sims** | the **repo man** takes furniture for unpaid bills | rule 3 forbids it |
 | ✅ | **Kingdom Come: Deliverance** | blood and dirt on clothes change how NPCs treat you; the bathhouse washes you and your clothes | the congruence read + the bathhouse, shipped and liked — ⚠ but as a **doorman's judgment**, never its charisma stat (textiles.md: *engine measures, subject values*) |
-| ✅ | **World of Warcraft** | repair cost scales with gear quality; guild-paid repairs | valuable things cost more to keep · upkeep can be collectivised |
+| ✅ | **World of Warcraft** | repair cost scales with gear quality; guild-paid repairs | valuable things cost more to keep · upkeep can be collectivized |
 | ✅ | **Old School RuneScape** | house servants by tier, on wages | zorkmids for labor, with tiers |
 | ✅ | **Albion Online** | housed, fed laborers whose output depends on their comfort | NPC labor that answers to how it is kept |
 | ✅ | **Papers, Please** | rent, heat and food every night, for a family | upkeep as **moral drama** — a scene, not a system |
@@ -649,7 +649,7 @@ compost that nothing makes, `Condition` Ideas nothing stands up, and a season
 the world computes and only two `analyze` verbs read.
 
 > ⭐ **The guard is `platform/idea/api/__tests__/ConditionLogic.boot.test.ts`'s shape:
-> coverage driven off the seed files ON DISK, not a mock.** Generalising it —
+> coverage driven off the seed files ON DISK, not a mock.** Generalizing it —
 > table-driven across the reference rosters, then a lint — is worth doing
 > **before** these builds rather than after, because every one of them adds a
 > new roster or a new field that can go quietly missing.

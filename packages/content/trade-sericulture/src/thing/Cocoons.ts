@@ -584,7 +584,7 @@ export default class Cocoons extends CocoonsBase implements CocoonSeedable {
         : this.heftBand === 'light'
           ? 'light in the hand, the thinnest of the crop'
           : 'of a middling heft';
-    return `${capitalise(color)} cocoons, ${heft}. ${this.clockLine()}`;
+    return `${capitalize(color)} cocoons, ${heft}. ${this.clockLine()}`;
   }
 
   private clockLine(): string {
@@ -655,6 +655,6 @@ function placeWords(holder: Stuff): string {
   return MixinApi.isVisible(holder) ? `in ${holder.getShortDescription()}` : '';
 }
 
-function capitalise(s: string): string {
+function capitalize(s: string): string {
   return s ? s[0]!.toUpperCase() + s.slice(1) : s;
 }

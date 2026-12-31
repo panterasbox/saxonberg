@@ -122,7 +122,7 @@ describe('the three orders', () => {
           bound: {},
           fold: () => undefined,
         }),
-    ).toThrow(/no axis to minimise/);
+    ).toThrow(/no axis to minimize/);
   });
 });
 

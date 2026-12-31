@@ -401,7 +401,7 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
          * lifetime used to be a world CONDITION (is that person still
          * here), and a clock on one of those would end something still
          * actionable. A relevance window is the husk-TTL argument
-         * generalised: how long an answer you asked for stays worth
+         * generalized: how long an answer you asked for stays worth
          * keeping on screen.
          *
          * ⚠ The window is not the sweep's CADENCE. The sweep is how

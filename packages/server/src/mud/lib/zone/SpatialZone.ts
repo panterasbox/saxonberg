@@ -311,7 +311,7 @@ export abstract class SpatialZone extends Zone {
   // so a room under a `FolderZone` under a region still inherits it.
 
   /**
-   * **Height above sea level, in meters** — the watershed's organising
+   * **Height above sea level, in meters** — the watershed's organizing
    * input, and the one field water's whole behavior is derived from.
    *
    * Inherited through the ordinary `lookupField` walk, so a district

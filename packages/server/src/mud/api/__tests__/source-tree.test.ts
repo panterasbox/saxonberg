@@ -6,7 +6,7 @@
  *
  *   - getSandboxRoot points at a directory named `packages`.
  *   - resolvePath enforces the sandbox boundary, expands `~`,
- *     normalises `..`, treats leading-`/` as sandbox-rooted.
+ *     normalizes `..`, treats leading-`/` as sandbox-rooted.
  *   - joinLogical is sandbox-free path arithmetic for the template
  *     tree.
  *   - toDisplayPath inverts resolvePath cleanly.
@@ -91,7 +91,7 @@ describe('SourceTreeApi.resolvePath', () => {
     expect(out).toBe(SANDBOX_ROOT);
   });
 
-  it('normalises ".." segments relative to cwd', () => {
+  it('normalizes ".." segments relative to cwd', () => {
     // cwd /server/src + ../sub → /server/sub (".." from src lands at server).
     const out = SourceTreeApi.resolvePath('/server/src', '../sub');
     expect(out).toBe(path.join(SANDBOX_ROOT, 'server', 'sub'));
@@ -148,7 +148,7 @@ describe('SourceTreeApi.joinLogical', () => {
     expect(SourceTreeApi.joinLogical('/x', '~')).toBe('/');
   });
 
-  it('normalises ".." segments past the cwd', () => {
+  it('normalizes ".." segments past the cwd', () => {
     expect(SourceTreeApi.joinLogical('/obj/sub', '../..')).toBe('/');
   });
 

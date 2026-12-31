@@ -297,7 +297,7 @@ says *"work produces goods and a body; a gym produces only the body."*
   the cut is the price of matching and pricing; what goes wrong is a
   house that sets odds on dice it controls, which A6 already forbids.
   The pari-mutuel pool is the honest house.
-- ⭐⭐ **The campus is the historically right home.** Organised sport came
+- ⭐⭐ **The campus is the historically right home.** Organized sport came
   *out of* universities — football, rowing and athletics were codified
   there — and a university is exactly where rules get **written down.**
 - **Watersports** is where the halves meet: rowing, swimming, sailing,

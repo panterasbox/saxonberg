@@ -6,7 +6,7 @@
 > no implement / lens class anywhere; `potencyFactor`
 > (`MagicLogic.ts:2230`) reads competence only. ⚠ The nearest shipped
 > kin is `ConduitMixin` (`arcana`'s `lib/magic/Conduit.ts`) — passive,
-> held, nothing to top up, *specialisation by inventory* — but it
+> held, nothing to top up, *specialization by inventory* — but it
 > modifies **recharge** coupling, not what happens when you cast.
 > **Left:** the implement class itself · choosing what it modifies
 > (magnitude / cost / band-reach — and the reach case must not become a
@@ -49,13 +49,13 @@ Today the world affects a caster in exactly **one** way: a zone can
 half. Implements are the other side — the world giving a caster
 something rather than only taking it away.
 
-### Specialisation without a guild
+### Specialization without a guild
 
 The standing doctrine is **no magic guilds**: magic is part of any
 professional's toolkit, alongside augments and species. But somebody who
-wants to specialise should be able to, on their own terms.
+wants to specialize should be able to, on their own terms.
 
-> ⭐⭐ **An implement is specialisation by INVENTORY, not by membership.**
+> ⭐⭐ **An implement is specialization by INVENTORY, not by membership.**
 > You do not join anything. You equip toward a specialty, and you can
 > change your mind by putting something down.
 
@@ -63,7 +63,7 @@ Anyone may carry one; only a caster benefits, so it self-selects with no
 gate to write. A soldier with a firebolt habit buys the fire lens — that
 is magic-in-a-toolkit, not a mage class.
 
-### ⭐ The grid is already the specialisation axis
+### ⭐ The grid is already the specialization axis
 
 This is what makes the build small. Competence is **two Discipline
 leaves** — the verb and the noun — and Tarn's Rule takes the *minimum*

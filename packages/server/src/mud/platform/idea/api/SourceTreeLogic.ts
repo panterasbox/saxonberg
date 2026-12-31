@@ -167,16 +167,16 @@ export class SourceTreeLogic extends ApiLogic {
     const cwdRelative = isAbsolute
       ? path.resolve(root, stripped)
       : path.resolve(root, stripCwdLeadingSlash(cwd), stripped);
-    const normalised = path.resolve(cwdRelative);
+    const normalized = path.resolve(cwdRelative);
     if (
-      normalised !== root &&
-      !normalised.startsWith(root + path.sep)
+      normalized !== root &&
+      !normalized.startsWith(root + path.sep)
     ) {
       throw new SourceTreeSandboxError(
         `path '${input}' resolves outside the sandbox root`,
       );
     }
-    return normalised;
+    return normalized;
   }
 
   /** See {@link SourceTreeApi.joinLogical}. */
@@ -196,11 +196,11 @@ export class SourceTreeLogic extends ApiLogic {
     const joined = candidate.startsWith('/')
       ? candidate
       : path.posix.join(cwd === '' ? '/' : cwd, candidate);
-    const normalised = path.posix.normalize(joined);
+    const normalized = path.posix.normalize(joined);
     // path.posix.normalize('//') → '//', collapse to '/'.
-    if (normalised === '/.' || normalised === '') return '/';
-    if (normalised === '//') return '/';
-    return normalised;
+    if (normalized === '/.' || normalized === '') return '/';
+    if (normalized === '//') return '/';
+    return normalized;
   }
 
   /** See {@link SourceTreeApi.toDisplayPath}. */

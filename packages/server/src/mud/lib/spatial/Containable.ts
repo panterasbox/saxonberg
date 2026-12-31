@@ -460,7 +460,7 @@ export function ContainableMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * The member name this thing is placed under (`on`, `in`, `from`).
      * `''` when there is no placement. Paired with `_placementHost`;
-     * `getPlacement()` normalises the two, so a host healed to null
+     * `getPlacement()` normalizes the two, so a host healed to null
      * reads as no placement whatever this says.
      */
     protected _placementName: string = '';

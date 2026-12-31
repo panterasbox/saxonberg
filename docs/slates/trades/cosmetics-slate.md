@@ -124,7 +124,7 @@ A haircut is not an item, so `CraftedMixin` cannot ride it directly —
 *"Bob, crafted by Sara"* is nonsense. The mark belongs on **the
 appearance field itself**: a hair slot carrying its own grade and maker.
 
-⭐ Which generalises for free. A **cut**, a **dye job** and a **tattoo**
+⭐ Which generalizes for free. A **cut**, a **dye job** and a **tattoo**
 are all *applied appearance changes*, and all three want the same three
 things: a band, a maker, a verdict. **One small carrier**, reusing
 `Grade` and the verdict render — not a second grading system.

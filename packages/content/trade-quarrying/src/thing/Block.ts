@@ -65,7 +65,7 @@ const STRIKING = 'striking';
 /** Reference game-ms one split takes at reference hardness. */
 const SPLIT_MS = 6_000;
 
-/** Reference hardness (MPa) the pace is normalised at. */
+/** Reference hardness (MPa) the pace is normalized at. */
 const REFERENCE_MPA = 100;
 
 /** The Discipline splitting stone credits. */

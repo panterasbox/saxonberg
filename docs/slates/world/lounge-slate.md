@@ -466,7 +466,7 @@ the lounge is the wide social surface.**
    lounge**, and **without growing past a room or two.**
 5. **Most players will NOT land here daily.** It is the first room every
    new player sees, but after the dorm people log in **at their bed** —
-   because **beds are how you optimise the logged-out state.**
+   because **beds are how you optimize the logged-out state.**
 
 ## ⭐⭐⭐ The alpha: you live here — the cushioned floor, the night and the waking (2026-12-11) **[DECIDED — the owner]**
 
@@ -874,7 +874,7 @@ scale.** Leave it as a possibility; **the toy works without it.**
 An earlier pass proposed a **prompt jar** and similar. **Rejected —
 that is corporate-icebreaker energy** (*"a trust fall"*), and **nobody
 has ever walked into a bar and been handed a question.** The failure:
-optimising for *"conversation scaffolding"* produced **team-building
+optimizing for *"conversation scaffolding"* produced **team-building
 exercises**. The correct register is **the barfly's**.
 
 ### ⭐⭐⭐ The reframe: it is ONE venue
@@ -1031,7 +1031,7 @@ remote; there is only what you can get away with.**
 Presence-derived latitude — the lounge's own ladder, **conferred by
 people and spendable on nothing.**
 
-**⭐⭐⭐⭐ Bolo's half is the design warning: FORMALISING IT DESTROYS
+**⭐⭐⭐⭐ Bolo's half is the design warning: FORMALIZING IT DESTROYS
 IT.** So **let a room appoint a captain if it wants — and let it fail
 the way it failed at his bar.** The amendment library the right way
 round: adopt the rule, discover why the norm was better.
@@ -1047,7 +1047,7 @@ reactions to you.**
 > **A good host accrues standing because people RESPOND to them.**
 
 No lounge-specific wiring needed. **The consumer chamber is the chamber
-of people who play, and socialising is playing.** ⭐⭐ And the existing
+of people who play, and socializing is playing.** ⭐⭐ And the existing
 anti-gaming property already holds: **you cannot farm reception, because
 it requires other people to genuinely respond.**
 
@@ -1182,11 +1182,11 @@ around that… I generally reject your analysis when that's your only
 pushback. Some things are just gamable, it's a video game."*)**
 
 **"It is gameable" is nearly always true and almost never decisive.**
-Every mechanic with a payoff can be optimised. As a sole objection it is
+Every mechanic with a payoff can be optimized. As a sole objection it is
 cheap, usually right about the mechanism and wrong about the
 consequence, and it carries a systematic bias toward **removal** — which
 makes designs safer and **duller**. *A game with nothing worth
-optimising is a game with nothing to do.*
+optimizing is a game with nothing to do.*
 
 ⚠ **And the remote was being held to a standard the legislature does not
 meet.** Conviction voting is **public**: everyone knows the build
@@ -1216,7 +1216,7 @@ forgotten one turn later.*
 
 > **A visible incentive turns an action into a STATEMENT.**
 
-**Hidden** incentives produce **quiet optimisation** — someone farming
+**Hidden** incentives produce **quiet optimization** — someone farming
 greetings in a corner; grind, and nobody enjoys watching it. **Visible**
 incentives produce **posturing** — and **posturing is theater**, which
 is what a social space is *for*.
@@ -1247,7 +1247,7 @@ PRECONDITION** for the entire dynamic.
 because it does.**
 
 > **This is the same thesis as the politics work.** The rules are
-> published, everyone optimises, and **the optimisation is the game.**
+> published, everyone optimizes, and **the optimization is the game.**
 
 ## Props, symmetry, and the toppings — RESOLVED (2026-08-01)
 
@@ -1345,7 +1345,7 @@ décor is a **readout**, not the content.
    **too esoteric.** *(User: "I couldn't even tell you which most of
    these would pick, it'd be whatever one they actually understood.")*
 
-   > **A taxonomy people do not understand does not randomise the
+   > **A taxonomy people do not understand does not randomize the
    > signal — it turns it into a VOCABULARY TEST.**
 
 ⚠ **And a third argument of mine died with it.** I had claimed *"spend
@@ -1536,7 +1536,7 @@ décor.
 collapsed.** The room reasserted itself over an authority that never
 reached it.
 
-That turns *"formalising it destroys it"* from an **anecdote** into a
+That turns *"formalizing it destroys it"* from an **anecdote** into a
 **structural** claim: **there is no office to grant, because there is no
 authority in the room to grant one.**
 
@@ -1639,7 +1639,7 @@ and the cheapest possible implementation of *abandonment is an act*.
 
 **⚠ With the rule intact: the lounge PRODUCES junk, it does not
 DISTRIBUTE it.** The robots take the bins out; **no player picks through
-them in the lounge.** Value is realised **outside**, at the yard —
+them in the lounge.** Value is realized **outside**, at the yard —
 consistent with *spend, never earn*, so **the safe zone never becomes a
 farm.**
 
@@ -1695,7 +1695,7 @@ shipped), which makes forgetting **natural rather than deliberate.**
 
 Everywhere else you are kitted up; here you take your coat off — a
 **social signal** (*I am staying a while*) and a real piece of
-characterisation for the room, independent of the box.
+characterization for the room, independent of the box.
 
 ## The pizza end to end — ordering, the kitchen, the name (2026-08-01)
 
@@ -1897,7 +1897,7 @@ Three levels at once, pointing at none of them:
   at the table.
 
 It also carries a faint **institutional-cafeteria** whiff, which is
-**honest**: it is a subsidised free lunch in the lobby of a government
+**honest**: it is a subsidized free lunch in the lobby of a government
 building. Leaning in is funnier and truer than hiding it.
 
 *Runner-up: **Assembly style** — assembled from parts, and a

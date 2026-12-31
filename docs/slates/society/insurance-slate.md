@@ -626,7 +626,7 @@ Someone with no income cannot service a loan, and lending to them anyway
 
 So the shape is **welfare as a floor that persists + credit as a ladder
 on top**, never welfare *then* credit. And the floor partly exists: the
-**onboarding coin is a CB mint** categorised `onboarding` — *that is
+**onboarding coin is a CB mint** categorized `onboarding` — *that is
 welfare* — with the **WPA public-works floor** as its ongoing form.
 
 ## ⭐⭐⭐ Ratings agencies own a METHOD, not data
@@ -759,7 +759,7 @@ work: the terminal, the research subscription).
 
 | Product | Economics |
 |---|---|
-| **the published rating** | a **reputation asset** — monetised by **subscription + timeliness** |
+| **the published rating** | a **reputation asset** — monetized by **subscription + timeliness** |
 | **the bespoke report** (go and look at *this* counterparty) | **a service**, per job |
 
 > **The published rating builds the name; the bespoke report pays the

@@ -354,7 +354,7 @@ Salvaged from the two whiskey plans at their sweep; the live reference is
 pour: freshness, water activity, pathogens, blood identity, thermal, the
 payload copy, the batch-identity carry, and the dissolved-concentration
 fold. Both `bulk.md` and `maturation.md` named poisons as the moment to
-generalise this to a **host-side participant hook**, and two builds in a
+generalize this to a **host-side participant hook**, and two builds in a
 row filed the count rather than doing the refactor — correctly, per
 *census then ratchet*: refactoring four shipped blends inside a feature
 build would have hidden the feature.

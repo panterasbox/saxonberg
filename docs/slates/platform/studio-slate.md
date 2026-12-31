@@ -158,7 +158,7 @@ is the public docs projection, so nothing private comes with it.
 
 Call-ins and debates are the political format's big set piece. In the
 studio: a **speaker queue**, **timed turns** with a timer on the
-overlay, and a **moderator seat** that recognises the next speaker,
+overlay, and a **moderator seat** that recognizes the next speaker,
 extends a turn, or cuts one. Guests speak in-world; a guest with a
 camera joins the OBS scene through whatever the streamer already uses
 (VDO.Ninja, Discord) — the platform does not carry video.
@@ -177,7 +177,7 @@ Nearly free, and it saves editing time every week.
 
 ### The weekly recap
 
-The week's merged MRs, pulled and summarised into a **press release**
+The week's merged MRs, pulled and summarized into a **press release**
 in-game — the Starting Soon rundown, the show notes and the news ticker
 in one artifact, through the press subsystem that already publishes
 releases.

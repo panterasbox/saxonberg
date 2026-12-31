@@ -19,7 +19,7 @@ data:
   alternateNames: ["ilva", "marrow"]
   shortDescription: "dyer whose hands are blue to the wrist and will not come clean"
   longDescription: |
-    Blue to the wrist, permanently, and she has stopped apologising for it. She can tell you what is wrong with a vat by leaning over it, and she will not tell you how.
+    Blue to the wrist, permanently, and she has stopped apologizing for it. She can tell you what is wrong with a vat by leaning over it, and she will not tell you how.
   dispositions:
     - { disposition: diligence, valence: 75 }
   # ── the dossier ─────────────────────────────────────────────────

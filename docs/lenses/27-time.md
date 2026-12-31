@@ -118,7 +118,7 @@ And *how* you are relieved depends on what kind of obligation it is:
 | **either** | ⭐⭐ **automate the discharge** | your body eats from your own pack |
 
 ⭐⭐ **The third option is the interesting one and it is not built.** It
-is the same shape as *disengage or flee from combat*, generalised: your
+is the same shape as *disengage or flee from combat*, generalized: your
 character **acts on standing instructions** rather than the world
 suspending itself around them.
 

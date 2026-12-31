@@ -114,7 +114,7 @@ describe('check-biome', () => {
     expect(failures.some((f) => f.includes('does not resolve'))).toBe(true);
   });
 
-  it('the real class facts recognise the shipped biome classes', () => {
+  it('the real class facts recognize the shipped biome classes', () => {
     const real = diskFacts(packSources());
     expect(real.isBiome(BIOME)).toBe(true);
     expect(real.isBiome(SKY)).toBe(true);

@@ -433,7 +433,7 @@ excludable end. Already named; no work.
 > **Medieval RGOs before foraging. Late-stage RGOs gated ON foraging** — not
 > the other way around.
 
-> ⚠⚠ **Scoped, 2026-10-08:** *"late-stage"* over-generalised. The rule
+> ⚠⚠ **Scoped, 2026-10-08:** *"late-stage"* over-generalized. The rule
 > holds for a late-stage RGO whose stock is **derived**; **drilling's is
 > seeded**, which is the dry hole's own honesty argument, so drilling was
 > never in this rule's scope. See § *The 09-25 priority vs. the 10-08
@@ -702,7 +702,7 @@ what separates them.**
 
 The 09-25 rule holds for any late-stage RGO whose stock is **derived**.
 Drilling isn't one, so it is not an exception to the rule — it was never
-in the rule's scope, and the word "late-stage" over-generalised.
+in the rule's scope, and the word "late-stage" over-generalized.
 
 And item 4 above (⏸ the derived-field interface · HELD) needs foraging
 **designed**, not **built**. Once its shape is on paper the interface can

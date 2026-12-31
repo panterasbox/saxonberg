@@ -168,7 +168,7 @@ describe('the page model (1, 4)', () => {
     expect(free.getSubject()).toBeNull();
   });
 
-  it('normalises a name into a slug', async () => {
+  it('normalizes a name into a slug', async () => {
     const page = await create('The Grand Tour');
     expect(page.getSlug()).toBe('the-grand-tour');
   });

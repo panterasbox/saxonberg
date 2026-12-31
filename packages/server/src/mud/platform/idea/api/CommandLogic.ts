@@ -1848,8 +1848,8 @@ export class CommandLogic extends ApiLogic {
       // chain stops resolving (typically after the player walks into
       // a different room and the old chain doesn't make sense).
       //
-      // `def.scope` is normalised to `string[] | undefined` by
-      // CommandDefinition.normaliseShape, so no Array.isArray here.
+      // `def.scope` is normalized to `string[] | undefined` by
+      // CommandDefinition.normalizeShape, so no Array.isArray here.
       const yamlScopes = (def.scope as string[] | undefined) ?? ['$focus'];
       const tries: string[] = scopeTries(yamlScopes, giver);
 
@@ -2465,7 +2465,7 @@ function verbsRequiringImpl(mixinName: string): string[] {
 /**
  * Execution/command id stamped on a resolution probe's context.
  *
- * ⚠ A fixed, recognisable sentinel rather than a fresh id per probe:
+ * ⚠ A fixed, recognizable sentinel rather than a fresh id per probe:
  * a menu opening is not a command, and anything downstream that
  * correlates by command id (attribution, the accountability ledger,
  * `causingCommandId`) must never mistake a probe for one.
@@ -5212,7 +5212,7 @@ function applyContainmentDeltaImpl(
   // failures in one boot, every hand, after all ten cards were dealt.
   //
   // For the moved root `ancestorsOf(m)` IS `[to, ...ancestorsOf(to)]`,
-  // so this is a strict generalisation, not a change of rule.
+  // so this is a strict generalization, not a change of rule.
   // ⚠ Computed as "holders INSIDE the moved subtree, then the shared
   // destination chain" rather than a fresh `ancestorsOf(m)` per item.
   // They give the same answer, but `ancestorsOf` walks containment

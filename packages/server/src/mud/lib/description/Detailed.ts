@@ -748,7 +748,7 @@ export function DetailedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // checkpoint until it was fixed, which is how a drive earns its
       // keep.
       //
-      // ⭐ Normalised HERE because this is the one door every reader goes
+      // ⭐ Normalized HERE because this is the one door every reader goes
       // through — `resolveParent`, `getParentDetails` and the augmenters
       // all call it — so there is exactly one place to be right. The
       // repair is idempotent and in-place, so a host pays for it once.

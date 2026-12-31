@@ -47,7 +47,7 @@
  *
  * **Not a gate on who may practise magic.** Anyone may carry one; only
  * a caster with the working benefits, so it self-selects with no
- * membership to check — specialisation by inventory, never by guild.
+ * membership to check — specialization by inventory, never by guild.
  */
 
 import type { MixinConstructor, FieldMeta } from '../mixin';

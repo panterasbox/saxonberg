@@ -129,7 +129,7 @@ const Chip = styled.span`
  * At the rail's full width a room plate came out ~280px tall — the
  * single biggest thing on the card, pushing the exits and contents off
  * the screen. A card is a handle for a thing, not a display of it: the
- * picture is here to make the room recognisable at a glance, which a
+ * picture is here to make the room recognizable at a glance, which a
  * band does as well as a plate.
  */
 const CardIllustration = styled.img`
@@ -445,7 +445,7 @@ const DESCRIPTION_FIELDS: ReadonlySet<string> = new Set([
 ]);
 
 /** `mass` → `Mass`, `carryCapacity` → `Carry capacity`. */
-function humanise(field: string): string {
+function humanize(field: string): string {
   const spaced = field.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
@@ -534,7 +534,7 @@ function Measured({
       {rows.map((r) => (
         <Figure
           key={r.field}
-          label={humanise(r.field)}
+          label={humanize(r.field)}
           variant="row"
           figure={{ state: "live", value: r.text }}
         />

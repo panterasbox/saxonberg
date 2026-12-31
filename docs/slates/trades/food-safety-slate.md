@@ -113,5 +113,5 @@ each is a seam that now exists and has nobody using it yet.
 - **A durative `cook`** — the day someone wants to pull a roast early, an
   engagement is the honest shape and `holdS` becomes its *default* rather
   than its ceiling.
-- **Rancidity** — fat oxidising is its own small law, not another term in
+- **Rancidity** — fat oxidizing is its own small law, not another term in
   the growth equation. It wants a build, not a field.

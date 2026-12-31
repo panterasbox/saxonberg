@@ -722,7 +722,7 @@ already shop — less new content, and the good is where the buyer is.
 
 ⚠⚠ **Read the wage column: the bottleneck job is the worst-paid one.**
 That is the uncomfortable historical fact, and precisely *why*
-mechanising spinning was both so profitable and so socially disruptive.
+mechanizing spinning was both so profitable and so socially disruptive.
 **Do not "fix" it upward for fairness** — the wage table teaches the
 same lesson as the bench and the price ladder, from a third independent
 direction, and flattening it deletes the lesson rather than the

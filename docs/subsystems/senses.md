@@ -136,7 +136,7 @@ host.getDetail('bookcase', 'touch', 'parent'); // sense + nested parent
 host.getDetail('lock', 'handle');     // legacy parent-arg shape preserved
 ```
 
-The 2-arg dispatch distinguishes sense-vs-parent by recognising the
+The 2-arg dispatch distinguishes sense-vs-parent by recognizing the
 five `SenseChannel` literals — any other string is treated as the
 legacy parent path.
 
@@ -165,7 +165,7 @@ drops regions the viewer can't perceive before the body ships to the
 client. The flatten / strip-tags failsafe emits children verbatim
 (`Mml.flatten('<sense channel="smell">garlic</sense>')` = `'garlic'`),
 so the wrapping adds no failsafe artifacts. The client's `parseMml`
-recognises it as a tag node with `channel` attr without any client
+recognizes it as a tag node with `channel` attr without any client
 changes — unknown tags already round-trip transparently.
 
 `<detail key="X" sense="Y">` adds an optional `sense=` attribute to

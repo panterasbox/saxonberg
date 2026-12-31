@@ -1099,7 +1099,7 @@ export type MixinName = typeof Mixins[keyof typeof Mixins];
  * How a mixin refuses, in the player's words.
  *
  * A command spec declares what a slot accepts with `requires:` (see
- * `FieldDefinition.requires`), and the framework synthesises the check.
+ * `FieldDefinition.requires`), and the framework synthesizes the check.
  * The refusal sentence has to come from somewhere, and it belongs
  * **here** rather than on the arg: the phrase is a property of the
  * capability, not of the verb. `SealableMixin` means the same thing to

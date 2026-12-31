@@ -445,7 +445,7 @@ projecting one flag.
 no `kind:` clones the platform's **`/platform/idea/exits/passage`**, a
 bare passage that authors nothing. That is the point: an exit built in
 TypeScript could say nothing an author had written, and the code that
-built one kept apologising for it in comments.
+built one kept apologizing for it in comments.
 
 ⚠ `passage` authors an EMPTY `media` deliberately. An exit with no
 media admits the ground pace family (walk / sneak / run) with no

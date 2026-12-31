@@ -3,7 +3,7 @@
  * read BY LOT over a configured store (blood build D2).
  *
  * The substrate is deliberately not blood-specific: a donation bank keeps
- * a stock of gifts somebody may draw on, organised into *lots*, with an
+ * a stock of gifts somebody may draw on, organized into *lots*, with an
  * un-withdrawable floor set by whoever operates it. Blood is its first
  * (and today only) content; the ONE blood-aware line is {@link lotKeyOf},
  * which reads a `BulkPayload.blood` unit's ABO type — the single place a
@@ -54,7 +54,7 @@ export interface LotTotal {
   units: number;
 }
 
-/** The ABO lots a blood bank's own system is organised into. */
+/** The ABO lots a blood bank's own system is organized into. */
 export const BLOOD_LOTS = ["O", "A", "B", "AB"] as const;
 
 /** The default par category a donation bank reads its level from. */

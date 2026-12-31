@@ -60,7 +60,7 @@ conductivity), never a decision.
 
 > **Weather is the only thing in the world that fails everyone simultaneously.**
 > Every other scarcity is individual — your field, your herd, your stock. That
-> is what makes it the *synchronising* force, and much of what will make a
+> is what makes it the *synchronizing* force, and much of what will make a
 > shared world feel shared rather than parallel.
 
 ### Correlated risk — and where the hedges are

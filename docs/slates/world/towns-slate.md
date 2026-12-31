@@ -191,7 +191,7 @@ no employer.
 
 The pressure to charter is **not internal**. Rejection's titles are
 honored by a book only Rejection respects, and its money already banks at
-goodkin, in a city that owes it nothing. The town organises so there is
+goodkin, in a city that owes it nothing. The town organizes so there is
 something for a larger power to ratify.
 
 So the charter is a **petition, not a victory**: what they build is *de

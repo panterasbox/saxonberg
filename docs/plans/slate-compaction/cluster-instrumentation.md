@@ -112,8 +112,8 @@ coordinator can diff the claim.
 | `## Why the cut happened, because it is the whole design brief` (l.28) | KEPT (already a pointer to magic-items.md from compaction) |
 | `## What it is for` (l.43) | KEPT |
 | `### The world barely touches mages, and mages barely touch the world` (l.45) | KEPT |
-| `### Specialisation without a guild` (l.52) | KEPT |
-| `### ⭐ The grid is already the specialisation axis` (l.66) | KEPT |
+| `### Specialization without a guild` (l.52) | KEPT |
+| `### ⭐ The grid is already the specialization axis` (l.66) | KEPT |
 | `## The seam already exists` (l.84) | KEPT |
 | `## Open questions — the design pass this slate exists to schedule` (l.95) | KEPT |
 | `## Non-goals` (l.134) | KEPT |
@@ -150,7 +150,7 @@ nothing cut, nothing moved.
   this answers in the parent slate` (verbatim body + a one-line
   provenance note).
 - +4 lines in the status block: `Left` gains *the constraints absorbed
-  from sampling-and-labs § Part 7 (the step-1 inventory organised on the
+  from sampling-and-labs § Part 7 (the step-1 inventory organized on the
   portable/bench axis · certification-because-salting · Grade →
   precision at the bench, portability in the field · the hand-tool rung
   as step 2's first content)*.

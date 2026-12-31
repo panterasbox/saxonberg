@@ -1,8 +1,8 @@
 /**
  * ⭐ Semmelweis (cleanliness W5, D14): the clean tiers are derived from what
  * was done since the last deposit — a raw bandage is only presentable,
- * a washed one clean, hot water and soap sanitise, a held boil
- * disinfects, a flame sterilises — and the wound reads them: a dressing
+ * a washed one clean, hot water and soap sanitize, a held boil
+ * disinfects, a flame sterilizes — and the wound reads them: a dressing
  * short of disinfected, a surgical kit short of sterile, seed sepsis.
  */
 
@@ -60,7 +60,7 @@ describe('the tiers are derived (D14)', () => {
     expect(b.cleanTier()).toBe('disinfected');
   });
 
-  it('a flame past 433 K for a minute sterilises', () => {
+  it('a flame past 433 K for a minute sterilizes', () => {
     const b = makeStuff(() => new Bandage());
     b.recordHeat(750, 60);
     expect(b.cleanTier()).toBe('sterile');

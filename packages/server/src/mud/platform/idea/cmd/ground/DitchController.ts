@@ -13,7 +13,7 @@
  * ground hard to drain compound the way they compound in life.
  *
  * ⭐⭐ **This is the act the extraction build promoted the mixin for.**
- * Draining a turbary oxidises and subsides the peat: you lose the fuel and
+ * Draining a turbary oxidizes and subsides the peat: you lose the fuel and
  * gain the best arable ground there is — a choice with no dominant option,
  * on exactly the same verb that drains a field.
  */

@@ -29,7 +29,7 @@ scoped by them**) · [fire](../../subsystems/fire.md) ·
 
 ---
 
-## Part 0 — What the fridge actually was, and why it generalises
+## Part 0 — What the fridge actually was, and why it generalizes
 
 The fridge pack is worth reading as a **template** rather than a one-off. Four
 things made it work, and all four are reusable:
@@ -280,7 +280,7 @@ fish); refrigeration is **expensive, fast, and preserves the thing as it is.**
    wants to be outdoors, and putting it in the kitchen makes a smell problem
    nobody asked for.
 2. **How much compost does a household actually produce?** If a kitchen's
-   scraps fertilise a whole smallholding, farming loses its input economy.
+   scraps fertilize a whole smallholding, farming loses its input economy.
    *Lean: a household heap feeds a household garden and no more* — the scale
    should be honest, which also means a real farm buys or keeps stock.
 3. **Does preservation change what a food *is*, or only how long it lasts?**

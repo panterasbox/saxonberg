@@ -707,7 +707,7 @@ Acreage landed. See [furnishing.md](./furnishing.md) § Acreage.
   field because the row **already encoded floors** — `slotOfExtent` parses
   `f<floor>-r<pos>`, built for the dorm.
 - **`ParcelApi.spaceOf`** — the space account: `capacity` (`area ×
-  storeys`), `allocated` (Σ children), `unallocated` and `utilisation`.
+  storeys`), `allocated` (Σ children), `unallocated` and `utilization`.
   Reads as **coverage + yard** on a lot and **efficiency + common area** in
   a building. All derived on read, none stored — a ceiling alone is useless,
   these are the numbers anybody plans against.
@@ -785,7 +785,7 @@ wall*, rather than silently sealing ground whose title somebody forgot
 to declare. Same for a missing registry during early boot: the gate must
 not seal the world shut because an index has not warmed.
 
-⚠ Denormalised onto each `PlaceNode` so the sync gate can read it
+⚠ Denormalized onto each `PlaceNode` so the sync gate can read it
 without a parcel lookup per traverse. **This record stays the source of
 truth** and a flip re-projects the extent — see
 [location-graph.md](./location-graph.md).

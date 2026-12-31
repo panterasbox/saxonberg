@@ -110,6 +110,6 @@ store where they already shop.
 
 ⚠⚠ **Read the wage column: spinner 3, weaver 5.** The bottleneck job is
 the worst-paid one. That is the uncomfortable historical fact and
-precisely why mechanising spinning was so profitable and so disruptive.
+precisely why mechanizing spinning was so profitable and so disruptive.
 **Do not "fix" it upward** — the wage table teaches the same lesson as
 the bench, from a second direction.

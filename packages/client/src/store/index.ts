@@ -494,7 +494,7 @@ interface StoreState
 
   // Connection-phase slice — the mutually-exclusive top-level screen.
   /**
-   * Which top-level screen renders. Initialised from the auth state
+   * Which top-level screen renders. Initialized from the auth state
    * (`unauthenticated` until a Google session is confirmed). The
    * char-gen frames and `setConnected` drive the transitions:
    *

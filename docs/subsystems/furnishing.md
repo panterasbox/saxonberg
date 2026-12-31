@@ -193,7 +193,7 @@ exist**, because every child declares its area at `subdivide`.
 
 `ParcelApi.spaceOf(extent)` returns all four, derived on read, none stored:
 
-| tier | `allocated` | `unallocated` | `utilisation` |
+| tier | `allocated` | `unallocated` | `utilization` |
 |---|---|---|---|
 | a **lot** | its buildings' footprints | the **yard** | **site coverage** |
 | a **building** | its units' floor area | **common area** — corridors, cores, stairs | **efficiency** |

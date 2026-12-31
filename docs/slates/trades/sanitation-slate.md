@@ -334,7 +334,7 @@ Why it belongs in *this* game specifically:
 > honest kernel data — but **perceiving** it takes competence or an
 > instrument.
 
-Most games either show every stat (**no** asymmetry) or randomise
+Most games either show every stat (**no** asymmetry) or randomize
 outcomes (**fake** asymmetry). Here a novice genuinely cannot tell a
 sound blade from a fatigued one, using **the same perception rule the
 world already applies to everything else.**

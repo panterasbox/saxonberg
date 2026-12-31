@@ -276,7 +276,7 @@ function notEnoughYet(
 }
 
 /**
- * ⚠⚠ The last segment of a provenance path, humanised — and the path is
+ * ⚠⚠ The last segment of a provenance path, humanized — and the path is
  * NEVER resolved. A worked-out face still names itself.
  */
 function leafOf(path: string): string {

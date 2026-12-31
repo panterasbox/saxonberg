@@ -133,7 +133,7 @@ describe('the ground fold — every row of the table', () => {
 });
 
 describe('the fold is total', () => {
-  it('an invented material nothing recognises → contrived, list unchanged', () => {
+  it('an invented material nothing recognizes → contrived, list unchanged', () => {
     const f = floorOf({ tags: ['rubbery', 'pink', 'limbo'] });
     expect(f.getGroundKind()).toBe('contrived');
     // AC 18: nothing had to change to allow it.

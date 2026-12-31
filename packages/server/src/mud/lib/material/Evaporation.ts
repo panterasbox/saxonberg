@@ -56,7 +56,7 @@ export const AIR_WIND_REF_MS = 5;
  */
 export const BRINE_EQUILIBRIUM_RH_PCT = 75;
 
-/** Reference temperature (K) the heat term is normalised at — 20 °C. */
+/** Reference temperature (K) the heat term is normalized at — 20 °C. */
 const AIR_TEMP_REF_K = 293;
 
 /** Kelvin per doubling of the rate — the Arrhenius-shaped ramp. */

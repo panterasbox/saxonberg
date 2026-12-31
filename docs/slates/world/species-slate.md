@@ -1,7 +1,7 @@
 # Species slate — making species play differently, without ranking them
 
 > **Status: PARTIAL** — the species decomposition (base + capabilities + classes, `lint:species-classes`), the basic kit (eight playable, half species retired, binomials renamed, four new peoples, sizes and anatomy), hearing and touch as a kind's, the species temperament, identifying a creature to a rung (marks, folk names, `known-by-sight`, natural history, `point`), no species on a channel, and the image genealogy's data half shipped (species build, !889, 2026-12) → [race.md](../../subsystems/race.md)
-> **Left:** every actual difference between peoples — the ectotherm · scent-based recognition · cannot-metabolise-a-staple · equipment incompatibility · no speech organs (aether only) · illegible emotes · the promoted eight's mechanics (two pools and a ratchet) · the form/culture split (lineage) · what a constructed person suffers · trades counting for their own kinds (G10) · marks for the trade packs' species
+> **Left:** every actual difference between peoples — the ectotherm · scent-based recognition · cannot-metabolize-a-staple · equipment incompatibility · no speech organs (aether only) · illegible emotes · the promoted eight's mechanics (two pools and a ratchet) · the form/culture split (lineage) · what a constructed person suffers · trades counting for their own kinds (G10) · marks for the trade packs' species
 > **Size:** a build
 > **Maturity:** designed · 2026-12-17 (the decomposition, the kit, identification and the image data half built; the differences themselves remain)
 
@@ -58,7 +58,7 @@ community in a way nobody else is. Not a supremacy note — **a minority
 medical burden**, which is a real phenomenon with a real consequence:
 **those communities run their own donor drives.**
 
-> ⭐⭐⭐⭐ **A species that must organise its own blood supply is a diaspora
+> ⭐⭐⭐⭐ **A species that must organize its own blood supply is a diaspora
 > practising MUTUAL AID** — true, specific, and exactly the register the
 > defamiliarized-prejudice thread wants. *The burden falls on the
 > minority; the answer is solidarity.*
@@ -123,7 +123,7 @@ Belief is **per-viewer**, so a species that identifies people by smell
 - **an entire subsystem behaves differently for one group without
   touching a number.**
 
-### ⭐⭐⭐ Cannot metabolise a staple
+### ⭐⭐⭐ Cannot metabolize a staple
 
 **One toxin row** and a species **cannot drink with you at the bar.**
 Social, daily, felt, completely un-rankable — the kind of small thing that
@@ -600,7 +600,7 @@ names on the tree's rungs, the rung read itself, the known-by-sight list, `depic
 
 1. **How many differences per species?** *Leans few and legible* — one
    opening, one burden. The NetHack recognizability gate applies: a
-   species you cannot summarise in a sentence is not a species, it is a
+   species you cannot summarize in a sentence is not a species, it is a
    spreadsheet.
 2. **Where is this communicated?** The **species dossier** in char-gen
    already exists and is the obvious home — but a difference you only

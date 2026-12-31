@@ -47,7 +47,7 @@ fold order on a person is fixed by composition depth:
 | 8 | Bonded (`lib/husbandry/Bonded.ts:210-235`) | `bondAugmenter` | handling phrase + asking + bond-with-viewer line | cat |
 | 9 | Branded (`lib/corpo/Branded.ts:120`) | `brandMarkAugmenter` | only if `getBrand()` | cat (inert) |
 | 10 | Chattel (`lib/chattel/Chattel.ts:133`) | `titleLineAugmenter` | only if container has `termsLineFor` (a shop shelf) | cat (inert in a room) |
-| 11 | `Character` class (`lib/character/Character.ts:146-157,165`) | `bodyAugmenter` ("the mirror") | always, if `flesh` reserve → `BODY_BUILD_PHRASE[flesh band][lean band]` capitalised + `.` (`lib/creature/Creature.ts:283-316`). Fresh body = flesh 55 / lean 50 (`lib/reserve.ts:169-183`) → **`In good flesh.`** | people only (Dave, hewer, player) — not horse/cat |
+| 11 | `Character` class (`lib/character/Character.ts:146-157,165`) | `bodyAugmenter` ("the mirror") | always, if `flesh` reserve → `BODY_BUILD_PHRASE[flesh band][lean band]` capitalized + `.` (`lib/creature/Creature.ts:283-316`). Fresh body = flesh 55 / lean 50 (`lib/reserve.ts:169-183`) → **`In good flesh.`** | people only (Dave, hewer, player) — not horse/cat |
 
 Each augmenter appends with `\n\n`. No other mixin in any of these chains
 declares `markupAugmenters` (full grep of `static markupAugmenters`). In
@@ -324,7 +324,7 @@ Cat: `talk` (declines), `pet`, `call`, `stay`, `name`, `offer` (`lib/husbandry/B
 Horse: universal presentation; no per-viewer anything. Cat: per-viewer bond line and per-viewer cat regard (BeliefStore); name universal; status decorates presence roll-call.
 
 ### h. Gaps
-Bond-line punctuation/capitalisation bug; hitch/rider invisible on the animal; `talk` offered on animals (deliberate, declines); horse body condition (stockman's phrase) not on look (Character-only mirror).
+Bond-line punctuation/capitalization bug; hitch/rider invisible on the animal; `talk` offered on animals (deliberate, declines); horse body condition (stockman's phrase) not on look (Character-only mirror).
 
 ---
 

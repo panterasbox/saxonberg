@@ -180,7 +180,7 @@ mechanism side.
 
 ## 6. Teach by substitution — the reflex they arrive with
 
-⭐⭐⭐ The organising question is not *"what do we have to teach"* but
+⭐⭐⭐ The organizing question is not *"what do we have to teach"* but
 **"what will they reach for that we have taken away, and what is the
 answer?"** The census is brutal here: **4,472 files add a bespoke verb**
 — more files than there are monsters — and every memorable mechanic in
@@ -265,8 +265,8 @@ Three artifacts ship:
 
 ## 9. One course: W101 — Build a Place
 
-⚠ A curriculum organised by **subsystem** is a manual wearing a course's
-clothes. Organised by **the thing you are making** it is a studio course
+⚠ A curriculum organized by **subsystem** is a manual wearing a course's
+clothes. Organized by **the thing you are making** it is a studio course
 — which is how these authors actually worked, incrementally on one area
 for months. Eight topics, each a layer of one place you keep returning
 to, every lesson ending with *your* place changed. That lands on a
@@ -366,7 +366,7 @@ exotic extra, it is the main event.
 | the lab | ⭐ **the sandbox**, shipped and isolated — and the finding that the sandbox needs *tighter* resource limits than prod is exactly a student bench being metered |
 | homework | a template that boots. Engine-graded, pass/fail |
 | applied hours | `authoring_events` — the deed mode, from work you would do anyway |
-| lesson one | ⭐ already designed — [onboarding-slate](../client/onboarding-slate.md)'s "authoring climax", the dorm customisation on-ramp, with Dr. Limen already a model-backed brain on campus |
+| lesson one | ⭐ already designed — [onboarding-slate](../client/onboarding-slate.md)'s "authoring climax", the dorm customization on-ramp, with Dr. Limen already a model-backed brain on campus |
 
 ### ⭐⭐⭐ The four roles, and the allocation rule
 
@@ -412,7 +412,7 @@ Derivable from ledgers that already exist (`authoring_events`, reception).
 
 **⭐⭐ 2 — expression.** The course's entire promise is *the thing you
 wished existed, you can make*. ⚠ Risk: a measured practice becomes an
-optimised practice — mitigated only by the mirror-not-gate rule (§ 7).
+optimized practice — mitigated only by the mirror-not-gate rule (§ 7).
 
 **⚠ 3a — immersion.** A classroom about authoring is the meta-layer at
 its most exposed. ⛔ And it is where **§ 7.1 of the Discipline slate

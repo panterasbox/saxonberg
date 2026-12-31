@@ -133,7 +133,7 @@ them actually mean?"*
 ⭐⭐ **Ask which Discipline is *dominant*, not just which are exercised.**
 The two come apart, and fake pedagogy lives in the gap: a craft can
 honestly exercise three Disciplines while the skill that actually
-decides the outcome is menu-memorisation. This is the failure mode's
+decides the outcome is menu-memorization. This is the failure mode's
 sharpest form, and it is **self-deception, not a defect you would
 spot** — a designer believes the game is about judgment long after it
 has become about recall.
@@ -218,8 +218,8 @@ dominance question is for.
 
 ⚠⚠ **Read the heading carefully, because the lens is routinely misread as
 its own floor.** It is **not** *how cheaply can you make a standard one* —
-that was never in doubt. It is **how much can you customise and
-personalise your individual instance, through content and code choices.**
+that was never in doubt. It is **how much can you customize and
+personalize your individual instance, through content and code choices.**
 ⭐⭐⭐ **Not what you can do with what you were given — where you can take
 it.**
 

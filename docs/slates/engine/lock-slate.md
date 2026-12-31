@@ -295,7 +295,7 @@ substrate now exists:
   written**: the keyway/bolt split, the technology axis and the
   credential match are the mechanism it was waiting on.
 - [settlement-model.md](../../settlement-model.md) — a **locksmith** is
-  listed among the specialisations a city's general store fragments
+  listed among the specializations a city's general store fragments
   into, so the settlement model already has the hole.
 
 **What it would add, against the lenses it fixes:**

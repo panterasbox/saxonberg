@@ -162,7 +162,7 @@ asset (the doc you clone game-world objects from — see
 2. Every a `persistent` entry in `fieldMeta` declared by mixins in the prototype
    chain.
 
-The walk is centralised in `MixinApi.getAllPersistentFields(constructor)`
+The walk is centralized in `MixinApi.getAllPersistentFields(constructor)`
 — `Document` calls it automatically. It is constructor-static (no
 instance/Stuff coupling), so the same walk serves the `Document` CRUD
 path **and** the Stuff `TemplateApplier` used by templates. A

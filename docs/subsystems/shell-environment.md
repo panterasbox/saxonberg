@@ -525,7 +525,7 @@ neither.
 ### YAML scope[]
 
 `FieldDefinition.scope` accepts `string | string[]` in the YAML /
-spec record. After `CommandDefinition.normaliseShape` runs, the
+spec record. After `CommandDefinition.normalizeShape` runs, the
 runtime value is always `string[] | undefined` — downstream code
 treats it as an array, no `Array.isArray` checks needed. Each
 entry runs through `ShellApi.expandVariables` (so `$focus` and

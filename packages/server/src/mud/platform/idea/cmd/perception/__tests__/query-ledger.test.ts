@@ -2,7 +2,7 @@
  * ⭐ `query --ledger <holder>:i` — the LEDGER (maritime revision 2; the
  * `inventory` verb folded into it, size-and-carrying W10h): complete and
  * grouped, through the one visibility rule `look` reads too; `look in
- * <thing>` is the same ledger, and `look` itself summarises past four.
+ * <thing>` is the same ledger, and `look` itself summarizes past four.
  */
 
 import '../../../../../../test-bootstrap';
@@ -124,7 +124,7 @@ describe('look and the ledger', () => {
     expect(said.join('\n')).toMatch(/In it: [^\n]*lime/);
   });
 
-  it('⭐⭐ `look` at a person shows what they wear and hold — and summarises past four', async () => {
+  it('⭐⭐ `look` at a person shows what they wear and hold — and summarizes past four', async () => {
     other.setKeywords(['ruth']);
     visible = {
       worn: ['a', 'b', 'c', 'd', 'e', 'f'].map((n) => named(`ring ${n}`)),

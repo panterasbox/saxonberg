@@ -81,7 +81,7 @@ interface DurativeOpts {
  *
  * The prototype methods are what `SchedulerApi`'s
  * `#dispatchOnComplete` / `#dispatchOnAbort` / `#dispatchGetHost`
- * call via `cls.prototype.method.call(e)`; tests customise
+ * call via `cls.prototype.method.call(e)`; tests customize
  * per-engagement behavior by passing closures into the
  * constructor's `opts`.
  *

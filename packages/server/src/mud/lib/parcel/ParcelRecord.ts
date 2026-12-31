@@ -163,7 +163,7 @@ export interface ParcelSpace {
   /** `capacity − allocated` — the yard, or the common area. */
   unallocated: number;
   /** `allocated ÷ capacity`, 0..1. Coverage on a lot, efficiency in a building. */
-  utilisation: number;
+  utilization: number;
 }
 
 export class ParcelRecord extends Document {
@@ -214,7 +214,7 @@ export class ParcelRecord extends Document {
    * out first. Both are `published: false`; what differs is whether
    * anybody was there, and that is a fact rather than a second field.
    *
-   * ⚠ Denormalised onto each `PlaceNode` so `Exit.canTraverse` can read
+   * ⚠ Denormalized onto each `PlaceNode` so `Exit.canTraverse` can read
    * it synchronously without resolving a destination (the rule the lock
    * gate already follows). **This record stays the source of truth** and
    * a flip re-projects the extent.

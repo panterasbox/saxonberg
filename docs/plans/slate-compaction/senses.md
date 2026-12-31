@@ -99,7 +99,7 @@ so) — dropped from `Left`.
 - Q13 (657–659) — resolved: ESP not in the `SenseChannel` union, rides frame-level `meta.modality` → senses.md § `SenseChannel` vocabulary, `Perceiver.ts:57`. One line left
 - `## Build order` → **Wave 1** paragraph (667–678, 12) — history; shipped as `Modality` (differential rendering + dark-playable did not land and keep their sections). Pointer paragraph left
 - `### SoundApi propagation and detection` → *Aggregate at a location* (776–784, 9) — code: `SoundModality.ts` linear-amplitude accumulator, `MAX_HOPS`; doc: senses.md § Propagation walks (*"Two 60 dB sources sum to ~63 dB"*)
-- `## Once shaped into formal requirements` → the substrate bullet (950–953), the authoring-discipline bullet (973–985), the gestalt-verb bullet (986–988), the percept-tie bullet (989–990) (22 lines) — the same evidence as the sections they summarise; the gestalt bullet is superseded (legibility Part D)
+- `## Once shaped into formal requirements` → the substrate bullet (950–953), the authoring-discipline bullet (973–985), the gestalt-verb bullet (986–988), the percept-tie bullet (989–990) (22 lines) — the same evidence as the sections they summarize; the gestalt bullet is superseded (legibility Part D)
 
 ### Graduated (SHIPPED · UNDOCUMENTED) — then cut
 - `### Events that leave persistent affordances` (463–475, 13) — code: a lit thing is `LightSource` + `Thermal` surface band + `SmellSource` state read per-sense after a one-frame event → inserted at senses.md § Authoring discipline, after *"This split means content authors don't write the same thing five times"* (11 lines: *Events leave persistent affordances*). Pointer left

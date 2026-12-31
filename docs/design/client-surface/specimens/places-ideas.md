@@ -256,7 +256,7 @@ None from the room itself. Verbs live on the props: `order` on the bar-counter, 
 - A satellite reaches the bar in two hops (`MAX_HOPS = 2`), so it's also ~dim. This is derived, not run.
 - **Host body:**
 ```
-<location>the lounge</location>       (late-bound; exact capitalisation per presentation layer)
+<location>the lounge</location>       (late-bound; exact capitalization per presentation layer)
 A low-ceilinged room … BE NICE.
 
 A doorway north opens onto the warm light of Dave's Bar.

@@ -69,7 +69,7 @@ type DisplaySource =
 ```
 
 - **video** — an embed the client renders ([streaming.md](./streaming.md)).
-  Live vs recorded is a property of the CONTENT; organising content into
+  Live vs recorded is a property of the CONTENT; organizing content into
   networks, feeds or a guide is a later **addressing** layer that changes
   nothing here. *A stream is a transport (Twitch, YouTube); video is the
   manifestation* — which is why the kind is not called `stream`.

@@ -70,7 +70,7 @@ export interface StratumBand {
    * default.
    *
    * A template-row path (a discrete good — a block, a lump, a turf) **or** a
-   * material path (a bulk good, recognised by the `/idea/material/` infix —
+   * material path (a bulk good, recognized by the `/idea/material/` infix —
    * rock salt won into a vessel). One optional field on a band is the whole
    * of what the extraction build needed to add to the column: *a mine wins
    * the lode; a quarry wins the host*, and the host was already modeled.

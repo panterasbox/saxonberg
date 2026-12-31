@@ -160,8 +160,8 @@ describe('⭐⭐⭐ the rotation needs NO FALLOW YEAR', () => {
     advance(day.at);
     f.drawNutrient(12);
     // ⭐ Folding returns most of what the crop took, as MUCK rather than
-    // as nitrogen — because dung is not fertiliser, it is what
-    // fertiliser slowly comes out of. A ruminant retains single digits
+    // as nitrogen — because dung is not fertilizer, it is what
+    // fertilizer slowly comes out of. A ruminant retains single digits
     // of what it eats.
     f.addOrganicMatter(12 * 0.85);
     // 3. BARLEY — the arable half, and it exports.

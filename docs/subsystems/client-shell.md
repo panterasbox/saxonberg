@@ -697,7 +697,7 @@ can address one.
 The rule is **interleave what is causally related, switch what is
 independent**:
 
-- **Cards render inline in the feed**, in causal position. You analysed
+- **Cards render inline in the feed**, in causal position. You analyzed
   the forge; the forge's card belongs where that happened — not in a
   second column, and not in a drawer you forget exists.
 - **Named views get the strip**, because there is no causal reason a

@@ -253,28 +253,28 @@ describe('Color.fromTag — the word → position inverse', () => {
   });
 });
 
-describe('Color.normalise — the hue, stripped of total light', () => {
+describe('Color.normalize — the hue, stripped of total light', () => {
   it('scales the largest channel to 1 and keeps the ratios', () => {
-    const n = Color.normalised(0.4, 0.04, 0.04);
+    const n = Color.normalized(0.4, 0.04, 0.04);
     expect(n.r).toBeCloseTo(1, 6);
     expect(n.g).toBeCloseTo(0.1, 6);
     expect(n.b).toBeCloseTo(0.1, 6);
   });
 
-  it('a dim red and a bright red normalise to the same hue', () => {
-    const dim = Color.of(0.2, 0.02, 0.02).normalise();
-    const bright = Color.of(1, 0.1, 0.1).normalise();
+  it('a dim red and a bright red normalize to the same hue', () => {
+    const dim = Color.of(0.2, 0.02, 0.02).normalize();
+    const bright = Color.of(1, 0.1, 0.1).normalize();
     expect(dim.r).toBeCloseTo(bright.r, 6);
     expect(dim.g).toBeCloseTo(bright.g, 6);
     expect(dim.b).toBeCloseTo(bright.b, 6);
   });
 
   it('all-zero chroma is UNDYED (no color information → white)', () => {
-    expect(Color.normalised(0, 0, 0)).toBe(Color.UNDYED);
+    expect(Color.normalized(0, 0, 0)).toBe(Color.UNDYED);
   });
 
-  it('white normalises to white', () => {
-    const n = Color.UNDYED.normalise();
+  it('white normalizes to white', () => {
+    const n = Color.UNDYED.normalize();
     expect(n.r).toBe(1);
     expect(n.g).toBe(1);
     expect(n.b).toBe(1);

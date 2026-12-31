@@ -389,7 +389,7 @@ A recipe expresses that as the pair `(requiresHeatK, holdS)`.
 ⭐⭐ **`holdS` absent means "the author did not say" — NEVER
 "instantaneously", and the difference was a real bug** (the grain-chain
 build, D3). It used to short-circuit the kill to a flat `0`: a recipe
-that merely forgot to mention a hold sterilised *perfectly*, so the sear
+that merely forgot to mention a hold sterilized *perfectly*, so the sear
 and the lazy warm-through this section is about came out identical
 whenever neither authored a number. An unauthored hold now reads
 `thermal.dose.defaultHoldS` (1200 game-seconds) and is integrated like
@@ -403,7 +403,7 @@ hold leaves a survival fraction under 1e-11 (indistinguishable from the
 old flat zero), and exactly **one shipped recipe** sits in the band where
 it differs — `simple-syrup` at 340 K, which now leaves ~1.4e-4 of its
 load instead of nothing. A syrup warmed to 67 °C *is* a lazy
-warm-through, and it should not sterilise.
+warm-through, and it should not sterilize.
 
 `seared-cut` (500 K / 10 s) and `warmed-through` (335 K / 120 s) are the
 shipped authored pair; the second is a trap, and it is the row that makes
@@ -514,7 +514,7 @@ Bread goes stale, and **staling is not spoilage.** Spoilage is microbial:
 warm and wet is where things grow, so the freshness gauge runs faster as
 it gets hotter and pauses at freezing. Staling is not alive at all. It is
 **retrogradation** — the starch that gelatinised in the oven slowly
-re-crystallising — and its rate **peaks a few degrees above freezing**,
+re-crystallizing — and its rate **peaks a few degrees above freezing**,
 falls away as it warms, and stops when actually frozen.
 
 | where you put the loaf | spoils | stales |
@@ -556,7 +556,7 @@ point-curve change has:
   (inversion, first order);
 - **`rate`:** points of `[kelvin, per hour]`, interpolated and flat past
   the ends. One form covers a Q10 rise, a peak just above freezing that
-  stops at ice, and a reversal (a NEGATIVE rate: heat un-crystallises the
+  stops at ice, and a reversal (a NEGATIVE rate: heat un-crystallizes the
   starch);
 - **`floor`:** how far a reversal brings it back (never all the way, and
   it never raises an extent already under it);
@@ -761,7 +761,7 @@ out of one into the other.
 
 The acts are `trade-cooking`'s: `cure` (salt, consumed from a sack) and
 `smoke` (a fire, deliberately **13 K under the kill** so that smoking
-preserves without sterilising) are recipe rows with a
+preserves without sterilizing) are recipe rows with a
 `cure: { moisture?, solute? }` block, applied as the **stronger** of each
 axis — so a weaker second treatment never un-cures, and two separate acts
 stack.
@@ -992,7 +992,7 @@ subsystems.
 | `thermal.dose.floorK` | 323 | below this nothing cooks, however long |
 | `thermal.dose.defaultCeilingK` | 470 | the char point for a working stating no `maxHeatK` |
 | `thermal.dose.scorchedAtS` | 60 | seconds above the ceiling that read as scorched |
-| `thermal.dose.defaultHoldS` | 1200 | the hold an unauthored recipe gets — the D3 zero that used to sterilise |
+| `thermal.dose.defaultHoldS` | 1200 | the hold an unauthored recipe gets — the D3 zero that used to sterilize |
 
 `z` and the band ratios are playtest numbers by design; they set how
 sharply a fierce fire beats a patient one.
@@ -1155,7 +1155,7 @@ not dairy's.
   while the room's floor has them — derived from debris over
   `cleanliness.pests.debrisAt` plus open food, never a field; sampled once
   per reconcile beside light-strike.
-- **The kitchen tier** — a board, knife or hand short of *sanitised*
+- **The kitchen tier** — a board, knife or hand short of *sanitized*
   inoculates the food it touches with `staph-aureus` before the working's
   kill (perishable inputs only). See [cleanliness.md](./cleanliness.md).
 

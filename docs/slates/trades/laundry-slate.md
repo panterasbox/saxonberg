@@ -63,7 +63,7 @@ epigraph.*
 *Lenses 1–4 shipped: heat × effort × cleanser with the wrong trade
 ruining the cloth, soap from fat and ash-lye (`trade-chandlery`'s
 `lye-leach` → `saponification`), hardness riding the water, sunlight as
-the slow oxidiser of the bleach green —
+the slow oxidizer of the bleach green —
 [cleanliness.md § The wash](../../subsystems/cleanliness.md); the tub, the
 line, the copper and the laundry mark (`label`) as rows and one verb; the
 laundress reading the garment at her band and the blood sample on the

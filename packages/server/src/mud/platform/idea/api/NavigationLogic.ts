@@ -682,8 +682,8 @@ export class NavigationLogic extends ApiLogic {
    * See {@link NavigationApi.costMatrix}.
    *
    * ⭐⭐ **The all-pairs matrix, and nothing more.** This is the input
-   * a tour optimiser needs, and shipping the matrix WITHOUT an
-   * optimiser is the decision, not an omission: deciding the order of
+   * a tour optimizer needs, and shipping the matrix WITHOUT an
+   * optimizer is the decision, not an omission: deciding the order of
    * the stops is the activity. The engine computes what the roads
    * cost; the player decides where to go first.
    */

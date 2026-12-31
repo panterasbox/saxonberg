@@ -7,7 +7,7 @@
  *    `resolveSpoilage` used to short-circuit TWICE — once below the
  *    flora's kill temperature, and again when a recipe authored no hold,
  *    which sent the load to a flat `0`. The second was the bad one: a
- *    recipe that simply did not mention a hold sterilised perfectly,
+ *    recipe that simply did not mention a hold sterilized perfectly,
  *    which made a sear and a lazy warm-through identical. `killOver` is
  *    now always called, and IT holds the threshold (untouched below
  *    `killK`), so the only thing that changed is that workings above the
@@ -217,7 +217,7 @@ function doseOf(output: Stuff): { doseS: number; scorchS: number } {
 }
 
 describe('the hold is never zero — the kill as a rate', () => {
-  it('⭐ a LAZY WARM-THROUGH no longer sterilises: it leaves a residual load', async () => {
+  it('⭐ a LAZY WARM-THROUGH no longer sterilizes: it leaves a residual load', async () => {
     // 340 K for the default hold. Before this build the unauthored hold
     // sent the load to a flat 0; it now integrates, and 340 K is only a
     // little over the kill, so a little survives.

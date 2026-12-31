@@ -52,8 +52,8 @@ twin, `Window`, `Furniture` (seats, beds, the `Tub`), `Lamp`, `Bandage`,
   `/trade/potash/cleansers/potash`; the leaf is the key): the material `agent` tag
   the wash finds it by, one `action` from a CLOSED ten-word mechanism
   vocabulary (`surfactant · alkali-mild · alkali-strong · acid-mild ·
-  acid-strong · solvent · absorbent · abrasive · oxidiser-slow ·
-  oxidiser`), non-corrosive `damages`, `hardWaterPenalty`, `softens`,
+  acid-strong · solvent · absorbent · abrasive · oxidizer-slow ·
+  oxidizer`), non-corrosive `damages`, `hardWaterPenalty`, `softens`,
   `consumesPerWash`, `skinHarshness`, `ambient` (sunlight, sulfur fume —
   read from the room). ⭐ Burning and rotting are DERIVED from the agent
   material's `corrosiveTo` ∩ the fiber's tags, never authored twice.
@@ -179,7 +179,7 @@ wool back.
 | `dirty` | soiled or worse, or marked with a film on it |
 | `presentable` | marked, no film — or clean to look at but never washed or heated since it was touched (B22: *raw*) |
 | `clean` | washed |
-| `sanitised` | washed hot (≥ 333 K) with a surfactant or alkali |
+| `sanitized` | washed hot (≥ 333 K) with a surfactant or alkali |
 | `disinfected` | a boil held (≥ 373 K, 300 s), and no pathogen survives |
 | `sterile` | a dry heat or a flame ≥ 433 K for 60 s |
 
@@ -197,13 +197,13 @@ kills once over those, while the stamp holds the whole time since entry;
 warm bath stamps nothing. Readers:
 
 - **the clinic** — a dressing's quality IS its tier (raw 0.3, washed 0.6,
-  sanitised 0.8, boiled 1); `applyTreatment` seeds sepsis from the WORST of
+  sanitized 0.8, boiled 1); `applyTreatment` seeds sepsis from the WORST of
   the hands, the dressing short of disinfected and the instrument short of
   sterile (surgery) or disinfected (a suture needle); surgery seeds
   whatever the wound's type (B23). A competent nurse drops a raw bandage
   into a pot on the boil and waits on it; with no pot on the boil she
   dresses with what she has.
-- **the kitchen** — a board, knife or hand short of sanitised inoculates
+- **the kitchen** — a board, knife or hand short of sanitized inoculates
   the food it touches with `staph-aureus` BEFORE the working's kill (B24):
   a stew boiled long enough is safe, a salad cut on a dirty board is not.
   Perishable inputs only. ⭐ **A used kitchen tool is a dirty one**

@@ -453,7 +453,7 @@ function dialStrOrNull(key: string): string | null {
 }
 
 /**
- * Classify a material's tags into one of the five recognised classes.
+ * Classify a material's tags into one of the five recognized classes.
  * `null` when nothing matches — which folds to `contrived`.
  */
 function classifyTags(tags: readonly string[]): GroundMaterialClass | null {

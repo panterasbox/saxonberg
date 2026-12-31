@@ -784,9 +784,9 @@ the spine's headings survive; one handoff.
   doc: `command-spec.md:753-767` (the count / kind table + *could not say
   "two matched and I discarded one"*). Pointer left
 - `## What `requires:` does today, exactly` (46–75, 30) — the two
-  artefacts (`_requirementTerms` + the synthesised validator) and the
+  artefacts (`_requirementTerms` + the synthesized validator) and the
   fall-through loop are the shipped `walkScopes` unchanged; doc:
-  `command-spec.md § requires:` (`:700-735`, the synthesised validator +
+  `command-spec.md § requires:` (`:700-735`, the synthesized validator +
   `MixinRefusals`), `§ onFiltered:` (`:783-790`, the chain's two jobs).
   The `talk dave` example and the *resolveOne disabled* cost are only in
   code (`CommandLogic.ts:412-415`, `:1375`) → Handoff. Pointer left

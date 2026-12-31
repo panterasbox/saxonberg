@@ -105,7 +105,7 @@ pre-emptively · and the slated **source-scoped invocation** —
 
 ⭐ That last is worth noticing as design: **it surfaces the architecture
 in the syntax**, and it is learnable precisely because it mirrors how
-affordance actually works. The player is not memorising a disambiguator;
+affordance actually works. The player is not memorizing a disambiguator;
 they are saying which thing they are using.
 
 ### ⭐⭐ The palette is *more* expressive, for what players actually express

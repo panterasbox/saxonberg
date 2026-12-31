@@ -88,15 +88,15 @@ export const UPKEEP = new NormSubject<SoilBand | null>('upkeep', {
 /**
  * ⭐ The clean tiers (cleanliness D14), lowest first — a DERIVED word,
  * never stored: what was done to a thing since its last deposit. Washing
- * removes (`clean`), hot water with a soap or an alkali sanitises, a boil
- * held long enough disinfects, a dry heat or a flame past 433 K sterilises.
+ * removes (`clean`), hot water with a soap or an alkali sanitizes, a boil
+ * held long enough disinfects, a dry heat or a flame past 433 K sterilizes.
  * `dirty` is below presentable: the thing shows its soil or a film.
  */
 export const CLEAN_TIERS = [
   'dirty',
   'presentable',
   'clean',
-  'sanitised',
+  'sanitized',
   'disinfected',
   'sterile',
 ] as const;
@@ -123,7 +123,7 @@ export const SOIL_DEFAULTS = {
 export interface StainRecord {
   site: string;
   kind: string;
-  /** Washed hot enough to set (D8): then only an oxidiser lifts it. */
+  /** Washed hot enough to set (D8): then only an oxidizer lifts it. */
   set: boolean;
   /** The ABO phenotype. */
   type: string;
@@ -143,7 +143,7 @@ export interface WashStamp {
   hardnessDgh: number;
 }
 
-/** The last sterilising heat since the last deposit (D14). */
+/** The last sterilizing heat since the last deposit (D14). */
 export interface HeatStamp {
   peakK: number;
   heldS: number;
@@ -318,7 +318,7 @@ export interface Soilable {
   soilLookLine(viewer?: Stuff | null): string;
   /** Every blood sample on this thing (optionally one kind). */
   stainsOf(kind?: string): StainRecord[];
-  /** Stamp a sterilising heat the act reached (boil, flame, oven hold). */
+  /** Stamp a sterilizing heat the act reached (boil, flame, oven hold). */
   recordHeat(peakK: number, heldS: number): void;
   /**
    * ⭐ HOLD it at a heat (cleanliness D14) — the whole act a boil or a flame
@@ -940,7 +940,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       if (boiled && germFree) {
         return heat.peakK >= 433 && heat.heldS >= 60 ? 'sterile' : 'disinfected';
       }
-      // A dry heat or a flame past 433 K for a minute sterilises too, with
+      // A dry heat or a flame past 433 K for a minute sterilizes too, with
       // no boil held first (the kit in the flame).
       if (heat !== null && heat.peakK >= 433 && heat.heldS >= 60 && germFree) {
         return 'sterile';
@@ -952,7 +952,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
           wash.action === 'alkali-mild' ||
           wash.action === 'alkali-strong')
       ) {
-        return 'sanitised';
+        return 'sanitized';
       }
       return 'clean';
     }

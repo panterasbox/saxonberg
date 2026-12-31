@@ -969,7 +969,7 @@ answers only for a resident one.
 
 `getAgeDays()` is `(diedAt ?? now) − bornAt`, derived on read and stored
 nowhere. There is no counter and no reconcile, and that is not a
-micro-optimisation:
+micro-optimization:
 
 **Why lifespan describes the world and never the player** (graduated
 from the lineage slate, 2026-09): if aging were real *and* terminal,

@@ -1190,7 +1190,7 @@ for guilds, which is how we encapsulate these kinds of combinatorial effects
 between trades and vocations."* By the formation rule (*vocation = discipline ×
 livelihood*), the ship's cook is **cooking's disciplines (plus preserving —
 curing, drying, salting) × the sea's livelihood** (a crew berth under articles):
-not a new discipline, a **combination a guild can recognise**. Two institutions
+not a new discipline, a **combination a guild can recognize**. Two institutions
 have a claim — the **mariners'** (who rate *ship's cook* on the articles) and the
 **cooks'** (who know the cookery) — and this slate's answer to overlap is
 **wings inside one institution, never forks**: a sea wing of the cooks' guild,

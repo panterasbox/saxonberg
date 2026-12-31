@@ -155,7 +155,7 @@ spoil at the pithead and worth nothing to carry. Make it four times as
 efficient and the engine can go where the *work* is instead of where the
 *fuel* is.
 
-> ⭐⭐⭐ **That is the geography of industrialisation, derivable, in one
+> ⭐⭐⭐ **That is the geography of industrialization, derivable, in one
 > mechanism.** A water wheel ties a mill to a fall. The steam engine
 > unties it — and the realm already ships the lesson's other half, since
 > the millsite's own prose says a mill can only be *"at the FALL, which

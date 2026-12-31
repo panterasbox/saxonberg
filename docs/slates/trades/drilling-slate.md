@@ -426,7 +426,7 @@ It intersects the lode's plane with `z = 0` and reports the surface trace
 and the perpendicular distance to it. ⭐ **That is anticlinal theory** —
 inferring a subsurface trap from the dip and strike you can measure at an
 outcrop — which is precisely the technique that found the first fields
-(the structural-trap idea circulated from the 1840s and was formalised as
+(the structural-trap idea circulated from the 1840s and was formalized as
 anticlinal theory in the 1880s). And `errorDeg` is literally the *"how wrong is it allowed to be"*
 parameter, already a function argument.
 
@@ -457,7 +457,7 @@ Which gives two independent channels, neither sufficient:
 - **you need both**, and plenty of charged country has no seep.
 
 ⭐ Perfectly consistent with the spine's sample-price law: the seep is free
-to read, so it is **scenery** and nobody specialises in it; the structure
+to read, so it is **scenery** and nobody specializes in it; the structure
 is expensive, so it is a **career** — the surveyor. Nothing had to be
 tuned to make that come out right.
 
@@ -521,7 +521,7 @@ paid.
 Not design questions — two code checks and one content question, flagged
 so the requirements pass starts with them rather than discovering them:
 
-1. ⚠⚠ **Does `Deposit` generalise to a FLUID reservoir, or does a
+1. ⚠⚠ **Does `Deposit` generalize to a FLUID reservoir, or does a
    reservoir want its own row kind?** The class already carries a **water
    table**, so a fluid horizon is represented — but a lode is a *plane
    with grade bands* and a reservoir is *a volume with a contact and a
@@ -604,7 +604,7 @@ worse than that, and the result reframes the build:
 | fraction | consumer | verified state |
 |---|---|---|
 | **kerosene** | lamps, street lighting, the civic bill | ✅ a consumer **with no producer** (`lamp-oil`'s own row calls its crafted route pending) |
-| **paraffin wax** | candles | ✅ ⭐ and free: `candle.yaml` is **one row generalised over its wax**, material stamped at the dip, bed recharged by `adoptMaterialFuel()`. A **drop-in third wax, zero code** — so drilling *disrupts chandlery* |
+| **paraffin wax** | candles | ✅ ⭐ and free: `candle.yaml` is **one row generalized over its wax**, material stamped at the dip, bed recharged by `adoptMaterialFuel()`. A **drop-in third wax, zero code** — so drilling *disrupts chandlery* |
 | **lubricants** | machine wear | ⛔ **nothing.** One incidental mention in a winemaking press; no mechanism consumes a lubricant |
 | **asphalt** | paved roads | ⛔ **nothing.** `logistics.md` has no paving, no surface, no macadam |
 | **gasoline** | the engine | ⛔ **nothing**, and deliberately — vehicles are Decided #4's out-of-scope |

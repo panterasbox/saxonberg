@@ -13,7 +13,7 @@ make it that and nothing more.
 > preference; the rule below makes it unviolatable. **No interface appears
 > that a player did not ask for**, and the strongest guarantee of it is
 > *the absence of a wire field* rather than a convention anybody could
-> erode. ⭐ Generalised: **chrome should vanish; vocabulary should become
+> erode. ⭐ Generalized: **chrome should vanish; vocabulary should become
 > fluent** — two disciplines, and this doc is the chrome half.
 
 ## ⭐⭐ One birth path
@@ -521,7 +521,7 @@ two homes would have the one the player cannot see quietly in force.
 about the world**. A card's lifetime used to be a world condition, and a
 clock on one of those ends something still actionable; a relevance
 window is the husk-TTL argument (*"the one legitimate duration in the
-card model"*) generalised.
+card model"*) generalized.
 
 ⚠ **The scheduled callback re-plants the principal.** It fires long
 after the frame that installed it, so the execution context has no

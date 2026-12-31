@@ -24,7 +24,7 @@ export default class ErrorsClearController extends ErrorsControllerBase {
       context.note({
         kind: 'controller-rejected',
         reason: 'denied',
-        detail: `not authorised to clear ${path}`,
+        detail: `not authorized to clear ${path}`,
       });
       return;
     }

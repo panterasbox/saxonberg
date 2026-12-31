@@ -22,7 +22,7 @@
  * ⚠ **The skeleton is deliberately SYNCHRONOUS.** The perception
  * walks' entry points are sync (`signalAt` returns a `Light`), and
  * making the walk async would change their call shape across every
- * consumer. Async callers materialise their graph first and then walk
+ * consumer. Async callers materialize their graph first and then walk
  * it synchronously — which is also exactly the shape hierarchical
  * search wants (load a zone's nodes async, walk them sync).
  *
@@ -102,7 +102,7 @@ export interface TraversalSpec<N, R, C = void> {
     carry: C,
     children: readonly { leg: Leg<N>; result: R }[]
   ): R;
-  /** `cheapest-first` only: the leg's cost on the axis being minimised. */
+  /** `cheapest-first` only: the leg's cost on the axis being minimized. */
   cost?(leg: Leg<N>): number;
   /** Caller-threaded, when a walk shares one visited set across calls. */
   visited?: Set<string>;
@@ -135,7 +135,7 @@ export class Traversal<N, R, C = void> {
     if (spec.order === 'cheapest-first' && !spec.cost) {
       throw new Error(
         'Traversal: a cheapest-first walk needs a `cost(leg)` — there is ' +
-          'no axis to minimise without one.'
+          'no axis to minimize without one.'
       );
     }
   }

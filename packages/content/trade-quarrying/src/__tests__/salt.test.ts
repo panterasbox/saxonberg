@@ -110,7 +110,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
     const halite = bands.find((b) => b.host?.includes('halite'));
     expect(halite).toBeDefined();
     expect(halite!.wins).toBe(SALT_MATERIAL);
-    // ⚠ And it is recognised as bulk by the `/idea/material/` infix, which is
+    // ⚠ And it is recognized as bulk by the `/idea/material/` infix, which is
     // the discriminator the working reads. If the path shape changed, this is
     // the assertion that would notice.
     expect(halite!.wins).toContain('/idea/material/');

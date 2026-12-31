@@ -1083,7 +1083,7 @@ Two things found by driving the Hinkley Hills commute route
   pamphlet (drop it and *"a gust of wind picks up the schedule and blows it
   away"*) rendering an **origin-destination fare matrix** reflowed to the
   reader's terminal width, plus per-station detail that prints **the
-  destination's own room description** and its normalised timetable — so
+  destination's own room description** and its normalized timetable — so
   you learn what a place is, costs, and looks like *before you have ever
   been*. ⭐⭐ It is also the **adoption incentive**: an entry object buys
   traffic from one room, a station buys a line in every schedule in the

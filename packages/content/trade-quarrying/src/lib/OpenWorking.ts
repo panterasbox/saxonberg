@@ -104,7 +104,7 @@ export const LIFT_M = 0.5;
 /** How far a pit retreats a face by default, when the row authors none. */
 const DEFAULT_FACE_RUN_M = 20;
 
-/** Reference hardness (MPa) the pace is normalised at — a slate. */
+/** Reference hardness (MPa) the pace is normalized at — a slate. */
 const REFERENCE_MPA = 100;
 
 /** Reference game-ms one act takes at reference hardness. */
@@ -562,7 +562,7 @@ export function OpenWorkingMixin<
      * Mint what the band yields and put it where it goes.
      *
      * ⭐ **The band decides, not this file.** `wins:` names a row (a block,
-     * a lump, a turf) or a material (bulk, recognised by the
+     * a lump, a turf) or a material (bulk, recognized by the
      * `/idea/material/` infix). Absent, earth defaults to spoil and rock to
      * a block, with the material restamped onto it so a granite block is
      * granite and a limestone block is limestone off one row.

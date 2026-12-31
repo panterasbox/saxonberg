@@ -51,7 +51,7 @@ interface FluxAccumulator {
   /**
    * ⭐ Flux-weighted per-channel sums — the chroma. A white contribution
    * adds its `flux` to all three channels, so for unfiltered light every
-   * channel equals `flux` and the normalised color is white. Passage
+   * channel equals `flux` and the normalized color is white. Passage
    * through a colored pane multiplies the sub-walk's channels, so a
    * room lit only through a green window accumulates more g than r/b.
    */
@@ -177,7 +177,7 @@ export class VisionModality extends Modality {
     const lux = scale > 0 ? acc.flux / scale : acc.flux;
     const sources = finalizeSources(acc.sources);
     const colorTemperature = Light.mixColorTemperature(sources);
-    const color = Color.normalised(acc.chroma.r, acc.chroma.g, acc.chroma.b);
+    const color = Color.normalized(acc.chroma.r, acc.chroma.g, acc.chroma.b);
     return Light.from({
       intensity: Quantity.of(lux, 'lux'),
       colorTemperature,

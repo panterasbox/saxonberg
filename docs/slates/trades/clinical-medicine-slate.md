@@ -122,7 +122,7 @@ Three claims that make this one build, not three:
 > **Therefore what is genuinely new here is:** blood you can draw, store and
 > transfuse (with type + a real incompatibility reaction); a catalogue of
 > concrete operations over a durative, blood-costing `operate`; and the
-> `nursing` Discipline + the nurse position that formalises the shipped
+> `nursing` Discipline + the nurse position that formalizes the shipped
 > carer seam — all filed into the right namespaces.
 
 ---

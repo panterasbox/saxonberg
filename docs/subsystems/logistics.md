@@ -529,7 +529,7 @@ and *"be nice to Tolla"* are not, and are refused rather than
 half-supported.
 
 ⭐⭐ **`supply` is why there is no extraction template**, and the
-reasoning generalises. *"Go mine ten iron ore"* looks like a condition
+reasoning generalizes. *"Go mine ten iron ore"* looks like a condition
 about mining; it is not. Verifying that YOU mined it needs provenance on
 every lump — expensive — and it is bad economics besides, because it
 would forbid filling the contract by **buying**, which is a legitimate

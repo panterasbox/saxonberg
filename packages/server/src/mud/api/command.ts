@@ -1031,7 +1031,7 @@ export interface FieldDefinition {
    *
    * The YAML/spec record accepts `string | string[]`. After
    * `CommandDefinition` construction, the runtime value is always
-   * `string[] | undefined` — `normaliseShape` coerces a bare string
+   * `string[] | undefined` — `normalizeShape` coerces a bare string
    * into a singleton array, so consumers don't have to branch.
    *
    * The array form is the explicit fallback chain — a verb that
@@ -1123,7 +1123,7 @@ export interface PositionalDefinition extends FieldDefinition {
  *
  * ⭐ **A slot states what it takes; it does not import a function that
  * says no.** Every object-typed field carries this, and the framework
- * synthesises the check — see {@link CommandApi.resolveValidator}'s
+ * synthesizes the check — see {@link CommandApi.resolveValidator}'s
  * sibling, `resolveCommandValidators`, which prepends a validator built
  * from the declaration.
  *

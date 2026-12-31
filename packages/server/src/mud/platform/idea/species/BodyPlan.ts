@@ -123,7 +123,7 @@ export interface BreathingSpec {
  * **1** across a plan. Enforced on shipped rows by `lint:anatomy`
  * clause (a); the setter checks only the per-field range, because test
  * fixtures author one-part bodies on purpose and the resolver
- * normalises.
+ * normalizes.
  */
 export interface TissueComposition {
   /** Material templatePath, e.g. `/stuff/idea/material/tissue/muscle`. */

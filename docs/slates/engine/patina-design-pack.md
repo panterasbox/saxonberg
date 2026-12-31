@@ -225,7 +225,7 @@ crosses a band, and otherwise silent.
 - ⭐⭐ **Passivation** — that an oxide layer *protects* rather than damages is
   real chemistry (aluminium, stainless, copper), deeply counterintuitive, and
   the direct explanation for why patina slows wear.
-- **Polymerisation** — seasoning cast iron is oil turned into a bonded solid
+- **Polymerization** — seasoning cast iron is oil turned into a bonded solid
   film, not "oil left on the pan."
 - ⭐ **Appreciation vs depreciation** — when does a used thing gain value?
   Almost never, and the exceptions are informative.

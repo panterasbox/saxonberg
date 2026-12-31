@@ -2,7 +2,7 @@
 
 Cloth into clothes that fit a body.
 
-## ⭐ `cut` is optimisation under waste
+## ⭐ `cut` is optimization under waste
 
 > **A pattern is a 2D solution to a 3D problem, and cloth is
 > expensive.**

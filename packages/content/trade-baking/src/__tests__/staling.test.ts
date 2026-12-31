@@ -3,7 +3,7 @@
  * opposite ways, and that is the whole design.**
  *
  * Spoilage is microbial: warm and wet is where things grow. Staling is
- * retrogradation — starch re-crystallising — and it peaks a few degrees
+ * retrogradation — starch re-crystallizing — and it peaks a few degrees
  * above freezing, falls away as it warms, stops when frozen, and
  * **reverses** in an oven.
  *

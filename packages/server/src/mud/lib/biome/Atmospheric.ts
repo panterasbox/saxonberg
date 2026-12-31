@@ -1291,7 +1291,7 @@ export function AtmosphericMixin<
 
     /**
      * The open doorways out of here, split by whether the far side is
-     * outside this scope's envelope. The generalisation of
+     * outside this scope's envelope. The generalization of
      * `openExteriorOpenings`, which keeps its own narrow contract
      * because the envelope's non-goal is still room-to-outside only.
      */

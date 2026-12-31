@@ -208,7 +208,7 @@ prefix, and the widest common prefix is almost never the right
 abstraction** — the right one is usually narrower and needs a name that
 does not exist yet. Minting a name is the expensive part, so a survey
 reuses one lying nearby. That is also why the class narrowing took three
-passes: the ask was specificity, the search was optimising coverage.
+passes: the ask was specificity, the search was optimizing coverage.
 
 ⚠⚠ **CLAUDE.md has this rule, and it is written for classes only.**
 *"Name a class for what it IS, and check the prose you already wrote"* —

@@ -53,7 +53,7 @@ about 3 %; one lump and three nodules is about a quarter.
 
 Compounded rubber's row carries a `kinetics` entry (`key: cure`, the dose
 law `rate: { referenceK: 418, zK: 12, fullDoseS: 1800 }`)
-— the rubber build's `crosslinking` spec, generalised by the ceramics
+— the rubber build's `crosslinking` spec, generalized by the ceramics
 build into the one rule every fired material rides. The stock banks
 heat-work off its OWN temperature trajectory wherever it is hot (`dose =
 ∫ 10^((T − 418)/12) dt`), and `degree = min(1, dose/1800) · min(1,

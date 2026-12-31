@@ -27,7 +27,7 @@ Batch-wide findings first:
   whether discovery's D31 finding touches authored-vs-procedural — it
   does not: that slate never claimed the distribution was missing.
 - **The nearest-kin trap.** implements-slate's design (*passive mage gear,
-  nothing to top up, specialisation by inventory*) has a shipped
+  nothing to top up, specialization by inventory*) has a shipped
   neighbor, `ConduitMixin`, whose docblock cites the slate by name as
   the thing it is NOT. The status line now names it so requirements do
   not mistake it for the implement — or re-derive the three leans it
@@ -135,7 +135,7 @@ field. ⚠ **The nearest shipped kin is `ConduitMixin`**
 (`packages/content/arcana/src/lib/magic/Conduit.ts`, `brass-conduit.yaml`,
 `magic-items.md § The three item classes` + the `delivered = committed ×
 coupling × competence` table): passive, held, nothing to top up, wears
-through `Durable`, *specialisation by inventory, never by guild* — its
+through `Durable`, *specialization by inventory, never by guild* — its
 docblock cites this slate by name as the thing it is NOT. It modifies
 **recharge**, not casting, so the implement is still unbuilt; but three
 of the slate's open leans (no second clock · `Durable` wear if any · no
@@ -152,12 +152,12 @@ membership gate) now have a shipped precedent. Two cuts.
 - `## Open questions` — all five open (see Uncertain for the two the conduit pre-answered) · `## Non-goals` · `## Cross-references`
 
 ### Doctrine — kept, labeled
-- `### Specialisation without a guild` → *an implement is specialisation by INVENTORY, not by membership* — stated for the conduit on `Conduit.ts:52-56` and nowhere in a subsystem doc as a rule for mage gear generally; a candidate for `magic-items.md`'s *Why*
-- `### ⭐ The grid is already the specialisation axis` — *no new vocabulary*; the argument for why the build is small
+- `### Specialization without a guild` → *an implement is specialization by INVENTORY, not by membership* — stated for the conduit on `Conduit.ts:52-56` and nowhere in a subsystem doc as a rule for mage gear generally; a candidate for `magic-items.md`'s *Why*
+- `### ⭐ The grid is already the specialization axis` — *no new vocabulary*; the argument for why the build is small
 
 ### Uncertain — kept
 - `## Open questions` → *Does it wear out?* — the conduit shipped exactly this lean (*a conduit stores nothing… tools wear through the shipped `Durable.getCondition()`*, `Conduit.ts:47-50`) for a passive mage tool; the question is open for implements only in the sense that nobody has decided it FOR them. Kept; folded into `Left` as *default none; else `Durable`, as the conduit did*
-- `### Specialisation without a guild` → *Anyone may carry one; only a caster benefits, so it self-selects with no gate to write* — shipped verbatim in spirit for the conduit (`recharge` affords on the target, a conduit-less caster fails audibly, `magic-items.md:441-444`). Kept because the implement's own gate-free-ness is unbuilt
+- `### Specialization without a guild` → *Anyone may carry one; only a caster benefits, so it self-selects with no gate to write* — shipped verbatim in spirit for the conduit (`recharge` affords on the target, a conduit-less caster fails audibly, `magic-items.md:441-444`). Kept because the implement's own gate-free-ness is unbuilt
 - `### The world barely touches mages` → *"in exactly one way"* — still true of world→caster fields; the arcana pack has since added the mana grid / `ManaPowered` (`magic-items.md § the wall socket`), which is the world USING mana, not touching a caster. Not a contradiction; noted so requirements do not re-derive it
 - Overlaps for the cluster pass: BUC on the effect axis ↔ `magic-items.md § BUC` (shipped for items; the implement would be a fourth consumer); the lens-maker ↔ `vocations.md` (the demand test) ↔ `insurance-slate`'s vocation register; the reach case *must not become a key* ↔ `credential.md` (the key kind)
 

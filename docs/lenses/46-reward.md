@@ -104,7 +104,7 @@ unknowns. A wage is a wage; a known recipe with known inputs pays what
 it pays. Those domains cannot honestly acquire variance, and pretending
 otherwise is the resolutional roll under a new name.
 
-⭐ **The alternative to randomising the wage: don't.** A predictable
+⭐ **The alternative to randomizing the wage: don't.** A predictable
 wage is *true*, it is pedagogically honest, and it is how a player
 feels the difference between working for somebody and taking a risk.
 The question a boring wage raises is not *"how do we make this
@@ -119,12 +119,12 @@ wrong in the way this deck exists to prevent: *announce the surprising,
 not the every* is a **disposition-narration** rule, scoped to declared
 standards, which I generalized into an architecture it never claimed.
 `measurement.md` Part 6.2 is now explicit that it does not reach
-performance, precisely because generalising it gets the product
+performance, precisely because generalizing it gets the product
 backwards:
 
 > ⭐⭐ **For a game whose thesis is applied hours, habituation is the
 > outcome being sold.** You *want* the training to become unremarkable.
-> A channel that only speaks on surprise is optimised against its own
+> A channel that only speaks on surprise is optimized against its own
 > goal, and the steadiest player gets the least signal.
 
 ⭐⭐ **Altitude: this is the grain, not the law** (2026-09-29 pass,

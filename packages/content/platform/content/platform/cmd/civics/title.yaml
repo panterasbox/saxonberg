@@ -98,7 +98,7 @@ subcommands:
       # A single-token string arg refuses that shape outright ("doesn't
       # match any known command shape"), and the examples below would be
       # lying. Greedy takes the rest of the line, and `PlatBook.extentFor`
-      # normalises `lot 2` / `lot-2` / `2` alike.
+      # normalizes `lot 2` / `lot-2` / `2` alike.
       - name: lot
         type: string
         required: true

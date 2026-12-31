@@ -984,7 +984,7 @@ it, swapping `CelestialApi.skyFactorNow()` for `skyFactorDailyPeak()`.
 ⭐ Only the **sky leg** moves — a lamp reads the same either way,
 because a lamp does not have a day.
 
-⚠ **The generalisable shape, and it is not about light.** Whenever a
+⚠ **The generalizable shape, and it is not about light.** Whenever a
 constant becomes a curve, every reader that was written against the
 constant is now answering a *different question than it asks* — and it
 does so silently, because the number is still a plausible number. When

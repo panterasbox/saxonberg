@@ -237,7 +237,7 @@ Every other shared piece is "keep both". The conflict map lists them.
     washboards, lines and tubs), `lint:lib-statics` and
     `CLOSED_VOCABULARY_CEILING`. Also regenerate the field-meta golden
     and the wiki-spoiler snapshot.
-11. **"Cure" now has four meanings:** food curing, rubber's vulcanising
+11. **"Cure" now has four meanings:** food curing, rubber's vulcanizing
     cure, your soap cure by seasoning, and molding's set process. Name
     yours explicitly in docs.
 

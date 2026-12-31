@@ -113,7 +113,7 @@ lists lending / fractional reserve / deposit insurance as deferred; no
 `logistics.md` / `conveyance.md` have no posting stable or inn. The
 substrate the slate cites as shipped is shipped: `central-bank-governor`
 is one of the five `OFFICE_APPARATUS` seats (`governance.md:88`); the
-onboarding stipend is a CB mint categorised `onboarding`
+onboarding stipend is a CB mint categorized `onboarding`
 (`EnrollController.ts:784`, `LedgerEntry.ts:82`); `CelestialApi` ships;
 weather is stateless-procedural (`weather.md`). One cut. The file grew by
 seven lines because `Left` grew.

@@ -158,7 +158,7 @@ the Hydrator; per-field invariants ride accessor pairs.
   solvent-dependent output (tincture vs tea vs oil), extraction efficiency
   and hot/cold kinetics are deferred to a real cooking-infusion build.
   `MixinApi.isSteepable`. ⚠ Shipped medicine-only with a hardcoded output
-  in the clinical-medicine build, then generalised in review — the honest
+  in the clinical-medicine build, then generalized in review — the honest
   substrate, so it does not poison the well for cooking.
 - **`CraftedMixin`** (`Crafted.ts`, composes `GradedMixin(Base)`) — the
   per-instance **maker's mark**. Own persistent fields `{maker (templatePath),
@@ -1908,7 +1908,7 @@ question had never been settled.
 ⛔ **No recipe may slot `category: sweetener`.** It is the FAMILY tag —
 useful for a read, a label, a `taste`, a shelf — and matching on it
 would mean a cocktail accepting granulated sugar and a dough accepting
-honey, which is not a distinction any cook would recognise. The three
+honey, which is not a distinction any cook would recognize. The three
 specific tags are what a slot asks for.
 
 ⭐ The practical payoff, and the reason the vocabulary was worth writing
@@ -2203,7 +2203,7 @@ the feed was dropped. It folds the source payload through
 
 `Recipe.soils` (and `WorkResult.soils`; a tap's is derived — cleanliness B49) name what a
 making deposits and where; the maker lands it (`Hygiene.soilFrom`). A
-Soilable tool short of *sanitised* — and a dirty hand — inoculates the
+Soilable tool short of *sanitized* — and a dirty hand — inoculates the
 perishable inputs before the working's kill. A pot on the boil (what is in it) and
 `heat <instrument>` stamp the heat the clean tiers read. See [cleanliness.md](./cleanliness.md).
 

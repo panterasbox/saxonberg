@@ -15,7 +15,7 @@
  *
  * A companion `OperationPatientHold` occupies the PATIENT's `body` so they
  * cannot act while under the knife — `cancelable` iff they read conscious
- * (the thrash: a conscious patient can end it; an anaesthetised one
+ * (the thrash: a conscious patient can end it; an anesthetized one
  * cannot). ⭐ The operation OWNS its hold (controller-liquidity C38): it
  * starts the hold when it starts, ends the operation when the patient ends
  * the hold, and frees the patient when it finishes either way. The

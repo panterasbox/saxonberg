@@ -237,7 +237,7 @@ has shipped. The character belongs **per fraction**, on a
 are not all poison. ⭐ That rung is its own subsystem now:
 [fractionation.md](./fractionation.md) — *a batch that yields in ordered
 fractions as it is drawn*, driven by volume where this one is driven by a
-clock, and generalising the lees split from one boundary to many. The
+clock, and generalizing the lees split from one boundary to many. The
 refinery is the same mechanism with a different feedstock, which is rows
 (see [drilling-slate](../slates/trades/drilling-slate.md) § *Refining is
 the distiller's deferred cuts rung*). **A new drink is rows alone** —
@@ -557,7 +557,7 @@ is the preservation hurdle run **backwards**. See
 [spoilage.md](./spoilage.md).
 
 ⚠⚠ **Honest limit.** The clock reads temperature and openness, not ambient
-humidity, so *"honey somewhere it can take up damp"* is realised as
+humidity, so *"honey somewhere it can take up damp"* is realized as
 *"honey left open"* — which is how honey takes up damp, and therefore the
 honest form of the same fact rather than a weaker one. A humidity term on
 `spontaneousLagDays` is the follow-on.

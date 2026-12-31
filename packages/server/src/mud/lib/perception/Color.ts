@@ -172,22 +172,22 @@ export class Color {
    * ⭐⭐ Divide by the largest channel so the brightest band is 1 — the
    * HUE, stripped of how much total light it carries. A light's
    * photometric total lives on `Light.intensity`; this is the chroma
-   * the walk accumulates flux-weighted and then normalises, so a red
+   * the walk accumulates flux-weighted and then normalizes, so a red
    * window and a dim red window read the same color word.
    *
    * All-zero (no chroma at all) returns `UNDYED` — the honest default
    * for "no color information", and the all-zero case only arises when
    * there is no light either, where the Light is `ZERO` regardless.
    */
-  static normalised(r: number, g: number, b: number): Color {
+  static normalized(r: number, g: number, b: number): Color {
     const m = Math.max(r, g, b);
     if (!(m > 0)) return Color.UNDYED;
     return new Color(r / m, g / m, b / m);
   }
 
-  /** This color with its largest channel scaled to 1. See {@link normalised}. */
-  normalise(): Color {
-    return Color.normalised(this.r, this.g, this.b);
+  /** This color with its largest channel scaled to 1. See {@link normalized}. */
+  normalize(): Color {
+    return Color.normalized(this.r, this.g, this.b);
   }
 
   /**

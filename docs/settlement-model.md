@@ -403,7 +403,7 @@ nothing invented. What changes is only which is *cheapest*:
 > ⭐⭐⭐ **The driver of the whole progression is TRANSACTION COST — which is
 > literally Coase.** The firm exists because using the market has costs.
 > Here the commission and the haul **are** those costs, so vertical
-> integration emerges exactly when organising internally is cheaper than
+> integration emerges exactly when organizing internally is cheaper than
 > transacting. **Not a metaphor — the actual mechanism, and it will be
 > observable.**
 

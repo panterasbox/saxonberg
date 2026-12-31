@@ -165,7 +165,7 @@ said *the engine is fine, look at the content* (2026-09-24).
 
 ⚠ A player hits it identically. It is not a test artefact.
 
-**The diagnostic lesson, which generalises past keywords:** a session
+**The diagnostic lesson, which generalizes past keywords:** a session
 that stops answering is not evidence of a deadlock — it is evidence that
 **something is waiting**, and a prompt is the cheapest thing that waits.
 Check for an unanswered prompt before you go looking for a cycle, and

@@ -195,7 +195,7 @@ speech, process and franchise describes a life nobody in this game leads.
 > company scrip · debt, and what happens when you cannot pay.
 
 ⭐⭐ **Guilds are unions.** In a vocational game the guild *is* the labor
-organisation, and *"may workers combine"* is a real state-constitutional
+organization, and *"may workers combine"* is a real state-constitutional
 question. That connection is free and it is the video's spine.
 
 ## ⭐⭐⭐ The beat that is genuinely novel
@@ -228,7 +228,7 @@ vocational game needs.
 | ⭐ **corporations articles** | charter limits; what a corpo may be |
 | **banking articles** | live, given [currency-slate](../../slates/society/currency-slate.md) |
 | ⭐⭐ **education clauses** | *"thorough and efficient"* — straight into the education vertical |
-| **labor articles** | hours, safety, organising |
+| **labor articles** | hours, safety, organizing |
 | **anti-monopoly** | corpos |
 | **public lands / commons** | `/compact`, parcels |
 | **debt limits on the state** | may the polity borrow? |
@@ -295,7 +295,7 @@ law, not a contract — a third thing.
 
 Enormous for a world where localities sell land: it gives a seller policy
 power **without the polity acquiring any**, and it is the missing tool
-for a locality that wants to collectivise *by conveyance* rather than by
+for a locality that wants to collectivize *by conveyance* rather than by
 law.
 
 ⭐ **Liens** come with it — a claim against property surviving transfer,

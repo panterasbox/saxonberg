@@ -34,8 +34,8 @@ const DIRT = [
   { key: 'grease', form: 'film', answersTo: ['surfactant', 'alkali-mild', 'alkali-strong', 'solvent'], waterLifts: 0.05 },
   {
     key: 'blood', form: 'stain', setsAboveK: 318, waterLifts: 0.5,
-    answersTo: ['surfactant', 'alkali-mild', 'oxidiser-slow', 'oxidiser'],
-    setAnswersTo: ['oxidiser-slow', 'oxidiser'],
+    answersTo: ['surfactant', 'alkali-mild', 'oxidizer-slow', 'oxidizer'],
+    setAnswersTo: ['oxidizer-slow', 'oxidizer'],
   },
 ];
 
@@ -50,7 +50,7 @@ function cleanser(over: Partial<CleanserDescriptor> & { key: string; action: Cle
 }
 const SOAP = cleanser({ key: 'soap', action: 'surfactant', hardWaterPenalty: true });
 const SODA = cleanser({ key: 'washing-soda', action: 'alkali-mild', softens: true });
-const BLEACH = cleanser({ key: 'sulfur-fume', action: 'oxidiser' });
+const BLEACH = cleanser({ key: 'sulfur-fume', action: 'oxidizer' });
 
 const spec = (over: Partial<WashSpec> = {}): WashSpec => ({
   waterK: 293, hardnessDgh: 4, cleansers: [], effort: 1, ...over,

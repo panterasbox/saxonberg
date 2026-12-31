@@ -110,7 +110,7 @@ export default class FeelController extends SingleSenseControllerBase {
      * "an ice bin", "the well", or a bare proper name — so a literal
      * "The " in front of it produced "**The an ice bin** feels
      * comfortable." and, feeling yourself, "**The senses** feels
-     * comfortable." Capitalise what comes back instead.
+     * comfortable." Capitalize what comes back instead.
      *
      * Nobody had seen either sentence: `feel` was gated on a `touch`
      * modality no body plan granted, so the verb had never once run.

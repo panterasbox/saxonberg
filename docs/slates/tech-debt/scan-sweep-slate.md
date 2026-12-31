@@ -114,11 +114,11 @@ Ordered by how often each runs; the first three are per command.
    reason to rescan.
 2. ✅ **Fixed on `fix/maritime-lazy` (2026-10-14)** — it now asks the
    seas the traveler's place can see (its `horizon`), each by its own
-   nodes. *Was:* **`journey` reads every expanse node in the world** to recognise a
+   nodes. *Was:* **`journey` reads every expanse node in the world** to recognize a
    sea name: `JourneyController.seaNodeNamed`
    (`transport/src/idea/cmd/movement/JourneyController.ts:360`) calls
    `Template.findByClass('/platform/idea/ExpanseNode')` — every node row,
-   plus every `extends` row (item 10) — per unrecognised destination.
+   plus every `extends` row (item 10) — per unrecognized destination.
    The sea already answers by name (`Expanse.nodeByKeyword`); the
    traveler's place says which sea (`ExpanseApi`).
 3. *(Open; sweep-5 on `set-scans-allowlist.txt`.)* **A mind-driven screen tries every display in the world.**
@@ -157,7 +157,7 @@ Ordered by how often each runs; the first three are per command.
 10. ⚠ **The hidden cost under the template finders.**
     `Template.findByClass` and `findWhereDataHas`
     (`lib/stuff/Template.ts:492,561`) union every row carrying `extends`,
-    materialised, on EVERY call (`#inheritedMatches`). Its docstring says
+    materialized, on EVERY call (`#inheritedMatches`). Its docstring says
     *"one extra query, at boot-warm time"* — true of the catalogues, not
     of the ~18 callers, some of which run at runtime (item 2). Either the
     `extends` set is memoised per process and dropped on a template write,

@@ -55,7 +55,7 @@ const DIRT = [
   { key: 'grease', adjective: 'greasy', form: 'film', answersTo: ['surfactant', 'alkali-mild'], waterLifts: 0.05 },
   {
     key: 'blood', adjective: 'bloodied', form: 'stain', setsAboveK: 318, waterLifts: 0.5,
-    answersTo: ['surfactant'], setAnswersTo: ['oxidiser'],
+    answersTo: ['surfactant'], setAnswersTo: ['oxidizer'],
   },
 ];
 

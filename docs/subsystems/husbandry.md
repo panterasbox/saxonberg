@@ -806,7 +806,7 @@ latched, which is exactly how a plant persisted before these fields
 existed behaves.
 
 ⚠ `settleCycle()` and the death branch release the latch. The seam was
-pre-authorised: `fruitFillDays`' own docstring named the set moment as
+pre-authorized: `fruitFillDays`' own docstring named the set moment as
 the home for alternate bearing.
 
 ## ⭐⭐ Ground is a bed by containment, and the area crop (cover build, 2026-10-28)

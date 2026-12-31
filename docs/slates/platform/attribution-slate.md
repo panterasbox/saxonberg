@@ -77,13 +77,13 @@ And the empirical objection that settles it:
 
 > **Cost is a property of what EXISTS, not of what runs.** Attribution is
 > **ownership**, which is already total — parcels partition everything.
-> **Execution is merely how the cost is realised.**
+> **Execution is merely how the cost is realized.**
 
 ⭐⭐ **And a command is a STATE TRANSITION, not a cause.** `light lamp`
 moved the lamp from a cheap state to an expensive one; nobody has to
 decide whether the command "caused" four hours of burning. **That
 dissolves the async ambiguity rather than answering it** — and it puts
-the economising act in the right place: *blowing the lamp out stops the
+the economizing act in the right place: *blowing the lamp out stops the
 cost.*
 
 ### ⭐⭐⭐ The two keys are the two numbers
@@ -99,7 +99,7 @@ cost.*
 
 ⚠⚠ **This partially revises [scarcity-slate § 4](../society/scarcity-slate.md)**,
 which concluded RAM is engine physics *because* per-object measurement is
-unaffordable. A **per-template heap sample, taken once and amortised over
+unaffordable. A **per-template heap sample, taken once and amortized over
 thousands of instances, is affordable.** So RAM may have a principal and
 a price after all, and may belong in the accounting system.
 
@@ -165,7 +165,7 @@ the cheap methods that make up most of the volume.
 > **Sampling's cost is constant** — ~1,000 stack reads per second whether
 > the process made a hundred calls or a hundred million.
 
-And § 3 already decided the rating is **per-template and amortised**,
+And § 3 already decided the rating is **per-template and amortized**,
 which is a *statistical* quantity. **So sampling is the correct
 instrument for the thing we chose to measure**, not a worse version of
 measurement.
@@ -219,8 +219,8 @@ names somebody with a lever.** So the ladder is not arbitrary precedence:
 | the number lands on | can they act? |
 |---|---|
 | a parcel's content | ✅ cut it, cheapen it, checkpoint it |
-| a mixin's maintainer | ✅ optimise the mixin |
-| a controller's shipping pack | ✅ optimise the controller |
+| a mixin's maintainer | ✅ optimize the mixin |
+| a controller's shipping pack | ✅ optimize the controller |
 | ⛔ **a player** | ⛔ **only by playing less** |
 | "the engine" | ⚠ only if small — if large, *that is the finding* |
 
@@ -298,7 +298,7 @@ levers, but different ones:**
 
 | party | lever |
 |---|---|
-| the mixin's maintainer | optimise it |
+| the mixin's maintainer | optimize it |
 | ⭐ the content owner who composed it | **stop using it**, hit it less often, or wait for the fix |
 
 > ⭐⭐⭐ **So inclusive attribution is how everyone with a lever learns
@@ -332,7 +332,7 @@ remedies:
 
 | | remedy |
 |---|---|
-| expensive and rare | ⭐ optimise it — the author's lever |
+| expensive and rare | ⭐ optimize it — the author's lever |
 | cheap and popular | ⭐⭐ **nothing is wrong. That is success.** The remedy is *more allocation* |
 
 > ⚠⚠ **An undifferentiated total would systematically PUNISH POPULARITY**
@@ -637,7 +637,7 @@ A publish request therefore carries three things:
 one occupant; the published room has forty. So the useful figure is
 **per-unit**, not total.
 
-> ⭐⭐⭐ Which means it needs **the same normaliser the capacity read
+> ⭐⭐⭐ Which means it needs **the same normalizer the capacity read
 > needs. The reference basket now serves THREE jobs**: the capacity read,
 > the fingerprint comparison, and **sandbox→production extrapolation** —
 > raising it from *a thing somebody must choose* to **the load-bearing
@@ -926,7 +926,7 @@ this.*
 |---|---|---|
 | **machine units** | the engine's enforcement | `0.0025 core · 4 MB · 400K tok/day` |
 | ⭐ **a capacity read, in content units** | **the committee's decision** | *"supports a small tavern: ~40 simulated objects, 2 performed NPCs, no narrator"* |
-| ⭐ **a live utilisation read** | the truth | *"your content uses about 60% of this"* |
+| ⭐ **a live utilization read** | the truth | *"your content uses about 60% of this"* |
 
 ⭐⭐⭐ **This is the project's own doctrine, not a new idea** —
 `exertion.md`'s *reach as a body read, never a number*, every limit soft;
@@ -942,7 +942,7 @@ collapses into noise; the content read does not.
 
 ## 9. Governance layering — the seam is TITLE, not the org chart
 
-> ⭐⭐ **Generalised 2026-10-04 into
+> ⭐⭐ **Generalized 2026-10-04 into
 > [committee-slate](../society/committee-slate.md)**, which defines what a
 > committee must expose (**three questions**, not four — *given a path
 > who is answerable* turned out never to be the commons' question), the

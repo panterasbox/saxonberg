@@ -598,7 +598,7 @@ describe('feed <ground> with a slow amendment', () => {
     // `addOrganicMatter` credits a fraction of what went in to nitrogen
     // immediately and leaves the rest to mineralise over years. That one
     // line is why an amendment is a long investment rather than a
-    // fertiliser.
+    // fertilizer.
     const { giver, room, bed } = amendScene(0, 0);
     ContainmentApi.move(makeBoneSack(20), giver);
 

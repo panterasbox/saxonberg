@@ -1078,7 +1078,7 @@ own:
 
 ### How it spread, because the spread is the lesson
 
-One site wrote it believing the sync lookup was an optimisation
+One site wrote it believing the sync lookup was an optimization
 `singleton` did not do — *"the cheap synchronous hit covers every read
 after the first"* (`Working.resolveDeposit`). It was then copied into
 **twelve more** across the kernel and five packs, several citing the

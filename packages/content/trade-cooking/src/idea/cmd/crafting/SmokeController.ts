@@ -3,7 +3,7 @@
  *
  * Drying by another road, and the third hurdle an author gets for free:
  * it needs a fire but a **cool** one, well under the temperature at which
- * the flora starts dying. So smoking preserves without sterilising — the
+ * the flora starts dying. So smoking preserves without sterilizing — the
  * distinction that makes a smoked ham keep and still, if it was
  * contaminated, still make you ill.
  */

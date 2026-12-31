@@ -31,7 +31,7 @@ is that sentence taken literally.
 
 ## ⭐⭐⭐ It is ordinary content, and that is the architecture
 
-The tempting design is a specialised store — generated households as
+The tempting design is a specialized store — generated households as
 documents, managed by a manager, with bespoke tooling. **Rejected, and
 the reason is the architecture's actual promise:**
 
@@ -45,7 +45,7 @@ the reason is the architecture's actual promise:**
 ⭐⭐⭐ **The load-bearing argument is GRADUATION.** Someone rolls a
 character, likes their mother's street, and decides to make something of
 it — real personalities, a shop, a build-out. If the household lives in a
-specialised store, that is a **conversion**; if it is content, they just
+specialized store, that is a **conversion**; if it is content, they just
 start editing.
 
 > **The generated thing and the authored thing must be the same kind of
@@ -257,7 +257,7 @@ the most.
 ## Decided
 
 1. **A household is ordinary content** — an unstamped template row, not a
-   specialised store. Graduation is the argument.
+   specialized store. Graduation is the argument.
 2. **The generator is an author**, writing rows a wizard could have
    written.
 3. **A neighborhood is a `Locality`; a street is a Locality; a house is

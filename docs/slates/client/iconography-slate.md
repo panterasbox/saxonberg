@@ -98,7 +98,7 @@ source (`6.73 · 7.47 · 9.46 · 11.25 · 15.30 · 21.00`).
 
 ⭐⭐ **And `highContrast` keeps them hue-distinct rather than flattening
 them** — `#ffff00 · #00ffff · #ff4d4d · #00ff00 · #66b3ff`. The
-accessibility theme maximises contrast *per hue*; it does not collapse
+accessibility theme maximizes contrast *per hue*; it does not collapse
 the palette. **A theme-aware, contrast-tested, eight-way categorical ramp
 exists and passes the gates today.** Nothing needs inventing.
 
@@ -142,7 +142,7 @@ contrast color alone stopped carrying the distinction.
 
 > **Meaning in shape, color as accelerant, is already implemented in one
 > place — and the thing it reached for was a glyph channel.** Icons are
-> not a new idea in this client; they are the generalisation of a move it
+> not a new idea in this client; they are the generalization of a move it
 > already made under pressure.
 
 ### The decision
@@ -219,7 +219,7 @@ multicolor fills.**
    *well-rated* is **a gauge**.
 3. **Every icon surface degrades to the word.** Already the client's
    instinct — `CardBodies:634`: *"a missing asset is not information; **a
-   broken icon claims something failed**."* And the generalisation:
+   broken icon claims something failed**."* And the generalization:
    ⭐ **an icon is a claim.** If `Detailed` gets a magnifying glass and
    `Perceiver` gets an eye, players learn a taxonomy nobody designed — so
    the mark needs a **naming authority**, and the honest one is whoever

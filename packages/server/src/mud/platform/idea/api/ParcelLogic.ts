@@ -203,7 +203,7 @@ export class ParcelLogic extends ApiLogic {
     const reg = lookupRegistry();
     return reg
       ? reg.spaceOf(extent)
-      : { capacity: 0, allocated: 0, unallocated: 0, utilisation: 0 };
+      : { capacity: 0, allocated: 0, unallocated: 0, utilization: 0 };
   }
 
 
@@ -268,7 +268,7 @@ export class ParcelLogic extends ApiLogic {
     if (wasLive === value) return { ok: false, reason: "no-change" };
     const record = await reg.setPublished(extent, value);
     if (!record) return { ok: false, reason: "untitled" };
-    // The graph denormalises `published`, so the flip has to reach it —
+    // The graph denormalizes `published`, so the flip has to reach it —
     // the record stays the source of truth and this is the projection
     // catching up.
     await NavigationApi.reprojectExtent(extent);
@@ -357,7 +357,7 @@ export class ParcelLogic extends ApiLogic {
    * extent that pointed INTO it — the way somebody would have come in,
    * so the way they would expect to leave; (2) the configured default
    * start location; (3) the evacuation fallback. A tombstone with no
-   * way out would be a worse trap than the thing it is apologising
+   * way out would be a worse trap than the thing it is apologizing
    * for.
    */
   private async standTombstone(

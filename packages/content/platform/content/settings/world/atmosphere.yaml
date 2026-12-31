@@ -36,7 +36,7 @@ settings:
   - key: atmosphere.standingRebuildS
     value: "7200"
 
-  # Two parts in a thousand. An analyser finds what a nose cannot, which
+  # Two parts in a thousand. An analyzer finds what a nose cannot, which
   # is what it is for.
   - key: atmosphere.noticeableFraction
     value: "0.002"

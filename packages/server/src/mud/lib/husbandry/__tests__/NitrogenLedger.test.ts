@@ -110,7 +110,7 @@ describe('the four reserves', () => {
     const immediate = g.nutrientFraction()! - n0;
     expect(immediate).toBeGreaterThan(0);
     // ⚠ Most of it is NOT available yet — that is what makes it muck
-    // rather than fertiliser.
+    // rather than fertilizer.
     expect(immediate).toBeLessThan(40 / 100 / 2);
     advance(300);
     expect(g.nutrientFraction()! - n0).toBeGreaterThan(immediate * 1.5);

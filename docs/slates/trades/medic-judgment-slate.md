@@ -75,7 +75,7 @@ is the loop below; the unfolding-case structure is its content scaffold.
 >
 > ⭐ **The answer is this slate's, and the reasoning is the pedagogy
 > lens.** Naming a condition for credit tests whether the player has
-> memorised the engine's condition vocabulary. Acting correctly on a
+> memorized the engine's condition vocabulary. Acting correctly on a
 > *novel* presentation tests whether they can read a body. Only the
 > second is derivable from principles, and only the second survives a
 > wiki.
@@ -97,16 +97,16 @@ letting reality grade you. Two keystones, lifted from inquiry-slate.md:75-88:
    femoral artery — apply pressure," judgment is dead. So it never does.
 2. **Judgment is gated by *action on the patient*, not by stating the
    diagnosis.** No NLP, no naming the condition for credit. You **recognize
-   the cue, prioritise the problem, and choose the intervention**; the
+   the cue, prioritize the problem, and choose the intervention**; the
    patient's **honest physiology confirms or refutes** — the right call
-   stabilises them, the wrong one lets the real problem deteriorate on its
+   stabilizes them, the wrong one lets the real problem deteriorate on its
    clock. Correctly caring for a *novel* presentation is proof of the
    judgment, ungameable by memorization, and trivial to build (the sim
    already computes the body's response). This is inquiry's predict-gate in
    the patient register: **the deed is the decision; the body is the grade.**
 
 So the graded act moves from **outcome** (dressing quality) to **decision
-quality** — did you read the cue, prioritise the right problem, pick the
+quality** — did you read the cue, prioritize the right problem, pick the
 intervention the honest body rewards — recorded as the `ActSignature`
 Q-matrix's per-decision sub-checks (advancement.md:96-101, `recordSignature`
 :184), banding a **clinical-judgment** competence.
@@ -117,10 +117,10 @@ Q-matrix's per-decision sub-checks (advancement.md:96-101, `recordSignature`
 |---|---|---|
 | **Stop auto-selecting** | `treat` requires the player to *choose* the target + modality (which wound, which patient, which intervention) — the auto-pick of "the worst bleeding wound" (harm.md:198) is removed. This alone restores the decision. | harm.md `treat` |
 | **Cues, not answers** | `assess`/`analyze` expose signs + measurements, **withhold the condition name and the correct action** (extend mortality's signs-before-names, mortality.md:422-431). | harm/perception `assess` |
-| **Triage under a clock** | multiple wounds/patients → the player *prioritises*; the **honest deterioration clocks** (the dying window mortality.md:36-59, bleed rate harm.md) make mis-prioritisation *consequential* — treat the wrong problem first and the right one worsens. | mortality dying clocks + harm bleed |
+| **Triage under a clock** | multiple wounds/patients → the player *prioritizes*; the **honest deterioration clocks** (the dying window mortality.md:36-59, bleed rate harm.md) make mis-prioritisation *consequential* — treat the wrong problem first and the right one worsens. | mortality dying clocks + harm bleed |
 | **Decision → consequence grade** | the intervention's effect **is the sim's honest response**; grade the *decision* by whether the body improved, **never a roll**. | harm/vitals reconcile-on-read |
-| **Clinical-judgment competence** | a Discipline (or a channel on `medicine`, harm.md:225-227) banded from the decision sub-checks — the "recognise / prioritise / intervene / evaluate" Q-matrix, not the outcome. | advancement Competence + `ActSignature` |
-| **The unfolding case** | a patient NPC whose modeled state **deteriorates on a timeline** (the NGN 0815→0930 shape) — recognise→prioritise→act→**evaluate** over time, as a lab quest / live scenario. | classroom lab quest (college-slate) + behavior/NPC |
+| **Clinical-judgment competence** | a Discipline (or a channel on `medicine`, harm.md:225-227) banded from the decision sub-checks — the "recognize / prioritize / intervene / evaluate" Q-matrix, not the outcome. | advancement Competence + `ActSignature` |
+| **The unfolding case** | a patient NPC whose modeled state **deteriorates on a timeline** (the NGN 0815→0930 shape) — recognize→prioritize→act→**evaluate** over time, as a lab quest / live scenario. | classroom lab quest (college-slate) + behavior/NPC |
 | **SBAR handoff (multi-player)** | communicate the patient's state to the incoming shift / provider; **they act on what you told them** — miscommunication → wrong downstream call. The real nursing competency a solo quiz can't touch. | comms / npc-dialogue + party |
 
 ## The honesty rails (and the design tension it resolves)
@@ -160,7 +160,7 @@ reference later; it is never a prerequisite.
 3. **Triage under the clock** — multiple problems/patients + the
    deterioration clocks make prioritisation consequential.
 4. **Clinical-judgment competence** — the `ActSignature` sub-checks
-   (recognise/prioritise/intervene/evaluate) band into a Discipline.
+   (recognize/prioritize/intervene/evaluate) band into a Discipline.
 5. **The unfolding case + SBAR handoff** — the NGN-timeline patient
    scenario as a lab quest; the multi-player handoff.
 6. **The ed-tech claim-feed** — the witnessed judgment deed corroborates
@@ -188,7 +188,7 @@ classroom composition; 6 waits on the integration.
   consequence-gradable (did the receiver act correctly on what you sent?);
   the *quality* of the communication itself may need the essay/viva layer
   (college-slate Essay mode).
-- **Does the same loop generalise to the `vet`?** The audit flagged the vet
+- **Does the same loop generalize to the `vet`?** The audit flagged the vet
   as the closest medic-adjacent judgment seam ("observation without
   self-report"); this loop may serve it with no new design.
 

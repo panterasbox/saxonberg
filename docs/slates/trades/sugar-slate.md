@@ -124,7 +124,7 @@ material** (crafting.md, *match input slots*), and the **sweetener vocabulary
 already shipped** with the taps build (crafting.md): `sugar`, `honey` and
 `syrup` are slottable; the family tag **`sweetener`** is carried by all and,
 by design, **gates nothing** (*a cocktail accepting granulated sugar and a
-dough accepting honey is not a distinction any cook would recognise*).
+dough accepting honey is not a distinction any cook would recognize*).
 
 - Produced sugar's material carries **`sugar` + `sweetener`**; grades (first
   white, later brown, muscovado) live within `sugar`, so a recipe's

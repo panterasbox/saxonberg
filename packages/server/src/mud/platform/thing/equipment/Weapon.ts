@@ -130,7 +130,7 @@ export default class Weapon extends WeaponBase {
    * Everything else about a weapon derives from its shape — reach from
    * length, balance from mass, delivery from form. **A practice does not.**
    * The sim can see that a mace and a spear deliver differently, but which
-   * *field of study* each belongs to is a fact about how people organise
+   * *field of study* each belongs to is a fact about how people organize
    * knowledge, not about mass in kilograms, so it is authored rather than
    * inferred. Until now the engine inferred it from the delivery channel —
    * `edge`/`point` → `blades` — which quietly meant a spear and a dagger

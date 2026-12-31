@@ -321,7 +321,7 @@ take a fillet unchanged.
 
 `packages/wire/tests/fishing.dirty.wire.test.ts` — 21 steps, green on
 the merged tree (run 24, 2026-09-22; the run-by-run record lived on the
-plan and is summarised on MR !268). Pre-existing content it caught: the
+plan and is summarized on MR !268). Pre-existing content it caught: the
 city's intake and outfall were **off** (`Switchable` defaults off; the
 Kestrel below Terminus had never been fouled), and the baker's, miller's
 and farmer's `introduces` had an unknown trigger (`witness:arrival`) and

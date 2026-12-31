@@ -90,7 +90,7 @@ The nursing process is **assess → diagnose → plan → implement → evaluate
 travels because it is a general structure for **acting under uncertainty on
 incomplete observation** — the scientific method with a deadline.
 
-The game's loop *is* that loop: observe signs → hypothesise → gather more
+The game's loop *is* that loop: observe signs → hypothesize → gather more
 (instrument, history) → intervene → evaluate whether it worked. Which is the
 same shape [farming](./farming-slate.md) teaches with soil and
 [ranching](./ranching-slate.md) teaches with body condition.
@@ -199,7 +199,7 @@ mastery → capability feeds back, riding the shipped
 **deed-vs-claim** split doing the rest.
 
 **Health is a better vehicle for that seam than agronomy**, because it is an
-accredited vertical with standardised, proctored competencies and an existing
+accredited vertical with standardized, proctored competencies and an existing
 examination culture. If the seam is ever demonstrated to an education partner,
 this is the cohort where *"real mastery collapses the two learners honestly"* is
 most legible.

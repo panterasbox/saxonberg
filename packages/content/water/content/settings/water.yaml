@@ -159,7 +159,7 @@ settings:
   # ── the reach's water (fishing D22) ──────────────────────────────
   # The chemistry seed where a course row's `water:` block is silent:
   # neutral, moderately hard, lightly fed. Every shipped course authors
-  # its own; these are the fallback for a river nobody characterised.
+  # its own; these are the fallback for a river nobody characterized.
   - key: water.chemistry.pH
     value: "7.2"
   - key: water.chemistry.hardnessDgh

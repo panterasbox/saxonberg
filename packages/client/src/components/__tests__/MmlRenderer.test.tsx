@@ -48,7 +48,7 @@ describe("MmlRenderer", () => {
   });
 
   it("renders truly unknown tags as their label text without a clickable affordance (forward-compat)", () => {
-    // `<quantity>` is a tag the renderer doesn't recognise (not an
+    // `<quantity>` is a tag the renderer doesn't recognize (not an
     // exit, not an identity tag, not a non-actionable narrative tag).
     // Forward-compatibility: it renders as plain label text, no span.
     const { container } = renderRenderer(
@@ -100,7 +100,7 @@ describe("MmlRenderer", () => {
     const { onCommandPreview, container } = renderRenderer(
       'You hold <quantity n="3">three apples</quantity>.'
     );
-    // No span rendered for unrecognised tag — nothing to hover.
+    // No span rendered for unrecognized tag — nothing to hover.
     expect(container.querySelector("span")).toBeNull();
     expect(onCommandPreview).not.toHaveBeenCalled();
   });

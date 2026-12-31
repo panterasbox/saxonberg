@@ -389,7 +389,7 @@ provisioning or subdivision.
   in-fiction, compute is meta*, and the engine may never refuse with an
   out-of-fiction reason. But **the realm's total generative capacity is
   the sum of its covenants** — knowable and bounded by deliberate governed
-  acts rather than a hidden limiter players would learn to optimise
+  acts rather than a hidden limiter players would learn to optimize
   against.
 
 ⚠ **Two open questions this adds:**

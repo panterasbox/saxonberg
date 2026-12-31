@@ -15,7 +15,7 @@
  * took something out of it, which is also why the skill is *where you
  * stop* rather than *when you look*. That makes the mechanism the lees
  * split's shape (amount-triggered, `maturation.md` § *the rack floor*)
- * generalised from one boundary to many.
+ * generalized from one boundary to many.
  *
  * ## One material, many payloads
  *
@@ -208,7 +208,7 @@ export default class FractionSchedule {
    * ⭐ How much the toxic head of the run GROWS per grade band below
    * `masterful`, as a fraction of the charge. A poor wash really does
    * carry more of what you must throw away, and this is the reason the
-   * hearts are not a liter count anyone can memorise: the boundaries
+   * hearts are not a liter count anyone can memorize: the boundaries
    * move with the charge. Seeded from the charge's grade, never drawn.
    */
   public gradeStretch = 0;

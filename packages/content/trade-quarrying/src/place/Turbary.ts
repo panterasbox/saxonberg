@@ -7,7 +7,7 @@
  *  - **Cutting** removes depth. Turves come off the bank and the bank gets
  *    shallower, and nothing puts it back: the ten centimeters a bog makes in
  *    a century is not a game-time quantity.
- *  - ⭐⭐ **Draining** oxidises and subsides it. You lose the fuel and gain
+ *  - ⭐⭐ **Draining** oxidizes and subsides it. You lose the fuel and gain
  *    **the best arable ground there is** — which is what the fens are. So the
  *    choice is *the fuel or the field, and not both*, and neither answer is
  *    wrong.
@@ -74,7 +74,7 @@ export default class Turbary extends TurbaryBase {
   };
 
   /**
-   * Meters of peat that have oxidised away because the drains work.
+   * Meters of peat that have oxidized away because the drains work.
    *
    * ⭐ Separate from `floorDepthM`, and the separation is the point:
    * `floorDepthM` is what somebody **cut**, and this is what **went** while
@@ -95,7 +95,7 @@ export default class Turbary extends TurbaryBase {
 
   /**
    * How much peat is left, in meters: what the column says minus what was cut
-   * minus what oxidised. ⭐ Reconciles on read, so a bank nobody has looked at
+   * minus what oxidized. ⭐ Reconciles on read, so a bank nobody has looked at
    * for a game month has still been subsiding all that time.
    */
   public async peatRemainingM(): Promise<number> {
@@ -137,7 +137,7 @@ export default class Turbary extends TurbaryBase {
       // there — so progress on `draining` IS the rate.
       //
       // ⭐⭐ **And both quantities move over the same window**, in opposite
-      // directions: the peat oxidises while the drains silt up. Reading only
+      // directions: the peat oxidizes while the drains silt up. Reading only
       // the END of the window credits an abandoned moss with **zero**
       // subsidence for a month in which its drains were working; reading only
       // the START credits it with a month of full-rate oxidation through drains

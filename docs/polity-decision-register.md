@@ -333,7 +333,7 @@ flagged for the polity to revisit.
   scoring intolerable. The real-world settlement for "credit scores will
   exist" was not "the state issues one" but the FCRA shape: build one if
   you like, the subject may see and dispute it, there are several bureaus.
-  Pluralism + disclosure + dispute rights is the civilising structure; the
+  Pluralism + disclosure + dispute rights is the civilizing structure; the
   absence of scores never was. An earlier formulation — *"the engine never
   values"* — was **retracted** in session for exactly this reason.
 - **Tradeoff accepted.** Plural raters means the platform hosts scores it

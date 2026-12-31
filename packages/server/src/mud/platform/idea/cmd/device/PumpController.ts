@@ -15,7 +15,7 @@
  *   3. anything else — *"There is nothing to pump on the chair."*
  *
  * ⚠ No sentence here OPENS with a thing's name: the platform has no
- * sentence-initial capitalisation, so `a wooden pail has nothing to pump`
+ * sentence-initial capitalization, so `a wooden pail has nothing to pump`
  * rendered lowercase in a live browser (the shipped bellows line keeps
  * its form, verbatim, for AC 10).
  *

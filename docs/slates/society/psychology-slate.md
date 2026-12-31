@@ -264,7 +264,7 @@ lesson is:
 |---|---|
 | **never a progression gate** | traits drive behavior whether or not you know them. Knowing is for *your* understanding — the odometer rule, exactly |
 | **not detect-alignment** | if a reading is a tactical edge in social conflict, the discipline is an intelligence tool and the care framing is cosmetic |
-| **slow and relational** | one session must not produce a full picture. Therapy that resolves in a transaction is the trivialising version — and given the accuracy standard [mind-slate](../engine/mind-slate.md) sets, that is the failure mode to design against hardest |
+| **slow and relational** | one session must not produce a full picture. Therapy that resolves in a transaction is the trivializing version — and given the accuracy standard [mind-slate](../engine/mind-slate.md) sets, that is the failure mode to design against hardest |
 | **no penalty for withholding** | or disclosure becomes coerced by mechanics rather than chosen |
 
 ---
@@ -284,7 +284,7 @@ lesson is:
    second half, and probably the larger one.
 4. **Self-disclosure to an NPC practitioner at launch?** A player
    vocation needs players. ⚠ An NPC therapist is the cold-start answer
-   and also the trivialising risk — the reading must stay a reading.
+   and also the trivializing risk — the reading must stay a reading.
 5. **What stops a practitioner publishing what they learned?** Norm,
    mechanic, or law? *Leans law, enforced by reputation* — which is the
    most realistic and the most playable.

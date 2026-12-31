@@ -1422,7 +1422,7 @@ locality treasury is a deferred seam, not this build's.
 **Commit.** `build(envelope W5): street lighting is a property of the street and a bill on the extent`
 → **DONE.** 2221 near-tests green; the terminus pack green (132);
 `check-light-sources` reports **5 streets publicly lit and no lamp
-object anywhere** — acceptance 6, mechanised.
+object anywhere** — acceptance 6, mechanized.
 
 ⭐⭐ **`Locality` does NOT look up its own streets — it is handed them,
 and the split is the design rather than plumbing.**

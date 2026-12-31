@@ -81,7 +81,7 @@ are doctrine, liftable — and the founder lifted them for NPCs:
 
 Slavery was a **legal status that stopped at a border**: *Somerset v
 Stewart* (1772) held it unenforceable on English soil because English law
-did not recognise it — the **free-soil** principle; serfs had *town air*;
+did not recognize it — the **free-soil** principle; serfs had *town air*;
 the Underground Railroad was a geography of jurisdictions; and a **fugitive
 slave law** was one polity choosing to honor another's claims.
 

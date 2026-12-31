@@ -403,11 +403,11 @@ const WELL_FORMED_TAG_RE =
  * tag: their contents are opaque, exactly as a backtick span's are, so
  * an author documenting the syntax can write
  * `<code>**bold**</code>` without it turning bold. Every other
- * recognised tag passes through as just the tag — its children stay in
+ * recognized tag passes through as just the tag — its children stay in
  * the stream and keep getting markdown treatment, which is what makes
  * `<spoiler level="2">the **big** twist</spoiler>` work.
  *
- * Returns null for anything that is not a recognised tag, so ordinary
+ * Returns null for anything that is not a recognized tag, so ordinary
  * prose (`a < b`, `<3`, `<-- note`) is escaped as before.
  *
  * ⚠ Two conditions, and **both** matter. The slice has to be a

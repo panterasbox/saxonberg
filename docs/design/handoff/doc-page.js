@@ -154,7 +154,7 @@
   };
   const CSS_LENGTH = /^\d+(\.\d+)?(px|in|mm|cm|pt|pc)$/;
   // Unitless "0" is a valid CSS length and the natural way to write
-  // margin="0"; normalise it to 0px so max()/calc() (which reject a bare
+  // margin="0"; normalize it to 0px so max()/calc() (which reject a bare
   // number) keep working.
   const safeLen = (v, fb) => {
     v = (v || '').trim();

@@ -438,12 +438,12 @@ exercised.** #34's lead-in states lens 1's failure mode better than
 lens 1 does: *"It is easy to fool yourself into thinking your game is
 about one skill, when other skills are actually more important"* — a
 game you thought was about quick decisions turns out to be about
-memorising which enemies appear when. ⭐ **That is the smelt**: the
+memorizing which enemies appear when. ⭐ **That is the smelt**: the
 recipe version would have *claimed* metallurgy and *exercised* recall.
 The doc frames this as a flaw you would spot; Schell frames it as
 self-deception you will not, and supplies the diagnostic. A craft can
 honestly exercise three Disciplines while the dominant skill is
-menu-memorisation.
+menu-memorization.
 
 **C6b. Restate derivability in #48's vocabulary.** *Innate complexity*
 (rules with "unless," "except," "but") vs. *emergent complexity*. Then:

@@ -11,7 +11,7 @@
 # ⚠ The Arrhenius food-growth constants below (muMax/activationEnergy/kill*)
 # are honest-but-UNEXERCISED for a wound organism — no kitchen ever heats a
 # body — but `lint:pathogens` requires the full pathogenBehavior, and a
-# future "cauterise the wound" answer would read `killK`. `inHostPerHour`
+# future "cauterize the wound" answer would read `killK`. `inHostPerHour`
 # and `incubationSec` are the two that actually matter here.
 #
 # ⚠ The fever is a READABLE sign, not a coreTemperature push: thermal

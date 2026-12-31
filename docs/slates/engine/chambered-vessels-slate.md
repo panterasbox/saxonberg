@@ -16,7 +16,7 @@
 
 > **Captured 2026-09-25**, in the design conversation after the envelope
 > build merged. The user's question, raised for **build-4's refrigerator**
-> and then recognised as the same problem in **beekeeping**:
+> and then recognized as the same problem in **beekeeping**:
 >
 > > *"right now location:container is 1:1 and vessel:container is 1:1.
 > > location I argue should stay that way but I do think there's a case for

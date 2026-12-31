@@ -7,7 +7,7 @@
  * staling, sugar's inversion, the fired materials').
  *
  * ⭐⭐ The dose law, printed — the table a reviewer reads (ceramics M1; the
- * rubber build's cure, generalised). A degree from dose × agent, a ladder of
+ * rubber build's cure, generalized). A degree from dose × agent, a ladder of
  * rungs, and three ways a rung can resolve — its own material, the
  * over-range material, the scorched one, or its reducing twin.
  */

@@ -150,7 +150,7 @@ export default class PersistentLocation extends PersistentLocationBase {
    * **wall** — a locked door and a credential, which is shipped and
    * identity-blind: it asks what you carry, never who you are.
    *
-   * Free text rather than an enum is also what keeps the defamiliarisation
+   * Free text rather than an enum is also what keeps the defamiliarization
    * route open: a posted vocabulary that is not the real-world one is what
    * makes a legislature's argument playable rather than a re-enactment.
    */

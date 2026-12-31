@@ -10,7 +10,7 @@
  * with those waves), **59** and **60** (the MAXIMUM rule).
  *
  * ⚠ **Every reveal assertion is on the emitted STRING.** A tree can
- * carry the right levels and still serialise the wrong bytes, and
+ * carry the right levels and still serialize the wrong bytes, and
  * criterion 24's whole claim is about what crosses the wire. Asserting
  * on a level-annotated tree would test the bookkeeping and miss the
  * leak (the plan's R-9).
@@ -480,7 +480,7 @@ describe('redactSource — the same gate over source (67, 68)', () => {
   });
 
   it('returns the input byte-identical when nothing was removed (R-8)', async () => {
-    // parseTree/serialize normalise entities, so re-emitting an
+    // parseTree/serialize normalize entities, so re-emitting an
     // untouched body would rewrite bodies this only meant to filter.
     pinCeiling(1);
     const src = "it&apos;s a <em>test</em>";

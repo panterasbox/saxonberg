@@ -4,7 +4,7 @@
  * ⭐⭐ **The card is a PROJECTION of the character's beliefs and holds no
  * state of its own.** The body is assembled from their DISCOVERY records
  * for this piece of country — one row per sampled spot with what they
- * found there — plus what their competence lets them generalise from it.
+ * found there — plus what their competence lets them generalize from it.
  * Sample a fourth corner and re-run it and the picture tightens.
  * **Nothing accumulates in the card; the card shows what the character
  * knows.**
@@ -53,7 +53,7 @@ export default class SoilSurveyReading extends SoilReading {
     }
 
     const ground = await this.groundIdOf(place);
-    const { band, phError, generaliseFrom } = await this.soilBandOf(giver);
+    const { band, phError, generalizeFrom } = await this.soilBandOf(giver);
     const readings = this.recallReadings(giver, ground);
 
     const points: SurveyPoint[] = readings.map((r) => ({
@@ -77,7 +77,7 @@ export default class SoilSurveyReading extends SoilReading {
       .map((r) => Number(r.reading))
       .filter((n) => Number.isFinite(n));
 
-    if (textures.length >= generaliseFrom) {
+    if (textures.length >= generalizeFrom) {
       const dominant = modeOf(textures);
       const varied = new Set(textures).size > 1;
       solved.push({
@@ -95,9 +95,9 @@ export default class SoilSurveyReading extends SoilReading {
       });
     } else if (textures.length > 0) {
       note =
-        generaliseFrom === Number.POSITIVE_INFINITY
+        generalizeFrom === Number.POSITIVE_INFINITY
           ? `You have your spadefuls written down, and no idea what to make of them. A ${band} hand has held soil; it has not read a field.`
-          : `${textures.length} spadeful${textures.length === 1 ? '' : 's'}. Try ${generaliseFrom - textures.length} more, somewhere else on the ground, and they will start to say something.`;
+          : `${textures.length} spadeful${textures.length === 1 ? '' : 's'}. Try ${generalizeFrom - textures.length} more, somewhere else on the ground, and they will start to say something.`;
     }
 
     if (phs.length > 0) {

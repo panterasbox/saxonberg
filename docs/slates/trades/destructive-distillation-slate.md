@@ -71,7 +71,7 @@ left to the next reader:
 **The table was right, the header was over-broad, and the slate's own
 Decided #1 already said so** — *"it is the epoch's on-ramp in **content
 terms**"*. An on-ramp is not downstream of the other on-ramp. The header
-generalised one rung's dependency to all five.
+generalized one rung's dependency to all five.
 
 ### The resolution: apply the doctrine instead of quoting it
 
@@ -86,7 +86,7 @@ Run each rung through it:
 
 | rung | needs a `Law`? | why |
 |---|---|---|
-| **wood tar → pitch** | ⭐ **no** | Bronze Age. Nobody theorised pitch. |
+| **wood tar → pitch** | ⭐ **no** | Bronze Age. Nobody theorized pitch. |
 | **coke + coal tar** | ⭐ **no** | Darby coked coal in 1709 by trying it. |
 | **coal gas + the gasometer** | ⭐ **no** | Murdoch lit a factory in 1798; aromatic chemistry arrives 70 years later. |
 | **the thermoset** | ⛔ **YES** | the crosslinking `Law`, extended — this slate's own words |
@@ -97,7 +97,7 @@ Run each rung through it:
 > what comes off, and it works whether or not anyone can say why.
 
 ⭐⭐⭐ **And the order is not merely permitted, it is the honest one.**
-Coal tar is *the feedstock organic chemistry was theorised from*. Perkin
+Coal tar is *the feedstock organic chemistry was theorized from*. Perkin
 made aniline dye in 1856 by accident; Kekulé's ring came in 1865. So the
 retort does not wait on inquiry — **the retort is what gives inquiry
 something to be about.** Ship the material first and the theory second,
@@ -112,7 +112,7 @@ and giving it away would cost the build its point.
 
 ### Consequence
 
-**Stage A — buildable today.** The retort as the clamp's capitalised
+**Stage A — buildable today.** The retort as the clamp's capitalized
 sibling, the condenser, wood tar → pitch, coke + coal tar, ⭐⭐ coal gas
 with the `sealed` rung and the gasometer. No `Law`, no inquiry, no new
 extraction shape. It disrupts the tapper and the dyer, upgrades the
@@ -266,7 +266,7 @@ argued.
    is the only one that needs a `Law`. Resolved 2026-10-06 — see § *The
    on-ramp blocks the plastic and nothing else*, recorded so the header's
    over-broad claim is not reinstated.
-2. **The retort is `CharcoalPit`'s capitalised sibling**, not a new
+2. **The retort is `CharcoalPit`'s capitalized sibling**, not a new
    trade. `trade-fuel` grows; nothing is carved out.
 3. **Coke ships with coal tar**, because it is the same act and it
    upgrades the smelter — a shipped consumer, immediately.

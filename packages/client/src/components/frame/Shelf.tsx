@@ -5,7 +5,7 @@
  * ⭐⭐ **This is where the honesty convention stops being a primitive
  * and becomes a posture.** Of the nine rows in the catalogue, **three
  * have a live server read and six do not** — so the shelf is mostly
- * hatched by construction. That is not a shortfall to apologise for; it
+ * hatched by construction. That is not a shortfall to apologize for; it
  * is the convention working. A shelf showing nine confident numbers
  * would be lying about six of them, and the whole claim of this product
  * is that its figures are real.

@@ -165,7 +165,7 @@ export interface AugmentOpts {
  * shape). See `Mml.augment` for the public-surface docstring.
  */
 /**
- * ⭐ Neutralise angle brackets that are **not** MML.
+ * ⭐ Neutralize angle brackets that are **not** MML.
  *
  * A description is a MIX: mostly authored prose, sometimes markup that
  * CODE composed into it (`<sense channel="…">` from `BodyPlan` /
@@ -1172,7 +1172,7 @@ export class Mml {
       }
 
       if (ch === '&') {
-        // Try to decode an entity. Only the five we emit are recognised.
+        // Try to decode an entity. Only the five we emit are recognized.
         const semi = body.indexOf(';', i + 1);
         if (semi !== -1 && semi - i <= 6) {
           const entity = body.slice(i + 1, semi);

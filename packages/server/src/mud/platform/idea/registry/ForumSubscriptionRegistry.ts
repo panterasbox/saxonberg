@@ -393,7 +393,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
    * ⚠ `openObjections` is the sum of each thread root's kept count, which
    * the write that attaches a claim recounts by the SAME rule
    * (`buildArgumentLens`) whose `openObjection` flags the per-row projection
-   * uses. The rail badge and the rows it summarises therefore cannot
+   * uses. The rail badge and the rows it summarizes therefore cannot
    * disagree — a second rule computed some other way is exactly how they
    * would.
    */

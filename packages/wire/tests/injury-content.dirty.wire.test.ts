@@ -158,7 +158,7 @@ suite('⭐⭐ steps 12-14 — frost is a spell the world knows', () => {
   it('⭐⭐ `spells` lists frost — so the catalogue accepted a NEW cost model', async () => {
     // ⚠ `SpellCatalogue` DROPS a row naming an unknown cost model, and it
     // WARNS rather than throwing — so a `heat-pump` the catalogue did not
-    // recognise would produce a spell that simply is not there, with no
+    // recognize would produce a spell that simply is not there, with no
     // error anywhere. The row appearing in `spells` is the proof that the
     // union grew correctly, and only a booted world can give it.
     const out = await player.cmd('spells');

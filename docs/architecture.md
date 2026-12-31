@@ -404,7 +404,7 @@ constructor identity differs from any reference held elsewhere.
 ⚠ A component's tag name becomes its **module basename**, so the
 `[a-z][a-z0-9-]*` charset rule in `api/mml/tags.ts` is a security
 boundary, not tidiness: `../`, slashes and dots must be unrepresentable
-*before* any resolver sees the string, not sanitised after.
+*before* any resolver sees the string, not sanitized after.
 
 ⚠ A component receives **no reader identity** — see
 [wiki.md](./subsystems/wiki.md) § the reveal model. That absence is what
@@ -750,7 +750,7 @@ held to a tiered standard:
    gameplay. Pragmatic for now (the network → gameplay bridge has
    to land somewhere) but flag and migrate to mixin predicates
    (`MixinApi.isHasInteractive`) and Api lookups when the surface
-   stabilises.
+   stabilizes.
 
 For load-time cycle breakage, `await import(...)` inside a method
 body (see `PersistenceManager.dispatchSave` and friends) is the

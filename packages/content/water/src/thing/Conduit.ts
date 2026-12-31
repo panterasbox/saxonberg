@@ -992,7 +992,7 @@ export default class Conduit
    * The `analyze water` answer — this conduit's whole working, as data
    * the kernel can print without importing anything from this pack.
    *
-   * Demand is taken as its own capacity: *analyse* asks what the thing
+   * Demand is taken as its own capacity: *analyze* asks what the thing
    * can do, and the honest reading of a main nobody is drawing from is
    * what it would carry if they did.
    */

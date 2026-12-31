@@ -69,7 +69,7 @@ function callsHook(text: string, hook: string): boolean {
  * Wave 6's surfaces and the hook each one needs alive, keyed by the
  * layout that must call it.
  *
- * ⭐ The pattern generalises: a surface is dead unless something that
+ * ⭐ The pattern generalizes: a surface is dead unless something that
  * actually renders calls its subscription. `SubjectRail` opens the
  * `subjects` scope in its own `useSubjectRail`, so the guard is that the
  * rail is REACHED — asserted by the shell rendering it and the layout

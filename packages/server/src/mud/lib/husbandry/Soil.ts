@@ -134,7 +134,7 @@ const POND_DRAIN_PER_DAY = 0.3;
  * The fraction of newly-worked organic matter available as nitrogen
  * immediately. ⭐ Small on purpose: most of muck's value is next year's
  * and the year after's, which is what makes it an investment rather than
- * a fertiliser.
+ * a fertilizer.
  */
 const IMMEDIATE_MINERALIZATION = 0.15;
 
@@ -2197,7 +2197,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       );
       // ⭐ A little of it is available NOW and most of it is not. That
       // one line is why muck is a long investment rather than a
-      // fertiliser — and why a synthetic-nitrogen tier would mean
+      // fertilizer — and why a synthetic-nitrogen tier would mean
       // something to a player who has spent a winter short of it.
       this.creditReserve(
         SOIL_NITROGEN_RESERVE_KEY,

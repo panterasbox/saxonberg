@@ -130,7 +130,7 @@ throws *"raised a prompt this helper cannot answer … give the command a
 less ambiguous target."* That advice is wrong for this case and sent the
 sweep hunting ambiguity that did not exist.
 
-⭐ **The lesson is mine, not the harness's:** I generalised from the
+⭐ **The lesson is mine, not the harness's:** I generalized from the
 second shape to the first and wrote down that the harness lies. It does
 not, in the case that actually recurs most — it lies only when
 `awaitPrompt` times out, and distinguishing *no prompt* from *an

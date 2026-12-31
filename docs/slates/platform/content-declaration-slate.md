@@ -3,7 +3,7 @@
 > **Status: UNBUILT, doctrine agreed.** The governance surface for
 > content. ⭐⭐⭐ **Derive what you can. Declare what you can't. Review
 > whether the declaration fits the form. Measure the output against the
-> declaration.** The compute-declaration model, generalised from compute
+> declaration.** The compute-declaration model, generalized from compute
 > to all authored content.
 > **Left:** the declaration schema itself (the field list) · the
 > **covenant row** (per-locality restriction + its enforcement mode) ·
@@ -643,7 +643,7 @@ modern       an ORGAN    it's in you
 ⭐ **A node is a place where the aether is reachable without an
 instrument, and the history of the technology is people getting further
 from one.** The university's node and a prehistoric site are the same
-kind of thing at different scales — the lore **generalises rather than
+kind of thing at different scales — the lore **generalizes rather than
 changes**: the node is why we have *good* aether, not why we have aether.
 
 ### industrial — the aether-radio
@@ -658,7 +658,7 @@ fidelity**, with something to sell everyone who cannot reach a node.
 
 ### medieval — the sympathetic needle
 
-Two needles magnetised from the same lodestone, each lettered around the
+Two needles magnetized from the same lodestone, each lettered around the
 rim. Turn yours; the far one turns with it.
 
 ⭐⭐⭐ **A real historical idea — and it did not work.** Sympathetic needles
@@ -735,7 +735,7 @@ accumulated dozens of fixed teleport objects plus portable ones that crept
 in, and the TPA was designed as the **general solution to entry objects for
 new content.**
 
-### 6.2 ⭐⭐⭐ Discovery and authorisation are two problems, not one
+### 6.2 ⭐⭐⭐ Discovery and authorization are two problems, not one
 
 The TPA's apparent bootstrap — *you must reach a node by normal locomotion
 and scan to register before you can teleport there* — reads as a
@@ -744,16 +744,16 @@ chicken-and-egg only if the two are merged. EotL solved them separately:
 | | mechanism | requires locomotion |
 |---|---|---|
 | **discovery** | a **carried document** — free, weightless, the whole network | **no** |
-| **authorisation** | scan your card at the **arrival** console | **yes, always** |
+| **authorization** | scan your card at the **arrival** console | **yes, always** |
 
 > **And the second one is correct.** The first trip to anywhere is supposed
 > to be a journey. **The schedule is what makes you want to make it.**
 >
-> ⚠ Note this forecloses a pre-authorising "ticket": our clearance is
+> ⚠ Note this forecloses a pre-authorizing "ticket": our clearance is
 > **identity-bound by design** (*"the card is an instrument, not a
 > passport… confers no clearance they didn't already hold on their own
 > identity"*), which is right — otherwise travel access is lootable. If a
-> pre-authorisation is ever wanted, it must be **a grant written onto an
+> pre-authorization is ever wanted, it must be **a grant written onto an
 > identity by an authority** — named, recorded, revocable — not a bearer
 > token.
 
@@ -774,7 +774,7 @@ EotL's `zone/null/toys/tpa/schedule.c` is a **takeable pamphlet**
   (`perpage = (width - dwidth - 2) / 3`), paginating the columns.
 - **`schedule <station>`** — that station's detail: **its own room
   description** (`ROOMDAEMON->format_long(room->query("day_long"))`), every
-  fare from it, and its timetable — normalised so a cyclic schedule reads
+  fare from it, and its timetable — normalized so a cyclic schedule reads
   as a day (wraps `2400`→`0`, prepends the previous day's tail when the
   first entry is not midnight).
 

@@ -1052,7 +1052,7 @@ validation is the preload phase, not the gate.
 
 ```
 for each type:object field present:
-  // def.scope is normalised to string[] | undefined at construction.
+  // def.scope is normalized to string[] | undefined at construction.
   // Default ['$focus'] when YAML omits scope: entirely.
   tries = (def.scope ?? ['$focus'])
             .map(s => ShellApi.expandVariables(s, giver))
@@ -1170,7 +1170,7 @@ need the singleton cache populated, so preloads have to run before
 ### YAML scope[] is the explicit fallback chain
 
 `FieldDefinition.scope` accepts `string | string[]` in the YAML /
-spec record. `CommandDefinition.normaliseShape` coerces the bare-
+spec record. `CommandDefinition.normalizeShape` coerces the bare-
 string form to a singleton array, so the runtime value downstream
 code sees is always `string[] | undefined` — no `Array.isArray`
 checks at the call sites.
@@ -1871,7 +1871,7 @@ deliberately — see below.)
   requires: any                               # deliberately unconstrained
 ```
 
-The framework synthesises the check at spec-load
+The framework synthesizes the check at spec-load
 (`CommandApi.resolveRequirement`) and **prepends** it to the slot's
 validator chain, so dispatch and the affordance resolver see an
 ordinary validator and know nothing about the declaration.

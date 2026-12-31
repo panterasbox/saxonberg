@@ -126,7 +126,7 @@ over *its methodology* would be the same fights as the real ones, which
 is the point.
 
 ⚠ **The veto risk.** Legibility must not become a technocratic veto. If
-the tool becomes a way to delegitimise any proposal by anyone who
+the tool becomes a way to delegitimize any proposal by anyone who
 benefits, it has destroyed deliberation rather than served it. The
 framing that survives:
 

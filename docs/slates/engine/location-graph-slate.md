@@ -156,7 +156,7 @@ write path is per-template.
   published:   true      // from the parcel — indexed
   origin:      "template" | "plan" | "live"
 
-  // ⭐ the ZONE facts a router must read, denormalised onto the node so it
+  // ⭐ the ZONE facts a router must read, denormalized onto the node so it
   // does not re-read a covenant per hop (§10, §11)
   epochCeiling: "medieval" | null     // which wayfinding RUNG may be offered
   coverage:     "surveyed" | "partial" | "unmapped"   // derived — see §11
@@ -598,10 +598,10 @@ shared search has to take it as a parameter."*
 > functions over one graph**, and *choosing the cost function is the actual
 > skill.* That is operations research's real content: a Discipline with a
 > derivable right answer **once you have declared what you are
-> optimising** — and the declaration is the part that is not derivable.
+> optimizing** — and the declaration is the part that is not derivable.
 >
 > Which puts it on the declaration form: **a hauler declares what they are
-> optimising, and the measurement is whether the route they took matches
+> optimizing, and the measurement is whether the route they took matches
 > it.**
 
 ## 13. ⛔⛔ Published / offline — and there is no staging layer

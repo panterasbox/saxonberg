@@ -378,7 +378,7 @@ per row: which is honest, and whether the player may choose.
 | **a script running** | ⚠ nothing stops it | **suspend**, resume on reconnect | ⛔ no — a rule |
 | **mid-engagement affecting only you** (a craft, a build) | aborts or holds per activity | freeze | maybe — low stakes |
 | ⭐ **mid-engagement affecting SOMEBODY ELSE** (a surgery, a lease, an escort) | not designed | ⚠ **the open one** — abandoning a patient is a harm | **the interesting case** — see below |
-| **in a hazard** (drowning, bleeding, freezing) | the **dying clock does not freeze**; a passerby can stabilise you | continue — the world does not pause | ⛔ no, and correctly |
+| **in a hazard** (drowning, bleeding, freezing) | the **dying clock does not freeze**; a passerby can stabilize you | continue — the world does not pause | ⛔ no, and correctly |
 | **mid-journey** | not designed | ? | ? |
 | **holding an attendant lease / queue slot** | idle-eviction sweep releases it | withdraw | ⛔ no — already right |
 | **holding a seat or office** | the estate touch vacates past a short clock | withdraw at the clock | ⛔ no — already right |

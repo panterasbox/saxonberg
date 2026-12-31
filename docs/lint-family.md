@@ -1901,7 +1901,7 @@ indistinguishable from the ordinary empty answer — *tolerate, but never
 silently*.
 
 ⭐⭐ **The spread is the lesson.** One site wrote it believing the sync
-hit was an optimisation `singleton` did not do; twelve more copied it
+hit was an optimization `singleton` did not do; twelve more copied it
 across the kernel and five packs, several citing the previous site as
 precedent *in their own comments*. A mistaken comment is the most
 portable thing in a codebase — it travels further than the code it
@@ -2887,7 +2887,7 @@ gate:
   and its own complaint is that it *collects work that belongs
   elsewhere.*
 
-⭐⭐ **The audit agreed with the gate, and the test generalises: is the
+⭐⭐ **The audit agreed with the gate, and the test generalizes: is the
 rule an AUTHORING rule?** A player cannot fix it, it cannot vary at run
 time, and the person who needs to hear about it is reading a YAML file
 right now. When all three are true, the home is build time and named by

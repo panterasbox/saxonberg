@@ -614,7 +614,7 @@ channel, outcome}` table (`aspect ∈ material | species | gear | biome`) —
 **NOT** fields on `Material` (which has a closed `fieldMeta`'s persistent entries list,
 and one lookup serves material *and* species/gear/biome fragments layered by
 generality). A miss is the common case and costs nothing — the frame is
-always complete without a fragment (graceful default). Build 1 realises the
+always complete without a fragment (graceful default). Build 1 realizes the
 table as an authored code constant with the content-pack schema; migrating
 it to a boot-warmed content catalogue is a follow-up (no consumer change).
 

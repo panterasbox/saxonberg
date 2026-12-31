@@ -42,7 +42,7 @@ correction one level up.
 > outsideness a name INSIDE it.**
 
 ⭐⭐ Which is why the MUD tradition's *"Bobalu conjures a magic pen"*
-worked: **the fiction absorbed the act** rather than apologising for it
+worked: **the fiction absorbed the act** rather than apologizing for it
 or pretending it was something else. It is not a costume for a mechanism
 — it is **a role for a person who is genuinely half-outside.**
 
@@ -271,9 +271,9 @@ cost, reading a schema — **all genuinely teachable.**
 ⭐ Derivable? Yes, from ledgers this thread already designed: declared
 intents, completed work, engagement.
 
-**⭐⭐ 2 — expression.** Naming the practice legitimises it and gives
+**⭐⭐ 2 — expression.** Naming the practice legitimizes it and gives
 authors a visible arc for the thing they actually do. ⚠ Risk: measured
-practice becomes optimised practice — **mitigated only if the band
+practice becomes optimized practice — **mitigated only if the band
 derives from RECEPTION, never from output**, or it is the churn metric
 again.
 

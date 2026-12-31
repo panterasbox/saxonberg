@@ -18,7 +18,7 @@ out against two consumers that turn out to need different instruments.
 
 ---
 
-## 1. The asymmetry that organises everything
+## 1. The asymmetry that organizes everything
 
 | | **the automata** | **the NPC brain** |
 |---|---|---|
@@ -30,7 +30,7 @@ out against two consumers that turn out to need different instruments.
 An allowance is the wrong tool for the brain because **demand
 concentrates** — a handful of named characters absorb nearly all of it,
 and most NPCs should never be listening anyway (the witness gate is a
-design decision, not an optimisation).
+design decision, not an optimization).
 
 ### The brain's ladder
 

@@ -1600,7 +1600,7 @@ value-object-statics slate, 2026-09):
 > ⭐⭐⭐ **Statics are INHERITED, so call sites use the SUBCLASS name.**
 > `Document.findById` is called as `User.findById(…)` — a grep for
 > `Document.findById(` finds nothing and concludes it is dead. `tsc`
-> caught it after 60 statics had already been privatised.
+> caught it after 60 statics had already been privatized.
 
 Recount by matching `.<method>(` on **any** receiver — which over-counts
 callers, and therefore errs toward leaving things public.
@@ -1624,7 +1624,7 @@ captureSlice · restoreSlice · settings`.
 > callers is a fact about today, not about what the type offers.
 
 And ⭐ **an unused factory is not an unwanted one** — six statics were
-privatised and then reverted because rung 1 (is it type-level?) was
+privatized and then reverted because rung 1 (is it type-level?) was
 applied *after* rung 2 instead of before. Run the ladder in order.
 
 ### ⭐⭐⭐ Therefore: not one of the 18 "homeless" subsystems needs an Api
@@ -1646,7 +1646,7 @@ almost breaking something.
 |---|---|---|
 | **type-predicate narrowing** — `MixinApi.isX(o): o is Stuff & X` | a TS type predicate must NAME its type, so the narrowing that makes it worth having is exactly what forbids a generic. 156 of them. | reading `MixinApi`'s 175 |
 | **framework-reflective contract** — `cleanupOnDestruct`, `fieldMeta`, `captureSlice` | reached by `hasOwnProperty`, never imported. Looks dead to every grep. | `Warren.cleanupOnDestruct` nearly made `private` |
-| ⭐ **polymorphic `this`** — `Document.find<T>(this: DocumentConstructor & {new(): T})` | `User.find()` returns `User[]` because `this` carries the subclass. An Api static cannot know the subclass without being handed the constructor — which `this` is already doing. | `tsc`, after 60 statics were wrongly privatised |
+| ⭐ **polymorphic `this`** — `Document.find<T>(this: DocumentConstructor & {new(): T})` | `User.find()` returns `User[]` because `this` carries the subclass. An Api static cannot know the subclass without being handed the constructor — which `this` is already doing. | `tsc`, after 60 statics were wrongly privatized |
 
 ### ⭐⭐ And a fourth: a record class's finders belong to the record class
 

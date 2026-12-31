@@ -239,7 +239,7 @@ pnpm --filter @saxonberg/server reset:db     # then re-run
 ### ⚠⚠ `pnpm test`'s default workspace concurrency is over budget on WSL
 
 Measured at the agent-coordination sweep (2026-10-01), twice in three runs,
-and worth recognising on sight because **it does not look like an infra
+and worth recognizing on sight because **it does not look like an infra
 failure — it looks like a broken package**:
 
 ```
@@ -500,7 +500,7 @@ right one**, and that is the part worth carrying:
    means a −5 °C spend can never be twice a 21 °C spend — what keeps
    falling is the core.
 
-⭐ The lesson generalises past this file: **a bench whose every row
+⭐ The lesson generalizes past this file: **a bench whose every row
 agrees is usually measuring the instrument.**
 
 `combat-gym` and `waster-spar` are balance regression guards: they

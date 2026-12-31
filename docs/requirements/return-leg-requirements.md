@@ -59,7 +59,7 @@ and both apply.
   anything else.
 - **The loop closes**: what a field grew, an animal ate, and the ground
   gets it back.
-- **A grazing animal fertilises the ground it stands on**, with nobody
+- **A grazing animal fertilizes the ground it stands on**, with nobody
   doing any work.
 - **Muck you do not gather is fertility you do not get** — a loss, never a
   punishment.
@@ -176,7 +176,7 @@ answers this season. Organic matter is soil's declared long game and today
 has **no input at all**, so muck becomes the thing that builds ground
 rather than merely feeding a crop.
 
-⭐ This is what stops muck being "cheap fertiliser." A sack of something
+⭐ This is what stops muck being "cheap fertilizer." A sack of something
 feeds one harvest; a decade of muck makes the field better.
 
 ### The consequence of neglect is loss, not punishment

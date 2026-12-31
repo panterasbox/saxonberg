@@ -78,7 +78,7 @@ Kept from `Pool`, because it was right:
 - the floor IS the support state — the water's surface, ice, or ground —
   and holding its slot is standing on it; no per-occupant flag;
 - you swim iff you are in the water; a body in the water leaves by swimming;
-- ⭐ the build-4 principle, generalised: **a phase change never creates or
+- ⭐ the build-4 principle, generalized: **a phase change never creates or
   removes space.** Nor does a tide, a flood or a dive. What changes is what
   is underfoot, and what you are in.
 
@@ -773,7 +773,7 @@ it off like it's one thing."* Walked case by case:
 2. ⭐ **Apparatus and locomotion belong to the current FORM**, read per
    lifecycle stage or shape — the tadpole and the frog, the larva and the
    fly, the selkie's two shapes. One seam.
-3. **Every sense reads apparatus × medium** — `Vocal`'s rule generalised:
+3. **Every sense reads apparatus × medium** — `Vocal`'s rule generalized:
    human smell fails underwater (you would inhale), a shark's works; the
    **lateral line** and **electroreception** are new channels that work only
    in water; echolocation sees through murk.

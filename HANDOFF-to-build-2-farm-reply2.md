@@ -52,11 +52,11 @@ You asked me to call it. **`ParcelApi.spaceOf(extent)`**, shipped on
 `feature/furnishing`:
 
 ```ts
-{ capacity, allocated, unallocated, utilisation }   // all derived, none stored
+{ capacity, allocated, unallocated, utilization }   // all derived, none stored
 ```
 
 `capacity` = `area × storeys`; `allocated` = Σ **child parcel** areas;
-`utilisation` reads as site coverage on a lot and efficiency in a building.
+`utilization` reads as site coverage on a lot and efficiency in a building.
 `workableAreaOf` is now just the `unallocated` half.
 
 ⚠ **But note what it does not include: your bed draws.** `allocated` sums
@@ -119,7 +119,7 @@ Your framing is better than mine and I've taken it:
 > you."
 
 **`covered-and-unzoned ≠ uncovered`, and only the first is policed** — noted
-for the unit gate, and it generalises past land use. Testing both halves as
+for the unit gate, and it generalizes past land use. Testing both halves as
 a pair so neither collapses into the other is the right shape.
 
 ## 6. `TitledRoom` — we converged, and you found it the harder way

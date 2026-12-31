@@ -723,7 +723,7 @@ at Create and poor at Fire makes you a poor fire-caster, and no amount
 of further Create makes it better.
 
 This is one of the most transferable results in the document. Students
-who internalise the minimum principle carry it into nutrition,
+who internalize the minimum principle carry it into nutrition,
 manufacturing, project scheduling, and systems engineering.
 
 ---
@@ -855,7 +855,7 @@ Lavoisier's 1789 *Traité* listed *lumière* and *calorique* as two
 separate imponderable simple substances, so chemistry **began** with
 them apart; Herschel found invisible heating rays beyond the red in
 1800; and Melloni, working from 1831 with the thermopile, showed that
-radiant heat reflects, refracts, diffracts, and polarises exactly as
+radiant heat reflects, refracts, diffracts, and polarizes exactly as
 light does, and concluded it is the same phenomenon differing only in
 wavelength. Real physics went **separate → unified.** We went the
 other way.
@@ -877,7 +877,7 @@ the wrong answer is the sophisticated one:
 A student who says yes has conflated **radiant heat** (which is light)
 with **thermal energy** (which is not), and has done so by way of a
 real experiment they correctly remember. Catching that is worth more
-than memorising the taxonomy.
+than memorizing the taxonomy.
 
 **The Air narrowing — a boundary dispute settled by measurement.**
 Air was once a grab-bag. Three claims were adjudicated:
@@ -988,7 +988,7 @@ their head: arriving inside a wall is not a near miss.
 > ⭐⭐ **Which is why the Teleport Authority is a fixed graph of
 > registered terminals rather than a go-anywhere spell.** A terminal is
 > a **surveyed destination** — the specification is paid once, built
-> into the infrastructure, and amortised across every traveler. You
+> into the infrastructure, and amortized across every traveler. You
 > cannot teleport to an arbitrary point because nobody has paid the
 > survey for it, and `register` is the traveler being specified into
 > the system.
@@ -1552,7 +1552,7 @@ Target: a 50 g bundle of dry straw at the point of impact.
 
 - Heat to autoignition: `0.050 kg × 1.5 kJ·kg⁻¹·K⁻¹ × 260 K ≈ 20 kJ`
 - Drive off residual moisture (8% by mass, 4 g):
-  heating `0.004 × 4.18 × 80 ≈ 1.3 kJ`, vaporising
+  heating `0.004 × 4.18 × 80 ≈ 1.3 kJ`, vaporizing
   `0.004 × 2260 ≈ 9 kJ` *(2260 kJ/kg is the latent heat at boiling;
   conjure-water uses 2450 because it condenses at 20 °C — same
   substance, different temperature, and a student who notices the
@@ -1639,7 +1639,7 @@ precisely what we cannot explain (what fixes the pattern). Being able
 to state the boundary of your own explanation with that much precision
 is itself the lesson.
 
-### Fertilise-field — Transform·Earth, and the number that keeps agriculture honest
+### Fertilize-field — Transform·Earth, and the number that keeps agriculture honest
 
 The nuclear argument does not bar this one. **Fixing atmospheric nitrogen is
 chemistry** — N≡N is 941 kJ/mol, a strong bond but an ordinary one — so by the
@@ -1678,7 +1678,7 @@ which is what makes this the clean demonstration.
 So a caster can warm **a lambing pen, a seedbed, a person, a hand.** Not a
 season, and not an acre.
 
-> **Generalise it: a full mid reserve is 300 kJ — roughly three percent of a
+> **Generalize it: a full mid reserve is 300 kJ — roughly three percent of a
 > day's food, or a hair dryer for five minutes.** Magic is a hand tool. Every
 > apparent exception is somebody who has not multiplied by the seconds.
 
@@ -1713,7 +1713,7 @@ answered: it comes from the caster, and the books balance.
    pattern is everything.
 2. **Distance dependence.** No term observed under ~30 m. Nobody has
    measured further. Nobody should say "there is no term."
-3. **The suppression mechanism.** Extremely well characterised
+3. **The suppression mechanism.** Extremely well characterized
    behaviorally — it blocks assertion, not energy, and it can
    discriminate by grid address — and completely unexplained.
 4. **Efficiency scatter.** Two casters of identical competence do not

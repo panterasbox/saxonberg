@@ -461,7 +461,7 @@ has to carry an establishing shot, an object plate, a portrait **and** a
 |---|---|---|---|
 | Arthur Rackham | more, moodier | no | thumbnails — too sinuous |
 | Dulac / Kay Nielsen | ⭐ jewel palettes, gold | partly | objects — too decorative |
-| ⭐⭐ **illuminated manuscript / herbal** | flat jewel colors, gold | **yes** | portraits — stylised faces. *On-theme for a medieval epoch* |
+| ⭐⭐ **illuminated manuscript / herbal** | flat jewel colors, gold | **yes** | portraits — stylized faces. *On-theme for a medieval epoch* |
 | ⭐⭐ **hand-tinted engraving / botanical plate** | saturated washes over line | **yes** | atmosphere — plates are object-first. ***Literally the field-guide form*** |
 | ligne claire (Hergé) | flat, bright | **yes** | atmosphere — weak at mood |
 | Mary Blair / mid-century | very saturated, flat | **yes** | identification — shape over detail |
@@ -670,7 +670,7 @@ should be the loop's inner step, costing nothing per iteration.
   bodies an image-first or list-of-images layout needs; the five image
   jobs; *renderers before assets*.
 - [iconography-slate.md](../client/iconography-slate.md) — ⭐ *shape is identity,
-  color is state*, which § 1 generalises; and the `fill:` not `fill=`
+  color is state*, which § 1 generalizes; and the `fill:` not `fill=`
   rule § 3 depends on.
 - [llm-content-slate.md](./llm-content-slate.md) § Distinctness + § Cost
   shape — the measured dilution precedent, and the token appropriation.

@@ -48,7 +48,7 @@
  * of the herd goes stemmy and its feed quality drops.
  *
  * ⚠ It is a **floor on the reserve below which the regrowth RATE is
- * penalised until it rebuilds** — not a second stock. An overgrazed
+ * penalized until it rebuilds** — not a second stock. An overgrazed
  * paddock is a recovery-rate penalty, never a dead field and never a dead
  * animal, which is what lets world-time run freely across an absence
  * (D45: a slope, because it accrues while you are not there).
@@ -103,7 +103,7 @@ export const SWARD_RESIDUAL_FRACTION = 0.5;
 const PEAK_GROWTH_KG_PER_M2_DAY = 0.008;
 
 /**
- * How hard the rate is penalised at zero residual, and how fast the
+ * How hard the rate is penalized at zero residual, and how fast the
  * penalty lifts as the sward rebuilds. At the residual and above there is
  * no penalty at all.
  */
@@ -333,7 +333,7 @@ export function SwardMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
 
     /**
      * Integrate the sward over elapsed game-time: grow by the limiting
-     * factor, penalised while below the residual, and drain by whatever
+     * factor, penalized while below the residual, and drain by whatever
      * is standing here eating it.
      *
      * ⚠ Growth is applied BEFORE grazing over the window, because that is
@@ -385,7 +385,7 @@ export function SwardMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
         let fed = 0;
         for (let i = 0; i < steps; i++) {
           const fraction = ceiling > 0 ? standing / ceiling : 0;
-          // D9: below the residual the RATE is penalised, and the penalty
+          // D9: below the residual the RATE is penalized, and the penalty
           // lifts as the sward rebuilds. Not a second stock.
           const recovery =
             fraction >= SWARD_RESIDUAL_FRACTION

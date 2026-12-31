@@ -93,7 +93,7 @@ fuel yard's coppice is its `Panel` → [forestry.md](../../subsystems/forestry.m
 
 v1 ships **wood and charcoal only**. Coal→coke is the industrial
 revolution step and belongs to the temporal mirror: the medieval mine
-burns charcoal off a coppice it has to tend; the industrialised mine
+burns charcoal off a coppice it has to tend; the industrialized mine
 burns coal it digs itself and **stops needing the forest at all**. That
 is Delving 9 told as an energy transition, which is what actually
 happened historically, and it is a better use of coal than one more seam
@@ -235,7 +235,7 @@ answer is better than both, and the deep-law already wrote it —
 
 **The commons ships in v1 — "that's the whole point"** (user's call). It
 is the political-economy payload and the reason the venue is worth
-building. It generalises the Rejection slate's seismic-network commons
+building. It generalizes the Rejection slate's seismic-network commons
 from optional to load-bearing.
 
 ### ⭐ Geometry is state; contribution is events

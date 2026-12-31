@@ -119,7 +119,7 @@ reconcile-on-read with no tick · a `Grade` band on the harvested thing ·
 `BodyPlan`→parts on cleaning · an **automation ladder that caps at the boring
 reward**. Ranching is a full member.
 
-*One shared substrate under two distinct experiences* — realised and
+*One shared substrate under two distinct experiences* — realized and
 documented: `KeptAnimal` is a rung over the same `Creature`, custody /
 handling / persistence are kernel and identical, and the split is three
 ROLES on capabilities where bond and yield part completely
@@ -247,7 +247,7 @@ Same substrate, opposite surface — each with a stated reason:
 *Shipped — `Metabolic.partitionFlesh` runs LAST in the slice so production
 dies before condition; cold stress spends satiation (`ThermalRegulation`);
 [ranching.md § Condition — `flesh` (D24, P7)](../../subsystems/ranching.md), where the why (two
-optimisation idioms on one reconcile engine) was graduated 2026-09-19.
+optimization idioms on one reconcile engine) was graduated 2026-09-19.
 ⚠ The cascade's INPUT is not built — nothing feeds or grazes a head (see
 `Left`); the reproduction leg is § Breeding's.*
 

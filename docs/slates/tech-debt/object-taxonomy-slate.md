@@ -248,7 +248,7 @@ genuinely know something the engine does not.
 1. **A property of the kind, not the instance** — template-level. Per-
    instance variance breaks the radial's fixed geometry, which exists for
    muscle memory across objects.
-2. ⚠ **Two templates of one class subtracting differently destabilises
+2. ⚠ **Two templates of one class subtracting differently destabilizes
    what the class means.** Much milder than the old drift (the upper bound
    is still one record) but it wants a census: *N classes have templates
    that disagree about their own verb set.*
@@ -299,7 +299,7 @@ band wants.
 
 ## 9. The lens pass
 
-**⭐⭐ 1 — pedagogy.** Categorisation is a real, teachable, transferable
+**⭐⭐ 1 — pedagogy.** Categorization is a real, teachable, transferable
 skill, and here it is graded by whether anyone reused the category.
 
 **⭐⭐⭐ 2 — expression.** The whole point: the ceiling on a non-wizard

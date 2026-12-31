@@ -155,7 +155,7 @@ export class WeatherApi {
   }
 
   /**
-   * The segments a window touches, materialised — type, season, and how
+   * The segments a window touches, materialized — type, season, and how
    * much of each lies inside `[t0, t1)`.
    *
    * The general form of {@link precipitationBetween}'s walk, for

@@ -15,7 +15,7 @@
  * reading empty forever while hand-constructed tests stayed green, so
  * there is deliberately no "warmed vs cold" state to get wrong: the
  * first caller loads, everyone after that hits the cache, and HMR drops
- * it. A `boot:` entry in the pack manifest would be an optimisation,
+ * it. A `boot:` entry in the pack manifest would be an optimization,
  * never a correctness requirement.
  *
  * ## The induced walk needs a seed, and that is honest

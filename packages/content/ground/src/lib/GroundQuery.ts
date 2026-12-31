@@ -132,7 +132,7 @@ export function GroundQueryMixin<TBase extends MixinConstructor>(
     public metersBelow(place: Stuff, depthM: number): Point {
       const [cell, size] = cellOf(place);
       // ⚠ `-Math.abs(0)` is `-0`, which renders as "-0" in a point key
-      // and a log line. Normalised here rather than at every call site.
+      // and a log line. Normalized here rather than at every call site.
       const down = depthM === 0 ? 0 : -Math.abs(depthM);
       return [cell[0] * size, cell[1] * size, down];
     }

@@ -51,7 +51,7 @@ the rest is `usr/` homedirs, `obj/`, `lib/` and the driver):
 | `ObjectCode` / `ThingCode` / `NewThingCode` | 1,652 / 690 / 408 | Things |
 | `MonsterMove` | 1,284 | a wandering brain |
 | `DoorCode` | 614 | a Boundary |
-| `SwampRoom` | 525 | a biome-specialised room |
+| `SwampRoom` | 525 | a biome-specialized room |
 | **`MonsterAsk`** | **214** | an NPC you can interrogate |
 
 ⭐ **Roughly five rooms per NPC, and 55% of NPCs talk — but only 5% can

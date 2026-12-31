@@ -13,7 +13,7 @@
  * (water-tea vs alcohol-tincture vs infused oil), and there is no
  * extraction efficiency or heat kinetics — the solute fixes the output.
  * That chemistry is a deferred cooking/infusion build; the substrate
- * (`SteepableMixin`) generalises now.
+ * (`SteepableMixin`) generalizes now.
  */
 
 import { CommandController } from "../../../../lib/command/CommandController";

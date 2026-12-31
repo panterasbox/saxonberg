@@ -244,7 +244,7 @@ describe('CommandLineApi.parsePipeline — verb token', () => {
     expect(t[0]).toMatchObject({ kind: 'word', value: '--bogus' });
   });
 
-  it("recognises ' as a literal verb token (single-quote alias for say)", () => {
+  it("recognizes ' as a literal verb token (single-quote alias for say)", () => {
     const t = tokens("'hello world");
     expect(t[0]).toMatchObject({ kind: 'word', value: "'" });
   });

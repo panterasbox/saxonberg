@@ -65,7 +65,7 @@ two authors to disagree in. The market square and the goods yards are the
 shipped proof, and they reach the same answer from *different rungs*.
 
 ⭐ And `contrived` is what lets the list stay closed: a material the fold
-does not recognise gets an honest answer and everything downstream keeps
+does not recognize gets an honest answer and everything downstream keeps
 working, so an author can invent matter without a kernel MR.
 
 ---

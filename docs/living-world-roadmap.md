@@ -407,7 +407,7 @@ concurrent builds would independently rediscover the same convention flaws — a
 might diverge on them, which is exactly what the far-past-guard bug looks like
 across documents rather than branches.
 
-**Never interlace.** Alternating slices maximises context-switching, delays any
+**Never interlace.** Alternating slices maximizes context-switching, delays any
 complete loop, and violates the standing *never half-grown — complete each
 system* rule.
 

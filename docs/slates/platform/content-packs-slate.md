@@ -900,7 +900,7 @@ The user's original design intent was a path lookup
 (`/trade/haulage/lib/ShipmentDesk`) rather than a reserved name in one
 namespace, consistent with how template paths, module ids and
 `classFileOf` already work. The diagnosis is right — **mixins are the
-last flat reserved namespace in a codebase that path-normalised
+last flat reserved namespace in a codebase that path-normalized
 everything else** — but the rewrite is declined for one specific reason:
 
 ⭐⭐ **A type predicate cannot be path-addressed.** `isContainer(o): o is

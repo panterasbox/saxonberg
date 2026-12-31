@@ -210,7 +210,7 @@ describe('standing splits by level', () => {
    *
    * They now run one function, so agreement is structural rather than
    * maintained. This pins it anyway: the failure mode is somebody
-   * "optimising" the roster path into its own arithmetic, and the
+   * "optimizing" the roster path into its own arithmetic, and the
    * screens it breaks are the two nobody diffs against each other.
    */
   it('agrees between the host seam and the account entry point', async () => {
@@ -262,7 +262,7 @@ describe('standing splits by level', () => {
   /*
    * ⭐⭐ The property that decides SUM over max or mean: the account is
    * the subject, so how a person spreads their work across bodies must
-   * not move their figure. Max and mean both penalise minting a second
+   * not move their figure. Max and mean both penalize minting a second
    * character, which would make the level claim incoherent.
    */
   it('is unchanged by how the work is split across characters', async () => {

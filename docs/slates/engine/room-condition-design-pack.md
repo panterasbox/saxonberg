@@ -200,7 +200,7 @@ The rest of the map:
 
 - *Furnishing and spoilage shipped: `Postured.restQualityAsKept` (bed ×
   floor), pests from `Floor.hasPests()` speeding loose food's spoilage, a
-  board or hand short of sanitised inoculating the food it touches —
+  board or hand short of sanitized inoculating the food it touches —
   [cleanliness.md § Places · § The clean tiers](../../subsystems/cleanliness.md).*
 - **Sanitation.** `dispose` feeds the debris into the shipped pipeline — a bin,
   or dumped on public ground → litter → the **scavenger/cart** collects it. The

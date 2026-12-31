@@ -312,9 +312,9 @@ builds:
   bespoke.** Testing blood groups needs reagents/kits (antisera) and,
   past the field card, a bench — exactly the parent slate's
   instrument-gated `analyze` + a consumable reagent. The bespoke `test`
-  verb is the medicine build's stopgap (like `steep` was, now generalised
+  verb is the medicine build's stopgap (like `steep` was, now generalized
   to platform infusion); the honest end state is `analyze <sample>`
-  producing a diagnosis banded by the analyser's grade and gated on the
+  producing a diagnosis banded by the analyzer's grade and gated on the
   reagent in hand. Decide at that build whether `test` becomes an
   `analyze` alias or is retired.
 - **The sample object is shared.** A blood tube, a swab, a biopsy are the

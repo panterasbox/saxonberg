@@ -85,7 +85,7 @@ that chamber's ladder from law (`StandingLogic`'s
 ⭐ **Sum, not best or mean, and the argument is the level claim itself.**
 The account is the subject, so *how a person distributes work across
 bodies must not change their figure* — and sum is the only combinator
-with that property. Max and mean both **penalise** minting a second
+with that property. Max and mean both **penalize** minting a second
 character, which would make an account-level figure move when you create
 a body: not a measurement of the account at all. Sum is also neutral
 against splitting, so there is nothing to gain and nothing to lose by

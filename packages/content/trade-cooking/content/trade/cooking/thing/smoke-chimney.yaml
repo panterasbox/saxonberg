@@ -3,7 +3,7 @@
 # ⭐ It affords `smoke`. The fire is what does the work, and it has to be a
 # COOL one: `smoke-cure` requires 320 K, deliberately 13 K under the
 # temperature at which the flora starts dying, so smoking preserves
-# without sterilising. Banking the fire down is the skill.
+# without sterilizing. Banking the fire down is the skill.
 class: /trade/cooking/thing/SmokeChimney
 data:
   shortDescription: smoke chimney

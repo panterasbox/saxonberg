@@ -361,7 +361,7 @@ export default class LocationGraphRegistry extends Idea {
    *
    * ⚠ The whole-table read is deliberate and is inside the owner,
    * which is `lint:whole-table`'s stated exemption: 128 nodes today,
-   * materialised once per generation rather than once per search.
+   * materialized once per generation rather than once per search.
    */
   @CallSecurity(NavigationLogicOnly)
   public async graphView(extent?: string): Promise<KnowledgeGraph> {
@@ -984,7 +984,7 @@ export default class LocationGraphRegistry extends Idea {
   }
 
   /** Every node — the rebuild's and the full check's input. */
-  /** Materialised views, keyed by extent, valid for one generation. */
+  /** Materialized views, keyed by extent, valid for one generation. */
   private views = new Map<string, KnowledgeGraph>();
   private viewGeneration = -1;
 

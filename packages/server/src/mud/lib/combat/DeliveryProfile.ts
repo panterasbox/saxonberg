@@ -164,7 +164,7 @@ export class DeliveryProfile {
   /**
    * ⭐⭐ **Energy per unit of cross-section, against a reference.**
    *
-   * `E / (π·(d/2)²)`, normalised by `response.penetration.referenceJPerM2`
+   * `E / (π·(d/2)²)`, normalized by `response.penetration.referenceJPerM2`
    * — which is to say **pressure**, and pressure is the entire reason a
    * musket ball goes through a breastplate that turns a sword. A sword
    * thrust is a few hundred joules over a broad tip; a 16 mm ball is one

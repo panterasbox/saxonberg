@@ -15,7 +15,7 @@ in liters. What was missing was every connection between them.
 
 One relation supplies all of it: **every place has a position on a
 watershed.** Flow, rights, diversion, storage, pollution and hydro power
-are readings of that single fact, and the organising primitive
+are readings of that single fact, and the organizing primitive
 underneath is **gravity** — `mgh`.
 ## ⭐⭐ `analyze power` — the equation finally has a consumer
 
@@ -105,7 +105,7 @@ integrate an absence of arbitrary length on its first read back.
 **One walk, two consumers** (plan § P2). Soil multiplies `liquid` by a
 bed's land area for liters into the ground (W1); a watershed multiplies
 it by a catchment's area for inflow to a reach (W4). Designing it around
-one and generalising later is the trap the requirements exist to avoid,
+one and generalizing later is the trap the requirements exist to avoid,
 so the walk knows about neither.
 
 ### The rate table has to be authored
@@ -142,7 +142,7 @@ river force a drizzle instead (the `water.rate.rain` dial at 0.3).
 
 `WEATHER_DEFAULTS.PRECIPITATION_MAX_SEGMENTS` (120 segments = thirty
 game-days) bounds one walk. It is part of the integral rather than a
-later optimisation: "arbitrary absence" includes a place nobody has
+later optimization: "arbitrary absence" includes a place nobody has
 touched since the epoch, and uncapped, the first read after a long
 dormancy replays every segment since `t = 0`. The cap keeps the **tail**
 of the window — you come back to recent weather, not ancient weather —
@@ -386,7 +386,7 @@ for HMR. ⭐ The ROWS it compiles from are tracked (sweep-2):
 the localities, so a row written or deleted under either is heard by the
 template write funnel and the next read compiles again — the drainage
 used to stand for the process whatever an author changed. The grid's
-`GridCatalogue.ROWS` is the same, by branch (`within: ['/idea/grid']`). A `boot:` manifest entry would be an optimisation, never a
+`GridCatalogue.ROWS` is the same, by branch (`within: ['/idea/grid']`). A `boot:` manifest entry would be an optimization, never a
 correctness requirement.
 
 ## A Locality declares its water (D21)
@@ -1173,7 +1173,7 @@ system: the bare reading, which asks the drainage catalogue what is
 passing here, and which now simply imports it.
 
 The arg is declared `requires: any` deliberately: a waterworks is
-recognised by the shape it answers, not by a mixin. Ground that drains
+recognized by the shape it answers, not by a mixin. Ground that drains
 nowhere says so, and that is a normal state of the world.
 
 ## The realm on the water (W9)

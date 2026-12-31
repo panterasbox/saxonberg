@@ -547,7 +547,7 @@ since it is nothing but dimmed and lit rows.
     alone, and it is the actual claim being made.
   - ⭐ **The presets are the evidence, and now have their own beat** (2026-08-04, user's
     call). Split out of the old combined [4]: presets **75s**, composition **26s**. They are
-    organised on **one axis — how much authority the operator gives up** — which is the same
+    organized on **one axis — how much authority the operator gives up** — which is the same
     dial Ch 1 closes on, so the beat pays off a thread rather than introducing one. Paid for
     by cutting [2]'s recap sentence (a restatement of the list immediately above it) and by
     [2] falling 110s → 98s.

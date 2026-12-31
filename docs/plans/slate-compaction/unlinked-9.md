@@ -211,7 +211,7 @@ cap, no size check anywhere under `lib/persistence/` or `lib/chattel/`
 the destruct-path failure is a `console.error` (`Persistable.ts:365`,
 `cleanupOnDestruct: capture failed`), not a `console.warn` — still a
 swallowed failure, so the *silent data-loss shape* claim stands; not
-rewritten. The mitigation the slate generalises from is shipped and
+rewritten. The mitigation the slate generalizes from is shipped and
 documented. One cut.
 
 ### Cut (SHIPPED · DOCUMENTED)

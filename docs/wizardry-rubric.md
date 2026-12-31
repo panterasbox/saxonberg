@@ -298,7 +298,7 @@ Lens 7 requires three things of anything that judges a person:
 itself.** Doing the easy thing when the easy thing is right earns a
 *trivial* check, and a trivial success barely moves the estimate. **You do
 not get credit for composing when you should not have composed** — and
-you are not penalised for it either. The author who reaches for a new
+you are not penalized for it either. The author who reaches for a new
 class to look clever gets a *hard* check they will probably fail.
 
 And the row that fails is the one we would have defended loudest. ⭐ That

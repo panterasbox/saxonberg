@@ -328,7 +328,7 @@ describe('CommandApi.resolveAndValidate — YAML scope[] fallback', () => {
   // command-pronoun.test.ts (drill-fallback case) since it needs the
   // full Stuff world fixture.
 
-  it('parses scope as a string[] from YAML, normalising bare strings', async () => {
+  it('parses scope as a string[] from YAML, normalizing bare strings', async () => {
     const arrayForm = CommandDefinition.fromYaml(
       [
         'verbs: [look]',
@@ -344,7 +344,7 @@ describe('CommandApi.resolveAndValidate — YAML scope[] fallback', () => {
     );
     expect(arrayForm.args[0]!.scope).toEqual(['$focus', '~inventory, here']);
 
-    // Bare-string YAML is normalised to a singleton array at
+    // Bare-string YAML is normalized to a singleton array at
     // CommandDefinition construction so downstream code doesn't
     // branch on Array.isArray.
     const stringForm = CommandDefinition.fromYaml(

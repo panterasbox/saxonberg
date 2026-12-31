@@ -42,7 +42,7 @@ import * as path from 'node:path';
  * the capability rung). The match is on the directory shape rather than
  * a registered table because the transform runs in a loader worker
  * thread (and in Vite's plugin) with no access to the runtime's pack
- * table; `ModuleApi.#normaliseUrl` turns the stamped URL into the
+ * table; `ModuleApi.#normalizeUrl` turns the stamped URL into the
  * `/<root>/<rel>` id from the table at stamp time.
  */
 const PACK_SRC_RE = /\/packages\/content\/[^/]+\/src\//;
@@ -161,7 +161,7 @@ export function findExportedClassNames(source, fileName) {
   const exported = [];
 
   // Track local bindings (any kind) so we can reject re-exports later
-  // and recognise default exports of locally-declared symbols.
+  // and recognize default exports of locally-declared symbols.
   const localBindings = new Set();
   const localClasses = new Set();
 

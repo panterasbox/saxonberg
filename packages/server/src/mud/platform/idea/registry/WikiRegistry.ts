@@ -1942,7 +1942,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     if (actor === null || !PlayerApi.isAvatarStuff(actor)) return false;
     // `isAvatarStuff` reads the template-path prefix, so it can be
     // right about identity and wrong about the class (an HMR cycle, a
-    // moved backing class). Asking optionally means an unrecognisable
+    // moved backing class). Asking optionally means an unrecognizable
     // principal falls through to the ladder — which then decides on
     // its own terms — rather than throwing inside a permission check.
     return (

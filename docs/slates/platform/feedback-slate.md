@@ -107,8 +107,8 @@ with a real literature — and it is the right register for
 already teaches sortition through Ostbelgien rather than through theory.
 
 > ⛔⛔ **And it hands us the empirically-confirmed failure mode:
-> participatory budgeting is reliably captured by organised neighborhoods
-> and reliably ignored by unmobilised ones. Turnout concentrates where
+> participatory budgeting is reliably captured by organized neighborhoods
+> and reliably ignored by unmobilized ones. Turnout concentrates where
 > turnout already was.**
 
 In our terms: **an unsolicited rating system measures exposure; exposure
@@ -535,8 +535,8 @@ kernel ships the fixed commons channel plus two or three default regimes
 mint. **Comments partially break that**, because a comment is **persuasion
 aimed at a committee**, and committees read prose. The capture vector moves
 from vote rings to **lobbying** — the older, harder problem, and precisely
-participatory budgeting's documented failure: organised groups
-out-arguing unorganised ones at the meeting. **A comment engine is the
+participatory budgeting's documented failure: organized groups
+out-arguing unorganized ones at the meeting. **A comment engine is the
 meeting.**
 
 Not solvable. Containable by what

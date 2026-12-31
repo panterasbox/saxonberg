@@ -379,7 +379,7 @@ whose headline effect is faked is worse than none.
 
 **So: wait.** Three reasons, in order of weight — the real-world picture
 (lean loss, rebound, the cardiovascular and long-term data) is still
-moving and this world should not canonise a 2020s drug's outcomes before
+moving and this world should not canonize a 2020s drug's outcomes before
 they are known; the epoch lens (trades ship medieval and advance by
 discipline — a peptide agonist arrives with the discipline that makes
 it, not before); and the appetite gap. Author it into the pharmacopoeia
@@ -615,7 +615,7 @@ illness a drug holds off (insulin) · ⭐ pregnancy and development for persons 
 ## Open questions (for requirements)
 
 1. **How many actives, and how distinct?** *Leans: few, strongly
-   characterised* — the recognizability gate. A pharmacopoeia nobody can
+   characterized* — the recognizability gate. A pharmacopoeia nobody can
    hold in their head is a spreadsheet.
 2. **Is potency a Grade, a blend ratio, or both?** Physiology § Part 7b
    leans **Grade becomes potency**; the ratio question is separate and

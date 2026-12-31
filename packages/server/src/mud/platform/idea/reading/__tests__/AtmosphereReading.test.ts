@@ -168,7 +168,7 @@ describe('AtmosphereReading', () => {
     expect(body(avatar)).not.toMatch(/\d/);
   });
 
-  it('measure refuses with no analyser', async () => {
+  it('measure refuses with no analyzer', async () => {
     const ctx = makeContext(avatar, room, 'measure');
     await driveMeasure(await reading(), ctx);
     expect(ctx.getNotes().some((n) => n.kind === 'controller-rejected')).toBe(
@@ -185,7 +185,7 @@ describe('AtmosphereReading', () => {
   });
 
   it('⭐⭐ a trace is below an untrained nose — which is why the lamp exists', async () => {
-    // 2 % of the room: an analyser finds it, a laborer does not. This is
+    // 2 % of the room: an analyzer finds it, a laborer does not. This is
     // the firedamp case exactly, and the reason a canary and a safety
     // lamp are COMPLEMENTARY rather than redundant.
     room.addAtmosphereContent(SMOKE, 540);

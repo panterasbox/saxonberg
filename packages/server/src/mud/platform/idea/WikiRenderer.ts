@@ -18,7 +18,7 @@
  *   3. resolveLinks       [[Page]] → <link> / redlink         [Wave 3]
  *   4. resolveComponents  path-resolved, budgeted             [Wave 5]
  *   5. gate               MAXIMUM levels → omit / tag
- *   6. emit               serialise back to MML
+ *   6. emit               serialize back to MML
  * ```
  *
  * Later waves fill stage bodies; **no wave adds a stage**. Four things
@@ -473,7 +473,7 @@ export default class WikiRenderer extends Idea {
    * marker is the leak in miniature (criterion 68).
    *
    * Returns the input **unchanged** when nothing was removed. That is
-   * not an optimisation: `parseTree`/`serialize` normalise entities and
+   * not an optimization: `parseTree`/`serialize` normalize entities and
    * tag forms, so re-emitting an untouched body would rewrite bodies
    * this was only ever meant to filter (the plan's R-8).
    *
@@ -589,7 +589,7 @@ export default class WikiRenderer extends Idea {
    *
    * ⚠ Asked optionally: `isAvatarStuff` identifies by template-path
    * prefix, so it can be right about identity and wrong about the
-   * class (an HMR cycle, a moved backing class). An unrecognisable
+   * class (an HMR cycle, a moved backing class). An unrecognizable
    * principal falls to 0, which is the fail-closed direction — the
    * twin of `WikiRegistry.actingGuest`, which makes the same call for
    * the write gate.

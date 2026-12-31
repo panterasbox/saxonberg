@@ -12,7 +12,7 @@
 ## The lens
 
 Christopher Alexander — the architect, *The Timeless Way of Building* —
-argued that well-made places have a quality you can recognise and
+argued that well-made places have a quality you can recognize and
 cannot name. Things that have it feel **alive · whole · comfortable ·
 free · exact · egoless · eternal**, and are **free from inner
 contradictions.** He catalogued **fifteen structural properties** that

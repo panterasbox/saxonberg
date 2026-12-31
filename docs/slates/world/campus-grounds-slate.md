@@ -331,7 +331,7 @@ certification exists.
 **Provenance:**
 
 > **User: "one thing the library will have … is spellbooks. I dunno maybe
-> different books in different libraries tho I dunno what the organising
+> different books in different libraries tho I dunno what the organizing
 > principle would be there … I think that the magic disciplines are going
 > to need a guild. not the nouns, those disciplines can go in the trades
 > where they're exercised, but the verbs are kinda just 'magic as magic'

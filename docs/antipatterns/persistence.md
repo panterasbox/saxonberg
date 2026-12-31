@@ -39,7 +39,7 @@ so each was a round trip to learn nothing. See
 
 Warm boot 270 s → 35 s; fresh boot 5.7 min → 109 s.
 
-**The general form:** before optimising a slow phase, check whether it
+**The general form:** before optimizing a slow phase, check whether it
 is *busy* or *waiting*. An idle-dominated profile means round trips, and
 no amount of per-call work removes a round trip.
 

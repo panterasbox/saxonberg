@@ -14,7 +14,7 @@
 
 *Design slate, 2026-08-29, on `design/libations`. A conversation, not a
 build list. The can is the object because it is everywhere, it is
-standardised to the milliliter, its material has the tightest closed
+standardized to the milliliter, its material has the tightest closed
 loop of any commodity (a used can is a new can on a shelf in ~60 days),
 and it crosses every layer we claim to model: material physics, energy,
 a trade's process, packaging, distribution, retail, the body, waste, the
@@ -55,7 +55,7 @@ What differs outside the US (the parts an American misses):
   *returnable* model, with a real washing line.
 - **Sizes**: 330 mL (Europe), 355 mL/12 oz (US), 500 mL (northern
   Europe, Japan's "long"), 250 mL (energy drinks). The can is
-  standardised *per market*, not globally.
+  standardized *per market*, not globally.
 - **Tethered closures**: the EU's 2024 rule that a plastic cap must
   stay attached — the polity reaching into the vessel's construction.
   The stay-on tab (1975) was the same move for cans, made by the
@@ -110,7 +110,7 @@ shipped and incorrect.
   ships. **Choice: the can is 330 mL because the shipped world is not
   America; a second market ships its own row.**
 
-## 3. The content-pack organising principle, tested by the can
+## 3. The content-pack organizing principle, tested by the can
 
 - **trade = process.** Bottling *fills*; it doesn't make cans and it
   doesn't smelt. So: `aluminium` → base-library (a commons material);
@@ -137,7 +137,7 @@ shipped and incorrect.
 ## 5. The wooden pallet (the other perfect object) — one row
 
 The pallet is the **returnable transport item**: 1200 × 800 mm (EUR) or
-48 × 40 in (GMA) — again standardised per market; ~25 kg of softwood;
+48 × 40 in (GMA) — again standardized per market; ~25 kg of softwood;
 repaired more often than replaced; pooled by rental corpos (CHEP's blue
 pallets are *never sold*, only leased — a capital model with no
 equivalent in our economy yet). It is what a `Crate` sits on, what a
@@ -297,7 +297,7 @@ good thing. The counter-lessons must be reachable or this is propaganda:
   excellent — scrap carries enough market value to pay for its own
   collection, which is why informal collection happens even without
   deposits. Most plastics downcycle; glass often loses on transport
-  weight. A player who generalises "recycling good" from the can to
+  weight. A player who generalizes "recycling good" from the can to
   everything has learned the **wrong** thing, and the game must let them
   find out. **Updating on material-specific evidence rather than on
   identity is the actual civic skill.**

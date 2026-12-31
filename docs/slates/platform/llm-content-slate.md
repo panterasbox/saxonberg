@@ -332,7 +332,7 @@ characters × every utterance. Three levers in order:
 
 1. **Gate with the witness triggers already shipped.** Most NPCs should not
    be listening, which is also realistic. A design decision, not an
-   optimisation — and the same gate as open Q1's salience question.
+   optimization — and the same gate as open Q1's salience question.
 2. **Tier the models.** A small fast model for "does this concern me?"
    routing and ambient chatter; a frontier model for a named character in a
    real conversation.

@@ -22,7 +22,7 @@ No prior ledger for this batch key exists in this directory as of
   (reads `requires:`, no hardcoded name list), `Mixins` registry +
   `MixinRefusals` in `packages/server/src/mud/lib/mixin.ts`; doc:
   `command-spec.md` § "⭐ `requires:` — every object field states what
-  it accepts" (lines 687–738) states the shape, the synthesised check,
+  it accepts" (lines 687–738) states the shape, the synthesized check,
   `MixinRefusals`, and the pack-mixin federation verbatim-equivalent.
 - `### The three axes, and why the third one matters` (14 lines,
   inside § 3) — doc: `command-spec.md` § "The three axes — `requires:`

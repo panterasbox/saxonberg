@@ -48,7 +48,7 @@ compile at all.
 
 ⚠⚠ **A mixin's `static _mixinName` must WIDEN to `string`** — write
 `static _mixinName = 'FooMixin';` and nothing else. Annotating it, or
-initialising from the `as const` `Mixins` table, pins it to a literal
+initializing from the `as const` `Mixins` table, pins it to a literal
 type, makes the class static side incompatible with the rest of the
 chain, and — because `Base` is a type parameter, so the check is
 deferred — reports as several hundred errors in unrelated files with

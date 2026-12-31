@@ -902,7 +902,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * cosmetic**: siblings like `Containable` are composed *outer* of
      * this mixin on some stacks (the `Creature` body wraps `Container`/
      * `Containable` around `Thermal`), so they are not in the static
-     * `Base` type — only the runtime proxy unifies them. Centralised here
+     * `Base` type — only the runtime proxy unifies them. Centralized here
      * so the assertion lives in exactly one place instead of per method.
      */
     private get thermalHost(): ThermalHost {
@@ -3255,7 +3255,7 @@ function reconcileBulkPhase(
     }
     if (!(need > 0) || removed < need) return; // still on the plateau
 
-    // ⭐ The ruin edge: a material freezing ruins (blood hemolyses) mints no
+    // ⭐ The ruin edge: a material freezing ruins (blood hemolyzes) mints no
     // cast. The pool stays liquid at `mp`, its freshness load is stamped
     // ruined (reads *rotten*; `transfuse` refuses *spoiled*), and the
     // accumulator clears so a thaw does not re-trigger the ruin.

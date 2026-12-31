@@ -606,7 +606,7 @@ halves are supported:
   gateable shape.
 - **Caller** is the static Api class. `resolveModuleId`'s function branch
   (`if (typeof caller === 'function') return ModuleApi.lookup(caller)`)
-  treats a static-method synthesised frame's class as a first-class
+  treats a static-method synthesized frame's class as a first-class
   caller identity, and `decorateApiClass`'s static wrapper runs the
   forwarder body with frame **target = the Api class**. So when
   `MaterialApi.compositionOf()` calls `logic().compositionOf(...)`, the
@@ -1838,7 +1838,7 @@ the security gate (after the destroyed-object guard and entry policy):
 
 1. Look up shadows: `_shadowsFor(proxy, method)`. Empty → just push
    the host's frame and call `next()` (raw method runs).
-2. If shadows exist, dispatch via `_withDispatch` which initialises
+2. If shadows exist, dispatch via `_withDispatch` which initializes
    ALS dispatch state:
    ```typescript
    { host, methodName, shadows, originalArgs, bypassNext: false }

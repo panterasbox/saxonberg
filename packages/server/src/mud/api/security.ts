@@ -121,7 +121,7 @@ interface InstancePolicyEntry {
 /**
  * The body a withheld `@TestOnly` member is replaced with: a function
  * that only throws, flagged so the withhold pass and the static-wrap
- * pass both recognise their own work.
+ * pass both recognize their own work.
  */
 type TestOnlyStub = {
   (...args: readonly unknown[]): never;
@@ -966,7 +966,7 @@ export class SecurityApi {
    *     runner SCRUBS `VITEST` from the server environment it spawns
    *     (an inherited copy tells `preload.js` to skip the call-security
    *     loader hook, and the boot then dies on the first `FromModule`
-   *     policy), so a wire world cannot be recognised by inheritance.
+   *     policy), so a wire world cannot be recognized by inheritance.
    *     It is set in `packages/wire/src/runner/boot.ts`.
    *
    * ⚠ A development world (`pnpm dev:server`) carries none of these and
@@ -1043,7 +1043,7 @@ export class SecurityApi {
   /**
    * Replace every recorded `@TestOnly` static on `cls` with a refusal,
    * unless this process is a test environment. Idempotent — the second
-   * call recognises its own stub and leaves it alone.
+   * call recognizes its own stub and leaves it alone.
    */
   static #withholdTestOnlyMembers(cls: ClassKey): void {
     const map = SecurityApi.#testOnlyMembers.get(cls);

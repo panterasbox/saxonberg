@@ -246,7 +246,7 @@ brood-as-a-stock is what the disease consumes — the stages are not decoration.
 
 ### ⭐⭐ Haplodiploidy is already declared, and the MATING is the economics
 
-The row ships `sexDeterminationSystem: haplodiploid` — unfertilised eggs become
+The row ships `sexDeterminationSystem: haplodiploid` — unfertilized eggs become
 drones. The load-bearing fact is the mating: **a queen mates once, in flight,
 with many drones, and stores sperm for life.** So **you cannot control what
 your queen mated with unless you isolate the mating** — hence island mating

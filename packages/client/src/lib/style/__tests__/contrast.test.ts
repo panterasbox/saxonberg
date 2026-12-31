@@ -184,7 +184,7 @@ describe('⭐ the totality gate — every role is classified', () => {
     );
     expect(
       unclassified,
-      'A new ground role must be categorised — floor-bearing text, an ' +
+      'A new ground role must be categorized — floor-bearing text, an ' +
         'on-ground pair, exempt (with a reason), or structural. Silence ' +
         'is not a category.',
     ).toEqual([]);

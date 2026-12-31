@@ -66,7 +66,7 @@ interface LookModel extends CommandModel {
   target?: MqlOneResult;
 }
 
-/** `look` names this many things inline before it summarises (the `Mml.list` block threshold). */
+/** `look` names this many things inline before it summarizes (the `Mml.list` block threshold). */
 const LOOK_INLINE = 4;
 
 export default class LookController extends CommandController<LookModel> {
@@ -820,7 +820,7 @@ export default class LookController extends CommandController<LookModel> {
     // through `PerceptionApi.perceives`' holder rules — on a person what is
     // in their hands and their outer layers, never what their clothes
     // cover; in a shut box nothing you cannot see through). Past four it
-    // summarises and says how to see the rest — the ledger is `query --ledger`.
+    // summarizes and says how to see the rest — the ledger is `query --ledger`.
     const v = seen.holds;
     if (v) {
       const keyword = MixinApi.isPerceptible(target) ? target.getPrimaryKeyword() ?? '' : '';

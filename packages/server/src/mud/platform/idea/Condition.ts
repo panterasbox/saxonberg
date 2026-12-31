@@ -543,7 +543,7 @@ export const HARM_DEFAULTS = {
    * control or supply runs THROUGH must be hurt before it starts costing
    * that other part anything, and over what range it goes to nothing.
    *
-   * A graze on the spine does not paralyse the arm; a severe spine wound
+   * A graze on the spine does not paralyze the arm; a severe spine wound
    * does. Without the tolerance every torso scratch would dim every limb,
    * which is both wrong and miserable.
    */

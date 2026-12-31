@@ -62,7 +62,7 @@ export interface BuildContribution {
    *
    * ⚠ Optional, and `tags` is the authority: a slot matches against the
    * source Material's full tag set, so a contribution that carries `tags`
-   * need not name one. It was once SYNTHESISED from the material's
+   * need not name one. It was once SYNTHESIZED from the material's
    * display name (`getName().toLowerCase()`) or its first keyword, which
    * is the antipattern — a recipe's category vocabulary is authored tags,
    * and words are the command line's. See docs/antipatterns.md

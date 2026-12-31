@@ -6,7 +6,7 @@
  * separately from the `content` rows it gates** — because if title lived
  * beside the thing it governs, editing the thing could edit who may edit
  * it. `ParcelApi.ownerOf` resolves a path to a holder by longest prefix,
- * and every content-write authorisation in the system bottoms out there.
+ * and every content-write authorization in the system bottoms out there.
  *
  * A mining claim is the sharpest test of that, because staking is the one
  * act in the game that CREATES title from nothing but standing somewhere:

@@ -70,7 +70,7 @@ its failure mode:
 > stops generating value — and we are roulette with a transcript.**
 
 The direction of travel is what matters. Value generated inside and
-*recognised* outside is the bet. Value imported from outside to make
+*recognized* outside is the bet. Value imported from outside to make
 the inside bearable is roulette.
 
 ## ⚠ His second question is one we are not allowed to answer
@@ -112,7 +112,7 @@ was holding it.
 judgment. **Neither has anything to do with becoming rich.** So:
 
 > ⭐⭐⭐ **Our best-instrumented value is the one we least want people to
-> optimise, and the value we actually promise — understanding, and
+> optimize, and the value we actually promise — understanding, and
 > judgment — is the least instrumented thing in the design.**
 
 That is a Goodhart problem of an unusually nasty shape. The familiar
@@ -160,7 +160,7 @@ and the platform's version is a *capability* question —
 > If not, that is a failure of [lens 2](../design-lenses.md), not of
 > lens 1.
 
-⭐ **And it settles the speedrun worry.** Someone will optimise for
+⭐ **And it settles the speedrun worry.** Someone will optimize for
 finishing fast; that is not the experience this title sells and would
 likely be hollow *in it*. But the toolkit is open, and **a game built
 on it and tuned for speedrunners is a legitimate output, not a

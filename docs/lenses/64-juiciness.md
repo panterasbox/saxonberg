@@ -100,7 +100,7 @@ changed.
 
 ⚠⚠ **And A3 is implicated, not incidental.** *Derive, don't track* is the
 right architecture and a **hostile feedback model**: a consequence that
-materialises when somebody looks has no instant to be announced at. The
+materializes when somebody looks has no instant to be announced at. The
 [reconcile-chains slate](../slates/tech-debt/reconcile-chains-slate.md) is
 about derive-on-read being *wrong about time*; this is derive-on-read
 being **silent about change**, and they are the same property viewed from
@@ -205,7 +205,7 @@ practice frequency rather than vibes.
    changed* ([#63](./63-feedback.md) implication 3) is the single highest
    -value piece of juice available, because the simulation has already
    paid for the content of the message.
-2. ⭐⭐⭐ **Generalise `reactions`' aggregate-and-flush to consequence
+2. ⭐⭐⭐ **Generalize `reactions`' aggregate-and-flush to consequence
    cascades.** It is the only known way to put parallel juice through a
    serial channel, it is shipped for emotes, and consequences are where
    the juice is.

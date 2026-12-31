@@ -1063,7 +1063,7 @@ suite('G — a horse is not a person, and a wolf fights back', () => {
     // proved by the next checkpoint binding it, which is a stronger
     // statement than a render anyway.
     // ⚠ Matched on the long description, not the presentation: the
-    // unlit yard renders an unrecognised agent as *"someone"*, so the
+    // unlit yard renders an unrecognized agent as *"someone"*, so the
     // noun phrase is no evidence here and the prose is.
     const said = squash(plain(await (await carter.cmd('look horse')).said()));
     expect(said, 'the horse renders at all').toMatch(

@@ -994,7 +994,7 @@ boot"*. Indexes: `{identity: 1}` unique; `{zone: 1}`; `{'edges.to': 1}`;
   graph so the offline boundary's reverse-edge query (D9) can tell the
   Authority its timetable lost a stop.
 - `crossesZone` = zone-of-source ≠ zone-of-destination, both path-based
-  (`ZoneApi.resolveZoneForPath`). `published` is denormalised from
+  (`ZoneApi.resolveZoneForPath`). `published` is denormalized from
   `ParcelApi.coveringParcelOfSync(identity)?.isPublished() ?? true`.
   `address` is `data._address ?? null` and is carried as a **grouping
   key** (requirements decision 12), never as display chrome and never as
@@ -1893,7 +1893,7 @@ AC7.
 > not work.
 >
 > ⚠ `published` landed on `ParcelRecord` here rather than in B2, because
-> B1's projection denormalises it. The FIELD is B1's; the verb, the
+> B1's projection denormalizes it. The FIELD is B1's; the verb, the
 > eviction and the tombstone remain B2's.
 >
 > The subsystem doc was written here rather than at B4: `lint:schema`
@@ -2544,7 +2544,7 @@ turned out to be the whole point.
 **1. ⛔ Every MQL scope walk was broken in any world booted on an
 existing DB.** The FIRST command of the pass — `teleport` — returned
 *"Something went wrong in TeleportController: details.keys is not a
-function"*, and `find terminal` died identically, which localised it
+function"*, and `find terminal` died identically, which localized it
 to the `reachable` seed rather than to either verb.
 
 `DetailedMixin.details` was declared `persistent: true` with **no

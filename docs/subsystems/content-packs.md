@@ -832,7 +832,7 @@ pack file. Prod and dev are both `tsx` from source; the server's
 files it includes), and `pnpm build` typechecks them. The call-security
 loader transform stamps `packages/content/<pkg>/src/**` like `mud/**`,
 importing the registry by **package specifier**
-(`@saxonberg/server/mud/api/module`); `ModuleApi` normalises a pack file's
+(`@saxonberg/server/mud/api/module`); `ModuleApi` normalizes a pack file's
 URL through the class-source table to `/<root>/<rel>` before the kernel
 root hints. **Pack code writes absolute gate strings** — the transform
 cannot know a pack's root, so a relative `FromModule('./x')` in a pack
@@ -1803,7 +1803,7 @@ industry-pack shape (`/trade/<industry>/{obj,command,recipes,cmd}`,
 `lint:instanceable` invariant 7); the hearthworks re-cut into
 `trade-smithing` + `trade-hearth-cooking` (the trades own what they
 introduce, the commons into `/stuff/thing/items`, the venue stays in
-`world-seed`) — eighteen packs; the view-key rule generalised to every
+`world-seed`) — eighteen packs; the view-key rule generalized to every
 template tree; wave 3's `migrated` grant outcome and both migration
 branches deleted. **And the junk sweep:** every one-time boot migration
 (`domain`→`content`, group owners, `script`→`msh`, the collection

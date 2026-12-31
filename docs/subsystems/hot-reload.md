@@ -462,7 +462,7 @@ The source transform stamps reloaded class objects normally.
 `ModuleApi`'s WeakMap is keyed by class object, so each reload's distinct
 class objects each get their own entry; nothing collides. ⭐ The
 **module id** a reloaded class stamps under is its plain path —
-`#normaliseUrl` drops the `?hmr=N` query before the extension strip — so
+`#normalizeUrl` drops the `?hmr=N` query before the extension strip — so
 every `FromModule` gate naming the class keeps admitting the reloaded
 copy. (Before the live-ops build it stamped as `/lib/x/Decay.ts?hmr=1#Decay`
 and lost every gate naming it.)

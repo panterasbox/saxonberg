@@ -854,7 +854,7 @@ blends by volume on every pour and scales with liters drunk at the ingest.
 water activity, pathogens, blood identity, thermal, the payload copy, the
 batch-identity carry (since matter-model-overlaps W1, the payload's own
 grade top-up) and the dissolved blend. `maturation.md` named
-poisons as the moment to generalise to a host-side participant hook, and
+poisons as the moment to generalize to a host-side participant hook, and
 this build made the eighth in the shipped shape and **filed the refactor
 with its count** rather than doing it — per *census then ratchet*, because
 refactoring four shipped blends inside a feature build would have hidden

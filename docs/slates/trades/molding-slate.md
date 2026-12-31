@@ -103,7 +103,7 @@ A die, a matrix or a punch is a means of production that is also a
 - **standard weights and measures** cast from the master (assembly's
   gauger and `Government.standards`).
 
-**Counterfeit** is exactly an unauthorised impression of an authorised
+**Counterfeit** is exactly an unauthorized impression of an authorized
 object (§ 3 makes it possible). Lens 7: the criterion is *who holds the
 die*, the remedy the polity's, the entrenchment **tier C**. The engine
 records whose impression a thing is; it decides nothing.

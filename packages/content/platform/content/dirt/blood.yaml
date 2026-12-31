@@ -10,12 +10,12 @@ answersTo:
 - alkali-strong
 - acid-mild
 - absorbent
-- oxidiser-slow
-- oxidiser
+- oxidizer-slow
+- oxidizer
 setsAboveK: 318
 setAnswersTo:
-- oxidiser-slow
-- oxidiser
+- oxidizer-slow
+- oxidizer
 absorbedBy: true
 waterLifts: 0.5
 odor:

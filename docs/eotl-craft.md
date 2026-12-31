@@ -134,7 +134,7 @@ The jungle is unforgettable as a *place* and **unquotable as a
 sentence**. Gnomelands repeats **named specifics** — Babblebobbin,
 Dorblebait, Flaxena Flailthighs, Bubo Sparkytoes, Forky Tablescrap,
 Milquetoast Gagwagon — across 439 files in one register, with
-**institutions satirised rather than places described**:
+**institutions satirized rather than places described**:
 
 > The brass plaque at the Gnomish Parliament:
 > *Gnomish officials shall be selected based on the following criteria:*
@@ -374,7 +374,7 @@ prose.** The town never got a name.
 
 ## ⚠⚠ The checklist city
 
-Across the 21 areas with a recognisable town, institution presence
+Across the 21 areas with a recognizable town, institution presence
 splits cleanly:
 
 ```
@@ -417,7 +417,7 @@ gone and whose **design documents survive** (`zone/.attic/africa/doc/`, 20
 files, the rooms deleted). It is worth reading because **it shows the
 cause rather than the symptom.**
 
-`doc/GeneralPlan`, in full, is six lines apologising for a missing map,
+`doc/GeneralPlan`, in full, is six lines apologizing for a missing map,
 plus:
 
 > *"Africa is about the many adventures that you can have in a vast range
@@ -689,7 +689,7 @@ The town adds a vertical axis — `falling1` · `falling2` · `mid_air` ·
 And the factory is a **candy** factory: `candy_garden` · `taffy_pond` ·
 `sody_pop` · `vat` · `barrel_room` · `catwalk` · `lab01–03`. Which is
 what makes the clockwork read as whimsy rather than steampunk — ⭐ the
-industry being industrialised is *sweets*.
+industry being industrialized is *sweets*.
 
 ### ⭐⭐⭐ The shared pulse — tone is TEMPO, not just register
 

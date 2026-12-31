@@ -399,7 +399,7 @@ deviation is the story.**
 though it did gets the product backwards.** For a platform whose thesis
 is *applied hours*, **habituation is the outcome being sold** — you
 *want* the training to become unremarkable — so a channel that only
-speaks on surprise is optimised against its own goal. Someone who trains
+speaks on surprise is optimized against its own goal. Someone who trains
 every day is the exact case: routine, unremarkable, and the thing they
 most want measured. *"Check the ledger"* is busywork that punishes
 consistency, since the steadiest player gets the least signal.

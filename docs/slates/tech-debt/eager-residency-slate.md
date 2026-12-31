@@ -156,7 +156,7 @@ floor. That is Tier C's *allowance cascade* — the same lever as zoning,
 and the same doctrine: *zoning exists because of density, not order*.
 
 **The commons.** A cat pinned in an unowned public lane draws on the
-treasury-subsidised commons allowance (the Dave's-Bar deficit-mint
+treasury-subsidized commons allowance (the Dave's-Bar deficit-mint
 precedent, `reserve mint` governor-gated). *How many stray pets does the
 town carry* becomes a municipal budget line, which is where it belongs.
 

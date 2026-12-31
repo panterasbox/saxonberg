@@ -98,7 +98,7 @@ information**).
 > **Fishing is a patience vertical. Foraging is a KNOWLEDGE vertical.**
 
 > ⭐ **You can fish badly and still catch something. You cannot forage
-> badly — you either recognise it or you do not.**
+> badly — you either recognize it or you do not.**
 
 ## ⭐⭐⭐⭐⭐ Where competence-buys-information becomes LETHAL
 

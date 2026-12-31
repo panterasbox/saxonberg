@@ -598,7 +598,7 @@ export class MixinApi {
    *
    * ⚠ The kernel names are NOT copied in: {@link isDeclaredMixin} reads
    * the const directly, so there is one truth per half and no
-   * synchronisation to get wrong.
+   * synchronization to get wrong.
    *
    * ⚠ **The namespace is flat, and this makes the collisions visible.**
    * Two packs may declare the same `_mixinName` and the second would

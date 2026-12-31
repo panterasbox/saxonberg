@@ -11,7 +11,7 @@
  * > **By hand it is punishing; with an ox it is work.**
  *
  * ⭐ Which makes the ox a **genuine capital investment** and the first
- * rung of a mechanisation ladder nobody authors ahead of demand. And
+ * rung of a mechanization ladder nobody authors ahead of demand. And
  * ⚠ **an ox eats whether or not it works** — the
  * depreciating-asset-that-consumes insight applied to a tool, which is
  * the honest economics of draught power and falls out of the animal

@@ -236,7 +236,7 @@ flats.
 > Elsewhere it is the orebody, the crossing, the only shed. The top of the
 > ladder is scarce because of the world, not the price.
 
-⭐ The shape generalises across every trade, which is why it is here and
+⭐ The shape generalizes across every trade, which is why it is here and
 not in a locality doc — it is what survives when the specific venues do
 not.
 

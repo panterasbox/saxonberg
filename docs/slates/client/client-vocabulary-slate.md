@@ -248,7 +248,7 @@ the picture would go.**
 
 > ⭐⭐⭐ **Invest in renderers before assets.** A renderer's cost is fixed
 > and serves unbounded content; an asset library's cost is linear in
-> content and never generalises. The minimap's SVG is the first renderer
+> content and never generalizes. The minimap's SVG is the first renderer
 > and the one that compounds.
 
 ⚠ And the economics: every generated illustration is a **permanent

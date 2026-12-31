@@ -272,7 +272,7 @@ export class ShadowApi {
   }
 
   /**
-   * Initialise dispatch state and run `fn` inside it. The proxy calls
+   * Initialize dispatch state and run `fn` inside it. The proxy calls
    * this once when it's about to dispatch a method that has shadows.
    * @internal
    */

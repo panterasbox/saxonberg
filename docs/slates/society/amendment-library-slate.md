@@ -540,7 +540,7 @@ marriage? A charter? Out of the notary decomposition
 that cross-jurisdiction recognition is **constitutional, not
 notarial** — there is no job here, there is a rule.
 
-- **What it does** — obliges a locality to **recognise instruments,
+- **What it does** — obliges a locality to **recognize instruments,
   titles and judgments** validly made in another.
 - **Why it matters immediately** — a **suburb next door** makes it
   concrete rather than theoretical: **the first cross-border deed is
@@ -563,4 +563,4 @@ notarial** — there is no job here, there is a rule.
 | **Tier** | Compact-level (it binds *localities*) |
 | **Depends on** | the parcel registry + the document tree + jurisdiction |
 | **Pairs with** | **Free movement of goods** (the commerce half) — this is the **instruments** half |
-| **Partial adoptions** | recognise *titles* but not *judgments*; recognise but with a **local registration** step (the apostille shape) |
+| **Partial adoptions** | recognize *titles* but not *judgments*; recognize but with a **local registration** step (the apostille shape) |

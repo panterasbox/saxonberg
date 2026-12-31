@@ -865,7 +865,7 @@ function pairHasRange(graph: CombatGraph, a: Stuff, b: Stuff): boolean {
 
 /**
  * The reach advantage the actor's strike carries against `target` right now:
- * at `reach` a longer weapon is advantaged (positive), the shorter penalised
+ * at `reach` a longer weapon is advantaged (positive), the shorter penalized
  * (negative); at `close` it **reverses** (the dagger/unarmed owns the
  * clinch). Zero for equal reach. A deterministic function of reach ranks ×
  * the current range — no RNG.
@@ -5626,7 +5626,7 @@ function presentationOf(s: Stuff): string {
  * (`edge`/`point` → `blades`), which quietly meant a spear and a dagger
  * trained the same skill and a mace trained nothing at all. The sim can
  * see that a mace and a spear deliver differently; which *field of study*
- * each belongs to is a fact about how people organise knowledge, so the
+ * each belongs to is a fact about how people organize knowledge, so the
  * row says it.
  */
 function noteExercise(actorState: CombatantState): void {
@@ -6552,7 +6552,7 @@ function composeExchangeLine(
   // when it's you, "its" when you're the attacker) but the name for a
   // bystander, where "its" would be ambiguous. Kills the name-repetition.
   const dp = defYou ? "your" : atk ? "its" : "{{defender}}'s";
-  // Sentence-start form of the defender possessive (capitalised pronoun).
+  // Sentence-start form of the defender possessive (capitalized pronoun).
   const Dp = defYou ? "Your" : atk ? "Its" : "{{defender}}'s";
   /** Conjugate an attacker-subject verb (`you slip` / `it slips`). */
   const av = (v: string): string => conj(v, atk);

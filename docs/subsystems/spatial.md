@@ -620,7 +620,7 @@ all, whatever `_placementName` says. An identity ref by templatePath
 was rejected because it resolves unambiguously only for singleton
 hosts, which would constrain several identical tables in one hall.
 
-- `getPlacement(): { host, name } | null` — normalises the pair.
+- `getPlacement(): { host, name } | null` — normalizes the pair.
 - `_setPlacement(host, name?)` — gated
   `@CallSecurity(FromContainmentApi) @Final @Unshadowable`; reachable
   only from `ContainmentApi.move`.

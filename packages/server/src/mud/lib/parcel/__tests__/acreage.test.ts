@@ -192,7 +192,7 @@ describe("the space account — the numbers anybody actually cares about", () =>
     expect(lot.capacity).toBe(1000); // storeys 1 — ground
     expect(lot.allocated).toBe(300); // the building's footprint
     expect(lot.unallocated).toBe(700); // the yard
-    expect(lot.utilisation).toBeCloseTo(0.3); // 30% site coverage
+    expect(lot.utilization).toBeCloseTo(0.3); // 30% site coverage
   });
 
   it("a building reports EFFICIENCY and its common area", async () => {
@@ -207,7 +207,7 @@ describe("the space account — the numbers anybody actually cares about", () =>
     expect(b.capacity).toBe(1200); // gross floor
     expect(b.allocated).toBe(960); // lettable
     expect(b.unallocated).toBe(240); // corridors, cores, stairs
-    expect(b.utilisation).toBeCloseTo(0.8); // 80% — a realistic building
+    expect(b.utilization).toBeCloseTo(0.8); // 80% — a realistic building
   });
 
   it("letting 100% of gross floor is SHOWN, not forbidden", async () => {
@@ -220,15 +220,15 @@ describe("the space account — the numbers anybody actually cares about", () =>
 
     const b = await ParcelApi.spaceOf(BUILDING);
     expect(b.unallocated).toBe(0);
-    expect(b.utilisation).toBe(1);
+    expect(b.utilization).toBe(1);
   });
 
-  it("unmeasured land makes no claim — utilisation is 0, not a divide-by-zero", async () => {
+  it("unmeasured land makes no claim — utilization is 0, not a divide-by-zero", async () => {
     await ParcelApi.subdivide(LOT, "", LANDLORD);
     const lot = await ParcelApi.spaceOf(LOT);
     expect(lot.capacity).toBe(0);
-    expect(lot.utilisation).toBe(0);
-    expect(Number.isFinite(lot.utilisation)).toBe(true);
+    expect(lot.utilization).toBe(0);
+    expect(Number.isFinite(lot.utilization)).toBe(true);
   });
 
   it("an unknown extent is all zeroes, never a throw", async () => {
@@ -237,7 +237,7 @@ describe("the space account — the numbers anybody actually cares about", () =>
       capacity: 0,
       allocated: 0,
       unallocated: 0,
-      utilisation: 0,
+      utilization: 0,
     });
   });
 });

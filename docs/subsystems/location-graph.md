@@ -249,7 +249,7 @@ path — so the honest default for *nobody has said* is *not a wall*,
 rather than silently sealing ground whose title somebody forgot to
 declare.
 
-`published` is **denormalised** from the covering parcel so
+`published` is **denormalized** from the covering parcel so
 `Exit.canTraverse` can read it synchronously without resolving a
 destination (the rule the lock gate already follows). The parcel stays
 the source of truth; a flip re-projects the extent.
@@ -620,7 +620,7 @@ router picked a different road today"* is a bug report nobody can act
 on). It is **synchronous** by design: the perception entry points are
 sync (`signalAt` returns a `Light`) and making the walk async would
 change their call shape across every consumer, so async callers
-materialise a graph first and then walk it. That is also the shape
+materialize a graph first and then walk it. That is also the shape
 hierarchical search wants.
 
 ⚠⚠ **The depth gate fires BEFORE the visited mark**, and this is
@@ -787,7 +787,7 @@ because you are standing next to the vehicle. → A `walked` claim that
 recorded what you were driving is designed and deferred to
 `map-slate`.
 
-### `costMatrix` — the matrix, and deliberately no optimiser
+### `costMatrix` — the matrix, and deliberately no optimizer
 
 All-pairs cost between named places: the input a traveling-salesman
 solver needs. ⭐⭐ Shipping it **without** the solver is the decision

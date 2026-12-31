@@ -421,10 +421,10 @@ export class Light {
     // ⭐ Two EMITTERS add their colors (a red window and a blue window
     // on one floor give high-r, low-g, high-b), flux-weighted so the
     // brighter source pulls the hue — the opposite of {@link filter},
-    // where a single pane MULTIPLIES. Normalised back to a pure hue.
+    // where a single pane MULTIPLIES. Normalized back to a pure hue.
     const i1 = this.intensity.rawValue();
     const i2 = other.intensity.rawValue();
-    const color = Color.normalised(
+    const color = Color.normalized(
       this.color.r * i1 + other.color.r * i2,
       this.color.g * i1 + other.color.g * i2,
       this.color.b * i1 + other.color.b * i2,
@@ -454,7 +454,7 @@ export class Light {
   /**
    * ⭐⭐ Pass this light THROUGH a filter of color `c` — the subtractive
    * MULTIPLY that a stained pane does. The new hue is `this.color.over(c)`
-   * normalised, and the intensity falls by how much total light the
+   * normalized, and the intensity falls by how much total light the
    * filter lets through (`over.lightness() / this.color.lightness()`),
    * sources scaling in lockstep. A clear filter (`UNDYED`) is the
    * identity. Contrast {@link add}, where two emitters' colors sum.
@@ -471,7 +471,7 @@ export class Light {
       colorTemperature: s.colorTemperature,
       flux: s.flux * factor,
     }));
-    return new Light(intensity, this.colorTemperature, sources, over.normalise());
+    return new Light(intensity, this.colorTemperature, sources, over.normalize());
   }
 
   /** Return a copy with the hue overridden. */

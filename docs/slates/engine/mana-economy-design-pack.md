@@ -556,7 +556,7 @@ cannot do.
 1. ✅ **You still cannot farm mana into existence.** No agricultural loop
    creates mana, so decision 3 survives — this is the loophole that would
    otherwise launder "extractive, never manufactured" through a field.
-2. ⭐ **Mana-fertilised farming is nonetheless a real industry**, whenever the
+2. ⭐ **Mana-fertilized farming is nonetheless a real industry**, whenever the
    product's premium exceeds (mana in + farming cost).
 
 #### ⭐⭐ What justifies the premium — and it is not convenience
@@ -589,7 +589,7 @@ larger customer than any individual mage.
 
 > **Which wins depends on wages against the mana price.** That is **factor
 > substitution** — the labor-versus-capital decision that drives
-> mechanisation — so a mana farm *mechanises over its lifetime* for exactly
+> mechanization — so a mana farm *mechanizes over its lifetime* for exactly
 > the reasons real farms did. A smallholder uses hands; a large operation buys
 > the input.
 
@@ -691,7 +691,7 @@ of one weather line already written.
 
 ⭐ **The import economy survives intact**, because all three hold at once:
 **rich ambient** (free, everywhere, good for casters) + a **protected
-deposit** (too sacred and too small to industrialise) + **imported raw
+deposit** (too sacred and too small to industrialize) + **imported raw
 material** for the refineries. The tension between the three *is* the story.
 
 ### The hooks the systems already generate
@@ -861,7 +861,7 @@ Two economies, separated by mechanism rather than by rule:
 *mechanically* true instead of asserted:
 
 > **Magic power is expensive because it is HAND-MADE. The grid is cheap
-> because it is mechanised.** Artisanal → industrial, which is the actual
+> because it is mechanized.** Artisanal → industrial, which is the actual
 > history, and here it is a consequence of the coupling rather than a
 > balance decision.
 
@@ -1105,7 +1105,7 @@ industry) still holds and is why it is kept as doctrine rather than cut.
 | ✳ **Refining** | a crafting transform; cost in real joules | **rides [crafting](../../subsystems/crafting.md) + [fire](../../subsystems/fire.md)** |
 | ✳ **Deposits** | ownable ground | **rides [parcel](../../subsystems/parcel.md)** |
 | ✳ **Mana as a supply commodity** | the third one; ⭐ **volume-tiered** — retail / bulk contract / pipe (Part 5) | **rides [supply](../trades/supply-design-pack.md)** |
-| ✳ **Mana-fertilised cropping** | soil mana as a `feed`-able input; the premium rides bioavailability + extended release | **rides smallholding + metabolism** |
+| ✳ **Mana-fertilized cropping** | soil mana as a `feed`-able input; the premium rides bioavailability + extended release | **rides smallholding + metabolism** |
 | ⭐⭐ **Device mana reservoirs** | impulse → battery (per use) · binding → wired (per second); a lapsed binding when it runs dry | **new — `ChargedMixin` is most of the battery half** |
 | ⭐ **TPA retrofit** | teleport as a real Control·Body effect: fare = `mgh` (altitude × mass), **distance-free**; supply per terminal; the `status` seam gains `dry` | **rides [fasttravel](../../subsystems/fasttravel.md) — the status seam + grey light already ship** |
 
@@ -1199,9 +1199,9 @@ their physics differs — exactly as power, gas and water do.
   arc (Part 5) lets a player *feel* the moment buying becomes worse than
   building. That is transaction-cost economics learned by hitting it, not by
   reading Coase.
-- ⭐⭐ **Factor substitution and mechanisation** — casters-on-the-payroll vs
+- ⭐⭐ **Factor substitution and mechanization** — casters-on-the-payroll vs
   bought input is labor vs capital, decided on relative prices, and a farm
-  that mechanises over its lifetime for the same reasons real farms did.
+  that mechanizes over its lifetime for the same reasons real farms did.
 - ⭐ **Industrial location** — why a smelter sits at cheap power and imports
   its ore (Part 5b). Terminus is the worked example, and the answer is
   legible from a map.

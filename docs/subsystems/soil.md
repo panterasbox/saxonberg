@@ -441,7 +441,7 @@ was terraced either.
 > [discovery-slate](../slates/engine/discovery-slate.md), and what
 > shipped was one verb reachable **only on ground you had already
 > plotted**, drawing on a table no row authored, yielding one item
-> nothing consumed. The decision it was supposed to dramatise — gather or
+> nothing consumed. The decision it was supposed to dramatize — gather or
 > clear — barely existed, because there was no unclaimed wilderness to
 > gather from.
 >
@@ -517,7 +517,7 @@ recorded because the follow-on will land beside this key.
 ### ⭐ Residual and recovery (D9)
 
 Below half its ceiling a sward has spent its root reserves and the
-regrowth **RATE** is penalised until it rebuilds. Not a second stock,
+regrowth **RATE** is penalized until it rebuilds. Not a second stock,
 never a dead field. And **understocking is a mistake too**: growth falls
 away as the sward closes over, so grass ahead of the herd stops paying.
 Two faults pointing opposite ways, and the bands say which is which.

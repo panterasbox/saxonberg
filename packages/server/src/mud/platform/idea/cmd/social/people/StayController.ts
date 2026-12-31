@@ -7,7 +7,7 @@
  * out of the room and does not wander off home either.
  *
  * ⭐⭐ **`stay` came back from combat to be here**, and the reasoning
- * generalised into `command-spec.md`: *a bare verb is something your
+ * generalized into `command-spec.md`: *a bare verb is something your
  * body does; a subcommand is something you operate.* It had been an
  * alias on `intervene` — a standing tactical instruction — while
  * combat's own doctrine is already set-policy-then-watch. **A verb

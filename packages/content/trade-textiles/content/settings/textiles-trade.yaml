@@ -15,7 +15,7 @@ settings:
 
   # ⚠⚠ SPINNING IS THE BOTTLENECK — roughly six times weaving's labor
   # per unit of cloth. That is not a tuning accident: it is why one
-  # weaver kept several spinners busy, and why mechanising spinning
+  # weaver kept several spinners busy, and why mechanizing spinning
   # first was both so profitable and so socially disruptive. Do not
   # "balance" it down; the whole trade is built to make it felt.
   - key: textiles.spin.baseMs

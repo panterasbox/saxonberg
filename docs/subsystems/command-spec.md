@@ -545,7 +545,7 @@ lacks. Work down these, in order; the order is the point.
    glass merge, twice:
    - `dip` as **dip-coating** — immerse to accrete a layer whose material
      is *derived from the bath*, the bath chosen by a recipe row
-     (galvanising, wax-sealing, lacquer, confection-enrobing,
+     (galvanizing, wax-sealing, lacquer, confection-enrobing,
      dip-molding all reuse it) — is the primitive. Glass's
      *wind-a-gob-onto-a-pipe* is one trade's act. Chandlery keeps `dip`.
    - `gather` as a member of the **taps yield-verb vocabulary**
@@ -558,13 +558,13 @@ lacks. Work down these, in order; the order is the point.
    **`gob`**. (⚠ Since reversed: once the bath planned the dip, glass's
    gather became a `dip` and `gob` an alias of it, and one view, one word
    deleted the alias — controllers-are-io W6. The rung still reads true.)
-   The lesson generalises: a trade's hand-gesture is rarely the
+   The lesson generalizes: a trade's hand-gesture is rarely the
    generative primitive — the system it feeds (dip-coating, the taps
    vocabulary) is, and the system should keep the plain word.
 
 3. ⭐⭐ **Accessibility — would the real practitioner accept how the game
    names their trade?** Not a consistency axis; a *player-expectation*
-   one. Would a glassblower, a chicken-keeper, a chandler recognise their
+   one. Would a glassblower, a chicken-keeper, a chandler recognize their
    craft and feel no friction? Three rules:
    - **Layman's language is the default, and usually right even for
      specialists.** *“dip candles”* and *“gather eggs”* are plain English
@@ -1225,7 +1225,7 @@ branch needed.
 Only meaningful for `type: object` / `type: objects`.
 
 Accepts `string | string[]`. The runtime always sees an array (a bare
-string is normalised to a singleton). Each entry runs through
+string is normalized to a singleton). Each entry runs through
 `ShellApi.expandVariables`, then the dispatcher tries them in order.
 
 ⭐⭐ **The best keyword TIER wins, across tries; a tie goes to the earlier
@@ -1518,7 +1518,7 @@ args:
 ```
 
 The name is a **mixin** — from the `Mixins` registry in `lib/mixin.ts`,
-**or one a capability pack declares**. The framework synthesises the
+**or one a capability pack declares**. The framework synthesizes the
 check at spec-load and prepends it to the slot's validator chain; the
 refusal sentence comes from `MixinRefusals` in the same file, where `{}`
 stands for the target's presentation.

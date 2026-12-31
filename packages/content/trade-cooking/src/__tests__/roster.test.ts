@@ -520,7 +520,7 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
       // in it would be graded no better than a shoulder seared.
       //
       // ⚠ This test's older claim ("nothing about what these recipes
-      // CLAIM has changed") was a characterisation of history, and it is
+      // CLAIM has changed") was a characterization of history, and it is
       // deliberately no longer true of this one row.
       if (id === 'hearty-stew') {
         expect(r.getAuthoredHoldS(), id).toBe(7200);
@@ -538,7 +538,7 @@ describe('⭐⭐ requirement 19 — the unauthored hold, and what the grain chai
     // `getHoldS() === 0` and called that "behaves as it always did" — but
     // what it was actually pinning was a short-circuit: a zero hold sent
     // the microbial kill straight to a flat sterile, so a recipe that
-    // merely forgot to mention a hold sterilised perfectly, and a sear and
+    // merely forgot to mention a hold sterilized perfectly, and a sear and
     // a lazy warm-through came out identical.
     //
     // `holdS: 0` means *the author did not say*, never *instantaneously*.
@@ -736,7 +736,7 @@ describe('⭐ the preserving acts — over the shipped rows, through the real re
     expect(payload?.maker).toBe('/trade/cooking/agent/_test/odo');
   }, 60_000);
 
-  it('⚠ smoking preserves WITHOUT sterilising — its fire is under the kill', async () => {
+  it('⚠ smoking preserves WITHOUT sterilizing — its fire is under the kill', async () => {
     const cat = StuffApi.findByTemplatePath<RecipeCatalogue>(
       '/platform/idea/catalogue/RecipeCatalogue',
     )!;

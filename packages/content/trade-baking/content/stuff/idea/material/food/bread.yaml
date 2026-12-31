@@ -32,7 +32,7 @@ data:
   # damp enough to mold in a warm room, which is what a bread box is for.
   waterActivity: 0.94
   spoilActivationEnergy: 50000
-  # ⭐⭐ Staling (kinetics): the oven's gelatinised starch re-crystallising
+  # ⭐⭐ Staling (kinetics): the oven's gelatinised starch re-crystallizing
   # (retrogradation). NOT spoilage, and the two run opposite ways in the
   # cold: fastest a few degrees above freezing, stopped by ice, and
   # REVERSED by heat (a stale loaf comes back in the oven, but only to the

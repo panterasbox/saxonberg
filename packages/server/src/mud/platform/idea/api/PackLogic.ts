@@ -833,7 +833,7 @@ function namespaceRootsOf(manifest: PackManifest): string[] {
 /**
  * Publish every capability pack's `src/` to the class-namespace table
  * (`ModuleApi.registerPackSource`), which `StuffApi.resolveClassFile`
- * and the URL normaliser read. Idempotent; runs on every discovery,
+ * and the URL normalizer read. Idempotent; runs on every discovery,
  * BEFORE `requires-kernel` imports anything.
  */
 function registerSources(packs: ResolvedPack[]): void {

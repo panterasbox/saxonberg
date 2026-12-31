@@ -247,12 +247,12 @@ template — `HomeZone` is the class behind it.
 Per-player sub-folders (`/home/<playerId>/`) are NOT seeded upfront.
 They're created lazily the first time a feature needs them — e.g.
 `EvalController` stamps its singleton at `/home/<playerId>/_eval`
-without first materialising a `/home/<playerId>` Zone (paths in
+without first materializing a `/home/<playerId>` Zone (paths in
 `templatePath`-stamped Stuff don't go through the persistence
 chokepoint).
 
 The empty body is deliberate: future home-tier behavior
-(per-player permissions, quotas, customisation hooks) layers onto
+(per-player permissions, quotas, customization hooks) layers onto
 this class without churning callers.
 
 ### `SphericalZone`

@@ -1,6 +1,6 @@
 /**
  * WorkspaceMixin — the avatar's working position in the content and
- * source stores, plus the settings keyspace that customises the
+ * source stores, plus the settings keyspace that customizes the
  * workspace verbs.
  *
  * The two trees are:
@@ -21,7 +21,7 @@
  * Two cwds live as mixin-instance state because they are
  * *operational* — what the avatar is currently doing — not
  * configuration. The settings keyspace (`workspace.*`) carries the
- * customisation knobs (default tree, home path, page size). The
+ * customization knobs (default tree, home path, page size). The
  * synthetic vars (`$PWD`, `$CPWD`, `$SPWD`, `$HOME`) are read-only
  * views of the same state, surfaced through `EnvironmentMixin`'s
  * shell-var pipeline.
@@ -306,7 +306,7 @@ export function WorkspaceMixin<
      * Persistent cwd in the content tree. Defaults to `/` rather
      * than reading `workspace.home` at construction time — the
      * applier hasn't loaded settings yet at the moment fields
-     * default-initialise.
+     * default-initialize.
      */
     public contentCwd: string = DEFAULT_HOME;
 
@@ -386,11 +386,11 @@ export function WorkspaceMixin<
     }
 
     setCwd(tree: WorkspaceTree, path: string): void {
-      const normalised = path.length === 0 ? DEFAULT_HOME : path;
+      const normalized = path.length === 0 ? DEFAULT_HOME : path;
       if (tree === 'content') {
-        this.contentCwd = normalised;
+        this.contentCwd = normalized;
       } else {
-        this.sourceCwd = normalised;
+        this.sourceCwd = normalized;
       }
     }
 

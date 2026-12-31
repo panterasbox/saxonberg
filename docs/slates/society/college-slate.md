@@ -332,7 +332,7 @@ ignition ~280 °C above ambient), correct answer **35.2 τ**:
 |---|---|---|
 | **35.2** | — | *correct — sensible heat + moisture + latent, over η* |
 | 22.9 | −35% | dropped the moisture term entirely |
-| 24.5 | −30% | heated the water but never vaporised it |
+| 24.5 | −30% | heated the water but never vaporized it |
 | 29.9 | −15% | forgot delivery efficiency |
 | 35 150 | ×10³ | kJ/J unit slip |
 

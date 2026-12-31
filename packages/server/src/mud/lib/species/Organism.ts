@@ -415,7 +415,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
      * ⭐⭐ **The birthday — a DATE, in game-seconds, and not a counter.**
      *
      * Age is `now − bornAt`, derived on read and stored nowhere. That is
-     * not a micro-optimisation; it is what makes the whole question
+     * not a micro-optimization; it is what makes the whole question
      * behave:
      *
      *  - ⚠ **There is nothing to farm.** An accumulating counter rewards

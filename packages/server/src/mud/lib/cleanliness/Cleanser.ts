@@ -32,8 +32,8 @@ export const CLEANSER_ACTIONS = [
   "solvent",
   "absorbent",
   "abrasive",
-  "oxidiser-slow",
-  "oxidiser",
+  "oxidizer-slow",
+  "oxidizer",
 ] as const;
 export type CleanserAction = (typeof CLEANSER_ACTIONS)[number];
 

@@ -3,7 +3,7 @@
  * temperature**, as data on its material row. Firing is high-temperature
  * kinetics; staling is low-temperature kinetics; they are one evaluator
  * (the ceramics build's `HeatTransition` folded into the sugar build's
- * `Kinetics`, 2026-10-28; both generalised the rubber build's
+ * `Kinetics`, 2026-10-28; both generalized the rubber build's
  * `Crosslinking`).
  *
  * Every material a change runs in says how on its own row, and
@@ -42,7 +42,7 @@
  * curve (`rate: [[K, perHour]…]` with an `order`) covers what one exponential
  * cannot: a peak just above freezing that stops at ice (staling — why the
  * icebox is the worst place for bread) and a reversal (a negative rate: an
- * oven un-crystallises the starch, but only to `floor`).
+ * oven un-crystallizes the starch, but only to `floor`).
  *
  * Everything else is the same for both laws, and any change may use it:
  * a `ladder` of rungs at which the good BECOMES another material (its mass

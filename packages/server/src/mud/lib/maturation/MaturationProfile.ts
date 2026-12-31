@@ -285,7 +285,7 @@ export default class MaturationProfile {
    * ⚠⚠ But retting really IS fermentation (pectinolytic bacteria
    * digesting the pectin that glues bast fiber to the woody core) and
    * **grass-bleaching really is not**: it is photochemistry, UV and
-   * oxygen oxidising the residual color bodies. `textiles.md` argues
+   * oxygen oxidizing the residual color bodies. `textiles.md` argues
    * exactly that when it refuses a glowlight — *"bleaching is
    * photochemistry; a glowlight is illumination"* — while the data
    * modeled it as a ferment. On a platform that teaches, a data model
