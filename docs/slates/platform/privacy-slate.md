@@ -88,7 +88,7 @@ dole out access to things."* So: who may open it, for what cause, for how long, 
 | private | who today | who else, with cause | told? | written |
 |---|---|---|---|---|
 | your **home** | you, and whom you name *(law)* | the Constabulary, a day, contestable (`mod inspect`) *(law)* | at once *(law)* | the moderation record *(law)* |
-| a **direct message** | the two of you | one line, when either of you reports it *(decided)*. More than that: a **warrant**, for one conversation and a span of days | when the warrant ends, at the latest | the court |
+| a **direct message** | the two of you | one line, when either of you reports it *(decided)*. More than that: a **warrant**, for one conversation and a span of days *(decided)* | when the warrant ends, at the latest | the court |
 | **what you were shown** (your lines) | you alone, *"no wizard or office included"* *(law)* | a warrant, the same way. ⚠ the law must then say so | the same | the court |
 | your **notifications and inbox** | you | nobody. It holds nothing the rows above do not | — | — |
 | your **contacts**, whom you ignore | you *(law)* | nobody. No cause needs it | — | — |
@@ -98,6 +98,18 @@ dole out access to things."* So: who may open it, for what cause, for how long, 
 | a **secret ballot** | nobody, *the voter included* *(law, Votes Act)* | **nobody, ever.** A vote somebody can look up is a vote somebody can buy | — | — |
 | your **email**, your address on the network | the operator | the law of the land. Never an office of the game | as that law says | outside the game |
 | errors that carry your commands | the Prime Minister *(law)* | — | no ⚠ | nowhere ⚠ it should be |
+
+**A warrant opens a conversation [DECIDED — the owner, 2026-12-31: "allow the warrant"].** The court's, in writing: these two
+people, these days, this cause. *Proposed, with it:*
+
+- **It is said before it is used.** The privacy policy says today that only you can read your messages. It changes first, and
+  a warrant reaches only what was sent after it did. The line: *"Your messages are private. A court of the game may order one
+  conversation opened, for a stated reason and a stated span of days, and both of you are told."*
+- **Both are told**, the one who did nothing too.
+- **It finds what is kept**: a message read is gone after thirty days. The court may order a conversation kept while it
+  decides, without anybody reading it.
+- **What it turns up about anything else is not a case.** A warrant for harassment does not become a search.
+- The Record Act (0.2) and the Court Act each need the sentence.
 
 **What the Prime Minister may do** is decide which seats hold which of the middle column, and take it back. **What they may
 not do** is look without leaving the same record as anybody else, or open the ballot. The operator's own reach (§ 5) is a
