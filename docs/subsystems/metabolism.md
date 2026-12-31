@@ -44,7 +44,15 @@ the last reconcile (`metabolicClockStamp`), read from
 running (most unit tests probe `findByTemplatePath(worldClockRegistry)`
 and bail) or when too little time has passed. A long gap is **sub-stepped**
 into fixed `STEP_SEC` slices (capped at `MAX_STEPS`, remainder collapsed)
-so the coupled flows stay honest; the per-slice order is fixed:
+so the coupled flows stay honest; the per-slice order is fixed (below).
+
+⭐ **A new body's clock starts at its first read**, and whatever stands an NPC up
+must not be that read: being handed a thing asks what the body can carry, which
+reads it. `NPC.applyProps` puts the hunger and sleep clocks back to unstarted
+after it, or somebody with a card in a pocket is billed for every day since they
+stood up, at once, at their first bedtime (#409 is why nothing reads them sooner).
+
+The slices, in order:
 
 1. **Digestion absorption** — drain each pooled tag toward its target.
 2. **Basal drain** — satiation + hydration down, mass-scaled × the Q10

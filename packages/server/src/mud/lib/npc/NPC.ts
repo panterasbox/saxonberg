@@ -1070,11 +1070,20 @@ export class NPC extends NPCBase {
     return null;
   }
 
-  /** @hook ⭐ A card among its belongings is made out to it as they are first stood up, never after. */
+  /**
+   * @hook ⭐ A card among its belongings is made out to it as they are first stood up, never after.
+   *
+   * ⭐ And taking them up is not when its life starts. Each asks what the body can
+   * carry, which reads the body, and a body's hunger and sleep run from their first
+   * read. Left so, somebody with a card in a pocket and nobody by was exhausted at
+   * their first beat, went to bed, and was billed there for every day since they stood up.
+   */
   public override async applyProps(specs: PropSpec[]): Promise<void> {
     const first = !this._propsStaged;
+    const unlived = this.metabolicClockStamp === 0 && this.sleepStampS === 0;
     await super.applyProps(specs);
     if (first) await this.takeUpCards();
+    if (unlived) this.metabolicClockStamp = this.sleepStampS = 0;
   }
 
   /** ⭐ The plate goes down when the meal is done, and never before. */
