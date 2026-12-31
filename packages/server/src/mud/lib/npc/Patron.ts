@@ -11,7 +11,7 @@
  * Nobody is told why it was that one they had.
  */
 
-import type { MixinConstructor } from '../mixin';
+import type { FieldMeta, MixinConstructor } from '../mixin';
 import type { Posed } from '../character/Posed';
 import type { Fare, PricedOffer } from '../commerce/PricedOffer';
 import type { Flavor } from '../perception/Flavor';
@@ -66,6 +66,9 @@ export interface Patron {
   orderRound(): Promise<Serving | null>;
   /** Eat or drink what was served, and set down the glass or the plate for the house to find. */
   haveServing(serving: Serving): Promise<void>;
+  /** The kinds of food they have only when there is nothing else, by the tags a material's row states. */
+  getLastResort(): readonly string[];
+  setLastResort(tags: string[]): void;
 }
 
 /** A dish is eaten unless it is poured; a good off a shelf is food. */
@@ -86,6 +89,28 @@ function theOne(path: string): Stuff | null {
 export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TBase) {
   return class PatronMixin extends Base implements Patron {
     static _mixinName = 'PatronMixin';
+
+    static fieldMeta: FieldMeta = {
+      lastResort: { persistent: true, authorable: true },
+    };
+
+    /**
+     * ⭐ What this person would not call a meal, and has only when there is nothing
+     * else. A material's row says what the food is (*raw*, *feed*); whose supper that
+     * is not is a person's own to say, so it is on the kind every person extends, and
+     * somebody who likes their fish raw says otherwise. Empty: anything will do.
+     */
+    protected lastResort: string[] = [];
+
+    public getLastResort(): readonly string[] {
+      return this.lastResort;
+    }
+    public setLastResort(tags: string[]): void {
+      if (!Array.isArray(tags) || tags.some((t) => typeof t !== 'string' || t === '')) {
+        throw new TypeError(`Patron.lastResort is a list of a material's tags; got ${JSON.stringify(tags)}`);
+      }
+      this.lastResort = [...tags];
+    }
 
     /** The person it is, for the generic base hides them (`MixinConstructor`'s union). */
     private get patron(): PatronHost {
@@ -140,7 +165,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
      * boards sell that costs no more than a quarter of what they have,
      * what their palate would like best, and the cheaper of two it likes alike.
      * `eaten` leaves out what is only drunk. Nothing for a made body, which runs on
-     * no food. ⚠ A thing sold raw, or for a beast, is had only when there is nothing
+     * no food. ⚠ A thing of a kind in their {@link lastResort} is had only when there is nothing
      * else, and a seasoning is not a meal at all.
      */
     private async chooseFare(boards: readonly Stuff[], want: { eaten: boolean }): Promise<Choice | null> {
@@ -170,7 +195,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
       const material = MixinApi.isTangible(good) ? good.getMaterial() : null;
       if (!material || (MixinApi.hasEdibility(material) && material.getPinch() !== null)) return null;
       await self.settleMouthful(good);
-      return { board, fare, dish: self.dishOf(good), flavor: tasteOf().flavorOf(good), meal: !material.hasTag('raw') && !material.hasTag('feed') };
+      return { board, fare, dish: self.dishOf(good), flavor: tasteOf().flavorOf(good), meal: !this.lastResort.some((tag) => material.hasTag(tag)) };
     }
 
     /** Boards that served nothing when asked, and when (transient). */

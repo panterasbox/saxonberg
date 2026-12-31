@@ -21,6 +21,7 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { Quantity } from '../../quantity';
 import { PerceptionApi } from '../../../api/perception';
+import { effectiveRow, inheritanceIndex } from '../../../../../scripts/pack-roots';
 import { BankingApi } from '../../../api/banking';
 import { DiagnosticApi } from '../../../api/diagnostics';
 import { ContainmentApi } from '../../../api/containment';
@@ -76,6 +77,8 @@ describe('a hungry hand and the loaf in its pocket', () => {
     expect(lines).toEqual([]);
   });
 });
+
+const SHIPPED = inheritanceIndex();
 
 /** A board that sells what it is told to. */
 class Board extends PricedOfferMixin(ContainerMixin(Good)) {
@@ -271,15 +274,61 @@ describe('⭐⭐ what they would have', () => {
     expect(await p.wouldTake(supper, p, 'a chop')).toBe('taken');
   });
 
-  it('raw food only when there is nothing else', async () => {
-    const raw = plate();
-    raw.getMaterial()!.setTags(['food', 'raw']);
-    menu.selling = [{ kind: 'good', good: raw, price: 1 }, dish('hearty-stew', 9)];
+  /** What the row at `path` states, read as the game reads it. */
+  const shipped = (path: string): Record<string, unknown> => effectiveRow(path, SHIPPED.rows, SHIPPED.rules).data;
+  /** A good made of what ships at `path`. */
+  function goodOf(path: string): Provision {
+    const good = plate();
+    good.getMaterial()!.setTags(shipped(path).tags as string[]);
+    return good;
+  }
+  /** Somebody who has what every person's row states. */
+  function person(): NPC {
     const p = patron();
+    p.setLastResort(shipped('/world/lounge/agent/wren').lastResort as string[]);
+    return p;
+  }
+
+  it.each([
+    ['raw meat', '/stuff/idea/material/tissue/muscles/pork/loin'],
+    ['a raw fish', '/stuff/idea/material/food/meat/fish-flesh'],
+    ['a beast’s feed', '/goods/cuisine/idea/material/cereal/oats'],
+    ['a dog’s bread', '/goods/cuisine/idea/material/dog-bread'],
+  ])('⭐ %s only when there is nothing else', async (_what, path) => {
+    const good = goodOf(path);
+    menu.selling = [{ kind: 'good', good, price: 1 }, dish('hearty-stew', 9)];
+    const p = person();
     p.recordExposure([], { dish: 'hearty-stew', liked: -0.1 });
     await p.orderRound();
     expect(lines).toEqual([`order hearty-stew off #${menu.stuffId}`]);
+    lines.length = 0;
+    // The board served nothing, and is left alone for an hour.
+    now += 3600;
+    menu.selling = [{ kind: 'good', good, price: 1 }];
+    await p.orderRound();
+    expect(lines).toHaveLength(1);
   });
+
+  it('somebody whose row says otherwise has it as they like it', async () => {
+    menu.selling = [{ kind: 'good', good: goodOf('/stuff/idea/material/food/meat/fish-flesh'), price: 1 }, dish('hearty-stew', 9)];
+    const p = person();
+    p.setLastResort([]);
+    p.recordExposure([], { dish: 'hearty-stew', liked: -0.9 });
+    await p.orderRound();
+    expect(lines).not.toEqual([`order hearty-stew off #${menu.stuffId}`]);
+  });
+
+  it.each(['/stuff/idea/material/food/bread', '/goods/cuisine/idea/material/fruit/orange', '/goods/cuisine/idea/material/black-pudding'])(
+    'a meal as it comes is chosen by taste, off a shelf as off a menu: %s',
+    async (path) => {
+      menu.selling = [{ kind: 'good', good: goodOf(path), price: 1 }, dish('hearty-stew', 9)];
+      const p = person();
+      p.recordExposure([], { dish: 'hearty-stew', liked: -0.9 });
+      await p.orderRound();
+      expect(lines).toHaveLength(1);
+      expect(lines).not.toEqual([`order hearty-stew off #${menu.stuffId}`]);
+    },
+  );
 });
 
 describe('⭐ and how they eat it', () => {

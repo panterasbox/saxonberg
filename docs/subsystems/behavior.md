@@ -58,7 +58,8 @@ inherits it visibly and one who must not says `{ remove:
   The `Patron` half of an `NPC` (`lib/npc/Patron.ts`) does the buying. `chooseFare` asks every board of a place at once for its `fare()` — a
   counter's food, a menu's priced dishes — and takes what the palate says it
   would like best (`Palate.likesBest`) at or under a quarter of what they have,
-  the cheaper of two they like alike. Raw food and a beast's are had only when
+  the cheaper of two they like alike. What their own row's `lastResort` names (raw food and a beast's, on the person kind; the
+  tags are the food's) is had only when
   there is nothing else, a seasoning never. A made body chooses nothing. Then
   `buy` or `order` as a player would, and the rest of a loaf it bought comes
   before buying another (`keptMeal`). A board that served nothing is left alone
