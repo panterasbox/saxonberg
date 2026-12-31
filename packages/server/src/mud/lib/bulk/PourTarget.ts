@@ -53,7 +53,13 @@ export type PourBegin =
   | { kind: 'ingredient'; source: Stuff; target: Stuff };
 
 /** What came of a pour, with the notes the transfer filed. */
-export type PourDone = { source: Stuff; target: Stuff; notes: readonly PourNote[] } & {
+export type PourDone = {
+  source: Stuff;
+  target: Stuff;
+  notes: readonly PourNote[];
+  /** How many went in, off a heap that is still there. */
+  units?: number;
+} & {
   kind:
     | 'melted'
     | 'burned'
@@ -70,8 +76,15 @@ export type PourDone = { source: Stuff; target: Stuff; notes: readonly PourNote[
     | 'added';
 };
 
+/** `--amount` of something that is no amount, or a weight of matter nobody can weigh. */
+export interface UnmeasuredPour {
+  ok: false;
+  reason: 'not-a-measure';
+  facts: { what: string };
+}
+
 /** What a pour answers. */
-export type PourAnswer = ActPlan<PourBegin, PourDone, PourRefusal> | PourRefusal;
+export type PourAnswer = ActPlan<PourBegin, PourDone, PourRefusal> | PourRefusal | UnmeasuredPour;
 
 export interface PourTarget {
   /** @hook What being poured into means here. */

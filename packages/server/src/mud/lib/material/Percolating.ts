@@ -209,6 +209,8 @@ export function PercolatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
       if (fromSlot === null) {
         return { ok: false, reason: 'nothing-in-source', facts: { source, target } };
       }
+      const amount = BulkableApi.amountFromOption(req.amount, fromSlot.getMaterial(), { kind: 'all' }, req.exact === true);
+      if (amount === null) return { ok: false, reason: 'not-a-measure', facts: { what: req.amount ?? '' } };
       return {
         ok: true,
         durationMs: 0,
@@ -228,7 +230,6 @@ export function PercolatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
           if (working !== null && working.litres > 0 && working.material !== null && working.material !== path) {
             return done('mismatch');
           }
-          const amount = BulkableApi.amountFromOption(req.amount, { kind: 'all' }, req.exact === true);
           const available = fromSlot.available();
           let litres: number;
           if (amount.kind === 'all') {

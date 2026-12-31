@@ -684,13 +684,14 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       if (toSlot === null) {
         return { ok: false, reason: 'not-a-holder', facts: { source, target } };
       }
+      const amount = BulkableApi.amountFromOption(req.amount, fromSlot.getMaterial(), { kind: 'all' }, req.exact === true);
+      if (amount === null) return { ok: false, reason: 'not-a-measure', facts: { what: req.amount ?? '' } };
       return {
         ok: true,
         durationMs: 0,
         effortW: 0,
         facts: { kind: 'now' },
         onComplete: async () => {
-          const amount = BulkableApi.amountFromOption(req.amount, { kind: 'all' }, req.exact === true);
           // What the mould is made of, read BEFORE the pour: a mould the pour
           // consumes is gone by the time the line is written.
           const waxMould =

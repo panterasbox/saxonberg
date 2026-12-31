@@ -29,7 +29,7 @@ import { Blood } from '../../../lib/vitals/Blood';
 import { DissolvedToxins } from '../../../lib/metabolism/DissolvedToxins';
 import { DissolvedAromatics } from '../../../lib/metabolism/DissolvedAromatics';
 import { Concentration } from '../../../lib/bulk/Concentration';
-import type { MqlQuantity, MqlMatchVia } from '../../../api/mql';
+import type { MqlMatchVia } from '../../../api/mql';
 import { Quantity, type Unit } from '../../../lib/quantity';
 import { Grade, type GradeBand } from '../../../lib/craft/Grade';
 import { MessageApi } from '../../../api/message';
@@ -277,30 +277,20 @@ export class BulkableLogic extends ApiLogic {
   @CallSecurity(BulkableApiCallers)
   public amountFromOption(
     raw: string | undefined,
+    of: Material | null,
     fallback: TransferAmount,
     exact = false,
-  ): TransferAmount {
-    const measure = typeof raw === 'string' ? QuantityApi.measureOf(raw) : null;
-    // A weight says nothing of how much to pour: what is drawn is drawn by volume.
-    if (measure === null || isWeight(measure.unit)) return fallback;
-    const litres = measure.to(BULK_VOLUME_UNIT).rawValue();
+  ): TransferAmount | null {
+    if (raw === undefined) return fallback;
+    const measure = QuantityApi.measureOf(raw);
+    if (measure === null) return null;
+    // An empty jug pours nothing, whatever was asked of it.
+    if (isWeight(measure.unit) && of === null) return fallback;
+    if (isWeight(measure.unit) && !(of!.getDensity().rawValue() > 0)) return null;
+    const litres = isWeight(measure.unit)
+      ? of!.litresIn(measure.to('kg').rawValue())
+      : measure.to(BULK_VOLUME_UNIT).rawValue();
     return { kind: 'measure', litres, mode: exact ? 'strict' : 'lenient' };
-  }
-
-  /** See {@link BulkableApi.amountFromQuantity}. */
-  @CallSecurity(BulkableApiCallers)
-  public amountFromQuantity(
-    quantity: MqlQuantity | undefined,
-    fallback: TransferAmount,
-  ): TransferAmount {
-    if (!quantity) return fallback;
-    const v = quantity.value;
-    if (v.kind === 'measure' && !isWeight(v.unit)) {
-      const litres = Quantity.of(v.value, v.unit).to('L').rawValue();
-      return { kind: 'measure', litres, mode: quantity.mode };
-    }
-    if (v.kind === 'all') return { kind: 'all' };
-    return fallback;
   }
 
   /** See {@link BulkableApi.transfer}. */

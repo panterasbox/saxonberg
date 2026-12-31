@@ -19,6 +19,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
+import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 
 const TOPIC = 'act.deed';
@@ -69,6 +70,11 @@ export default class PlateController extends ManualBuildController<PlateModel> {
         : Mml.compose`You begin turning out what is in ${Mml.thing(vessel)}.`,
       onComplete: () => {
         void (async (): Promise<void> => {
+          // ⚠ Either may be gone by now, or in somebody else's hands.
+          if ([built, ...(into ? [into] : [])].some((t) => t.isDestroyed() || !PerceptionApi.canReach(giver, t))) {
+            MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`The plating goes wrong, and nothing comes together.`).send();
+            return;
+          }
           const outcome = await CraftingApi.mintFromBuild({
             ...(into ? { vessel: into } : {}),
             contributions: [...built.getContributions()],

@@ -518,8 +518,10 @@ Verb-facing helpers on the same Api:
   `via.bulk.affordance` (which slot); a shore reads `via.detailPath`
   (which water). One argument, so no caller passes a holder-specific
   field.
-- `amountFromQuantity(quantity, fallback)` — translate an MQL measure
-  hint to litres (via the converters).
+- `amountFromOption(raw, of, fallback, exact?)` — what `--amount` says, in
+  litres; a weight by the density of what is poured. `null` for what is no
+  amount, or a weight of matter with no density: the verb refuses it
+  (`not-a-measure`) and never pours everything instead.
 - `floorSurfaceNear(near)` — walk the containment chain to the
   location's floor surface slot (the `spill` target and the
   drain-through destination).
@@ -794,7 +796,7 @@ Each lands in a named home later; none is in this slice.
 | `lib/bulk/UnboundedSource.ts` | `UnboundedSourceMixin` — inexhaustible-source override (urn) |
 | `lib/bulk/SourceSlot.ts` | `SourceSlot` — a slot held by a place: the water a shore is beside |
 | `obj/UnboundedReceptacle.ts` | the urn's class (`UnboundedSourceMixin(Receptacle)`) |
-| `api/bulk.ts` | `BulkableApi.transfer` + `slotFor` / `amountFromQuantity` / `floorSurfaceNear` / `floorPuddleSummary` / `ingest` |
+| `api/bulk.ts` | `BulkableApi.transfer` + `slotFor` / `amountFromOption` / `floorSurfaceNear` / `floorPuddleSummary` / `ingest` |
 | `platform/idea/cmd/perception/LookController.ts` | room-view puddle line (the only non-bulk file the build touches) |
 | `lib/material/Material.ts` | `PerceptibleMixin` + `appearance` |
 | `lib/quantity.ts` | `mL` / `cup` units + converters |

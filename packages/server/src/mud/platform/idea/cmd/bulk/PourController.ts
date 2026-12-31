@@ -72,6 +72,7 @@ export default class PourController extends ManualBuildController<PourModel> {
       ...(model.amount !== undefined ? { amount: model.amount } : {}),
       ...(model.exact === true ? { exact: true } : {}),
     });
+    if (!plan.ok && plan.reason === 'not-a-measure') return this.refuse(context, plan);
     if (!plan.ok) {
       this.declineStep(context, PourController.refusalWords(plan), plan.reason);
       return;
@@ -181,7 +182,9 @@ export default class PourController extends ManualBuildController<PourModel> {
           peers: Mml.compose`${Mml.actor(giver)} pours ${Mml.thing(source)} into ${Mml.thing(target)}.`,
         };
       case 'added':
-        return { self: Mml.compose`You add ${what} to ${Mml.thing(target)}.` };
+        return {
+          self: Mml.compose`You add ${f.units === undefined ? what : source.presentationPhrase().withCount(f.units).render()} to ${Mml.thing(target)}.`,
+        };
       default: {
         const unworded: never = f.kind;
         throw new Error(`PourController: no words for '${String(unworded)}'`);

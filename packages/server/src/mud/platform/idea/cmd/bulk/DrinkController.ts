@@ -116,9 +116,13 @@ export default class DrinkController extends MouthfulController<DrinkModel> {
     // water-supply browser walk: one `drink from butt` took all 180 L).
     const amount = BulkableApi.amountFromOption(
       model.amount,
+      material,
       MixinApi.isBulkable(target) ? target.drinkMeasure() : { kind: 'all' },
       model.exact === true,
     );
+    if (amount === null) {
+      return this.refuse(context, { ok: false, reason: 'not-a-measure', facts: { what: model.amount ?? '' } });
+    }
     // ⭐ How it reads before it is gone (mind D14) — the palate's read, as
     // `eat` takes it; a mind reads the liking.
     const palate = MixinApi.isPalate(giver) ? giver : null;

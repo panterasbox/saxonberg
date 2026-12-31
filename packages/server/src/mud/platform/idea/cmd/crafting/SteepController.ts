@@ -25,7 +25,10 @@ import { StuffApi } from "../../../../api/stuff";
 import { BulkableApi } from "../../../../api/bulk";
 import { CraftingApi } from "../../../../api/crafting";
 import { CommandApi } from "../../../../api/command";
+import { PerceptionApi } from "../../../../api/perception";
 import { SchedulerApi } from "../../../../api/scheduler";
+import type { BulkSlot } from "../../../../lib/bulk/Bulkable";
+import { Refusal } from "../../../../lib/errors";
 import { ManualBuildStep } from "../../../../lib/craft/ManualBuildStep";
 import type {
   CommandContext,
@@ -40,6 +43,7 @@ const TOPIC = "act.deed";
 const SOLVENT_TAG = "solvent";
 const STEEP_MS = 60_000;
 const MIN_SOLVENT_L = 0.2;
+const NO_SOLVENT = "It needs a little water to steep in.";
 
 interface SteepModel extends CommandModel {
   solute?: MqlOneResult;
@@ -82,21 +86,28 @@ export default class SteepController extends CommandController<SteepModel> {
       );
     }
     const slot = BulkableApi.slotFor(vessel, undefined);
-    if (
-      !slot ||
-      slot.isEmpty() ||
-      !slot.getMaterial()?.hasTag(SOLVENT_TAG) ||
-      slot.getAmount().rawValue() < MIN_SOLVENT_L
-    ) {
-      return this.fail(
-        context,
-        "It needs a little water to steep in.",
-        "no-solvent",
-      );
+    if (!slot || !SteepController.isSolvent(slot)) {
+      return this.fail(context, NO_SOLVENT, "no-solvent");
     }
 
     const makerPath = giver.getIdentityPath() ?? "";
+    // Named now: by the time it is missed there may be nothing to name.
+    const things = [solute, vessel].map((thing) => ({ thing, word: thing.presentationPhrase().stem }));
     const onComplete = (): void => {
+      if (giver.isDestroyed()) return;
+      // ⚠ A minute has gone by: somebody may have taken either away, or drunk the
+      // water. Nothing comes of what is not there, and nothing is taken out of
+      // anybody else's hands.
+      const gone = things.find(({ thing }) => thing.isDestroyed() || !PerceptionApi.canReach(giver, thing));
+      if (gone) {
+        const are = /[^s]s$/i.test(gone.word) ? "are" : "is";
+        void CommandApi.reportFailure(new Refusal("none-in-reach", { what: gone.word, are }), context);
+        return;
+      }
+      if (!SteepController.isSolvent(slot)) {
+        MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`${NO_SOLVENT}`).send();
+        return;
+      }
       if (soaks !== null) {
         void SteepController.soak(giver, solute, vessel, makerPath).catch((err: unknown) =>
           CommandApi.reportFailure(err, context),
@@ -150,6 +161,15 @@ export default class SteepController extends CommandController<SteepModel> {
       reason: "engagement-conflict",
       detail: "busy",
     });
+  }
+
+  /** Enough water in it, or whatever else a thing gives itself up to. */
+  private static isSolvent(slot: BulkSlot): boolean {
+    return (
+      !slot.isEmpty() &&
+      slot.getMaterial()?.hasTag(SOLVENT_TAG) === true &&
+      slot.getAmount().rawValue() >= MIN_SOLVENT_L
+    );
   }
 
   /**

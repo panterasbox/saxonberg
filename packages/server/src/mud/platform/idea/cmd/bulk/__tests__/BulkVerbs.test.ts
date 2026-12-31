@@ -347,6 +347,33 @@ describe('Bulk verbs — pour clamp / mismatch / drain; spill', () => {
     );
   });
 
+  it('⭐ pour --amount 100g is a hundred grams of it, by its density', async () => {
+    const pour = async (amount: string): Promise<ReturnType<typeof ctxFor>> => {
+      const ctx = ctxFor(actor, loc, 'pour');
+      await TestHarnessApi.actAs(ctx.commandGiver, () => makeStuff(() => new PourController()).execute(
+        model({ amount: amount as never, source: one(waterSrc, 'water'), target: one(mug, 'mug') }), ctx));
+      return ctx;
+    };
+    const water = (waterSrc as unknown as Receptacle).getBulkMaterial('interior')!;
+    water.setDensity(Quantity.of(0, 'kg/m³'));
+    // Nobody has weighed it, or it is no amount at all: refused, and nothing is poured.
+    for (const amount of ['100g', 'plenty']) {
+      expect((await pour(amount)).getNotes()).toContainEqual(expect.objectContaining({ kind: 'refused', reason: 'not-a-measure' }));
+      expect(amountL(mug)).toBe(0);
+    }
+    water.setDensity(Quantity.of(2000, 'kg/m³'));
+    await pour('100g');
+    expect(amountL(mug)).toBeCloseTo(0.05, 9);
+  });
+
+  it('⛔ drink --amount of what is no amount drinks nothing', async () => {
+    const ctx = ctxFor(actor, loc, 'drink');
+    await TestHarnessApi.actAs(ctx.commandGiver, () => makeStuff(() => new DrinkController()).execute(
+      model({ amount: 'plenty' as never, target: one(waterSrc, 'water') }), ctx));
+    expect((actor as TestActor).ingested).toEqual([]);
+    expect(ctx.getNotes()).toContainEqual(expect.objectContaining({ kind: 'refused', reason: 'not-a-measure' }));
+  });
+
   it('pour --amount 99cups --exact → declined, rejected note', async () => {
     const ctx = ctxFor(actor, loc, 'pour');
     await TestHarnessApi.actAs(ctx.commandGiver, () => makeStuff(() => new PourController()).execute(

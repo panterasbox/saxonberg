@@ -34,6 +34,7 @@ import type { NestingConstructor } from "../mixin";
 import type { MarkupAugmenter } from "../../api/mml";
 import type { Stuff } from "../stuff/Stuff";
 import { MixinApi } from "../../api/mixin";
+import { PerceptionApi } from "../../api/perception";
 import { MaterialApi } from "../../api/material";
 import { GrammarApi } from "../../api/grammar";
 import { BulkableApi } from "../../api/bulk";
@@ -239,6 +240,17 @@ function pacedMs(vessel: Stuff, baseMs: number, kinds: readonly string[] = BUILD
   return Math.round(baseMs / (best ?? 1));
 }
 
+/**
+ * Whether a pour that took its time still has both ends of it: what is poured and
+ * what it goes into, neither gone nor in somebody else's hands. The place one stands
+ * in (a river) is always to hand.
+ */
+function stillToHand({ by, source }: PourRequest, target: Stuff): boolean {
+  if (by.isDestroyed()) return false;
+  const place = MixinApi.isContainable(by) ? by.getContainer() : null;
+  return [source, target].every((s) => !s.isDestroyed() && (s === place || PerceptionApi.canReach(by, s)));
+}
+
 /** ⭐ The working a vessel names — its finishing technique, else stirring (D16). */
 function workingOf(vessel: Stuff): BuildMethod {
   if (!MixinApi.isTool(vessel)) return "stirred";
@@ -399,17 +411,19 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
       const servingL = material
         ? (material.servingKgOf() / (density > 0 ? density : 1000)) * 1000
         : 0;
-      const measure = BulkableApi.amountFromOption(req.amount, {
+      const measure = BulkableApi.amountFromOption(req.amount, material, {
         kind: "measure",
         litres: servingL,
         mode: "lenient",
       });
+      if (measure === null) return { ok: false, reason: "not-a-measure", facts: { what: req.amount ?? "" } };
       return {
         ok: true,
         durationMs: pacedMs(target, POUR_MS),
         effortW: POUR_EFFORT_W,
         facts: { kind: "serving", source, target },
         onComplete: () => {
+          if (!stillToHand(req, target)) return { ok: false, reason: "ingredient-gone", facts: { source, target } };
           // ⚠ Read it BEFORE the draw: a full drain clears the source's payload,
           // and its spoilage, its makeup and its grade all ride the payload.
           const banked = material ? new Ingredient(source, material, slot).banked() : null;
@@ -429,15 +443,16 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      * by the shipped path) and banked as an item-contribution (category by
      * tags, grade or `fair`, a stack's stack as its count). ⭐ `--amount` measures
      * it as it measures a pour, when that is less than there is: a cup of rice out
-     * of the sack, and the sack stays.
+     * of the sack, and the sack stays. ⭐ Off a heap it is as many as come to it.
      */
     private async ingredientPlan(ingredient: Stuff, req: PourRequest): Promise<PourAnswer> {
       const target = this as unknown as Stuff & Builds;
       const tangible = MixinApi.isTangible(ingredient) ? ingredient : null;
       const material = tangible?.getMaterial() ?? null;
-      const asked = BulkableApi.amountFromOption(req.amount, { kind: "all" });
+      const asked = BulkableApi.amountFromOption(req.amount, material, { kind: "all" });
+      if (asked === null) return { ok: false, reason: "not-a-measure", facts: { what: req.amount ?? "" } };
       const wantedKg =
-        asked.kind === "measure" && material !== null && !MixinApi.isStackable(ingredient)
+        asked.kind === "measure" && material !== null
           ? (asked.litres * (material.getDensity().rawValue() || 1000)) / 1000
           : 0;
       const belly = await this.belly();
@@ -446,15 +461,26 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
         durationMs: pacedMs(target, POUR_MS),
         effortW: POUR_EFFORT_W,
         facts: { kind: "ingredient", source: ingredient, target },
-        onComplete: () => {
-          if (ingredient.isDestroyed() || !material) {
+        onComplete: async () => {
+          if (!material || !stillToHand(req, target)) {
             return { ok: false, reason: "ingredient-gone", facts: { source: ingredient, target } };
+          }
+          const unitKg = tangible?.getMass().rawValue() ?? 0;
+          if (MixinApi.isStackable(ingredient) && wantedKg > 0 && unitKg > 0) {
+            const units = Math.max(1, Math.ceil(wantedKg / unitKg - POUR_EPS));
+            if (units < ingredient.getQuantity()) {
+              const some = await ingredient.split(units);
+              this.takeInBelly(belly);
+              this.addContribution(new Ingredient(some, material).banked());
+              await StuffApi.destruct(some);
+              return { ok: true, facts: { kind: "added", source: ingredient, target, notes: [], units } };
+            }
           }
           this.takeInBelly(belly);
           const banked = new Ingredient(ingredient, material).banked();
           const out = { ok: true as const, facts: { kind: "added" as const, source: ingredient, target, notes: [] } };
-          if (tangible !== null && wantedKg > 0 && wantedKg < tangible.getMass().rawValue()) {
-            const share = wantedKg / tangible.getMass().rawValue();
+          if (tangible !== null && !MixinApi.isStackable(ingredient) && wantedKg > 0 && wantedKg < unitKg) {
+            const share = wantedKg / unitKg;
             this.addContribution({ ...banked, massKg: wantedKg, ...(banked.setL ? { setL: banked.setL * share } : {}) });
             void tangible.lighten(wantedKg).catch((err: unknown) => {
               console.error('ManualBuild: what was poured did not come off the piece', err);
