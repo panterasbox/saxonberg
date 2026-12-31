@@ -3,7 +3,7 @@
 **Kind:** refactor (its first part is a defect)
 **Leads from:** kernel (first consumer: every place in the launch world, and the test world the drives use)
 **Scope estimate:** one shared mechanism changes (how a place comes into memory), so the plan's consumer census is the work.
-About 5 waves, 14 blocking steps.
+About 5 waves, 15 blocking steps.
 
 A place in Saxonberg is meant to come into memory when somebody's act reaches for it. Since 2026-05-22 it has not: making a
 place also makes whatever each of its ways out leads to, and so on through the world. The owner, 2026-12-31: *"hasn't the whole
@@ -24,7 +24,7 @@ Seeds: `test-time-slate` § 5a, [lazy-places-slate](../slates/tech-debt/lazy-pla
 - **A zone already loads some of what goes with a room** as the room joins it: the house that runs it, the building it is
   part of, what stands on its horizon. The ruling of 2026-10-14 allows it: a zone may load its own insides.
 
-Therefore what is genuinely new here is: ways that wait, and the gate.
+Therefore what is genuinely new here is: ways that wait, a zone's say over what it keeps, and the gate.
 
 ## Goals
 
@@ -40,9 +40,9 @@ Therefore what is genuinely new here is: ways that wait, and the gate.
 
 - **Every olive its own object** → a content question, on `test-time-slate` § 5a.
 - **Moving content, documents and source** → its own job, first.
-- **What the staff's trade does while nobody is there** → `unobserved-economy-slate`. See the open question below.
+- **What the staff's trade does while nobody is there** → `unobserved-economy-slate`. See *What a workplace that waits does not do*.
 - **Copying a ready-made world for each drive** → `test-time-slate` § 5.
-- **A zone that brings or starts something when somebody comes in** (the bakery's mixer) → `staging-slate`, with the first scene
+- **A zone that starts something when somebody comes in** (the bakery's mixer) → `staging-slate`, with the first scene
   that needs it.
 - **Making one object cheaper** → `test-time-slate` § 5a, item 5.
 - **Moving old saved data forward** → nowhere, deliberately.
@@ -73,25 +73,35 @@ does. Each of them may load content of its own.
 
 *Not loaded yet* is never an answer to something you did. Staff at work follow the same rule as players.
 
-**When a scene needs more than that, its zone says so.** The owner, 2026-12-31: *"let the Ideas speak for the entire mise-en-scène as
-one thing"*, and *"I don't want to turn zones into an excuse to not lazy load … when you need to orchestrate that's where to do it."* A
-zone brings nothing of its own accord unless its author made it so. This build adds no way to ask it to, because nothing in the build needs one. What a zone loads
-with a room today (the house that runs it, its building, its horizon) stays as it is. Places, people and things do not load one
-another to set a scene.
+**When a scene needs more than that, its zone says so, case by case.** The owner, 2026-12-31: *"it's up to the zone what it wants to
+load in from the premises. if the content relies on a workplace or business to be in mem then load it up, otherwise wait until a
+player needs it like anything else. it depends on the story you're telling."* An author writes on the zone *what of mine is in memory
+whenever I am*. A zone that says nothing brings nothing. ⛔ It is never a default, and never a way around loading on use. Places,
+people and things do not load one another to set a scene, and a business does not bring its rooms by being read.
+
+**The launch world, case by case:**
+
+| zone | what it keeps | why |
+|---|---|---|
+| **the lounge** | Dave's Bar, its business and the staff on shift, from the start of the game | its orders are on the front page before anybody is in |
+| **Market Street** | nothing | nobody works there on a shift; a shop stands when somebody comes in |
+| **Saxonberg** (the Post, the studio) | nothing | nothing is waiting on them; the Post stands when somebody needs it |
+
+What a zone loads with a room today (the house that runs it, its building, its horizon) stays as it is.
 
 - **The command sheet:** none. No command is added or changed.
 - **The transcript:** unchanged, word for word, for: `look` with its ways out, a door's state in that list, a room lit from the
   street, a call and a smell from a loaded place next door, a way to somewhere not built yet, a one-way exit, the travel board.
 - **What others see:** unchanged. Making a place says nothing to anybody.
 - **Names:** none.
-- **Defaults and settings:** none.
+- **Defaults and settings:** a zone keeps nothing unless its author says so.
 - **Costs and who may:** none.
 - **What happens on its own:** the first person into a place waits while it and any zone above it that is not yet standing are made.
   The first place of a start pays for the root; every place after it finds the root standing. If a start is ever heavy, that is where.
 - **Who carries it:** every place, in every pack.
 - **The tropes it plays:** none, machinery.
 - **The law's notes:** none.
-- **The author's surface:** a row's `exits:` are written as now. A way to a row that does not exist still becomes *not built yet*
+- **The author's surface:** one new line on a zone's row, naming what of its own it keeps in memory. A row's `exits:` are written as now. A way to a row that does not exist still becomes *not built yet*
   and still tells its author, without making anything. A class name that does not exist is still named at the start, in the same words.
 - **The screen:** none.
 
@@ -116,12 +126,11 @@ another to set a scene.
 5. **A start with nothing changed** means the same packs and the same build of the game. If either differs, class names are checked.
 6. **The storage library and the TypeScript compiler** load when something is stored or compiled, not at the start.
 
-## ⚠ Open: the staff's workplaces
+## What a workplace that waits does not do
 
-At the start of the game the staff roster brings up every workplace with somebody on shift: the bar, the Post, the shops on
-Market Street. That is separate from the ways out. *Proposed:* leave it. Each workplace comes up alone, without its street. The
-staff trade while nobody is there, and nothing yet works out what they would have done, so if they were not standing the bar's
-orders on the front page would not appear until somebody walked in. Changing that is `unobserved-economy-slate`, a build of its own.
+Nothing yet works out what its staff would have done meanwhile. While the Post is not in memory nobody there works a shift, earns a
+wage or restocks; when it loads, whoever is due on shift is there. The rule of 2026-10-14 is that such work catches up when the
+place loads. Building that is `unobserved-economy-slate`. An author whose story needs the work done has the zone keep the workplace.
 
 ## Lens pass
 
@@ -131,7 +140,7 @@ orders on the front page would not appear until somebody walked in. Changing tha
 3b. **Participation** — none.
 4. **Values** — none; morally neutral.
 5. **Continuity** — holds in every epoch: a road, a rail line and a console are all ways.
-6. **Economy** — the staff's trade is left as it is, on purpose (above).
+6. **Economy** — a workplace nobody keeps does no trade while nobody is there. *Title: the zone's author decides.*
 7. **Governance** — a stranger's place joined to ours no longer spends our start.
 
 ## The drive
@@ -140,29 +149,32 @@ orders on the front page would not appear until somebody walked in. Changing tha
 
 1. `instant · staged` Make one place with four ways out, three zones deep: its zones stand up to the root, and no other place was made. Again for a place with a shared door, and
    for a travel console.
-2. `instant · player` `look` there: the ways out read word for word as before, the locked door as locked.
-3. `instant · player` A room with no lamp, lit from its street: by day it is bright.
-4. `short · player` The same room at night, the street's lamps burning: it reads as it did before the change.
-5. `instant · player` Two people stand two places apart: one calls out, the other hears it from the right direction. Three apart: not.
-6. `instant · player` A smell from next door reaches you.
-7. `instant · player` Go through each kind of way: an open one, a door, one-way, a console, a ferry.
-8. `instant · player` A way to a place not built yet refuses as before, and its author is told.
-9. `instant · player` The map and a route across town answer, and make no place.
-10. `staged` A neighbor is let go: `look`, light and sound still answer rightly.
-11. `short · staged` Weather and a draft cross an open way; fire spreads through one.
-12. `staged` **Restart with nothing changed.** Bodies, goods and doors are as they were left. Stock counts are the same, and
+2. `staged` Start the launch world with nobody signed in: the bar stands with its staff on shift and its orders on the front page. The
+   Post, the studio and Market Street do not stand. Walk into the Post: whoever is due on shift is there.
+3. `instant · player` `look` there: the ways out read word for word as before, the locked door as locked.
+4. `instant · player` A room with no lamp, lit from its street: by day it is bright.
+5. `short · player` The same room at night, the street's lamps burning: it reads as it did before the change.
+6. `instant · player` Two people stand two places apart: one calls out, the other hears it from the right direction. Three apart: not.
+7. `instant · player` A smell from next door reaches you.
+8. `instant · player` Go through each kind of way: an open one, a door, one-way, a console, a ferry.
+9. `instant · player` A way to a place not built yet refuses as before, and its author is told.
+10. `instant · player` The map and a route across town answer, and make no place.
+11. `staged` A neighbor is let go: `look`, light and sound still answer rightly.
+12. `short · staged` Weather and a draft cross an open way; fire spreads through one.
+13. `staged` **Restart with nothing changed.** Bodies, goods and doors are as they were left. Stock counts are the same, and
     nothing was made only to be destroyed.
-13. `staged` Restart with one row changed: only that change is installed. With a class name spelled wrong: it is named at the start.
-14. `instant · player` Straight after a restart, walk the launch world end to end: every step answers, and the slowest is recorded.
+14. `staged` Restart with one row changed: only that change is installed. With a class name spelled wrong: it is named at the start.
+15. `instant · player` Straight after a restart, walk the launch world end to end: every step answers, and the slowest is recorded.
 
 ### Soak drive
 
-1. `span` A week of staff at work with nobody near: orders, wages and stock move as before. *(Staged twin: one shift.)*
-2. `span` Places let go and brought back over several days lose nothing they should keep. *(Staged twin: step 10.)*
+1. `span` A week at Dave's Bar with nobody near: orders, wages and stock move as before. *(Staged twin: step 2, and one shift.)*
+2. `span` Places let go and brought back over several days lose nothing they should keep. *(Staged twin: step 11.)*
 
 ## Acceptance criteria
 
-- The start of a world makes the workplaces with staff on shift and what is inside them, not the streets between.
+- The start of the launch world makes the lounge's bar and what is in it, and no other place.
+- Straight after that start, with nobody signed in, the front page shows the bar's orders.
 - A restart with nothing changed is faster than before, both ways measured on one machine. The amount is reported, not promised:
   none of these savings has been measured.
 - After a restart no step a player takes in the launch world waits more than one second.
