@@ -330,7 +330,7 @@ Written at /requirements. Every row is one the plan must account for.
 - [deployment.md](../../deployment.md), [persistence.md](../../subsystems/persistence.md),
   [renown.md](../../subsystems/renown.md), [consumer.md](../../subsystems/consumer.md)
 
-## The nightly copy, streamed and out of the game (2026-12-31) **[MEASURED in a scratch folder; PROPOSED]**
+## The nightly copy, streamed and out of the game (2026-12-31) **[MEASURED in a scratch folder; GOES IN THE SECURITY BUILD — the owner: "yeah put it in the security build"]**
 
 Issue #442: the copy holds the game still for 3 to 30 seconds and runs the server out of memory from about 40 MB of rows. Then,
 finding no copy, it tries again a minute after every boot and does it again. `RecordCopy.seal` reads every row of every
