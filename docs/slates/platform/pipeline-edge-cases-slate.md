@@ -334,6 +334,21 @@ came with the beta.
 - **What has already been settled against an old guard:** standing fades (Standing Act 3.1), and ground that nobody keeps
   moves on. *For the beta, unruled:* being near what everybody uses might be rented, to the treasury, and not owned.
 
+## 16. What a pack may write
+
+Read 2026-12-31, in `PackLogic` and what it calls. Every pack has been ours, so none of this has mattered yet.
+
+| # | | today | how it is shut *(proposed)* |
+|---|---|---|---|
+| 16.1 | ⭐⛔ **a pack may write on the ground of any pack it depends on** | `gateRequires` asks that each file lie under a claim *of this pack or a host*, and a host is whatever it depends on. Everything depends on the platform, which claims `/platform`, `/compact` and `/ops`. So a stranger's pack may add a law, an office or a command of the realm's, wherever no file stands yet | a pack writes on its own holder's ground and nowhere else. What it wants from another is asked for |
+| 16.2 | ⭐⛔ **a pack may set any dial nobody has set** | settings merge wherever the realm has no value, with no question of whose the dial is. 35 dials are read and shipped by nobody, among them `world.reset.mode` and `world.resetPolicy`: together they arm a wipe of the world at the next start (`ResetWarden`). Most of the others are the law's own numbers *(whether a pack could move those was not settled)* | dials are the platform's. A pack that wants one has it on its own ground |
+| 16.3 | ⛔ **a pack may edit any page of the wiki** | as an installer it skips the page's protection and the word filter (`WikiRegistry`, `asInstaller`) | a pack writes its own pages; for another's, it suggests |
+| 16.4 | ⛔ a pack is given the ground it claims | § 4.2 | — |
+| 16.5 | ⛔ a business a pack ships may borrow from the treasury | § 4.10 | gone with the purse |
+
+All five are one mistake: **the installer trusts whoever wrote the pack, because it was always us.** The rule that shuts them is
+the one that was already there: *whose pen is it?*
+
 ## The rules so far
 
 Most of the above is a handful, said again:
