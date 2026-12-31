@@ -1,0 +1,68 @@
+# Three folders in every pack — requirements
+
+> **Status: DRAFT 2026-12-31, for the owner.** **Kind:** refactor/sweep · **Leads from:** content
+> **Runs alone**, right after the spelling rename (!957) and before every other build. Nothing else may be open while it is.
+> Seeded by [publication-slate](../slates/platform/publication-slate.md) § *A pack says plainly what is what*.
+
+**What it is for [the owner]:** *"we should be explicit about what gets filed where. Looking at this I would have no idea what's what."*
+
+## What changes
+
+```
+trade-hospitality/
+  pack.yaml                                    root: /trade/hospitality
+  content/thing/back-bar.yaml                  was content/trade/hospitality/thing/back-bar.yaml
+  documents/recipes/martini.recipe.yaml        was content/trade/hospitality/recipes/martini.yaml
+  documents/last-call.msh.yaml                 was content/msh/last-call.msh
+  source/idea/cmd/crafting/MixController.ts    was src/idea/cmd/crafting/MixController.ts
+```
+
+1. **Three folders, one for each tree the game has.** What a file *is* can be read from the folder it is in, and nothing else decides it.
+2. **A document says its kind in its name**: `<name>.<kind>.yaml`, scripts and wiki pages included. The folders under `documents/` are for people to
+   find things by, and mean nothing.
+3. **Every path is written from the pack's own ground**, and that ground is said once, in `pack.yaml`.
+4. ⭐ **What a pack still puts on somebody else's ground goes in `elsewhere/`**, with its whole path:
+   `elsewhere/stuff/content/idea/species/carp.yaml`. *One pack, one root* was ruled on 2026-12-29 (pack-reorg-slate, 4); 47 of our 73 packs break it, with 1,473
+   files, most of them under `/stuff`. This build does not mend that. It puts them where they can be seen, and a count that may only
+   fall. The reorganization empties the folder, and a stranger's pack may not have one.
+5. A file in the wrong folder, or a document that does not say its kind, **stops the install and is named**. Today it quietly becomes a row.
+
+## What does not change
+
+- ⭐⭐ **Not one path in the game.** Every row, document and class answers to exactly the address it has now. A list of every address, taken before and
+  after, is the proof, and it must match to the last one.
+- No row's or document's content, but for a script, whose text moves under `source:`.
+- No pack gains, loses or trades anything.
+
+## The surface
+
+`pack` and the browser editor show the three folders. An author who opens an old bookmark finds the thing: its address did not change. Nothing else is
+seen by a player.
+
+## Size *(counted 2026-12-31)*
+
+73 packs · 4,080 rows · about 3,430 documents of 62 kinds, 1,203 of them command views and 956 reasons · 211 wiki pages · about 80 settings and 60 kind
+declarations, which are documents too · 1,010 code files. Every tool, check and test that knows `content/` or `src/` learns the new names; the hand-written lists of
+them are the risk.
+
+## How it is done
+
+By a script that can be run again, so that it can be made again on top of whatever landed last. The move and the change to the installer are one merge. The
+script stays until every branch that was open has been carried over, and then goes.
+
+## The drive
+
+| # | does | sees |
+|---|---|---|
+| 1 | the list of addresses, before and after | the same, all of them |
+| 2 | start on a database that already holds the old layout | nothing is reported changed, added or gone |
+| 3 | start on an empty one | the same world |
+| 4 | walk the lounge, the bar and Market Street; order; read a wiki page; `help` a verb; run a script; an emote | as before |
+| 5 | edit a row and a document in the browser, `pack sync` | they go live, from the new places |
+| 6 | put a document with no kind in its name in a pack, and a row in `documents/` | each stops the install, named |
+| 7 | follow a merge on a running world, as the live box would | it says it needs a restart, and comes back whole |
+
+## Not in it
+
+Emptying `elsewhere/` → [pack-reorg-slate](../slates/platform/pack-reorg-slate.md) · homes, publishing, licenses → packs-and-homes · names that begin with `./` or
+`/pack/` → packs-and-homes.
