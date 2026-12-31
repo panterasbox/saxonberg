@@ -2442,7 +2442,7 @@ function applyAssembledOutput(
       line.joints = first.stuff.getJoints();
     }
     // ⭐ What the part carries, it carries in (repair D2): its edge, the
-    // recipe and mould that made it, its mends, and a name it bears. The
+    // recipe and mold that made it, its mends, and a name it bears. The
     // bill's found-default name is never read here — a crafted thing is
     // nameless unless one of its parts already was.
     if (ms.length === 1) Object.assign(line, carriedState(first.stuff));
@@ -5435,7 +5435,7 @@ async function mintMember(
 
 /**
  * ⭐ What a loose part carries into a line (repair D2) — its edge, its
- * name, its mends, and the recipe and mould that made it. The
+ * name, its mends, and the recipe and mold that made it. The
  * same fields `mintMember` writes back out, read off the part's own
  * mixins; absent ones are left absent.
  */
@@ -5468,7 +5468,7 @@ function carriedState(part: Stuff): Partial<PartLine> {
  * ⭐⭐ The trade a line is mended under (repair D1) — derived, in three
  * reads, all load-on-use: the recipe that made the member, else the recipe
  * that makes its row (a found thing, a stocked pick), else the trade of
- * the mould it was cast in. `''` when nothing can be known — a found
+ * the mold it was cast in. `''` when nothing can be known — a found
  * stone, a part no recipe makes — and such a line is mended as if by a
  * competent hand, since nothing better or worse can be known about it.
  */

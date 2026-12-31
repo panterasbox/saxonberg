@@ -20,13 +20,13 @@ import type Ship from '../../platform/thing/Ship';
 export function BurnerMixin<T>(Base: T) {
   return class BurnerMixin extends Base {
     fire(target: unknown) {
-      if (MixinApi.isMould(this)) return 1;
+      if (MixinApi.isMold(this)) return 1;
       const self = this as unknown as object;
       if (MixinApi.hasThermal(self)) return 2;
       if (this.fuelSource().kind === 'worked') return 3;
       if ('raw' !== this.kind) return 4;
       if (this instanceof Object) return 5;
-      if (MixinApi.isMould(target)) return 6;
+      if (MixinApi.isMold(target)) return 6;
       return target instanceof Toilet ? 7 : 8;
     }
   };
@@ -37,7 +37,7 @@ const PLAIN = `
 import { MixinApi } from '../../api/mixin';
 import Booth from '../../platform/thing/Booth';
 export class Helper {
-  go(x: unknown) { return MixinApi.isMould(this) || x instanceof Booth; }
+  go(x: unknown) { return MixinApi.isMold(this) || x instanceof Booth; }
 }
 `;
 
@@ -46,7 +46,7 @@ describe("check-host-branches — the classifier", () => {
   const whats = sites.map((s) => s.what);
 
   it("finds a mixin's predicate on this, on an alias of this, its kind, and instanceof on this", () => {
-    expect(whats.some((w) => w.startsWith("MixinApi.isMould(this)"))).toBe(true);
+    expect(whats.some((w) => w.startsWith("MixinApi.isMold(this)"))).toBe(true);
     expect(whats.some((w) => w.startsWith("MixinApi.hasThermal(this)"))).toBe(true);
     expect(whats.some((w) => w.includes("this.fuelSource().kind === 'worked'"))).toBe(true);
     expect(whats.some((w) => w.includes("this.kind"))).toBe(true);
@@ -59,7 +59,7 @@ describe("check-host-branches — the classifier", () => {
   });
 
   it("leaves a branch on another object to P11", () => {
-    expect(sites.filter((s) => s.what.includes("isMould"))).toHaveLength(1);
+    expect(sites.filter((s) => s.what.includes("isMold"))).toHaveLength(1);
   });
 
   it("outside a mixin: only the platform/ instanceof counts", () => {
@@ -77,7 +77,7 @@ describe("check-host-branches — the classifier", () => {
 });
 
 describe("check-host-branches — a branch, not a narrowing (W11)", () => {
-  // Every host of Acting is Vital; only the mould among them is a Mould.
+  // Every host of Acting is Vital; only the mold among them is a Mold.
   // On disk, because an import is resolved by the file it names.
   const mud = mkdtempSync(join(tmpdir(), "host-branches-"));
   mkdirSync(join(mud, "lib"));
@@ -90,12 +90,12 @@ describe("check-host-branches — a branch, not a narrowing (W11)", () => {
   const corpus = (extra: string) =>
     scan(
       [
-        file("mixins", ["VitalsMixin", "MouldMixin", "ActingMixin"].map(factory).join("\n")),
+        file("mixins", ["VitalsMixin", "MoldMixin", "ActingMixin"].map(factory).join("\n")),
         file("Body", `import { VitalsMixin } from './mixins';\nexport class Body extends VitalsMixin(Object) {}`),
         // No mixin named here: the plain link between must still be read.
         file("Mid", `import { Body } from './Body';\nexport class Mid extends Body {}`),
         file("Person", `import { ActingMixin } from './mixins';\nimport { Mid } from './Mid';\nexport class Person extends ActingMixin(Mid) {}`),
-        file("Golem", `import { ActingMixin, MouldMixin } from './mixins';\nimport { Mid } from './Mid';\nexport class Golem extends ActingMixin(MouldMixin(Mid)) {}`),
+        file("Golem", `import { ActingMixin, MoldMixin } from './mixins';\nimport { Mid } from './Mid';\nexport class Golem extends ActingMixin(MoldMixin(Mid)) {}`),
         file("Extra", extra),
       ],
       mud,
@@ -105,16 +105,16 @@ describe("check-host-branches — a branch, not a narrowing (W11)", () => {
     `public static isVitals(obj: Stuff): obj is Stuff & Vitals {
        return this.hasMixin(obj, Mixins.Vitals);
      }
-     public static isMould(obj: Stuff): obj is Stuff & Mould { return this.hasMixin(obj, Mixins.Mould); }
-     public static isOddMould(obj: Stuff): boolean { return this.hasMixin(obj, Mixins.Mould) && obj.odd; }`,
-    `  Vitals: 'VitalsMixin',\n  Mould: 'MouldMixin',`,
+     public static isMold(obj: Stuff): obj is Stuff & Mold { return this.hasMixin(obj, Mixins.Mold); }
+     public static isOddMold(obj: Stuff): boolean { return this.hasMixin(obj, Mixins.Mold) && obj.odd; }`,
+    `  Vitals: 'VitalsMixin',\n  Mold: 'MoldMixin',`,
   );
   const site = (predicate: string) => ({ file: "f", line: 1, what: "", asks: { factory: "ActingMixin", predicates: [predicate] } });
 
   it("a capability every host carries is a narrowing; one that separates the hosts is a branch", () => {
     const graph = new HostGraph(corpus(""), predicates);
     expect(isNarrowing(site("isVitals"), graph)).toBe(true);
-    expect(isNarrowing(site("isMould"), graph)).toBe(false);
+    expect(isNarrowing(site("isMold"), graph)).toBe(false);
   });
 
   it("⭐ the day a host composes the mixin without the capability, the site counts", () => {
@@ -127,7 +127,7 @@ describe("check-host-branches — a branch, not a narrowing (W11)", () => {
 
   it("what it cannot resolve it counts: an unknown predicate, one with a second condition, a mixin nobody composes", () => {
     const graph = new HostGraph(corpus(""), predicates);
-    expect(isNarrowing(site("isOddMould"), graph)).toBe(false);
+    expect(isNarrowing(site("isOddMold"), graph)).toBe(false);
     expect(isNarrowing(site("isNobody"), graph)).toBe(false);
     expect(isNarrowing({ ...site("isVitals"), asks: { factory: "LonelyMixin", predicates: ["isVitals"] } }, graph)).toBe(false);
   });
@@ -138,12 +138,12 @@ describe("check-host-branches — the cheats", () => {
     scanFile("lib/x.ts", `export function XMixin(Base) { return class extends Base { go(a) { ${body} } }; }`).map((s) => s.what);
 
   it.each([
-    ["a destructured predicate", "const { isMould } = MixinApi; return isMould(this);"],
-    ["a renamed one", "const { isMould: m } = MixinApi; return m(this);"],
-    ["a predicate in a const", "const m = MixinApi.isMould; return m(this);"],
-    ["an alias of an alias", "const a1 = this as unknown as X; const b1 = a1; return MixinApi.isMould(b1);"],
-    ["the constructor", "return MixinApi.hasMixin(this.constructor, Mixins.Mould);"],
-    ["the constructor's name", "return this.constructor.name === 'Mould';"],
+    ["a destructured predicate", "const { isMold } = MixinApi; return isMold(this);"],
+    ["a renamed one", "const { isMold: m } = MixinApi; return m(this);"],
+    ["a predicate in a const", "const m = MixinApi.isMold; return m(this);"],
+    ["an alias of an alias", "const a1 = this as unknown as X; const b1 = a1; return MixinApi.isMold(b1);"],
+    ["the constructor", "return MixinApi.hasMixin(this.constructor, Mixins.Mold);"],
+    ["the constructor's name", "return this.constructor.name === 'Mold';"],
     ["a switch on the kind", "switch (this.getKind()) { case 'worked': return 1; }"],
   ])("%s is found", (_name, body) => {
     expect(inMixin(body)).toHaveLength(1);

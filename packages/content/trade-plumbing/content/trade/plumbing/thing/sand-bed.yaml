@@ -1,8 +1,8 @@
 # The sand bed (water-supply W5) — a long table of damp, levelled sand: pour
 # molten lead along it and it sets as a sheet.
-class: /platform/thing/Mould
+class: /platform/thing/Mold
 data:
-  # A stock mould passes a batch up to fine (D3: a cast is min(batch, mould)).
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: sand bed
   keywords: ["sand bed", bed, sand, casting-table]

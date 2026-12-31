@@ -537,7 +537,7 @@ The thing-rows build armed arm P for `thing` at **994** (3,729 at its census), r
 - the winemaking pomace cake stays a `Receptacle`: `feed <bed> with pomace` draws bulk, and as a solid `Lump` it could not feed a bed;
 - a trap a player sets is not fixed: `TrapKit.armBy` unfixes it so its setter can take it back; only authored traps take `Hazard`'s fixed default.
 
-**C5c — unanimous values not moved to a class.** The requirements' list of class defaults stopped short of: `Mould`'s `gradeBand: fine`, `SpiritBottle`'s `category` (a kind took it), `HaulageRig`'s `travelMode`, the fishing tools' `capabilities`. And four the build measured and skipped, because an initializer reaches the whole subtree: **`Locker`** `fixedInPlace` (its `CheckRack` is movable), **`GlazeTub`** `fixedInPlace` (its `PaintPot` is movable), **`Mould`** and **`CraftVessel`** `interiorBulk` (ceramics' `Cone` and `ClayVessel` hold none). Each wants either a split class or a kind.
+**C5c — unanimous values not moved to a class.** The requirements' list of class defaults stopped short of: `Mold`'s `gradeBand: fine`, `SpiritBottle`'s `category` (a kind took it), `HaulageRig`'s `travelMode`, the fishing tools' `capabilities`. And four the build measured and skipped, because an initializer reaches the whole subtree: **`Locker`** `fixedInPlace` (its `CheckRack` is movable), **`GlazeTub`** `fixedInPlace` (its `PaintPot` is movable), **`Mold`** and **`CraftVessel`** `interiorBulk` (ceramics' `Cone` and `ClayVessel` hold none). Each wants either a split class or a kind.
 
 **Rows on the wrong class, left as found:**
 

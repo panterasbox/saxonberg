@@ -9,7 +9,7 @@
  *   maker: an unsigned vessel takes the pour's, and between two the larger
  *   share's stands;
  * - `faceCheckedS` — the old wall's clock — never rides a pour;
- * - out of a set the drainings take no grade (the mould grades them).
+ * - out of a set the drainings take no grade (the mold grades them).
  *
  * And the vessel's own `Graded`/`Crafted` face is never touched: it is the
  * vessel's making, whatever is poured into it.
@@ -244,7 +244,7 @@ describe('the batch rides the payload on BulkableApi.transfer', () => {
     expect(jug.canBeNamedBy(MAKER)).toBe(false);
   });
 
-  it('out of a set the drainings take no grade — the mould grades them', () => {
+  it('out of a set the drainings take no grade — the mold grades them', () => {
     const wine = makeMaterial();
     const pool = prime(makeStuff(() => new PlainVessel()), 0.8, { grade: 'fine', maker: MAKER });
     const pail = prime(makeStuff(() => new PlainVessel()), 0);

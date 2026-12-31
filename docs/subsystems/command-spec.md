@@ -330,7 +330,7 @@ glassblower's `shape bottle` binds as it always did.
   (`carve <part> [on <target>] [from <stock>] [with <edge>]`). The thing
   named ON, else FROM, is asked one request; a `CarvableMixin` plans its
   own carving (`carvePlanFor`) — a leather-hard pot turns a foot, trims,
-  cuts a design (`GreenwareMixin`), a mould cuts a riser, a board or a
+  cuts a design (`GreenwareMixin`), a mold cuts a riser, a board or a
   blank a founder's pattern (`PatternStockMixin`) — and says itself why
   not. When it has nothing to say (`null`) the controller runs the generic
   carving-RECIPE path (one item of wood, an edge, no heat) with that thing
@@ -341,7 +341,7 @@ glassblower's `shape bottle` binds as it always did.
 - **`impress`**, new: `impress <pattern> on|in|into <medium>`.
   The MEDIUM (`ImpressibleMixin`) answers `takeImpression` — a leather-hard pot takes
   the device the pattern's face bears (`MarkedMixin.takeDeviceFrom` — a
-  tool that bears none leaves a dent); moulding's media take a whole impression (W7). A press is a
+  tool that bears none leaves a dent); molding's media take a whole impression (W7). A press is a
   moment: it runs in the command, and a refusal is the medium's own words.
 - **`hammer <blank> on <die>`** stays smithing's: an anvil that is a
   `StrikingDieMixin` (the kernel's, because the die is smelting's and
@@ -546,7 +546,7 @@ lacks. Work down these, in order; the order is the point.
    - `dip` as **dip-coating** — immerse to accrete a layer whose material
      is *derived from the bath*, the bath chosen by a recipe row
      (galvanising, wax-sealing, lacquer, confection-enrobing,
-     dip-moulding all reuse it) — is the primitive. Glass's
+     dip-molding all reuse it) — is the primitive. Glass's
      *wind-a-gob-onto-a-pipe* is one trade's act. Chandlery keeps `dip`.
    - `gather` as a member of the **taps yield-verb vocabulary**
      (`milk` · `shear` · `rob` · `tap` · `gather`, one idiomatic verb per

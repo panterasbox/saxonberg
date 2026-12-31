@@ -1,20 +1,20 @@
 # The foundry (ceramics W7) — ⭐ where metal takes a SHAPE, next door to
-# where it comes out of the rock. A moulding floor of black sand, flasks
+# where it comes out of the rock. A molding floor of black sand, flasks
 # stacked against the wall, a core oven, the plaster bench, and the
 # founder's tile press; the smelter's crucibles come through the door
 # bright and go back dull.
 #
 # ⭐ Everything here is a row over a trade's class or the kernel's: the
-# flask, the wax block, the chill mould and the die are smelting's; the
+# flask, the wax block, the chill mold and the die are smelting's; the
 # plaster case, the tubs and the tile press are ceramics'. A second foundry
 # is rows.
 #
-# Persistent: a rammed flask holds an impression, a plaster mould cures, a
+# Persistent: a rammed flask holds an impression, a plaster mold cures, a
 # press stands screwed down — state that must survive a restart.
 class: /platform/place/PersistentHall
 data:
   shortDescription: foundry
-  keywords: [foundry, "moulding floor", casting]
+  keywords: [foundry, "molding floor", casting]
   register: definite
   _biomePath: /stuff/idea/biome/indoor/baseline
   extent: 8
@@ -25,14 +25,14 @@ data:
   ambientOpening: windows
   ambientIntensity: 10000
   longDescription: |
-    A long shed with a floor of black, burnt moulding sand, lit by a row of high windows gone grey with dust. Flasks are stacked against the back wall in two-handled pairs, and a low brick core oven stands beside the door to the smelter, its iron door scorched brown.
+    A long shed with a floor of black, burnt molding sand, lit by a row of high windows gone grey with dust. Flasks are stacked against the back wall in two-handled pairs, and a low brick core oven stands beside the door to the smelter, its iron door scorched brown.
 
-    Under the windows is the plaster bench, white with splashes, and at the far end an oak screw press with a tile mould on its bed. A door at the north end lets out into the casting yard.
+    Under the windows is the plaster bench, white with splashes, and at the far end an oak screw press with a tile mold on its bed. A door at the north end lets out into the casting yard.
   details:
     windows:
       keywords: [windows, window]
       description: |
-        A row of high windows down the long wall, grey with the dust of the moulding floor. Enough light comes through them to read the color of a melt by — which is what they are for.
+        A row of high windows down the long wall, grey with the dust of the molding floor. Enough light comes through them to read the color of a melt by — which is what they are for.
   coords: { x: 3, y: 1, z: 0 }
   exits:
     west:
@@ -52,10 +52,10 @@ data:
     # founder's work, cast here and sold up the road.
     - /trade/plumbing/thing/pipe-flask
     - /trade/smelting/thing/wax-block
-    - /trade/smelting/thing/chill-mould
+    - /trade/smelting/thing/chill-mold
     - /trade/smelting/thing/die
     - { template: /trade/smelting/thing/token-blank, count: 6 }
-    - /trade/smelting/thing/moulders-trowel
+    - /trade/smelting/thing/molders-trowel
     # The die wants a hammer to strike on it.
     - /stuff/thing/gear/smiths-hammer
     - /trade/smelting/thing/core-oven
@@ -65,8 +65,8 @@ data:
     - /trade/smelting/thing/crucible
     - /trade/ceramics/thing/plaster-tub
     - /trade/ceramics/thing/slip-tub
-    - /trade/ceramics/thing/mould/plaster-case
-    - /trade/ceramics/thing/mould/tile-mould
+    - /trade/ceramics/thing/mold/plaster-case
+    - /trade/ceramics/thing/mold/tile-mold
     - /trade/ceramics/thing/tile-press
     - /stuff/thing/fixture/water-butt
     # Fuel for the core oven, in reach of it (the fire build's rule: every

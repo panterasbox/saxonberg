@@ -475,11 +475,11 @@ nothing about the charge:
    sets the air;
 2. it refuses `no-charge` and `not-lit` (⚠ *unlit is COLD, not cool*);
 3. it stamps `kineticRecord.firedBy` on every body in the chamber (and one level
-   into a mould standing in it), and holds the chamber at heat — a sealed-down, watched step on the
+   into a mold standing in it), and holds the chamber at heat — a sealed-down, watched step on the
    attention slot, a minute's effort however long the hold;
 4. at the end the chamber SETTLES (`Burner.settleFiring(by)`): each body
    reads itself, the rungs its heat-work reached are applied by its own
-   material, casts handed to moulds are awaited, and the Disciplines those
+   material, casts handed to molds are awaited, and the Disciplines those
    rungs earned are credited to the firer; the hold is stamped as a dry heat
    (`recordHeat`) on every Soilable from the ACTUAL peak and time above,
    off each body's record.

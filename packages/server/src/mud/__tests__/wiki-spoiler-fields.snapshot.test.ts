@@ -253,7 +253,7 @@
  *     been mended (by Berta)* and `analyze condition` reads the rest by
  *     the appraiser's band; the panel shows what a look already does.
  *   - `CraftedMixin.castFrom` (it absorbed `CraftedMixin.castDiscipline`,
- *     review R2-D6) — what a thing was cast from and the trade of the mould
+ *     review R2-D6) — what a thing was cast from and the trade of the mold
  *     it set in. It is which trade MENDS it, and the mend's own refusal
  *     names that trade; nothing to hide.
  *   - ⭐ The question this build was asked to settle — is an un-revealed
@@ -310,7 +310,7 @@
  *   - `FractionSchedule.restDays` / `.residueShare` — how long a pan
  *     stands and what share is left as cream: observable by waiting and
  *     by looking at the pan, like `fractions`.
- *   - `RipeningMixin` ×8, `MouldMixin` ×7, `MaturingMixin.batchPeakK`,
+ *   - `RipeningMixin` ×8, `MoldMixin` ×7, `MaturingMixin.batchPeakK`,
  *     `FractionatingMixin.chargedAtS` / `.runResidueFraction`,
  *     `VitalsMixin.vitalsSeededFor` — runtime state and its clocks,
  *     read out in words (`young` · `coming on`; `filled · setting ·
@@ -494,7 +494,7 @@
  * MEASURED property of matter, the boiling-point precedent:
  *   - `Material.heatTransitions` (now `kinetics`) · `vaporizesAboveK`
  *     · `thermalExpansion` · `ph` · `solubility` · `chillsTo`: what
- *     a kiln, a crazed glaze, a chill mould or a saturated pan teaches
+ *     a kiln, a crazed glaze, a chill mold or a saturated pan teaches
  *     you;
  *   - `Material.leaches` and `filteredTo`, the two whose spoiler IS the
  *     lesson: the lead in a glaze nobody tells you about, and that a
@@ -504,7 +504,7 @@
  *   - the green ware's state (`GreenwareMixin.*`, `greenBurstBy` included,
  *     which the look line names);
  *   - a form's numbers (`Form.*`, shown in the throw);
- *   - a mould's cavity and its pour (`MouldMixin.*`), the press's turns
+ *   - a mold's cavity and its pour (`MoldMixin.*`), the press's turns
  *     (`ScrewPress.*`), coats and flaws (`FacedMixin.*`,
  *     `TangibleMixin.*`);
  *   - the bookkeeping clocks (`ThermalMixin.heatWork`, now

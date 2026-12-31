@@ -1,7 +1,7 @@
 verbs: [shape]
 category: crafting
 controller: /platform/idea/cmd/crafting/ShapeController
-description: "Form a soft material into a shape — clay on a wheel or in a mould, glass on a pipe"
+description: "Form a soft material into a shape — clay on a wheel or in a mold, glass on a pipe"
 help: |
   `shape clay into mug` throws a mug on the wheel you are at.
   `shape clay into tall jug holding 3 pints` says how big and what
@@ -55,7 +55,7 @@ args:
     required: false
     prepositions: [with, using, on, at]
     # The wheel and the brick table stand in the Delight's pottery and
-    # moulding shed (ceramics W6); the blowpipe in the glasshouse.
+    # molding shed (ceramics W6); the blowpipe in the glasshouse.
     default: "~reachable:[capability.wheel],~reachable:[capability.brick-table],~reachable:[capability.blowpipe]"
     scope: ["~reachable"]
     requires: [ToolMixin]

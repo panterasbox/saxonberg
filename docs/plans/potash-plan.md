@@ -8,7 +8,7 @@ and a new ash pit on one rule), gives `fell` a fourth yield (**brash**),
 derives **lye strength** in the hopper (ash, passes, hardness) and reads
 it with an **egg** on the shipped `density` channel, retires the misnamed
 `soda-from-lye` and boils **lye → black salts** in an iron pot that is a
-mould — on silk's latent-heat boil plateau, not on maturation (§ Sibling
+mold — on silk's latent-heat boil plateau, not on maturation (§ Sibling
 builds) — fires black salts to **pearl ash** by a `fire` recipe, re-tags the glass
 batch's slots (`flux` / `stabilizer`), gives the soap kettle **slaking**
 and **causticizing** for a direct hard-soap route, and stands up the
@@ -112,7 +112,7 @@ by **one named follow-up** (`potash-on-sugar`, Deferred seams).
 | `platform/idea/reading/DensityReading.ts` | — | the non-maturing `measure` arm → `1 + 0.52·w` | a NEW `analyze` override + ONE guarded early return at the top of `measure` delegating to a new private `wordLye()` | the early return sits above sugar's arm and fires only on a `lye`-tagged subject; sugar's coefficient is sucrose's and never reaches lye |
 | `platform/…/idea/reading/density.yaml` | — | — (sugar ships its own `boil` row) | `handTool: flotation` | — |
 | `lib/material/Material.ts` | `purifiedByBoiling` (field l.~1195, fieldMeta l.~947) | `solidsKgPerL`, `boilingPointElevation`, `concentratesTo` | `alkaliShare`, placed immediately after `ashFraction` (field, `fieldMeta`, get/set) | different regions; a `fieldMeta` append conflict is a union |
-| `FireController.ts` (+ test) | the test's one comment line | — | the non-mould output branch (yield rescale, grade carry); tests in a NEW `describe` at the end | — |
+| `FireController.ts` (+ test) | the test's one comment line | — | the non-mold output branch (yield rescale, grade carry); tests in a NEW `describe` at the end | — |
 | `PackLogic.discover.test.ts` | 64 → 65 | +1 (`trade-sugar`) | +1 (`trade-potash`) | *whoever lands second recounts — the sum, whatever git says* (silk's own comment); recount at every master merge |
 | `lib/config/AppSettings.ts` + settings yaml | — | `employmentUnpaidStandGameDays` (W0, `treasury.yaml`) | `fireAshHeapKg` beside `fireAshChoke*` (`fire.yaml`) | different regions |
 | root `package.json` / `pnpm-lock.yaml` | `content-trade-sericulture` | `content-trade-sugar` | `content-trade-potash` | union the dependency block; **never hand-merge the lockfile** — resolve it by `pnpm install` |
@@ -300,7 +300,7 @@ the requirements or the task brief, it says so inline.
   rides `classifyForeignPour` → `'transform'` (any phase) and
   `applyForeignPour` → `rekeyBatch`. `saponification.yaml` (`chemical`,
   `soap-paste` → `soft-soap`, glycerin lees). `hard-soap-curd.yaml`
-  drain-sets to `hard-soap` (`drainSetting`) in the `soap-frame` (a mould).
+  drain-sets to `hard-soap` (`drainSetting`) in the `soap-frame` (a mold).
 - ⚠⚠ `packages/content/trade-fuel/content/trade/fuel/idea/maturation/soda-from-lye.yaml`
   — `evaporative`, `inputCategory: lye`, `happyK 290` (air-dried),
   `productFraction 0.1`, product `/stuff/idea/material/bulk/washing-soda`.
@@ -321,7 +321,7 @@ the requirements or the task brief, it says so inline.
   the outfit is a Business with one seat anyone can take (`purchases:
   true`), `banksAt: goodkin`.
 
-### Maturation's `evaporative`, moulds, the set
+### Maturation's `evaporative`, molds, the set
 
 - `packages/server/src/mud/lib/maturation/Maturing.ts` —
   `reconcileEvaporativeWindow` (line ~1313): `f` advances by
@@ -343,7 +343,7 @@ the requirements or the task brief, it says so inline.
 - The set site: `packages/server/src/mud/lib/thermal/Thermal.ts`
   `reconcileBulkPhase` (line 1313): a liquid-holding vessel whose bulk
   material is below its melting point **solidifies** — `castInto` on a
-  `Mould` host (line 1391, `stampMaterial: !mat.hasTag('liquid')`), else a
+  `Mold` host (line 1391, `stampMaterial: !mat.hasTag('liquid')`), else a
   `Material.getCastTemplate()` clone dropped beside it. So a batch that
   finishes as a `solid`-tagged material at room temperature sets on the
   next thermal reconcile — which is how the shipped soda profile would
@@ -356,12 +356,12 @@ the requirements or the task brief, it says so inline.
   material authors no `boilingPoint`. Silk replaces the flash with a
   latent-heat plateau (§ Sibling builds); the boil in this plan stands on
   that plateau and on nothing in maturation.
-- `packages/server/src/mud/lib/mould/Mould.ts` — `castTemplateFor`,
+- `packages/server/src/mud/lib/mold/Mold.ts` — `castTemplateFor`,
   `castInto(pool: SetPool {material, massKg, payload, stampMaterial})`,
-  the mould's grade → the cast's grade; composer precedent
+  the mold's grade → the cast's grade; composer precedent
   `packages/content/trade-dairying/src/thing/Hoop.ts` =
-  `PlacingMixin(MouldMixin(DurableMixin(CraftVessel)))`; the ingot mould
-  row `trade-smelting/…/thing/ingot-mould.yaml` (`castTemplate`,
+  `PlacingMixin(MoldMixin(DurableMixin(CraftVessel)))`; the ingot mold
+  row `trade-smelting/…/thing/ingot-mold.yaml` (`castTemplate`,
   `reusable`, `discipline`).
 - Shipped evaporative rows: `trade-quarrying/…/maturation/brine.yaml`,
   `trade-forestry/…/maturation/{maple-sap,birch-sap}.yaml`, and the
@@ -390,14 +390,14 @@ the requirements or the task brief, it says so inline.
   (`/trade/quarrying/thing/Lump` = `StackableMixin(Good)`, mass 4.5).
 - The firing carry: `packages/server/src/mud/platform/idea/cmd/device/FireController.ts`
   lines 470–580 — `mergedCharge` collects each consumed `Composition`
-  input's alloying; the non-mould branch clones the output, sets mass
+  input's alloying; the non-mold branch clones the output, sets mass
   `consumed × massYield`, and `setAlloying([...own, ...mergedCharge])`.
   ⚠ The carried fractions are **not rescaled by the yield** (a constituent
   that all stays in a lighter output should concentrate), and **no grade
   rides from the charge onto the output** — the only grade write is the
   rubber cure's (`stampCure`, line 406). The glass melt's grade is
   therefore not derived from its inputs today.
-- `MixinApi.isComposition` (`api/mixin.ts:1520`), `isMould` (1590),
+- `MixinApi.isComposition` (`api/mixin.ts:1520`), `isMold` (1590),
   `isBurner` (1679), `isGraded` (1939). `lib/material/Composition.ts` —
   `alloying: {materialPath, fraction}[]`, `fractionOf`, `setAlloying`
   (sums a repeated material). `platform/thing/Casting` =
@@ -701,10 +701,10 @@ left a fork, the lens that chose is named.
   is boiled from lye; the general store's bag stays a stocked line (AC
   11). ⚠ On master before silk, lye on a fire still flashes — which is why
   the pot wave (W5) sits behind the silk gate.
-- **D11 — The iron pot is a mould that keeps count of its alkali, and
+- **D11 — The iron pot is a mold that keeps count of its alkali, and
   sets the cake itself when the water is gone — pack-locally, until
   sugar's arrows make the kernel do it.** `/trade/potash/src/thing/IronPot.ts`
-  = `MouldMixin(DurableMixin(CraftVessel))` (the Hoop minus `Placing`; the
+  = `MoldMixin(DurableMixin(CraftVessel))` (the Hoop minus `Placing`; the
   pot is placed ON a hearth, it hosts nothing; **no `MaturingMixin`** — no
   profile runs in it), row `/trade/potash/thing/iron-pot` (`castTemplate:
   /trade/potash/thing/black-salts`, `reusable: true`, `discipline: ashery`,
@@ -719,9 +719,9 @@ left a fork, the lens that chose is named.
   every liquor); if the slot is EMPTY and `alkaliKg > 0`, the water is
   gone — `castInto({material: blackSalts, massKg: alkaliKg / purity,
   payload: null, stampMaterial: true})` mints the cake IN the pot (the
-  shipped `Mould.castInto`, the mould's grade riding onto the cast as it
+  shipped `Mold.castInto`, the mold's grade riding onto the cast as it
   already does), `setAlloying` the cake's potash fraction to the purity,
-  and zero the count. *Pot ash*, by the mould. The pot's grade is the
+  and zero the count. *Pot ash*, by the mold. The pot's grade is the
   lye's band carried in by the pour (`carryBatchIdentity` writes the
   holder's grade). ⚠ Honest limits, stated: the cake appears at the first
   read after dry, not at the instant; a pour and a boil-off between two
@@ -731,7 +731,7 @@ left a fork, the lens that chose is named.
   becomes: /trade/potash/idea/material/black-salts}]`; the plateau then
   rewrites the field and fires the arrow, the freeze edge sets the cake by
   the shipped set site, and `reconcileBoil`, `alkaliKg` and `lastSeenL`
-  are **deleted** — the pot becomes `MouldMixin(DurableMixin(CraftVessel))`
+  are **deleted** — the pot becomes `MoldMixin(DurableMixin(CraftVessel))`
   with no overrides. The pot stands ON the ashery hearth (the SoapKettle
   precedent; after silk, `heat pot` sets it there too).
 - **D12 — Pearl ash is a `fire` recipe, and the firing carry is
@@ -844,7 +844,7 @@ re-narrows the host set means the host is wrong.*
 | `blendScalar(field)` | `BulkableLogic` (private) | hardness and dissolved solids blend by the same rule | — |
 | strength derivation, spent ash, passes | `Hopper` (trade-chandlery) overrides | the hopper is already "its own chemistry" (`matchProfile`) | a kernel rule in `Maturing.matchProfile` would claim leaching of every vat; `PercolatingMixin` is sugar's and not on master |
 | `latentHeatOfVaporization` on lye | the `lye` material ROW | lye boils down instead of flashing, on silk's plateau | — |
-| `IronPot` (`Mould(Durable(CraftVessel))`) + its own `alkaliKg`, `lastSeenL`, `reconcileBoil()` | `/trade/potash/thing/IronPot` | new leaf; the bookkeeping is the pot's own and is deleted at `potash-on-sugar` | the SoapKettle is the chandlery's and not a mould; the kernel `Mould` twin must not learn about alkali; `Thermal.ts` is sugar's region |
+| `IronPot` (`Mold(Durable(CraftVessel))`) + its own `alkaliKg`, `lastSeenL`, `reconcileBoil()` | `/trade/potash/thing/IronPot` | new leaf; the bookkeeping is the pot's own and is deleted at `potash-on-sugar` | the SoapKettle is the chandlery's and not a mold; the kernel `Mold` twin must not learn about alkali; `Thermal.ts` is sugar's region |
 | slaking, causticizing, direct hard soap | `SoapKettle` (trade-chandlery) | the kettle already owns "its chemistry" (`soapTransform`) | a slaking tub would be a second `ContainerMixin(Vat)` twin for one act |
 | `analyze` + worded `measure` on lye | `DensityReading` | the channel words what cannot honestly be a figure to a player | — |
 | `handTool: flotation` | the density ROW | — | — |
@@ -1184,7 +1184,7 @@ pot only once W5 exists) — never a pack-local flash workaround.
 
 ### W5 — the boil: lye → black salts in an iron pot (needs silk's plateau)
 
-✅ **Done** (commit below). `IronPot` hooks `reconcileSetting` (the mould's
+✅ **Done** (commit below). `IronPot` hooks `reconcileSetting` (the mold's
 read path — `getContents`, `setState` — which already drives the thermal
 reconcile, so the plateau runs FIRST and the pot reads its result). The
 cake's grade is the pot's (carried in by the pour), set after `castInto`;
@@ -1313,7 +1313,7 @@ gate — each fails closed and silent.
 | leach | `put`, `pour`, `fill` | platform inventory/bulk views | the hopper row; `lye-leach` by key; `spent-ash` row | the profile roster warms by key (`MaturationProfileRef.byKey`) — verify a pack root's profile resolves (forestry's sap rows prove it) | `pour` target Bulkable |
 | read strength | `analyze density`, `measure density` | the Avatar's (readings are global); `ReadingCatalogue` by `/idea/reading/` infix | `density.yaml` `handTool: flotation`; the `test-egg` row `capabilities: [flotation]`; the hydrometer | lazy warm + `onCreate` | `subjectRequires [BulkableMixin]`; `tool requires [ToolMixin]` (the egg IS a Tool) |
 | boil | `put pot on hearth` (after silk also `heat pot`), `pour lye into pot`, `look pot` | platform (`heat` is afforded by `BurnerMixin` after silk) | `iron-pot.yaml` (Placing on the Hearth row); lye's `latentHeatOfVaporization`; **no profile row** | — | `Placing.canPlace` on the hearth; ⚠ the plateau runs on READ — the drive reads the pot between clock slices |
-| the cake | `get cake from pot` | `Mould.getContents` (a plain `get` reaches into an open mould); `IronPot.reconcileBoil` runs on that read | `black-salts.yaml` | — | — |
+| the cake | `get cake from pot` | `Mold.getContents` (a plain `get` reaches into an open mold); `IronPot.reconcileBoil` runs on that read | `black-salts.yaml` | — | — |
 | calcine | `fire kiln` | `BurnerMixin` peers (shipped) | `calcine.yaml`; the kiln row propped at the ashery | the recipe catalogue (shipped loader over `content/recipes/`) | the charge in the chamber matches `category: black-salts` by material tag |
 | glass batch | `fire kiln` | shipped | retagged slots; pearl-ash/potash tags; quicklime `stabilizer` | — | tag match |
 | slake / causticize / hard soap | `put lime in kettle`, `pour water`, `pour lye`, `pour tallow`, `pour kettle into frame` | platform | the three materials, the caustic profile | — | `CraftVessel` is a Container (`put`); `classifyForeignPour` override |

@@ -93,7 +93,7 @@ Every other shared piece is "keep both". The conflict map lists them.
    bottling row.
 8. **The Alloyed split (your W0).** If it reaches
    `FireController.ts:325–362` (the alloy merge), keep that block's
-   shape. Rubber's cure branch and its mould seam sit right there.
+   shape. Rubber's cure branch and its mold seam sit right there.
 9. **Your `Casting` cast fallback.** Rubber's raw-rubber, rubber,
    ebonite and rubber-scorched rows will author their own
    `castTemplate`, so they never fall to `/stuff/thing/Casting`.
@@ -138,8 +138,8 @@ Every other shared piece is "keep both". The conflict map lists them.
      gains an enclosure.
 6. **Rubber's goods are one-piece casts.** Rubber boots, gloves and apron
    don't `extend` leather-boots and carry no bill. So you mend them by
-   your monolith path, under the boot-mould's `castDiscipline`
-   (chemistry), and a moulded boot is never mended as stitched leather.
+   your monolith path, under the boot-mold's `castDiscipline`
+   (chemistry), and a molded boot is never mended as stitched leather.
    - They are the first real content consumers of `castDiscipline`, so
      your "no shipped cast composes Crafted except the Wheel" no longer
      holds once rubber lands.
@@ -149,15 +149,15 @@ Every other shared piece is "keep both". The conflict map lists them.
    could mend a rubber good under your soft-goods donor rule. A patch of
    raw rubber is the honest mend, and it's in neither plan. Record it as
    your seam.
-8. **Moulds as things to mend.** Rubber's five moulds and its coagulating
-   pan will state their material (iron for the moulds, so your metal path
+8. **Molds as things to mend.** Rubber's five molds and its coagulating
+   pan will state their material (iron for the molds, so your metal path
    applies).
-9. **Shared files.** `Mould.ts` (rubber changes `holdsCast`, you change
+9. **Shared files.** `Mold.ts` (rubber changes `holdsCast`, you change
    `carryPayload`: separate hunks), the general-store counter (keep all
    lines), `terminus/package.json` (you need `trade-forestry`; it isn't a
    dependency today, so add it), the lockfile (re-run `pnpm install`), and
    the field-meta golden and wiki-spoiler snapshot (regenerate).
-10. **`moulding-slate.md` lives only on your branch.** Rubber's mould seam
+10. **`molding-slate.md` lives only on your branch.** Rubber's mold seam
     cites it by branch path until you merge; fix the citation at your
     merge.
 
@@ -238,7 +238,7 @@ Every other shared piece is "keep both". The conflict map lists them.
     `CLOSED_VOCABULARY_CEILING`. Also regenerate the field-meta golden
     and the wiki-spoiler snapshot.
 11. **"Cure" now has four meanings:** food curing, rubber's vulcanising
-    cure, your soap cure by seasoning, and moulding's set process. Name
+    cure, your soap cure by seasoning, and molding's set process. Name
     yours explicitly in docs.
 
 ---
@@ -271,7 +271,7 @@ Rubber consumes ice's wet law (`Material.permeability()/wetProperty()`),
 narrowed `corrosiveTo`. ⚠ Repair W0–W6 lands BEFORE rubber, so rubber
 merges master over repair's `AssembledGarment` deletion and its
 `castDiscipline` on `carryPayload`: rubber's goods are one-piece
-`Garment`/`Tool` casts and its moulds get `castDiscipline` for free —
+`Garment`/`Tool` casts and its molds get `castDiscipline` for free —
 re-verify both at rubber's merge. **Shared ratchet set by the owner:**
 storage-and-ice's two boot entries are approved, `BOOT_ENTRY_CEILING`
 83 → 85; rubber boots nothing and must not move it.
@@ -289,10 +289,10 @@ rubber (repair answered all ten of ours in its plan § Parallel builds →
 2. **Rubber authors `base-library/.../material/ceramic/brick.yaml`**
    (density, specific heat, `thermalConductivity`, wAC); repair W7 adds
    its weathering fields.
-3. **The moulds' `discipline: chemistry` is deliberately the mending trade
+3. **The molds' `discipline: chemistry` is deliberately the mending trade
    of every rubber good.** At rubber's merge (repair W0–W6 already in),
-   `FireController.mould-shape.test.ts` gains an assertion that the cast
-   carries `castDiscipline: chemistry`. `Mould.ts`: rubber edits
+   `FireController.mold-shape.test.ts` gains an assertion that the cast
+   carries `castDiscipline: chemistry`. `Mold.ts`: rubber edits
    `holdsCast`, repair edits `carryPayload`.
 4. **`lint:biome-sky`'s ceiling is computed on the rebased tree**, and
    repair's new interiors (the cobbler shop; the tinker's rooms — Offstage
@@ -328,8 +328,8 @@ rubber (repair answered all ten of ours in its plan § Parallel builds →
 | `lib/slot/Attired.ts` | rubber `exposeToRain`; ice `immerse`; cleanliness `doff` + a soil clause in the impression | keep all; ONE `immerse` (ice's, with the part filter) |
 | `lib/slot/Wearable.ts` | ice `getClo` migration; rubber `fitOn` stretch (W8); cleanliness shrink stamps | separate regions. ⭐ NOTE: rubber's stretch term ABSORBS cleanliness's wool shrink (a shrunk knit that still stretches fits) — an intended interaction, recorded, not a bug |
 | `lib/biome/Atmospheric.ts` `reconcileEnvelope` | **ice owns the formula**; rubber contributes terms by the protocol | fold rubber's `fixedW`/conductance terms into `envelopeSteadyStateK` at rubber's merge |
-| `platform/idea/cmd/device/FireController.ts` | rubber (`runFiring` hold + mould seam + crosslink branch); ice W0's `Alloyed` → `isComposition` split may touch `:325–362` | ice keeps rubber's merge-block shape; rubber re-applies the `isComposition` swap inside its rewritten `runFiring` if it lands after ice's edit |
-| `lib/mould/Mould.ts` | rubber `holdsCast`; repair `carryPayload` (`castDiscipline`) | separate hunks; keep both; re-run `Mould.test.ts`; rubber's mould-shape test asserts `castDiscipline` once repair lands |
+| `platform/idea/cmd/device/FireController.ts` | rubber (`runFiring` hold + mold seam + crosslink branch); ice W0's `Alloyed` → `isComposition` split may touch `:325–362` | ice keeps rubber's merge-block shape; rubber re-applies the `isComposition` swap inside its rewritten `runFiring` if it lands after ice's edit |
+| `lib/mold/Mold.ts` | rubber `holdsCast`; repair `carryPayload` (`castDiscipline`) | separate hunks; keep both; re-run `Mold.test.ts`; rubber's mold-shape test asserts `castDiscipline` once repair lands |
 | `lib/ground/Floor.ts` (+ `platform/thing/Floor.ts`) | rubber `isOnGrade`/snow gate/`floorDefaults`; ice `bears`/`supportIsSlotted` + `WaterSurface`/`IceSheet`; cleanliness soil/strewn | adjacent; ⚠ ice's `IceSheet` snow override must NOT call rubber's `rainReaches()` gate (a sheet on a mere is open sky by its own rule) |
 | `platform/idea/cmd/perception/SurveyController.ts` | rubber `waysideSpaces`; repair holding/fabric lines; cleanliness floor line | separate methods; one readout block per room; the last lander adds a test that all appear |
 | `lib/husbandry/Producing.ts` | rubber the `weather` window's air read; cleanliness `stampTheHand` | separate regions |
@@ -343,7 +343,7 @@ rubber (repair answered all ten of ours in its plan § Parallel builds →
 | `rejection/.../idea/deposit/quarry-hill.yaml` | rubber: coal −9…−10, sulfur −10…−10.4, halite −10.4…−12; cleanliness's chalk / fuller's earth go ABOVE coal and must not move coal or anything below −10 | keep both bands; rubber's quarry test digs −10.2 (sulfur) and −11 (salt) |
 | `base-library/.../material/bulk/vitriol.yaml` | rubber narrows `corrosiveTo`; cleanliness adds a `vitriol` tag on the `tags:` line | keep both |
 | root `package.json` + `terminus/package.json` + `pnpm-lock.yaml` | rubber adds the `trade-rubber` importer + terminus dep; ice adds `trade-ice`/`hollow-mere`; repair needs terminus→trade-forestry; cleanliness terminus→trade-fuel | keep all deps; **lockfile: re-run `pnpm install`, never hand-merge** |
-| docs (`thermal.md`, `ground.md`, `mould.md`, `crafting.md`, `textiles.md`, `light.md`, `glass.md`, `fire.md`, `content-packs.md` pack count, `structures-slate.md`, `slates/README.md`, `CLAUDE.md` map) | each adds | section by section; `/finalize` sweeps resolve |
+| docs (`thermal.md`, `ground.md`, `mold.md`, `crafting.md`, `textiles.md`, `light.md`, `glass.md`, `fire.md`, `content-packs.md` pack count, `structures-slate.md`, `slates/README.md`, `CLAUDE.md` map) | each adds | section by section; `/finalize` sweeps resolve |
 
 ### Shared ratchets
 
@@ -362,7 +362,7 @@ without a caller audit.
   wetness within the step in which it rains, never a step later.
 - washed leather boots conduct in the brine cell (the wet law, both
   readers).
-- a mould charged with solids reads *holding* per rubber's `holdsCast`
+- a mold charged with solids reads *holding* per rubber's `holdsCast`
   fix, and a cast rubber good carries repair's `castDiscipline:
   chemistry` — the cobbler quotes rubber boots as beyond him.
 - cleanliness's `Flued` soot on `Hearth`/`Oven` applies to rubber's works
@@ -468,7 +468,7 @@ lands second" case below **rubber is second** and does the fold.
    (symmetric conductance); the control shed is a Structure of its own.
 6. **`FireController.runFiring`** — ice's W0 turns the alloy-merge
    narrowings (`:340`, `:360`) into `isComposition`; rubber KEEPS that
-   when it rewrites `runFiring` (its crosslink branch and mould seam sit
+   when it rewrites `runFiring` (its crosslink branch and mold seam sit
    beside it, and a composition-only lump keeps its fractions).
 7. **Also shared:** `Material.ts` fieldMeta (keep all; regenerate the
    field-meta golden, never hand-merge), `Wearable.getClo` (ice's

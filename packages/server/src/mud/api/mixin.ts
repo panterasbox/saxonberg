@@ -164,7 +164,7 @@ import type { Contaminable } from '../lib/material/Contaminable';
 import type { Growing } from '../lib/husbandry/Growing';
 import type { Maturing } from '../lib/maturation/Maturing';
 import type { Fractionating } from '../lib/fractionation/Fractionating';
-import type { Mould } from '../lib/mould/Mould';
+import type { Mold } from '../lib/mold/Mold';
 import type { Percolating } from '../lib/material/Percolating';
 import type { Ripening } from '../lib/maturation/Ripening';
 import type { Pumping } from '../lib/pump/Pumping';
@@ -2022,10 +2022,10 @@ export class MixinApi {
 
   /**
    * A vessel that decides the shape of what sets in it and keeps it — a
-   * cheese hoop, an ingot mould, an ice pan. The set site asks this first.
+   * cheese hoop, an ingot mold, an ice pan. The set site asks this first.
    */
-  public static isMould(obj: Stuff): obj is Stuff & Mould {
-    return this.hasMixin(obj, Mixins.Mould);
+  public static isMold(obj: Stuff): obj is Stuff & Mold {
+    return this.hasMixin(obj, Mixins.Mold);
   }
 
   /**

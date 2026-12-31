@@ -6,13 +6,13 @@
  * The drive in one sentence: *dig the Delight's river clay and read it;
  * leave a heap out for the winter and another in the shed; tread the
  * weathered heap with sand and breeze in the temper pit and keep a lump of
- * fat clay untempered; mould a day of bricks at the table and come away
+ * fat clay untempered; mold a day of bricks at the table and come away
  * muddy; lose a green brick to the rain on the open yard and another to a
  * frost; dry the rest in the hacks to leather-hard and bone-dry and find
  * the fat batch cracked; set and fire the clamp and draw three grades by
  * position, ring the sound one and hear the soft one dead; burn a second
  * clamp starved and draw blue brick; and measure a brick against the
- * Terminus statute — and a brick off the old pit's oversize mould.*
+ * Terminus statute — and a brick off the old pit's oversize mold.*
  *
  * ⚠ Every checkpoint asserts the verb was UNDERSTOOD and a STATE changed,
  * read back off the world — never only that the verb was not refused (the
@@ -239,7 +239,7 @@ async function toHour(fromH: number, toH: number): Promise<void> {
  * ⭐ Reads the FORECAST and jumps straight to the segment it names, rather
  * than stepping one boundary at a time (that loop cost ten minutes a run).
  * ⚠ Fails fast where there is no sky to read — run 2 read the weather
- * inside the moulding shed sixty times and could never see rain there.
+ * inside the molding shed sixty times and could never see rain there.
  */
 async function untilWeather(s: Session, test: (weather: string) => boolean, segments: number): Promise<boolean> {
   const SEGMENT_S = 6 * 3600;
@@ -297,7 +297,7 @@ suite('⭐ 1 — win the clay', () => {
   it('`dig clay with spade` at the Delight pit wins lumps of the river clay', async () => {
     // ⚠ The gang's leftover lumps are carried off first. A lump dug onto a
     // lying heap JOINS it (its weathering blended by mass — Clay's merge,
-    // honestly), so after weeks of the moulders' work the drive's fresh clay
+    // honestly), so after weeks of the molders' work the drive's fresh clay
     // read "weathered a little" (run 18). They go north to the weathering
     // ground, where a heap is left to weather anyway (step 2). The founder's
     // eval could not move them (`getPlacement()` denied, run 19).
@@ -345,7 +345,7 @@ suite('⭐ 2 — weather it (and what the weather does to green ware)', () => {
     expect(await say(digger, 'drop 6 clay')).toMatch(/drop|clay/i);
     // ⭐ STATE: the heap lies on the ground.
     expect(await examine(digger, '~here:i:clay')).toMatch(/clay/i);
-    // The indoor heap — the moulding shed holds its own air.
+    // The indoor heap — the molding shed holds its own air.
     await say(digger, 'east');
     await say(digger, 'east');
     // Two lumps stay in the shed (the indoor heap, and later the fat batch);
@@ -515,7 +515,7 @@ suite('⭐ 3 — knead it', () => {
 });
 
 suite('⭐ 4 — shape it', () => {
-  it('`shape clay into brick` at the table — a durative day, a pallet of green bricks, a muddy moulder', async () => {
+  it('`shape clay into brick` at the table — a durative day, a pallet of green bricks, a muddy molder', async () => {
     // Read by daylight: in the dark a query sees nothing (perception gates the read).
     await toHour(9, 15);
     // The tempered clay is in hand (fetched from the pit in 3).
@@ -530,19 +530,19 @@ suite('⭐ 4 — shape it', () => {
     dayBricks = [pallet!.stuffId!];
     // ⭐ STATE: green bricks stand on the pallet.
     expect(await examine(digger, '~here:i:bricks'), 'the pallet').toMatch(/green|thumbprint/i);
-    // ⭐ STATE: the moulder is muddy.
+    // ⭐ STATE: the molder is muddy.
     const me = await examine(digger, 'me');
-    expect(me, `the moulder: ${me}`).toMatch(/mud/i);
-    // The mud is the day's only when the moulder came to the table clean:
+    expect(me, `the molder: ${me}`).toMatch(/mud/i);
+    // The mud is the day's only when the molder came to the table clean:
     // fresh from treading the pit they are already "filthy, muddy" (run 29),
     // and the band has nowhere further to go.
     if (!/mud/i.test(beforeMe)) expect(beforeMe === me).toBe(false);
-    // ⚠ "A low-band moulder makes fewer": a day is clay-bound at the drive's
+    // ⚠ "A low-band molder makes fewer": a day is clay-bound at the drive's
     // scale (a lump is three bricks; a novice's day is 480), so the rate by
     // band is pinned in trade-ceramics `shape.test.ts`, not here.
   }, 900_000);
 
-  it('the fat, no-sand batch is moulded too', async () => {
+  it('the fat, no-sand batch is molded too', async () => {
     // Read by daylight: in the dark a query sees nothing (perception gates the read).
     await toHour(9, 15);
     // The shed's raw lump — fat, unweathered, no sand.
@@ -676,7 +676,7 @@ suite('⭐ 8 — reduce the draught: blue brick', () => {
     digger = await at(digger.handle, CLAMP_GROUND);
     // The first clamp's bricks stay on the clamp ground (9 measures them).
     await say(digger, 'drop bricks');
-    // ⛔ STAGED (soak-harness census): a second load dug, moulded, dried for weeks and burnt three days starved of air lives in ceramics-a.soak.dirty; here the blue bricks are set directly.
+    // ⛔ STAGED (soak-harness census): a second load dug, molded, dried for weeks and burnt three days starved of air lives in ceramics-a.soak.dirty; here the blue bricks are set directly.
     await hand(digger, BRICK, { _materialPath: '/stuff/idea/material/ceramic/earthenware-reduced', quantity: 3 });
     const blue = await examine(digger, 'me:i:brick');
     expect(blue, 'the starved burn').toMatch(/blue|starved of air|smoke-grey|grey/i);
@@ -719,7 +719,7 @@ suite('⭐ 9 — measure against the statute brick', () => {
     await say(digger, 'drop bricks');
   }, 900_000);
 
-  it('⭐ a brick off the old pit’s oversize mould measures OFF STANDARD', async () => {
+  it('⭐ a brick off the old pit’s oversize mold measures OFF STANDARD', async () => {
     // Read by daylight: in the dark a query sees nothing (perception gates the read).
     await toHour(9, 15);
     // ⚠ Put the load down first: carrying a day's bricks and the clay of
@@ -732,10 +732,10 @@ suite('⭐ 9 — measure against the statute brick', () => {
     // Clamp ground → hacks → shed → temper → yard → pit: a lump of clay.
     for (const d of ['west', 'north', 'west', 'west', 'south']) await say(digger, d);
     await act(digger, 'dig clay with spade', '2 minutes');
-    expect(await say(digger, 'get clay'), 'a lump for the old mould').toMatch(/pick up/i);
+    expect(await say(digger, 'get clay'), 'a lump for the old mold').toMatch(/pick up/i);
     // The old table stands on the bank of the flooded pit.
     await say(digger, 'west');
-    expect(await examine(digger, '~here:i:table')).toMatch(/old|mould/i);
+    expect(await examine(digger, '~here:i:table')).toMatch(/old|mold/i);
     // ⚠ Quoted: an object argument binds ONE word, so `at old table into
     // brick` bound the table by `old` and handed "table into brick" to the
     // form (every run from 15 to 36).
@@ -744,12 +744,12 @@ suite('⭐ 9 — measure against the statute brick', () => {
       day = await act(digger, 'shape clay at "old table" into brick', '9 hours');
       await toHour(9, 15); // the day ends after dark; fetch them by daylight (run 34)
     });
-    expect(day, `the old mould: ${day}`).toMatch(/brick/i);
+    expect(day, `the old mold: ${day}`).toMatch(/brick/i);
     expect(big?.stuffId, 'the oversize bricks').toBeDefined();
-    // ⛔ STAGED (soak-harness census): drying the oversize bricks for weeks in the hacks and a day's burn in the firing pit live in ceramics-a.soak.dirty; here a fired brick off the old mould is set directly.
+    // ⛔ STAGED (soak-harness census): drying the oversize bricks for weeks in the hacks and a day's burn in the firing pit live in ceramics-a.soak.dirty; here a fired brick off the old mold is set directly.
     const oversized = `#${await hand(digger, BRICK, { _materialPath: '/stuff/idea/material/ceramic/terracotta', mass: 4.4 })}`;
     const oversize = await say(digger, `measure size "${oversized}"`);
-    expect(oversize, `the old mould's brick: ${oversize}`).toMatch(/off standard/i);
+    expect(oversize, `the old mold's brick: ${oversize}`).toMatch(/off standard/i);
     expect(oversize).toMatch(/over/i);
   }, 7_200_000);
 });

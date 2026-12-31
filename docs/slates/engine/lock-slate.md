@@ -512,7 +512,7 @@ accounts for every row — reuse, generalize, or argue *genuinely new*.
 | the pick | the **engaged durative act** (`activity.md`), seeded properties ([uncertainty.md](../../uncertainty.md)) | compose; time computed, nothing drawn |
 | who walks past | **concealment / stealth** (`HidingMixin`; motion degrades hiding) | compose |
 | manipulating a combination | sound as a sense channel ([senses.md](../../subsystems/senses.md)) | compose |
-| copying by impression | **`impress`** into a mould's soft medium ([mould.md](../../subsystems/mould.md)) | `impress key on wax`; no new verb |
+| copying by impression | **`impress`** into a mold's soft medium ([mold.md](../../subsystems/mold.md)) | `impress key on wax`; no new verb |
 | cutting a key | the **one `cut`** over a cut-plan protocol (cloth, ice) | a blank answers the protocol (`--from`, `--code`, `at <door>`) |
 | the register of issues | **`RegistrarMixin`** + `DocumentApi.saveToRegister` ([document-store.md](../../subsystems/document-store.md)) | each issuer keeps a key register |
 | seat-held keys | employment's seats and `GovernmentApi.holdsSeat` | a shape key issued to the holder *in capacity*; a record lock resolves the seat live |

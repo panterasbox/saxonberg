@@ -12,7 +12,7 @@ enactment:
   body: the founder
   when: ""
   deliberation:
-    - docs/subsystems/mould.md § Percolation — a liquid through a porous solid
+    - docs/subsystems/mold.md § Percolation — a liquid through a porous solid
     - docs/subsystems/potash.md § The chain, § The numbers
 departs:
   - Liquid works through a solid as one reach figure over the solid's authored time, not by flow through pores.

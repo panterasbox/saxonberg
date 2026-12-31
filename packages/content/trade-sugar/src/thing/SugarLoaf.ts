@@ -117,7 +117,7 @@ export default class SugarLoaf extends PercolatingMixin(
   /**
    * ⭐ What the loaf is, in a sentence: a cane loaf's color head to foot
    * (claying is a cane-sugar act), or — a cone of something else set in the
-   * same mould, maple strike seeded in a sugar cone — its own material and
+   * same mold, maple strike seeded in a sugar cone — its own material and
    * how it looks. Found by the drive: a maple loaf read "muscovado from head
    * to foot", which it can never be.
    */

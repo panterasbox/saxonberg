@@ -460,7 +460,7 @@ describe('the venue itself', () => {
     // out of revenue like the smelter does. The sixth is the Hanging Wood
     // ashery (potash W6), on the same terms: it buys nothing it does not
     // pay for out of what it sells. The seventh is the foundry (ceramics
-    // W7, the bell pit and the moulds), on the same terms again.
+    // W7, the bell pit and the molds), on the same terms again.
     expect(businesses.length).toBe(7);
     for (const rel of businesses) {
       const b = row(rel);

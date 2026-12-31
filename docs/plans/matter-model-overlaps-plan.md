@@ -47,7 +47,7 @@ time.
   `this.leaks()`; `reconcileDrying()` slackens every joint after
   `cask.dryOutDays` empty.
 - `S/platform/thing/CraftVessel.ts:118` — `SoilableMixin(ContaminableMixin(ServiceableMixin(VesselKindMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))))))`.
-- `S/platform/thing/Mould.ts:26` — `MouldMixin(AssembledMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good)))))))`.
+- `S/platform/thing/Mold.ts:26` — `MoldMixin(AssembledMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good)))))))`.
 - `C/transport/src/thing/Boat.ts:87` — `BilgeMixin(FacedMixin(HirableMixin(PullableMixin(HaulableMixin(AnchoringMixin(SmallCraftMixin(StagedMixin(EngagedMixin(MobileMixin(ExitableVessel))))))))))`.
   Integrity (through `Vessel`), Faced, **not Durable**. Her `HullSpec`
   (106) has `lengthM`, `beamM`, `draftM`.
@@ -61,8 +61,8 @@ time.
   `CuttableMixin(PercolatingMixin(Provision))`.
 - `C/trade-chandlery/src/thing/Hopper.ts` — `ContainerMixin(Vat)`.
   `C/trade-quarrying/src/thing/SaltPan.ts:23` —
-  `VesselKindMixin(MaturingMixin(Mould))`, standing on a bittern `Tub`
-  where it is shipped (`D/mould.md` § Where the drainings go).
+  `VesselKindMixin(MaturingMixin(Mold))`, standing on a bittern `Tub`
+  where it is shipped (`D/mold.md` § Where the drainings go).
 - `MoistureMixin` hosts: `Timber`, `Provision`, `Sheet` (kernel); `Brick`,
   `Cone`, `FlowerPot`, `ClayPart`, `ClayVessel` (ceramics); `SoapBar`;
   `SettingPan`; `Clay`, `Turf`; `Bagasse`; `Hide`.
@@ -150,18 +150,18 @@ time.
 - `Bulkable.seepReceiver()` (1200): the placement host, then the
   container; else `null` (weeps onto its own outside).
 - `S/lib/material/Percolating.ts` — `percolatesInto()` (161): the
-  container's `drainsInto()` when the container is a Mould, then the
+  container's `drainsInto()` when the container is a Mold, then the
   placement host, else `null`. The mixin holds only a number of liters
   (`percolantL`), never what the liquid is. **`receivePercolant` has two
   callers**: `Hopper.leach` (91) and `SugarLoaf.clay` (139). Nothing lets a
   player water a heap that is not in a hopper. Its due time is a
   persisted, re-armed wake (`percolationWakeAtS`).
-- `S/lib/mould/Mould.ts:632` — `drainsInto()`: the placement host only.
+- `S/lib/mold/Mold.ts:632` — `drainsInto()`: the placement host only.
   `creditDrainings` (1186) transfers to it through `'set'`, takes none into
   a vessel holding a different liquor, sends the rest to `null`, and sets
-  the receiver VESSEL's grade one band under the mould's.
+  the receiver VESSEL's grade one band under the mold's.
 - `S/lib/thermal/Thermal.ts:2873` — `crystallizeIfOver`: spent liquor in a
-  mould goes to `drainsInto()`; with none it stays.
+  mold goes to `drainsInto()`; with none it stays.
 - `C/trade-fuel/src/thing/Ash.ts` — `percolatesInto` overrides to the
   container first; `onPercolated` enriches the liquor of the vessel it is
   IN, in place, and sets that vessel's grade from `LyeStrength`. With no
@@ -222,10 +222,10 @@ time.
   `getTemplatePath()`, the lineage-key defect `Fractionating.ts:398`
   records); `Maturing.applyBatchGrade` (1032); the `Maturing.setGrade`
   witness (1019, `batchInputBand`); `Copper.regrade` (213);
-  `Mould.creditDrainings` (1218); `Ash.onPercolated` (173);
+  `Mold.creditDrainings` (1218); `Ash.onPercolated` (173);
   `S/lib/craft/Comminuting.ts:882–883`.
 - Readers of the vessel as the batch: `concentrateIfReached` (`Thermal.ts`
-  2541); `Mould.carryPayload` (1443); `Mould.bandsBelowFine` (1171);
+  2541); `Mold.carryPayload` (1443); `Mold.bandsBelowFine` (1171);
   `IronPot.setCake` (`C/trade-potash/src/thing/IronPot.ts:137`);
   `Fractionating.ts:385–388`; `vesselVerdictAugmenter` (`CraftVessel.ts`)
   and `verdictAugmenter` (`GradedReceptacle.ts:42`);
@@ -342,7 +342,7 @@ collection, registry, verb, view or controller.
 | N11 | `MendRecord.kind: 'patched'`; `Flaw.mended: 'patched'`; `Flawed.patchMaterial()` hook | `Durable.ts`, `Flawed.ts` | *the flaw record → reuse* |
 | N12 | `Boat.enterReach(dest, water, inside, sogMps)` (the boat meets the reach it is carried into: reads its `obstruction`, asks the snag rule, and holes ITSELF through the private `SelfOnly` `stoveOnSnag` — the pre-merge audit replaced the public ungated `Boat.stove(words)`, a *hole this boat* door); `WatercourseCatalogue.snagVerdict(...)` (lifted out of `plotPassage`) | `C/transport`, `C/water` | *the snag stop and the boat's stove-in write the flaw* |
 | N13 | `PercolatingMixin` composes `PourTargetMixin` and keeps what was poured on it (`percolant`: material, payload, liters) | `Percolating.ts` | *what catches my drip* — the first producer that needs it (the requirements' step 15) |
-| N15 | `Bulkable.passesDripsThrough()` (`@hook`, default false; `Mould` true) | `S/lib/bulk/Bulkable.ts` | *what catches my drip* — a HOOK with one implementer because the question is the HOLDER's (an open foot), asked by `dripSlots` of whatever a thing sits in; a method on `Mould` alone would make `Containable` narrow on `isMould`, the host-dispatch the plan forbids (W2). |
+| N15 | `Bulkable.passesDripsThrough()` (`@hook`, default false; `Mold` true) | `S/lib/bulk/Bulkable.ts` | *what catches my drip* — a HOOK with one implementer because the question is the HOLDER's (an open foot), asked by `dripSlots` of whatever a thing sits in; a method on `Mold` alone would make `Containable` narrow on `isMold`, the host-dispatch the plan forbids (W2). |
 | N16 | `Percolating.percolateOut(matter, from, to)` · `percolantPoured(by)` (`@hook`s; defaults pass-through / nothing; trade-fuel's `Ash` answers lye and the communal-oven rule) | `S/lib/material/Percolating.ts` | *what catches my drip* — hooks because the kernel mixin owns the pour and the drip (D10b) and only the PACK knows what the water becomes and whose it is; the pack cannot add a method the kernel calls. One implementer today; a filter bed or a leach tub is the next. |
 | N17 | `MaintainableMixin` (protocol: `fabricKind` · `upkeepDiscipline` · `maintainWith`, defaults) composed by `Ship` + `Building`; `MixinApi.isMaintainable` — **replaces** W3's `DurableMixin.keptByUpkeep()` (pre-merge audit: it duplicated the `Maintainable` interface the same two hosts implemented) | `S/lib/structure/Maintainable.ts` | *the flaw record → reuse* — the mend ladder's wear-rung skip and `maintain`'s target are the SAME claim; one protocol, two hosts. |
 | N18 | trade-fuel `VolatileReceiverMixin` (*a receiver of a retort's charge*: the condenser, the gasometer) | `C/trade-fuel/src/lib/VolatileReceiver.ts` | *vaporizing → one receiver chain* — the pack's own exhaust walk, replacing a `typeof receiver.receive` probe (D16); a pack `lib/` mixin because its composers share the pack. |
@@ -352,7 +352,7 @@ collection, registry, verb, view or controller.
 
 **Deleted, so the general thing is the only thing (P1 ⭐):**
 `Bulkable.seepReceiver`, the inline face exchange in `Bulkable`,
-`Percolating.percolatesInto`, `Mould.drainsInto`, `Ash.percolatesInto`,
+`Percolating.percolatesInto`, `Mold.drainsInto`, `Ash.percolatesInto`,
 `Thermal.drainLiquorInto`, `Thermal.routeVolatile`, `Assembled.leaks()`,
 `Ship.holed` / `setHoled`, `Ship.leakLpsFor` and her own `SEAM_BANDS`
 (they move to `Bilge`), `Boat.hullLeakLps`, the settings `boat.leak.holed`
@@ -361,7 +361,7 @@ collection, registry, verb, view or controller.
 `charLevel` · `impartedFraction` · `applyImparts` · `effectiveImparts` ·
 `refire` · `isSpent` · `batchInputBand` · the `setGrade` witness ·
 `stampBatchMark`, `BulkableLogic.carryBatchIdentity` · `carryTopUpGrade`,
-`Copper.regrade` · `liquorBand`, `Mould.bandsBelowFine`,
+`Copper.regrade` · `liquorBand`, `Mold.bandsBelowFine`,
 `DrainSettingSpec.becomesAs` · `drainPerBand`,
 `ConcentrationArrow.minBand` (it becomes `minPurity`), `strike.yaml`'s
 `drainSetting`, `Moisture.exposureOf`, `Burner.chamberVapors` in
@@ -446,7 +446,7 @@ invisibly.
 
 **D1 — #7 comes first.** The batch's grade moves onto the payload before
 anything else, because the drip (drainings one band down), the crystal
-(min of batch and mould) and the wall all read the payload.
+(min of batch and mold) and the wall all read the payload.
 
 **D2 — The batch is the payload's.** `BulkPayload` gains `grade?:
 GradeBand` and `craftedAt?: number`, declared in `lib/craft/Crafted.ts`
@@ -460,17 +460,17 @@ all inside `BulkableLogic.transfer`:
 - ⭐ a transfer into an EMPTY interior **declares the fill**: it calls the
   destination's `noteFill('inside')` when the holder is Faced (D11). The
   fill is said by the act, never inferred from a missing stamp;
-- `throughSet` passes `maker` as today and never `grade` (the mould grades
+- `throughSet` passes `maker` as today and never `grade` (the mold grades
   its drainings, D10).
 
 Every writer moves (W1 lists each). A pour, a ferment, a temper or a build
 never writes the vessel's `Graded`/`Crafted` again. Reason: lens 1 — a
 batch and its container are different things.
 
-**D3 — Only a shaping vessel passes its own grade.** A mould casts
-`min(payload.grade, mould grade)`: one line in `Mould.carryPayload`, no
-flag, because *being a Mould* is the claim. The cast's maker is the
-batch's; the fallback to the mould's maker is deleted.
+**D3 — Only a shaping vessel passes its own grade.** A mold casts
+`min(payload.grade, mold grade)`: one line in `Mold.carryPayload`, no
+flag, because *being a Mold* is the claim. The cast's maker is the
+batch's; the fallback to the mold's maker is deleted.
 `Thermal.setCrystals` passes the liquor's payload to `castInto`.
 
 **D4 — One leak read, on the things that hold.** Three paths, summed:
@@ -640,9 +640,9 @@ hull runs through `Bilge.leakedBetween`, the shipped integrator.
   empties through a dry pack is a thing a player could not predict or
   learn from. A body is not wetted by this in this build (what a carried
   pack does to the back under it is textiles' layer rule; Deferred seams).
-- Collapsed onto it: the weep, `Percolating`'s run-off, `Mould`'s
+- Collapsed onto it: the weep, `Percolating`'s run-off, `Mold`'s
   drainings, the crystallize arm's spent liquor, and the leak (D9).
-- **Mould drainings keep their one-band drop** as `payload.grade` one band
+- **Mold drainings keep their one-band drop** as `payload.grade` one band
   under the pool's batch grade, never above what the receiver's payload
   already carries.
 - **The pore weep with no vessel under it** still wets the vessel's own
@@ -748,7 +748,7 @@ sugar liquor inherits them through `extends:`.
   it had `minBand`. `ConcentrationArrow.minBand` goes (sugar and maple
   were its only users; W5 confirms by grep).
 - Retired with it: `strike.yaml`'s `drainSetting`,
-  `DrainSettingSpec.becomesAs` and `drainPerBand`, `Mould.bandsBelowFine`,
+  `DrainSettingSpec.becomesAs` and `drainPerBand`, `Mold.bandsBelowFine`,
   `Copper.liquorBand`. `DrainSetting` and `drains:` survive for curd,
   slip, soap and latex.
 - Maple: the sap row gains the same fields with `product` a new
@@ -757,10 +757,10 @@ sugar liquor inherits them through `extends:`.
 **D13 — The crop and its liquor.** `crystallizeIfOver` changes in three
 places:
 - it sets nothing while the liquor is held (D14);
-- the crop's material is `productAs[cast template]` when the mould's shape
-  names one, else `product`; its grade is `min(batch, mould)`, one band
+- the crop's material is `productAs[cast template]` when the mold's shape
+  names one, else `product`; its grade is `min(batch, mold)`, one band
   lower when the liquor nucleated on its own (a coarse mass);
-- spent liquor in a mould stays in the pool as `residue` and leaves by
+- spent liquor in a mold stays in the pool as `residue` and leaves by
   `drip` over `drainDays` (two stamps on the payload and one wake at the
   due time); with no `drainDays` it leaves at once, as salt's does. A
   vessel still concentrating keeps its liquor, as shipped.
@@ -810,11 +810,11 @@ pour.
   holding more than it can keep and nothing has started it."* The drive's
   *analyze reports it supersaturated* is `analyze boil <cone>`.
 - The boiler brain (`refines.ts`) gains one step after `pour <kettle>
-  into <mould>`: `put <piece of sugar> in <mould>` when a piece is in its
-  reach, else `stir <mould>`. The boiling floor's `props:` gain sugar to
+  into <mold>`: `put <piece of sugar> in <mold>` when a piece is in its
+  reach, else `stir <mold>`. The boiling floor's `props:` gain sugar to
   seed with (⚠ re-planned at W0: `put`'s `item` is `scope: inventory`
   with `mustBeInInventory`, so a floor prop does NOT bind; the brain says
-  `get <sugar>` first, the `get <mould>` → `put` precedent at
+  `get <sugar>` first, the `get <mold>` → `put` precedent at
   `refines.ts:245–247`; the floor has no sugar prop today and gains
   `/trade/sugar/thing/sugar-piece`). The boiler stands on the boiling
   floor (its `cast:`), and the brain's lines run through the player
@@ -975,7 +975,7 @@ files above.
 - **P7 load on use** — every new material path loads through a restoring
   setter (the `setCoats` precedent) or the act that names it.
 - **P8 names** — mixins are adjectives or protocol names; no class is
-  renamed; shipped `Mould` and `vaporMaterial` are not renamed
+  renamed; shipped `Mold` and `vaporMaterial` are not renamed
   piecemeal.
 - **Lint gates** — the whole family (`pnpm -C packages/server
   lint:family`), and by name the ones this build moves:
@@ -1076,8 +1076,8 @@ Findings, one each:
   the input cap read from the payload at the batch's start, the `setGrade`
   witness and `batchInputBand` deleted; `Copper.regrade` → the liquor's
   payload (its purity form lands in W5); `Ash.onPercolated`;
-  `Comminuting`'s sack; `Mould.creditDrainings`.
-- Readers: `concentrateIfReached`; `Mould.carryPayload` (D3);
+  `Comminuting`'s sack; `Mold.creditDrainings`.
+- Readers: `concentrateIfReached`; `Mold.carryPayload` (D3);
   `Thermal.setCrystals` passes the payload; `IronPot.setCake`;
   `Fractionating`; the two verdict augmenters render the CONTENTS' verdict
   from the payload (through `lib/craft/BlendIdentity`, opened in this
@@ -1086,10 +1086,10 @@ Findings, one each:
   and any `wash`/`rinse`/`cool` skip of a crafted holder it describes.
 - Docs: `D/assembly.md` § Host placement (line 195); `D/bulk.md`
   § `BulkPayload` and § `BulkableApi.transfer`; `D/maturation.md` § The
-  transfer seam carries the batch's identity; `D/mould.md` § What rides
+  transfer seam carries the batch's identity; `D/mold.md` § What rides
   onto the cast; `D/crafting.md` where it says a build stamps its vessel.
 - Tests: `GradeCarry.test.ts` and `InputBandCap.test.ts` rewritten against
-  the payload; new — a fine pour into a poor mould casts poor; a fine
+  the payload; new — a fine pour into a poor mold casts poor; a fine
   wine in a poor bottle stays fine; filling a potter's jug leaves
   `canBeNamedBy` true; a ferment in a cooper's cask leaves the cask the
   cooper's.
@@ -1104,8 +1104,8 @@ Decisions the plan did not make:
   / `gradeBatch`, field `inputGradeCap` (read at `startBatch`, cleared at
   reset — still persistent state: a reconcile rewrites the payload's grade
   every pass, so the cap cannot live there); `Copper.gradeLiquor`;
-  `Mould.castGrade()` + `poolBandsBelowFine()` (drainings and
-  `drainPerBand` read the pool's effective grade, min(payload, mould)).
+  `Mold.castGrade()` + `poolBandsBelowFine()` (drainings and
+  `drainPerBand` read the pool's effective grade, min(payload, mold)).
   The ferment's `recipe: 'ferment:<key>'` stamp is dropped — `recipeId` on
   the payload is the blend's identity (`BlendIdentity`, `Palate`), so it is
   not written; an authored-substance craft output likewise gets no
@@ -1122,8 +1122,8 @@ Decisions the plan did not make:
   `Fractionating` also caps a draw by the contents' own grade (a greasy
   churn's butter stays ≤ fair through the draw). `IronPot` keeps its
   explicit cake grade = the lye's payload grade.
-- ⚠ For W8: an unauthored mould reads `GradedMixin`'s `fair`, so a world
-  mould now caps its casts at fair (a fine strike in a stock cone → a fair
+- ⚠ For W8: an unauthored mold reads `GradedMixin`'s `fair`, so a world
+  mold now caps its casts at fair (a fine strike in a stock cone → a fair
   loaf) — D3 as written; a row that should pass finer authors `gradeBand`.
   A grind's flour sack carries no maker any more (the meal does), so
   `controller-liquidity`'s `newMineKinds` sees it only by its title — check
@@ -1138,17 +1138,17 @@ Decisions the plan did not make:
   keeps its in-place arm for the hopper; `SugarLoaf.onPercolated` uses the
   same run-off.
 - Delete `Bulkable.seepReceiver`, `Percolating.percolatesInto`,
-  `Mould.drainsInto`, `Ash.percolatesInto`, `Thermal.drainLiquorInto`;
+  `Mold.drainsInto`, `Ash.percolatesInto`, `Thermal.drainLiquorInto`;
   move their callers. `reconcileSeepers` reads the same chain from the
   receiver's side. `PipeRun.leakOntoFloor` uses `transfer`.
 - `help pour` (N13's sentence).
 - Docs: `D/spatial.md` § Placement — where inside its container a thing
-  sits (the drip); `D/mould.md` § Where the drainings go, § The mould
+  sits (the drip); `D/mold.md` § Where the drainings go, § The mold
   keeps its drainings, § Percolation; `D/faces.md` § The water filter;
   `D/potash.md` (a watered heap on bare floor; the hopper unchanged);
   `D/dairying.md` (whey to the floor); `D/thermal.md` § Crystallizing (a
   spent pan's bittern).
-- Tests: `Percolating.test.ts`, `Mould.drainings.test.ts`,
+- Tests: `Percolating.test.ts`, `Mold.drainings.test.ts`,
   `Thermal.crystallize.test.ts`, `water-filter.test.ts`,
   `SaltPan.test.ts` moved to the one read; new — a cone lifted onto the
   floor pools its drainings; a hoop on a bare board drains whey to the
@@ -1165,9 +1165,9 @@ module-private `GivenUp` slot so every landing is a real `transfer`);
 `floorSurfaceNear` now reads its floor off `dripSlots`; census (2)'s drip half
 is 0. Decisions the plan did not make:
 - ⚠ A loaf sits IN its cone, so "the vessel it is IN" would catch its molasses
-  in the mould. Rather than re-narrow on `isMould`, `Bulkable` gained a hook
-  `passesDripsThrough()` (default false; `Mould` true — an open foot hands on
-  to what the mould drips to). `reconcileSeepers` follows it and keeps only
+  in the mold. Rather than re-narrow on `isMold`, `Bulkable` gained a hook
+  `passesDripsThrough()` (default false; `Mold` true — an open foot hands on
+  to what the mold drips to). `reconcileSeepers` follows it and keeps only
   candidates whose `dripSlots()` name this interior.
 - `TransferVia.grade` carries the drainings' one-band drop (a top-up still takes
   the lower via `lowerGrade`). The weep's filter rate applies when an in/on
@@ -1185,9 +1185,9 @@ is 0. Decisions the plan did not make:
   undeclared cross-pack reference); the lye ROW moved into trade-fuel
   (`/trade/fuel/idea/material/lye` — water through ash makes it; chandlery
   already depends on fuel) and its three references follow.
-- Every drip with nowhere throws `DetachedError` — a spent mould pan checks
+- Every drip with nowhere throws `DetachedError` — a spent mold pan checks
   before its liquor changes. Unit-test rooms that drain now carry a floor
-  (Mould, Mould.drainings, Thermal.crystallize, dairying hoop).
+  (Mold, Mold.drainings, Thermal.crystallize, dairying hoop).
 
 ### W3 — one leak (D4–D9) ✅ done (de05fc725)
 
@@ -1348,7 +1348,7 @@ Decisions the plan did not make:
   or a build. `refactor(crafting): stir is a protocol the target answers`.
 - `Solution`: `metastableRatio`, `purity`, `minCrystalPurity`,
   `productAs`, `drainDays`; `ConcentrationArrow.minPurity` replaces
-  `minBand`. `DrainSetting`: `becomesAs`, `drainPerBand` deleted. `Mould`:
+  `minBand`. `DrainSetting`: `becomesAs`, `drainPerBand` deleted. `Mold`:
   `bandsBelowFine` deleted.
 - `Thermal`: the hold, the four terms, the crop's material and grade, the
   purity arithmetic at the set, the timed drain and its wake,
@@ -1359,12 +1359,12 @@ Decisions the plan did not make:
   saltpeter-liquor. `BoilReading`. `refines.ts`. The boiling floor's
   `props:`.
 - Docs: `D/thermal.md` § Crystallizing — the third arm (nucleation, the
-  one model) and § The bath, and the boil; `D/mould.md` § The drain set,
-  § The mould keeps its drainings, § Percolation; `D/bulk.md`; the sugar
+  one model) and § The bath, and the boil; `D/mold.md` § The drain set,
+  § The mold keeps its drainings, § Percolation; `D/bulk.md`; the sugar
   slate's strike, cone and percolation sections retire to those docs at
   the sweep.
 - Tests: `Thermal.crystallize.test.ts`, `DrainSetting.test.ts`,
-  `Mould.test.ts`, trade-sugar `rows`/`copper`/`loaf`/`refines`/`train`,
+  `Mold.test.ts`, trade-sugar `rows`/`copper`/`loaf`/`refines`/`train`,
   forestry `sugaring`, quarrying `salt`, drilling `brine-chain`; new —
   each nucleation term alone; a strike held cold and unseeded sets
   nothing; seeded it sets and drains over four days; ⭐ **each pass's
@@ -1409,7 +1409,7 @@ the plan did not make:
   `liquorDrainStampS/DueS`). The wake is `Thermal.liquorWakeAtS` (persisted,
   setter re-arms, not host-bound — the leak's rule).
 - Brain: the seed step runs after the pour (`get #piece` → `put #piece in
-  #mould`, else `stir #mould`); she keeps one piece back from milling so the
+  #mold`, else `stir #mold`); she keeps one piece back from milling so the
   next strike has a seed. ⚠ Fixed W0's flagged shipped defect:
   `put block in <kettle>` had no `get` (now `get block` first).
 - ⚠ Fixed a W4 leftover: forestry's `wood-vocabulary` test refused
@@ -1534,7 +1534,7 @@ and the mend ladder ask; `bareWearPerDay` is ONE default on `Faced` (a
 Maintainable or a Bilge host wears at the house rate). The batch verdict is
 ONE augmenter on `BulkableMixin` (any holder; `Verdict` value object in
 `lib/craft/`), and a crafted vessel's own verdict is back on its own line.
-`Flawed.hasOpenFlaw(kinds?)` replaced three copies; `Mould.castGradeOf` one
+`Flawed.hasOpenFlaw(kinds?)` replaced three copies; `Mold.castGradeOf` one
 rule; `GivenUpSlot` moved to `lib/bulk/` with an override-coverage test
 (SourceSlot too); `Boat.stove` replaced by `Boat.enterReach` (+ private
 `SelfOnly` `stoveOnSnag`). Decisions the audit did not make:
@@ -1558,7 +1558,7 @@ Each link fails closed and silent; each is named so the build checks it.
 
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
-| seed a strike | `put` (shipped) | the cone is a Container | `crystallizesTo` on raw-liquor, inherited | the product row loads at the set (`ensure` in the act) | `put`'s destination takes a Mould — W5 confirms with the cone |
+| seed a strike | `put` (shipped) | the cone is a Container | `crystallizesTo` on raw-liquor, inherited | the product row loads at the set (`ensure` in the act) | `put`'s destination takes a Mold — W5 confirms with the cone |
 | stir a held liquor | `stir` (shipped view) | reachable vessel | the same | resident | ⚠ `stir.yaml` `requires: StirTargetMixin`; a bare `stir` still defaults to the build you are at |
 | read the hold | `analyze boil` / `measure boil` | the sugar pack's reading row | `supersaturation()` | resident | the reading binds any Bulkable |
 | water a heap | `pour <vessel> onto <heap>` | reachable heap | `percolant` | — | ⚠ `pour.yaml` `requires: PourTargetMixin` — hence the protocol on `Percolating` |
@@ -1580,7 +1580,7 @@ Each link fails closed and silent; each is named so the build checks it.
 | nothing that drips or drains disappears | W2 (W3 for the leak, W5 for the liquor) |
 | a whiskey cask makes water taste and smell of whiskey; washing reduces it; a pitched cask gives nothing | W4 |
 | a filled vessel's condition reads its maker; its contents read theirs; filling never changes the maker | W1 |
-| a poor mould casts poor; a poor bottle leaves its wine | W1 |
+| a poor mold casts poor; a poor bottle leaves its wine | W1 |
 | cane and maple strikes set as crystal and mother liquor; an unseeded strike holds | W5 |
 | a salted kiln makes salt-glazed stoneware and the shop smells of it | W6 |
 | steam and retort fumes are smelled and measured | W6 |
@@ -1619,11 +1619,11 @@ route gains it in W0.
 |---|---|---|---|---|
 | 1 | sugar strikes and seeds (the boiling floor) | short | player | none — boiled, struck, cooled with `advanceWorldClock` under a game day; `analyze boil cone`; `put` a piece in |
 | 2 | the strike drains to molasses | staged | staged | `hand` a cone whose payload is a nucleated strike with `liquorDrainStampS` four days back (`worldClockNow` − 4 d); the player sets it on the pot, then on the floor |
-| 3 | maple sugar sets (the sugarbush) | staged | staged | `hand` a mould of maple strike and a piece of maple sugar |
+| 3 | maple sugar sets (the sugarbush) | staged | staged | `hand` a mold of maple strike and a piece of maple sugar |
 | 4 | salt waits for its edge (the estuary pan) | short | player | none — the open pan under the clock; brine taken off into a crock, cooled, stirred |
 | 5 | a cask remembers (Crowsfoot) | staged | player | `hand` two plain casks with `absorbed` set as a whiskey fill leaves it, and a pitched cask (a pitch coat inside); the player empties, fills, smells, washes |
 | 6 | the whiskey is the distiller's | instant | player | `hand` a cooper-made cask holding a distiller's batch (the cask's own `maker`, the payload's) |
-| 7 | a poor mould, a poor bottle | staged | staged | `hand` a poor mould and a poor bottle; pour a fine batch into each |
+| 7 | a poor mold, a poor bottle | staged | staged | `hand` a poor mold and a poor bottle; pour a fine batch into each |
 | 8 | a sprung stave leaks | short | staged | `hand` a full cask with a `parts` overlay, `failed: 1` on the stave line; one game hour (the level falls, the floor pools); `hand` the player a `/trade/coopering/thing/stave` and a `driving` tool, give them coopering at proficient (`practice coopering hard success`, the assembly drive's way); `fit stave to cask`; a further hour and the level holds |
 | 9 | a cracked glazed crock | short | staged | `hand` a glazed crock, cracked, full |
 | 10 | ⭐ re-planned at build: the glazed butter crock remembers nothing; the OAK CHURN remembers and washes (the creamery) | short | player | none — cream handed; the shipped crock and churn, emptied, refilled, washed (lens 1: a lead glaze seals, so the crock has no memory) |
@@ -1720,7 +1720,7 @@ end to end; each wave opens the doc it corrects.
   that a pour no longer overwrites it) — smithing's next build.
 - **Cane inversion beyond its grade loss** — the sugar slate; `purity` is
   its attach point.
-- **A plug in the cone** (a mould that holds until it is unplugged) — the
+- **A plug in the cone** (a mold that holds until it is unplugged) — the
   sugar slate; today the liquor's own `drainDays` paces it.
 
 ## Critical files
@@ -1740,7 +1740,7 @@ Read these first, in this order.
    `lib/expanse/Bilge.ts`
 8. `packages/server/src/mud/lib/thermal/Thermal.ts` (1555–1900, 2185–2220,
    2520–3000)
-9. `packages/server/src/mud/lib/mould/Mould.ts`,
+9. `packages/server/src/mud/lib/mold/Mold.ts`,
    `lib/maturation/Maturing.ts`
 10. `packages/server/src/mud/lib/material/Solution.ts`, `Volatility.ts`,
     `Percolating.ts`, `Moisture.ts`
@@ -1758,7 +1758,7 @@ Read these first, in this order.
     `packages/content/trade-chandlery/src/thing/Hopper.ts`;
     `packages/content/trade-coopering/content/joints/tight-hooped.yaml`
 17. `docs/subsystems/faces.md`, `assembly.md` § `fit` and § Coopering,
-    `ship.md` § The hull, `spoilage.md` § Drying is a RATE, `mould.md`
+    `ship.md` § The hull, `spoilage.md` § Drying is a RATE, `mold.md`
     § Where the drainings go
 18. `packages/wire/tests/harbors.dirty.wire.test.ts`,
     `assembly.dirty.wire.test.ts`, `packages/wire/src/harness/world.ts`,
@@ -1781,7 +1781,7 @@ standing after run 7.
 | # | result | what it found |
 |---|---|---|
 | 1 | ✅ | drive: a block takes both hands (a full pair SETS a handed/bought thing down), lime will not go in a shirt pocket (handed at the copper), `heat <pot>` is retired (`put copper on arch`); a cone of strike near the arch holds its heat (cooled 3 h); the crop is named by daylight (a glowcap is too dim). Code: the refiner's brain still said `heat copper` (000c9a4c4). |
-| 2 | ❌ | the cone sets and drains (the pot's own read now brings the cone's drain current — fa45f0e17, its read made a `reconcileThermal` for `lint:reconcile-chains`), but **every curing pot cracks when the first molasses lands in it**: a pour into an EMPTY vessel sets the vessel to the incoming temperature (`BulkableLogic.transfer` — the vessel's own heat capacity is not counted), so a drip a few kelvin off is a full step to `setContentsTemperature`'s shock (`Integrity.sufferThermalShock`), and a glazed pot cracks on each drip. Pre-dates this build (the sugar drain); the curing house's own pots are cracked by the refiner's batches. The honest fix is the calorimetric blend counting the vessel — which also chills a pour into a cold mould, so it was NOT made here (casting depends on the current shortcut). |
+| 2 | ❌ | the cone sets and drains (the pot's own read now brings the cone's drain current — fa45f0e17, its read made a `reconcileThermal` for `lint:reconcile-chains`), but **every curing pot cracks when the first molasses lands in it**: a pour into an EMPTY vessel sets the vessel to the incoming temperature (`BulkableLogic.transfer` — the vessel's own heat capacity is not counted), so a drip a few kelvin off is a full step to `setContentsTemperature`'s shock (`Integrity.sufferThermalShock`), and a glazed pot cracks on each drip. Pre-dates this build (the sugar drain); the curing house's own pots are cracked by the refiner's batches. The honest fix is the calorimetric blend counting the vessel — which also chills a pour into a cold mold, so it was NOT made here (casting depends on the current shortcut). |
 | 3 | ✅ | code: a maple loaf in a sugar cone read "muscovado" — the loaf now names a non-cane material (f311270c4); `stir` was not afforded (b782589ca). |
 | 4 | ✅ | drive: brine staged at 0.34 kg/L (the row saturates at 0.317 and holds to 1.1×; the first draft's 0.37 started on its own, as D14 says); crystals already at the mouth counted first. |
 | 5 | ✅ | drive: Crowsfoot's standpipe draws nothing (no premises supply — a water-supply finding) and a pail is a craft vessel, not `WaterDrawable` (the wash help says "a pail"); water handed in a pail, wash water in a waterskin. |
@@ -1833,7 +1833,7 @@ a fresh world ✅ · 11 (fresh) 14/16 · 12 (fresh) 15/16 · 13 (fresh) 15/16
 | # | result (run 14) | what this pass found |
 |---|---|---|
 | 1 | ✅ | Run 10 read "the boil never climbed past water: 380 > 380" once (a thermometer's bracketed figure, read every 15 min); green on a fresh step-1-only run and on runs 11–13. Recorded as pacing variance, not changed. |
-| 2 | ✅ | ✅ since run 11: the pot catches 5.25 L of molasses and does not crack. Two code defects, one principle — the vessel's body counts. (a) A pour into an EMPTY vessel set it to the liquid's temperature (99f821bbe → `ThermalMixin.mixPour`, energy-weighted over contents + body). (b) Run 9 still cracked: a live probe read the pot at 276.6 K a breath after the first drip, with a crack and two dunts in ten seconds. A vessel's heat capacity was its CONTENTS alone whenever it held any — a 5 kg pot holding 34 µL had the drip's τ, and `reconcileShock` read its first reconcile as thousands of K/s (d840b1e8f → `thermalCapacity()` = contents + body). Consumers re-checked: server thermal/bulk/mould/material/fire/maturation/api/world/cmd (530 files, 4884 ✅) and trade-smelting, -glass, -chandlery, -ice, -sugar, -potash, -dairying, -smithing, -ceramics, -rubber, -cooking, -fuel, hearthworks, transport, water — **no test pinned the shortcut.** Casting: the mould's misrun judgement already reads the pour's own superheat and the mould's effusivity, so a cold mould now chills the pool on landing (physics) without changing cast quality. |
+| 2 | ✅ | ✅ since run 11: the pot catches 5.25 L of molasses and does not crack. Two code defects, one principle — the vessel's body counts. (a) A pour into an EMPTY vessel set it to the liquid's temperature (99f821bbe → `ThermalMixin.mixPour`, energy-weighted over contents + body). (b) Run 9 still cracked: a live probe read the pot at 276.6 K a breath after the first drip, with a crack and two dunts in ten seconds. A vessel's heat capacity was its CONTENTS alone whenever it held any — a 5 kg pot holding 34 µL had the drip's τ, and `reconcileShock` read its first reconcile as thousands of K/s (d840b1e8f → `thermalCapacity()` = contents + body). Consumers re-checked: server thermal/bulk/mold/material/fire/maturation/api/world/cmd (530 files, 4884 ✅) and trade-smelting, -glass, -chandlery, -ice, -sugar, -potash, -dairying, -smithing, -ceramics, -rubber, -cooking, -fuel, hearthworks, transport, water — **no test pinned the shortcut.** Casting: the mold's misrun judgement already reads the pour's own superheat and the mold's effusivity, so a cold mold now chills the pool on landing (physics) without changing cast quality. |
 | 11 | ✅ | ✅ since run 12. The Kestrel above km 51 is ALL rapid (asked of the line over the `/system/water` seat), so the Rejection put-in's bend swamped every rowboat. Moved: she launches at the Town Quay and paddles UP into kestrel:634–636 (km 2.0–2.26, obstruction 0.55), entering its POOL first — still water to bail and patch in. Code defect on the way: a boat paddled upstream was refused by the reach's SWIMMER rule ("the current is faster than you can swim") — 8d2725f5a (+ 8efd50211, the test rig's type; it carries the same message by a commit-file slip). The Hesper half had never run: (1) the catalogue eval was refused from the city's extent — asked over the water seat, the pick made inside the eval (run 9's list overran the reply); (2) on a deck at night the master is "a human" and `house appoint "a human"` appointed the founder — now by ref; (3) staged above the bend (633) or below it (639) she grounded in the bend's crossing — staged IN the choked pool, run `course downstream` by night she is holed, refused "until she is patched", patched by `repair` (billets + billhook), and (run 12) taken out `slow`, since a patched Hesper sent off at speed is holed again. `course downstream` not the Town Quay (the quay wants a berth: "hail office"). |
 | 13 | ✅ | ✅ since run 8 (damp) / run 11 (retort). The damp was never a strength problem: a nose two hours in a smell has stopped hearing it (`Olfactory` adaptation, two bands in twenty minutes). Stepping out to the curing house for twenty minutes and back, the saturated floor reads "barely/faintly of damp" — strength 120 stands, no row change. The retort checkpoint had been passing on the ARCH's smoke left from the boil; with the walk-out it cleared and the untrained `analyze atmosphere` said only "something in the air". A probe fired a retort in the store: it vents smoke and wood tar within the half hour and chars its cordwood. The reader is now trained (`practice awareness`) with an analyzer. **Hygrometer > 100 %:** not fixed — the humidity arithmetic caps at 100 (`Evaporation.withVapor`); the figure past it is the reader's seeded error around a saturated truth (`Reading.observed`), the instrumentation ladder's general behavior, not this build's. |
 | 16 | ✅ | Needs step 11's Hesper: run 11 never reached her; run 12 read her back holed (the second strike, above); run 13 read her back patched ✅, and failed only on the terracotta's last line — 0.018 before the restart, 0.417 after, the air at 50 % (probed on run 13's world). Porous matter holds water at the air's humidity (`Evaporation.rewets`); the bound "never above the pre-restart figure" assumed it could only dry. Now: not reset to dry, and no wetter than its air can make it (5ee50ac07). Run 14: 0.018 → 0.416 with the air at 50 % ✅. |

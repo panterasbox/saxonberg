@@ -526,7 +526,7 @@ falls away as it warms, and stops when actually frozen.
 
 ⭐ That table is the one piece of real kitchen knowledge the grain chain
 exists to make discoverable: **the icebox is the worst place for bread.**
-It keeps a loaf from going mouldy by making it go hard faster, and most
+It keeps a loaf from going moldy by making it go hard faster, and most
 people have it exactly backwards. Nobody is told; two loaves in two
 rooms overnight say it (`help retrogradation` predicts the table before
 a loaf is put anywhere).

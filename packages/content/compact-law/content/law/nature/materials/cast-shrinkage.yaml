@@ -11,7 +11,7 @@ enactment:
   body: the founder
   when: ""
   deliberation:
-    - docs/subsystems/mould.md § The shrink, and the pattern
+    - docs/subsystems/mold.md § The shrink, and the pattern
 departs:
   - Expansion is linear across the whole range from melting to room temperature.
   - Only the solid's contraction counts; the liquid's contraction and the shrink on freezing (what a riser feeds) are not in the figure.

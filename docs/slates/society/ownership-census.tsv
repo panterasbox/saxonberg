@@ -614,18 +614,18 @@ server/src/mud/lib/material/Solidity.ts	brokenTemplate	SolidityMixin	THING-NATUR
 server/src/mud/lib/material/Solidity.ts	thermalExpansion	SolidityMixin	THING-NATURE		linear thermal expansion
 server/src/mud/lib/material/Tempered.ts	temper	TemperedMixin	THING-NATURE		metal's temper state
 server/src/mud/lib/material/Volatility.ts	vaporizesAboveK	VolatilityMixin	THING-NATURE		vaporization temperature
-server/src/mud/lib/mould/Mould.ts	absorbent	MouldMixin	THING-NATURE		mould drinks water
-server/src/mud/lib/mould/Mould.ts	breaksTo	MouldMixin	THING-NATURE		what a consumed mould leaves
-server/src/mud/lib/mould/Mould.ts	castTemplate	MouldMixin	THING-NATURE		the shape a pool set in this mould becomes
-server/src/mud/lib/mould/Mould.ts	closedCavity	MouldMixin	THING-NATURE		cavity shut all round
-server/src/mud/lib/mould/Mould.ts	discipline	MouldMixin	THING-NATURE		the Discipline a pour exercises
-server/src/mud/lib/mould/Mould.ts	impressible	MouldMixin	THING-NATURE		soft medium a pattern can be pressed into
-server/src/mud/lib/mould/Mould.ts	impression	MouldMixin	THING-NATURE		impression the cavity holds (instance state)
-server/src/mud/lib/mould/Mould.ts	pourDurationS	MouldMixin	THING-NATURE		seconds a pour takes
-server/src/mud/lib/mould/Mould.ts	pressKind	MouldMixin	THING-NATURE		press behavior of the mould
-server/src/mud/lib/mould/Mould.ts	reusable	MouldMixin	THING-NATURE		reusable vs consumed mould
-server/src/mud/lib/mould/Mould.ts	riser	MouldMixin	THING-NATURE		has a riser feeding the freeze
-server/src/mud/lib/mould/Mould.ts	wearPerCast	MouldMixin	THING-NATURE		condition lost per cast
+server/src/mud/lib/mold/Mold.ts	absorbent	MoldMixin	THING-NATURE		mold drinks water
+server/src/mud/lib/mold/Mold.ts	breaksTo	MoldMixin	THING-NATURE		what a consumed mold leaves
+server/src/mud/lib/mold/Mold.ts	castTemplate	MoldMixin	THING-NATURE		the shape a pool set in this mold becomes
+server/src/mud/lib/mold/Mold.ts	closedCavity	MoldMixin	THING-NATURE		cavity shut all round
+server/src/mud/lib/mold/Mold.ts	discipline	MoldMixin	THING-NATURE		the Discipline a pour exercises
+server/src/mud/lib/mold/Mold.ts	impressible	MoldMixin	THING-NATURE		soft medium a pattern can be pressed into
+server/src/mud/lib/mold/Mold.ts	impression	MoldMixin	THING-NATURE		impression the cavity holds (instance state)
+server/src/mud/lib/mold/Mold.ts	pourDurationS	MoldMixin	THING-NATURE		seconds a pour takes
+server/src/mud/lib/mold/Mold.ts	pressKind	MoldMixin	THING-NATURE		press behavior of the mold
+server/src/mud/lib/mold/Mold.ts	reusable	MoldMixin	THING-NATURE		reusable vs consumed mold
+server/src/mud/lib/mold/Mold.ts	riser	MoldMixin	THING-NATURE		has a riser feeding the freeze
+server/src/mud/lib/mold/Mold.ts	wearPerCast	MoldMixin	THING-NATURE		condition lost per cast
 server/src/mud/lib/slot/Haulable.ts	draftFactor	HaulableMixin	THING-NATURE		rolling-resistance coupling of a cart
 server/src/mud/lib/slot/Haulable.ts	handedness	HaulableMixin	THING-NATURE		hands a cart takes to haul
 server/src/mud/lib/slot/Haulable.ts	passageMode	HaulableMixin	THING-NATURE		locomotion mode the cart's passage needs
@@ -840,7 +840,7 @@ server/src/mud/lib/material/Combustion.ts	burning	CombustionMixin	THING-NATURE		
 server/src/mud/lib/material/Constructed.ts	constructionForm	ConstructedMixin	THING-NATURE		construction form word
 server/src/mud/lib/material/Edibility.ts	servingKg	EdibilityMixin	THING-NATURE		one serving's mass
 server/src/mud/lib/material/Fusion.ts	castTemplate	FusionMixin	THING-NATURE		what a frozen pool mints
-server/src/mud/lib/material/Fusion.ts	chillsTo	FusionMixin	THING-NATURE		what it sets as against a mould
+server/src/mud/lib/material/Fusion.ts	chillsTo	FusionMixin	THING-NATURE		what it sets as against a mold
 server/src/mud/lib/material/Fusion.ts	ruinedByFreezing	FusionMixin	THING-NATURE		freezing ruins it
 server/src/mud/lib/material/Porosity.ts	soddenTemplate	PorosityMixin	THING-NATURE		what a soaked good leaves
 server/src/mud/lib/material/Porosity.ts	wetStrength	PorosityMixin	THING-NATURE		strength retained when wet

@@ -40,7 +40,7 @@ object is one whose parts remain distinguishable.
 ### ⭐⭐ The proof is in our own corpus
 
 **We shipped the glass bottle and not the wooden cask.** Same slot in the
-economy; a bottle is blown or moulded (a *transformation*) and the glass
+economy; a bottle is blown or molded (a *transformation*) and the glass
 build solved it completely, deposits and all. The cask is **assembled**,
 so it has rows and no maker.
 
@@ -80,7 +80,7 @@ And the ladder is not in the parts:
 |---|---|---|
 | **medieval** | wedged · pegged · **hooped** · lashed · riveted · forge-welded | reversible with effort, **every joint bespoke** |
 | ⭐⭐ **industrial** | **the threaded fastener** — a bolt and a nut | **standardized, reversible, interchangeable** |
-| **modern** | welded · press-fit · glued · moulded-in-one | often **irreversible** |
+| **modern** | welded · press-fit · glued · molded-in-one | often **irreversible** |
 
 > ⭐⭐⭐⭐ **The standard screw thread is `logistics-slate` D11's
 > canonical case.** *"A standard is an agreement about a slot dimension,
@@ -244,7 +244,7 @@ than by name. **No new mechanism.**
 |---|---|---|
 | **by hand** | lash · tie · peg · cork · **splice** | **anywhere**, from prehistory |
 | **a hand tool** | wedge · rivet · **hoop** · bolt · stitch | **anywhere you can carry the tool** |
-| **a machine / fixed plant** | press · thread · weld · mould-in-one | ⭐⭐ **only on premises** |
+| **a machine / fixed plant** | press · thread · weld · mold-in-one | ⭐⭐ **only on premises** |
 
 > ⭐⭐⭐ **This is why the ship's four craftsmen exist.** A cooper can set
 > a hoop on a pitching deck. Nobody can press a bearing out there. **The

@@ -580,7 +580,7 @@ anyone else's projection of your body still reads it as banked.
 
 - **Inside the hold, a reconcile-on-read getter answers as banked** (owner
   ruling R1): `reconcileThermal`, `Bulkable`'s seeper and face-exchange
-  reconcilers, the mould's bank and the heap's percolation stand off.
+  reconcilers, the mold's bank and the heap's percolation stand off.
   `Thermal.getTemperature()` answers its banked curve read forward (toward
   the ambient it last saw), so a cooling pot still smells cooler with
   nothing stamped. There is no second "peek" getter — one mechanism.

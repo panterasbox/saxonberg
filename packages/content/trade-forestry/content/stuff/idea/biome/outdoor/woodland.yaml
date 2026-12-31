@@ -13,4 +13,4 @@ data:
   _defaultHumidity: { value: 70, unit: "%" }
   _defaultWind: { value: 2, unit: "m/s" }
   _ambientSoundMml: "<markup>birdsong high up, and the small sounds of leaf-litter</markup>"
-  _ambientSmellMml: "<markup>leaf-mould, damp bark and green wood</markup>"
+  _ambientSmellMml: "<markup>leaf-mold, damp bark and green wood</markup>"

@@ -1,14 +1,14 @@
-# A cheese hoop (dairy D9) — ⭐ a MOULD. Curd poured into it sets in its
+# A cheese hoop (dairy D9) — ⭐ a MOLD. Curd poured into it sets in its
 # shape by draining its whey, faster and drier with a press stone on it
 # (`put stone on hoop`), and the wheel stays in it until you take it out
 # (`get wheel from hoop`). A fill into it is the cheesemaker's act and
 # credits dairying; it wears with each wheel and `repair` mends it.
 class: /trade/dairying/thing/Hoop
 data:
-  # A stock mould passes a batch up to fine (D3: a cast is min(batch, mould)).
+  # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: cheese hoop
-  keywords: [hoop, "cheese hoop", mould, mold]
+  keywords: [hoop, "cheese hoop", mold, mold]
   longDescription: >-
     A ring of beech staves bound with willow, open at the top, standing on
     a slatted board. Whey has stained the wood the color of weak tea.

@@ -184,7 +184,7 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   stack or its resolved chain) and a cycle are errors; a departing stack is
   the census, unless it carries `// mixin-order: diverges -- <reason>`.
   Census **226 → 0**, ceiling 0; 113 declared pairs, 62 divergences
-  (25 base-held, 34 look-line order, `CreatureBase`, `MouldBase`,
+  (25 base-held, 34 look-line order, `CreatureBase`, `MoldBase`,
   `PlaceBase`). `--list`, `--fix [<prefix>]`, and `--record` / `--diff` —
   the **resolution diff** that proves a reorder changed only declared
   pairs. Its test asserts the invariant on fixtures (a departure, an

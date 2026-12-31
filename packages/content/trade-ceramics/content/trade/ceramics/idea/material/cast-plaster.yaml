@@ -1,6 +1,6 @@
 # Cast plaster — plaster slurry that has cured (ceramics S17): white, soft
 # enough to carve with a knife, and full of fine pores that DRINK. That
-# thirst is the whole of slip casting: poured full of slip, a plaster mould
+# thirst is the whole of slip casting: poured full of slip, a plaster mold
 # draws the water out of the clay against its walls until a skin of firm
 # clay stands there, and it does it more slowly each time until it has been
 # let dry out.
@@ -13,7 +13,7 @@ data:
   specificHeat: 1090
   thermalConductivity: 0.4
   electricalConductivity: 1.0e-6
-  # ⭐ The thirst: a plaster mould holds over a third of its own weight in water.
+  # ⭐ The thirst: a plaster mold holds over a third of its own weight in water.
   waterAbsorptionCapacity: 40
   hardness: 8
   toughness: 1

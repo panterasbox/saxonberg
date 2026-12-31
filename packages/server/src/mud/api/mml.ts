@@ -1290,7 +1290,7 @@ export class Mml {
       // same question — what should THIS recipient read in THIS
       // sentence.
       // ⚠ A thing destroyed between the emit and the render (a lost-wax
-      // mould the pour consumed) names nothing: it reads as "something",
+      // mold the pour consumed) names nothing: it reads as "something",
       // never a crash (the ceramics drive: `pour crucible into wax`).
       const named = this.payload.label ?? (stuff.isDestroyed() ? undefined : stuff.describeFor(viewer, form));
       const label = typeof named === 'string' && named.length > 0 ? named : 'something';

@@ -857,7 +857,7 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 3. The inheritance merge is implemented twice (`Template` and
    `scripts/pack-roots.ts`); a parity test holds them together.
 4. Eight brains check the shift themselves (`stokes`, `pots`, `sets`,
-   `moulds`, `relines`, `banks`, `supplies`, `doorman`); a seat's
+   `molds`, `relines`, `banks`, `supplies`, `doorman`); a seat's
    `while: shift` now says it too.
 5. `Behaved` identified a wiring by brain path in `fireBeat`, the intention
    and the beat period; the agents pass moved those to the entry key.

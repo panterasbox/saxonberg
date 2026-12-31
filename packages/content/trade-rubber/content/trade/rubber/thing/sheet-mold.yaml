@@ -1,0 +1,14 @@
+# sheet mold — a rubber works' mold (rubber build): ⭐ a dairy `Mold` row.
+# Load it with raw rubber and sulfur, stand it in the oven, and `fire`
+# the oven: the charge comes out in this mold's shape — rubber-sheet — and the
+# mold keeps it until you take it out. Reusable; it wears by a cast.
+# ⭐ `discipline: chemistry` is deliberately the MENDING trade of what it
+# casts: a molded good is one piece, and its mending is a chemist's.
+extends: /trade/rubber/thing/kind/mold
+data:
+  shortDescription: sheet mold
+  keywords: [mold, mold, sheet-mold, "sheet mold", "sheet mold"]
+  longDescription: >-
+    A shallow bronze tray with a lid that clamps down flat, for pressing a sheet.
+  castTemplate: /trade/rubber/thing/rubber-sheet
+  mass: 6

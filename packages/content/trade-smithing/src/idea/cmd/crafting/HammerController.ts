@@ -76,7 +76,7 @@ export default class HammerController extends ManualBuildController<HammerModel>
   protected static refusalWords(r: HammerRefusal, piece: Stuff): Composed {
     switch (r.reason) {
       case 'unforgeable':
-        return Mml.compose`You bring the hammer down and a corner of ${Mml.thing(piece)} simply breaks off, grey and glittering. This is cast iron: it has taken up so much carbon that it has no give in it at all. It shatters where iron would spread. Whatever this is going to be, it will be cast in a mould — never forged.`;
+        return Mml.compose`You bring the hammer down and a corner of ${Mml.thing(piece)} simply breaks off, grey and glittering. This is cast iron: it has taken up so much carbon that it has no give in it at all. It shatters where iron would spread. Whatever this is going to be, it will be cast in a mold — never forged.`;
       case 'no-vessel':
         return Mml.compose`Hammer what? You need a workpiece on the anvil.`;
       case 'insufficient-heat':

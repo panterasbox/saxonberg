@@ -33,7 +33,7 @@ help: |
   what bronze shrinks as it cools, so a cast from it comes out true. Cut
   it from SEASONED wood: green wood shrinks as it dries, and a pattern
   that shrinks after it is cut casts short. And
-  `carve riser on flask` cuts a riser into a rammed sand mould, so the
+  `carve riser on flask` cuts a riser into a rammed sand mold, so the
   last of the metal to freeze has something to feed from.
 examples:
   - cmd: carve haft
@@ -47,7 +47,7 @@ examples:
   - cmd: carve pattern from board --of sword --for bronze
     note: Cut a founder's pattern, oversize for bronze's shrink
   - cmd: carve riser on flask
-    note: Cut a riser into a rammed sand mould
+    note: Cut a riser into a rammed sand mold
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
@@ -65,7 +65,7 @@ args:
     scope: ["~reachable"]
     requires: any
   # ⭐ WHAT TO CARVE IT ON — a thing that plans its own carving (a
-  # leather-hard pot, a sand mould, a board's pattern).
+  # leather-hard pot, a sand mold, a board's pattern).
   - name: target
     prepositionRequired: true
     type: object

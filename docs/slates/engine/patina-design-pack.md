@@ -153,7 +153,7 @@ field — the same move the [mana pack](./mana-economy-design-pack.md) made
 
 | Takes patina | Does not |
 |---|---|
-| iron & steel (seasoning, passivating oxide) · leather (moulds) · wood (polishes, absorbs oil) · brass & copper (oxide layer) | glass · ceramic · most fabric · rope · stone |
+| iron & steel (seasoning, passivating oxide) · leather (molds) · wood (polishes, absorbs oil) · brass & copper (oxide layer) | glass · ceramic · most fabric · rope · stone |
 
 ⭐ That keeps the feature **bounded by the material library** rather than
 sprawling across every item, and it means an author gets patina by choosing a

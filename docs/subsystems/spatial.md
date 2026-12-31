@@ -687,7 +687,7 @@ crock's mouth, ash in its hopper), then of the vessel it stands ON (its
 placement host, same test — a cone on its pot, a hoop on its pail), then the
 surface of the floor of the place it is in (walking up past a carrier to its
 feet). A vessel whose foot is open (`Bulkable.passesDripsThrough()` — a
-mould) hands on to what IT drips to, so molasses off a loaf in its cone
+mold) hands on to what IT drips to, so molasses off a loaf in its cone
 lands in the pot beneath. `[]` when nothing is under it at all.
 `BulkableApi.floorSurfaceNear` reads its floor off this chain.
 
@@ -709,7 +709,7 @@ out runs away, lost into the water or the void, and the result says so
 (`lost`). It never throws `DetachedError`: a drip is a read's consequence
 as often as a write's (a leaking crock drains on `getBulkPayload`), and
 reads never throw it; a write that must refuse checks its subject before
-it changes anything. Its callers: the weep and the filter's flow, a mould's
+it changes anything. Its callers: the weep and the filter's flow, a mold's
 drainings, a spent pan's liquor, a percolating heap's run-off, a burst
 pipe's water — each used to pick its own receiver.
 
@@ -828,7 +828,7 @@ host-side (*"this host refuses X"*), not item-side.
 `@hook` (B104): the force this host bears down on a thing placed on or in
 it, N, beyond the thing's own weight. `0` by default (a shelf, a bench, a
 floor); a `ScrewPress` answers its platen for what stands on its bed. A
-mould reads it as part of its load (`mould.md` § Pressing).
+mold reads it as part of its load (`mold.md` § Pressing).
 
 ### The hanging length — `hangingLengthM`, `bearsKg`, `roomFor`
 
@@ -1555,7 +1555,7 @@ homes (W10).
 
 One drip: `Containable.dripSlots()` (in → on → the floor) and
 `BulkableApi.drip` replaced five callers' receiver choices;
-`Bulkable.passesDripsThrough()` lets a mould's open foot hand on;
+`Bulkable.passesDripsThrough()` lets a mold's open foot hand on;
 `GivenUpSlot` lets a solid give up liquid through the one transfer. See §
 What is under it — the drip.
 

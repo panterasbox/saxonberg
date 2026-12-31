@@ -17,7 +17,7 @@
  * The ARTICLES: things you can drop, throw, tap and crack. Composed on
  * `Good` and `Vessel`, beside `ChattelMixin` and `ConcealableMixin` — the
  * shipped pair for "an article". A jug, a brick, a bell, an ingot, a
- * crucible, a mould, a length of timber.
+ * crucible, a mold, a length of timber.
  *
  * ## What this mixin is NOT for
  *

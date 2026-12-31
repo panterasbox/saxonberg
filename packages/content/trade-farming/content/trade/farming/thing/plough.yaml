@@ -17,7 +17,7 @@ data:
   keywords: [plough, plow, ard, wooden]
   shortDescription: wooden plough
   longDescription: >-
-    An ash beam with an iron share and a mouldboard worn bright as a
+    An ash beam with an iron share and a moldboard worn bright as a
     mirror on one face. There are two handles polished by hands and a
     hitch at the front for something stronger than you.
   mass: 42
@@ -25,20 +25,20 @@ data:
   # ⚠ ASH, because the prose says an ash beam and the beam is most of it.
   _materialPath: /stuff/idea/material/wood/ash
   # ⭐⭐⭐ What a plough is MADE OF (assembly D3), and THE wear-part
-  # exemplar (AC 13): a hewn ash beam, an oak mouldboard and two stilts
+  # exemplar (AC 13): a hewn ash beam, an oak moldboard and two stilts
   # pegged together by a ploughwright, and a smith's iron SHARE wedged on
   # the front. The share is `role: wear` — ploughing wears it (no channel,
   # so the wear lands on the wear line) — and it is replaced every season
-  # with `fit share to plough` while the beam, the mouldboard and the
+  # with `fit share to plough` while the beam, the moldboard and the
   # stilts go on for a generation. A smith who makes shares has a customer
   # for life.
   bill:
     parts:
       - { part: plough-beam, template: /trade/carpentry/thing/timber/plough-beam, count: 1, role: structural, material: /stuff/idea/material/wood/ash }
-      - { part: mouldboard, template: /trade/carpentry/thing/timber/mouldboard, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
+      - { part: moldboard, template: /trade/carpentry/thing/timber/moldboard, count: 1, role: structural, material: /stuff/idea/material/wood/oak }
       - { part: stilt, plural: stilts, template: /trade/carpentry/thing/timber/plough-stilt, count: 2, role: structural, material: /stuff/idea/material/wood/ash }
       - { part: peg, plural: pegs, template: /trade/carpentry/thing/timber/peg, count: 4, role: fastener, material: /stuff/idea/material/wood/oak }
       - { part: share, template: /trade/smithing/thing/part/plough-share, count: 1, role: wear, material: /stuff/idea/material/element/iron }
     joints:
-      - { key: framing, method: /trade/carpentry/joints/pegged, members: [plough-beam, mouldboard, stilt], fastener: peg }
+      - { key: framing, method: /trade/carpentry/joints/pegged, members: [plough-beam, moldboard, stilt], fastener: peg }
       - { key: shoeing, method: /platform/joints/wedged, members: [share, plough-beam] }

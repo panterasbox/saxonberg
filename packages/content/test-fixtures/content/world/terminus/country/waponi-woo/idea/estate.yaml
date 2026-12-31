@@ -60,7 +60,7 @@ data:
           config:
             kettle: kettle
             fire: train
-            mould: hogshead
+            mold: hogshead
             pot: pot
             fuels: [bagasse, log]
             # Keep the bed charged: the train burns at twenty kilowatts only on

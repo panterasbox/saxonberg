@@ -1425,7 +1425,7 @@ No tissue row carries a dielectric yet — that is the mana economy's seam.
   defect); `nutrients` on non-foods (wood "cellulose", ores "copper", potash "potassium" — no reader
   but metabolism); `tastes` on lye, glycerin, saltpeter, skimmings→(moved to Syrup); blood
   hardness; slip's boiling point; leaf-fat and chalk water absorption; plaster-slurry's smell; the
-  ores' formulas. Latex's water share moved from `nutrientAmounts` to `composition` (the mould
+  ores' formulas. Latex's water share moved from `nutrientAmounts` to `composition` (the mold
   drain reads either) and Polymer composes Mixture. Zero-amount toxin entries are sentinels (every
   reader skips them).
 - **D18 `chemistry:` was dead on every row** — not a persistent field, so the applier dropped it;

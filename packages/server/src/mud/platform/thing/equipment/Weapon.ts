@@ -49,7 +49,7 @@ import type { DeliveryForm } from '../../../lib/material/Construction';
 import type { MarkupAugmenter } from '../../../api/mml';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { FieldMeta } from '../../../lib/mixin';
-import type { ImpressionData } from '../../../lib/mould/Impression';
+import type { ImpressionData } from '../../../lib/mold/Impression';
 
 // CraftedMixin (which composes GradedMixin) replaces the bare GradedMixin:
 // a weapon can be a recipe output — its persisted `gradeBand` + grade

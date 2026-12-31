@@ -65,7 +65,7 @@ describe('green bricks on a stack', () => {
     const mine = brick(0.52);
     const theirs = brick(0.52);
     mine.setMaker('/platform/agent/Avatar/p-1');
-    theirs.setMaker('/world/x/agent/moulder');
+    theirs.setMaker('/world/x/agent/molder');
     expect(mine.canMergeWith(theirs as unknown as Stuff)).toBe(false);
     theirs.setMaker('/platform/agent/Avatar/p-1');
     expect(mine.canMergeWith(theirs as unknown as Stuff)).toBe(true);

@@ -160,7 +160,7 @@ export interface Containable {
    * every site that stamps the pair (crowded-rooms N4): announces it — every
    * card showing this thing wakes — and re-reads the ambient for a Thermal
    * thing, since a member that encloses changes its scope. A host whose own
-   * state the move changes (a mould standing on a press) extends it.
+   * state the move changes (a mold standing on a press) extends it.
    */
   placementChanged(was: string, now: string): void;
 
@@ -202,7 +202,7 @@ export interface Containable {
    * I stand ON (a cone on its curing pot, a hoop on its pail), then the
    * surface of the floor of the place I am in. A vessel counts when it
    * holds liquid in an interior; one whose foot is open
-   * (`passesDripsThrough` — a mould) hands on to what IT drips to. `[]`
+   * (`passesDripsThrough` — a mold) hands on to what IT drips to. `[]`
    * when nothing is under me at all.
    *
    * Only WHERE. What lands, and what to skip (a vessel already holding

@@ -554,7 +554,7 @@ freezing while wet (ceramics.md § green ware) — never broken into sherds.
     read the one number. An unmended crack through the wall leaks by the
     one hole rule (`Flawed.flawLeakLPerHour`, summed in
     `Bulkable.leakLPerHour` — a glaze stops the pores, never the crack) and
-    spoils a mould's cavity (it casts a lump).
+    spoils a mold's cavity (it casts a lump).
   - **a fault in the making** — `misrun`, `shrinkage`: a CEILING on the
     grade (`gradeAfterFaults`: at most poor, at most fair), derived on read
     from the stored made band — a ceiling, never a drop, so a grade read

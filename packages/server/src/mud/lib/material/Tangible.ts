@@ -57,7 +57,7 @@ import type { MaterialSummary } from '@saxonberg/types';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { TemplatePaths } from '../paths';
-import type { ImpressionData } from '../mould/Impression';
+import type { ImpressionData } from '../mold/Impression';
 import type { MarkupAugmenter } from '../../api/mml';
 import { DocumentNotResidentError } from '../errors';
 
@@ -185,7 +185,7 @@ export interface Tangible {
    * M9, D21): its kind, its volume, how it reads, whose it is — and what
    * the shape carries because the shape IS the function (a key's wards).
    * Never its identity. A living body leaves a LIKENESS. `null` when there
-   * is no shape a mould could hold. A carved pattern overrides it with the
+   * is no shape a mold could hold. A carved pattern overrides it with the
    * impression it was cut to.
    */
   leaveImpression(nowS: number): ImpressionData | null;
@@ -614,7 +614,7 @@ export function TangibleMixin<TBase extends MixinConstructor>(Base: TBase) {
         if (keys && keys.length > 0) carried.keys = keys.map((k) => ({ ...k }));
       }
       // Something standing out of the body — a guard, a handle — will not
-      // draw out of a one-piece rigid mould.
+      // draw out of a one-piece rigid mold.
       const parts =
         MixinApi.isAssembled(self) ? (self.getBill()?.parts ?? []).map((l) => l.part) : [];
       return {

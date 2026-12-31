@@ -606,7 +606,7 @@ was to reach. `lint:mixin-clusters` asks it of every class now, one line each in
 2. **Trade physics on a kernel mixin.** One trade's rule is written into the general matter or vessel mixin, naming its
    tag or its path, and a second pack wanting it needs a kernel edit. A capability of the material, or a mixin of the
    pack's, says it (`lint:kernel-content`).
-3. **A branch on the host's kind instead of a hook.** `if (isMould(this))` inside the general mixin. The host answers
+3. **A branch on the host's kind instead of a hook.** `if (isMold(this))` inside the general mixin. The host answers
    by overriding, or its own mixin answers a hook with an honest default (`lint:host-branches`).
 4. **A subsystem with no Logic of its own lands in its neighbor.** Combat's or crafting's logic grows a second subject
    because that one had a file. A second subject is a second home: say so in the plan's host table, and carve it.

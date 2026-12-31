@@ -250,7 +250,7 @@ async function clayFor(s: Session, n: number): Promise<Session> {
   await freeHands(s);
   let at = await goTo(s, PIT);
   // ⭐ The pit's three spades are the gang's too: when every one is in a
-  // moulder's or the potter's hands, a player waits for one to come back
+  // molder's or the potter's hands, a player waits for one to come back
   // (the brains leave it at the pit when they go home).
   for (let wait = 0; wait < 8 && !/spade/i.test(await held(at)); wait++) {
     await at.cmd('get 1 spade');

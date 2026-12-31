@@ -1,12 +1,12 @@
 /**
- * The brickfield's three brains (ceramics W6) — `moulds`, `sets`, `pots`:
+ * The brickfield's three brains (ceramics W6) — `molds`, `sets`, `pots`:
  * ONE act per beat, furthest along first, every act a literal verb, every
  * walk a planned route taken a `go` at a time (`ctx.goTo`, B107), and never
  * a player's goods.
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { brain as moulds } from '../behavior/moulds';
+import { brain as molds } from '../behavior/molds';
 import { brain as sets } from '../behavior/sets';
 import { brain as pots } from '../behavior/pots';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -146,7 +146,7 @@ function world(rooms: Room[], start: string, heldGoods: Fake[]) {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('moulds', () => {
+describe('molds', () => {
   const rooms = (shed: Fake[], pit: Fake[]): Room[] => {
     const temperPit = good({ tpl: '/bf/temper-pit', kw: ['pit'], contents: pit });
     vi.spyOn(StuffApi, 'findByTemplatePath').mockImplementation(((p: string) =>
@@ -168,19 +168,19 @@ describe('moulds', () => {
 
   it('⭐ green bricks in hand go to the hacks before anything else', async () => {
     const w = world(rooms([], []), '/bf/shed', [{ tpl: BRICK, kw: ['bricks'], qty: 10, green: true }]);
-    await moulds.act(ctxOf(w.host, config));
+    await molds.act(ctxOf(w.host, config));
     expect(w.commands).toEqual(['(→ /bf/hacks)', 'put bricks on hack', '(→ /bf/shed)']);
   });
 
-  it('tempered clay in hand is moulded — a day at the table', async () => {
+  it('tempered clay in hand is molded — a day at the table', async () => {
     const w = world(rooms([], []), '/bf/shed', [{ tpl: CLAY, kw: ['clay'], qty: 3, alloy: 2 }]);
-    await moulds.act(ctxOf(w.host, config));
+    await molds.act(ctxOf(w.host, config));
     expect(w.commands).toEqual(['shape clay into brick']);
   });
 
   it('raw clay in the pit is opened with sand and trodden; he stays for the tread', async () => {
     const w = world(rooms([], [{ tpl: CLAY, kw: ['clay'], qty: 3, alloy: 0 }]), '/bf/shed', []);
-    await moulds.act(ctxOf(w.host, config));
+    await molds.act(ctxOf(w.host, config));
     expect(w.commands).toEqual(['(→ /bf/temper)', 'put sand in pit', 'knead pit']);
   });
 
@@ -188,13 +188,13 @@ describe('moulds', () => {
     const w = world(rooms([{ tpl: BRICK, kw: ['bricks'], qty: 9, green: true, player: true }], []), '/bf/shed', [
       { tpl: CLAY, kw: ['clay'], qty: 3, alloy: 2 },
     ]);
-    await moulds.act(ctxOf(w.host, config));
+    await molds.act(ctxOf(w.host, config));
     expect(w.commands).toEqual(['shape clay into brick']);
   });
 
   it('with no clay anywhere he walks to the pit and digs', async () => {
     const w = world(rooms([], []), '/bf/shed', []);
-    await moulds.act(ctxOf(w.host, config));
+    await molds.act(ctxOf(w.host, config));
     expect(w.commands).toEqual(['(→ /bf/temper)', '(→ /bf/pit)', 'get 1 spade', 'dig clay']);
   });
 
@@ -205,7 +205,7 @@ describe('moulds', () => {
       { tpl: '/spade', kw: ['spade'], tool: ['digging'] },
       { tpl: CLAY, kw: ['clay'], qty: 1, alloy: 0 },
     ]);
-    await moulds.act(ctxOf(w.host, config));
+    await molds.act(ctxOf(w.host, config));
     expect(w.commands[0]).toBe('drop spade');
     expect(w.commands).toContain('(→ /bf/shed)');
   });
@@ -266,7 +266,7 @@ describe('sets', () => {
       tpl: BRICK, kw: ['bricks'], qty: 9, green: true, fireable: true,
       maker: '/platform/agent/Avatar/p-1', id: 'players-stack',
     });
-    const gangs = good({ tpl: BRICK, kw: ['bricks'], qty: 30, green: true, fireable: true, maker: '/bf/moulder', id: 'gangs-bricks' });
+    const gangs = good({ tpl: BRICK, kw: ['bricks'], qty: 30, green: true, fireable: true, maker: '/bf/molder', id: 'gangs-bricks' });
     const w = world(
       [
         { path: '/bf/ground', things: [clamp], exits: { west: '/bf/hacks' } },

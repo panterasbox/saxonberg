@@ -128,7 +128,7 @@ export default class Sheet extends SheetBase {
   public color = 'white';
   /** How evenly the vatman laid the pulp — their band at the dip; `''` = shop paper. */
   public evenness = '';
-  /** Formed on a mould at a vat (a mill's sheet), not cut from a ream. */
+  /** Formed on a mold at a vat (a mill's sheet), not cut from a ream. */
   public formed = false;
   /** Pressed in the post before it dried; a formed sheet dried unpressed cockles. */
   public pressed = false;
@@ -263,9 +263,9 @@ export default class Sheet extends SheetBase {
   }
 
   /**
-   * Too wet to take ink: it has just come off the mould. ⚠ Read as DRYNESS
+   * Too wet to take ink: it has just come off the mold. ⚠ Read as DRYNESS
    * against the air, never raw moisture — paper in damp air holds water and
-   * is dry (the drive: "thoroughly dried … still wet from the mould").
+   * is dry (the drive: "thoroughly dried … still wet from the mold").
    */
   public isWaterleaf(): boolean {
     return this.formed && this.dryness() < DRY_AT;
@@ -356,7 +356,7 @@ export default class Sheet extends SheetBase {
       };
     }
     if (this.isWaterleaf()) {
-      return { ok: false, reason: 'wet', line: `${self.getPresentation()} is still wet from the mould; the ink would spread. Let it dry.` };
+      return { ok: false, reason: 'wet', line: `${self.getPresentation()} is still wet from the mold; the ink would spread. Let it dry.` };
     }
     if (!this.isSized()) {
       return {
@@ -465,7 +465,7 @@ export default class Sheet extends SheetBase {
       const kg = this.getMass().rawValue() / Math.max(1, this.getQuantity());
       const weight = kg >= 0.008 ? 'heavy' : kg >= 0.004 ? 'middling' : 'thin';
       bits.push(`It is ${this.color} paper, ${weight} in the hand${this.evenness ? `, ${this.evenness}` : ''}.`);
-      if (this.isWaterleaf()) bits.push('It is still wet from the mould.');
+      if (this.isWaterleaf()) bits.push('It is still wet from the mold.');
     }
     if (this.isCockled()) bits.push('It has dried cockled, rippled and unflat.');
     if (this.isSized()) bits.push('It is sized, smooth to the nib.');

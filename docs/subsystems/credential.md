@@ -212,7 +212,7 @@ key is a bearer key like any other: possession is access, and the lock's
 chip, not a shape: its impression carries nothing. Re-keying a lock is still
 the revocation (the copied wards stop matching). The cast records whose key
 it was taken from (`Tangible.castFrom`) and judges nothing. See
-[mould.md](./mould.md) § Impressions.
+[mold.md](./mold.md) § Impressions.
 
 ## Deferred
 

@@ -36,10 +36,10 @@ export type TurnFacts =
   | { kind: 'slackened' }
   /** A post of wet sheets gave up its water. */
   | { kind: 'squeezed'; tight: TurnTightness; sheets: number }
-  /** A charge took its shape and came free of its mould. */
+  /** A charge took its shape and came free of its mold. */
   | { kind: 'released'; tight: TurnTightness; released: Stuff }
-  /** The platen bore down on a mould (or on an empty bed). */
-  | { kind: 'pressed'; tight: TurnTightness; mould: Stuff | null }
+  /** The platen bore down on a mold (or on an empty bed). */
+  | { kind: 'pressed'; tight: TurnTightness; mold: Stuff | null }
   /** The wheel let go (a jack). */
   | { kind: 'let-go' }
   /** The crank taken, to turn the wheel for whoever lays (a jack). */

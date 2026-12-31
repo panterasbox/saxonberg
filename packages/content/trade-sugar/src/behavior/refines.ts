@@ -5,7 +5,7 @@
  * ⭐ **One beat, one act; every act a verb a player could type.** The boiler
  * reads the pan and the fire where they stand and does the next thing a
  * boiler would — the liquor in, lime, the skim, the fire laid and lit, the
- * pan set on it, the strike taken off and poured into a mould on its pot.
+ * pan set on it, the strike taken off and poured into a mold on its pot.
  * A player at the same pan does the same verbs by hand. ⚠ No `boil`
  * anywhere: `heat` sets the pan on the fire and the plateau does the
  * boiling, and the strike is read off the pan's own liquor.
@@ -51,7 +51,7 @@ const TOO_WET = 0.5;
 interface Words {
   kettle: string;
   fire: string;
-  mould: string;
+  mold: string;
   pot: string;
   /** Fuel keywords in order of preference — the first dry one in reach. */
   fuels: readonly string[];
@@ -102,7 +102,7 @@ interface Words {
 const TERMINUS: Words = {
   kettle: 'copper',
   fire: 'arch',
-  mould: 'cone',
+  mold: 'cone',
   pot: 'pot',
   fuels: ['coal'],
   source: 'block',
@@ -128,16 +128,16 @@ interface Floor {
   lime: boolean;
   /** The first dry fuel's keyword in reach, or `''`. */
   fuel: string;
-  /** An empty mould stands on a pot, ready to take a strike. */
+  /** An empty mold stands on a pot, ready to take a strike. */
   coneReady: boolean;
-  /** An empty mould and an empty pot are both here, apart. */
+  /** An empty mold and an empty pot are both here, apart. */
   coneAndPot: boolean;
-  /** A mould holds a set loaf. */
+  /** A mold holds a set loaf. */
   setLoaf: boolean;
-  /** A mould holds a set raw-sugar block (an estate's hogshead). */
+  /** A mold holds a set raw-sugar block (an estate's hogshead). */
   setBlock: boolean;
   /**
-   * ⭐ A mould holds a strike that nothing has started (matter-model-
+   * ⭐ A mold holds a strike that nothing has started (matter-model-
    * overlaps D14/D15): unseeded and unstirred, a struck cone cools and
    * HOLDS. The boiler puts a piece of sugar in it, else stirs it.
    */
@@ -162,17 +162,17 @@ interface Floor {
   stokes?: number;
   /**
    * ⭐ Which one, by id (`#…`), where a floor has several of a kind — the
-   * empty mould on its pot, a free mould and a free pot, the mould holding
+   * empty mold on its pot, a free mold and a free pot, the mold holding
    * what has set. A floor of three hogsheads binds `hogshead` to whichever
    * answers first, full or not (drive 13); absent, the plain word.
    */
   refs?: {
     ready?: string;
-    mould?: string;
+    mold?: string;
     pot?: string;
     set?: string;
     sack?: string;
-    /** The mould holding an unstarted strike, and the piece to seed it with. */
+    /** The mold holding an unstarted strike, and the piece to seed it with. */
     unseeded?: string;
     seed?: string;
   };
@@ -193,7 +193,7 @@ export const brain = class {
   static kind: TaskKind = 'work';
   static summary =
     'Runs the pan: the liquor in, tempered, skimmed, the fire lit, boiled ' +
-    'to the strike, poured into a mould and seeded, and the sugar finished and shelved.';
+    'to the strike, poured into a mold and seeded, and the sugar finished and shelved.';
   static discipline = 'sugar-refining';
   static claims: readonly EngagementSlot[] = ['hands', 'body'];
   static presenceGated = false;
@@ -212,7 +212,7 @@ export const brain = class {
       ...merged,
       kettle: word(c.kettle) ? c.kettle : TERMINUS.kettle,
       fire: word(c.fire) ? c.fire : TERMINUS.fire,
-      mould: word(c.mould) ? c.mould : TERMINUS.mould,
+      mold: word(c.mold) ? c.mold : TERMINUS.mold,
       pot: word(c.pot) ? c.pot : TERMINUS.pot,
       out: way(c.out) ? c.out : TERMINUS.out,
       back: way(c.back) ? c.back : TERMINUS.back,
@@ -257,17 +257,17 @@ export const brain = class {
     const ref = f.refs ?? {};
     if (f.liquor === 'struck') {
       if (f.onFire && !w.ladle) return `get ${w.kettle}`;
-      if (f.coneReady) return `pour ${w.kettle} into ${ref.ready ?? w.mould}`;
-      // `put … on` takes it from the hands: pick the mould up first (drive
+      if (f.coneReady) return `pour ${w.kettle} into ${ref.ready ?? w.mold}`;
+      // `put … on` takes it from the hands: pick the mold up first (drive
       // 23 — "you don't have a curing hogshead", every beat, as the pan burnt).
-      if (f.coneAndPot) return `get ${ref.mould ?? w.mould}\nput ${ref.mould ?? w.mould} on ${ref.pot ?? w.pot}`;
+      if (f.coneAndPot) return `get ${ref.mold ?? w.mold}\nput ${ref.mold ?? w.mold} on ${ref.pot ?? w.pot}`;
     }
-    // ⭐ A strike in its mould waits for something to start it (D15): a
+    // ⭐ A strike in its mold waits for something to start it (D15): a
     // piece of sugar put in — taken up first, `put` takes from the hands —
     // else a stir. Unstarted, it cools and holds, and no loaf ever sets.
     if (f.unseeded) {
-      const mould = ref.unseeded ?? w.mould;
-      return f.seed ? `get ${ref.seed ?? 'piece'}\nput ${ref.seed ?? 'piece'} in ${mould}` : `stir ${mould}`;
+      const mold = ref.unseeded ?? w.mold;
+      return f.seed ? `get ${ref.seed ?? 'piece'}\nput ${ref.seed ?? 'piece'} in ${mold}` : `stir ${mold}`;
     }
     // Finish what is made before starting more.
     if (w.finish === 'loaf') {
@@ -277,10 +277,10 @@ export const brain = class {
       if (f.sack) return errand(`put ${ref.sack ?? 'sack'} in counter`);
       if (f.piece && f.quern) return 'mill piece';
       if (f.loaf && f.nips) return 'cut loaf with nips';
-      if (f.setLoaf) return `get loaf from ${ref.set ?? w.mould}`;
+      if (f.setLoaf) return `get loaf from ${ref.set ?? w.mold}`;
     } else {
       if (f.block) return errand('put block in counter');
-      if (f.setBlock) return `get block from ${ref.set ?? w.mould}`;
+      if (f.setBlock) return `get block from ${ref.set ?? w.mold}`;
     }
     if (f.liquor === 'spoilt' && w.spoilt === 'spill') {
       return f.onFire && !w.ladle ? `get ${w.kettle}` : `spill ${w.kettle}`;
@@ -319,12 +319,12 @@ export const brain = class {
       const stoke = !f.fireFuelled && f.fuel
         ? Array.from({ length: Math.max(1, f.stokes ?? 1) }, () => `stoke ${f.fuel} into ${w.fire}`)
         : [];
-      // ⭐ And she readies the cooler BEFORE the strike: an empty mould on
+      // ⭐ And she readies the cooler BEFORE the strike: an empty mold on
       // its pot, so at the strike there is only the ladling left (drive 21:
       // a hogshead set on its pot AFTER the strike cost a beat the strike
       // did not have).
       const ready = !f.coneReady && f.coneAndPot
-        ? [`get ${(f.refs ?? {}).mould ?? w.mould}`, `put ${(f.refs ?? {}).mould ?? w.mould} on ${(f.refs ?? {}).pot ?? w.pot}`]
+        ? [`get ${(f.refs ?? {}).mold ?? w.mold}`, `put ${(f.refs ?? {}).mold ?? w.mold} on ${(f.refs ?? {}).pot ?? w.pot}`]
         : [];
       return [...ready, ...stoke, `analyze boil ${w.kettle}`].join('\n');
     }
@@ -366,9 +366,9 @@ export const brain = class {
     // The pan on the fire first, else any — a second kettle is a spare.
     const copper = coppers.find((c) => fire !== null && placedOn(c) === fire) ?? coppers[0] ?? null;
 
-    const isEmptyMould = (s: Stuff): boolean =>
-      MixinApi.isMould(s) && MixinApi.isBulkable(s) && s.isBulkEmpty('interior') && !s.holdsCast();
-    const cones = here.filter(isEmptyMould);
+    const isEmptyMold = (s: Stuff): boolean =>
+      MixinApi.isMold(s) && MixinApi.isBulkable(s) && s.isBulkEmpty('interior') && !s.holdsCast();
+    const cones = here.filter(isEmptyMold);
     // A curing pot is a vat a cone stands on, known by the place's word for
     // it (thing-rows W4: the `CuringPot` class was only that top).
     const pots = here.filter((s) => MixinApi.isPlacing(s) && named(s, w.pot));
@@ -404,19 +404,19 @@ export const brain = class {
     }
     const thick = liquor === 'liquor' && !!copper && (copper.getBulkMaterial('interior')?.hasTag('syrup') ?? false);
 
-    const mouldOf = (pred: (c: Stuff) => boolean): Stuff | undefined =>
+    const moldOf = (pred: (c: Stuff) => boolean): Stuff | undefined =>
       here.find(
         (m) =>
-          MixinApi.isMould(m) &&
+          MixinApi.isMold(m) &&
           MixinApi.isContainer(m) &&
           ((m as unknown as Container).getContents() as Stuff[]).some(pred),
       );
-    const moulded = (pred: (c: Stuff) => boolean): boolean => mouldOf(pred) !== undefined;
-    const setMould = mouldOf((c) => c instanceof SugarLoaf || hasTag(c, 'raw-sugar'));
-    // ⭐ A mould holding a strike nothing has started (D14) — the hold is the
-    // phase engine's (`supersaturation`), read off the mould itself.
-    const unseededMould = here.find((m) => {
-      if (!MixinApi.isMould(m) || !MixinApi.isThermal(m)) return false;
+    const molded = (pred: (c: Stuff) => boolean): boolean => moldOf(pred) !== undefined;
+    const setMold = moldOf((c) => c instanceof SugarLoaf || hasTag(c, 'raw-sugar'));
+    // ⭐ A mold holding a strike nothing has started (D14) — the hold is the
+    // phase engine's (`supersaturation`), read off the mold itself.
+    const unseededMold = here.find((m) => {
+      if (!MixinApi.isMold(m) || !MixinApi.isThermal(m)) return false;
       const over = m.supersaturation();
       return over !== null && !over.started;
     });
@@ -486,10 +486,10 @@ export const brain = class {
       thick,
       coneReady,
       coneAndPot: cones.length > 0 && freePot,
-      unseeded: unseededMould !== undefined,
+      unseeded: unseededMold !== undefined,
       seed: seedPiece !== undefined,
-      setLoaf: moulded((c) => c instanceof SugarLoaf),
-      setBlock: moulded((c) => hasTag(c, 'raw-sugar')),
+      setLoaf: molded((c) => c instanceof SugarLoaf),
+      setBlock: molded((c) => hasTag(c, 'raw-sugar')),
       loaf: here.some((s) => s instanceof SugarLoaf),
       nips: here.some((s) => MixinApi.isTool(s) && s.hasCapability('nipping')),
       // ⭐ She keeps one piece back to seed the next strike (D15): only a
@@ -502,11 +502,11 @@ export const brain = class {
       counterLime: onCounter('liming'),
       refs: {
         ready: id(readyCone),
-        mould: id(looseCone),
+        mold: id(looseCone),
         pot: id(potFree),
-        set: id(setMould),
+        set: id(setMold),
         sack: id(sackHere),
-        unseeded: id(unseededMould),
+        unseeded: id(unseededMold),
         seed: id(seedPiece),
       },
     };

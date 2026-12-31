@@ -803,8 +803,8 @@ export const Mixins = {
   // driven by volume drawn rather than by a clock.
   Fractionating: 'FractionatingMixin',
   // ⭐ A vessel that decides the SHAPE of what sets in it, and keeps it —
-  // a cheese hoop, an ingot mould, an ice pan (dairy D9).
-  Mould: 'MouldMixin',
+  // a cheese hoop, an ingot mold, an ice pan (dairy D9).
+  Mold: 'MoldMixin',
   // ⭐ A porous SOLID a liquid seeps down through, carrying something out
   // of it — a clayed sugar loaf, later the lye hopper's ash (sugar D3).
   Percolating: 'PercolatingMixin',
@@ -985,7 +985,7 @@ export const Mixins = {
   KneadVessel: 'KneadVesselMixin',
   // "A hand can shape me" — a lump of clay coiled into a pot.
   Shapeable: 'ShapeableMixin',
-  // "I plan being carved" — green ware, a mould's riser, pattern stock.
+  // "I plan being carved" — green ware, a mold's riser, pattern stock.
   Carvable: 'CarvableMixin',
   PourTarget: 'PourTargetMixin',
   // "Being stirred means something here" — a compound, a build, a liquid.
@@ -1187,8 +1187,8 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   // the useful sentence.
   FractionatingMixin: "{} doesn't come off in fractions",
 
-  // A mould — the refusal names what one is for.
-  MouldMixin: "{} isn't a mould",
+  // A mold — the refusal names what one is for.
+  MoldMixin: "{} isn't a mold",
   // Percolation — the refusal names what it needs.
   PercolatingMixin: "nothing soaks down through {}",
   RipeningMixin: "{} doesn't ripen",

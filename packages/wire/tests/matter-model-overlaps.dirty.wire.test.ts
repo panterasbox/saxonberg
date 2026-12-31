@@ -591,7 +591,7 @@ suite('⭐⭐ sugar grains by solubility (AC 6, 2)', () => {
     // now, and a due stamp written BEFORE the set drains the STRIKE (the
     // drain runs ahead of the set in a read). So: set first, re-stamp after.
     const cone = await hand(boiler, T.cone, {
-      keywords: ['cone', 'sugar cone', 'mould', TAG.cone2],
+      keywords: ['cone', 'sugar cone', 'mold', TAG.cone2],
       interiorMaterial: M.strike,
       interiorAmount: 6,
       interiorPayload: { dissolvedSolidsKgPerL: 1.3, purity: 0.92, grade: 'fine', nucleated: true },
@@ -640,7 +640,7 @@ suite('⭐⭐ sugar grains by solubility (AC 6, 2)', () => {
     await pocketJar(boiler);
     // (staged) A mold of maple strike, on the sugarbush's ground.
     const cone = await hand(boiler, T.cone, {
-      keywords: ['cone', 'mould', TAG.cone3],
+      keywords: ['cone', 'mold', TAG.cone3],
       interiorMaterial: M.mapleStrike,
       interiorAmount: 5,
       interiorPayload: { dissolvedSolidsKgPerL: 1.4, purity: 0.97 },
@@ -843,7 +843,7 @@ suite('⭐⭐ one wall exchange — a cask remembers (AC 3, 4)', () => {
     boiler = await at(boiler.handle, CURING);
     // (staged) A poor cone, on a pot; a fine strike in a pail.
     await pocketJar(boiler);
-    const cone = await hand(boiler, T.cone, { keywords: ['cone', 'mould', TAG.cone7], gradeBand: 'poor' });
+    const cone = await hand(boiler, T.cone, { keywords: ['cone', 'mold', TAG.cone7], gradeBand: 'poor' });
     const pots = await idsHere(boiler, 'pot');
     await take(boiler, `#${cone}`);
     expectOk(await boiler.cmd(`put #${cone} on #${pots[pots.length - 1]}`));

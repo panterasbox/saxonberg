@@ -155,7 +155,7 @@ export default class CloneController extends CommandController<CloneModel> {
     // where some flask happened to be standing: the first copy a town's
     // props minted put every later `clone` of the kind under that TOWN's
     // title, for everybody, by load order. The ceramics drives were
-    // refused coal, gypsum, flasks and moulds that way, and the assembly
+    // refused coal, gypsum, flasks and molds that way, and the assembly
     // drive had to carve a dowel rather than a peg to dodge it. The
     // representative branch also had a hole the other way (a template
     // nothing had instanced resolved `zoneOf(null)` and was refused to

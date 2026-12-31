@@ -78,12 +78,12 @@ describe('refines — one act per beat', () => {
     expect(brain.next({ ...base, liquor: 'spoilt', onFire: true }, estate)).toBe('get kettle');
     expect(brain.next({ ...base, liquor: 'spoilt', onFire: false }, estate)).toBe('spill kettle');
     // ⭐ A train kettle is LADLED where it stands — a full one won't budge.
-    const train = brain.words({ kettle: 'kettle', mould: 'hogshead', spoilt: 'spill', ladle: true });
+    const train = brain.words({ kettle: 'kettle', mold: 'hogshead', spoilt: 'spill', ladle: true });
     expect(brain.next({ ...base, liquor: 'struck', onFire: true, coneReady: true }, train)).toBe('pour kettle into hogshead');
     expect(brain.next({ ...base, liquor: 'spoilt', onFire: true }, train)).toBe('spill kettle');
   });
 
-  it('⭐ seeds a strike in its mould — a piece of sugar taken up and put in, else a stir (D15)', () => {
+  it('⭐ seeds a strike in its mold — a piece of sugar taken up and put in, else a stir (D15)', () => {
     const poured = { ...base, liquor: 'empty' as const, coneAndPot: false, unseeded: true };
     expect(brain.next({ ...poured, seed: true, refs: { unseeded: '#c1', seed: '#p1' } })).toBe('get #p1\nput #p1 in #c1');
     expect(brain.next({ ...poured, seed: false, refs: { unseeded: '#c1' } })).toBe('stir #c1');
@@ -118,7 +118,7 @@ describe('refines — one act per beat', () => {
 
   it('⭐⭐ the estate runs the same brain with its own words: juice, kettle, train, hogshead, block to the counter', () => {
     const w = brain.words({
-      kettle: 'kettle', fire: 'train', mould: 'hogshead', fuels: ['bagasse', 'log'],
+      kettle: 'kettle', fire: 'train', mold: 'hogshead', fuels: ['bagasse', 'log'],
       source: 'juice', finish: 'block', out: 'south', back: 'north',
     });
     const island = { ...base, block: false };
@@ -134,7 +134,7 @@ describe('refines — one act per beat', () => {
 
   it('⭐ with a cistern, an EMPTY pan is charged one batch — and a working pan is never topped up', () => {
     const w = brain.words({
-      kettle: 'kettle', fire: 'train', mould: 'hogshead', source: 'juice', finish: 'block',
+      kettle: 'kettle', fire: 'train', mold: 'hogshead', source: 'juice', finish: 'block',
       cistern: 'cistern', batch: 40,
     });
     const island = { ...base, block: false, juice: true };
@@ -145,8 +145,8 @@ describe('refines — one act per beat', () => {
   });
 
   it('⭐ a floor of several hogsheads: the boiler names the one it means', () => {
-    const w = brain.words({ kettle: 'kettle', fire: 'train', mould: 'hogshead', source: 'juice', finish: 'block', ladle: true });
-    const island = { ...base, block: false, refs: { ready: '#h2', mould: '#h3', pot: '#p3', set: '#h1' } };
+    const w = brain.words({ kettle: 'kettle', fire: 'train', mold: 'hogshead', source: 'juice', finish: 'block', ladle: true });
+    const island = { ...base, block: false, refs: { ready: '#h2', mold: '#h3', pot: '#p3', set: '#h1' } };
     expect(brain.next({ ...island, liquor: 'struck' as const, onFire: true, coneReady: true }, w)).toBe('pour kettle into #h2');
     expect(brain.next({ ...island, liquor: 'struck' as const, onFire: true }, w)).toBe('get #h3\nput #h3 on #p3');
     expect(brain.next({ ...island, setBlock: true }, w)).toBe('get block from #h1');
@@ -176,11 +176,11 @@ describe('refines — one act per beat', () => {
   });
 
   it('⭐ thick on the fire she readies a hogshead on its pot, so the strike is only ladled', () => {
-    const w = brain.words({ kettle: 'kettle', fire: 'train', mould: 'hogshead', source: 'juice', finish: 'block', ladle: true });
+    const w = brain.words({ kettle: 'kettle', fire: 'train', mold: 'hogshead', source: 'juice', finish: 'block', ladle: true });
     const thick = {
       ...base, block: false, liquor: 'liquor' as const, limed: 1, skimmed: true,
       fireFuelled: true, fireLit: true, onFire: true, thick: true,
-      coneReady: false, coneAndPot: true, refs: { mould: '#h1', pot: '#p1' },
+      coneReady: false, coneAndPot: true, refs: { mold: '#h1', pot: '#p1' },
     };
     expect(brain.next(thick, w)).toBe('get #h1\nput #h1 on #p1\nanalyze boil kettle');
     expect(brain.next({ ...thick, coneReady: true, refs: { ready: '#h1' } }, w)).toBe('analyze boil kettle');

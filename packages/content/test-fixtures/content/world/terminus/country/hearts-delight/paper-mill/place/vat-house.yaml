@@ -32,7 +32,7 @@ data:
     - /world/terminus/country/hearts-delight/paper-mill/thing/vat
     - /world/terminus/country/hearts-delight/paper-mill/thing/rag-counter
     - /trade/papermaking/thing/size-tub
-    - { template: /trade/papermaking/thing/paper-mould, count: 2 }
+    - { template: /trade/papermaking/thing/paper-mold, count: 2 }
     - /world/terminus/country/hearts-delight/paper-mill/thing/post-press
   cast:
     - /world/terminus/country/hearts-delight/paper-mill/agent/vatman

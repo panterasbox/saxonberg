@@ -300,7 +300,7 @@ describe('⭐ what sets a pool, and what the fire fuses (review R2-D3)', () => {
     expect(plaster.setsByHeat()).toBe(false);
   });
 
-  it('a dose law is heat-work — the kiln’s, never a mould’s', () => {
+  it('a dose law is heat-work — the kiln’s, never a mold’s', () => {
     expect(glaze.poolSet()).toBeNull();
     expect(glaze.setsByHeat()).toBe(true);
   });

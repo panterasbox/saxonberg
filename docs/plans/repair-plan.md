@@ -9,14 +9,14 @@
 > the assembly merge (`72fc1681e..b18743d80`, 267 files: the dairy build,
 > the slate cleanup, the stewardship doc). Line shifts are fixed in place
 > and not listed.
-> 1. **The kernel MOULD system exists** (`lib/mould/Mould.ts`,
->    `platform/thing/Mould`, dairy's `Hoop`, `docs/subsystems/mould.md`).
+> 1. **The kernel MOLD system exists** (`lib/mold/Mold.ts`,
+>    `platform/thing/Mold`, dairy's `Hoop`, `docs/subsystems/mold.md`).
 >    D1's third read is now written against its real names (a cast
->    carries the mould's `maker` and grade already; it carries NO
+>    carries the mold's `maker` and grade already; it carries NO
 >    discipline — the pour credits it and forgets — so the build stamps
->    one more value at the same place). D4 decides `Mould` is **not** a
->    family in this build (no recipe makes one); the moulding build adds
->    it with the two-piece mould. § Grounding gains *The mould system*.
+>    one more value at the same place). D4 decides `Mold` is **not** a
+>    family in this build (no recipe makes one); the molding build adds
+>    it with the two-piece mold. § Grounding gains *The mold system*.
 > 2. **`StagedMixin` already composes on bodies**: Katie, Walter and the
 >    Realtor are `CastMixin(StagedMixin(NPC))` in their packs, and
 >    `Gus.ts`'s header names the kernel split that blocks a general
@@ -33,13 +33,13 @@
 >    families (a pack one-liner).
 > 4. **`ToolMixin` does not bundle `Durable`** — the grounding's Durable
 >    composer list was wrong (Sawmill, Still, Tap, GristMill… are not
->    Durable; `CookPot`, `Mould`, `Hoop` are). No decision changes; the
+>    Durable; `CookPot`, `Mold`, `Hoop` are). No decision changes; the
 >    host-placement table's inherited list is corrected.
 > 5. **Row counts moved**: `Vat` 16 (dairy's cheese vat, rennet jar and
 >    starter crock are kernel `Vat` rows — D5/D6 reach them, vacuously),
 >    `Tool` 67, `Receptacle` 18 (the pail is a `CraftVessel` now),
->    `Mould` 2. Rejection's smelter now props a **crucible and an ingot
->    mould** beside the furnace and anvil (dairy D19) — the tinker's stop
+>    `Mold` 2. Rejection's smelter now props a **crucible and an ingot
+>    mold** beside the furnace and anvil (dairy D19) — the tinker's stop
 >    is unchanged. The valley gate gained two dairy exits.
 > 6. **The anvil ladder's taken list** was partly wrong in § Grounding
 >    (no `driver`; `shield-boss` is `poor`); D17's four new heats were
@@ -189,7 +189,7 @@ below is the current tree's (paths under `packages/`).
   composer list is exactly the `DurableMixin(` sites: kernel `Tool`
   (`:53`, hence every `extends Tool`), `Weapon`, `Garment`, `Shield`,
   `Assembly`, `Barrel`, `Cask`, `Lantern`, `AssembledChair`,
-  **`Mould`** (dairy); packs `arcana/Conduit`, apiculture
+  **`Mold`** (dairy); packs `arcana/Conduit`, apiculture
   `Frame`/`Smoker` (both already Assembled), cooking `CookPot`
   (`ManualBuild(ToolMixin(Durable(ServingVessel)))` — a **recipe output**,
   Durable, NOT Assembled), dairying `Hoop`. `Sawmill`, `Still`, `Tap`,
@@ -241,7 +241,7 @@ the honey jar, the sap pan, the salt pan and the malting floor),
 `Weapon` 7 plain, `Lamp` 3
 (`Burner(LightSource(Bulkable(Thermal(Good))))`, no Durable/Crafted),
 `Chair` 3 (`Postured(Slotted(Good))`, no Durable/Crafted), `Launcher` 1
-(musket), **`Mould` 2** (`ice-pan`, `ingot-mould` — see *The mould
+(musket), **`Mold` 2** (`ice-pan`, `ingot-mold` — see *The mold
 system*). The twins' exact chains, for the fold-back: `Cask` =
 `Assembled(Durable(Vat))`; `Lantern` =
 `Assembled(Crafted(Durable(Lamp)))`; `AssembledChair` =
@@ -312,40 +312,40 @@ these files changed in dairy.
   mining, silviculture… `appraisal` specializes `retail-sales`;
   **nothing in code reads it**.
 
-### The mould system (dairy, on master since 2026-10-17)
+### The mold system (dairy, on master since 2026-10-17)
 
-- `server/src/mud/lib/mould/Mould.ts` (434 lines) — `MouldMixin`,
-  `_mixinName 'MouldMixin'` (`Mixins.Mould`, `MixinApi.isMould`). Fields
+- `server/src/mud/lib/mold/Mold.ts` (434 lines) — `MoldMixin`,
+  `_mixinName 'MoldMixin'` (`Mixins.Mold`, `MixinApi.isMold`). Fields
   (fieldMeta): `castTemplate` `{persistent, authorable, ref:
   'identity:kind'}`, `reusable` (default true), `wearPerCast` (default
   `WEAR_PER_USE` 0.01, imported from `Durable.ts`), **`discipline`**
-  (`authorable`; `getMouldDiscipline()` / `setDiscipline()`),
+  (`authorable`; `getMoldDiscipline()` / `setDiscipline()`),
   `setProgress`/`setStamp`/`setPressed` (runtime state).
   `__validateComposition__` requires `Bulkable`, `Thermal`, `Container`
   — NOT Durable; Durable is read by probe (`castTemplateFor` casts the
   material's own lump while `isDurable(self) && isBroken()`; `castInto`
-  wears a reusable Durable mould by `wearPerCast`, destructs a consumed
+  wears a reusable Durable mold by `wearPerCast`, destructs a consumed
   one). `castInto(pool: SetPool)` is the one cast path (freeze from
   `Thermal.reconcileBulkPhase`, drain from `reconcileSetting()`):
   clones `castTemplateFor(material)`, stamps material/mass, then
-  module-private **`carryPayload(cast, pool, mould)`** — `if
-  isCrafted(cast)`: `setMaker(payload.maker || mould's Crafted.maker)`
-  and, `if isGraded(mould)`, `cast.setGrade(mould.getGrade())`; then
+  module-private **`carryPayload(cast, pool, mold)`** — `if
+  isCrafted(cast)`: `setMaker(payload.maker || mold's Crafted.maker)`
+  and, `if isGraded(mold)`, `cast.setGrade(mold.getGrade())`; then
   freshness, pathogens, water state, `madeFrom` by duck-probe. ⭐ **The
   cast records WHO and HOW WELL but not WHICH TRADE**: the discipline
   is credited to the pourer at the fill (`platform/idea/cmd/bulk/
-  PourController.ts:130–146`: `isMould(target) && getMouldDiscipline()`
+  PourController.ts:130–146`: `isMold(target) && getMoldDiscipline()`
   → `giver.creditDeed({discipline, difficulty: 'standard'})`) and is
-  then forgotten. No recipe is involved anywhere (`mould.md § No verb`).
-  `mouldAugmenter` prints *filled · setting · set* on `look`.
-- `platform/thing/Mould.ts` = `Mould(Durable(Crafted(Thermal(Bulkable
+  then forgotten. No recipe is involved anywhere (`mold.md § No verb`).
+  `moldAugmenter` prints *filled · setting · set* on `look`.
+- `platform/thing/Mold.ts` = `Mold(Durable(Crafted(Thermal(Bulkable
   (Container(Good))))))` — rows `generic-objects/…/vessel/ice-pan.yaml`
-  (no discipline) and `trade-smelting/…/thing/ingot-mould.yaml`
+  (no discipline) and `trade-smelting/…/thing/ingot-mold.yaml`
   (`discipline: smelting`, `castTemplate: /trade/smelting/thing/ingot`,
   ceramic, 6 kg). `trade-dairying/src/thing/Hoop.ts` =
-  `Placing(Mould(Durable(CraftVessel)))` — row `hoop.yaml`
+  `Placing(Mold(Durable(CraftVessel)))` — row `hoop.yaml`
   (`discipline: dairying`, `castTemplate: …/wheel`, beech, keywords
-  `hoop · cheese hoop · mould · mold`). **No recipe outputs a `Mould`,
+  `hoop · cheese hoop · mold · mold`). **No recipe outputs a `Mold`,
   a `Hoop` or an ice pan** (the smithing `hoop` recipe outputs the CASK
   hoop `/trade/smithing/thing/hoop`). Both compose Durable, so
   `repair` already affords on them and the shipped wear rung mends them
@@ -353,22 +353,22 @@ these files changed in dairy.
 - **What a cast IS today**: `/platform/thing/Ingot` =
   `Alloyed(ManualBuild(Meltable(Thermal(Good))))`, `/platform/thing/
   Casting` = `Alloyed(Meltable(Thermal(Good)))` — neither Crafted nor
-  Durable, so `carryPayload` tells an ingot nothing (`mould.md`: *an
+  Durable, so `carryPayload` tells an ingot nothing (`mold.md`: *an
   ingot composes none of these*). The `Wheel` is `Ripening(Provision)`
   (Crafted via `Provision`). **No bill part in the realm is cast**, and
   no Durable thing is; D1's third read therefore has no content consumer
   in this build and is proven by a unit fixture.
 - `Crafted.ts` fields: `maker` (`:122`), `recipe` (`:126`), `craftedAt`;
   fieldMeta `:113` (`{persistent, runtimeState}` both). `MadeFromHolding`
-  (`Mould.ts`) is the duck-probed `getMadeFrom/setMadeFrom` pair
+  (`Mold.ts`) is the duck-probed `getMadeFrom/setMadeFrom` pair
   `CraftingLogic.ts:1904–1912` now also copies across a transform.
-- `docs/subsystems/mould.md` — *Reusable and consumed* says `repair`
-  mends a mould; *Deferred* lists other moulded goods, dry/cure/bake as
-  set processes, the consumed mould, the pool's payload onto a non-food
-  cast. The moulding slate (`docs/slates/trades/moulding-slate.md § 0`,
+- `docs/subsystems/mold.md` — *Reusable and consumed* says `repair`
+  mends a mold; *Deferred* lists other molded goods, dry/cure/bake as
+  set processes, the consumed mold, the pool's payload onto a non-food
+  cast. The molding slate (`docs/slates/trades/molding-slate.md § 0`,
   owner 2026-10-16) rules *this is its own build, after repair; repair
   takes one seam now — a cast part is mended under the discipline its
-  mould credits* and (§ 7) *the two-piece mould is an assembly — cope
+  mold credits* and (§ 7) *the two-piece mold is an assembly — cope
   and drag under a joint*.
 - The `wiki-spoiler-fields` audit (`src/mud/__tests__/
   wiki-spoiler-fields.snapshot.test.ts` + `__snapshots__/*.snap`, 1,375
@@ -425,7 +425,7 @@ these files changed in dairy.
   `responsePipsAugmenter` folds grade/condition into pips silently.
   **No condition-word function for goods.** Augmenters are
   `static markupAugmenters` on a class or mixin (`Visible.ts:174`,
-  `Detailed.ts:301`, `Assembled.ts:401`, `Mould.ts`'s `mouldAugmenter`)
+  `Detailed.ts:301`, `Assembled.ts:401`, `Mold.ts`'s `moldAugmenter`)
   and union through the chain.
 - `lib/instrument/Reading.ts:641 bandOf(actor)`, `ceilingOf`, `lower`,
   `observe`, `bracketed` — the detail-not-access ladder; a channel is a
@@ -504,8 +504,8 @@ these files changed in dairy.
   `rejection/place/pithead-yard`). Rejection's heat + anvil are at
   `rejection/place/smelter.yaml` (`/trade/smelting/thing/furnace`,
   `/trade/smithing/thing/anvil`, the smith's hammer, two charcoal; since
-  dairy D19 also a `crucible` and an `ingot-mould` — the smelt pours
-  molten metal into the mould, which is not this build's concern but IS
+  dairy D19 also a `crucible` and an `ingot-mold` — the smelt pours
+  molten metal into the mold, which is not this build's concern but IS
   in the room the tinker works in); the provisioning shed has none.
   `hearts-delight/place/valley-gate.yaml` gained `south` (the dairy
   yard) and `southwest` (the creamery) exits in dairy — the tinker's
@@ -627,7 +627,7 @@ these files changed in dairy.
 - ⚠⚠ **The rubber build is a PLAN, not code** — re-checked 2026-10-17:
   `origin/reqs/rubber` at `a2e688ff1` (master-after-dairy merged in)
   still carries **8 docs files and no `packages/` change**; its latest
-  commits re-plan its moulds onto dairy's system and add a BUILD GATE
+  commits re-plan its molds onto dairy's system and add a BUILD GATE
   (rubber's plan, since retired) that waits on THIS plan and storage-and-ice
   settling, then asks repair to *confirm its plan does not put materials
   on `Structure`* — it does not (D20: the layers' state is the
@@ -661,19 +661,19 @@ these files changed in dairy.
 at the mint and the fit; `RecipeCatalogue.recipeFor(outputTemplate)` is
 a derived index (built in `warm()`, a `Map`, never a scan) read when a
 line has no recipe — a found thing's lines, a stocked pick. ⭐ **The
-third read is the mould's** (the moulding slate's one seam, owner
-2026-10-16, written against the merged `lib/mould/Mould.ts`): a cast
+third read is the mold's** (the molding slate's one seam, owner
+2026-10-16, written against the merged `lib/mold/Mold.ts`): a cast
 part has no recipe, and today the cast remembers its maker and the
-mould's grade but not the trade — the pour credits the pourer and
+mold's grade but not the trade — the pour credits the pourer and
 forgets. So **`CraftedMixin` gains one field, `castDiscipline: string`**
 (`{persistent, runtimeState}`, `''` default; `getCastDiscipline()` /
-`setCastDiscipline()`), written in exactly one place: `Mould.ts`'s
+`setCastDiscipline()`), written in exactly one place: `Mold.ts`'s
 module-private `carryPayload`, in the existing `if
 (MixinApi.isCrafted(cast))` block beside `setMaker` and `setGrade` —
-`cast.setCastDiscipline(mould.getMouldDiscipline())` (⚠ the mould's own
-`getMouldDiscipline()`, not the payload: the trade is the mould row's
+`cast.setCastDiscipline(mold.getMoldDiscipline())` (⚠ the mold's own
+`getMoldDiscipline()`, not the payload: the trade is the mold row's
 fact, the maker the pourer's). A VALUE and not a mark pointing at the
-mould row, because a consumed mould is destructed at the cast and a
+mold row, because a consumed mold is destructed at the cast and a
 kind-identity row has no live singleton to resolve — the same shape as
 the grade, which also rides as a value. `PartLine.castDiscipline?` is
 copied beside `recipe?` at the mint and the fit and written back by
@@ -683,9 +683,9 @@ copied beside `recipe?` at the mint and the fit and written back by
 the same way. No `discipline:` on the bill part (a third declaration of
 one fact). ⚠ No shipped cast composes Crafted except the dairy `Wheel`
 (a Provision, never mended), and no bill part is cast — the read's
-content consumer is the moulding build's (a cast pommel, a two-piece
-mould); here it is proven by a unit fixture (a Crafted+Durable test
-class cast in a mould authoring `discipline: smelting` →
+content consumer is the molding build's (a cast pommel, a two-piece
+mold); here it is proven by a unit fixture (a Crafted+Durable test
+class cast in a mold authoring `discipline: smelting` →
 `disciplineOf` = `smelting`; `wheel` reads `dairying` for free).
 A line with no discipline resolvable (a found stone, a part no recipe
 makes) is mended **as if competent** — nothing can be known
@@ -753,16 +753,16 @@ requirements' own *a cast pot* is one piece). It joins: `Assembled(
 ManualBuild(ToolMixin(Durable(ServingVessel))))`, one pack line, no
 guard. D7's arm 7d is that computation as a gate.
 
-**`Mould` is NOT a family in this build** — decided per the owner's
-rule, not by taste: no recipe outputs a `Mould`, a `Hoop` or an ice pan
-(§ Grounding), so nothing we write recipes for is a mould yet; it is
+**`Mold` is NOT a family in this build** — decided per the owner's
+rule, not by taste: no recipe outputs a `Mold`, a `Hoop` or an ice pan
+(§ Grounding), so nothing we write recipes for is a mold yet; it is
 Durable and Crafted already, `repair` affords on it, and D8's monolith
 path mends it under its own fields (its discipline: no recipe →
-`recipeFor(ingot-mould)` → none → as if competent). The moulding slate
-§ 7's *two-piece mould is an assembly* is the moulding build's — when it
+`recipeFor(ingot-mold)` → none → as if competent). The molding slate
+§ 7's *two-piece mold is an assembly* is the molding build's — when it
 writes the cope-and-drag recipe, arm 7d fires and the answer is one
-line on `platform/thing/Mould`. Lens 2 decided (the ordinary case with
-no code: a mould row today is a one-piece vessel and already answers
+line on `platform/thing/Mold`. Lens 2 decided (the ordinary case with
+no code: a mold row today is a one-piece vessel and already answers
 `repair`, `look`, `pour`, `get`; lens 5's test — *does the new object
 answer the same commands* — holds without the composition). `Hoop`
 likewise (it is Durable by its own line). ⛔ `CraftVessel` stays out: it
@@ -794,7 +794,7 @@ the rennet jar, the starter crock — take `emptySince` and Durable
 vacuously like the carboy; dairy's `heat` placing arm sets a vat ON a
 fire through `reachableHeatSource()` and reads nothing the fold-back
 moves. Dairy's `Hoop` composes `Durable` on its own line and is NOT a
-`Vat`; the mould rows are `platform/thing/Mould`, outside D5/D6.)
+`Vat`; the mold rows are `platform/thing/Mold`, outside D5/D6.)
 
 **D7 — `lint:bills` arm 7 becomes two honest claims; arm 8 is a
 census-then-ratchet.** 7a (kept): a bill on a class that does not
@@ -807,7 +807,7 @@ class's billless row is one piece and passes. **7d (new, the owner's
 rule as a gate): a recipe's `outputTemplate` whose row's class composes
 `DurableMixin` must compose `AssembledMixin`** — census-then-ratchet,
 opening at **1** (`CookPot`) and closed to **0** in W1; it is what
-answers *is a mould a family?* mechanically the day a recipe makes one.
+answers *is a mold a family?* mechanically the day a recipe makes one.
 Arm 8 (new): every bill
 part `template` is the `outputTemplate` of some shipped recipe; the
 census opens at **17** (the list in § Grounding — recomputed 2026-10-17;
@@ -848,7 +848,7 @@ line: the host's own fields, the discipline from `Crafted.recipe` else
 `recipeFor(own template)` else `Crafted.castDiscipline` (D1). ⭐ That
 monolith path is keyed on *is there a record* (`!isAssembled(item) ||
 item.isOnePiece()`), so it also serves every Durable host that does
-not compose Assembled — a `Mould`, a `Hoop`, arcana's `Conduit`, a
+not compose Assembled — a `Mold`, a `Hoop`, arcana's `Conduit`, a
 pack's one-off — exactly as the shipped wear rung does today
 (`repair.yaml` `requires: DurableMixin`, nothing narrower). Not a
 guard: it is the found-vs-materialized seam the mixin already owns,
@@ -1111,7 +1111,7 @@ material weathers only if its row says so (`weathers: true`, default
 opted-in materials); an un-opted layer is seeded but never loses
 condition and never appears in a cure. ⚠ **Sawdust stays off** (no
 sawyer → icehouse supply chain); ⚠ **brick stays OFF** too (P5: rubber
-authors the brick row; nobody makes or sells brick until moulding's
+authors the brick row; nobody makes or sells brick until molding's
 brickmaking — the dorm's lime coat weathers, its brick does not); lime
 plaster, slate, thatch and
 the boards opt in for the first holdings because the general store
@@ -1248,8 +1248,8 @@ weathers a roof it does not have; grain, Deferred seams.
 
 | what | host | what composing it claims about every other composer |
 |---|---|---|
-| `AssembledMixin` | `Tool`, `Weapon`, `Garment`, `Shield`, `Vat`, `Lamp`, `Chair`, `Receptacle`, `Assembly`, `Barrel` | every row of the family is parts or one piece; every method is total on an empty record (D4). Pack subclasses (`SurveyInstrument`, `SpinningTool`, `Whetstone`, `Rod`, `Trap`, `KitchenTool`, `SutureKit`, `AssayKit`, `Bailer`, `Derrick`, `GrozingPliers`, `Blowpipe`, `ScribingWheel`, `Strainer`, `Muddler`, `HouseholdersKit`, `SoilKit`, `Spade`, `LoadDevice`, `MendingTool`, `TimberSet`, `AssayBench`, `Anvil`, `Loom`, `ScutchingBoard`, `CuttingTool`, `WateringCan`, `DisguiseGarment`, `Launcher`, `FoldingChair`) inherit it and need no restatement: mixin statics union. **Plus `trade-cooking`'s `CookPot`** (a recipe output that wears — D4's computed rule, arm 7d). ⛔ Not on `Good`, `Thing`, `Fitting`, `Chest`, `Bottle`, `Provision`, `CraftVessel`, the hive rows; **not on `Mould`/`Hoop` in this build** (no recipe makes one — the moulding build's one line). |
-| `castDiscipline: string` | `CraftedMixin` (kernel) | every made thing MAY record the trade of the mould it set in; `''` for everything a recipe made or nothing made. Written only by `Mould.ts`'s `carryPayload`; read only by `disciplineOf` (D1). The wheel reads `dairying`, an ingot composes nothing and is told nothing. |
+| `AssembledMixin` | `Tool`, `Weapon`, `Garment`, `Shield`, `Vat`, `Lamp`, `Chair`, `Receptacle`, `Assembly`, `Barrel` | every row of the family is parts or one piece; every method is total on an empty record (D4). Pack subclasses (`SurveyInstrument`, `SpinningTool`, `Whetstone`, `Rod`, `Trap`, `KitchenTool`, `SutureKit`, `AssayKit`, `Bailer`, `Derrick`, `GrozingPliers`, `Blowpipe`, `ScribingWheel`, `Strainer`, `Muddler`, `HouseholdersKit`, `SoilKit`, `Spade`, `LoadDevice`, `MendingTool`, `TimberSet`, `AssayBench`, `Anvil`, `Loom`, `ScutchingBoard`, `CuttingTool`, `WateringCan`, `DisguiseGarment`, `Launcher`, `FoldingChair`) inherit it and need no restatement: mixin statics union. **Plus `trade-cooking`'s `CookPot`** (a recipe output that wears — D4's computed rule, arm 7d). ⛔ Not on `Good`, `Thing`, `Fitting`, `Chest`, `Bottle`, `Provision`, `CraftVessel`, the hive rows; **not on `Mold`/`Hoop` in this build** (no recipe makes one — the molding build's one line). |
+| `castDiscipline: string` | `CraftedMixin` (kernel) | every made thing MAY record the trade of the mold it set in; `''` for everything a recipe made or nothing made. Written only by `Mold.ts`'s `carryPayload`; read only by `disciplineOf` (D1). The wheel reads `dairying`, an ingot composes nothing and is told nothing. |
 | `PartLine.castDiscipline?` | the record | copied beside `recipe?` — the same fact a loose cast part carries (D1, D2). |
 | `DurableMixin` (new) | `Vat`, `Lamp`, `Chair`, `Receptacle`, `Timber` | a carboy, a torch, a stool, a sack, a stave wears on use and is `repair`able; nothing wears them yet, so they read sound. `Timber`'s condition is stack identity (D5). |
 | `CraftedMixin` (new) | `Lamp`, `Chair`, `Receptacle` | a torch, a cot, a pail has a grade (`fair`) and may be a recipe output. |
@@ -1390,12 +1390,12 @@ Implements D1, D2, D3 (the Keen routing half), D10 (fields only), D18
 - `server/src/mud/lib/craft/Crafted.ts` — `castDiscipline` field +
   fieldMeta `{persistent, runtimeState}` + `getCastDiscipline` /
   `setCastDiscipline` (D1).
-- `server/src/mud/lib/mould/Mould.ts` — ONE line in `carryPayload`'s
-  `isCrafted(cast)` block: `cast.setCastDiscipline(mouldDisc)` where
-  `mouldDisc = MixinApi.isMould(mould) ? mould.getMouldDiscipline() : ''`
-  (the mould is passed in already). Nothing else in the file.
-  `lib/mould/__tests__/Mould.test.ts` gains the fixture case (a
-  Crafted+Durable cast in a `discipline: smelting` mould reads it).
+- `server/src/mud/lib/mold/Mold.ts` — ONE line in `carryPayload`'s
+  `isCrafted(cast)` block: `cast.setCastDiscipline(moldDisc)` where
+  `moldDisc = MixinApi.isMold(mold) ? mold.getMoldDiscipline() : ''`
+  (the mold is passed in already). Nothing else in the file.
+  `lib/mold/__tests__/Mold.test.ts` gains the fixture case (a
+  Crafted+Durable cast in a `discipline: smelting` mold reads it).
 - `server/src/mud/lib/material/Keen.ts` — outward routing to
   `edgedLines()` (D3).
 - `server/src/mud/platform/idea/RecipeCatalogue.ts` — `recipeFor(path)`.
@@ -1899,7 +1899,7 @@ plan with no code today. **State on 2026-10-17:** `origin/reqs/rubber`
 = `a2e688ff1` (dairy merged in), 8 docs files, zero `packages/`
 changes; its plan now carries its own BUILD GATE waiting on this plan
 and storage-and-ice to settle before it builds, and its re-plan moved
-its moulds onto dairy's system (nothing W7 reads changed: D1/D1a/D2/D4
+its molds onto dairy's system (nothing W7 reads changed: D1/D1a/D2/D4
 as cited in § Grounding). `origin/reqs/storage-and-ice` = `5cf06785a`,
 likewise docs only. Re-run the `git log` check before starting W7.
 
@@ -2220,7 +2220,7 @@ generated file.
 | root/pack `package.json`, `pnpm-lock.yaml` | take both; `pnpm install` regenerates the lock |
 | `docs/slates/README.md` | `./tools/slate-index` |
 | `CLAUDE.md` | index lines at each build's `/finalize`, take both |
-| subsystem docs (`employment.md`, `retail.md`, `crafting.md`, `race.md`, `ground.md`, `thermal.md`, `mould.md`) | section by section, keep both; ⚠ `appraisal`'s *first readers* are Condition (repair) **and** Stock (ice) |
+| subsystem docs (`employment.md`, `retail.md`, `crafting.md`, `race.md`, `ground.md`, `thermal.md`, `mold.md`) | section by section, keep both; ⚠ `appraisal`'s *first readers* are Condition (repair) **and** Stock (ice) |
 
 ### Repair × storage-and-ice (ice's six asks — all accepted)
 
@@ -2247,26 +2247,26 @@ generated file.
 3. **Accepted** (already P5): brick and canvas are rubber's rows; thatch and lime plaster in base-library.
 4. **Accepted.** `packages/server/scripts/check-biome-sky.ts` is in W7's files: W7 deletes the ceiling-list lines for rows it authors both keys on.
 5. **Accepted (corrections to D27):** `steps` stays open; Hinkley `lots/yard` is outdoor; Seznick's layers go on its own room rows, never the shared `/stuff/place/room/*` rows; `cistern` only if its drown-here tests still pass.
-6. **Accepted.** Rubber's boots/gloves/apron are one-piece casts mended by the monolith path under the boot-mould's `castDiscipline` (chemistry); repair's D1 test gains the rubber-boot case once rubber lands, and D1's grounding line *"no shipped cast composes Crafted except the Wheel"* is stale from then on.
+6. **Accepted.** Rubber's boots/gloves/apron are one-piece casts mended by the monolith path under the boot-mold's `castDiscipline` (chemistry); repair's D1 test gains the rubber-boot case once rubber lands, and D1's grounding line *"no shipped cast composes Crafted except the Wheel"* is stale from then on.
 7. **Already in the plan (P3):** the stock draw is the same MATERIAL path first, then a family tag, never `organic` — so a rubber good is mended from rubber stock; a raw-rubber patch is exactly that draw. If no rubber stock is in reach the mend refuses naming it (no leather patch).
-8. **Noted.** Rubber's moulds and coagulating pan state iron; repair's metal path mends them.
-9. **Accepted.** W5 adds `trade-forestry` to `terminus/package.json` (the tinker's billhook prop) and re-runs `pnpm install`; `Mould.ts` separate hunks; counter keep-all; goldens regenerated.
-10. **Noted.** `moulding-slate.md` lands with repair; rubber fixes its citation at its own merge if repair has landed, else repair does at its.
+8. **Noted.** Rubber's molds and coagulating pan state iron; repair's metal path mends them.
+9. **Accepted.** W5 adds `trade-forestry` to `terminus/package.json` (the tinker's billhook prop) and re-runs `pnpm install`; `Mold.ts` separate hunks; counter keep-all; goldens regenerated.
+10. **Noted.** `molding-slate.md` lands with repair; rubber fixes its citation at its own merge if repair has landed, else repair does at its.
 
 ✅ **Merge order — resolved by the owner (2026-10-17): ice and repair W0–W6 first (either), then rubber** (see § Merge order). Was: Rubber's note fixes **ice → rubber → repair → cleanliness** (repair whole, after rubber). Storage-and-ice and cleanliness both recorded **storage + repair W0–W6 (either), rubber, cleanliness, repair W7**. Repair W0–W6 needs nothing of rubber's (rubber's pieces repair uses — brick, layers, `exposure()`, `lint:biome-sky` — are all W7's), so either order is safe for the code; repair is happy to land W0–W6 after rubber if that is the agreed order. The owner decides; until then, the owner rule stands (one named owner per shared piece, `// DROP AT MERGE` local copies).
 
 | shared | resolution |
 |---|---|
-| `lib/mould/Mould.ts` | rubber edits `holdsCast` (D10), repair one line in `carryPayload` (D1); the second lander keeps both and re-runs `Mould.test.ts`; rubber extends its `FireController.mould-shape` test to assert `castDiscipline`. |
+| `lib/mold/Mold.ts` | rubber edits `holdsCast` (D10), repair one line in `carryPayload` (D1); the second lander keeps both and re-runs `Mold.test.ts`; rubber extends its `FireController.mold-shape` test to assert `castDiscipline`. |
 | `Material.ts` fieldMeta + material rows | take both (rubber: `lightAbsorption`, `elasticity`, `crosslinking`; repair W7: `weathers`, `weatheringDays`, `laying`). |
-| **brick** | **rubber authors** `base-library/.../material/ceramic/brick.yaml` (density, specific heat, `thermalConductivity`); repair W7 adds `weatheringDays`/`laying` and leaves it **`weathers: false`** (no brick supply until moulding's brickmaking). |
-| **rubber boots** (ask to rubber) | a **standalone** `/trade/rubber/thing/rubber-boots`, `class: /platform/thing/equipment/Garment`, **no bill and no `extends: leather-boots`** — a moulded boot is one piece (repair § 5); likewise gloves and the other rubber goods: family classes only, never an `Assembled*` twin. |
-| moulds' `discipline: chemistry` | deliberate (rubber); once both land, a cast rubber good mends under chemistry — **the cobbler quotes rubber boots as beyond him** (an honest D12 beat; repair adds the case to its D1 test). |
+| **brick** | **rubber authors** `base-library/.../material/ceramic/brick.yaml` (density, specific heat, `thermalConductivity`); repair W7 adds `weatheringDays`/`laying` and leaves it **`weathers: false`** (no brick supply until molding's brickmaking). |
+| **rubber boots** (ask to rubber) | a **standalone** `/trade/rubber/thing/rubber-boots`, `class: /platform/thing/equipment/Garment`, **no bill and no `extends: leather-boots`** — a molded boot is one piece (repair § 5); likewise gloves and the other rubber goods: family classes only, never an `Assembled*` twin. |
+| molds' `discipline: chemistry` | deliberate (rubber); once both land, a cast rubber good mends under chemistry — **the cobbler quotes rubber boots as beyond him** (an honest D12 beat; repair adds the case to its D1 test). |
 | D8's stock draw | **narrowed in repair W2**: a mend draws the same material path first, then a family tag, **never `organic`** (rubber D12.4's precedent). |
 | walls/roof layers (W7 ↔ rubber D1/D1a/D2/D4) | rubber does not reshape `getEnclosure()`/`getRoof()` (spec · list · `'none'` · null) or `Exposure`/`Face` without telling repair; repair W7 stores each layer's **`areaM2` and exterior flag on `LayerState`** when seeded or re-read while resident, so `reconcileShell` never needs loaded rooms or a standing structure. |
 | `lint:biome-sky` (rubber's census) | rubber computes its ceiling on the rebased tree and **pays repair's new interiors** (cobbler shop, tinker yard/offstage) by authoring `enclosure:`+`roof:` on them; repair W7 deletes the dorm/Seznick/Hinkley lines it pays off. |
 | `SurveyController.ts` (three builds) | one readout block per room: holding/fabric lines first, then cleanliness's floor line; rubber's `waysideSpaces` edit untouched; no digits (survey's regex); the last lander adds a test that all appear. |
-| docs | rubber fixes its `structures-slate`/`biome-normalization-slate` notes (places own materials; **upkeep → repair W7**; erection → structures-slate) and re-points its cobbler non-goal (mending → repair; *making* boots → textiles-slate); `moulding-slate.md` lands with repair, so rubber's D10 link resolves once repair merges. |
+| docs | rubber fixes its `structures-slate`/`biome-normalization-slate` notes (places own materials; **upkeep → repair W7**; erection → structures-slate) and re-points its cobbler non-goal (mending → repair; *making* boots → textiles-slate); `molding-slate.md` lands with repair, so rubber's D10 link resolves once repair merges. |
 
 ### Repair × cleanliness
 
@@ -2336,8 +2336,8 @@ generated file.
   Realtor and the tinker ROWS over one kernel class (`Gus.ts:14–26`'s
   filed fix, now five receipts) → `content-declaration-slate` /
   `object-taxonomy-slate` (kernel; cross-cutting).
-- **`Mould` as a family** (compose `AssembledMixin` the day a recipe
-  makes a mould; the cope-and-drag two-piece mould) → `moulding-slate`
+- **`Mold` as a family** (compose `AssembledMixin` the day a recipe
+  makes a mold; the cope-and-drag two-piece mold) → `molding-slate`
   § 7; arm 7d fires on its own when that recipe lands.
 - **Erecting a building** from its bill of goods (D20's layers summed
   over a structure's members × area × thickness × density) →
@@ -2375,7 +2375,7 @@ Read first, in this order:
 8. `packages/server/src/mud/platform/idea/cmd/retail/OrderController.ts`, `platform/thing/Tariff.ts`, `lib/commerce/PricedOffer.ts`
 9. `packages/server/src/mud/platform/idea/api/EmploymentLogic.ts:925–1010, 1630–1730, 2030–2110`, `lib/employment/{Roster,Employed}.ts`
 10. `packages/server/src/mud/lib/stuff/{Staged,Stuff}.ts`, `lib/npc/NPC.ts`, `platform/agent/Gus.ts:1–40` (the Staged split, filed), `packages/content/terminus/src/mayfield-row/agent/Walter.ts` (the chain the tinker copies)
-10a. **The mould system**: `packages/server/src/mud/lib/mould/Mould.ts` (`carryPayload` — D1's one-line write site), `platform/thing/Mould.ts`, `packages/content/trade-dairying/src/thing/Hoop.ts`, `docs/subsystems/mould.md`, `docs/slates/trades/moulding-slate.md § 0, § 7`, `packages/content/trade-cooking/src/thing/CookPot.ts` (D4's one pack line)
+10a. **The mold system**: `packages/server/src/mud/lib/mold/Mold.ts` (`carryPayload` — D1's one-line write site), `platform/thing/Mold.ts`, `packages/content/trade-dairying/src/thing/Hoop.ts`, `docs/subsystems/mold.md`, `docs/slates/trades/molding-slate.md § 0, § 7`, `packages/content/trade-cooking/src/thing/CookPot.ts` (D4's one pack line)
 11. `packages/server/src/mud/lib/instrument/Reading.ts`, `platform/idea/reading/PumpReading.ts`
 12. `packages/server/src/mud/platform/idea/cmd/social/NameController.ts`
 13. `packages/content/trade-smithing/src/idea/cmd/crafting/SharpenController.ts`

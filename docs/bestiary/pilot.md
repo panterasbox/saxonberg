@@ -1759,9 +1759,9 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
   Sentient? Doubtful. It has no nervous system.
 - **What it is** — in the SRD, a transparent ooze that fills a dungeon corridor, slides over
   whatever is in its way, and digests it. Translated: **a giant multinucleate plasmodium**, a
-  slime-mould-like single "cell" with thousands of nuclei (real *Physarum* plasmodia reach square
+  slime-mold-like single "cell" with thousands of nuclei (real *Physarum* plasmodia reach square
   meters but stay millimeters thick). ⭐ **It is not a cube. It is a cast of its tunnel.** The
-  `mould` rule (the container decides the shape) gives the iconic shape for free: in a 3 m drift
+  `mold` rule (the container decides the shape) gives the iconic shape for free: in a 3 m drift
   it is a 3 m block, and in the open it slumps into a mound. Honest physics says a 3 m gel cannot
   stand on its own. The base pressure ρgh ≈ 30 kPa is far beyond a hydrogel's strength, so the
   walls carry it. Mass: 1.03 g/cm³ × volume, so a 2 m block is ~8 t and a 3 m block ~28 t. It is
@@ -1774,7 +1774,7 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
 - **How it behaves** — it feeds and it moves, slowly. The SRD's 15 ft per round is ~0.25 m/s;
   real *Physarum* manages about a centimeter an hour. It sweeps a gallery like a grazer, and
   nothing is personal. It is chemotactic: it moves up gradients of food scent, warmth and
-  **exhaled CO₂**, the way a slime mould finds oats. It does not hunt or flee. In a fight, contact
+  **exhaled CO₂**, the way a slime mold finds oats. It does not hunt or flee. In a fight, contact
   makes it recoil from salt and lye.
 - **The encounter** — you rarely notice it. It is clear and silent, and at rest it is the
   passage. ⭐ The tells are **what it carries**: a sword hanging in mid-air, a skull, coins at
@@ -1817,7 +1817,7 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
   - ✅ `pull` exists (the river pin): a friend frees the held.
   - ✅ caustic contact (`Material.corrodeOnContact`) for its acid, and `corrosiveTo` by material.
   - ✅ chattel title survives digestion, so the loot is someone's.
-  - ✅ `mould` (the container decides the shape), if a creature can borrow it.
+  - ✅ `mold` (the container decides the shape), if a creature can borrow it.
   - ⚠ a chemical-gradient and contact sensorium. Smell and touch exist, but attraction to
     exhaled CO₂ is a brain reading a field.
   - ⚠ concealment authored from transparency (an index-matched body, a band that light and a

@@ -7,7 +7,7 @@ data:
   shortDescription: sugar loaf
   keywords: [loaf, "sugar loaf", sugar, cone]
   longDescription: >-
-    A tall cone of hard sugar, knocked out of its mould, still faintly
+    A tall cone of hard sugar, knocked out of its mold, still faintly
     sticky at the point.
   _materialPath: /trade/sugar/idea/material/loaf-sugar
   mass: 6

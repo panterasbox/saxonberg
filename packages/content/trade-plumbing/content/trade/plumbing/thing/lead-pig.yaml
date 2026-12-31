@@ -1,6 +1,6 @@
 # A pig of lead (water-supply W5) — what a plumber buys, melts in a crucible
 # on the hearth (lead runs at 600 K, a fire's worth) and pours into a pipe
-# mould or onto the sand bed. The commons pig of lead, with the smelter's
+# mold or onto the sand bed. The commons pig of lead, with the smelter's
 # mark on it and a plumber's weight.
 extends: /stuff/thing/lead-pig
 data:

@@ -435,7 +435,7 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
   it('⚠ keeps the enzyme band — a peat fire is COOL, which is why it works', () => {
     // Above ~350 K the enzymes the floor spent five days making are
     // destroyed, so the window is narrow in both directions. A
-    // smouldering peat fire is exactly the gentle heat this needs — and
+    // smoldering peat fire is exactly the gentle heat this needs — and
     // since the fire build that is ARITHMETIC: peat's 15 MJ/kg derives a
     // ~1275 K flame, which the kiln's own 340 K ceiling caps hard.
     const clean = recipeOf(MALTING, 'kiln-malt');

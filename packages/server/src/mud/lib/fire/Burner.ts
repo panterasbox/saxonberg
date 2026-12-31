@@ -748,13 +748,13 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
         for (const c of [...self.getContents()]) {
           const body = c as unknown as Stuff;
           if (body.isDestroyed()) continue;
-          // ⭐ One level into a mould: the charge standing in it reads too.
-          if (MixinApi.isMould(body) && MixinApi.isContainer(body)) {
+          // ⭐ One level into a mold: the charge standing in it reads too.
+          if (MixinApi.isMold(body) && MixinApi.isContainer(body)) {
             for (const inner of [...body.getContents()]) {
               const piece = inner as unknown as Stuff;
               if (piece.isDestroyed() || !MixinApi.isThermal(piece)) continue;
               piece.getTemperature();
-              // ⚠ A piece that reached its rung in a mould was poured into
+              // ⚠ A piece that reached its rung in a mold was poured into
               // the cast and destructed by the read above: its credits
               // went with its record to the cast, which is drained below.
               if (piece.isDestroyed()) continue;
@@ -762,8 +762,8 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
             }
           }
           if (MixinApi.isThermal(body)) await body.settleKinetics();
-          // The casts a rung just minted in a mould carry the credit now.
-          if (MixinApi.isMould(body) && MixinApi.isContainer(body)) {
+          // The casts a rung just minted in a mold carry the credit now.
+          if (MixinApi.isMold(body) && MixinApi.isContainer(body)) {
             for (const inner of body.getContents()) {
               const cast = inner as unknown as Stuff;
               if (!cast.isDestroyed() && MixinApi.isThermal(cast)) {

@@ -31,7 +31,7 @@ import { CompositionMixin } from '@saxonberg/server/mud/lib/material/Composition
 import Receptacle from '@saxonberg/server/mud/platform/thing/Receptacle';
 import UnboundedReceptacle from '@saxonberg/server/mud/platform/thing/UnboundedReceptacle';
 import MetalCasting from '@saxonberg/server/mud/platform/thing/MetalCasting';
-import Mould from '@saxonberg/server/mud/platform/thing/Mould';
+import Mold from '@saxonberg/server/mud/platform/thing/Mold';
 import { BulkableApi } from '@saxonberg/server/mud/api/bulk';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -76,7 +76,7 @@ const PIG_ROW = '/trade/smelting/thing/cast-iron-pig';
 const SLAG_ROW = '/trade/smelting/thing/slag';
 // ⭐ A metal pool sets as a MetalCasting (storage-and-ice D17).
 const LUMP_ROW = '/stuff/thing/casting/metal-casting';
-const MOULD_INGOT_ROW = '/trade/smelting/thing/ingot';
+const MOLD_INGOT_ROW = '/trade/smelting/thing/ingot';
 
 /**
  * The product rows, as the smelt discovers them: by `_materialPath`,
@@ -246,10 +246,10 @@ beforeEach(async () => {
       stampTemplatePathForTest(c, LUMP_ROW);
       return c as never;
     }
-    // …and the shape an ingot mould gives it: one row, stamped by the pool.
-    if (path === MOULD_INGOT_ROW) {
+    // …and the shape an ingot mold gives it: one row, stamped by the pool.
+    if (path === MOLD_INGOT_ROW) {
       const i = makeStuff(() => new Ingot());
-      stampTemplatePathForTest(i, MOULD_INGOT_ROW);
+      stampTemplatePathForTest(i, MOLD_INGOT_ROW);
       return i as never;
     }
     // The transient source a bulk run is poured out of.
@@ -422,7 +422,7 @@ describe('dispatching the smelt', () => {
     expect(lumps[0]!.getMass().rawValue()).toBeCloseTo(3 * 1.4 * 0.07 * 0.5748, 3);
   });
 
-  it('⭐⭐ the smelter pours the crucible into a MOULD, and it sets there as an ingot', async () => {
+  it('⭐⭐ the smelter pours the crucible into a MOLD, and it sets there as an ingot', async () => {
     const pot = crucible();
     ContainmentApi.move(pot, furnace);
     ContainmentApi.move(lump(1.4, 3, 0.07), furnace);
@@ -432,27 +432,27 @@ describe('dispatching the smelt', () => {
     await tap();
     const kg = moltenKg(pot, 8960);
 
-    const mould = makeStuff(() => new Mould());
-    (mould as unknown as { interiorBulk: boolean }).interiorBulk = true;
-    mould.setInteriorCapacity(Quantity.of(0.6, 'L'));
-    mould.setMass(Quantity.of(6, 'kg'));
-    mould.setCastTemplate(MOULD_INGOT_ROW);
-    ContainmentApi.move(mould, room);
+    const mold = makeStuff(() => new Mold());
+    (mold as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    mold.setInteriorCapacity(Quantity.of(0.6, 'L'));
+    mold.setMass(Quantity.of(6, 'kg'));
+    mold.setCastTemplate(MOLD_INGOT_ROW);
+    ContainmentApi.move(mold, room);
     const res = BulkableApi.transfer(
       BulkableApi.slotFor(pot, undefined)!,
-      BulkableApi.slotFor(mould, undefined)!,
+      BulkableApi.slotFor(mold, undefined)!,
       { kind: 'all' },
     );
     expect(res.applied).toBeGreaterThan(0);
-    // Cooled well past its latent heat — the mould's own set.
-    mould.setStampedTemperatureK(300);
-    mould.reconcilePhase();
+    // Cooled well past its latent heat — the mold's own set.
+    mold.setStampedTemperatureK(300);
+    mold.reconcilePhase();
     for (let i = 0; i < 4; i++) await new Promise<void>((r) => setTimeout(r, 0));
 
-    const inMould = [...mould.getContents()] as Stuff[];
-    expect(inMould).toHaveLength(1);
-    const ingot = inMould[0] as Massed;
-    expect(ingot.getTemplatePath()).toBe(MOULD_INGOT_ROW);
+    const inMold = [...mold.getContents()] as Stuff[];
+    expect(inMold).toHaveLength(1);
+    const ingot = inMold[0] as Massed;
+    expect(ingot.getTemplatePath()).toBe(MOLD_INGOT_ROW);
     expect(ingot.getMaterial()?.getTemplatePath()).toBe(COPPER);
     expect(ingot.getMass().rawValue()).toBeCloseTo(kg, 3);
     expect(MixinApi.isBuildVessel(ingot)).toBe(true); // a smith can hammer it

@@ -305,7 +305,7 @@ describe("general-store content integrity", () => {
     "/platform/thing/Lump",
     "/trade/chandlery/thing/Hopper",
     "/trade/chandlery/thing/SoapKettle",
-    "/platform/thing/Mould",
+    "/platform/thing/Mold",
     // ⭐ Wood ash is a heap of a STRENGTH, not food (potash D1) — a Good
     // with a composition and a grade.
     "/trade/fuel/thing/Ash",

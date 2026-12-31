@@ -697,8 +697,8 @@ direction (its implied directions cycle across 24 mixins, and
 stripped), so a reorder that would change a look's line order is refused
 and marked; **`CreatureBase` held** (its canonical order would change three
 `cleanupOnDestruct` walks for every body, the Soilable/Thermal rebase and a
-body's look-line order); `MouldBase` (a declared cycle broken by Assembled
-outside Mould); `PlaceBase` (Adornable composes Slotted inside itself).
+body's look-line order); `MoldBase` (a declared cycle broken by Assembled
+outside Mold); `PlaceBase` (Adornable composes Slotted inside itself).
 Destruct and capture/restore of Container + Slotted and Durable + Container
 holders are pinned in both orders by test. **One order for description
 lines** is the owner's open product question

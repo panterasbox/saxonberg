@@ -39,7 +39,7 @@ export interface CrowdOptions {
   /**
    * ⭐ Run with the crowd STANDING in the square, after the speech and
    * before they leave, with the freeze sampler still running (crowded-rooms
-   * W6: the card phases, the mould, the logins into the full square).
+   * W6: the card phases, the mold, the logins into the full square).
    */
   during?: (crowd: Session[]) => Promise<void>;
 }

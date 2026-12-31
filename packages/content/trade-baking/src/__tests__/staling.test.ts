@@ -136,7 +136,7 @@ describe('⭐⭐⭐ the two clocks point opposite ways', () => {
   });
 
   it('⭐⭐ so the ICEBOX is the worst place for bread — the whole lesson', () => {
-    // A loaf in the cold room is protected against mould and punished
+    // A loaf in the cold room is protected against mold and punished
     // for it in staleness, and the trade is a bad one. Nobody is told
     // this; two loaves in two rooms overnight say it.
     const larder = loaf(277);

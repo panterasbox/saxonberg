@@ -207,7 +207,7 @@ export interface PartLine {
   mends?: MendRecord[];
   /** The recipe that made the member, when one did (repair D1). */
   recipe?: string;
-  /** The trade of the mould the member set in, when it was cast (D1). */
+  /** The trade of the mold the member set in, when it was cast (D1). */
   castDiscipline?: string;
   /**
    * ⭐ The line's decay marks (decomposition D2) — rust, rot, mold, frost.
@@ -630,7 +630,7 @@ function failureWordFor(host: Assembled, line: PartLine): string {
 // mixin-order: outside DurableMixin -- getMends, getCondition, setCondition, getDecayMarks, getLostMass, decayCeiling, seedDecay, scourDecay, decayFromHistory, isBroken, wear: this layer wraps the inner one's
 // mixin-order: outside PlacingMixin -- __validateComposition__: when both rules fail, the assembly's is the one reported
 // mixin-order: outside BulkableMixin -- getVolumeM3: this layer's answer stands over the inner one's
-// mixin-order: outside MaturingMixin, MouldMixin -- __validateComposition__: the framework walks this layer first
+// mixin-order: outside MaturingMixin, MoldMixin -- __validateComposition__: the framework walks this layer first
 // mixin-order: outside NamedMixin -- getName, setName: this layer wraps the inner one's
 export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class AssembledMixin extends NameTakingMixin(Base) implements Assembled {

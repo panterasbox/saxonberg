@@ -463,7 +463,7 @@ export default class Material extends SingletonMixin(
   }
   /**
    * ⭐ Thermal effusivity √(kρc), J/(m²·K·s^½) — how fast this draws heat
-   * out of something hot laid against it: an iron mould chills a pour that
+   * out of something hot laid against it: an iron mold chills a pour that
    * sand lets run (Chvorinov). `0` when any of the three is unauthored.
    */
   public getEffusivity(): number {

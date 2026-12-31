@@ -84,7 +84,7 @@ export type TransferAmount =
  *     the liquid may arrive as a different material (`arrivesAs` — the
  *     wall's `Material.filteredTo`: fouled river water comes through as
  *     water). Everything else is the ordinary pour.
- *   - `{ through: 'set' }` — out of a setting solid (a mould's drainings:
+ *   - `{ through: 'set' }` — out of a setting solid (a mold's drainings:
  *     whey off the curd in a hoop, molasses out of a sugar cone) — the
  *     inverse of `'pores'`: what a filter holds back, a set lets through.
  *     The SUSPENDED passes (the microbial load and pathogens, at the pool's
@@ -101,7 +101,7 @@ export type TransferVia = {
   arrivesAs?: Material | null;
   /**
    * The batch grade what arrives carries as its own (`payload.grade`). A
-   * set's drainings fall a band under their pool (`Mould`); a top-up still
+   * set's drainings fall a band under their pool (`Mold`); a top-up still
    * takes the lower of this and what the receiver held.
    */
   grade?: BulkPayload['grade'];
@@ -111,7 +111,7 @@ export type TransferVia = {
  * ⭐⭐ What drips (matter-model-overlaps D10) — ONE value, two shapes:
  *
  *   - `{ from, liters, via? }` — liquid leaving a vessel's slot (a weep, a
- *     filter's flow, a mould's drainings, a spent pan's liquor);
+ *     filter's flow, a mold's drainings, a spent pan's liquor);
  *   - `{ off, material, liters, payload }` — liquid a SOLID gives up (lye out
  *     of a watered heap of ash, molasses out of a clayed loaf, a burst run's
  *     water) — there is no slot behind it.
@@ -395,7 +395,7 @@ export class BulkableApi {
    *      attributable).
    *
    * `via` — see {@link TransferVia}: a filter's seep is a transfer through
-   * pores and a mould's drainings a transfer through the set, never a
+   * pores and a mold's drainings a transfer through the set, never a
    * second hand-rolled move.
    */
   static transfer(

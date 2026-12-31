@@ -315,7 +315,7 @@ export class BulkableLogic extends ApiLogic {
       notes.push({ kind: 'empty-result', field: BULK_FIELD, query: '' });
       return { applied: 0, status: 'declined', notes };
     }
-    // ⭐ Through pores (a filter) or out of a set (a mould's drainings): what
+    // ⭐ Through pores (a filter) or out of a set (a mold's drainings): what
     // ARRIVES may be a different material — the wall's `filteredTo`, the
     // curd's whey — and only part of the source's payload comes with it.
     // Everything below reads the arriving material; the source's own is
@@ -349,7 +349,7 @@ export class BulkableLogic extends ApiLogic {
     }
 
     // ⭐⭐ 2b. The receiver must SURVIVE the pour (ceramics S13) — asked
-    // BEFORE anything moves, of every vessel: a wooden mould under bronze
+    // BEFORE anything moves, of every vessel: a wooden mold under bronze
     // burns, a tin cup under molten lead melts. The pour goes to the floor
     // (the shipped puddle path) and the receiver is gone — melted into its
     // broken form, or burning.
@@ -538,7 +538,7 @@ export class BulkableLogic extends ApiLogic {
         // D2): it is a fact about the contents, so the vessel it lands in
         // keeps its own making (a fine wine in a poor bottle stays fine; a
         // ferment in a cooper's cask leaves the cask the cooper's). ⚠ Out
-        // of a set the drainings take no grade (`throughSet`): the mould
+        // of a set the drainings take no grade (`throughSet`): the mold
         // grades them itself.
         const landed = withoutWallClock(fromPayload);
         if (landed) to.setPayload(landed);
@@ -553,23 +553,23 @@ export class BulkableLogic extends ApiLogic {
       // ⭐⭐ Bring the destination CURRENT before the matter lands. Setting
       // a vessel's temperature first reconciles it up to now at the heat it
       // had, so a reconcile run AFTER the pour landed held molten brass at a
-      // cold mould's own temperature and froze it on the spot, with no
+      // cold mold's own temperature and froze it on the spot, with no
       // superheat on record — the ceramics drive's 19 g key misran at any
       // heat (run 21's DIAG: "superheat=0.0"). Then the matter lands, the
-      // mould hears the pour, and only then is the heat set.
+      // mold hears the pour, and only then is the heat set.
       if (toHolder !== null && MixinApi.isThermal(toHolder)) toHolder.getTemperature();
       // ⭐ …and the HEAT before the matter: set first, the vessel's clock
       // restarts at the pour, so no read can find the landed pool at the
-      // mould's own cold temperature (run 28: a pour "set" mid-transfer —
+      // mold's own cold temperature (run 28: a pour "set" mid-transfer —
       // `setContentsTemperature` reconciles first, and it was reconciling a
       // pool already landed and still cold).
       // ⭐⭐ By heat capacity, the vessel's own body counted: a drip barely
-      // moves a heavy pot, a cold mould chills the metal (`mixPour`).
+      // moves a heavy pot, a cold mold chills the metal (`mixPour`).
       if (toHolder !== null && MixinApi.isThermal(toHolder) && blendFromK !== null) {
         toHolder.mixPour(applied, material, blendFromK);
       }
       to.setAmount(to.getAmount().add(Quantity.of(applied, 'L')));
-      if (applied > 0 && toHolder !== null && MixinApi.isMould(toHolder) && blendFromK !== null) {
+      if (applied > 0 && toHolder !== null && MixinApi.isMold(toHolder) && blendFromK !== null) {
         toHolder.receivedPour({ temperatureK: blendFromK, liters: applied, material });
       }
       // Mass(volume)-weighted blend of the two loads. A pour into an empty
@@ -1011,7 +1011,7 @@ function throughPores(payload: BulkPayload | null): BulkPayload | null {
 }
 
 /**
- * ⭐ What leaves a setting solid with its drainings (a mould's set): the
+ * ⭐ What leaves a setting solid with its drainings (a mold's set): the
  * suspended population and the dissolved, and whose it is and who made it
  * — never the solid's identity (recipe, makeup, appearance, keywords,
  * age), its treatment or its thermal and water bookkeeping. A whitelist, so
@@ -1071,8 +1071,8 @@ function strainTagOf(material: Material): string {
 /**
  * A payload as it lands in a vessel: everything it carries but the old
  * vessel's clocks. `faceCheckedS` is when the SOURCE's wall last exchanged
- * with it, and `liquorDrainStampS`/`liquorDrainDueS` how far a mould's
- * spent liquor has run out of THAT mould (matter-model-overlaps D13) —
+ * with it, and `liquorDrainStampS`/`liquorDrainDueS` how far a mold's
+ * spent liquor has run out of THAT mold (matter-model-overlaps D13) —
  * facts about the vessel, so they never ride a pour.
  */
 function withoutWallClock(payload: BulkPayload | null): BulkPayload | null {

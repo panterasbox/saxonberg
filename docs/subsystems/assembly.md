@@ -203,8 +203,8 @@ edge and name and mends are the host's own fields, `fit x to it` refuses
 never merges with a sound one) but NOT the mixin: a stave is stock, it
 goes INTO a whole. ⛔ Not on `Good`, `Thing`, `Fitting`, `Chest`,
 `WaterFixture`, `Package`, `Provision`, `CraftVessel` (a recipe FILLS a
-glass, it does not make one), the moulds (no recipe makes one yet —
-the moulding build's one line), and the hive rows stay billless on
+glass, it does not make one), the molds (no recipe makes one yet —
+the molding build's one line), and the hive rows stay billless on
 purpose (a hive is a box you put frames IN; `lint:bills` refuses a bill on
 it).
 
@@ -689,9 +689,9 @@ check and the joint's discipline credit, and `FitReplaced.interchangeable`
 lets the verb say so — *"cast to the same pattern as the one it replaces, it
 drops straight into the old joint."* Derived from the provenance; there is
 no authored flag (an authored `interchangeable` joint flag stays this doc's
-tail). A two-piece mould is itself an assembly — the platform `Mould`
-composes `Assembled`, so a mould with a `bill` of two halves is worn and
-mended at its joint, and every bill-less mould reads *It is one piece*.
+tail). A two-piece mold is itself an assembly — the platform `Mold`
+composes `Assembled`, so a mold with a `bill` of two halves is worn and
+mended at its joint, and every bill-less mold reads *It is one piece*.
 
 ## Decay on a line (decomposition, 2026-11-28)
 

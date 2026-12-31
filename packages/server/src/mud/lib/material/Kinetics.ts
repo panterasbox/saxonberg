@@ -600,10 +600,10 @@ export class Kinetics {
   }
 
   /**
-   * ⭐ The change a POOL of this matter sets by in a mould (review R2-D3):
+   * ⭐ The change a POOL of this matter sets by in a mold (review R2-D3):
    * the first point curve with a ladder — a chemical set that runs at a
-   * mould's temperature (plaster slurry curing in a quarter of an hour).
-   * A dose law is heat-work, the kiln's, never a mould's. `null` when this
+   * mold's temperature (plaster slurry curing in a quarter of an hour).
+   * A dose law is heat-work, the kiln's, never a mold's. `null` when this
    * matter does not set that way.
    */
   public poolSet(): KineticChange | null {

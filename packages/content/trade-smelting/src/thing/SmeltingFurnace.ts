@@ -482,12 +482,12 @@ export default class SmeltingFurnace extends SmeltingFurnaceBase {
 
   /**
    * ⭐ The crucible standing IN the furnace — the first plain bulk vessel
-   * that is not a mould and holds nothing or this same metal.
+   * that is not a mold and holds nothing or this same metal.
    */
   protected crucibleFor(metalPath: string): (Stuff & Bulkable & Thermal) | null {
     for (const item of this.getContents()) {
       const s = item as unknown as Stuff;
-      if (!MixinApi.isBulkable(s) || !MixinApi.isThermal(s) || MixinApi.isMould(s)) continue;
+      if (!MixinApi.isBulkable(s) || !MixinApi.isThermal(s) || MixinApi.isMold(s)) continue;
       if (!s.hasInteriorBulk()) continue;
       const held = s.getBulkMaterialPath('interior');
       if (held !== null && held !== metalPath) continue;

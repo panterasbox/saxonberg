@@ -247,8 +247,8 @@ describe('⭐⭐ the ambient freeze — a pool freezes because it is COLD (the c
     }
   });
 
-  it('⚠ …but a pool read the INSTANT it lands in a cold mould is not frozen by it (run 26)', async () => {
-    // The pour lands at the mould's own (ambient) temperature and only then
+  it('⚠ …but a pool read the INSTANT it lands in a cold mold is not frozen by it (run 26)', async () => {
+    // The pour lands at the mold's own (ambient) temperature and only then
     // is its heat set; a read in between sees a pool AT the air, which the
     // drift alone cannot tell from one that has sat there for ever.
     const WorldClockApi = await runningClock();

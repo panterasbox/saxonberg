@@ -129,7 +129,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
 describe('the two apparatuses are ROWS, and neither is a class', () => {
   it('⭐ the pan is a `SaltPan` — maturing, and the mold its salt sets in', () => {
     const pan = row(`${PACK}content/trade/quarrying/thing/salt-pan.yaml`);
-    // ⭐ (ceramics W8) A `SaltPan`: the kernel `Mould` keeps the crop and
+    // ⭐ (ceramics W8) A `SaltPan`: the kernel `Mold` keeps the crop and
     // drains the bittern below; `MaturingMixin` takes the water.
     expect(pan.class).toBe('/trade/quarrying/thing/SaltPan');
     const d = (pan.data ?? {}) as Record<string, unknown>;

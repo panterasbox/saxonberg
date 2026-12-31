@@ -86,7 +86,7 @@ the completed product"*, the site can be good content of its own:
 | site kind | its places |
 |---|---|
 | a building site | the yard (stockpiles; deliveries at the gate — haulage's drop point) · the footings trench · ⭐ the scaffold (aloft, budding with the walls) · the mortar board · the hoist or derrick (underwater's hoist) · the builder's hut (the plans, the foreman, the book of who is owed) |
-| ⭐ a shipyard slip | the stocks · ⭐ **the mould loft** (the ship's lines drawn full size — *lofting*, her floorplan made physical) · ⭐ **the saw pit** (top-sawyer and pit-man) · the steam box (planks steamed to bend) · the caulkers' stage |
+| ⭐ a shipyard slip | the stocks · ⭐ **the mold loft** (the ship's lines drawn full size — *lofting*, her floorplan made physical) · ⭐ **the saw pit** (top-sawyer and pit-man) · the steam box (planks steamed to bend) · the caulkers' stage |
 | ⭐ a bridge site | the abutments · **the cofferdam** (a pumped-dry pit — the diver and the pump crew) · the centering (the timber arch a stone arch is built on, then struck) |
 
 - **The people** — the laborer and the hod carrier (exertion, encumbrance up

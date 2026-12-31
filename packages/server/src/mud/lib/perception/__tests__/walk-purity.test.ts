@@ -19,7 +19,7 @@ import Good from '../../stuff/Good';
 import Location from '../../place/Location';
 import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Syrup from '../../../platform/idea/material/Syrup';
-import { MouldMixin } from '../../mould/Mould';
+import { MoldMixin } from '../../mold/Mold';
 import { DurableMixin } from '../../material/Durable';
 import { CraftedMixin } from '../../craft/Crafted';
 import { ThermalMixin } from '../../thermal/Thermal';
@@ -50,7 +50,7 @@ import { Creature } from '../../creature/Creature';
 import { installCorpseMintStub } from '../../mortality/__tests__/corpse-mint-test-helpers';
 import '../../../platform/idea/registry/WorldClockRegistry';
 
-class PurityHoop extends MouldMixin(
+class PurityHoop extends MoldMixin(
   DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))),
 ) {
   static _mixinName = 'PurityHoop';

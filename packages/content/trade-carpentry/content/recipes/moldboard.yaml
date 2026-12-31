@@ -1,0 +1,12 @@
+# A moldboard — the twisted board that turns the sod, worked down
+# along its curve. Run by `carve`.
+name: Moldboard
+keywords: [moldboard]
+inputSlots:
+  - { slot: stock, category: wood, minGrade: fair, kind: item, count: 1 }
+toolCapabilities: [cutting]
+outputTemplate: /trade/carpentry/thing/timber/moldboard
+outputMaterial: ''
+outputApplication: tangible
+difficulty: standard
+discipline: carpentry

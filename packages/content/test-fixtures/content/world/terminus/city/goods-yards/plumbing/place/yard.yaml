@@ -1,6 +1,6 @@
 # The plumber's yard (water-supply W5) — where the city's houses get their
 # pipe. Lead comes in as pigs and goes out as pipe and sheet: melted in the
-# crucible on the hearth, poured into the pipe mould or along the sand bed.
+# crucible on the hearth, poured into the pipe mold or along the sand bed.
 # The counter sells the lengths, the sheet, the pigs and the cisterns; iron
 # pipe comes up the road from Rejection's foundry. Staged (D30): the yard's
 # furnishing is authored, and what a plumber makes is theirs.
@@ -13,7 +13,7 @@ data:
   keywords: [yard, "plumber's yard", plumbers, workshop]
   register: definite
   longDescription: |
-    A cobbled yard behind a high gate, stacked with racks of grey pipe and rolls of sheet lead under a lean-to roof. A hearth with a crucible on it stands by the wall, a long iron pipe mould rests on trestles, and the sand bed runs down one side under a sheet of canvas. The counter is a plank on two barrels under a painted board: PLUMBING — LEAD WORK — CISTERNS.
+    A cobbled yard behind a high gate, stacked with racks of grey pipe and rolls of sheet lead under a lean-to roof. A hearth with a crucible on it stands by the wall, a long iron pipe mold rests on trestles, and the sand bed runs down one side under a sheet of canvas. The counter is a plank on two barrels under a painted board: PLUMBING — LEAD WORK — CISTERNS.
   exits:
     out:
       destination: /world/terminus/city/goods-yards/yard
@@ -23,7 +23,7 @@ data:
     - /world/terminus/city/goods-yards/plumbing/thing/counter
     - /stuff/thing/firebox/Hearth
     - /trade/smelting/thing/crucible
-    - /trade/plumbing/thing/pipe-mould
+    - /trade/plumbing/thing/pipe-mold
     - /trade/plumbing/thing/sand-bed
     # The fire a plumber carries to the job (a mend in lead wants heat).
     - /trade/plumbing/thing/firepot

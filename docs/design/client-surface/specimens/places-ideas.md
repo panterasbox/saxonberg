@@ -324,7 +324,7 @@ I chose this one because it is under the sky, has a biome, has derived stand pro
 - No illustration.
 - The woodland biome (`content/trade-forestry/content/stuff/idea/biome/outdoor/woodland.yaml`) is a SkyExposedBiome:
   - humidity 70%, wind 2 m/s
-  - `_ambientSoundMml: "birdsong high up, and the small sounds of leaf-litter"` and `_ambientSmellMml: "leaf-mould, damp bark and green wood"`. **Neither is ever rendered** (§0.3).
+  - `_ambientSoundMml: "birdsong high up, and the small sounds of leaf-litter"` and `_ambientSmellMml: "leaf-mold, damp bark and green wood"`. **Neither is ever rendered** (§0.3).
 
 ### c. `look` across states
 Lux = 3500 × skyFactor × (1 − 0.6·cloud) ÷ 100. The inputs:
@@ -370,7 +370,7 @@ Oak stands here — about twelve trees' worth, old, planted by nobody alive. Ash
 
 ### d. `sense`, `smell`, `listen`
 - **`sense`** (arrival) at night: the full daylight prose and the card, with **no darkness handling**. A player walking in at midnight sees "the light comes all the way down", while `look` one second later says pitch dark.
-- **`smell` and `listen`:** no modality sources, so both fall through to the full prose. `listen` then prints "You could stand here for an hour and not hear the yard." The biome's birdsong and leaf-mould strings are never used.
+- **`smell` and `listen`:** no modality sources, so both fall through to the full prose. `listen` then prints "You could stand here for an hour and not hear the yard." The biome's birdsong and leaf-mold strings are never used.
 
 ### e. Card
 ```

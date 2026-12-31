@@ -805,7 +805,7 @@ the tool, which keeps `reachable`.
 | `movement/ride.yaml` |  | `target` | `[$focus,reachable]` | keep | drill-first inspection / body act |
 | `movement/teleport.yaml` |  | `destination` | `[reachable,here,peers]` | keep | in-hand act |
 | `movement/unhitch.yaml` |  | `target` | `[$focus,reachable]` | keep | drill-first inspection / body act |
-| `papermaking/couch.yaml` |  | `mould` | `[inventory,reachable]` | keep | in-hand (inventory first) |
+| `papermaking/couch.yaml` |  | `mold` | `[inventory,reachable]` | keep | in-hand (inventory first) |
 | `perception/analyze.yaml` |  | `subject` | `[$focus,reachable,horizon]` | keep | drill-first inspection / body act |
 | `perception/analyze.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
 | `perception/assess.yaml` |  | `target` | `[$focus,reachable]` | keep | a person or animal — never carried |
@@ -961,7 +961,7 @@ slate does not yet carry the item, this section is its record.
 - 12g: a transfusion collects outside the command frame, so `paid: 0` (pre-existing).
 - `WalletController` keeps a three-arm switch.
 - Batch under `--async`: each detached attempt fires its own envelope.
-- Not on the act shape: Rope's `tie`/`untie`, `SugarLoaf.clay`, `LiftSource`'s bucket, retail/Reading/SocialLogic `line:` shapes; Mould/Gather keep a mid-act scene.
+- Not on the act shape: Rope's `tie`/`untie`, `SugarLoaf.clay`, `LiftSource`'s bucket, retail/Reading/SocialLogic `line:` shapes; Mold/Gather keep a mid-act scene.
 - `cut.yaml`, `dig.yaml`, `tap`, `teleport` stay `requires: any`.
 - Duck findings kept: Ore's `getGrade`, Draft's herdbook probe, `asDriven`, `getReachRef?`, `Buoyant`'s `getBodyDensity?.()`.
 - 11 classes compose `SwitchableMixin`, 3 name the view.

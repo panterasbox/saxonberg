@@ -138,9 +138,9 @@
 - **Green ware dries against the air** — drying shrinkage — platform — ceramics
 - **Glass hot-work window** — working range — trade-glass — glass
 - **Cullet goes one way toward green** — iron impurity — trade-glass — glass
-- **Chvorinov's rule** — Chvorinov's rule — platform `lib/mould` — mould
-- **Cast shrinkage** — thermal expansion — platform — mould
-- **Percolation leaching** — leaching — platform; trade-potash — mould; potash
+- **Chvorinov's rule** — Chvorinov's rule — platform `lib/mold` — mold
+- **Cast shrinkage** — thermal expansion — platform — mold
+- **Percolation leaching** — leaching — platform; trade-potash — mold; potash
 - **Smelt yield is chemistry** — stoichiometry — trade-smelting — mining
 
 ## Water, air and earth

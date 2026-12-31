@@ -285,7 +285,7 @@ export class ChattelLogic extends ApiLogic {
    *    kiln` returned is still the firer's, wherever they have gone;
    * 4. **its recorded maker** (a crafted thing knows who made it).
    *
-   * ⭐⭐ A good a PROCESS made (`recordMadeBy`: a pot's cake, a mould's
+   * ⭐⭐ A good a PROCESS made (`recordMadeBy`: a pot's cake, a mold's
    * cast) is decided at rung 1 and nowhere else — its owner is whose its
    * contents were, and NOBODY when they were nobody's. A process runs when
    * somebody reads it; the reader is an onlooker, and an onlooker must

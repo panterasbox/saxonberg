@@ -258,7 +258,7 @@ rest, ahead of foraging, orderable freely against drilling.
 ## From storage-and-ice (MR !378, 2026-10-18) — natural-ice contamination
 
 The cold chain's purity rung: sewage-fouled river ice and the 1890s
-typhoid scare that handed the trade to plant ice (`mould.md § Deferred`:
+typhoid scare that handed the trade to plant ice (`mold.md § Deferred`:
 *the pool's payload onto a non-food cast*). Attach: the cut stamps
 nothing of the water today; the seam is `IceSheet.cutBlock` reading the
 reach's `waterStateAt` contamination (watershed.md § Contamination) onto

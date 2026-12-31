@@ -29,7 +29,7 @@ data:
   hardness: 2
   toughness: 2
   # Drier than the dough it came from — the oven drove a lot off. Still
-  # damp enough to mould in a warm room, which is what a bread box is for.
+  # damp enough to mold in a warm room, which is what a bread box is for.
   waterActivity: 0.94
   spoilActivationEnergy: 50000
   # ⭐⭐ Staling (kinetics): the oven's gelatinised starch re-crystallising

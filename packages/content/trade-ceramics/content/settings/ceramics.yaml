@@ -47,7 +47,7 @@ settings:
     value: "30"
 
   # A day at the brick table: its hours, and the bricks an hour a band
-  # moulds (a master's gang makes thousands).
+  # molds (a master's gang makes thousands).
   - key: ceramics.brickTable.hours
     value: "8"
   - key: ceramics.brickTable.rate.untrained

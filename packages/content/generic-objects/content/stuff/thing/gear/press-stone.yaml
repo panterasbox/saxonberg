@@ -3,7 +3,7 @@
 # (`put stone on hoop`) it drives the whey out faster and further, and the
 # wheel that sets under it is drier and keeps longer (dairy D21).
 #
-# ⭐ Nothing reads it but a mould's `loadKg()`, by MASS — which is why a sack
+# ⭐ Nothing reads it but a mold's `loadKg()`, by MASS — which is why a sack
 # of flour on the hoop works too. A weight is a weight.
 class: /platform/thing/Good
 data:

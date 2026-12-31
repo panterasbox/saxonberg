@@ -106,7 +106,7 @@ type RegulationHost = Stuff &
 
 /**
  * ⭐ The longest a living body waits between thermal wakes (organism-biology
- * D17) — one game hour, the mould's `MOULD_SET_STEP_S` shape. It bounds what
+ * D17) — one game hour, the mold's `MOLD_SET_STEP_S` shape. It bounds what
  * the crossing projection holds still (the room, the weather, the reserves).
  * A constant, not a dial.
  */
@@ -338,7 +338,7 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       // A made body keeps no heat budget (see `regulatesHeat`).
       if (!this.regulatesHeat()) return;
       // ⭐⭐ A body sheds its work's heat WHILE it works. A durative act is
-      // charged as ONE exertion, so all of a nine-hour moulding day's heat
+      // charged as ONE exertion, so all of a nine-hour molding day's heat
       // used to land at once — some 7 MJ, over 20 K of core in an instant —
       // and the brickmaker died of hyperthermia in mild spring fog (the
       // ceramics drive A, run 23). Over `overS` the body sweats off what it

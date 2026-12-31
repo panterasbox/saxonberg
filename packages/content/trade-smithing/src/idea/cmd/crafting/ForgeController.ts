@@ -76,7 +76,7 @@ export default class ForgeController extends CraftController<ForgeModel> {
         MessageApi.scene(giver)
           .topic(TOPIC)
           .toSelf(
-            Mml.compose`There is nothing here you can forge. ${Mml.thing(pig)} is not stock: it is cast iron, saturated with carbon, and it has no give in it at all — it would shatter on the first blow. Cast iron is poured into a mould, never drawn out under a hammer.`,
+            Mml.compose`There is nothing here you can forge. ${Mml.thing(pig)} is not stock: it is cast iron, saturated with carbon, and it has no give in it at all — it would shatter on the first blow. Cast iron is poured into a mold, never drawn out under a hammer.`,
           )
           .send();
         context.note({ kind: 'controller-rejected', reason: 'unforgeable', detail: 'cast-iron' });

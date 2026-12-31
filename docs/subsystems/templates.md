@@ -340,7 +340,7 @@ difference and nothing else.
    assignment is invisible to it, so the row lines it makes dead are never
    found. Mechanics only, on classes of three or more rows, and only when
    the class's whole **subtree** agrees — an initializer reaches every
-   subclass, so `Locker` (whose `CheckRack` is movable) and `Mould` (whose
+   subclass, so `Locker` (whose `CheckRack` is movable) and `Mold` (whose
    ceramics cone holds no bulk) keep their row lines. An array or object
    is never a derivable default; it goes on a kind. ⭐ A bare
    `platform/thing/Thing` is **fixed in place** by its initializer: a

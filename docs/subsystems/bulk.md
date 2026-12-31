@@ -431,7 +431,7 @@ transfer(from: BulkSlot, to: BulkSlot | null, amount, via?): TransferResult
 ```
 
 ⭐ **It is the ONE move between slots.** Anything that sends liquid from one
-vessel into another — a pour, a filter's seep, a mould's spent liquor
+vessel into another — a pour, a filter's seep, a mold's spent liquor
 running off into its tub — goes through it, so every fact the matter carries
 (spoilage, water state, pathogens, a vessel's own surface load, the
 dissolved doses, solids, hardness, ownership, the batch's grade and maker,
@@ -447,8 +447,8 @@ pathogens, blood), and the liquid may arrive as the wall's
 mismatch check and the closure read the ARRIVING material.
 
 `{ through: 'set', arrivesAs }` is its inverse — what a filter holds back, a
-set lets through — and is how a mould's drainings leave a setting solid
-(whey off a curd; [mould.md](./mould.md)). A sugar cone's molasses is the
+set lets through — and is how a mold's drainings leave a setting solid
+(whey off a curd; [mold.md](./mold.md)). A sugar cone's molasses is the
 crystallize arm's mother liquor, which leaves by the plain drip
 ([thermal.md](./thermal.md) § Crystallizing).
 The **suspended** passes (the microbial load and the pathogens at the pool's
@@ -457,22 +457,22 @@ culture, and a spoiled curd's whey cannot come out clean); the **dissolved**
 passes (toxins, formed toxins, aromas, hardness); whose it is and who made
 it pass (harm from the whey names the cheesemaker). The pool's **identity**
 does not — recipe, makeup, appearance, keywords, age, treatment, thermal
-bookkeeping, and the batch's GRADE (the mould grades its drainings, one band
+bookkeeping, and the batch's GRADE (the mold grades its drainings, one band
 below what sets) — and neither do its
 water state or its dissolved-solids strength, which the set is what changed
 (a sugar loaf IS the sugar): the drainings arrive as `arrivesAs`, whole, at
 that material's own. ⭐ And whatever lands never carries the source
-vessel's clocks: `faceCheckedS` and a mould's liquor-drain stamps
+vessel's clocks: `faceCheckedS` and a mold's liquor-drain stamps
 (`liquorDrainStampS`/`DueS`, matter-model-overlaps D13) are stripped on
 landing. The payload is a whitelist (`throughSet`), so a field a
 later subsystem declares stays with the solid until it says otherwise.
 
 `grade` on a `TransferVia` is the batch grade what arrives carries as its
-own (`payload.grade`) — how the mould grades its drainings, a band under the
+own (`payload.grade`) — how the mold grades its drainings, a band under the
 pool; a top-up still takes the lower of it and what the receiver held.
 
 ⭐⭐ **Where a drip goes is not the caller's** (matter-model-overlaps D10):
-the weep and the filter, a mould's drainings, a spent pan's liquor, a
+the weep and the filter, a mold's drainings, a spent pan's liquor, a
 percolating heap's run-off and a burst pipe's water all leave by
 `BulkableApi.drip(matter)`, which asks the source what is under it
 (`Containable.dripSlots()` — the vessel it is in, then on, then the floor)
@@ -638,7 +638,7 @@ reduced it to facts nothing else can recover:
 | `maker` · `grade` · `craftedAt` | ⭐ the batch's making — who made it (an identity path), how well, and when. A fact about the contents, not the vessel: the batch is the payload's (matter-model-overlaps D2). Absent = nobody made it / ungraded (not `fair`). | `lib/craft/Crafted` |
 | `freshness` | live state: microbial load + its clock stamp. | `lib/material/Freshness` |
 | `purity` · `nucleated` | ⭐ a crystallizing liquor's state (matter-model-overlaps D12, D14): the solute's share of what is dissolved — raised by tempering, lowered by every crop by the mass balance — and whether something has started it. Neither is in the row: the same strike is pure or poor by what was done to it. | `lib/thermal/Thermal` |
-| `liquorDrainStampS` · `liquorDrainDueS` | a mould's spent liquor running out over its days (D13) — a fact about THAT mould, stripped on landing. | `lib/thermal/Thermal` |
+| `liquorDrainStampS` · `liquorDrainDueS` | a mold's spent liquor running out over its days (D13) — a fact about THAT mold, stripped on landing. | `lib/thermal/Thermal` |
 
 Everything else is **read**: the tastes and the tags (`BlendLabel` unions
 the ingredients', each part's at what heat has made of it: `CompositionEntry.changes`), the whole nutrition label (`BlendLabel`, each part's
@@ -716,7 +716,7 @@ whenever a Bulkable is reachable — not minted from a bespoke verb mixin.
 
 ⭐⭐ **`pour` is one act** (controllers-are-io D12): one view, `target:
 PourTargetMixin`, one controller. `BulkableMixin.receivePour` is a thin direction
-over `transfer` and holds what the pour credits (the rack, the cut, the mould's
+over `transfer` and holds what the pour credits (the rack, the cut, the mold's
 fill); `ManualBuildMixin.receivePour` banks a serving or an ingredient. A pot or a
 trough composes both: a graded bottle is a serving, an ungraded jug is an ordinary
 pour into the holder beneath, and `PourTargetMixin`'s default hands the question
@@ -964,7 +964,7 @@ Antipatterns that matter inside this subsystem only (moved from [antipatterns.md
 > **ap** · reach `local:bulk` · guard `judgment` · caught `drive` · live
 > **Rule:** Don't pick where a drip or vapor lands — call BulkableApi.drip / BiomeApi.vent and let the source route it.
 
-A liquid leaving a vessel (a weep, a leak, a mould's drainings, a heap's
+A liquid leaving a vessel (a weep, a leak, a mold's drainings, a heap's
 run-off) and a vapor leaving a liquid or a solid each have ONE route, and
 the caller never picks the receiver (matter-model-overlaps D10, D16). Five
 drip sites and six vapor sites each used to walk their own chain, and they
@@ -976,7 +976,7 @@ own outside.
 | walk `getPlacement()` / `getContainer()` for "what is under me" and `transfer` into what you find, or fall back to `null` | `BulkableApi.drip({ from, liters, via? })` (or `{ off, material, liters, payload }` from a solid) — it asks the source's `dripSlots()` (in → on → the floor), skips a vessel holding another liquid, and reports what soaked away or was `lost` |
 | hand a vapor to a Burner, or `addAtmosphereContent` on the room, by hand | `BiomeApi.vent({ from, material, liters })` — head → chamber → room; a scope open to the sky takes none |
 
-A holder that passes a drip on (a mould's open foot) answers the hook
+A holder that passes a drip on (a mold's open foot) answers the hook
 `Bulkable.passesDripsThrough()`; nothing narrows on what it is. See
 [spatial.md](./spatial.md) § What is under it — the drip and
 [biome.md](./biome.md) § The one vapor route.

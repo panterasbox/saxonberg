@@ -4,7 +4,7 @@
 # toughness that has no business at that weight — a willow blade takes a
 # ball at ninety miles an hour and is not marked. Soft (`hardness` 18: a
 # thumbnail dents it), thirsty (`waterAbsorptionCapacity` 40 — it grows
-# with its feet in the river), poor firewood (it smoulders). Pollards
+# with its feet in the river), poor firewood (it smolders). Pollards
 # and coppices freely; a withy is a willow rod.
 #
 # Which substrate reads which number: `density` → the mass a bole and a

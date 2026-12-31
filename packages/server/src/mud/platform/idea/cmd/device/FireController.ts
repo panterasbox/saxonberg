@@ -92,7 +92,7 @@ export default class FireController extends CommandController<FireModel> {
     // ⭐ Game seconds, read by the view's one duration slot (D-C6).
     const holdS = model.hold ?? FIRE_MS / 1000;
 
-    // ⭐ The charge is whatever is IN the chamber — and in a mould standing
+    // ⭐ The charge is whatever is IN the chamber — and in a mold standing
     // in it. Never an argument: the heat reaches what is there.
     const charge = kiln.getContents().filter((c) => MixinApi.isTangible(c));
     // ⭐ …or standing ON it: a pan on a brine hearth is that hearth's whole
@@ -202,12 +202,12 @@ export default class FireController extends CommandController<FireModel> {
   }
 }
 
-/** The chamber's bodies, and one level down what a mould standing in it holds. */
+/** The chamber's bodies, and one level down what a mold standing in it holds. */
 function chargeBodies(kiln: Stuff & Container): Stuff[] {
   const out: Stuff[] = [];
   for (const c of kiln.getContents()) {
     out.push(c);
-    if (MixinApi.isMould(c) && MixinApi.isContainer(c)) {
+    if (MixinApi.isMold(c) && MixinApi.isContainer(c)) {
       for (const inner of c.getContents()) out.push(inner);
     }
   }

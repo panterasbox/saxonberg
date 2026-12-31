@@ -1,6 +1,6 @@
-# An ingot — what molten metal sets into in an ingot mould (dairy D19).
+# An ingot — what molten metal sets into in an ingot mold (dairy D19).
 #
-# ⭐ ONE row for every metal: the mould's set stamps the pool's material,
+# ⭐ ONE row for every metal: the mold's set stamps the pool's material,
 # so copper, tin and cast iron all set into this shape. An `Ingot` (a build
 # vessel), which is why a smith can `hammer` it and cannot hammer a lump —
 # a lump wants remelting and pouring, which is what `cast-bar` has always
@@ -13,7 +13,7 @@ data:
   shortDescription: ingot
   keywords: [ingot, bar, billet]
   longDescription: >-
-    A squared bar of metal with a rounded top, the shape of the mould it
+    A squared bar of metal with a rounded top, the shape of the mold it
     was poured into.
   _materialPath: /stuff/idea/material/element/copper
   mass: 0.5

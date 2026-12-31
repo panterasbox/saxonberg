@@ -190,9 +190,9 @@ describe('the rows say what', () => {
     expect(p.stallBelowK as number).toBeGreaterThan(340);
   });
 
-  it('the frame is a kernel Mould whose cast is the bar; the curd drains into hard soap', () => {
+  it('the frame is a kernel Mold whose cast is the bar; the curd drains into hard soap', () => {
     const f = row('thing/soap-frame.yaml');
-    expect(f.class).toBe('/platform/thing/Mould');
+    expect(f.class).toBe('/platform/thing/Mold');
     expect(f.data.castTemplate).toBe('/trade/chandlery/thing/soap-bar');
     const curd = row('idea/material/hard-soap-curd.yaml').data;
     expect((curd.drainSetting as { becomes: string }).becomes).toBe(

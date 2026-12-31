@@ -30,8 +30,8 @@ Host counts = non-test files calling `FooMixin(`. Branch counts are by hand (typ
 ### BulkableLogic.ts (1225 lines, logic)
 1. Header: moves continuous matter between slots: transfer, ingest, drip, amount parsing, closure.
 2. Api: packages/server/src/mud/api/bulk.ts
-3. Misfits: `loseReceiver` ~55 lines (945–1000), ceramics S13 (a vessel melts or burns under a pour); home: lib/fire/Combustible.ts + lib/mould. `tryInoculate`/`strainTagOf` ~40 lines (1035–1075), the fermentation pitch rule; home: lib/maturation/Maturing.ts. Contamination blend inside `transfer` ~50 lines (~600–650); home: lib/material/Contaminable.ts. Callers 1 each.
-4. Host-kind branches: ~8. Worst BulkableLogic.ts:567–620: an isFaced/isThermal/isMould/isContaminable/isMaturing run on `toHolder`, which should be one `onPourReceived` hook.
+3. Misfits: `loseReceiver` ~55 lines (945–1000), ceramics S13 (a vessel melts or burns under a pour); home: lib/fire/Combustible.ts + lib/mold. `tryInoculate`/`strainTagOf` ~40 lines (1035–1075), the fermentation pitch rule; home: lib/maturation/Maturing.ts. Contamination blend inside `transfer` ~50 lines (~600–650); home: lib/material/Contaminable.ts. Callers 1 each.
+4. Host-kind branches: ~8. Worst BulkableLogic.ts:567–620: an isFaced/isThermal/isMold/isContaminable/isMaturing run on `toHolder`, which should be one `onPourReceived` hook.
 5. Verdict: SPLIT — ~145 lines / 12% would move
 Patterns: P2, P3
 
@@ -68,7 +68,7 @@ Patterns: P3
 ### Tangible.ts (675 lines, mixin)
 1. Header: the material reference(s) for physical Stuff: a bulk material plus per-Detail overrides, and mass.
 2. Hosts: 4
-3. Misfits: `leaveImpression` + `provenanceOf` + `presentNameOf`, ~85 lines (76–100, 570–620): casting impressions (ceramics/mould M9). Callers 5 (Mould, Weapon, trade-carpentry Pattern/PatternStock). Home: lib/mould/Mould.ts. `getIgnitionPointK`/`getWetIgnitionPenaltyK`, ~45 lines (621–666): ignition physics. Callers 1. Home: lib/fire/Combustible.ts.
+3. Misfits: `leaveImpression` + `provenanceOf` + `presentNameOf`, ~85 lines (76–100, 570–620): casting impressions (ceramics/mold M9). Callers 5 (Mold, Weapon, trade-carpentry Pattern/PatternStock). Home: lib/mold/Mold.ts. `getIgnitionPointK`/`getWetIgnitionPenaltyK`, ~45 lines (621–666): ignition physics. Callers 1. Home: lib/fire/Combustible.ts.
 4. Host-kind branches: 3, all in the impression code. Worst Tangible.ts:572 (`isAgent` → face likeness); also :84 isChattel/isCrafted, isCredentialWallet/isAssembled.
 5. Verdict: SPLIT — ~130 lines / 19% would move
 Patterns: P2, P3
@@ -189,11 +189,11 @@ Patterns: P2, P3
 4. Host-kind branches: ~30 of 222. Worst CraftingLogic.ts:721 (the generic input gatherer special-cases isSeasoning/isMeltable/edible); also 2711, 5154 (wood seasoning) and 4897 (ceramics).
 5. Verdict: KITCHEN SINK — ~2370 / 42%
 Patterns: P2, P3
-### Mould.ts (1496, mixin)
+### Mold.ts (1496, mixin)
 1. Header: a vessel that decides the shape of what sets in it, plus the envelope (chill, wetness, Chvorinov).
-2. Hosts: 3 (Mould, trade-potash IronPot, trade-dairying Hoop)
+2. Hosts: 3 (Mold, trade-potash IronPot, trade-dairying Hoop)
 3. Misfits: metal founding (`mintRunner` ~1412–1450 + the misrun/runner arm) ~40 lines, marginal. Home: trade-smelting src/lib. Key-ward copy in castInto (~8 lines), a credential concern.
-4. Branches: ~3 of 82. Worst Mould.ts:575 (isTwoPiece by isAssembled).
+4. Branches: ~3 of 82. Worst Mold.ts:575 (isTwoPiece by isAssembled).
 5. Verdict: HEALTHY — ~45 / 3%
 ### CmsLogic.ts (1364, logic)
 1. Header: one gated CMS navigation/read/write surface over three backends, plus the save go-live split.

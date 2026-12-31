@@ -2257,29 +2257,29 @@ export const AppSettingKeys = {
   /** Green ware — two pieces joined with slip whose dryness differs by more
    * than this crack where they meet as they dry (ceramics W4). */
   greenJoinMismatch: "green.joinMismatch",
-  /** Mould — ⭐ Chvorinov's misrun (ceramics S14): the superheat (K) a
+  /** Mold — ⭐ Chvorinov's misrun (ceramics S14): the superheat (K) a
    * pour needs per unit of the cast's area-to-volume, in K·cm, against a
-   * sand mould; a mould that draws heat faster (its effusivity ÷ sand's)
+   * sand mold; a mold that draws heat faster (its effusivity ÷ sand's)
    * needs proportionally more. */
-  mouldMisrunKcm: "mould.misrunKcm",
-  /** Mould — the thermal effusivity √(kρc) of moulding sand, the
-   * reference a mould's own chill is taken against. */
-  mouldSandEffusivity: "mould.sandEffusivity",
-  /** Mould — a mould wetter than this BLOWS under a hot pour: the steam
+  moldMisrunKcm: "mold.misrunKcm",
+  /** Mold — the thermal effusivity √(kρc) of molding sand, the
+   * reference a mold's own chill is taken against. */
+  moldSandEffusivity: "mold.sandEffusivity",
+  /** Mold — a mold wetter than this BLOWS under a hot pour: the steam
    * ruins the cast and throws metal at the pourer (ceramics S12). */
-  mouldBlowWetness: "mould.blowWetness",
-  /** Mould — what a blown mould throws at the pourer's hands, on the heat
+  moldBlowWetness: "mold.blowWetness",
+  /** Mold — what a blown mold throws at the pourer's hands, on the heat
    * channel's contact scale (`Touch.contactBurnEnergy`, 0.5 … 1; the key
    * keeps its historical `J`). */
-  mouldBlowBurnJ: "mould.blowBurnJ",
-  /** Mould — wetness a freshly rammed sand mould holds (green sand). */
-  mouldRammedWetness: "mould.rammedWetness",
-  /** Mould — newtons per kg a dry plastic charge resists pressing with;
+  moldBlowBurnJ: "mold.blowBurnJ",
+  /** Mold — wetness a freshly rammed sand mold holds (green sand). */
+  moldRammedWetness: "mold.rammedWetness",
+  /** Mold — newtons per kg a dry plastic charge resists pressing with;
    * scaled by (1 − moisture)², so wet clay gives easily (ceramics S16). */
-  mouldPressNPerKg: "mould.pressNPerKg",
-  /** Mould — beyond the drain set's reference load, moisture falls as
+  moldPressNPerKg: "mold.pressNPerKg",
+  /** Mold — beyond the drain set's reference load, moisture falls as
    * load^(−this): a screw press makes a firmer cheese than a stone. */
-  mouldOverpressExponent: "mould.overpressExponent",
+  moldOverpressExponent: "mold.overpressExponent",
 
   /** Fire — air changes per hour a scope gets per open EXTERIOR opening (a
    * doorway onto the outside). */
@@ -3730,13 +3730,13 @@ export const AppSettingTiers: Readonly<
   fireLiningWearPerHour: "B",
   fireLiningBurntBelow: "B",
   greenJoinMismatch: "B",
-  mouldMisrunKcm: "B",
-  mouldSandEffusivity: "B",
-  mouldBlowWetness: "B",
-  mouldBlowBurnJ: "B",
-  mouldRammedWetness: "B",
-  mouldPressNPerKg: "B",
-  mouldOverpressExponent: "B",
+  moldMisrunKcm: "B",
+  moldSandEffusivity: "B",
+  moldBlowWetness: "B",
+  moldBlowBurnJ: "B",
+  moldRammedWetness: "B",
+  moldPressNPerKg: "B",
+  moldOverpressExponent: "B",
   fireAirAchPerOpening: "B",
   fireAirAchInterior: "B",
   fireAirAchLeak: "B",

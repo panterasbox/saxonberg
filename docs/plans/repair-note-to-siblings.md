@@ -44,16 +44,16 @@ we author nothing on it. Asks back:
 
 1. **Rubber boots, gloves and the other rubber goods: standalone rows
    on the family classes** (`/platform/thing/equipment/Garment`, `Tool`),
-   **no bill and no `extends: leather-boots`** — a moulded boot is one
+   **no bill and no `extends: leather-boots`** — a molded boot is one
    piece; as written it would claim two welted uppers and soles a cobbler
    could re-sole. Never an `Assembled*` class (repair W1 deletes them).
 2. **Author the brick material** (`base-library/.../material/ceramic/brick.yaml`
    — density, specific heat, `thermalConductivity`); repair W7 adds its
    weathering fields and leaves brick off (no brick supply yet).
-3. Your moulds' `discipline: chemistry` becomes the mending trade of every
+3. Your molds' `discipline: chemistry` becomes the mending trade of every
    rubber good after repair — keep it deliberate; extend your
-   `FireController.mould-shape` test to assert `castDiscipline` once both
-   land. `Mould.ts`: you edit `holdsCast`, we edit `carryPayload`.
+   `FireController.mold-shape` test to assert `castDiscipline` once both
+   land. `Mold.ts`: you edit `holdsCast`, we edit `carryPayload`.
 4. When you compute `lint:biome-sky`'s ceiling on the rebased tree, pay
    repair's new interiors (cobbler shop, tinker yard/offstage) by authoring
    `enclosure:` + `roof:` on them rather than listing them.

@@ -455,7 +455,7 @@ export interface Bulkable {
   drinkMeasure(): TransferAmount;
   /**
    * ⭐ Can this vessel receive a pour at `k` K — or does it melt (a tin cup
-   * under molten lead) or burn (a wooden mould under bronze)? Asked by the
+   * under molten lead) or burn (a wooden mold under bronze)? Asked by the
    * transfer of every receiving vessel before anything moves (ceramics S13).
    */
   canReceiveAtK(k: number): PourReception;
@@ -477,7 +477,7 @@ export interface Bulkable {
    * @hook ⭐ Does what drips off something standing IN this vessel run on
    * through it, to what the vessel itself drips to — rather than into its
    * interior (matter-model-overlaps D10)? `false` by default: a drip off a
-   * filter in a crock lands in the crock. A mould answers `true` — its foot
+   * filter in a crock lands in the crock. A mold answers `true` — its foot
    * is open, so molasses off a loaf in its cone runs into the pot beneath.
    */
   passesDripsThrough(): boolean;
@@ -544,7 +544,7 @@ export interface Bulkable {
   afterPouredOutBy(by: Stuff, liters: number): void;
   /**
    * @hook `by` has just poured `liters` INTO this (the pour verb calls it,
-   * after the transfer). A no-op on an ordinary vessel; a damp sand mould
+   * after the transfer). A no-op on an ordinary vessel; a damp sand mold
    * that blew under a hot pour throws metal at the pourer (ceramics S12).
    */
   afterPouredInBy(by: Stuff, liters: number): void;
@@ -692,10 +692,10 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
         effortW: 0,
         facts: { kind: 'now' },
         onComplete: async () => {
-          // What the mould is made of, read BEFORE the pour: a mould the pour
+          // What the mold is made of, read BEFORE the pour: a mold the pour
           // consumes is gone by the time the line is written.
-          const waxMould =
-            MixinApi.isMould(target) && MixinApi.isTangible(target) && target.getMaterial()?.hasTag('wax') === true;
+          const waxMold =
+            MixinApi.isMold(target) && MixinApi.isTangible(target) && target.getMaterial()?.hasTag('wax') === true;
           const result = BulkableApi.transfer(fromSlot, toSlot, amount);
           const notes: PourNote[] = [...result.notes];
           const done = (kind: PourDone['kind']): { ok: true; facts: PourDone } => ({
@@ -733,15 +733,15 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
               const discipline = schedule?.getDiscipline() ?? '';
               if (discipline) await credit(discipline, 'easy');
             }
-            // ⭐ The mould's credit (dairy D22): filling a mould IS the act, so
-            // a row that names a Discipline credits it at the fill; a mould
+            // ⭐ The mold's credit (dairy D22): filling a mold IS the act, so
+            // a row that names a Discipline credits it at the fill; a mold
             // whose pour is a DAY credits when the watch is kept (ceramics D26).
-            if (MixinApi.isMould(target)) {
+            if (MixinApi.isMold(target)) {
               if (target.getPourDurationS() > 0) {
                 const started = target.watchThePour(by);
                 if (started) notes.push(started);
               } else {
-                const discipline = target.getMouldDiscipline();
+                const discipline = target.getMoldDiscipline();
                 if (discipline) await credit(discipline, 'standard');
               }
             }
@@ -760,9 +760,9 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
             // "nothing to pour" blamed the full flask in your hand.
             return done(fromSlot.available() > 0 && toSlot.remaining() <= 0 ? 'full' : 'nothing');
           }
-          // ⭐ The pour consumed its mould — lost wax, or a sand mould broken
+          // ⭐ The pour consumed its mold — lost wax, or a sand mold broken
           // away from what set in it.
-          if (target.isDestroyed()) return done(waxMould ? 'lost-wax' : 'mould-broken');
+          if (target.isDestroyed()) return done(waxMold ? 'lost-wax' : 'mold-broken');
           return done('poured');
         },
       };
@@ -1485,11 +1485,11 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
           // ash in a hopper, a loaf over its pot — is brought current too
           // (cordage W7: the hopper's lye is what its heaps have given up).
           if (MixinApi.isPercolating(c)) c.reconcilePercolation();
-          // ⭐ A mould's spent liquor runs out into this vessel by the one drip
-          // (D13) — on the MOULD's thermal read, so it is brought current here
+          // ⭐ A mold's spent liquor runs out into this vessel by the one drip
+          // (D13) — on the MOLD's thermal read, so it is brought current here
           // too (found by the drive: a pot looked into four days after its
           // cone set held a spoonful, because nobody had read the cone).
-          if (MixinApi.isMould(c) && MixinApi.isThermal(c)) c.reconcileThermal();
+          if (MixinApi.isMold(c) && MixinApi.isThermal(c)) c.reconcileThermal();
           // Only a FACED vessel seeps (its faces are what let a liquid through).
           if (!MixinApi.isFaced(c) || !MixinApi.isBulkable(c)) continue;
           try {

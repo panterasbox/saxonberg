@@ -12,7 +12,7 @@
  * ⭐⭐ **The dairy, driven end to end** — the dairy build's exit criterion,
  * run against the real socket: the requirements' drive script, in order
  * (docs/requirements/dairy-requirements.md § The drive, retired at the
- * sweep; the subsystems are docs/subsystems/dairying.md and mould.md).
+ * sweep; the subsystems are docs/subsystems/dairying.md and mold.md).
  *
  * In one sentence: *on the Delight's flats a bull calf will not milk and
  * gives a vell to the knife, a cow fills a washed pail, milk left warm
@@ -22,7 +22,7 @@
  * whey crock and renneted sets a firm curd, the whey draws off and starts
  * the next batch, the curd pressed in a hoop comes out a wheel, and the
  * wheel ripens on the cheese-room rack and is cut into wedges for the
- * shelf; copper run into a crucible is poured into a mould and comes out
+ * shelf; copper run into a crucible is poured into a mold and comes out
  * an ingot (the ice pan's block is not drivable here — see 19b); an unwashed hand
  * makes a stranger ill; and three nannies at Rejection give a goat's
  * cheese by the same acts.*
@@ -1068,10 +1068,10 @@ suite('4. a bull calf will not milk — and gives the creamery its rennet', () =
 
 
 
-/* ───────────── 19a. the ingot mould ───────────── */
+/* ───────────── 19a. the ingot mold ───────────── */
 
-suite('19a. the smelt fills the crucible; the smelter pours the mould', () => {
-  it('⭐⭐ copper runs into the crucible; poured into the mould it sets as an INGOT', async () => {
+suite('19a. the smelt fills the crucible; the smelter pours the mold', () => {
+  it('⭐⭐ copper runs into the crucible; poured into the mold it sets as an INGOT', async () => {
     await mint(SMELTER, '/world/terminus/hills/rejection/thing/copper-ore', 3);
     // A cloned ore row is grade 0 — hewing writes the grade. Rejection's
     // oxide cap, as the smelt test uses.
@@ -1136,14 +1136,14 @@ suite('19a. the smelt fills the crucible; the smelter pours the mould', () => {
     note(`look crucible (tapped) → ${await read(k, 'look crucible')}`);
     // Poured at once, the bellows still going (a second `pump` eases them
     // OFF — run 29).
-    const poured = await act(k, 'pour crucible into mould');
-    note(`pour crucible into mould → ${poured.said}`);
+    const poured = await act(k, 'pour crucible into mold');
+    note(`pour crucible into mold → ${poured.said}`);
     expect(refusedFor(poured.r)).toBeNull();
     await advance('2 hours');
-    const mould = await read(k, 'look mould');
-    note(`look mould (cooled) → ${mould}`);
-    expect(mould).toMatch(/set/i);
-    // `bar`: `ingot` also names the ingot MOULD.
+    const mold = await read(k, 'look mold');
+    note(`look mold (cooled) → ${mold}`);
+    expect(mold).toMatch(/set/i);
+    // `bar`: `ingot` also names the ingot MOLD.
     const got = await doing(k, 'get bar');
     expect(got).toMatch(/ingot/i);
   });
@@ -1154,13 +1154,13 @@ suite('19a. the smelt fills the crucible; the smelter pours the mould', () => {
 /*
  * ⚠ The requirements' step 19b (water in the ice pan sets as a block) is
  * NOT driven, and the reason is a finding, not a skip. Water is
- * `liquid`-tagged, so only a cold store freezes it (mould.md), and the
+ * `liquid`-tagged, so only a cold store freezes it (mold.md), and the
  * world's one freezer is the infirmary's compartment INSIDE the blood
  * fridge, with the ice pan inside that: two open containers deep. `get`
  * reaches one level into an open container and its target must stand in
  * the location, so no verb can take the pan out, or the block out of it
  * (probed: `get fridge:i:freezer:i:pan` → "you don't see an ice pan
  * here"). The founder holds no title at the ward to bring another. The
- * freeze into the pan's shape is pinned by the mould unit tests; reach
+ * freeze into the pan's shape is pinned by the mold unit tests; reach
  * depth is spatial's (→ cold-chain-slate).
  */

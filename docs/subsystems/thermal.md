@@ -232,8 +232,8 @@ For each dose-law change:
   liters = kg ÷ the vapor row's density — and a material that vaporizes but
   names no vapor throws (a row defect). The kinetic `vapor:` map is keyed
   by the VAPOR row the chamber's air carries (salt-vapor → salt glaze);
-- standing in a `Mould` that is not its own cast, the piece instead hands
-  the mould a pool at the rung (`castInto`) and is destructed once the cast
+- standing in a `Mold` that is not its own cast, the piece instead hands
+  the mold a pool at the rung (`castInto`) and is destructed once the cast
   exists (B105 — a cast that cannot be made leaves the charge, and is
   logged) — the cast `adoptKineticRecord`s the record, so a cure keeps
   grading as its degree rises;
@@ -247,7 +247,7 @@ became has changes of its own, the record starts over on those (`succeededBy`): 
 identity throughout: the same jug comes out of the kiln it went in. `fire`
 stamps `kineticRecord.firedBy`; a rung records its `discipline` in
 `kineticRecord.uncredited`, which `Burner.settleFiring` drains to the firer
-(`drainKineticCredits`, after `settleKinetics` awaits the casts of this mould or this charge) — an
+(`drainKineticCredits`, after `settleKinetics` awaits the casts of this mold or this charge) — an
 unwatched rung waits for whoever held the firing. Two stacks of different
 material, or fired differently, no longer merge (`Stackable.canMergeWith`).
 
@@ -273,7 +273,7 @@ stoneware.
 pour, and set
 back into a `Composition` cast at the freeze edge — so a green bottle remelted
 comes back green. `doMelt` pools into a vessel standing in the same chamber
-(empty, or holding the same material; never a mould) before it falls to the
+(empty, or holding the same material; never a mold) before it falls to the
 floor.
 
 ### ⭐ Evaporation carries heat away (ceramics M8)
@@ -432,8 +432,8 @@ on `BulkableApi.transfer`:
   holds **plus its own body** (`mass × specificHeat`), settling at the
   energy-weighted temperature. A drip barely moves a heavy pot; a kettle
   into a cold mug still shocks it (the step the wall feels is the step
-  to the mixed temperature); a cold mould chills the metal poured into
-  it, as an unheated mould does. (Until the matter-model-overlaps drive
+  to the mixed temperature); a cold mold chills the metal poured into
+  it, as an unheated mold does. (Until the matter-model-overlaps drive
   a fill into an EMPTY vessel adopted the incoming temperature outright
   — the pot's clay uncounted — and a glazed curing pot cracked on every
   drip of molasses.)
@@ -1076,9 +1076,9 @@ and only the time after it reached `mp` for a pool that started above it.
 curve is drawn from where a body stands, so a kettle lifted off the fire before anybody read it used never to have boiled.
 ⭐ The melt banks by time too, by the same sum with the air on the
 other side: a block of frozen milk left out all afternoon and looked at once has run back to milk. ⭐ The same driver sets molten metal
-in a crucible or an ingot mould (the dairy build's moulds, which had
+in a crucible or an ingot mold (the dairy build's molds, which had
 narrowed an earlier freeze driver to non-`liquid` pools to spare tallow
-crocks — superseded by this one at the merge; see `mould.md`).
+crocks — superseded by this one at the merge; see `mold.md`).
 
 ⚠⚠ **The phase pass has its own reentry guard (`_phaseReconciling`).**
 It runs after `_thermalReconciling` is released, and it READS the
@@ -1267,18 +1267,18 @@ for a Vessel outdoors — a thermal-slate item.
 ## ⭐⭐ The set site asks the container first (the dairy build, 2026-10)
 
 The solidify edge of `reconcileBulkPhase` no longer always clones the
-material's `castTemplate` beside the vessel. It asks `MixinApi.isMould(v)`
-first: a **mould** keeps what set in it, in its own shape, inside it
+material's `castTemplate` beside the vessel. It asks `MixinApi.isMold(v)`
+first: a **mold** keeps what set in it, in its own shape, inside it
 (`castInto`); any other vessel falls back to the material's fallback shape,
 kept IN the vessel when it is a container (the temper pit's ice, which then
 thaws back into it — the ceramics finalize) and dropped beside it when it is
 not (a jug). Water's fallback is now
-`/stuff/thing/casting/ice-lump` (*a lump of ice*); the ice pan is a mould and gives
-the squared `ice-block`. See [mould.md](./mould.md).
+`/stuff/thing/casting/ice-lump` (*a lump of ice*); the ice pan is a mold and gives
+the squared `ice-block`. See [mold.md](./mold.md).
 
 ⭐ **A molten pool sets because it has cooled** — the same post-drift
 driver that freezes a winter jug (climate D7, above) sets molten metal, so
-a crucible left to cool holds a lump and a filled ingot mould holds an
+a crucible left to cool holds a lump and a filled ingot mold holds an
 ingot. ⓘ The dairy build first shipped a narrower driver for
 non-`liquid` pools only (to spare tallow crocks); the climate build's
 general rule superseded it at the merge, and the chandlery's own suite
@@ -1455,7 +1455,7 @@ rule) is gone.
   `product` (a cone's loaf is loaf sugar, a hogshead's block raw sugar) —
   and a crop already there of that material GROWS rather than a second one
   minting; in any other vessel, the product's own `castTemplate` beside it,
-  grown the same way. Its grade is `min(batch, mould)` (`carryPayload`), a
+  grown the same way. Its grade is `min(batch, mold)` (`carryPayload`), a
   band lower when it started on its own. The liquor keeps its volume (a
   solute's share is small, and the volume is the water's — the evaporative
   window moves it).
@@ -1468,9 +1468,9 @@ rule) is gone.
   that goes back to the boil; a strike → molasses) and, in a mold, it runs
   off by the one drip (`BulkableApi.drip`, matter-model-overlaps D10) — into
   the vessel the mold stands in or on, else to the ground
-  ([mould.md](./mould.md)). ⭐ With `crystallizesTo.drainDays` it runs out
+  ([mold.md](./mold.md)). ⭐ With `crystallizesTo.drainDays` it runs out
   over those game-days (D13): two payload stamps (`liquorDrainStampS`,
-  `liquorDrainDueS` — facts about the MOULD, stripped on landing like
+  `liquorDrainDueS` — facts about the MOLD, stripped on landing like
   `faceCheckedS`), each read drips the share of what is left that the time
   since is of the time still to go, and ONE persisted wake
   (`Thermal.liquorWakeAtS`, re-armed by its setter) runs the rest out at

@@ -7,7 +7,7 @@
  * too many is a lean batch, one sulfur nodule too many is ebonite. Clay
  * tempered with sand, rubber milled with sulfur, the glass batch and the
  * glaze slip are one mechanism — the vessel names its PRODUCT
- * (`productMaterial`), exactly as a mould names a cast's shape, and the
+ * (`productMaterial`), exactly as a mold names a cast's shape, and the
  * inputs decide what is IN it.
  *
  * ⭐ The WORK follows the state of the matter (owner, 2026-11-10;

@@ -8,8 +8,8 @@
 > · [rubber.md](../../subsystems/rubber.md)
 > **Left:** synthetic rubber and tyres
 > ([destructive-distillation-slate](./destructive-distillation-slate.md))
-> · compression moulding, a pressed pan, consumed moulds
-> ([moulding-slate](./moulding-slate.md)) · the stove house's
+> · compression molding, a pressed pan, consumed molds
+> ([molding-slate](./molding-slate.md)) · the stove house's
 > stoker brain ([standing-instructions-slate](../engine/standing-instructions-slate.md))
 > · a published cure curve ([inquiry-slate](../society/inquiry-slate.md))
 > · the consumer rows not yet authored (mat · gasket · hose)

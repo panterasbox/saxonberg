@@ -1566,16 +1566,16 @@ the named antipattern):
 
 ⭐ **A casting is MADE (B95).** `Casting`, `Ingot` and `MetalCasting`
 compose `CraftedMixin`: a cast carries its maker (the pool's, else the
-mould's), a grade (the mould's, capped by its making faults) and its cast
+mold's), a grade (the mold's, capped by its making faults) and its cast
 record (`castFrom`: the impression it was taken from and the trade of the
-mould it set in). Crafting still takes them as STOCK, because what melts
+mold it set in). Crafting still takes them as STOCK, because what melts
 back exists to be worked (`isItemCandidate`: crafted but `Meltable`, like
 converted wood's `Seasoning`). A cured or fired product is capped by its
 stock's grade: weakest link.
 
 `Crafted` also carries `madeFrom` (B104): the MATERIAL a thing was made
 from (a wheel of cheese, *made from ewe's milk*). It rides a set (the
-mould's cast) and a transform that keeps the thing (a wheel salted). It
+mold's cast) and a transform that keeps the thing (a wheel salted). It
 was a duck-probed interface on dairying's wheel.
 
 **Broken is capability loss, not a state machine**:
@@ -1612,7 +1612,7 @@ The condition comes up to the ceiling, never down; the grade loss
 COMPOUNDS (a second untrained mend loses another band). The trade is
 `disciplineOf(line)` — the recipe that made the member, else the recipe
 that makes its row (`RecipeCatalogue.recipeFor`, `tangible` recipes
-only), else the trade of the mould it was cast in (`Crafted.getCastFrom().discipline` —
+only), else the trade of the mold it was cast in (`Crafted.getCastFrom().discipline` —
 the one cast record, review R2-D6);
 a part with no knowable trade is mended as if competent (`lint:bills`
 arm 8 names every such part). The instrument is the PART's material's:
@@ -2193,10 +2193,10 @@ the feed was dropped. It folds the source payload through
   answer; which host answers — a compound, a knead vessel that compounds
   nothing (a dough trough — a dough is stiff), a build, a liquid — is the
   target's, never a controller arm.
-- ⭐ **A mould is not a recipe** — the cheese hoop, the ingot mould and the
+- ⭐ **A mold is not a recipe** — the cheese hoop, the ingot mold and the
   ice pan decide the shape of what sets in them with no verb, no recipe
-  and no deed; a pour into a mould credits its discipline. See
-  [mould.md](./mould.md).
+  and no deed; a pour into a mold credits its discipline. See
+  [mold.md](./mold.md).
 - The commons **pail is a `CraftVessel`** (washable, a surface load).
 
 ## What making dirties, and the kitchen tier (2026-10-17)

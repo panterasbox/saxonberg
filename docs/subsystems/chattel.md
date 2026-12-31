@@ -94,8 +94,8 @@ Two cases the rungs above could not answer, both found by the potash drive
   third rung titles a fresh good to **the continuation's author**, wherever
   they now stand. A forced start (a brain's act) carries none.
 - **A process mints for its contents, never its onlooker.** A pot's cake,
-  a mould's cast — anything that sets when somebody READS it — is a
-  process mint: `castInto` declares its maker (`recordMadeBy`, the mould's
+  a mold's cast — anything that sets when somebody READS it — is a
+  process mint: `castInto` declares its maker (`recordMadeBy`, the mold's
   alone), and that decides at the first rung, **nobody included**, so the
   reader is never titled. Whose the contents were rides the liquid:
   `BulkPayload.contentsOwner`, written where titled goods become liquid (a

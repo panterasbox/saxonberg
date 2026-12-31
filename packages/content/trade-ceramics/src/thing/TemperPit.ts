@@ -1,7 +1,7 @@
 /**
  * TemperPit — ⭐ where a brickmaker's clay is tempered: a pit of water you
  * tread clay and sand into until the whole mass is even and at the WINDOW —
- * wet enough to throw into a mould, stiff enough to stand (ceramics S3, D34).
+ * wet enough to throw into a mold, stiff enough to stand (ceramics S3, D34).
  *
  * ⭐ **And it RECLAIMS** (B99): green ware is still clay, so a slumped or
  * frost-burst piece put back in the pit is trodden into clay again. What

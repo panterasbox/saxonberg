@@ -89,8 +89,8 @@ export default class ShapeController extends ManualBuildController<ShapeModel> {
         switch (b.kind) {
           case 'throw':
             return Mml.compose`You centre the clay on ${Mml.thing(b.instrument)}, open it with your thumbs and draw the wall up for a ${b.form}.`;
-          case 'mould':
-            return Mml.compose`You sand the brick mould, throw the first clot of clay into it and strike it off. It is going to be a long day.`;
+          case 'mold':
+            return Mml.compose`You sand the brick mold, throw the first clot of clay into it and strike it off. It is going to be a long day.`;
           case 'blow':
             return Mml.compose`You put the pipe to your lips and your tools to the glass, working it toward a ${Mml.fromMarkup(b.form)}.`;
           case 'coil':
@@ -105,8 +105,8 @@ export default class ShapeController extends ManualBuildController<ShapeModel> {
         switch (b.kind) {
           case 'throw':
             return Mml.compose`${Mml.actor(actor)} throws a pot on ${Mml.thing(b.instrument)}.`;
-          case 'mould':
-            return Mml.compose`${Mml.actor(actor)} sets to at ${Mml.thing(b.instrument)}, throwing clay into the mould.`;
+          case 'mold':
+            return Mml.compose`${Mml.actor(actor)} sets to at ${Mml.thing(b.instrument)}, throwing clay into the mold.`;
           case 'blow':
             return Mml.compose`${Mml.actor(actor)} works a gather of hot glass.`;
           case 'coil':
@@ -136,7 +136,7 @@ export default class ShapeController extends ManualBuildController<ShapeModel> {
         return Mml.compose`${Mml.thing(r.facts.instrument)} will not make that shape.`;
       case 'no-product':
         return r.facts.coiling !== null
-          ? Mml.compose`You could coil ${Mml.thing(r.facts.coiling)} into a shape, but it would be nothing anybody has a name for. Work it on a wheel, or in a mould.`
+          ? Mml.compose`You could coil ${Mml.thing(r.facts.coiling)} into a shape, but it would be nothing anybody has a name for. Work it on a wheel, or in a mold.`
           : Mml.compose`You could make that shape, but it would be nothing anybody has a name for.`;
       case 'beyond-your-hand':
         return r.facts.maker === 'glassblower'
@@ -166,7 +166,7 @@ export default class ShapeController extends ManualBuildController<ShapeModel> {
           self: Mml.compose`You wire ${f.made.getPresentation()} off the wheel. It is green and soft — let it stiffen to leather-hard before you touch it again.`,
           peers: Mml.compose`${Mml.actor(actor)} lifts ${Mml.thing(f.made)} off the wheel.`,
         };
-      case 'moulded': {
+      case 'molded': {
         // ⭐ Named as the maker knows them, not as the light shows them: a day at
         // the table ends after dark half the year, and the perceptual name read
         // "something stand turned out on the pallet" (ceramics browser walk).

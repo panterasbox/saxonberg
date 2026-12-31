@@ -21,8 +21,8 @@ help: |
   it you tend it a minute. `--draught <word>` sets the air first —
   `wide`, `open`, `half`, `low`, `banked`. A starved fire is a reducing
   one: what is in it comes out differently (the blue brick), and wood in
-  it chars instead of burning. A charge loaded INTO a mould standing in
-  the chamber comes out in the mould's shape.
+  it chars instead of burning. A charge loaded INTO a mold standing in
+  the chamber comes out in the mold's shape.
 
   Read the heat with `analyze temperature <kiln>` — the color of the
   glow is a reading anybody can take.

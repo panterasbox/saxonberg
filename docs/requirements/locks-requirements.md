@@ -515,7 +515,7 @@ Paces: `instant` · `short` (up to a game day) · `staged` (a span's outcome set
 - [boundary.md](../subsystems/boundary.md) § Locks · [credential.md](../subsystems/credential.md) ·
   [assembly.md](../subsystems/assembly.md) · [spatial.md](../subsystems/spatial.md) (sealable
   closures) · [concealment.md](../subsystems/concealment.md) · [stealth.md](../subsystems/stealth.md) ·
-  [instrumentation.md](../subsystems/instrumentation.md) · [mould.md](../subsystems/mould.md) ·
+  [instrumentation.md](../subsystems/instrumentation.md) · [mold.md](../subsystems/mold.md) ·
   [materials-response.md](../subsystems/materials-response.md) · [employment.md](../subsystems/employment.md)
 - [uncertainty.md](../uncertainty.md) — seeded, never drawn
 - In flight: harbors (build-4, the gangway), water supply (build-1, the padlocked turnout and the

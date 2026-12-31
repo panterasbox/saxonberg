@@ -37,7 +37,7 @@ import { AppSettingKeys } from '../config/AppSettings';
  * A body's flaw kinds. ⭐ A casting's two faults are kinds of their own
  * (review R2-D7) so the flaw IS the fact and its words derive from it: a
  * `misrun` froze before the cavity filled; `shrinkage` is the porous place
- * that froze last with nothing to feed it; `blowhole` is a damp mould's
+ * that froze last with nothing to feed it; `blowhole` is a damp mold's
  * steam through the metal (B104 — it was a baked grade and baked prose).
  */
 export type FlawKind = 'dunt' | 'crack' | 'misrun' | 'shrinkage' | 'blowhole' | 'check' | 'holed' | 'slashed' | 'burned' | 'nicked';
@@ -93,10 +93,10 @@ const MENDED_BY: Readonly<Partial<Record<FlawKind, 'riveted' | 'patched'>>> = {
 const FLAW_WORDS: Readonly<Record<FlawKind, string>> = {
   crack: 'It is cracked.',
   dunt: 'A fine crack runs through it where a shock of heat caught it.',
-  misrun: 'It froze before the mould was full: the thin parts are ragged and short, and an edge runs out into nothing.',
+  misrun: 'It froze before the mold was full: the thin parts are ragged and short, and an edge runs out into nothing.',
   shrinkage:
     'Where it froze last it is porous, pitted with little shrinkage holes — the metal drew in and nothing fed it.',
-  blowhole: 'It is honeycombed with steam holes, where a damp mould blew under the pour.',
+  blowhole: 'It is honeycombed with steam holes, where a damp mold blew under the pour.',
   check: 'Fine checks run across its surface where it dried too fast.',
   holed: 'There is a hole stove in it.',
   slashed: 'It is slashed through.',
@@ -172,7 +172,7 @@ export interface Flawed {
   flawLeakLPerHour(headM: number, scaleM: number): number;
   /**
    * ⭐ Is there an UNMENDED flaw of one of `kinds` in this body (any kind
-   * when omitted)? A cracked mould casts the material's own shape, a holed
+   * when omitted)? A cracked mold casts the material's own shape, a holed
    * ship goes nowhere, a cracked or holed vessel lets a pour run out.
    */
   hasOpenFlaw(kinds?: readonly FlawKind[]): boolean;

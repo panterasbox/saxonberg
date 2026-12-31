@@ -7,7 +7,7 @@ class: /platform/agent/Cast
 extends: /stuff/agent/account-holder
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  keywords: [founder, moulder, caster]
+  keywords: [founder, molder, caster]
   shortDescription: founder
   register: definite
   longDescription: >-
@@ -28,7 +28,7 @@ data:
       trigger: candidate
       config:
         pool:
-          - { kind: free, value: "squeezes a handful of moulding sand, opens his fist, and watches whether it holds." }
+          - { kind: free, value: "squeezes a handful of molding sand, opens his fist, and watches whether it holds." }
           - { kind: free, value: "says, \"Wet sand and hot metal. One of them is going to leave in a hurry.\"" }
-          - { kind: free, value: "says, \"Pour it too cool and a thin thing freezes before it fills. Heat in hand is time in the mould.\"" }
+          - { kind: free, value: "says, \"Pour it too cool and a thin thing freezes before it fills. Heat in hand is time in the mold.\"" }
           - { kind: free, value: "taps the pattern bell with a fingernail and listens until it stops." }

@@ -18,7 +18,7 @@
 
 **Sits on:** [mining.md](../../subsystems/mining.md) § the clamp (`trade-fuel`) ·
 [maturation.md](../../subsystems/maturation.md) § `evaporative` ·
-[mould.md](../../subsystems/mould.md) · [glass.md](../../subsystems/glass.md) ·
+[mold.md](../../subsystems/mold.md) · [glass.md](../../subsystems/glass.md) ·
 [forestry.md](../../subsystems/forestry.md) · [fire.md](../../subsystems/fire.md) ·
 [soil.md](../../subsystems/soil.md) · [instrumentation.md](../../subsystems/instrumentation.md) ·
 cleanliness (this MR).
@@ -88,7 +88,7 @@ corrosion.*
 
 *Superseded by the code: the boil is the kernel latent-heat PLATEAU
 (`IronPot`), not a third `evaporative` profile — [maturation.md § Note —
-the potash build](../../subsystems/maturation.md). The pot as mould, the
+the potash build](../../subsystems/maturation.md). The pot as mold, the
 closed ash loop, `calcine` to pearl ash and grade end to end shipped —
 [potash.md § The numbers, § The places](../../subsystems/potash.md); the
 glass LEAN is resolved (the glass melt is ungraded — potash.md § Limits).*
@@ -102,7 +102,7 @@ glass LEAN is resolved (the glass melt is ungraded — potash.md § Limits).*
 | **caustic lye** | with slaked lime, for hard soap | ✅ **in this build** |
 | bucking | laundry: lye through packed linen | cleanliness's, when it wants it |
 | dyeing | the woad and indigo vat needs an alkali | a hook for the dye trade |
-| glazes | ash glaze | waits on pottery (the moulding slate puts it after brick) |
+| glazes | ash glaze | waits on pottery (the molding slate puts it after brick) |
 | fertilizer | potassium for the field | waits on **soil's potassium reserve** (§ 7) |
 | saltpetre | nitre-earth leached through wood ash | a hook for a powder epoch |
 
@@ -177,8 +177,8 @@ Tags](../../subsystems/potash.md).*
 The sugar build (its [slate](./sugar-slate.md),
 a draft to be talked through in its own session) shares: **the boil** (brine,
 sap, lye and cane juice — four `evaporative` profiles of one mechanism) ·
-**the set** (the pot cake here; the conical sugar-loaf mould that **drains**
-its molasses there, the mould subsystem's draining shape) · ⭐ **the fuel
+**the set** (the pot cake here; the conical sugar-loaf mold that **drains**
+its molasses there, the mold subsystem's draining shape) · ⭐ **the fuel
 loop** (bagasse fuels the sugar boil, and **its ash is little ash** for the
 ashery — cane-mill ash went back on the fields) · **lime** (causticizing
 here, tempering the juice there) · **grade by sequence** (raw → pearl here;

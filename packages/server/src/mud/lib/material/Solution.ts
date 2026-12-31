@@ -40,10 +40,10 @@ export interface ConcentrationArrow {
  * paths; the residue may name the material itself.
  *
  * - `productAs` — ⭐ what the crop IS when it sets as a given shape, keyed
- *   by the mould's cast template (sugar: set in a cone it is loaf sugar;
+ *   by the mold's cast template (sugar: set in a cone it is loaf sugar;
  *   in a curing hogshead, purged coarse and never clayed, it is raw sugar —
  *   matter-model-overlaps D13). Absent for a shape: `product`.
- * - `drainDays` — game-days the spent liquor takes to run out of a MOULD
+ * - `drainDays` — game-days the spent liquor takes to run out of a MOLD
  *   (a cone's molasses, four days). Absent: it runs off at once (a salt
  *   pan's bittern).
  * - `metastableRatio` — ⭐ how far past saturation it holds with nothing to

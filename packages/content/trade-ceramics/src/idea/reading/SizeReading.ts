@@ -5,7 +5,7 @@
  * A brick's size is read off the brick itself: its volume (mass ÷ its
  * material's density) in the statute's own proportion (length : width :
  * depth as the standard declares them), so a brick struck from an
- * oversize mould — or fired from a clay that shrank less — reads OFF
+ * oversize mold — or fired from a clay that shrank less — reads OFF
  * STANDARD, and the reading says by how much in the standard's own unit.
  * The polity is the innermost one over the place that declares
  * `brick-length` / `brick-width` / `brick-depth`; a gauger's reading is of

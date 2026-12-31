@@ -1,9 +1,9 @@
 /**
  * ⭐ The screw press (ceramics S16, D25): one LOAD, from a weight or a screw.
  *
- *   - a hoop on the press bed is loaded by the screw (`Mould.loadN`), and a
+ *   - a hoop on the press bed is loaded by the screw (`Mold.loadN`), and a
  *     cheese pressed far past a stone's reach comes out firmer;
- *   - a tile mould charged with clay is pressed the turn the screw beats
+ *   - a tile mold charged with clay is pressed the turn the screw beats
  *     the clay's stiffness, and the tile — holding its own shape — comes
  *     straight out (shape-and-release);
  *   - `turn back` slackens it.
@@ -14,7 +14,7 @@ import Good from '../../../lib/stuff/Good';
 import Material from '../../../lib/material/Material';
 import SolidFood from '../../idea/material/SolidFood';
 import ScrewPress from '../ScrewPress';
-import { MouldMixin } from '../../../lib/mould/Mould';
+import { MoldMixin } from '../../../lib/mold/Mold';
 import { DurableMixin } from '../../../lib/material/Durable';
 import { CraftedMixin } from '../../../lib/craft/Crafted';
 import { ThermalMixin } from '../../../lib/thermal/Thermal';
@@ -41,7 +41,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 class TestHoop extends PlacingMixin(
-  MouldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good)))))),
+  MoldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good)))))),
 ) {
   static _mixinName = 'TestPressHoop';
 }
@@ -190,24 +190,24 @@ describe('the screw press (ceramics S16)', () => {
     expect(moistureOf(fromPress)).toBeLessThan(moistureOf(fromStone) - 0.05);
   });
 
-  it('⭐ a tile charge releases the turn the screw beats its stiffness — and comes out of the mould', async () => {
+  it('⭐ a tile charge releases the turn the screw beats its stiffness — and comes out of the mold', async () => {
     const actor = makeStuff(() => new TestRoom());
     const room = makeStuff(() => new TestRoom());
-    const mould = makeStuff(() => new TestHoop());
-    mould.setCastTemplate(TILE);
-    mould.setPressKind('press');
-    const b = mould as unknown as { interiorBulk: boolean; setInteriorCapacity(q: Quantity<'L'>): void };
+    const mold = makeStuff(() => new TestHoop());
+    mold.setCastTemplate(TILE);
+    mold.setPressKind('press');
+    const b = mold as unknown as { interiorBulk: boolean; setInteriorCapacity(q: Quantity<'L'>): void };
     b.interiorBulk = true;
     b.setInteriorCapacity(Quantity.of(0.8, 'L'));
     const p = press(1500);
     ContainmentApi.move(p, room);
-    ContainmentApi.move(mould, room);
-    ContainmentApi.move(mould, p, Placements.ON);
+    ContainmentApi.move(mold, room);
+    ContainmentApi.move(mold, p, Placements.ON);
     const clay = makeStuff(() => new TestClay());
     clay.setMaterial(StuffApi.findByTemplatePath<Material>(CLAY)!);
     clay.setMass(Quantity.of(1.4, 'kg'));
     clay.setWaterState({ moisture: 0.25, solute: 0 });
-    ContainmentApi.move(clay, mould);
+    ContainmentApi.move(clay, mold);
 
     // One turn: 1500 N against 1.4 kg × 2000 × 0.75² ≈ 1575 N — not yet.
     const first = await p.turnBy(actor, false);
@@ -219,7 +219,7 @@ describe('the screw press (ceramics S16)', () => {
     expect(clay.isDestroyed()).toBe(true);
     const tile = room.getContents().find((c) => c.getTemplatePath() === TILE);
     expect(tile).toBeDefined();
-    expect(mould.getContents()).toHaveLength(0);
+    expect(mold.getContents()).toHaveLength(0);
 
     const back = await p.turnBy(actor, true);
     expect(back.ok).toBe(true);

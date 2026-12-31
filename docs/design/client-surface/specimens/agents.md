@@ -290,7 +290,7 @@ Cat: `KeptAnimal` = Persistable(Chattel(Branded(Behaved(Bonded(Status(Handling(B
 Augmenters horse: Wet, Organism, Attired (nothing worn → silent), Vitals×2, Soilable, Visible, Combatant. Cat: those + Bonded, Branded, Chattel.
 
 ### b. Authored data
-Horse: `shortDescription: heavy draft horse`, indefinite, keywords `[horse, draft-horse, carthorse, shire, team, heavy, draft]`, `mass: 700`, long "Seventeen hands of deliberate animal with feathered feet … The collar has moulded itself to its shoulders over years." (the collar is prose, not an object), idles pool ×4. Species has no `ageCurve`, no illustration.
+Horse: `shortDescription: heavy draft horse`, indefinite, keywords `[horse, draft-horse, carthorse, shire, team, heavy, draft]`, `mass: 700`, long "Seventeen hands of deliberate animal with feathered feet … The collar has molded itself to its shoulders over years." (the collar is prose, not an object), idles pool ×4. Species has no `ageCurve`, no illustration.
 Cat: `shortDescription: thin cat`, `primaryKeyword: cat`, keywords `[cat, thin, stray, moggy]`, `handling: 0.25` (→ `flighty`, `lib/husbandry/Handling.ts:167`), long "A thin cat, grey where it is not dust-colored … It watches you without any especial concern.", behaviors follows/feeds/homes. Species cat has `ageCurve` and `handlingRange`.
 
 ### c. `look horse` / `look cat`

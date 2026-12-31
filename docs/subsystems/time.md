@@ -500,7 +500,7 @@ Every constant below is the length of a durative act in **game** milliseconds, r
 - `packages/server/src/mud/lib/ground/Floor.ts` — `FLOOR_SWEEP_MS`
 - `packages/server/src/mud/lib/husbandry/Bonded.ts` — `APPROACH_MS` (the offer's engagement)
 - `packages/server/src/mud/lib/behavior/Behaved.ts` — `BEAT_MS` (a brain's engaged beat; the brain *cadences* `DEFAULT_BEAT_*` are real time and unaffected)
-- inline literals: `packages/server/src/mud/platform/thing/Rope.ts` (5 s), `packages/server/src/mud/lib/mould/Mould.ts` (2 min), `packages/server/src/mud/lib/material/Greenware.ts` (3 min), `packages/content/trade-papermaking/src/thing/PulpVat.ts` (20 s)
+- inline literals: `packages/server/src/mud/platform/thing/Rope.ts` (5 s), `packages/server/src/mud/lib/mold/Mold.ts` (2 min), `packages/server/src/mud/lib/material/Greenware.ts` (3 min), `packages/content/trade-papermaking/src/thing/PulpVat.ts` (20 s)
 - `packages/content/arcana/src/thing/Spellbook.ts` — `FULL_STUDY_MS`, `MIN_STUDY_MS`
 - `packages/content/trade-baking/src/thing/DoughTrough.ts` — `KNEAD_MS`
 - `packages/content/trade-carpentry/src/lib/PatternStock.ts` — `PATTERN_MS`

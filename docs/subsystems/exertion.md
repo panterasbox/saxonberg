@@ -114,7 +114,7 @@ Inside `exert`, in order:
    work goes on** (ceramics, 2026-10-22): `absorbHeatLoad(joules,
    durationS)` sweats off what `HEAT_SHED_W` (damped, ceilinged, paid in
    water) would over the act's own duration and carries only the rest. A
-   durative act is ONE exertion, and before this a nine-hour moulding
+   durative act is ONE exertion, and before this a nine-hour molding
    day's ~6 MJ landed at once — over 20 K of core — and killed a drive's
    brickmaker in spring fog.
 

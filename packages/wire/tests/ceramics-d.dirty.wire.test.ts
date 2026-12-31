@@ -1,11 +1,11 @@
 /**
- * ⭐⭐ **Ceramics, part D — moulding, founding and bells**, driven end to end
+ * ⭐⭐ **Ceramics, part D — molding, founding and bells**, driven end to end
  * against the real socket (the ceramics requirements' drive, steps 26–35;
- * the model is docs/subsystems/mould.md).
+ * the model is docs/subsystems/mold.md).
  *
  * The drive in one sentence: *burn gypsum to plaster in the core oven, stir
  * a slurry, press a mug into it in the case and let it cure into a plaster
- * mould, and slip-cast a cup in it; ram a flask round a sword and cast it in
+ * mold, and slip-cast a cup in it; ram a flask round a sword and cast it in
  * pewter — a nameless "pewter cast of an arming sword" that says whose sword
  * it was; press the yard key into wax, cast it in brass and unlock the yard
  * door with the cast; misrun a thin pour, blow a damp flask, and leave a
@@ -24,7 +24,7 @@
  * sets its salt in the pan, and the bittern runs off into the tub beneath.
  *
  * Setup by the founder: molten metal is stood up in a crucible by `eval`
- * (the material and its heat — the pour, the mould and what it makes are
+ * (the material and its heat — the pour, the mold and what it makes are
  * the player's acts), and rows nobody in this valley sells are `clone`d.
  * ⚠ The restart checkpoint (35) is LAST, and only in a world this run OWNS
  * (`WIRE_BOOT=1`) — the assembly.dirty precedent.
@@ -56,7 +56,7 @@ export const DIRTY_REASON =
   'burns its core-oven charcoal, fills its tubs and case, locks and unlocks ' +
   'its yard door, pours the bell pit, presses a cheese at the Delight ' +
   'creamery and a tile on the foundry press, strikes its token blanks, ' +
-  'clones swords, keys, boards, pots and moulds into the foundry, fills the ' +
+  'clones swords, keys, boards, pots and molds into the foundry, fills the ' +
   'Rejection flat\'s salt pan with brine and rakes its salt, and moves ' +
   'the clock';
 
@@ -393,7 +393,7 @@ async function daylight(): Promise<void> {
 /** Ram a fresh flask round `pattern` (the founder brings the flask). */
 async function ram(s: Session, pattern: string, riser: boolean): Promise<void> {
   // One flask on the floor: `impress X in flask` binds the first it finds.
-  await clearFloor(/moulding flask/i);
+  await clearFloor(/molding flask/i);
   await mint(FOUNDRY, T.flask);
   const rammed = await doing(s, `impress "${pattern}" in flask`);
   expect(rammed, `impress ${pattern}: ${rammed}`).toMatch(/holds the shape of/i);
@@ -404,7 +404,7 @@ async function ram(s: Session, pattern: string, riser: boolean): Promise<void> {
 }
 
 /**
- * Sweep the moulding floor (setup): break up the casts, runners and lumps
+ * Sweep the molding floor (setup): break up the casts, runners and lumps
  * a checkpoint left lying, so the next one reads only its own. What the
  * caster HOLDS is left alone.
  */
@@ -414,7 +414,7 @@ async function clearFloor(only?: RegExp): Promise<void> {
   // `impress X in flask` kept binding an old, impressed one. `destruct #id`
   // as the founder does it, one leftover at a time, by identity.
   // `blown lump`: a damp flask's ruin bound 33's `fit pewter to sword` (run 28).
-  const LEFTOVER = /moulding flask|\bcast\b|runner and riser|moulding sand|beeswax|salvaged lump|blown lump|sherd|\bmug\b/i;
+  const LEFTOVER = /molding flask|\bcast\b|runner and riser|molding sand|beeswax|salvaged lump|blown lump|sherd|\bmug\b/i;
   // ⚠ Never the cast key: 35 unlocks the yard with it after a restart. The
   // first general sweep after 28 dropped it from the caster's hands as a
   // "cast" and scrapped it (run 27's carried log: gone after 29a).
@@ -505,7 +505,7 @@ afterEach(async () => {
 
 /* ───────────── 26. slip casting ───────────── */
 
-suite('⭐ 26 — slip cast: gypsum to plaster, plaster to a mould, slip to a cup', () => {
+suite('⭐ 26 — slip cast: gypsum to plaster, plaster to a mold, slip to a cup', () => {
   it('⭐ the core oven burns gypsum to PLASTER (one heat rule)', async () => {
     await mint(FOUNDRY, T.gypsum);
     await doing(caster, 'get gypsum');
@@ -524,7 +524,7 @@ suite('⭐ 26 — slip cast: gypsum to plaster, plaster to a mould, slip to a cu
     expect(plaster, `the lump after the oven: ${plaster}`).toMatch(/lump of plaster/i);
   }, 1_800_000);
 
-  it('⭐⭐ plaster slurry in the case, a mug pressed in, CURES into a plaster mould with the mug\'s cavity', async () => {
+  it('⭐⭐ plaster slurry in the case, a mug pressed in, CURES into a plaster mold with the mug\'s cavity', async () => {
     await say(caster, 'open oven');
     await doing(caster, 'get lump');
     await doing(caster, 'put lump in "plaster tub"');
@@ -536,33 +536,33 @@ suite('⭐ 26 — slip cast: gypsum to plaster, plaster to a mould, slip to a cu
     const pressed = await doing(caster, 'impress mug in case');
     expect(pressed, `impress mug in case: ${pressed}`).toMatch(/holds the shape of/i);
     await advance('30 minutes');
-    // ⭐ The case cures on READ: look at it, and the mould comes out — a
+    // ⭐ The case cures on READ: look at it, and the mold comes out — a
     // beat later (the set mints it; read at once, it was not there yet —
     // runs 17 and 20 failed so, runs 16, 18, 19 and 21 did not).
     await examine(caster, 'case');
     await new Promise((r) => setTimeout(r, 1_500));
-    const mould = await examine(caster, '"plaster mould"');
-    expect(mould, `a plaster mould cured in the case: ${mould}`).toMatch(/plaster mould/i);
-    expect(mould, 'it holds the mug\'s cavity').toMatch(/impression of an? .*mug/i);
+    const mold = await examine(caster, '"plaster mold"');
+    expect(mold, `a plaster mold cured in the case: ${mold}`).toMatch(/plaster mold/i);
+    expect(mold, 'it holds the mug\'s cavity').toMatch(/impression of an? .*mug/i);
   }, 1_800_000);
 
-  it('⭐⭐ slip poured into it: the mould drinks the water, a CUP of clay releases, and the mould is damp', async () => {
+  it('⭐⭐ slip poured into it: the mold drinks the water, a CUP of clay releases, and the mold is damp', async () => {
     await mint(FOUNDRY, T.clay);
     await doing(caster, 'get clay');
     await doing(caster, 'put clay in "slip tub"');
     await doing(caster, 'fill "slip tub" from butt');
     await act(caster, 'stir "slip tub"', '2 minutes');
     expect(await examine(caster, '"slip tub"'), 'the tub holds slip').toMatch(/slip/i);
-    await doing(caster, 'get "plaster mould"');
-    await doing(caster, 'drop "plaster mould"');
-    await doing(caster, 'pour "slip tub" into "plaster mould"');
+    await doing(caster, 'get "plaster mold"');
+    await doing(caster, 'drop "plaster mold"');
+    await doing(caster, 'pour "slip tub" into "plaster mold"');
     await advance('3 hours');
-    await examine(caster, '"plaster mould"'); // the mould sets on read
+    await examine(caster, '"plaster mold"'); // the mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     const cup = await examine(caster, 'mug');
     expect(cup, `the slip cast: ${cup}`).toMatch(/clay cast of an? .*mug/i);
     expect(cup, 'it comes out green clay, firm enough to handle').toMatch(/It is green/i);
-    expect(await examine(caster, '"plaster mould"'), 'the mould drank the water').toMatch(/damp|wet/i);
+    expect(await examine(caster, '"plaster mold"'), 'the mold drank the water').toMatch(/damp|wet/i);
     await clearFloor();
   }, 1_800_000);
 });
@@ -570,7 +570,7 @@ suite('⭐ 26 — slip cast: gypsum to plaster, plaster to a mould, slip to a cu
 /* ───────────── 27. the impression ───────────── */
 
 suite('⭐⭐ 27 — impress a sword in a flask, cast it in pewter', () => {
-  it('a sand mould holds the sword\'s shape; poured, a nameless "pewter cast of an arming sword", seams, whose it was', async () => {
+  it('a sand mold holds the sword\'s shape; poured, a nameless "pewter cast of an arming sword", seams, whose it was', async () => {
     await mint(FOUNDRY, T.sword);
     await doing(caster, 'get sword');
     expect(await examine(caster, 'me:i:sword'), 'a sword in hand').toMatch(/sword/i);
@@ -579,7 +579,7 @@ suite('⭐⭐ 27 — impress a sword in a flask, cast it in pewter', () => {
     const poured = await doing(caster, 'pour crucible into flask');
     expect(poured, `pour: ${poured}`).toMatch(/pour/i);
     await advance('1 hour');
-    // ⭐ A mould sets on READ (reconcile-on-read): look at the flask first,
+    // ⭐ A mold sets on READ (reconcile-on-read): look at the flask first,
     // as a founder does, and the cast comes out of it.
     await examine(caster, 'flask');
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
@@ -637,7 +637,7 @@ suite('⭐⭐⭐ 28 — a wax impression of a key, cast in brass, opens the key\
     });
     expect(poured).toMatch(/pour/i);
     await advance('1 hour');
-    // ⚠ A mould sets on READ, and the cast lands a beat later: the pour no
+    // ⚠ A mold sets on READ, and the cast lands a beat later: the pour no
     // longer sets mid-transfer (run 29's fix), so the wax is read first.
     await examine(caster, 'wax');
     await new Promise((r) => setTimeout(r, 1_500));
@@ -648,7 +648,7 @@ suite('⭐⭐⭐ 28 — a wax impression of a key, cast in brass, opens the key\
     // `\bcast\b`, dropped the key the drive had just cast, scrapped it, and
     // the lock answered "no key that fits" (runs 16–23 — the engine was right
     // all along: run 23's record found no key in hand at all).
-    await clearFloor(/runner and riser|beeswax|moulding sand|salvaged lump/i);
+    await clearFloor(/runner and riser|beeswax|molding sand|salvaged lump/i);
     // Refused before: nobody holds a key that fits… (the player holds only the cast)
     const unlocked = await run(caster, 'unlock door');
     if (refusedFor(unlocked.r) !== null) {
@@ -685,13 +685,13 @@ suite('⭐⭐ 29 — make the pour fail (Chvorinov, the damp blow, the riser)', 
     await melt(FOUNDRY, T.crucible, M.pewter, 505); // 5 K over the melt
     await doing(caster, 'pour crucible into flask');
     await advance('1 hour');
-    await examine(caster, 'flask'); // a mould sets on read
+    await examine(caster, 'flask'); // a mold sets on read
     // The cast lands a beat after the read (the set mints it), and
     // `misrun` is its description, not a word it answers to (run 22).
     await new Promise((r) => setTimeout(r, 1_500));
     const misrun = await examine(caster, 'pewter');
     // The flaw's own look line says it (review R2-D7: no baked "misrun").
-    expect(misrun, `a cool pour into a blade: ${misrun}`).toMatch(/froze before the mould was full/i);
+    expect(misrun, `a cool pour into a blade: ${misrun}`).toMatch(/froze before the mold was full/i);
     await clearFloor();
   }, 1_800_000);
 
@@ -711,7 +711,7 @@ suite('⭐⭐ 29 — make the pour fail (Chvorinov, the damp blow, the riser)', 
     // in any season: an hour left it "filled, and has not begun to set"
     // (run 23).
     await advance('3 hours');
-    await examine(caster, 'flask'); // a mould sets on read
+    await examine(caster, 'flask'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     expect(await examine(caster, 'blown'), 'a blown lump').toMatch(/blown lump of pewter/i);
     await clearFloor();
@@ -724,7 +724,7 @@ suite('⭐⭐ 29 — make the pour fail (Chvorinov, the damp blow, the riser)', 
     await melt(FOUNDRY, T.crucible, M.pewter, 600);
     await doing(caster, 'pour crucible into flask');
     await advance('1 hour');
-    await examine(caster, 'flask'); // a mould sets on read
+    await examine(caster, 'flask'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     const casts = await examine(caster, 'cast');
     expect(casts, `the unrisered cast: ${casts}`).toMatch(/porous/i);
@@ -735,7 +735,7 @@ suite('⭐⭐ 29 — make the pour fail (Chvorinov, the damp blow, the riser)', 
 /* ───────────── 30. survival and chill ───────────── */
 
 suite('⭐⭐ 30 — every pour obeys its receiver; the chill', () => {
-  it('bronze into a wooden mould → it BURNS', async () => {
+  it('bronze into a wooden mold → it BURNS', async () => {
     // A checkpoint owns its position: never trust where the last one left off.
     caster = await goTo(caster, FOUNDRY);
     await mint(FOUNDRY, T.soapFrame);
@@ -755,13 +755,13 @@ suite('⭐⭐ 30 — every pour obeys its receiver; the chill', () => {
     expect(await examine(caster, '"latex cup"'), 'the cup is gone').not.toMatch(/cup/i);
   }, 1_800_000);
 
-  it('cast iron into an iron mould sets WHITE; into sand, GREY', async () => {
+  it('cast iron into an iron mold sets WHITE; into sand, GREY', async () => {
     // A checkpoint owns its position: never trust where the last one left off.
     caster = await goTo(caster, FOUNDRY);
     await melt(FOUNDRY, T.crucible, M.castIron, 1650);
-    await doing(caster, 'pour crucible into "chill mould"');
+    await doing(caster, 'pour crucible into "chill mold"');
     await advance('2 hours');
-    await examine(caster, 'chill mould'); // a mould sets on read
+    await examine(caster, 'chill mold'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     const white = await examine(caster, 'ingot');
     expect(white, `chilled: ${white}`).toMatch(/white cast iron/i);
@@ -771,7 +771,7 @@ suite('⭐⭐ 30 — every pour obeys its receiver; the chill', () => {
     await melt(FOUNDRY, T.crucible, M.castIron, 1700);
     await doing(caster, 'pour crucible into flask');
     await advance('2 hours');
-    await examine(caster, 'flask'); // a mould sets on read
+    await examine(caster, 'flask'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     const grey = await examine(caster, 'cast');
     expect(grey, `in sand: ${grey}`).toMatch(/grey cast iron/i);
@@ -823,10 +823,10 @@ suite('⭐⭐ 31 — pressing: one load, from a stone, a screw and a blow', () =
     await mint(FOUNDRY, T.clay);
     await doing(caster, 'get clay');
     // `lump`, not `clay`: the slip-cast mug in hand (26) is clay too.
-    await doing(caster, 'put lump in "tile mould"');
-    // The mould is lifted onto the press (`put` wants it in hand).
-    await doing(caster, 'get "tile mould"');
-    await doing(caster, 'put "tile mould" on "tile press"');
+    await doing(caster, 'put lump in "tile mold"');
+    // The mold is lifted onto the press (`put` wants it in hand).
+    await doing(caster, 'get "tile mold"');
+    await doing(caster, 'put "tile mold" on "tile press"');
     let out = '';
     for (let i = 0; i < 8 && !/comes free/i.test(out); i++) out = await doing(caster, 'turn "tile press"');
     expect(out, `the press: ${out}`).toMatch(/comes free/i);
@@ -963,7 +963,7 @@ suite('⭐⭐ 33 — recast and interchangeable', () => {
     await melt(FOUNDRY, T.crucible, M.pewter, 600);
     await doing(caster, 'pour crucible into flask');
     await advance('3 hours');
-    await examine(caster, 'flask'); // a mould sets on read
+    await examine(caster, 'flask'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     // ⚠ `pewter`, not `cast`: the brass key in hand is a cast too.
     const back = await doing(caster, 'salvage pewter');
@@ -997,7 +997,7 @@ suite('⭐⭐ 33 — recast and interchangeable', () => {
     await melt(FOUNDRY, T.crucible, M.pewter, 600);
     await doing(caster, 'pour crucible into flask');
     await advance('1 hour');
-    await examine(caster, 'flask'); // a mould sets on read
+    await examine(caster, 'flask'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     expect(await examine(caster, 'pewter'), 'a pewter pommel').toMatch(/pewter cast of a pommel/i);
     const fitted = await doing(caster, 'fit pewter to sword');
@@ -1032,7 +1032,7 @@ suite('⭐⭐ 34 — patterns and bells', () => {
     await melt(FOUNDRY, T.crucible, M.pewter, 600);
     await doing(caster, 'pour crucible into flask');
     await advance('1 hour');
-    await examine(caster, 'flask'); // a mould sets on read
+    await examine(caster, 'flask'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     const fresh = (await idsOf(caster, 'pewter')).filter((id) => !before.includes(id));
     expect(fresh.length, 'a new pewter cast').toBeGreaterThan(0);
@@ -1054,7 +1054,7 @@ suite('⭐⭐ 34 — patterns and bells', () => {
       await doing(caster, 'pour crucible into flask');
     });
     await advance('2 hours');
-    await examine(caster, 'flask'); // a mould sets on read
+    await examine(caster, 'flask'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
     // ⚠ `bronze` names the bell AND its runner, and `ring bronze` rang the
     // FLOOR (runs 16, 18, 19 — a binder finding, recorded in the plan). The
@@ -1074,7 +1074,7 @@ suite('⭐⭐ 34 — patterns and bells', () => {
     const poured = await doing(caster, 'pour ladle into pit');
     expect(poured, `the pour: ${poured}`).toMatch(/watch|rope|pour/i);
     await advance('7 hours');
-    // A mould sets on read, like every cast above (run 3 of the finalize
+    // A mold sets on read, like every cast above (run 3 of the finalize
     // drives rang before anything had looked into the pit).
     await examine(caster, 'pit');
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
@@ -1124,7 +1124,7 @@ suite('⭐⭐⭐ 35 — restart the server', () => {
     await founderEval(
       FOUNDRY,
       `return (() => { const here = self.getContainer().getContents();` +
-        ` const c = here.find(o => o.getTemplatePath() === '/trade/ceramics/thing/mould/plaster-case');` +
+        ` const c = here.find(o => o.getTemplatePath() === '/trade/ceramics/thing/mold/plaster-case');` +
         ` if (!c) return 'no case';` +
         ` c.setBulkMaterial('interior', StuffApi.findByTemplatePath('/trade/ceramics/idea/material/plaster-slurry'));` +
         ` c.setBulkAmount('interior', c.getBulkAmount('interior').constructor.of(1, 'L'));` +

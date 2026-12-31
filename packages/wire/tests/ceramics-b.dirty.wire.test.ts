@@ -5,7 +5,7 @@
  * linings and crucibles, and fire.md § Linings).
  *
  * The drive in one sentence: *dig down through the Hill Quarry to the
- * coal's seat-earth and win fireclay, mould it into firebricks at the
+ * coal's seat-earth and win fireclay, mold it into firebricks at the
  * Delight table and burn them in the pottery's kiln; fire Rejection's
  * smelting furnace until its lining thins, its heat drops and at last it
  * refuses to light; reline it with firebrick and be credited masonry; run
@@ -74,7 +74,7 @@ const GLASSHOUSE = '/world/terminus/hills/rejection/hanging-wood/glasshouse';
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const STORE = '/world/terminus/city/general-store/shop-floor';
 const B = '/world/terminus/country/hearts-delight/brickfield/place';
-const SHED = `${B}/moulding-shed`;
+const SHED = `${B}/molding-shed`;
 const HACKS = `${B}/hacks`;
 const SHOP = `${B}/potters-shop`;
 
@@ -356,8 +356,8 @@ suite('⭐ 10 — make firebrick', () => {
     expect(read, `the fireclay: ${read}`).toMatch(/fat|lean|worm/i);
   }, 3_600_000);
 
-  it('moulded at the Delight table into firebricks, dried and burnt in the pottery kiln', async () => {
-    // ⛔ STAGED (soak-harness census): the moulding and the weeks of drying live in ceramics-b.soak.dirty; here the state is set directly.
+  it('molded at the Delight table into firebricks, dried and burnt in the pottery kiln', async () => {
+    // ⛔ STAGED (soak-harness census): the molding and the weeks of drying live in ceramics-b.soak.dirty; here the state is set directly.
     // Six green firebricks of the won fireclay, already bone-dry, in hand.
     // ⚠ Hands free first: the won lump takes both, so the handed bricks went
     // down at the quarry and `me:i:firebrick` found nothing (run 2026-11-18).
@@ -553,7 +553,7 @@ suite('⭐ 13 — wear a crucible', () => {
       // the fire burn down and the copper set in the crucible — "nothing to
       // pour" on every melt of run 36.
       // ⭐ Poured off the smelt, while the copper is still MOLTEN: doused
-      // and left two hours, it froze, and a crucible is no mould — the metal
+      // and left two hours, it froze, and a crucible is no mold — the metal
       // dropped out as a cast lump in the furnace, the crucible came up
       // empty ("nothing to pour"), and the next charge was ore and metal
       // together (run 35).
@@ -570,7 +570,7 @@ suite('⭐ 13 — wear a crucible', () => {
       const fromFire = (await crucibleIds()).find((id) => !heldBefore.has(id));
       const cr = fromFire ? `#${fromFire}` : 'crucible';
       look = await examine(cr);
-      const poured = await act(`pour ${cr} into mould`, '30 minutes');
+      const poured = await act(`pour ${cr} into mold`, '30 minutes');
       // eslint-disable-next-line no-console -- the drive's own record
       console.log(`  [drive] melt ${melt + 1} pour: ${poured.said.slice(0, 200)}`);
       await say(`put "${cr}" in furnace`);

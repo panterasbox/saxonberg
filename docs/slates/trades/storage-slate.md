@@ -66,7 +66,7 @@ cluster (warehouse · impound · auction house · bank · inn).
 |---|---|---|---|
 | warehouse | cased, baled goods | dry, secure | theft, damp, vermin |
 | bonded warehouse | goods with duty unpaid | + a customs seal | tax deferred to withdrawal |
-| granary / elevator | grain in bulk | dry, ventilated | heating, mould, shrinkage |
+| granary / elevator | grain in bulk | dry, ventilated | heating, mold, shrinkage |
 | haymow / rick | hay | dry | ⚠ self-ignites when wet |
 | cellar / cave | wine, cheese, roots | steady, dark | ageing **improves** |
 | icehouse / cold store | ice, perishables | cold, insulation | melt |

@@ -9,7 +9,7 @@
  * loses water to steam on every read, and the plateau KEEPS the alkali —
  * the dissolved solids stay as the water leaves, so the liquor's strength
  * climbs and the egg rides higher as the pot boils down. Boiled down to
- * saturation, what is left SETS as the cake, by the shipped mould path
+ * saturation, what is left SETS as the cake, by the shipped mold path
  * (`castInto`): the alkali over the cake's purity, graded as the lye was.
  *
  * So a strong lye gives a heavy cake and a weak one a thin crust from the
@@ -26,12 +26,12 @@
  * reaches saturation, not at the instant.
  *
  * Composition: the Hoop minus `Placing` (the pot is placed ON a hearth; it
- * hosts nothing): food-grade vessel, `Durable` (a reusable mould wears per
- * cast), `MouldMixin` (the cake takes the pot's shape).
+ * hosts nothing): food-grade vessel, `Durable` (a reusable mold wears per
+ * cast), `MoldMixin` (the cake takes the pot's shape).
  */
 import CraftVessel from '@saxonberg/server/mud/platform/thing/CraftVessel';
 import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
-import { MouldMixin } from '@saxonberg/server/mud/lib/mould/Mould';
+import { MoldMixin } from '@saxonberg/server/mud/lib/mold/Mold';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -60,7 +60,7 @@ const SATURATED_KG_PER_L = 1.1;
 // already composes Soilable and Brushable, so this stack's Durable outside
 // Soilable (brushRefusal, brushDown); Durable outside Brushable
 // (brushRefusal, brushDown) stands until the base takes the mixin itself.
-const IronPotBase = MouldMixin(DurableMixin(CraftVessel));
+const IronPotBase = MoldMixin(DurableMixin(CraftVessel));
 
 export default class IronPot extends IronPotBase {
   private boiling = false;

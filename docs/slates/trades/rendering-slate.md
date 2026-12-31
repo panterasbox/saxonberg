@@ -122,7 +122,7 @@ The metal chain cut at **process** and shipped three
 substantial mechanics — a deposit field, a clamp, a furnace.
 
 Knacking, tanning and chandling are **simpler**: one is butchery-adjacent,
-one is a long soak, one is a mould and a wick. So the lean is **one pack,
+one is a long soak, one is a mold and a wick. So the lean is **one pack,
 three processes** — but it is the same call the metal chain had to make and
 it should be made deliberately, not defaulted.
 
@@ -268,7 +268,7 @@ anyone inventing a need.
 is the light need this slate already closes. A soap-only trade would be
 a pack whose one output waits on another pack's consumer; the chandler
 ships candles the day he lands and soap the day `Soilable` does. The
-station test (§ 6) holds: a rendering kettle, a mould, a wick, a curing
+station test (§ 6) holds: a rendering kettle, a mold, a wick, a curing
 rack — one station family. Soap adds the **lye hopper** (the leaching
 barrel — a `Vat` row over ash) and that is all.
 

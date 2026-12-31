@@ -2,14 +2,14 @@
  * DrainSetting — ⭐ **how a matter sets by losing water**, as data on its
  * material row (dairy D9b): curd gives up its whey in a hoop and becomes
  * cheese, faster and drier under a load; a slip gives its water to a
- * plaster mould; a soap curd and a latex set the same way. (A sugar strike
+ * plaster mold; a soap curd and a latex set the same way. (A sugar strike
  * does NOT: it crystallizes, and its molasses is the mother liquor — the
  * phase engine's crystallize arm, matter-model-overlaps D12.)
  *
  * The drain set's twin is the cure (`Kinetics.poolSet()`), and the two have
  * one shape (B104): the MATERIAL says how it sets — the rate, the moisture
- * it keeps under a given pressing, what drains off — and the MOULD holds how
- * far the set has gone and what shape it takes. The mould integrates; this
+ * it keeps under a given pressing, what drains off — and the MOLD holds how
+ * far the set has gone and what shape it takes. The mold integrates; this
  * evaluates.
  *
  * ```yaml
@@ -30,16 +30,16 @@ export interface DrainSettingSpec {
   loadRef: number;
   /**
    * ⭐ What the drained-off matter IS — whey off a curd. It runs by the one
-   * drip to what is under the mould (matter-model-overlaps D10); absent,
+   * drip to what is under the mold (matter-model-overlaps D10); absent,
    * nothing drains off as a liquid.
    */
   drains?: string;
   /**
-   * ⭐ The MOULD drinks the water, not a drain (ceramics D24 — slip
-   * casting): it sets only in an absorbent mould, the water goes into the
-   * mould's own wetness, and a wetter mould drinks slower.
+   * ⭐ The MOLD drinks the water, not a drain (ceramics D24 — slip
+   * casting): it sets only in an absorbent mold, the water goes into the
+   * mold's own wetness, and a wetter mold drinks slower.
    */
-  absorbedByMould?: boolean;
+  absorbedByMold?: boolean;
 }
 
 /** Standard gravity — a weight's load, N per kg. */
@@ -61,7 +61,7 @@ export class DrainSetting {
       moisture: { unloaded: spec.moisture.unloaded, loaded: spec.moisture.loaded },
       loadRef: spec.loadRef,
       ...(spec.becomes ? { becomes: spec.becomes } : {}),
-      ...(spec.absorbedByMould === true ? { absorbedByMould: true } : {}),
+      ...(spec.absorbedByMold === true ? { absorbedByMold: true } : {}),
       ...(spec.drains ? { drains: spec.drains } : {}),
     };
   }
@@ -79,7 +79,7 @@ export class DrainSetting {
       Number.isFinite(v.loadRef) &&
       v.loadRef > 0 &&
       (v.becomes === undefined || (typeof v.becomes === 'string' && v.becomes !== '')) &&
-      (v.absorbedByMould === undefined || typeof v.absorbedByMould === 'boolean') &&
+      (v.absorbedByMold === undefined || typeof v.absorbedByMold === 'boolean') &&
       (v.drains === undefined || (typeof v.drains === 'string' && v.drains !== ''))
     );
   }
@@ -90,9 +90,9 @@ export class DrainSetting {
     return { ...s, moisture: { ...s.moisture } };
   }
 
-  /** Does the MOULD drink the water (it sets only in an absorbent one)? */
-  public isAbsorbedByMould(): boolean {
-    return this.spec.absorbedByMould === true;
+  /** Does the MOLD drink the water (it sets only in an absorbent one)? */
+  public isAbsorbedByMold(): boolean {
+    return this.spec.absorbedByMold === true;
   }
 
   /** What the drainings are (a material path), or `''` — they go nowhere. */
@@ -111,17 +111,17 @@ export class DrainSetting {
    * `0` for an absorbed drain: a load does not make plaster drink faster.
    */
   public loadRatio(loadN: number, poolKg: number): number {
-    if (this.isAbsorbedByMould() || !(poolKg > 0)) return 0;
+    if (this.isAbsorbedByMold() || !(poolKg > 0)) return 0;
     return loadN / (poolKg * G * this.spec.loadRef);
   }
 
   /**
-   * Set progress per game-day: an absorbed drain by how dry the mould is
-   * (a wet plaster mould drinks slower); any other by its load, which can
+   * Set progress per game-day: an absorbed drain by how dry the mold is
+   * (a wet plaster mold drinks slower); any other by its load, which can
    * at most double the pace (a stone's reach), whatever presses it.
    */
-  public ratePerDay(loadRatio: number, mouldWetness: number): number {
-    if (this.isAbsorbedByMould()) return Math.max(0, 1 - mouldWetness) / this.spec.days;
+  public ratePerDay(loadRatio: number, moldWetness: number): number {
+    if (this.isAbsorbedByMold()) return Math.max(0, 1 - moldWetness) / this.spec.days;
     return (1 + Math.min(1, loadRatio)) / this.spec.days;
   }
 

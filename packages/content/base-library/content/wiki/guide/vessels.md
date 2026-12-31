@@ -83,8 +83,8 @@ filling a potter's jug does not make it yours. `look` shows how good the
 contents are. `analyze condition` reads the vessel itself, including who
 made it. Topping something up with a worse batch makes all of it worse.
 
-A vessel that gives its shape to what sets in it, like a mould or a cone,
-also passes on its own quality: a poor mould makes a poor casting, however
+A vessel that gives its shape to what sets in it, like a mold or a cone,
+also passes on its own quality: a poor mold makes a poor casting, however
 fine the metal poured into it.
 
 ## Out in the rain {#rain}

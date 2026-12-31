@@ -255,7 +255,7 @@ test.describe('the matter-model-overlaps build, in a browser', () => {
       // skimmed strike past saturation — the state the boil leaves it in —
       // and nothing has started it (no `nucleated`).
       const cone = await hand(handle, T.cone, {
-        keywords: ['cone', 'sugar cone', 'mould', 'mmowalkcone'],
+        keywords: ['cone', 'sugar cone', 'mold', 'mmowalkcone'],
         interiorMaterial: M.strike,
         interiorAmount: 6,
         interiorPayload: { dissolvedSolidsKgPerL: 1.3, purity: 0.92, grade: 'fine' },

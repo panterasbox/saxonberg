@@ -96,7 +96,7 @@ export const brain = class {
     // A clamp alight is left to burn: nothing goes in or out of a burning
     // clamp, and firing it again would re-set what is already set. Once its
     // hold is done and the bricks are burnt, the setter stops its mouths
-    // (`douse`) and lets it cool — a clamp's coal would otherwise smoulder
+    // (`douse`) and lets it cool — a clamp's coal would otherwise smolder
     // on for weeks after the bricks were made.
     if (clamp.isLit()) {
       const done = (clamp.getContents() as Stuff[]).some((b) => isBurnt(b) && !isPlayers(b));

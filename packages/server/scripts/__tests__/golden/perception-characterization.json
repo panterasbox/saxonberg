@@ -4567,7 +4567,7 @@
         "direction": "west"
       },
       {
-        "at": "/world/terminus/country/hearts-delight/brickfield/place/moulding-shed",
+        "at": "/world/terminus/country/hearts-delight/brickfield/place/molding-shed",
         "db": 60,
         "direction": "west"
       }
@@ -4628,7 +4628,7 @@
         "direction": null
       },
       {
-        "at": "/world/terminus/country/hearts-delight/brickfield/place/moulding-shed",
+        "at": "/world/terminus/country/hearts-delight/brickfield/place/molding-shed",
         "db": 80,
         "direction": "north"
       },
@@ -4645,7 +4645,7 @@
     ]
   },
   {
-    "place": "/world/terminus/country/hearts-delight/brickfield/place/moulding-shed",
+    "place": "/world/terminus/country/hearts-delight/brickfield/place/molding-shed",
     "lux": 168.297,
     "lightSources": 3,
     "colorTemperature": 5800,
@@ -4656,7 +4656,7 @@
     "smell": "wet-clay",
     "gather": [
       {
-        "at": "/world/terminus/country/hearts-delight/brickfield/place/moulding-shed",
+        "at": "/world/terminus/country/hearts-delight/brickfield/place/molding-shed",
         "db": 100,
         "direction": null
       },
@@ -4760,7 +4760,7 @@
         "direction": "west"
       },
       {
-        "at": "/world/terminus/country/hearts-delight/brickfield/place/moulding-shed",
+        "at": "/world/terminus/country/hearts-delight/brickfield/place/molding-shed",
         "db": 80,
         "direction": "east"
       },
@@ -4838,7 +4838,7 @@
         "direction": "east"
       },
       {
-        "at": "/world/terminus/country/hearts-delight/brickfield/place/moulding-shed",
+        "at": "/world/terminus/country/hearts-delight/brickfield/place/molding-shed",
         "db": 60,
         "direction": "east"
       }
