@@ -292,7 +292,7 @@ for facilitating the kind of collaboration we want?"*, meaning many organization
 - ⭐⭐ **The license is not the pen [DECIDED — the owner, asked whether Dave's Bar is held back].** *"it should be just as if
   I'm any other contributor to the game. the license is the license but internally I control the pen over whatever."* The
   license says who may copy; title says who may change it here. No exception for the founder's content.
-- **Building on is not modifying [PROPOSED, unruled; needs a lawyer's wording].** The § 7 exception below, plus: naming or
+- ⭐⭐ **Building on is not modifying: an author chooses the license of their own code [DECIDED — the owner, 2026-12-31: *"let them choose"*; the wording is a lawyer's].** One condition: everybody can read it. So nobody can run a secret rule, and somebody may still sell an expansion. Changing a platform file is still AGPL. The § 7 exception below, plus: naming or
   extending one of our rows does not make somebody's content an adaptation of it. Visibility stays mandatory.
 - **No signing-over of rights [PROPOSED, unruled].** Contributors certify the work is theirs to give (a DCO), and nobody
   assigns copyright to the company. ⚠ It means the owner can no longer relicense alone, and no separate license can be sold

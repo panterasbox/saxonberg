@@ -14,7 +14,7 @@
 > **Size:** ⭐ **a build, and smaller than it looks** — most of it is
 > generalizing shipped Office machinery and writing a short facade.
 
-**Captured 2026-10-04.**
+**Captured 2026-10-04. Returned to 2026-12-31: § 9, which gives every committee a chair.**
 
 > **User: "they're supposed to self-organize but we might need at least a
 > 'speaker' role… committees can be very large or very small and can be
@@ -239,6 +239,65 @@ over a row-extensible vocabulary**:
    § 2 says the commons never needs it — but a 40-member committee with
    no internal map is one where *nobody* is answerable in practice, and
    that is a real failure the commons cannot see by construction.
+
+## 9. ⭐⭐⭐ Every committee has a chair (2026-12-31) **[the chair DECIDED — the owner; the rest PROPOSED]**
+
+*"we need to allow for a one man shop like me and the bar, but we also have to worry about delegation among a group of
+stakeholders. I think every committee should have a chairman but beyond that I don't really know what else we need to provide
+for structure."*
+
+**What it settles above.** The chair is the *speaker* of October, and is the answer to § 2's (a) *who speaks for us* and, unless
+the committee says otherwise, (b) *who may bind us*. The menu (§ 4) stands: every model on it now has one person at its head,
+found in its own way. Sole proprietor is still what nobody has to choose.
+
+**What is there today** *(counted 2026-12-31)*. Our packs claim 172 titles: 95 name an organization, 66 a group, 10 their
+maintainers, 1 an office. An organization has a head already, its **appointing authority**, and seats that each say what they
+carry. A group is a list of names with no head: whoever holds the pen over the list decides who is on it. *Leaning: what holds
+land has a chair, and a group stays what it is good at, a list of people.*
+
+**Three parts:**
+
+1. **The chair.** One person. Answers for everything the committee does. Hands it on to a member whenever they like; if they
+   have gone, neglect and a receiver ([authoring-walkthroughs](../platform/authoring-walkthroughs-slate.md) § F).
+2. **Members**, who see the books and what is waiting.
+3. **Seats, when they are wanted**: a name, and a short list of what the chair handed over with it. The first is made the first
+   time a chair says *you look after this*.
+
+**What a seat can carry**, each a thing the platform already asks permission for: saying yes to changes (all of the ground or a
+part) · spending from the purse, up to so much a week · hiring, and letting members in · splitting the standing the place earned
+· keeping the house ([moderation-slate](./moderation-slate.md) § The house first) · speaking for the place. What the chair hands
+over they still hold. A seat may not hand on what it was handed, unless it says so. Every act says which seat it was done from.
+
+⭐ **This is § 5's other half.** Territory is still `subdivide`: a part with its own purse and its own say is its own parcel. Seats
+are for the divisions a path cannot draw, by craft and by lifecycle: *you review, she pays the staff*. So the optional resolver
+is what a committee uses to say who answers for what, and a seat is what lets that person act.
+
+**The purse.** Paying for the place needs a seat that spends. Paying **a member** needs somebody else's yes as soon as there is
+somebody else, the chair included.
+
+**What the Compact asks of the inside**, and no more: there is always one person who answers, and the members can always see the
+books. § 2 says internal responsibility is unspecified; these are the two exceptions, and only because money and standing now
+pass through a committee's hands.
+
+**Several owners** is not a committee's business. A company has shares already; it holds the title and its shareholders find the
+chair.
+
+**Putting a chair out: it depends on how the place began [DECIDED — the owner, 2026-12-31: "yeah that sounds right"].** A place
+somebody built and let others into is theirs, and those who dislike how it is run may leave. A place a group founded together
+may choose somebody else. *Proposed, with it:*
+
+- **It is said at the founding, once: *mine* or *ours*,** and shown to anybody before they join. It is not worked out later from
+  who did the most.
+- **Mine may become ours**, by the chair's own act. Ours never becomes mine but by everybody's.
+- **How ours chooses** is a vote of its members, by more than half, called by any of them; the new chair takes the seats and the
+  purse as they stand. A committee may write itself something else.
+- **What they made is still theirs.** Leaving a place of *mine* takes your name off the door and not off your work, or its
+  license ([pipeline-edge-cases](../platform/pipeline-edge-cases-slate.md) § *When an author leaves*).
+
+**Members with no seat [DECIDED — the owner, 2026-12-31: "yeah to both"].** They may change words, looks and how somebody behaves, live, as the chair may: the change that
+adds nothing to the world. What adds something needs the chair or a seat that says yes, and then the jury
+([content-authority](../platform/content-authority-slate.md) § *Review juries*). Everything is on the record and one step from
+being undone. A chair who wants it tighter says so.
 
 ## Cross-refs
 

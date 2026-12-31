@@ -25,6 +25,24 @@ just because the game is sort of always in a state of being debugged all the tim
   instrumented and every contribution reported to it as it happens, the owner's own included
   ([publication-slate § 2](./publication-slate.md)).
 
+### What still stops the world (2026-12-31) **[COUNTED; the order PROPOSED]**
+
+Counted over December, when the only people changing anything were us building the engine, so it says what *can* stop the world
+and not how often it will: the core (backend, services, Apis) · a new dependency · shared types · the schema · a pack's
+manifest. Each is a place to mend.
+
+⭐ **A pack's manifest first, because it is an author's file.** Asking for ground, a group or a title is a line in `pack.yaml`, and
+the deploy table answers any change to one with a restart (`DeployNeed`). It mostly need not: of 140 manifests changed in
+December, 95 changed `requires`, and `pack sync` **already applies that to a running game** (`reconcilePack` grants before it reads
+a row). *Read in the code, not tried.* So read the change and not the file:
+
+| what changed in it | what it needs |
+|---|---|
+| `requires`, `maintainers`, `description`, `version` | what `pack sync` does now |
+| `boot` | stand up the new entry; the old way waits for a boot |
+| a new pack, or one removed | to be designed: publishing somebody's first place is exactly this |
+| `root`, `id` | a restart, and rare |
+
 ## 1. One box, following master, by hot reload **[DECIDED — the owner, 2026-12-11]**
 
 The owner: *"no two boxes. I can't afford to run multiple aws instances"* — then, on the destination: *"follow master

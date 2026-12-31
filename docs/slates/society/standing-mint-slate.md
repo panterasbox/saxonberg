@@ -630,6 +630,10 @@ double the weight).
 
 ## Part 14 — ⭐⭐⭐ Consumer standing is minted by tropes (2026-12-12) **[DECIDED in shape — the owner: *"alright this works"*]**
 
+> ⚖ **Changed 2026-12-31 (the owner):** attendance pays Play as well, as a small bottom layer under the tropes
+> ([pipeline-edge-cases-slate](../platform/pipeline-edge-cases-slate.md) § *What standing should measure*).
+
+
 > ✅ **Shipped in build/standing (!890), 2026-12-17** → [standing-ledger.md](../../subsystems/standing-ledger.md). The text below is the design record.
 
 The owner, going back to basics: *"the thesis of the compact is that the age old tension between labor and capital can now
