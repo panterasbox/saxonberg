@@ -203,6 +203,50 @@ current milestone and its progress, open merge requests and their pipelines, jus
 in-game report closing on stream. See [broadcast-ready](./broadcast-ready-slate.md) § the
 lower third.
 
+## 7a. ⭐⭐ Who needs what on GitLab (2026-12-31) **[asked by the owner; PROPOSED except where marked]**
+
+The owner: *"figure out exactly how we're using gitlab and what we expect of all different types of users … it's a big trust
+boundary and I wanna know exactly the ramifications of including new people in the org."* The repos and clones are
+[publication-slate](./publication-slate.md) § 8.
+
+**Nobody needs a seat to contribute.** The project is public: people fork it and send a merge request.
+
+| seat | what it gives | when |
+|---|---|---|
+| none | fork, send changes, report | everybody |
+| Planner | sort and label issues | the first person who offers |
+| Developer | branches in our repo | somebody worked with every week |
+| Maintainer | merging, settings, **and the CI variables: the deploy key and the AWS login** | almost never |
+
+| who | account | where the work goes |
+|---|---|---|
+| a player | none | reports from inside the game (§ 4) |
+| somebody with a home | linked | their own repo; the game commits as them |
+| somebody changing the engine | linked | a fork, then a merge request |
+| the box | its own | pushes live fixes to a branch |
+
+**Changed on GitLab, 2026-12-31 [DONE — the owner: "do it"]:** `master` takes pushes and merges from **Maintainers** only. It
+had taken them from Developers too, so a Developer seat would have changed the live game. `DOCS_MIRROR_REMOTE`, a login
+that pushes, is now given to protected branches only; it had been open to every pipeline.
+
+⚠ **The free plan's limits** (read from GitLab's docs that day): no cap on members of a public group · naming people on a
+protected branch, required approvals and Code Owners are paid · project access tokens are paid, so the box needs an ordinary
+account or a deploy key of its own · the open-source programme gives the top plan free, but asks that the group not seek
+profit and that every project carry an OSI license, and the packs' Creative Commons may not pass. *The game knows who
+holds each path, so it can ask for the holder's yes itself.*
+
+**What a commit carries.** A plain sentence first; then trailers: the pack, who reviewed it, whether an agent wrote it. The
+author stays git's own author field.
+
+**The game's own record stays small.** `authoring_events` says who, which path, when, and by which token; git holds the
+change. *Wanted:* the commit's id on the row, so each leads to the other.
+
+**The file is the truth and the database is installed from it**, in that order, always.
+
+**Drafts:** cms-slate's changeset overlay was never built, and is dropped. A draft is a branch.
+
+**Other tools** for review and issues have not been compared. GitLab stays meanwhile (§ 4).
+
 ## 8. Open
 
 1. **The words** — pack · mod · DLC, the owner's to settle; then the rename sweep.
