@@ -241,6 +241,29 @@ somebody else, and no language it does not know. What it may do with that is thr
 | 6.4 | the author has gone | designed | Estate Act; receivership | — |
 | 6.5 | the judge is the accused | ⛔ the pool is one person | a second person in the pool before anybody else holds a pen | — |
 
+### Striking a version: what comes back, and from whom **[PROPOSED 2026-12-31]**
+
+A court finds that a version of a place paid out what it should not have. Everything it made names it (6.1), so it can all be
+found. Not all of it should be taken.
+
+| | the author, and who was in on it | everybody else |
+|---|---|---|
+| **standing** | all of it | kept: they did the deed (6.3) |
+| **money** still held | back to where it came from | kept |
+| **money** already spent | owed, as a debt; the shop that took it keeps it | kept |
+| **goods** made from nothing | taken | kept, **unless the thing itself is the harm**: a sword that kills at a touch is mended to what it should have been, and stays theirs |
+| **competence** | taken | kept |
+| **the place** | goes back to its last good version, or closes | they are told why |
+
+- **Who was in on it** is the court's to say, person by person. *You knew, and you kept going back* is the question. Turning up
+  a lot is not an answer to it: people go where it is good.
+- **The hole left in the economy is the treasury's to fill or leave**, in the open. It is never taken from the innocent to make
+  the sums come out.
+- **An honest mistake is mended and not punished.** The author gives back what they made by it and loses nothing else. Most
+  cases will be this one.
+- **Reporting a place** is the same act as reporting a person, said of where you are standing; it goes to the house first
+  unless it is about the house (moderation-slate).
+
 ## 7. Skill
 
 What is known: a skill is evidence. A **deed** is what somebody did, written by the act; a **claim** is what somebody says
