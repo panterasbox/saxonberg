@@ -317,3 +317,29 @@ is part of, else its author.** For an author's script:
 - The owner's theory, that the engine meters who is calling what, was right. It lacked a boundary to meter at, since all
   code ran in one room.
 
+## 12. What an author hears back (2026-12-31)
+
+The owner: *"I don't think most people will be writing code by hand to be honest, most probably claude with the MCP. so you'd
+probably know better than I do where all we want to be filing alerts. I do want the player to have visibility into this stuff
+if they opt in, probably some log level setting maybe with topics as a refinement."*
+
+**One stream, two readers.** An agent knows only what its last call told it, so it gets the lines in the answer. The person
+gets as much of the same as they have turned on.
+
+**What an agent needs [PROPOSED]:**
+
+| | today |
+|---|---|
+| a save answers with whether it runs | engine code: yes. ⚠ A broken **row** answers *No diagnostics* (access-tokens.md) |
+| a try answers with what the room saw, what the script did and what was decided | `run` returns the lines printed, and no more |
+| why nothing happened: what was noticed, how it ranked, what the script returned | nothing. The ladder works it all out and says none of it |
+| skip ahead in time, in a sandbox | a test world only |
+| put it back and try again | nothing |
+| one problem said once, with a count | nothing |
+
+**What a person can turn on:** `notify level log <level>` ships (the inbox build), and `log` lists even what was not printed.
+*Wanted:* by place or pack as well, *notify level log debug hartwell*. For the alpha the default is generous (§ 2).
+
+**Away from the game [PROPOSED]:** the box and the bases an author extends, as a package. The repo is on the author's machine
+too, where an agent works best; a script is made right there, then brought in.
+
