@@ -38,8 +38,8 @@ first**.
 | 29 days | 3 | 32 | `lib/persistence/Forkable.ts` |
 
 ⭐ **The first two are what the owner caught by eye.** On 2026-12-29 they stopped that review at Mudlog (*"supposed to be very
-simple"*), and a mixin and two features came back out. The seven lines left in it were the smallest thing on the page and
-the first thing on this list. Sorted by size, the way every tool does it, they are near the bottom of 102 changed kernel files.
+simple"*), and a mixin and two features came back out. Sorted by size instead, the
+two come 80th and 29th of the 102 kernel files changed. This is what was merged, after that review had already cut it down.
 
 ⚠ One change is not a proof. ⚠ Git forgets a file's age when it is moved: several at *29 days, changed once* are old files
 that were renamed. The tool has to follow a thing through its moves.
