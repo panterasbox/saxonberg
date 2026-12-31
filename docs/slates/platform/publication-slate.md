@@ -273,6 +273,32 @@ packages/                          on the live box
 - **Moving from a home to a studio** changes the path, and must not change who anybody is
   ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § B).
 
+### ⭐⭐ Three trees, one folder of files (2026-12-31) **[asked by the owner; PROPOSED]**
+
+The owner: *"home dirs are actually three different directories in three different trees … the document tree which the game
+saves back to for persistence a lot in places but the player may also just write to like their logon script. and any of these
+doc tree changes may want actual real git commits in a content pack somewhere."*
+
+**What people write goes in git; what happened stays in the database** and its nightly archive. A document's kind already
+says which it is (document-store.md: `shipped`, `filed`). Counted 2026-12-31 over 100 kinds:
+
+| | kinds | such as | in git |
+|---|---|---|---|
+| shipped | 56 | scripts, recipes, laws, emotes, tropes | yes |
+| filed by the game | 35 | votes, calendars, maps, court cases | never |
+| both | 6 | edition · illustration · local-law · program · release · ship | the ones somebody wrote |
+| neither | 3 | log · subject · venue-eighty-six | no |
+
+- **On disk a home is one clone holding what is written for all three trees**: content rows, code, and shipped documents
+  (`scripts/login.msh`). The game installs the rows and the documents from it. Beside them in Mongo, with no file behind
+  them, are the filed ones. `ls` shows one home.
+- **Writing a shipped kind writes the file, installs it and commits.** Filing one touches no file.
+- **Something that happened can be kept with a pack on purpose.** A picture commissioned in the game is a record; *keep it
+  with the bar* writes it into the pack, so it goes wherever the pack goes.
+- ⚠ **A law the floor passes must commit itself.** Enactment writes the law's document in the database and nowhere else
+  (`DocumentApi.enactLaw`), while the law's pack holds the old text in git; the next merge that touches it finds two laws.
+  The vote is its reviewer.
+
 ### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
 *"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.
 but I want it to ship in the same pack as the lounge, which is run by the lounge committee."*
