@@ -78,6 +78,13 @@ wins a collision and the niche row is renamed; one verb per act; the
 collision ladder before first-come. *Evidence:* `NamedField` (*"terrible name
 … we have a Named mixin"*), the painter / bow line, `SeaRoom` / `RiverBed`.
 
+⭐ **A new word in a vocabulary the owner has set is a question for the owner, even when only authors will read it.** The
+narrative words are beat · trope · thread · arc · quest; the same goes for any other closed set of terms. P16 does not
+catch this, because it asks what a *player* perceives. *Evidence:* religion !945 called a trope's story a `situation`
+and gave it a kind, a value, a catalogue and a folder. The owner met the word at review (*"we've only ever talked about
+plot beats, character, setting, tropes, arcs, and quests. so what the fuck is a situation"*); it was one trope with
+several endings, and all of it was undone.
+
 ⭐ **P9–P14 were added 2026-11-16 from one review** (size and carrying,
 MR !576). It shipped every one of these defects, and each broke doctrine the
 owner had already set. Ask each of them of **every** item on the plan's
@@ -358,6 +365,9 @@ test for a method on the ROOT class: a member added to `Stuff` answers for
 every item in the game, so P2's honest-default test applies — `Stuff.rungFor`
 answered `null` on every chair and coin and moved to `OrganismMixin` (*"do you
 really intend to put this logic on every item in the game?"*, !889).
+⭐ **A helper only one command calls is that command's private method**, however general it sounds. *Evidence:*
+`wordsNaming`, what a reader would type to name a thing, was put on `CommandGiver` for `read` alone (*"um, just put it in
+read get it out of command giver"*, !945).
 
 ### P14. → moved to **R8** (2026-11-30)
 
@@ -719,6 +729,14 @@ names; a read a wave adds mid-build is checked here. *Evidence:* cms !917 — th
 read, then W5 added `WikiApi.composersOf` as `Public` for the composers index; it returned every template row path,
 players' `/home/<id>/…` rows included, to any script and, through the stub pages, to anonymous readers of the public
 wiki. Only the `/finalize` audit found it.
+
+⭐ **A door that trusts a command trusts every method of it.** `FromModule('…/ReadController')` admits any call made from
+that class, and only `execute` is gated on a controller: a TypeScript `private` helper is Public at runtime, and any
+authored code may call it. So for each door that names a command, list the command's methods that lead to it, or that
+call one that does, and gate each `SelfOnly`. Test it by calling the **helpers** as foreign code while the right person is
+acting, not only the door. *Evidence:* religion !945. The Books app answered only `books`, `read` and `chronicle`, while
+their person was acting; five helpers in `read` and two in `chronicle` would have asked it for anybody. The first audit
+and the drive both called the app's own doors and passed; the audit at `/finalize` read one step further.
 
 ### B7. Did this wave meet a gate's letter while defeating its reason?
 
