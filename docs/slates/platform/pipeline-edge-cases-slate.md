@@ -157,9 +157,9 @@ place in the live game. The platform is the one exception, and it has one keeper
 
 | the pack's | may be brought back? | the author's name |
 |---|---|---|
-| `source/` (AGPL) | yes, and that cannot be taken back (§ 2) | notices stay as they are |
+| `source/` under the AGPL (the default) | yes, and that cannot be taken back (§ 2) | notices stay as they are |
 | `content/` and `documents/`, CC BY-SA (ours, and the default) | yes, and that cannot be taken back | stays, ⚠ **unless they ask for it to come off** (§ 3(a)(3)), and then it does |
-| content under terms of its author's own | only as those terms say. Everybody may still read it | as those terms say |
+| content or code under terms of its author's own | only as those terms say. Everybody may still read it | as those terms say |
 
 - **Bringing it back is copying and not taking over.** It goes on the new holder's own ground, under its own address. The old
   address, the ground and the word that its author is behind it do not come with it: the license is not the pen.
@@ -167,8 +167,15 @@ place in the live game. The platform is the one exception, and it has one keeper
   what the public sees of it goes by the privacy policy.
 
 ⚠ **Two pages say otherwise until issue #466 is built:** the terms of use and `running-your-own` still put contributed
-content under the AGPL. ⚠ **Unruled still:** the exception for work built on the engine. Until it is made, a script that
-extends one of our classes should be taken to be AGPL. *None of this is a lawyer's reading.*
+content under the AGPL. *None of this is a lawyer's reading.*
+
+**An author chooses the license of their own code too [DECIDED — the owner, 2026-12-31: *"let them choose"*],** as long as
+everybody can read it. Until the engine's license says so in writing, a script that extends one of our classes is AGPL.
+
+⚠ **What choosing breaks, and the fix (proposed).** Content on its author's own terms may not be changed by anybody else, and
+the court may hand a neglected place to a receiver, who then could not mend a broken script in it. So publishing here gives
+the Compact three things whatever the license: to **run** it, to **keep** its copy, and to have it **mended** where it runs.
+Nothing about selling it, or using it anywhere else.
 
 ## 4. Publishing
 
