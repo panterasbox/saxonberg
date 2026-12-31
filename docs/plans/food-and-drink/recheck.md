@@ -66,3 +66,7 @@ Every file edited by hand. What each check said: [merge-sweep-2.md](./merge-swee
 |---|---|
 | `lib/npc/NPC.ts` (`applyProps`), `NPC.sleep.test.ts`, `docs/subsystems/metabolism.md` | being handed a card started a person's hunger at birth (`8b28299fc0`) |
 | `lib/npc/__tests__/NPC.meal.test.ts` | reads the shared person row, not Wren's |
+| `lib/chattel/Chattel.ts`, `platform/idea/api/PersistableLogic.ts`, `CustodyDerived.test.ts`, `docs/subsystems/chattel.md` | a good read back from a record is no new thing: it keeps the owner it was saved with, or none (`775784b5cc`) |
+| `lib/thermal/Thermal.ts`, `lib/metabolism/BlendLabel.ts`, `Kinetics.flavor.test.ts` | speed: a vessel that never got hot is not read for what heat did to its contents (`97c973b947`) |
+| `lib/behavior/restocks.ts`, `restocks.presses.test.ts` (new) | speed: one look round the bar for both juices (`c34081f09f`) |
+| `lib/employment/CategoryMeasure.ts`, `platform/idea/api/EmploymentLogic.ts`, `EmploymentLogic.par.test.ts` | speed: the stock sheet reads each good once, not once a line (`12402ed5aa`) |
