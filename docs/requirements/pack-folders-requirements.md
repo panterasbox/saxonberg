@@ -1,6 +1,6 @@
 # Three folders in every pack — requirements
 
-> **Status: DRAFT 2026-12-31, for the owner.** **Kind:** refactor/sweep · **Leads from:** content
+> **Status: AGREED — the owner, 2026-12-31.** **Kind:** refactor/sweep · **Leads from:** content
 > **Runs alone**, right after the spelling rename (!957) and before every other build. Nothing else may be open while it is.
 > Seeded by [publication-slate](../slates/platform/publication-slate.md) § *A pack says plainly what is what*.
 
@@ -25,6 +25,11 @@ trade-hospitality/
    `elsewhere/stuff/content/idea/species/carp.yaml`. *One pack, one root* was ruled on 2026-12-29 (pack-reorg-slate, 4); 47 of our 73 packs break it, with 1,473
    files, most of them under `/stuff`. This build does not mend that. It puts them where they can be seen, and a count that may only
    fall. The reorganization empties the folder, and a stranger's pack may not have one.
+   The owner: *"I'm not wild about this elsewhere thing but if it has to be it has to be. the whole point is to get shit where it belongs. and if it's just
+   placeholder test shit who cares just put it wherever out of the way."* So:
+   - **It is a waiting room and not a feature.** Whatever can go where it belongs without changing an address goes there now.
+   - **`test-fixtures`** (353 of the files) goes in whole and is left alone. It is not in the count, and no time is spent on it.
+   - Of the other 1,120 or so, about 755 are four library packs (`generic-objects`, `species`, `base-library`, `arcane-library`) that the reorganization takes apart.
 5. A file in the wrong folder, or a document that does not say its kind, **stops the install and is named**. Today it quietly becomes a row.
 
 ## What does not change
