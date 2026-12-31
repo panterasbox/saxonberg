@@ -814,7 +814,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     // A mouth names four things at most, and one tongue in some has richness fourth: the salt is there all the same,
     // and as much of it as the recipe puts in, whatever that tongue makes of it.
     expect((await say(s, `taste #${made.id}`)).text).toMatch(/salty|You pick out [^.]*\bsalt\b/);
-    const salt = await ev<number>(`PerceptionApi.modalityByName('taste').flavorOf(${byId(made.id)}).tastes.find((t) => t.type === 'salty')?.amount ?? 0`, TERMINUS);
+    const salt = await ev<number>(`(${byId(made.id)}.getBulkPayload('interior')?.makeup ?? []).filter((e) => /\\/salt$/.test(e.materialPath)).reduce((n, e) => n + e.fraction * 1000, 0)`, TERMINUS);
     log('13 salt, g/kg', String(salt));
     check(salt - (B2 ? 99 : 0)).toBeGreaterThan(5);
     const after = (await say(s, `look #${crock}`)).text;
@@ -1702,6 +1702,9 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       `['tolla', 'bev', 'wren', 'jory', 'ambrose'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).find((b) => b?.getEmployment('${HOUSE}')?.status === 'on-shift')?.stuffId ?? ''`,
     );
     expect(hand, 'nobody on shift').not.toBe('');
+    // Days of jumped clock have worn everybody out, and one who has fainted of thirst goes looking for nothing.
+    await nourishCast(await ev<string>(`${byId(hand)}.getTemplatePath()`));
+    expect(await presses(hand)).toMatchObject({ conscious: 'conscious' });
     expectOk(await founder.cmd(`testharness pool #${hand} satiation 15`));
     // Hungry and nothing worse: whatever presses more comes first.
     await stage(`#${hand}`, 'setBladderL', 0.05);
@@ -1902,9 +1905,11 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const paidWith = await purses();
     log('36 purses before', JSON.stringify(paidWith));
     // Their own card each, and one more for the two who buy for the house, on the one account the house has.
-    const cards = paidWith.map(([who, on, own]) => [who, on.includes(own), on.filter((x) => x !== own)] as const);
+    // ⚠ Whoever has bought with `wallet use house` has the house's account on their own card too, until a restart.
+    const theirCards = ([, on, account]: Purse): string[] => on.map((x) => (x.split('+').includes(account) ? account : x)).sort();
+    const cards = paidWith.map((row) => [row[0], theirCards(row).includes(row[2]), theirCards(row).filter((x) => x !== row[2])] as const);
     const houses = new Set(cards.flatMap(([, , others]) => others));
-    expect(cards.map(([who, own, others]) => [who, own, others.length])).toEqual(
+    expect(cards.map(([who, theirs, others]) => [who, theirs, others.length])).toEqual(
       ['tolla', 'bev', 'wren', 'jory', 'ambrose', 'dave'].map((who) => [who, true, ['tolla', 'bev'].includes(who) ? 1 : 0]));
     expect(houses.size, 'the house has one account').toBe(1);
     const stop = await restartWorld();
@@ -1919,7 +1924,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await back.cmd('testharness light bright');
     never((await say(back, 'look me')).text, /eating/, 'You are eating a bowl of hearty stew.');
     // The house's card is dealt by the roster's hour, so not the moment they stand up.
-    const held = (all: Purse[]): unknown => all.map(([who, on, own]) => [who, on, own]);
+    const held = (all: Purse[]): unknown => all.map((row) => [row[0], theirCards(row), row[2]]);
     let paysWith = await purses();
     for (let i = 0; i < 30 && JSON.stringify(held(paysWith)) !== JSON.stringify(held(paidWith)); i++) {
       await new Promise((r) => setTimeout(r, 4_000));
