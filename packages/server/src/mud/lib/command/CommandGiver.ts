@@ -67,7 +67,6 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Refusal } from '../errors';
 import { ExecutionContextApi, FrameKind, OMNI_SCOPE } from '../../api/execution-context';
 import { ProxyApi } from '../../api/proxy';
-import { MudlogApi } from '../../api/mudlog';
 import { Mml } from '../../api/mml';
 import { EventApi } from '../../api/event';
 import { WorldClockApi } from '../../api/worldclock';
@@ -75,7 +74,7 @@ import { ScriptApi } from '../../api/script';
 import { CommandDispatchedEvent } from '../events/CommandDispatchedEvent';
 import type { Sensor } from '../message/Sensor';
 import type Interactive from '../../platform/idea/Interactive';
-import type { LogLevel, Note, RefusedNote } from '@saxonberg/types';
+import type { LogLevel, MessageFrame, Note, RefusedNote } from '@saxonberg/types';
 
 /**
  * Map a framework-emitted failure note to its player-facing prose,
@@ -385,6 +384,9 @@ async function answerOn(ctx: CommandContext, giverAsStuff: Stuff): Promise<void>
       if (prose === null) continue;
       MessageApi.scene(sensor)
         .topic('shell.error')
+        // ⭐ A broken command's sentence is its line in their log too: said
+        // once, on a topic no level of theirs turns down.
+        .tags(note.kind === 'controller-error' && note.ref !== undefined ? MessageApi.Tags.Log.broke(note.ref) : [])
         .toSelf(prose instanceof Mml ? prose : Mml.compose`${prose}`)
         .send();
     }
@@ -1405,7 +1407,7 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
     }
 
     /**
-     * Emit the input-echo MudlogApi frame at start-of-dispatch.
+     * Emit the input-echo frame at start-of-dispatch.
      * Fires exactly once per `executeCommand` regardless of the
      * branch taken (parsed / bound / parse-error). Topic
      * `shell.diagnostic`; payload `kind: 'issued'`.
@@ -1474,8 +1476,20 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
         payload.originInteractiveId = args.originInteractiveId;
       }
 
-      MudlogApi[level]('command', body, {
-        to: giverAsStuff as Stuff & Sensor,
+      // ⭐ A frame of its own, never a log line (the inbox build, D16): what they
+      // typed is not what the machinery told them, and no level of theirs
+      // turns it down.
+      const meta: MessageFrame['meta'] = { timestamp: Date.now() };
+      const running = ExecutionContextApi.getCurrentCommandContext()?.commandId;
+      if (running) meta.commandId = running;
+      const causing = ExecutionContextApi.getCurrentCausingCommandId();
+      if (causing) meta.causingCommandId = causing;
+      giverAsStuff.onMessage({
+        id: SecurityApi.uuid(),
+        topic: 'shell.diagnostic',
+        tags: [`level:${level}`, 'category:command'],
+        body: body.toString(),
+        meta,
         payload,
       });
     }

@@ -353,14 +353,14 @@ suite('W3 — mentions notify: the inbox, the digest, the toast (drives 10–13)
     expect((await run(ava, 'inbox read 1')).text).toContain('You mark 1 entry read.');
   });
 
-  it('11 · [staged] Ava away: Bo mentions her; she logs in to the digest, and inbox lists it', async () => {
+  it('11 · [staged] Ava away: Bo mentions her; she signs in and is told the count, and inbox lists it', async () => {
     expect((await run(ava, 'inbox read all')).text).toMatch(/You mark \d+ (entry|entries) read\./);
     const handle = ava.handle;
     ava.close();
     await new Promise((done) => setTimeout(done, 2_500));
     expectOk(await bo.cmd(`chat help while you were out @${avaName} w3away`));
     // Back at the roster, every frame watched from before she enters: the
-    // digest is told as she enters, ahead of any command of hers.
+    // sign-in screen is told as she enters, ahead of any command of hers.
     const back = await Session.openAtRoster(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
     const seen: string[] = [];
     back.session.observe((f) => seen.push(decoded(JSON.stringify(f))));
@@ -372,9 +372,8 @@ suite('W3 — mentions notify: the inbox, the digest, the toast (drives 10–13)
     while (!seen.some((f) => f.includes('While you were away')) && Date.now() < end) {
       await new Promise((r) => setTimeout(r, 150));
     }
-    const digest = seen.find((f) => f.includes('While you were away')) ?? seen.join('\n');
-    expect(digest, digest).toContain('While you were away: 1 mention — ');
-    expect(digest, digest).toContain('inbox');
+    const screen = seen.find((f) => f.includes('While you were away')) ?? seen.join('\n');
+    expect(screen, screen).toContain('1 mention. (`inbox`)');
     const inbox = await run(ava, 'inbox');
     expect(inbox.text, inbox.text).toContain(`1 ● ${opening(boName)} mentioned you in #help`);
     expect(inbox.text, inbox.text).toContain('Inbox — 1 unread');

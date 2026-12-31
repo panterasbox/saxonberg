@@ -2,6 +2,7 @@
 // (Doc comment lives on the class declaration below so @internal lands
 // on the reflection TypeDoc emits, not on the module.)
 
+import { randomInt } from 'crypto';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { NON_TEMPLATE_DIRS } from '../../../lib/paths';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
@@ -435,6 +436,14 @@ function plainOf(line: Mml): string {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&');
+}
+
+/** The letters and digits of a reference: none that reads as another. */
+const REFERENCE_CHARS = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/** A reference for one broken command, short enough to say out loud. */
+function newReference(): string {
+  return Array.from({ length: 4 }, () => REFERENCE_CHARS[randomInt(REFERENCE_CHARS.length)]).join('');
 }
 
 /** What is said when even the row that words a failure cannot be read. */
@@ -1097,12 +1106,13 @@ export class CommandLogic extends ApiLogic {
     context?: CommandContext | null,
     where?: string | null,
   ): Promise<void> {
-    const record = (path: string | null, message: string, channel?: string): void => {
+    const record = (path: string | null, message: string, channel?: string, ref?: string): void => {
       void DiagnosticApi.record({
         path,
         message,
         stack: error instanceof Error ? (error.stack ?? null) : null,
         ...(channel !== undefined ? { channel } : {}),
+        ...(ref !== undefined ? { ref } : {}),
       }).catch(() => undefined);
     };
     if (error instanceof Refusal) {
@@ -1134,19 +1144,25 @@ export class CommandLogic extends ApiLogic {
       else this.sayLate((await this.wordReason('inside-circle', {}).catch(() => null))?.line ?? Mml.compose`${LAST_RESORT}`, 'shell.error');
       return;
     }
+    // ⭐ A command that broke gives the person it broke for a reference (the
+    // inbox build, D18): one, on the line they read and on the diagnostic. An
+    // NPC reads nothing, and the world's own work is nobody's.
+    const person = context?.commandGiver ?? ExecutionContextApi.getCausingAuthor();
+    const ref = person instanceof Stuff && !person.isDestroyed() && MixinApi.isHasInteractive(person) ? newReference() : undefined;
     let line: string;
     if (error instanceof ContentError) {
-      record(error.row, error.message, 'content-error');
+      record(error.row, error.message, 'content-error', ref);
       line = await this.sentence('content-error', { what: error.what });
     } else {
       const message = error instanceof Error ? error.message : String(error);
-      record(where ?? null, `${where ?? '?'}: ${message}`);
+      record(where ?? null, `${where ?? '?'}: ${message}`, undefined, ref);
       line = await this.sentence('went-wrong', {});
     }
+    if (ref !== undefined) line = `${line} ${await this.sentence('broke-reference', { ref, log: person instanceof Stuff && MixinApi.isWorkspace(person) && person.getHomePath() !== null ? 'log' : '' })}`;
     if (context) {
-      context.note({ kind: 'controller-error', controller: where ?? '?', detail: line });
+      context.note({ kind: 'controller-error', controller: where ?? '?', detail: line, ...(ref !== undefined ? { ref } : {}) });
     } else {
-      this.sayLate(Mml.compose`${line}`, 'shell.error');
+      this.sayLate(Mml.compose`${line}`, 'shell.error', ref === undefined ? [] : MessageApi.Tags.Log.broke(ref));
     }
   }
 
@@ -1157,10 +1173,10 @@ export class CommandLogic extends ApiLogic {
    * its `causingCommandId`. Nobody to tell (an NPC's own tick): nothing
    * is said, and the diagnostic, when there is one, is already recorded.
    */
-  private sayLate(line: Mml, topic: string): void {
+  private sayLate(line: Mml, topic: string, tags: string[] = []): void {
     const author = ExecutionContextApi.getCausingAuthor();
     if (!(author instanceof Stuff) || !MixinApi.isSensor(author) || author.isDestroyed()) return;
-    MessageApi.scene(author).topic(topic).toSelf(line).send();
+    MessageApi.scene(author).topic(topic).tags(tags).toSelf(line).send();
   }
 
   /** A defect's row, as plain text — never the exception's own words. */

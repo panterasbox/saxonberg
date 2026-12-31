@@ -1,0 +1,7 @@
+# A message from a house whose seat was vacated while its holder was away too
+# long (Estate Act 0.3). `days` is how long, in words.
+facts:
+  days: text
+  house: text
+says: "While you were away ({{ days }} days) your seat at {{ house }} was vacated — the chart could not wait."
+topic: act.deed

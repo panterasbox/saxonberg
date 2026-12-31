@@ -24,6 +24,6 @@ export default class NotifyRemoveController extends NotifyControllerBase {
       context,
       Mml.fromMarkup(`\nRemoved rule for ${trimmed}; it falls back to the default.\n`),
     );
-    this.pushProjection(host);
+    await this.pushProjection(host);
   }
 }

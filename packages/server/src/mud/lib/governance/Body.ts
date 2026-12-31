@@ -137,6 +137,8 @@ export interface BodyData {
   laws: string;
   /** Do its lines go to the livestream crawl? */
   crawl: boolean;
+  /** The read-only channel its results are posted on, under its own path; null for a body with none. */
+  resultsFeed: string | null;
 }
 
 /**
@@ -254,6 +256,11 @@ export class Body {
    */
   public crawls(): boolean {
     return this.data.crawl && this.isOfTheCompact();
+  }
+
+  /** Where its results are posted for anyone to follow (the inbox build, D20), or null. */
+  public getResultsFeed(): string | null {
+    return this.data.resultsFeed;
   }
 
   /** Is it a body of the Compact's — at `/compact` or under it (D214: the only bodies whose lines go to the crawl)? */

@@ -13,10 +13,9 @@
  * no `ParcelApi` read per avatar, so delivery does not depend on a
  * healthy world.
  *
- * Modality stamp `'verbal-esp'`; topic `session.notice`. Body MML wraps
- * the sender+payload in a `<chan id="broadcast" label="Broadcast">`
- * region so the cockpit renders distinctly. No history ring, no
- * rate-limiting (own substrate, deferred).
+ * ⭐ The saying is the speaker's comms' (`CommsMixin.announce`): each of the
+ * audience is told, and whoever's phone cannot show it finds it among their
+ * messages. No history ring, no rate-limiting (own substrate, deferred).
  */
 
 import { CommandController } from '../../../../../lib/command/CommandController';
@@ -104,34 +103,10 @@ export default class BroadcastController extends CommandController<BroadcastMode
     const online: Stuff[] = PlayerApi.connectedAvatars();
     const audience = online.filter((a) => MixinApi.isSensor(a) && standsUnder(a, extent));
 
-    const parsed = Mml.markdownToMml(body, Mml.perceiverMentionResolver(speaker));
-    const speakerName = Mml.actor(speaker);
-    const line = `<chan id="broadcast" label="Broadcast">${speakerName.toString()}: ${parsed.toString()}</chan>`;
-
-    MessageApi.scene(speaker)
-      .topic('session.notice')
-      .modality('verbal-esp')
-      .toSelf(Mml.fromMarkup(line))
-      .payload({
-        speaker: MessageApi.refOf(speaker),
-        text: body,
-        extent,
-        audienceSize: audience.length,
-      })
-      .send();
-
-    for (const a of audience) {
-      if ((a as unknown) === (speaker as unknown)) continue;
-      MessageApi.scene(speaker)
-        .topic('session.notice')
-        .modality('verbal-esp')
-        .toTarget(a, Mml.fromMarkup(line))
-        .payload({
-          speaker: MessageApi.refOf(speaker),
-          text: body,
-          extent,
-        })
-        .send();
+    if (!MixinApi.isComms(speaker)) {
+      context.note({ kind: 'mixin-missing', mixin: 'CommsMixin' });
+      return;
     }
+    await speaker.announce(audience, body, extent);
   }
 }

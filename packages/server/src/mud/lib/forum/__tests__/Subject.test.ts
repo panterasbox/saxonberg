@@ -109,4 +109,14 @@ describe('a commons and its flairs (forums W4)', () => {
     expect(s.withFlairs([]).toData().flairs).toBeUndefined();
     expect(s.withChildren('anyone').getChildren()).toBe('anyone');
   });
+
+  it('⭐ a chat only its holder posts on is read-only; any other, and a board beside it, is not', () => {
+    const with_ = (posting?: 'open' | 'holder'): Subject =>
+      new Subject('/x/feed', { title: 'feed', surfaces: { 'open-forum': {}, 'open-chat': posting ? { posting } : {} } });
+    expect(with_('holder').isReadOnly()).toBe(true);
+    expect(with_('open').isReadOnly()).toBe(false);
+    expect(with_().isReadOnly()).toBe(false);
+    // Its other settings leave it as it was.
+    expect(with_('holder').withSurface('open-chat', { anonymity: 'forbidden' }).isReadOnly()).toBe(true);
+  });
 });

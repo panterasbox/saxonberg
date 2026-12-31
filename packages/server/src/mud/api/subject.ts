@@ -136,12 +136,13 @@ export class SubjectApi {
   }
 
   /**
-   * May `actor` post on `subject`? Its readers (`not-board-member`), and a
-   * closed subject refuses (`subject-is-closed`, with its pointer). Null when
-   * it may.
+   * May `actor` post on `subject`'s surface `on`? Its readers
+   * (`not-board-member`); a closed subject refuses (`subject-is-closed`, with
+   * its pointer), and so does a read-only chat to anyone but its holder
+   * (`chat-read-only`). Null when they may.
    */
-  static async mayPost(actor: Stuff, subject: Subject): Promise<Refusal | null> {
-    return logic().mayPost(actor, subject);
+  static async mayPost(actor: Stuff, subject: Subject, on: SubjectSurface): Promise<Refusal | null> {
+    return logic().mayPost(actor, subject, on);
   }
 
   /**
@@ -162,7 +163,8 @@ export class SubjectApi {
    * now: a public subject's every follower; a private one's whose body is
    * in the world and reads it (an offline follower of a private subject
    * waits for the person handle). Gated to the forum's notices and the
-   * chat's `@channel` — it says who follows a private subject.
+   * chat's own lines — it says who follows a private subject. `forwarding`
+   * leaves only those who also want its lines in their inbox.
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
@@ -170,8 +172,8 @@ export class SubjectApi {
       SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
     ),
   )
-  static async followersOf(path: string): Promise<string[]> {
-    return logic().followersOf(path);
+  static async followersOf(path: string, forwarding = false): Promise<string[]> {
+    return logic().followersOf(path, forwarding);
   }
 
   /** Whether `path` is read by everyone or only by its readers. */

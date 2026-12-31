@@ -544,12 +544,7 @@ export function CommandBar({
   // element, so local state alone would drop what the player had begun
   // typing (the drive's browser half lost a `who` typed in the first
   // second).
-  const [baseDraft, setBaseDraft] = useState(() => {
-    if (!primary) return "";
-    const carried = useStore.getState().primaryDraftCarry;
-    if (carried) useStore.getState().setPrimaryDraftCarry("");
-    return carried;
-  });
+  const [baseDraft, setBaseDraft] = useState('');
   const baseDraftRef = useRef(baseDraft);
   baseDraftRef.current = baseDraft;
   // ⭐ Handed over in the LAYOUT phase, and read there too (#131's browser

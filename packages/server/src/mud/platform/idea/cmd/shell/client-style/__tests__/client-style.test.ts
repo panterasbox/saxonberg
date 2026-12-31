@@ -74,7 +74,7 @@ describe('the client-style controllers', () => {
   beforeAll(async () => {
     CommandApi.clearCache();
     await CommandApi.preloadAll();
-    cockpit = CommandApi.getCommand('platform/cmd/shell/client-style.yaml')!;
+    cockpit = CommandApi.getCommand('platform/cmd/shell/client/client-style.yaml')!;
   });
 
   beforeEach(() => {

@@ -217,6 +217,8 @@ const KEPT_KEEPERS: Readonly<Record<string, string>> = {
   'local-law': '/platform/idea/api/AppLogic#AppLogic',
   // ⭐ A person's inbox and drafts, under their home (forums D13, D14).
   notice: '/platform/idea/api/SocialLogic#SocialLogic',
+  // ⭐ How far an account has read of the sign-in screen (the inbox build, D4).
+  'news-mark': '/platform/idea/api/SocialLogic#SocialLogic',
   draft: '/platform/idea/api/SubjectLogic#SubjectLogic',
   // ⭐ Who follows a subject, kept under the follower's home (forums audit fix wave).
   follow: '/platform/idea/api/SubjectLogic#SubjectLogic',
@@ -426,9 +428,10 @@ export class DocumentApi {
    * Every document of `kind` a pack SHIPPED — never one a person saved or
    * the engine filed. For a kind that is pack content only (a pen): a
    * document of it saved under somebody's home is not one.
+   * With `at`, only the one at that path: one read, for a row asked by name.
    */
-  static shippedOfKind(kind: string): Promise<StoredDocument[]> {
-    return logic().shippedOfKind(kind);
+  static shippedOfKind(kind: string, at?: string): Promise<StoredDocument[]> {
+    return logic().shippedOfKind(kind, at);
   }
 
   /**

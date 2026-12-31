@@ -35,6 +35,7 @@ data:
   realm: world
   visibility: public
   feedPath: /compact/executive/feed
+  signInScreen: true
   publishingPositions:
     - communications-director
     - press-secretary

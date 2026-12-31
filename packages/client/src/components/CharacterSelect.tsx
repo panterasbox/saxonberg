@@ -14,14 +14,8 @@
  * and `practice` shipped on that payload some time ago and nothing has
  * ever read them; this is their first consumer.
  *
- * ⚠ **What is hatched, and why each reason differs.** Three distinct
- * claims, and collapsing them into one string would send the next
- * reader to the wrong place:
+ * ⚠ **What is hatched, and why**, in a reason of its own:
  *
- *   - **Since you left** — nothing records what happened while you were
- *     away. No mailbox, no offline-notice store, no queue. A whole-card
- *     `UnbuiltGround`, because hatching one value inside an otherwise
- *     confident panel would understate it.
  *   - **Retire** — no retire command exists. The control renders
  *     disabled with that reason rather than being omitted, so the
  *     absence is legible instead of invisible. See `UNBUILT_ACTIONS`
@@ -46,7 +40,7 @@ import {
   SectionLabel as FrontSectionLabel,
   Panel as FrontPanel,
 } from "./front/Bands";
-import { Figure, UnbuiltGround } from "./ui";
+import { Figure } from "./ui";
 import { Seal } from "./frame/Seal";
 import type { FigureState } from "./ui";
 import { Tip } from "./tooltip/Tip";
@@ -427,16 +421,6 @@ const Panel = styled(FrontPanel)`
   gap: ${tokens.space.xl};
 `;
 
-const HatchedCard = styled(UnbuiltGround)`
-  padding: ${tokens.space.lg};
-`;
-
-const HatchReason = styled.div`
-  font-size: ${tokens.font.micro};
-  color: ${tokens.color.fgMuted};
-  line-height: 1.6;
-`;
-
 const PracticeRow = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -814,31 +798,15 @@ function CharacterDetail({
         <SendsAs data-testid="roster-sends-as">sends as {enterCmd}</SendsAs>
       </EnterBlock>
 
-      {/*
-        ⚠ Whole-card hatch, not a hatched value — but the REASON changed
-        when the record layer shipped, and that half is not cosmetic.
-
-        It used to read *"nothing records what happened while you were
-        away… tells, civic notices and guild business are not kept for
-        you between sessions."* That was true when there was no store at
-        all; it is now false, and a hatch whose stated reason is a
-        falsehood is worse than no hatch — it tells the player their
-        work is being dropped when it is being kept.
-
-        What is genuinely still missing is the DIGEST: the store keeps
-        frames, and nothing yet reads them back as "here is what
-        happened." So the card stays hatched and says precisely that.
-      */}
-      <div>
-        <SectionLabel>Since you left</SectionLabel>
-        <HatchedCard data-testid="since-you-left">
-          <HatchReason>
-            The server keeps what you were told, but nothing reads it back
-            to you as a summary yet. Enter and scroll up — your last
-            session is waiting in the transcript.
-          </HatchReason>
-        </HatchedCard>
-      </div>
+      {/* Never played, they have missed nothing. */}
+      {entry.lastSeen === undefined ? null : (
+        <div>
+          <SectionLabel>Since you left</SectionLabel>
+          <CharacterMeta data-testid="since-you-left">
+            What you missed is waiting when you enter.
+          </CharacterMeta>
+        </div>
+      )}
 
       <div>
         <SectionLabel>Play standing</SectionLabel>

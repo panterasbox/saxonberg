@@ -43,6 +43,7 @@ import { useStore } from "../../store/index";
 import { PopOutPortal, usePopOut } from "./PopOut";
 import { useCardShown } from "./useCardFeed";
 import { ChangeMark } from "./ChangeMark";
+import { NotificationsGear } from "./NotificationsBody";
 import { Tip } from "../tooltip/Tip";
 import { controlDoc } from "../doc/docs";
 
@@ -208,6 +209,11 @@ export interface CardProps {
   docked?: boolean;
 }
 
+/** A card's own control, beside the ones every card has. */
+const OWN_CONTROLS: Partial<Record<CardId, React.ComponentType>> = {
+  notifications: NotificationsGear,
+};
+
 /** Cards whose body names what they show, so docked they need no header. */
 const HEADS_ITSELF: ReadonlySet<string> = new Set(["map"]);
 
@@ -347,6 +353,7 @@ export function Card({
   const back = card.history?.[card.history.length - 1]?.command ?? null;
   // The reading card is keyed `wiki`; asking again re-reads what it SHOWS.
   const again = againCommand(card);
+  const Own = OWN_CONTROLS[card.cardId];
   const [popNote, setPopNote] = React.useState<string | null>(null);
 
   return (
@@ -449,8 +456,10 @@ export function Card({
           command the status bar previews. Bigger stays in place, dimmed,
           at the top of the ladder, so the buttons never shuffle.
         */}
-        {docked ? null : (
+        {/* Docked, the slot keeps the card; only what is the card's own is left. */}
+        {docked ? (Own !== undefined && !faded ? <Controls><Own /></Controls> : null) : (
         <Controls>
+          {!faded && Own !== undefined ? <Own /> : null}
           {!faded && (
             <Tip tip={controlDoc(popOut.win ? "Bring it back into the page" : "Pop out into its own window")}>
               <IconButton

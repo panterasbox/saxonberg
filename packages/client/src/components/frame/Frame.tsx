@@ -2,7 +2,7 @@
  * `Frame` — the civic top bar. One row, every mode, rebuilt from the
  * reference art rather than restyled.
  *
- *     [seal] [ConnectionChip] │ [AccountMenu] │ [──── Shelf ────] [Views] [Settings]
+ *     [seal] [ConnectionChip] │ [AccountMenu] │ [──── Shelf ────] [Views] [Settings] [Bell]
  *
  * ## What sits where, and why
  *
@@ -22,12 +22,11 @@
  * **`ViewsMenu` and Settings survive.** Neither is mentioned in the
  * requirements, and migrating the frame off `cockpit.layout` is an
  * explicit Wave 4 non-goal — so a "full rebuild" that dropped them
- * would regress two shipped surfaces. They hold the right-hand cluster
- * the art gives to a notification bell, which is **not built, not
- * hatched, and not placeholdered**: what belongs in that tray is
- * whatever the receiver SAID they wanted, which wants `NotifyPolicy`
- * read first. A stub would be an interface promising a model that does
- * not exist.
+ * would regress two shipped surfaces.
+ *
+ * **The bell ends the row**, where the art puts it: how much has reached you
+ * and is unread. It waited for somebody to be able to say what belongs in it,
+ * and `notify` is where they say so.
  *
  * ⭐ **Identity and connection cannot be unpinned** — not because a
  * rule protects them, but because they are not shelf rows at all.
@@ -52,6 +51,7 @@ import { tokens } from "../ui";
 import { Seal } from "./Seal";
 import { ConnectionChip } from "./ConnectionChip";
 import { AccountMenu } from "./AccountMenu";
+import { Bell } from "./Bell";
 import { Shelf } from "./Shelf";
 import { ViewsMenu } from "../ViewsMenu";
 
@@ -139,6 +139,9 @@ export const Frame: React.FC<FrameProps> = ({
       >
         Settings
       </SettingsButton>
+    ) : null}
+    {onCommandClick ? (
+      <Bell onSend={onCommandClick} {...(onCommandPreview ? { onPreview: onCommandPreview } : {})} />
     ) : null}
   </Bar>
 );

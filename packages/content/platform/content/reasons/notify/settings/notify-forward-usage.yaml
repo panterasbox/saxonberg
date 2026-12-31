@@ -1,0 +1,3 @@
+# `notify forward` with its name or its `on|off` left out (owner, 2026-12-28).
+topic: shell.error
+says: "Forward what? notify forward &lt;app or feed&gt; on|off"

@@ -226,7 +226,7 @@ missing parts, *The Count of the Fourth Hall* and its translation, and a faith.
 | a tablet, a wall | `TextPageFrame` names no phone; a `DisplaySource` arm | [screens-and-channels-slate](../slates/client/screens-and-channels-slate.md) |
 | a text too large for one edition; a division with more than 25 written parts | an edition per top division; grouping folders in the part path | [scripture-slate](../slates/society/scripture-slate.md) |
 | the `presents` mapping as a trait of a kind | the third head presenting one kind | here |
-| a shade's kept books | `ForkableMixin` on `BooksApp` | [exchange.md](./exchange.md) |
+| a shade's kept books | a fork slice of `BooksApp`'s own | [exchange.md](./exchange.md) |
 | handing on one act or one trope alone | `ParcelApi.subdivide` by path | [executive-slate](../slates/society/executive-slate.md) Part 10 |
 
 ## History

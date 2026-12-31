@@ -490,14 +490,12 @@ suite('the floor — the blocking drive', () => {
     const n = /Filed bill (\d+)/.exec((await say(w, `bill file ${m![2]}`)).text)?.[1];
     expect(n).toBeTruthy();
     filedBills.push(n!);
-    w.close();
-    // Let the socket's close land, so W's body is signed out when the lapse is read.
-    await new Promise((r) => setTimeout(r, 3000));
+    await w.signOut();
     await advanceWallClock('3 hours');
     const docket = await say(bystanders[8]!, 'bill');
     // The lapse shortened to two hours: the docket's days are whole, rounded.
     expect(docket.text, docket.text).toMatch(new RegExp(`${n} lapsed \\(no second in \\d+ days\\)\\.`));
-    // W was away when it lapsed: told at their next entry, once.
+    // W was away when it lapsed: news on their sign-in screen, once.
     w = await Session.open(handles.w, { startLocation: PLAZA });
     await w.listen(3000).catch(() => '');
     // ⚠ The sign-in notices land on either side of the harness's `look`
@@ -507,6 +505,10 @@ suite('the floor — the blocking drive', () => {
     const entry = squash(`${w.arrival()} ${w.allFrames().map((f) => String(f.body ?? '')).join(' ')}`);
     expect(entry, entry).toContain(`Your bill ${n} lapsed.`);
     expect(entry.split(`Your bill ${n} lapsed.`).length - 1, 'told once').toBe(1);
+    // Told in full, it is read: listed in the inbox with no mark.
+    const inbox = (await say(w, 'inbox')).text;
+    expect(inbox, inbox).toMatch(new RegExp(`\\d+ Your bill ${n} lapsed\\. · \\d+m`));
+    expect(inbox, inbox).not.toMatch(new RegExp(`● Your bill ${n} lapsed`));
     record.push(`10 green: bill ${n} lapsed unseconded; its author was told at their next entry`);
   }, 600_000);
 
@@ -644,6 +646,18 @@ suite('the floor — the blocking drive', () => {
     expect(office.text.toLowerCase(), office.text).toMatch(new RegExp(`speaker of the capital house[^.]*${handles.w.toLowerCase()}`));
     const list = await say(bystanders[4]!, 'election');
     expect(list.text.toLowerCase(), list.text).toMatch(new RegExp(`capital house — ${handles.w.toLowerCase()}, seated [a-z]{3} [a-z]{3} \\d{1,2}, \\d{1,2}:\\d\\d [ap]m ?\\. unattested\\.`));
+    // ⭐ The legislature's feed holds each result so far, in the crawl's words and the office's name (the inbox build, D20).
+    const feed = (await say(bystanders[4]!, 'chat history floor-results')).text;
+    const posted = (words: string): RegExp => new RegExp(`\\[Floor results\\] The legislature: ${words}`, 'i');
+    for (const words of [
+      `The Capital House elected ${handles.w} as its Speaker\\.`,
+      "The Capital House's count on bill \\d+ certified itself: carried",
+      'The Prime Minister vetoed bill \\d+\\.',
+      'Bill \\d+ is law — enacted by silence\\.',
+      'Bill \\d+ is law — the houses overrode the veto\\.',
+    ]) {
+      expect(feed, feed).toMatch(posted(words));
+    }
     // The twins: the Consumer House tied, and runs off between the tied …
     const runoff = await say(bystanders[4]!, 'election consumer');
     expect(runoff.text, runoff.text).toMatch(/Consumer House — runoff until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?: \S+, \S+ \(tied\)\./);
@@ -758,7 +772,7 @@ suite('the floor — the blocking drive', () => {
     // before the first floor read (a read reconciles, and counts with it).
     // The hook stages a RESIDENT character, and after a restart nobody is:
     // each staged character enters first. Entering walks the floor (the
-    // author's owed notices), with nothing due — every certification here
+    // author's bills brought up to now), with nothing due — every certification here
     // is final and bill 1's version 2 holds no position — and the reads
     // below are what prove the walk changed nothing.
     w = await Session.open(handles.w, { startLocation: PLAZA });

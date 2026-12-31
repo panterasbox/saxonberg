@@ -28,6 +28,7 @@ import { EventApi } from '../../api/event';
 import { MessageApi } from '../../api/message';
 import { CommReceivedEvent } from '../events/CommReceivedEvent';
 import { MixinApi } from '../../api/mixin';
+import { Unshadowable } from '../security/decorators';
 import type { SleepStimulus } from '../sleep/SleepHabit';
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from './Aether';
 
@@ -40,7 +41,7 @@ export interface Sensor {
 }
 
 export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class SensorMixin extends Base {
+  class SensorMixin extends Base {
     // Mixin marker for detection by MixinApi
     static _mixinName = 'SensorMixin';
 
@@ -48,7 +49,13 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
      * Template method — DO NOT override in subclasses. Override
      * `handleMessage` instead, or shadow `filterMessage` for content-
      * driven interception.
+     *
+     * ⭐ From across a circle's edge the filter and the handler run where THIS
+     * body is, in its own scope: the boundary does it, for these methods alone
+     * (`SecurityApi`, *the receiver's half*). Never shadowed itself, since what
+     * runs here is on the sender's side.
      */
+    @Unshadowable
     onMessage(frame: MessageFrame): void {
       const transformed = this.filterMessage(frame);
       if (transformed === null) return;
@@ -86,6 +93,9 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
      * shadow's host.
      */
     protected filterMessage(frame: MessageFrame): MessageFrame | null {
+      // ⭐ A line of their log is told to the person, not the body: no sense
+      // hears it, and sleep keeps nothing from it.
+      if (frame.tags?.includes(MessageApi.Tags.Log.Line)) return frame;
       // ⭐ A sleeper's senses (sleep D5): the body and the room are gone.
       // Its own cues and its commands' answers pass, and the aether's
       // messages (the mind's channel — a phone holds them upstream);
@@ -153,6 +163,7 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `handleEnvelope` instead, or shadow `filterEnvelope` for
      * content-driven interception. Parallels {@link onMessage}.
      */
+    @Unshadowable
     onEnvelope(envelope: EnvelopeTemplate): void {
       const transformed = this.filterEnvelope(envelope);
       if (transformed === null) return;
@@ -179,7 +190,8 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
     protected handleEnvelope(_envelope: EnvelopeTemplate): void {
       // Default: no-op.
     }
-  };
+  }
+  return SensorMixin;
 }
 
 /**

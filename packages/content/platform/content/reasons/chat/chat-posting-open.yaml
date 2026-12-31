@@ -1,0 +1,5 @@
+# `chat posting <channel> open`.
+topic: shell.result
+facts:
+  channel: text
+says: "Anyone who reads {{ channel }} can post there now."

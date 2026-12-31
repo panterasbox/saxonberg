@@ -98,8 +98,13 @@ when the person's record is back (`CalendarApp.onRestored`). What comes
 stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
 `session.notice`). ⭐ The ping is **timeliness, never validity** —
 `calendar` lists overdue entries regardless of whether the one-shot fired.
-⭐ One that comes due with nobody at the other end is not stamped: it is told
-when they next can be (`CalendarApp.onReached`: they came in, or acted).
+⭐ One that comes when nobody can be shown it is offered to the host first
+(`missedCalendarEntry`): the Calendar app files it on the phone's list as a
+reminder missed and stamps it. Whatever comes while they are there is told by
+the calendar's own call. What is found due when they next can be reached is told
+if it came within five minutes, on whichever clock it is kept by, with how long
+is left; older than that, it was missed and is never told late. A host that keeps nothing leaves it owed, unstamped, and
+it is told when they next can be shown it (`onReached`: they came in, or acted).
 
 ## Reminders (wall entries)
 

@@ -91,3 +91,8 @@ saxonberg players to have on their phones that's made just for interacting with 
   rung, `trade-shopkeeping` — the first carve-out), [fasttravel.md](../../subsystems/fasttravel.md) (`TravelNode`)
 - [pack-seams-slate.md](./pack-seams-slate.md) (sockets and graft points), [streamer-registry-slate.md](./streamer-registry-slate.md)
 - api-normalization-slate § 8.11 (StreamLogic's five concerns, the transports, the wire mirror)
+
+## Left by the inbox build (!946)
+
+The overlay's verdict and floor lines and the feeds `verdicts` and `floor-results` say one sentence by two paths, worded once at
+one place each. Whether the overlay should read the feed's channel instead is this slate's to decide.

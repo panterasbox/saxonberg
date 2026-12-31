@@ -132,7 +132,9 @@ export type CardPayloadKind =
   | 'illustration'
   | 'illustrationSet'
   | 'receipt'
-  | 'textPage';
+  | 'textPage'
+  | 'notifications'
+  | 'log';
 
 /** Everything the server needs to open one named card. */
 export interface CardDefinition {
@@ -202,6 +204,11 @@ export interface CardDefinition {
    * absent = one.
    */
   readonly span?: 2;
+  /**
+   * ⭐ Everything on the card is its holder's alone (the inbox build, D25): on
+   * the air it shows as a husk, its title and nothing else.
+   */
+  readonly private?: true;
 }
 
 /**
@@ -562,6 +569,33 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     singleton: true,
     // ⭐ Two columns make a line of print a comfortable length.
     span: 2,
+  },
+
+  /**
+   * ⭐ **What reached you** (the inbox build): the inbox and your phone's
+   * screen, as two tabs of one card. `inbox`, `notifications` and the bell all
+   * open it, each on its own tab, and it reads itself again while it is open.
+   * Pinned: a list you are working through must not age out under you.
+   */
+  notifications: {
+    label: 'your notifications',
+    source: { kind: 'payload', producer: 'notifications', subscription: '/platform/idea/source/NotificationsSource' },
+    pinnedByDefault: true,
+    live: true,
+    command: 'inbox',
+    singleton: true,
+    private: true,
+  },
+
+  /** ⭐ Your log of this session, filtered by level (`log`): a reading, taken when you asked. */
+  log: {
+    label: 'your log',
+    source: { kind: 'payload', producer: 'log' },
+    pinnedByDefault: false,
+    live: false,
+    command: 'log',
+    singleton: true,
+    private: true,
   },
 };
 

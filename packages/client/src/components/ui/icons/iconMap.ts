@@ -16,6 +16,8 @@
  */
 
 import {
+  Bell,
+  Settings,
   Ellipsis,
   AtSign,
   Bold,
@@ -128,6 +130,10 @@ export const ICONS = {
   "card.popout": PictureInPicture2,
   /** A card in the tray with no kind of its own. */
   "card.tray": Square,
+  /** The card's own settings. */
+  "card.settings": Settings,
+  /** What has reached you. */
+  "frame.bell": Bell,
   // ── the four branches (placeholders until the marks are drawn) ─
   "kind.location": MapPin,
   "kind.agent": User,

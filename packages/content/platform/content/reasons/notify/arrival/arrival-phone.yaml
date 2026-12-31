@@ -1,0 +1,10 @@
+# What the apps told a player while they were away, counted. `apps` names up
+# to three with how many each said; `others` is how many more apps there are.
+# `where` is `phone`, or `line` for a body with none.
+topic: session.inbox
+facts:
+  count: number
+  apps: text
+  others: number
+  where: text
+says: "{{ count }} new notification{% if count != 1 %}s{% endif %} on your {{ where }}: {{ apps }}{% if others > 0 %} and {{ others }} other app{% if others != 1 %}s{% endif %}{% endif %}. (`notifications`)"

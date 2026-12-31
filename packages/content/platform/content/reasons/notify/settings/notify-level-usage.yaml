@@ -1,0 +1,3 @@
+# `notify level` with no name: what the line needs (owner, 2026-12-28).
+topic: shell.error
+says: "Level of what? notify level &lt;name&gt; toast|line|quiet"

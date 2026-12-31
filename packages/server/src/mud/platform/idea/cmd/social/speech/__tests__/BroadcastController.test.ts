@@ -23,6 +23,7 @@ import type { CommandContext, CommandModel } from '../../../../../../api/command
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import { TestHarnessApi } from '../../../../../../api/test-harness';
 import { PlayerApi } from '../../../../../../api/player';
+import { SocialApi } from '../../../../../../api/social';
 
 let delivered: string[];
 let selfLines: string[];
@@ -42,6 +43,8 @@ function captureScenes(): void {
     return b as never;
   });
   vi.spyOn(MessageApi, 'refOf').mockReturnValue({} as never);
+  // What nobody's phone could show is the comms' to keep (Comms.held.test).
+  vi.spyOn(SocialApi, 'notification').mockResolvedValue(undefined);
 }
 
 function makeAvatar(id: string, room: Locale): Avatar {

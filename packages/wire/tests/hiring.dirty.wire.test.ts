@@ -7,7 +7,7 @@
  *   (every § 25c question once), the guild master told and reading it, a
  *   second application refused, admission (hires nowhere), the roster's
  *   *wants* (Bea refused it), Iffy appointed constable and able to `mod mute`,
- *   Bea declined with a note read at sign-in, a withdrawal;
+ *   Bea declined with a note read in her messages, a withdrawal;
  * - steps 10–12 — the staged shops' ads (*Shop hands*, *Market Street hands*):
  *   two employers on one filing each read and decide only their own; two ads
  *   titled *Moderators' Guild* tie, numbered with who posted each;
@@ -660,7 +660,7 @@ suite('hiring — an ad, an application (W2)', () => {
       note(`step 7: Iffy appointed constable, told, and muted Cal (entry ${entry!}, lifted)`);
     }, 120_000);
 
-    it('step 8 [instant · player] — Bea applies to the guild; declined with a note while signed out; reads it at sign-in, once; not a member, so not a constable', async () => {
+    it('step 8 [instant · player] — Bea applies to the guild; declined with a note while signed out; counted at sign-in and read in `messages`; not a member, so not a constable', async () => {
       const ads = await say(bea, 'job ads');
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
       // ⚠ The questions are W4's ad (moderation-slate § 25c); one answer each.
@@ -689,16 +689,22 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(declined.r);
       expect(declined.text, declined.text).toMatch(new RegExp(`Declined ${named({ handle } as Session)} for member at the Moderators' Guild\\.`, 'i'));
 
-      // At sign-in: the decline and the note, once.
+      // At sign-in: one new notification. It is a message from the guild, the
+      // note in it; read, no later sign-in counts it.
       bea = await Session.open(handle, { startLocation: MARKET });
       const atDoor = await atTheDoor(bea);
-      expect(atDoor, atDoor).toContain(
+      expect(atDoor, atDoor).toMatch(/1 new notification on your (phone|line): Messages 1\. \(`notifications`\)/);
+      const inbox = (await say(bea, 'messages')).text;
+      expect(inbox, inbox).toContain('Messages — 1 unread');
+      expect(inbox, inbox).toMatch(/1 ● The Moderators' Guild · \dm Your application through Moderators' Guild was declined for member/);
+      const read = (await say(bea, 'messages read 1')).text;
+      expect(read, read).toContain(
         "Your application through Moderators' Guild was declined for member at the Moderators' Guild. The note: \"Come back when you've moderated somewhere for a few months.\"",
       );
       await bea.signOut();
       bea = await Session.open(handle, { startLocation: MARKET });
       const again = await atTheDoor(bea);
-      expect(again, again).not.toContain('was declined for member');
+      expect(again, again).not.toContain('new notification');
 
       // Not a member: the constable seat refuses her, in the transcript's words.
       const constable = await say(founder, `house appoint ${handle} to constable at ${CONSTABULARY}`);
@@ -706,7 +712,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(constable.text, constable.text).toMatch(
         new RegExp(`${named({ handle } as Session)} can't be constable at the Constabulary: it hires members of the Moderators' Guild\\.`, 'i'),
       );
-      note(`step 8: Bea's application ${app!} declined with a note while signed out; told once at sign-in; refused the constable seat`);
+      note(`step 8: Bea's application ${app!} declined with a note while signed out; counted at sign-in, read among her messages; refused the constable seat`);
     }, 240_000);
 
     it("step 14 [instant · player] — the founder appropriates 500z to the testbed newsroom; the Office of the Prime Minister's release records it", async () => {
@@ -900,7 +906,7 @@ suite('hiring — an ad, an application (W2)', () => {
       const stop = await restartWorld();
       expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
 
-      // The founder: the count line at sign-in, once; Dee's application whole.
+      // The founder: the count line at sign-in; Dee's application whole.
       founder = await Session.open('founder', { startLocation: MARKET, linked: { twitch: SHOW_OWNER_TWITCH } });
       const atDoor = await atTheDoor(founder);
       expect(atDoor, atDoor).toMatch(/\d+ applications? (is|are) waiting for you\. \(`house applications`\)/);
@@ -910,10 +916,12 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(read.text, read.text).toContain('Why do you want to? the regulars deserve a quiet room');
       expect(read.text, read.text).toContain('dee on Twitch');
 
-      // Bea: the decline and its note at sign-in; every decided job as it was.
+      // Bea: the decline and its note among her messages, unread across the
+      // restart; every decided job as it was.
       bea = await Session.open(beaHandle, { startLocation: MARKET });
       const beaDoor = await atTheDoor(bea);
-      expect(beaDoor, beaDoor).toContain(
+      expect(beaDoor, beaDoor).toMatch(/1 new notification on your (phone|line): Messages 1\./);
+      expect((await say(bea, 'messages')).text).toContain(
         'Your application through Market Street hands was declined for runner at the testbed chandlery. The note: "We filled the mornings."',
       );
       const beaMine = await say(bea, 'job application');

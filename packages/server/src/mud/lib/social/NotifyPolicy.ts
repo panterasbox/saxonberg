@@ -11,8 +11,17 @@
  * dumb. The only setting the mixin owns is the global `social.verbosity`
  * dial (schema-on-mixin, the `EnvironmentMixin` pattern).
  *
- * See [docs/subsystems/social-graph.md] and
- * [docs/requirements/social-graph-requirements.md].
+ * ⭐ Beside the who-rules stands attention by *what* (the inbox build, D12):
+ * `_newsLevels`, how each kind of news reaches this person, by the kind's row
+ * path. An app's level is on the app and a feed's on the person's follow of
+ * it; `notify level` and `notify forward` find which one a word names.
+ *
+ * `_logLevel` is the same choice for their log: the lowest level that prints.
+ *
+ * All of it goes to the person's other bodies (a shade, a circle's) at the
+ * mint, and nothing comes back.
+ *
+ * See [docs/subsystems/social-graph.md].
  */
 
 import type { MixinConstructor, FieldMeta } from "../mixin";
@@ -25,13 +34,18 @@ import type { GroupRef } from "./GroupProvider";
 import { PRESENCE_FORMAT_DEFAULT, type NotifyRule } from "./NotifyRule";
 import type { Stuff } from "../stuff/Stuff";
 import type { Mml } from "../../api/mml";
-import type { PersonTip } from "@saxonberg/types";
+import type { NewsLevel } from "./NewsKind";
+import { CallSecurity } from "../security/decorators";
+import { SecurityPolicies } from "../security/SecurityPolicies";
+import type { LogLevel, PersonTip } from "@saxonberg/types";
 import type {
   ResolvedRule,
   RuleForOptions,
   SetResult,
   ProfileCard,
   RosterRow,
+  ReachAnswer,
+  ReachSettings,
 } from "../../api/social";
 import { StuffApi } from "../../api/stuff";
 // eslint-disable-next-line no-restricted-imports -- the F2 viewer face: a NotifyPolicy host's rule resolution + display-lens composes forward into the social logic singletons exactly as the api/social facade does (the Combustible/Energized precedent)
@@ -60,6 +74,13 @@ function profileLogic(): ProfileLogic {
     () => new ProfileLogic(),
   );
 }
+
+/**
+ * ⭐ Who sets how loudly something reaches a person: their own `notify`, and
+ * nothing else — an app acting within their command would otherwise raise its
+ * own level.
+ */
+const NotifyVerb = SecurityPolicies.FromModule("/platform/idea/cmd/social/people/notify/Notify*Controller");
 
 /**
  * Public method surface — methods only, per the inter-stuff contract.
@@ -95,6 +116,21 @@ export interface NotifyPolicy {
     where: "above" | "below",
   ): boolean;
 
+  /** How news of the kind at `kindPath` reaches this person: their own choice, or `null` for the kind's default. */
+  newsLevel(kindPath: string): NewsLevel | null;
+  /** Keep that choice (`notify level <kind> …`). */
+  setNewsLevel(kindPath: string, level: NewsLevel): void;
+  /** The lowest level of a log line that prints for them (`notify level log`). */
+  logLevel(): LogLevel;
+  /** Keep that choice. */
+  setLogLevel(level: LogLevel): void;
+  /** Everything that reaches them, and how: the game's kinds, their apps, their feeds, their log. */
+  reachSettings(): Promise<ReachSettings>;
+  /** `notify level <name> <level>`: whichever of those `name` is, or why it is none. */
+  chooseReach(name: string, level: string): Promise<ReachAnswer>;
+  /** `notify forward <name> on|off`: also to their inbox, for an app or a feed. */
+  forwardToInbox(name: string, onOff: "on" | "off" | null): Promise<ReachAnswer>;
+
   // The viewer face (F2) — policy resolution + display lensing,
   // forwarding into the social logic singletons.
   /** First-matching effective rule for `person` (virtual baseline + tail). */
@@ -119,7 +155,7 @@ export interface NotifyPolicy {
    * already kept. `who` is an identity path or `#<stuffId>`; `null` for
    * nobody this viewer may be told of. Asked only as the viewer acting.
    */
-  composePersonTip(who: string): PersonTip | null;
+  composePersonTip(who: string): Promise<PersonTip | null>;
   /**
    * The one viewer-lensed roster row for `target` (`who` / live card):
    * whoever this viewer recognizes is named, wherever they stand. `asSeen`
@@ -131,7 +167,7 @@ export interface NotifyPolicy {
 }
 
 export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class NotifyPolicyMixin extends Base implements NotifyPolicy {
+  class NotifyPolicyMixin extends Base implements NotifyPolicy {
     static _mixinName = "NotifyPolicyMixin";
 
     /**
@@ -141,6 +177,8 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     static fieldMeta: FieldMeta = {
       _notifyRules: { persistent: true, runtimeState: true },
+      _newsLevels: { persistent: true, runtimeState: true },
+      _logLevel: { persistent: true, runtimeState: true },
     };
 
 
@@ -191,9 +229,11 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * Player-facing verb operating on this mixin's store. Picked up by
      * `CommandGiver` discovery via the `self` slot (the Contacts pattern).
+     * `log` stands beside it: the log is what `notify level log` sets, and a
+     * shade, which has no verb of `Avatar`'s own list, reads its own too.
      */
     static commandContributions: CommandContributions = {
-      self: ["platform/cmd/social/people/notify.yaml"],
+      self: ["platform/cmd/social/people/notify.yaml", "platform/cmd/shell/log.yaml"],
       peers: [],
       environment: [],
     };
@@ -204,6 +244,45 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
      * hydrate cleanly.
      */
     _notifyRules: NotifyRule[] = [];
+
+    /** How each kind of news reaches them, by its row's path; only what they chose. */
+    _newsLevels: Record<string, NewsLevel> = {};
+
+    /** The lowest level of their log that prints. */
+    _logLevel: LogLevel = "warn";
+
+    newsLevel(kindPath: string): NewsLevel | null {
+      return this._newsLevels[kindPath] ?? null;
+    }
+
+    @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/SocialLogic#SocialLogic"))
+    setNewsLevel(kindPath: string, level: NewsLevel): void {
+      this._newsLevels[kindPath] = level;
+    }
+
+    logLevel(): LogLevel {
+      return this._logLevel;
+    }
+
+    @CallSecurity(SecurityPolicies.FromModule("/platform/idea/api/SocialLogic#SocialLogic"))
+    setLogLevel(level: LogLevel): void {
+      this._logLevel = level;
+    }
+
+    /** Their rules and their levels, for another body of theirs. */
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    forkSlice_NotifyPolicy(): unknown {
+      return structuredClone({ rules: this._notifyRules, levels: this._newsLevels, log: this._logLevel });
+    }
+
+    /** Taken at the mint only: what is set inside a circle goes with it. */
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    mergeSlice_NotifyPolicy(slice: unknown): void {
+      const s = slice as { rules: NotifyRule[]; levels: Record<string, NewsLevel>; log: LogLevel };
+      this._notifyRules = [...s.rules];
+      this._newsLevels = { ...s.levels };
+      this._logLevel = s.log;
+    }
 
     notifyRules(): readonly NotifyRule[] {
       return this._notifyRules;
@@ -255,6 +334,21 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
     // ---- the viewer face (F2) — forwards into the logic singletons ----
 
+    @CallSecurity(SecurityPolicies.TheirOwnAct)
+    public reachSettings(): Promise<ReachSettings> {
+      return socialLogic().reachSettings(this as unknown as Stuff);
+    }
+
+    @CallSecurity(NotifyVerb)
+    public chooseReach(name: string, level: string): Promise<ReachAnswer> {
+      return socialLogic().chooseReach(this as unknown as Stuff, name, level);
+    }
+
+    @CallSecurity(NotifyVerb)
+    public forwardToInbox(name: string, onOff: "on" | "off" | null): Promise<ReachAnswer> {
+      return socialLogic().forwardToInbox(this as unknown as Stuff, name, onOff);
+    }
+
     public resolveNotifyRule(
       person: Stuff,
       opts?: RuleForOptions,
@@ -301,7 +395,7 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
       return profileLogic().composeCard(this as unknown as Stuff, target);
     }
 
-    public composePersonTip(who: string): PersonTip | null {
+    public composePersonTip(who: string): Promise<PersonTip | null> {
       return profileLogic().personTip(this as unknown as Stuff, who);
     }
 
@@ -312,5 +406,6 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
     public snapshotRoster(): void {
       void presenceLogic().snapshotFor(this as never);
     }
-  };
+  }
+  return NotifyPolicyMixin;
 }

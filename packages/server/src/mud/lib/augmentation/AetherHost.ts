@@ -52,6 +52,7 @@ import type {
   MixinSlice,
 } from '../persistence/PersistenceSlice';
 import { CommandApi } from '../../api/command';
+import { DiagnosticApi } from '../../api/diagnostics';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
@@ -126,20 +127,54 @@ export interface AetherHost {
    * app re-arms what ran on what it kept. Raised from the host's own
    * `onRestored`, never from `hydrateSlice`: an app that re-arms may save
    * its host, and a save mid-restore would write a half-restored record.
+   *
+   * ⭐ No app breaks its host: one whose hook fails is reported at its own
+   * row, and the rest still hear.
    */
   notifyAppsRestored(): void;
   /** The person ran `verb` (the verb only; never a forced command). */
   notifyAppsActed(verb: string): void;
   /** One of the person's client facts moved. */
   notifyAppsClientFact(key: string): void;
-  /** The person may be reachable now where they were not (they came in, woke, acted, readied a phone). */
-  notifyAppsReached(): void;
+  /**
+   * The person may be reachable now where they were not (they came in, woke,
+   * acted, readied a phone). Settles once every app has told them what it
+   * owed; one app's failure is said where its author looks, and stops nobody
+   * else's.
+   */
+  notifyAppsReached(): Promise<void>;
 }
 
 /** An app's key is the last segment of its row path (`…/app/messages`). */
 function appKeyOf(path: string): string {
   const i = path.lastIndexOf('/');
   return i < 0 ? path : path.slice(i + 1);
+}
+
+/**
+ * Every app of `apps` hears one notice now; whoever raised it does not wait for
+ * them. ⛔ Functions, these two, never methods of the host: they run what they are
+ * given, and as a person's own method that would be done in the person's name.
+ */
+function tellApps(apps: readonly (Stuff & AetherHosted)[], hook: string, tell: (app: Stuff & AetherHosted) => void): void {
+  for (const app of [...apps]) {
+    toldTo(app, hook, () => tell(app)).catch((err: unknown) =>
+      console.warn(`AetherHost: ${hook} failed for ${app.getTemplatePath() ?? app.stuffId}, and that was not kept`, err),
+    );
+  }
+}
+
+/**
+ * One app hears one notice. ⭐ What goes wrong in it is the app's own: kept
+ * as a diagnostic about its row, and neither the other apps nor whoever
+ * raised the notice (a command, a sign-in) hears of it.
+ */
+async function toldTo(app: Stuff & AetherHosted, hook: string, tell: () => void | Promise<void>): Promise<void> {
+  try {
+    await tell();
+  } catch (err) {
+    await DiagnosticApi.record(DiagnosticApi.failure(`${hook} failed`, app.getTemplatePath() ?? '', err));
+  }
 }
 
 /**
@@ -323,19 +358,19 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     notifyAppsRestored(): void {
-      for (const app of this.getHostedApps()) app.onRestored();
+      tellApps(this.getHostedApps(), 'onRestored', (app) => app.onRestored());
     }
 
     notifyAppsActed(verb: string): void {
-      for (const app of this.getHostedApps()) app.onPersonActed(verb);
+      tellApps(this.getHostedApps(), 'onPersonActed', (app) => app.onPersonActed(verb));
     }
 
     notifyAppsClientFact(key: string): void {
-      for (const app of this.getHostedApps()) app.onClientFact(key);
+      tellApps(this.getHostedApps(), 'onClientFact', (app) => app.onClientFact(key));
     }
 
-    notifyAppsReached(): void {
-      for (const app of this.getHostedApps()) app.onReached();
+    async notifyAppsReached(): Promise<void> {
+      await Promise.all([...this.getHostedApps()].map((app) => toldTo(app, 'onReached', () => app.onReached())));
     }
 
     /** ⭐ `device:~apps` — the apps running on it (naming overhaul D-B5); anyone may ask. */

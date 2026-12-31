@@ -20,6 +20,7 @@ import EventRegistry from '../idea/registry/EventRegistry';
 // The module-load side effect registers EventSubscriptions (listener delivery needs it).
 import '../idea/EventSubscriptions';
 import { Events } from '../../lib/events';
+import { DocumentApi } from '../../api/document';
 import { ParcelApi } from '../../api/parcel';
 import { PlayerApi } from '../../api/player';
 import { ProxyApi } from '../../api/proxy';
@@ -61,6 +62,8 @@ export async function installChannelWorld(everyone: () => readonly Avatar[]): Pr
   );
   const subjects = makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue');
   subjects.forget();
+  // No subject is written down here: one a suite wants found, it puts in `peek`.
+  vi.spyOn(DocumentApi, 'read').mockResolvedValue(null);
   const made: ChannelCatalogue[] = [];
   return {
     kept,

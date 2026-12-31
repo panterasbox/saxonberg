@@ -103,6 +103,29 @@ describe("PhoneShell", () => {
     expect(sent).toEqual(["go north"]);
   });
 
+  it("⭐ the bell's card opens over the screen as it arrives, and *done* closes it", () => {
+    const sent: string[] = [];
+    render(<PhoneShell {...base} storedMode="explore" onCommandSend={(c) => sent.push(c)} />);
+    act(() => useStore.getState().askForSheet("notifications"));
+    expect(screen.queryByTestId("card-sheet")).toBeNull();
+    act(() =>
+      useStore.setState({
+        cards: {
+          n1: { instanceId: "n1", cardId: "notifications", key: "notifications", live: true, pinned: true, openedAt: Date.now() + 1, records: [] },
+        },
+      }),
+    );
+    const sheet = screen.getByTestId("card-sheet");
+    // Its own control and none of the ones for arranging a card: a phone has nowhere to put it.
+    expect(within(sheet).getByTestId("notifications-settings")).toBeTruthy();
+    expect(within(sheet).queryByTestId("card-pin")).toBeNull();
+    // It is on the sheet, so it is not under the terminal as well.
+    expect(screen.queryByTestId("inline-card-n1")).toBeNull();
+    fireEvent.click(within(sheet).getByLabelText("back to the terminal"));
+    expect(sent).toEqual(["client-card close notifications"]);
+    expect(screen.queryByTestId("card-sheet")).toBeNull();
+  });
+
   it("⭐ a card appears inline and opens as a sheet; the terminal keeps a strip", () => {
     useStore.setState({
       cards: {

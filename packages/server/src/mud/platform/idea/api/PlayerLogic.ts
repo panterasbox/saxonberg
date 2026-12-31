@@ -30,8 +30,6 @@ import { MixinApi } from '../../../api/mixin';
 import { PersistableApi } from '../../../api/persistable';
 import { Mixins } from '../../../lib/mixin';
 import type { HostPlacement } from '../../../lib/persistence/PersistenceSlice';
-import { MessageApi } from '../../../api/message';
-import { Mml } from '../../../api/mml';
 import { GrammarApi } from '../../../api/grammar';
 import type { ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -51,7 +49,6 @@ import { PlayerApi } from '../../../api/player';
 
 /** The state's own organization — where an estate passes with nobody to pass it to. */
 const TREASURY_PATH = '/compact/executive/organization/treasury';
-const ESTATE_TOPIC = 'act.deed';
 
 /**
  * The slice `lib/character/Avatar`'s own `fieldMeta` captures under — a class
@@ -86,6 +83,8 @@ export interface EstateTouch {
   reclaimedMinor: number;
   /** The balance that passed on an escheat run by this touch (minor units). */
   escheatedMinor: number;
+  /** What a returning member is told of an estate that passed: a reason row and its facts. Whoever brought them in says it. */
+  notice?: { reason: string; facts: Record<string, string> };
 }
 
 /**
@@ -499,36 +498,27 @@ export class PlayerLogic extends ApiLogic {
     if (opts.returning) {
       const avatar = this.liveAvatarAt(identityPath);
       if (!avatar) return none;
-      // The absence BEFORE this login: the row's clock, not the connected
-      // read (which is 0 the moment they are back).
-      const away = await this.rowAbsenceDays(identityPath);
+      // First, with nothing awaited before it: whoever asks has just seen them there.
       if (avatar.getEscheatedAt() > 0) {
         const paid = await ContractApi.reclaimUnclaimed(identityPath);
         avatar.setEscheatedAt(0);
-        MessageApi.scene(avatar)
-          .topic(ESTATE_TOPIC)
-          .toSelf(
-            paid > 0
-              ? Mml.compose`You were away long enough for your estate to pass to the Compact. The Treasury pays you ${Money.of(paid, BankingApi.compactCurrency()).render()} — held unclaimed, reclaimed on your return.`
-              : Mml.compose`You were away long enough for your estate to pass to the Compact; what it held has gone where you directed.`,
-          )
-          .send();
-        return { state: 'escheated', vacated: [], reclaimedMinor: paid, escheatedMinor: 0 };
+        const facts: Record<string, string> =
+          paid > 0 ? { paid: Money.of(paid, BankingApi.compactCurrency()).render() } : {};
+        return {
+          state: 'escheated',
+          vacated: [],
+          reclaimedMinor: paid,
+          escheatedMinor: 0,
+          notice: { reason: 'estate-passed', facts },
+        };
       }
+      // The absence BEFORE this login: the row's clock, not the connected
+      // read (which is 0 the moment they are back).
+      const away = await this.rowAbsenceDays(identityPath);
       const clock = daysDial(AppSettingKeys.employmentAbsenceVacatesAfterDays, 14);
       if (away >= clock) {
-        const vacated = await EmploymentApi.vacate(avatar);
-        if (vacated.length > 0) {
-          const names = vacated.map((p) => {
-            const org = StuffApi.findByTemplatePath(p);
-            if (!org) return p;
-            return MixinApi.isOrganization(org) ? org.label() : org.getPresentation();
-          });
-          MessageApi.scene(avatar)
-            .topic(ESTATE_TOPIC)
-            .toSelf(Mml.compose`While you were away (${GrammarApi.inWords(Math.floor(away))} days) your seat at ${names.join(', ')} was vacated — the chart could not wait.`)
-            .send();
-        }
+        // Each house whose seat it was sends word of it (Estate Act 0.3).
+        const vacated = await EmploymentApi.vacate(avatar, away);
         return { state: away >= daysDial(AppSettingKeys.estateDormantAfterDays, 30) ? 'dormant' : 'active', vacated, reclaimedMinor: 0, escheatedMinor: 0 };
       }
       return none;

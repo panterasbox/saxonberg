@@ -444,8 +444,7 @@ descriptor with no further wiring.
 
 The `emotive-esp` stamp rides ONLY the remote scene. Reception gating is
 the shipped per-frame modality system at `SensorMixin.filterMessage`,
-after the person's hold: a person who cannot take it now keeps it under
-*"While you were away…"*. The room scene carries no stamp, so an NPC —
+after the person's line: a person whose line cannot show it now misses it. The room scene carries no stamp, so an NPC —
 which has no aether sense and never will — perceives every emote made in
 its room (an NPC's `reacts` brain fires; no bar NPC carries one since the 2026-12 cast restart). See
 [aether-devices.md](./aether-devices.md).

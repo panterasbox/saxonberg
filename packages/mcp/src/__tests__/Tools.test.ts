@@ -170,6 +170,19 @@ describe('D15 — run, a question and a long act', () => {
     expect(await agent.run('say hello')).toEqual({ text: "Refused: `say` can't be run through an agent.", isError: true });
   });
 
+  it('⭐ a `fatal` log line is heard; the echo of what was typed and a quieter one are not', async () => {
+    const sock = new FakeSocket();
+    const { agent } = agentOver(sock);
+    await agent.start();
+    sock.onSend = () => {
+      sock.frame({ topic: 'shell.diagnostic', body: 'look', tags: ['level:info', 'category:command'] });
+      sock.frame({ topic: 'shell.diagnostic', body: 'unknown variable: $x', tags: ['level:warn', 'log:line'] });
+      sock.frame({ topic: 'shell.diagnostic', body: 'The world reboots in 1 minute.', tags: ['level:fatal', 'log:line'] });
+      sock.answer();
+    };
+    expect((await agent.run('look')).text).toBe('The world reboots in 1 minute.');
+  });
+
   it('a question returns its words, and the next run is sent as its answer', async () => {
     const sock = new FakeSocket();
     const { agent } = agentOver(sock);

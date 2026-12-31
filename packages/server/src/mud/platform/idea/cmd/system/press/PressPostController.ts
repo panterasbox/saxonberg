@@ -2,7 +2,7 @@
  * PressPostController — `press post <headline>` (and the bare
  * `press <headline>` fallthrough): publish a release to the ticker (over
  * {@link PressControllerBase}). `--as` / `--body` / `--visibility` /
- * `--kind` / `--pin` / `--expires` shape it.
+ * `--kind` / `--pin` / `--at-sign-in` / `--expires` shape it.
  */
 
 import type { CommandContext } from '../../../../../api/command';
@@ -103,13 +103,14 @@ export default class PressPostController extends PressControllerBase {
       expiresAt,
       ...(body ? { body } : {}),
       ...(visibility ? { visibility } : {}),
+      ...(model.atSignIn === true ? { atSignIn: true } : {}),
       ...(model.source ? { source: model.source.trim() } : {}),
     };
     try {
       const release = await PressApi.publish(req);
       this.tell(
         context,
-        `\nPublished release '${release.getReleaseId()}'.\n`,
+        `\nPublished release '${release.getReleaseId()}'.\n${PressPostController.signInSaid(req)}`,
       );
     } catch (err) {
       if (err instanceof Refusal) return this.refuse(context, err);

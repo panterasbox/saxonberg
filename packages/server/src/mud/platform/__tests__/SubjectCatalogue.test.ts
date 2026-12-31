@@ -297,21 +297,22 @@ describe('SubjectCatalogue subscriptions (keyed by path)', () => {
     const av = person('p2');
     const path = '/test/gossip';
 
-    // Default: followed, nothing muted.
-    expect(cat.getSubscription(av, path)).toEqual({ followed: true, mutedSurfaces: [] });
+    // Default: what the subject says of whoever never chose, and nothing muted.
+    expect(cat.getSubscription(av, path, false)).toEqual({ followed: false, mutedSurfaces: [] });
+    expect(cat.getSubscription(av, path, true)).toEqual({ followed: true, mutedSurfaces: [] });
 
     cat.follow(av, path, false);
-    expect(cat.getSubscription(av, path).followed).toBe(false);
+    expect(cat.getSubscription(av, path, true).followed).toBe(false);
     expect(av.getSubjectSubscription(path)).toBeDefined();
 
     cat.follow(av, path, true);
-    cat.mute(av, path, 'open-chat', true);
-    const sub = cat.getSubscription(av, path);
+    cat.mute(av, path, 'open-chat', true, true);
+    const sub = cat.getSubscription(av, path, true);
     expect(sub.followed).toBe(true);
     expect(sub.mutedSurfaces).toEqual(['open-chat']);
 
-    cat.mute(av, path, 'open-chat', false);
-    expect(cat.getSubscription(av, path).mutedSurfaces).toEqual([]);
+    cat.mute(av, path, 'open-chat', false, true);
+    expect(cat.getSubscription(av, path, true).mutedSurfaces).toEqual([]);
   });
 
   it('reserves every subcommand word of subject, forum and chat', () => {

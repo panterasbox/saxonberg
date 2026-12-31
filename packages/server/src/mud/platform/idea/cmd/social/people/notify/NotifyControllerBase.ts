@@ -77,21 +77,23 @@ export abstract class NotifyControllerBase extends CommandController<NotifyModel
   }
 
   /**
-   * Push the viewer's effective ordered rule list as the `social.rules`
-   * client-state projection (the Phase-4 settings-card feed). A pure
+   * Push the viewer's effective ordered rule list, and how everything that is
+   * no person reaches them, as the `social.rules` client-state projection
+   * (the settings panel's feed). A pure
    * server→client push — `social.rules` is NOT a persisted client-state
    * key; the rule store stays the single source of truth, and the card
    * reads this as a read-only cache (writes go back through `notify`).
    * Skipped silently when the giver is an NPC with a policy but no
    * connected Interactive (the store mutation still stands).
    */
-  protected pushProjection(host: NotifyHost): void {
+  protected async pushProjection(host: NotifyHost): Promise<void> {
     if (!MixinApi.isClientState(host)) return;
     const state: SocialRulesState = {
       rules: NotifyControllerBase.buildRulesProjection(host),
       presenceFormat:
         ShellApi.resolveSetting<string>(host as Stuff, "social.presenceFormat") ||
         PRESENCE_FORMAT_DEFAULT,
+      reach: await host.reachSettings(),
     };
     (host as NotifyHost & ClientState).pushClientStateUpdate(
       "social.rules",

@@ -846,7 +846,8 @@ function runtimeFields(target: Stuff): Record<string, unknown> {
   for (const slice of Object.values(captureState(target))) {
     if (!isFieldsSlice(slice)) continue;
     for (const [f, v] of Object.entries(slice.fields)) {
-      if (wanted.has(f)) out[f] = v;
+      // A field nobody has set is no state: what keeps nothing writes nothing.
+      if (wanted.has(f) && v !== undefined) out[f] = v;
     }
   }
   return out;

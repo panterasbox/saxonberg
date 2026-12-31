@@ -4,7 +4,7 @@ agents: refused
 # ⭐ One controller per subcommand (controllers-are-io D9); the fallthrough
 # bare post (`chat <channel> <message>`) is the verb-level controller.
 controller: /platform/idea/cmd/social/gathering/chat/ChatPostController
-description: "Post to a chat channel, edit, retract or pin a line, or manage channel membership (list / join / leave / mute / unmute / who / on / history / edit / delete / pin / unpin / pins / promote / anonymity)"
+description: "Post to a chat channel, edit, retract or pin a line, or manage channel membership (list / join / leave / mute / unmute / who / on / history / edit / delete / pin / unpin / pins / promote / anonymity / posting)"
 help: |
   Talk on a named channel that reaches everyone tuned in, wherever
   they are. The bare form posts: `chat gossip hello` sends "hello"
@@ -19,6 +19,11 @@ help: |
   Where a channel permits it, `chat gossip --anon <message>` posts you
   as a short handle — "a weaver" — instead of by name. A channel's
   owner decides with `chat anonymity <name> permit|forbid`.
+
+  A read-only channel is one only its holder posts on: a feed, like the
+  court's `verdicts` or the legislature's `floor-results`. `chat join`
+  follows one, `chat history` reads it back, and `notify` sets how its
+  lines reach you.
 
   Posting needs a phone ready and switched on with Messages installed;
   a post that can't go is held and goes when it can. Joining, leaving
@@ -156,6 +161,28 @@ subcommands:
       - name: setting
         type: enum
         values: [permit, forbid]
+        required: true
+  posting:
+    agents: allowed
+    controller: /platform/idea/cmd/social/gathering/chat/ChatPostingController
+    description: "Set who may post on your channel: every reader, or only its holder"
+    help: |
+      `chat posting <channel> holder` makes your channel read-only: people
+      read it and follow it, and only whoever holds it posts there. `chat
+      posting <channel> open` lets every reader post again. Whoever hears
+      the channel goes on hearing it either way.
+    examples:
+      - cmd: chat posting gossip holder
+        note: Only you post on gossip now
+      - cmd: chat posting gossip open
+        note: Everyone who reads gossip may post again
+    args:
+      - name: name
+        type: string
+        required: true
+      - name: setting
+        type: enum
+        values: [open, holder]
         required: true
   edit:
     agents: allowed

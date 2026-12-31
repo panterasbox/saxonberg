@@ -1,6 +1,16 @@
 /**
- * Self-hosted `@font-face` declarations for the four civic faces bound
- * to the transcript's font registers (see `lib/style/themes/registers`).
+ * Self-hosted `@font-face` declarations (`fonts.css`, imported here) for the
+ * four civic faces bound to the transcript's font registers (see
+ * `lib/style/themes/registers`), and the app-wide base voice.
+ *
+ * ⚠⚠ **The faces live in a plain stylesheet, never in a styled-component.**
+ * On a dev server styled-components writes its rules as text into one
+ * `<style>`, so the first showing of ANY component rewrites that sheet. With
+ * the faces in it the browser dropped and reloaded every font: for a frame or
+ * two all text stood in the fallback face, the top bar wrapped to two rows,
+ * and a press on the bell (which opens its tooltip, a component not shown
+ * before) was released over empty bar, so the click never happened. A sheet
+ * of their own is never rewritten.
  *
  * The woff2 are **self-hosted** OFL subsets under `public/fonts/` —
  * Vite serves `public/` verbatim at the site root, so the `src` URLs
@@ -52,6 +62,7 @@
  */
 
 import { createGlobalStyle } from 'styled-components';
+import './fonts.css';
 import { FACE_STACKS } from './faces';
 import { SX } from './ground';
 
@@ -76,48 +87,5 @@ export const GlobalFonts = createGlobalStyle`
   body {
     font-family: ${FACE_STACKS.chrome};
     color: ${SX.fg};
-  }
-
-  @font-face {
-    font-family: 'Spectral';
-    src: url('/fonts/spectral-latin.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Spectral';
-    src: url('/fonts/spectral-500-latin.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Public Sans';
-    src: url('/fonts/public-sans-latin.woff2') format('woff2');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Newsreader';
-    src: url('/fonts/newsreader-latin.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Newsreader';
-    src: url('/fonts/newsreader-italic-latin.woff2') format('woff2');
-    font-weight: 400;
-    font-style: italic;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'IBM Plex Mono';
-    src: url('/fonts/plex-mono-latin.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
   }
 `;

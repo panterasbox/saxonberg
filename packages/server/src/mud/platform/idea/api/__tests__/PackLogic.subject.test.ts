@@ -46,6 +46,13 @@ afterEach(() => {
 });
 
 describe('the subject kind — a document at its path', () => {
+  it('a feed: only its holder posts, and it is heard by joining', async () => {
+    const root = writePack('platform', [], { root: '/platform' });
+    writeSubjectFile(root, 'news', { path: '/test/news', name: 'News', channel: true, posting: 'holder', follow: 'joined' });
+    expect((await PackApi.install([root]))[0]!.failure).toBeNull();
+    expect(at('/test/news')).toMatchObject({ data: { surfaces: { 'open-chat': { posting: 'holder', follow: 'joined' } } } });
+  });
+
   it('channel only: one subject document at the named path, owned by pack:<id>, chat lit', async () => {
     const root = writePack('platform', [], { root: '/platform' });
     writeSubjectFile(root, 'help', { path: '/test/help', name: 'Help', description: 'Q&A', channel: true });

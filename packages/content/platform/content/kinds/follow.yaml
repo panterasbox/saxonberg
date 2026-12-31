@@ -6,7 +6,7 @@
 # record never disagree. `place` is the subject's path, ON THE CARD: a
 # subject's followers are one indexed read, offline followers included,
 # never a walk of whoever is loaded. `follower` is the follower's identity
-# path. Only a STORED follow is a record (Home is what you chose): a
+# path. `forward` is there when they also want its lines in their inbox. Only a STORED follow is a record (Home is what you chose): a
 # channel followed by default, never touched, is none. A home is its
 # member's, so nobody else reads it. Goes with the accounts at the nightly
 # reset.
@@ -16,5 +16,6 @@ traits:
 fields:
   place: { type: string, required: true, index: place }
   follower: { type: string, required: true }
+  forward: { type: boolean }
   at: { type: number, required: true }
   wipedWithAccounts: { type: boolean }

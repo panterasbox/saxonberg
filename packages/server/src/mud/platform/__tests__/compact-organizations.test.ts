@@ -15,7 +15,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -46,6 +46,16 @@ const executive = read('compact/executive/organization/prime-minister.yaml');
 
 const positionsOf = (seed: Seed): PositionSeed[] =>
   (seed.data?.positions ?? []) as PositionSeed[];
+
+describe('the sign-in screen', () => {
+  it('⭐ is the Prime Minister’s office’s and the press office’s, and no other ministry’s', () => {
+    const dir = 'compact/executive/organization';
+    const says = readdirSync(join(SEEDS, dir))
+      .filter((f) => f.endsWith('.yaml') && read(`${dir}/${f}`).data?.signInScreen === true)
+      .sort();
+    expect(says).toEqual(['press.yaml', 'prime-minister.yaml']);
+  });
+});
 
 describe('the Compact press office', () => {
   it('⚠ names a COMMITTEE authority — the only kind that works on a cold box', () => {

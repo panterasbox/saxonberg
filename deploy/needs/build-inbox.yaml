@@ -1,0 +1,2 @@
+need: reset
+why: the inbox build re-shapes kept documents (a notice names its list, reason and facts; a hire, a case and a bill lose their told-once marks) and moves the four client-* views to cmd/shell/client — stored notices from before it do not read as entries and are skipped — reset the content

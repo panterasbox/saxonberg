@@ -10,6 +10,9 @@
  *     **`forkSlice_<Name>(): unknown`** (its slice, runtime values);
  *   - what it accepts back implements **`mergeSlice_<Name>(slice)`**.
  *
+ * ⭐ A slice that holds a person's lists or choices is gated `SelfOnly`: the
+ * host's own `collectForkSlices` is its one reader, and that says who may ask.
+ *
  * Discovery is by method-name convention over the prototype chain (the
  * `getAllPersistentFields` shape): a layer that implements neither
  * contributes nothing — the safe default. Policy is the CALLER's, not
@@ -34,10 +37,31 @@
  */
 
 import type { Stuff } from '../stuff/Stuff';
-import type { MixinConstructor } from '../mixin';
+import { Mixins, type MixinConstructor } from '../mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+import { MixinApi } from '../../api/mixin';
 
 const FORK_PREFIX = 'forkSlice_';
 const MERGE_PREFIX = 'mergeSlice_';
+
+/**
+ * ⭐ Who reads all that a host would carry into another body: the engine, which
+ * makes the crossing and acts for nobody; the host itself; and, of an app, the
+ * line it is hosted on. Among the slices are a person's lists and their
+ * credentials, so it is nobody else's to ask for.
+ */
+const SliceCollectors = SecurityPolicies.AnyOf(
+  SecurityPolicies.NobodyActing,
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.FromModule('/platform/idea/api/PersistableLogic#PersistableLogic'),
+  SecurityPolicies.FromMixin(Mixins.HasLine, {
+    where: (caller, target) => {
+      const app = target as Stuff;
+      return MixinApi.isAetherHosted(app) && app.getHost()?.stuffId === (caller as Stuff).stuffId;
+    },
+  }),
+);
 
 /** Collect every fork/merge slice method name on `host`'s chain. */
 function sliceNames(host: object, prefix: string): string[] {
@@ -55,7 +79,7 @@ function sliceNames(host: object, prefix: string): string[] {
 export function ForkableMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase
 ) {
-  return class ForkableMixin extends Base {
+  class ForkableMixin extends Base {
     /*
      * ⚠⚠ A PLAIN literal, deliberately — never `Mixins.Forkable` and never
      * an annotation. `Mixins` is `as const`, so both forms pin this static
@@ -73,6 +97,7 @@ export function ForkableMixin<TBase extends MixinConstructor<Stuff>>(
      * Runtime values only; the caller applies them to a fork via
      * {@link applyForkedState}.
      */
+    @CallSecurity(SliceCollectors)
     public collectForkSlices(): Record<string, unknown> {
       const out: Record<string, unknown> = {};
       const self = this as unknown as Record<string, unknown>;
@@ -111,7 +136,8 @@ export function ForkableMixin<TBase extends MixinConstructor<Stuff>>(
       if (pending.length === 0) return;
       return Promise.all(pending).then(() => undefined);
     }
-  };
+  }
+  return ForkableMixin;
 }
 
 export type Forkable = InstanceType<ReturnType<typeof ForkableMixin>> & Stuff;

@@ -21,7 +21,8 @@ export default class ChatListController extends ChatControllerBase {
     }
     const lines = ['Channels:'];
     for (const c of persistent) {
-      lines.push(`  ${c.getPath()}  [${await SubjectApi.readersWord(c.getPath())}]`);
+      const readOnly = c.isReadOnly() ? ', read-only' : '';
+      lines.push(`  ${c.getPath()}  [${await SubjectApi.readersWord(c.getPath())}${readOnly}]`);
     }
     for (const ad of adHoc) {
       lines.push(`  ${ad.handle}  [ad-hoc, ${ad.members.size} members]`);

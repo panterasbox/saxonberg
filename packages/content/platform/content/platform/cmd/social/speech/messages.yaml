@@ -1,0 +1,35 @@
+# messages — your messages (the inbox build, D8): the phone's list, Messages
+# alone. Afforded by the Messages app, which is on every line.
+verbs: [messages]
+category: social
+controller: /platform/idea/cmd/social/speech/messages/MessagesListController
+description: "Your messages, newest first, unread marked"
+help: |
+  Every message sent to you: a `dm`, a broadcast your phone could not show
+  you, an answer from a business you applied to. Newest first, numbered, the
+  unread ones marked with a dot. A message and its line in `notifications`
+  are one thing: read it in either and it is read in both.
+
+  `messages read 1` prints one and marks it read; `messages read all` marks
+  every one. A business's message can't be answered; `reply` answers the
+  last `dm`.
+examples:
+  - cmd: messages
+    note: Read your messages
+  - cmd: messages read 1
+    note: Read the newest one, and mark it read
+subcommands:
+  read:
+    controller: /platform/idea/cmd/social/speech/messages/MessagesReadController
+    description: "Mark read: one by its number, or all of them"
+    help: |
+      `messages read <#>` prints one and marks it read; the number is the
+      one the `messages` listing shows beside it. `messages read all`, or
+      bare `messages read`, marks every unread one.
+    examples:
+      - cmd: messages read all
+        note: Mark every message read
+    args:
+      - name: which
+        type: string
+        required: false

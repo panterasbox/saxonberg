@@ -1,4 +1,4 @@
-# Social-graph subsystem (Wave 3 — the attention-management layer)
+# Social-graph subsystem — attention: people, news, the inbox
 
 The layer the [contacts](./contacts.md) bucket *storage* was always a
 means to: **attention management**. In a busy social space, recognition
@@ -16,7 +16,12 @@ halves, over one shared resolution primitive:
    limited, and delivered as an **ordinary inline message frame** (no
    separate notification surface — see "Presence frames" below).
 
-Both halves call **one** `viewer.resolveNotifyRule(person)` primitive
+Beside *whose* attention stands *what for*: **the inbox** holds what the game
+told a player, the phone's list what their apps did, and one verb, `notify`,
+sets how each kind of news, app and feed reaches them (§ The inbox, § `notify`
+over what).
+
+Both halves above call **one** `viewer.resolveNotifyRule(person)` primitive
 (the F2 viewer face on `NotifyPolicyMixin`).
 The store is a `NotifyPolicyMixin` per-character rule list — the
 structural sibling of `_contacts`. The player surface is one dedicated
@@ -39,7 +44,11 @@ builds on [contacts.md](./contacts.md),
 | Store mixin (`NotifyPolicyMixin`, `social.verbosity` schema) | `lib/social/NotifyPolicy.ts` |
 | Gated dev-facing face | `api/social.ts` (`SocialApi`) |
 | Hot-reloadable logic singleton | `platform/idea/api/SocialLogic.ts` (`/platform/idea/api/social`) |
-| The `notify` verb | `cmd/social/notify.yaml` + one controller per subcommand over `platform/idea/cmd/social/people/notify/NotifyControllerBase.ts` (`NotifyList`/`Show`/`Set`/`Move`/`Remove`) |
+| The `notify` verb | `cmd/social/people/notify.yaml` + one controller per subcommand over `platform/idea/cmd/social/people/notify/NotifyControllerBase.ts` (`NotifyList`/`Show`/`Set`/`Move`/`Remove`; `Level` and `Forward` over `NotifyReachControllerBase`) |
+| A kind of news (`NewsKind`) | `lib/social/NewsKind.ts` over the `news` rows (`<root>/news/<name>`) |
+| An entry (`Notice`), an app's declared notifications (`AppNotifications`) | `lib/social/Notice.ts`, `lib/social/AppNotifications.ts` |
+| The two lists' stores | `notice` and `news-mark` documents under a home, kept by `SocialLogic` |
+| The counts, the open card | `platform/idea/source/InboxSource.ts`, `platform/idea/source/NotificationsSource.ts` |
 | Presence events | `PlayerMixin.enter` / `PlayerMixin.onLinkdead` (+ `setLeaveIntent`), `lib/events.ts` (`PlayerLoggedIn`/`PlayerLoggedOut`/`PlayerReconnected`/`PlayerDisconnected`) |
 | Country of origin | `lib/connection/HasInteractive.ts` (`getConnectionCountry`, the read side); capture writes `Interactive.recordOrigin` directly from `backend/Application.ts` (the backend layer, not the mudlib, owns the `geoip-lite` import and the raw request) |
 | Client settings panel | `components/settings/SocialNotificationsPanel.tsx` (presence frames render inline — no bespoke client component) |
@@ -353,7 +362,9 @@ A `notify` rule is your **private lens over any group**, owner-private
 like contacts but with an arbitrary `GroupRef` subject.
 
 ```
-notify                          # list your ordered rules + a compact summary
+notify                          # everything that reaches you, in five groups
+notify level <name> <level>     # how a kind, an app, a feed or your log does
+notify forward <name> on|off    # an app's or a feed's lines, in your inbox too
 notify show <ref>               # show one rule
 notify set <ref> --login <s> --disconnect <s> --message <s> \
        --render <s> --boost --no-boost --color <s>
@@ -408,85 +419,239 @@ social highlight in one edit). The structured `SocialNotificationPayload`
 (`{kind, event, actor, color, country?}`) rides along for any future
 structured consumer.
 
-### ⭐ The toast is back — for your name, not for presence (forums build)
+### ⭐ The toast — for what you set to pop up, never for presence
 
-Presence stays an inline line (above). A **notice** — someone mentioned
-you, replied to your post — is the one thing that toasts: an ordinary
-frame on `session.inbox` carrying the `attention:toast` tag, which the
-client's `Toast` shows (top of the screen, every session of the body)
-while the terminal shows the same line. No new envelope, no new wire
-type. Followed-thread activity files an inbox entry and does NOT toast.
+Presence stays an inline line (above). What toasts is anything a person has
+set to `toast`: an ordinary frame carrying the `attention:toast` tag, which the
+client's `Toast` shows (bottom right, every session of the body) while the
+terminal shows the same line. No envelope and no wire type of its own. A click
+opens what it is about, by the frame's `opens` (a command line, and the channel
+or post it is), its channel, or the conversation it is in.
 
-## ⭐ The inbox — notices on your account (forums build, 2026-12)
+## ⭐ The inbox — what the game told you
 
-`SocialApi.notice(recipient, spec)` is the one producer (gated to the
-forum logic, the channel catalogue and `CommsMixin`); the first parameter
-is an **identity path**, so a notice files while its recipient is offline.
-`SocialLogic`, in order:
+Four ways reach a player, sorted by one rule. About **you**: the **inbox** (the
+game, to the player) or the **phone's list** (your apps, to your character;
+[aether-devices.md § The phone's list](./aether-devices.md)). For **anyone
+interested**: a **feed**, a read-only channel you join ([chat.md § Feeds](./chat.md)).
+Only explaining **what just happened**: the session **log**
+([messaging.md § MudlogApi](./messaging.md)).
 
-1. skip an NPC recipient, the sender themself, and a recipient who
-   blocks the sender (their `blocked` list — live if loaded, else the
-   stored contacts);
-2. ⭐ skip a recipient who may not read the notice's place (the forums
-   /finalize audit) — the one read rule: a public place tells anyone, a
-   private one asks the recipient's body, and an absent person fails
-   closed (the follower record's rule) — so no excerpt, place or place
-   words reach somebody who could not read them;
-3. a `followed` notice coalesces: one unread entry per thread (its `at`
-   restamped);
-4. file a `notice` document under the recipient's home
-   (`/home/<key>/inbox/<n>`, kind `notice`, `filed: kept`, keeper
-   `SocialLogic`) — private as a home is, `wipedWithAccounts`. Fields:
-   `kind` (`mention · reply · followed · mass`), `from` (absent for an
-   `--anon` line), `place`, `placeWords`, `excerpt`, `at`, `readAt`;
-5. if the recipient is loaded, send the frame (a mention or reply: with
-   the toast tag) and poke `InboxSource` with the new counts.
+### One store
 
-**Mute is never asked** — a mention always notifies. The inbox keeps the
-last **500** entries and drops a read entry older than **30 days** (G10).
-⭐ The bound holds for an absent recipient too: filing a numbered notice
-past the cap deletes the one that fell out of the newest 500 by its own key
-(no listing), so an inbox nobody reads is not pruned only when read.
+An entry is a `notice` document (`filed: kept`, keeper `SocialLogic`) under a
+home, in one of two folders: `inbox/<n>` and `phone/<n>`. It stores the reason
+row that words it and the **facts** that row needs, never a sentence, so the
+terminal, the toast and the card always say the same words, and a reworded row
+rewords what is already filed. Private as a home is, written while its owner is
+away, `wipedWithAccounts`. Each folder keeps **500**; a **read** entry
+drops after **30 days**, an unread one waits. An entry whose row is gone is left
+out and recorded as a diagnostic.
 
-**The verbs** (`social/people/inbox.yaml`, contributed by
-`SubjectSubscriberMixin` — innate):
+⭐ **Who goes when a list is over**: the oldest entry read; with none read, the
+oldest of whichever source holds the most (an app, a message's sender, a feed, a
+kind of news), so no app and no sender pushes out what somebody else said
+unread. It is done in the filing's own turn, whoever is or is not there, and a
+list is read for it only when it could be over: one whose numbers have not
+reached 500 is not, and one read once is known to take so many more
+(`InboxRegistry` remembers how many).
+
+⭐ **A spoiler stays folded.** A kept text holds the literal `<spoiler level>` its
+writer typed (`Mml.flatten(body, 'folded')`), everything else in it plain text,
+and it is folded again when it is worded; an excerpt leaves out what it covers.
+
+⭐ **A line taken out is taken out here.** An entry that quotes a channel line (a
+forwarded copy, a mention's excerpt) carries on its card the act that said it
+(`line`); `SocialApi.retractLine` finds them by that key and replaces the words
+([moderation.md § Delete is a retraction](./moderation.md)).
+
+⭐ **An account's news** (`scope: account`: court, standing) is filed under the
+home of the account's Compact character and carries the user id on its card, so
+it is found from any character and read once for all of them. An account with no
+character has no home: nothing is filed, and a diagnostic says so.
+
+### A kind of news is a row
+
+`<root>/news/<name>` (kind `news`, `NewsKind`): the `name` that `notify level`
+takes, its `order` in the list, whose it is (`scope`), its `default` level,
+whether the sign-in screen gives each entry's `line` or a `count` (in the words
+`counted` lists), whether an account held at the door is told (`atDoor`), the
+reason rows that may word it (`words`) and the code that may file it
+(`producers`). The platform ships `mentions` · `replies` · `followed` · `court` ·
+`bills` · `standing` · `headlines` · `security`. A new kind is a row and its
+reasons; nothing about filing or arriving changes.
+
+**`SocialApi.notice(recipient, { kind, reason, facts, … })`** is the one door, and
+it refuses unless: a module calls (never an eval, a script or a controller); a
+**pack ships** the kind, so a document somebody saved at a path they hold opens
+nothing; the row names the caller among its `producers`, under the row's own
+root (a mixin named there, `…#CommsMixin`, files only as itself); the reason is
+one of its `words`; and the recipient is of its scope. The row is read at every
+filing. Past the gate nothing is thrown at the producer: its act is done, and a
+failure to tell is a diagnostic.
+
+Then, in order: an NPC, a guest and the sender themself are told nothing; so is
+somebody who blocks the sender, and somebody who may not read the entry's
+`place` (a private place asks the person's body, so an absent person fails
+closed). A followed thread keeps one unread entry, restamped. Whoever is
+playing hears it at once as they set the kind; a line said in full is filed
+**read** (unread again if it could not be said after all), a counted kind stays unread. ⭐ Playing is `HasInteractive.isAttended`:
+a connection a person is at. An agent's (an access token opened it) is not one,
+nor one whose client has not been given its body's world yet, at sign-in or as it
+crosses to another body, since it throws away what it is sent before that. `HasLine.canBeShown` asks the same question, so nothing
+counts as heard or read because an agent is connected.
+
+⭐ **A hood holds afterwards** (sweep-2 D211). Entries name their sender as the
+reader knows them now, by `from`; one written under a disguise that hides who its
+sender is has no `from`, no `cohort` and no `dm:` place, and goes on naming them as
+the line did: a home's owner reads their own documents, so an entry never holds what
+its line withheld. The producer still hands the sender over (`veiled` beside `from`),
+and the block and ignore rules are asked before anything is filed. What a channel or
+a post names it names on purpose, so only a direct message or a broadcast can be
+veiled ([comms.md](./comms.md)).
+
+⭐ **Somebody inside a circle is told like anybody.** They are asked, and told, by the
+body they left (`isAttended`, its apps and levels, its line), which passes what it is
+sent to the one they wear; only their subscriptions, the bell and the card, are the
+worn body's. Word from inside reaches out the same way
+([sandbox.md](./sandbox.md) § Comm-seam inventory). ⭐ **One person never stops the
+rest**: each is asked, told and counted by themself, and a failure is a diagnostic.
+
+⭐ **`once`** is for an act that may be finished twice (a bill's enactment, tried again
+after a crash): the entry is filed at a key made of what it tells of, and a second
+telling finds it there and tells nobody.
+
+⭐ **A mute is never asked**: a mention reaches you in a muted channel.
+
+⭐ **Two more doors file an inbox entry.** `SocialApi.forwarded` (the channels
+alone) files a forwarded feed's line: an entry of no kind, with `via` in its
+place. `SocialApi.message` (hiring, contracts) files on the **phone's** list, as
+the Messages app: from a house, or from whoever posted a run. A message keeps
+its words as they were sent, a person's or a house's.
+
+### What waits on you
+
+*Waiting on you* is **read, never filed**: `EmploymentApi.waitingOn` (one count of
+the applications you decide) and `CourtApi.waitingOn` (a case filed on your
+hold; for the jury pool, each contested case) answer from the records
+themselves at every sign-in, every `inbox` and every refresh of the open card.
+So it cannot outlast the thing it is about, and reading it does not clear it.
+It is never on the phone: no dead battery hides a duty. ⚠ Hires are found by
+the authority they await, so that read grows with the world's waiting
+applications, not the person's.
+
+### The sign-in screen's releases
+
+A headline (`press post … --at-sign-in`) and a security alert
+(`--kind security`) are **releases**, read off `PressApi.onSignIn` and written
+for nobody when one goes out ([press.md § The sign-in screen](./press.md)).
+What an account has seen is one record, `news-mark`: `headlinesSeenAt`, so a
+headline is shown once per account, and `alertsRead`, which only
+`inbox read <#>` adds to. An unread alert heads the inbox, stands outside the
+500, survives `inbox read all`, and has no level to turn down. Neither is shown
+to an account younger than it.
+
+⭐ **An alert's number does not move while it is in front of you.** Alerts leave
+the list as they are read, so the ones last printed to a person (the sign-in
+screen, or `inbox`) are remembered in memory: a read one keeps its number, what
+follows keeps its own, and the count starts again at the next `inbox`. An alert
+told as it goes up is opened by its **path** (`inbox read <path>`), which names it
+whatever has come since.
+
+### Arriving
+
+`SubjectSubscriber.tellArrival` → `SocialLogic.arrival` is one call from
+`PlayerMixin.enter`, told to the **connection** that arrived and no other. First, what
+is in force (a reboot counting down, each act on the account), and an estate that
+passed: settled only while the connection is there, and said as it is settled,
+since nothing keeps that line. Then what time has decided is settled: what the
+apps owe, claims and bills past their windows. What that files is held and
+counted, not printed beside the screen. Then:
 
 ```
-> inbox
-Inbox — 3 unread
-1 ● Remy mentioned you in #floor · 2m      "agreed @dev…"
-2 ● Wren replied to your post in tavern-talk · 1h
-3   New reply in "Weekly sittings?" (followed) · 3h
-> inbox read 2          You mark 1 entry read.
-> inbox read all        You mark 3 entries read.
+While you were away
+
+Waiting on you
+  3 applications are waiting for you. (`house applications`)
+
+News
+  ! Security: Change your Twitch password if you reused it here. (`inbox read 1`)
+  The Consumer House carried your bill 7.
+  2 mentions, 1 reply. (`inbox`)
+  3 new notifications on your phone: Messages 2, Calendar 1. (`notifications`)
+
+Headlines
+  Week 52: what changed (`press`)
 ```
 
-Empty: *"Your inbox is empty."*
+At most eight entries in full, alerts first, then newest first; at most three
+headlines; an empty part is left out, and with nothing to say nothing prints. A
+line told in full is read; a count is not a reading. Another window or a
+reconnect hears only what is new since (`PlayerMixin.arrivalToldAtMs`). A session's end forgets it, though the body may have to stay (`endSession`), so the
+next sign-in is told everything unread. A connection
+that crossed into a circle or out of a death has arrived already; one an access
+token opened hears no screen and marks nothing read. An account held at the
+door has no body: `SocialApi.doorNotices` answers what waits, then the unread
+news of the kinds that say `atDoor`.
 
-**`InboxSource`** (`platform/idea/source/InboxSource.ts`) pushes only the
-counts — unread, and how many of those name you (the mention badge). The
-server opens it at session entry (`SESSION_SUBSCRIPTIONS.inbox`; its
-snapshot rides `connection-established.inbox`) and `SocialLogic` pokes it
-after every filing and read — the poke's hint IS the state.
+### The verbs and the counts
 
-**The login digest** (`inboxDigest`, told beside the *While you were away*
-seat line in `PlayerLogic`): *"While you were away: 2 mentions, 1 reply, 4
-followed threads with new posts — `inbox`."* Silent when nothing is
-unread.
+`inbox` lists what waits, then the entries, newest first, numbered, the unread
+marked `●`; `inbox read <#> | all` marks (`social/people/inbox.yaml`, contributed
+by `SubjectSubscriberMixin`, innate). An app a person forwards has its entries
+here too, as the same documents: read in either list, read in both. The list, its
+marks and its counts answer the person's own act alone
+(`SecurityPolicies.TheirOwnAct`), as do `reachSettings` and, on their comms, whom
+a message is for and everything that sends in their name ([comms.md](./comms.md)).
+
+**`InboxSource`** pushes only counts (`InboxState`): `unread` in the inbox, how
+many name you (`mentions`), `phone`, `total` (both lists, a forwarded entry
+counted once: the bell's number) and `alerts`. The server opens it at session
+entry and `SocialLogic` pokes it after every filing and read. The lists
+themselves reach the client only while the `notifications` card is open, by
+`NotificationsSource` ([card-surface.md](./card-surface.md)).
 
 ⭐ **Offline fan-out reads records.** A mention or reply to an offline
-person files by identity path; the offline FOLLOWERS of a thread and the
-away members a `@channel` names are the follower record each follow
-writes (forums.md § Known gaps — never a walk of loaded bodies). An
-offline follower of a private subject waits on the person handle
-([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)).
+person files by identity path; the offline FOLLOWERS of a thread, the
+away members a `@channel` names and the followers who forward a feed are the
+follower record each follow writes (forums.md § Known gaps — never a walk of
+loaded bodies). An offline follower of a private subject waits on the person
+handle ([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)).
 Email and Discord push are nowhere at alpha (ruled).
+
+## ⭐ `notify` over what
+
+Bare `notify` prints five groups: People (the rules above), Game (the kinds),
+Apps, Feeds, Log; a group with nothing in it is left out.
+
+- **`notify level <name> toast|line|quiet`**. `toast` prints a line and pops up,
+  `line` prints it, `quiet` prints nothing and still keeps it where it waits.
+  The choice is stored where the thing is, by path: a kind's in
+  `NotifyPolicyMixin._newsLevels`, an app's on the app instance
+  (`App.setNotifyLevel`, gone when it is uninstalled), a feed's on the person's
+  follow of it. `notify level log <level>` is `NotifyPolicyMixin._logLevel`: a
+  line under it is told and kept, and does not print.
+- **`notify forward <app or feed> on|off`**. An app's is resolved at the read
+  (its entries since `forwardedSince`); a feed's is a flag on the follow record,
+  which is how a follower who is away is found when a line is posted.
+- ⭐ **One naming rule** (`SocialLogic.resolveReach`): `log` and `security` have
+  fixed answers and win a tie; then a kind by its name, an app that declares a
+  notification, a feed the person follows. Anything with a `/` is a path. Two
+  things by one word are refused, both named; a word left out is answered with
+  what it needs.
+- ⭐ Only the `notify` verb's controllers may set a level or a forward: a person's
+  own act is not enough, since an app runs inside it. A pack's app defaults to
+  a `line` at most, whatever its row asks for.
+- Levels are not `settings`: that verb would be a second door to them. A person's
+  other bodies (a circle's, a shade) take their rules, levels and feeds at the
+  mint, and nothing comes back.
 
 ### The settings card
 
 `SocialNotificationsPanel.tsx` ("Social / Notifications", reachable from
-the `AccountMenu`, toggled via a `socialPanelOpen` store flag) is a **thin
-front over `notify`**:
+the `AccountMenu` and the notifications card's gear, toggled via a
+`socialPanelOpen` store flag) is a **thin front over `notify`**, in its five
+groups:
 
 - **Reads** the server-pushed `clientState['social.rules']` projection
   (`SocialRulesState` in `@saxonberg/types`) reactively. After every
@@ -495,8 +660,8 @@ front over `notify`**:
   style-overlay precedent; skipped for an NPC host with no connected
   Interactive). `social.rules` is **not** a persisted client-state key —
   a pure push cache. The rule store stays the single source of truth; the
-  card never writes it directly. On mount with no cached projection the
-  card issues a bare `notify` to request one.
+  card never writes it directly. At every open the card issues a bare
+  `notify` to ask for it again: what reaches you moves with no `notify` typed.
 - **Every control previews its command** (the global "buttons preview
   their command in the command bar" contract): hovering a control
   previews the equivalent `notify …` via `onCommandPreview`, and
@@ -687,6 +852,22 @@ and decides nothing.
 
 ## History
 
+- **The inbox build (2026-12).** Four told-once marks (hiring, the court, the
+  floor, contracts) and their sign-in doors, the login digest, the comms' held
+  inbound list and the estate's live lines were replaced by one store and one
+  arrival; `lint:told-marks` holds the marks at 0. What code cites as *the
+  inbox build, Dn*: **D1** one store, two folders · **D2** forwarding is resolved
+  at the read for an app, filed at the post for a feed · **D3** an account's
+  entries, by key · **D4** headlines by a cursor, alerts until read · **D5** a
+  kind is a row, an entry stores facts · **D6** the producer gate · **D7** an app
+  files only as itself · **D8** every message is filed as it is sent · **D9** what
+  waits is a read · **D10** arrival is one call · **D12** where a level is kept,
+  and the naming rule · **D13** live delivery obeys the level · **D14** standing
+  news · **D15** the sign-in screen is the executive's · **D16** the session log ·
+  **D17** who may name a log line's reader · **D18** a broken command's reference ·
+  **D19** a channel only its holder posts on · **D20** an institution speaks on its
+  own feed · **D21** a feed is followed by joining · **D25** private on the air ·
+  **D26** the phone's home screen.
 - **The forums build (2026-12, `5d2cfc333f..a16104467e`).** The inbox
   (`notice` documents, `SocialApi.notice`, `InboxSource`, `inbox` /
   `inbox read`, the login digest) and the toast's return for notices.

@@ -56,6 +56,7 @@ const COMPACT = new Body('/compact/legislature', {
   attests: { office: 'clerk-of-the-courts' },
   laws: '/compact/law',
   crawl: true,
+  resultsFeed: null,
 });
 
 const DOUBLE: StampedMethod = { citation: 'votes-act/4.1', version: 'v1', kind: 'double-majority', headFloor: 100, delegationCap: 0.1 };

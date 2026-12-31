@@ -162,7 +162,10 @@ describe('CapTableMixin — a table of owners and their units', () => {
 
   it('⭐ the majority read: more than half, else nobody', async () => {
     expect((await StuffApi.singleton<Company>(CO)).majorityHolder()?.path).toBe(ANN);
-    expect((await StuffApi.singleton<Company>(EVEN)).majorityHolder()).toBeNull();
+    const even = await StuffApi.singleton<Company>(EVEN);
+    expect(even.majorityHolder()).toBeNull();
+    expect(even.largestHolders()).toHaveLength(2);
+    expect((await StuffApi.singleton<Company>(CO)).largestHolders().map((h) => h.path)).toEqual([ANN]);
   });
 
   it('⭐ units move only from a holder who has them, only by the transfer verb; a row at nothing comes off', async () => {

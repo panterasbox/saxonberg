@@ -22,7 +22,7 @@ the phone, buy another, and everything is still there.
 | `Exchange` | `packages/content/exchange/src/idea/Exchange.ts`, row `/system/exchange/idea/exchange` | ONE object: the Exchange is a `Business` (its cut lands on its own operating account) composing `AppWorksMixin` — up/down state, and the sale (the split below) |
 | `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `ClockApp`, `BooksApp`, `RodneyApp`, `BankApp`, `PowerApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6); `PowerApp` is a utility's (`power` — Terminus Power's, free; [energy.md](./energy.md)) |
 | `LicenseCredential` | `lib/credential/Credential.ts`, kind `license` | the licenses a person holds — owned, or a subscription paid through a game second |
-| `App.floor` | `platform/idea/App.ts`, authored on the app row | a floor app (`isFloorApp()`) can't be uninstalled |
+| `App.floor` | `platform/idea/App.ts`, authored on the app row | a floor app (`isFloor()`) can't be uninstalled |
 | an app's own state | `platform/idea/App.ts`; the instance the line hosts | ⭐ an installed app is a per-person instance (the line clones the row and owns it), so an app that keeps something declares persistent `runtimeState` fields as any Stuff does — no record, no key; the line saves them (§ Persistence). Rodney is the first: the whole stream is its ([livestream.md](./livestream.md)) |
 | `App.onRestored()` · `onPersonActed(verb)` · `onClientFact(key)` | `lib/augmentation/AetherHosted.ts` (`@hook`s, no-op defaults); raised by `AetherHost.notifyAppsRestored` / `notifyAppsActed` / `notifyAppsClientFact` | ⭐ the line's lifecycle notices (broadcast D60): the person's code (its `onRestored`, `setClientState`, `CommandGiver`) calls ONE generic line method and names no app. Restore is raised once the whole record is back, never from `hydrateSlice` — an app that re-arms may save its host. Rodney is the listener (the outro re-arm, the overlay's verb and client facts) |
 | `App.releaseForUninstall()` | `platform/idea/App.ts` (`@hook`, default `null`) | asked by `HasLineMixin.uninstall` before the instance is destructed: refuse with a reason row (Rodney on air → `app-on-air`), or let go of what the app keeps OUTSIDE its instance (Rodney revokes its two tokens). Not `onDestruct` — a body leaving the world destructs its apps too |
@@ -212,4 +212,4 @@ The Exchange's Terms as a posted document · a corpo publishing a PAID app ·
 a credential kind made of rows · cutting a line, delisting an app (and the
 criterion, appeal and tier owed with them) · the works on the grid · aether
 locks and the fob · the message-frame tooltip · an app degrading on a carrier
-that cannot show it · `wallet grant`. See aether-devices-slate § 12. A shade's kept books wait on `ForkableMixin` on `BooksApp`.
+that cannot show it · `wallet grant`. See aether-devices-slate § 12. A shade's kept books wait on a fork slice of `BooksApp`'s own.

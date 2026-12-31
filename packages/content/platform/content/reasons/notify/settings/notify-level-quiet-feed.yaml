@@ -1,0 +1,5 @@
+# `notify level <feed> quiet`.
+topic: shell.result
+facts:
+  name: text
+says: "{{ name }} stays in its channel now."

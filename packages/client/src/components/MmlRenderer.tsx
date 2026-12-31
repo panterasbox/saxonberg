@@ -959,7 +959,7 @@ function renderNode(
       // instant is re-worded here in the same form. A bad `at` keeps the
       // server's words.
       const at = Number(node.attrs.at);
-      const form: WhenForm = node.attrs.form === 'entry' ? 'entry' : 'civic';
+      const form: WhenForm = node.attrs.form === 'entry' || node.attrs.form === 'clock' ? node.attrs.form : 'civic';
       if (!Number.isFinite(at)) return <React.Fragment key={key}>{children}</React.Fragment>;
       return (
         <time key={key} dateTime={new Date(at).toISOString()}>

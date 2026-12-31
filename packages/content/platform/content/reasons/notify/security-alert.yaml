@@ -1,0 +1,6 @@
+# A security alert, where it is listed and as it comes (its row on the
+# sign-in screen is `arrival-alert`). `headline` is the release's own.
+topic: session.inbox
+facts:
+  headline: text
+says: "Security: {{ headline }}"

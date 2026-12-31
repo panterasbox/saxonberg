@@ -39,6 +39,7 @@ const COMPACT = new Body('/compact/legislature', {
   attests: { office: 'clerk-of-the-courts' },
   laws: '/compact/law',
   crawl: true,
+  resultsFeed: null,
 });
 
 /** The logic's private walk and write signal, reached through its prototype as the test's observation seam. */

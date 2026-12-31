@@ -66,8 +66,7 @@ import { GrammarApi } from "../../../api/grammar";
 import { GroupApi } from "../../../api/group";
 import { TemplateApi } from "../../../api/template";
 import type { ParcelOwner } from "../../../lib/parcel/ParcelRecord";
-import { CommandApi } from "../../../api/command";
-import type { Mml } from "../../../api/mml";
+import { SocialApi } from "../../../api/social";
 import { EARTH_LIKE } from "../../../lib/time/CelestialProfile";
 import type { Bank } from "../../../lib/banking/Bank";
 import type { Container } from "../../../lib/spatial/Container";
@@ -708,9 +707,8 @@ async function breachClaim(
 /**
  * Strike the claim `record` names and reopen the gig, in the contract's
  * order (money-sweep D3) — `null` when that claim is no longer standing.
- * `owed` marks the claimant as owed word of it (a lapse, R-G2).
  */
-function releaseClaim(record: ContractRecord, owed = false): Promise<ContractRecord | null> {
+function releaseClaim(record: ContractRecord): Promise<ContractRecord | null> {
   const claimant = record.claimant;
   return claimRecord(record.contractId, (r) => {
     if (r.state !== "claimed" || r.claimant !== claimant) return false;
@@ -718,14 +716,13 @@ function releaseClaim(record: ContractRecord, owed = false): Promise<ContractRec
     r.claimedAt = 0;
     r.claimExpiresAt = 0;
     r.state = "open";
-    if (owed && claimant) r.lapsesOwed = [...(r.lapsesOwed ?? []), claimant];
     return true;
   });
 }
 
 /**
  * Revert a released claim's stake to the issuer. If the stake does not move
- * the claim stands as it was (and any lapse mark it earned comes off).
+ * the claim stands as it was.
  */
 async function revertClaimStake(record: ContractRecord): Promise<string> {
   if (BankingApi.escrowBalanceOf(record.contractId).minor <= 0) return "";
@@ -740,10 +737,6 @@ async function revertClaimStake(record: ContractRecord): Promise<string> {
     await claimRecord(record.contractId, (r) => {
       if (r.state !== "open" || r.claimant !== "") return false;
       Object.assign(r, { state: "claimed", claimant, claimedAt, claimExpiresAt });
-      const owed = [...(r.lapsesOwed ?? [])];
-      const at = owed.lastIndexOf(claimant);
-      if (at >= 0) owed.splice(at, 1);
-      r.lapsesOwed = owed;
       return true;
     });
     throw err;
@@ -754,17 +747,16 @@ async function revertClaimStake(record: ContractRecord): Promise<string> {
  * ⭐ A missed deadline LAPSES (standing D23): the escrow back to the issuer,
  * `lapsed` + `released-back`, the gig reopened — no `breached` row, so no
  * `break` beat and no debt (running out of time is not breaking your word).
- * The claimant is owed word of it at their next sign-in (R-G2); the record
- * carries it either way. ⭐ The deferred seam: a term that makes a deadline
- * bind (the agreements build) is read here. Two touches of one lapsed claim
- * lapse it once (money-sweep D3): the second finds it gone → `null`.
+ * The claimant is sent word of it (R-G2), away or not. ⭐ The deferred seam:
+ * a term that makes a deadline bind (the agreements build) is read here. Two
+ * touches of one lapsed claim lapse it once (money-sweep D3): the second finds it gone → `null`.
  */
 async function lapseClaim(record: ContractRecord): Promise<ContractRecord | null> {
   const claimant = record.claimant;
   // A lapse is the end of the claim's own act (tropes D5) — read from the
   // contract's events, never the reader whose touch noticed it.
   const claimedAct = await claimActOf(record);
-  const fresh = await releaseClaim(record, true);
+  const fresh = await releaseClaim(record);
   if (!fresh) return null;
   const txId = await revertClaimStake(record);
   const act = claimedAct ? { actId: claimedAct.actId, causeId: claimedAct.causeId } : {};
@@ -776,6 +768,7 @@ async function lapseClaim(record: ContractRecord): Promise<ContractRecord | null
     ...act,
   });
   await appendEvent(record.contractId, "released-back", { actor: claimant, ...act });
+  await tellOfLapse(record, claimant);
   return fresh;
 }
 
@@ -896,32 +889,17 @@ async function watchesStanding(): Promise<ContractRecord[]> {
   return ContractRecord.find<ContractRecord>({ "clause.condition.template": "watch", state: "claimed" });
 }
 
-/**
- * The lapses owed to `identityPath` (R-G2), each worded and then marked told
- * (removed from its record, in the contract's order). A record that will
- * not save keeps its mark and is told again at the next sign-in.
- */
-async function owedNoticesImpl(identityPath: string): Promise<Mml[]> {
-  if (!identityPath || !PersistApi.isConnected()) return [];
-  const out: Mml[] = [];
-  for (const record of await ContractRecord.find<ContractRecord>({ lapsesOwed: identityPath })) {
-    const issuer = issuerPersonOf(record) ?? StuffApi.findByTemplatePath(record.issuer.templatePath) ?? null;
-    const worded = await CommandApi.wordReason("contract-lapsed-notice", {
-      issuer: issuer?.getPresentation() ?? "someone",
-      them: issuer ? GrammarApi.pronoun(issuer, "obj") : "them",
-    });
-    if (worded === null) continue;
-    let told = 0;
-    await claimRecord(record.contractId, (r) => {
-      const owed = (r.lapsesOwed ?? []).filter((p) => p !== identityPath);
-      told = (r.lapsesOwed ?? []).length - owed.length;
-      if (told === 0) return false;
-      r.lapsesOwed = owed;
-      return true;
-    });
-    for (let i = 0; i < told; i++) out.push(worded.line);
-  }
-  return out;
+/** ⭐ A message to the claimant that their run lapsed, from whoever posted it: a business by its name, a person by theirs. */
+async function tellOfLapse(record: ContractRecord, claimant: string): Promise<void> {
+  const poster = StuffApi.findByTemplatePath(record.issuer.templatePath) ?? null;
+  const person = issuerPersonOf(record) ?? poster;
+  // A person who has signed out is named off their record.
+  const issuer = person?.getPresentation() ?? (await PlayerApi.storedNameOf(record.issuer.templatePath.split("/").pop() ?? "")) ?? "someone";
+  await SocialApi.message(claimant, {
+    who: poster !== null && MixinApi.isOrganization(poster) ? poster.label() : issuer,
+    reason: "contract-lapsed-notice",
+    facts: { issuer, them: person ? GrammarApi.pronoun(person, "obj") : "them" },
+  });
 }
 
 /** The act of the claim now standing — its latest `claimed` event's (tropes D5). */
@@ -3606,10 +3584,11 @@ export class ContractLogic extends ApiLogic {
     return abandonImpl(contractId);
   }
 
-  /** See {@link ContractApi.owedNotices}. */
+  /** See {@link ContractApi.settleClaimsOf}. */
   @CallSecurity(ContractApiCallers)
-  public async owedNotices(identityPath: string): Promise<Mml[]> {
-    return owedNoticesImpl(identityPath);
+  public async settleClaimsOf(claimant: string): Promise<void> {
+    if (!active()) return;
+    for (const record of await claimedBy(claimant)) await expireStale(record);
   }
 
   /** See {@link ContractApi.fulfill}. */

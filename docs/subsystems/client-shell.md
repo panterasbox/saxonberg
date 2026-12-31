@@ -63,7 +63,7 @@ was reversed: the top bar is master's again, the rail is modes only.
 registry, so it was present in every mode:
 
 ```
-[seal] [ConnectionChip] │ [AccountMenu] │ [──── Shelf (flex:1, wraps) ────] [Views] [Settings]
+[seal] [ConnectionChip] │ [AccountMenu] │ [──── Shelf (flex:1, wraps) ────] [Views] [Settings] [Bell]
 ```
 
 **Identity and connection are anchored LEFT, together**, because they
@@ -147,13 +147,13 @@ The components:
   nothing. This is the hazard `tokens.ts` warns about, in the one place
   it actually bites.
 
-⚠ **The notification bell in the reference art is not built, not
-hatched, and not placeholdered**, and `Frame.test.tsx` asserts its
-absence. What belongs in a notification tray is whatever the receiver
-*said* they wanted — which wants `NotifyPolicy` / `NotifyRule` read
-first — so a stub would be an interface promising a model that does not
-exist. That is the same failure the honesty convention prevents, one
-level up: not a fake figure but a fake capability.
+⭐ **The bell** (`components/frame/Bell.tsx`, the inbox build) ends the
+row, where the reference art puts it. It shows one number, what is unread
+in the inbox and on the phone together (`InboxState.total`, a forwarded
+entry counted once), nothing at zero and nothing on the air, and turns the
+alert color while a security alert is unread. It runs `inbox`, which opens
+the notifications card. It was refused until a player could say what
+belongs in it; `notify` is where they say so.
 
 ⚠ **Identity sits left, against one sentence of the requirements.** The
 requirements say "the account menu at the right"; the reference art puts
@@ -303,7 +303,7 @@ below the phone tier (it survives the client-surface build: its glance
 line, pull-down and account menu are tested and stay, B34).
 
 ```
-row 1   [seal] [connection] [identity ▾]        ← never removable
+row 1   [seal] [connection] [identity ▾]  [bell] ← never removable
 row 2   [ GLANCE-LINE — head of the shelf ] [⌄] ← the grab
 ```
 
@@ -368,14 +368,12 @@ popover would also overflow a 320px screen leftward from a
 right-anchored host, which is the `＋ widget` failure in the other
 direction.
 
-⚠⚠ **No notification bell**, asserted by name in both the unit and e2e
-suites. The art puts `◔ 3` in row one and calls it never removable; it
-is not built, not hatched and not placeholdered, because what belongs in
-that tray is whatever the receiver *said* they wanted — which wants
-`NotifyPolicy` read first — and nothing about a smaller screen changes
-what is behind it. `SocialNotificationsPanel` stays reachable from the
-account menu, so the capability has a home; it does not get a permanent
-slot in the scarcest row on the screen.
+⭐ **The bell ends row one**, never removable, as the art has it. It is the
+desktop's own component at a finger's size, and two things differ: it
+sends at once, with no command sheet, because it opens a list and decides
+nothing (`SendsNow`; the card's tabs do the same), and it asks for its card
+(`sheetAsked`), so the notifications card opens over the whole screen as it
+arrives instead of in the feed.
 
 ### The pull-down, and the shelf screen
 
@@ -783,8 +781,12 @@ unchanged.
   `(pinned ▸)` sends `chat pins <path>` and shows only when a line in the
   stream is pinned; the inline composer (Enter sends, Shift+Enter a
   newline, `@`/`[[` autocomplete, [☺] inserts `;word`); the members, ●
-  present / ○ not. A DM is sent `dm #<stuffId>`; DM unread lasts the
-  session. Chat opens on the last channel you read. The details are
+  present / ○ not. A DM is sent `dm @<id>` while the roster shows exactly one
+  person by that name, by name once it does not (they have signed out, and a
+  contact is still reached), and by `#<stuffId>` only for somebody described
+  and not named; what you say to somebody away joins their conversation. DM
+  unread lasts the session. A read-only channel is marked, and only its holder
+  has a composer. Chat opens on the last channel you read. The details are
   [chat.md § Mentions, references and the stamp](./chat.md).
 - **Post** (`components/post/` — `BoardList`, `Feed`, `Thread`,
   `CreatePost`, `PostPage`; store `postView`; the Hot rule in `sort.ts`):
@@ -802,8 +804,10 @@ unchanged.
   under the box with *"Your post / reply / line / edit is kept in the
   composer."*; only a send that was not refused clears.
 - ⭐ **`Toast`** (`components/frame/Toast.tsx`) shows a frame carrying the
-  `attention:toast` tag — a mention or a reply — at the top of the screen.
-  Presence still never toasts ([social-graph.md](./social-graph.md)).
+  `attention:toast` tag — whatever its reader set to pop up — at the bottom
+  right, clear of the status bar. ⭐ A click opens what it is about: the channel
+  in Chat mode, the post in Post mode, the conversation, or the command its
+  frame's `opens` names. Presence still never toasts ([social-graph.md](./social-graph.md)).
 - **The phone** keeps master-detail for both: a Post tab and `PostPhone`
   (Govern's drawer pattern); Chat's right drawer is `ChannelList`
   (the subject rail left Chat).
@@ -1516,15 +1520,13 @@ earlier build shipped anyway:
 
 | Surface | State | Reason |
 |---|---|---|
-| **Since you left** | whole-card `UnbuiltGround` | nothing records what happened while you were away — no mailbox, no notice queue |
 | **Fund** standing | `unwired` | the capital stock has no faucet |
 | **Make** standing, unresolvable account | `unwired` | the account could not be resolved |
 | **Retire** | disabled, reason in `title` | no retire command exists |
 | Play standing / practice / location, never-played | `empty` | *never taken out* |
 
-⚠ *Since you left* is a whole-card hatch rather than a hatched value
-because hatching one row inside an otherwise confident panel would
-understate how absent it is.
+*Since you left* is no hatch: it says what they missed is waiting, and the sign-in
+screen tells it as the character enters. A character never played has no such section.
 
 ⚠ A never-played character shows a reasoned `empty`, **never a zero**. A
 zero says *we measured, and it is nothing*; the truth is that nothing
@@ -1841,7 +1843,8 @@ that a primitive with no consumer can drift. Build B closed it.)
 `starting`, `live` or `ending` (`lib/stream/onAir.ts`): a frame tagged
 `privacy:private` renders as *[private message]* and a card the server
 flagged `private` renders as a husk (title only) — on the server's stamps
-only, never a topic guess; the root font size goes to 140% (every width
+only, never a topic guess; the bell shows no number and no toast pops up; the
+root font size goes to 140% (every width
 class is rem, so the layout follows); the tuned rail and `speech.relay`
 lines hide (the overlay's sidebar shows the chat). While any stream is up
 the client reports `stream.foreground` — `saxonberg`, `other-tab` or
@@ -1898,6 +1901,9 @@ can run chromeless under a display capture.
 
 ## History
 
+- **The inbox build (2026-12)** — the bell and the card it opens, the log card,
+  the settings panel's five groups, toasts that open their subject, read-only
+  channels, the log's own color.
 - **The forums build (2026-12, `5d2cfc333f..e8969598d3`)** — Chat and
   Post screens, the editor engine and its two chromes, drafts on the
   account, the toast's return for notices, the phone's Post tab; W11–W12c

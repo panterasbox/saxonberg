@@ -33,7 +33,7 @@ const HOUSE_KEY = /^[a-z]+$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** The keys a declaration may hold. */
-const BODY_KEYS: ReadonlySet<string> = new Set(['name', 'calendarName', 'houses', 'passes', 'rule', 'executive', 'attests', 'laws', 'crawl']);
+const BODY_KEYS: ReadonlySet<string> = new Set(['name', 'calendarName', 'houses', 'passes', 'rule', 'executive', 'attests', 'laws', 'crawl', 'resultsFeed']);
 
 /** The keys a house may hold. */
 const HOUSE_KEYS: ReadonlySet<string> = new Set(['key', 'name', 'short', 'roll', 'counts', 'seat']);
@@ -78,6 +78,10 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
     const laws = typeof data.laws === 'string' ? data.laws.trim().replace(/\/+$/, '') : '';
     if (!laws.startsWith('/') || laws === '') bad('laws must name the absolute path its laws live under');
     if (data.crawl !== undefined && typeof data.crawl !== 'boolean') bad('crawl is true or false');
+    // ⭐ A body speaks only on a feed of its own: one named elsewhere would
+    // put its words on somebody else's channel. Asked again at each post.
+    const resultsFeed = data.resultsFeed === undefined ? null : typeof data.resultsFeed === 'string' ? data.resultsFeed.trim() : '';
+    if (resultsFeed !== null && !resultsFeed.startsWith(`${path}/`)) bad(`resultsFeed must name a channel under the body's own path (${path}/…)`);
     const calendarName = data.calendarName === undefined ? null : typeof data.calendarName === 'string' ? data.calendarName.trim() : '';
     if (calendarName === '') bad('calendarName, when given, is the words its calendar is called by (the Compact)');
     const body = new Body(path, {
@@ -90,6 +94,7 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
       attests: this.attester(data.attests, bad),
       laws,
       crawl: data.crawl === true,
+      resultsFeed,
     });
     // ⭐⭐ D214 (floor audit #1): the livestream crawl is the realm's, and only
     // the Compact's bodies speak on it — a body anyone writes at a path they

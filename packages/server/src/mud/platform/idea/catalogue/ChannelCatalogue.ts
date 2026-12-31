@@ -25,7 +25,7 @@
 
 import { SecurityApi } from '../../../api/security';
 import { Idea } from '../../../lib/stuff/Idea';
-import type { ChannelAnonymity, SubjectSurface } from '../../../lib/forum/Subject';
+import type { ChannelAnonymity, ChannelPosting, SubjectSurface } from '../../../lib/forum/Subject';
 import type Subject from '../../../lib/forum/Subject';
 import { AdHocChannel } from '../../../lib/social/AdHocChannel';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
@@ -39,6 +39,8 @@ import { WikiApi } from '../../../api/wiki';
 import type { PresentationForm } from '../../../lib/description/NounPhrase';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
+import { CommandApi } from '../../../api/command';
+import { DiagnosticApi } from '../../../api/diagnostics';
 import { SubjectApi, type SubjectAnswer } from '../../../api/subject';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import type Avatar from '../../../lib/character/Avatar';
@@ -136,6 +138,26 @@ export interface ChannelSubscription {
 
 const ChannelCatalogueBase = Idea;
 
+/**
+ * How many sign-ins the channels' live records may fall behind by: a record
+ * further behind than this is built again from who is in the world, which is
+ * always right, and seldom needed.
+ */
+const ARRIVALS_KEPT = 500;
+
+/** One channel's live record: who is tuned in, and the last sign-in it has taken account of. */
+interface LiveRecord {
+  channel: Subject;
+  members: Map<string, Avatar>;
+  seen: number;
+}
+
+/** Whose feed a line goes out on, as its lines are signed: the institution's path and its name. */
+export interface Announcer {
+  path: string;
+  name: string;
+}
+
 /** A person's own act on a line reaches the catalogue only through the chat logic's actor face. */
 const FromChatLogic = SecurityPolicies.FromModule('/platform/idea/api/ChatLogic#ChatLogic');
 /** Chat mode's member list reads a channel's members through the forum source (forums W8). */
@@ -184,13 +206,23 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   /**
    * ⭐⭐ **Who is tuned in to each channel, of those in the world** (forums
    * audit fix wave) — path → player id → body. A channel's live members are
-   * this record, kept current by the events that change it: signing in and
-   * out ({@link armPresence}), and a join, a leave or a mute
+   * this record, kept current by the events that change it: signing out
+   * ({@link armPresence}), and a join, a leave or a mute
    * ({@link setSubscription}). A channel's entry is built once, the first
-   * time it is read, from {@link present}; every read after is the record.
+   * time it is read, from {@link present}; every read after is the record,
+   * caught up with whoever signed in since ({@link caughtUp}).
    * The read rule is still asked per reader — of these members only.
    */
-  private tunedIn: Map<string, { channel: Subject; members: Map<string, Avatar> }> = new Map();
+  private tunedIn: Map<string, LiveRecord> = new Map();
+  /**
+   * ⭐⭐ Who has signed in, newest last, each with its number (#399). Signing
+   * in writes one entry here and asks nothing of any channel, so it costs the
+   * same however many channels there are; each record takes account of the
+   * entries it has not seen when it is next read.
+   */
+  private arrivals: string[] = [];
+  /** The last sign-in's number. */
+  private arrived = 0;
   /** The channels each person in the world is listed on — what signing out strikes. */
   private listedOn: Map<string, Set<string>> = new Map();
   /** The presence taps, kept so a second arm is a no-op and a destruct lets go. */
@@ -210,8 +242,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
 
   /**
    * ⭐ The presence events keep {@link present} and {@link tunedIn}: a
-   * person signing in (or back in) joins every live channel record they
-   * are tuned in to and may read; signing out strikes them from every one.
+   * person signing in (or back in) is noted, and joins each live channel
+   * record they are tuned in to and may read when that record is next read
+   * (#399); signing out strikes them from every one.
    * A dropped line is still in the world — the body stands until it signs
    * out — so `PlayerDisconnected` moves nothing here (`@here` asks who is
    * connected of the members). ⭐ A readers setting filed or cleared, and a
@@ -220,14 +253,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    */
   private armPresence(): void {
     if (this.presenceTaps.length > 0) return;
-    const comeIn = (p: { playerId?: string }): void => {
-      void this.comeIn(p?.playerId).catch((err) =>
-        console.error(`ChannelCatalogue: indexing ${String(p?.playerId)} failed`, err),
-      );
-    };
     this.presenceTaps = [
-      EventApi.on<{ playerId?: string }>(Events.PlayerLoggedIn, comeIn),
-      EventApi.on<{ playerId?: string }>(Events.PlayerReconnected, comeIn),
+      EventApi.on<{ playerId?: string }>(Events.PlayerLoggedIn, (p) => this.comeIn(p?.playerId)),
+      EventApi.on<{ playerId?: string }>(Events.PlayerReconnected, (p) => this.comeIn(p?.playerId)),
       EventApi.on<{ playerId?: string }>(Events.PlayerLoggedOut, (p) => this.goOut(p?.playerId)),
       EventApi.on<{ path?: string }>(Events.ReadersChanged, (p) => this.forgetUnder(p?.path)),
       EventApi.on<{ paths?: string[] }>(Events.SubjectChanged, (p) => {
@@ -236,17 +264,63 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     ];
   }
 
-  /** `playerId` signed in: listed on each live channel record they are tuned in to and read. */
-  private async comeIn(playerId: string | undefined): Promise<void> {
+  /** `playerId` signed in: noted, for each channel's record to take account of when it is next read. */
+  private comeIn(playerId: string | undefined): void {
     if (!playerId) return;
     const body = PlayerApi.findAvatarByPlayerId(playerId);
     if (body === undefined) return;
     this.present.set(playerId, body);
-    for (const [path, entry] of this.tunedIn) {
-      if (entry.members.get(playerId) === body || !subscriptionsOf(body, path).followed) continue;
-      if ((await SubjectApi.audienceOf(entry.channel, [body])).length === 0) continue;
-      this.list(path, playerId, body);
+    this.arrived += 1;
+    this.arrivals.push(playerId);
+    if (this.arrivals.length > ARRIVALS_KEPT) this.arrivals.shift();
+  }
+
+  /**
+   * ⭐ `path`'s live record, caught up: of those who signed in since it was
+   * last read, the ones tuned in who may read it are listed. Undefined when
+   * there is none, or it has fallen behind what is kept of the sign-ins, and
+   * is to be built. Two reads at once may both catch it up; listing is the same twice.
+   */
+  private async caughtUp(path: string): Promise<LiveRecord | undefined> {
+    const entry = this.tunedIn.get(path);
+    if (entry === undefined || entry.seen === this.arrived) return entry;
+    if (entry.seen < this.arrived - this.arrivals.length) {
+      this.forgetMembers(path);
+      return undefined;
     }
+    const upTo = this.arrived;
+    const since = new Set(this.arrivals.slice(entry.seen - this.arrived));
+    await this.listNew(path, entry, since);
+    entry.seen = Math.max(entry.seen, upTo);
+    return entry;
+  }
+
+  /** List on `path`'s record those of `playerIds` in the world now who are tuned in and may read it. */
+  private async listNew(path: string, entry: LiveRecord, playerIds: Iterable<string>): Promise<void> {
+    const fresh: Avatar[] = [];
+    for (const id of playerIds) {
+      const body = this.present.get(id);
+      if (body === undefined || body.isDestroyed() || entry.members.get(id) === body) continue;
+      if (subscriptionsOf(body, entry.channel).followed) fresh.push(body);
+    }
+    if (fresh.length === 0) return;
+    for (const r of await SubjectApi.audienceOf(entry.channel, fresh)) {
+      // Gone, or tuned out, or the record dropped, while the read rule was asked.
+      if (!PlayerApi.isAvatarStuff(r) || this.present.get(r.getPlayerId()) !== r) continue;
+      if (this.tunedIn.get(path) !== entry || !subscriptionsOf(r, entry.channel).followed) continue;
+      entry.members.set(r.getPlayerId(), r);
+      this.noteListed(path, r.getPlayerId());
+    }
+  }
+
+  /** `playerId` is on `path`'s record: what signing out strikes. */
+  private noteListed(path: string, playerId: string): void {
+    let paths = this.listedOn.get(playerId);
+    if (!paths) {
+      paths = new Set();
+      this.listedOn.set(playerId, paths);
+    }
+    paths.add(path);
   }
 
   /** `playerId` signed out: struck from every channel record they were on. */
@@ -264,12 +338,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   /** Put `body` on `path`'s live record, and wake that channel's member lists (P17). */
   private list(path: string, playerId: string, body: Avatar): void {
     this.tunedIn.get(path)?.members.set(playerId, body);
-    let paths = this.listedOn.get(playerId);
-    if (!paths) {
-      paths = new Set();
-      this.listedOn.set(playerId, paths);
-    }
-    paths.add(path);
+    this.noteListed(path, playerId);
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, body, { channel: path });
   }
 
@@ -289,10 +358,16 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * ⭐ Are the people `a` and `b` both on some channel's live record — could
    * one have seen the other's line there? Their OWN listings, the smaller
    * walked (P36): the bound on `#<id>` person tips (the forums /finalize
-   * audit). Gated to the profile logic, which asks it of the asker alone.
+   * audit). A record behind on either of them takes account of those two
+   * first, and of nobody else: the cost of a sign-in is met here, on a rare
+   * question about two people (#399). Gated to the profile logic, which asks
+   * it of the asker alone.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ProfileLogic#ProfileLogic'))
-  public sharesChannel(a: string, b: string): boolean {
+  public async sharesChannel(a: string, b: string): Promise<boolean> {
+    for (const [path, entry] of [...this.tunedIn]) {
+      if (entry.seen !== this.arrived) await this.listNew(path, entry, [a, b]);
+    }
     const mine = this.listedOn.get(a);
     const theirs = this.listedOn.get(b);
     if (!mine || !theirs) return false;
@@ -318,19 +393,22 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    */
   private async tunedInMembers(channel: Subject): Promise<Avatar[]> {
     const path = channel.getPath();
-    let entry = this.tunedIn.get(path);
+    let entry = await this.caughtUp(path);
+    // ⭐ A body destroyed without signing out (its account closed) is struck
+    // here: asked anything, it answers nothing, and one line's fan-out broke
+    // for every reader on it (found by the inbox drive).
+    for (const [id, body] of entry?.members ?? this.present) {
+      if (!body.isDestroyed()) continue;
+      this.unlist(path, id);
+      if (this.present.get(id) === body) this.present.delete(id);
+    }
     if (entry === undefined) {
-      const built = { channel, members: new Map<string, Avatar>() };
-      const tuned = [...this.present.values()].filter((b) => subscriptionsOf(b, path).followed);
+      const built: LiveRecord = { channel, members: new Map(), seen: this.arrived };
+      const tuned = [...this.present.values()].filter((b) => subscriptionsOf(b, channel).followed);
       for (const r of await SubjectApi.audienceOf(channel, tuned)) {
-        if (!PlayerApi.isAvatarStuff(r)) continue;
+        if (!PlayerApi.isAvatarStuff(r) || this.present.get(r.getPlayerId()) !== r) continue;
         built.members.set(r.getPlayerId(), r);
-        let paths = this.listedOn.get(r.getPlayerId());
-        if (!paths) {
-          paths = new Set();
-          this.listedOn.set(r.getPlayerId(), paths);
-        }
-        paths.add(path);
+        this.noteListed(path, r.getPlayerId());
       }
       // A concurrent first read may have built it already: keep the first.
       entry = this.tunedIn.get(path) ?? built;
@@ -462,7 +540,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     body: string,
     opts?: { anonymous?: boolean; picks?: readonly MentionPick[] },
   ): Promise<void> {
-    const refused = await SubjectApi.mayPost(speaker, channel);
+    const refused = await SubjectApi.mayPost(speaker, channel, 'open-chat');
     if (refused !== null) throw refused;
     if (MixinApi.isCitizen(speaker)) {
       const moderated = speaker.expressionRefusal({
@@ -703,25 +781,15 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // from inside their own circle received their own message twice:
     // once as "You", once as a stranger ("a human").
     const speakerIdentity = speaker.getIdentityPath();
-    for (const a of audience) {
-      if (a === speaker) continue;
-      if (
-        speakerIdentity !== null &&
-        a.getIdentityPath() === speakerIdentity
-      ) {
-        continue;
-      }
-      if (!MixinApi.isSensor(a)) continue;
-      a.onMessage({
-        id: SecurityApi.uuid(),
-        topic: 'speech.channel',
-        tags: ['audience:witness', channelTag, ...privacyTags],
-        body: peerBody.toString(a),
-        meta: { ...baseMeta },
-        // ⭐ Named to each reader as their line signs it (sweep-2 D211).
-        payload: anonymous ? basePayload : { ...basePayload, speaker: MessageApi.refOf(speaker, a, form) },
-      });
-    }
+    const readers = audience.filter(
+      (a) => a !== speaker && (speakerIdentity === null || a.getIdentityPath() !== speakerIdentity),
+    );
+    const shown = await this.sendLine(channel, readers, peerBody, {
+      tags: ['audience:witness', channelTag, ...privacyTags],
+      meta: baseMeta,
+      // ⭐ Named to each reader as their line signs it (sweep-2 D211).
+      payload: (reader) => (anonymous ? basePayload : { ...basePayload, speaker: MessageApi.refOf(speaker, reader, form) }),
+    });
 
     // ⭐ The ring is READ BY OTHERS (Chat mode opens a channel on it — forums
     // W12b), so it keeps a line as a reader who is not its speaker sees it,
@@ -747,9 +815,132 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
           : { ...basePayload, speaker: { stuffId: speaker.stuffId, displayName: Mml.flatten(ringName.toString()) } },
     });
 
+    await this.forwardLine(channel, Mml.flatten(stamped.body, 'folded'), shown, { from: anonymous ? null : speakerIdentity, line: commandId });
+
     // ⭐ Who the line names is told — after it landed (forums D8): each
     // person mentioned, and on `@here` / `@channel` the members (G6).
-    await this.noticeNamed(speaker, channel, stamped, { form, anonymous });
+    await this.noticeNamed(speaker, channel, stamped, { form, anonymous, line: commandId });
+  }
+
+  /**
+   * A channel's line to each of `readers`, as they see it; and who of them
+   * was shown it, by identity: somebody at play, whose line could show it
+   * (asked before it goes, by the rule that delivers it), and who does not
+   * keep this feed quiet.
+   */
+  private async sendLine(
+    channel: Subject,
+    readers: readonly Stuff[],
+    body: Mml,
+    frame: { tags: readonly string[]; meta: MessageFrame['meta']; payload: (reader: Stuff) => Record<string, unknown> },
+  ): Promise<Set<string>> {
+    const shown = new Set<string>();
+    for (const a of readers) {
+      if (!MixinApi.isSensor(a)) continue;
+      const who = a.getIdentityPath();
+      try {
+        // Theirs to answer, whichever side of a circle the speaker stands on.
+        const { own, canShow } = await SecurityApi.projectAcross(a, undefined, async () => ({
+          own: await feedTags(a, channel),
+          canShow: MixinApi.isHasLine(a) && a.canBeShown('speech.channel'),
+        }));
+        a.onMessage({
+          id: SecurityApi.uuid(),
+          topic: 'speech.channel',
+          tags: [...frame.tags, ...own],
+          body: body.toString(a),
+          meta: { ...frame.meta } as MessageFrame['meta'],
+          payload: frame.payload(a),
+        });
+        if (who !== null && canShow && !own.includes(MessageApi.Tags.Attention.Quiet)) shown.add(who);
+      } catch (err) {
+        // ⭐ One reader who cannot be asked, or sent it, never keeps the line from the rest.
+        void DiagnosticApi.record(DiagnosticApi.failure(`a line of ${channel.getPath()} did not reach them`, who, err)).catch((lost: unknown) =>
+          console.warn(`ChannelCatalogue: a line of ${channel.getPath()} did not reach ${who}, and that was not kept`, lost),
+        );
+      }
+    }
+    return shown;
+  }
+
+  /**
+   * ⭐ A feed's line, in the inbox of each follower who forwards it there (the
+   * inbox build, D2), away or not: found by the channel's follow records, all of
+   * them read once and those who forward it kept. `from` is who said it, when
+   * the line names them; they are not sent their own. `line` is the act that
+   * said it, by which a moderator's delete finds the copies.
+   */
+  private async forwardLine(
+    channel: Subject,
+    text: string,
+    shown: ReadonlySet<string>,
+    { from, line, once }: { from: string | null; line?: string | undefined; once?: string },
+  ): Promise<void> {
+    if (!channel.isReadOnly()) return;
+    const path = channel.getPath();
+    for (const who of await SubjectApi.followersOf(path, true)) {
+      if (who === from) continue;
+      await SocialApi.forwarded(who, {
+        via: path,
+        channel: channel.getLeaf(),
+        text,
+        shown: shown.has(who),
+        ...(from !== null ? { from } : {}),
+        ...(line !== undefined ? { line } : {}),
+        ...(once !== undefined ? { once } : {}),
+      });
+    }
+  }
+
+  /**
+   * ⭐ An institution speaks on its own feed (the inbox build, D20): the
+   * sentence `reason` words, signed with the institution's name and with
+   * nobody's else: the frame names no speaker, and carries no command a
+   * reader could ask about. To whoever is tuned in, to the ring, and to the
+   * inbox of whoever forwards it.
+   *
+   * ⚠ A row anybody may write names the feed, so it is asked here (P38): the
+   * channel lies under the institution's own path and is one only its holder
+   * posts on. One that is not is a defect of that row, kept as a diagnostic:
+   * the act it tells of is done, and is not undone for it.
+   *
+   * ⭐ `key` names what is told, and is told once: a line the ring holds is not
+   * said again, and an inbox that has the entry is not sent another. The ring
+   * goes with the server, so after a crash the line is said again, to whoever is
+   * in the world as the floors catch up, which is nobody.
+   */
+  @CallSecurity(FromChatLogic)
+  public async announce(by: Announcer, at: string, key: string, reason: string, facts: Readonly<Record<string, unknown>>): Promise<void> {
+    try {
+      const channel = at.startsWith(`${by.path}/`) ? await SubjectApi.subjectAt(at) : null;
+      if (channel === null || !channel.isReadOnly()) {
+        throw new Error(`the feed ${at} of ${by.path} is not a read-only channel under its own path; nothing was posted`);
+      }
+      const said = await CommandApi.wordReason(reason, facts);
+      if (said === null) throw new Error(`no reason row '${reason}' words a line for ${at}; nothing was posted`);
+      const text = Mml.flatten(said.line.toString());
+      const title = channel.getTitle();
+      const body = Mml.compose`[${title}] ${`${by.name.charAt(0).toUpperCase()}${by.name.slice(1)}`}: ${Mml.msg(said.line)}`;
+      const channelTag = `channel:${at}`;
+      const tags = [
+        'audience:witness',
+        channelTag,
+        ...((await SubjectApi.readersWord(at)) === 'private' ? [MessageApi.Tags.Privacy.Private] : []),
+      ];
+      const meta: MessageFrame['meta'] = { timestamp: Date.now(), modality: 'verbal-esp', channelId: at };
+      const payload = { channelId: at, channelName: title, text };
+      const once = `${at}#${key}`;
+      const isFirst = !(this.history.get(at) ?? []).some((f) => f.id === once);
+      const shown = isFirst
+        ? await this.sendLine(channel, await this.audienceFor(channel), body, { tags, meta, payload: () => payload })
+        : new Set<string>();
+      if (isFirst) this.appendToHistory(at, { id: once, topic: 'speech.channel', tags, body: body.toString(), meta, payload });
+      await this.forwardLine(channel, text, shown, { from: null, once });
+    } catch (err) {
+      void DiagnosticApi.record(DiagnosticApi.failure(`a line for ${at} was not posted`, by.path, err)).catch((lost: unknown) =>
+        console.warn(`ChannelCatalogue: a line for ${at} was not posted, and that was not kept`, lost),
+      );
+    }
   }
 
   /**
@@ -764,40 +955,42 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     speaker: Stuff,
     channel: Subject,
     stamped: { body: string; mentions: readonly string[]; mass: 'here' | 'channel' | null },
-    how: { form: PresentationForm; anonymous: boolean },
+    how: { form: PresentationForm; anonymous: boolean; line?: string | undefined },
   ): Promise<void> {
     const sender = speaker.getIdentityPath();
     if (sender === null) return;
-    const text = Mml.flatten(stamped.body);
+    const text = Mml.flatten(stamped.body, 'folded');
     const place = channel.getPath();
     const placeWords = `#${channel.getLeaf()}`;
     const told = new Set<string>();
-    const tell = async (who: string, kind: 'mention' | 'mass', keep: boolean): Promise<void> => {
+    const tell = async (who: string, keep: boolean): Promise<void> => {
       if (told.has(who)) return;
       told.add(who);
       await SocialApi.notice(who, {
-        kind,
-        sender,
+        kind: '/platform/news/mentions',
+        reason: 'notify-mentioned',
+        facts: { who: signatureFor(speaker, how.form, who), where: placeWords },
+        from: sender,
         anonymous: how.anonymous,
-        fromWords: signatureFor(speaker, how.form, who),
         place,
-        placeWords,
-        text,
+        excerpt: text,
+        ...(how.line !== undefined ? { line: how.line } : {}),
+        opens: { runs: `chat history ${place}`, channel: place },
         keep,
       });
     };
-    for (const who of stamped.mentions) await tell(who, 'mention', true);
+    for (const who of stamped.mentions) await tell(who, true);
     if (stamped.mass === null) return;
     // The members in the world (the channel's live record) — told at once.
     for (const r of await this.tunedInMembers(channel)) {
       if (stamped.mass === 'here' && !r.isConnected()) continue;
       const who = r.getIdentityPath();
-      if (who !== null) await tell(who, 'mass', stamped.mass === 'channel');
+      if (who !== null) await tell(who, stamped.mass === 'channel');
     }
     if (stamped.mass !== 'channel') return;
     // ⭐ `@channel` reaches every member (G6): those who chose to follow it
     // and are away too — the follower record, filed to their inbox.
-    for (const who of await SubjectApi.followersOf(place)) await tell(who, 'mass', true);
+    for (const who of await SubjectApi.followersOf(place)) await tell(who, true);
   }
 
   /**
@@ -879,7 +1072,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     let inner: string;
     let stamped: { body: string; mentions: readonly string[]; mass: 'here' | 'channel' | null } | null = null;
     if (channel !== null) {
-      const refused = await SubjectApi.mayPost(editor, channel);
+      const refused = await SubjectApi.mayPost(editor, channel, 'open-chat');
       if (refused !== null) return refusedBy(refused);
       const moderated = this.moderated(editor, `channel:${channel.getPath()}`, text, false, channel.getTitle());
       if (moderated !== null) return refusedBy(moderated);
@@ -919,7 +1112,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         editor,
         channel,
         { body: stamped.body, mentions: stamped.mentions.filter((m) => !before.has(m)), mass: null },
-        { form, anonymous },
+        { form, anonymous, line: found.commandId },
       );
     }
     return { ok: true, reason: 'chat-edited', facts: { channel: found.name, text: Mml.flatten(inner) } };
@@ -941,6 +1134,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     this.priorTexts.delete(found.commandId);
     const { owners } = await RecordApi.retract({ commandId: found.commandId }, body);
     await this.tellHolders(found.commandId, { amended: owners.map((owner) => ({ owner, body })) });
+    await SocialApi.retractLine(found.commandId, body);
     const channel = found.channel;
     if (channel !== null && channel.chatPins().some((p) => p.commandId === found.commandId)) {
       await SubjectApi.setChatPins(
@@ -1133,7 +1327,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
 
   /** A player's chat subscription for a subject's chat (its `open-chat` surface). */
   public getSubscription(avatar: Avatar, channel: Subject): ChannelSubscription {
-    const sub = subscriptionsOf(avatar, channel.getPath());
+    const sub = subscriptionsOf(avatar, channel);
     return { tunedIn: sub.followed, muted: sub.mutedSurfaces.includes('open-chat') };
   }
 
@@ -1149,7 +1343,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     next: Partial<ChannelSubscription>,
   ): Promise<ChannelSubscription> {
     const path = channel.getPath();
-    const current = subscriptionsOf(avatar, path);
+    const current = subscriptionsOf(avatar, channel);
     const muted = new Set(current.mutedSurfaces);
     if (next.muted === true) muted.add('open-chat');
     if (next.muted === false) muted.delete('open-chat');
@@ -1313,6 +1507,19 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     return SubjectApi.light(actor, named.channel.getPath(), 'open-chat', { anonymity });
   }
 
+  /**
+   * ⭐ Who may post on a subject's chat: every reader, or only whoever holds
+   * it (the inbox build, D19) — the holder's call, as {@link setAnonymity}
+   * is. Whoever hears the channel goes on hearing it.
+   */
+  public async setPosting(actor: Stuff, word: string, posting: ChannelPosting): Promise<SubjectAnswer> {
+    SecurityApi.assertFieldMutation(this, 'setPosting');
+    const named = await this.resolveFor(actor, word);
+    if (!named.ok) return named;
+    const lit = await SubjectApi.light(actor, named.channel.getPath(), 'open-chat', { posting });
+    return lit.ok ? { ...lit, reason: `chat-posting-${posting}`, facts: { channel: named.channel.getLeaf() } } : lit;
+  }
+
   public async reservedNames(): Promise<ReadonlySet<string>> {
     return SubjectApi.reservedNames();
   }
@@ -1332,11 +1539,23 @@ function avatarPlayerIdOf(s: Stuff): string {
   return s.stuffId;
 }
 
-/** A person's stored subscription to `path`, with the default (followed, nothing muted). */
-function subscriptionsOf(avatar: Avatar, path: string): { followed: boolean; mutedSurfaces: SubjectSurface[] } {
-  const raw = avatar.getSubjectSubscription(path);
+/**
+ * ⭐ A feed's line reaches each reader as they set that feed (the inbox build,
+ * D13): `quiet` is for the channel's own pane alone, `toast` pops up. Any other
+ * channel's line is what it always was.
+ */
+async function feedTags(reader: Stuff, channel: Subject): Promise<string[]> {
+  if (!channel.isReadOnly() || !MixinApi.isSubjectSubscriber(reader)) return [];
+  const { level } = await reader.subjectSubscription(channel.getPath());
+  if (level === 'quiet') return [MessageApi.Tags.Attention.Quiet];
+  return level === 'toast' ? [MessageApi.Tags.Attention.Toast] : [];
+}
+
+/** A person's stored subscription to `channel`, with its defaults (nothing muted, and followed unless it is one to join). */
+function subscriptionsOf(avatar: Avatar, channel: Subject): { followed: boolean; mutedSurfaces: SubjectSurface[] } {
+  const raw = avatar.getSubjectSubscription(channel.getPath());
   return {
-    followed: typeof raw?.followed === 'boolean' ? raw.followed : true,
+    followed: typeof raw?.followed === 'boolean' ? raw.followed : channel.isFollowedByDefault(),
     mutedSurfaces: Array.isArray(raw?.mutedSurfaces) ? [...raw.mutedSurfaces] : [],
   };
 }

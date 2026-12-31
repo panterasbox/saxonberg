@@ -1,0 +1,7 @@
+# At the top of the sign-in screen, once, to a member back after their estate
+# passed to the Compact (Estate Act 0.3). `paid` is what the Treasury held
+# for them and gives back; with nothing held, only that it has gone.
+topic: act.deed
+facts:
+  paid: text?
+says: "You were away long enough for your estate to pass to the Compact{% if paid %}. The Treasury pays you {{ paid }} — held unclaimed, reclaimed on your return.{% else %}; what it held has gone where you directed.{% endif %}"

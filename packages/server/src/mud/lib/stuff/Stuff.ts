@@ -1115,7 +1115,14 @@ export abstract class Stuff {
   /**
    * The circle scope stamp, or `null` for a field object. Unwraps via
    * `RAW_TARGET` because the `#` slot lives on the raw target only.
+   *
+   * ⭐ No class's and no shadow's to answer otherwise: the boundary roots a
+   * body's handling of a line where this says it stands. ⚠ Code that holds the
+   * object can still assign over the method on it; closing that needs the gate to
+   * read the slot (sandbox.md).
    */
+  @Final
+  @Unshadowable
   public getCircleScope(): string | null {
     return ProxyApi.unwrap(this as unknown as Stuff).#circleScope;
   }

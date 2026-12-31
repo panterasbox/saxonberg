@@ -58,6 +58,7 @@ function line(): Interactive {
     cancelSubscription: () => {},
     subscribe: () => null,
     detach: () => {},
+    markWelcomed: () => {},
   } as unknown as Interactive;
 }
 
@@ -65,6 +66,8 @@ function line(): Interactive {
 async function arrive(a: Avatar): Promise<void> {
   const ix = line();
   a.addInteractive(ix);
+  // The sign-in screen is the social logic's own test.
+  vi.spyOn(a, "tellArrival").mockResolvedValue(null);
   await a.enter(ix);
 }
 

@@ -1,0 +1,9 @@
+# Every verdict of the Compact's court, as a feed anyone may follow (the
+# inbox build): the court posts each one as it is given, in the words the
+# livestream's overlay says it in. Heard only by joining it.
+path: /compact/court/verdicts
+name: Verdicts
+description: Every verdict of the Compact's court, as it is given.
+channel: true
+posting: holder
+follow: joined

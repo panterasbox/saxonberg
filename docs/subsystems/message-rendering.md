@@ -732,12 +732,17 @@ the failsafe message string is unchanged (reader sovereignty intact).
 
 ⚠ **Only ever two voices on screen at once.**
 
-Self-hosted as subset OFL woff2 under `public/fonts/`, declared by the
-`createGlobalStyle` `@font-face` block in `styles/GlobalFonts.ts`
-(`font-display: swap`). `GlobalFonts` is mounted in `main.tsx` **outside
-`React.StrictMode`** — a `createGlobalStyle` under StrictMode is injected
-then removed by the simulated mount→unmount→remount and never re-added
-(styled-components #3601), so its `@font-face` block silently never
+Self-hosted as subset OFL woff2 under `public/fonts/`, declared in
+`styles/fonts.css` (`font-display: swap`), which `styles/GlobalFonts.ts`
+imports. ⚠ **A plain stylesheet, never a styled-component**: on a dev
+server styled-components keeps one text `<style>` and rewrites it when any
+component is first shown, so faces declared in it reload, all text stands in
+the fallback for a frame or two, and what reflows can move a control out
+from under a press. (A production build inserts rules one at a time and did
+not do it.) `GlobalFonts` itself, the base voice, is mounted in `main.tsx`
+**outside `React.StrictMode`** — a `createGlobalStyle` under StrictMode is
+injected then removed by the simulated mount→unmount→remount and never
+re-added (styled-components #3601), so it silently never
 lands. **No Google Fonts / third-party CDN request at runtime.**
 `DESIGN-SYSTEM.md` ships a Google Fonts `<link>`; adopting it would be a
 regression for a product whose claim is that it is auditable.

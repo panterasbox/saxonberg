@@ -469,12 +469,6 @@ export class EventApi {
       // Open emit — `StreamRelay.deliver` emits one per relayed line; the
       // backend BroadcastFeed filters to the OVERLAY_* channels.
       [Events.RelayMessage]: EventApi.emittableBy(),
-      // Open emit — `DiagnosticApi.record`/`recordDiagnostics` are the v1
-      // emitters; importing DiagnosticApi here would form a load cycle
-      // (event → diagnostics → DiagnosticLogic → event), so we keep the
-      // open policy (the RelayMessage precedent). The logic gate on
-      // DiagnosticLogic is the real write restriction.
-      [Events.Diagnostic]: EventApi.emittableBy(),
       // `StreamRelay.retractRelayed` is the one emitter (moderation-go-live
       // D25): an overlay told a line was removed by a moderator must have
       // been told it by the relay. Named by MODULE id, not class — importing
@@ -501,9 +495,8 @@ export class EventApi {
       // Open emit — `ContractLogic`'s settle path is the only emitter,
       // and naming it here would import the logic singleton into this
       // module and form a load cycle (event → contract → ContractLogic →
-      // event), exactly as the `Diagnostic` entry above describes. The
-      // gate on `ContractLogic.complete` is the real restriction: the
-      // event is announced only after money has actually moved.
+      // event). The gate on `ContractLogic.complete` is the real
+      // restriction: the event is announced only after money has moved.
     };
     return EventApi.#defaultPolicies;
   }

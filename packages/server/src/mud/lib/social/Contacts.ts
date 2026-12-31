@@ -37,6 +37,8 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
 import { StuffApi } from '../../api/stuff';
+import { SecurityApi } from '../../api/security';
+import { MixinApi } from '../../api/mixin';
 import { PlayerApi } from '../../api/player';
 import { MessageApi } from '../../api/message';
 import { ReactionApi } from '../../api/reaction';
@@ -98,6 +100,14 @@ export interface ResidentGroup {
   memberIds: readonly string[];
 }
 
+/** One player on your lists: who they are for good, what you call them, and their body while they are in the world. */
+export interface ContactPerson {
+  identity: string;
+  /** The name you know them by, else the one they go by. */
+  name: string;
+  body: Stuff | null;
+}
+
 export interface Contacts {
   /** Re-read the groups this person belongs to (and listen to each). */
   refreshGroups(): Promise<void>;
@@ -153,6 +163,13 @@ export interface Contacts {
    * ask (privacy-holes N9).
    */
   keepsContact(person: Stuff, label?: string): boolean;
+  /**
+   * ⭐ The players on your lists, each once, in the world or not (the inbox
+   * build): what a message to somebody signed out is addressed from. Off your
+   * own entries, never a search of everybody; no body is loaded. An NPC is
+   * left out, and so is a character no longer on record.
+   */
+  contactPeople(): Promise<ContactPerson[]>;
 }
 
 /** What {@link Contacts.listPerson} did. */
@@ -185,7 +202,7 @@ const KeepsContactCallers = SecurityPolicies.AnyOf(
 // mixin-order: outside PartyMemberMixin -- relationsFor, relatedBy, groupRefOf: this layer wraps the inner one's
 // mixin-order: outside AetherHostMixin -- relationsFor, relatedBy: this layer wraps the inner one's
 // mixin-order: outside SensorMixin -- filterMessage: a line from somebody you ignore is dropped before the sense gate is asked
-// mixin-order: outside CommsMixin -- filterMessage: ignoring goes first, so an ignored line is never held
+// mixin-order: outside CommsMixin -- filterMessage: ignoring goes first, whatever the line could show
 export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBase) {
   class ContactsMixin extends RelatingMixin(Base) implements Contacts {
     static _mixinName = 'ContactsMixin';
@@ -243,6 +260,7 @@ export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBa
      * union back — knowledge is identity-real; duplicates dedup via the
      * ordinary addContact guard. */
 
+    @CallSecurity(SecurityPolicies.SelfOnly)
     forkSlice_Contacts(): unknown {
       return this._contacts.map((e) => ({ ...e }));
     }
@@ -317,7 +335,7 @@ export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBa
     /**
      * ⭐ Ignore goes first (moderation-go-live D9): a line from someone on
      * your `ignored` list is dropped before anything else asks about it — so
-     * it is never held, never recorded, never delivered — and nobody is told.
+     * it is never recorded, never delivered — and nobody is told.
      * Everything else falls through unchanged.
      */
     protected filterMessage(frame: MessageFrame): MessageFrame | null {
@@ -373,6 +391,21 @@ export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBa
       return entries.some((e) => (e.kind === 'avatar' ? ids.has(e.playerId) : e.templatePath === identity));
     }
 
+    @CallSecurity(KeepsContactCallers)
+    public async contactPeople(): Promise<ContactPerson[]> {
+      const me = this as unknown as Stuff;
+      const ids = new Set(this._contacts.flatMap((e) => (e.kind === 'avatar' ? [e.playerId] : [])));
+      const people = await Promise.all(
+        [...ids].map(async (playerId): Promise<ContactPerson | null> => {
+          const identity = `${AVATAR_IDENTITY_ROOT}/${playerId}`;
+          const known = MixinApi.isBeliefStore(me) ? me.knownNameOf(identity) : null;
+          const name = known ?? (await PlayerApi.nameInFullOf(playerId));
+          return name === null ? null : { identity, name, body: StuffApi.findByIdentityPath(identity)[0] ?? null };
+        }),
+      );
+      return people.filter((p): p is ContactPerson => p !== null);
+    }
+
     /**
      * Is `who` on the list `label`? A player matches by any character of
      * their account (their own `getUser().playerIds`, read off them — the
@@ -390,7 +423,8 @@ export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBa
       }
       if (PlayerApi.isAvatarStuff(who)) {
         ids.add(who.getPlayerId());
-        for (const id of who.getUser()?.playerIds ?? []) ids.add(id);
+        // Read off somebody who may stand on the other side of a circle.
+        for (const id of SecurityApi.projectAcross(who, undefined, () => who.getUser())?.playerIds ?? []) ids.add(id);
       }
       return entries.some((e) => (e.kind === 'avatar' ? ids.has(e.playerId) : e.templatePath === identity));
     }

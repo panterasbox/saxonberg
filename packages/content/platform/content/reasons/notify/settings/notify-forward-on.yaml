@@ -1,0 +1,5 @@
+# `notify forward <app or feed> on`.
+topic: shell.result
+facts:
+  name: text
+says: "{{ name }} also goes to your inbox now."
