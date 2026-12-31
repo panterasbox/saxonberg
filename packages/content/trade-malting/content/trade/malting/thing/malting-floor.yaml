@@ -7,8 +7,8 @@
 # bed with a shovel — and modelling it as one would have meant a
 # `MaturingMixin` on a Location, a bed that is "in" the floor rather than
 # in a vessel, and a second answer to *where does bulk live*. The bed is
-# the thing that matures, the bed is measured in litres, and a vessel is
-# what holds litres. `expression-is-inelastic`: abstract the lifecycle to
+# the thing that matures, the bed is measured in liters, and a vessel is
+# what holds liters. `expression-is-inelastic`: abstract the lifecycle to
 # what a player can act on, which here is the bed and not the flagstones.
 #
 # ⭐ Open and wide — `closure: liquidTight` would be a lie about a floor,

@@ -387,7 +387,7 @@ export class TestHarnessApi {
   }
 
   /**
-   * ⭐ Read a body's own height and foot, or state them, metres — a short
+   * ⭐ Read a body's own height and foot, or state them, meters — a short
    * twin, a long foot; `null` leaves a measure as it was born. `body` as
    * {@link bodyReport}'s.
    */

@@ -63,7 +63,7 @@ keeps the fluid on the right side of the piston).
 
 ### ⭐⭐⭐ The limit, which is the best pedagogical object in the backlog
 
-> **A suction pump cannot lift water more than about 10 metres.** It works
+> **A suction pump cannot lift water more than about 10 meters.** It works
 > by atmospheric pressure pushing water up into a vacuum, and a 10.3 m
 > water column is exactly one atmosphere. Miners knew it empirically for
 > centuries, and it was a **hard ceiling on how deep a mine could go.**

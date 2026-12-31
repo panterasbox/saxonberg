@@ -50,7 +50,7 @@ declare module '../bulk/Bulkable' {
   }
 }
 
-/** Kilograms per litre of waste (its row's 1050 kg/m³). */
+/** Kilograms per liter of waste (its row's 1050 kg/m³). */
 const WASTE_KG_PER_L = 1.05;
 
 function nonNeg(value: number, what: string): number {
@@ -98,7 +98,7 @@ export class WasteLoad {
     return this.solidsKg > 1e-9;
   }
 
-  /** What it fills, litres. */
+  /** What it fills, liters. */
   volumeL(): number {
     return this.urineL + this.solidsKg / WASTE_KG_PER_L + this.waterL;
   }
@@ -113,12 +113,12 @@ export class WasteLoad {
     });
   }
 
-  /** The same, carried on `litres` more water (a flush). */
-  withWater(litres: number): WasteLoad {
+  /** The same, carried on `liters` more water (a flush). */
+  withWater(liters: number): WasteLoad {
     return new WasteLoad({
       urineL: this.urineL,
       solidsKg: this.solidsKg,
-      waterL: this.waterL + nonNeg(litres, 'withWater'),
+      waterL: this.waterL + nonNeg(liters, 'withWater'),
       carrying: this.carrying,
     });
   }

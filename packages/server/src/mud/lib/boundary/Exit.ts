@@ -923,7 +923,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
 
   /**
    * ⭐ **The size of the gap this way passes through** — `{ width, height }`
-   * in metres, from the way's kind row or per site; `null` = the whole face
+   * in meters, from the way's kind row or per site; `null` = the whole face
    * (open ground between two cells). It is the WAY's, not the door's
    * (boundary build, owner's call 2026-11-10): an empty archway has a size
    * too, and what carries what through it (size and carrying) asks here. A
@@ -945,7 +945,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       !(typeof value.height === 'number' && value.height > 0)
     ) {
       throw new TypeError(
-        `Exit.opening must be { width, height } in metres, both positive; got ${JSON.stringify(value)}.`,
+        `Exit.opening must be { width, height } in meters, both positive; got ${JSON.stringify(value)}.`,
       );
     }
     this._opening = { width: value.width, height: value.height };
@@ -968,7 +968,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       return;
     }
     if (!(typeof value === 'number' && Number.isFinite(value) && value > 0)) {
-      throw new TypeError(`Exit.turn must be a positive number of metres; got ${JSON.stringify(value)}.`);
+      throw new TypeError(`Exit.turn must be a positive number of meters; got ${JSON.stringify(value)}.`);
     }
     this._turn = value;
   }

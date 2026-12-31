@@ -199,7 +199,7 @@ test.describe('thing rows — walked', () => {
 
   // ⚠ FINDING, not this build's: the ropewalk is open to the sky and 300 m
   // long (cordage D28), and a room's light is spread over its extent, so its
-  // one lantern — burning, half a litre in it — leaves the walk pitch dark
+  // one lantern — burning, half a liter in it — leaves the walk pitch dark
   // at night ("a ropewalk was worked by daylight", walk.yaml). It read dark
   // before the build too (a 400-intensity sconce; it is 667 now). The plan
   // listed it among the lantern-lit rooms; it is not one. Marked an expected

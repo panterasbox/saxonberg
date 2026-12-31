@@ -9,7 +9,7 @@ hopper's, the pot's and the kiln's.
 
 > ⭐ **The strength comes from the wood and carries end to end.** Beech
 > strong, pine weak, brash richer than heartwood; the heap's alkali share
-> → the lye's kilograms per litre → the cake's mass and grade → pearl ash.
+> → the lye's kilograms per liter → the cake's mass and grade → pearl ash.
 > Nothing anywhere stores a "strength" but the heap's composition and the
 > liquor's payload — and no number for it ever reaches a player.
 
@@ -73,7 +73,7 @@ when it has burned down — in game time, not read at a day's end.
   *an even grey* · *pale and fine … strong ash*.
 - **Lye.** `dissolvedSolidsKgPerL` on the liquor's payload — **the sugar
   build's member**, one field for a lye's alkali and a juice's sugar. The
-  leach adds `Σ(heap mass × strength) / litres × (1 − 0.04 × °dH)` to what a
+  leach adds `Σ(heap mass × strength) / liters × (1 − 0.04 × °dH)` to what a
   poured-back lye carried. Bands (`potash.lye.*`): water < 0.005 ≤ weak <
   0.03 ≤ soap strength < 0.06 ≤ strong. An unmeasured lye (a flask off a
   shelf) reads its material's own `solidsKgPerL` (lye and caustic lye

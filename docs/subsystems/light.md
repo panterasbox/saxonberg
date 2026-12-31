@@ -887,7 +887,7 @@ prop at **that** spot and every other place keeps the property.
   by a hung lantern (the `/stuff/thing/kind/lantern` kind: the warming huts and
   Hollow Mere's shanties, the creamery floor and cellar, the silk house,
   the Hesper's hold, the ropewalk, the diving shop, the colorman's, the
-  lavoir) are lit by one that ships full (half a litre) and lit, burns
+  lavoir) are lit by one that ships full (half a liter) and lit, burns
   about sixteen game hours at 300 W, and leaves its place dark until
   somebody fills and lights it. ⚠ A burner spends no fuel across a jump
   longer than four game hours (`BurnerMixin.reconcileBurnerFuel`'s

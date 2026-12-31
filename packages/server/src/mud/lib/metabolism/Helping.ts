@@ -41,7 +41,7 @@ export interface HelpingFacts {
   /** Out of a dish (which is kept) or off the food itself. */
   fromDish: boolean;
   /** The room it takes in a stomach. */
-  litres: number;
+  liters: number;
   kg: number;
   /** The mass its poisons are read against: the dish's contents, or its own. */
   hostKg: number;
@@ -65,7 +65,7 @@ export interface HelpingFacts {
 }
 
 export class Helping {
-  private litresDown = 0;
+  private litersDown = 0;
   private begun = false;
   private served: HelpingFacts;
 
@@ -99,7 +99,7 @@ export class Helping {
 
   /** Whether the plate is clean: nothing left, or a whole's portion eaten. */
   public isCleared(): boolean {
-    if (this.pieces.length > 0) return this.pieces.every((p) => p.litresDown > 0 || !p.isThere());
+    if (this.pieces.length > 0) return this.pieces.every((p) => p.litersDown > 0 || !p.isThere());
     return this.facts.ofWhole || !this.isThere();
   }
 
@@ -133,48 +133,48 @@ export class Helping {
 
   /** So many liters off each in turn; one somebody else has had since is passed over. */
   private async oneByOne(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
-    let wanted = this.facts.litres * share;
+    let wanted = this.facts.liters * share;
     for (const piece of this.pieces) {
-      const { litres } = piece.facts;
-      const left = litres - piece.litresDown;
+      const { liters } = piece.facts;
+      const left = liters - piece.litersDown;
       if (left <= DREGS_L || !piece.isThere()) continue;
-      if (last || wanted >= left - DREGS_L) await piece.swallow(eater, left / litres, true);
-      else if (wanted > DREGS_L) await piece.swallow(eater, wanted / litres, false);
+      if (last || wanted >= left - DREGS_L) await piece.swallow(eater, left / liters, true);
+      else if (wanted > DREGS_L) await piece.swallow(eater, wanted / liters, false);
       else return;
       wanted -= left;
     }
   }
 
   private async outOfDish(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
-    const { food, litres, hostKg } = this.facts;
+    const { food, liters, hostKg } = this.facts;
     const slot = BulkableApi.slotFor(food, undefined);
     const material = slot?.getMaterial() ?? null;
     if (!slot || material === null) return;
     const there = slot.getAmount().rawValue();
-    const wanted = Math.min(there, last ? litres - this.litresDown : litres * share);
+    const wanted = Math.min(there, last ? liters - this.litersDown : liters * share);
     const taken = there - wanted <= DREGS_L ? there : wanted;
     if (!(taken > 0)) return;
-    this.litresDown += taken;
+    this.litersDown += taken;
     const payload = new Freshness(slot).ingestPayload();
-    eater.ingest(material, Quantity.of(taken, 'L'), 'solid', payload, hostKg, Math.min(1, taken / litres));
-    BulkableApi.transfer(slot, null, { kind: 'measure', litres: taken, mode: 'lenient' });
+    eater.ingest(material, Quantity.of(taken, 'L'), 'solid', payload, hostKg, Math.min(1, taken / liters));
+    BulkableApi.transfer(slot, null, { kind: 'measure', liters: taken, mode: 'lenient' });
   }
 
   private async offSolid(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
-    const { food, litres, kg, hostKg, ofWhole, all } = this.facts;
+    const { food, liters, kg, hostKg, ofWhole, all } = this.facts;
     const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
     if (!MixinApi.isTangible(food) || material === null) return;
-    const perLitre = kg / litres;
+    const perLiter = kg / liters;
     const there = food.getMass().rawValue();
-    const taken = last && all ? there : Math.min(there, last ? kg - this.litresDown * perLitre : kg * share);
+    const taken = last && all ? there : Math.min(there, last ? kg - this.litersDown * perLiter : kg * share);
     if (!(taken > 0)) return;
-    this.litresDown += taken / perLitre;
+    this.litersDown += taken / perLiter;
     // The food synthesizes its own payload (`Fresh.ingestPayload`) — the same
     // answer for every mouth. ⭐ The helping is its own host: what it poisons
     // with is its share, so the loaf's whole dose is met once, however many
     // bites it takes.
     const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
-    eater.ingest(material, Quantity.of(taken / perLitre, 'L'), 'solid', payload, hostKg, Math.min(1, taken / kg));
+    eater.ingest(material, Quantity.of(taken / perLiter, 'L'), 'solid', payload, hostKg, Math.min(1, taken / kg));
     if (MixinApi.isStackable(food) && food.getQuantity() > 1) {
       if (taken >= there) {
         food.setQuantity(food.getQuantity() - 1);

@@ -129,8 +129,8 @@ export interface SetPool {
 export interface ReceivedPour {
   /** The pour's temperature, K. */
   temperatureK: number;
-  /** Litres that went in. */
-  litres: number;
+  /** Liters that went in. */
+  liters: number;
   /** What was poured. */
   material: Material;
 }
@@ -771,7 +771,7 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
           // what its drainings have already taken out of it (they leave by
           // transfer, R1-D8, so the pool shrinks as it sets).
           const poolKg =
-            ((amountL + this.drainedLitres(drain)) / 1000) * material!.getDensity().rawValue();
+            ((amountL + this.drainedLiters(drain)) / 1000) * material!.getDensity().rawValue();
           if (drain === null && cure !== null) {
             // ⭐ The cure: a chemical set, no act and no load — the
             // material's own kinetic (review R2-D3), at the mould's
@@ -841,7 +841,7 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         const material = MixinApi.isBulkable(self) ? self.getBulkMaterial('interior') : null;
         const amountL = MixinApi.isBulkable(self) ? self.getBulkAmount('interior').rawValue() : 0;
         if (material !== null) {
-          const poolKg = ((amountL + this.drainedLitres(drain)) / 1000) * material.getDensity().rawValue();
+          const poolKg = ((amountL + this.drainedLiters(drain)) / 1000) * material.getDensity().rawValue();
           const wetness = MixinApi.isWet(self) ? self.getWetness() : 0;
           const perDay = drain.ratePerDay(drain.loadRatio(this.setLoadN, poolKg), wetness);
           if (perDay > 0) {
@@ -889,7 +889,7 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       const cure = this.poolSetOf(material);
       if (!(amountL > 0) || material === null || !this.isSetThrough(drain)) return null;
       const poolKg =
-        ((amountL + this.drainedLitres(drain)) / 1000) * material.getDensity().rawValue();
+        ((amountL + this.drainedLiters(drain)) / 1000) * material.getDensity().rawValue();
       if (drain === null && cure !== null) {
         const rung = cure.rungIndexFor(this.setProgress);
         const to = cure.getLadder()[rung]!.becomes;
@@ -983,9 +983,9 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         MixinApi.isWet(self)
       ) {
         const cap = self.waterCapacityKg();
-        const kg = (pour.litres / 1000) * pour.material.getDensity().rawValue();
+        const kg = (pour.liters / 1000) * pour.material.getDensity().rawValue();
         if (cap > 0) self.wet(Math.min(1, kg / cap));
-        const left = self.getBulkAmount('interior').rawValue() - pour.litres;
+        const left = self.getBulkAmount('interior').rawValue() - pour.liters;
         if (left <= 1e-9) this.clearPool(self);
         else self.setBulkAmount('interior', Quantity.of(left, 'L'));
         return;
@@ -1006,9 +1006,9 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
      * (the shipped touch-burn route, through the `heat` channel, so a
      * glove insulates).
      */
-    public afterPouredInBy(by: Stuff, litres: number): void {
+    public afterPouredInBy(by: Stuff, liters: number): void {
       const sup = (Base.prototype as { afterPouredInBy?: (b: Stuff, l: number) => void }).afterPouredInBy;
-      if (typeof sup === 'function') sup.call(this, by, litres);
+      if (typeof sup === 'function') sup.call(this, by, liters);
       if (!this._blowPending) return;
       this._blowPending = false;
       const self = this as unknown as Stuff;
@@ -1197,10 +1197,10 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       if (!MixinApi.isBulkable(self)) return;
       // Read before the drainings leave: the pool's grade is what sets.
       const poolGrade = this.castGrade();
-      const litres = (deltaKg / density) * 1000;
+      const liters = (deltaKg / density) * 1000;
       const out = BulkableApi.drip({
         from: self.getBulk('interior'),
-        litres,
+        liters,
         via: {
           through: 'set',
           arrivesAs: what,
@@ -1210,8 +1210,8 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       this.setDrainedKg += (out.drained / 1000) * density;
     }
 
-    /** Litres the drainings have taken out of the pool so far (R1-D8). */
-    private drainedLitres(drain: DrainSetting | null): number {
+    /** Liters the drainings have taken out of the pool so far (R1-D8). */
+    private drainedLiters(drain: DrainSetting | null): number {
       if (!drain?.getDrains() || !(this.setDrainedKg > 0)) return 0;
       const what = MaterialApi.materials().peek(drain.getDrains());
       const density = what?.getDensity().rawValue() ?? 0;

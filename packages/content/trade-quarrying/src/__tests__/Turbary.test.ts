@@ -235,7 +235,7 @@ describe('⭐⭐ draining destroys it — the fuel or the field', () => {
     expect(cut.subsidenceM).toBe(0);
     expect(drained.getFloorDepthM()).toBe(0);
     expect(drained.subsidenceM).toBe(1.0);
-    // …and both have the same peat left, because both took a metre.
+    // …and both have the same peat left, because both took a meter.
     expect(await cut.peatRemainingM()).toBeCloseTo(
       await drained.peatRemainingM(),
       6,

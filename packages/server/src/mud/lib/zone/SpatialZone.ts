@@ -291,7 +291,7 @@ export abstract class SpatialZone extends Zone {
   }
 
   /**
-   * This zone's span in metres, or `null` when it cannot say — what the
+   * This zone's span in meters, or `null` when it cannot say — what the
    * horizon reads as distance (maritime R4). The frame knows no geometry;
    * a gridded zone derives it from its cell size and its rooms.
    */
@@ -311,7 +311,7 @@ export abstract class SpatialZone extends Zone {
   // so a room under a `FolderZone` under a region still inherits it.
 
   /**
-   * **Height above sea level, in metres** — the watershed's organising
+   * **Height above sea level, in meters** — the watershed's organising
    * input, and the one field water's whole behavior is derived from.
    *
    * Inherited through the ordinary `lookupField` walk, so a district
@@ -370,7 +370,7 @@ export abstract class SpatialZone extends Zone {
     this.admitsEpochThrough = value;
   }
 
-  /** Metres above sea level declared HERE (no ancestor walk). */
+  /** Meters above sea level declared HERE (no ancestor walk). */
   public getElevation(): number | null { return this.elevation; }
 
   public setElevation(value: number | null): void {

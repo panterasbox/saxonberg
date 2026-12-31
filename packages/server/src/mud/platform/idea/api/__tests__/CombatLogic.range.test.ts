@@ -314,11 +314,11 @@ describe("CombatLogic — the reach dance stays inside the melee bands", () => {
 
 /** A real Location (not a bare container) with an authored linear extent —
  * the only kind of room that can arm the ranged bands. */
-function makeArena(extentMetres: number): Location {
+function makeArena(extentMeters: number): Location {
   const zone = makeStuff(() => new CartesianZone());
   const room = makeStuff(() => new Location());
   Stuff._stampZone(room, zone);
-  room.setExtent(extentMetres);
+  room.setExtent(extentMeters);
   return room;
 }
 
@@ -631,7 +631,7 @@ describe("CombatApi.initiate — the one initiation handshake (P6)", () => {
 describe("CombatApi.resolveThrown — the arrival plan (AC 23)", () => {
   const person = (room: unknown) => makeFighter(room as TestRoom, 0.9, true);
   /** Glass: hard and almost tough-less — the brittle signature. */
-  const glassFlask = { litres: 0.25, brittle: true, hardness: 550 };
+  const glassFlask = { liters: 0.25, brittle: true, hardness: 550 };
 
   it("a glass vessel shatters and divides its REAL volume", () => {
     const room = makeArena(12);
@@ -645,9 +645,9 @@ describe("CombatApi.resolveThrown — the arrival plan (AC 23)", () => {
     expect(plan.shares[0]!.victim).toBe(target);
     expect(plan.shares[0]!.primary).toBe(true);
 
-    // Volume-conserving, because litres are real.
+    // Volume-conserving, because liters are real.
     const total =
-      plan.shares.reduce((n, sh) => n + sh.litres, 0) + plan.spilled;
+      plan.shares.reduce((n, sh) => n + sh.liters, 0) + plan.spilled;
     expect(total).toBeCloseTo(0.25, 6);
   });
 
@@ -671,11 +671,11 @@ describe("CombatApi.resolveThrown — the arrival plan (AC 23)", () => {
     expect(bystander.victim).toBe(clinched);
     // A fraction, not a full dose — which is what makes the dose curve
     // able to say "not enough of it got you" without a splash rule.
-    expect(bystander.litres).toBeLessThan(plan.shares[0]!.litres);
-    expect(bystander.litres).toBeGreaterThan(0);
+    expect(bystander.liters).toBeLessThan(plan.shares[0]!.liters);
+    expect(bystander.liters).toBeGreaterThan(0);
 
     const total =
-      plan.shares.reduce((n, sh) => n + sh.litres, 0) + plan.spilled;
+      plan.shares.reduce((n, sh) => n + sh.liters, 0) + plan.spilled;
     expect(total).toBeCloseTo(0.25, 6);
   });
 
@@ -687,7 +687,7 @@ describe("CombatApi.resolveThrown — the arrival plan (AC 23)", () => {
 
     // Steel's 200 MJ/m³ against glass's 0.5: the same throw, a different
     // material, and the flask simply bounces.
-    const plan = (thrower as unknown as Stuff & Combatant).resolveThrown(target as never, { litres: 0.25, brittle: false, hardness: 600 }, [target as never]);
+    const plan = (thrower as unknown as Stuff & Combatant).resolveThrown(target as never, { liters: 0.25, brittle: false, hardness: 600 }, [target as never]);
     expect(plan.profile.canShatter()).toBe(false);
     expect(plan.shares).toEqual([]);
     expect(plan.spilled).toBeCloseTo(0.25, 6);

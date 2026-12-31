@@ -265,7 +265,7 @@ export class Boundary extends BoundaryBase {
       !isPositive(value.height)
     ) {
       throw new TypeError(
-        `Boundary.opening must be { width, height } in metres, both positive; got ${JSON.stringify(value)}.`,
+        `Boundary.opening must be { width, height } in meters, both positive; got ${JSON.stringify(value)}.`,
       );
     }
     this._opening = { width: value.width, height: value.height };

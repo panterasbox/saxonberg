@@ -1,5 +1,5 @@
 /**
- * LyeStrength — a lye's alkali, kg per litre, in four bands and the
+ * LyeStrength — a lye's alkali, kg per liter, in four bands and the
  * egg's words (potash D5). ⭐ Never a number in the words.
  */
 import '../../../../test-bootstrap';

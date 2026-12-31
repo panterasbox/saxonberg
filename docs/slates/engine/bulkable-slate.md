@@ -360,7 +360,7 @@ row filed the count rather than doing the refactor — correctly, per
 build would have hidden the feature.
 
 ⭐ **The first piece is now extracted**, which makes the rest cheaper:
-`BulkableApi.blendPayloads` folds the per-litre payload domains
+`BulkableApi.blendPayloads` folds the per-liter payload domains
 (`dissolvedToxins`, `dissolvedAromatics`, and `maturedDays` as a MINIMUM)
 and is called from **three** sites — a pour, a recipe's bulk output, and
 a grind. ⚠ The insertion count did not rise doing it: one inline block

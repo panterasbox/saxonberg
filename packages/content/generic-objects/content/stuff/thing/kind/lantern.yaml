@@ -9,7 +9,7 @@
 # dark when the oil is gone — and the place it lights stays dark until
 # somebody fills and lights it again (G2: no bigger tank, no stopgap; the
 # lamplighter is a job). Each row states how full and how lit it ships —
-# the ten hung in W5 ship full (half a litre) and lit.
+# the ten hung in W5 ship full (half a liter) and lit.
 #
 # ⭐ Brightness: a flame's `emittedIntensity` is a CEILING the soot model
 # sheds 0.6 of at full wick, so each W5 row's figure is the lumens it lit

@@ -130,12 +130,12 @@ export abstract class SurveyReading extends Reading {
   }
 
   /**
-   * The cell the actor is standing in, in **zone metres** — the deposit's
+   * The cell the actor is standing in, in **zone meters** — the deposit's
    * own units. A deposit is a fact about the rock and does not know what
    * cell size somebody chose for the workings cut through it, so the
    * multiply happens here exactly as it does in `Working`.
    */
-  protected metresAt(place: Stuff & Container): [number, number, number] {
+  protected metersAt(place: Stuff & Container): [number, number, number] {
     const coords = (place as unknown as {
       getCoordinates?(): [number, number, number];
     }).getCoordinates?.() ?? [0, 0, 0];
@@ -162,7 +162,7 @@ export abstract class SurveyReading extends Reading {
   ): Promise<{ sample: GroundSample; mineral: Material | null } | null> {
     const deposit = await this.depositAt(place);
     if (!deposit) return null;
-    const sample = deposit.sampleAt(this.metresAt(place), await this.seedAt(place));
+    const sample = deposit.sampleAt(this.metersAt(place), await this.seedAt(place));
     const mineral = sample.mineralPath
       ? MaterialApi.materials().need(sample.mineralPath)
       : null;

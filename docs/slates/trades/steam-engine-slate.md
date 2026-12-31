@@ -23,7 +23,7 @@
 ## ⭐⭐⭐ Why this is one object with the pump and not a sequel to it
 
 The pump build ships a wall: a suction pump cannot lift water past about
-ten metres, because that is one atmosphere expressed as a column of
+ten meters, because that is one atmosphere expressed as a column of
 water, and the player is told the water stops coming and never told why.
 
 **The steam engine is the answer, and the answer is not a stronger

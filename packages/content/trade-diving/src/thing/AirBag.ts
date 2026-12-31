@@ -56,11 +56,11 @@ export default class AirBag extends TieableMixin(BuoyMixin(BulkableMixin(Good)))
   /** ⭐ What its air lifts at `depthM`, kg of water displaced (air squeezes with depth). */
   public override liftKg(depthM: number): number {
     const squeeze = 1 + Math.max(0, depthM) / 10;
-    return (this.airLitres() * AIR_SCALE * WATER_KG_PER_L) / squeeze - this.getMass().rawValue();
+    return (this.airLiters() * AIR_SCALE * WATER_KG_PER_L) / squeeze - this.getMass().rawValue();
   }
 
   /** Liters of air in it now. */
-  public airLitres(): number {
+  public airLiters(): number {
     const mat = this.getBulkMaterial('interior');
     return mat !== null && mat.getName() === 'air' ? this.getBulkAmount('interior').rawValue() : 0;
   }

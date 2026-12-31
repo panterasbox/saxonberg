@@ -360,9 +360,9 @@ returns a `PrecipitationIntegral` of `{liquid, frozen, coveredS}` — the
 liquid/frozen split is what lets snow accumulate rather than soak in.
 
 Two consumers, one definition, and neither is in it: a **soil bed**
-multiplies the millimetres by its own area, a **river reach** by its
+multiplies the millimeters by its own area, a **river reach** by its
 catchment area. Replay any window and you get the same answer to the last
-millimetre, which is what lets a place that has not been read for a
+millimeter, which is what lets a place that has not been read for a
 season integrate the whole absence on its first read back. The walk is
 capped at `PRECIPITATION_MAX_SEGMENTS` (120) so an unbounded gap costs
 bounded work; when the cap bites it walks the window's **tail** and says
@@ -387,7 +387,7 @@ a student could check against the world.
   it persists (`rain → rain 2 · overcast 4 · storm 2 · clear 2`); the
   season leans are gentle (`rain` spring 1.1 · summer 1.2 · fall 1.2 ·
   winter 0.6; winter `snow` 1.5, down from 4, which at the new rate
-  buried a sea-level valley at 42° under metres a winter).
+  buried a sea-level valley at 42° under meters a winter).
 
 Measured over three game years at an **unleaned** temperate locality
 (`terminus/hearts-delight`, site 42° · 35 m · continentality 0.5):
@@ -425,7 +425,7 @@ oversight, because a per-scope pin would need a per-scope walk. See
 [watershed.md](./watershed.md).
 
 `segmentsBetween` is the same walk without the summing, for a consumer
-that needs more than millimetres: the watershed builds its **snowpack**
+that needs more than millimeters: the watershed builds its **snowpack**
 on it, because whether snow accumulates or melts depends on the segment's
 season and the catchment's altitude through a lapse rate and a degree-day
 model. ⭐ Weather answers *what the weather was, segment by segment*;

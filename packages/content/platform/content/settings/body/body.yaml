@@ -277,7 +277,7 @@ settings:
   - key: body.relief.mode
     value: "on"
 
-  # What a 70 kg body holds: the bladder in litres, the bowel in kg. Both
+  # What a 70 kg body holds: the bladder in liters, the bowel in kg. Both
   # scale with the body's mass — a dog holds less, an ox more.
   - key: body.relief.bladderL
     value: "0.5"
@@ -294,7 +294,7 @@ settings:
   - key: body.relief.asleepFactor
     value: "0.5"
 
-  # The diuretics: litres of water drawn out of hydration into the bladder
+  # The diuretics: liters of water drawn out of hydration into the bladder
   # per gram of alcohol absorbed (a pint of ale, 14 g, draws 0.14 L) and per
   # point of caffeine absorbed (a cup of coffee, 25 points, draws 0.1 L).
   # Breaking the seal.
@@ -317,7 +317,7 @@ settings:
   - key: body.relief.holdH
     value: "18"
 
-  # The smallest open vessel, litres, a bowel goes into: a chamber pot, a
+  # The smallest open vessel, liters, a bowel goes into: a chamber pot, a
   # bucket, a pail. A cup, a glass or a bottle takes the bladder only.
-  - key: body.relief.potLitres
+  - key: body.relief.potLiters
     value: "1.5"

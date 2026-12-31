@@ -41,7 +41,7 @@ data:
   draftFactor: 0.03
   handedness: 2
   # The Bulkable interior: continuous matter — grain, ore, water — in
-  # litres, beside the discrete cargo the Vessel already holds. Half of
+  # liters, beside the discrete cargo the Vessel already holds. Half of
   # freight is not countable, and neither half needed a new mechanism.
   interiorBulk: true
   interiorCapacity: 900

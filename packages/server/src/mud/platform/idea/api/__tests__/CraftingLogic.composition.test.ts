@@ -119,17 +119,17 @@ async function craftAs(principal: Stuff, req: CraftRequest): Promise<Stuff> {
 /** A holder of `material`, optionally already knowing what it is made of. */
 function holder(
   materialPath: string,
-  litres: number,
+  liters: number,
   makeup?: { materialPath: string; fraction: number }[],
 ): Receptacle {
   const r = makeStuff(() => new Receptacle());
   (r as unknown as { interiorBulk: boolean }).interiorBulk = true;
-  r.setInteriorCapacity(Quantity.of(litres + 1, 'L'));
+  r.setInteriorCapacity(Quantity.of(liters + 1, 'L'));
   const slot = BulkableApi.slotFor(r, undefined)!;
   slot.setMaterial(
     StuffApi.findByTemplatePath<Material>(materialPath)! as unknown as Material,
   );
-  slot.setAmount(Quantity.of(litres, 'L'));
+  slot.setAmount(Quantity.of(liters, 'L'));
   if (makeup) slot.setPayload({ ...(slot.getPayload() ?? {}), makeup });
   ContainmentApi.move(r, room);
   return r;

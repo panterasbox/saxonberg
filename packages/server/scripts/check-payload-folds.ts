@@ -7,7 +7,7 @@
  * `BulkPayload` carries only what each subsystem declares onto it
  * (`declare module '…/Bulkable' { interface BulkPayload { … } }` —
  * bulk.md). When a pour mixes two parcels, every field has to fold by a
- * rule of its own (toxins per litre, an age statement as the MINIMUM,
+ * rule of its own (toxins per liter, an age statement as the MINIMUM,
  * freshness by mass over the holder's temperature). A field nobody taught
  * the pour simply rides along from whichever side the code happened to
  * copy, and the blend silently lies. Today each rule is hand-written into

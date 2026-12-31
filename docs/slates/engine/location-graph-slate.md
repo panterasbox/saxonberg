@@ -557,7 +557,7 @@ GPS was the instrument rung; Google Maps and OSM were the coverage rung,
 ```
                 no coverage                      surveyed
 modern kit   ⭐ you know your position to the     the ordinary
-                metre and have no idea            modern world
+                meter and have no idea            modern world
                 where to go
 medieval kit    genuinely lost                   you have directions
 ```

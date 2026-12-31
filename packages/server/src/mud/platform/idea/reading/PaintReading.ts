@@ -9,7 +9,7 @@
  * a room, and enters the binder's pool only at its landing.
  *
  * ⭐ An instrument rung only (a rule or a gauging rod), and UNBANDED: the
- * area is what the rule says and the litres are arithmetic off it, the same
+ * area is what the rule says and the liters are arithmetic off it, the same
  * for everybody — so the figures print as figures. What the weather meets
  * is the structure's own word (`Structure.weatherSurface` — *wall and
  * roof*; a ship says *hull*). The coat and the condition are `look`'s and
@@ -50,10 +50,10 @@ export default class PaintReading extends Reading {
       return;
     }
     const area = Math.round(outside.areaM2);
-    const litres = Math.max(1, Math.round(outside.paintLitres));
+    const liters = Math.max(1, Math.round(outside.paintLiters));
     this.report(
       context,
-      Mml.compose`By ${Mml.thing(instrument)}, there is about ${String(area)} square meters of ${outside.surface} on ${Mml.thing(subject)} to the weather; one coat of paint would take about ${String(litres)} litres.\n`,
+      Mml.compose`By ${Mml.thing(instrument)}, there is about ${String(area)} square meters of ${outside.surface} on ${Mml.thing(subject)} to the weather; one coat of paint would take about ${String(liters)} liters.\n`,
     );
   }
 }

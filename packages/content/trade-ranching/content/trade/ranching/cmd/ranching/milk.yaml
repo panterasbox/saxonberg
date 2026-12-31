@@ -31,7 +31,7 @@ args:
     requires: HandlingMixin
   # ⭐⭐ WHAT YOU CATCH IT IN — and whether it is needed at all derives
   # from the tap's `yieldShape` (`volume`), never from a flag here. Milk
-  # is litres, so litres have to go somewhere; a count and a mass do not.
+  # is liters, so liters have to go somewhere; a count and a mass do not.
   #
   # ⚠ `required: false` because the REFUSAL is the host's: the animal
   # says "you have nothing to catch it in", which teaches what a vessel

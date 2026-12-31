@@ -44,7 +44,7 @@ chain](../../subsystems/potash.md); burnt ground is § 7 below.*
 controlled — the ash-burner (*Aschenbrenner*) and the clearing settler
 burned felled wood **in heaps or pits**, giving concentrated, high-grade ash
 (settlers' ash was often their first cash crop). Wildfire ash was never a
-potash source at scale: millimetres over the ground, mixed with soil and
+potash source at scale: millimeters over the ground, mixed with soil and
 char, ruined by the first heavy rains. So **big ash behaves like foraging,
 not an RGO** — and foraging is not designed yet.
 

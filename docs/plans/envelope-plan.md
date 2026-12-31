@@ -1322,7 +1322,7 @@ the `Hearth` class, `Campfire`'s composition and the rows stay W4's.
 - **`AnalyzeAtmosphereController` gained the `'envelope'` arm.** The
   trace's source union is exhaustively switched, so the compiler
   demanded it, which is the gate working.
-- **The `SealedCellar` hook authors a metre of granite, not a
+- **The `SealedCellar` hook authors a meter of granite, not a
   temperature.** Declaring the temperature would bypass the envelope and
   put the row on the ratchet; declaring the ROCK lets the physics
   answer, and the answer is a cellar that runs cool and steady because
@@ -1806,7 +1806,7 @@ Each leaves as a slate line, not a plan section.
   exists**, which is the test that they are real seams and not
   speculation: a `SealedCellar` is cut into rock and exposes no wall to
   the air, so its steadiness ought to come from being buried rather than
-  from a metre of granite. Deliberately not taken — it moves a shipped
+  from a meter of granite. Deliberately not taken — it moves a shipped
   temperature the drive asserts on.
 
   ⭐ That last row is why none of this is foreclosed: the resolver is a
@@ -2285,7 +2285,7 @@ The drive was parsing `total: N lux`. So:
   then the band — which would not move either, because the crossroads
   sits at 0.65 lux on a rung running 0.5–5. **Three assertions, one
   venue, and the venue was wrong every time.** Moved to the sealed
-  cellar: a 3 m cell, pitch black, a metre of granite, no lamp. 220
+  cellar: a 3 m cell, pitch black, a meter of granite, no lamp. 220
   lumens there is 24 lux — two rungs — and it is what a lantern is *for*.
 
 ⭐ **Two builds found the same defect independently.** The envelope

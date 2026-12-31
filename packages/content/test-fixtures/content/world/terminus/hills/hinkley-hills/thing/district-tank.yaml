@@ -17,7 +17,7 @@
 # ## Why a tank and not a main
 #
 # Hinkley sits at 130 m and its river is at 30. A main from the Kestrel
-# would have to be pumped a hundred metres, forever. So the Hills store
+# would have to be pumped a hundred meters, forever. So the Hills store
 # instead: a tank on the highest ground, filled slowly, drawn on
 # quickly. **The buffer size is the outage tolerance** — 400 m³ against
 # a suburb's draw is days rather than hours, and that number is the
@@ -33,8 +33,8 @@ data:
     A riveted iron tank on a timber frame at the top of the lane, painted a green that has mostly gone, with HINKLEY HILLS IMPROVEMENT DISTRICT on the side of it in letters that were expensive. A ladder up one leg. It fills at night and empties in the evening, and the standpipe below runs because it is up here.
   storageKind: tower
   capacityM3: 400
-  # 145 m: the tank stands fifteen metres above the ground it serves, and
-  # those fifteen metres ARE the pressure at the standpipe. No pump.
+  # 145 m: the tank stands fifteen meters above the ground it serves, and
+  # those fifteen meters ARE the pressure at the standpipe. No pump.
   elevationM: 145
   servesExtent: /world/terminus/hills/hinkley-hills
   # ⭐ The turncock's fills (water-supply D5): the valve from the city main
@@ -58,7 +58,7 @@ data:
     frame:
       keywords: [frame, legs, timber, trestle, ladder]
       description: |
-        Creosoted timber, cross-braced, with a ladder up one leg and a platform at the top nobody is supposed to stand on. The fifteen metres it holds the tank up ARE the pressure at the standpipe.
+        Creosoted timber, cross-braced, with a ladder up one leg and a platform at the top nobody is supposed to stand on. The fifteen meters it holds the tank up ARE the pressure at the standpipe.
     gauge:
       keywords: [gauge, glass, float, level]
       description: |

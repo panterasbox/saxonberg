@@ -78,8 +78,8 @@ export default class DyeBath {
   /** How much of the bath a first dip takes. The exhaust. */
   static readonly EXHAUST_KEY = 'dyeing.exhaustFraction';
   static readonly EXHAUST = 0.5;
-  /** Litres of mordant liquor one piece takes up. */
-  static readonly MORDANT_DOSE_L_KEY = 'dyeing.mordant.doseLitres';
+  /** Liters of mordant liquor one piece takes up. */
+  static readonly MORDANT_DOSE_L_KEY = 'dyeing.mordant.doseLiters';
   static readonly MORDANT_DOSE_L = 1;
   static readonly EFFORT_W = 250;
 

@@ -463,7 +463,7 @@ weeks.
 
 ### ⚠ CORRECTED — milk has no judgment at the act, and that is the finding
 
-An earlier draft proposed *"today's litres against the length of the
+An earlier draft proposed *"today's liters against the length of the
 lactation — strip her out, or leave her and keep her in milk longer."*
 **That is backwards.**
 
@@ -602,7 +602,7 @@ rows; the bespoke case is a subclass that overrides one hook.
 
 **3a · Immersion.** The existing prose is excellent (*"half of that is
 second cuts and dung. It should have come off a year ago"*) and the
-mechanism betrays it: 22 litres arrive instantaneously, into your
+mechanism betrays it: 22 liters arrive instantaneously, into your
 pockets, with no pail. Giving the act a duration and a vessel is the
 fiction catching up to its own writing. ⚠ **The maple season is a known
 small betrayal** and it is recorded above rather than hidden.

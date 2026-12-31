@@ -29,7 +29,7 @@ export class GivenUpSlot extends BulkSlot {
   constructor(
     private readonly solid: Stuff,
     private readonly matter: Material,
-    private litres: number,
+    private liters: number,
     private readonly payload: BulkPayload | null,
   ) {
     // The base's host is never asked anything bulk-shaped: every member
@@ -52,7 +52,7 @@ export class GivenUpSlot extends BulkSlot {
     return this.isEmpty() ? null : this.matter;
   }
   public override getAmount(): Quantity<'L'> {
-    return Quantity.of(Math.max(0, this.litres), 'L');
+    return Quantity.of(Math.max(0, this.liters), 'L');
   }
   public override getCapacity(): Quantity<'L'> | null {
     return null;
@@ -61,13 +61,13 @@ export class GivenUpSlot extends BulkSlot {
     return 'open';
   }
   public override isEmpty(): boolean {
-    return !(this.litres > 0);
+    return !(this.liters > 0);
   }
   public override available(): number {
-    return Math.max(0, this.litres);
+    return Math.max(0, this.liters);
   }
-  public override debit(litres: number): void {
-    this.litres -= litres;
+  public override debit(liters: number): void {
+    this.liters -= liters;
   }
   public override remaining(): number {
     return 0;
@@ -75,12 +75,12 @@ export class GivenUpSlot extends BulkSlot {
   public override getPayload(): BulkPayload | null {
     return this.payload;
   }
-  public override payloadForDraw(_litres: number): BulkPayload | null {
+  public override payloadForDraw(_liters: number): BulkPayload | null {
     return this.payload;
   }
   public override setPayload(_payload: BulkPayload | null): void {}
   public override setMaterial(_material: Material | null): void {}
   public override setAmount(amount: Quantity<'L'>): void {
-    this.litres = amount.rawValue();
+    this.liters = amount.rawValue();
   }
 }

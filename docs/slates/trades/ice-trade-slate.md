@@ -142,7 +142,7 @@ labor is a job*).
 `analyze weather` forecasts the next 24 game hours exactly; beyond that
 a player has the sky's presage and the climate's normals. A harvest is a
 bet over weeks, so the ice boss reasons — *"18 cm, a normal January adds
-about a centimetre a day, and the sky says a front tomorrow"* — with real
+about a centimeter a day, and the sky says a front tomorrow"* — with real
 risk left over. ✅ No change needed.
 
 ## 5. ⭐⭐ Cold water — breaking through (in this build)

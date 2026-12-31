@@ -28,7 +28,7 @@ import { AROMA_PATH_SHAPE } from '../perception/Aroma';
 import { PerceptionApi } from '../../api/perception';
 
 /**
- * An aroma compound's concentration in this matter, mg per litre. `type`
+ * An aroma compound's concentration in this matter, mg per liter. `type`
  * names an {@link Aroma} row: the setters and `lint:aromas` refuse a word with
  * no row, because a typo would otherwise fail closed and silent — the matter
  * would simply never smell of anything.
@@ -36,7 +36,7 @@ import { PerceptionApi } from '../../api/perception';
 export interface AromaTag extends Concentrate {
   /** The compound: an aroma, by path. */
   type: string;
-  /** mg per litre of this matter. */
+  /** mg per liter of this matter. */
   amount: number;
 }
 
@@ -106,7 +106,7 @@ export class DissolvedAromatics {
 declare module "../bulk/Bulkable" {
   interface BulkPayload {
     /**
-     * Aroma compounds **per litre** of this matter, mg/L. Blend by volume
+     * Aroma compounds **per liter** of this matter, mg/L. Blend by volume
      * on every pour, every recipe output and every grind. Absent on
      * matter nothing flavored — which is almost everything.
      */

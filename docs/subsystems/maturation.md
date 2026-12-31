@@ -507,7 +507,7 @@ Two things distinguish it from the other three, and both are load-bearing:
 - ⭐⭐ **rain puts it back.** It is the only mechanism with a **setback that is
   not a failure**: `reconcileEvaporativeWindow` walks the window segment by
   segment, the rate is the air's measured against `BRINE_EQUILIBRIUM_RH_PCT`,
-  and rain adds litres through a derived aperture so `f` goes *backwards*. A
+  and rain adds liters through a derived aperture so `f` goes *backwards*. A
   pan left out in a wet week is not spoiled; it is behind.
 
 ⚠⚠ **It authors NO strain, and the absence is deliberate** — see the

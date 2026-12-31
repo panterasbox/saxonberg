@@ -93,12 +93,12 @@ settings:
   # emitted whether the fire is running well or badly — a clean fire is not
   # a harmless one, which is the whole carbon-monoxide-free half of the
   # cellar lesson.
-  - key: fire.exhaust.litresPerKg
+  - key: fire.exhaust.litersPerKg
     value: "950"
 
   # Soot, on top, and only while combustion is incomplete. ⭐ Luminosity is
   # incandescent soot: this is the same number the light model reads.
-  - key: fire.exhaust.smokeLitresPerKg
+  - key: fire.exhaust.smokeLitersPerKg
     value: "300"
 
   - key: fire.exhaust.smokeMaterial

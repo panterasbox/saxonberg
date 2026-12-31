@@ -114,7 +114,7 @@ import { Urgency } from './Urgency';
 import { CommandLineApi } from '../../api/command-line';
 
 /** How a par unit is said in an order — the `job post` phrase's words. */
-const UNIT_WORD: Record<string, string> = { L: 'litres', kg: 'kilos', count: 'pieces' };
+const UNIT_WORD: Record<string, string> = { L: 'liters', kg: 'kilos', count: 'pieces' };
 
 const DEFAULT_BATCH = 12;
 
@@ -313,16 +313,16 @@ function juiceToPress(ctx: BrainContext, home: Stuff & Container): Pressed | nul
   );
   if (presses.length === 0) return null;
   // ⚠ One pass for all of them: she asks this every beat, of a room full of bottles.
-  const litres = new Map<string, number>(presses.map((p) => [p.juice, 0]));
+  const liters = new Map<string, number>(presses.map((p) => [p.juice, 0]));
   for (const t of home.getContents()) {
     if (!MixinApi.isBulkable(t) || !t.hasInteriorBulk()) continue;
     const held = t.getBulkMaterial('interior');
-    const kept = held === null ? [] : [...litres.keys()].filter((juice) => held.hasTag(juice));
+    const kept = held === null ? [] : [...liters.keys()].filter((juice) => held.hasTag(juice));
     if (kept.length === 0 || t.isBulkEmpty('interior')) continue;
     const amount = t.getBulkAmount('interior').rawValue();
-    for (const juice of kept) litres.set(juice, litres.get(juice)! + amount);
+    for (const juice of kept) liters.set(juice, liters.get(juice)! + amount);
   }
-  return presses.find((p) => litres.get(p.juice)! < p.keepL && hasFruitFor(p.by, home)) ?? null;
+  return presses.find((p) => liters.get(p.juice)! < p.keepL && hasFruitFor(p.by, home)) ?? null;
 }
 
 /** Is there a fruit in reach the recipe `by` presses? In a bag of them counts. */
@@ -616,10 +616,10 @@ async function order(
        * existed, then one gig per line for a GUESSED bottle count — and
        * the guess was itself the bug the review found: a contract bound
        * to a template path means "eight of that exact row", so a hauler
-       * who brought one demijohn holding six litres had done the job and
+       * who brought one demijohn holding six liters had done the job and
        * the engine counted zero.
        *
-       * ⭐ Now it orders what the par sheet says: `supply 6 litres of
+       * ⭐ Now it orders what the par sheet says: `supply 6 liters of
        * gin`. The unit conversion is gone because there is nothing left
        * to convert, and how somebody fills it — bottles, a keg, a
        * demijohn, bought or carried from home — is their business.

@@ -248,10 +248,10 @@ settings:
   # arms `near`, and an authored 20 m outdoor cell arms `far`. Nobody
   # authors a band; outdoor cells are already authored larger, so the
   # frontier arms itself.
-  - key: combat.range.nearMetres
+  - key: combat.range.nearMeters
     value: "6"
 
-  - key: combat.range.farMetres
+  - key: combat.range.farMeters
     value: "20"
 
   - key: combat.range.withdrawCost
@@ -261,7 +261,7 @@ settings:
   # is the real ½mv² input. The splash fractions divide a BROKEN vessel's
   # real volume: the primary catches most of it (scaled by how well the
   # throw landed), each clinched bystander catches a little, and whatever
-  # is left pools on the floor. Volume-conserving, because litres are
+  # is left pools on the floor. Volume-conserving, because liters are
   # real — the dose curve does the rest, so a graded effect scales down
   # honestly on a bystander and a threshold one may not fire at all.
   - key: combat.range.thrownEnvelope

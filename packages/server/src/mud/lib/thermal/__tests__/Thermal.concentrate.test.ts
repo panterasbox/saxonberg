@@ -111,12 +111,12 @@ async function arch(): Promise<TestArch> {
   return f;
 }
 
-async function copperOf(f: TestArch, mat: string, litres: number, purity = 0.93): Promise<Copper> {
+async function copperOf(f: TestArch, mat: string, liters: number, purity = 0.93): Promise<Copper> {
   const c = makeStuff(() => new Copper());
   c.interiorBulk = true;
   c.setInteriorCapacity(Quantity.of(120, 'L'));
   c.setBulkMaterial('interior', StuffApi.findByTemplatePath<Water>(mat)!);
-  c.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  c.setBulkAmount('interior', Quantity.of(liters, 'L'));
   // The LIQUOR's purity (its payload's, matter-model-overlaps D12) is what
   // the strike arrow reads — never the copper's own making.
   c.setBulkPayload('interior', { purity });
@@ -230,7 +230,7 @@ describe('⭐⭐ the staged boil (sugar D1)', () => {
     const thin = await copperOf(f, path('raw-liquor'), 30); // fresh: 0.6
     BulkableApi.transfer(thin.getBulk('interior'), thick.getBulk('interior'), {
       kind: 'measure',
-      litres: 10,
+      liters: 10,
       mode: 'lenient',
     });
     expect(thick.getBulkPayload('interior')?.dissolvedSolidsKgPerL).toBeCloseTo(0.9, 6);

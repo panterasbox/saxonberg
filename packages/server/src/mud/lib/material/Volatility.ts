@@ -82,8 +82,8 @@ export function VolatilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     }
 
     /**
-     * ⭐ How fast an open vessel of this liquid gives off its vapor, litres
-     * of gas per litre per game-hour (cleanliness D22) — `0` for anything
+     * ⭐ How fast an open vessel of this liquid gives off its vapor, liters
+     * of gas per liter per game-hour (cleanliness D22) — `0` for anything
      * that does not evaporate to speak of. Naphtha's is high; a rag of it by
      * the hearth is a fire.
      */
@@ -95,7 +95,7 @@ export function VolatilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
      * water vapor, salt → salt vapor). `''` = none.
      */
     protected vaporMaterial = '';
-    /** Litres of vapor per litre per game-hour from an open vessel. */
+    /** Liters of vapor per liter per game-hour from an open vessel. */
     public getVaporLPerLPerHour(): number {
       return this.vaporLPerLPerHour;
     }

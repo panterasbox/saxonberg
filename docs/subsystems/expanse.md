@@ -467,7 +467,7 @@ derive from it:
 - **The horizon:** `Expanse.sightRangeNm` scales its coefficient by
   `√(R / R_earth)`, 0.675 of Earth's.
 
-Every authored node focus is in METRES and never moves; the degrees it
+Every authored node focus is in METERS and never moves; the degrees it
 comes to do. Gravity is authored separately and stays 9.81: the
 heavy-world postulate (the-world slate). The water pack's sea-state and
 power reads and the pump's work now read `BiomeApi.standardGravity()`

@@ -42,7 +42,7 @@ only a flask is vacuum-insulated (thermal.md; a corked bottle read as a
 vacuum flask until thing-rows W1).
 
 ⚠ Granular bulk still does not exist — `requiredClosureFor` answers
-`liquidTight` for everything, and a sack of flour is nominal litres. See
+`liquidTight` for everything, and a sack of flour is nominal liters. See
 the deferred tail.
 
 ## ⭐⭐ Composition flows THROUGH a blend
@@ -91,7 +91,7 @@ evaporate at the last inch.
 
 The makeup is stored as **fractions** of its host, and a part's absolute
 mass is `fraction × hostKg` — a piece's `getMass()`, a pool's
-`BulkSlot.getMassKg()` (litres × density). Fractions are intensive, which
+`BulkSlot.getMassKg()` (liters × density). Fractions are intensive, which
 is why the record survives every pour, draw, split and top-up: a half pot
 poured off is made of what the whole pot was, and a top-up folds the two
 by volume (`BulkableApi.blendPayloads`). The servings record it replaced
@@ -101,7 +101,7 @@ bowl, and a pour into a non-empty pot dropped the source's parts.
 **Nothing stores a serving.** A part's servings are
 `part.servingsOf(fraction × hostKg)` on the Material, over the part
 material's `servingKg` (`Material.servingKgOf`: the row's authored
-serving, else the `nutrition.servingLitres` dial — a quarter litre — at
+serving, else the `nutrition.servingLiters` dial — a quarter liter — at
 its density). So every reader that scales by servings takes the HOST's
 mass: `BlendLabel.toxicity`, `MaterialApi.blendToxicity` (nutrients are per
 kilogram and take the mass directly, `BlendLabel.amounts`),
@@ -240,7 +240,7 @@ source-specific. The richer regenerating-well model (scheduled refill
 over game-time) is deferred; `∞` is the simpler demonstration.
 
 Canonical storage unit is **`L`** ({@link BULK_VOLUME_UNIT}). Authored
-or player-typed `cup` / `mL` measures convert to litres at the boundary
+or player-typed `cup` / `mL` measures convert to liters at the boundary
 (`Quantity.parse` / `Quantity.to`); the converters live in
 `lib/quantity.ts`. `cup` / `mL` are tagless volume units (like `m³`).
 
@@ -265,9 +265,9 @@ present slot and throws when the holder has both or neither. The handle
 is what `BulkableApi.transfer` operates on (and accepts `null` for the
 discard sink — `drink`):
 
-- `available()` — litres to draw FROM (`∞` for an inexhaustible
+- `available()` — liters to draw FROM (`∞` for an inexhaustible
   source — see `UnboundedSourceMixin`).
-- `remaining()` — litres of headroom to pour INTO (`∞` when uncapped).
+- `remaining()` — liters of headroom to pour INTO (`∞` when uncapped).
 - `isEmpty()` — no material, or non-positive amount (an unbounded
   source with a material is never empty).
 - `getMaterial()` / `getAmount()` / `getCapacity()` / `getClosure()`.
@@ -476,13 +476,13 @@ the weep and the filter, a mould's drainings, a spent pan's liquor, a
 percolating heap's run-off and a burst pipe's water all leave by
 `BulkableApi.drip(matter)`, which asks the source what is under it
 (`Containable.dripSlots()` — the vessel it is in, then on, then the floor)
-and transfers into each in turn. `{ off: solid, material, litres, payload }`
+and transfers into each in turn. `{ off: solid, material, liters, payload }`
 is liquid a solid gives up, with no slot behind it. The whole rule is
 [spatial.md](./spatial.md) § What is under it — the drip.
 
 `amount` is a `TransferAmount`: `{ kind: 'all' }` (the whole source,
 clamped to the destination's room — `drink` / `spill` / default `pour`)
-or `{ kind: 'measure'; litres; mode }` (a specific volume — `fill`-to-
+or `{ kind: 'measure'; liters; mode }` (a specific volume — `fill`-to-
 capacity, `sip`, `pour 2 cups`). Pipeline:
 
 1. **Empty / unresolved source** → `empty-result`, declined.
@@ -527,7 +527,7 @@ Verb-facing helpers on the same Api:
   drain-through destination).
 - `floorPuddleSummary(location)` — the room-view puddle line for
   `LookController` (the floor is excluded from the contents list).
-- `ingest(actor, material, litres)` — hand consumed matter to the
+- `ingest(actor, material, liters)` — hand consumed matter to the
   actor's `ingest` seam.
 
 ## Material identity (`lib/material/Material.ts`)
@@ -825,17 +825,17 @@ Each lands in a named home later; none is in this slice.
 
 ## History — the whiskey build (2026-10-04)
 
-**A new policy seam.** `getBulkPayloadForDraw(affordance, litres)` on
-`Bulkable`, `payloadForDraw(litres)` on `BulkSlot`. The base impl returns
+**A new policy seam.** `getBulkPayloadForDraw(affordance, liters)` on
+`Bulkable`, `payloadForDraw(liters)` on `BulkSlot`. The base impl returns
 the slot's own payload, so nothing changes for any composer; a host whose
-interior is **not homogeneous** overrides it. ⚠ It takes the litres
+interior is **not homogeneous** overrides it. ⚠ It takes the liters
 because a draw that straddles a boundary is two things at once — see
 [fractionation.md](./fractionation.md).
 
 **A new declared payload field.** `dissolvedToxins`, from
 `lib/metabolism/DissolvedToxins.ts` — the `formedToxins` move, for a dose
 that is a **concentration** (mg/L) rather than a per-serving amount, so it
-blends by volume on every pour and scales with litres drunk at the ingest.
+blends by volume on every pour and scales with liters drunk at the ingest.
 `lib/bulk` still never learns the word toxin.
 
 **⚠⚠ Two behavior changes in `transfer`, and both are doctrinal:**
@@ -865,7 +865,7 @@ the feature.
 ## History — the whiskey-STYLES build (2026-10-05)
 
 **⭐⭐ One fold, three call sites: `BulkableApi.blendPayloads`.** A new
-Api static (logic on `BulkableLogic`) folds exactly the **per-litre
+Api static (logic on `BulkableLogic`) folds exactly the **per-liter
 payload domains** of two bodies of matter — `dissolvedToxins`,
 `dissolvedAromatics`, and `maturedDays` as a MINIMUM — and returns a
 payload based on the destination with every other field untouched.
@@ -940,7 +940,7 @@ their keys were **deleted**, so no shipped prose regressed.
   poured — molten copper into a wooden pail is accepted and the pail just
   gets hot. The first build that melts a vessel owns it.
 - ⚠ **Fixed: the `UnboundedReceptacle` row had no interior.** It is the
-  transient source a take pours N litres out of (`Producing.pourTake`, the
+  transient source a take pours N liters out of (`Producing.pourTake`, the
   smelt's crucible run); with no `interiorBulk`, `slotFor` found no slot
   and every milking into a pail kept nothing. Unit tests stubbed the
   source with an interior, which is how it hid; the row authors
@@ -973,8 +973,8 @@ own outside.
 
 | Don't | Do |
 |---|---|
-| walk `getPlacement()` / `getContainer()` for "what is under me" and `transfer` into what you find, or fall back to `null` | `BulkableApi.drip({ from, litres, via? })` (or `{ off, material, litres, payload }` from a solid) — it asks the source's `dripSlots()` (in → on → the floor), skips a vessel holding another liquid, and reports what soaked away or was `lost` |
-| hand a vapor to a Burner, or `addAtmosphereContent` on the room, by hand | `BiomeApi.vent({ from, material, litres })` — head → chamber → room; a scope open to the sky takes none |
+| walk `getPlacement()` / `getContainer()` for "what is under me" and `transfer` into what you find, or fall back to `null` | `BulkableApi.drip({ from, liters, via? })` (or `{ off, material, liters, payload }` from a solid) — it asks the source's `dripSlots()` (in → on → the floor), skips a vessel holding another liquid, and reports what soaked away or was `lost` |
+| hand a vapor to a Burner, or `addAtmosphereContent` on the room, by hand | `BiomeApi.vent({ from, material, liters })` — head → chamber → room; a scope open to the sky takes none |
 
 A holder that passes a drip on (a mould's open foot) answers the hook
 `Bulkable.passesDripsThrough()`; nothing narrows on what it is. See

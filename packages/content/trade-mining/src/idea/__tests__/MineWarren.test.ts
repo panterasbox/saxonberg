@@ -140,8 +140,8 @@ function seedMaterials(): void {
 function seedDeposit(): Deposit {
   const d = makeStuffAtPath(() => new Deposit(), DEPOSIT);
   d.setName('fx');
-  // ⚠ METRES, not cells: the fixture zone's cells are 10 m, so cell
-  // z = -1 is ten metres down and the slate band covers it.
+  // ⚠ METERS, not cells: the fixture zone's cells are 10 m, so cell
+  // z = -1 is ten meters down and the slate band covers it.
   d.setStratigraphy([{ toZ: -20, host: SLATE }, { toZ: -4000, host: GRANITE }]);
   d.setWaterTable(-450);
   d.setLode({

@@ -49,9 +49,9 @@ class TestRoom extends Place {}
 /** A retort's shape: a chamber that takes what leaves its charge. */
 class TestRetort extends Oven {
   public caught: Record<string, number> = {};
-  public override receiveVolatiles(materialPath: string, litres: number): number {
-    this.caught[materialPath] = (this.caught[materialPath] ?? 0) + litres;
-    return litres;
+  public override receiveVolatiles(materialPath: string, liters: number): number {
+    this.caught[materialPath] = (this.caught[materialPath] ?? 0) + liters;
+    return liters;
   }
 }
 
@@ -215,7 +215,7 @@ describe('pyrolysis — a flame needs air', () => {
           rate: { referenceK: 650, zK: 40, fullDoseS: 90_000 },
           massRetained: 0.25,
           requiresStarvedAir: true,
-          volatiles: [{ material: '/stuff/idea/material/bulk/wood-tar', litresPerKg: 0.08 }],
+          volatiles: [{ material: '/stuff/idea/material/bulk/wood-tar', litersPerKg: 0.08 }],
           ladder: [{ atDegree: 0.8, becomes: charcoal.getTemplatePath()!, describes: 'charred' }],
         },
       ],
@@ -378,7 +378,7 @@ describe('vapor in the chamber’s air', () => {
     expect(pot.getCoats('outside')[0]?.material).toBe(glaze.getTemplatePath());
   });
 
-  it('⭐ a lump of salt at the peak becomes salt vapor in the kiln\'s air — litres by the vapor row (D16)', async () => {
+  it('⭐ a lump of salt at the peak becomes salt vapor in the kiln\'s air — liters by the vapor row (D16)', async () => {
     const vaporPath = '/stuff/idea/material/gas/_heatwork-salt-vapor-2';
     makeStuffAtPath(() => {
       const g = new Gas();

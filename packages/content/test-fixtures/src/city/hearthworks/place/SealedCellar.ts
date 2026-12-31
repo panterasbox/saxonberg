@@ -42,7 +42,7 @@ export default class SealedCellar extends Hall {
    *
    * The `enclosureDefaults` hook is for exactly this: a
    * room KIND that knows its own construction, so every cellar row gets
-   * it without any of them authoring a line. A metre of granite gives
+   * it without any of them authoring a line. A meter of granite gives
    * this room a time constant measured in many hours — it barely
    * notices the day outside, which is what a cellar is for and is now
    * a consequence of what it is made of rather than a number somebody
@@ -62,7 +62,7 @@ export default class SealedCellar extends Hall {
   }
 
   /**
-   * ⭐ And the rock is over it too: a cellar's roof is the same metre of
+   * ⭐ And the rock is over it too: a cellar's roof is the same meter of
    * granite as its walls. Declared by the class, so no cellar row is
    * ever undeclared.
    */

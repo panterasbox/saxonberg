@@ -20,7 +20,7 @@
  * its form, verbatim, for AC 10).
  *
  * ⭐ Every refusal past that is the THING's sentence, never the verb's: the
- * bellows says it is cold, the pump says the water stands fourteen metres
+ * bellows says it is cold, the pump says the water stands fourteen meters
  * down. The controller knows nothing about atmospheres or bellows.
  *
  * A spell at a handle is an engagement on the hands with `effortW` the

@@ -105,10 +105,10 @@ export interface Supplied {
   runsWeak(): boolean;
   /** Why it gives nothing, or `null`. */
   supplyStateNow(): SupplyState | null;
-  /** How much it can give right now, litres (after {@link ensureSupply}). */
+  /** How much it can give right now, liters (after {@link ensureSupply}). */
   supplyAvailableL(): number;
-  /** ⭐ Draw `litres` from the supply; returns what was given. */
-  drawSupplyL(litres: number): number;
+  /** ⭐ Draw `liters` from the supply; returns what was given. */
+  drawSupplyL(liters: number): number;
   /** `analyze water`: the supply's report, then what this outlet's height makes of it. */
   supplyReport(nowS: number): Promise<SupplyReport>;
 }
@@ -418,11 +418,11 @@ export function SuppliedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       return this.runsWeak() ? Math.min(available, dial(AppSettingKeys.waterWeakDrawL, 2)) : available;
     }
 
-    public drawSupplyL(litres: number): number {
-      if (!(litres > 0)) return 0;
-      if (this.natural) return litres;
+    public drawSupplyL(liters: number): number {
+      if (!(liters > 0)) return 0;
+      if (this.natural) return liters;
       if (this.supplyStateNow() !== null) return 0;
-      const given = this.currentSupply()?.drawL(Math.min(litres, this.supplyAvailableL())) ?? 0;
+      const given = this.currentSupply()?.drawL(Math.min(liters, this.supplyAvailableL())) ?? 0;
       // The draw flushed the pipe: fresh water stands in it now.
       if (given > 0) this.runOf()?.flush();
       return given;

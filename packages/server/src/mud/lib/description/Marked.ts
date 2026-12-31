@@ -52,8 +52,8 @@ import type { TextHand } from '../document/Text';
 import { ReadableMixin, type Readable, type ReadAsk, type ReadDone, type ReadRefusal, type ScriptRefusal } from './Readable';
 import { CultureApi } from '../../api/culture';
 
-/** Litres of ink a written character takes (a dip pen's charge writes ~100). */
-const INK_LITRES_PER_CHAR = 0.00001;
+/** Liters of ink a written character takes (a dip pen's charge writes ~100). */
+const INK_LITERS_PER_CHAR = 0.00001;
 
 /** How wet inked paper must be before the ink runs (0..1). */
 const INK_RUNS_AT = 0.5;
@@ -244,8 +244,8 @@ const deviceAugmenter: MarkupAugmenter = (text, host, viewer, opts) => {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 };
 
-/** Litres of paint a lettered character takes (sign-writing, a brush's width). */
-const LITRES_PER_LETTER = 0.002;
+/** Liters of paint a lettered character takes (sign-writing, a brush's width). */
+const LITERS_PER_LETTER = 0.002;
 /** A lettered stroke's set film, m. */
 const LETTER_FILM_M = 0.00003;
 
@@ -423,7 +423,7 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
     protected spendInk(ink: Stuff, chars: number): void {
       if (!MixinApi.isBulkable(ink)) return;
       const have = ink.getBulkAmount('interior').rawValue();
-      ink.setBulkAmount('interior', Quantity.of(Math.max(0, have - chars * INK_LITRES_PER_CHAR), 'L'));
+      ink.setBulkAmount('interior', Quantity.of(Math.max(0, have - chars * INK_LITERS_PER_CHAR), 'L'));
     }
 
     /**
@@ -558,7 +558,7 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return { ok: true, line: `You ${how} "${text}" on ${self.getPresentation()}.` };
     }
 
-    /** A litre letters about this many characters of sign-writing. */
+    /** A liter letters about this many characters of sign-writing. */
     private letterInPaint(
       _by: Stuff,
       text: string,
@@ -572,12 +572,12 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (held === null || !MixinApi.hasCoating(held) || !held.getLaysCoat() || !MixinApi.isBulkable(medium)) {
         return { ok: false, reason: 'not-paint', line: `What is in ${medium.getPresentation()} will not letter anything.` };
       }
-      const litres = Math.max(0.01, text.length * LITRES_PER_LETTER);
+      const liters = Math.max(0.01, text.length * LITERS_PER_LETTER);
       const have = medium.getBulkAmount('interior').rawValue();
-      if (have + 1e-9 < litres) {
+      if (have + 1e-9 < liters) {
         return { ok: false, reason: 'source-too-low', line: `There is not enough left in ${medium.getPresentation()} to letter that.` };
       }
-      medium.setBulkAmount('interior', Quantity.of(have - litres, 'L'));
+      medium.setBulkAmount('interior', Quantity.of(have - liters, 'L'));
       const makeup = medium.getBulk('interior').getPayload()?.paint;
       self.reconcileWeather();
       self.layCoat('outside', makeup?.binder || (held.getTemplatePath() ?? ''), LETTER_FILM_M, 0, makeup);

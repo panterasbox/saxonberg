@@ -434,7 +434,7 @@ export default class WaterReading extends Reading {
       out.push('the kit finds nothing in it; fit to drink');
     }
     if (payload === null) return out;
-    if (lead > 0) out.push(`lead in the water — ${lead.toFixed(2)} mg a litre`);
+    if (lead > 0) out.push(`lead in the water — ${lead.toFixed(2)} mg a liter`);
     if (typeof payload.pH === 'number') {
       out.push(`pH ${payload.pH.toFixed(1)}${payload.pH < 7 ? ' — on the acid side' : ''}`);
     }

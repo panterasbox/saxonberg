@@ -81,7 +81,7 @@ data:
               vesselKeyword: bottle
               stepL: 0.4
               # The two caution dials, calibrated against the wash schedule
-              # on this house's sixty-litre pot, where the hearts run from
+              # on this house's sixty-liter pot, where the hearts run from
               # 0.03 to 0.18 of the charge:
               #
               #   startAfter 1 — throw away one 0.4 L draw after the nose

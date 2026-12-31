@@ -399,12 +399,12 @@ suite('⭐⭐⭐ 10–19. the clamp, then the retort — and the three products'
     // ⭐ A level, never a figure — which is why the thing is an object
     // rather than a number on a ledger, and why two players agree.
     expect(looked).toMatch(/bell|seal|rid|low|full/i);
-    expect(looked.replace(/<[^>]*>/g, '')).not.toMatch(/\d+\s*(L|litre)/i);
+    expect(looked.replace(/<[^>]*>/g, '')).not.toMatch(/\d+\s*(L|liter)/i);
   }, 120_000);
 
   it('⭐⭐ drive 15 — a gas will not stay in an open vessel, and it SAYS why', async () => {
     // ⚠ The escape branch: not a floor puddle (absurd for a gas) and not
-    // silence (dangerous in a shut room). The litres go into the air.
+    // silence (dangerous in a shut room). The liters go into the air.
     const poured = await say(f, 'fill bladder from gasometer');
     understood(poured, 'fill bladder from gasometer');
   }, 180_000);

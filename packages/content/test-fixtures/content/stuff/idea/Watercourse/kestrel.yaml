@@ -111,14 +111,14 @@ data:
     # a bank a bank rather than a flood.
     # ⭐ 35 m, not the 90 the water build authored (the river build's drive):
     # a river carrying ~15 m³/s is ~20–40 m wide by hydraulic geometry, and
-    # spread across 90 m its riffles carried a quarter of a metre — no boat
+    # spread across 90 m its riffles carried a quarter of a meter — no boat
     # bigger than a canoe could use it, and the line says so.
     - { name: confluence, km: 9, elevation: 30, channelWidthM: 35, catchmentKm2: 160, stocks: [{ species: /stuff/idea/species/eel }, { species: /stuff/idea/species/carp }, { species: /stuff/idea/species/brown-trout }, { species: /stuff/idea/species/grey-mullet }], works: [/world/terminus/city/wharfside/thing/city-intake, /world/terminus/city/wharfside/thing/city-outfall] }
     # The sea, and the global minimum: downstream of everything.
     # ⭐ The tideway (the river build's drive): the river holds its width
-    # until the last two kilometres, then opens into the estuary. Opened
+    # until the last two kilometers, then opens into the estuary. Opened
     # straight from the confluence's 35 m to the estuary's 160 over nine
-    # kilometres, the lower river spread into riffles a hand deep in every
+    # kilometers, the lower river spread into riffles a hand deep in every
     # season, and no steamer could reach the bar.
     - { name: tideway, km: 2, elevation: 1, channelWidthM: 45 }
     # ⭐ `meanDepthM`: below the tide's reach the river is the

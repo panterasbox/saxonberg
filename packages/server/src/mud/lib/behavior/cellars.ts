@@ -77,7 +77,7 @@ interface DistillsConfig {
   slopKeyword?: string;
   /** Where the hearts go. Default `bottle`. */
   vesselKeyword?: string;
-  /** Litres per draw — the hand's caution. Default 0.5. */
+  /** Liters per draw — the hand's caution. Default 0.5. */
   stepL?: number;
   /**
    * ⭐⭐⭐ **The hand's RULE OF THUMB about its own pot**, as a fraction of

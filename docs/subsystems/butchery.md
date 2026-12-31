@@ -318,7 +318,7 @@ and **silent**, and two of them had been red on the branch with nothing
 able to say so.
 
 ⭐⭐⭐ **The one working tannery's pit was DRY.** `tanpit.yaml` authored
-`barkKg: 100` and no liquor, so `liquorLitres()` read an empty bulk slot,
+`barkKg: 100` and no liquor, so `liquorLiters()` read an empty bulk slot,
 `tanLiquorFor` returned `null`, and **every `tan` in the realm refused
 `pit-dry`** — *"the pit is empty, bare boards and a smell that has soaked
 into them."* The solute without the solvent: a hundred kilos of bark in
@@ -328,7 +328,7 @@ refusal was a true sentence about a world nobody meant to author. ⚠ A
 warm database that had been hand-filled once hid it, which is why it took
 a freshly dropped one. Fixed by authoring `interiorMaterial` +
 `interiorAmount` beside the bark, and pinned by a row assertion that
-checks the two numbers satisfy `BARK_KG_PER_LITRE × litres` **together**
+checks the two numbers satisfy `BARK_KG_PER_LITER × liters` **together**
 rather than either alone.
 
 ⚠⚠ **The carcass drive asserted the opposite of what this build decided.**

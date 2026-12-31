@@ -512,7 +512,7 @@ export default class SmeltingFurnace extends SmeltingFurnaceBase {
     // The act names the metal it runs, and loads it (load-on-use D2 c).
     const metal = await MaterialApi.materials().ensure(metalPath);
     const density = metal.getDensity().rawValue() || 8000;
-    const litres = (kg / density) * 1000;
+    const liters = (kg / density) * 1000;
     const crucible = this.crucibleFor(metalPath);
     let keptL = 0;
     if (crucible !== null) {
@@ -534,7 +534,7 @@ export default class SmeltingFurnace extends SmeltingFurnaceBase {
         if (from && to) {
           const cap = crucible.getBulkCapacity('interior')?.rawValue() ?? 0;
           const room = Math.max(0, cap - crucible.getBulkAmount('interior').rawValue());
-          keptL = BulkableApi.transfer(from, to, { kind: 'measure', litres: Math.min(litres, room), mode: 'lenient' }).applied ?? 0;
+          keptL = BulkableApi.transfer(from, to, { kind: 'measure', liters: Math.min(liters, room), mode: 'lenient' }).applied ?? 0;
         }
       } finally {
         StuffApi.destruct(source);
@@ -548,7 +548,7 @@ export default class SmeltingFurnace extends SmeltingFurnaceBase {
         }
       }
     }
-    const spilledKg = ((litres - keptL) / 1000) * density;
+    const spilledKg = ((liters - keptL) / 1000) * density;
     if (spilledKg > 0.001) await this.hearthLump(metal, spilledKg, madeFrom);
     if (keptL <= 0) return 'hearth';
     return spilledKg > 0.001 ? 'spilled' : 'crucible';

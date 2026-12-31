@@ -515,7 +515,7 @@ of a model that can supply twenty.
 - ⭐ **the mixin composition** (`getActiveMixins`), because each mixin is
   a *visual* fact: a `LightSource` glows, a `Sealable` has a lid, a
   `Vessel` has a mouth, a `Foldable` has hinges
-- **quantities** — weight, bulk, capacity. A two-litre vessel and a 50 ml
+- **quantities** — weight, bulk, capacity. A two-liter vessel and a 50 ml
   one are different pictures
 - **slot claims** — what body part it covers, which is shape
 - **grade** (crude vs masterwork), **brand** (a maker's mark)

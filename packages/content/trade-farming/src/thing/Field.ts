@@ -108,7 +108,7 @@ const SOIL_FRACTION_KEYS = [
 const SEEDBED_DAYS = 90;
 
 /**
- * Percentage points of organic matter one kilogram per square metre of
+ * Percentage points of organic matter one kilogram per square meter of
  * sward adds when it is ploughed under (cover build D4): a full sward
  * (0.3 kg/m²) turned in is about one point — the green manure that
  * feeds the next crop, and why breaking a ley grows a good first crop.
@@ -307,7 +307,7 @@ export default class Field extends FieldBase {
   }
 
   /**
-   * What drinks this field: the crops rooted in it, per square metre still
+   * What drinks this field: the crops rooted in it, per square meter still
    * standing, and its own grass.
    */
   public override soilWaterDemandPerGameDay(): number {
@@ -412,7 +412,7 @@ export default class Field extends FieldBase {
   /**
    * Size this part's soil from its own sample (the tract's, nudged by its
    * lean) against the tract's: ⭐ a part whose topsoil runs a third as deep
-   * holds a third of the water per square metre (D14). The material is
+   * holds a third of the water per square meter (D14). The material is
    * what the sample says the ground is. Then its grass, at `swardStart`
    * of its ceiling (a kept pasture's good cover, or the residual of
    * ground just marked).
@@ -438,7 +438,7 @@ export default class Field extends FieldBase {
 
   /**
    * ⭐ Change size keeping every fraction (tracts build D27): a field's
-   * line moved. The soil's litres and the grass's kilos scale with the
+   * line moved. The soil's liters and the grass's kilos scale with the
    * ground; the per-cent reserves are fractions already.
    */
   public resizeTo(areaM2: number): void {
@@ -480,7 +480,7 @@ export default class Field extends FieldBase {
     return this.plantsOn().filter((c) => c.isAreaCrop());
   }
 
-  /** Square metres the crops here stand over (sown, cut or not). */
+  /** Square meters the crops here stand over (sown, cut or not). */
   public cropAreaM2(): number {
     const sown = this.cropsOn().reduce((n, c) => n + c.getSownAreaM2(), 0);
     return Math.min(this.areaM2, sown);
@@ -518,7 +518,7 @@ export default class Field extends FieldBase {
 
   // ---------- the hooks the sward asks of its host ----------
 
-  /** Every square metre of the field is sward, until a crop is sown on it. */
+  /** Every square meter of the field is sward, until a crop is sown on it. */
   public override swardAreaM2(): number {
     return Math.max(0, this.areaM2 - this.cropAreaM2());
   }

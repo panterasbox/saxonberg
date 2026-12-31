@@ -68,7 +68,7 @@ export default class Fish extends FishBase {
     lengthM: { persistent: true },
   };
 
-  /** Its length in metres — seeded at landing; `0` = unstated (the species' stature). */
+  /** Its length in meters — seeded at landing; `0` = unstated (the species' stature). */
   public lengthM = 0;
 
   public getLengthM(): number {

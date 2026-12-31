@@ -356,11 +356,11 @@ export interface ExitInstruction {
   wheelPassable?: boolean;
   /**
    * The size of the gap the way passes through, `{ width, height }` in
-   * metres — the way's own, over its kind's (`Exit.getOpening`).
+   * meters — the way's own, over its kind's (`Exit.getOpening`).
    */
   opening?: { width: number; height: number };
   /**
-   * The longest rigid length that swings round this way's bend, metres —
+   * The longest rigid length that swings round this way's bend, meters —
    * the way's own, over its kind's (`Exit.getTurn`, size and carrying D8).
    */
   turn?: number;

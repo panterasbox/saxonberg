@@ -103,8 +103,8 @@ export interface PumpResult {
   self: Mml;
   /** What the room sees, or `null`. */
   peers?: Mml | null;
-  /** Litres the spell moved; `0` for the bellows. */
-  litres: number;
+  /** Liters the spell moved; `0` for the bellows. */
+  liters: number;
 }
 
 /** The two halves every hand-worked pump shares. */

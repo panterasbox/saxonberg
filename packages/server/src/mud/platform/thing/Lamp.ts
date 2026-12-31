@@ -106,7 +106,7 @@ function lampDial(key: string, fallback: number): number {
  *
  * ⭐ The wick's power (`maxBurnPowerW`, on the class below) is sized so a
  * full lantern burns roughly a game night, which is what the prose below
- * has always promised: half a litre
+ * has always promised: half a liter
  * of lamp oil is 410 g at 43 MJ/kg ≈ 17.6 MJ, and 300 W spends that in
  * ~16 game hours at full wick. A lamp filled at dusk is guttering by
  * dawn — which is the reason a town buys street lighting rather than

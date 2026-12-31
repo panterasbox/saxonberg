@@ -76,7 +76,7 @@ planet with a stick and a well, and get a third of Earth.
   (`WaterExpanse`) and magic (`MagicLogic`). A census of those literals is
   part of the change; nothing changes value, but the next world can.
 - **Authored distances do not move.** The Greywater's nodes are authored in
-  metres from its origin, so the sea is the same size in metres; what changes
+  meters from its origin, so the sea is the same size in meters; what changes
   is how many degrees that is — a ship's latitude moves three times as fast
   as she sails.
 
@@ -84,7 +84,7 @@ planet with a stick and a well, and get a third of Earth.
 
 Climate by latitude (each locality declares its latitude); seasons and day
 length; gravity everywhere it is read; every authored room and distance in
-metres.
+meters.
 
 ## 5. ⚠ Open — places on the globe
 

@@ -4,7 +4,7 @@
  *
  * | band | what you read |
  * |---|---|
- * | untrained | each lot's units + litres, the par, which lots are OUT |
+ * | untrained | each lot's units + liters, the par, which lots are OUT |
  * | expert | + the custody trail (who issued what to whom, in this room) |
  */
 
@@ -57,7 +57,7 @@ export default class BankReading extends Reading {
       const t = lots.get(k);
       lines.push(
         t && t.units > 0
-          ? `  ${k}: ${t.units} unit(s), ${t.litres.toFixed(2)} L`
+          ? `  ${k}: ${t.units} unit(s), ${t.liters.toFixed(2)} L`
           : `  ${k}: OUT`,
       );
     }

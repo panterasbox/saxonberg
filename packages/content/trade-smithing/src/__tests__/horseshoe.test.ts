@@ -154,7 +154,7 @@ function shoeAll(c: Creature, made: Horseshoe[]): void {
   c.tendFeet();
   for (const s of made) expect(nail(c, s)).toBeNull();
 }
-const tread = (c: Creature, floor: Floor, metres: number): void => c.tread(floor, metres, LocomotionApi.modeOf('walk')!);
+const tread = (c: Creature, floor: Floor, meters: number): void => c.tread(floor, meters, LocomotionApi.modeOf('walk')!);
 const horn = (c: Creature): number => c.reserves[HORN_RESERVE_KEY]?.currentValue ?? 100;
 const bruises = (c: Creature): string[] => c.getConditions().flatMap((x) => (x.kind === 'trauma' ? [`${x.type} ${x.site}`] : []));
 const looks = (c: Creature, viewer: Creature): string => plain(c.getMarkupLong(viewer));
@@ -275,7 +275,7 @@ describe('the ground works a shoe loose', () => {
         if (setAt[i] === 0 && h.outermostAt(hoof) === null) setAt[i] = walked + 100;
       });
     }
-    console.log(`thrown at, metres of bare rock: ${setAt.join(', ')}`);
+    console.log(`thrown at, meters of bare rock: ${setAt.join(', ')}`);
     expect(new Set(setAt).size, 'four shoes, four distances').toBeGreaterThan(1);
     for (const m of setAt) {
       expect(m).toBeGreaterThanOrEqual(30_000);
@@ -429,7 +429,7 @@ describe('a draft animal its row stands in shoes', () => {
 });
 
 describe('an unshod hoof', () => {
-  it('⭐ wears by the metre of hard ground, bruises when it is short, says so once, and grows back by half-lives', () => {
+  it('⭐ wears by the meter of hard ground, bruises when it is short, says so once, and grows back by half-lives', () => {
     const h = mare();
     tread(h, rock(), 20_000);
     expect(horn(h)).toBeCloseTo(50, 6);

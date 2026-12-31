@@ -387,12 +387,12 @@ export class SmellModality extends Modality {
     into: Notes,
   ): void {
     if (!vessel.hasInteriorBulk() || vessel.isBulkEmpty('interior')) return;
-    const litres = vessel.getBulkAmount('interior').rawValue();
+    const liters = vessel.getBulkAmount('interior').rawValue();
     const payload = vessel.getBulkPayload('interior');
-    this.addParts(payload, vessel.getBulkMaterial('interior'), litres, heat, into);
-    const reach = close ? 1 : OPEN_VESSEL_TAU * amountFactor(litres) * heat;
+    this.addParts(payload, vessel.getBulkMaterial('interior'), liters, heat, into);
+    const reach = close ? 1 : OPEN_VESSEL_TAU * amountFactor(liters) * heat;
     this.addDissolved(payload, reach, into);
     const rot: SmellNote | null = new Freshness(vessel.getBulk('interior')).rotNote();
-    if (rot) addNote(into, rot.aroma, rot.ou * amountFactor(litres) * heat);
+    if (rot) addNote(into, rot.aroma, rot.ou * amountFactor(liters) * heat);
   }
 }

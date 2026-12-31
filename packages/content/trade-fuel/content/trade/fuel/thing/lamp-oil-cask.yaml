@@ -2,7 +2,7 @@
 # market, and the good a town's public-works department buys and burns.
 #
 # A `Package` preset (the stock vessel a floor product is a row over) filled
-# with 40 L of lamp oil. `CategoryMeasure` tallies its litres by the
+# with 40 L of lamp oil. `CategoryMeasure` tallies its liters by the
 # `lamp-oil` tag, which is what a `supply` gig's condition counts and what
 # `FuelStore` drains a street-night at a time.
 #
@@ -21,7 +21,7 @@ data:
   keywords: [cask, oil-cask, lamp-oil, oil, "cask of lamp oil"]
   longDescription: >-
     A liquid-tight oak cask, iron-hooped, its bung sealed with wax. It sloshes
-    heavily — forty litres of pale burning oil, enough to keep a town's lamps
+    heavily — forty liters of pale burning oil, enough to keep a town's lamps
     lit for the better part of a week.
   category: oil-cask
   _materialPath: /stuff/idea/material/wood/oak

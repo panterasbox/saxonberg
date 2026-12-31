@@ -1322,9 +1322,9 @@ district**. None is a different object."*
 
 #### 1. ⚠ The bed↔conduit join does not exist
 
-Rain already waters a bed — *"a bed multiplies the millimetres by its
-land area to get litres of soil moisture; a reach multiplies the same
-millimetres by its catchment area to get cubic metres of river. One walk,
+Rain already waters a bed — *"a bed multiplies the millimeters by its
+land area to get liters of soil moisture; a reach multiplies the same
+millimeters by its catchment area to get cubic meters of river. One walk,
 two scales."* **Irrigation is that same number arriving by pipe instead
 of by sky**, and nothing wires a `Conduit`'s delivery into a bed's
 moisture. Soil's input becomes `rain + delivered`. No new mechanism —

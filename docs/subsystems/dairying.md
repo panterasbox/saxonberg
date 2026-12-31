@@ -15,7 +15,7 @@ no controller, no Api**.
 
 | act | what happens | substrate |
 |---|---|---|
-| `milk cow into pail` | litres of the animal's own milk; the milker's identity stamped on it; unwashed hands put `e-coli` in it and on the pail | `ProducingMixin` (`taps.md`) |
+| `milk cow into pail` | liters of the animal's own milk; the milker's identity stamped on it; unwashed hands put `e-coli` in it and on the pail | `ProducingMixin` (`taps.md`) |
 | `pour pail into pan`, wait, `pour pan into pail` | the charge **stands** (`restDays`), then the skim draws off and **stops at the cream** — a share derived from the milk's fat | `SettingPan` = `FractionatingMixin` (`fractionation.md`), schedule `milk-setting` |
 | `pour pan into churn`, `churn` | between ~283 and 291 K the cream **breaks** (churned cream); too cold it will not come; too warm it comes greasy (`fair`) | `Churn` is the kernel's `HandWorkedMixin` (`handWorkPlan` → `workByHand`); ⭐ `churn` is this pack's own verb (`cmd/crafting/churn.yaml` + `ChurnController`, afforded by the `Churn` class) since controller-liquidity W18 — it was an arm of `stir` |
 | `pour churn into jug` | buttermilk draws off; **butter** is the residue — a `fat`, so every fried recipe takes it. ⭐ Butter is a `Fat` material (idea-rows, 2026-12; it was a generic `Food` with milk's figures and no melting point): it melts at **305 K** (milk fat's final melt), so by a hot hearth it runs and in the cool creamery it stays firm — below its point it sets inside its crock, as tallow does, and a cook cannot ladle set butter cold. Cheese carries a cheese's figures | schedule `churning` |

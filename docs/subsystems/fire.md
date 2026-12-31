@@ -140,7 +140,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   floor, the cold store and the Crowsfoot floor each *meant* to displace
   their own air and silently did not — and the one room that worked did so
   because somebody remembered the line. A scope's medium now carries
-  CONTENTS (litres per litre, keyed by `Material` path) beside its
+  CONTENTS (liters per liter, keyed by `Material` path) beside its
   identity tag, and `airShare` is `1 − contentsSum`; ventilation is
   `airChangesPerHour()` — `Infinity` under the sky, else
   `exterior × achPerOpening + interior × achInterior + achLeak`. So a shut
@@ -423,7 +423,7 @@ room's fixtures and lights it fixture-side, as a wall sconce does. The ten
 place lanterns (the warming huts, Hollow Mere, the creamery floor and
 cellar, the silk house, the Hesper's hold, the ropewalk, the diving shop,
 the colorman's, the lavoir) were sconce rows that burned nothing; they
-extend the commons `lantern` kind and ship **full (half a litre) and lit**,
+extend the commons `lantern` kind and ship **full (half a liter) and lit**,
 burning about a pint a night at the class's 300 W, and go dark when the oil
 is gone — and the place stays dark until somebody refills and lights it
 (G2: no bigger tank, no stopgap). ⚠ The four-hour guard above means a soak
@@ -558,13 +558,13 @@ minted. Charcoal, coke, ash, the tars, pitch and coal gas live in
 - `heldTemperatureKFor(body)` — the heat this fire holds for one body
   (default `getHeldTemperatureK()`); `Thermal.heatSourceK()` asks it, so a
   clamp can be hotter in its fire channels than at its skin.
-- `receiveVolatiles(vapor, litres)` — ⭐ the first rungs of the ONE vapor
+- `receiveVolatiles(vapor, liters)` — ⭐ the first rungs of the ONE vapor
   route (`BiomeApi.vent`, matter-model-overlaps D16), asked of the chamber
-  holding whatever vaporizes: the litres it TAKES. Default: a LIT chamber
+  holding whatever vaporizes: the liters it TAKES. Default: a LIT chamber
   keeps them as its own air, all but `fire.chamber.leakShare` (0.1) that
   escapes into the room at once; an unlit one takes none. A retort
   overrides it to hand them to its head.
-- `chamberVapors` — the chamber's air: litres by VAPOR row (salt thrown in
+- `chamberVapors` — the chamber's air: liters by VAPOR row (salt thrown in
   at ~1350 K is `salt-vapor`, a firing's tar is its tar). A transition's
   `vapor:` map, keyed by the same vapor rows, reads it at a rung (the
   clay's stoneware firing: salt vapor → a salt glaze). ⭐ When the fire
@@ -618,7 +618,7 @@ ceiling. From those three everything else derives —
   clean flame is dim and a sooty one is bright, so one dial moves heat,
   light and exhaust together and opening the vents makes a fire hotter,
   cleaner and **dimmer**;
-- **exhaust** as CO₂ (`exhaust.litresPerKg`) plus, when the burn is
+- **exhaust** as CO₂ (`exhaust.litersPerKg`) plus, when the burn is
   incomplete, smoke — which is what the oxygen leg reads on the next
   tick, closing the loop: the fire fills the room, the room starves the
   fire.
@@ -709,9 +709,9 @@ cracks it at broken (a `crack` flaw — it holds nothing).
 `Hob.fuelSlot()` (`Oven`'s until thing-rows W5 moved it to the rung under
 both an oven and a hearth) answers with the interior of a **sealed vessel of
 something that burns, standing ON it**. Everything else follows from the
-burner substrate with no further code: fuel mass off the slot's litres
+burner substrate with no further code: fuel mass off the slot's liters
 and the material's density, energy off its heat of combustion,
-`consumeFuel` debiting litres, and `stoke` refusing `'no-bed'` while a
+`consumeFuel` debiting liters, and `stoke` refusing `'no-bed'` while a
 tank is coupled — *the fire is on the pipe; take the bladder off to burn
 wood.* A row opts in with `placements: [on]`.
 
@@ -777,7 +777,7 @@ combustible here and smokes as before; a heap of oily rags catches. See
 
 ## History — matter-model overlaps (MR !644, 2026-11-20)
 
-`chamberVapors` became the chamber's AIR — litres keyed by vapor row;
+`chamberVapors` became the chamber's AIR — liters keyed by vapor row;
 `addChamberVapor` went and the Burner's default `receiveVolatiles` keeps
 nine tenths when lit and enclosing. Going out, a flued chamber vents to the
 sky and an unflued one into the room (`BiomeApi.vent`). Salt glazing is a

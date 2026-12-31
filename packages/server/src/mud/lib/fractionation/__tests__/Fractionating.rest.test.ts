@@ -97,14 +97,14 @@ function standFixtures(): void {
   }, `${ROOT}/fractionation/rest-plain`);
 }
 
-function pan(materialPath: string, litres = 10): TestPan {
+function pan(materialPath: string, liters = 10): TestPan {
   const p = makeStuff(() => new TestPan());
   (p as unknown as { interiorBulk: boolean }).interiorBulk = true;
   p.setInteriorCapacity(Quantity.of(20, 'L'));
   p.setStampedTemperatureK(285);
   p.setLastAmbientK(285);
   (p as unknown as { interiorMaterial: string }).interiorMaterial = materialPath;
-  p.setInteriorAmount(Quantity.of(litres, 'L'));
+  p.setInteriorAmount(Quantity.of(liters, 'L'));
   return p;
 }
 

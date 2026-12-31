@@ -353,7 +353,7 @@ through authored response curves. **That would fail this project's own
 rules outright** — *a number that goes up with no referent* is lens 1's
 named failure, and authored weights are exactly that. Worse, it forces
 incommensurable units into one scale: there is no honest exchange rate
-between *three litres below par* and *waited forty seconds*.
+between *three liters below par* and *waited forty seconds*.
 
 So: **a candidate derives a BAND from its own real quantity, in its own
 real unit, and no cross-unit comparison ever happens.**
@@ -362,7 +362,7 @@ real unit, and no cross-unit comparison ever happens.**
 |---|---|---|
 | hunger | reserve depletion | a band |
 | a patron waiting | time waited | a band |
-| gin below par | the shortfall, in litres | a band |
+| gin below par | the shortfall, in liters | a band |
 | a fire in the room | the harm rate | a band |
 
 Bands are this engine's entire idiom already — competence bands, light

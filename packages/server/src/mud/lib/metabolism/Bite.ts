@@ -8,7 +8,7 @@
  * ham loses.
  *
  * A **portion** stops at `eating.portionKg` or at the room it takes
- * (`EAT_PORTION_LITRES`), whichever comes first: 0.4 kg of roast, and a tenth
+ * (`EAT_PORTION_LITERS`), whichever comes first: 0.4 kg of roast, and a tenth
  * of a kilo of bread, which is mostly air. Never more than there is: an egg is
  * an egg. ⭐ A last scrap under a tenth of the bite goes with it, so nothing
  * is left behind as a crumb with no weight.
@@ -40,7 +40,7 @@ export class Bite {
   /** What it weighs. */
   public readonly kg: number;
   /** The room it takes in a stomach. */
-  public readonly litres: number;
+  public readonly liters: number;
 
   /**
    * @param heldKg What there is of the food.
@@ -54,9 +54,9 @@ export class Bite {
         ? dial(AppSettingKeys.eatingTasteKg, 0.01)
         : Math.min(
             dial(AppSettingKeys.eatingPortionKg, 0.4),
-            (METABOLIC_DEFAULTS.EAT_PORTION_LITRES * density) / 1000,
+            (METABOLIC_DEFAULTS.EAT_PORTION_LITERS * density) / 1000,
           );
     this.kg = heldKg - most < most * SCRAP_SHARE ? heldKg : most;
-    this.litres = (this.kg / density) * 1000;
+    this.liters = (this.kg / density) * 1000;
   }
 }

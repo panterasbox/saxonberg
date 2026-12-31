@@ -2,7 +2,7 @@
 # under a bed, gone in at night and emptied in the morning
 # (`pour pot into midden`, or into a toilet). `relieve in pot` takes the
 # bladder and the bowel both: it is pot-sized and open
-# (`body.relief.potLitres`).
+# (`body.relief.potLiters`).
 #
 # A plain `Receptacle` — an open bulk holder, as a bucket is.
 class: /platform/thing/Receptacle

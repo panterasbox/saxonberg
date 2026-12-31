@@ -429,7 +429,7 @@ async function resolveDestination(path: string): Promise<Stuff | null> {
 /**
  * How much of what the condition asks for is delivered at `dest` — the
  * `supply` tally. ⭐ A COUNT of things for a kind, and a measured
- * QUANTITY for a category: six litres of gin is six litres whether it
+ * QUANTITY for a category: six liters of gin is six liters whether it
  * arrived in one demijohn or eight bottles, which is the whole point of
  * letting a contract say what the business wants.
  *
@@ -1854,7 +1854,7 @@ async function orderWords(house: Stuff & BusinessShape, category: string, unit: 
  * What one piece of `line`'s exemplar holds of the line, read off the
  * exemplar's ROW (`extends:` resolved), and whether it holds them by
  * packing them (`packs`: a bag's authored props) — nothing is stood up for a page
- * read: litres are its authored interior, kilos those litres at its interior
+ * read: liters are its authored interior, kilos those liters at its interior
  * material's density, a count the things it is authored to hold (a bag of
  * ten limes is ten), the stack it is authored as (`quantity:` — a roll of
  * 200 sheets is 200, `stacked`, with the stack's own name when the row
@@ -1875,11 +1875,11 @@ async function exemplarHolds(line: ParLine): Promise<{ holds: number; packs: boo
     const stackNoun = typeof data.stackNoun === "string" ? data.stackNoun.trim() : "";
     return { holds: quantity, packs: false, stacked: quantity > 1, stackNoun };
   }
-  const litres = typeof data.interiorAmount === "number" ? data.interiorAmount : 0;
-  if (line.unit === "L") return { holds: litres, packs: false, stacked: false, stackNoun: "" };
+  const liters = typeof data.interiorAmount === "number" ? data.interiorAmount : 0;
+  if (line.unit === "L") return { holds: liters, packs: false, stacked: false, stackNoun: "" };
   const material = typeof data.interiorMaterial === "string" ? await Template.findByPath(data.interiorMaterial) : null;
   const density = Number((material?.data as Record<string, unknown> | undefined)?.density ?? 0);
-  return { holds: density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0, packs: false, stacked: false, stackNoun: "" };
+  return { holds: density > 0 ? Math.round(((liters / 1000) * density) * 1000) / 1000 : 0, packs: false, stacked: false, stackNoun: "" };
 }
 
 async function openGigsFromImpl(

@@ -203,7 +203,7 @@ export function DiningMixin<
       if (!asked.ok) return asked;
       const { helping, much } = asked;
       // ⭐ …unless they said how much: all of that goes in, or none of it.
-      const firstBite = much ? helping.facts.litres : helping.facts.litres / helping.bites();
+      const firstBite = much ? helping.facts.liters : helping.facts.liters / helping.bites();
       const meal = this.roomFor('solid') >= firstBite - 1e-9 ? this.sitDownTo(helping, { ...opts, much }) : null;
       if (meal === null) return super.eat(food, utensils, opts);
       const eaten = await this.partake(helping, utensils, opts, false);
@@ -398,13 +398,13 @@ export function DiningMixin<
       const who = this.describeFor(asker);
       const helping = this.helpingOf(food);
       if (helping === null) return { ok: false, reason: 'not-edible' };
-      const { noun, named, litres } = helping.facts;
+      const { noun, named, liters } = helping.facts;
       if (MixinApi.isOrganism(this) && this.isMadeBody()) {
         return { ok: false, reason: 'offer-no-use', facts: { who } };
       }
       const awake = !MixinApi.isVitals(this) || this.getConsciousness() === 'conscious';
       if (!awake || !this.canIngest().ok) return { ok: false, reason: 'offer-cannot-eat', facts: { who } };
-      if (this.roomFor('solid') < litres / helping.bites() - 1e-9) return { ok: false, reason: 'offer-full', facts: { who } };
+      if (this.roomFor('solid') < liters / helping.bites() - 1e-9) return { ok: false, reason: 'offer-full', facts: { who } };
       return { ok: true, named, noun };
     }
 

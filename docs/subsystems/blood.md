@@ -68,7 +68,7 @@ The **`Syringe`** (`capability: phlebotomy`) affords all three:
 
 - **`test [patient]`** — reads + labels the type.
 - **`bleed [donor] into <vessel>`** —
-  `Vitals.drawBlood(litres)`: spends `bloodVolume` and the **`marrow`**
+  `Vitals.drawBlood(liters)`: spends `bloodVolume` and the **`marrow`**
   reserve (a tenth biological reserve; `bleed` refuses below the donation
   floor); fills the vessel with a stamped unit. Refuses an unconscious /
   low-volume / wan donor, or a vessel already holding another type. ⭐ The

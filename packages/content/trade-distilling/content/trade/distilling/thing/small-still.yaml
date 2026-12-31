@@ -17,7 +17,7 @@ data:
   # `lint:light-sources` clause (g), 2026-09-24.
   lit: false
   mass: 14
-  # The kit's pot: a twelve-litre charge, so a little over two litres of
+  # The kit's pot: a twelve-liter charge, so a little over two liters of
   # hearts. Enough to learn on and not enough to supply a bar.
   interiorCapacity: 12
   # ⚠ `burnTemperatureK: 358` and NOT the 800 K default. The pot's working

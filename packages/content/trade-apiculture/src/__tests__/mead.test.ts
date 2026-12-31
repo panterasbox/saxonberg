@@ -116,10 +116,10 @@ function vessel(tempK: number, open: boolean, capacityL = 5): Vat {
   return v;
 }
 
-function fill(v: Vat, materialPath: string, litres: number): void {
+function fill(v: Vat, materialPath: string, liters: number): void {
   const m = StuffApi.findByTemplatePath<Material>(materialPath)!;
   v.setBulkMaterial('interior', m);
-  v.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  v.setBulkAmount('interior', Quantity.of(liters, 'L'));
   // ⚠ The batch is KEYED on the first phase read, not on the fill — the
   // Yeast suite's own shape. Without this the vessel has a material and
   // no profile, which reads exactly like a material nothing matches.

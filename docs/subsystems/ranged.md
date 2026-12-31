@@ -24,7 +24,7 @@ therefore cannot tell an arrow from a bullet from a flask.
 
 `RangeState` is `close · reach · near · far`, ascending
 (`lib/combat/RangeBand.ts`). A band means **how engaged are these two
-with each other**, not how many metres apart they stand.
+with each other**, not how many meters apart they stand.
 
 | Band | What it is |
 |---|---|
@@ -63,7 +63,7 @@ combatant in the session.
 
 ## The arena caps the ladder
 
-Reachable bands derive from the room's **real linear extent in metres**,
+Reachable bands derive from the room's **real linear extent in meters**,
 never from an authored enum:
 
 | Room extent | Bands afforded |
@@ -72,7 +72,7 @@ never from an authored enum:
 | ~6 m | + `near` |
 | ~20 m+ | + `far` |
 
-Thresholds are `combat.range.nearMetres` / `farMetres`. A bar fight
+Thresholds are `combat.range.nearMeters` / `farMeters`. A bar fight
 stays a knife fight by physics, and because outdoor cells are already
 authored larger, the frontier arms itself.
 
@@ -234,7 +234,7 @@ the band model.
 Magnitude is **`Dose`**, not a splash rule. The primary catches a share
 scaled by placement; each clinched bystander catches a fraction;
 whatever is left pools on the floor through the shipped `pour` path. The
-split is **volume-conserving** because litres are real, and the dose
+split is **volume-conserving** because liters are real, and the dose
 curve then does the rest — a `graded` effect scales down honestly on a
 bystander, a `threshold` effect may honestly not fire on one at all.
 
@@ -450,7 +450,7 @@ meant to die with the `core` group.
 | Wave | Covers |
 |---|---|
 | **W2 — cover & armor** | ⭐ cover now designed as DERIVED from an object's mixins → [cover-and-concealment-slate](../slates/engine/cover-and-concealment-slate.md) · authored cover (directional, destructible, capacity-leased) · overturnable furnishings · armor on the response grid, point→blunt conversion · suppression / held aim · formation band preference · the readout ladder + cross-reading split · the lingering residue hazard · the `vapor` route · ~~`DeliveryProfile.penetration`~~ **SHIPPED** (injury build) |
-| **W3 — bows, crossbows, less-lethal, acoustics** | graded archery fit · ~~readiness~~ **one number shipped** (see below) · the bow's hold window and dry-fire · `elasticity` as a material property · the incapacitation rung + the less-lethal family · per-metre sound attenuation · the four NPC doctrines + ~~morale~~ **shipped as a derived combat read** ([combat.md § Morale](./combat.md); the ammo-dry trigger is still open) + NPC ammunition |
+| **W3 — bows, crossbows, less-lethal, acoustics** | graded archery fit · ~~readiness~~ **one number shipped** (see below) · the bow's hold window and dry-fire · `elasticity` as a material property · the incapacitation rung + the less-lethal family · per-meter sound attenuation · the four NPC doctrines + ~~morale~~ **shipped as a derived combat read** ([combat.md § Morale](./combat.md); the ammo-dry trigger is still open) + NPC ammunition |
 | **W4 — guns** | ~~the field model~~ **one musket shipped** (see below) · reliability-vs-output degradation · the generalized fast-wear axis · components · pattern keys · grade buys reliability · catastrophic failure on the readable-state rail · registration as the chattel ledger · the negligent-discharge leg |
 | **Content** | the Practicum range · the armory · guard patrol density · the accessory catalogue · the installed launch regime |
 

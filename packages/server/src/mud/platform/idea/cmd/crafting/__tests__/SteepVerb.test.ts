@@ -89,7 +89,7 @@ function material(path: string, tags: string[]): Material {
 
 let seq = 0;
 
-function makeReceptacle(mat: Material | null, litres = 1): Receptacle {
+function makeReceptacle(mat: Material | null, liters = 1): Receptacle {
   seq += 1;
   const pot = makeStuffAtPath(() => {
     const v = new Receptacle();
@@ -103,7 +103,7 @@ function makeReceptacle(mat: Material | null, litres = 1): Receptacle {
   if (mat !== null) {
     const slot = pot.getBulk();
     slot.setMaterial(mat);
-    slot.setAmount(Quantity.of(litres, 'L'));
+    slot.setAmount(Quantity.of(liters, 'L'));
   }
   return pot;
 }

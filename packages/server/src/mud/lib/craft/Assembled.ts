@@ -262,7 +262,7 @@ export interface JointState {
 
 /** A gauger's record of a vessel's measure (assembly D13). */
 export interface GaugeRecord {
-  litres: number;
+  liters: number;
   /** Identity path of the gauger of record. */
   by: string;
   /** Game-time seconds. */
@@ -301,7 +301,7 @@ export interface Assembled {
    * (matter-model-overlaps D4): each slack joint ×
    * `crafting.joint.slackSharePerHour` plus each failed structural member
    * (a sprung stave) × `crafting.joint.failedSharePerHour`. `0` is tight.
-   * A share, not litres, so a sprung stave is over the liquid-tight line on
+   * A share, not liters, so a sprung stave is over the liquid-tight line on
    * a cask of any size. A thing of one piece has no joints, and answers 0.
    */
   jointLeakShare(): number;

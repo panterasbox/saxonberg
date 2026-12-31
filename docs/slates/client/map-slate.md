@@ -850,7 +850,7 @@ side of it. What that gives the map:
   (`/platform/idea/exits/track`, `Exit.spansOpenGround()`). In sparse
   country (Rejection's outlying claims, Hearts Delight's lanes, Waponi's
   volcano) rooms stand **several cells apart on purpose, and coords are
-  metres**. A track's far place lies on its bearing (within 22.5°), it may
+  meters**. A track's far place lies on its bearing (within 22.5°), it may
   climb, no room stands on the line between, and nothing hangs in it. So:
   - the map draws **a long link across empty ground** along its bearing;
   - zones are not all one room per tight cell — **sparse zones are

@@ -146,12 +146,12 @@ describe('dye depth pays the bond penalty', () => {
 
 describe('⭐ C9 — the mordant is the bath, and a dose is spent (controller-liquidity W11)', () => {
   const ALUM = '/trade/dyeing/idea/material/alum';
-  function alumBath(litres: number): Bath {
+  function alumBath(liters: number): Bath {
     const b = makeStuff(() => new Bath());
     (b as unknown as { interiorBulk: boolean }).interiorBulk = true;
     b.setInteriorCapacity(Quantity.of(20, 'L'));
     b.setBulkMaterial('interior', material(ALUM, 'alum', ['mordant', 'mineral', 'brightening']));
-    b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    b.setBulkAmount('interior', Quantity.of(liters, 'L'));
     ContainmentApi.move(b, room as never);
     return b;
   }

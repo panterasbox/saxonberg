@@ -34,7 +34,7 @@
  *
  * ## Unit: whole standards
  *
- * "Trees' worth", never cubic metres. The drive reads *smaller by one
+ * "Trees' worth", never cubic meters. The drive reads *smaller by one
  * tree's worth*; a volume would be a second number nothing reads.
  *
  * ## What it affords, and to whom
@@ -91,7 +91,7 @@ const SECONDS_PER_GAME_YEAR = SECONDS_PER_GAME_DAY * DAYS_PER_GAME_YEAR;
 const MOISTURE_HAPPY_AT = 0.35;
 
 /**
- * Litres a standing broadleaf transpires in a game day. A mature oak
+ * Liters a standing broadleaf transpires in a game day. A mature oak
  * moves 100–150 L on a summer day; this is the term the soil hook
  * drinks by, and it is what makes a full stand on a small cell run its
  * ground dry in a dry month — the coupling the Wood exists for.
@@ -178,7 +178,7 @@ export interface Stand {
   cut(speciesPath: string, nowS: number, by: string): boolean;
   recordPlanting(p: StandPlanting): void;
   removePlanting(plantKey: string): void;
-  /** What the stand drinks, in litres a game day — the soil hook's term. */
+  /** What the stand drinks, in liters a game day — the soil hook's term. */
   standTranspirationPerGameDay(): number;
   /** The derived reading, in words. */
   standPhrase(): string;

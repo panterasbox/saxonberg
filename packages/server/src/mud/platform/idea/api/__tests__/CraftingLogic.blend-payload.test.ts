@@ -21,7 +21,7 @@
  *      arithmetic computed here by hand.
  *   2. **`imparts`** — what the WORKING adds on top, additively, because
  *      a kiln that puts 30 mg/L of smoke in the malt does that whether
- *      you kilned one litre or twenty.
+ *      you kilned one liter or twenty.
  *   3. **The appearance** — a recipe's `outputAppearance` reaching an
  *      authored-material output at all, which it never did before.
  */
@@ -91,7 +91,7 @@ function registerMaterial(path: string, name: string, tags: string[]): void {
 /** A filled source vessel with an authored payload. */
 async function sourceBottle(
   materialPath: string,
-  litres: number,
+  liters: number,
   payload: Record<string, unknown>,
 ): Promise<CraftVessel> {
   const v = makeStuff(() => new CraftVessel());
@@ -100,7 +100,7 @@ async function sourceBottle(
   const material = await StuffApi.singleton<Material>(materialPath);
   const slot = BulkableApi.slotFor(v, undefined)!;
   slot.setMaterial(material);
-  slot.setAmount(Quantity.of(litres, 'L'));
+  slot.setAmount(Quantity.of(liters, 'L'));
   slot.setPayload(payload as never);
   // The batch's grade is its payload's (matter-model-overlaps D2).
   slot.setPayload({ ...(slot.getPayload() ?? {}), grade: 'fine' });

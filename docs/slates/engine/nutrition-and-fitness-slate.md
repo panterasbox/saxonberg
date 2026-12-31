@@ -326,7 +326,7 @@ never a second mechanism.
 
 ### The reflection is not a bike — it is a journey
 
-Thirty real minutes at 150 W is a number of kilometres **on the game's
+Thirty real minutes at 150 W is a number of kilometers **on the game's
 own roads, at the game's own pace**, and at the end of it you are
 somewhere — a place with people in it. The substrate exists:
 [logistics.md](../../subsystems/logistics.md)'s `Journey` is a sustained

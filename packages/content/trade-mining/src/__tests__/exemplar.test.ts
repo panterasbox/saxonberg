@@ -381,7 +381,7 @@ describe('the venue itself', () => {
       '/platform/idea/zone/CartesianZone',
     );
     // ⚠ And the deposit's authored pin must sit at the mouth's own cell,
-    // in metres. A pin the rooms do not match is a feature nobody can
+    // in meters. A pin the rooms do not match is a feature nobody can
     // ever reach.
     const coords = mouth.data!.coords as { x: number; y: number; z: number };
     const cellSize = (row('content/world/terminus/hills/rejection/ferrow.yaml').data!.cellSize as number);

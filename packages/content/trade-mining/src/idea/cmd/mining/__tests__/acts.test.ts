@@ -237,7 +237,7 @@ describe('the mine’s four labor acts', () => {
       .find((c) => c instanceof Ore) as Ore | undefined;
     expect(lump).toBeDefined();
     // The identity, asserted against the deposit itself. `east` from
-    // cell (0,0,-1) is metre point (10, 0, -10).
+    // cell (0,0,-1) is meter point (10, 0, -10).
     expect(lump!.getGrade()).toBe(deposit.sampleAt([10, 0, -10], SEED).grade);
   });
 

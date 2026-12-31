@@ -114,7 +114,7 @@ suite('⭐⭐ the ground under your feet is somebody’s, or it is nobody’s', 
     expect(await taken.said()).toMatch(/already in the register|already claimed|already/i);
   }, 60_000);
 
-  it('⭐⭐ forty metres further on, nobody has spoken for it', async () => {
+  it('⭐⭐ forty meters further on, nobody has spoken for it', async () => {
     const staked = await p.cmd('stake 10,14,0');
     expect(
       staked.notes.find((n) => n.kind === 'command-rejected'),

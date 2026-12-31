@@ -222,7 +222,7 @@ for.**
 |---|---|---|
 | **vision** | a **physical field**. A `Light` value object, `signalAt`, ambient vs source, per-viewer resolution, concealment bands, an illustration pipeline | `light.md`, `perception.md`, `concealment.md`, `media.md` |
 | **taste** | **DERIVED from composition.** `tastesOf()` unions the ingredients' `BASIC_TASTES`; ⭐ *nothing authors what a dish tastes like* | `lib/metabolism/Palatable.ts`, `Material.tastes` |
-| **smell** | a **per-litre concentration** with an authored amount and a closed kernel word list (whiskey-styles, 2026-10-05) | `lib/metabolism/DissolvedAromatics.ts` |
+| **smell** | a **per-liter concentration** with an authored amount and a closed kernel word list (whiskey-styles, 2026-10-05) | `lib/metabolism/DissolvedAromatics.ts` |
 | **touch** | `TOUCH_BANDS` (6 words) + a `feel` verb | `lib/perception/Touch.ts` |
 | **hearing** | `Audible` push, no substance-level model at all | `perception.md`, `messaging.md` |
 

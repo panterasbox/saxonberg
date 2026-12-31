@@ -84,8 +84,8 @@ function registerMaterial(path: string, name: string, tags: string[]): void {
   }, path);
 }
 
-/** A pot standing in the room with `litres` of `materialPath` in it. */
-function potOf(materialPath: string, litres: number, path: string): CraftVessel {
+/** A pot standing in the room with `liters` of `materialPath` in it. */
+function potOf(materialPath: string, liters: number, path: string): CraftVessel {
   const pot = makeStuffAtPath(() => new CraftVessel(), path);
   (pot as unknown as { interiorBulk: boolean }).interiorBulk = true;
   pot.setInteriorCapacity(Quantity.of(2, 'L'));
@@ -93,7 +93,7 @@ function potOf(materialPath: string, litres: number, path: string): CraftVessel 
     'interior',
     StuffApi.findByTemplatePath(materialPath) as unknown as Material,
   );
-  pot.setInteriorAmount(Quantity.of(litres, 'L'));
+  pot.setInteriorAmount(Quantity.of(liters, 'L'));
   ContainmentApi.move(pot, room);
   return pot;
 }

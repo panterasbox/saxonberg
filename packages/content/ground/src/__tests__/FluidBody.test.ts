@@ -15,7 +15,7 @@
  *     The fold order is pin over lean over seeded, the spine's.
  *  3. **The truth is identical for every observer** and only the
  *     OBSERVATION carries the band's offset — the surface read's rule,
- *     restated in metres.
+ *     restated in meters.
  *  4. ⭐⭐ **The bracket is a fraction of the READING, and the truth is
  *     always inside it.** Two separate claims and both matter: the
  *     fraction is why the same instrument reads shallow structure better
@@ -378,7 +378,7 @@ describe('⭐⭐⭐ the crest MATTERS — the leg is the arch, not a slab', () =
     for (const z of [-115, -125, -138]) {
       const sample = d.fluidAt([rimX, rimY, z], SEED)!;
       // Above the thin leg: water (we are below the table). Inside the
-      // last half-metre of it: the brine. Either way, not a column.
+      // last half-meter of it: the brine. Either way, not a column.
       expect([WATER, BRINE]).toContain(sample.materialPath);
     }
     // Over the crest, the same depths are all brine.

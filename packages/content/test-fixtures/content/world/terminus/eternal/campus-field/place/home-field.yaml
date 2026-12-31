@@ -1,7 +1,7 @@
 # The home field — ⭐⭐ a `Field` authored directly, with NO pack code
 # anywhere, which is the whole of AC 62.
 #
-# It is four hundred square metres of ground with a name, a position on
+# It is four hundred square meters of ground with a name, a position on
 # the soil field, and a clover ley already in it. Everything else about
 # it — its texture, how it drains, what it is sour, what it would cost to
 # bring further in — is DERIVED from where it is, and stored nowhere.
@@ -42,7 +42,7 @@ data:
   # 'spade' here"*. Daylight numbers are the Hinkley stop's.
   # ⭐ **Lux is lumen over AREA, and a farm is big.** The shipped outdoor
   # convention is the Hinkley stop's 600 lumen — but that room's zone
-  # runs 6-metre cells, and this one runs 20-metre cells, so the same
+  # runs 6-meter cells, and this one runs 20-meter cells, so the same
   # number lands 3 lux here against its 66 and everything still reads as
   # "something". 40 000 lumen over ~400 m² is about 100 lux: a bright
   # overcast day, and comfortably clear of the threshold where a person
@@ -51,7 +51,7 @@ data:
   groundSpotX: 4
   groundSpotY: 7
   # ⭐ A hectare (cover build R4): enough to sow a crop on part of it and
-  # graze the college herd on the rest. Four hundred square metres was a
+  # graze the college herd on the rest. Four hundred square meters was a
   # garden.
   areaM2: 10000
   legumeFraction: 0.4

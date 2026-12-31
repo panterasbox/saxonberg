@@ -77,7 +77,7 @@ export type SawPlan = ActPlan<SawCharge, SawTaken, SawRefusal>;
 /** Kilograms one cross-cut length of timber takes off the bole. */
 export const TIMBER_MASS_KG = 24;
 
-/** Cubic metres of trunk a standard yields — what the mint sizes by. */
+/** Cubic meters of trunk a standard yields — what the mint sizes by. */
 export const BOLE_M3 = 0.9;
 
 /** Cross-cut lengths a standard's bole carries. */

@@ -61,9 +61,9 @@ export default class Retort extends RetortBase {
    * off should find that out by measuring the air rather than by being
    * told they cannot fire the thing.
    */
-  public override receiveVolatiles(materialPath: string, litres: number): number {
-    if (!(litres > 0)) return 0;
-    let left = litres;
+  public override receiveVolatiles(materialPath: string, liters: number): number {
+    if (!(liters > 0)) return 0;
+    let left = liters;
     for (const placed of this.getPlaced()) {
       if (!MixinApi.hasMixin(placed, VOLATILE_RECEIVER_MIXIN as never)) continue;
       const taken = (placed as unknown as VolatileReceiver).receive(materialPath, left);
@@ -72,6 +72,6 @@ export default class Retort extends RetortBase {
     }
     // What nothing on the head took goes on by the kernel's vent: the
     // room's air (a retort keeps no air of its own — it is all pipe).
-    return litres - Math.max(0, left);
+    return liters - Math.max(0, left);
   }
 }

@@ -80,7 +80,7 @@ export interface Potable {
    */
   dischargeInto(
     drinker: Stuff,
-    litres: number,
+    liters: number,
     opts?: { readonly origin?: Stuff },
   ): Promise<string[]>;
 
@@ -134,7 +134,7 @@ export function PotableMixin<TBase extends MixinConstructor<Stuff>>(
 
     public async dischargeInto(
       drinker: Stuff,
-      litres: number,
+      liters: number,
       opts?: { readonly origin?: Stuff },
     ): Promise<string[]> {
       const self = this as unknown as Stuff;
@@ -142,7 +142,7 @@ export function PotableMixin<TBase extends MixinConstructor<Stuff>>(
       if (self.getCarriedSpellPath().length === 0) return [];
 
       const spec = this.getDose();
-      const scale = Dose.scaleFor(spec, litres);
+      const scale = Dose.scaleFor(spec, liters);
       if (scale <= 0) {
         // A sub-threshold sip. Legible, not silent: the caller reports
         // that nothing happened rather than a quiet success.

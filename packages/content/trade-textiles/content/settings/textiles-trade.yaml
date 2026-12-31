@@ -10,7 +10,7 @@ settings:
   # Scutching: half an hour a bundle by hand, a quarter with a board.
   - key: textiles.scutch.baseMs
     value: "1200000"
-  - key: textiles.scutch.chargeLitres
+  - key: textiles.scutch.chargeLiters
     value: "4"
 
   # ⚠⚠ SPINNING IS THE BOTTLENECK — roughly six times weaving's labor

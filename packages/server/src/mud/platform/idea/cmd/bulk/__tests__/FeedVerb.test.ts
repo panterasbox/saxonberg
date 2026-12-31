@@ -110,7 +110,7 @@ function lilyProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.35,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.08,
+    litersPerGameDay: 0.08,
     luxHappyAt: 25,
     luxDarkAt: 3,
     rootDemand: { seedling: 0.15, young: 1.2, established: 2.0, mature: 3.0 },
@@ -249,27 +249,27 @@ function makePot(): PlantPot {
   }, freshPath('/trade/farming/thing/pot/_feed'));
 }
 
-function makeSack(litres: number): Receptacle {
+function makeSack(liters: number): Receptacle {
   return makeStuffAtPath(() => {
     const sack = new Receptacle();
     sack.setShortDescription('a sack of compost');
     sack.interiorBulk = true;
     sack.setInteriorCapacity(Quantity.of(20, 'L'));
     sack.setBulkMaterial('interior', compost());
-    sack.setInteriorAmount(Quantity.of(litres, 'L'));
+    sack.setInteriorAmount(Quantity.of(liters, 'L'));
     return sack;
   }, freshPath('/stuff/thing/vessel/_compost-sack'));
 }
 
 /** A sack of ground bone rather than of muck. */
-function makeBoneSack(litres: number): Receptacle {
+function makeBoneSack(liters: number): Receptacle {
   return makeStuffAtPath(() => {
     const sack = new Receptacle();
     sack.setShortDescription('a sack of bone meal');
     sack.interiorBulk = true;
     sack.setInteriorCapacity(Quantity.of(20, 'L'));
     sack.setBulkMaterial('interior', boneMeal());
-    sack.setInteriorAmount(Quantity.of(litres, 'L'));
+    sack.setInteriorAmount(Quantity.of(liters, 'L'));
     return sack;
   }, freshPath('/stuff/thing/vessel/_bone-sack'));
 }
@@ -754,8 +754,8 @@ describe('feed <crop|ground> [at <patch>] — on a field', () => {
   }
 
   /** A sack of compost that weighs what compost weighs (700 kg/m³). */
-  function denseSack(litres: number): Receptacle {
-    const sack = makeSack(litres);
+  function denseSack(liters: number): Receptacle {
+    const sack = makeSack(liters);
     const m = compost();
     m.setDensity(Quantity.of(700, 'kg/m³'));
     sack.setBulkMaterial('interior', m);

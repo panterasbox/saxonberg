@@ -39,7 +39,7 @@ class that knows its own construction declares it: a ROOM (`Room`, `Hall`
 and their kept twins — roofed in its walls, `location.md` § The room rung),
 an `ExitableVessel`
 (its own material all round, or `none` for an open boat), a `Hive`, a
-`ColdStore`, a `SealedCellar` (a metre of granite over it too).
+`ColdStore`, a `SealedCellar` (a meter of granite over it too).
 
 ### ⭐ Construction kinds and premises rows — say it once (place-rows build)
 

@@ -285,8 +285,8 @@ export function FlawedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
 
 /**
  * ⭐ What an open crack lets through, L/h at a meter of head and a scale of
- * one (`flaws.leak.crackLPerHour`, grain): a full ten-litre crock that has
- * cracked loses nearly two litres in its first hour.
+ * one (`flaws.leak.crackLPerHour`, grain): a full ten-liter crock that has
+ * cracked loses nearly two liters in its first hour.
  */
 const CRACK_L_PER_HOUR = 4;
 

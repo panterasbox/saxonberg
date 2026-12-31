@@ -160,7 +160,7 @@ sprinklers are core to farming). What the rain reaches, it reaches.
   amount like a gate.
   - **Flow and throw are the tap's head:** an orifice, `Cd·A·√(2gh)`
     (`nozzleMm`), thrown half its head round, up to `maxThrowM`. Twenty
-    metres of main throws eight metres; a three-metre tank dribbles; a ditch
+    meters of main throws eight meters; a three-meter tank dribbles; a ditch
     drives nothing.
   - **It draws the tap's supply** at its rank's share, through
     `WaterFixture.pressureNow()`.

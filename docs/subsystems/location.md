@@ -174,7 +174,7 @@ single coherent change rather than three partial states.
 
 **One number, and everything that cares about room size derives from
 it.** `Location.getLinearExtent(): number | null` returns the room's
-edge length in metres — `Location` reads its own persistent
+edge length in meters — `Location` reads its own persistent
 `extent` field and falls back to the zone's cell size, so an authored
 room can be larger or smaller than its zone's default;
 `SphericalLocation` returns `2 × radius`; the base returns null (size

@@ -36,7 +36,7 @@ import { StuffApi } from '../../api/stuff';
  * "maker").
  *
  * ⚠ **Why the vessel's own stamp is not enough.** A served dish reaches a
- * body as `(material, litres, payload)` — the eater never sees the bowl.
+ * body as `(material, liters, payload)` — the eater never sees the bowl.
  * So harm from a meal could name nothing, and serving a contaminated dish
  * to a paying customer was indistinguishable from eating it alone at
  * home. This is the field that makes the difference legible.

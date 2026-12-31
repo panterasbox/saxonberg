@@ -33,7 +33,7 @@
  *   sward standing on it; a host with neither answers `0` and its soil
  *   only ever gains.
  * - {@link Soil.soilCatchmentAreaM2} — *how much sky does this catch?*
- *   `mm × m² = litres`, and the m² is the host's business. A pot answers
+ *   `mm × m² = liters`, and the m² is the host's business. A pot answers
  *   `0` and is watered by hand, which is correct: a houseplant is
  *   furniture, not production.
  *
@@ -306,7 +306,7 @@ export type AmendDone =
       plant: (Stuff & Growing) | null;
       ground: Stuff & Soil;
       part: (Stuff & Soil) | null;
-      litres: number;
+      liters: number;
       material: Material | null;
       payload: BulkPayload | null;
       /** Some stands on top, with nowhere to go. */
@@ -323,7 +323,7 @@ export type AmendDone =
       zone: (Stuff & Growing) | null;
       ground: Stuff & Soil;
       part: (Stuff & Soil) | null;
-      litres: number;
+      liters: number;
       material: Material | null;
       payload: BulkPayload | null;
       notes: TransferResult["notes"];
@@ -349,11 +349,11 @@ const COMPOST_TAG = "compost";
  */
 const SLOW_AMENDMENT_TAG = "slow-amendment";
 /**
- * Percentage points of nitrogen one litre of compost restores. A sack holds
+ * Percentage points of nitrogen one liter of compost restores. A sack holds
  * ~20 L, so a full sack refills a bed's 100 points twice over — generous by
  * design: the decision is whether you kept up, not how many sacks you counted.
  */
-const POINTS_PER_LITRE = 10;
+const POINTS_PER_LITER = 10;
 
 /** ⭐ `sow`: broadcast `seed` over this ground (controllers-are-io D11). */
 export interface SowRequest {
@@ -407,7 +407,7 @@ async function maySow(by: Stuff, ground: Stuff): Promise<boolean> {
 }
 
 /**
- * The square metres a piece of ground covers: the host's own figure when it
+ * The square meters a piece of ground covers: the host's own figure when it
  * answers `soilCatchmentAreaM2` (a field's area IS the sky it catches), else
  * unbounded — ground that never said how big it is is never "full".
  */
@@ -533,8 +533,8 @@ export interface Soil {
   meanSoilMoistureFraction(): number | null;
   /** Nutrient level as a fraction `[0, 1]`, or `null` when unauthored. */
   nutrientFraction(): number | null;
-  /** Pour water in. Returns the litres actually absorbed (headroom-capped). */
-  waterSoil(litres: number): number;
+  /** Pour water in. Returns the liters actually absorbed (headroom-capped). */
+  waterSoil(liters: number): number;
   /** Feed the soil. Returns the fraction actually absorbed. */
   feedSoil(fraction: number): number;
   /** Draw nutrient out — what a harvested crop exports. */
@@ -572,11 +572,11 @@ export interface Soil {
    */
   restampWatershed(): Promise<void>;
   /**
-   * Litres of rain this ground has absorbed since it was placed. `null`
+   * Liters of rain this ground has absorbed since it was placed. `null`
    * while the covering locality is **unresolved** — which is NOT the
    * same statement as "no rain has fallen".
    */
-  rainfallAbsorbedLitres(): number | null;
+  rainfallAbsorbedLiters(): number | null;
   /** Whether the sky edge has resolved its locality + exposure yet. */
   isWatershedResolved(): boolean;
   /**
@@ -599,7 +599,7 @@ export interface Soil {
    */
   soilWaterDemandPerGameDay(): number;
   /**
-   * @hook Square metres of sky this ground catches rain from. Default
+   * @hook Square meters of sky this ground catches rain from. Default
    * `0` — ground the sky cannot find is watered by hand.
    */
   soilCatchmentAreaM2(): number;
@@ -618,18 +618,18 @@ export interface Soil {
    * heat) — what an overhead inlet and a sprinkler standing here both read.
    */
   landedOpenSeconds(spray: Stuff & Throttleable, fromS: number, toS: number): Promise<number>;
-  /** Litres standing on this ground — what the soil could not take in. */
+  /** Liters standing on this ground — what the soil could not take in. */
   getPondedL(): number;
-  /** Stand `litres` of water on this ground — a flood, or the drive's staging. */
-  pond(litres: number): void;
+  /** Stand `liters` of water on this ground — a flood, or the drive's staging. */
+  pond(liters: number): void;
   /**
    * What a pour leaves standing, once the soil has `absorbed` what it could of
-   * `poured` litres at `salinityPpt`: it stands, and its salt stays. Returns the
-   * litres left standing, 0 when none worth saying.
+   * `poured` liters at `salinityPpt`: it stands, and its salt stays. Returns the
+   * liters left standing, 0 when none worth saying.
    */
   takeStanding(poured: number, absorbed: number, salinityPpt?: number): number;
-  /** Is `litres` so little over this ground that it barely shows? */
-  barelyShows(litres: number): boolean;
+  /** Is `liters` so little over this ground that it barely shows? */
+  barelyShows(liters: number): boolean;
   /**
    * @hook Does water the soil cannot take STAND on this ground? A field and
    * a bed: yes. A pot with a drainage hole: no — it runs out of the bottom.
@@ -643,7 +643,7 @@ export interface Soil {
    */
   soilSalinityDsm(): number;
   /**
-   * @hook Fraction of the standing nitrogen a millimetre of rain carries
+   * @hook Fraction of the standing nitrogen a millimeter of rain carries
    * past the roots. ⭐ The host answers, because only the host knows its
    * own TEXTURE: sand leaks and clay holds. That is D2's multiplication
    * made concrete — the seeded character modulating a derived reserve.
@@ -691,12 +691,12 @@ export interface Soil {
    */
   soilPartKey(): string;
   /**
-   * @hook Topsoil depth in metres, or `null` when unmodelled (a pot has
+   * @hook Topsoil depth in meters, or `null` when unmodelled (a pot has
    * a volume, not a depth). The roots read it.
    */
   soilDepthM(): number | null;
   /**
-   * @hook Square metres of THIS ground's own soil that lie between its
+   * @hook Square meters of THIS ground's own soil that lie between its
    * parts — the unmarked ground of a tract (tracts build D25). Default:
    * the catchment less every part's. Counted as one more term in every
    * aggregate read only when it is `> 0` and the host keeps a moisture
@@ -718,7 +718,7 @@ export interface Soil {
    */
   resolvePartFor(named: (Stuff & Soil) | null): PartResolution;
   /**
-   * Litres this ground can still take before it is full, reconciled —
+   * Liters this ground can still take before it is full, reconciled —
    * summed over its parts when it has them. What `water` sizes its
    * measure against.
    */
@@ -754,7 +754,7 @@ export interface Soil {
  * inside this factory would collapse TypeScript's inference through the
  * returned class and strip the `Stuff` baseline from every consumer.
  */
-/** A pour under this many litres a square meter barely shows: a can on a thousand square meters. */
+/** A pour under this many liters a square meter barely shows: a can on a thousand square meters. */
 const BARELY_SHOWS_L_PER_M2 = 0.1;
 
 export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
@@ -800,7 +800,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       _rainLocalityPath: { persistent: true, runtimeState: true },
       _rainSkyExposed: { persistent: true, runtimeState: true },
       _rainResolved: { persistent: true, runtimeState: true },
-      _rainAbsorbedLitres: { persistent: true, runtimeState: true },
+      _rainAbsorbedLiters: { persistent: true, runtimeState: true },
       // ⭐ water-supply D15: the inlets (authored), their stamp, the water
       // standing on the ground, and the salt the water has left.
       inlets: { persistent: true, authorable: true },
@@ -819,7 +819,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
     public inlets: InletSpec[] = [];
     /** When the inlets were last integrated, game s; `null` = never. */
     public inletClockStamp: number | null = null;
-    /** Litres standing on the ground — more than the soil could take. */
+    /** Liters standing on the ground — more than the soil could take. */
     public pondedL = 0;
     /** Salt in the root zone, kg — what irrigation water leaves behind. */
     public soilSaltKg = 0;
@@ -831,8 +831,8 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       if (parts.length === 0) return this.pondedL;
       return this.pondedL + parts.reduce((sum, p) => sum + p.getPondedL(), 0);
     }
-    public pond(litres: number): void {
-      if (Number.isFinite(litres) && litres > 0) this.pondedL += litres;
+    public pond(liters: number): void {
+      if (Number.isFinite(liters) && liters > 0) this.pondedL += liters;
     }
     /**
      * The share of an overhead spray that LANDS, 0..1 — what wind drift and
@@ -890,9 +890,9 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       if (typeof salinityPpt === 'number' && salinityPpt > 0) this.addSoilSalt((standing * salinityPpt) / 1000);
       return standing;
     }
-    public barelyShows(litres: number): boolean {
+    public barelyShows(liters: number): boolean {
       const areaM2 = this.soilCatchmentAreaM2();
-      return areaM2 > 0 && litres / areaM2 < BARELY_SHOWS_L_PER_M2;
+      return areaM2 > 0 && liters / areaM2 < BARELY_SHOWS_L_PER_M2;
     }
     public addSoilSalt(kg: number): void {
       if (Number.isFinite(kg) && kg > 0) this.soilSaltKg += kg;
@@ -937,13 +937,13 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       const reserve = this.soilHost.getReserve(SOIL_MOISTURE_RESERVE_KEY);
       // Salt dissolves in all the water holding it — the soil's and what
       // stands on it.
-      const litres = Math.max(
+      const liters = Math.max(
         1,
         (reserve?.current.rawValue() ?? 0) + this.pondedL,
         (reserve?.capacity.rawValue() ?? 0) * 0.25,
       );
       // kg/L → mg/L, and ~640 mg/L of dissolved salt is 1 dS/m.
-      return ((this.soilSaltKg / litres) * 1_000_000) / 640;
+      return ((this.soilSaltKg / liters) * 1_000_000) / 640;
     }
 
     public async settleInlets(nowS: number): Promise<void> {
@@ -960,7 +960,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       // ⚠ Claim the window before anything awaits: a background settle and a
       // survey's settle read concurrently must not both integrate it.
       this.inletClockStamp = nowS;
-      let litres = 0;
+      let liters = 0;
       let salt = 0;
       for (const inlet of this.inlets) {
         const gate = await StuffApi.singleton<Stuff>(inlet.gate).catch(() => null);
@@ -982,32 +982,32 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
           inlet.capacityLps ??
           (((await gate.passingCapM3S(nowS)) ?? 0) * 1000);
         const lent = Math.max(0, openS) * capLps;
-        litres += lent * (INLET_EFFICIENCY[inlet.method] ?? 0.5);
+        liters += lent * (INLET_EFFICIENCY[inlet.method] ?? 0.5);
         // ppt is g/kg ≈ g/L, so kg = L × ppt / 1000.
         salt += (lent * (inlet.salinityPpt ?? 0.3)) / 1000;
       }
-      if (!(litres > 0)) return;
+      if (!(liters > 0)) return;
       // ⭐ A ground made of parts keeps its soil in them (a tract's fields):
       // the water and its salt go to the parts by area, as every other
       // soil write does. The browser walk: a meadow's turnout credited the
-      // TRACT, which holds no water of its own — every litre ponded and the
-      // salt was read over one litre (813 919 dS/m).
+      // TRACT, which holds no water of its own — every liter ponded and the
+      // salt was read over one liter (813 919 dS/m).
       const parts = this.dividedInto();
       if (parts.length > 0) {
         this.spreadOverParts(
           parts,
-          litres,
+          liters,
           (p, l) => {
-            p.addSoilSalt((salt * l) / litres);
+            p.addSoilSalt((salt * l) / liters);
             const took = p.waterSoil(l);
             if (l - took > 0) p.pond(l - took);
             return took;
           },
-          (l) => this.ownTerm(() => this.takeInletWater(l, (salt * l) / litres)),
+          (l) => this.ownTerm(() => this.takeInletWater(l, (salt * l) / liters)),
         );
         return;
       }
-      this.takeInletWater(litres, salt);
+      this.takeInletWater(liters, salt);
     }
 
     /**
@@ -1044,11 +1044,11 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
     }
 
     /** Whole ground: take what the soil holds, pond the rest, keep the salt. */
-    private takeInletWater(litres: number, saltKg: number): number {
+    private takeInletWater(liters: number, saltKg: number): number {
       this.soilSaltKg += saltKg;
       this.reconcileSoil();
-      const taken = this.creditReserve(SOIL_MOISTURE_RESERVE_KEY, litres, 'L');
-      if (litres - taken > 0) this.pondedL += litres - taken;
+      const taken = this.creditReserve(SOIL_MOISTURE_RESERVE_KEY, liters, 'L');
+      if (liters - taken > 0) this.pondedL += liters - taken;
       return taken;
     }
 
@@ -1385,11 +1385,11 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
           return { ok: false, reason: "already-wet", facts: { plant, ground } };
         }
         return now(async () => {
-          const litres = slot.available();
-          if (this.takeStanding(litres, 0, slot.getPayload()?.salinityPpt) <= 0) {
+          const liters = slot.available();
+          if (this.takeStanding(liters, 0, slot.getPayload()?.salinityPpt) <= 0) {
             return { ok: false, reason: "already-wet", facts: { plant, ground } };
           }
-          const poured = BulkableApi.transfer(slot, null, { kind: "measure", litres, mode: "lenient" });
+          const poured = BulkableApi.transfer(slot, null, { kind: "measure", liters, mode: "lenient" });
           return { ok: true, facts: { kind: "stood", on: plant ?? ground, notes: poured.notes } };
         });
       }
@@ -1404,7 +1404,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
         const payload = slot.getPayload();
         const result = BulkableApi.transfer(slot, null, {
           kind: "measure",
-          litres: holds ? slot.available() : Math.min(headroom, slot.available()),
+          liters: holds ? slot.available() : Math.min(headroom, slot.available()),
           mode: "lenient",
         });
         if (result.applied <= 0) return { ok: false, reason: "nothing-poured", facts: { source } };
@@ -1413,7 +1413,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
         const soaking = Math.min(result.applied, headroom);
         const absorbed = plant ? plant.waterPlant(soaking) : this.waterSoil(soaking);
         const standing = holds ? this.takeStanding(result.applied, absorbed, payload?.salinityPpt) : 0;
-        // Capture the GROUND: the litres land in its moisture reserve (a
+        // Capture the GROUND: the liters land in its moisture reserve (a
         // labeled plant's in its own root zone, which its record carries).
         try {
           if (plant && ownRoots) await PersistableApi.captureHostOf(plant);
@@ -1436,7 +1436,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
             plant,
             ground,
             part: req.part,
-            litres: result.applied,
+            liters: result.applied,
             material,
             payload,
             standing: standing > 0,
@@ -1486,11 +1486,11 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
         onComplete: async () => {
           const result = BulkableApi.transfer(slot, null, {
             kind: "measure",
-            litres: Math.min(headroomPoints / POINTS_PER_LITRE, slot.available()),
+            liters: Math.min(headroomPoints / POINTS_PER_LITER, slot.available()),
             mode: "lenient",
           });
           if (result.applied <= 0) return { ok: false, reason: "nothing-spread", facts: { source } };
-          const points = result.applied * POINTS_PER_LITRE;
+          const points = result.applied * POINTS_PER_LITER;
           const applied = slow
             ? this.addOrganicMatter(points)
             : zone
@@ -1511,7 +1511,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
           }
           return {
             ok: true,
-            facts: { kind: "fed", zone, ground, part: req.part, litres: result.applied, material, payload, notes: result.notes },
+            facts: { kind: "fed", zone, ground, part: req.part, liters: result.applied, material, payload, notes: result.notes },
           };
         },
       };
@@ -1659,7 +1659,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
     }
 
     /**
-     * Spread an EXTENSIVE amount (litres) over the parts — and the
+     * Spread an EXTENSIVE amount (liters) over the parts — and the
      * remainder — by area share; returns the sum each actually took.
      */
     private spreadOverParts(
@@ -1876,8 +1876,8 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
      */
     public _rainResolved = false;
 
-    /** Running total of litres of rain absorbed — a legibility figure. */
-    public _rainAbsorbedLitres = 0;
+    /** Running total of liters of rain absorbed — a legibility figure. */
+    public _rainAbsorbedLiters = 0;
 
     /**
      * The in-flight resolve, or `null`. Holding the **promise** rather
@@ -1965,19 +1965,19 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       return this._rainResolved;
     }
 
-    /** See {@link Soil.rainfallAbsorbedLitres}. */
-    public rainfallAbsorbedLitres(): number | null {
+    /** See {@link Soil.rainfallAbsorbedLiters}. */
+    public rainfallAbsorbedLiters(): number | null {
       if (!this._rainResolved) return null;
       this.reconcileSoil();
-      return this._rainAbsorbedLitres;
+      return this._rainAbsorbedLiters;
     }
 
     /**
      * Integrate rainfall over this ground's own window and pour it in.
      *
-     * `mm × m² = litres`, with no invented field on either side: the
-     * millimetres come from {@link WeatherApi.precipitationBetween} and
-     * the square metres from {@link Soil.soilCatchmentAreaM2}.
+     * `mm × m² = liters`, with no invented field on either side: the
+     * millimeters come from {@link WeatherApi.precipitationBetween} and
+     * the square meters from {@link Soil.soilCatchmentAreaM2}.
      *
      * ⭐ **A pot therefore catches nothing, and that is correct.** A pot
      * draws zero land because a houseplant is furniture rather than
@@ -2045,11 +2045,11 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       // this place, since the climate build — lies on the ground (the
       // floor's snow) and melts into the watershed's integral, not the
       // soil's (soil.md § winter).
-      const litres = fell.liquid.rawValue() * areaM2;
-      if (litres <= 0) return;
-      this._rainAbsorbedLitres += this.creditReserve(
+      const liters = fell.liquid.rawValue() * areaM2;
+      if (liters <= 0) return;
+      this._rainAbsorbedLiters += this.creditReserve(
         SOIL_MOISTURE_RESERVE_KEY,
-        litres,
+        liters,
         "L",
       );
       // ⭐⭐ **The honest opening OUT** (D15): rain carries nitrate past
@@ -2063,7 +2063,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       // shipping a shallow version here would spend a good idea cheaply.
       const nitrogen = this.soilHost.getReserve(SOIL_NITROGEN_RESERVE_KEY);
       if (nitrogen && areaM2 > 0) {
-        const mm = litres / areaM2;
+        const mm = liters / areaM2;
         const lost = Math.min(
           nitrogen.current.rawValue(),
           nitrogen.current.rawValue() * mm * this.soilLeachRate(),
@@ -2133,21 +2133,21 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
     /**
      * Pour water in — reconcile first (so the window that just ended is
      * credited at its true dryness), then fill up to headroom. Returns the
-     * litres actually absorbed, so a verb can say "it is already full".
+     * liters actually absorbed, so a verb can say "it is already full".
      */
-    public waterSoil(litres: number): number {
-      if (!Number.isFinite(litres) || litres <= 0) return 0;
+    public waterSoil(liters: number): number {
+      if (!Number.isFinite(liters) || liters <= 0) return 0;
       const parts = this.dividedInto();
       if (parts.length > 0) {
         return this.spreadOverParts(
           parts,
-          litres,
+          liters,
           (p, l) => p.waterSoil(l),
           (l) => this.ownTerm(() => this.waterSoil(l)),
         );
       }
       this.reconcileSoil();
-      return this.creditReserve(SOIL_MOISTURE_RESERVE_KEY, litres, "L");
+      return this.creditReserve(SOIL_MOISTURE_RESERVE_KEY, liters, "L");
     }
 
     /** See {@link Soil.organicMatterFraction}. */

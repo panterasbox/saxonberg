@@ -73,9 +73,9 @@ with `water.season.meanK.winter = 272` and
 `water.snow.lapseRateKPerKm = 6.5`.
 
 So **the catchment's winter is 272 K at sea level** — below freezing
-before altitude takes another 6.5 K per kilometre — while the room you
+before altitude takes another 6.5 K per kilometer — while the room you
 are standing in beside that river reads 285 K on the same game-day.
-The snowpack banks metres of water-equivalent on a mountain whose
+The snowpack banks meters of water-equivalent on a mountain whose
 occupants are in shirtsleeves.
 
 ⚠⚠ **And this is already producing an incoherent world in a shipped
@@ -433,7 +433,7 @@ fewer in"* August. What is left is content on top.
 ⭐⭐ **The river is an integral, and that is the whole lesson.** Flow is
 `precipitationBetween` over a 180-day window with a pack that banks below
 freezing and releases on degree-days — so **the water in the river fell
-six months ago and fifteen hundred metres up, and nothing about today
+six months ago and fifteen hundred meters up, and nothing about today
 tells you anything.** It rained yesterday and the river is low; it is
 clear and warm and the river is in flood. The correct instrument is a
 *season* and an *altitude*. The teachable fact is not "rivers rise in
@@ -598,7 +598,7 @@ consequence. There is no other place in this design where that is true.
 
 And the pair maps onto the instrumentation ladder exactly. The
 **glacier** is the crude public read — anyone sees the ice is a hundred
-metres back from the old survey marker, no instrument, no competence. The
+meters back from the old survey marker, no instrument, no competence. The
 **core** is the precise instrumented read — a station, a bench, a
 chemistry discipline, a number per year. One truth, two rungs, novice and
 expert looking at the same fact.
@@ -755,7 +755,7 @@ Smaller, and each one a row or a place rather than a system.
 - **Hot springs.** One warm place in a frozen realm: liquid water, a
   bath, the only greenhouse, the only ground that grows in February. A
   resource that **is a location** — the reach/`Shore` shape — and the most
-  contested square metre in the region.
+  contested square meter in the region.
 - **For whaling specifically:** the ice edge is where the whales are, and
   **the ice edge moves**. A seasonal passage that opens and closes is an
   `Expanse` whose traversability is a function of climate — and being

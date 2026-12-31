@@ -88,10 +88,10 @@ function slotOf(v: unknown) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function pour(from: unknown, to: unknown, litres: number) {
+function pour(from: unknown, to: unknown, liters: number) {
   return BulkableApi.transfer(slotOf(from), to === null ? null : slotOf(to), {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'strict',
   });
 }
@@ -252,7 +252,7 @@ describe('the batch rides the payload on BulkableApi.transfer', () => {
     BulkableApi.transfer(
       slotOf(pool),
       slotOf(pail),
-      { kind: 'measure', litres: 0.2, mode: 'lenient' },
+      { kind: 'measure', liters: 0.2, mode: 'lenient' },
       { through: 'set', arrivesAs: wine },
     );
     expect(slotOf(pail).getAmount().rawValue()).toBeCloseTo(0.2, 9);

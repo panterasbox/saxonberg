@@ -93,8 +93,8 @@ function attendedPerBolt(tools: {
   // Each `spin` act yields `spin.chargeUnits` of yarn from as much line.
   const spinActs = Math.ceil(yarnNeeded / d["textiles.spin.chargeUnits"]!);
   const lineNeeded = spinActs * d["textiles.spin.chargeUnits"]!;
-  // Each `scutch` act yields ~half its charge in litres as line units.
-  const scutchActs = Math.ceil(lineNeeded / (d["textiles.scutch.chargeLitres"]! * 0.5));
+  // Each `scutch` act yields ~half its charge in liters as line units.
+  const scutchActs = Math.ceil(lineNeeded / (d["textiles.scutch.chargeLiters"]! * 0.5));
 
   return {
     scutch: (scutchActs * d["textiles.scutch.baseMs"]!) / tools.scutching,
@@ -252,10 +252,10 @@ describe("the mill, at the SHIPPED tech level (spindle and hand loom)", () => {
     // One Hinkley bed holds four plants (the carrot row's arithmetic).
     const plantsPerBed = 4;
     const cropsPerYear = 365 / flax.data.profile.daysToStage.mature;
-    const litresPerYear =
+    const litersPerYear =
       plantsPerBed * cropsPerYear * sheaf.data.interiorAmount;
-    // Litres of straw → line units → yarn units → bolts.
-    const lineUnits = litresPerYear * 0.5;
+    // Liters of straw → line units → yarn units → bolts.
+    const lineUnits = litersPerYear * 0.5;
     const yarnUnits = lineUnits; // one act: charge in, charge out
     const boltsPerYear = yarnUnits / d["textiles.weave.chargeUnits"]!;
 
@@ -263,7 +263,7 @@ describe("the mill, at the SHIPPED tech level (spindle and hand loom)", () => {
       `\n  ⚠ BED-SCALE SUPPLY (the honest-finding leg):\n` +
         `    one Hinkley bed, ${plantsPerBed} plants, ` +
         `${Math.round(cropsPerYear * 100) / 100} crops/game-year\n` +
-        `    → ${Math.round(litresPerYear)} L straw ` +
+        `    → ${Math.round(litersPerYear)} L straw ` +
         `→ ~${Math.round(lineUnits)} line ` +
         `→ ~${Math.round(boltsPerYear * 10) / 10} BOLTS per game-year\n` +
         `    (a stock shirt is ~1 bolt-unit; a coat ~3)\n`,

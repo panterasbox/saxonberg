@@ -50,7 +50,7 @@ withdrawal. What does ship:
 | haulage depot `Warehouse` | a bailee holder + a `warehouse-receipt` document row | goods stay live Things; **no withdraw**; no capacity |
 | retail `Stock` counter | discrete Things topped to par; `reset()` clones imports | Stackable staples are banned; an import is a faucet |
 | consignment | custody + a listing record; a lot of one | titles single objects only |
-| `Stackable` / `Bulkable` | a quantity on one Stuff / litres on a holder | no store, no receipts |
+| `Stackable` / `Bulkable` | a quantity on one Stuff / liters on a holder | no store, no receipts |
 | watershed `StorageNode` | ⭐ one scalar with its own physics | the precedent for "a number and its physics" |
 | banking | ⭐ a ledger of balances over coin kept PHYSICALLY in the vault, one-for-one — record vs reality already, but nothing dematerializes | money has no grade |
 

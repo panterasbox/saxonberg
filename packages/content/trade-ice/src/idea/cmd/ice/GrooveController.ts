@@ -41,7 +41,7 @@ export default class GrooveController extends IceActController<'groove'> {
     }
   }
   protected doneWords(facts: GrooveDone): string {
-    return `You score a grid across the ice, the lines ${facts.gridCm} centimetres apart.`;
+    return `You score a grid across the ice, the lines ${facts.gridCm} centimeters apart.`;
   }
   protected peersLine(actor: Stuff) {
     return Mml.compose`${Mml.actor(actor)} scores a grid across the ice.`;

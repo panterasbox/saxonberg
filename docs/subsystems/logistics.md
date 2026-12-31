@@ -135,7 +135,7 @@ carter (`/world/eternal-city/trade-court/agent/carter`, on the Trade Court) uses
 buy the bar's short lines at the street's trade-only counters on his
 carrier's account and put them on the bar's receiving bench. A supply order
 is bought **to its measure** (units of whatever answers the category until
-he holds the litres asked) and delivered onto the fixture it names. The
+he holds the liters asked) and delivered onto the fixture it names. The
 derived lane above retires `gates:`.
 
 ## The Route: nodes plus a stop set
@@ -504,7 +504,7 @@ depot.
 | to take it yourself | `journey to <stop>` | no market — your time, your rig, your risk |
 | a carrier to take it, for a posted tariff | `ship <goods> to <place>` | a **freight company**: you hand over custody, get a bill of lading, and pay the rate on the board |
 | *anyone* to take it, for a price you set | `job post deliver … for <n>` | a **spot market**: escrow up front, first to satisfy it is paid |
-| *anyone* to bring you N of something | `job post supply <n> <kind> … for <n>` · `supply <n> litres\|kilos\|pieces of <category>` | the same spot market, denominated in QUANTITY — by row, or by what the house actually wants (`pieces` is the counted category, stacks included: a fungible good can only be ordered this way) |
+| *anyone* to bring you N of something | `job post supply <n> <kind> … for <n>` · `supply <n> liters\|kilos\|pieces of <category>` | the same spot market, denominated in QUANTITY — by row, or by what the house actually wants (`pieces` is the counted category, stacks included: a fungible good can only be ordered this way) |
 | somebody in a seat, ongoing | `house appoint <who> to <position> at <org>` | **employment** — a wage, a roster, a chart |
 
 ⚠ `job` and `house appoint` are the pair most often confused, and the names
@@ -540,7 +540,7 @@ collapse into one predicate the engine can count.
 ⭐⭐⭐ **And a contract says what the BUSINESS wants, not what the author
 imagined it arriving in.** A supply condition may bind a *category and a
 unit* — `6 L of gin` — instead of a template path, and the tally then
-MEASURES rather than counts: six litres is six litres whether it comes
+MEASURES rather than counts: six liters is six liters whether it comes
 in one demijohn or eight bottles.
 
 ⚠⚠ That is a player-agency fix, and the bug it replaces is the sharp
@@ -550,7 +550,7 @@ version of a mistake this build made twice. A business is denominated in
 first when `exemplarFor` read a bottle's *vessel kind* as its par
 category and no bulk line ever matched, then when a gig bound a template
 path so *eight of that exact row* was the only way to satisfy it. A
-player who brought one demijohn holding six litres had done the job in
+player who brought one demijohn holding six liters had done the job in
 every sense the bar cares about, and the engine counted zero. ⭐ The
 matcher now lives in ONE place (`CategoryMeasure`), and the par sheet,
 the keeper's exemplar scan, the carter's crate finder and the contract

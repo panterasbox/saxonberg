@@ -173,19 +173,19 @@ export interface WaterSupply extends SupplyServing, SupplyReporting {
   /** Everything worth saying about this supply right now. */
   supplyReport(nowS: number): Promise<SupplyReport>;
   /**
-   * The elevation of the water's SURFACE, metres above sea level — what a
+   * The elevation of the water's SURFACE, meters above sea level — what a
    * tap's head is measured from. `null` when unknown (the tap then runs
    * at full head, as every tap did before heads existed).
    */
   supplyHeadM(): Promise<number | null>;
   /**
-   * Give up to `litres` and return what was actually given — a main gives
+   * Give up to `liters` and return what was actually given — a main gives
    * all it is asked while delivering, a store its level, nothing when the
    * supply reads a state.
    */
-  drawL(litres: number): number;
+  drawL(liters: number): number;
   /**
-   * How much a tap may draw from it right now, litres — `Infinity` for a
+   * How much a tap may draw from it right now, liters — `Infinity` for a
    * main or a natural source, a store's level for a store, 0 when it
    * reads a state.
    */
@@ -219,8 +219,8 @@ export interface GroundWater {
   surfaceM(nowS: number): number;
   /** Where it gives out, m ASL. */
   getBottomM(): number;
-  /** A well took `litres` at `atS`; returns what it actually gave. */
-  recordDraw(litres: number, atS: number): number;
+  /** A well took `liters` at `atS`; returns what it actually gave. */
+  recordDraw(liters: number, atS: number): number;
   /** Resolve whose rain recharges it — once, async, before the first read. */
   ensureLocality(): Promise<void>;
 }
@@ -241,7 +241,7 @@ export type SupplyShares = 'priority' | 'proportion';
  *
  * ⚠ **Who implements this**, both in packs, both found by
  * `StuffApi.singleton(<the row's path>)`:
- *  - `/system/energy/thing/FuelStore` — drains lamp-oil litres from the
+ *  - `/system/energy/thing/FuelStore` — drains lamp-oil liters from the
  *    casks it holds, one street-night at a time, in the order handed in,
  *    until it runs dry (a short *supply* darkens the junior streets the way
  *    a short *treasury* already does).

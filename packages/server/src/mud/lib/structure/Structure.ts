@@ -117,8 +117,8 @@ export interface OutsideRead {
   cause: string | null;
   /** Area to the weather, m². */
   areaM2: number;
-  /** Litres one coat of paint takes over that area. */
-  paintLitres: number;
+  /** Liters one coat of paint takes over that area. */
+  paintLiters: number;
   /** What the weather meets — *wall and roof*, a ship's *hull*. */
   surface: string;
 }
@@ -153,7 +153,7 @@ export default class Structure extends NamedMixin(
   protected entrance: string | null = null;
   /** Featured on a horizon — opt-in emphasis, not visibility. */
   protected landmark = false;
-  /** Its height as a TARGET, metres (a tower's top, a ship's truck). */
+  /** Its height as a TARGET, meters (a tower's top, a ship's truck). */
   protected heightM = 0;
   /** Which of its places stand on which — relations only. */
   protected storeys: StoreySpec[] = [];
@@ -177,7 +177,7 @@ export default class Structure extends NamedMixin(
    * ⭐ **Its outside, read from where it meets the weather** (paint D13;
    * the retired `survey <building>`, controller-liquidity W17): the top
    * coat, the fabric's condition word and why, and the job — area to the
-   * weather and the litres one coat takes. `null` for a structure with no
+   * weather and the liters one coat takes. `null` for a structure with no
    * outside to read (a bare one with no faces, a ruin). Stands up the
    * landings first so the weather has been walked to now.
    */
@@ -199,7 +199,7 @@ export default class Structure extends NamedMixin(
       band: self.getConditionWord(),
       cause: self.weatherCause(),
       areaM2,
-      paintLitres: areaM2 * film * 1000,
+      paintLiters: areaM2 * film * 1000,
       surface: this.weatherSurface(),
     };
   }

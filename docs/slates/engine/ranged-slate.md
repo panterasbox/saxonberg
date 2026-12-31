@@ -9,7 +9,7 @@
 > marks) · suppression / held aim + aim decay · placement→wound zones ·
 > burst · the readout ladder + cross-reading · authored vistas · the
 > formation band preference + `skirmish`/`firing-line` · W3 — graded
-> archery fit + `elasticity` · per-metre sound attenuation · the
+> archery fit + `elasticity` · per-meter sound attenuation · the
 > less-lethal family + the incapacitation rung · the four NPC doctrines +
 > NPC ammunition + reload commitment · shooting into a melee + its consent
 > check · W4 — the gun field model (launcher · projectile · cartridge ·

@@ -44,7 +44,7 @@ interface Fake {
   contents?: Fake[];
   lit?: boolean;
   fuel?: number;
-  /** A kiln's air: litres by vapor row. */
+  /** A kiln's air: liters by vapor row. */
   vapors?: Record<string, number>;
 }
 

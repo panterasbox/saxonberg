@@ -30,7 +30,7 @@ export interface LeachSpec {
   /** The toxin type, as metabolism names it (`lead` — the Condition row's `toxinType`, not its name). */
   toxin: string;
   /**
-   * mg per litre per game-day against VINEGAR (pH 2.4, the acid a lead-
+   * mg per liter per game-day against VINEGAR (pH 2.4, the acid a lead-
    * release test uses); other contents scale by their acid attack
    * (`Material.acidAttack`, from their pH).
    */
@@ -51,7 +51,7 @@ export function ExtractionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     static _mixinName = 'ExtractionMixin';
 
     static fieldMeta: FieldMeta = {
-      // ⭐⭐ What a face of this gives the contents it holds, per litre per
+      // ⭐⭐ What a face of this gives the contents it holds, per liter per
       // day against vinegar, scaled by their acid attack. `spoiler: 1` — the
       // lead in a glaze is the thing nobody tells you.
       leaches: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },

@@ -105,7 +105,7 @@ declare module "../bulk/Bulkable" {
     boilHeldS?: number;
     boilCheckedS?: number;
     /**
-     * ⭐ Dissolved solids, kg per litre of these contents (sugar D1) —
+     * ⭐ Dissolved solids, kg per liter of these contents (sugar D1) —
      * what boiling concentrates. Absent: the material's own
      * `solidsKgPerL` (a fresh fill). The plateau rewrites it each time it
      * boils water off; a pour folds it by volume.
@@ -446,9 +446,9 @@ export interface Thermal {
    * ⭐ A pour lands: mix its heat with the vessel's — the incoming matter's
    * `m·c` at its temperature against what the vessel already holds AND its
    * own body (`mass × specific heat`), settling to the energy-weighted
-   * temperature. Call BEFORE the litres land.
+   * temperature. Call BEFORE the liters land.
    */
-  mixPour(litres: number, material: Material, temperatureK: number, how?: 'poured' | 'ladled'): void;
+  mixPour(liters: number, material: Material, temperatureK: number, how?: 'poured' | 'ladled'): void;
   /** Deposit `joules` of heat, raising temperature by ΔT = Q / C + re-anchor. */
   depositHeat(joules: number): void;
   /** Time constant τ = R·C. */
@@ -1016,10 +1016,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** Heat capacity (J/K) of a vessel's interior fluid, or 0 if empty. */
     protected contentsCapacity(vessel: Bulkable): number {
-      const litres = vessel.getBulkAmount("interior").rawValue();
+      const liters = vessel.getBulkAmount("interior").rawValue();
       const mat = vessel.getBulkMaterial("interior");
-      if (litres <= 0 || mat === null) return 0;
-      const massKg = (litres / 1000) * mat.getDensity().rawValue();
+      if (liters <= 0 || mat === null) return 0;
+      const massKg = (liters / 1000) * mat.getDensity().rawValue();
       let c = mat.getSpecificHeat().rawValue();
       if (c <= 0) c = THERMAL_DEFAULTS.DEFAULT_SPECIFIC_HEAT;
       return massKg * c;
@@ -1067,23 +1067,23 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * shocks a cold mug (ceramics D9), and a cold mould CHILLS the metal
      * poured into it, as a founder's unheated mould does. The step the
      * wall feels is the step to that mixed temperature. Must run BEFORE the
-     * litres land (`C_held` is the pre-pour contents).
+     * liters land (`C_held` is the pre-pour contents).
      *
      * ⭐ Food is `ladled`, not poured: a spoonful at a time warms the wall as
      * it goes, so a hot stew settles at the same temperature and cracks no bowl.
      */
     public mixPour(
-      litres: number,
+      liters: number,
       material: Material,
       temperatureK: number,
       how: 'poured' | 'ladled' = 'poured',
     ): void {
       assertFiniteNonNeg(temperatureK, "ThermalMixin.mixPour");
-      if (!(litres > 0)) return;
+      if (!(liters > 0)) return;
       if (!this._thermalReconciling) this.reconcileThermal();
       let c = material.getSpecificHeat().rawValue();
       if (c <= 0) c = THERMAL_DEFAULTS.DEFAULT_SPECIFIC_HEAT;
-      const incoming = (litres / 1000) * material.getDensity().rawValue() * c;
+      const incoming = (liters / 1000) * material.getDensity().rawValue() * c;
       const self = this.thermalHost;
       const held =
         MixinApi.isBulkable(self) && self.hasInteriorBulk() ? this.contentsCapacity(self) : 0;
@@ -1968,13 +1968,13 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
         return false;
       }
       if (!litChamber) return false;
-      const litres = vaporLitres(mat, self.getMass().rawValue());
-      if (litres === null) {
+      const liters = vaporLiters(mat, self.getMass().rawValue());
+      if (liters === null) {
         throw new TypeError(
           `Thermal: ${mat.getTemplatePath() ?? mat.getName()} vaporizes above ${above} K but names no vapor with a density (vaporMaterial)`,
         );
       }
-      BiomeApi.vent({ from: self as unknown as Stuff, material: mat.getVaporMaterial(), litres });
+      BiomeApi.vent({ from: self as unknown as Stuff, material: mat.getVaporMaterial(), liters });
       if (this.vaporWakeAtS !== 0) this.setVaporWakeAtS(0);
       void StuffApi.destruct(self as unknown as Stuff);
       return true;
@@ -2069,7 +2069,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
             BiomeApi.vent({
               from: self as unknown as Stuff,
               material: v.material,
-              litres: v.litresPerKg * (rec.data.originMassKg ?? 0) * dDegree,
+              liters: v.litersPerKg * (rec.data.originMassKg ?? 0) * dDegree,
             });
           }
         }
@@ -2660,12 +2660,12 @@ function thermalDial(key: string, fallback: number): number {
 }
 
 /**
- * ⭐ Litres of `mat`'s VAPOR row that `kg` of it becomes (D16) — `kg` over the
+ * ⭐ Liters of `mat`'s VAPOR row that `kg` of it becomes (D16) — `kg` over the
  * vapor's density — or `null` when it names no vapor (or one with no
  * density). The vapor row loads with the material (`vaporMaterial` is a
  * constituent), so this is a sync read.
  */
-function vaporLitres(mat: Material, kg: number): number | null {
+function vaporLiters(mat: Material, kg: number): number | null {
   if (!MixinApi.hasVolatility(mat)) return null;
   const path = mat.getVaporMaterial();
   if (path === "") return null;
@@ -2675,7 +2675,7 @@ function vaporLitres(mat: Material, kg: number): number | null {
 }
 
 /**
- * ⭐ The STEAM of a boil goes somewhere (D16): `boiledL` litres of liquid
+ * ⭐ The STEAM of a boil goes somewhere (D16): `boiledL` liters of liquid
  * left the pot, at `kgPerL`, as a vapor row — into the chamber the pot is
  * in, else the room's air, by the one route. ⭐ A SOLUTION boiling (`solids
  * > 0`) gives off its SOLVENT — the plateau keeps the solids and discards
@@ -2691,9 +2691,9 @@ function ventBoiled(v: Stuff, mat: Material, boiledL: number, kgPerL: number, so
     !ownVapor && solids > 0 && MixinApi.hasSolution(mat)
       ? MaterialApi.materials().need(mat.getSolvent())
       : mat;
-  const litres = vaporLitres(steamOf, boiledL * kgPerL);
-  if (litres === null || !(litres > 0) || !MixinApi.hasVolatility(steamOf)) return;
-  BiomeApi.vent({ from: v, material: steamOf.getVaporMaterial(), litres });
+  const liters = vaporLiters(steamOf, boiledL * kgPerL);
+  if (liters === null || !(liters > 0) || !MixinApi.hasVolatility(steamOf)) return;
+  BiomeApi.vent({ from: v, material: steamOf.getVaporMaterial(), liters });
 }
 
 /**
@@ -2786,8 +2786,8 @@ function thermalCapacityOf(stuff: Stuff, mat: Material | null): number {
 /** How near its setting point a cream is when a stir begins to matter to its grain, K. */
 const SETTING_SLACK_K = 0.5;
 
-/** Litres of liquid `massKg` of `mat` becomes (`volume = mass / density`). */
-function massToLitres(massKg: number, mat: Material): number {
+/** Liters of liquid `massKg` of `mat` becomes (`volume = mass / density`). */
+function massToLiters(massKg: number, mat: Material): number {
   const density = mat.getDensity().rawValue();
   if (density <= 0) return 0;
   return (massKg / density) * 1000; // m³ → L
@@ -2912,18 +2912,18 @@ function doMelt(m: Stuff & Meltable, mat: Material | null): void {
   if (!mat) return;
   const solid = m as unknown as Stuff;
   const massKg = MixinApi.isTangible(solid) ? solid.getMass().rawValue() : 0;
-  const litres = massToLitres(massKg, mat);
+  const liters = massToLiters(massKg, mat);
   // Checked first: a melt with no place throws before anything is destroyed.
   const dest = meltDestination(solid, mat);
   // ⭐ What was dissolved in the piece goes with it into the pool, and whatever
   // else the piece says it was (`Meltable.meltedInto`): asked while it is there.
   const held = dest === null ? 0 : dest.into.getBulkAmount(dest.aff).rawValue();
-  const pool = dest?.aff === "interior" ? m.meltedInto(dest.into.getBulkPayload("interior"), held, litres) : {};
+  const pool = dest?.aff === "interior" ? m.meltedInto(dest.into.getBulkPayload("interior"), held, liters) : {};
   void StuffApi.destruct(solid);
-  if (dest === null || litres <= 0) return;
+  if (dest === null || liters <= 0) return;
   const { into, aff } = dest;
   if (held <= 0 || into.getBulkMaterial(aff) === null) into.setBulkMaterial(aff, mat);
-  into.setBulkAmount(aff, Quantity.of(held + litres, "L"));
+  into.setBulkAmount(aff, Quantity.of(held + liters, "L"));
   if (aff === "interior") into.setBulkPayload(aff, Object.keys(pool).length > 0 ? pool : null);
 }
 
@@ -3010,7 +3010,7 @@ function boilJoules(
 }
 
 /**
- * The thickest a boiling solution gets, kg of solids per litre — sugar
+ * The thickest a boiling solution gets, kg of solids per liter — sugar
  * with the last of its water gone. A pan never boils past it.
  */
 const SOLIDS_CEILING_KG_PER_L = 1.58;
@@ -3184,7 +3184,7 @@ function reconcileBulkPhase(
     // with no latent heat still flashes, as the doc promises (`0` = an
     // instantaneous transition).
     const latent = MixinApi.hasVolatility(mat) ? mat.getLatentHeatOfVaporization().rawValue() : 0;
-    // What leaves is WATER: a solution loses a litre of it per kilogram,
+    // What leaves is WATER: a solution loses a liter of it per kilogram,
     // and keeps every gram of what was dissolved in it.
     const kgPerL = solids > 0 ? 1 : mat.getDensity().rawValue() / 1000;
     if (latent > 0 && kgPerL > 0) {
@@ -3494,8 +3494,8 @@ function crystallizeIfOver(
   const hold = holdOf(v, aff, mat, tempK);
   if (hold === null) return false;
   const { held, solubility, into } = hold;
-  const litres = v.getBulkAmount(aff).rawValue();
-  if (!(litres > 0)) return false;
+  const liters = v.getBulkAmount(aff).rawValue();
+  if (!(liters > 0)) return false;
   const payload: BulkPayload = v.getBulkPayload(aff) ?? {};
   if (!(held > solubility + 1e-9)) {
     // Back under saturation: whatever started it has nothing left to start.
@@ -3534,15 +3534,15 @@ function crystallizeIfOver(
   const crop = MaterialApi.materials().peek(mat.productFor(shape)) ?? product;
 
   // ⭐ The mass balance (D12): the crystals are solute only.
-  const solidsKg = held * litres;
-  const excessKg = Math.min((held - solubility) * litres, solidsKg * purity);
+  const solidsKg = held * liters;
+  const excessKg = Math.min((held - solubility) * liters, solidsKg * purity);
   const leftKg = solidsKg - excessKg;
   const leftPurity = purity < 1 && leftKg > 0 ? Math.max(0, (solidsKg * purity - excessKg) / leftKg) : purity;
   // ⚠ The liquor keeps its volume: a solute's share of a solution's volume
   // is small, and the volume is what the water does (the evaporative window
   // moves it) — subtracting the crystals' volume made a pan whose window
   // had run ahead of its reads lose its whole liquor to the crop.
-  const liquorL = litres;
+  const liquorL = liters;
   const spentAs = concentrating ? mat : (MaterialApi.materials().peek(into.residue) ?? mat);
   const gradeLeft = purity < 1 && MixinApi.hasSolution(spentAs) ? spentAs.gradeAtPurity(leftPurity) : null;
   const liquorPayload: BulkPayload = {
@@ -3568,7 +3568,7 @@ function crystallizeIfOver(
       } else {
         // ⭐ A spent pan's bittern runs to what is under it, and with
         // nothing under the pan, to the ground (the one drip) — at once.
-        BulkableApi.drip({ from: v.getBulk(aff), litres: liquorL });
+        BulkableApi.drip({ from: v.getBulk(aff), liters: liquorL });
       }
     }
     if (liquorL <= 0) {
@@ -3613,12 +3613,12 @@ function drainSpentLiquor(v: Stuff & Bulkable & Thermal, aff: BulkAffordance, no
   if (payload === null || due === undefined || nowS === null || !(nowS > 0)) return false;
   const stamp = payload.liquorDrainStampS ?? nowS;
   if (!(nowS > stamp)) return false;
-  const litres = v.getBulkAmount(aff).rawValue();
+  const liters = v.getBulkAmount(aff).rawValue();
   const through = nowS >= due;
   const share = through ? 1 : (nowS - stamp) / (due - stamp);
-  if (litres > 0) {
+  if (liters > 0) {
     // Over nothing at all it runs away (the drip reports it `lost`).
-    BulkableApi.drip({ from: v.getBulk(aff), litres: litres * share });
+    BulkableApi.drip({ from: v.getBulk(aff), liters: liters * share });
   }
   const after = v.getBulkPayload(aff);
   if (through || !(v.getBulkAmount(aff).rawValue() > 1e-9)) {

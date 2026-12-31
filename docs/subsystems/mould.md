@@ -271,7 +271,7 @@ never a receiver.
 
 ## ⭐⭐ The pour fails by Chvorinov's rule (S14)
 
-`receivedPour({temperatureK, litres, material})` — called by the transfer
+`receivedPour({temperatureK, liters, material})` — called by the transfer
 after the thermal coupling — records the metal's **superheat** over its
 melting point. At the set, for a metal in a **closed cavity**
 (`closedCavity`, or any mould holding an impression — an open ingot trough
@@ -417,7 +417,7 @@ drains `total × progress`, tracked in `setDrainedKg`, and the remainder goes
 at the set.
 
 ⭐ **The drainings are a transfer through the set** (re-plan R1-D8):
-`BulkableApi.drip({ from: pool, litres, via: { through: 'set', arrivesAs,
+`BulkableApi.drip({ from: pool, liters, via: { through: 'set', arrivesAs,
 grade } })`, which is a `transfer` per slot under it, the one move
 ([bulk.md](./bulk.md) § `TransferVia`). The population and the
 dissolved go with the liquid, the maker goes with it, the solid's identity
@@ -441,10 +441,10 @@ molasses is the crystallize arm's mother liquor, above.)
 SOLID. Liquid is put on it two ways. ⭐ It is a **pour target**
 (`PourTargetMixin`; matter-model-overlaps D10b): `pour pail onto heap`
 takes the liquid out of the vessel and the heap keeps what it is, its
-`percolant` — `{ material, payload, litres }`, persistent, its material
+`percolant` — `{ material, payload, liters }`, persistent, its material
 loaded by the restoring setter `setPercolant`. One liquid at a time: another
 kind poured on while one is working through answers `mismatch`. Or
-`receivePercolant(litres)` puts on it the liquid it already lies in (a
+`receivePercolant(liters)` puts on it the liquid it already lies in (a
 hopper's liquor, a lump of wet clay's water) — `material: null`, carried out
 in place by the host. The **reach** (`0..1`) advances over the host's
 `percolationDays()` while liquid is working — banked at the heap's own

@@ -92,10 +92,10 @@ export const OPEN_WORKING_MIXIN = 'OpenWorkingMixin';
 export const QUARRYING = 'quarrying';
 
 /**
- * Metres of ground one act takes off, in either direction.
+ * Meters of ground one act takes off, in either direction.
  *
  * ⭐ A lift is the quarryman's own unit — the depth of one bench cut — and
- * half a metre is about right for hand tools. It is the whole calibration:
+ * half a meter is about right for hand tools. It is the whole calibration:
  * a band's capacity is *how many lifts fit in it*, so the unit is visible
  * in the arithmetic rather than hidden in a yield table.
  */
@@ -128,7 +128,7 @@ const DEFAULT_EARTH_ROW = '/trade/quarrying/thing/spoil';
 /** Default row a won rock band mints when the band authors no `wins:`. */
 const DEFAULT_ROCK_ROW = '/trade/quarrying/thing/block';
 
-/** Litres of bulk one unit of a bulk-winning band yields. */
+/** Liters of bulk one unit of a bulk-winning band yields. */
 export const BULK_PER_UNIT_L = 2;
 
 /** Words that mean *above me* — the collar rule, stated. */
@@ -136,9 +136,9 @@ const UPWARD_WORDS: readonly string[] = ['up', 'above', 'sky', 'overhead', 'ceil
 
 /** One band of the column as this working sees it. */
 export interface Band {
-  /** The band's top, in zone metres (`0` for the surface band). */
+  /** The band's top, in zone meters (`0` for the surface band). */
   topZ: number;
-  /** The band's bottom, in zone metres. */
+  /** The band's bottom, in zone meters. */
   toZ: number;
   /** The host material's template path. */
   hostPath: string;
@@ -167,7 +167,7 @@ export type DigLanded = ActDone<DigDone & WorkLanding, DigRefusal>;
 export interface OpenWorking extends Strata, Diggable {
   /** Land a planned swing: the band (by path) the plan resolved. */
   completeWork(by: Stuff, hostPath: string, floor: boolean, named: boolean): Promise<DigLanded>;
-  /** How far below the collar the floor has been taken, in metres. */
+  /** How far below the collar the floor has been taken, in meters. */
   getFloorDepthM(): number;
   /** Every band the wall currently exposes, top-down. */
   exposedBands(): Promise<ExposedFace[]>;
@@ -287,7 +287,7 @@ export function OpenWorkingMixin<
       spoilTo: { persistent: true, authorable: true },
     };
 
-    /** Metres the floor has been taken below the collar. */
+    /** Meters the floor has been taken below the collar. */
     public floorDepthM = 0;
 
     /**
@@ -302,7 +302,7 @@ export function OpenWorkingMixin<
     public wonByBand: Record<string, number> = {};
 
     /**
-     * How far this pit may retreat a face, in metres — *how much ground
+     * How far this pit may retreat a face, in meters — *how much ground
      * inside its claim*. Authored; the zone's cell size otherwise.
      */
     public faceRunM = 0;
@@ -329,7 +329,7 @@ export function OpenWorkingMixin<
       return Math.max(0, this.floorDepthM);
     }
 
-    /** How far this pit runs, in metres. */
+    /** How far this pit runs, in meters. */
     private runM(): number {
       if (this.faceRunM > 0) return this.faceRunM;
       const zone = (

@@ -641,7 +641,7 @@ const ELEMENT_NOTHING: Readonly<Record<ElementTreatment, ElementTreatmentRefusal
 };
 
 /** How much a single treatment pours into someone. */
-const TREAT_FLUID_LITRES = 0.25;
+const TREAT_FLUID_LITERS = 0.25;
 
 /**
  * ⭐ **What the treater is offering**, matched against what the target's
@@ -817,7 +817,7 @@ function worstTreatable(target: Stuff & Vitals, by: string): Trauma | Affliction
 /**
  * Fluid, drunk. Routed through the shipped `Metabolic.ingest` path so the water
  * is a real supply that runs out — a medic with an empty skin has nothing to
- * give, which is the whole point of pricing a treatment. Answers the litres
+ * give, which is the whole point of pricing a treatment. Answers the liters
  * drunk.
  */
 function pourTreatmentInto(target: Stuff & Vitals, vessel: Stuff): number {
@@ -825,7 +825,7 @@ function pourTreatmentInto(target: Stuff & Vitals, vessel: Stuff): number {
   const material = vessel.getBulkMaterial('interior');
   if (!material) return 0;
   const have = vessel.getBulkAmount('interior').rawValue();
-  const dose = Math.min(have, TREAT_FLUID_LITRES);
+  const dose = Math.min(have, TREAT_FLUID_LITERS);
   if (!(dose > 0)) return 0;
   const taken = target.ingest(
     material,
@@ -991,13 +991,13 @@ export interface TreatmentResult {
 
 export interface Vitals {
   /**
-   * ⭐ Lose `litres` of blood (the bleed every wound type drains through).
+   * ⭐ Lose `liters` of blood (the bleed every wound type drains through).
    * An EXTERNAL bleed stains (cleanliness B44): the innermost layer over
    * `site` first (the bare skin when nothing covers it), the bleeder's own
    * blood on the stain, and at `BLOOD_DRIP_SEVERITY` a share drips on the
    * floor. An internal one (a rupture) stains nothing.
    */
-  loseBlood(litres: number, opts: { site: string; severity: number; external: boolean }): void;
+  loseBlood(liters: number, opts: { site: string; severity: number; external: boolean }): void;
   // ---------- vital signs ----------
   getVitalSign(sign: VitalSign): Quantity<Unit>;
   setVitalSign(sign: VitalSign, value: Quantity<Unit>): void;
@@ -1294,7 +1294,7 @@ export interface Vitals {
    * judged on this, not the species. */
   bloodSystemOf(): string;
   /**
-   * Would this body give `litres` of blood to `by`, drawing with `tool`?
+   * Would this body give `liters` of blood to `by`, drawing with `tool`?
    * `null` when it would; else the body's refusal. A phlebotomy tool is
    * required; the body must be conscious, above the donor floor and not
    * wan (the marrow reserve).
@@ -1308,7 +1308,7 @@ export interface Vitals {
    * exists). Returns the stored unit's payload, or the refusal.
    */
   drawBlood(
-    litres: number,
+    liters: number,
     by: Stuff,
     tool: Stuff | null,
   ): ActOutcome<BloodUnit> | BloodDrawRefusal;
@@ -1322,7 +1322,7 @@ export interface Vitals {
    * chronicle, naming the donor. The body records both; `transfuse` only
    * tells it. Self-use records neither. */
   receiveBlood(spec: {
-    litres: number;
+    liters: number;
     blood: { speciesPath: string; system?: string; type: string; donorIdentityPath?: string } | null;
     expander?: boolean;
     by?: Stuff | null;
@@ -2221,7 +2221,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public drawBlood(
-      litres: number,
+      liters: number,
       by: Stuff,
       tool: Stuff | null,
     ): ActOutcome<BloodUnit> | BloodDrawRefusal {
@@ -2235,11 +2235,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.recordHarmBy(by, `phlebotomy:${by.stuffId}:${self.stuffId}`);
       }
       const bv = this._bloodVolume.rawValue();
-      this.setVitalSign('bloodVolume', Quantity.of(Math.max(0, bv - litres), 'L'));
+      this.setVitalSign('bloodVolume', Quantity.of(Math.max(0, bv - liters), 'L'));
       if (MixinApi.isReserved(self) && self.hasReserve('marrow')) {
         self.adjustReserve(
           'marrow',
-          Quantity.of(-BLOOD_DEFAULTS.MARROW_COST_PCT_PER_L * litres, '%'),
+          Quantity.of(-BLOOD_DEFAULTS.MARROW_COST_PCT_PER_L * liters, '%'),
         );
       }
       const unit: BloodUnit = {
@@ -2254,7 +2254,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public receiveBlood(spec: {
-      litres: number;
+      liters: number;
       blood: { speciesPath: string; system?: string; type: string; donorIdentityPath?: string } | null;
       expander?: boolean;
       by?: Stuff | null;
@@ -2315,7 +2315,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** The volume and the reaction — the body taking what it is given. */
     private takeBlood(spec: {
-      litres: number;
+      liters: number;
       blood: { speciesPath: string; system?: string; type: string } | null;
       expander?: boolean;
     }): { accepted: number; reaction: 0 | 1 | 2 } {
@@ -2327,7 +2327,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // Saline / a plasma expander: raises volume with no cells, capped at
       // the same plasma ceiling drinking obeys — never the last 15 %.
       if (spec.expander) {
-        const next = Math.min(ceiling, cur + spec.litres);
+        const next = Math.min(ceiling, cur + spec.liters);
         this.setVitalSign('bloodVolume', Quantity.of(next, 'L'));
         return { accepted: next - cur, reaction: 0 };
       }
@@ -2347,18 +2347,18 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
       if (mismatch === 0) {
         // Compatible cells: this is how the last 15 % comes back.
-        const next = Math.min(baseline, cur + spec.litres);
+        const next = Math.min(baseline, cur + spec.liters);
         this.setVitalSign('bloodVolume', Quantity.of(next, 'L'));
         return { accepted: next - cur, reaction: 0 };
       }
 
       // Incompatible: only the plasma fraction lands (capped at the
       // expander ceiling), and the graded reaction fires.
-      const plasma = spec.litres * BLOOD_DEFAULTS.PLASMA_FRACTION;
+      const plasma = spec.liters * BLOOD_DEFAULTS.PLASMA_FRACTION;
       const next = Math.min(ceiling, cur + plasma);
       this.setVitalSign('bloodVolume', Quantity.of(next, 'L'));
       const add = Math.ceil(
-        spec.litres *
+        spec.liters *
           BLOOD_DEFAULTS.REACTION_STAGE_PER_L *
           (mismatch === 2 ? BLOOD_DEFAULTS.SPECIES_MISMATCH_SCALE : 1),
       );
@@ -5719,17 +5719,17 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public loseBlood(
-      litres: number,
+      liters: number,
       opts: { site: string; severity: number; external: boolean },
     ): void {
-      if (!(litres > 0)) return;
-      const left = this.getVitalSign('bloodVolume').rawValue() - litres;
+      if (!(liters > 0)) return;
+      const left = this.getVitalSign('bloodVolume').rawValue() - liters;
       this.setVitalSign('bloodVolume', Quantity.of(Math.max(0, left), 'L'));
       if (!opts.external) return;
       const body = this as unknown as Stuff;
       if (!MixinApi.isHygienic(body)) return;
       const D = HARM_DEFAULTS;
-      const load = litres * D.BLOOD_STAIN_PER_L;
+      const load = liters * D.BLOOD_STAIN_PER_L;
       const drips = opts.severity >= D.BLOOD_DRIP_SEVERITY;
       body.soilBodyPart(opts.site, DirtKinds.BLOOD, drips ? load * (1 - D.BLOOD_DRIP_SHARE) : load, body, 'inner');
       if (drips) {

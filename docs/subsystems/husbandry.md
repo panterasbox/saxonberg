@@ -153,7 +153,7 @@ smallest scale that can demonstrate it. This is the exact expression
 phase 4's field evaluates over six inputs.
 
 **Water** is the plant's own root-zone `moisture` reserve — a
-`ReservedMixin` reserve in litres, theme `cultivation`, authored directly in
+`ReservedMixin` reserve in liters, theme `cultivation`, authored directly in
 the template's `data`. It drains by evapotranspiration (accelerated by the
 host's own Thermal reading) and refills through `waterPlant`.
 
@@ -285,9 +285,9 @@ marshaller. Authored on the **plant template's `data`**.
 |---|---|
 | `moistureHappyAt` | root-zone fraction at/above which water satisfaction is 1 |
 | `moistureWiltAt` | fraction at/below which it is 0 |
-| `litresPerGameDay` | transpiration at neutral warmth |
+| `litersPerGameDay` | transpiration at neutral warmth |
 | `luxHappyAt` / `luxDarkAt` | the light ramp's ends |
-| `rootDemand` | litres of soil each stage's roots demand |
+| `rootDemand` | liters of soil each stage's roots demand |
 | `daysToStage` | cumulative well-kept game-days per stage |
 
 > **This migrates onto `Species` in phase 5.** It does not live there today
@@ -831,7 +831,7 @@ optional third:
 | field | meaning |
 |---|---|
 | `seedRateKgPerM2` | the seed a hand broadcast spends — and the marker: no rate, *planted one at a time* |
-| `yieldKgPerM2` | what a square metre gives in a PERFECT season (wheat 0.25, about 2.5 t/ha; barley 0.27; cane 10) |
+| `yieldKgPerM2` | what a square meter gives in a PERFECT season (wheat 0.25, about 2.5 t/ha; barley 0.27; cane 10) |
 | `yieldDeclinePerCycle` | the share a ratoon loses each cycle (cane 0.12); absent = 0 |
 
 The standing crop at ripeness is `area × yieldKgPerM2 × vigor ×
@@ -933,7 +933,7 @@ it is quoted (`label vial "meet at noon"`).
 **The labeled plant.** `label <crop> [text] at <field>` mints an UNCUT
 individual at the part (`_fromStand`), keyworded by its label (a
 bare `label` names it after the labeler — label with text). It has a
-**root zone** of its own (`installRootZone()` — about a litre and a
+**root zone** of its own (`installRootZone()` — about a liter and a
 nitrogen reserve, seeded at the bed's fractions): `water`/`feed` aimed at
 it reach the zone alone; the zone relaxes toward the ground's MEAN
 moisture with a two-day constant (nitrogen ten), so a plant watered daily

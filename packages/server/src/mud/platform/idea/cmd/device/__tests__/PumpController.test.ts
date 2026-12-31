@@ -73,7 +73,7 @@ class FakePump extends PumpableMixin(Good) implements Pumpable {
     };
   }
   async completePump(): Promise<PumpResult> {
-    return { self: Mml.compose`Water comes up.`, litres: 10 };
+    return { self: Mml.compose`Water comes up.`, liters: 10 };
   }
 }
 

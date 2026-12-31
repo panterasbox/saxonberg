@@ -53,20 +53,20 @@ describe("idea-rows F1 — a serving's ethanol is its strength's", () => {
 
   it.each(Object.entries(ABV))("%s doses serving volume × ABV × 789 g/L", (name, abv) => {
     const r = row(name);
-    const litres = (r.data.servingKg / r.data.density) * 1000;
-    const expected = litres * abv * 789;
+    const liters = (r.data.servingKg / r.data.density) * 1000;
+    const expected = liters * abv * 789;
     // Authored to two significant figures (0.7 g for a dash of bitters).
     expect(Math.abs(grams(r) - expected)).toBeLessThanOrEqual(Math.max(0.5, expected * 0.03));
   });
 
   // ⭐ row-folders W7 (D7): the four washes carried their percent as grams
-  // (8 g a litre — near-water); a litre of 8% wash holds ~63 g of ethanol.
+  // (8 g a liter — near-water); a liter of 8% wash holds ~63 g of ethanol.
   it.each([
     ["wash", 0.08], ["grain-wash", 0.08], ["dark-rum-wash", 0.09], ["light-rum-wash", 0.09],
-  ] as const)("%s doses a litre × its ABV × 789 g/L", (name, abv) => {
+  ] as const)("%s doses a liter × its ABV × 789 g/L", (name, abv) => {
     const r = row(name);
-    const litres = (r.data.servingKg / r.data.density) * 1000;
-    expect(Math.abs(grams(r) - litres * abv * 789)).toBeLessThanOrEqual(1);
+    const liters = (r.data.servingKg / r.data.density) * 1000;
+    expect(Math.abs(grams(r) - liters * abv * 789)).toBeLessThanOrEqual(1);
   });
 
   it("⭐ a 250 ml cup of wash is about 15 g of ethanol, of dark rum wash about 18", () => {

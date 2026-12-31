@@ -68,11 +68,11 @@ let room: TestActor;
 let actor: TestActor;
 let seq = 0;
 
-function holding<T extends Holder | Sheet | Vat>(vessel: T, material: string, litres: number, capacity = 40): T {
+function holding<T extends Holder | Sheet | Vat>(vessel: T, material: string, liters: number, capacity = 40): T {
   vessel.setInteriorCapacity(Quantity.of(capacity, 'L'));
-  if (litres > 0) {
+  if (liters > 0) {
     vessel.setBulkMaterial('interior', StuffApi.findByTemplatePath<Material>(`${F}/${material}`)!);
-    vessel.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    vessel.setBulkAmount('interior', Quantity.of(liters, 'L'));
   }
   ContainmentApi.move(vessel, room);
   return vessel;

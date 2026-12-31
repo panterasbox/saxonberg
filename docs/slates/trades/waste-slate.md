@@ -24,7 +24,7 @@ thing between being waste and being gone, and who does it.
 
 - **Refuse → compost.** `dispose <refuse> on <midden>` (`Midden.takeRefuse`):
   a heap of sweepings, byre muck, bark — and **rotten food** (B47) — is
-  destroyed and its kilograms become litres of compost in the midden's
+  destroyed and its kilograms become liters of compost in the midden's
   bulk; `fill sack from midden` takes it to a bed (organic matter). The
   campus midden's own row: *"not a waste-disposal problem: the return leg
   of the nitrogen ledger."*

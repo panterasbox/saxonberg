@@ -41,15 +41,15 @@ export default class Gasometer extends GasometerBase {
    * condenser answers to, so the chain is *retort → condenser →
    * gasometer* with no class knowing more than its neighbor.
    */
-  public override receive(materialPath: string, litres: number): number {
-    if (!(litres > 0)) return 0;
+  public override receive(materialPath: string, liters: number): number {
+    if (!(liters > 0)) return 0;
     const material =
       MaterialApi.materials().peek(materialPath) ?? null;
     if (material === null) return 0;
     const slot = this.getBulk('interior');
     const existing = slot.getMaterialPath();
     if (existing !== null && existing !== materialPath) return 0;
-    const put = Math.min(slot.remaining(), litres);
+    const put = Math.min(slot.remaining(), liters);
     if (!(put > 0)) return 0;
     if (existing === null) this.setBulkMaterial('interior', material);
     this.setBulkAmount(

@@ -7,7 +7,7 @@ data:
   keywords: [vessel, receptacle]
   # ⚠⚠ AN INTERIOR — `Receptacle`'s by class (thing-rows W8), so no line
   # here. The row once shipped without one (found by the dairy drive).
-  # This is the transient SOURCE a take pours N litres out of
+  # This is the transient SOURCE a take pours N liters out of
   # (`Producing.pourTake`, the smelt's run): `slotFor(source)` finds no
   # slot on a holder with no interior, so every milking into a pail kept
   # nothing — *"it all goes on the floor"* — with a pail in hand. Unit

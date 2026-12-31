@@ -104,7 +104,7 @@ const HiveBase = SplittableMixin(HandledMixin(
  */
 const APICULTURE_TOPIC = 'act.deed';
 
-/** Metres of wall a hive box has when its row does not say. */
+/** Meters of wall a hive box has when its row does not say. */
 const HIVE_WALL_M = 0.019;
 
 /**
@@ -159,7 +159,7 @@ export default class Hive extends HiveBase implements Splittable {
     combDrawn: { persistent: true, authorable: true },
   };
 
-  /** Cubic metres of the brood box itself, before any super. */
+  /** Cubic meters of the brood box itself, before any super. */
   public broodVolumeM3 = 0.045;
 
   /** Kilograms of comb the brood box holds. */
@@ -723,7 +723,7 @@ export default class Hive extends HiveBase implements Splittable {
    * flight. Every read on it is sync — this runs inside
    * `reconcileColony`, which must never await.
    *
-   * What it counts, in clover-equivalent square metres:
+   * What it counts, in clover-equivalent square meters:
    *
    *   - a **sward** contributes `inFlowerFraction() × swardAreaM2()`,
    *     which is the field's own answer (the sward knows when it blooms;

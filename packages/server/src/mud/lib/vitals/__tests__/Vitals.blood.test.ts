@@ -33,7 +33,7 @@ const syringe = (): TestSyringe => {
 };
 /** Draw a unit of one's own blood with a syringe, and unwrap the unit. */
 const draw = (c: Creature): BloodUnit => {
-  const r = c.drawBlood(BLOOD_DEFAULTS.UNIT_LITRES, c, syringe());
+  const r = c.drawBlood(BLOOD_DEFAULTS.UNIT_LITERS, c, syringe());
   if (!r.ok) throw new Error(`draw refused: ${r.reason}`);
   return r.facts;
 };
@@ -129,10 +129,10 @@ describe('VitalsMixin — draw', () => {
     const marrowBefore = c.getMarrow().current.rawValue();
     const before = bv(c);
     const unit = draw(c);
-    expect(bv(c)).toBeCloseTo(before - BLOOD_DEFAULTS.UNIT_LITRES, 5);
+    expect(bv(c)).toBeCloseTo(before - BLOOD_DEFAULTS.UNIT_LITERS, 5);
     expect(c.getMarrow().current.rawValue()).toBeCloseTo(
       marrowBefore -
-        BLOOD_DEFAULTS.MARROW_COST_PCT_PER_L * BLOOD_DEFAULTS.UNIT_LITRES,
+        BLOOD_DEFAULTS.MARROW_COST_PCT_PER_L * BLOOD_DEFAULTS.UNIT_LITERS,
       3,
     );
     expect(unit.type).toBe('A');
@@ -143,7 +143,7 @@ describe('VitalsMixin — draw', () => {
   it('⭐ D9: the BODY refuses a draw with no phlebotomy tool', () => {
     const c = body({ genotype: 'AO' });
     const before = bv(c);
-    expect(c.drawBlood(BLOOD_DEFAULTS.UNIT_LITRES, c, null)).toEqual({ ok: false, reason: 'no-tool' });
+    expect(c.drawBlood(BLOOD_DEFAULTS.UNIT_LITERS, c, null)).toEqual({ ok: false, reason: 'no-tool' });
     expect(bv(c)).toBe(before);
   });
 
@@ -161,7 +161,7 @@ describe('VitalsMixin — receive', () => {
     const baseline = c.getVitalBand('bloodVolume').baseline;
     c.setVitalSign('bloodVolume', Quantity.of(baseline * 0.6, 'L'));
     const r = c.receiveBlood({
-      litres: baseline, // more than enough to close the gap
+      liters: baseline, // more than enough to close the gap
       blood: { speciesPath: speciesPathOf(c), type: 'O' },
     });
     expect(r.reaction).toBe(0);
@@ -172,7 +172,7 @@ describe('VitalsMixin — receive', () => {
     const c = body({ genotype: 'OO' });
     const baseline = c.getVitalBand('bloodVolume').baseline;
     c.setVitalSign('bloodVolume', Quantity.of(baseline * 0.5, 'L'));
-    const r = c.receiveBlood({ litres: 10, blood: null, expander: true });
+    const r = c.receiveBlood({ liters: 10, blood: null, expander: true });
     expect(r.reaction).toBe(0);
     expect(bv(c)).toBeCloseTo(
       baseline * METABOLIC_DEFAULTS.PLASMA_RESTORE_CEILING_FRAC,
@@ -186,13 +186,13 @@ describe('VitalsMixin — receive', () => {
     c.setVitalSign('bloodVolume', Quantity.of(baseline * 0.6, 'L'));
     const before = bv(c);
     const r = c.receiveBlood({
-      litres: BLOOD_DEFAULTS.UNIT_LITRES,
+      liters: BLOOD_DEFAULTS.UNIT_LITERS,
       blood: { speciesPath: speciesPathOf(c), type: 'A' }, // A into O: mismatch 1
     });
     expect(r.reaction).toBe(1);
     // Only the plasma fraction of the unit landed.
     expect(bv(c) - before).toBeCloseTo(
-      BLOOD_DEFAULTS.UNIT_LITRES * BLOOD_DEFAULTS.PLASMA_FRACTION,
+      BLOOD_DEFAULTS.UNIT_LITERS * BLOOD_DEFAULTS.PLASMA_FRACTION,
       5,
     );
     const rec = c
@@ -203,9 +203,9 @@ describe('VitalsMixin — receive', () => {
           x.templatePath === TemplatePaths.circulationTransfusionReaction,
       );
     expect(rec).toBeTruthy();
-    // stage = ceil(litres * 6 * 1)
+    // stage = ceil(liters * 6 * 1)
     expect((rec as { stage: number }).stage).toBe(
-      Math.ceil(BLOOD_DEFAULTS.UNIT_LITRES * BLOOD_DEFAULTS.REACTION_STAGE_PER_L),
+      Math.ceil(BLOOD_DEFAULTS.UNIT_LITERS * BLOOD_DEFAULTS.REACTION_STAGE_PER_L),
     );
   });
 
@@ -214,7 +214,7 @@ describe('VitalsMixin — receive', () => {
     const baseline = c.getVitalBand('bloodVolume').baseline;
     c.setVitalSign('bloodVolume', Quantity.of(baseline * 0.6, 'L'));
     const r = c.receiveBlood({
-      litres: BLOOD_DEFAULTS.UNIT_LITRES,
+      liters: BLOOD_DEFAULTS.UNIT_LITERS,
       blood: { speciesPath: '/stuff/idea/species/test/wolf', type: 'O' },
     });
     expect(r.reaction).toBe(2);
@@ -227,7 +227,7 @@ describe('VitalsMixin — receive', () => {
       ) as { stage: number };
     expect(rec.stage).toBe(
       Math.ceil(
-        BLOOD_DEFAULTS.UNIT_LITRES *
+        BLOOD_DEFAULTS.UNIT_LITERS *
           BLOOD_DEFAULTS.REACTION_STAGE_PER_L *
           BLOOD_DEFAULTS.SPECIES_MISMATCH_SCALE,
       ),
@@ -239,7 +239,7 @@ describe('VitalsMixin — receive', () => {
     const baseline = c.getVitalBand('bloodVolume').baseline;
     c.setVitalSign('bloodVolume', Quantity.of(baseline * 0.6, 'L'));
     const spec = {
-      litres: BLOOD_DEFAULTS.UNIT_LITRES,
+      liters: BLOOD_DEFAULTS.UNIT_LITERS,
       blood: { speciesPath: speciesPathOf(c), type: 'A' },
     };
     c.receiveBlood(spec);
@@ -254,7 +254,7 @@ describe('VitalsMixin — receive', () => {
     expect(rec.stage).toBe(
       2 *
         Math.ceil(
-          BLOOD_DEFAULTS.UNIT_LITRES * BLOOD_DEFAULTS.REACTION_STAGE_PER_L,
+          BLOOD_DEFAULTS.UNIT_LITERS * BLOOD_DEFAULTS.REACTION_STAGE_PER_L,
         ),
     );
   });
@@ -274,7 +274,7 @@ describe('VitalsMixin — compatibility crosses species sharing a system (D3)', 
     recip.setVitalSign('bloodVolume', Quantity.of(baseline * 0.6, 'L'));
     const unit = draw(donor);
     expect(unit.system).toBe('hominid');
-    const r = recip.receiveBlood({ litres: BLOOD_DEFAULTS.UNIT_LITRES, blood: unit });
+    const r = recip.receiveBlood({ liters: BLOOD_DEFAULTS.UNIT_LITERS, blood: unit });
     expect(r.reaction).toBe(0);
   });
 
@@ -286,7 +286,7 @@ describe('VitalsMixin — compatibility crosses species sharing a system (D3)', 
     const baseline = recip.getVitalBand('bloodVolume').baseline;
     recip.setVitalSign('bloodVolume', Quantity.of(baseline * 0.6, 'L'));
     const unit = draw(donor);
-    const r = recip.receiveBlood({ litres: BLOOD_DEFAULTS.UNIT_LITRES, blood: unit });
+    const r = recip.receiveBlood({ liters: BLOOD_DEFAULTS.UNIT_LITERS, blood: unit });
     expect(r.reaction).toBe(2);
   });
 });

@@ -224,12 +224,12 @@ For each dose-law change:
 - **volatiles** leave as the degree rises, by the ONE vapor route
   (`BiomeApi.vent`, matter-model-overlaps D16; `routeVolatile` is gone):
   the holding `Burner` takes what it can (`receiveVolatiles`, a `@hook`
-  returning the litres taken — a retort hands them to its receivers, B105;
+  returning the liters taken — a retort hands them to its receivers, B105;
   any other LIT chamber keeps them as its own air less
   `fire.chamber.leakShare`), and the rest goes into the air of the place.
   ⭐ A solid past its material's `vaporizesAboveK` in a lit chamber
   (`vaporizeIfHot`) becomes its `vaporMaterial` row by the same route —
-  litres = kg ÷ the vapor row's density — and a material that vaporizes but
+  liters = kg ÷ the vapor row's density — and a material that vaporizes but
   names no vapor throws (a row defect). The kinetic `vapor:` map is keyed
   by the VAPOR row the chamber's air carries (salt-vapor → salt glaze);
 - standing in a `Mould` that is not its own cast, the piece instead hands
@@ -849,8 +849,8 @@ the two are named separately.
 ⭐ **A vessel needs no `enclosure:` at all** — it IS matter, so its
 envelope is made of whatever it is made of, and `ExitableVessel`
 overrides `enclosureDefaults()` to say so: the row's `_materialPath` at a
-one-centimetre wall. A box, a barrel and a carriage are millimetres of
-stuff, not the third of a metre a BUILDING defaults to, and the
+one-centimeter wall. A box, a barrel and a carriage are millimeters of
+stuff, not the third of a meter a BUILDING defaults to, and the
 conduction is linear in the thickness — handing a coach a wall like a
 wall would make it a thermos. ⚠ That override lived on `Vessel` and moved
 to `ExitableVessel` with `AtmosphericMixin` in the base-class narrowing
@@ -1323,7 +1323,7 @@ passes under it.
   `reconcileMelt`); a material with no latent heat still flashes.
 - ⭐⭐ **The steam goes somewhere** (matter-model-overlaps D16–D17). What
   boils off leaves as the material's `vaporMaterial` row (water →
-  `/stuff/idea/material/gas/water-vapor`), litres = boiled kg ÷ the vapor's
+  `/stuff/idea/material/gas/water-vapor`), liters = boiled kg ÷ the vapor's
   density, by the one vapor route (`BiomeApi.vent`): into the chamber the
   pot stands IN when it is a lit one, else the room's air — where, tagged
   `water-vapor`, it is HUMIDITY (`BiomeApi.resolveHumidityFor` /
@@ -1490,7 +1490,7 @@ rule) is gone.
   what that water could not keep; `food/salt`'s `castTemplate` is
   `/stuff/thing/salt-crystals`.
 - **Sugar and maple (D12).** `trade-sugar`'s `raw-liquor` authors sucrose's
-  solubility in kg per litre of solution (by `s = w / (1 − 0.375 w)`, the
+  solubility in kg per liter of solution (by `s = w / (1 − 0.375 w)`, the
   kernel's `solidsMassFraction`): 0.89 at 293 K, 0.98 at 323, 1.10 at 353,
   1.20 at 373, 1.38 at the strike's boil (395 K) and on up past every
   boiling point the elevation curve reaches — so the pan never grains on

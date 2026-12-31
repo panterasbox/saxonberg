@@ -51,9 +51,9 @@ articles:
           least {fire.air.completeAirShare}, at {fire.flameTemperatureK} K,
           and incomplete below it, at {fire.flameTemperatureIncompleteK} K. A
           burner burns complete only at c = 1. Every fire puts
-          {fire.exhaust.litresPerKg} liters of carbon dioxide into its scope
+          {fire.exhaust.litersPerKg} liters of carbon dioxide into its scope
           per kilogram burnt; an incomplete one adds
-          {fire.exhaust.smokeLitresPerKg} liters of smoke per kilogram. A
+          {fire.exhaust.smokeLitersPerKg} liters of smoke per kilogram. A
           scope that holds no air keeps neither.
         enforcement: wall
         cites: [combustion-completeness/S.2, combustion-completeness/S.3, combustion-completeness/S.6]
@@ -106,8 +106,8 @@ articles:
     provisions:
       - { id: S.1, text: "Air changes per hour: {fire.air.achPerOpening} per exterior opening, {fire.air.achInterior} per open interior opening, {fire.air.achLeak} leakage.", parameter: { key: [fire.air.achPerOpening, fire.air.achInterior, fire.air.achLeak], value: [4, 1, 0.1], range: [[2, 8], [0.5, 2], [0.05, 0.2]], setBy: the Prime Minister } }
       - { id: S.2, text: "Fire burns complete from an air share of {fire.air.completeAirShare} and smothers at {fire.air.smotherAirShare}.", parameter: { key: [fire.air.completeAirShare, fire.air.smotherAirShare], value: [0.85, 0.70], range: [[0.8, 0.95], [0.6, 0.78]], setBy: the Prime Minister } }
-      - { id: S.3, text: "Flame {fire.flameTemperatureK} K complete, {fire.flameTemperatureIncompleteK} K incomplete; smoke {fire.exhaust.smokeLitresPerKg} L per kg.", parameter: { key: [fire.flameTemperatureK, fire.flameTemperatureIncompleteK, fire.exhaust.smokeLitresPerKg], value: [1000, 750, 300], range: [[900, 1300], [650, 900], [150, 600]], setBy: the Prime Minister } }
-      - { id: S.6, text: "A kilogram of fuel burns to {fire.exhaust.litresPerKg} L of carbon dioxide.", parameter: { key: fire.exhaust.litresPerKg, value: 950 } }
+      - { id: S.3, text: "Flame {fire.flameTemperatureK} K complete, {fire.flameTemperatureIncompleteK} K incomplete; smoke {fire.exhaust.smokeLitersPerKg} L per kg.", parameter: { key: [fire.flameTemperatureK, fire.flameTemperatureIncompleteK, fire.exhaust.smokeLitersPerKg], value: [1000, 750, 300], range: [[900, 1300], [650, 900], [150, 600]], setBy: the Prime Minister } }
+      - { id: S.6, text: "A kilogram of fuel burns to {fire.exhaust.litersPerKg} L of carbon dioxide.", parameter: { key: fire.exhaust.litersPerKg, value: 950 } }
       - { id: S.4, text: "{fire.flame.kPerMJkg} K per MJ/kg; a starved burner holds {fire.incompleteTemperatureFactor} of its flame.", parameter: { key: [fire.flame.kPerMJkg, fire.incompleteTemperatureFactor], value: [65, 0.75], range: [[50, 80], [0.6, 0.9]], setBy: the Prime Minister } }
       - { id: S.7, text: "A flame starts from {fire.flame.baseK} K, the ambient.", parameter: { key: fire.flame.baseK, value: 300 } }
       - { id: S.5, text: "Luminosity floors {fire.light.cleanFloor} clean, {fire.light.sootyFloor} sooty; full size at {fire.light.fullSizeFraction} of maximum power.", parameter: { key: [fire.light.cleanFloor, fire.light.sootyFloor, fire.light.fullSizeFraction], value: [0.15, 0.6, 0.25], range: [[0.05, 0.3], [0.4, 0.8], [0.1, 0.5]], setBy: the Prime Minister } }

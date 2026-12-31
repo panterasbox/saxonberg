@@ -1109,7 +1109,7 @@ the seasons) — the compaction ledger has each with its pointer.*
 - **Combat readiness**: ships a 1v1 poise session + cycle 2's N-party
   melee (threat graph, focus-fire, `defend`, fleeing); ranged bands
   `close·reach·near·far` **derived from the room's real extent in
-  metres**. `HazardMixin` is armed→sprung, triggered by the locomotion
+  meters**. `HazardMixin` is armed→sprung, triggered by the locomotion
   traverse, delivery through the weapon grammar, detection gated by
   concealment. ⚠ **No representation for a creature bigger than the
   room**, no multi-cell occupancy, no submergence state. One shipped

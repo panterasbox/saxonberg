@@ -65,7 +65,7 @@ function liquid(opts: {
   }, `/stuff/idea/material/_freeze/mat-${seq}`) as unknown as Water;
 }
 
-function pan(mat: Water, litres: number, tempK: number): Pan {
+function pan(mat: Water, liters: number, tempK: number): Pan {
   // Placed first, THEN chilled: a pan minted below its pool's melting point
   // would freeze on the move, before it stood anywhere.
   const p = makeStuff(() => {
@@ -74,7 +74,7 @@ function pan(mat: Water, litres: number, tempK: number): Pan {
     p.interiorBulk = true;
     p.setInteriorCapacity(Quantity.of(10, 'L'));
     p.setBulkMaterial('interior', mat);
-    p.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    p.setBulkAmount('interior', Quantity.of(liters, 'L'));
     return p;
   });
   ContainmentApi.move(p, makeStuff(() => new Shed()));

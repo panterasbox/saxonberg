@@ -57,12 +57,12 @@ function at(s: number): void {
 }
 
 /** The hoop as its row authors it, standing in a room, filled with curd. */
-function hoop(curdPath: string, litres: number): { hoop: Hoop; room: TestRoom } {
+function hoop(curdPath: string, liters: number): { hoop: Hoop; room: TestRoom } {
   const d = readRow('/trade/dairying/thing/hoop').data as Record<string, unknown>;
   const room = floored();
   const h = vessel(() => new Hoop(), Number(d.interiorCapacity), 288, {
     material: mat(curdPath),
-    litres,
+    liters,
   });
   h.setCastTemplate(String(d.castTemplate));
   h.setDiscipline(String(d.discipline));

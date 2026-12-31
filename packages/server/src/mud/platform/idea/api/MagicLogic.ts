@@ -1769,7 +1769,7 @@ async function execConjure(
     }
     return `${conjured.getPresentation()} takes shape out of nothing.`;
   }
-  // Bulk conjuration — real litres from a transient unbounded source.
+  // Bulk conjuration — real liters from a transient unbounded source.
   const materialPath = e.bulkMaterial!.startsWith('/')
     ? e.bulkMaterial!
     : `/stuff/idea/material/bulk/${e.bulkMaterial}`;
@@ -1789,8 +1789,8 @@ async function execConjure(
         ? BulkableApi.slotFor(target, undefined)
         : BulkableApi.floorSurfaceNear(ctx.origin);
     if (!to) return 'There is nothing here to hold it.';
-    const litres =
-      (e.litres ?? dial(AppSettingKeys.magicConjureWaterLitres, 1)) *
+    const liters =
+      (e.liters ?? dial(AppSettingKeys.magicConjureWaterLiters, 1)) *
       ctx.potency;
     // ⭐⭐ **The acid working.** A conjured caustic AT a body burns it on
     // contact — the substance-contact corrosion seam, honest per the
@@ -1802,10 +1802,10 @@ async function execConjure(
     const burned =
       target !== undefined &&
       MixinApi.hasAcidity(material) &&
-      material.corrodeOnContact(target, { energy: Math.min(4, 1 + litres) });
+      material.corrodeOnContact(target, { energy: Math.min(4, 1 + liters) });
     const result = BulkableApi.transfer(from, to, {
       kind: 'measure',
-      litres,
+      liters,
       mode: 'lenient',
     });
     if (burned) {

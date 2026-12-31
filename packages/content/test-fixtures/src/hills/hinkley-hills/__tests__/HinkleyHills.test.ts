@@ -287,7 +287,7 @@ function carrotProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.3,
     moistureWiltAt: 0.05,
-    litresPerGameDay: 0.12,
+    litersPerGameDay: 0.12,
     luxHappyAt: 120,
     luxDarkAt: 15,
     rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 },
@@ -329,32 +329,32 @@ function walkCompost(): Material {
   }, fresh('/stuff/idea/material/_test/walk-compost')) as unknown as Material;
 }
 
-function makeWalkCan(litres: number): WateringCan {
+function makeWalkCan(liters: number): WateringCan {
   return makeStuffAtPath(() => {
     const can = new WateringCan();
     can.setShortDescription('a tin watering can');
     can.interiorBulk = true;
-    can.setInteriorCapacity(Quantity.of(litres, 'L'));
+    can.setInteriorCapacity(Quantity.of(liters, 'L'));
     can.setBulkMaterial('interior', walkWater());
-    can.setInteriorAmount(Quantity.of(litres, 'L'));
+    can.setInteriorAmount(Quantity.of(liters, 'L'));
     return can;
   }, fresh('/stuff/thing/vessel/_walk-can'));
 }
 
 /** Top the can back up — the standpipe in the yard, without the verb. */
-function refillCan(can: WateringCan, litres: number): void {
+function refillCan(can: WateringCan, liters: number): void {
   can.setBulkMaterial('interior', walkWater());
-  can.setInteriorAmount(Quantity.of(litres, 'L'));
+  can.setInteriorAmount(Quantity.of(liters, 'L'));
 }
 
-function makeWalkSack(litres: number): Receptacle {
+function makeWalkSack(liters: number): Receptacle {
   return makeStuffAtPath(() => {
     const sack = new Receptacle();
     sack.setShortDescription('a sack of compost');
     sack.interiorBulk = true;
-    sack.setInteriorCapacity(Quantity.of(litres, 'L'));
+    sack.setInteriorCapacity(Quantity.of(liters, 'L'));
     sack.setBulkMaterial('interior', walkCompost());
-    sack.setInteriorAmount(Quantity.of(litres, 'L'));
+    sack.setInteriorAmount(Quantity.of(liters, 'L'));
     return sack;
   }, fresh('/stuff/thing/vessel/_walk-sack'));
 }

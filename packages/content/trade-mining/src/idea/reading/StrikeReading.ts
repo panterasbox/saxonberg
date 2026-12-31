@@ -61,7 +61,7 @@ export default class StrikeReading extends SurveyReading {
       return;
     }
 
-    const [x, y] = this.metresAt(place);
+    const [x, y] = this.metersAt(place);
 
     const { band, errorDeg } = await this.geologyBandOf(giver);
     const seed = await this.seedAt(place);

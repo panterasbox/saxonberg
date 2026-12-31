@@ -9,7 +9,7 @@ data:
   shortDescription: bed of madder
   keywords: [madder, crop, bed]
   longDescription: |
-    Sprawling whorled leaves on square prickly stems, flopping over each other. Nothing about the top of it explains why anyone bothers; the answer is a metre down.
+    Sprawling whorled leaves on square prickly stems, flopping over each other. Nothing about the top of it explains why anyone bothers; the answer is a meter down.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/rubia/tinctorum
   seedTemplatePath: /trade/farming/thing/seed/madder
   harvestTemplatePath: /trade/farming/thing/crop/madder-root
@@ -19,7 +19,7 @@ data:
   profile:
     moistureHappyAt: 0.3
     moistureWiltAt: 0.06
-    litresPerGameDay: 0.1
+    litersPerGameDay: 0.1
     luxHappyAt: 100
     luxDarkAt: 12
     rootDemand: { seedling: 0.3, young: 1.2, established: 2.4, mature: 3.6 }

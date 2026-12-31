@@ -235,7 +235,7 @@ a **`Document`** managed by a catalogue singleton — the
   round-trip guard):
 
   - `RecipeInputSlot` is discriminated by `kind`: absent/`'bulk'` is
-    the bar's slot (`measureL` litres); `kind: 'item'` is a
+    the bar's slot (`measureL` liters); `kind: 'item'` is a
     discrete/glob slot (`count` units of a reachable Tangible whose
     Material carries the `category` tag — an ingot, a root vegetable;
     ungraded stock derives at `fair`).
@@ -244,7 +244,7 @@ a **`Document`** managed by a catalogue singleton — the
     as big (a cup out of a 25 kg sack of rice, a knob off a lump of suet) and
     the rest stays (`RecipeSlot.cutFrom`). By hand `pour rice into pot --amount
     0.2L` measures it; a whole sack tipped in is a leftover, and no recipe.
-  - ⭐ **A poured slot takes a food that has SET** (`Ingredient.setLitres`): lard
+  - ⭐ **A poured slot takes a food that has SET** (`Ingredient.setLiters`): lard
     goes hard in its crock in a cold pantry and butter in any room, and the
     cook cuts the measure off the lump. By hand it goes in the pot as it is,
     and is matched as the pour it melts to.
@@ -449,7 +449,7 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
    `Graded`, not `Crafted`, so it is stock as before.
 4. **Match input slots** — dispatched per slot on `kind`. Bulk: a
    bottle whose `Material` carries the `category` tag, `grade ≥
-   minGrade`, available litres ≥ `measureL`, per-bottle claims
+   minGrade`, available liters ≥ `measureL`, per-bottle claims
    tracked. Item: `count` units drawn greedily across candidates by
    the same tag rule (a glob covers many units, a discrete Tangible
    one; ungraded stock counts `fair`), or `massKg` of them, off a piece
@@ -2085,7 +2085,7 @@ fuel is a material row and no code. ⚠ And the turf is a thing somebody
 shipped words (*"It is too sodden to catch."*). An item slot could never
 see moisture; that was the seam this closes.
 
-**`Recipe.volatiles: [{material, litresPerKg}]`** is the sibling for what
+**`Recipe.volatiles: [{material, litersPerKg}]`** is the sibling for what
 leaves as a GAS rather than staying in the output: wood → charcoal **+
 tar**, coal → coke **+ coal tar + coal gas**. Routed by the thermal
 transition through the holding chamber's `Burner.receiveVolatiles` hook (a
@@ -2131,7 +2131,7 @@ stuck mash. So a brewer's grind and a baker's grind are different acts on
 one machine, derived from the feed rather than chosen on a dial.
 
 ⚠ A grind also **kept nothing**: `fill()` cloned a fresh sack and stamped
-only the plan's composition and water, so any per-litre concentration on
+only the plan's composition and water, so any per-liter concentration on
 the feed was dropped. It folds the source payload through
 `BulkableApi.blendPayloads` now.
 

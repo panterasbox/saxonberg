@@ -12,7 +12,7 @@ settings:
     value: "40"
 
   # Kneading a temper pit's clay: game-minutes of both hands in it, and the
-  # litres of the pit's water a kilogram of clay takes up to the window.
+  # liters of the pit's water a kilogram of clay takes up to the window.
   - key: ceramics.temper.minutes
     value: "20"
 
@@ -33,7 +33,7 @@ settings:
   - key: ceramics.wall.factor.expert
     value: "0.85"
 
-  # The largest vessel a band can raise, litres — asked for more, the
+  # The largest vessel a band can raise, liters — asked for more, the
   # refusal names the band.
   - key: ceramics.wall.maxL.untrained
     value: "0.5"

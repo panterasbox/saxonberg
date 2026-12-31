@@ -63,7 +63,7 @@ function numSetting(key: string, fallback: number): number {
 /** A breeze where no weather field reaches (an adrift boat, a bare test). */
 const STILL_AIR_MPS = 5;
 
-/** Sea-state words by significant wave height, metres (Douglas). */
+/** Sea-state words by significant wave height, meters (Douglas). */
 const SEA_WORDS: ReadonlyArray<[number, string]> = [
   [0.1, 'calm'],
   [0.5, 'smooth'],
@@ -87,7 +87,7 @@ interface SeaReadState {
 }
 
 export interface SeaState {
-  /** Significant wave height, metres — internal, never shown. */
+  /** Significant wave height, meters — internal, never shown. */
   heightM: number;
   /** The word for it. */
   words: string;
@@ -111,7 +111,7 @@ export default class WaterExpanse extends WaterSourceMixin(Expanse) {
     tidal: { persistent: true, authorable: true },
   };
 
-  /** Depth where no band says otherwise, metres. */
+  /** Depth where no band says otherwise, meters. */
   protected depthM = 60;
   /** Fetch where no band says otherwise, km. */
   protected fetchKm = 200;
@@ -292,7 +292,7 @@ export default class WaterExpanse extends WaterSourceMixin(Expanse) {
     return null;
   }
 
-  /** How deep the water is at `pos`, metres — what the lead finds. */
+  /** How deep the water is at `pos`, meters — what the lead finds. */
   public async depthAt(pos: GeoPosition): Promise<number> {
     return (await this.waterBandAt(pos))?.getDepthM() ?? this.depthM;
   }

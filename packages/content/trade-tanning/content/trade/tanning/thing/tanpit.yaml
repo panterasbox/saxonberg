@@ -11,7 +11,7 @@
 # `pour` water in, and crushed oak bark goes in as bark.
 #
 # ⚠⚠ **CHARGED means BOTH, and for one build it meant only the bark.**
-# The row authored `barkKg: 100` and no liquor, so `liquorLitres()` read
+# The row authored `barkKg: 100` and no liquor, so `liquorLiters()` read
 # the empty bulk slot, `tanLiquorFor` returned `null` and every `tan` in
 # the realm refused `pit-dry` — *"the pit is empty, bare boards and a
 # smell that has soaked into them"*, in the one working tannery the game
@@ -34,11 +34,11 @@ data:
   category: tanpit
   fixedInPlace: true
   interiorBulk: true
-  # Two thousand litres — enough liquor for a working batch of five or
+  # Two thousand liters — enough liquor for a working batch of five or
   # six hides at full coverage, which is what makes crowding a decision.
   interiorCapacity: 2000
   # ⭐ A full charge for that volume is 100 kg of bark
-  # (`BARK_KG_PER_LITRE` × litres). Shipped at strength — and shipped
+  # (`BARK_KG_PER_LITER` × liters). Shipped at strength — and shipped
   # with the water it is dissolved in, or the strength is a ratio over
   # zero.
   barkKg: 100

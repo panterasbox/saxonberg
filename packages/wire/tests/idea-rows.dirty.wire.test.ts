@@ -689,7 +689,7 @@ suite('9 — turpentine vapor', () => {
     // (cleanliness D22): only into a vessel whose closure is `open` — a pail
     // is liquid-tight (run 4's finding), so the dish is a trough staged open.
     // Enough is poured to read: the vent is a quarter-hour's evaporation
-    // (20 L of vapor per litre per hour × ¼ = 5 L per litre), and the
+    // (20 L of vapor per liter per hour × ¼ = 5 L per liter), and the
     // analyzer lists anything at 0.2% of the room's air.
     await wizAt(SHUT_CELLAR);
     const volumeL = await ev<number>(HEARTHWORKS, `${byPath(SHUT_CELLAR)}.getVolume().rawValue() * 1000`);
@@ -840,18 +840,18 @@ suite('12 — ash', () => {
     // the proof is the player's: draw from the spigot into a pail.
     const drawn = await hand(back, R.pail);
     note(`12: pour hopper → ${(await act(back, `pour hopper into #${drawn}`)).said.slice(0, 200)}`);
-    const drew = await ev<{ material: string | null; litres: number }>(
+    const drew = await ev<{ material: string | null; liters: number }>(
       REJECTION,
-      `(() => { const p = ${byId(drawn)}; const m = p.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, litres: p.getBulkAmount('interior').rawValue() }; })()`,
+      `(() => { const p = ${byId(drawn)}; const m = p.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, liters: p.getBulkAmount('interior').rawValue() }; })()`,
     );
     note(`12: drawn off — ${JSON.stringify(drew)}`);
     // A vat matures on its own reads: the player's look and smell are them.
     note(`12: look hopper → ${(await act(back, 'look hopper')).said.slice(0, 200)}`);
     note(`12: smell hopper → ${(await act(back, 'smell hopper')).said.slice(0, 200)}`);
     await wizAt(LEAN_TO);
-    const lye = await ev<{ material: string | null; litres: number }>(
+    const lye = await ev<{ material: string | null; liters: number }>(
       REJECTION,
-      `this.reconcileFerment(); const m = this.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, litres: this.getBulkAmount('interior').rawValue() };`,
+      `this.reconcileFerment(); const m = this.getBulkMaterial('interior'); return { material: m ? m.getTemplatePath() : null, liters: this.getBulkAmount('interior').rawValue() };`,
       'hopper',
     );
     note(`12: the hopper fourteen hours on — ${JSON.stringify(lye)}`);

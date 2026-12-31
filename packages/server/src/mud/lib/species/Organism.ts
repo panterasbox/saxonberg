@@ -237,7 +237,7 @@ export interface Organism {
   /** The body's parents, by their sizes and by what they were born liking, or `null` when nobody recorded them. */
   bodyHeritage(): BodyHeritage | null;
   /**
-   * ⭐ A measure this body was born with, metres: stated on its row, else
+   * ⭐ A measure this body was born with, meters: stated on its row, else
    * inherited. Its kind's mean when nothing says which individual it is;
    * `null` when its kind has no such measure to read. `body` is this body's
    * own ({@link getBody}), for a caller that has it in hand.
@@ -447,7 +447,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     public diedAt: number = 0;
 
     /**
-     * ⭐ A height and a foot somebody STATED, metres — an author's row for a
+     * ⭐ A height and a foot somebody STATED, meters — an author's row for a
      * person they measured, or a staged body. `null` (nearly everyone) = the
      * body's own, inherited and derived on every read ({@link bornMeasure});
      * a derived size is never written here.
@@ -936,10 +936,10 @@ function nowSeconds(): number {
   return WorldClockApi.getNow().rawValue();
 }
 
-/** A stated measure: a length in metres, or `null` for none. */
+/** A stated measure: a length in meters, or `null` for none. */
 function statedLength(method: string, value: number | null): number | null {
   if (value !== null && !(Number.isFinite(value) && value > 0)) {
-    throw new RangeError(`Organism.${method}: must be a length in metres or null, got ${value}`);
+    throw new RangeError(`Organism.${method}: must be a length in meters or null, got ${value}`);
   }
   return value;
 }

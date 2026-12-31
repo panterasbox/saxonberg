@@ -45,7 +45,7 @@ additive hunks (AppSettings, `Burner.completeness`, the pack-count test,
 - **`lib/thermal/Thermal.ts`** — `reconcileBulkPhase(v, clock)` gains the
   **latent-heat boil plateau**: a liquid with `latentHeatOfVaporization >
   0` holds at its boiling point and boils off `overshootJ / latent /
-  kgPerL` litres per read (`overshootJ = (T − bp) × thermalCapacityJPerK`);
+  kgPerL` liters per read (`overshootJ = (T − bp) × thermalCapacityJPerK`);
   a material with **no latent heat still flashes to empty**; boiled dry →
   the slot is cleared (`setBulkAmount 0`, `setBulkMaterial null`, the
   payload gone). `boilHeldSeconds` / `purifyIfHeld` (`BulkPayload.
@@ -627,7 +627,7 @@ left a fork, the lens that chose is named.
   0.1 for a non-Composition heap); each heap becomes a
   `/trade/fuel/thing/spent-ash` of 0.9 × its mass (material
   `organic/spent-ash`: `[mineral, residue, liming, once-living]`, no
-  `potash`); the payload's `dissolvedSolidsKgPerL` += `alkaliKg / litres ×
+  `potash`); the payload's `dissolvedSolidsKgPerL` += `alkaliKg / liters ×
   (1 − potash.lye.hardnessWastePerDgh × hardnessDgh)`; the hopper's
   own grade is set to the strength's band (so the pour carries it, by the
   shipped `carryBatchIdentity`). Returns `lye-leach` either way (a pass
@@ -665,14 +665,14 @@ left a fork, the lens that chose is named.
   under the sibling rule.) Lye is a water solution; what boiling it does
   is take the water off, and silk's `reconcileBulkPhase` already does that
   for any liquid that authors a latent heat: the pot holds at the lye's
-  boiling point and loses litres per read. The alkali is **conserved
+  boiling point and loses liters per read. The alkali is **conserved
   across the boil-off** (it does not leave with the steam), so the
-  concentration at any moment is `alkaliKg / litres`, and the cake is the
+  concentration at any moment is `alkaliKg / liters`, and the cake is the
   alkali over the black salts' purity. Yield follows strength (AC 6, AC 3);
   time and fuel follow the WATER — **weakly on silk alone** (the boil-off
   per read is a fraction of the pot's capacity, so an unread pot of any
   size dries in the same number of reads — silk's recorded artefact) and
-  **honestly once sugar's D2 lands** (`min(overshoot, P_in × Δt)`: litres
+  **honestly once sugar's D2 lands** (`min(overshoot, P_in × Δt)`: liters
   per hour at the fire's power, so 60 L of weak lye is three times the
   hours and the wood of 20 L of strong). The drive compares EQUAL POTASH
   (the owner's answer) and records both halves of AC 5 separately: the
@@ -711,10 +711,10 @@ left a fork, the lens that chose is named.
   cast iron, `interiorCapacity 40`, open). Two persistent runtime fields of
   its own, `alkaliKg` and `lastSeenL`, and one private `reconcileBoil()`
   run from its reads (`getContents`, `holdsCast`, `setState`, the look
-  augmenter): if the litres ROSE since `lastSeenL`, a pour came in —
-  re-base `alkaliKg = payload.dissolvedSolidsKgPerL × litres`; if they
+  augmenter): if the liters ROSE since `lastSeenL`, a pour came in —
+  re-base `alkaliKg = payload.dissolvedSolidsKgPerL × liters`; if they
   FELL, the plateau boiled water off — `alkaliKg` is conserved and the
-  payload's `dissolvedSolidsKgPerL` is rewritten to `alkaliKg / litres`
+  payload's `dissolvedSolidsKgPerL` is rewritten to `alkaliKg / liters`
   (the pot does for its own liquor what sugar's plateau will do for
   every liquor); if the slot is EMPTY and `alkaliKg > 0`, the water is
   gone — `castInto({material: blackSalts, massKg: alkaliKg / purity,
@@ -840,7 +840,7 @@ re-narrows the host set means the host is wrong.*
 | `ashAlkaliKg` (runtime state) | `BurnerMixin`, beside `ashKg` | every fire that leaves ash leaves ash of SOME strength — true of a lamp (0) and a forge alike | a Firebox-only field would need a guard in `consumeFuel`, which runs on the mixin |
 | `heapKg` unit + heap loop | `BurnerMixin.rakeGrate` | a raked grate yields countable heaps on every burner | — |
 | `Ash` class (`Composition(Crafted(Good))`) | `/trade/fuel/thing/Ash` — pack class | nothing: new leaf | `Provision` claims rot; `Casting` claims melting; the kernel has no Crafted+Composition twin and does not need one for a trade's residue |
-| `dissolvedSolidsKgPerL` payload field (sugar's member, declared here too until sugar lands) | `BulkPayload` via declaration merge in `lib/cleanliness/LyeStrength.ts` | any liquor may carry dissolved solids per litre; a lye READ is only honest on a `lye`-tagged material and `LyeStrength.isLye` says so | a pack cannot teach the pour to blend a field; two differently named fields for one quantity would be the parallel mechanism the sibling rule forbids |
+| `dissolvedSolidsKgPerL` payload field (sugar's member, declared here too until sugar lands) | `BulkPayload` via declaration merge in `lib/cleanliness/LyeStrength.ts` | any liquor may carry dissolved solids per liter; a lye READ is only honest on a `lye`-tagged material and `LyeStrength.isLye` says so | a pack cannot teach the pour to blend a field; two differently named fields for one quantity would be the parallel mechanism the sibling rule forbids |
 | `blendScalar(field)` | `BulkableLogic` (private) | hardness and dissolved solids blend by the same rule | — |
 | strength derivation, spent ash, passes | `Hopper` (trade-chandlery) overrides | the hopper is already "its own chemistry" (`matchProfile`) | a kernel rule in `Maturing.matchProfile` would claim leaching of every vat; `PercolatingMixin` is sugar's and not on master |
 | `latentHeatOfVaporization` on lye | the `lye` material ROW | lye boils down instead of flashing, on silk's plateau | — |
@@ -1062,7 +1062,7 @@ fresh ash (the second pass), adding to the strength it carried.
   `BulkPayload.test.ts` covers both, in a new `describe` at the end.
 - `trade-chandlery/src/thing/Hopper.ts` — D6; `lye-leach.yaml` header
   updated; `trade-chandlery/src/__tests__/soap.test.ts` gains the leach
-  cases (strength from mass and litres; a second pass raises it; hard
+  cases (strength from mass and liters; a second pass raises it; hard
   water lowers it; spent ash left; the hopper's grade band).
 - `platform/content/platform/idea/reading/density.yaml` (`handTool:
   flotation`) and `platform/idea/reading/DensityReading.ts` (D7) +
@@ -1205,7 +1205,7 @@ already given it latent heat?).
 - `trade-potash/src/thing/IronPot.ts` (D11) + `__tests__/IronPot.test.ts`:
   on a lit hearth stub, 30 L of lye at 0.06 kg/L read every game-hour
   boils down (the plateau), the payload's `dissolvedSolidsKgPerL` climbs
-  as `1.8 / litres`, the egg's words climb a band, and at dry a
+  as `1.8 / liters`, the egg's words climb a band, and at dry a
   `black-salts` cake of `1.8 / 0.65 ≈ 2.8 kg` sits IN the pot graded as
   the lye, its alloying the purity; the same reads on 30 L at 0.02 kg/L
   give a cake a third the mass in the same reads; a pour INTO a working
@@ -1397,7 +1397,7 @@ so 60 L and 20 L both dry in the same number of reads, and only the
 **fuel per kilogram of potash** (3× for the weak lye, from the same
 hearth over the same reads) is honestly visible now. Sugar's D2 (the
 power-limited plateau, its W1a, "after silk, alone, with a blast-radius
-check") makes litres-per-hour follow the fire's power, and then 60 L IS
+check") makes liters-per-hour follow the fire's power, and then 60 L IS
 three times the hours. Potash must not build that limit (the sibling
 rule). ✅ **Owner chose (a), 2026-10-19.** The two readings were:
 (a) **accept** — the drive records cake mass per boil and per kg of wood

@@ -8,7 +8,7 @@ settings:
     value: "45"
 
   # One brushed coat is a wet film about fifty microns thick — what a
-  # painter lays with a full brush. The pot gives litres = area × film / solids.
+  # painter lays with a full brush. The pot gives liters = area × film / solids.
   - key: structure.paint.coatThicknessM
     value: "0.00005"
 

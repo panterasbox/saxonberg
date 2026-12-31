@@ -147,7 +147,7 @@ function floorOf(r: TestRoom): Floor {
   return r.getFloor() as unknown as Floor;
 }
 
-function fillVessel<T extends Stuff>(v: T, mat: Syrup, litres: number, tempK: number): T {
+function fillVessel<T extends Stuff>(v: T, mat: Syrup, liters: number, tempK: number): T {
   const b = v as unknown as {
     interiorBulk: boolean;
     setInteriorCapacity(q: Quantity<'L'>): void;
@@ -159,7 +159,7 @@ function fillVessel<T extends Stuff>(v: T, mat: Syrup, litres: number, tempK: nu
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(10, 'L'));
   b.setBulkMaterial('interior', mat);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   b.setStampedTemperatureK(tempK);
   b.setLastAmbientK(tempK);
   return v;

@@ -30,13 +30,13 @@ export default class Tub extends TubBase {
   };
 
   /**
-   * ⭐ Draw a bath (cleanliness D28, B48): `litres` from `source` (a
+   * ⭐ Draw a bath (cleanliness D28, B48): `liters` from `source` (a
    * copper) into this tub, at the source's heat — refused while the water
    * is not hot enough to bathe in (`minK`) or there is none.
    */
   public drawFrom(
     source: Stuff,
-    litres: number,
+    liters: number,
     minK = 310,
   ): { ok: true; waterK: number } | { ok: false; reason: 'no-water' | 'not-hot' | 'no-room' } {
     const from = BulkableApi.slotFor(source, undefined);
@@ -45,7 +45,7 @@ export default class Tub extends TubBase {
     if (waterK < minK) return { ok: false, reason: 'not-hot' };
     const into = BulkableApi.slotFor(this as unknown as Stuff, undefined);
     if (!into) return { ok: false, reason: 'no-room' };
-    BulkableApi.transfer(from, into, { kind: 'measure', litres, mode: 'lenient' });
+    BulkableApi.transfer(from, into, { kind: 'measure', liters, mode: 'lenient' });
     return { ok: true, waterK };
   }
 }

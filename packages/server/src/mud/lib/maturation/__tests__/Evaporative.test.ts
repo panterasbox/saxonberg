@@ -81,7 +81,7 @@ function standFixtures(): void {
 
 /** A pan in a room whose air is authored, filled with brine. */
 function pan(
-  opts: { humidityPct: number; windMs?: number; tempK?: number; litres?: number },
+  opts: { humidityPct: number; windMs?: number; tempK?: number; liters?: number },
 ): { vat: Vat; room: Location } {
   const tempK = opts.tempK ?? 293;
   const room = makeStuff(() => {
@@ -97,7 +97,7 @@ function pan(
   ContainmentApi.move(vat as never, room as never);
   const brine = StuffApi.findByTemplatePath<Material>(BRINE)!;
   vat.setBulkMaterial('interior', brine);
-  vat.setBulkAmount('interior', Quantity.of(opts.litres ?? 40, 'L'));
+  vat.setBulkAmount('interior', Quantity.of(opts.liters ?? 40, 'L'));
   return { vat, room };
 }
 
@@ -125,7 +125,7 @@ describe('the evaporative mechanism', () => {
   });
 
   it('dry windy air concentrates it; the level goes DOWN', () => {
-    const { vat } = pan({ humidityPct: 30, windMs: 5, litres: 40 });
+    const { vat } = pan({ humidityPct: 30, windMs: 5, liters: 40 });
     void vat.getFractionConverted();
     setNow(2 * DAY);
     const f = vat.getFractionConverted();
@@ -154,21 +154,21 @@ describe('the evaporative mechanism', () => {
   });
 
   it('⭐ (ceramics W8) the salt STAYS as the water leaves: the dissolved figure rescales by volume', () => {
-    const { vat } = pan({ humidityPct: 30, windMs: 5, litres: 40 });
+    const { vat } = pan({ humidityPct: 30, windMs: 5, liters: 40 });
     vat.setBulkPayload('interior', { dissolvedSolidsKgPerL: 0.035 });
     void vat.getFractionConverted();
     setNow(2 * DAY);
     void vat.getFractionConverted();
-    const litres = vat.getBulkAmount('interior').rawValue();
-    expect(litres).toBeLessThan(40);
+    const liters = vat.getBulkAmount('interior').rawValue();
+    expect(liters).toBeLessThan(40);
     const perL = vat.getBulkPayload('interior')?.dissolvedSolidsKgPerL ?? 0;
     expect(perL).toBeGreaterThan(0.035);
     // The solute is conserved: 1.4 kg of salt in whatever water is left.
-    expect(perL * litres).toBeCloseTo(0.035 * 40, 6);
+    expect(perL * liters).toBeCloseTo(0.035 * 40, 6);
   });
 
   it('finishes to the product at productFraction of the starting volume', () => {
-    const { vat } = pan({ humidityPct: 10, windMs: 8, tempK: 303, litres: 40 });
+    const { vat } = pan({ humidityPct: 10, windMs: 8, tempK: 303, liters: 40 });
     void vat.getFractionConverted();
     setNow(60 * DAY);
     expect(vat.getMaturationPhase()).toBe('finished');
@@ -181,7 +181,7 @@ describe('the evaporative mechanism', () => {
     // The requirements' read, and the only setback in the maturation
     // substrate that is not a failure. Driven by stubbing the segment walk,
     // because a bare test world has no weather.
-    const { vat } = pan({ humidityPct: 30, windMs: 4, litres: 40 });
+    const { vat } = pan({ humidityPct: 30, windMs: 4, liters: 40 });
     void vat.getFractionConverted();
     setNow(2 * DAY);
     const won = vat.getFractionConverted();
@@ -223,8 +223,8 @@ describe('the evaporative mechanism', () => {
     // The brine hearth: fast, and the fuel is what somebody else wanted.
     // `ThermalMixin` already reads the fire through `heatSourceK()`; this
     // pins the arithmetic by setting the pan's own temperature directly.
-    const cool = pan({ humidityPct: 30, windMs: 2, litres: 40 });
-    const hot = pan({ humidityPct: 30, windMs: 2, litres: 40 });
+    const cool = pan({ humidityPct: 30, windMs: 2, liters: 40 });
+    const hot = pan({ humidityPct: 30, windMs: 2, liters: 40 });
     hot.vat.lastAmbientK = 373;
     hot.vat.stampedTemperatureK = 373;
     void cool.vat.getFractionConverted();

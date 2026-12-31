@@ -997,7 +997,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
         return { ok: false, reason: 'nothing-standing', facts: { key, driedOff: this.isDriedOff(key) } };
       }
       // ⭐⭐ Whether a vessel is needed DERIVES from the yield shape and
-      // is never a second flag: litres have to go somewhere, a count
+      // is never a second flag: liters have to go somewhere, a count
       // and a mass do not.
       const shape = tap.yieldShape ?? 'mass';
       if (shape === 'volume') {
@@ -1086,7 +1086,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * ⭐ Pour a `volume` take into the bound vessel, and return the
-     * litres actually KEPT.
+     * liters actually KEPT.
      *
      * ⚠ The surplus is spilled, not held back — a take always empties
      * the tap (there is no now-vs-later), so the vessel decides what you
@@ -1095,7 +1095,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
      * clamp the take to fit one.
      *
      * The source is a transient unbounded receptacle, which is the
-     * shipped way to put N litres of a material into a slot (the bulk
+     * shipped way to put N liters of a material into a slot (the bulk
      * conjuration path uses the same three calls). ⛔ No new Api.
      */
     protected async pourTake(
@@ -1122,7 +1122,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
         new Freshness(from).load();
         const result = BulkableApi.transfer(from, to, {
           kind: 'measure',
-          litres: units,
+          liters: units,
           mode: 'lenient',
         });
         const applied = result.applied ?? 0;
@@ -1216,7 +1216,7 @@ const UNBOUNDED_RECEPTACLE = '/platform/thing/UnboundedReceptacle';
 /**
  * How long a take occupies the hands when the spec says nothing, in
  * real ms. Grain, and shaped by what you are doing rather than by what
- * you are taking it from: litres come at the rate they come, a count is
+ * you are taking it from: liters come at the rate they come, a count is
  * picked up, a mass is cut off.
  */
 function defaultTakeMs(shape: 'mass' | 'volume' | 'count'): number {

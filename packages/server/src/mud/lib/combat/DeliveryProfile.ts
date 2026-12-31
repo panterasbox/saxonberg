@@ -168,7 +168,7 @@ export class DeliveryProfile {
    * — which is to say **pressure**, and pressure is the entire reason a
    * musket ball goes through a breastplate that turns a sword. A sword
    * thrust is a few hundred joules over a broad tip; a 16 mm ball is one
-   * and a half kilojoules over two square centimetres, and the second
+   * and a half kilojoules over two square centimeters, and the second
    * number is two orders of magnitude larger.
    *
    * ⚠ **Derived, never authored.** An author writes a `calibre`, which is

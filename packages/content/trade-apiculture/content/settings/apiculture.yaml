@@ -19,7 +19,7 @@ settings:
   # What an untimed exit costs the walk.
   - key: apiculture.defaultEdgeMinutes
     value: "5"
-  # Clover-equivalent square metres one flowering plant is worth.
+  # Clover-equivalent square meters one flowering plant is worth.
   - key: apiculture.bloomM2PerPlant
     value: "6"
   # What one hive wants to itself. Two hives on 600 m² of bloom each get

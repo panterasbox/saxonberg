@@ -273,7 +273,7 @@ async function put(s: Session, path: string, data?: Record<string, unknown>): Pr
   return id;
 }
 /** So much of a thing that pours, in a pail of its own, set down in reach. */
-const pailOf = (s: Session, material: string, litres: number): Promise<string> => put(s, '/stuff/thing/vessel/pail', { interiorMaterial: material, interiorAmount: litres });
+const pailOf = (s: Session, material: string, liters: number): Promise<string> => put(s, '/stuff/thing/vessel/pail', { interiorMaterial: material, interiorAmount: liters });
 
 const STEW_MAKEUP = [
   { materialPath: `${MATTER}bulk/water`, fraction: 0.4 },
@@ -524,8 +524,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const coupe = await put(s, '/trade/hospitality/thing/serving-vessel/coupe');
     const rum = await put(s, '/world/eternal-city/merchant/thing/spirit-bottle/light-rum');
     const lime = await put(s, '/trade/hospitality/thing/serving-vessel/juice-bottle', { interiorMaterial: '/trade/hospitality/idea/material/lime-juice', interiorAmount: 0.2 });
-    for (const [from, litres] of [[rum, '0.06L'], [lime, '0.025L'], [bottle, '0.015L']] as const) {
-      expectOk((await say(s, `pour #${from} into #${shaker} --amount ${litres}`)).r);
+    for (const [from, liters] of [[rum, '0.06L'], [lime, '0.025L'], [bottle, '0.015L']] as const) {
+      expectOk((await say(s, `pour #${from} into #${shaker} --amount ${liters}`)).r);
     }
     const made = await say(s, `strain #${shaker} into #${coupe}`, { ms: 3_000 });
     expectOk(made.r);

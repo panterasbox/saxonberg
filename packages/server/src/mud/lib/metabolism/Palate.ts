@@ -622,7 +622,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         const savor = this.tongue(flavor, { foodKey, food });
         const result = BulkableApi.transfer(slot, null, {
           kind: 'measure',
-          litres: new Bite(slot.getMassKg(), material, 'taste').litres,
+          liters: new Bite(slot.getMassKg(), material, 'taste').liters,
           mode: 'lenient',
         });
         if (result.applied <= 0) return { ok: false, reason: 'nothing-left' };
@@ -649,7 +649,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       // ── a bite off edible matter, or a lick of what would do something ──
       const edible = food.isEdible();
       const bite = new Bite(food.getMass().rawValue(), material, 'taste');
-      self.ingest(material, Quantity.of(bite.litres, 'L'), 'solid', payload, bite.kg);
+      self.ingest(material, Quantity.of(bite.liters, 'L'), 'solid', payload, bite.kg);
       if (edible) await food.takeBite(bite.kg);
       this.learnFrom(savor, flavor, foodKey, false);
       return {

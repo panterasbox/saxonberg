@@ -264,7 +264,7 @@ transparent — skipped by the chain walk.
 > build, 2026-10).** An atmosphere used to be a single tag, so *smoke* had
 > to be **a different air** — a tag swap that replaced the room's
 > atmosphere wholesale. It carries **contents** now: `Concentrate[]`,
-> litres per litre, keyed by `Material` path, beside the tag. Smoke and
+> liters per liter, keyed by `Material` path, beside the tag. Smoke and
 > CO₂ and firedamp are things *in* the air, the tag is untouched, and the
 > two questions a breather asks come apart cleanly
 > ([respiration.md](./respiration.md)).
@@ -892,13 +892,13 @@ getters (a ham's water state, a pan's concentration) and a getter cannot await.
 ## ⭐⭐ The one vapor route, and the steam that is humidity (matter-model-overlaps D16–D18)
 
 `BiomeApi` owns the room's air, so it owns where a VAPOR goes. One value, one
-static, `vent({ from, material, litres })` → `BiomeLogic.vent`, returning
-`{ chamber, room, sky }` litres. Walking `from`'s holders outward:
+static, `vent({ from, material, liters })` → `BiomeLogic.vent`, returning
+`{ chamber, room, sky }` liters. Walking `from`'s holders outward:
 
 1. **the head** — the `Burner` holding `from` is asked `receiveVolatiles`; a
-   retort hands the litres to the condenser on its head;
+   retort hands the liters to the condenser on its head;
 2. **the chamber** — any other LIT chamber keeps them as its own air
-   (`chamberVapors`, litres by vapor row), all but `fire.chamber.leakShare`
+   (`chamberVapors`, liters by vapor row), all but `fire.chamber.leakShare`
    (0.1) that escapes at once; an unlit chamber takes none;
 3. **the room** — the first `Atmospheric` scope with a volume
    (`addAtmosphereContent`); a scope open to the sky takes none — the sky is

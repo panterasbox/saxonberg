@@ -40,7 +40,7 @@ pedagogical mechanism here, not a cosmetic one.
 | answer | altitude |
 |---|---|
 | the number is the truth; the word is a rendering, and rendering may not fork the type | **invariant** |
-| a real unit is a **falsifiable precision claim** — don't denominate in litres what you modelled in vibes | **invariant** |
+| a real unit is a **falsifiable precision claim** — don't denominate in liters what you modelled in vibes | **invariant** |
 | the article agrees with the identity rung | **invariant** — `lint:identity` rule 2 |
 | which form serves which venue | ⭐⭐ **the grain** — the mapping is this substrate's opinion and an author may route differently |
 | how many dimensions to overload before a player loses the thread | **this title's** |
@@ -169,13 +169,13 @@ way too:
 
 > ⭐⭐⭐ **A real unit is a falsifiable precision claim. A point is not.**
 > Nobody expects hitpoints to feel like injury. **Everybody expects
-> losing a pint of blood to feel like blood loss.** Choosing litres
+> losing a pint of blood to feel like blood loss.** Choosing liters
 > writes a cheque the simulation must honor; choosing points asks for no
 > belief and promises none.
 
 ⚠⚠ **Which yields a warning the tree does not carry: a real unit on a
 shallow model is *worse* than a point**, because a player can catch it.
-*"50 points"* cannot be wrong. *"0.4 litres"* can. `blood.md` pays its
+*"50 points"* cannot be wrong. *"0.4 liters"* can. `blood.md` pays its
 cheque — ABO typing, the drawn unit's freshness, transfusion reactions,
 the marrow reserve — and that is the bar the unit sets.
 
@@ -234,7 +234,7 @@ to fix in code without churn.
 
 1. ⭐⭐⭐ **Write the precision-claim rule down where units are minted** —
    `quantities.md`, beside the `Unit` catalog. *A real unit is a
-   falsifiable claim; do not denominate in litres what you modelled in
+   falsifiable claim; do not denominate in liters what you modelled in
    vibes.* It is the complement `measurement.md`'s no-gauge rule has been
    missing.
 2. ⭐⭐⭐ **Ship the `<quantity>` client renderer.** It is the only

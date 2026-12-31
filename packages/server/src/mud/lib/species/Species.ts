@@ -244,7 +244,7 @@ export interface TapSpec {
    * derived from the shape, never a second flag.
    *
    * - `mass` (the default) — one object, its mass set from the units.
-   * - `volume` — litres poured into a bound vessel; the take refuses
+   * - `volume` — liters poured into a bound vessel; the take refuses
    *   without one. ⚠ For a `volume` tap `yieldRow` names the
    *   **material**, not a thing row: the vessel is the object.
    * - `count` — `floor(standing)` clones of `yieldRow`, the fraction
@@ -616,7 +616,7 @@ export default class Species extends VisibleMixin(
   protected innateMixins: string[] = [];
 
   /**
-   * This species' typical adult **stature** in metres, overriding the
+   * This species' typical adult **stature** in meters, overriding the
    * plan's {@link BodyPlan.baseStature}. `0` = inherit the plan.
    *
    * With mass it yields the ponderal index a garment is cut to
@@ -680,7 +680,7 @@ export default class Species extends VisibleMixin(
     return this.getBodyPlan()?.getBaseMass() ?? 0;
   }
 
-  /** Typical adult stature in metres — own, else the plan's, else 0. */
+  /** Typical adult stature in meters — own, else the plan's, else 0. */
   public getStature(): number {
     if (this.stature > 0) return this.stature;
     return this.getBodyPlan()?.getBaseStature() ?? 0;
@@ -740,7 +740,7 @@ export default class Species extends VisibleMixin(
   }
 
   /**
-   * Typical adult foot in metres — the usual share of the height, unless the
+   * Typical adult foot in meters — the usual share of the height, unless the
    * kind states its own (`Physiology`'s `bodyLoci.foot.mean`).
    */
   public getFootMean(): number {

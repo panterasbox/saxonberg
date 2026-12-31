@@ -865,7 +865,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // refused whole when there is no room, so nothing is half swallowed.
       // ⚠ Off the whole of it, never a slice: a dog does not eat by the slice.
       const bite = new Bite(food.getMass().rawValue(), material, 'portion');
-      if (MixinApi.isMetabolic(self) && self.roomFor('solid') < bite.litres - 1e-9) return false;
+      if (MixinApi.isMetabolic(self) && self.roomFor('solid') < bite.liters - 1e-9) return false;
       const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
       // Read the need BEFORE the meal lands — what it was worth, not what
       // is left.
@@ -873,11 +873,11 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       const accepted = BulkableApi.ingestSolid(
         self,
         material,
-        bite.litres,
+        bite.liters,
         payload,
         bite.kg,
       );
-      if (accepted < bite.litres - 1e-9) return false;
+      if (accepted < bite.liters - 1e-9) return false;
 
       // ⭐ Need paces the bond. What a meal from your hand is worth is how
       // much it was NEEDED: a starving animal gives the whole of

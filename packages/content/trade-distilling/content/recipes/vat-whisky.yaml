@@ -1,9 +1,9 @@
 # ⭐⭐⭐ Vatting — **a blend, and the reason there are two lines at all.**
 #
-# A litre of `fine` malt stretched with two of `fair` grain is three
-# litres the bar will buy. Not at `fine` — at `fair`, because a blend is
+# A liter of `fine` malt stretched with two of `fair` grain is three
+# liters the bar will buy. Not at `fine` — at `fair`, because a blend is
 # weakest-link on the grade like every other transform in this game — but
-# the bar pays by the litre and takes anything at `fair`. That is the
+# the bar pays by the liter and takes anything at `fair`. That is the
 # whole economics of blending, and nothing here asserts it: it falls out
 # of `Grade.deriveAtFixedControl` meeting the Lounge's par line.
 #

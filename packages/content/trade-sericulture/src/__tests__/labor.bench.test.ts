@@ -72,7 +72,7 @@ const WEAVE_H = tx['textiles.weave.baseMs']! / LOOM / HOUR;
 
 function linenHours(): number {
   const line = SPIN_ACTS * tx['textiles.spin.chargeUnits']!;
-  const scutchActs = Math.ceil(line / (tx['textiles.scutch.chargeLitres']! * 0.5));
+  const scutchActs = Math.ceil(line / (tx['textiles.scutch.chargeLiters']! * 0.5));
   return scutchActs * (tx['textiles.scutch.baseMs']! / HOUR) + SPIN_ACTS * (tx['textiles.spin.baseMs']! / SPINDLE / HOUR) + WEAVE_H;
 }
 

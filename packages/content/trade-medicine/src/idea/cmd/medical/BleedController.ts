@@ -86,7 +86,7 @@ export default class BleedController extends CommandController<BleedModel> {
     // ⚠ Room for the unit on top of what it already holds (C10): a bag
     // half full of the same type does not take a whole unit more.
     const cap = slot.getCapacity();
-    if (cap !== null && cap.rawValue() - slot.getAmount().rawValue() < BLOOD_DEFAULTS.UNIT_LITRES) {
+    if (cap !== null && cap.rawValue() - slot.getAmount().rawValue() < BLOOD_DEFAULTS.UNIT_LITERS) {
       return this.fail(
         context,
         slot.isEmpty() ? 'That vessel is too small for a unit.' : 'That vessel has no room for another unit.',
@@ -112,7 +112,7 @@ export default class BleedController extends CommandController<BleedModel> {
     // (load-on-use D2 c) — the completion is sync.
     await MaterialApi.materials().ensure(BLOOD_MATERIAL);
     const onComplete = (): void => {
-      const drawn = donor.drawBlood(BLOOD_DEFAULTS.UNIT_LITRES, giver, tool);
+      const drawn = donor.drawBlood(BLOOD_DEFAULTS.UNIT_LITERS, giver, tool);
       if (!drawn.ok) {
         // The body changed under the draw (fainted, the syringe gone).
         MessageApi.scene(giver)
@@ -125,11 +125,11 @@ export default class BleedController extends CommandController<BleedModel> {
       const material = MaterialApi.materials().need(BLOOD_MATERIAL);
       if (slot.isEmpty()) {
         slot.setMaterial(material);
-        slot.setAmount(Quantity.of(BLOOD_DEFAULTS.UNIT_LITRES, 'L'));
+        slot.setAmount(Quantity.of(BLOOD_DEFAULTS.UNIT_LITERS, 'L'));
         slot.setPayload({ blood: unit });
       } else {
         slot.setAmount(
-          Quantity.of(slot.getAmount().rawValue() + BLOOD_DEFAULTS.UNIT_LITRES, 'L'),
+          Quantity.of(slot.getAmount().rawValue() + BLOOD_DEFAULTS.UNIT_LITERS, 'L'),
         );
       }
       if (MixinApi.isAdvancing(giver)) {

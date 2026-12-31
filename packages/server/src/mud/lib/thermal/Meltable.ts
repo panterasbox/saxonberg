@@ -55,10 +55,10 @@ export interface Meltable {
    */
   setFrom(material: Material, pour: Readonly<BulkPayload> | null, atK: number): void;
   /**
-   * @hook It melts, `litres` of it, into a pool of `heldL` that says `held`: what the
+   * @hook It melts, `liters` of it, into a pool of `heldL` that says `held`: what the
    * pool says after. Default: the two makeups folded, as any pour's are.
    */
-  meltedInto(held: BulkPayload | null, heldL: number, litres: number): BulkPayload;
+  meltedInto(held: BulkPayload | null, heldL: number, liters: number): BulkPayload;
 
   // Gated (`ThermalLogic`-only) phase-state writers.
   _setMeltPhase(phase: MeltPhase): void;
@@ -117,10 +117,10 @@ export function MeltableMixin<TBase extends MixinConstructor<Stuff>>(
 
     public setFrom(_material: Material, _pour: Readonly<BulkPayload> | null, _atK: number): void {}
 
-    public meltedInto(held: BulkPayload | null, heldL: number, litres: number): BulkPayload {
+    public meltedInto(held: BulkPayload | null, heldL: number, liters: number): BulkPayload {
       const self = this as unknown as Stuff;
       const makeup = MixinApi.isComposition(self) ? [...self.getMakeup()] : [];
-      return BulkableApi.blendPayloads(makeup.length > 0 ? { makeup } : null, litres, held, heldL);
+      return BulkableApi.blendPayloads(makeup.length > 0 ? { makeup } : null, liters, held, heldL);
     }
 
     // AnyOf(ApiOnly, SelfOnly): since the OO sweep the phase engine

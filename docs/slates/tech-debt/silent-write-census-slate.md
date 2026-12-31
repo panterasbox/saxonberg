@@ -41,7 +41,7 @@ to be a read and annotated as one.
 ## Known ones (from the ceramics review)
 
 - `BulkableMixin.sufferImpact`: a breaking vessel spills to the floor
-  `if (litres > 0 && from && floor)`, so with no floor the spill is
+  `if (liters > 0 && from && floor)`, so with no floor the spill is
   skipped silently. Its Integrity break now throws first for a detached
   vessel, but the floor-less (yet attached) case is still a silent skip.
 - `Mould.creditDrainings`: what the vessel below has no room for "runs

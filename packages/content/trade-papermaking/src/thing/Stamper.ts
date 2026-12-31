@@ -30,8 +30,8 @@ import type PulpVat from './PulpVat';
 
 /** Kilograms of rag a kilowatt-hour on the shaft beats to pulp. */
 const KG_PER_KWH = 0.3;
-/** Litres of pulp (fibre hanging in water) a kilogram of rag makes. */
-const LITRES_PER_KG = 30;
+/** Liters of pulp (fibre hanging in water) a kilogram of rag makes. */
+const LITERS_PER_KG = 30;
 
 const SWITCH = ['platform/cmd/device/switch.yaml'];
 
@@ -113,7 +113,7 @@ export default class Stamper extends SwitchableMixin(ContainerMixin(Good)) {
       left -= n * unitKg;
       beaten += n * unitKg;
     }
-    if (beaten > 0) vat.addPulp(beaten * LITRES_PER_KG);
+    if (beaten > 0) vat.addPulp(beaten * LITERS_PER_KG);
     return beaten;
   }
 

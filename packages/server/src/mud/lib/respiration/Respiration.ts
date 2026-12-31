@@ -435,7 +435,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
     /** The urge to breathe, 0..1 (it may start below 0 when hyperventilated). */
     private _co2Urge = 0;
 
-    /** The store this hold began with, litres (runtime; set when the drain arms). */
+    /** The store this hold began with, liters (runtime; set when the drain arms). */
     private _holdStoreL = 0;
     /** Where the next hold's urge starts (hyperventilation lowers it). */
     private _urgeStart = 0;

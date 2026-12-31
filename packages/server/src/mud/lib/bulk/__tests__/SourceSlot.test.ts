@@ -83,7 +83,7 @@ describe('drawing from the water a place is beside', () => {
   it('⭐⭐ a pail filled from the river holds what the river is — fouled — and the river is no less', () => {
     const river = new SourceSlot(placeReading(kestrel()), 'river');
     const to = pail().getBulk('interior');
-    const r = transfer(river, to, { kind: 'measure', litres: 10, mode: 'lenient' });
+    const r = transfer(river, to, { kind: 'measure', liters: 10, mode: 'lenient' });
     expect(r.applied).toBe(10);
     expect(to.getMaterialPath()).toBe(FOULED);
     expect(river.isEmpty()).toBe(false);
@@ -98,7 +98,7 @@ describe('drawing from the water a place is beside', () => {
     const mere = new SourceSlot(placeReading(kestrel({ name: 'the blackmere', frozen: true, draw: null })), 'mere');
     expect(mere.isEmpty()).toBe(true);
     expect(mere.whyEmpty()).toBe('The blackmere is frozen from bank to bank; nothing comes up but ice.');
-    const r = transfer(mere, pail().getBulk('interior'), { kind: 'measure', litres: 1, mode: 'lenient' });
+    const r = transfer(mere, pail().getBulk('interior'), { kind: 'measure', liters: 1, mode: 'lenient' });
     expect(r.applied).toBe(0);
   });
 

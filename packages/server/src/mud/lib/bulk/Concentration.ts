@@ -1,7 +1,7 @@
 /**
  * Concentration — ⭐⭐ **the volume-weighted blend, once.**
  *
- * A concentration is *how much of something per litre of this matter*.
+ * A concentration is *how much of something per liter of this matter*.
  * Two of them now ride {@link BulkPayload}: the dissolved toxin dose
  * (`lib/metabolism/DissolvedToxins`) and the dissolved aroma
  * (`lib/metabolism/DissolvedAromatics`). They model different things —
@@ -34,7 +34,7 @@
 
 /**
  * The shape the fold needs and nothing more: a named substance and how
- * much of it per litre. Both consumers' tag types satisfy it
+ * much of it per liter. Both consumers' tag types satisfy it
  * structurally, and each carries its own extra fields (`labileAtK` on a
  * toxin, nothing yet on an aroma) which the fold preserves without
  * naming them.
@@ -42,7 +42,7 @@
 export interface Concentrate {
   /** The substance. Unique within one set — the fold sums by it. */
   type: string;
-  /** How much per litre. A tag at or below zero is not carried. */
+  /** How much per liter. A tag at or below zero is not carried. */
   amount: number;
 }
 
@@ -72,8 +72,8 @@ export interface Concentrate {
 export class Concentration {
   /**
    * Volume-weighted blend of two concentration sets. `a` is the incoming
-   * matter (`amountA` litres applied), `b` what the destination already
-   * held (`amountB` litres). The result is a fresh set of fresh tags —
+   * matter (`amountA` liters applied), `b` what the destination already
+   * held (`amountB` liters). The result is a fresh set of fresh tags —
    * nothing aliases either input.
    *
    * Degrades correctly at the edges: a pour into an empty destination
@@ -98,12 +98,12 @@ export class Concentration {
     const total = amountA + amountB;
     if (!(total > 0)) return left.map((t) => ({ ...t }));
     const byType = new Map<string, T>();
-    const fold = (tags: readonly T[], litres: number): void => {
+    const fold = (tags: readonly T[], liters: number): void => {
       for (const tag of tags) {
         if (!(tag.amount > 0)) continue;
         const existing = byType.get(tag.type);
         if (existing) {
-          existing.amount += (tag.amount * litres) / total;
+          existing.amount += (tag.amount * liters) / total;
           // The reconcile, not an average — see the note above.
           for (const key of Object.keys(tag) as (keyof T)[]) {
             if (key === "type" || key === "amount") continue;
@@ -114,7 +114,7 @@ export class Concentration {
         } else {
           byType.set(tag.type, {
             ...tag,
-            amount: (tag.amount * litres) / total,
+            amount: (tag.amount * liters) / total,
           });
         }
       }

@@ -180,7 +180,7 @@ export interface CompiledReach {
   /** This node's km from its own course's mouth. */
   km: number;
   /**
-   * ⭐ Kilometres of river to the sea (river review): how far the salt
+   * ⭐ Kilometers of river to the sea (river review): how far the salt
    * reaches is a distance, not a count of the nodes an author drew.
    */
   kmToSea: number;
@@ -374,7 +374,7 @@ export interface FlowReading {
   meltM3S: number;
   /** Total upstream withdrawal, in m³/s. */
   drawnM3S: number;
-  /** Water-equivalent millimetres still banked as snow on the catchment. */
+  /** Water-equivalent millimeters still banked as snow on the catchment. */
   snowpackMm: number;
   /** Whether a boat gets through — derived, never authored. */
   navigable: boolean;
@@ -871,8 +871,8 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * Everything about the water passing a reach right now.
    *
    * ⭐ **The second consumer of the precipitation integral.** A bed
-   * multiplies the millimetres by its land area to get litres of soil
-   * moisture; a reach multiplies the same millimetres by its catchment
+   * multiplies the millimeters by its land area to get liters of soil
+   * moisture; a reach multiplies the same millimeters by its catchment
    * area to get cubic meters of river. One walk, two scales — that is
    * the whole spine of this build, and this method is the half of it
    * that makes a diversion matter.
@@ -2755,7 +2755,7 @@ function assignDepths(
   };
   for (const [ref, reach] of reaches) reach.depthToSea = depth(ref, new Set());
 
-  // ⭐ The same walk in kilometres: along a course, the km between its
+  // ⭐ The same walk in kilometers: along a course, the km between its
   // nodes; across a junction (a branch's mouth onto the trunk) nothing.
   const kmMemo = new Map<ReachRef, number>();
   const kmTo = (ref: ReachRef, guard: Set<ReachRef>): number => {

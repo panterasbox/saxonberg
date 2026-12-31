@@ -69,7 +69,7 @@ export interface BuildContribution {
    * § Keywords Where You Mean Identity.
    */
   category?: string;
-  /** Volume contributed, in litres (0 for a discrete item contribution). */
+  /** Volume contributed, in liters (0 for a discrete item contribution). */
   measureL: number;
   /** The source's grade band word, for weakest-link derivation. */
   gradeBand: string;
@@ -84,7 +84,7 @@ export interface BuildContribution {
    * mass is derived, `measureL × ρ`, and is never banked.
    */
   massKg?: number;
-  /** ⭐ What a food that had set comes to as a pour, L: it melts in the pot (`Ingredient.setLitres`). */
+  /** ⭐ What a food that had set comes to as a pour, L: it melts in the pot (`Ingredient.setLiters`). */
   setL?: number;
   /**
    * ⭐ The contribution's **microbial load** at the moment it was banked.
@@ -181,7 +181,7 @@ export interface Builds {
    * question goes to what is beneath — the vessel's liquid, if it holds one.
    */
   stirPlanFor(req: StirRequest): Promise<StirAnswer> | StirAnswer;
-  /** Summed measure of every contribution, in litres. */
+  /** Summed measure of every contribution, in liters. */
   getBuildVolumeL(): number;
   /** Weakest-link grade across the banked contributions. */
   getBuildGrade(): Grade;
@@ -413,7 +413,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
         : 0;
       const measure = BulkableApi.amountFromOption(req.amount, material, {
         kind: "measure",
-        litres: servingL,
+        liters: servingL,
         mode: "lenient",
       });
       if (measure === null) return { ok: false, reason: "not-a-measure", facts: { what: req.amount ?? "" } };
@@ -453,7 +453,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
       if (asked === null) return { ok: false, reason: "not-a-measure", facts: { what: req.amount ?? "" } };
       const wantedKg =
         asked.kind === "measure" && material !== null
-          ? (asked.litres * (material.getDensity().rawValue() || 1000)) / 1000
+          ? (asked.liters * (material.getDensity().rawValue() || 1000)) / 1000
           : 0;
       const belly = await this.belly();
       return {
@@ -545,7 +545,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
         freshnessLoad: MaterialApi.blendSpoilageLoads(c.freshnessLoad ?? 0, kg, pinch.load(), pinch.kg),
         pathogenLoads: Contamination.blend(c.pathogenLoads ?? {}, kg, pinch.pathogens(), pinch.kg),
         // ⚠ The pot is nobody's dish yet: its own doses are signed by the cook who finishes it.
-        imparted: { ...c.imparted, ...pinch.steeped(c.imparted ?? {}, material.litresIn(kg), kg, '') },
+        imparted: { ...c.imparted, ...pinch.steeped(c.imparted ?? {}, material.litersIn(kg), kg, '') },
       };
     }
 

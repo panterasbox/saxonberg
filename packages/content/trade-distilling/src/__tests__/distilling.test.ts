@@ -59,7 +59,7 @@ let fillSeq = 0;
  * mock of something that never happens, and it hid exactly the bug the
  * derive was added to catch — a floor that reads at target while bare.
  */
-function fillLikeAClone(bottle: { setBulkMaterial: (a: string, m: never) => void; setBulkAmount: (a: string, q: Quantity<'L'>) => void; setInteriorCapacity: (q: Quantity<'L'>) => void; interiorBulk: boolean }, name: string, litres = 0.75): void {
+function fillLikeAClone(bottle: { setBulkMaterial: (a: string, m: never) => void; setBulkAmount: (a: string, q: Quantity<'L'>) => void; setInteriorCapacity: (q: Quantity<'L'>) => void; interiorBulk: boolean }, name: string, liters = 0.75): void {
   const material = makeStuffAtPath(() => {
     const m = new Metal();
     m.setName(name);
@@ -68,9 +68,9 @@ function fillLikeAClone(bottle: { setBulkMaterial: (a: string, m: never) => void
     return m;
   }, `/stuff/idea/material/bulk/${name}-fill-${fillSeq++}`) as unknown as never;
   bottle.interiorBulk = true;
-  bottle.setInteriorCapacity(Quantity.of(litres, 'L'));
+  bottle.setInteriorCapacity(Quantity.of(liters, 'L'));
   bottle.setBulkMaterial('interior', material);
-  bottle.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  bottle.setBulkAmount('interior', Quantity.of(liters, 'L'));
 }
 import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';

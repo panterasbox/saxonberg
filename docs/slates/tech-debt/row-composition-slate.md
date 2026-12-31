@@ -504,7 +504,7 @@ The idea-rows build armed arm P for `idea` at **1,735** (4,283 at its census) �
 
 **Found and left:**
 
-- **The four washes carry their strength's percent as grams** (`wash` doses 8 for a litre at about 8%; honest is ~63 g) — X15's defect on `LiquidFood` rows the requirements did not list.
+- **The four washes carry their strength's percent as grams** (`wash` doses 8 for a liter at about 8%; honest is ~63 g) — X15's defect on `LiquidFood` rows the requirements did not list.
 - **Two tables for one sex vocabulary** — `EmbodyController.validSexSet` and `Organism`'s `VALID_SEX_BY_SYSTEM`.
 - **The dossier now shows "Vision: baseline / Smell: normal acuity"** on about fifty animals that never stated a sense — true (perception already gave them that eye), and new on the card.
 - **trade-fishing depends on trade-tanning**: fish skins are tanning `Hide`s (they rot until tanned).

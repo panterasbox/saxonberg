@@ -69,7 +69,7 @@ settings:
   - key: magic.glowlight.lumens
     value: "500"
 
-  - key: magic.conjure.waterLitres
+  - key: magic.conjure.waterLiters
     value: "1"
 
   # ⭐⭐ The hood/veil interlock's floor — the lowest `attentionFactor` a

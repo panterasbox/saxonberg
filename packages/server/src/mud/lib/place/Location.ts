@@ -227,7 +227,7 @@ export default class Location extends LocationBase {
   }
 
   /**
-   * Persistent per-room override of the linear cell extent, in metres.
+   * Persistent per-room override of the linear cell extent, in meters.
    *
    * Cartesian cells are sized by the ZONE (`cellSize`, default 3.0),
    * which means a cramped shop and an open hall in the same zone could
@@ -253,14 +253,14 @@ export default class Location extends LocationBase {
   public setExtent(value: number | null): void {
     if (value !== null && (!Number.isFinite(value) || value <= 0)) {
       throw new Error(
-        `extent: must be a positive number of metres (got ${value})`,
+        `extent: must be a positive number of meters (got ${value})`,
       );
     }
     this._extent = value;
   }
 
   /**
-   * The linear cell extent in metres — the per-room override when one is
+   * The linear cell extent in meters — the per-room override when one is
    * authored, else the zone's `cellSize`. The single cause the three
    * derivations below read.
    */

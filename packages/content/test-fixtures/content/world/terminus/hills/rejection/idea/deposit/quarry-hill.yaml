@@ -10,10 +10,10 @@
 # spreading this across two or three small pits with honest sections each.
 # Recorded on `rejection-slate.md`; do not re-litigate it here.
 #
-# ## The section, in METRES
+# ## The section, in METERS
 #
-# Metres, not cells — a deposit is a fact about the ground and the ground
-# does not know what cell size anybody chose. `Strata.metresOf` is the one
+# Meters, not cells — a deposit is a fact about the ground and the ground
+# does not know what cell size anybody chose. `Strata.metersOf` is the one
 # conversion and reads the zone's `cellSize` (10 m here).
 #
 #   0 … −1   drift      the overburden, and the whole lesson: waste first

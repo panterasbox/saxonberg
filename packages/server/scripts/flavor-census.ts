@@ -349,9 +349,9 @@ function sittingOf(food: Stuff): string {
   const kg = pool ? pool.getMassKg() : MixinApi.isTangible(food) ? food.getMass().rawValue() : 0;
   // A whole is eaten a portion at a time (`Eating.eat`).
   const sittingKg = MixinApi.isPortioned(food) ? food.portionKg() : kg;
-  const litres = pool ? Math.min(0.4, pool.getAmount().rawValue()) : new Bite(sittingKg, material, 'portion').litres;
+  const liters = pool ? Math.min(0.4, pool.getAmount().rawValue()) : new Bite(sittingKg, material, 'portion').liters;
   const payload = pool ? new Freshness(pool).ingestPayload() : MixinApi.isFresh(food) ? food.ingestPayload() : null;
-  body.ingest(material, Quantity.of(litres, 'L'), 'solid', payload, kg);
+  body.ingest(material, Quantity.of(liters, 'L'), 'solid', payload, kg);
   const pools = body.digestionPools;
   const fuel = (pools.carb ?? 0) + (pools.sugar ?? 0) + (pools.fat ?? 0);
   const parts: string[] = [];
@@ -386,14 +386,14 @@ async function readingOf(food: Stuff): Promise<{ taste: string; smell: string; l
   };
 }
 
-/** Pour `litres` of a material (and the record riding on it) into a plain graded vessel. */
-async function vesselOf(materialPath: string, litres: number, record: BulkPayload = {}): Promise<Stuff> {
+/** Pour `liters` of a material (and the record riding on it) into a plain graded vessel. */
+async function vesselOf(materialPath: string, liters: number, record: BulkPayload = {}): Promise<Stuff> {
   await StuffApi.singleton<Material>(materialPath);
   const v = makeStuff(() => new GradedReceptacle());
   v.interiorBulk = true;
   v.interiorMaterial = materialPath;
   v.setInteriorCapacity(Quantity.of(FILL_L * 4, 'L'));
-  v.setInteriorAmount(Quantity.of(litres, 'L'));
+  v.setInteriorAmount(Quantity.of(liters, 'L'));
   BulkableApi.slotFor(v, undefined)!.setPayload({ grade: 'fair', ...record });
   return v;
 }

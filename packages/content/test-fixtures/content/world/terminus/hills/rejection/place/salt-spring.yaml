@@ -2,7 +2,7 @@
 # prospector in this country sees.
 #
 # ⚠⚠ The ground under this room is the trap's RIM. A bore here reaches
-# the salt leg and finds about a metre of it, because the beds have
+# the salt leg and finds about a meter of it, because the beds have
 # almost nothing left under them this far out from the crest. That is
 # not a trap laid for the player: `measure structure` says so, from this
 # very room, before anybody has spent a penny — *you are out on the edge
@@ -26,7 +26,7 @@ data:
   props:
     - /world/terminus/hills/rejection/thing/salt-spring
     # ⭐⭐ The old brine bore (the pump build) — sunk where the brine showed,
-    # standing in a metre of the leg, with no head of its own. And the
+    # standing in a meter of the leg, with no head of its own. And the
     # rig they left over it, because a bailer needs a derrick to hang from.
     - /world/terminus/hills/rejection/thing/old-brine-bore
     - /trade/drilling/thing/derrick

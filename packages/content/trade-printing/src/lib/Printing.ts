@@ -61,7 +61,7 @@ export function PrintingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       return Math.min(MAX_RUN, Math.max(1, Math.floor(Number.isFinite(copies) ? copies : 1)));
     }
 
-    /** @hook Litres of ink a printed page takes; 0 = none drawn (a printer's toner is its own). */
+    /** @hook Liters of ink a printed page takes; 0 = none drawn (a printer's toner is its own). */
     protected inkPerPageL(): number {
       return 0;
     }

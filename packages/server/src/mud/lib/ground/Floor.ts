@@ -182,7 +182,7 @@ function snowDial(key: string, fallback: number): number {
   }
 }
 
-/** A depth in metres, banded. */
+/** A depth in meters, banded. */
 function snowBandOf(depthM: number): SnowBand {
   if (depthM >= snowDial(AppSettingKeys.climateSnowBandDeepM, 1.0)) return 'deep';
   if (depthM >= snowDial(AppSettingKeys.climateSnowBandKneeM, 0.5)) return 'knee-deep';
@@ -342,7 +342,7 @@ export interface Floor {
   /** The one derived sentence `look` appends, or `null` when it has none. */
   groundPhrase(): string | null;
   /**
-   * ⭐ Metres of snow lying on this floor (the climate build). Derived on
+   * ⭐ Meters of snow lying on this floor (the climate build). Derived on
    * read from the weather the place has had — `WeatherApi.snowCoverAt`,
    * the same function the river's snowpack reads — and memoised per
    * weather segment. `0` indoors, off grade, with weather inactive, or
@@ -389,7 +389,7 @@ export interface Floor {
   supports(occupant: Stuff): boolean;
   /** What this floor must bear to hold `occupant`: its body and all it carries, kg. */
   supportLoadKgOf(occupant: Stuff): number;
-  /** Square metres of open water in this floor (0 on ordinary ground). */
+  /** Square meters of open water in this floor (0 on ordinary ground). */
   openWaterAreaM2(): number;
   /**
    * Drop `occupant` into the water this floor stops bearing (or that they

@@ -3,7 +3,7 @@
  * game did not have.
  *
  * Cultivation before this build was `PlantPot` and `GardenBed`: a Thing
- * with a bulk interior of soil measured in **litres**. A 1,000 m² lot
+ * with a bulk interior of soil measured in **liters**. A 1,000 m² lot
  * held a four-plant bed. A tract is not a bigger bed — it is a *place*,
  * with the soil under your boots rather than in a box you could pick up
  * if you were strong enough.
@@ -331,7 +331,7 @@ export default class Tract extends TractBase {
   public fields: FieldSpec[] = [];
 
   /**
-   * Square metres the tract's OWN soil is sized to — its unmarked ground
+   * Square meters the tract's OWN soil is sized to — its unmarked ground
    * when it was last resized (D27). Kept so the reserve can follow the
    * remainder up and down, and back from nothing when the fields tiled it.
    */
@@ -411,7 +411,7 @@ export default class Tract extends TractBase {
     return this.getCrops().find((c) => c.getBed() === part) ?? null;
   }
 
-  /** Square metres the crops stand over (sown, cut or not). */
+  /** Square meters the crops stand over (sown, cut or not). */
   public cropAreaM2(): number {
     const sown = this.getCrops().reduce((n, c) => n + c.getSownAreaM2(), 0);
     return Math.min(this.areaM2, sown);

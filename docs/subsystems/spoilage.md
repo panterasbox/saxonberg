@@ -922,7 +922,7 @@ what dysentery actually does — and dehydration already has a lethal
 cascade with a rescuable dying window at the end of it.
 
 ⭐ **The record names the cook.** A dish reaches a body as
-`(material, litres, payload)` and the eater never sees the bowl, so the
+`(material, liters, payload)` and the eater never sees the bowl, so the
 maker rides on the **payload** (`lib/craft/Crafted.ts` declares it) and an
 accountability row is written when the maker is somebody else. Eating
 your own risky food is a private gamble; putting it in front of a paying

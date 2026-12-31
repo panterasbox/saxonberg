@@ -25,7 +25,7 @@ data:
     # Thirsty: satisfied while the root zone is a third full, wilting dry.
     moistureHappyAt: 0.35
     moistureWiltAt: 0.05
-    litresPerGameDay: 0.08
+    litersPerGameDay: 0.08
     # Bright indirect light — a lit room suits it, a dim corner does not.
     luxHappyAt: 25
     luxDarkAt: 3

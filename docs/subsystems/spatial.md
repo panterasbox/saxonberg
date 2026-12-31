@@ -692,8 +692,8 @@ lands in the pot beneath. `[]` when nothing is under it at all.
 `BulkableApi.floorSurfaceNear` reads its floor off this chain.
 
 `BulkableApi.drip(matter)` is the one primitive that uses it — ONE value
-parameter, `{ from: BulkSlot, litres, via? }` (liquid leaving a vessel) or
-`{ off: Stuff, material, litres, payload }` (liquid a solid gives up). ⭐
+parameter, `{ from: BulkSlot, liters, via? }` (liquid leaving a vessel) or
+`{ off: Stuff, material, liters, payload }` (liquid a solid gives up). ⭐
 No caller passes a chain: the primitive asks the source. It fills each slot
 in order by `transfer`, skips a vessel already holding a different liquid,
 and puts the rest on the floor; a floor already wet with another liquid

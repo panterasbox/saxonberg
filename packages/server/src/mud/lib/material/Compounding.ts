@@ -211,12 +211,12 @@ export function CompoundingMixin<TBase extends NestingConstructor<Stuff>>(Base: 
       }
       if (MixinApi.isBulkable(self) && self.hasInteriorBulk()) {
         const slot = self.getBulk('interior');
-        const litres = slot.getAmount().rawValue();
+        const liters = slot.getAmount().rawValue();
         const held = slot.getMaterial();
-        if (litres > 0 && held !== null) {
+        if (liters > 0 && held !== null) {
           out.push({
             tags: [...held.getTags()],
-            measureL: litres,
+            measureL: liters,
             // A pour's grade is its batch's (its payload's, D2); so is the
             // belly's — never the vessel's own making.
             gradeBand: slot.getPayload()?.grade ?? 'fair',
@@ -321,9 +321,9 @@ export function CompoundingMixin<TBase extends NestingConstructor<Stuff>>(Base: 
       if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk()) return;
       const held = self.getBulkMaterial('interior');
       if (held === null || !MixinApi.hasVolatility(held) || !(held.getVaporLPerLPerHour() > 0) || held.getVaporMaterial() === '') return;
-      const litres = self.getBulkAmount('interior').rawValue();
+      const liters = self.getBulkAmount('interior').rawValue();
       // The one vapor route (D16): a chamber holding it, else the room.
-      BiomeApi.vent({ from: self, material: held.getVaporMaterial(), litres: litres * held.getVaporLPerLPerHour() * 0.25 });
+      BiomeApi.vent({ from: self, material: held.getVaporMaterial(), liters: liters * held.getVaporLPerLPerHour() * 0.25 });
     }
 
     public payloadFor(_charge: readonly BuildContribution[]): BulkPayload | null {

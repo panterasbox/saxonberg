@@ -149,12 +149,12 @@ function charCoat(amounts: { type: string; amount: number }[] = [
   return wood(amounts, ['wood', 'char']);
 }
 
-function pail(band: string, litres: number): Pail {
+function pail(band: string, liters: number): Pail {
   const p = makeStuff(() => new Pail());
   (p as unknown as { interiorBulk: boolean }).interiorBulk = true;
   p.setInteriorCapacity(Quantity.of(50, 'L'));
   (p as unknown as { interiorMaterial: string }).interiorMaterial = SPIRIT;
-  p.setInteriorAmount(Quantity.of(litres, 'L'));
+  p.setInteriorAmount(Quantity.of(liters, 'L'));
   // The cut's grade is the SPIRIT's — its payload's (matter-model-overlaps D2).
   slotOf(p).setPayload({ grade: Grade.of(band).getBand() });
   return p;
@@ -164,10 +164,10 @@ function slotOf(v: unknown) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function fill(from: unknown, to: unknown, litres: number): void {
+function fill(from: unknown, to: unknown, liters: number): void {
   BulkableApi.transfer(slotOf(from), slotOf(to), {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'strict',
   });
 }
@@ -504,14 +504,14 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
     if (nose > 0) await m.setSmells([{ aroma: WHISKY_NOSE, strength: nose }]);
     return m;
   }
-  /** Fill `v` empty with `litres` of `m`. */
-  function pour(v: Vat, m: Water, litres = 20): void {
+  /** Fill `v` empty with `liters` of `m`. */
+  function pour(v: Vat, m: Water, liters = 20): void {
     const p = makeStuff(() => new Pail());
     (p as unknown as { interiorBulk: boolean }).interiorBulk = true;
     p.setInteriorCapacity(Quantity.of(50, 'L'));
     p.setBulkMaterial('interior', m);
-    p.setInteriorAmount(Quantity.of(litres, 'L'));
-    fill(p, v, litres);
+    p.setInteriorAmount(Quantity.of(liters, 'L'));
+    fill(p, v, liters);
   }
   function empty(v: Vat): void {
     const sink = pail('fine', 0);

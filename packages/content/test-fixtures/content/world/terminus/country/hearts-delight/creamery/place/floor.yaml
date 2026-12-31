@@ -4,7 +4,7 @@
 # every vessel here is a row over dairying's classes or the kernel's.
 class: /platform/place/Hall
 data:
-  # The room's own size: a whitewashed workroom some five metres across, not the Delight's
+  # The room's own size: a whitewashed workroom some five meters across, not the Delight's
   # 20 m cell: at 400 m² its lantern read `very-dim` after dark and every
   # vessel was "something" (the night browser walk). 600 lm over 25 m² is
   # `lit` — enough to read a thermometer by, as its prose says.

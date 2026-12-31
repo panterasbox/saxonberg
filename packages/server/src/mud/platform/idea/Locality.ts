@@ -81,10 +81,10 @@ const TREASURY_OWNER_PATH = '/compact/executive/organization/treasury';
  */
 export interface PublicLightingFunding {
   /**
-   * ⭐ **Litres of fuel burned per street per night** — the goods leg. When
+   * ⭐ **Liters of fuel burned per street per night** — the goods leg. When
    * {@link supply} names a physical store, the settle drains this many
-   * litres from it per covered street; when it names the grid, it is
-   * ignored (a wire consumes no litres; a street's draw is its own
+   * liters from it per covered street; when it names the grid, it is
+   * ignored (a wire consumes no liters; a street's draw is its own
    * `lighting.drawW`).
    */
   fuelPerStreetNight?: number;
@@ -177,7 +177,7 @@ export default class Locality extends Zone {
   protected _reach: string | null = null;
 
   /**
-   * Square kilometres of ground draining to {@link _reach}, or `null`.
+   * Square kilometers of ground draining to {@link _reach}, or `null`.
    *
    * Catchment is **declared per locality** rather than derived per
    * place: deriving it would mean integrating an area over a world made
@@ -196,7 +196,7 @@ export default class Locality extends Zone {
   protected _position: GeoPositionRecord | null = null;
 
   /**
-   * Metres across which this locality counts as ONE place — inside it a
+   * Meters across which this locality counts as ONE place — inside it a
    * thing on the skyline is *close by* rather than given a direction.
    * `null` with no {@link _position}; required (and positive) with one.
    */
@@ -527,7 +527,7 @@ export default class Locality extends Zone {
   // ---------- climate lean (Locality tier) ----------
 
   /**
-   * ⭐ **How hard it rains here** — a multiplier on every millimetre the
+   * ⭐ **How hard it rains here** — a multiplier on every millimeter the
    * precipitation integral sums for this Locality (rain and snow alike).
    * The lean decides how OFTEN it is wet; this decides how MUCH falls
    * when it is: a wet coast at 2, a dry basin at 0.3. `null` is the light
@@ -583,7 +583,7 @@ export default class Locality extends Zone {
     this._reach = trimmed.length > 0 ? trimmed : null;
   }
 
-  /** Square kilometres draining to {@link getReach}, or `null`. */
+  /** Square kilometers draining to {@link getReach}, or `null`. */
   public getCatchmentKm2(): number | null {
     return this._catchmentKm2;
   }
@@ -628,19 +628,19 @@ export default class Locality extends Zone {
     return this._position !== null ? this : AddressApi.positionedLocalityOf(this.getAddress());
   }
 
-  /** Metres across which this locality is one place, or `null`. */
+  /** Meters across which this locality is one place, or `null`. */
   public getRadiusM(): number | null {
     return this._radiusM;
   }
 
-  /** A radius must be a positive, finite number of metres (or `null`). */
+  /** A radius must be a positive, finite number of meters (or `null`). */
   public setRadiusM(value: number | null): void {
     if (value === null || value === undefined) {
       this._radiusM = null;
       return;
     }
     if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-      throw new RangeError(`Locality._radiusM must be a positive number of metres; got ${String(value)}`);
+      throw new RangeError(`Locality._radiusM must be a positive number of meters; got ${String(value)}`);
     }
     this._radiusM = value;
   }

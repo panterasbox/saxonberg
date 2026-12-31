@@ -228,7 +228,7 @@ export default class CraftVessel extends CraftVesselBase {
     if (!slot.isEmpty()) {
       BulkableApi.transfer(slot, null, {
         kind: 'measure',
-        litres: slot.getAmount().rawValue(),
+        liters: slot.getAmount().rawValue(),
         mode: 'lenient',
       });
     }

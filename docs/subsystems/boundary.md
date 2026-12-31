@@ -832,7 +832,7 @@ instances it; rows name the platform twin, `Door` or `Window`).
   (channel, side)` asks it for what flows INTO a side's place;
   `colorInto(side)` for the light's color (white unless a `Window` is
   glazed). `passesBodiesWhenOpen()` is the window test.
-- **`opening`** — `{ width, height }` in metres (default 1 × 2): inside a
+- **`opening`** — `{ width, height }` in meters (default 1 × 2): inside a
   zone it must fit the face (§ The edge rules).
 - **`stateWord()`** — `open` / `closed`; `Door` adds `locked`, which wins
   because the traverse refuses a locked door before a shut one.
@@ -916,7 +916,7 @@ opening: {width: 0.9, height: 1.4}}`). See [size.md](./size.md).
 ⭐⭐ **A track — the long walk over open ground** (`kind:
 /platform/idea/exits/track`, `Exit.spansOpenGround()`). The sparse country
 (Rejection's outlying claims, Hearts Delight's lanes, Waponi's volcano)
-places rooms several cells apart on purpose — coords are metres, and the
+places rooms several cells apart on purpose — coords are meters, and the
 drilling geology is laid out on them. A track's far place lies **on its
 bearing** (the ground bearing rounds to its compass point, within 22.5°;
 `up`/`down` move the height that way), it may climb, **no room stands on

@@ -193,7 +193,7 @@ mmHg:
     - { tag: elevated,     threshold: 120 }
     - { tag: hypertensive, threshold: 140 }
 
-# Vitals — blood volume (litres). Minimal absolute-litre vocabulary so
+# Vitals — blood volume (liters). Minimal absolute-liter vocabulary so
 # the unit round-trips; per-species survivable floors live in
 # vitalProfile, not here.
 L:
@@ -226,7 +226,7 @@ A:
     - { tag: resistive, threshold: 1000 }
     - { tag: insulator, threshold: 1000000 }
 
-# Electricity — electrical conductivity of a material (siemens/metre),
+# Electricity — electrical conductivity of a material (siemens/meter),
 # the axis the shock model reads. Spans ~20 orders of magnitude
 # (rubber ≈ 1e-13, wood ≈ 1e-4, flesh ≈ 0.2, salt water ≈ 5, copper ≈
 # 6e7); these bands name the rungs for the multimeter.

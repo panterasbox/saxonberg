@@ -78,12 +78,12 @@ function stuffOf(tag: string): Material {
   }
   return m;
 }
-function bottle(tag: string, litres: number): void {
+function bottle(tag: string, liters: number): void {
   const b = makeStuff(() => new Bottle());
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(1, 'L'));
   b.setBulkMaterial('interior', stuffOf(tag));
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   ContainmentApi.move(b as never, bar as never);
 }
 function fruit(tag: string): void {

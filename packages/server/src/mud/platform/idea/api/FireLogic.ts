@@ -116,7 +116,7 @@ export class FireLogic extends ApiLogic {
     room: Stuff & Container,
     kgBurnt: number,
     complete: boolean,
-    products: readonly { material: string; litres: number }[] = [],
+    products: readonly { material: string; liters: number }[] = [],
   ): void {
     emitExhaustInto(room, kgBurnt, complete);
     // ⭐ (cleanliness D22) What THIS fuel gives off besides — sulfur's
@@ -124,7 +124,7 @@ export class FireLogic extends ApiLogic {
     if (products.length > 0 && MixinApi.isAtmospheric(room)) {
       const atm = room as unknown as Atmospheric;
       for (const p of products) {
-        if (p.litres > 0) atm.addAtmosphereContent(p.material, p.litres);
+        if (p.liters > 0) atm.addAtmosphereContent(p.material, p.liters);
       }
     }
   }
@@ -520,7 +520,7 @@ function advanceFireInRoom(room: Stuff & Container): void {
  *
  * Carbon dioxide always, for the mass burnt; soot additionally while
  * combustion is incomplete. The emission goes into the scope's medium as
- * litres of a MATERIAL, so the same mechanism serves a hearth, a retort
+ * liters of a MATERIAL, so the same mechanism serves a hearth, a retort
  * driving tar off a charge, and a ferment breathing in a cellar — and a
  * pack adds a new exhaust by adding a material row.
  *
@@ -562,7 +562,7 @@ function emitExhaustInto(
   );
   atm.addAtmosphereContent(
     co2,
-    dial(AppSettingKeys.fireExhaustLitresPerKg, 950) * kgBurnt,
+    dial(AppSettingKeys.fireExhaustLitersPerKg, 950) * kgBurnt,
   );
   if (complete) return;
   const smoke = dialStr(
@@ -571,7 +571,7 @@ function emitExhaustInto(
   );
   atm.addAtmosphereContent(
     smoke,
-    dial(AppSettingKeys.fireExhaustSmokeLitresPerKg, 300) * kgBurnt,
+    dial(AppSettingKeys.fireExhaustSmokeLitersPerKg, 300) * kgBurnt,
   );
   sootTheRoom(room, kgBurnt);
 }
@@ -692,8 +692,8 @@ function flammableMediumCheck(
   // is not — the measures are still giving it off.
   const atm = room as unknown as Atmospheric;
   const volume = atm.getVolume?.() ?? null;
-  const litres = volume === null ? 0 : worst.amount * volume.rawValue() * 1000;
-  atm.drawAtmosphereContent(worst.type, litres > 0 ? litres : Infinity);
+  const liters = volume === null ? 0 : worst.amount * volume.rawValue() * 1000;
+  atm.drawAtmosphereContent(worst.type, liters > 0 ? liters : Infinity);
 
   const energy =
     dial(AppSettingKeys.fireFlammableFlashEnergy, 90000) *

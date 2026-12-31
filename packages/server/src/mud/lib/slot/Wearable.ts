@@ -200,8 +200,8 @@ export interface Wearable extends Slottable {
   getTread(): number;
   setTread(value: number): void;
   /**
-   * ⭐ Walked on under `wearer`'s `foot`, over `roughM` metres of the roughest
-   * ground (smoother ground counts for less). The sole pays for it: metres
+   * ⭐ Walked on under `wearer`'s `foot`, over `roughM` meters of the roughest
+   * ground (smoother ground counts for less). The sole pays for it: meters
    * against how hard the sole is.
    */
   treadOn(wearer: Stuff, foot: string, roughM: number): void;

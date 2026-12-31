@@ -50,7 +50,7 @@ export class Pinch {
       const weighed = unit === 'g' || unit === 'kg';
       const n = weighed
         ? this.kg * (unit === 'g' ? 1000 : 1)
-        : (this.source.material.litresIn(this.kg) / this.asked.measure.to('L').rawValue()) * this.asked.measure.rawValue();
+        : (this.source.material.litersIn(this.kg) / this.asked.measure.to('L').rawValue()) * this.asked.measure.rawValue();
       const said = Math.round(n * 100) / 100;
       return `${said} ${unit === 'cup' && said !== 1 ? 'cups' : unit}`;
     }
@@ -84,28 +84,28 @@ export class Pinch {
   }
 
   /**
-   * What `kg` of a food, `litres` of it, is steeped in once the pinch is. ⭐ A dose
+   * What `kg` of a food, `liters` of it, is steeped in once the pinch is. ⭐ A dose
    * the seasoning brought is its maker's and what was there is the `cook`'s, so
    * each is signed before they meet: poison in the salt names whoever made
    * the salt.
    */
-  public steeped(held: Steeped, litres: number, kg: number, cook: string): Steeped {
+  public steeped(held: Steeped, liters: number, kg: number, cook: string): Steeped {
     const comes = this.brings.imparted ?? {};
     const poisoned = (comes.dissolvedToxins?.length ?? 0) + (comes.formedToxins?.length ?? 0) > 0;
     const signed = (tags: readonly ToxinTag[] | undefined, by: string): ToxinTag[] =>
       (tags ?? []).map((t) => (poisoned ? { ...t, maker: t.maker ?? by } : t));
     // By weight, so both sides are counted in the food's own liters: what was in
     // a gram of salt is in the gram it adds to the bowl.
-    const grows = litres * (this.kg / kg);
-    const packed = this.source.material.litresIn(this.kg) / grows;
+    const grows = liters * (this.kg / kg);
+    const packed = this.source.material.litersIn(this.kg) / grows;
     const spread = <T extends Concentrate>(tags: readonly T[] | undefined): T[] =>
       (tags ?? []).map((t) => ({ ...t, amount: t.amount * packed }));
     const out: Steeped = {};
     const formed = Concentration.blend(
-      signed(comes.formedToxins, this.maker()), grows, signed(held.formedToxins, cook), litres);
+      signed(comes.formedToxins, this.maker()), grows, signed(held.formedToxins, cook), liters);
     const toxins = Concentration.blend(
-      spread(signed(comes.dissolvedToxins, this.maker())), grows, signed(held.dissolvedToxins, cook), litres);
-    const aromas = Concentration.blend(spread(comes.dissolvedAromatics), grows, held.dissolvedAromatics, litres);
+      spread(signed(comes.dissolvedToxins, this.maker())), grows, signed(held.dissolvedToxins, cook), liters);
+    const aromas = Concentration.blend(spread(comes.dissolvedAromatics), grows, held.dissolvedAromatics, liters);
     if (formed.length > 0) out.formedToxins = formed;
     if (toxins.length > 0) out.dissolvedToxins = toxins;
     if (aromas.length > 0) out.dissolvedAromatics = aromas;
@@ -136,16 +136,16 @@ export class Pinch {
    */
   public stirInto(slot: BulkSlot, kg: number): void {
     const held = slot.getPayload() ?? {};
-    const litres = slot.getAmount().rawValue();
+    const liters = slot.getAmount().rawValue();
     slot.setPayload({ ...held, makeup: this.recordIn(slot.getMaterial(), held.makeup, kg) });
-    slot.setAmount(Quantity.of(litres + Math.min(litres * (this.kg / kg), slot.remaining()), 'L'));
+    slot.setAmount(Quantity.of(liters + Math.min(liters * (this.kg / kg), slot.remaining()), 'L'));
   }
 
   /** ⭐ It comes out of the sack, the bottle or the stack it was taken from. */
   public async leaveSource(): Promise<void> {
     const { slot, stuff, material } = this.source;
     if (slot !== null) {
-      BulkableApi.transfer(slot, null, { kind: 'measure', litres: material.litresIn(this.kg), mode: 'lenient' });
+      BulkableApi.transfer(slot, null, { kind: 'measure', liters: material.litersIn(this.kg), mode: 'lenient' });
     } else if (MixinApi.isTangible(stuff)) {
       await stuff.lighten(this.kg / (MixinApi.isStackable(stuff) ? stuff.getQuantity() : 1));
     }

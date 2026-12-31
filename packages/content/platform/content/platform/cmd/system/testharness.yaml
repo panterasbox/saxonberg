@@ -35,7 +35,7 @@ help: |
   off and with no course — the staged twin of sailing her there. Her
   rooms, and everyone in them, go with her. `hull <band>` puts her hull
   in a band (sound, weathered, worn, shabby, dilapidated), `bilge <L>`
-  her bilge at so many litres, and `slept <days>` has her lie that long
+  her bilge at so many liters, and `slept <days>` has her lie that long
   unattended — her bilge fills over every band her hull passed through
   (with `hull`, the band she reads after it). `settling` puts her bilge
   up to her deck and lets the water decide: in deep water she begins to
@@ -90,7 +90,7 @@ help: |
   `thirst` (no water, the dwell spent) — so its own driver opens the dying
   window, and says whether it did. `testharness body-measure <body>`
   reads a body's own height, foot and mass; with a height and a foot, in
-  metres (`1.9 0.29`), it states them, and the mass follows.
+  meters (`1.9 0.29`), it states them, and the mass follows.
   `testharness garment <row> <size>` puts a garment in your hands, cut to
   that size of your own people.
 
@@ -440,7 +440,7 @@ subcommands:
         required: false
   body-measure:
     controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyMeasureController
-    description: "Read a body's own height and foot, or state them, metres: `body-measure <body> [<stature> <foot>]`"
+    description: "Read a body's own height and foot, or state them, meters: `body-measure <body> [<stature> <foot>]`"
     args:
       - name: target
         type: object

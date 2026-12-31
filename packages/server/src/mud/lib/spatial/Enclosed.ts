@@ -114,7 +114,7 @@ import type { Quantity } from '../quantity';
 export interface EnclosureSpec {
   /** A `Material` template path — what the wall or fence is made of. */
   material?: string;
-  /** How thick, in metres. Defaults to `enclosure.defaultThicknessM`. */
+  /** How thick, in meters. Defaults to `enclosure.defaultThicknessM`. */
   thicknessM?: number;
 }
 

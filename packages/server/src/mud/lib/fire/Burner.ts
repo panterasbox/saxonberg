@@ -333,21 +333,21 @@ export interface Burner extends Pumpable {
    */
   onFireStart(by: Stuff | null): Promise<void>;
   /**
-   * The chamber's own air: litres of each VAPOR row (salt vapor, a firing's
+   * The chamber's own air: liters of each VAPOR row (salt vapor, a firing's
    * tar and gas) held in it while it burns (matter-model-overlaps D16).
    */
   getChamberVapors(): Readonly<Record<string, number>>;
   /**
    * @hook ⭐ The first rungs of the one vapor route (`BiomeApi.vent`): what
    * leaves a body IN this chamber — salt thrown in at the peak, a firing's
-   * tar, its gas — offered as `litres` of the vapor row; answer the litres
+   * tar, its gas — offered as `liters` of the vapor row; answer the liters
    * this chamber TAKES. Default: a lit chamber keeps it as its own air, all
    * but `fire.chamber.leakShare` that escapes at once; an unlit one takes
    * none. What it does not take goes on to the air of the place it stands
    * in. A retort overrides it and hands it to the receivers on its head
    * (B105).
    */
-  receiveVolatiles(vaporPath: string, litres: number): number;
+  receiveVolatiles(vaporPath: string, liters: number): number;
   /**
    * ⭐ Settle a firing: bring every body in the chamber current (each
    * reconciles its own heat-work, transitions and volatiles), let what can
@@ -605,7 +605,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
     };
 
     /**
-     * ⭐ The chamber's air, litres by VAPOR row (ceramics ruling B, D16):
+     * ⭐ The chamber's air, liters by VAPOR row (ceramics ruling B, D16):
      * salt thrown in at peak heat is salt vapor in the kiln's air, and a
      * stoneware body reaching its rung under it takes a salt-glaze coat.
      * When the fire goes out it is vented onward — up the flue to the sky,
@@ -617,13 +617,13 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       return this.chamberVapors;
     }
 
-    public receiveVolatiles(vaporPath: string, litres: number): number {
-      if (typeof vaporPath !== 'string' || vaporPath === '' || !(litres > 0)) return 0;
+    public receiveVolatiles(vaporPath: string, liters: number): number {
+      if (typeof vaporPath !== 'string' || vaporPath === '' || !(liters > 0)) return 0;
       // ⭐ Only a lit chamber holds air of its own: a cold oven is a box the
       // room's air fills.
       if (!this.isLit()) return 0;
       const leak = Math.max(0, Math.min(1, burnerDial(AppSettingKeys.fireChamberLeakShare, 0.1)));
-      const kept = litres * (1 - leak);
+      const kept = liters * (1 - leak);
       if (!(kept > 0)) return 0;
       this.chamberVapors = {
         ...this.chamberVapors,
@@ -664,8 +664,8 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       this.chamberVapors = {};
       const self = this as unknown as Stuff;
       if (MixinApi.isFlued(self)) return;
-      for (const [vapor, litres] of Object.entries(held)) {
-        if (litres > 0) BiomeApi.vent({ from: self, material: vapor, litres });
+      for (const [vapor, liters] of Object.entries(held)) {
+        if (liters > 0) BiomeApi.vent({ from: self, material: vapor, liters });
       }
     }
 
@@ -924,11 +924,11 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      * (cleanliness D22): a lump of sulfur on the coals breathes sulfur
      * dioxide into the room.
      */
-    public combustionProductsFor(kg: number): { material: string; litres: number }[] {
+    public combustionProductsFor(kg: number): { material: string; liters: number }[] {
       if (!(kg > 0)) return [];
       const total = this.fuelRemaining();
       if (!(total > 0)) return [];
-      const out: { material: string; litres: number }[] = [];
+      const out: { material: string; liters: number }[] = [];
       const shares: Array<[Material, number]> = [];
       const slot = this.fuelSlot();
       if (slot !== null) {
@@ -942,7 +942,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       }
       for (const [m, share] of shares) {
         for (const p of MixinApi.hasCombustion(m) ? m.getCombustionProducts() : []) {
-          out.push({ material: p.material, litres: p.litresPerKg * kg * share });
+          out.push({ material: p.material, liters: p.litersPerKg * kg * share });
         }
       }
       return out;
@@ -1046,15 +1046,15 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       if (this.fuelSource().kind === 'worked') return Infinity;
       const slot = this.fuelSlot();
       if (slot !== null) {
-        const litres = slot.available();
-        if (!(litres > 0)) return 0;
+        const liters = slot.available();
+        if (!(liters > 0)) return 0;
         // ⭐ A liquid burns by its FIGURE (idea-rows D6): a tank of slip or
         // water holds no fuel, so `light` refuses it as `no-fuel` — found by
         // the idea-rows drive, where a lantern of glaze slip caught.
         const fuel = slot.getMaterial();
         if (!fuel || !MixinApi.hasCombustion(fuel) || !(fuel.getHeatOfCombustion().rawValue() > 0)) return 0;
         const density = fuel.getDensity().rawValue();
-        return density > 0 ? (litres * density) / 1000 : 0;
+        return density > 0 ? (liters * density) / 1000 : 0;
       }
       let kg = 0;
       for (const mass of Object.values(this.fuelBed)) {
@@ -1369,12 +1369,12 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
         ? {
             self: Mml.compose`You lean into the bellows, and ${Mml.thing(self)} roars up white-hot.`,
             peers: Mml.compose`${Mml.actor(by)} works the bellows; ${Mml.thing(self)} roars up white-hot.`,
-            litres: 0,
+            liters: 0,
           }
         : {
             self: Mml.compose`You ease off the bellows, and ${Mml.thing(self)} settles back to its banked glow.`,
             peers: Mml.compose`${Mml.actor(by)} eases off the bellows of ${Mml.thing(self)}.`,
-            litres: 0,
+            liters: 0,
           };
     }
 

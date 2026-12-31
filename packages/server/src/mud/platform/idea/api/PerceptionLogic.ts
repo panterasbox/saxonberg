@@ -1120,7 +1120,7 @@ function lensAdmits(viewer: Stuff, target: Stuff): boolean {
 
 /** The light a shut container's walls must pass to be seen through (D24). */
 const SEE_THROUGH_T = 0.3;
-/** A shell's thickness when nothing says better — a jar's wall, metres. */
+/** A shell's thickness when nothing says better — a jar's wall, meters. */
 const DEFAULT_SHELL_M = 0.003;
 
 /**

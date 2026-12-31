@@ -145,7 +145,7 @@ export default class SoilSurveyReading extends SoilReading {
         solved.push({ parameter: 'moisture', value: `${Math.round(moisture * 100)}% of what it holds`, from: 1 });
       }
       const ponded = place.getPondedL();
-      if (ponded > 0) solved.push({ parameter: 'standing water', value: `${Math.round(ponded)} litres on it`, from: 1 });
+      if (ponded > 0) solved.push({ parameter: 'standing water', value: `${Math.round(ponded)} liters on it`, from: 1 });
       const ec = place.soilSalinityDsm();
       if (ec >= 0.5) {
         solved.push({

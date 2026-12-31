@@ -1386,7 +1386,7 @@ contract's tally all read it. ⚠ There were FOUR copies of that question
 and two were wrong in different ways: one read a bottle's **vessel
 kind** as its par category (so no bulk line ever matched), and one bound
 a template path (so *eight of that exact row* was the only way to
-satisfy an order for six litres). A business is denominated in category
+satisfy an order for six liters). A business is denominated in category
 and unit; everything it handles is denominated in objects; the
 translation is where it kept going wrong.
 

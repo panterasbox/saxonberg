@@ -74,7 +74,7 @@ export interface FractionSpec {
   /** The grade band matter drawn over this span carries. */
   gradeBand: string;
   /**
-   * Toxin doses **per litre** of what comes off here, stamped onto the
+   * Toxin doses **per liter** of what comes off here, stamped onto the
    * drawn payload as `dissolvedToxins`. Absent ⇒ clean.
    */
   toxins?: ToxinTag[];
@@ -208,7 +208,7 @@ export default class FractionSchedule {
    * ⭐ How much the toxic head of the run GROWS per grade band below
    * `masterful`, as a fraction of the charge. A poor wash really does
    * carry more of what you must throw away, and this is the reason the
-   * hearts are not a litre count anyone can memorise: the boundaries
+   * hearts are not a liter count anyone can memorise: the boundaries
    * move with the charge. Seeded from the charge's grade, never drawn.
    */
   public gradeStretch = 0;

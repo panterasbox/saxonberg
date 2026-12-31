@@ -49,7 +49,7 @@ export default class FloodedCell extends Hall {
     // ⭐ (rubber build) Wading soaks the feet and what is on them, BEFORE
     // the walk reads them — so a leather boot conducts (the wet law) and
     // a rubber one, which takes in nothing, does not.
-    if (MixinApi.isAttired(mover) && this.floorPoolLitres() > 0) {
+    if (MixinApi.isAttired(mover) && this.floorPoolLiters() > 0) {
       mover.immerse((part) => part.includes('foot'));
     }
     for (const content of self.getContents()) {
@@ -96,8 +96,8 @@ export default class FloodedCell extends Hall {
     scene.send();
   }
 
-  /** Litres standing on this cell's floor — the water you wade. */
-  private floorPoolLitres(): number {
+  /** Liters standing on this cell's floor — the water you wade. */
+  private floorPoolLiters(): number {
     const self = this as unknown as Stuff;
     if (!MixinApi.isAdornable(self)) return 0;
     const floor = self.getFloor() as unknown as Stuff | null;

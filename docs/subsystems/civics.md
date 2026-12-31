@@ -262,7 +262,7 @@ and hands each extent its own queue in seniority order. The extent then:
 > ⭐ `costPerStreetNight` is named for what it holds — **minor units**. It
 > was `fuelPerStreetNight`, which named a quantity and held money;
 > renamed at review (2026-09-25) so the honest name is free for the
-> energy build's real litres-per-street-night. → `build-4`; the bill it
+> energy build's real liters-per-street-night. → `build-4`; the bill it
 > inherits is in the envelope plan's deferred seams.
 
 ⭐ **The order is written in ADVANCE.** Nobody is judged at the moment of

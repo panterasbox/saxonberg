@@ -88,7 +88,7 @@ export interface BodyRef {
 export interface BodyRecord {
   bodyRef: BodyRef;
   /**
-   * Per **straw**, keyed on the wellhead's identity path: litres drawn
+   * Per **straw**, keyed on the wellhead's identity path: liters drawn
    * and never given back. ⚠ Identity, not template path — every minted
    * wellhead would otherwise collapse into one entry.
    */
@@ -133,7 +133,7 @@ export default class BodyRegister extends RegistrarMixin(Idea) {
   }
 
   /**
-   * Total litres taken out of a body by every straw. `0` where nothing
+   * Total liters taken out of a body by every straw. `0` where nothing
    * has been drawn — which is the ordinary answer, because most
    * structures in a realm have never been bored.
    */
@@ -161,7 +161,7 @@ export default class BodyRegister extends RegistrarMixin(Idea) {
   // ---------- the write ----------
 
   /**
-   * Record that `strawKey` took `litres` out of the body. Creates the
+   * Record that `strawKey` took `liters` out of the body. Creates the
    * document on the first draw and appends to the straw's running total
    * after that.
    *
@@ -172,14 +172,14 @@ export default class BodyRegister extends RegistrarMixin(Idea) {
   public async recordDraw(
     ref: BodyRef,
     strawKey: string,
-    litres: number,
+    liters: number,
     nowS: number,
   ): Promise<void> {
-    if (!(litres > 0)) return;
+    if (!(liters > 0)) return;
     const existing = await this.read(ref);
     const record: BodyRecord =
       existing ?? { bodyRef: ref, drawn: {}, since: nowS };
-    record.drawn[strawKey] = (record.drawn[strawKey] ?? 0) + litres;
+    record.drawn[strawKey] = (record.drawn[strawKey] ?? 0) + liters;
     await this.write(record);
   }
 
@@ -210,8 +210,8 @@ function isRegisterPath(path: string): boolean {
 /** Total of every straw's draw. */
 export function sumDrawn(record: BodyRecord): number {
   let total = 0;
-  for (const litres of Object.values(record.drawn)) {
-    if (Number.isFinite(litres) && litres > 0) total += litres;
+  for (const liters of Object.values(record.drawn)) {
+    if (Number.isFinite(liters) && liters > 0) total += liters;
   }
   return total;
 }
@@ -221,8 +221,8 @@ function recordOf(data: Record<string, unknown>): BodyRecord {
   const ref = (data.bodyRef ?? {}) as Partial<BodyRef>;
   const drawnRaw = (data.drawn ?? {}) as Record<string, unknown>;
   const drawn: Record<string, number> = {};
-  for (const [straw, litres] of Object.entries(drawnRaw)) {
-    const n = Number(litres);
+  for (const [straw, liters] of Object.entries(drawnRaw)) {
+    const n = Number(liters);
     if (Number.isFinite(n) && n > 0) drawn[straw] = n;
   }
   return {

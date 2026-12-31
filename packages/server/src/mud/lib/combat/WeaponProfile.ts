@@ -67,7 +67,7 @@ export interface WeaponProfileInputs {
   deliveryForm: DeliveryForm | null;
   /** Mass in kg (drives balance → tempo/poise). */
   massKg: number;
-  /** Length in metres (drives reach). */
+  /** Length in meters (drives reach). */
   lengthM: number;
   /** Hand slots the weapon claims on the wielder's body plan (1 or 2). */
   handSlots: number;

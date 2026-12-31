@@ -53,14 +53,14 @@ function sheet(opts: { sized?: boolean; quantity?: number } = {}): Sheet {
   return s;
 }
 
-function inkPot(litres = 0.05): Pot {
+function inkPot(liters = 0.05): Pot {
   return makeStuff(() => {
     const p = new Pot();
     p.setMass(Quantity.of(0.2, 'kg'));
     p.interiorBulk = true;
     p.setInteriorCapacity(Quantity.of(0.1, 'L'));
     p.setBulkMaterial('interior', StuffApi.findByTemplatePath<Fiber>(INK)!);
-    p.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    p.setBulkAmount('interior', Quantity.of(liters, 'L'));
     return p;
   });
 }

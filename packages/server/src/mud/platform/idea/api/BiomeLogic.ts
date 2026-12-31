@@ -577,8 +577,8 @@ export class BiomeLogic extends ApiLogic {
   @CallSecurity(BiomeApiCallers)
   public vent(matter: VentMatter): VentResult {
     const out: VentResult = { chamber: 0, room: 0, sky: 0 };
-    const { from, material, litres } = matter;
-    if (!(litres > 0) || typeof material !== 'string' || material === '') return out;
+    const { from, material, liters } = matter;
+    if (!(liters > 0) || typeof material !== 'string' || material === '') return out;
     // The act's door: the vapor's row loads with what made it, so a read of
     // the air (smell, humidity) can peek it. Never rejects (the
     // `ensureConstituent` contract); a row that will not stand warns there.
@@ -586,7 +586,7 @@ export class BiomeLogic extends ApiLogic {
       .ensureCited([material])
       ?.catch((err: unknown) => console.warn(`BiomeApi.vent: '${material}' did not load`, err));
     const holder = MixinApi.isContainable(from) ? (from.getContainer() as unknown as Stuff | null) : null;
-    let left = litres;
+    let left = liters;
     // (1)–(2) The chamber holding it: its head, else its own air.
     if (holder !== null && MixinApi.isBurner(holder)) {
       const taken = Math.max(0, Math.min(left, holder.receiveVolatiles(material, left)));
@@ -1764,11 +1764,11 @@ function biomeDial(key: string, fallback: number): number {
  * is inherited from the place around it; what the air CARRIES is a
  * quantity in a volume, and a quantity cannot be inherited — summing a
  * coach's smoke with the smoke of the street it stands in would count the
- * same litres twice and let a sealed vessel breathe the room.
+ * same liters twice and let a sealed vessel breathe the room.
  *
  * So: walk outward, and the first `Atmospheric` ancestor with a derivable
  * VOLUME is the medium you are in. That is the same discriminator
- * `addAtmosphereContent` uses to decide where litres may go, so contents
+ * `addAtmosphereContent` uses to decide where liters may go, so contents
  * can only ever be read from a scope they could have been put into.
  * A scope with no volume (a plain `Location`) is not a place
  * and passes through; nothing in the chain means `[]`, the plain air of a

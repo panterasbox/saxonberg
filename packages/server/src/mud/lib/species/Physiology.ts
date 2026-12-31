@@ -74,7 +74,7 @@ export interface Physiology {
 export interface BodyLoci {
   readonly stature: { readonly spread: number; readonly heritability: number };
   readonly foot: {
-    /** The mean foot length, metres; unstated = the usual share of the height. */
+    /** The mean foot length, meters; unstated = the usual share of the height. */
     readonly mean?: number;
     readonly spread: number;
     readonly heritability: number;
@@ -197,7 +197,7 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
       within('foot.withStature', value?.foot?.withStature, -1, 1);
       const mean = value?.foot?.mean;
       if (mean !== undefined && !(Number.isFinite(mean) && mean > 0)) {
-        throw new RangeError(`Species.setBodyLoci: foot.mean must be a length in metres, got ${mean}`);
+        throw new RangeError(`Species.setBodyLoci: foot.mean must be a length in meters, got ${mean}`);
       }
       this.bodyLoci = value;
       this.remeasure();

@@ -12,7 +12,7 @@
  * Everything about *how* it grows lives in `GrowingMixin`; this class is
  * only the three host seams the mixin declares plus the bed relationship:
  *
- *   - `rootRoom()` — the soil litres its pot offers (the third limiting
+ *   - `rootRoom()` — the soil liters its pot offers (the third limiting
  *     factor), or `null` when unpotted;
  *   - `fitsSlot()` — the candidate-side acceptance test, so a plant whose
  *     stage has outgrown a pot refuses to be repotted into it;
@@ -60,9 +60,9 @@ const SECONDS_PER_GAME_DAY = 86_400;
 const ROOT_ZONE_MAX_STEPS = 180;
 
 /**
- * ⭐ Litres of water a labeled plant's root zone holds per litre of root
+ * ⭐ Liters of water a labeled plant's root zone holds per liter of root
  * demand (field population D6) — roughly a loam's available water, so a
- * mature wheat's zone (3 L of roots) holds about a litre: a can tips most
+ * mature wheat's zone (3 L of roots) holds about a liter: a can tips most
  * of itself onto the ground around it, and a day's drink is a real share.
  */
 const ROOT_ZONE_WATER_L_PER_L_SOIL = 0.35;
@@ -78,8 +78,8 @@ const ROOT_ZONE_EQUILIBRATION_DAYS = 2;
 const ROOT_ZONE_NITROGEN_EQUILIBRATION_DAYS = 10;
 
 /**
- * Room below this (a centilitre, or a hundredth of a point) is a FULL
- * zone. A zone holds about a litre and drinks every second, so a second
+ * Room below this (a centiliter, or a hundredth of a point) is a FULL
+ * zone. A zone holds about a liter and drinks every second, so a second
  * can a moment after the first found a sliver of room and tipped "0 L"
  * into it (found staging W4 live): that is "already wet through".
  */
@@ -206,7 +206,7 @@ export default class Plant extends PlantBase {
   }
 
   /**
-   * The soil litres available to THIS plant's roots — the bed's soil
+   * The soil liters available to THIS plant's roots — the bed's soil
    * shared across its occupied slots.
    *
    * **At N = 1 that is exactly the bed's whole volume**, so every shipped
@@ -408,7 +408,7 @@ export default class Plant extends PlantBase {
 
   /**
    * Walk the root zone's window a game day at a time: the plant drinks
-   * (`litresPerGameDay × warmth` on that day), then the zone relaxes
+   * (`litersPerGameDay × warmth` on that day), then the zone relaxes
    * toward the ground around it — water with
    * {@link ROOT_ZONE_EQUILIBRATION_DAYS}, nitrogen with
    * {@link ROOT_ZONE_NITROGEN_EQUILIBRATION_DAYS}. **The plant never moves
@@ -475,8 +475,8 @@ export default class Plant extends PlantBase {
   }
 
   /**
-   * What this plant drinks from its own pocket in a warm day, litres: the
-   * grown plant's `litresPerGameDay`, by the share of the grown roots it has
+   * What this plant drinks from its own pocket in a warm day, liters: the
+   * grown plant's `litersPerGameDay`, by the share of the grown roots it has
    * yet. ⭐ The pocket is sized to the roots, so the drink is too (#376): a
    * wheat seedling's 0.07 L answered to a grown stem's 0.16 L a day, so it was
    * dry six hours after every can and a plant watered daily died in a dry
@@ -490,7 +490,7 @@ export default class Plant extends PlantBase {
     return this.waterDemandPerGameDay() * share;
   }
 
-  /** The zone's water capacity at this plant's CURRENT stage, litres. */
+  /** The zone's water capacity at this plant's CURRENT stage, liters. */
   private rootZoneCapacityL(): number {
     const demand =
       this.getProfile()?.rootDemand[this.growthStage as GrowthStage] ?? 0;
@@ -616,11 +616,11 @@ export default class Plant extends PlantBase {
    * plant with a root zone takes the water into its zone ALONE — the can
    * was aimed at this plant, and the patch's reserve does not move.
    */
-  protected override waterTheSoil(litres: number): number {
+  protected override waterTheSoil(liters: number): number {
     if (this.hasRootZone()) {
-      return this.creditRootZone(SOIL_MOISTURE_RESERVE_KEY, litres, "L");
+      return this.creditRootZone(SOIL_MOISTURE_RESERVE_KEY, liters, "L");
     }
-    return this.getBed()?.waterSoil(litres) ?? 0;
+    return this.getBed()?.waterSoil(liters) ?? 0;
   }
 
   /** Feed this plant — its root zone when it has one, else its ground. */
@@ -631,7 +631,7 @@ export default class Plant extends PlantBase {
     return super.feedPlant(points);
   }
 
-  /** Litres this plant's soil can still take — its zone's, when it has one. */
+  /** Liters this plant's soil can still take — its zone's, when it has one. */
   public override waterHeadroomL(): number {
     if (this.hasRootZone()) return this.rootZoneHeadroom(SOIL_MOISTURE_RESERVE_KEY);
     return super.waterHeadroomL();

@@ -132,9 +132,9 @@ that will later make a bottle green or leave it clear. The grade is the
 ground's, read once at the face — competence never touches the figure,
 only whether a `measure`/`analyze` reader can make it out.
 
-⚠ **The deposit speaks METRES**, not grid cells — rock does not know what
+⚠ **The deposit speaks METERS**, not grid cells — rock does not know what
 cell size somebody chose for the workings cut through it.
-`Working.metresOf` is the single conversion and reads the zone's own
+`Working.metersOf` is the single conversion and reads the zone's own
 `cellSize`.
 
 ⭐ The `deposit:` field goes on the **shared parent zone**, not the mine
@@ -158,7 +158,7 @@ an oxide cap and left the sulfides below the water table. That is
 **Along** is magmatic zonation: the metals dropped out of one fluid at
 different distances from its source, so a body has a **heart** and a
 **distal fringe** carrying different metals. That is
-`GradeBand.alongFrom` / `alongTo` (metallurgy, 2026-09) — metres of
+`GradeBand.alongFrom` / `alongTo` (metallurgy, 2026-09) — meters of
 |distance along strike from `lode.through`|, symmetric, because a body is
 lean at both ends. `bandAt(z, along)` filters by window and then applies
 the shipped depth rule unchanged, so a deposit that authors neither
@@ -755,7 +755,7 @@ from the path** rather than authored. Same counter, same clerk, a second book.
 ## ⭐ The column's second consumer, and a `stake` fix (2026-10)
 
 The drilling trade reads the same `Deposit` the mine does — `fluids[]`
-beside the lode, `hardnessMPa` pricing a bore's metre exactly as it
+beside the lode, `hardnessMPa` pricing a bore's meter exactly as it
 prices a heading — and depends on **`ground`**, never on this pack. The
 two trades meet in the ground system and nowhere else; the only thing
 crossing between them is a Discipline NAME and a tool CAPABILITY

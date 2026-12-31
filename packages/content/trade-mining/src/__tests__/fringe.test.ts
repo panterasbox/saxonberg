@@ -38,7 +38,7 @@ const SIDERITE = '/stuff/idea/material/mineral/siderite';
 const MALACHITE = '/stuff/idea/material/mineral/malachite';
 const CHALCOPYRITE = '/stuff/idea/material/mineral/chalcopyrite';
 
-/** The cell size of Rejection's pithead zone — ten metres. */
+/** The cell size of Rejection's pithead zone — ten meters. */
 const CELL = 10;
 
 function row(rel: string): Record<string, unknown> {
@@ -70,8 +70,8 @@ function ferrow(): Deposit {
   return d;
 }
 
-/** A room's authored cell, in the deposit's own metres. */
-function metresOf(rel: string): Point {
+/** A room's authored cell, in the deposit's own meters. */
+function metersOf(rel: string): Point {
   const c = (row(rel).data as { coords: { x: number; y: number; z: number } }).coords;
   return [c.x * CELL, c.y * CELL, c.z * CELL];
 }
@@ -98,8 +98,8 @@ describe('the Ferrow body is zoned along strike as well as down', () => {
     const d = ferrow();
     // Under the yard, 20 m out: the oxide cap the co-op works.
     expect(d.sampleAt([0, 20, -10], SEED).mineralPath).toBe(MALACHITE);
-    // Ninety metres out along the same plane: rust.
-    const fringe = metresOf('place/fringe-claim.yaml');
+    // Ninety meters out along the same plane: rust.
+    const fringe = metersOf('place/fringe-claim.yaml');
     expect(d.sampleAt(fringe, SEED).mineralPath).toBe(GOETHITE);
   });
 
@@ -129,7 +129,7 @@ describe('the four fringe rooms sit where the geology says they do', () => {
   it('⚠ every one of them is ON the lode — a room off the plane yields nothing', () => {
     const d = ferrow();
     for (const [name, rel] of Object.entries(ROOMS)) {
-      const at = metresOf(rel);
+      const at = metersOf(rel);
       // The hillside is the connector and is deliberately barren-ish;
       // the three that matter must be in the body.
       if (name === 'hillside') continue;
@@ -139,9 +139,9 @@ describe('the four fringe rooms sit where the geology says they do', () => {
 
   it('⭐⭐ the fringe rooms carry IRON and the near ones carry COPPER', () => {
     const d = ferrow();
-    expect(d.sampleAt(metresOf(ROOMS['old workings']), SEED).mineralPath).toBe(MALACHITE);
-    expect(d.sampleAt(metresOf(ROOMS['fringe claim']), SEED).mineralPath).toBe(GOETHITE);
-    expect(d.sampleAt(metresOf(ROOMS['far fringe']), SEED).mineralPath).toBe(GOETHITE);
+    expect(d.sampleAt(metersOf(ROOMS['old workings']), SEED).mineralPath).toBe(MALACHITE);
+    expect(d.sampleAt(metersOf(ROOMS['fringe claim']), SEED).mineralPath).toBe(GOETHITE);
+    expect(d.sampleAt(metersOf(ROOMS['far fringe']), SEED).mineralPath).toBe(GOETHITE);
   });
 
   it('⭐⭐ the iron is OUTSIDE the old men’s box and the copper is inside it', () => {
@@ -154,19 +154,19 @@ describe('the four fringe rooms sit where the geology says they do', () => {
       at[1] >= box.from[1]! && at[1] <= box.to[1]! &&
       at[2] >= box.from[2]! && at[2] <= box.to[2]!;
     // The played-out ground is the lesson; the fringe is the reward.
-    expect(inBox(metresOf(ROOMS['old workings']))).toBe(true);
-    expect(inBox(metresOf(ROOMS['fringe claim']))).toBe(false);
-    expect(inBox(metresOf(ROOMS['far fringe']))).toBe(false);
+    expect(inBox(metersOf(ROOMS['old workings']))).toBe(true);
+    expect(inBox(metersOf(ROOMS['fringe claim']))).toBe(false);
+    expect(inBox(metersOf(ROOMS['far fringe']))).toBe(false);
     // …and the lean is real where it applies, so the two are not the
     // same ground with two names.
     expect(box.scale).toBeLessThan(1);
-    expect(d.sampleAt(metresOf(ROOMS['old workings']), SEED).grade).toBeLessThan(0.07);
+    expect(d.sampleAt(metersOf(ROOMS['old workings']), SEED).grade).toBeLessThan(0.07);
   });
 
   it('⭐⭐ every fringe room is ABOVE the water table — no shaft, no pump, no commons', () => {
     const d = ferrow();
     for (const rel of Object.values(ROOMS)) {
-      const at = metresOf(rel);
+      const at = metersOf(rel);
       expect(at[2]).toBeGreaterThan(d.getWaterTable());
       // …and dry, which is what makes it Stage A ground.
       expect(d.waterAt(at[2])).toBe(0);
@@ -176,7 +176,7 @@ describe('the four fringe rooms sit where the geology says they do', () => {
   it('⚠⚠ nothing reads as ore in the SKY above them', () => {
     const d = ferrow();
     for (const rel of Object.values(ROOMS)) {
-      const at = metresOf(rel);
+      const at = metersOf(rel);
       const above: Point = [at[0], at[1], at[2] + CELL];
       const sample = d.sampleAt(above, SEED);
       expect(sample.grade).toBe(0);

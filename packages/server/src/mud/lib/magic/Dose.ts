@@ -2,7 +2,7 @@
  * Dose — how much of a thing you took, and what that does to the effect.
  *
  * Potions ride `Bulkable` (requirements D4), which means the amount
- * consumed is a **real volume in litres** rather than a use-count. That
+ * consumed is a **real volume in liters** rather than a use-count. That
  * one decision makes dose-response, dilution, splitting a flask and
  * spilling fall out of shipped machinery instead of being invented — and
  * it means the effect has to know what a partial dose means.
@@ -35,28 +35,28 @@ export type DoseResponse = (typeof DOSE_RESPONSES)[number];
 export interface DoseSpec {
   readonly response: DoseResponse;
   /**
-   * The volume (litres) the effect's authored magnitudes are quoted at
+   * The volume (liters) the effect's authored magnitudes are quoted at
    * — *"this is what a full dose does"*. A graded effect scales against
    * it linearly.
    */
-  readonly referenceLitres: number;
+  readonly referenceLiters: number;
   /**
    * **Threshold only.** The volume below which nothing happens at all.
    * Ignored for a graded response, where any amount does proportionally
    * something.
    */
-  readonly minimumLitres: number;
+  readonly minimumLiters: number;
 }
 
 export class Dose {
   /**
-   * The neutral spec: a graded quarter-litre dose. A quarter litre is
+   * The neutral spec: a graded quarter-liter dose. A quarter liter is
    * a flask, which is the shape a potion is authored as.
    */
   public static readonly DEFAULT: DoseSpec = {
     response: 'graded',
-    referenceLitres: 0.25,
-    minimumLitres: 0,
+    referenceLiters: 0.25,
+    minimumLiters: 0,
   };
 
   /** Narrowing predicate for the response vocabulary. */
@@ -78,22 +78,22 @@ export class Dose {
       throw new TypeError(`dose: unknown response '${String(response)}'`);
     }
     const reference =
-      d.referenceLitres === undefined
-        ? Dose.DEFAULT.referenceLitres
-        : Number(d.referenceLitres);
+      d.referenceLiters === undefined
+        ? Dose.DEFAULT.referenceLiters
+        : Number(d.referenceLiters);
     if (!Number.isFinite(reference) || reference <= 0) {
       throw new TypeError(
-        `dose: referenceLitres must be positive, got '${String(d.referenceLitres)}'`,
+        `dose: referenceLiters must be positive, got '${String(d.referenceLiters)}'`,
       );
     }
     const minimum =
-      d.minimumLitres === undefined ? 0 : Number(d.minimumLitres);
+      d.minimumLiters === undefined ? 0 : Number(d.minimumLiters);
     if (!Number.isFinite(minimum) || minimum < 0) {
       throw new TypeError(
-        `dose: minimumLitres must be non-negative, got '${String(d.minimumLitres)}'`,
+        `dose: minimumLiters must be non-negative, got '${String(d.minimumLiters)}'`,
       );
     }
-    return { response, referenceLitres: reference, minimumLitres: minimum };
+    return { response, referenceLiters: reference, minimumLiters: minimum };
   }
 
   /**
@@ -101,19 +101,19 @@ export class Dose {
    * magnitudes.** `1` means *exactly the authored effect*; `0` means
    * *nothing happened*.
    *
-   * - **graded** — `litres / referenceLitres`, unclamped above 1 on
+   * - **graded** — `liters / referenceLiters`, unclamped above 1 on
    *   purpose: drinking two flasks really is twice the dose, and
    *   whether that is wise is the player's problem. Clamped at 0 below,
    *   because a negative volume is not a thing.
    * - **threshold** — 1 at or above the minimum, 0 below it. No
    *   partial credit; that is what "threshold" means.
    */
-  public static scaleFor(spec: DoseSpec, litres: number): number {
-    const taken = Number.isFinite(litres) ? Math.max(0, litres) : 0;
+  public static scaleFor(spec: DoseSpec, liters: number): number {
+    const taken = Number.isFinite(liters) ? Math.max(0, liters) : 0;
     if (spec.response === 'threshold') {
-      return taken >= spec.minimumLitres && taken > 0 ? 1 : 0;
+      return taken >= spec.minimumLiters && taken > 0 ? 1 : 0;
     }
-    return taken / spec.referenceLitres;
+    return taken / spec.referenceLiters;
   }
 
   /**
@@ -121,7 +121,7 @@ export class Dose {
    * {@link scaleFor} — a threshold effect that did nothing should say
    * so rather than reporting a silent success.
    */
-  public static isEffective(spec: DoseSpec, litres: number): boolean {
-    return Dose.scaleFor(spec, litres) > 0;
+  public static isEffective(spec: DoseSpec, liters: number): boolean {
+    return Dose.scaleFor(spec, liters) > 0;
   }
 }

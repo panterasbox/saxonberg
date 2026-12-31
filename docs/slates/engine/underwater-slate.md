@@ -92,7 +92,7 @@ water: { of: /stuff/idea/Watercourse/hollowmere, depthM: 4 }
 
 - **The datum** is the water's normal level — mean sea level, a mere's
   summer level, a river's normal stage. A tidepool is `depthM: -0.5`; at a
-  +1.5 m tide it is a metre deep.
+  +1.5 m tide it is a meter deep.
 - **The current medium derives** from the water's level now + `depthM`:
   dry · wading (up to about the chest) · swimming at the surface · a
   **column** below if deeper still · or frozen, the floor the ice sheet.
@@ -227,7 +227,7 @@ ranking body type is a productivity stat.
 
 A `Medium` row carries **physical properties** — density, thermal
 conductivity, how sound carries, whether it supports combustion, light
-attenuation and color transmittance per metre, breathability — and the
+attenuation and color transmittance per meter, breathability — and the
 water's own row supplies per-water numbers (clarity, temperature, salinity,
 dissolved oxygen). Vacuum and smoke are later rows on the same shape.
 
@@ -318,7 +318,7 @@ from depth. `lint:locations` is satisfied either way.
 - **Drag in the weapon profile.** A weapon is already a derived bundle from
   form × material × mass × length; water adds the **area presented along
   the motion**. Swung edges and clubs collapse (energy ∝ v²); **thrusts
-  survive** — spears, daggers, harpoons. Thrown weapons die within a metre;
+  survive** — spears, daggers, harpoons. Thrown weapons die within a meter;
   a bow will not fire; a speargun fires short range through ranged's
   `energySource`.
 - **Footing in poise.** A swimmer has none — push someone and you push
@@ -347,7 +347,7 @@ Each rung changes **what the water is to you**:
 | rung | epoch | practical depth | the water is | it kills you by |
 |---|---|---|---|---|
 | **breath-hold** | medieval and before | 10–30 m (Statti, 1913: ~80 m) | a place you visit | **staying** |
-| **the bell** | early modern (bells are ancient) | tens of metres (Halley ~18 m) | a place you work from | the air fouling |
+| **the bell** | early modern (bells are ancient) | tens of meters (Halley ~18 m) | a place you work from | the air fouling |
 | **pump and helmet** | 1830s → | ~50–60 m on air | a place you work in | **ascending wrong** |
 | **tank** [LEAN] | 1940s → | as helmet on air | a place you inhabit | running out far from up |
 | **submersible** [LEAN] | 1930s → the trench | the hull's rating | a place you look at through a window | implosion — the one death with no clock |

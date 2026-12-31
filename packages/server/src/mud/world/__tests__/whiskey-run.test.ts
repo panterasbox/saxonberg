@@ -186,10 +186,10 @@ function slotOf(v: unknown) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function pour(from: unknown, to: unknown, litres: number) {
+function pour(from: unknown, to: unknown, liters: number) {
   return BulkableApi.transfer(slotOf(from), to === null ? null : slotOf(to), {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'strict',
   });
 }
@@ -232,7 +232,7 @@ function noseAt(band: string, path: string): Distiller {
 /**
  * ⭐⭐ **Cut by the READING, which is what a player does.** Draw in small
  * steps into `sink` for as long as the nose says `while`, then stop. No
- * litre count anywhere — that is the whole design, and it is also what
+ * liter count anywhere — that is the whole design, and it is also what
  * makes this test survive a retuning of the schedule.
  */
 function drawWhile(
@@ -350,7 +350,7 @@ describe('⭐⭐ the run, on the shipped rows', () => {
     const still = chargedStill();
     const expert = noseAt('expert', '/platform/agent/Avatar/the-expert');
 
-    // ⭐ No litre counts. Pour away for as long as it reads foreshots or
+    // ⭐ No liter counts. Pour away for as long as it reads foreshots or
     // heads, then collect while it reads hearts.
     const slops = bucket(10);
     const thrown = drawWhile(still, expert, slops, ['foreshots', 'heads']);
@@ -595,7 +595,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     // ⭐⭐ **A careful distiller leaves a margin, and the system requires
     // it.** `drawWhile` checks the reading BEFORE each pour, so the step
     // that finally reads `tails` has already crossed — and the grade is
-    // weakest-link over the span, so a hair of tails drags nine litres of
+    // weakest-link over the span, so a hair of tails drags nine liters of
     // hearts down to `poor`. That is not a bug; it is AC5 and drive step
     // 7 (*keep pouring past the hearts and the grade in the bottle
     // falls*), and the only way to a `fine` cask is to stop short.
@@ -603,7 +603,7 @@ describe('⭐⭐ the cask — time improves whiskey; it does not absolve a disti
     // ⚠ Which also means `drawWhile`'s shape — pour until the nose says
     // otherwise — is the NOVICE's procedure, and it costs a grade band
     // even at `expert`. The expert's edge is knowing to leave some
-    // behind. Eight of the nine litres of hearts is that margin.
+    // behind. Eight of the nine liters of hearts is that margin.
     pour(still, barrel, 8);
     expect(slotOf(barrel).getPayload()?.grade).toBe('fine');
 
@@ -922,8 +922,8 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     );
     expect(spiritSlot, 'the sour will not take a blend').toBeDefined();
     // ⭐⭐ And the GRADE is what gates it, which is what makes stretching
-    // a real decision rather than free money: three litres of `fair` is
-    // three litres the bar buys; three litres of `poor` is none.
+    // a real decision rather than free money: three liters of `fair` is
+    // three liters the bar buys; three liters of `poor` is none.
     expect(spiritSlot!.minGrade).toBe('fair');
   });
 

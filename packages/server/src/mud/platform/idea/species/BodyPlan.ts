@@ -149,7 +149,7 @@ export interface IntegumentLayer {
   weight?: number;
   /** Skin only: the covering form it resists as (`hide`, `plate`); bare skin authors none. */
   form?: string;
-  /** Coat/under: the depth of the layer at full growth, metres. */
+  /** Coat/under: the depth of the layer at full growth, meters. */
   depthM?: number;
   /** Coat/under: the share of the layer that is air (0..1). */
   loft?: number;
@@ -404,7 +404,7 @@ export default class BodyPlan extends SingletonMixin(Idea) {
   protected baseMass: number = 0;
 
   /**
-   * Reference **stature** in metres for a typical adult of this plan —
+   * Reference **stature** in meters for a typical adult of this plan —
    * the linear scale beside {@link baseMass}'s bulk. `0` means "no
    * body-grounded default" (the sessile plan, a test stub); readers
    * fall back gracefully.

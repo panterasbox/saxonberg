@@ -340,7 +340,7 @@ soil-leaching → nitrate join land in the RGO unification pass, not here.
 - `water` / `mere` prompt at the two shipped shores because a room detail
   shares the keyword; a Shore's own keyword should be reserved to it, or
   the room's `river` detail folded into the Shore.
-- A one-kilometre reach at the shipped abundances holds ~160 fish at the
+- A one-kilometer reach at the shipped abundances holds ~160 fish at the
   confluence; a 30-fish net empties it in five lifts. The requirements'
   *afternoon* wanted this scale, not the plan's 3 km.
 - Winter: with the water floored at 274 K the confluence still holds

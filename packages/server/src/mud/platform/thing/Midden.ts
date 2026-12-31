@@ -27,8 +27,8 @@ import type { SupplyState } from '../../lib/supply/SupplyState';
 import { ParcelApi } from '../../api/parcel';
 import Location from '../../lib/place/Location';
 
-/** A heap's kilograms as litres of compost on the midden. */
-const LITRES_PER_KG = 1.5;
+/** A heap's kilograms as liters of compost on the midden. */
+const LITERS_PER_KG = 1.5;
 const COMPOST = '/stuff/idea/material/bulk/compost';
 
 /** What throwing something on the midden did — or why not. */
@@ -63,10 +63,10 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
   public override async takeWaste(load: WasteLoad): Promise<void> {
     const held = this.getBulkAmount('interior').rawValue();
     const cap = this.getBulkCapacity('interior')?.rawValue() ?? Infinity;
-    const litres = Math.min(load.volumeL() - load.waterL, Math.max(0, cap - held));
-    if (!(litres > 0)) return;
+    const liters = Math.min(load.volumeL() - load.waterL, Math.max(0, cap - held));
+    if (!(liters > 0)) return;
     this.setBulkMaterial('interior', await MaterialApi.materials().ensure(COMPOST));
-    this.setBulkAmount('interior', Quantity.of(held + litres, 'L'));
+    this.setBulkAmount('interior', Quantity.of(held + liters, 'L'));
   }
 
   /** The premises this heap stands on: the place at the end of its containment walk. */
@@ -106,11 +106,11 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
         const amount = fromSlot.getAmount().rawValue();
         const held = this.getBulkAmount('interior').rawValue();
         const cap = this.getBulkCapacity('interior')?.rawValue() ?? Infinity;
-        const litres = Math.min(amount, Math.max(0, cap - held));
-        if (!(litres > 0)) return { ok: true, facts: { kind: 'full', source, target, notes: [] } };
+        const liters = Math.min(amount, Math.max(0, cap - held));
+        if (!(liters > 0)) return { ok: true, facts: { kind: 'full', source, target, notes: [] } };
         this.setBulkMaterial('interior', await MaterialApi.materials().ensure(COMPOST));
-        this.setBulkAmount('interior', Quantity.of(held + litres, 'L'));
-        fromSlot.debit(litres);
+        this.setBulkAmount('interior', Quantity.of(held + liters, 'L'));
+        fromSlot.debit(liters);
         return { ok: true, facts: { kind: 'poured', source, target, notes: [] } };
       },
     };
@@ -147,11 +147,11 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
     const kg = MixinApi.isTangible(item) ? item.getMass().rawValue() : 1;
     const held = this.getBulkAmount('interior').rawValue();
     const cap = this.getBulkCapacity('interior')?.rawValue() ?? Infinity;
-    const litres = Math.min(kg * LITRES_PER_KG, Math.max(0, cap - held));
-    if (!(litres > 0)) return { ok: false, reason: 'midden-full' };
+    const liters = Math.min(kg * LITERS_PER_KG, Math.max(0, cap - held));
+    if (!(liters > 0)) return { ok: false, reason: 'midden-full' };
     // The act names its material, and loads it (load-on-use D2 c).
     this.setBulkMaterial('interior', await MaterialApi.materials().ensure(COMPOST));
-    this.setBulkAmount('interior', Quantity.of(held + litres, 'L'));
+    this.setBulkAmount('interior', Quantity.of(held + liters, 'L'));
     const name = item.getPresentation();
     await StuffApi.destruct(item);
     return { ok: true, name };

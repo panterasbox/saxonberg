@@ -70,7 +70,7 @@
  *
  * ## ⭐ A supply order is bought to its measure, and put where it was asked
  *
- * A venue's order names a CATEGORY and a quantity (*supply 6 litres of
+ * A venue's order names a CATEGORY and a quantity (*supply 6 liters of
  * gin*), and its destination is a fixture (the receiving bench), not a
  * place. So he buys units of whatever on the counter answers the
  * condition until he holds the measure (or can hold no more), journeys to
@@ -395,7 +395,7 @@ function within(path: string, extent: string): boolean {
  * leg's first act.
  *
  * A gig bound to a KIND is one unit. A gig bound to a CATEGORY names a
- * measure (*6 litres of gin*), so he buys units of the first good on the
+ * measure (*6 liters of gin*), so he buys units of the first good on the
  * counter that answers the condition until what he holds meets the
  * measure — bounded by {@link MAX_UNITS}, and stopping the moment a buy
  * leaves nothing new in his hands (out of stock, the house cannot pay,
@@ -471,10 +471,10 @@ function measureOf(
     return 1;
   }
   if (!MixinApi.isBulkable(thing) || !thing.hasInteriorBulk()) return 0;
-  const litres = thing.getBulkAmount('interior').rawValue();
-  if (item.unit === 'L') return litres;
+  const liters = thing.getBulkAmount('interior').rawValue();
+  if (item.unit === 'L') return liters;
   const density = thing.getBulkMaterial('interior')?.getDensity().rawValue() ?? 1000;
-  return (litres / 1000) * density;
+  return (liters / 1000) * density;
 }
 
 /** A keyword of `thing` that no other kind of good in `among` answers to. */

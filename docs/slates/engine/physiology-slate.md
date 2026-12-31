@@ -967,7 +967,7 @@ unfair, and it gives stealth its **highest-stakes check.**
 
 ## Part 7e — Blood loss, transfusion, and consent (2026-08-02)
 
-`bloodVolume` is a first-class `Quantity` in litres with per-species
+`bloodVolume` is a first-class `Quantity` in liters with per-species
 baseline and survivable floor, drained by hemorrhage, and
 **exsanguination is already a 120 s dying cause.** *Nothing restores it.*
 

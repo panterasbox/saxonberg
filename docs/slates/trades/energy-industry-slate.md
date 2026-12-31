@@ -35,7 +35,7 @@ then changes under them.
 - **Mills run off the river directly** — the gristmill and sawmill find the wheel beside them, and
   throughput follows the season's flow.
 - **A heat engine ships** — the steamer *Ostrander* (`platform/idea/Steamer.ts`) burns billets from a
-  deck bunker by the kilometre and loses way when it is empty (no thermal model, no shaft output).
+  deck bunker by the kilometer and loses way when it is empty (no thermal model, no shaft output).
 - **One "this does work" shape in the kernel** — `Powered` (`isPowered`, `availablePowerW`,
   `poweredTrajectory`), spoken by the grid, mills, pumps and coolers.
 - **The grid** ([energy.md](../../subsystems/energy.md)) — feeder rows compiled to a reachability set, cuts

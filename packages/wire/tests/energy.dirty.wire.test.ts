@@ -53,7 +53,7 @@ import {
 
 export const DIRTY_REASON =
   "the boot settle burns a night of Heart's Delight's founding oil out of " +
-  'its store — a few litres, not produced again in a five-minute run';
+  'its store — a few liters, not produced again in a five-minute run';
 
 declareFile({
   file: 'energy.dirty.wire.test.ts',
@@ -172,7 +172,7 @@ suite('⭐⭐ Heart\'s Delight is oil-lit — burning real oil, at boot', () => 
  *  - the STORE's contents and drawdown — it is `fixedInPlace` furniture in a
  *    pitch-dark midnight yard, and objects (unlike street details) are
  *    perception-gated, so `look oil` there sees nothing a session could
- *    assert. Proven by `energy/FuelStore.test.ts` (litres in, litres burned,
+ *    assert. Proven by `energy/FuelStore.test.ts` (liters in, liters burned,
  *    a dry store dark).
  *  - the WORKS producing and being PAID — the consign beat and the resale need
  *    game-time and `BankingApi`, neither of which a wire session has (the

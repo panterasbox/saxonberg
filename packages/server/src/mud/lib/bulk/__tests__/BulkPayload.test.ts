@@ -87,7 +87,7 @@ describe('BulkPayload on a slot', () => {
 
     const res = BulkableApi.transfer(from, to, {
       kind: 'measure',
-      litres: 0.2,
+      liters: 0.2,
       mode: 'strict',
     });
     expect(res.applied).toBeCloseTo(0.2, 9);

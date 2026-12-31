@@ -63,7 +63,7 @@ export interface Measurements {
   bodyPlan: string;
   stature: number;
   girth: number;
-  /** The foot, metres; `0` for a body with none to measure. */
+  /** The foot, meters; `0` for a body with none to measure. */
   foot: number;
 }
 

@@ -466,7 +466,7 @@ taps.
 'count'` (default `mass`).** `count` mints `floor(standing)` clones of
 the yield row (the Rob frame precedent — N `Provision`s, each
 perishable, each a recipe item), leaving the fraction standing;
-`volume` pours litres into the bound vessel; `mass` sets mass on one
+`volume` pours liters into the bound vessel; `mass` sets mass on one
 object. **Whether a vessel is required derives from the shape** — never
 a second flag. `eggs.yaml` becomes `egg.yaml` ("an egg", mass 0.06,
 keywords `[egg, eggs]`); the hen authors `perGameDay: 0.8` eggs.
@@ -589,7 +589,7 @@ pins the tags).
 
 **D15 · Pouring a take into a vessel uses the bulk substrate's own
 primitive.** W2 grounds which call crafting's `outputApplication: bulk`
-uses to put N litres of material M into a vessel and calls the same; if
+uses to put N liters of material M into a vessel and calls the same; if
 it is only reachable inside `CraftLogic`, the method is added to the
 existing `BulkableApi` (an Api method on an existing subsystem Api, not
 a new Api). A vessel holding a different material refuses (*"there is
@@ -1472,7 +1472,7 @@ carries the same string).
 
 | AC | wave(s) | how it is observed |
 |---|---|---|
-| 1 set a spile, come back, carry away what ran | W5, W6, W7 §7, §10 | the pail's litres derive from `perGameDay × spiles × days × factor × window` |
+| 1 set a spile, come back, carry away what ran | W5, W6, W7 §7, §10 | the pail's liters derive from `perGameDay × spiles × days × factor × window` |
 | 2 out of season every tap refuses in the host's voice, no digit | W1, W2, W5 | `tapRefusal` defaults + overrides; the W5 test asserts `/\d/` is absent |
 | 3 a season ends and the player is told | W1 (D5), W5 | `after-season` reason, information voice |
 | 4 observable time, interruptible, world unchanged | W2 | engagement; `stop`; completion co-location check |

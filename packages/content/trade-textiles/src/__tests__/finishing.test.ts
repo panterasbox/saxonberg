@@ -92,14 +92,14 @@ function bolt(material: string): ClothBolt {
   return b;
 }
 
-function copper(litres: number): ScouringCopper {
+function copper(liters: number): ScouringCopper {
   const c = makeStuff(() => new ScouringCopper());
   (c as unknown as { interiorBulk: boolean }).interiorBulk = true;
   c.setInteriorCapacity(Quantity.of(12, 'L'));
   c.setMass(Quantity.of(12, 'kg'));
-  if (litres > 0) {
+  if (liters > 0) {
     c.setBulkMaterial('interior', StuffApi.findByTemplatePath<Water>(WATER)!);
-    c.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    c.setBulkAmount('interior', Quantity.of(liters, 'L'));
   }
   (c as unknown as { lastAmbientK: number }).lastAmbientK = 293;
   (c as unknown as { stampedTemperatureK: number }).stampedTemperatureK = 293;
@@ -164,7 +164,7 @@ describe('finishing in the piece', () => {
     const c = copper(12);
     ContainmentApi.move(c, litRange(), Placements.ON);
     // ⭐ Two hours, not eight: the range has POWER now (sugar D2) — a
-    // couple of kilowatts reaching the pan boils off a few litres an hour,
+    // couple of kilowatts reaching the pan boils off a few liters an hour,
     // so eight hours on the fire would (rightly) boil a 12 L copper dry.
     for (let m = 15; m <= 120; m += 15) {
       setNow(m * MIN);

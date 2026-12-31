@@ -17,7 +17,7 @@
 > act that stops it, not even a refusal (the liability the polity gets to
 > price) · **secondary recovery** (wants the
 > [pump](./pump-slate.md) first) · ⚠⚠ **the crew's RATE**, measured at
-> one metre per two-hand game-day and an order of magnitude light —
+> one meter per two-hand game-day and an order of magnitude light —
 > `SAMPLE_CAP_S` credits a clock jump once rather than replaying it, and
 > which number is wrong is a balance question. See § Tail.
 > **Size:** a tail — each remaining piece is small or rides another
@@ -794,9 +794,9 @@ without a pump.
 
 ### ⚠⚠ The crew's RATE — measured, unexplained, deliberately untuned
 
-**Two roustabouts on shift, a full game day, one metre.** Against
+**Two roustabouts on shift, a full game day, one meter.** Against
 `CREW_SWINGS_PER_HOUR = 120` × 2 hands × 24 h and
-`SWINGS_PER_METRE_REF = 6` that is an order of magnitude light, and
+`SWINGS_PER_METER_REF = 6` that is an order of magnitude light, and
 lining is **not** the gate (the Rejection deposit authors no
 `waterTable`, so the default −45 puts the liner threshold at 45 m).
 

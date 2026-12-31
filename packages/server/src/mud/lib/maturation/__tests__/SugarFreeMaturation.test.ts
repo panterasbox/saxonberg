@@ -105,10 +105,10 @@ function makePit(tempK = 295): Vat {
   return v;
 }
 
-function fillWithStraw(v: Vat, litres = 20): void {
+function fillWithStraw(v: Vat, liters = 20): void {
   const straw = StuffApi.findByTemplatePath<Material>(STRAW)!;
   v.setBulkMaterial('interior', straw);
-  v.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  v.setBulkAmount('interior', Quantity.of(liters, 'L'));
   // ⚠ Prime the reconcile: the FIRST read after a fill anchors the
   // batch clock and returns zero, so a test that reads only once, late,
   // measures nothing. (Live this is invisible — anything that looks at

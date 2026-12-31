@@ -135,9 +135,9 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
   `sinceTaken > windowDays` and keeps it dry until `freshen`; `planTap`
   (l.661) orders refusals *window → standing → vessel* and checks the
   vessel's material against the yield material; `completeTap` (l.738)
-  re-reads the tap; `pourTake` (l.796) moves litres through a transient
+  re-reads the tap; `pourTake` (l.796) moves liters through a transient
   `UnboundedReceptacle` with `BulkableApi.transfer(... mode:'lenient')` and
-  returns the litres kept — it stamps **no maker and no pathogen** on the
+  returns the liters kept — it stamps **no maker and no pathogen** on the
   vessel's slot. `TapState` (l.91) is `{standing, lastTaken, driedOff,
   worst, brooding, fullSince}` per key, persistent on the host.
 - `packages/content/trade-ranching/content/trade/ranching/cmd/ranching/milk.yaml`
@@ -525,7 +525,7 @@ read by `MaturationProfile.leesShare` and `FractionSchedule.residueShare`
 (each optional; the literal `leesFraction`/residue stays the default), so
 cream is `fat × 2.5` of the milk and curd is `(fat + protein) × 1.6` (firm)
 or `× 2.4` (soft) — ewe's milk gives roughly twice the cow's curd per
-litre with nothing authored per species; (b) `Maturing.startBatch` records
+liter with nothing authored per species; (b) `Maturing.startBatch` records
 the batch's input material as `BulkPayload.parts = [{material, fraction:
 1}]` (a batch remembers what it was made from — true of wine too), the
 the set site carries `parts` from the pool onto the wheel's stored payload,
@@ -744,7 +744,7 @@ vessel standing INSIDE the furnace's container (`SmeltingFurnace =
 ContainerMixin(Forge)`; the player put it there with `put crucible in
 furnace`, and the furnace couple holds it at the fire's heat, so the
 metal stays molten as long as the fire does). The run is a bulk transfer
-— `massToLitres(kg, metal)` litres of the metal's own Material through a
+— `massToLiters(kg, metal)` liters of the metal's own Material through a
 transient `UnboundedReceptacle` (the `pourTake` shape) at `heldK`, the
 calorimetric blend heating the crucible. With no crucible in the furnace
 the metal pools on the hearth and sets as a lump in the furnace (the
@@ -1147,7 +1147,7 @@ and changes nothing shipped: every default is today's behavior.
 - `packages/server/src/mud/platform/idea/api/BulkableLogic.ts` —
   `tryInoculate` accepts the third kind (its notes say *"it thickens as
   the rennet goes in"* from the host's `foreignPourLine(kind)`; the pour
-  moves the litres — a transform IS matter added, unlike a pitch).
+  moves the liters — a transform IS matter added, unlike a pitch).
 - `packages/server/src/mud/lib/fractionation/FractionSchedule.ts` —
   `restDays` (≥ 0), `residueShare: CompositionShareSpec | null`,
   `getResidueFractionFor(material)`; `Fractionating.ts` — `chargedAtS`
@@ -1285,7 +1285,7 @@ and taps test unchanged.
 **✅ W0 done (build, 2026-10-10).** What changed against the plan, and why:
 - **`madeFrom`, not `parts`.** There is no `BulkPayload.parts`; the nearest
   field, `composition`, is read for NUTRITION, so writing the milk there
-  would feed a wheel as litres of milk. Maturation declares its own
+  would feed a wheel as liters of milk. Maturation declares its own
   `BulkPayload.madeFrom` (written once at a batch's first fill, kept across
   the lees split and the rekey, carried onto a cast through a duck-probed
   `MadeFromHolding.setMadeFrom`). (Lens 2 and the bulk.md rule that each
@@ -1807,7 +1807,7 @@ Nothing is unmapped.
   wizard.
 - **The hoop's `closure`.** `liquidTight` keeps the curd pour in and lets
   the set clock drain it abstractly; the drained whey is not minted
-  anywhere (a few hundred millilitres per wheel — the floor's puddle
+  anywhere (a few hundred milliliters per wheel — the floor's puddle
   would be honest and is a one-line seam if review wants it).
 - **`get` and a set thing inside a `Sealable`-less open container.** The
   hoop and the mould are open `Container`s; `get wheel` reaches in
@@ -2166,7 +2166,7 @@ four things the wire drive could not, three fixed:
 - **An empty vessel's slug.** *The setting-pan is empty* — the bulk line
   printed its kind's slug; it reads its words now (a `Bulkable` fix).
 - ⚠ Not fixed: a cow returned mid-milking leaves the milker's line saying
-  *you milk her right out — 0 litres*. A wording finding for the taps
+  *you milk her right out — 0 liters*. A wording finding for the taps
   engagement's abort path.
 
 **Walk B** (scald → cool → pitch and rennet → the set → whey to the

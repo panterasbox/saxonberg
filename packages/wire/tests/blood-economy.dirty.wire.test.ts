@@ -93,7 +93,7 @@ suite('blood economy — the window, read and stocked', () => {
     for (let i = 0; i < 4; i++) await beat(COLLECTION, 'runner', SUPPLIES);
     const bank = await lc(wiz, 'analyze bank window');
     expect(bank).toMatch(/\bo:\b|type o|\bo\b/);
-    expect(bank).toMatch(/unit|litre|\bpar\b/);
+    expect(bank).toMatch(/unit|liter|\bpar\b/);
   });
 
   it('the registrar is talkable — the Decree dialogue engages', async () => {

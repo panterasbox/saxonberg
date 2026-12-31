@@ -116,7 +116,7 @@ describe('a vessel carries two loads', () => {
 
     BulkableApi.transfer(slot(jug), slot(dirtyPot), {
       kind: 'measure',
-      litres: 1,
+      liters: 1,
       mode: 'strict',
     });
 
@@ -131,7 +131,7 @@ describe('a vessel carries two loads', () => {
     const cleanPot = vessel(0);
     BulkableApi.transfer(slot(jug), slot(cleanPot), {
       kind: 'measure',
-      litres: 1,
+      liters: 1,
       mode: 'strict',
     });
     expect(new Contamination(slot(cleanPot)).loads()).toEqual({});
@@ -143,7 +143,7 @@ describe('a vessel carries two loads', () => {
     const sink = vessel(0);
     BulkableApi.transfer(slot(dirtyPot), slot(sink), {
       kind: 'measure',
-      litres: 2,
+      liters: 2,
       mode: 'lenient',
     });
     // The contents are gone; the surface load is exactly where it was.

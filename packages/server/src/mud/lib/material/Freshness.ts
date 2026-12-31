@@ -701,9 +701,9 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
       const load = this.getMicrobialLoad();
       const held = this.getImparted();
       const { formedToxins: _f, dissolvedToxins: _t, dissolvedAromatics: _a, ...rest } = held;
-      const litres = (MixinApi.isTangible(self) ? self.getMaterial()?.litresIn(kg) : undefined) ?? kg;
+      const liters = (MixinApi.isTangible(self) ? self.getMaterial()?.litersIn(kg) : undefined) ?? kg;
       const cook = MixinApi.isCrafted(self) ? self.getMaker() : '';
-      this.setImparted({ ...rest, ...pinch.steeped(held, litres, kg, cook) });
+      this.setImparted({ ...rest, ...pinch.steeped(held, liters, kg, cook) });
       if (load > 0 || pinch.load() > 0) {
         this.setMicrobialLoad(MaterialApi.blendSpoilageLoads(load, kg, pinch.load(), pinch.kg));
       }

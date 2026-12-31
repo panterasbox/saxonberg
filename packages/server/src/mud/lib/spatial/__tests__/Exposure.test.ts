@@ -279,7 +279,7 @@ describe('W1 — the readers answer from the construction', () => {
   type Air = Room & {
     airChangesPerHour(): number;
     envelopeApplies(): boolean;
-    addAtmosphereContent(path: string, litres: number): number;
+    addAtmosphereContent(path: string, liters: number): number;
     isSkyLit(): boolean;
   };
 

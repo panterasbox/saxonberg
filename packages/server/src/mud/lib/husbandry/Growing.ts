@@ -14,7 +14,7 @@
  *     window (`_lastLux` holds the window's level; `reconcileGrowth`
  *     re-samples at the end, and the host's move hook closes the window at
  *     the moment of a move);
- *   - **root room** — the host seam `rootRoom()` (soil litres, or `null`
+ *   - **root room** — the host seam `rootRoom()` (soil liters, or `null`
  *     for an unpotted plant), against the profile's per-stage demand. The
  *     ratio is **floored**, so a root-bound plant holds at a visible band
  *     and stalls but never dies of it.
@@ -130,8 +130,8 @@ export interface GrowthProfileData {
   moistureHappyAt: number;
   /** Moisture fraction at/below which water satisfaction is 0. */
   moistureWiltAt: number;
-  /** Litres transpired per game-day at neutral warmth (the ET rate). */
-  litresPerGameDay: number;
+  /** Liters transpired per game-day at neutral warmth (the ET rate). */
+  litersPerGameDay: number;
   /** Lux at/above which light satisfaction is 1. */
   luxHappyAt: number;
   /** Lux at/below which light satisfaction is 0. */
@@ -160,7 +160,7 @@ export interface GrowthProfileData {
   coldStopK?: number;
   /** Kelvin at/above which warmth satisfaction is 1 (~288 K temperate). */
   warmHappyK?: number;
-  /** Litres of soil each stage's roots demand (the pot ceiling). */
+  /** Liters of soil each stage's roots demand (the pot ceiling). */
   rootDemand: Record<GrowthStage, number>;
   /** Cumulative well-kept game-days to reach each post-seedling stage. */
   daysToStage: { young: number; established: number; mature: number };
@@ -197,14 +197,14 @@ export interface GrowthProfileData {
   pollinationBaseline?: number;
   /**
    * ⭐ **The area crop** (cover build, D2). Kilograms of seed sown per
-   * square metre — what makes this plant sowable BY AREA on a field.
+   * square meter — what makes this plant sowable BY AREA on a field.
    * Absent = planted one at a time (a pot, a bed, a tree): `sow` refuses
    * to broadcast it, and every row that shipped before arable is
    * byte-identical.
    */
   seedRateKgPerM2?: number;
   /**
-   * ⭐ Kilograms a square metre gives in a PERFECT season — the crop's
+   * ⭐ Kilograms a square meter gives in a PERFECT season — the crop's
    * attainable yield (wheat 0.25, about 2.5 t/ha, the best pre-modern
    * figure). What a stand actually gives is this × its condition at the
    * cut, so nitrogen, water, light and roots set the harvest the way they
@@ -226,7 +226,7 @@ export interface GrowthProfileData {
 export interface SwathTaken {
   /** Kilograms of crop the swath cut. */
   kg: number;
-  /** Square metres actually cut (the remainder of the crop at most). */
+  /** Square meters actually cut (the remainder of the crop at most). */
   areaCut: number;
   /** True when this swath took the last of the standing crop. */
   last: boolean;
@@ -504,7 +504,7 @@ export interface Growing {
    */
   getSoilMoisture(): number;
   /**
-   * Litres this plant transpires per game-day at neutral warmth — a
+   * Liters this plant transpires per game-day at neutral warmth — a
    * **pure, non-reconciling** read of the authored profile.
    *
    * ⚠ The soil sums this across its occupants to drain itself. It must
@@ -592,10 +592,10 @@ export interface Growing {
   transplantDifficulty(): Difficulty;
   /**
    * Water the plant: reconcile, then credit the moisture reserve up to its
-   * headroom. Returns the litres actually absorbed (0 when dead or when no
+   * headroom. Returns the liters actually absorbed (0 when dead or when no
    * moisture reserve is authored).
    */
-  waterPlant(litres: number): number;
+  waterPlant(liters: number): number;
   /**
    * The factor currently capping growth, or null when nothing is limiting
    * (or the plant is dead — a dead plant has no cause line).
@@ -637,7 +637,7 @@ export interface Growing {
   // ---------- the area crop (cover build) ----------
 
   /**
-   * Square metres this plant stands over as a CROP — `0` for an
+   * Square meters this plant stands over as a CROP — `0` for an
    * individual plant (a pot, a bed, a tree), which is every row that
    * shipped before arable. See {@link GrowthProfileData.seedRateKgPerM2}.
    */
@@ -647,7 +647,7 @@ export interface Growing {
   addSownAreaM2(m2: number): void;
   /** Whether this is an area crop (a sown area over a sowable profile). */
   isAreaCrop(): boolean;
-  /** Square metres still standing to be cut this cycle. */
+  /** Square meters still standing to be cut this cycle. */
   standingAreaM2(): number;
   /**
    * Kilograms the standing crop holds right now: the whole yield of the
@@ -732,7 +732,7 @@ export interface Growing {
   rootsBand(): RootsBand;
   /** Feed the ground this plant is rooted in; returns the points taken. */
   feedPlant(points: number): number;
-  /** Litres the ground under this plant can still take. */
+  /** Liters the ground under this plant can still take. */
   waterHeadroomL(): number;
   /** Points of nitrogen the ground under this plant can still take. */
   nutrientHeadroom(): number;
@@ -984,7 +984,7 @@ const ROOTS_PHRASE: Record<RootsBand, string> = {
 };
 
 /**
- * Topsoil shallower than this stops a cereal's roots (metres) — a crop
+ * Topsoil shallower than this stops a cereal's roots (meters) — a crop
  * on it reads `shallow` when pulled. About a hand's span: the top end of
  * a bench where *the soil runs out up here*.
  */
@@ -1455,11 +1455,11 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
     /** The authored reaction norm (see {@link GrowthProfileData}). */
     public profile: GrowthProfileData | null = null;
 
-    /** Square metres sown; 0 = an individual plant. */
+    /** Square meters sown; 0 = an individual plant. */
     public sownAreaM2 = 0;
     /** Ratoon cycles cut and regrown — the decline's exponent. */
     public _cycleCount = 0;
-    /** Square metres already cut this cycle. */
+    /** Square meters already cut this cycle. */
     public _harvestedAreaM2 = 0;
     /** Kilograms cut but not yet made up into a whole good. */
     public _harvestCarryKg = 0;
@@ -1510,7 +1510,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
 
     public waterDemandPerGameDay(): number {
       // PURE — no reconcile. The soil calls this while draining itself.
-      return this.profile?.litresPerGameDay ?? 0;
+      return this.profile?.litersPerGameDay ?? 0;
     }
 
     public getWorstLimiting(): number {
@@ -1599,7 +1599,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /**
-     * Kilograms one square metre gives at the cut: the crop's attainable
+     * Kilograms one square meter gives at the cut: the crop's attainable
      * yield × the stand's condition (its vigor — the running mean of what
      * limited it all season, held from ripeness), less the ratoon decline
      * compounded over the cycles cut. A stand that looks poor gives poorly.
@@ -1751,7 +1751,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
       const standing = this.standingAreaM2();
       const areaCut = Math.max(0, Math.min(areaM2, standing));
       this._harvestedAreaM2 += areaCut;
-      // A sliver under a square metre is not worth another act: the
+      // A sliver under a square meter is not worth another act: the
       // swath that leaves less than that takes it too.
       const left = standing - areaCut;
       const last = left < 1;
@@ -2346,15 +2346,15 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
     /**
      * Water the plant — which since phase 2 means **watering the ground it
      * is rooted in**. The verb surface is unchanged (`water <plant>` still
-     * works) but the litres land in the soil, where every occupant shares
+     * works) but the liters land in the soil, where every occupant shares
      * them. An unrooted plant absorbs nothing, because nothing is holding
      * water for it.
      */
-    public waterPlant(litres: number): number {
-      if (!Number.isFinite(litres) || litres <= 0) return 0;
+    public waterPlant(liters: number): number {
+      if (!Number.isFinite(liters) || liters <= 0) return 0;
       if (!this._reconcilingGrowth) this.reconcileGrowth();
       if (this.isGrowthDead()) return 0;
-      return this.waterTheSoil(litres);
+      return this.waterTheSoil(liters);
     }
 
     // ---------- reconcile-on-read (the lazy integrate) ----------
@@ -2645,7 +2645,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
     // ---------- host seams ----------
 
     /**
-     * The soil litres available to the roots, or `null` when unpotted.
+     * The soil liters available to the roots, or `null` when unpotted.
      * Default `null` — not being in a pot is not a root constraint (an
      * unpotted plant is already in trouble via water). The concrete host
      * overrides to read its pot.
@@ -2689,12 +2689,12 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /**
-     * Pour `litres` into the ground this plant is rooted in; returns what
+     * Pour `liters` into the ground this plant is rooted in; returns what
      * was absorbed. Default 0 — nothing is holding water for an unrooted
      * plant. The concrete host overrides to credit its bed.
      */
-    protected waterTheSoil(litres: number): number {
-      void litres;
+    protected waterTheSoil(liters: number): number {
+      void liters;
       return 0;
     }
 

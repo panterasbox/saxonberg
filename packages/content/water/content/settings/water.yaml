@@ -14,7 +14,7 @@
 # what already works. A dial that only works when a pack is installed is
 # a dial that fails silently.
 settings:
-  # Precipitation rates, in millimetres of liquid water equivalent per
+  # Precipitation rates, in millimeters of liquid water equivalent per
   # HOUR — honest intensities, rained for a whole six-hour segment: steady
   # light-to-moderate rain, a heavy convective storm, a steady snowfall.
   # The annual total is these times how often the weather grammar rains
@@ -65,7 +65,7 @@ settings:
   - key: water.snow.lapseRateKPerKm
     value: "6.5"
 
-  # Degree-day melt: millimetres of water-equivalent released per Kelvin
+  # Degree-day melt: millimeters of water-equivalent released per Kelvin
   # above freezing per game-day. The oldest and most robust snowmelt
   # model there is, and the right level of abstraction for a river you
   # look at rather than forecast.

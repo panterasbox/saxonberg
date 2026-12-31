@@ -76,8 +76,8 @@ export function EdibilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
      * ⭐ **What one serving of this material is, in kg** — the unit every
      * dose on this row ({@link toxicity}) is per (ceramics re-plan R1-D1),
      * and what a counted serving of it weighs. `0` = unauthored,
-     * and the serving derives as the `nutrition.servingLitres` dial (a
-     * quarter litre) at this material's density — read it through
+     * and the serving derives as the `nutrition.servingLiters` dial (a
+     * quarter liter) at this material's density — read it through
      * `Material.servingKgOf`, never here, so the default lives in one
      * place.
      *

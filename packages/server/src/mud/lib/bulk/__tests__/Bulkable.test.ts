@@ -131,7 +131,7 @@ describe('Bulkable — transfer clamp + material rules', () => {
     const r = transfer(
       src.getBulk('interior'),
       dst.getBulk('interior'),
-      { kind: 'measure', litres: 1, mode: 'lenient' },
+      { kind: 'measure', liters: 1, mode: 'lenient' },
     );
     expect(r.applied).toBeCloseTo(1);
     expect(dst.getBulk('interior').getAmount().rawValue()).toBeCloseTo(2);
@@ -164,7 +164,7 @@ describe('Bulkable — transfer clamp + material rules', () => {
     const r = transfer(
       src.getBulk('interior'),
       dst.getBulk('interior'),
-      { kind: 'measure', litres: 5, mode: 'lenient' },
+      { kind: 'measure', liters: 5, mode: 'lenient' },
     );
     expect(r.applied).toBeCloseTo(0.35);
     expect(r.status).toBe('partial');
@@ -180,7 +180,7 @@ describe('Bulkable — transfer clamp + material rules', () => {
     const r = transfer(
       src.getBulk('interior'),
       dst.getBulk('interior'),
-      { kind: 'measure', litres: 5, mode: 'strict' },
+      { kind: 'measure', liters: 5, mode: 'strict' },
     );
     expect(r.applied).toBe(0);
     expect(r.status).toBe('declined');
@@ -193,9 +193,9 @@ describe('Bulkable — transfer clamp + material rules', () => {
     const wine = makeMaterial('/stuff/idea/material/bulk/water', 'water', ['water']);
     const bottle = makeVessel({ material: wine, amountL: 0.75, capacityL: 0.75 });
     const poured = [1, 2, 3, 4, 5].map(
-      () => transfer(bottle.getBulk('interior'), null, { kind: 'measure', litres: 0.15, mode: 'strict' }).applied,
+      () => transfer(bottle.getBulk('interior'), null, { kind: 'measure', liters: 0.15, mode: 'strict' }).applied,
     );
-    for (const litres of poured) expect(litres).toBeCloseTo(0.15, 9);
+    for (const liters of poured) expect(liters).toBeCloseTo(0.15, 9);
     expect(bottle.isBulkEmpty('interior')).toBe(true);
     expect(bottle.getBulkMaterialPath('interior')).toBeNull();
   });
@@ -222,7 +222,7 @@ describe('Bulkable — transfer clamp + material rules', () => {
     const r = transfer(
       urn.getBulk('interior'),
       mug.getBulk('interior'),
-      { kind: 'measure', litres: 0.35, mode: 'lenient' },
+      { kind: 'measure', liters: 0.35, mode: 'lenient' },
     );
     expect(r.applied).toBeCloseTo(0.35);
     // urn still full / not empty
@@ -278,7 +278,7 @@ describe('Bulkable — closure retention + drain-through', () => {
     const r = transfer(
       src.getBulk('interior'),
       colander.getBulk('interior'),
-      { kind: 'measure', litres: 0.2, mode: 'lenient' },
+      { kind: 'measure', liters: 0.2, mode: 'lenient' },
     );
     expect(r.status).toBe('drained');
     expect(r.applied).toBeCloseTo(0.2);

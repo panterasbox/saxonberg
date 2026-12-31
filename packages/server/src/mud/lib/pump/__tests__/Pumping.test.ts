@@ -229,7 +229,7 @@ describe('⭐⭐ the wall belongs to the MECHANISM', () => {
     if (plan.kind !== 'refusal') return;
     expect(plan.reason).toBe('beyond-suction');
     const prose = plan.prose.toString();
-    expect(prose).toContain('14 metres');
+    expect(prose).toContain('14 meters');
     expect(prose).not.toMatch(/\b10\b/);
     expect(prose).not.toMatch(/air|atmospher|pressure|vacuum/i);
   });
@@ -305,7 +305,7 @@ describe('⭐ the seal is capability, not state', () => {
     const plan = await p.planPump(someone());
     if (plan.kind !== 'plan') throw new Error('expected a plan');
     const result = await p.completePump(someone(), plan.token);
-    expect(result.litres).toBe(10);
+    expect(result.liters).toBe(10);
     expect(w.getBulk('interior').getAmount().rawValue()).toBe(10);
     expect(p.packingPart()!.getCondition()).toBeCloseTo(0.94, 5);
   });

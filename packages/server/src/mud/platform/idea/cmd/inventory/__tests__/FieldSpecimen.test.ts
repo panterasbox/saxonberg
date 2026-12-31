@@ -111,7 +111,7 @@ function wheatProfile(): GrowthProfileData {
   return {
     moistureHappyAt: 0.35,
     moistureWiltAt: 0.08,
-    litresPerGameDay: 0.16,
+    litersPerGameDay: 0.16,
     luxHappyAt: 200,
     luxDarkAt: 20,
     rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 },
@@ -175,14 +175,14 @@ function makePart(key: string, moisture: number, depth: number | null = null): T
   }, freshPath(`/trade/farming/thing/_specimen-part-${key}`));
 }
 
-function makeCan(litres: number): WateringCan {
+function makeCan(liters: number): WateringCan {
   return makeStuffAtPath(() => {
     const can = new WateringCan();
     can.setShortDescription('a tin watering can');
     can.interiorBulk = true;
     can.setInteriorCapacity(Quantity.of(2, 'L'));
     can.setBulkMaterial('interior', water());
-    can.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    can.setBulkAmount('interior', Quantity.of(liters, 'L'));
     return can;
   }, freshPath('/stuff/thing/vessel/_specimen-can'));
 }
@@ -531,7 +531,7 @@ describe('sample <crop> at <patch> / label <crop> [text] at <patch>', () => {
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new FeedController()).execute({ target: one(trial!, 'trial'), source: one(sack, 'sack') } as ModelData as unknown as FeedModel, ctx$)))(makeContext(giver, field, 'feed'));
     expect(trial!.getReserve(SOIL_NITROGEN_RESERVE_KEY)!.current.rawValue()).toBeCloseTo(100, 6);
     expect(top.getReserve(SOIL_NITROGEN_RESERVE_KEY)!.current.rawValue()).toBeCloseTo(60, 6);
-    // 40 points at 10 a litre — 4 L out of the sack, the rest kept.
+    // 40 points at 10 a liter — 4 L out of the sack, the rest kept.
     expect(sack.getInteriorAmount().rawValue()).toBeCloseTo(6, 6);
     expect(JSON.stringify(giver.received)).toContain('into the soil around');
     expect(captured).toContain(trial);

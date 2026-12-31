@@ -97,7 +97,7 @@ function mats(): void {
   material(CLAY, (m) => m.setDensity(Quantity.of(1800, 'kg/m³')));
 }
 
-function hoopWithCurd(litres: number): TestHoop {
+function hoopWithCurd(liters: number): TestHoop {
   const h = makeStuff(() => new TestHoop());
   h.setCastTemplate(WHEEL);
   const b = h as unknown as {
@@ -111,7 +111,7 @@ function hoopWithCurd(litres: number): TestHoop {
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(4, 'L'));
   b.setBulkMaterial('interior', StuffApi.findByTemplatePath<Material>(CURD)!);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   b.setStampedTemperatureK(290);
   b.setLastAmbientK(290);
   return h;

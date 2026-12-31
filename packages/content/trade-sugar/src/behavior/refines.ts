@@ -40,9 +40,9 @@ import SugarCopper from '../thing/SugarCopper';
 import SugarLoaf from '../thing/SugarLoaf';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
-/** Litres of water a refinery batch starts from — a block's worth. */
+/** Liters of water a refinery batch starts from — a block's worth. */
 const BATCH_WATER = '30L';
-/** Litres a boiler charges from a juice cistern when the row names none. */
+/** Liters a boiler charges from a juice cistern when the row names none. */
 const DEFAULT_BATCH_L = 40;
 /** Moisture above which bagasse will not catch (wet off the rollers). */
 const TOO_WET = 0.5;
@@ -89,13 +89,13 @@ interface Words {
   ladle?: boolean;
   /**
    * ⭐ Where the juice waits for the pan (a keyword): the boiler charges an
-   * EMPTY kettle from it, `batch` litres at a time. Absent, the juice comes
+   * EMPTY kettle from it, `batch` liters at a time. Absent, the juice comes
    * in the mill's tub. A miller pouring every tub into the kettle kept
-   * topping up a boiling pan with thin juice, and two hundred litres never
+   * topping up a boiling pan with thin juice, and two hundred liters never
    * struck inside a shift (probed, drive 13).
    */
   cistern?: string;
-  /** Litres charged from the cistern per batch (default 40). */
+  /** Liters charged from the cistern per batch (default 40). */
   batch?: number;
 }
 
@@ -470,7 +470,7 @@ export const brain = class {
       block: here.some((s) => hasTag(s, 'raw-sugar')),
       // ⭐ With a cistern, a pan is charged only from a FULL batch: a trickle
       // of juice boils past the strike between two beats (probed live — a
-      // few litres went from juice to burnt toffee inside four game
+      // few liters went from juice to burnt toffee inside four game
       // minutes). Without one, any tub of juice will do.
       juice: here.some(
         (s) =>

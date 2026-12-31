@@ -3,8 +3,8 @@
 # A wash at roughly eight per cent gives up a little under a quarter of
 # itself as spirit, which is why the residue is three quarters of the
 # charge: the rest is water and spent grain and always was. On the
-# still-house's sixty-litre pot that is about three tenths of a litre of
-# foreshots, under two litres of heads, near eleven litres of hearts and
+# still-house's sixty-liter pot that is about three tenths of a liter of
+# foreshots, under two liters of heads, near eleven liters of hearts and
 # three of tails.
 #
 # ⚠⚠ **The methanol figures are calibrated against ONE sentence** from the
@@ -19,7 +19,7 @@
 #     which is the middle rung and a customer who is genuinely ill.
 #   - keep the foreshots too and it is past the top rung.
 #
-# ⭐ The hearts are not clean, note. Forty milligrams a litre of trace
+# ⭐ The hearts are not clean, note. Forty milligrams a liter of trace
 # congeners is what a real good spirit carries, and it is deliberately
 # non-zero: *nothing is pure* is a truer lesson than *good work is
 # perfect*, and the arithmetic above is what makes it harmless.
@@ -37,9 +37,9 @@ discipline: distilling
 requiresHeatK: 351
 productMaterial: /trade/distilling/idea/material/spirit/new-make
 residueMaterial: /trade/distilling/idea/material/stillage
-# A fiftieth of the charge — on the house pot, about a litre and a
+# A fiftieth of the charge — on the house pot, about a liter and a
 # fifth of lag for an untrained nose. The foreshots are three tenths of
-# a litre, so an untrained distiller is told "foreshots" right through
+# a liter, so an untrained distiller is told "foreshots" right through
 # the heads and keeps them. That IS the lesson, and no number appears
 # anywhere a player can read.
 readBlur: 0.02

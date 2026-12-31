@@ -1,4 +1,4 @@
-# Simple syrup — cooking's: a sugar item and a quarter-litre of water brought to 340 K in a pot, half a litre of syrup into a syrup bottle claimed from the pool.
+# Simple syrup — cooking's: a sugar item and a quarter-liter of water brought to 340 K in a pot, half a liter of syrup into a syrup bottle claimed from the pool.
 name: Simple syrup
 keywords: ["syrup", "simple-syrup"]
 discipline: cooking
@@ -7,8 +7,8 @@ inputSlots:
 # ⚠ Sugar is a BULK good — it lives in a sack, and there is no discrete
 # sugar item anywhere in the library. This slot asked for `kind: item`,
 # which meant the shipped recipe could never resolve at all; nothing
-# noticed because nothing cooked it. Quarter-litre of sugar and a
-# quarter-litre of water make the half-litre the bottle takes, exactly.
+# noticed because nothing cooked it. Quarter-liter of sugar and a
+# quarter-liter of water make the half-liter the bottle takes, exactly.
 - slot: sugar
   category: "sugar"
   minGrade: "fair"

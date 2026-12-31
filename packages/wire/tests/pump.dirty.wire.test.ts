@@ -6,7 +6,7 @@
  *
  * In one sentence: *walk to the village well at Rejection, work its pump
  * and carry water a machine raised; take a barometer up a hill; try to
- * draw water fourteen metres and be told only the depth; set a force pump
+ * draw water fourteen meters and be told only the depth; set a force pump
  * in the same well and have it simply work; pump until the leather wears,
  * take it out and fit the spare; fit a pump to a dead brine bore and get a
  * continuous rate where a bailer got a bucket; switch the city's intake
@@ -317,7 +317,7 @@ suite('3. measure pressure at the yard, then up at Hinkley', () => {
   });
 });
 
-/* ───────────── 4. fourteen metres, and only the depth ───────────── */
+/* ───────────── 4. fourteen meters, and only the depth ───────────── */
 
 suite('4. a suction pump at the deep well is told the depth, and nothing else', () => {
   it('⭐⭐ the hand pump comes out of the village well', async () => {
@@ -335,7 +335,7 @@ suite('4. a suction pump at the deep well is told the depth, and nothing else', 
     expect(said).toMatch(/only a pump goes in a well/i);
   });
 
-  it('⭐⭐⭐ at fourteen metres it draws nothing — and says the depth, not why', async () => {
+  it('⭐⭐⭐ at fourteen meters it draws nothing — and says the depth, not why', async () => {
     await walk(k, TO_THE_HILLSIDE);
     const hill = await read(k, 'look');
     expect(hill).toMatch(/deep well|well/i);
@@ -346,7 +346,7 @@ suite('4. a suction pump at the deep well is told the depth, and nothing else', 
     const { r: tried, said } = await act(k, 'pump "deep well"');
     note(`pump deep well (suction) → ${refusedFor(tried)} · ${said.trim()}`);
     expect(refusedFor(tried)).toBe('beyond-suction');
-    expect(said).toMatch(/14 metres/);
+    expect(said).toMatch(/14 meters/);
     expect(said, 'the refusal must not name the ceiling').not.toMatch(/\b10\b/);
     expect(said, 'the refusal must not explain').not.toMatch(/\bair\b|atmospher|pressure|vacuum/i);
 
@@ -360,7 +360,7 @@ suite('4. a suction pump at the deep well is told the depth, and nothing else', 
 /* ───────────── 5. a force pump simply works ───────────── */
 
 suite('5. a force pump in the same well lifts', () => {
-  it('⭐⭐ swap the pumps, and water comes up from fourteen metres', async () => {
+  it('⭐⭐ swap the pumps, and water comes up from fourteen meters', async () => {
     // ⭐ The hand pump goes BACK in the village well — the village gets its
     // pump back, and only one pump is ever in reach at a time. ⚠ Not
     // dropped on the hillside: with two pumps in reach MQL's `packing from
@@ -482,7 +482,7 @@ suite('6. pump until the leather goes, and fit the spare', () => {
 /* ───────────── 7. the bore — a bucket, then a pump ───────────── */
 
 suite('7. a dead brine bore: bail it once, then fit a pump', () => {
-  it('⭐⭐ the bailer still brings brine up from twenty-five metres (AC 11)', async () => {
+  it('⭐⭐ the bailer still brings brine up from twenty-five meters (AC 11)', async () => {
     // The force pump comes out of the deep well and goes with us; the
     // bailer is the abandoned rig's own, at the hollow — ⚠ not the rack's,
     // which the drilling drive carries off when both run in one world.
@@ -504,7 +504,7 @@ suite('7. a dead brine bore: bail it once, then fit a pump', () => {
     const trip = await say(k, 'bail into pail');
     const tripped = await settle(k, trip);
     note(`bail into pail at 25 m → ${tripped.replace(/\s+/g, ' ').slice(-200)}`);
-    expect(tripped).toMatch(/(litres|A cupful) out of the hole/i);
+    expect(tripped).toMatch(/(liters|A cupful) out of the hole/i);
     await say(k, 'spill pail');
     await k.drainProse();
   });
@@ -630,7 +630,7 @@ suite('10. pump forge reads and behaves exactly as before', () => {
 /* ───────────── 13. Hinkley still runs on gravity ───────────── */
 
 suite('13. the Hinkley tank still runs on gravity, with no pump', () => {
-  it('⭐ its fifteen metres of head still explain it', async () => {
+  it('⭐ its fifteen meters of head still explain it', async () => {
     k.close();
     k = await Session.open(handle, { startLocation: LANE });
     const tank = await read(k, 'analyze water tank');
@@ -640,7 +640,7 @@ suite('13. the Hinkley tank still runs on gravity, with no pump', () => {
     // not a supply reporter, so `analyze water tank` answers "carries no
     // water anywhere" — before this build and after it (the tank and the
     // standpipe rows are not in this build's diff). The tank's own prose is
-    // what says its fifteen metres are the pressure.
+    // what says its fifteen meters are the pressure.
     const looked = await read(k, 'look tank');
     note(`look tank (Hinkley) → ${looked.replace(/\s+/g, ' ').slice(0, 260)}`);
     expect(looked).toMatch(/standpipe below runs because it is up here/i);

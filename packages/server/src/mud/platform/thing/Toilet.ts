@@ -67,7 +67,7 @@ const WASTE_KG_PER_L = 1.05;
 /** The bowl's own site — what it keeps unflushed, apart from the film on the toilet (D17). */
 const BOWL_SITE = 'bowl';
 
-/** Dirt per unit kept in the bowl (the floor's rates, D40): urine per litre, waste per kilogram. */
+/** Dirt per unit kept in the bowl (the floor's rates, D40): urine per liter, waste per kilogram. */
 const BOWL_URINE_PER_L = 0.6;
 const BOWL_WASTE_PER_KG = 1.5;
 
@@ -108,7 +108,7 @@ export default class Toilet extends ToiletBase {
     flushL: { persistent: true, authorable: true },
   };
 
-  /** Litres one flush draws from the supply — its cistern. */
+  /** Liters one flush draws from the supply — its cistern. */
   public flushL = 9;
 
   public override interiorBulk = true;
@@ -122,7 +122,7 @@ export default class Toilet extends ToiletBase {
   public setFlushL(value: number): void {
     const n = Number(value);
     if (!Number.isFinite(n) || n <= 0) {
-      throw new RangeError(`Toilet.flushL: expected litres > 0, got ${String(value)}`);
+      throw new RangeError(`Toilet.flushL: expected liters > 0, got ${String(value)}`);
     }
     this.flushL = n;
   }
@@ -131,14 +131,14 @@ export default class Toilet extends ToiletBase {
 
   /** What the bowl holds unflushed, as a load. */
   public bowlLoad(): WasteLoad {
-    const litres = this.getBulkAmount('interior').rawValue();
-    if (!(litres > 1e-9)) return new WasteLoad();
+    const liters = this.getBulkAmount('interior').rawValue();
+    if (!(liters > 1e-9)) return new WasteLoad();
     const kept = this.getBulkPayload('interior')?.waste;
     if (kept) return new WasteLoad(kept);
     // A bowl that says nothing of its parts reads by its material.
     return this.getBulkMaterialPath('interior') === WASTE_PATH
-      ? new WasteLoad({ solidsKg: litres * WASTE_KG_PER_L })
-      : new WasteLoad({ urineL: litres });
+      ? new WasteLoad({ solidsKg: liters * WASTE_KG_PER_L })
+      : new WasteLoad({ urineL: liters });
   }
 
   /** Could the bowl take `load` if it did not flush? */
@@ -293,21 +293,21 @@ export default class Toilet extends ToiletBase {
       effortW: 0,
       facts: { kind: 'now' },
       onComplete: async () => {
-        const litres = fromSlot.getAmount().rawValue();
-        if (!(litres > 0)) return { ok: true, facts: { kind: 'nothing', source, target, notes: [] } };
+        const liters = fromSlot.getAmount().rawValue();
+        if (!(liters > 0)) return { ok: true, facts: { kind: 'nothing', source, target, notes: [] } };
         const kept = MixinApi.isBulkable(source) ? source.getBulkPayload('interior')?.waste : undefined;
         const load = kept
           ? new WasteLoad(kept)
           : path === WASTE_PATH
-            ? new WasteLoad({ solidsKg: litres * WASTE_KG_PER_L })
-            : new WasteLoad({ urineL: litres });
+            ? new WasteLoad({ solidsKg: liters * WASTE_KG_PER_L })
+            : new WasteLoad({ urineL: liters });
         const flushed = (await this.flushWith(load, req.by)) === null;
         if (!flushed) {
           if (!this.canTake(load)) return { ok: true, facts: { kind: 'full', source, target, notes: [] } };
           await this.holdInBowl(this.bowlLoad().plus(load));
           this.soilBowl(load, req.by);
         }
-        fromSlot.debit(litres);
+        fromSlot.debit(liters);
         // A pour's own line says nothing of the flush: beside it too.
         if (flushed) await this.heardFlushing(true);
         return { ok: true, facts: { kind: 'poured', source, target, notes: [] } };

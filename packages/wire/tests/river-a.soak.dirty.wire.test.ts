@@ -284,7 +284,7 @@ suite('stage A — the line and the patch', () => {
   }, 120_000);
 
   it('18. a dive in deep water reaches the bed and stops there; the water goes on without you', async () => {
-    // ⭐ In the stream at the foot of the quay steps, three metres deep. The
+    // ⭐ In the stream at the foot of the quay steps, three meters deep. The
     // lower Kestrel's own pools run about wading depth in a late-spring
     // flow (the drive: every stretch it tried was "shallow enough to stand
     // in"); the deep water is where the city cut its steps.

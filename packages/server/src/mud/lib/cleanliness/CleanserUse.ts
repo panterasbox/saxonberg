@@ -1,7 +1,7 @@
 /**
  * CleanserUse — **what a wash or a bath spends** (cleanliness B12): each
  * cleanser's `consumesPerWash` off the thing it came from — a bar loses
- * mass (and is gone when worn away), a flask loses litres, and a volatile
+ * mass (and is gone when worn away), a flask loses liters, and a volatile
  * one goes into the room as vapor (D22: naphtha by the hearth is a fire).
  * One owner for the one rule, so `wash` and `bathe` (and any other
  * controller for them) spend alike.
@@ -35,7 +35,7 @@ export class CleanserUse {
             BiomeApi.vent({
               from: src,
               material: m.getVaporMaterial(),
-              litres: Math.min(per, slot.getAmount().rawValue()) * m.getVaporLPerLPerHour(),
+              liters: Math.min(per, slot.getAmount().rawValue()) * m.getVaporLPerLPerHour(),
             });
           }
           const left = Math.max(0, slot.getAmount().rawValue() - per);

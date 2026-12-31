@@ -9,12 +9,12 @@ const KM_PER_NM = M_PER_NM / 1000;
 describe('Vantage — the sight core', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('an eye at standing height sees a low target at about four and a half kilometres', () => {
+  it('an eye at standing height sees a low target at about four and a half kilometers', () => {
     const v = new Vantage(new GeoPosition(42, -8.5), 1.7);
     expect(v.reachNm(0) * KM_PER_NM).toBeCloseTo(4.9, 0);
   });
 
-  it('a hundred metres up sees the sea-level horizon at about thirty-five kilometres', () => {
+  it('a hundred meters up sees the sea-level horizon at about thirty-five kilometers', () => {
     const v = new Vantage(new GeoPosition(42, -8.5), 100);
     expect(v.reachNm(0) * KM_PER_NM).toBeGreaterThan(35);
     expect(v.reachNm(0) * KM_PER_NM).toBeLessThan(42);

@@ -134,7 +134,7 @@ function alumLiquor(): Water {
   });
 }
 
-function fill<T extends Stuff>(v: T, mat: Material, litres: number, tempK: number, solids?: number): T {
+function fill<T extends Stuff>(v: T, mat: Material, liters: number, tempK: number, solids?: number): T {
   const b = v as unknown as Stuff & {
     interiorBulk: boolean;
     setInteriorCapacity(q: Quantity<'L'>): void;
@@ -147,7 +147,7 @@ function fill<T extends Stuff>(v: T, mat: Material, litres: number, tempK: numbe
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(40, 'L'));
   b.setBulkMaterial('interior', mat);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   if (solids !== undefined) b.setBulkPayload('interior', { dissolvedSolidsKgPerL: solids });
   b.setStampedTemperatureK(tempK);
   b.setLastAmbientK(tempK);
@@ -310,7 +310,7 @@ describe('⭐⭐ the crystallize arm', () => {
     expect(cloned.length, 'a crop set').toBeGreaterThan(0);
   });
 
-  it('under saturation nothing sets — sea water at its own 35 g a litre is just sea water', async () => {
+  it('under saturation nothing sets — sea water at its own 35 g a liter is just sea water', async () => {
     const p = fill(pan(), brine(), 2, 293);
     p.reconcilePhase();
     await settle();
@@ -365,7 +365,7 @@ describe('⭐⭐ the crystallize arm', () => {
     ContainmentApi.move(hot, r);
     hot.reconcilePhase();
     await settle();
-    expect(cloned).toEqual([]); // 0.6 kg/L is under the 0.95 a boiling litre holds
+    expect(cloned).toEqual([]); // 0.6 kg/L is under the 0.95 a boiling liter holds
 
     const cold = fill(makeStuff(() => new TestPot()), alumLiquor(), 1, 293);
     ContainmentApi.move(cold, r);
@@ -442,12 +442,12 @@ describe('⭐⭐ supersaturation waits — and the purity mass balance', () => {
   function gradeOf(s: Stuff): string | null {
     return MixinApi.isGraded(s) ? s.getGrade().getBand() : null;
   }
-  /** A fine pan standing on a tub, holding `litres` of strike at 293 K. */
-  function struckPan(litres = 2, payload: Record<string, unknown> = { purity: 0.93, grade: 'fine' }): { p: TestPan; t: TestTub } {
+  /** A fine pan standing on a tub, holding `liters` of strike at 293 K. */
+  function struckPan(liters = 2, payload: Record<string, unknown> = { purity: 0.93, grade: 'fine' }): { p: TestPan; t: TestTub } {
     const r = makeStuff(() => new TestRoom());
     const t = tub();
     ContainmentApi.move(t, r);
-    const p = withPayload(fill(pan(), strike(), litres, 293), { dissolvedSolidsKgPerL: STRUCK, ...payload });
+    const p = withPayload(fill(pan(), strike(), liters, 293), { dissolvedSolidsKgPerL: STRUCK, ...payload });
     if (MixinApi.isGraded(p)) p.setGrade(Grade.of('fine'));
     ContainmentApi.move(p, t, Placements.ON);
     return { p, t };

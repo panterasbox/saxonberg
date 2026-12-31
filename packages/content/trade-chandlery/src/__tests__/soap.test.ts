@@ -230,9 +230,9 @@ describe('⭐⭐ the leach is DERIVED: ash, passes, hardness (potash D6)', () =>
     h.setInteriorCapacity(Quantity.of(40, 'L'));
     return h;
   }
-  function fill(h: Hopper, litres: number, liquor: Material, payload: Record<string, number> = {}): void {
+  function fill(h: Hopper, liters: number, liquor: Material, payload: Record<string, number> = {}): void {
     h.setBulkMaterial('interior', liquor);
-    h.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    h.setBulkAmount('interior', Quantity.of(liters, 'L'));
     h.setBulkPayload('interior', payload);
   }
   function heap(h: Hopper, kg: number, strength: number): Ash {

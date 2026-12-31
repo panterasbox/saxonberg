@@ -3,7 +3,7 @@
  * it.**
  *
  * What comes off a stone face is too heavy for a body, exactly as a felled
- * trunk is: half a cubic metre of granite is about 1375 kg, so `get block`
+ * trunk is: half a cubic meter of granite is about 1375 kg, so `get block`
  * refuses because of **what it weighs** and never because of a flag.
  * Bigness is emergent from mass — the bole's rule, one trade over.
  *
@@ -47,7 +47,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { Final } from '@saxonberg/server/mud/lib/security/decorators';
 
-/** Cubic metres of stone a block is — what its mass is derived from. */
+/** Cubic meters of stone a block is — what its mass is derived from. */
 export const BLOCK_M3 = 0.5;
 
 /** Carryable pieces a block carries. */

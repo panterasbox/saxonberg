@@ -267,15 +267,15 @@ export default class WaterFixture
   }
 
   /** ⭐ A draw takes from the SUPPLY — a store's level falls; a main's does not. */
-  public override debitBulk(affordance: BulkAffordance, litres: number): void {
+  public override debitBulk(affordance: BulkAffordance, liters: number): void {
     if (affordance !== 'interior') {
-      super.debitBulk(affordance, litres);
+      super.debitBulk(affordance, liters);
       return;
     }
     if (this.isNatural()) return;
-    this.currentSupply()?.drawL(litres);
+    this.currentSupply()?.drawL(liters);
     // The draw flushed the pipe: fresh water stands in it now.
-    if (litres > 0) this.runOf()?.flush();
+    if (liters > 0) this.runOf()?.flush();
   }
 
   /** ⭐ Why `fill` got nothing here, in the tap's own words. */

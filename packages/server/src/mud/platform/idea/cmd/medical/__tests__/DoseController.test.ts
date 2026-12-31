@@ -69,14 +69,14 @@ function ensureAntivenin(): Material {
   );
 }
 
-/** A vial holding `litres` of antivenin. */
-function vial(litres = 0.25): Receptacle {
+/** A vial holding `liters` of antivenin. */
+function vial(liters = 0.25): Receptacle {
   ensureAntivenin();
   const v = makeStuff(() => new Receptacle());
   (v as unknown as { interiorBulk: boolean }).interiorBulk = true;
   (v as unknown as { interiorMaterial: string }).interiorMaterial = ANTIVENIN;
   v.setInteriorCapacity(Quantity.of(0.25, 'L'));
-  v.setInteriorAmount(Quantity.of(litres, 'L'));
+  v.setInteriorAmount(Quantity.of(liters, 'L'));
   return v;
 }
 

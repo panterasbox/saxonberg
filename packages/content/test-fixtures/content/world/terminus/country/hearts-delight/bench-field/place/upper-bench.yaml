@@ -79,7 +79,7 @@ data:
       media: [ground]
       edgeMinutes: 2
   # ⭐ One stand of wheat per field (field population D15): three crops
-  # over three-quarters of the tract — a thousand square metres in each
+  # over three-quarters of the tract — a thousand square meters in each
   # part, the headland and the rest still grass. Each roots in its own
   # field's soil by `groundPart`, and the tract reads them as ONE stand.
   # ⭐ Above the ditch's command, so the bench is watered OVERHEAD, on

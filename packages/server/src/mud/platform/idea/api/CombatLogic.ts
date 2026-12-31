@@ -258,7 +258,7 @@ export class CombatLogic extends ApiLogic {
     thrower: Stuff,
     target: Stuff,
     contents: {
-      litres: number;
+      liters: number;
       brittle?: boolean;
       hardness?: number;
       massKg?: number;
@@ -901,8 +901,8 @@ function inMeleeBand(session: CombatSession, a: Stuff, b: Stuff): boolean {
 /** The band-ladder thresholds, read from settings with seeded fallbacks. */
 function rangeBandConfig(): RangeBandConfig {
   return {
-    nearMetres: dial(AppSettingKeys.combatRangeNearMetres, 6),
-    farMetres: dial(AppSettingKeys.combatRangeFarMetres, 20),
+    nearMeters: dial(AppSettingKeys.combatRangeNearMeters, 6),
+    farMeters: dial(AppSettingKeys.combatRangeFarMeters, 20),
   };
 }
 
@@ -4670,7 +4670,7 @@ async function snapshotBandsImpl(
 /** One victim's share of a broken vessel. */
 export interface ThrownShare {
   readonly victim: Stuff;
-  readonly litres: number;
+  readonly liters: number;
   readonly primary: boolean;
 }
 
@@ -4680,7 +4680,7 @@ export interface ThrownDelivery {
   readonly profile: DeliveryProfile;
   /** Who caught how much, primary first. Empty when nothing broke. */
   readonly shares: readonly ThrownShare[];
-  /** Litres left over for the floor. */
+  /** Liters left over for the floor. */
   readonly spilled: number;
 }
 
@@ -4693,7 +4693,7 @@ export interface ThrownDelivery {
  * each victim, pooling the remainder on the floor) is the controller's
  * job, because those are world mutations with their own gates.
  *
- * **The split is volume-conserving**, because litres are real. The
+ * **The split is volume-conserving**, because liters are real. The
  * primary catches a share scaled by how well the throw landed; each
  * clinched bystander catches a little; whatever is left pools. The DOSE
  * curve then does all the rest of the work — a graded effect scales down
@@ -4761,7 +4761,7 @@ function resolveThrownImpl(
   thrower: Stuff,
   target: Stuff,
   contents: {
-    litres: number;
+    liters: number;
     brittle?: boolean;
     hardness?: number;
     massKg?: number;
@@ -4795,7 +4795,7 @@ function resolveThrownImpl(
   });
 
   if (!profile.canShatter() || placement === "miss") {
-    return { placement, profile, shares: [], spilled: contents.litres };
+    return { placement, profile, shares: [], spilled: contents.liters };
   }
 
   const primaryFraction =
@@ -4810,15 +4810,15 @@ function resolveThrownImpl(
   );
 
   const shares: ThrownShare[] = [];
-  let remaining = contents.litres;
-  const primaryShare = Math.min(remaining, contents.litres * primaryFraction);
-  shares.push({ victim: target, litres: primaryShare, primary: true });
+  let remaining = contents.liters;
+  const primaryShare = Math.min(remaining, contents.liters * primaryFraction);
+  shares.push({ victim: target, liters: primaryShare, primary: true });
   remaining -= primaryShare;
   for (const other of splash) {
     if (other === target || remaining <= 0) continue;
-    const share = Math.min(remaining, contents.litres * bystanderFraction);
+    const share = Math.min(remaining, contents.liters * bystanderFraction);
     if (share <= 0) continue;
-    shares.push({ victim: other, litres: share, primary: false });
+    shares.push({ victim: other, liters: share, primary: false });
     remaining -= share;
   }
   return { placement, profile, shares, spilled: Math.max(0, remaining) };

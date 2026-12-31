@@ -1,6 +1,6 @@
 /**
  * Dimensions — ⭐ **the size of a thing**: a box, `width · depth · height`
- * in metres (size and carrying D1).
+ * in meters (size and carrying D1).
  *
  * A thing's size derives from its FORM (a `Form` row's aspect — rod,
  * sheet, block, round, flexible) and its VOLUME (mass over density), and
@@ -60,14 +60,14 @@ export interface ClosedSides {
   height: boolean;
 }
 
-/** Raw sides, metres, for authoring (`dimensions: {width, depth, height}`). */
+/** Raw sides, meters, for authoring (`dimensions: {width, depth, height}`). */
 export interface DimensionsSpec {
   width: number;
   depth: number;
   height: number;
 }
 
-/** A box: `width · depth · height`, metres. */
+/** A box: `width · depth · height`, meters. */
 export class Dimensions {
   public readonly width: number;
   public readonly depth: number;
@@ -76,7 +76,7 @@ export class Dimensions {
   public constructor(width: number, depth: number, height: number) {
     for (const [name, v] of [['width', width], ['depth', depth], ['height', height]] as const) {
       if (!(typeof v === 'number' && Number.isFinite(v) && v > 0)) {
-        throw new RangeError(`Dimensions: ${name} must be a positive number of metres (got ${String(v)})`);
+        throw new RangeError(`Dimensions: ${name} must be a positive number of meters (got ${String(v)})`);
       }
     }
     this.width = width;
@@ -188,7 +188,7 @@ export class Dimensions {
    * ⭐ The ground this takes lying on the floor of `box` (persistence-model
    * D14): its two longest sides — a thing set down lies on its broadest
    * face — each clipped to the floor's, so one oversized thing still lies
-   * in an empty field. Square metres.
+   * in an empty field. Square meters.
    */
   public footprintWithin(box: Dimensions): number {
     const [long, mid] = this.sorted();

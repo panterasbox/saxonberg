@@ -43,15 +43,15 @@ const CondenserBase = VolatileReceiverMixin(PlacingMixin(BulkableMixin(ThermalMi
 
 export default class Condenser extends CondenserBase {
   /**
-   * Take what you can of `litres`; return how much you took.
+   * Take what you can of `liters`; return how much you took.
    *
    * ⚠ The return value is load-bearing — the retort subtracts it and
    * passes the remainder on. A condenser that silently swallowed a gas
    * would make a gasworks impossible, and one that silently dropped an
    * overflow would make a lost run invisible.
    */
-  public override receive(materialPath: string, litres: number): number {
-    if (!(litres > 0)) return 0;
+  public override receive(materialPath: string, liters: number): number {
+    if (!(liters > 0)) return 0;
     const material =
       MaterialApi.materials().peek(materialPath) ?? null;
     if (material === null) return 0;
@@ -59,12 +59,12 @@ export default class Condenser extends CondenserBase {
     // A gas at this temperature is not something a coil can hold. Pass
     // it on — to a vessel standing on this one, else into the air.
     if (BulkableApi.requiredClosureFor(material) === 'sealed') {
-      let left = litres;
+      let left = liters;
       for (const placed of this.getPlaced()) {
         if (!MixinApi.hasMixin(placed, VOLATILE_RECEIVER_MIXIN as never)) continue;
         const taken = (placed as unknown as VolatileReceiver).receive(materialPath, left);
         left -= taken > 0 ? taken : 0;
-        if (!(left > 0)) return litres;
+        if (!(left > 0)) return liters;
       }
       // Nothing to take it: a sealed Bulkable standing on the coil is the
       // other legitimate receiver, and `transfer`'s own escape branch
@@ -84,10 +84,10 @@ export default class Condenser extends CondenserBase {
           Quantity.of(slot.getAmount().rawValue() + put, 'L'),
         );
         left -= put;
-        if (!(left > 0)) return litres;
+        if (!(left > 0)) return liters;
       }
       emitIntoScope(this as unknown as Stuff, materialPath, left);
-      return litres;
+      return liters;
     }
 
     // A liquid: it condenses in here, up to what the coil's receiver
@@ -98,11 +98,11 @@ export default class Condenser extends CondenserBase {
     }).getBulk('interior');
     const existing = slot.getMaterialPath();
     if (existing !== null && existing !== materialPath) {
-      emitIntoScope(this as unknown as Stuff, materialPath, litres);
-      return litres;
+      emitIntoScope(this as unknown as Stuff, materialPath, liters);
+      return liters;
     }
     const room = slot.remaining();
-    const put = Math.min(room, litres);
+    const put = Math.min(room, liters);
     if (put > 0) {
       if (existing === null) this.setBulkMaterial('interior', material);
       this.setBulkAmount(
@@ -110,15 +110,15 @@ export default class Condenser extends CondenserBase {
         Quantity.of(slot.getAmount().rawValue() + put, 'L'),
       );
     }
-    const over = litres - put;
+    const over = liters - put;
     if (over > 0) emitIntoScope(this as unknown as Stuff, materialPath, over);
-    return litres;
+    return liters;
   }
 }
 
 /** The air of the place this stands in — the exhaust walk. */
-function emitIntoScope(from: Stuff, materialPath: string, litres: number): void {
-  if (!(litres > 0)) return;
+function emitIntoScope(from: Stuff, materialPath: string, liters: number): void {
+  if (!(liters > 0)) return;
   let at: Stuff | null = from;
   let depth = 32;
   while (at !== null && depth-- > 0) {
@@ -127,7 +127,7 @@ function emitIntoScope(from: Stuff, materialPath: string, litres: number): void 
       MixinApi.isContainer(at) &&
       (at as unknown as Atmospheric).getVolume() !== null
     ) {
-      (at as unknown as Atmospheric).addAtmosphereContent(materialPath, litres);
+      (at as unknown as Atmospheric).addAtmosphereContent(materialPath, liters);
       return;
     }
     at = MixinApi.isContainable(at) ? at.getContainer() : null;

@@ -58,7 +58,7 @@ data:
     # the guard contract the consequence build added is exactly the job a
     # mine has and a station does not.
     - /world/terminus/hills/rejection/thing/pithead-board
-    # ⭐⭐ The village well (the pump build) — a hand pump on a six-metre
+    # ⭐⭐ The village well (the pump build) — a hand pump on a six-meter
     # shaft, and the first water anybody could carry that a machine raised.
     - /world/terminus/hills/rejection/thing/village-well
     # …and a pail beside it, because a well is where a pail is left. ⚠ The

@@ -212,7 +212,7 @@ const PlaceBase = AddressableMixin(
 export interface ChartPoint {
   at: GeoPosition;
   owner: Stuff;
-  /** The Locality's radius in metres when the owner is one; `null` for a point of its own. */
+  /** The Locality's radius in meters when the owner is one; `null` for a point of its own. */
   radiusM: number | null;
 }
 
@@ -557,7 +557,7 @@ export default class Place extends PlaceBase {
 
   /**
    * How high this place stands above the ground its zone stands on,
-   * metres. `0` on a place with no storey of its own; a {@link Location}
+   * meters. `0` on a place with no storey of its own; a {@link Location}
    * answers `z × cellSize` (the rule `SpatialZone` documents).
    */
   public heightAboveGroundM(): number {
@@ -565,7 +565,7 @@ export default class Place extends PlaceBase {
   }
 
   /**
-   * ⭐ **This place's total height above the sea**, metres: its zone's
+   * ⭐ **This place's total height above the sea**, meters: its zone's
    * `elevation` (the ground's) plus {@link heightAboveGroundM} — *z tells
    * you the height within a zone, you need the zone for the total* (the
    * owner, 2026-11-17). What an eye looks from, what the air pressure and
@@ -633,7 +633,7 @@ export default class Place extends PlaceBase {
   }
 
   /**
-   * The room's **linear extent in metres** — the one honest number the
+   * The room's **linear extent in meters** — the one honest number the
    * physical systems derive from. Light already divides by an area
    * derived from it and the atmosphere already fills a volume derived
    * from it; combat's engagement bands read it too, so a 3 m cell

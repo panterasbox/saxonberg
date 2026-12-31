@@ -89,7 +89,7 @@ time.
 - `S/lib/bulk/Bulkable.ts` — `reconcileFaceExchange()` (1299) runs on a
   read of the interior slot at most once a game-minute and does three
   things inline: the lead leach, the aroma memory, and the weep. The weep
-  loses `porosity × rate × litres × dt/3600`, `rate` =
+  loses `porosity × rate × liters × dt/3600`, `rate` =
   `faces.filterLPerHourPerL` (5) into `seepReceiver()` when there is one,
   else `thermal.evaporation.seepLPerHourPerL` (0.02) onto the vessel's own
   wetness (`D/faces.md` § The weeping jar, § The water filter).
@@ -151,7 +151,7 @@ time.
   container; else `null` (weeps onto its own outside).
 - `S/lib/material/Percolating.ts` — `percolatesInto()` (161): the
   container's `drainsInto()` when the container is a Mould, then the
-  placement host, else `null`. The mixin holds only a number of litres
+  placement host, else `null`. The mixin holds only a number of liters
   (`percolantL`), never what the liquid is. **`receivePercolant` has two
   callers**: `Hopper.leach` (91) and `SugarLoaf.clay` (139). Nothing lets a
   player water a heap that is not in a hopper. Its due time is a
@@ -279,7 +279,7 @@ time.
 - `S/lib/fire/Burner.ts` — `chamberVapors` is persistent, in kg, cleared
   in `_goOut` (1676) and `_setLit(false)` (1686) (`D/fire.md` § The
   burner's hooks).
-- `C/trade-fuel/src/thing/Retort.ts:61` — `receiveVolatiles` hands litres
+- `C/trade-fuel/src/thing/Retort.ts:61` — `receiveVolatiles` hands liters
   to whatever is placed on its head by a structural `typeof` test.
 - `BulkableLogic.ts:766–786` — a volatile liquid poured into an `'open'`
   vessel adds its vapor straight to the room.
@@ -341,7 +341,7 @@ collection, registry, verb, view or controller.
 | N10 | `Wet.takeRain(delta)`, `Wet.weatherReach()` (the body of `Moisture.exposureOf`, moved) | `S/lib/wetness/Wet.ts` | *surface water → reuse* |
 | N11 | `MendRecord.kind: 'patched'`; `Flaw.mended: 'patched'`; `Flawed.patchMaterial()` hook | `Durable.ts`, `Flawed.ts` | *the flaw record → reuse* |
 | N12 | `Boat.enterReach(dest, water, inside, sogMps)` (the boat meets the reach it is carried into: reads its `obstruction`, asks the snag rule, and holes ITSELF through the private `SelfOnly` `stoveOnSnag` — the pre-merge audit replaced the public ungated `Boat.stove(words)`, a *hole this boat* door); `WatercourseCatalogue.snagVerdict(...)` (lifted out of `plotPassage`) | `C/transport`, `C/water` | *the snag stop and the boat's stove-in write the flaw* |
-| N13 | `PercolatingMixin` composes `PourTargetMixin` and keeps what was poured on it (`percolant`: material, payload, litres) | `Percolating.ts` | *what catches my drip* — the first producer that needs it (the requirements' step 15) |
+| N13 | `PercolatingMixin` composes `PourTargetMixin` and keeps what was poured on it (`percolant`: material, payload, liters) | `Percolating.ts` | *what catches my drip* — the first producer that needs it (the requirements' step 15) |
 | N15 | `Bulkable.passesDripsThrough()` (`@hook`, default false; `Mould` true) | `S/lib/bulk/Bulkable.ts` | *what catches my drip* — a HOOK with one implementer because the question is the HOLDER's (an open foot), asked by `dripSlots` of whatever a thing sits in; a method on `Mould` alone would make `Containable` narrow on `isMould`, the host-dispatch the plan forbids (W2). |
 | N16 | `Percolating.percolateOut(matter, from, to)` · `percolantPoured(by)` (`@hook`s; defaults pass-through / nothing; trade-fuel's `Ash` answers lye and the communal-oven rule) | `S/lib/material/Percolating.ts` | *what catches my drip* — hooks because the kernel mixin owns the pour and the drip (D10b) and only the PACK knows what the water becomes and whose it is; the pack cannot add a method the kernel calls. One implementer today; a filter bed or a leach tub is the next. |
 | N17 | `MaintainableMixin` (protocol: `fabricKind` · `upkeepDiscipline` · `maintainWith`, defaults) composed by `Ship` + `Building`; `MixinApi.isMaintainable` — **replaces** W3's `DurableMixin.keptByUpkeep()` (pre-merge audit: it duplicated the `Maintainable` interface the same two hosts implemented) | `S/lib/structure/Maintainable.ts` | *the flaw record → reuse* — the mend ladder's wear-rung skip and `maintain`'s target are the SAME claim; one protocol, two hosts. |
@@ -505,7 +505,7 @@ batch's; the fallback to the mould's maker is deleted.
   shipped rate, and pins both.
 - **`Assembled.jointLeakShare()`** — the share of what it holds an hour:
   slack joints × `crafting.joint.slackSharePerHour` + failed structural
-  members × `crafting.joint.failedSharePerHour`. A share, not litres, so
+  members × `crafting.joint.failedSharePerHour`. A share, not liters, so
   a sprung stave is above the liquid-tight line on a cask of any size (the
   shipped boolean, kept) and the fall is visible at the same pace on all of
   them. ⭐ `failedSharePerHour` is tuned so **a full 25 L cask with one
@@ -618,8 +618,8 @@ hull runs through `Bilge.leakedBetween`, the shipped integrator.
   interior of the vessel it is IN (its container, when that is Bulkable
   with an interior), then of the vessel it stands ON (its placement host,
   same test), then the floor's surface.
-- `BulkableApi.drip(matter)` — `matter` is `{ from: BulkSlot, litres,
-  via? }` (liquid leaving a vessel) or `{ off: Stuff, material, litres,
+- `BulkableApi.drip(matter)` — `matter` is `{ from: BulkSlot, liters,
+  via? }` (liquid leaving a vessel) or `{ off: Stuff, material, liters,
   payload }` (liquid a solid gives up). ⭐ The primitive asks the source
   for its `dripSlots()` itself; no caller passes a chain. It fills each
   slot in order by `transfer`, skips a vessel already holding a different
@@ -657,7 +657,7 @@ hull runs through `Bilge.leakedBetween`, the shipped integrator.
 decides: `PercolatingMixin` composes `PourTargetMixin`, so `pour <vessel>
 onto <heap>` binds (the view's `requires:`) and the heap's own answer
 takes the liquid — it debits the source and keeps `percolant: { material,
-payload, litres }` (persistent), where today it holds only a number.
+payload, liters }` (persistent), where today it holds only a number.
 `transfer` and `PourController` gain no branch. As the reach advances the
 share that has come through leaves by `BulkableApi.drip({ off: heap, … })`
 carrying what the host says it took:
@@ -676,7 +676,7 @@ carrying what the host says it took:
   chandlery, the Ash row authors the path (W2 decides; see Opens).
 
 **D11 — One wall exchange, on `Faced`.** `Bulkable` keeps the clock and
-the payload and calls `self.exchangeWith({ material, litres, payload },
+the payload and calls `self.exchangeWith({ material, liters, payload },
 dtS)`, which returns the new payload. Inside:
 - **Sealed inside** (`isSealed('inside')`): neither source gives; only the
   coat's own leach runs.
@@ -725,7 +725,7 @@ dtS)`, which returns the new payload. Inside:
 **D12 — Sugar crystallizes; the stage names stay; grade is purity.**
 `raw-liquor.yaml` gains a `solubility` curve and `crystallizesTo`; every
 sugar liquor inherits them through `extends:`.
-- The curve is sucrose's, in kg per litre of solution by
+- The curve is sucrose's, in kg per liter of solution by
   `s = w / (1 − 0.375 w)` (the kernel's `solidsMassFraction`): about 0.89
   at 293 K, 0.98 at 323 K, 1.10 at 353 K, 1.20 at 373 K, and above 1.36 at
   the strike's boil (395 K) so the pan does not grain on the fire. W5 pins
@@ -825,7 +825,7 @@ pour.
 (`boilingPoint` for a liquid, `vaporizesAboveK` for a solid — a solid's
 vaporizing point is not its boiling point); what merges is everything
 after the point: a **vapor row** (`vaporMaterial`) and **one receiver
-chain**, `BiomeApi.vent({ from, material, litres })`, beside the room
+chain**, `BiomeApi.vent({ from, material, liters })`, beside the room
 air's own receiver (`BiomeApi` already owns `resolveAtmosphereContentsFor`
 and `airFor`; a dish of naphtha, a copper's steam and a cleaning rag are
 not fire's). The chain, walking `from`'s holders outward:
@@ -845,7 +845,7 @@ Callers, all four: the kinetic volatiles (was `routeVolatile`); the boil
 plateau's steam (water's `vaporMaterial` is the new water-vapor row);
 `vaporizeIfHot` (salt's is the new salt-vapor row); the open-pour
 evaporation and the two cleaning sites (opened in W6).
-`Burner.chamberVapors` becomes litres keyed by VAPOR row, and the kinetic
+`Burner.chamberVapors` becomes liters keyed by VAPOR row, and the kinetic
 `vapor:` map is keyed the same way. Salt glazing is then a row: the
 stoneware body's firing change gains `vapor: { <salt-vapor>:
 /stuff/idea/material/glaze/salt }`, and the potter's `pots` brain spec
@@ -1174,8 +1174,8 @@ is 0. Decisions the plan did not make:
   vessel would TAKE what comes through (empty or same liquid); a crock of
   something else is skipped and the filter weeps slowly instead (was: held).
   The weep film is capped at the wall's `waterCapacityKg`; the rest drips.
-- Percolation: `percolant {material|null, payload, litres}` with restoring setter
-  `setPercolant`; `receivePercolant(litres)` stays the in-place form (hopper,
+- Percolation: `percolant {material|null, payload, liters}` with restoring setter
+  `setPercolant`; `receivePercolant(liters)` stays the in-place form (hopper,
   clay). New hooks `percolateOut` (ash → lye) and `percolantPoured(by)` (ash
   titles the lye at the pour, the hopper's communal-oven rule). Non-liquid
   source → `nothing`; another liquid on a working heap → `mismatch`. `pour`
@@ -1426,7 +1426,7 @@ the plan did not make:
   keeps chamber air; delete `routeVolatile`; move the four callers (and
   W0's two more: `Compounding.ts:321` and `CleanserUse.ts:35` add vapor to
   the room by hand — census (2) vapor half counts them);
-  `chamberVapors` in litres by vapor row; the going-out vent.
+  `chamberVapors` in liters by vapor row; the going-out vent.
 - `BiomeLogic` humidity; `Evaporation`'s saturation read.
 - `SmellModality.ownSmell`; the held-still guard and the restore door on
   `Atmospheric`.
@@ -1446,13 +1446,13 @@ the plan did not make:
   writes nothing.
 - **Commit:** `feat(biome): one vapor route, and smell reads the air`.
 
-**Build note (W6).** `BiomeApi.vent({from, material, litres})` → `BiomeLogic.vent`
+**Build note (W6).** `BiomeApi.vent({from, material, liters})` → `BiomeLogic.vent`
 returns `{chamber, room, sky}`; all six receiver sites moved (census (2) vapor
 half 6 → 0); `Burner.addChamberVapor` deleted (`receiveVolatiles` is the door,
 default keeps 0.9 when lit); `ventChamberAir` on `_goOut`/`_setLit(false)`
 (Flued → sky, else `vent` into the room). Decisions the plan did not make:
 - "Enclosed" = the chamber HOLDS the source (a pot ON a fire sits in the room) and
-  is lit; `flameEnclosed` (the safety lamp's gauze) is unrelated. Litres for a kg
+  is lit; `flameEnclosed` (the safety lamp's gauze) is unrelated. Liters for a kg
   source = kg ÷ the vapor row's density; `vaporMaterial` became `ref:
   identity:constituent` (the `chillsTo` precedent) so the vapor row loads with the
   material; `vaporizesAboveK` with no vapor row THROWS. A boil vents only when the
@@ -1527,7 +1527,7 @@ soaking inside a segment a look cuts; the old linear add had the same property).
 
 **Build note (audit).** A drip with nothing under it (a band of water, the
 void, a thing standing nowhere) no longer throws `DetachedError` from a READ:
-`drip` hands the litres to the null sink and says so (`DripResult.lost`);
+`drip` hands the liters to the null sink and says so (`DripResult.lost`);
 Thermal's two no-slot throws went with it. `keptByUpkeep()` is gone —
 `MaintainableMixin` (protocol, Ship + Building) is the one claim `maintain`
 and the mend ladder ask; `bareWearPerDay` is ONE default on `Faced` (a

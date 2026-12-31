@@ -86,7 +86,7 @@ export default class ShipController extends CommandController<ShipModel> {
 
     // ⚠ A fungible stack cannot be consigned for carriage, for the same
     // reason it cannot be the subject of a gig: a merging stack has no
-    // stable identity, so nothing could say WHICH litres arrived. Put it
+    // stable identity, so nothing could say WHICH liters arrived. Put it
     // in a crate — which is what the bill of lading is for.
     if (MixinApi.isStackable(goods)) {
       return this.fail(

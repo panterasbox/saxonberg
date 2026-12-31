@@ -33,7 +33,7 @@ survey ladder. The plant that grows in it is
 > [posture.md](./posture.md) for the floor's five-rung ladder.
 
 Cultivation before the farmstead build was `PlantPot` and `GardenBed`: a
-*Thing with a bulk interior of soil in litres*. A field-room is not that
+*Thing with a bulk interior of soil in liters*. A field-room is not that
 shape and must not be made that shape, so the soil half was lifted whole
 out of `CultivableMixin` into **`lib/husbandry/Soil.ts`**, whose host
 constraint is `Stuff & Reserved` and nothing more — which a Location can
@@ -362,10 +362,10 @@ reaches a field without importing the farming pack:
 | `soilRemainderAreaM2()` | the host's own soil between its parts — counted as one more term when it has area and a reserve |
 | `resolvePartFor(named)` | the GROUND decides: the named part, the only part, a CHOICE of its parts when none was named (`PartChoices`, `part-unnamed` — controller-liquidity D8: the controller words *"Which field? Name one: …"* with `CommandController.partLine`, or asks with `chooseAmong`), or a refusal with facts (`not-a-part-here`) — never a sentence |
 | `rootedAreaCrop(part)` | the area crop rooted in that part (asked of a part, it asks its ground) |
-| `soilMoistureHeadroomL()` · `soilNutrientHeadroom()` | litres (the SUM of the parts), points (the area-weighted MEAN) |
+| `soilMoistureHeadroomL()` · `soilNutrientHeadroom()` | liters (the SUM of the parts), points (the area-weighted MEAN) |
 
 ⚠ **A divided field's own reads AGGREGATE its parts, and its writes act
-on them.** Litres are extensive: `waterSoil` spreads by area share and
+on them.** Liters are extensive: `waterSoil` spreads by area share and
 returns the sum. Per-cent reserves are intensive: `feedSoil`,
 `drawNutrient`, `fixNitrogen`, `addOrganicMatter` and `poach` apply the
 SAME amount to every part and return the area-weighted mean — spreading
@@ -483,7 +483,7 @@ holds ONE area crop — a single `Plant` loose in its contents with a sown
 area, rooted in the field's soil by containment (`Growing.getBed()`, see
 [husbandry.md](husbandry.md#ground-is-a-bed-by-containment-and-the-area-crop-cover-build-2026-10-28)).
 The crop's ground leaves the sward (`swardAreaM2 = area − crop`), and
-what stands drinks the soil per square metre. `plow` (once the clearing
+what stands drinks the soil per square meter. `plow` (once the clearing
 is done) turns the sward under — the grass into organic matter — and
 stamps a **seedbed good for a season**; `plant` asks the field
 (`sowingRefusal`) and the field answers from that stamp; a second plowing

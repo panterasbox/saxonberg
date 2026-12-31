@@ -391,25 +391,25 @@ export default class Material extends SingletonMixin(
    * ⭐ **One serving of this material, kg** — the unit every per-serving
    * label amount and toxin dose on its row is per. The row's authored
    * `servingKg` (a spirit's bar measure, flour's 100 g), else the
-   * `nutrition.servingLitres` dial (a quarter litre) at its density.
+   * `nutrition.servingLiters` dial (a quarter liter) at its density.
    *
    * ⚠ A material with no density (an Idea-only row, a test stub) still
-   * has a serving: a quarter litre of water's worth. Zero would make
+   * has a serving: a quarter liter of water's worth. Zero would make
    * every part of it infinitely many servings.
    */
   public servingKgOf(): number {
     const authored = this.getServingKg();
     if (authored > 0) return authored;
-    let litres = 0.25;
+    let liters = 0.25;
     try {
-      const raw = AppApi.setting(AppSettingKeys.nutritionServingLitres);
+      const raw = AppApi.setting(AppSettingKeys.nutritionServingLiters);
       const n = raw === '' || raw == null ? NaN : Number.parseFloat(raw);
-      if (Number.isFinite(n)) litres = n;
+      if (Number.isFinite(n)) liters = n;
     } catch {
-      // @quiet a world with no settings loaded (a unit test) reads the seeded quarter litre.
+      // @quiet a world with no settings loaded (a unit test) reads the seeded quarter liter.
     }
-    const kg = (litres * this.getDensity().rawValue()) / 1000;
-    return kg > 0 ? kg : litres;
+    const kg = (liters * this.getDensity().rawValue()) / 1000;
+    return kg > 0 ? kg : liters;
   }
 
   /**
@@ -423,13 +423,13 @@ export default class Material extends SingletonMixin(
     return kg / this.servingKgOf();
   }
 
-  /** What `litres` of it weigh, kg; `0` for a row with no density. */
-  public kilogramsIn(litres: number): number {
-    return (Math.max(0, litres) * this.getDensity().rawValue()) / 1000;
+  /** What `liters` of it weigh, kg; `0` for a row with no density. */
+  public kilogramsIn(liters: number): number {
+    return (Math.max(0, liters) * this.getDensity().rawValue()) / 1000;
   }
 
   /** The room `kg` of it takes up, L; water's for a row with no density. */
-  public litresIn(kg: number): number {
+  public litersIn(kg: number): number {
     const density = this.getDensity().rawValue();
     return kg / ((density > 0 ? density : 1000) / 1000);
   }

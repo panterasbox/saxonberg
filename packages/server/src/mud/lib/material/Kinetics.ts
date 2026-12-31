@@ -144,7 +144,7 @@ export interface KineticAgent {
 /** A third product: what leaves the piece as it converts (tar, gas). */
 export interface KineticVolatile {
   material: string;
-  litresPerKg: number;
+  litersPerKg: number;
 }
 
 /**
@@ -712,8 +712,8 @@ function validated(raw: KineticSpec): KineticSpec {
     }
   }
   for (const v of raw.volatiles ?? []) {
-    if (typeof v?.material !== 'string' || !(num(v.litresPerKg, 'volatiles[].litresPerKg') > 0)) {
-      fail('a volatile names a material and positive litresPerKg');
+    if (typeof v?.material !== 'string' || !(num(v.litersPerKg, 'volatiles[].litersPerKg') > 0)) {
+      fail('a volatile names a material and positive litersPerKg');
     }
   }
   ascending(raw.grade, 'grade');

@@ -156,7 +156,7 @@ function dummyIn(room: Location): Fuel {
   return d;
 }
 
-function brineFloor(room: Location, litres: number): Floor {
+function brineFloor(room: Location, liters: number): Floor {
   const floor = makeStuff(() => {
     const f = new Floor();
     f.surfaceBulk = true;
@@ -164,7 +164,7 @@ function brineFloor(room: Location, litres: number): Floor {
   });
   (room as unknown as { addFixture(f: unknown): boolean }).addFixture(floor);
   floor.setBulkMaterial("surface", saltWater());
-  floor.setBulkAmount("surface", Quantity.of(litres, "L"));
+  floor.setBulkAmount("surface", Quantity.of(liters, "L"));
   return floor;
 }
 

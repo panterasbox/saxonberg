@@ -435,18 +435,18 @@ function resolveWeatherPin(
  *
  * ⭐ **This is the build's spine, and it is designed once for two
  * consumers.** A bed multiplies the liquid figure by its land area to
- * get litres into soil; a reach multiplies it by its catchment area to
+ * get liters into soil; a reach multiplies it by its catchment area to
  * get inflow. Writing it around one of them and generalising later is
  * exactly the trap the requirements exist to avoid, so the walk knows
  * about neither: it answers "how much fell here, between then and now",
- * in millimetres, and hands back the frozen half separately.
+ * in millimeters, and hands back the frozen half separately.
  *
  * **Why it can be exact.** `weatherAt` is a pure function of
  * `(time, locality)` — no stored state, no tick — so the type of every
  * six-hour segment between two instants is computable now. The window is
  * therefore not sampled or approximated: each segment contributes its
  * own rate times its own overlap with the window, and the same window
- * integrated twice gives the same answer to the last millimetre. That
+ * integrated twice gives the same answer to the last millimeter. That
  * property is what lets a place integrate an absence of arbitrary length
  * on its first read back.
  *
@@ -487,18 +487,18 @@ function precipitationRateOf(type: WeatherType): number {
  *
  * ⭐ **This is the build's spine, and it is designed once for two
  * consumers.** A bed multiplies the liquid figure by its land area to
- * get litres into soil; a reach multiplies it by its catchment area to
+ * get liters into soil; a reach multiplies it by its catchment area to
  * get inflow. Writing it around one of them and generalising later is
  * exactly the trap the requirements exist to avoid, so the walk knows
  * about neither: it answers "how much fell here, between then and now",
- * in millimetres, and hands back the frozen half separately.
+ * in millimeters, and hands back the frozen half separately.
  *
  * **Why it can be exact.** `weatherAt` is a pure function of
  * `(time, locality)` — no stored state, no tick — so the type of every
  * six-hour segment between two instants is computable now. The window is
  * therefore not sampled or approximated: each segment contributes its
  * own rate times its own overlap with the window, and the same window
- * integrated twice gives the same answer to the last millimetre. That
+ * integrated twice gives the same answer to the last millimeter. That
  * property is what lets a place integrate an absence of arbitrary length
  * on its first read back.
  *

@@ -156,8 +156,8 @@ export default class Vat extends VatBase {
    * batch, so the second fill was not a fill and spent none of the
    * cask's character (the assembly drive, drive 17).
    */
-  public override debitBulk(affordance: BulkAffordance, litres: number): void {
-    super.debitBulk(affordance, litres);
+  public override debitBulk(affordance: BulkAffordance, liters: number): void {
+    super.debitBulk(affordance, liters);
     if (affordance === 'interior' && this.isBulkEmpty('interior')) {
       this.reconcileFerment();
     }

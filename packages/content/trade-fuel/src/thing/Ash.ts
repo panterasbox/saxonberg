@@ -154,10 +154,10 @@ class Ash extends AshBase {
     return this.getMass().rawValue() * this.fractionOf(alkaliPath) * (toReach - fromReach);
   }
 
-  /** The strength a liquor at `carriedKgPerL` reaches with `alkaliKg` in `litres`. */
-  private static strengthened(carriedKgPerL: number, alkaliKg: number, litres: number, hardnessDgh: number): number {
+  /** The strength a liquor at `carriedKgPerL` reaches with `alkaliKg` in `liters`. */
+  private static strengthened(carriedKgPerL: number, alkaliKg: number, liters: number, hardnessDgh: number): number {
     const kept = Math.max(0, 1 - dial(AppSettingKeys.potashLyeHardnessWastePerDgh, 0.04) * hardnessDgh);
-    return carriedKgPerL + (alkaliKg / litres) * kept;
+    return carriedKgPerL + (alkaliKg / liters) * kept;
   }
 
   /**
@@ -173,14 +173,14 @@ class Ash extends AshBase {
     const poured = this.getPercolant()?.material ?? null;
     const into = this.dripSlots()[0] ?? null;
     if (poured === null && into !== null && into.affordance === 'interior') {
-      const litres = into.getAmount().rawValue();
-      if (litres > 0) {
+      const liters = into.getAmount().rawValue();
+      if (liters > 0) {
         const payload = into.getPayload();
         const held = into.getMaterial();
         const carried =
           payload?.dissolvedSolidsKgPerL ??
           (held !== null && MixinApi.hasSolution(held) ? held.getSolidsKgPerL() : 0);
-        const kgPerL = Ash.strengthened(carried, this.alkaliKg(fromReach, toReach), litres, payload?.hardnessDgh ?? 0);
+        const kgPerL = Ash.strengthened(carried, this.alkaliKg(fromReach, toReach), liters, payload?.hardnessDgh ?? 0);
         // ⭐ The lye's grade is its strength, and it is the LYE's — its
         // payload's (matter-model-overlaps D2), never the hopper's or pot's.
         into.setPayload({
@@ -204,19 +204,19 @@ class Ash extends AshBase {
    * comes through as it went in.
    */
   public override percolateOut(matter: PercolateOut, fromReach: number, toReach: number): PercolateOut {
-    if (this.leachesTo === '' || !(matter.litres > 0)) return matter;
+    if (this.leachesTo === '' || !(matter.liters > 0)) return matter;
     const poured = MaterialApi.materials().need(matter.material);
     const carried =
       matter.payload?.dissolvedSolidsKgPerL ?? (MixinApi.hasSolution(poured) ? poured.getSolidsKgPerL() : 0);
     const kgPerL = Ash.strengthened(
       carried,
       this.alkaliKg(fromReach, toReach),
-      matter.litres,
+      matter.liters,
       matter.payload?.hardnessDgh ?? 0,
     );
     return {
       material: this.leachesTo,
-      litres: matter.litres,
+      liters: matter.liters,
       payload: {
         ...(matter.payload ?? {}),
         dissolvedSolidsKgPerL: kgPerL,

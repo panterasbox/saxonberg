@@ -9,7 +9,7 @@
 # down. Nobody authored the steamy kitchen; it falls out.
 #
 # ⭐ `density` is the vapor's at room temperature (18 g a mole over 24 L): a
-# litre of water boiled away is about 1.3 m³ of it — three in a hundred of a
+# liter of water boiled away is about 1.3 m³ of it — three in a hundred of a
 # small room's air, which is more than that air can hold at 20 °C.
 class: /platform/idea/material/Gas
 data:

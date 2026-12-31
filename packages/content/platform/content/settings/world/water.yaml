@@ -21,7 +21,7 @@ settings:
     value: "2"
   # A PUMPED main holds its line at this much head over the ground it
   # serves (a gravity main gives its source's own elevation). Twenty
-  # metres is two bar — enough for three storeys.
+  # meters is two bar — enough for three storeys.
   - key: water.mainPressureHeadM
     value: "20"
   # ⭐ The pipe a plumbed room has when its row says nothing — a tap implies

@@ -2,7 +2,7 @@
 # sails, tents, tarpaulins, the striped awning over a market stall.
 #
 # ⭐ Authored for the rubber build's construction model: an awning is a
-# place whose roof is canvas a couple of millimetres thick and whose
+# place whose roof is canvas a couple of millimeters thick and whose
 # walls are `none`. Opaque (it authors no `lightAbsorption` — a canvas
 # roof shades), sheds a shower until it is soaked, and conducts little.
 #

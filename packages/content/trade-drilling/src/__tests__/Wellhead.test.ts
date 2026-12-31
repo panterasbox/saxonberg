@@ -4,7 +4,7 @@
  *  1. ⚠⚠ **Depth is BANKED, never engaged.** Engagements do not survive
  *     a server restart, so a bore — which is weeks of work — may not be
  *     one. `swingBank` is persistent and a restart costs at most one
- *     swing. Asserted by banking a partial metre and reading it back.
+ *     swing. Asserted by banking a partial meter and reading it back.
  *  2. ⭐ **The bill is a host hook and `null` is NOT free.** A hole over
  *     no column answers `null` and the acts refuse in words; silence
  *     treated as *nothing owed* is the failure mode this repo keeps
@@ -50,7 +50,7 @@ const SLATE = '/stuff/idea/material/rock/slate';
 const GRANITE = '/stuff/idea/material/rock/granite';
 const BRINE = '/stuff/idea/material/bulk/salt-water';
 
-/** A trap directly under the origin, with forty metres of closure. */
+/** A trap directly under the origin, with forty meters of closure. */
 const SALT: FluidBody = {
   key: 'salt-leg',
   fluid: BRINE,
@@ -146,7 +146,7 @@ function hole(
   // The trough at the wellhead — authored on the SEED ROW in the shipped
   // world (`interiorBulk: true`, `interiorCapacity: 60`), and a bare
   // `makeStuff` applies no row, so it is set here. ⚠ `interiorBulk` is a
-  // BOOLEAN presence flag and the litres are a separate field; getting
+  // BOOLEAN presence flag and the liters are a separate field; getting
   // that wrong is how this fixture first failed with *host has no
   // 'interior' bulk slot*.
   (w as unknown as { interiorBulk: boolean }).interiorBulk = true;
@@ -177,14 +177,14 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('⭐ the bill, and why null is not free', () => {
-  it('prices the next metre on the HOST ROCK, so granite costs more than slate', async () => {
+  it('prices the next meter on the HOST ROCK, so granite costs more than slate', async () => {
     const w = hole();
     w.setDepthM(10); // in slate
     const soft = await w.cutBill();
     w.setDepthM(100); // in granite
     const hard = await w.cutBill();
     expect(soft).not.toBeNull();
-    expect(hard!.swingsPerMetre).toBeGreaterThan(soft!.swingsPerMetre);
+    expect(hard!.swingsPerMeter).toBeGreaterThan(soft!.swingsPerMeter);
     expect(hard!.hostPath).toBe(GRANITE);
     expect(soft!.hostPath).toBe(SLATE);
   });
@@ -194,7 +194,7 @@ describe('⭐ the bill, and why null is not free', () => {
     expect(await w.cutBill()).toBeNull();
   });
 
-  it('a harder metre is slower per swing as well as more swings', async () => {
+  it('a harder meter is slower per swing as well as more swings', async () => {
     const w = hole();
     w.setDepthM(10);
     const soft = await w.swingMs();
@@ -204,33 +204,33 @@ describe('⭐ the bill, and why null is not free', () => {
 });
 
 describe('⚠⚠ depth is BANKED, not engaged', () => {
-  it('banks part of a metre and does not deepen until the bank pays', async () => {
+  it('banks part of a meter and does not deepen until the bank pays', async () => {
     const w = hole();
     const bill = (await w.cutBill())!;
     const first = await w.bankSwing(1);
     expect(first.deepened).toBe(false);
     expect(first.depthM).toBe(0);
     expect(first.bank).toBe(1);
-    expect(first.needed).toBe(bill.swingsPerMetre);
+    expect(first.needed).toBe(bill.swingsPerMeter);
     // ⭐ The banked part survives — which is the whole reason it is a
     // field and not an engagement. A restart costs ONE swing.
     expect(w.getSwingBank()).toBe(1);
   });
 
-  it('deepens exactly when the bank pays for a metre, and keeps the change', async () => {
+  it('deepens exactly when the bank pays for a meter, and keeps the change', async () => {
     const w = hole();
-    const needed = (await w.cutBill())!.swingsPerMetre;
+    const needed = (await w.cutBill())!.swingsPerMeter;
     const result = await w.bankSwing(needed + 2);
     expect(result.deepened).toBe(true);
     expect(w.getDepthM()).toBe(1);
     expect(w.getSwingBank()).toBe(2);
   });
 
-  it('a bank of many metres\' worth drops many metres in one reconcile', async () => {
+  it('a bank of many meters\' worth drops many meters in one reconcile', async () => {
     // The crew working while the owner is logged out: a month of banked
-    // presence is a month of depth, not one metre.
+    // presence is a month of depth, not one meter.
     const w = hole();
-    const needed = (await w.cutBill())!.swingsPerMetre;
+    const needed = (await w.cutBill())!.swingsPerMeter;
     await w.bankSwing(needed * 12);
     expect(w.getDepthM()).toBeGreaterThanOrEqual(10);
   });
@@ -341,9 +341,9 @@ describe('⭐⭐ the head falls with the BODY\'s withdrawal', () => {
 });
 
 describe('the log — append-only, and `nothing` is a finding', () => {
-  it('files a line per metre, in order, and never rewrites one', async () => {
+  it('files a line per meter, in order, and never rewrites one', async () => {
     const w = hole();
-    const needed = (await w.cutBill())!.swingsPerMetre;
+    const needed = (await w.cutBill())!.swingsPerMeter;
     await w.bankSwing(needed * 3);
     const registry = (await StuffApi.singleton<BoreRegistry>(
       BORE_REGISTRY_PATH,
@@ -351,32 +351,32 @@ describe('the log — append-only, and `nothing` is a finding', () => {
     const record = await registry.read(await w.getGroundAddress(), 'flat');
     expect(record).not.toBeNull();
     expect(record!.lines.map((l) => l.depthM)).toEqual([1, 2, 3]);
-    // ⚠ `null` fluid is a FINDING — *nothing at three metres* is the
+    // ⚠ `null` fluid is a FINDING — *nothing at three meters* is the
     // sentence a payroll bought.
     expect(record!.lines[0]!.fluid).toBeNull();
     expect(record!.lines[0]!.host).toBe(SLATE);
   });
 
-  it('⚠ a re-run reconcile does not file the same metre twice', async () => {
+  it('⚠ a re-run reconcile does not file the same meter twice', async () => {
     const w = hole();
     const registry = (await StuffApi.singleton<BoreRegistry>(
       BORE_REGISTRY_PATH,
     )) as BoreRegistry;
-    const needed = (await w.cutBill())!.swingsPerMetre;
+    const needed = (await w.cutBill())!.swingsPerMeter;
     await w.bankSwing(needed);
     const address = await w.getGroundAddress();
     const first = (await registry.read(address, 'flat'))!.lines.length;
     // Force the same depth through again, the way a double reconcile
     // would, and the append must be idempotent on the depth.
     await (
-      w as unknown as { logMetre(h: string): Promise<void> }
-    ).logMetre(SLATE);
+      w as unknown as { logMeter(h: string): Promise<void> }
+    ).logMeter(SLATE);
     expect((await registry.read(address, 'flat'))!.lines.length).toBe(first);
   });
 
   it('the log is filed under the TRADE, not under the owner', async () => {
     const w = hole();
-    await w.bankSwing((await w.cutBill())!.swingsPerMetre);
+    await w.bankSwing((await w.cutBill())!.swingsPerMeter);
     const paths = [...docs.keys()].filter((p) => docs.get(p)!.kind === BORE_KIND);
     expect(paths).toHaveLength(1);
     expect(paths[0]!.startsWith('/trade/drilling/bores/')).toBe(true);
@@ -497,10 +497,10 @@ describe('⭐ `bail` — the platform\'s bucket down the hole (harbors review 1:
   it('⭐⭐ a bucketful lands in the trough, in the hole\'s own words', async () => {
     const w = bored(30);
     const hand = makeStuff(() => new Good());
-    const litres = await w.liftInto(12);
-    expect(litres).toBe(12);
+    const liters = await w.liftInto(12);
+    expect(liters).toBe(12);
     expect(w.getSumpL()).toBe(18);
-    const said = await w.bucketLanded(hand as never, { litres, vessel: null, tipped: 0, escaped: false });
+    const said = await w.bucketLanded(hand as never, { liters, vessel: null, tipped: 0, escaped: false });
     expect(String(said)).toMatch(/trough at the wellhead/);
   });
 
@@ -508,9 +508,9 @@ describe('⭐ `bail` — the platform\'s bucket down the hole (harbors review 1:
     const w = hole([]);
     w.setDepthM(25);
     const hand = makeStuff(() => new Good());
-    const litres = await w.liftInto(12);
-    expect(litres).toBe(0);
-    const said = await w.bucketLanded(hand as never, { litres, vessel: null, tipped: 0, escaped: false });
+    const liters = await w.liftInto(12);
+    expect(liters).toBe(0);
+    const said = await w.bucketLanded(hand as never, { liters, vessel: null, tipped: 0, escaped: false });
     expect(String(said)).toMatch(/broken rock .* 25 m/);
   });
 });

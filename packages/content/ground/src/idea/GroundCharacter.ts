@@ -118,7 +118,7 @@ export interface GroundSample {
   slopeDeg: number;
   /** The azimuth the slope faces, degrees clockwise from north. */
   aspectDeg: number;
-  /** Depth of topsoil, metres. Thin ground carries less of everything. */
+  /** Depth of topsoil, meters. Thin ground carries less of everything. */
   topsoilM: number;
   /** The pH the ground came with. Offsettable, never re-seeded (D66). */
   nativePh: number;

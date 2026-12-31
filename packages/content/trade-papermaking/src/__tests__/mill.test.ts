@@ -44,13 +44,13 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-function vat(litres = 0): PulpVat {
+function vat(liters = 0): PulpVat {
   return makeStuff(() => {
     const v = new PulpVat();
     v.interiorBulk = true;
     v.setInteriorCapacity(Quantity.of(400, 'L'));
     v.setBulkMaterial('interior', StuffApi.findByTemplatePath<Material>(PULP)!);
-    v.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    v.setBulkAmount('interior', Quantity.of(liters, 'L'));
     return v;
   });
 }

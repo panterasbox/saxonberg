@@ -12,7 +12,7 @@
  *
  *  1. **The conversion.** The horizontal pair scales by the zone's
  *     `cellSize` and the DEPTH does not, because a bore is sunk and
- *     logged in metres and the room's own `z` is irrelevant to it.
+ *     logged in meters and the room's own `z` is irrelevant to it.
  *     Getting this wrong would put a well in the wrong stratum —
  *     silently and consistently, which is the worst kind.
  *  2. **The null path.** A wellhead in a cart, a pocket or nowhere says
@@ -99,9 +99,9 @@ describe('GroundPointMixin', () => {
     ).toBe(true);
   });
 
-  it('⭐ metresHere scales the HORIZONTAL pair by cellSize and the depth NOT at all', () => {
+  it('⭐ metersHere scales the HORIZONTAL pair by cellSize and the depth NOT at all', () => {
     const f = standing(room([3, -4, 0], stubZone(10, null)));
-    expect(f.metresHere(120)).toEqual([30, -40, -120]);
+    expect(f.metersHere(120)).toEqual([30, -40, -120]);
   });
 
   it('a depth is always DOWN, however it is handed in', () => {
@@ -109,18 +109,18 @@ describe('GroundPointMixin', () => {
     // column's z is negative down. One `Math.abs` rather than a contract
     // nobody can remember at the call site.
     const f = standing(room([0, 0, 0], stubZone(1, null)));
-    expect(f.metresHere(-120)).toEqual([0, 0, -120]);
-    expect(f.metresHere(0)).toEqual([0, 0, 0]);
+    expect(f.metersHere(-120)).toEqual([0, 0, -120]);
+    expect(f.metersHere(0)).toEqual([0, 0, 0]);
   });
 
   it('⚠ the room\'s own z is IGNORED — the hole starts at the collar', () => {
     const deep = standing(room([1, 1, -8], stubZone(10, null)));
-    expect(deep.metresHere(50)).toEqual([10, 10, -50]);
+    expect(deep.metersHere(50)).toEqual([10, 10, -50]);
   });
 
-  it('a zone with no cellSize means one metre per cell', () => {
+  it('a zone with no cellSize means one meter per cell', () => {
     const f = standing(room([3, -4, 0], { lookupField: async () => null }));
-    expect(f.metresHere(2)).toEqual([3, -4, -2]);
+    expect(f.metersHere(2)).toEqual([3, -4, -2]);
   });
 });
 
@@ -128,7 +128,7 @@ describe('⚠ nothing to stand on', () => {
   it('in nobody\'s hands at all: every read is null or empty, and nothing throws', async () => {
     const f = standing(null);
     expect(f.groundPlace()).toBeNull();
-    expect(f.metresHere(10)).toBeNull();
+    expect(f.metersHere(10)).toBeNull();
     await expect(f.getDeposit()).resolves.toBeNull();
     await expect(f.sampleAtDepth(10)).resolves.toBeNull();
     await expect(f.fluidAtDepth(120)).resolves.toBeNull();
@@ -195,7 +195,7 @@ describe('the reads, through the container\'s zone', () => {
     expect((await f.fluidAtDepth(120))!.bodyKey).toBe('salt-leg');
   });
 
-  it('samples the host rock at depth — what the next metre costs', async () => {
+  it('samples the host rock at depth — what the next meter costs', async () => {
     installDeposit();
     const f = standing(room([0, 0, 0], stubZone(1, DEPOSIT_PATH)));
     const sample = (await f.sampleAtDepth(100))!;

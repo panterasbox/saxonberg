@@ -27,7 +27,7 @@ data:
   profile:
     moistureHappyAt: 0.3
     moistureWiltAt: 0.05
-    litresPerGameDay: 0.12
+    litersPerGameDay: 0.12
     luxHappyAt: 120
     luxDarkAt: 15
     rootDemand: { seedling: 0.2, young: 1.0, established: 2.0, mature: 3.0 }

@@ -130,7 +130,7 @@ function tree(stage = 'mature'): SapStandard {
     p.setProfile({
       moistureHappyAt: 0.25,
       moistureWiltAt: 0.05,
-      litresPerGameDay: 0.35,
+      litersPerGameDay: 0.35,
       luxHappyAt: 20,
       luxDarkAt: 3,
       rootDemand: { seedling: 0.5, young: 3, established: 8, mature: 16 },

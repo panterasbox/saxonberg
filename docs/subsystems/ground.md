@@ -443,7 +443,7 @@ that and not authored** — `legAt(body, x, y)` runs from the structure
 surface down to the spill depth, which is the full `closureM` directly
 over the crest and **nothing at the rim**. That is what makes a
 structural survey worth paying for rather than decorative: a bore at the
-rim of a charged trap finds a metre of it and the same money at the crest
+rim of a charged trap finds a meter of it and the same money at the crest
 finds forty. Capacity derives from the same shape (`π·a·b·closure / 3`).
 
 ⭐ Three reads, all pure, all seeded off `seedFor(address)`:

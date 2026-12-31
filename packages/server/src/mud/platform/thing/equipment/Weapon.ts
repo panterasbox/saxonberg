@@ -153,7 +153,7 @@ export default class Weapon extends WeaponBase {
   }
 
   /**
-   * The weapon's **length** in metres — the authored dimension reach derives
+   * The weapon's **length** in meters — the authored dimension reach derives
    * from (symmetric with `mass` on `Tangible`). A dagger ≈ 0.25, an arming
    * sword ≈ 0.9, a spear ≈ 2.4. Unset (0) → {@link WeaponProfile} defaults
    * it from the delivery form × mass, so a bare form still yields a working

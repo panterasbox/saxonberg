@@ -75,9 +75,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // folder — the farm plants, the forestry standards and the physic herbs
   // (`plant`, `standard`, `herb`: the living tissue, `lifecycleState:
   // alive`, the trade's discipline), the bottling pack's `mixer-bottle`
-  // (a litre of glass, its category), the transport pack's `boat` (oak,
+  // (a liter of glass, its category), the transport pack's `boat` (oak,
   // the pitch coat, the eye height) and the rubber works' `mould` (bronze,
-  // two litres of bulk, chemistry, a fine grade). What is left of
+  // two liters of bulk, chemistry, a fine grade). What is left of
   // `lifecycleState` (6) is a plant or colony alone in its pack (a nuc, a
   // swarm, a coppice stool, the rubber tree, the mulberry, the cane).
   // The hand `slotClaims` (15) stay: the rows are weapons and tools whose

@@ -331,7 +331,7 @@ export interface Trauma {
 export const HARM_DEFAULTS = {
   /** energy → severity (magnitude-only; mechanism is NOT scored in v1). */
   SEVERITY_PER_ENERGY: 1,
-  /** Laceration bleed: blood litres lost per game-second per unit severity. */
+  /** Laceration bleed: blood liters lost per game-second per unit severity. */
   BLEED_PER_SEC: 0.002,
   /** ⭐ Foreign-body bleed (D6): fraction of the laceration rate an
    * EMBEDDED object bleeds at — it tamponades its own channel. */
@@ -344,7 +344,7 @@ export const HARM_DEFAULTS = {
   /** Below this severity a laceration has clotted (safe to undress). */
   CLOT_SEVERITY: 0.5,
   /** ⭐ Blood that leaves the body STAINS (cleanliness, review): soil
-   * load per litre on the layer over the wound — a quarter-litre soaks a
+   * load per liter on the layer over the wound — a quarter-liter soaks a
    * shirt to *filthy* (the band dials: marked 0.1 · soiled 0.4 · filthy 1). */
   BLOOD_STAIN_PER_L: 4,
   /** At or above this severity an open bleed DRIPS — a share of it lands on
@@ -452,7 +452,7 @@ export const HARM_DEFAULTS = {
   FRACTURE_HEAL_PER_SEC: 0.0015,
   BURN_HEAL_PER_SEC: 0.006,
   /**
-   * ⭐⭐ **The plasma weep** — litres per game-hour per unit of burn
+   * ⭐⭐ **The plasma weep** — liters per game-hour per unit of burn
    * severity.
    *
    * A serious burn loses fluid through the wound. It is why burn victims
@@ -1154,14 +1154,14 @@ export const NOOP_BEHAVIOR: TraumaBehavior = {
   describe: (t: Trauma): string => `${t.type} of ${t.site}`,
 };
 
-/** Read the host's current blood volume in litres. */
-function bloodLitres(host: Vitals): number {
+/** Read the host's current blood volume in liters. */
+function bloodLiters(host: Vitals): number {
   return host.getVitalSign('bloodVolume').rawValue();
 }
 
 /** Set the host's blood volume, floored at 0 (a lethal read handles death). */
-function setBloodLitres(host: Vitals, litres: number): void {
-  host.setVitalSign('bloodVolume', Quantity.of(Math.max(0, litres), 'L'));
+function setBloodLiters(host: Vitals, liters: number): void {
+  host.setVitalSign('bloodVolume', Quantity.of(Math.max(0, liters), 'L'));
 }
 
 /**

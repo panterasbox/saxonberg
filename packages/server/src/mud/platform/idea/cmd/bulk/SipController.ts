@@ -1,7 +1,7 @@
 /**
  * SipController — `sip X`.
  *
- * Consumes a fixed small amount ({@link SIP_LITRES}) from holder X's
+ * Consumes a fixed small amount ({@link SIP_LITERS}) from holder X's
  * bulk slot (X by name or material keyword). Like `drink` but bounded,
  * so the holder isn't emptied. A thin direction over
  * `BulkableApi.transfer` with a `null` discard sink; the consumed
@@ -20,8 +20,8 @@ import { CraftingApi } from '../../../../api/crafting';
 
 const TOPIC = 'act.deed';
 
-/** A single sip, in litres (~two tablespoons). */
-const SIP_LITRES = 0.03;
+/** A single sip, in liters (~two tablespoons). */
+const SIP_LITERS = 0.03;
 
 interface SipModel extends CommandModel {
   target: MqlOneResult;
@@ -78,7 +78,7 @@ export default class SipController extends MouthfulController<SipModel> {
     palate?.takeMouthful(target, { helping: false });
     const result = BulkableApi.transfer(fromSlot, null, {
       kind: 'measure',
-      litres: SIP_LITRES,
+      liters: SIP_LITERS,
       mode: 'lenient',
     });
     for (const note of result.notes) context.note(note);

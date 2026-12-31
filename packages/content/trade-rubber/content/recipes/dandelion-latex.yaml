@@ -39,6 +39,6 @@ outputApplication: bulk
 # The run-off goes into an EMPTY pail you bring (the water came in another).
 outputTemplate: /stuff/thing/vessel/pail
 outputMaterial: /stuff/idea/material/organic/latex
-# A kilo of root gives up about half a litre of milk — a small sheet.
+# A kilo of root gives up about half a liter of milk — a small sheet.
 outputPortionL: 0.5
 outputAppearance: a thin grey-white milk

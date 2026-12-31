@@ -3,7 +3,7 @@
  *
  * Proves: par lines round-trip on the Business; the sheet counts only
  * what the viewer perceives — a bottle in a closed chest is not on it —
- * summing litres for `L`, kg by density for `kg`, and discrete goods (by
+ * summing liters for `L`, kg by density for `kg`, and discrete goods (by
  * material tag or a named category) for `count`.
  *
  * ⚠ The VERB half — `house par` editing the sheet — moved to
@@ -75,14 +75,14 @@ function material(path: string, tags: string[], densityKgM3 = 1000): Material {
   }, path) as unknown as Material;
 }
 
-function bottle(m: Material, litres: number): Bottle {
+function bottle(m: Material, liters: number): Bottle {
   return makeStuff(() => {
     const b = new Bottle();
     b.setName('bottle');
     b.interiorBulk = true;
     b.setInteriorCapacity(Quantity.of(1, 'L'));
     b.setBulkMaterial('interior', m);
-    b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+    b.setBulkAmount('interior', Quantity.of(liters, 'L'));
     return b;
   });
 }
@@ -221,17 +221,17 @@ describe('the par manifest (D7)', () => {
       goods.push(thing as Stuff);
     };
     ContainmentApi.move(tolla as never, loc as never);
-    const poured = (m: Material, litres: number): Counted => {
+    const poured = (m: Material, liters: number): Counted => {
       const b = makeStuff(() => new Counted());
       b.setName('bottle');
       b.interiorBulk = true;
       b.setInteriorCapacity(Quantity.of(1, 'L'));
       b.setBulkMaterial('interior', m);
-      b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+      b.setBulkAmount('interior', Quantity.of(liters, 'L'));
       return b;
     };
     // Whole, opened, a third left, the dregs, in hand, and a bin of ice.
-    for (const litres of [1, 0.7, 0.333, 0.0004]) stand(poured(gin, litres));
+    for (const liters of [1, 0.7, 0.333, 0.0004]) stand(poured(gin, liters));
     stand(poured(rum, 0.1));
     stand(poured(gin, 0.2), tolla);
     stand(poured(ice, 0.9));

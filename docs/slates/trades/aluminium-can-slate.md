@@ -14,7 +14,7 @@
 
 *Design slate, 2026-08-29, on `design/libations`. A conversation, not a
 build list. The can is the object because it is everywhere, it is
-standardised to the millilitre, its material has the tightest closed
+standardised to the milliliter, its material has the tightest closed
 loop of any commodity (a used can is a new can on a shelf in ~60 days),
 and it crosses every layer we claim to model: material physics, energy,
 a trade's process, packaging, distribution, retail, the body, waste, the

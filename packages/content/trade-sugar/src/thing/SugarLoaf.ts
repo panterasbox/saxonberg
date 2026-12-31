@@ -73,7 +73,7 @@ export default class SugarLoaf extends PercolatingMixin(
 
   /** Game-days the claying water takes to reach the foot (W4). */
   public clayDays = 10;
-  /** Litres of water a lump of wet clay gives up into the loaf. */
+  /** Liters of water a lump of wet clay gives up into the loaf. */
   public clayWaterL = 2;
 
   static fieldMeta: FieldMeta = {
@@ -168,9 +168,9 @@ export default class SugarLoaf extends PercolatingMixin(
     const kg = self.getMass().rawValue() * CLAY_WASHES * (to - from);
     self.setMass(Quantity.of(Math.max(0, self.getMass().rawValue() - kg), 'kg'));
     const molasses = MaterialApi.materials().need(this.drainsTo);
-    const litres = (kg / molasses.getDensity().rawValue()) * 1000;
-    if (!(litres > 0)) return;
-    BulkableApi.drip({ off: self, material: molasses, litres, payload: null });
+    const liters = (kg / molasses.getDensity().rawValue()) * 1000;
+    if (!(liters > 0)) return;
+    BulkableApi.drip({ off: self, material: molasses, liters, payload: null });
   }
 
   public override async cutPlan(req: CutRequest): Promise<CutAnswer> {

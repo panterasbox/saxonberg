@@ -929,7 +929,7 @@ whole tree today:
 Of the readings the art wants, exactly **two** are declared (`mass`,
 and the `LoadBearing` trio behind MANIFEST's *Carried*). Temperature,
 the working window, fuel, condition, stock, shift state, cellar temp,
-bulk-in-litres and nested-vessel count are all absent — not because the
+bulk-in-liters and nested-vessel count are all absent — not because the
 substrate cannot compute them (it can; they are ordinary reads on
 `Thermal`, `Combustible`, `Durable`, `Bulkable`, `Employed`) but
 because **no mixin has declared them subscribable**.

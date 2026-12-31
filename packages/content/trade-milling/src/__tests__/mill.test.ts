@@ -246,7 +246,7 @@ function sacksIn(where: Stuff): Package[] {
 
 /**
  * A sack as the milling rows author one: a `Package` of the `sack` kind,
- * twenty-five litres (thing-rows W4 — it was the retired `Sack` class).
+ * twenty-five liters (thing-rows W4 — it was the retired `Sack` class).
  */
 function sackRow(): Package {
   const s = new Package();
@@ -595,7 +595,7 @@ describe('the grind itself', () => {
 
   it('⭐ a grind KEEPS what the sack carried — smoke survives the stones', async () => {
     // ⛔ `fill()` cloned a fresh sack and stamped only the plan's own
-    // composition and water, so any per-litre concentration on the feed
+    // composition and water, so any per-liter concentration on the feed
     // was dropped on the floor. Peated malt is the case that found it:
     // the entire point of kilning over turf is that the phenols reach
     // the glass, and they could not get past the millstones.
@@ -728,6 +728,6 @@ function payloadOf(s: Package): string {
   return JSON.stringify({
     makeup: p?.makeup,
     water: p?.water,
-    litres: slot.getAmount().rawValue(),
+    liters: slot.getAmount().rawValue(),
   });
 }

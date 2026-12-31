@@ -6,6 +6,6 @@ class: /platform/thing/ServingVessel
 data:
   shortDescription: syrup bottle
   keywords: [syrup-bottle, bottle, syrup]
-  longDescription: A squat half-litre bottle with a pouring spout.
+  longDescription: A squat half-liter bottle with a pouring spout.
   category: syrup-bottle
   interiorCapacity: 0.5

@@ -365,7 +365,7 @@ export default class MaturationProfile {
    * stale urine gives off AMMONIA, and a shut laundry fills with it.
    * `{ material: '' }` is an explicit nothing.
    */
-  public offGas: { material: string; litresPerDay: number } | null = null;
+  public offGas: { material: string; litersPerDay: number } | null = null;
 
   /**
    * ⭐⭐ **What the working MAKES in the batch, and how much**:
@@ -509,17 +509,17 @@ export default class MaturationProfile {
    * authored gas, else the mechanism's (microbial: the shipped CO₂), else
    * nothing.
    */
-  getOffGas(): { material: string; litresPerDay: number } | null {
+  getOffGas(): { material: string; litersPerDay: number } | null {
     if (this.offGas !== null) {
       const g = this.offGas;
-      return g.material && g.litresPerDay > 0 ? { ...g } : null;
+      return g.material && g.litersPerDay > 0 ? { ...g } : null;
     }
     return this.mechanism === 'microbial'
-      ? { material: '/stuff/idea/material/gas/carbon-dioxide', litresPerDay: 5000 }
+      ? { material: '/stuff/idea/material/gas/carbon-dioxide', litersPerDay: 5000 }
       : null;
   }
 
-  setOffGas(value: { material: string; litresPerDay: number } | null): void {
+  setOffGas(value: { material: string; litersPerDay: number } | null): void {
     this.offGas = value;
   }
 

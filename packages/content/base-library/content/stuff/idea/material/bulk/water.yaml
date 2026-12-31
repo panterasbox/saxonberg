@@ -9,7 +9,7 @@ data:
   keywords: [water]
   appearance: clear water
   # ⭐ Beer–Lambert α (1/m, rubber build): clear water dims light by
-  # about 40 % a metre down.
+  # about 40 % a meter down.
   lightAbsorption: 0.5
   # Electrical conductivity (S/m) — fresh/tap water is a poor conductor
   # (~0.01, dissolved-mineral dependent); salt water is ~500× higher.

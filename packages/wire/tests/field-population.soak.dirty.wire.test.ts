@@ -709,13 +709,13 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
     const before = await moistures();
     const said = await doing(p, 'water wheat at the middle from pail');
     const after = await moistures();
-    const litres = Number(/You tip ([0-9.,]+) L/.exec(said)?.[1]?.replace(/,/g, '') ?? NaN);
+    const liters = Number(/You tip ([0-9.,]+) L/.exec(said)?.[1]?.replace(/,/g, '') ?? NaN);
     expect(said).toMatch(/at the middle/i);
     expect(said).toMatch(/barely shows/i);
-    expect(litres).toBeGreaterThan(0);
+    expect(liters).toBeGreaterThan(0);
     const moved = (after.middle ?? NaN) - (before.middle ?? NaN);
-    note(`pail: ${litres} L on the middle (capacity ${cap.middle} L): ${before.middle} → ${after.middle}`);
-    expect(moved, 'the middle moved by no more than the pail').toBeLessThanOrEqual(litres / (cap.middle ?? 1) + 1e-3);
+    note(`pail: ${liters} L on the middle (capacity ${cap.middle} L): ${before.middle} → ${after.middle}`);
+    expect(moved, 'the middle moved by no more than the pail').toBeLessThanOrEqual(liters / (cap.middle ?? 1) + 1e-3);
     expect(moved).toBeGreaterThan(-0.01);
   }, 1_200_000);
 

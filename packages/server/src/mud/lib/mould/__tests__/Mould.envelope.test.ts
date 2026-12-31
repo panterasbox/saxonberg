@@ -189,14 +189,14 @@ function sword(): TestSword {
 
 function pour(m: TestMould, matPath: string, kg: number, k: number): void {
   const material = mat(matPath);
-  const litres = (kg / material.getDensity().rawValue()) * 1000;
+  const liters = (kg / material.getDensity().rawValue()) * 1000;
   const b = m as unknown as {
     setBulkMaterial(a: 'interior', x: Polymer): void;
     setBulkAmount(a: 'interior', q: Quantity<'L'>): void;
   };
   b.setBulkMaterial('interior', material);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
-  m.receivedPour({ temperatureK: k, litres, material });
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
+  m.receivedPour({ temperatureK: k, liters, material });
 }
 
 /** Set it as the freeze would: clear the pool and hand it to the mould. */
@@ -467,7 +467,7 @@ describe('the mould as an envelope (ceramics W7)', () => {
     const r = room();
     const crucible = makeStuff(() => new TestMould());
     ContainmentApi.move(crucible, r);
-    const fill = (v: TestMould, path: string, litres: number, k: number): void => {
+    const fill = (v: TestMould, path: string, liters: number, k: number): void => {
       const b = v as unknown as {
         interiorBulk: boolean;
         setInteriorCapacity(q: Quantity<'L'>): void;
@@ -479,7 +479,7 @@ describe('the mould as an envelope (ceramics W7)', () => {
       b.interiorBulk = true;
       b.setInteriorCapacity(Quantity.of(2, 'L'));
       b.setBulkMaterial('interior', mat(path));
-      b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+      b.setBulkAmount('interior', Quantity.of(liters, 'L'));
       b.setStampedTemperatureK(k);
       b.setLastAmbientK(k);
     };

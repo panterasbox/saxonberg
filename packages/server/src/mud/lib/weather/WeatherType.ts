@@ -189,7 +189,7 @@ export const WEATHER_PROFILES: Record<WeatherType, WeatherTypeProfile> = {
 export interface ClimateSite {
   /** Signed degrees from the equator; negative is the southern hemisphere. */
   latitudeDeg: number;
-  /** Metres above sea level. */
+  /** Meters above sea level. */
   elevationM: number;
   /** 0 = maritime … 1 = continental. */
   continentality: number;
@@ -229,7 +229,7 @@ export interface SnowCover {
   packMm: number;
   /** Water-equivalent that melted off over the melt window, mm. */
   meltMm: number;
-  /** How deep it lies: `packMm × climate.snowDensityRatio`, in metres. */
+  /** How deep it lies: `packMm × climate.snowDensityRatio`, in meters. */
   depthM: number;
   /**
    * No melt-out within the walk-back bound: the pack is reported at the
@@ -262,7 +262,7 @@ export interface SnowStep {
 /* ─────────────────────────── the precipitation integral ─────────────────────────── */
 
 /**
- * How hard each weather type precipitates, in **millimetres of liquid
+ * How hard each weather type precipitates, in **millimeters of liquid
  * water equivalent per hour**. The one new number the watershed build
  * asks of weather.
  *
@@ -447,7 +447,7 @@ export const ANCHOR_CANDIDATES: WeatherTransition[] = [
  * rainfall calibration (B42) the rain leans are gentle — spring 1.1,
  * summer 1.2, fall 1.2, winter 0.6 — and winter's snow is 1.5: at 0.8 mm/h
  * of water a snowfall is a real one, and the old 4× buried a sea-level
- * valley at 42° under metres of snow a winter.
+ * valley at 42° under meters of snow a winter.
  */
 export const SEASON_BIAS: Record<Season, Partial<Record<WeatherType, number>>> =
   {

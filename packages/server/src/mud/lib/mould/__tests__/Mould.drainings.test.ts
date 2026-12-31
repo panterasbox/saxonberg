@@ -119,7 +119,7 @@ function curd(): Syrup {
   });
 }
 
-function fill<T extends Stuff>(v: T, mat: Syrup | null, litres: number): T {
+function fill<T extends Stuff>(v: T, mat: Syrup | null, liters: number): T {
   const b = v as unknown as {
     interiorBulk: boolean;
     setInteriorCapacity(q: Quantity<'L'>): void;
@@ -131,7 +131,7 @@ function fill<T extends Stuff>(v: T, mat: Syrup | null, litres: number): T {
   b.interiorBulk = true;
   b.setInteriorCapacity(Quantity.of(10, 'L'));
   b.setBulkMaterial('interior', mat);
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   b.setStampedTemperatureK(290);
   b.setLastAmbientK(290);
   return v;
@@ -289,7 +289,7 @@ describe('⭐ the drainings are a transfer through the set (R1-D8)', () => {
     const out = BulkableApi.transfer(
       hoop.getBulk('interior'),
       pail.getBulk('interior'),
-      { kind: 'measure', litres: 0.5, mode: 'strict' },
+      { kind: 'measure', liters: 0.5, mode: 'strict' },
       { through: 'set', arrivesAs: whey() },
     );
     expect(out.applied).toBeCloseTo(0.5, 9);

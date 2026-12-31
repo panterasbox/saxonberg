@@ -11,7 +11,7 @@ takes the works.
 The subsystem that makes water **get somewhere**. Water already had
 physics everywhere and weather nowhere: it is bulk matter you can fill,
 pour and drink, the body has a `hydration` reserve, soil holds moisture
-in litres. What was missing was every connection between them.
+in liters. What was missing was every connection between them.
 
 One relation supplies all of it: **every place has a position on a
 watershed.** Flow, rights, diversion, storage, pollution and hydro power
@@ -103,7 +103,7 @@ gives the same answer as integrating it whole. That is what lets a place
 integrate an absence of arbitrary length on its first read back.
 
 **One walk, two consumers** (plan § P2). Soil multiplies `liquid` by a
-bed's land area for litres into the ground (W1); a watershed multiplies
+bed's land area for liters into the ground (W1); a watershed multiplies
 it by a catchment's area for inflow to a reach (W4). Designing it around
 one and generalising later is the trap the requirements exist to avoid,
 so the walk knows about neither.
@@ -160,8 +160,8 @@ per-scope walk would need a per-scope caller.
 
 ## Rain reaches soil (W1)
 
-`CultivableMixin` gained the sky edge. `mm × m² = litres`, with the
-millimetres from the integral and the square meters from the bed's
+`CultivableMixin` gained the sky edge. `mm × m² = liters`, with the
+millimeters from the integral and the square meters from the bed's
 authored `landRequirementM2` — the footprint land use already charges it
 for. **Drought becomes possible for the first time:** before this,
 soil moisture only ever went down (drain) or up by hand (`water`).
@@ -204,7 +204,7 @@ The discipline, in three parts:
    advance** while the ref is unresolved. The first successful resolve
    therefore integrates the entire absence.
 3. **Three states, not two.** `unresolved` reads `null` from
-   `rainfallAbsorbedLitres()`. `resolved-to-sheltered` reads `0`. Those
+   `rainfallAbsorbedLiters()`. `resolved-to-sheltered` reads `0`. Those
    are different statements, and only the second one means "no rain".
 
 The resolve is triggered on placement (`onMoved`, the shape
@@ -425,8 +425,8 @@ imports the pack**, and interpreting the citation is the pack's job.
 
 ### Flow is the integral's SECOND consumer
 
-A bed multiplies the millimetres by its land area to get litres of soil
-moisture; a reach multiplies the **same** millimetres by its catchment
+A bed multiplies the millimeters by its land area to get liters of soil
+moisture; a reach multiplies the **same** millimeters by its catchment
 area to get cubic meters of river. That is the whole spine of the build.
 
 `WatercourseCatalogue.flowAt(reach, nowS, draws)` returns a
@@ -1077,7 +1077,7 @@ act), and the **phase engine** does the rest
 
 Purification is a property of the **material**, never of a verb. It is a
 change of material rather than a mutation, because a `Material` is a
-**shared reference Idea**: one row backs every litre of that stuff in
+**shared reference Idea**: one row backs every liter of that stuff in
 the world, so purifying by editing the material would clean every river
 at once. The closed-material doctrine says the same from the other side
 — *materials are a fixed set and blends derive*, so the way to say "this

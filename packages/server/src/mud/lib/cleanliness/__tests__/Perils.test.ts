@@ -75,7 +75,7 @@ describe('what a ferment breathes (D22)', () => {
       }
       const gas = p.getOffGas();
       if (p.mechanism === 'microbial') {
-        expect(gas).toEqual({ material: '/stuff/idea/material/gas/carbon-dioxide', litresPerDay: 5000 });
+        expect(gas).toEqual({ material: '/stuff/idea/material/gas/carbon-dioxide', litersPerDay: 5000 });
       } else {
         expect(gas).toBeNull();
       }
@@ -84,9 +84,9 @@ describe('what a ferment breathes (D22)', () => {
 
   it('an authored gas replaces the default; an empty one is nothing', () => {
     const p = new MaturationProfile();
-    p.offGas = { material: '/stuff/idea/material/gas/ammonia', litresPerDay: 200 };
+    p.offGas = { material: '/stuff/idea/material/gas/ammonia', litersPerDay: 200 };
     expect(p.getOffGas()?.material).toBe('/stuff/idea/material/gas/ammonia');
-    p.offGas = { material: '', litresPerDay: 0 };
+    p.offGas = { material: '', litersPerDay: 0 };
     expect(p.getOffGas()).toBeNull();
   });
 });
@@ -95,11 +95,11 @@ describe('the material facts (D22, D24)', () => {
   it('flammable limit, combustion products, vapor and ash round-trip', () => {
     const m = makeStuff(() => new FuelGas());
     m.setFlammableLimit(0.01);
-    m.setCombustionProducts([{ material: '/g/so2', litresPerKg: 700 }, { material: '', litresPerKg: 1 }]);
+    m.setCombustionProducts([{ material: '/g/so2', litersPerKg: 700 }, { material: '', litersPerKg: 1 }]);
     m.setVaporLPerLPerHour(40);
     m.setAshFraction(0.01);
     expect(m.getFlammableLimit()).toBe(0.01);
-    expect(m.getCombustionProducts()).toEqual([{ material: '/g/so2', litresPerKg: 700 }]);
+    expect(m.getCombustionProducts()).toEqual([{ material: '/g/so2', litersPerKg: 700 }]);
     expect(m.getVaporLPerLPerHour()).toBe(40);
     expect(m.getAshFraction()).toBe(0.01);
   });

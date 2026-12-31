@@ -31,7 +31,7 @@ Three things a reviewer should know first:
    `energySource: chemical · muzzleSpeed: 316 · readySeconds: 12` and
    nothing more), no archer / skirmisher / marksman / sentry brain, no
    `skirmish` / `firing-line` preset (four presets seeded), no band
-   preference on any role, no vista, no per-metre acoustics
+   preference on any role, no vista, no per-meter acoustics
    (`AudienceGather.ts:86` still `PER_HOP_TAU = 0.01`, `MAX_HOPS = 2`),
    and the lounge's "taser" is the melee `StunBaton`
    (`office-taser.yaml`'s own header: *"the less-lethal family (a real
@@ -119,7 +119,7 @@ Three things a reviewer should know first:
 
 ### Status block
 - Status line: added *"and the injury build took `LauncherMixin`, `Projectile`, `shoot`, one-number readiness and `penetration`"* (the doc's own `§ What the injury build took off this roadmap`)
-- Left: *W2 cover + armor · W3 bows/crossbows/less-lethal/acoustics · W4 guns (the field model, reliability, registration) · the range, armory and accessory content* → the full roster: *W2 — authored cover (directional · destructible · leased) + overturnable furniture · armor on the response grid (point→blunt, proof marks) · suppression / held aim + aim decay · placement→wound zones · burst · the readout ladder + cross-reading · authored vistas · the formation band preference + `skirmish`/`firing-line` · W3 — graded archery fit + `elasticity` · per-metre sound attenuation · the less-lethal family + the incapacitation rung · the four NPC doctrines + NPC ammunition + reload commitment · shooting into a melee + its consent check · W4 — the gun field model (launcher · projectile · cartridge · magazine) + the GunCode conversions · the political architecture + the launch regime · negligent discharge + the ignorance-not-dice rail · fouling as the fast axis, the assembly, pattern keys, grade-buys-reliability, catastrophic failure, the ammunition craft chain · the gun-policy layer table · the range, armory and accessory content* (the body wins: every kept section was represented by one of four wave labels)
+- Left: *W2 cover + armor · W3 bows/crossbows/less-lethal/acoustics · W4 guns (the field model, reliability, registration) · the range, armory and accessory content* → the full roster: *W2 — authored cover (directional · destructible · leased) + overturnable furniture · armor on the response grid (point→blunt, proof marks) · suppression / held aim + aim decay · placement→wound zones · burst · the readout ladder + cross-reading · authored vistas · the formation band preference + `skirmish`/`firing-line` · W3 — graded archery fit + `elasticity` · per-meter sound attenuation · the less-lethal family + the incapacitation rung · the four NPC doctrines + NPC ammunition + reload commitment · shooting into a melee + its consent check · W4 — the gun field model (launcher · projectile · cartridge · magazine) + the GunCode conversions · the political architecture + the launch regime · negligent discharge + the ignorance-not-dice rail · fouling as the fast axis, the assembly, pattern keys, grade-buys-reliability, catastrophic failure, the ammunition craft chain · the gun-policy layer table · the range, armory and accessory content* (the body wins: every kept section was represented by one of four wave labels)
 - Size: a build → a build
 
 ---

@@ -31,7 +31,7 @@ data:
   deliveryEfficiency: 1
   dose:
     response: graded
-    referenceLitres: 0.25
+    referenceLiters: 0.25
   descriptorClass: /system/arcana/descriptor-banks/potion
   identifiedName: a mana draught
   # Nothing announces it — you feel better after a while, which is what

@@ -124,7 +124,7 @@ function vessel(materialPath: string): TestMould {
   return m;
 }
 
-function fill(m: TestMould, path: string, litres: number): void {
+function fill(m: TestMould, path: string, liters: number): void {
   const b = m as unknown as {
     setBulkMaterial(a: 'interior', x: Plaster): void;
     setBulkAmount(a: 'interior', q: Quantity<'L'>): void;
@@ -132,7 +132,7 @@ function fill(m: TestMould, path: string, litres: number): void {
     setLastAmbientK(k: number): void;
   };
   b.setBulkMaterial('interior', mat(path));
-  b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+  b.setBulkAmount('interior', Quantity.of(liters, 'L'));
   b.setStampedTemperatureK(293);
   b.setLastAmbientK(293);
 }

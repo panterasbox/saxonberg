@@ -13,7 +13,7 @@
  *
  * The gig substrate's `Condition` refuses `Stackable` outright — *"a
  * merging stack has no stable identity"* — and supply needs are
- * overwhelmingly fungible: litres of gin, kilos of ore. A gig for
+ * overwhelmingly fungible: liters of gin, kilos of ore. A gig for
  * "twenty bottles" is unpostable. So the consignment is a **discrete,
  * chattel-stamped crate**, and the bill of lading is what says what is
  * in it. No new condition template, no vocabulary edit, no engine seam.

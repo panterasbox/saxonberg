@@ -137,7 +137,7 @@ not a new concept in this codebase — **it is a shipped input with no source:**
 - `feed.yaml` + `FeedController` ship the **`feed`** verb.
 - `COMPOST_TAG = 'compost'` is a real bulk material tag.
 - The controller resolves *"a carried bulk source of compost"* and converts
-  litres into **percentage points of nitrogen** on a bed's reserve.
+  liters into **percentage points of nitrogen** on a bed's reserve.
 - [smallholding](../../subsystems/smallholding.md): *"harvesting **exports**
   nitrogen; `feed` puts it back."*
 

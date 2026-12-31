@@ -10,8 +10,8 @@
  *   2. a half-drunk glass gives half that;
  *   3. a glass poured half off into another gives half in EACH, where an
  *      absolute servings record copied the whole dose into both;
- *   4. a material with no `servingKg` serves a quarter litre at its own
- *      density (the `nutrition.servingLitres` dial);
+ *   4. a material with no `servingKg` serves a quarter liter at its own
+ *      density (the `nutrition.servingLiters` dial);
  *   5. anything that is not a blend reads exactly as before: an empty
  *      makeup falls through to the Material's own dose, whatever the mass.
  *
@@ -71,14 +71,14 @@ function material(
 }
 
 /** A glass of the blend — its density the parts' own, so it holds exactly what went in. */
-function glass(litres: number, payload: BulkPayload | null): TestGlass {
+function glass(liters: number, payload: BulkPayload | null): TestGlass {
   const g = makeStuff(() => new TestGlass());
   (g as unknown as { interiorBulk: boolean }).interiorBulk = true;
   g.setInteriorCapacity(Quantity.of(0.3, 'L'));
-  if (litres > 0) {
+  if (liters > 0) {
     const slot = BulkableApi.slotFor(g, undefined)!;
     slot.setMaterial(StuffApi.findByTemplatePath<Material>(BLEND)!);
-    slot.setAmount(Quantity.of(litres, 'L'));
+    slot.setAmount(Quantity.of(liters, 'L'));
     if (payload) slot.setPayload(payload);
   }
   return g;
@@ -108,7 +108,7 @@ describe('⭐⭐ a serving is a mass, derived at the read', () => {
     expect(gin.servingsOf(GIN_KG)).toBeCloseTo(1, 9);
   });
 
-  it('⭐ unauthored, a serving is a quarter litre at the material’s own density', () => {
+  it('⭐ unauthored, a serving is a quarter liter at the material’s own density', () => {
     const stock = StuffApi.findByTemplatePath<Material>(STOCK)!;
     expect(stock.servingKgOf()).toBeCloseTo(0.25, 9);
     expect(stock.servingsOf(0.5)).toBeCloseTo(2, 9);
@@ -130,7 +130,7 @@ describe('⭐⭐ the martini — 26 full, 13 half, and never duplicated', () => 
     const b = glass(0, null);
     BulkableApi.transfer(BulkableApi.slotFor(a, undefined)!, BulkableApi.slotFor(b, undefined)!, {
       kind: 'measure',
-      litres: MARTINI_L / 2,
+      liters: MARTINI_L / 2,
       mode: 'strict',
     });
     expect(BulkableApi.slotFor(b, undefined)!.getPayload()?.makeup).toEqual(MARTINI.makeup);

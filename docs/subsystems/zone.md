@@ -175,7 +175,7 @@ CartesianZone  SphericalZone      WikiNamespaceZone (platform/idea/zone/)
   check (extends `Zone`); `isSpatialZoneClass` is the narrow one
   (extends `SpatialZone`). The former gates the folder/leaf
   template invariant; the latter gates `Stuff.zone` stamping.
-- **`elevationFor(scope)`** — metres above datum for any Stuff, by
+- **`elevationFor(scope)`** — meters above datum for any Stuff, by
   walking *outward* to the outermost container and then up that
   location's zone chain via `lookupField`. ⭐ **The outward walk is not an
   optimization, it is the correctness condition**: the zone stamped on an

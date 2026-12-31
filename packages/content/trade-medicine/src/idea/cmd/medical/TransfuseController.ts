@@ -73,7 +73,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
     if (!slot || slot.isEmpty()) {
       return this.fail(context, 'That vessel is empty.', 'empty');
     }
-    const litres = Math.min(BLOOD_DEFAULTS.UNIT_LITRES, slot.getAmount().rawValue());
+    const liters = Math.min(BLOOD_DEFAULTS.UNIT_LITERS, slot.getAmount().rawValue());
 
     const materialPath = slot.getMaterial()?.getTemplatePath() ?? '';
     const unit = slot.getPayload()?.blood;
@@ -81,8 +81,8 @@ export default class TransfuseController extends CommandController<TransfuseMode
     // Saline — the untyped volume floor. The effect is deferred to the step.
     if (materialPath === SALINE_MATERIAL) {
       return this.runOrEngage(context, giver, patient, () => {
-        patient.receiveBlood({ litres, blood: null, expander: true });
-        slot.setAmount(Quantity.of(slot.getAmount().rawValue() - litres, 'L'));
+        patient.receiveBlood({ liters, blood: null, expander: true });
+        slot.setAmount(Quantity.of(slot.getAmount().rawValue() - liters, 'L'));
         void words.credit(giver, patient);
         words.narrate(giver, self, patient, 0, true);
       });
@@ -135,7 +135,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
       // a reacting unit forced into somebody else is harm on the ledger; a
       // dying body brought back remembers whose blood did it.
       const result = patient.receiveBlood({
-        litres,
+        liters,
         blood: {
           speciesPath: unit.speciesPath,
           system: unit.system,
@@ -144,7 +144,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
         },
         by: giver as unknown as Stuff,
       });
-      slot.setAmount(Quantity.of(slot.getAmount().rawValue() - litres, 'L'));
+      slot.setAmount(Quantity.of(slot.getAmount().rawValue() - liters, 'L'));
       void words.credit(giver, patient);
       words.narrate(giver, self, patient, result.reaction, false);
     });

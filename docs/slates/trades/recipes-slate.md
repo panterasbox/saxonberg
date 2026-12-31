@@ -145,7 +145,7 @@ shipping perishables does not.
 3. They judge the **recipe** directly, and the **chef through the recipe** —
    each with their own result as a personal point of reference for the chef's.
 
-**The export is real cookery:** grams and millilitres, oven temperature, real
+**The export is real cookery:** grams and milliliters, oven temperature, real
 times, the steps in order. Wherever the game abstracts (time compression, a
 single `stir`), the export says what to **really** do, not the game's
 shortcut — the abstraction law, turned outward.

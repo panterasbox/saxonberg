@@ -54,12 +54,12 @@ declare module "../bulk/Bulkable" {
 /** The tunable dials for the draw/store/transfuse loop. Greppable in one
  * place (the `HARM_DEFAULTS` precedent). */
 export const BLOOD_DEFAULTS = {
-  /** One drawn unit (litres) — a bag's worth. */
-  UNIT_LITRES: 0.45,
+  /** One drawn unit (liters) — a bag's worth. */
+  UNIT_LITERS: 0.45,
   /** Fraction of a transfused volume that is plasma (volume expander) — the
    * part an incompatible unit still delivers before the cells attack. */
   PLASMA_FRACTION: 0.55,
-  /** Reaction stage per litre of incompatible blood (D3). */
+  /** Reaction stage per liter of incompatible blood (D3). */
   REACTION_STAGE_PER_L: 6,
   /** Multiplier on the reaction for a cross-species (mismatch 2) unit. */
   SPECIES_MISMATCH_SCALE: 2,
@@ -68,7 +68,7 @@ export const BLOOD_DEFAULTS = {
   /** `bleed` refuses below this marrow reserve (`%`) — a wan body may not
    * give (D11). */
   DONATION_MIN_MARROW: 40,
-  /** Marrow reserve (`%`) spent per litre drawn — a 0.45 L unit ≈ 27 %. */
+  /** Marrow reserve (`%`) spent per liter drawn — a 0.45 L unit ≈ 27 %. */
   MARROW_COST_PCT_PER_L: 60,
   /**
    * ⭐ How long a draw OCCUPIES the drawer (game-seconds). The real

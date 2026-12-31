@@ -318,7 +318,7 @@ suite('⭐⭐ the pit above the old workings — one face, worked down', () => {
      * own recipe row and asserts a bare `Oven` fires it, which is the actual
      * claim (*the charge decides, and the recipes do the work*). Driving the
      * full limestone→quicklime and clay→pot loops over the wire means cutting
-     * six to twelve metres of column at half a metre a swing, and the drive ran
+     * six to twelve meters of column at half a meter a swing, and the drive ran
      * it: it works, and it is twenty minutes of engagements to watch.
      *
      * ⚠ So what only the drive can see is what is asserted here: that the verb

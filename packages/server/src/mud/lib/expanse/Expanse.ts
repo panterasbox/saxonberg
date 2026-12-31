@@ -91,7 +91,7 @@ export interface ExpanseField {
 export interface Sighted {
   craft: Stuff;
   at: GeoPosition;
-  /** Its height as a target, metres. */
+  /** Its height as a target, meters. */
   heightM: number;
   /** A landmark that never moves (a light) — what a bearing fixes by. */
   fixed: boolean;
@@ -119,7 +119,7 @@ const TRAFFIC_KINDS = [
   'a coasting ketch',
 ];
 
-/** A craft seen as a target with no height of its own, metres. */
+/** A craft seen as a target with no height of its own, meters. */
 const SEEDED_TARGET_HEIGHT_M = 12;
 
 function numSetting(key: string, fallback: number): number {
@@ -760,7 +760,7 @@ export abstract class Expanse extends SingletonMixin(SpatialZone) implements Fra
 
   /**
    * ⭐ The sighting core, SYNCHRONOUS: which of `candidates` an eye at
-   * `eye` metres over `here` perceives on `channel` — curvature for sight
+   * `eye` meters over `here` perceives on `channel` — curvature for sight
    * (scaled by `seeing`, the weather's factor), a flat range for a signal —
    * plus this hour's seeded traffic. {@link contactsFrom} feeds it this
    * sea's registry; the horizon (`PerceptionApi.horizonFor`, which cannot

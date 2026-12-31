@@ -39,7 +39,7 @@ describe("MetabolicMixin.ingest — buffer + sub-volumes", () => {
     expect(accepted).toBeCloseTo(0.4);
     expect(c.solidVolume).toBeCloseTo(0.4);
     expect(c.liquidVolume).toBe(0);
-    // yieldPerLitre(carb)=60 → 60 * 0.4 = 24.
+    // yieldPerLiter(carb)=60 → 60 * 0.4 = 24.
     expect(c.digestionPools.carb).toBeCloseTo(24);
     expect(c.lastMealLabel).toBe("ration");
   });
@@ -50,14 +50,14 @@ describe("MetabolicMixin.ingest — buffer + sub-volumes", () => {
     c.ingest(water, L(0.5), "liquid");
     expect(c.liquidVolume).toBeCloseTo(0.5);
     expect(c.solidVolume).toBe(0);
-    // yieldPerLitre(water)=120 → 120 * 0.5 = 60.
+    // yieldPerLiter(water)=120 → 120 * 0.5 = 60.
     expect(c.digestionPools.water).toBeCloseTo(60);
   });
 
   it("overeating accepts up to the cap and refuses the excess", () => {
     const c = makeStuff(() => new Creature());
     const ration = food("ration", ["carb"]);
-    const cap = METABOLIC_DEFAULTS.SOLID_CAP_LITRES;
+    const cap = METABOLIC_DEFAULTS.SOLID_CAP_LITERS;
     const accepted = c.ingest(ration, L(cap + 1), "solid");
     expect(accepted).toBeCloseTo(cap); // accepted < requested
     expect(c.solidVolume).toBeCloseTo(cap);
@@ -70,7 +70,7 @@ describe("MetabolicMixin.ingest — buffer + sub-volumes", () => {
     const c = makeStuff(() => new Creature());
     const ration = food("ration", ["carb"]);
     const water = food("water", ["water"]);
-    c.ingest(ration, L(METABOLIC_DEFAULTS.SOLID_CAP_LITRES), "solid");
+    c.ingest(ration, L(METABOLIC_DEFAULTS.SOLID_CAP_LITERS), "solid");
     expect(c.ingest(ration, L(0.3), "solid")).toBe(0); // stomach full of solids
     const drank = c.ingest(water, L(0.5), "liquid"); // liquid still has room
     expect(drank).toBeCloseTo(0.5);

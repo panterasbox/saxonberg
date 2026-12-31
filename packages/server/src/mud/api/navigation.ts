@@ -61,7 +61,7 @@ export interface SkylineEntry {
   clearNm: number;
   /** Within the `nearM` the skyline was asked with — in your own place, whatever the curvature. */
   near: boolean;
-  /** Its own height as a target, metres. */
+  /** Its own height as a target, meters. */
   heightM: number;
   landmark: boolean;
   showsLight: boolean;
@@ -71,9 +71,9 @@ export interface SkylineEntry {
 export interface SkylineQuery {
   /** The structure the viewer stands in — never on its own skyline. */
   own?: string | null;
-  /** Keep the answer under this key (point owner `|` eye metres); `null` = compute per read. */
+  /** Keep the answer under this key (point owner `|` eye meters); `null` = compute per read. */
   keepAs?: string | null;
-  /** Metres within which a mark is listed whatever the curvature (the Locality's radius). */
+  /** Meters within which a mark is listed whatever the curvature (the Locality's radius). */
   nearM?: number;
 }
 

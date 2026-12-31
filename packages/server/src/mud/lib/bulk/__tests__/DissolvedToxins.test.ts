@@ -56,10 +56,10 @@ function slotOf(v: Jar) {
   return BulkableApi.slotFor(v as never, undefined)!;
 }
 
-function pour(from: Jar, to: Jar | null, litres: number) {
+function pour(from: Jar, to: Jar | null, liters: number) {
   return BulkableApi.transfer(slotOf(from), to === null ? null : slotOf(to), {
     kind: 'measure',
-    litres,
+    liters,
     mode: 'strict',
   });
 }
@@ -186,7 +186,7 @@ describe('the pour — through the real transfer primitive', () => {
 });
 
 describe('the payloadForDraw seam', () => {
-  it('base policy answers with the slot payload, whatever the litres', () => {
+  it('base policy answers with the slot payload, whatever the liters', () => {
     makeMaterial();
     const jar = prime(makeStuff(() => new Jar()), 1);
     new DissolvedToxins(slotOf(jar)).stamp([{ type: 'methanol', amount: 50 }]);

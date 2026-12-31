@@ -37,7 +37,7 @@ content/trade-mining/src/lib/Working.ts	oreRow	WorkingMixin	PLACE-FACT	AMBIGUOUS
 content/trade-mining/src/lib/Working.ts	seamPhrases	WorkingMixin	EXPRESSION		How a seam reads when cut; prose.
 content/trade-papermaking/src/thing/Stamper.ts	powerFrom	Stamper	LINK		Path of the race that drives the stamper's shaft.
 content/trade-quarrying/src/lib/OpenWorking.ts	faceRunM	OpenWorkingMixin	PLACE-FACT		How far the pit may retreat a face inside its claim.
-content/trade-quarrying/src/lib/OpenWorking.ts	floorDepthM	OpenWorkingMixin	PLACE-FACT		Metres the quarry floor has been taken below the collar.
+content/trade-quarrying/src/lib/OpenWorking.ts	floorDepthM	OpenWorkingMixin	PLACE-FACT		Meters the quarry floor has been taken below the collar.
 content/trade-quarrying/src/lib/OpenWorking.ts	spoilTo	OpenWorkingMixin	LINK		Where the pit's spoil goes (a heap/place path).
 content/trade-quarrying/src/lib/OpenWorking.ts	wonByBand	OpenWorkingMixin	PLACE-FACT		Units won out of each band; the excavation state of the ground.
 content/trade-sericulture/src/thing/Cocoons.ts	_strainPath	Cocoons	THING-NATURE		The silkworm strain lineage of the cocoon lot.
@@ -126,7 +126,7 @@ server/src/mud/lib/expanse/Positioned.ts	linePosition	PositionedMixin	PLACE-FACT
 server/src/mud/lib/ground/Improvable.ts	improvementWork	ImprovableMixin	PLACE-FACT	AMBIGUOUS: labor banked into ground stays with the land, but it was the tenant's work (compensation-for-improvements question).	Improvement labor banked per job on the ground.
 server/src/mud/lib/husbandry/Bonded.ts	home	BondedMixin	LINK		Where a kept animal returns to (place id).
 server/src/mud/lib/husbandry/Cultivable.ts	fixedGround	CultivableMixin	THING-NATURE		Whether the cultivable is fixed ground or a container of soil.
-server/src/mud/lib/husbandry/Cultivable.ts	landRequirementM2	CultivableMixin	LEVER	AMBIGUOUS: authored on the productive kind (thing-nature) but explicitly the number that makes production scarce (a lever).	Square metres of land a productive object draws from its parcel.
+server/src/mud/lib/husbandry/Cultivable.ts	landRequirementM2	CultivableMixin	LEVER	AMBIGUOUS: authored on the productive kind (thing-nature) but explicitly the number that makes production scarce (a lever).	Square meters of land a productive object draws from its parcel.
 server/src/mud/lib/husbandry/Growing.ts	_cycleCount	GrowingMixin	THING-NATURE		Ratoon cycles cut and regrown (instance state).
 server/src/mud/lib/husbandry/Growing.ts	discipline	GrowingMixin	THING-NATURE		Discipline the plant's keeping exercises.
 server/src/mud/lib/husbandry/Growing.ts	groundPart	GrowingMixin	LINK		Key of the ground part the plant stands in.
@@ -480,11 +480,11 @@ content/trade-dairying/src/thing/Wheel.ts	wedgesPerWheel	Wheel	THING-NATURE		how
 content/trade-diving/src/thing/Hoist.ts	bell	Hoist	LINK		row of the diving bell this hoist carries
 content/trade-drilling/src/thing/Wellhead.ts	bodyKey	Wellhead	PLACE-FACT		the subsurface body an authored hole already stands in (venue history of the ground)
 content/trade-drilling/src/thing/Wellhead.ts	claimPath	Wellhead	LINK		the claim the hole was sited on
-content/trade-drilling/src/thing/Wellhead.ts	depthM	Wellhead	PLACE-FACT		metres sunk, the hole's physical fact in the ground
-content/trade-drilling/src/thing/Wellhead.ts	linedToM	Wellhead	PLACE-FACT		metres of casing in the hole
+content/trade-drilling/src/thing/Wellhead.ts	depthM	Wellhead	PLACE-FACT		meters sunk, the hole's physical fact in the ground
+content/trade-drilling/src/thing/Wellhead.ts	linedToM	Wellhead	PLACE-FACT		meters of casing in the hole
 content/trade-drilling/src/thing/Wellhead.ts	outfitPath	Wellhead	LINK		the outfit whose payroll is sinking the hole
 content/trade-forestry/src/lib/Stand.ts	mix	StandMixin	PLACE-FACT		the tree species that stand in a wood
-content/trade-forestry/src/place/Wood.ts	areaM2	Wood	PLACE-FACT		square metres of ground, rain catchment
+content/trade-forestry/src/place/Wood.ts	areaM2	Wood	PLACE-FACT		square meters of ground, rain catchment
 content/trade-forestry/src/place/Wood.ts	woodName	Wood	EXPRESSION		what the wood is called, for prose
 content/trade-haulage/src/thing/RateBoard.ts	carrierPath	RateBoard	LINK		whose tariff the board shows
 content/trade-ice/src/thing/Scraper.ts	sweepM2	Scraper	THING-NATURE		area one pass of the tool clears
@@ -515,7 +515,7 @@ content/transport/src/idea/Harbor.ts	book	Harbor	LINK		the berth book keeping th
 content/transport/src/idea/Harbor.ts	exempt	Harbor	LEVER	AMBIGUOUS	city craft exempt from the hail/dues: a privilege the governing committee posts, yet also the harbor institution's own criteria
 content/transport/src/idea/Harbor.ts	office	Harbor	LINK		the harbor office row
 content/transport/src/idea/Harbor.ts	quays	Harbor	PLACE-FACT	AMBIGUOUS	quay lengths/depths are physical, but maxDraftM per quay is harbormaster policy (grain)
-content/transport/src/idea/Harbor.ts	rates	Harbor	LEVER	AMBIGUOUS	posted dues per metre per day: money the world imposes on ships, posted by the works committee; also reads as the harbor institution's own price
+content/transport/src/idea/Harbor.ts	rates	Harbor	LEVER	AMBIGUOUS	posted dues per meter per day: money the world imposes on ships, posted by the works committee; also reads as the harbor institution's own price
 content/transport/src/idea/Harbor.ts	roads	Harbor	LINK		the roadstead ships are sent to
 content/transport/src/idea/Harbor.ts	seat	Harbor	INSTITUTION-POLICY		which business position keeps the harbor (office hours = its roster)
 content/transport/src/place/HarborOffice.ts	harbor	HarborOffice	LINK		the port this is the office of
@@ -534,7 +534,7 @@ content/water/src/thing/ControlStructure.ts	at	ControlStructure	PLACE-FACT		posi
 content/water/src/thing/ControlStructure.ts	controlKind	ControlStructure	EXPRESSION		presentation only (weir/gate/dam word)
 content/water/src/thing/ControlStructure.ts	divertsTo	ControlStructure	LINK		the reach the withheld share is sent to
 content/water/src/thing/ControlStructure.ts	generates	ControlStructure	PLACE-FACT		whether a turbine is fitted to the works
-content/water/src/thing/ControlStructure.ts	headM	ControlStructure	PLACE-FACT		metres of fall the structure commands
+content/water/src/thing/ControlStructure.ts	headM	ControlStructure	PLACE-FACT		meters of fall the structure commands
 content/water/src/thing/ControlStructure.ts	ownerRef	ControlStructure	LINK	AMBIGUOUS	who holds the works: a title record rather than a link owned by the source side
 content/water/src/thing/ControlStructure.ts	passFraction	ControlStructure	INSTITUTION-POLICY	AMBIGUOUS	gate setting is the operator's, but it allocates water downstream users depend on (a lever with a stake)
 content/water/src/thing/ControlStructure.ts	reachRef	ControlStructure	LINK		the reach it sits on
@@ -709,7 +709,7 @@ content/trade-apiculture/src/thing/Hive.ts	broodVolumeM3	Hive	THING-NATURE		phys
 content/trade-apiculture/src/thing/Hive.ts	combDrawn	Hive	THING-NATURE		instance comb state
 content/trade-apiculture/src/thing/Hive.ts	superCapacityKg	Hive	THING-NATURE		box size bounding one rob
 content/trade-chandlery/src/thing/SoapKettle.ts	slakesTo	SoapKettle	THING-NATURE		chemistry: what quicklime slakes to
-content/trade-diving/src/thing/AirPump.ts	litresPerSpell	AirPump	THING-NATURE		pump's physical output per spell
+content/trade-diving/src/thing/AirPump.ts	litersPerSpell	AirPump	THING-NATURE		pump's physical output per spell
 content/trade-diving/src/thing/AirPump.ts	spellSeconds	AirPump	THING-NATURE		duration of one spell at the handles
 content/trade-farming/src/lib/CharacteredSoil.ts	areaM2	CharacteredSoilMixin	PLACE-FACT		ground area of the plot
 content/trade-farming/src/thing/HayBale.ts	baledMoistureFraction	HayBale	THING-NATURE		moisture stamped at baling

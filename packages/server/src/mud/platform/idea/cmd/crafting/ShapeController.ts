@@ -130,7 +130,7 @@ export default class ShapeController extends ManualBuildController<ShapeModel> {
         return Mml.compose`You don't know a form called '${r.facts.form}'. ${ShapeController.choices(r.facts.named)}`;
       case 'bad-capacity':
         return r.facts.noun === null
-          ? Mml.compose`How much should it hold? Say it in pints, quarts, gallons or litres.`
+          ? Mml.compose`How much should it hold? Say it in pints, quarts, gallons or liters.`
           : Mml.compose`An ${r.facts.noun} holding how much? Say "holding 2 pints".`;
       case 'wrong-instrument':
         return Mml.compose`${Mml.thing(r.facts.instrument)} will not make that shape.`;
@@ -141,7 +141,7 @@ export default class ShapeController extends ManualBuildController<ShapeModel> {
       case 'beyond-your-hand':
         return r.facts.maker === 'glassblower'
           ? Mml.compose`That is more glass than you can blow yet — a ${r.facts.band} glassblower blows a vessel of up to ${String(r.facts.maxL)} liters.`
-          : Mml.compose`That is more than your hand can raise yet — a ${r.facts.band} potter raises a pot of up to ${String(r.facts.maxL)} litres.`;
+          : Mml.compose`That is more than your hand can raise yet — a ${r.facts.band} potter raises a pot of up to ${String(r.facts.maxL)} liters.`;
       case 'set-hard':
         return Mml.compose`It has set hard.`;
       case 'no-material':

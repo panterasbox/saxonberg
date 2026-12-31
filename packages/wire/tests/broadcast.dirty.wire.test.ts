@@ -671,7 +671,7 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     founder = await Session.open('founder', { startLocation: PLAZA, accountAgeS: 10 * 365 * 86_400 });
     const poster = await Session.open(posterHandle, { startLocation: PLAZA });
     extras.push(poster);
-    expectOk(await poster.cmd('job post supply 2 litres of milk to here for 5'));
+    expectOk(await poster.cmd('job post supply 2 liters of milk to here for 5'));
 
     // A constable files a case, and the accused contests it: the jury's poll opens.
     const constHandle = uniqueHandle('bc-const');

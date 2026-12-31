@@ -293,7 +293,7 @@ describe('the floor drops, and the wall opens', () => {
     const plan = (await pit.planWork(actor, spade(), null)) as Plan;
     await plan.onComplete();
     expect(pit.getFloorDepthM()).toBeCloseTo(LIFT_M, 10);
-    // Two lifts down through a one-metre drift and the clay is open.
+    // Two lifts down through a one-meter drift and the clay is open.
     await plan.onComplete();
     const hosts = (await pit.exposedBands()).map((f) => f.hostPath);
     expect(hosts).toContain(CLAY);

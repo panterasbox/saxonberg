@@ -144,7 +144,7 @@ export interface Atmospheric {
 
   /**
    * ⭐⭐ What is IN the medium here, resolved outward — a list of
-   * `{type: <Material template path>, amount: <litres per litre>}`.
+   * `{type: <Material template path>, amount: <liters per liter>}`.
    *
    * The identity tag (`getAtmosphere`) says what the medium IS; this
    * says what it carries beside the air. Reading it reconciles the
@@ -153,14 +153,14 @@ export interface Atmospheric {
    */
   getAtmosphereContents(): Concentrate[];
   /**
-   * Put `litres` of a substance into this scope's medium. Returns the
-   * litres actually accepted — zero for a scope with no derivable
+   * Put `liters` of a substance into this scope's medium. Returns the
+   * liters actually accepted — zero for a scope with no derivable
    * volume (a plain `Location`) and zero when open to the
    * sky, because the sky is where it goes.
    */
-  addAtmosphereContent(materialPath: string, litres: number): number;
-  /** Take `litres` of a substance out of the medium; returns what was there. */
-  drawAtmosphereContent(materialPath: string, litres: number): number;
+  addAtmosphereContent(materialPath: string, liters: number): number;
+  /** Take `liters` of a substance out of the medium; returns what was there. */
+  drawAtmosphereContent(materialPath: string, liters: number): number;
   /**
    * Write through a DERIVED standing amount (the mine's firedamp): a
    * fraction some other mechanism recomputes every read. Standing
@@ -540,7 +540,7 @@ export function AtmosphericMixin<
     public _atmosphere: string | null = null;
 
     /**
-     * ⭐ What this scope's medium carries, as litres per litre. Keyed by
+     * ⭐ What this scope's medium carries, as liters per liter. Keyed by
      * **Material template path** — never a kernel tag, so a pack adds a
      * gas by adding a material row.
      */
@@ -1114,22 +1114,22 @@ export function AtmosphericMixin<
     }
 
     /**
-     * ⭐ The volume this scope's medium occupies, in litres, or `null`
+     * ⭐ The volume this scope's medium occupies, in liters, or `null`
      * when it has none. The SAME discriminator the envelope uses
      * (`getVolume()`): a plain `Location` derives no
      * volume, so nothing accumulates in them — an off-stage parking
      * room is not a place, and the geometry already says so.
      */
-    private mediumLitres(): number | null {
+    private mediumLiters(): number | null {
       const v = this.getVolume();
       if (v === null) return null;
       const m3 = v.rawValue();
       return m3 > 0 ? m3 * 1000 : null;
     }
 
-    public addAtmosphereContent(materialPath: string, litres: number): number {
-      if (!(litres > 0)) return 0;
-      const volumeL = this.mediumLitres();
+    public addAtmosphereContent(materialPath: string, liters: number): number {
+      if (!(liters > 0)) return 0;
+      const volumeL = this.mediumLiters();
       if (volumeL === null) return 0;
       // Open to the sky: it goes up, and that is the whole lesson of
       // running a fire outdoors. An open top or no walls holds nothing:
@@ -1137,7 +1137,7 @@ export function AtmosphericMixin<
       if (!this.exposure().holdsAir()) return 0;
       this.reconcileAtmosphereContents();
       const headroom = Math.max(0, 1 - this.contentsSum());
-      const wanted = litres / volumeL;
+      const wanted = liters / volumeL;
       const applied = Math.min(wanted, headroom);
       if (!(applied > 0)) return 0;
       const existing = this._atmosphereContents.find(
@@ -1148,11 +1148,11 @@ export function AtmosphericMixin<
       return applied * volumeL;
     }
 
-    public drawAtmosphereContent(materialPath: string, litres: number): number {
-      const volumeL = this.mediumLitres();
-      if (volumeL === null || !(litres > 0)) return 0;
+    public drawAtmosphereContent(materialPath: string, liters: number): number {
+      const volumeL = this.mediumLiters();
+      if (volumeL === null || !(liters > 0)) return 0;
       this.reconcileAtmosphereContents();
-      let remaining = litres / volumeL;
+      let remaining = liters / volumeL;
       let taken = 0;
       const accumulated = this._atmosphereContents.find(
         (c) => c.type === materialPath,
@@ -1183,7 +1183,7 @@ export function AtmosphericMixin<
     }
 
     public setAtmosphereStanding(materialPath: string, fraction: number): void {
-      if (this.mediumLitres() === null) return;
+      if (this.mediumLiters() === null) return;
       const wanted = Math.max(0, Math.min(1, fraction));
       const scaled = wanted * this.standingRamp(materialPath);
       const existing = this._atmosphereStanding.find(
@@ -2255,7 +2255,7 @@ export function AtmosphericMixin<
      * @hook Override where a class knows its own exposure. ⭐ The first
      *   honest candidate is a **buried** room: `SealedCellar` is cut
      *   into rock and exposes no wall to the air at all, and its
-     *   steadiness today comes from a metre of granite rather than from
+     *   steadiness today comes from a meter of granite rather than from
      *   the burial that is the real reason. Deliberately NOT changed
      *   here — it would move a shipped temperature the drive asserts on.
      */

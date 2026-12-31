@@ -69,7 +69,7 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
   /** How fast a supply fills it while the supply delivers, L/s. */
   protected fillRateLps = 0;
 
-  /** The level it first stands at, litres — authored; `-1` = empty. */
+  /** The level it first stands at, liters — authored; `-1` = empty. */
   protected initialLevelL = -1;
 
   /** When the fill was last reconciled, game s. `null` = never. */
@@ -173,19 +173,19 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
     return super.isBulkEmpty(affordance);
   }
 
-  /** How much water it holds, litres. */
+  /** How much water it holds, liters. */
   public levelL(): number {
     return this.getBulkAmount('interior').rawValue();
   }
 
-  /** How much it can hold, litres — `Infinity` for a store with no capacity authored. */
+  /** How much it can hold, liters — `Infinity` for a store with no capacity authored. */
   public capacityL(): number {
     return this.getBulkCapacity('interior')?.rawValue() ?? Infinity;
   }
 
-  /** Stand the level at `litres`, clamped to the store. */
-  private standAt(litres: number): void {
-    const l = Math.max(0, Math.min(this.capacityL(), litres));
+  /** Stand the level at `liters`, clamped to the store. */
+  private standAt(liters: number): void {
+    const l = Math.max(0, Math.min(this.capacityL(), liters));
     this.setBulkAmount('interior', Quantity.of(l, 'L'));
   }
 
@@ -322,8 +322,8 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
     return ground === null ? null : ground + this.standsM;
   }
 
-  public drawL(litres: number): number {
-    const given = Math.min(Math.max(0, litres), this.levelL());
+  public drawL(liters: number): number {
+    const given = Math.min(Math.max(0, liters), this.levelL());
     if (given > 0) this.standAt(this.levelL() - given);
     return given;
   }
@@ -363,8 +363,8 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
     const cap = this.capacityL();
     const lines = [
       Number.isFinite(cap)
-        ? `holds ${this.levelL().toFixed(0)} of ${cap.toFixed(0)} litres`
-        : `holds ${this.levelL().toFixed(0)} litres`,
+        ? `holds ${this.levelL().toFixed(0)} of ${cap.toFixed(0)} liters`
+        : `holds ${this.levelL().toFixed(0)} liters`,
       this.fillsFrom === 'rain'
         ? `fills from the rain on ${this.catchmentM2.toFixed(0)} m² of roof`
         : this.fillsFrom === ''

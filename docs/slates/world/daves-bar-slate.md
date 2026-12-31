@@ -446,7 +446,7 @@ aggregation; partly the smart-presentation work the bar forces).
 ## The cellar and the room (2026-11-01, from the client-surface review)
 
 The owner, walking the bar: a full par would put six bottles of each
-spirit, 48 limes and two 60-litre lines of beer on the back-bar. A real bar
+spirit, 48 limes and two 60-liter lines of beer on the back-bar. A real bar
 keeps **one open bottle of each spirit** out front and the rest below.
 
 - **A cellar, one `down` from the bar** — the stockroom: kegs, crates,
@@ -500,7 +500,7 @@ a stay at the bar between clocking off and leaving — designed in § *The off-s
 **The draw tag.** Every draw off the rail is *sold* · *shift drink* · *owner* · *loss*; the trace reads
 what leaves the rail, not the till. The books read the shift drink as a labor cost and Dave's soda as
 the owner's draw. Rough week: ~19 shift-ends (19 free drinks plus a few bought), ~7 of Dave's sodas,
-plus players — about a litre of spirits across the bottles, a few litres of mixer, a couple dozen
+plus players — about a liter of spirits across the bottles, a few liters of mixer, a couple dozen
 limes. *A bottle or two.*
 
 **⭐⭐ Prices, wages and ordering** (the owner, 2026-11-29 — *"every drink should be like 3-5

@@ -60,7 +60,7 @@ export interface CleanserDescriptor {
   hardWaterPenalty: boolean;
   /** Softens the wash water (washing soda). */
   softens: boolean;
-  /** How much one wash uses — a count off a stack, or litres off a bulk. */
+  /** How much one wash uses — a count off a stack, or liters off a bulk. */
   consumesPerWash: number;
   /** 0..1 — how hard it is on skin (D23). */
   skinHarshness: number;

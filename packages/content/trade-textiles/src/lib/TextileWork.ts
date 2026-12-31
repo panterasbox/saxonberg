@@ -105,8 +105,8 @@ export default class TextileWork {
   /** ⭐ Dials, not constants — the benches assert against them. */
   static readonly SCUTCH_BASE_MS_KEY = 'textiles.scutch.baseMs';
   static readonly SCUTCH_BASE_MS = 20 * 60 * 1000;
-  /** Litres of retted fibre one scutch works (⚠ LITRES — bulk is volumetric). */
-  static readonly SCUTCH_CHARGE_L_KEY = 'textiles.scutch.chargeLitres';
+  /** Liters of retted fibre one scutch works (⚠ LITERS — bulk is volumetric). */
+  static readonly SCUTCH_CHARGE_L_KEY = 'textiles.scutch.chargeLiters';
   static readonly SCUTCH_CHARGE_L = 4;
   static readonly SCUTCH_EFFORT_W = 400;
   /**

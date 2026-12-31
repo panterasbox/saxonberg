@@ -65,7 +65,7 @@ export type BulkNote =
  *
  *   - `{ kind: 'all' }` — the whole of the source slot (`drink`,
  *     `spill`). No clamp note; you get what's there.
- *   - `{ kind: 'measure'; litres; mode }` — a specific volume in the
+ *   - `{ kind: 'measure'; liters; mode }` — a specific volume in the
  *     canonical unit (`fill`-to-capacity, `sip`, `pour 2 cups`). When
  *     it overflows the source or destination, `mode` decides:
  *     `'strict'` rejects entirely (`quantity-clamped-rejected`),
@@ -73,7 +73,7 @@ export type BulkNote =
  */
 export type TransferAmount =
   | { kind: 'all' }
-  | { kind: 'measure'; litres: number; mode: 'strict' | 'lenient' };
+  | { kind: 'measure'; liters: number; mode: 'strict' | 'lenient' };
 
 /**
  * ⭐ HOW the matter moves, when it is not simply poured.
@@ -110,30 +110,30 @@ export type TransferVia = {
 /**
  * ⭐⭐ What drips (matter-model-overlaps D10) — ONE value, two shapes:
  *
- *   - `{ from, litres, via? }` — liquid leaving a vessel's slot (a weep, a
+ *   - `{ from, liters, via? }` — liquid leaving a vessel's slot (a weep, a
  *     filter's flow, a mould's drainings, a spent pan's liquor);
- *   - `{ off, material, litres, payload }` — liquid a SOLID gives up (lye out
+ *   - `{ off, material, liters, payload }` — liquid a SOLID gives up (lye out
  *     of a watered heap of ash, molasses out of a clayed loaf, a burst run's
  *     water) — there is no slot behind it.
  *
  * No caller says where it goes: `drip` asks the source (`dripSlots`).
  */
 export type DripMatter =
-  | { from: BulkSlot; litres: number; via?: TransferVia; off?: never }
-  | { off: Stuff; material: Material; litres: number; payload: BulkPayload | null; from?: never };
+  | { from: BulkSlot; liters: number; via?: TransferVia; off?: never }
+  | { off: Stuff; material: Material; liters: number; payload: BulkPayload | null; from?: never };
 
 /** What came of a drip. */
 export interface DripResult {
-  /** Litres that left the source — caught, wetted into, or soaked away. */
+  /** Liters that left the source — caught, wetted into, or soaked away. */
   drained: number;
-  /** Litres caught in a slot (a vessel, or the floor's puddle). */
+  /** Liters caught in a slot (a vessel, or the floor's puddle). */
   caught: number;
   /** The non-vessel the source was in, wetted on the way down, or `null`. */
   wetted: Stuff | null;
-  /** Litres that soaked into the ground: the floor held another liquid. */
+  /** Liters that soaked into the ground: the floor held another liquid. */
   soaked: number;
   /**
-   * Litres that ran away with nothing under the source at all — no vessel
+   * Liters that ran away with nothing under the source at all — no vessel
    * and no floor up its chain (a band of water, the void): lost into it.
    */
   lost: number;
@@ -163,7 +163,7 @@ export interface DripResult {
 export type TransferStatus = 'partial' | 'declined' | 'drained' | 'escaped' | 'melted' | 'burned';
 
 export interface TransferResult {
-  /** Litres actually moved into the final destination. */
+  /** Liters actually moved into the final destination. */
   applied: number;
   status?: TransferStatus;
   notes: BulkNote[];
@@ -270,8 +270,8 @@ export class BulkableApi {
   }
 
   /**
-   * ⭐⭐ **Fold the per-litre payload domains of two bodies of matter** —
-   * `from` at `fromL` litres joining `to` at `toL` litres. Returns a new
+   * ⭐⭐ **Fold the per-liter payload domains of two bodies of matter** —
+   * `from` at `fromL` liters joining `to` at `toL` liters. Returns a new
    * payload based on `to` with the dissolved toxin dose and the dissolved
    * aromatics blended by volume; every other field is `to`'s, untouched.
    *
@@ -313,18 +313,18 @@ export class BulkableApi {
   static ingest(
     actor: Stuff,
     material: Material | null,
-    litres: number,
+    liters: number,
     payload: BulkPayload | null = null,
     hostKg?: number,
   ): void {
-    logic().ingest(actor, material, litres, payload, hostKg);
+    logic().ingest(actor, material, liters, payload, hostKg);
   }
 
   /**
    * Solid analog of {@link ingest} — the `eat` bridge. Routes the
    * consumed solid through the same `Creature.ingest` seam with the
    * `'solid'` phase so it fills the digestion buffer's solid
-   * sub-volume. Returns the litres the body actually accepted (the
+   * sub-volume. Returns the liters the body actually accepted (the
    * digestion-buffer cap may refuse the excess of an over-full
    * stomach), so `eat` can hold to the partial-transfer contract; a
    * non-Creature giver or `null` material accepts nothing.
@@ -332,16 +332,16 @@ export class BulkableApi {
   static ingestSolid(
     actor: Stuff,
     material: Material | null,
-    litres: number,
+    liters: number,
     payload: BulkPayload | null = null,
     hostKg?: number,
   ): number {
-    return logic().ingestSolid(actor, material, litres, payload, hostKg);
+    return logic().ingestSolid(actor, material, liters, payload, hostKg);
   }
 
   /**
    * **A `--amount` option → a transfer amount.** `100ml`, `2cups`,
-   * `0.5L` — anything `Quantity.parse` accepts, converted to litres at
+   * `0.5L` — anything `Quantity.parse` accepts, converted to liters at
    * this boundary.
    *
    * An option rather than an inline measure because the command

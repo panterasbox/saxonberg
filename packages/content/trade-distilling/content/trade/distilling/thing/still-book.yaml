@@ -51,7 +51,7 @@ data:
   # where the two products become a choice: malt is dearer to make and
   # worth more in the glass, grain is cheap and gives up more of the
   # charge, and a blend of the two is what a bar actually buys by the
-  # litre. The still book does not say any of that — it just offers both.
+  # liter. The still book does not say any of that — it just offers both.
   offeredRecipes:
     - /trade/malting/recipes/steep-barley
     - /trade/malting/recipes/kiln-malt

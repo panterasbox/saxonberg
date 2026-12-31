@@ -640,7 +640,7 @@ export default class LocationGraphRegistry extends Idea {
   private liveMarks = new Map<string, SkylineMark>();
   /** The last derivation's row data, for addressing a runtime structure. */
   private rowData = new Map<string, Record<string, unknown>>();
-  /** The kept skylines, keyed by point owner `|` eye metres. */
+  /** The kept skylines, keyed by point owner `|` eye meters. */
   private skylines = new Map<string, SkylineEntry[]>();
   /** Bumped whenever the marks change; the kept skylines go with it. */
   private skylineGeneration = 0;

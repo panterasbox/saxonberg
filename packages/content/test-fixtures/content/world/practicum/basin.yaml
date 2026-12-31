@@ -1,5 +1,5 @@
 # The water basin — the conjure-water target: an empty bounded Receptacle
-# that shows real litres arriving (and doubles as a douse source).
+# that shows real liters arriving (and doubles as a douse source).
 class: /platform/thing/Receptacle
 data:
   shortDescription: stone basin

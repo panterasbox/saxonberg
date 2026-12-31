@@ -39,7 +39,7 @@
  *    how every well on earth worked before there was a pump.
  *
  * So the slot is empty on a dead well not because of a gate but because
- * the brine is a hundred metres down. ⭐ And *that* is the hole a pump
+ * the brine is a hundred meters down. ⭐ And *that* is the hole a pump
  * fills: a pump set IN the hole raises by `liftInto` (this host answers
  * `LiftSource` and `PumpSource`; see docs/subsystems/pump.md) — and so,
  * does the bailer: `bail` is the platform's bucket
@@ -51,7 +51,7 @@
  * Engagements do not survive a server restart (the `restart` abort
  * reason is unbuilt), so nothing here is allowed to be an engagement
  * longer than one swing. A bore is weeks of work, so the work is
- * **banked**: `swingBank` counts swings toward the next metre and
+ * **banked**: `swingBank` counts swings toward the next meter and
  * survives everything. A restart costs at most one swing.
  *
  * Two things feed the bank — a present person's own swing, and the
@@ -99,15 +99,15 @@ import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import type { ActPlan, ActRefusal } from '@saxonberg/server/mud/lib/craft/ActPlan';
 
 /**
- * Swings a metre costs in rock of {@link REFERENCE_MPA} hardness.
+ * Swings a meter costs in rock of {@link REFERENCE_MPA} hardness.
  *
  * ⭐ Priced on the host's `hardnessMPa`, which is the field the mining
  * build documented as *"what carve cost is priced on"* — so slate is
  * cheap, granite is dear, and a driller who reads the column knows what
- * the next ten metres will cost before paying for it. **The grain, not
+ * the next ten meters will cost before paying for it. **The grain, not
  * the law:** an author who wants a harder world moves this number.
  */
-const SWINGS_PER_METRE_REF = 6;
+const SWINGS_PER_METER_REF = 6;
 
 /** The hardness the reference cost is quoted at — ordinary country rock. */
 const REFERENCE_MPA = 100;
@@ -144,26 +144,26 @@ const MINING = 'mining';
 
 
 /**
- * Litres per game-hour a charged leg gives up into an open hole, per
- * metre of leg the hole is standing in.
+ * Liters per game-hour a charged leg gives up into an open hole, per
+ * meter of leg the hole is standing in.
  *
  * ⭐ Seepage, not flow: this is what makes a hole at the trap's rim worth
- * almost nothing even when it reaches the leg. One metre of leg seeps a
- * trickle; forty metres fills the hole as fast as a crew can empty it.
+ * almost nothing even when it reaches the leg. One meter of leg seeps a
+ * trickle; forty meters fills the hole as fast as a crew can empty it.
  */
 const SEEP_L_PER_HOUR_PER_M = 4;
 
-/** How much a hole can hold standing at its bottom, in litres. */
+/** How much a hole can hold standing at its bottom, in liters. */
 const SUMP_L = 400;
 
 /**
  * Below this head, in atmospheres, a well has stopped driving its own
  * fluid up and has to be bailed. ⚠ Not zero: the last fraction of an
- * atmosphere lifts nothing a hundred metres.
+ * atmosphere lifts nothing a hundred meters.
  */
 const FLOW_FLOOR_ATM = 0.25;
 
-/** Litres per game-hour a flowing well delivers per atmosphere of head. */
+/** Liters per game-hour a flowing well delivers per atmosphere of head. */
 const FLOW_L_PER_HOUR_PER_ATM = 300;
 
 /**
@@ -209,10 +209,10 @@ export interface LineDone {
   linedToM: number;
 }
 
-/** What the hole owes for its next metre. */
+/** What the hole owes for its next meter. */
 export interface CutCost {
-  /** Swings the next metre takes, from the host rock's hardness. */
-  swingsPerMetre: number;
+  /** Swings the next meter takes, from the host rock's hardness. */
+  swingsPerMeter: number;
   /**
    * Depth beyond which this hole will not go unlined, or `null` where
    * the ground will stand open all the way.
@@ -220,7 +220,7 @@ export interface CutCost {
   wantsLinerBeyondM: number | null;
   /** Depth the hole cannot usefully pass, or `null`. */
   stopAtM: number | null;
-  /** The host rock at the next metre — what the log line records. */
+  /** The host rock at the next meter — what the log line records. */
   hostPath: string;
 }
 
@@ -243,22 +243,22 @@ export default class Wellhead
   /** Sunk in the ground: nobody carries it off. */
   public override fixedInPlace = true;
 
-  /** Metres sunk. The hole's own fact, on the hole. */
+  /** Meters sunk. The hole's own fact, on the hole. */
   protected depthM = 0;
 
-  /** Metres lined. Nothing above this depth leaks in. */
+  /** Meters lined. Nothing above this depth leaks in. */
   protected linedToM = 0;
 
-  /** Swings banked toward the next metre. Survives everything. */
+  /** Swings banked toward the next meter. Survives everything. */
   protected swingBank = 0;
 
   /** Game-seconds of the last rig reconcile; `0` = never. */
   protected rigStamp = 0;
 
-  /** Litres standing at the BOTTOM of the hole, waiting for a bailer. */
+  /** Liters standing at the BOTTOM of the hole, waiting for a bailer. */
   protected sumpL = 0;
 
-  /** Litres this straw has taken out of the body, ever. */
+  /** Liters this straw has taken out of the body, ever. */
   protected drawnL = 0;
 
   /** The body this hole is in, once it has reached one. `''` = none yet. */
@@ -279,7 +279,7 @@ export default class Wellhead
     drawnL: { persistent: true },
     // ⭐ Authorable since the pump build (its D13): a venue may ship a hole
     // somebody sank and walked away from, already standing in a body. A
-    // bore that is SUNK still learns its body by reaching it (`logMetre`);
+    // bore that is SUNK still learns its body by reaching it (`logMeter`);
     // an authored key is a venue asserting a history, not a shortcut.
     bodyKey: { persistent: true, authorable: true },
     outfitPath: { persistent: true, authorable: true },
@@ -400,10 +400,10 @@ export default class Wellhead
     this._clockHandle = null;
   }
 
-  // ---------- ⭐⭐ what the next metre costs ----------
+  // ---------- ⭐⭐ what the next meter costs ----------
 
   /**
-   * ⭐⭐ **What does this hole owe for its next metre?** — the one
+   * ⭐⭐ **What does this hole owe for its next meter?** — the one
    * question the acts ask, and the `improvementBill` shape exactly.
    *
    * `null` means *the ground has not said*, and the acts refuse in words
@@ -423,9 +423,9 @@ export default class Wellhead
     const wantsLiner =
       hardness < LINING_MPA && table < 0 ? Math.abs(table) : null;
     return {
-      swingsPerMetre: Math.max(
+      swingsPerMeter: Math.max(
         1,
-        Math.round((SWINGS_PER_METRE_REF * hardness) / REFERENCE_MPA),
+        Math.round((SWINGS_PER_METER_REF * hardness) / REFERENCE_MPA),
       ),
       wantsLinerBeyondM: wantsLiner,
       stopAtM: null,
@@ -439,7 +439,7 @@ export default class Wellhead
     if (bill === null) return SWING_MS;
     // Harder rock is slower per swing AND wants more swings — two
     // different questions, the `improvementPace` distinction.
-    return Math.round(SWING_MS * Math.min(3, bill.swingsPerMetre / SWINGS_PER_METRE_REF));
+    return Math.round(SWING_MS * Math.min(3, bill.swingsPerMeter / SWINGS_PER_METER_REF));
   }
 
   /**
@@ -458,7 +458,7 @@ export default class Wellhead
    * ⭐⭐ **One stroke of the beam** — the `bore` verb's act, planned by the
    * hole it deepens. The refusals are the ground's (no column written
    * down, soft wet rock that wants lining, a bit swimming in standing
-   * water); the stroke banks toward the next metre and credits the
+   * water); the stroke banks toward the next meter and credits the
    * LABOR discipline to whoever swung, which is this body whether it is
    * a player's or a hired hand's. ⚠ The owner never earns the skill they
    * bought — siting is theirs (`Bailer.spudPlanFor`), the beam is not.
@@ -475,7 +475,7 @@ export default class Wellhead
       durationMs,
       effortW: MixinApi.isExerting(by) ? by.wattsForFeltCost(SWING_COST, durationMs / 1000) : 0,
       facts: undefined,
-      onComplete: () => this.landSwing(by, bill.swingsPerMetre),
+      onComplete: () => this.landSwing(by, bill.swingsPerMeter),
     };
   }
 
@@ -547,7 +547,7 @@ export default class Wellhead
   // ---------- ⭐ the bank ----------
 
   /**
-   * Bank one swing's worth of work, and drop a metre when the bank pays
+   * Bank one swing's worth of work, and drop a meter when the bank pays
    * for one. Returns what happened, so the act can narrate it.
    *
    * ⚠ Called from an engagement's completion, which is a module-level
@@ -562,15 +562,15 @@ export default class Wellhead
     needed: number;
   }> {
     let bill = await this.cutBill();
-    let needed = bill?.swingsPerMetre ?? SWINGS_PER_METRE_REF;
+    let needed = bill?.swingsPerMeter ?? SWINGS_PER_METER_REF;
     if (!(swings > 0)) {
       return { deepened: false, depthM: this.depthM, bank: this.swingBank, needed };
     }
     this.swingBank += swings;
     let deepened = false;
-    // ⚠ The bill is re-read EVERY metre, not once before the loop. A
-    // crew's banked presence can pay for twenty metres in one reconcile,
-    // and twenty metres is enough to cross out of slate and into
+    // ⚠ The bill is re-read EVERY meter, not once before the loop. A
+    // crew's banked presence can pay for twenty meters in one reconcile,
+    // and twenty meters is enough to cross out of slate and into
     // granite — so a single reading would have charged the whole run at
     // the price of its first yard. The ground changes under the bit, and
     // the cost has to change with it.
@@ -578,12 +578,12 @@ export default class Wellhead
       this.swingBank -= needed;
       this.depthM += 1;
       deepened = true;
-      await this.logMetre(bill.hostPath);
+      await this.logMeter(bill.hostPath);
       // The hole stops where it will not stand open; the refusal names
       // the remedy and the banked swings wait for the liner.
       if (await this.wantsLining()) break;
       bill = await this.cutBill();
-      needed = bill?.swingsPerMetre ?? needed;
+      needed = bill?.swingsPerMeter ?? needed;
     }
     return { deepened, depthM: this.depthM, bank: this.swingBank, needed };
   }
@@ -736,19 +736,19 @@ export default class Wellhead
   }
 
   /**
-   * ⭐ Raise up to `litres` from the sump into the head — what a pump does
+   * ⭐ Raise up to `liters` from the sump into the head — what a pump does
    * on every spell. ⚠ It consults no pressure: whether the fluid CAN be
    * pulled this far is the pump's question, asked first. And unlike the
    * bailer's {@link lift} it never raises more than the trough will hold,
    * because a pump's stroke is not a bucket somebody tips.
    */
-  public async liftInto(litres: number): Promise<number> {
+  public async liftInto(liters: number): Promise<number> {
     // ⭐ Whether this lift is the first anything has come to (the bet's
     // answer), as it stood BEFORE the rig caught up — read by a bucket's
     // `bucketLanded` straight after (runtime, never kept).
     this._answering = this.drawnL <= 0 && this.sumpL <= 0;
     await this.reconcileRig();
-    return this.raiseFromSump(litres);
+    return this.raiseFromSump(liters);
   }
 
   /** Runtime: the last lift was the first thing to come up this hole (see {@link liftInto}). */
@@ -762,8 +762,8 @@ export default class Wellhead
   }
 
   /** Move sump → head, bounded by what stands and what the trough holds. */
-  private async raiseFromSump(litres: number): Promise<number> {
-    const moved = Math.min(Math.max(0, litres), this.sumpL, this.receivableL());
+  private async raiseFromSump(liters: number): Promise<number> {
+    const moved = Math.min(Math.max(0, liters), this.sumpL, this.receivableL());
     if (!(moved > 0)) return 0;
     const material = await this.sumpMaterial();
     if (material === null) return 0;
@@ -780,7 +780,7 @@ export default class Wellhead
     if (!pump || !MixinApi.isPumping(pump)) return;
     const p = pump as Stuff & Pumping;
     if (!(await p.liftsFrom(this))) return;
-    await this.raiseFromSump(p.crewLitresFor(hands, elapsed));
+    await this.raiseFromSump(p.crewLitersFor(hands, elapsed));
   }
 
   /**
@@ -802,7 +802,7 @@ export default class Wellhead
     const deposit = await this.getDeposit();
     const place = this.groundPlace();
     if (!deposit || place === null) return;
-    const at = this.metresHere(this.depthM);
+    const at = this.metersHere(this.depthM);
     if (at === null) return;
     const leg = deposit.legAt(body, at[0], at[1]);
     if (leg === null || leg.thicknessM <= 0) return;
@@ -825,23 +825,23 @@ export default class Wellhead
     const material = MaterialApi.materials().need(body.fluid);
     if (material === null) return;
 
-    let litres = Math.min(wanted, left);
+    let liters = Math.min(wanted, left);
     if (flowing) {
       const slot = this.getBulk('interior');
-      litres = Math.min(litres, slot.remaining());
-      if (litres > 0) this.addToHead(material, litres);
+      liters = Math.min(liters, slot.remaining());
+      if (liters > 0) this.addToHead(material, liters);
     } else {
-      litres = Math.min(litres, Math.max(0, SUMP_L - this.sumpL));
-      if (litres > 0) this.sumpL += litres;
+      liters = Math.min(liters, Math.max(0, SUMP_L - this.sumpL));
+      if (liters > 0) this.sumpL += liters;
     }
-    if (!(litres > 0)) return;
+    if (!(liters > 0)) return;
 
-    this.drawnL += litres;
+    this.drawnL += liters;
     if (register !== null) {
       await register.recordDraw(
         ref,
         this.getIdentityPath() ?? this.getTemplatePath() ?? '',
-        litres,
+        liters,
         WorldClockApi.getNow().rawValue(),
       );
     }
@@ -855,20 +855,20 @@ export default class Wellhead
   }
 
   /**
-   * Put `litres` of `material` into the wellhead's own slot.
+   * Put `liters` of `material` into the wellhead's own slot.
    *
    * ⚠ Refuses to mix: a slot already holding something else keeps it, and
    * the inflow waits. A well producing two substances at once is a thing
    * this build does not model and must not silently fake.
    */
-  private addToHead(material: Material, litres: number): void {
+  private addToHead(material: Material, liters: number): void {
     const slot = this.getBulk('interior');
     const held = slot.getMaterialPath();
     const want = material.getTemplatePath() ?? '';
     if (held !== null && held !== want) return;
     if (held === null) slot.setMaterial(material);
     const now = slot.getAmount().rawValue();
-    slot.setAmount(Quantity.of(now + litres, 'L'));
+    slot.setAmount(Quantity.of(now + liters, 'L'));
   }
 
   // ---------- the body's book ----------
@@ -891,14 +891,14 @@ export default class Wellhead
   // ---------- the log ----------
 
   /**
-   * File what this metre cut, and what came up.
+   * File what this meter cut, and what came up.
    *
    * ⭐ *You file; you do not hold the pen* — the log is the trade's and
    * append-only, so it is worth something to a buyer precisely because
    * its subject cannot edit it. A dry hole's log is the thing that was
    * still worth the payroll.
    */
-  private async logMetre(hostPath: string): Promise<void> {
+  private async logMeter(hostPath: string): Promise<void> {
     const fluid = await this.fluidAtDepth(this.depthM);
     // ⭐ Reaching a body is how the hole learns which one it is in. ⚠ A
     // body the trap holds nothing of answers `null` here, which is the
@@ -956,7 +956,7 @@ export default class Wellhead
     const body = await this.bodyHere();
     const advancing = !by.isDestroyed() && MixinApi.isAdvancing(by);
 
-    if (landing.litres <= 0) {
+    if (landing.liters <= 0) {
       // ⭐⭐ The dry hole, and the cuttings that are not nothing.
       if (firstAnswer && this.getDepthM() > 0 && advancing) {
         await by.creditDeed({ discipline: GEOLOGY, difficulty: 'hard', outcome: 'success' });
@@ -979,8 +979,8 @@ export default class Wellhead
       return Mml.compose`It will not stay in that — gas wants a sealed vessel, shut. It goes up into the air around you and is gone.`;
     }
     const what = body?.key ?? 'what is down there';
-    // ⚠ Under a litre reads as a CUPFUL, not "0 litres" (the pump build's walk).
-    const amount = landing.tipped < 1 ? 'A cupful' : `${String(Math.round(landing.tipped))} litres`;
+    // ⚠ Under a liter reads as a CUPFUL, not "0 liters" (the pump build's walk).
+    const amount = landing.tipped < 1 ? 'A cupful' : `${String(Math.round(landing.tipped))} liters`;
     const taste =
       what === 'what is down there'
         ? 'Whatever it is, there is more of it than there was.'
@@ -996,7 +996,7 @@ export default class Wellhead
    * register was written when the hole took it. Overridden only to keep
    * that statement somewhere a reader will find it.
    */
-  public override debitBulk(affordance: BulkAffordance, litres: number): void {
-    super.debitBulk(affordance, litres);
+  public override debitBulk(affordance: BulkAffordance, liters: number): void {
+    super.debitBulk(affordance, liters);
   }
 }

@@ -178,9 +178,9 @@ export interface ConjureEffect {
   readonly kind: 'conjure';
   /** Clone this template… */
   readonly templatePath?: string;
-  /** …or transfer this bulk material (litres from the magic.* dial when absent). */
+  /** …or transfer this bulk material (liters from the magic.* dial when absent). */
   readonly bulkMaterial?: string;
-  readonly litres?: number;
+  readonly liters?: number;
 }
 
 /**
@@ -578,7 +578,7 @@ export class MagicEffects {
           kind: 'conjure',
           templatePath,
           bulkMaterial,
-          litres: MagicEffects.optNumber(e.litres, 'litres'),
+          liters: MagicEffects.optNumber(e.liters, 'liters'),
         };
       }
       case 'sense': {

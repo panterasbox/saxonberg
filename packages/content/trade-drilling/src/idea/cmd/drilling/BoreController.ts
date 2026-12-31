@@ -1,6 +1,6 @@
 /**
  * BoreController — `bore [<hole>]`: one stroke of the beam, banked toward
- * the next metre.
+ * the next meter.
  *
  * ⭐ One act (controller-liquidity W12). `bore` used to be two acts wearing
  * one verb — with no hole it SITED one — and the world's state picked

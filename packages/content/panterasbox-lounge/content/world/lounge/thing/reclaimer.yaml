@@ -13,7 +13,7 @@ data:
   _materialPath: /stuff/idea/material/alloy/brass
   mainsRef: /world/lounge/thing/mana-main
   returnsTo: /world/lounge/thing/cistern
-  # What waits to be unmade between visits, litres.
+  # What waits to be unmade between visits, liters.
   interiorCapacity: 5
   # What it holds to work with, τ — a visit's solids at most.
   capacityTau: 200

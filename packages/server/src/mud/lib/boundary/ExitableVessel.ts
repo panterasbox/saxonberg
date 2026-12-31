@@ -76,8 +76,8 @@ import type { FieldMeta } from '../mixin';
  * it ever appears).
  */
 /**
- * How thick a vessel's wall is, in metres. A box, a barrel, a carriage:
- * all of them are millimetres of stuff, not the third of a metre a
+ * How thick a vessel's wall is, in meters. A box, a barrel, a carriage:
+ * all of them are millimeters of stuff, not the third of a meter a
  * BUILDING defaults to — and the envelope's conduction is linear in
  * this, so handing a coach a wall like a wall would make it a thermos.
  */
@@ -125,7 +125,7 @@ export default class ExitableVessel extends ExitableVesselBase {
    * capacity, and a barge authors `interiorCapacity: 12000`. A **tank**
    * is how much fluid you can pour in; a **cabin** is how much air is in
    * it. Two different questions about the same object, and conflating
-   * them would give a tanker barge a five-thousand-cubic-metre cabin.
+   * them would give a tanker barge a five-thousand-cubic-meter cabin.
    *
    * ⭐ **Unset is how a row DECLINES an interior**, and declining is
    * honest rather than silent: the mixin stays, so `feel`, `smell`,

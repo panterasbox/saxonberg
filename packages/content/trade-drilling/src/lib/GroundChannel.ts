@@ -54,8 +54,8 @@ export const SURVEYING = 'surveying';
  * with absolute degrees for exactly that reason); a DEPTH's does, and
  * sharply, because what a structural survey measures is a ratio and the
  * error compounds over the distance it is projected through. Structure
- * at a hundred metres is read well; the same instrument on the same day
- * reads structure at three hundred metres three times worse.
+ * at a hundred meters is read well; the same instrument on the same day
+ * reads structure at three hundred meters three times worse.
  *
  * ⭐ That is what makes a deep bet different in KIND from a shallow one
  * rather than merely more expensive — and it is why an improving

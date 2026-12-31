@@ -507,7 +507,7 @@ suite('C — the coach', () => {
   it('⭐⭐ inside a shut coach, the air is the COACH’S and says why', async () => {
     /*
      * ⚠⚠ **The band does not move, and that is the honest answer.**
-     * Five cubic metres behind a centimetre of oak is U ≈ 250 W/K and
+     * Five cubic meters behind a centimeter of oak is U ≈ 250 W/K and
      * τ ≈ 75 s: an EMPTY shut coach genuinely IS at street temperature
      * within a minute or two. To move the band you light something —
      * a carriage foot-warmer, historically exact, and what the plan

@@ -703,7 +703,7 @@ export function CombatantMixin<TBase extends MixinConstructor<Pick<Mobile, "befo
     public async deliverThrown(item: Stuff, target: Stuff): Promise<ThrownOutcome> {
       const slot = BulkableApi.slotFor(item, undefined);
       const material = slot?.getMaterial() ?? null;
-      const litres = slot?.getAmount().rawValue() ?? 0;
+      const liters = slot?.getAmount().rawValue() ?? 0;
       // The VESSEL's own Material — what the flask is made of, not what it
       // holds. A mass that will not read is 0, which lands the arrival under
       // the inert floor rather than inventing a weight.
@@ -713,7 +713,7 @@ export function CombatantMixin<TBase extends MixinConstructor<Pick<Mobile, "befo
         this as unknown as Stuff,
         target,
         {
-          litres,
+          liters,
           massKg,
           brittle: vessel?.hasTag("brittle") ?? false,
           hardness: vessel

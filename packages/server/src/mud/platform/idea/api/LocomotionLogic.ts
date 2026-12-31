@@ -53,7 +53,7 @@ const QUIETER: Record<NoiseLevel, NoiseLevel> = {
   loud: 'normal',
 };
 
-/** How far one crossing is in a place that has no size of its own, metres. */
+/** How far one crossing is in a place that has no size of its own, meters. */
 const NOMINAL_STEP_M = 3;
 
 const LocomotionApiCallers = SecurityPolicies.AnyOf(

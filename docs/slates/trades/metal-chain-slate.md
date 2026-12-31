@@ -148,7 +148,7 @@ was load-bearing: it claimed cassiterite "almost never occurs with
 copper," and therefore that bronze cannot be made locally anywhere. Too
 strong. The accurate version: the Bronze Age *civilizations* —
 Mesopotamia, Egypt, Anatolia, the Aegean — had copper and essentially no
-tin, so tin travelled thousands of kilometres (the Uluburun wreck carried
+tin, so tin travelled thousands of kilometers (the Uluburun wreck carried
 ~1 ton of tin to ~10 tons of copper, which is bronze's ratio). **But
 Cornwall had both**, zoned around its granite, and that is exactly why it
 spent two thousand years as the exporter. So the lesson is not "nobody

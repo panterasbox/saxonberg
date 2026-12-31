@@ -241,7 +241,7 @@ interface MatchedItemInput {
   portion?: true;
   /** ⭐ Only this much cut or measured off it, kg; the rest of it stays (a cup out of a sack of rice). */
   drawnKg?: number;
-  /** ⭐ It filled a poured slot: a fat that had set, and this many liters of it ({@link Ingredient.setLitres}). */
+  /** ⭐ It filled a poured slot: a fat that had set, and this many liters of it ({@link Ingredient.setLiters}). */
   poursL?: number;
   /** The source's grade (joins the weakest-link derivation). */
   grade: Grade;
@@ -649,7 +649,7 @@ async function becomeProduct(vessel: Stuff, productPath: string): Promise<void> 
   }
 }
 
-/** Litres a vessel still has room for; unsized ⇒ no limit. */
+/** Liters a vessel still has room for; unsized ⇒ no limit. */
 function roomL(vessel: Stuff): number {
   const slot = BulkableApi.slotFor(vessel, undefined);
   if (!slot) return 0;
@@ -787,7 +787,7 @@ async function collectCandidate(
   if (MixinApi.isCrafted(c) && MixinApi.isBulkable(c) && MixinApi.isContainer(c) && c.isBulkEmpty('interior')) {
     for (const lump of c.getContents()) {
       const material = MixinApi.isTangible(lump) ? lump.getMaterial() : null;
-      if (material !== null && new Ingredient(lump, material).setLitres() > 0) await collectCandidate(lump, into, recipes);
+      if (material !== null && new Ingredient(lump, material).setLiters() > 0) await collectCandidate(lump, into, recipes);
     }
   }
   const making = (path: string | null): readonly string[] => recipes?.wordsMaking(path ?? '') ?? [];
@@ -1174,7 +1174,7 @@ function pickSet(
   carried: ReadonlySet<Stuff>,
 ): MatchedItemInput[] | null {
   const hard = items.filter(({ stuff, offers }) =>
-    offers.setLitres() > 0 &&
+    offers.setLiters() > 0 &&
     fill.slot.takes({ kind: 'bulk', tags: offers.tags, madeBy: offers.madeBy, grade: offers.grade }, fill.asks) &&
     (fill.wants.length > 0 ? fill.wants.some((w) => w.stuff === stuff) : offers.isOpenTo(cook, carried.has(stuff))));
   const first = hard[0];
@@ -1481,7 +1481,7 @@ function matchedItemKg(m: MatchedItemInput): number {
 function findIce(bottles: BottleCandidate[], needKg: number): BottleCandidate | null {
   for (const b of bottles) {
     if (!b.material || !b.material.hasTag('ice')) continue;
-    if (b.slot.available() >= b.material.litresIn(needKg) - EPS) return b;
+    if (b.slot.available() >= b.material.litersIn(needKg) - EPS) return b;
   }
   return null;
 }
@@ -1503,7 +1503,7 @@ async function finishGlass(
   output: Stuff,
   outSlot: BulkSlot,
   working: ResolvedTechnique,
-  inputs: { holder: Stuff; litres: number }[],
+  inputs: { holder: Stuff; liters: number }[],
   ice: { candidate: BottleCandidate; kg: number; form: string } | null,
   garnish: MatchedItemInput[],
   /** What part of a whole drink this is: a small pour takes that much of the shaker's water. */
@@ -1537,9 +1537,9 @@ async function finishGlass(
     let sumT = 0;
     let sumL = 0;
     for (const i of inputs) {
-      if (!MixinApi.isThermal(i.holder) || i.litres <= 0) continue;
-      sumT += i.holder.getTemperature().rawValue() * i.litres;
-      sumL += i.litres;
+      if (!MixinApi.isThermal(i.holder) || i.liters <= 0) continue;
+      sumT += i.holder.getTemperature().rawValue() * i.liters;
+      sumL += i.liters;
     }
     const fillK = sumL > 0 ? sumT / sumL : output.getTemperature().rawValue();
     output.setContentsTemperature(Math.max(0, fillK - effect.chillK));
@@ -1547,15 +1547,15 @@ async function finishGlass(
   const pool = asPoolGlass(output);
   // Ice: scooped from the bin onto the glass; the plateau does the rest.
   if (ice) {
-    const litres = ice.candidate.material!.litresIn(ice.kg);
+    const liters = ice.candidate.material!.litersIn(ice.kg);
     const result = BulkableApi.transfer(ice.candidate.slot, null, {
       kind: 'measure',
-      litres,
+      liters,
       mode: 'strict',
     });
-    if (Math.abs(result.applied - litres) > EPS) {
+    if (Math.abs(result.applied - liters) > EPS) {
       throw new Error(
-        `CraftingLogic: conservation breach — scooped ${result.applied} of ${litres} L of ice`,
+        `CraftingLogic: conservation breach — scooped ${result.applied} of ${liters} L of ice`,
       );
     }
     if (typeof pool.setIce === 'function') {
@@ -1647,7 +1647,7 @@ async function itemYieldL(
   const authored = recipe.getOutputMaterial();
   if (!(share > 0) || !authored) return recipe.getOutputPortionL() + melted;
   const material = await StuffApi.singleton<Material>(authored);
-  return material.litresIn(solid.reduce((sum, m) => sum + matchedItemKg(m), 0) * share) + melted;
+  return material.litersIn(solid.reduce((sum, m) => sum + matchedItemKg(m), 0) * share) + melted;
 }
 
 /**
@@ -1729,7 +1729,7 @@ async function applyTangibleOutput(
   //
   // So when the recipe authors its own `outputMaterial` and no item
   // matched, the material is the authored one and the mass is the summed
-  // bulk (litres x each source material's density) — conservation exactly
+  // bulk (liters x each source material's density) — conservation exactly
   // as the item arm does it, over the other kind of matter.
   // ⭐⭐ **And a tangible made of bulk that DERIVES its material.** The
   // arm above needs `outputMaterial` authored; this one is the case where
@@ -1993,7 +1993,7 @@ function consumeBulkInputs(matched: MatchedInput[]): void {
   for (const m of matched) {
     const result = BulkableApi.transfer(m.slot, null, {
       kind: 'measure',
-      litres: m.measureL,
+      liters: m.measureL,
       mode: 'strict',
     });
     if (Math.abs(result.applied - m.measureL) > EPS) {
@@ -2008,7 +2008,7 @@ function consumeBulkInputs(matched: MatchedInput[]): void {
 /** A frying medium on its way back to where it was drawn from. */
 interface GivenBack {
   slot: BulkSlot;
-  litres: number;
+  liters: number;
   material: Material;
   makeup: readonly CompositionEntry[];
 }
@@ -2020,24 +2020,24 @@ interface GivenBack {
  * the butt for the whole house to drink. A fat is what has a smoke point.
  */
 function givenBack(
-  drawn: readonly { slot: BulkSlot; litres: number; material: Material | null; makeup?: readonly CompositionEntry[] }[],
+  drawn: readonly { slot: BulkSlot; liters: number; material: Material | null; makeup?: readonly CompositionEntry[] }[],
   batch: Batch,
 ): GivenBack[] {
-  return drawn.flatMap(({ slot, litres, material, makeup }) => {
-    if (!(litres > 0) || material === null) return [];
+  return drawn.flatMap(({ slot, liters, material, makeup }) => {
+    if (!(liters > 0) || material === null) return [];
     if (!MixinApi.hasCombustion(material) || !(material.getSmokePoint().rawValue() > 0)) return [];
-    return [{ slot, litres, material, makeup: batch.flavorLeftIn(material, litres, makeup) }];
+    return [{ slot, liters, material, makeup: batch.flavorLeftIn(material, liters, makeup) }];
   });
 }
 
 /** Put it back, folded with what is still in there; a vessel that went elsewhere or filled up loses it. */
 function pourBack(back: readonly GivenBack[]): void {
-  for (const { slot, litres, material, makeup } of back) {
+  for (const { slot, liters, material, makeup } of back) {
     const holder = slot.getHolder();
     if (holder.isDestroyed()) continue;
     const heldL = slot.getAmount().rawValue();
     if (heldL > EPS && slot.getMaterialPath() !== material.getTemplatePath()) continue;
-    const goesIn = Math.min(litres, roomL(holder));
+    const goesIn = Math.min(liters, roomL(holder));
     if (!(goesIn > EPS)) continue;
     const held = slot.getPayload() ?? {};
     if (heldL <= EPS) slot.setMaterial(material);
@@ -2760,7 +2760,7 @@ async function workedBuild(
   });
   const back = givenBack(
     contributions.flatMap((c, i) =>
-      c.from ? [{ slot: c.from, litres: c.measureL * (slots[i]?.returns ?? 0), material: materials[i]!, makeup: c.makeup }] : [],
+      c.from ? [{ slot: c.from, liters: c.measureL * (slots[i]?.returns ?? 0), material: materials[i]!, makeup: c.makeup }] : [],
     ),
     batch,
   );
@@ -3294,8 +3294,8 @@ async function seasonable(thing: Stuff): Promise<Seasonable | null> {
  * it is brought up to now before anything is stirred in.
  */
 function stirIntoPool(slot: BulkSlot, material: Material, pinch: Pinch): void {
-  const litres = slot.getAmount().rawValue();
-  const kg = material.kilogramsIn(litres) || litres;
+  const liters = slot.getAmount().rawValue();
+  const kg = material.kilogramsIn(liters) || liters;
   new Freshness(slot).steepIn(pinch, kg);
   new Contamination(slot).catchFrom(pinch, kg);
   pinch.stirInto(slot, kg);
@@ -3849,7 +3849,7 @@ async function workCraft(req: CraftRequest, plan: Matched): Promise<CraftOutcome
       // shaking does. A pack that ships a churn authors `churned` on it
       // and the kernel never learns the word.
       Techniques.fromTools(pool.tools, recipe.getToolCapabilities()),
-      matched.map((m) => ({ holder: m.slot.getHolder(), litres: m.measureL })),
+      matched.map((m) => ({ holder: m.slot.getHolder(), liters: m.measureL })),
       ice,
       garnish,
       recipe.getShare(),
@@ -3885,7 +3885,7 @@ async function workCraft(req: CraftRequest, plan: Matched): Promise<CraftOutcome
   const back = givenBack(
     matched.map((m) => ({
       slot: m.slot,
-      litres: m.returnsL,
+      liters: m.returnsL,
       material: m.material,
       makeup: m.slot.getPayload()?.makeup,
     })),
@@ -5076,10 +5076,10 @@ function glueLetsGo(whole: Stuff, glue: string): boolean {
   return hot && wet;
 }
 
-/** Litres of glue one glued joint takes (`crafting.glueLitresPerJoint`, a cupful). */
-function glueLitresPerJoint(): number {
+/** Liters of glue one glued joint takes (`crafting.glueLitersPerJoint`, a cupful). */
+function glueLitersPerJoint(): number {
   try {
-    const n = Number.parseFloat(AppApi.setting(AppSettingKeys.craftingGlueLitresPerJoint) ?? '');
+    const n = Number.parseFloat(AppApi.setting(AppSettingKeys.craftingGlueLitersPerJoint) ?? '');
     return Number.isFinite(n) && n > 0 ? n : 0.02;
   } catch {
     return 0.02;
@@ -5087,7 +5087,7 @@ function glueLitresPerJoint(): number {
 }
 
 /**
- * An open vessel of GLUE in reach holding at least `litres` — the maker's
+ * An open vessel of GLUE in reach holding at least `liters` — the maker's
  * hands first, then the room (paint D11). A glue is a material with an
  * `adhesive` block, held liquid (a cold animal glue has set to a cake and
  * must be warmed first).
@@ -5095,7 +5095,7 @@ function glueLitresPerJoint(): number {
 function glueInReach(
   location: Stuff,
   maker: Stuff,
-  litres: number,
+  liters: number,
 ): { vessel: Stuff & Bulkable; material: string } | null {
   const pool: Stuff[] = [
     ...carriedToHand(maker).near,
@@ -5106,7 +5106,7 @@ function glueInReach(
     if (MixinApi.isSealable(v) && !v.isOpen()) continue;
     const m = v.getBulkMaterial('interior');
     if (m === null || !MixinApi.hasCoating(m) || m.getAdhesive() === null) continue;
-    if (v.getBulkAmount('interior').rawValue() + 1e-9 < litres) continue;
+    if (v.getBulkAmount('interior').rawValue() + 1e-9 < liters) continue;
     return { vessel: v, material: m.getTemplatePath() ?? '' };
   }
   return null;
@@ -5171,8 +5171,8 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
     // ⭐ A glued joint TAKES glue (paint D11): an open vessel of it in
     // reach, enough for every glue line the thing will carry — checked
     // before anything is spent, drawn once the thing is made.
-    const glueLitres = gluedJoints * glueLitresPerJoint();
-    const glue = gluedJoints > 0 ? glueInReach(location, maker, glueLitres) : null;
+    const glueLiters = gluedJoints * glueLitersPerJoint();
+    const glue = gluedJoints > 0 ? glueInReach(location, maker, glueLiters) : null;
     if (gluedJoints > 0 && glue === null) {
       return { ok: false, reason: 'insufficient-input', detail: 'glue' };
     }
@@ -5180,7 +5180,7 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
     if (!made.ok) return made;
     if (glue !== null && made.output !== null && MixinApi.isAssembled(made.output)) {
       const have = glue.vessel.getBulkAmount('interior').rawValue();
-      glue.vessel.setBulkAmount('interior', Quantity.of(Math.max(0, have - glueLitres), 'L'));
+      glue.vessel.setBulkAmount('interior', Quantity.of(Math.max(0, have - glueLiters), 'L'));
       made.output.glueJoints(glue.material);
     }
     return {

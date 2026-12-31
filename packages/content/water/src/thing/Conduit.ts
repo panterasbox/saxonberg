@@ -148,7 +148,7 @@ const ConduitBase = WasteSinkMixin(
 
 /**
  * ⭐ What a flush adds to a sewer's discharge (sanitation D10): load-units ×
- * seconds per kilogram of the bowel's solids — a urine litre counts a tenth
+ * seconds per kilogram of the bowel's solids — a urine liter counts a tenth
  * of one — released over {@link SEWER_TRANSIT_S} as a first-order decay, so
  * a quarter-kilogram flush lifts the Wharfside outfall's 0.6/s by about a
  * quarter at its peak and is gone within a few hours. Dimensionless, as the
@@ -789,7 +789,7 @@ export default class Conduit
    * The water surface a tap's head is measured from, m ASL. A gravity main
    * gives its source's elevation; a PUMPED main gives its served ground plus
    * the pressure its pump holds the line at (`water.mainPressureHeadM`) —
-   * the city's pump lifts the Kestrel five metres to the streets and then
+   * the city's pump lifts the Kestrel five meters to the streets and then
    * twenty more into the houses. `null` = unknown (the tap runs full).
    */
   public async supplyHeadM(): Promise<number | null> {
@@ -805,8 +805,8 @@ export default class Conduit
   }
 
   /** ⭐ A main gives all it is asked while it delivers, and nothing when not. */
-  public drawL(litres: number): number {
-    return this.supplyStateNow() === null ? Math.max(0, litres) : 0;
+  public drawL(liters: number): number {
+    return this.supplyStateNow() === null ? Math.max(0, liters) : 0;
   }
 
   /** A delivering main is unbounded at the tap; a failed one gives nothing. */

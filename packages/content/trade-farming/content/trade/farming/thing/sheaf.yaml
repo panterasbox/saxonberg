@@ -5,7 +5,7 @@
 # invariants 17 and 18); the harvest names a sheaf row that extends it.
 #
 # It states what every sheaf shares: a `GradedReceptacle` — a QUANTITY of
-# straw that pours, measured in litres, whose grade (the staple length) the
+# straw that pours, measured in liters, whose grade (the staple length) the
 # harvest stamps on the holder — open at the top, its own interior.
 abstract: true
 class: /platform/thing/GradedReceptacle

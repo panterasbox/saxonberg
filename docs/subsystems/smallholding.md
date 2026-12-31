@@ -104,7 +104,7 @@ plant and into the ground; a fourth limiting factor arrived with it.
 
 A `Cultivable` host owns:
 
-- a **`moisture`** reserve (litres) — what the earth is holding;
+- a **`moisture`** reserve (liters) — what the earth is holding;
 - a **`nitrogen`** reserve (percentage points) — **beds only**;
 - its own **`soilClockStamp`**, **`reconcileSoil()`** and **reentry
   guard**.
@@ -583,7 +583,7 @@ rule that landed while it was in flight.
   `rainClockStamp` beside the soil's own checkpoint, and
   `integrateRainfall()` crediting the moisture reserve on the next read
   with `precipitationBetween(stamp, now, locality).liquid ×
-  getLandRequirementM2()` litres (1 mm over 1 m² is 1 L, so no field had
+  getLandRequirementM2()` liters (1 mm over 1 m² is 1 L, so no field had
   to be invented) — but only for a bed whose locality is **sky-exposed**,
   so a greenhouse bed stays the gardener's problem. ⚠ **Liquid only**:
   snow banks at altitude and releases on melt, which is the watershed's

@@ -16,7 +16,7 @@ data:
   profile:
     moistureHappyAt: 0.4
     moistureWiltAt: 0.08
-    litresPerGameDay: 0.1
+    litersPerGameDay: 0.1
     luxHappyAt: 40
     luxDarkAt: 4
     rootDemand:

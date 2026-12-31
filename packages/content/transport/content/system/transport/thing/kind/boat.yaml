@@ -1,5 +1,5 @@
 # ⭐ The BOAT kind — a small open oak boat, its hull pitched, its crew's
-# eyes a metre over the water (row-folders W8, D9). ABSTRACT.
+# eyes a meter over the water (row-folders W8, D9). ABSTRACT.
 abstract: true
 class: /system/transport/thing/Boat
 data:

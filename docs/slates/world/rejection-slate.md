@@ -475,7 +475,7 @@ became a belief row, and a *speaking* NPC is who can voice it.
 
 ```
 say "Station three's been running fourteen events in six hours since
-     Tuesday. Shallow — under forty metres. And periodic."
+     Tuesday. Shallow — under forty meters. And periodic."
 emote frowns at the drum
 ```
 

@@ -985,7 +985,7 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
         if (from === null || from.isEmpty()) return;
         const remaining = to.remaining();
         BulkableApi.transfer(from, to, Number.isFinite(remaining)
-          ? { kind: 'measure', litres: remaining, mode: 'lenient' }
+          ? { kind: 'measure', liters: remaining, mode: 'lenient' }
           : { kind: 'all' });
       } catch {
         // A vessel that will not take water simply stays dry.

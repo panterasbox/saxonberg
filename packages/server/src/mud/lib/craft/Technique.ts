@@ -33,7 +33,7 @@ export type Technique = string;
 export interface TechniqueEffect {
   /** Kelvin removed from the fill temperature by the working. */
   chillK: number;
-  /** Litres of water folded in by the working (dilution). */
+  /** Liters of water folded in by the working (dilution). */
   dilutionL: number;
   /** Whether the working folds air in (reads "cloudy"). */
   aerated: boolean;

@@ -190,15 +190,15 @@ comes back, the same nonlocal channel run in reverse. Which means
 **scrying is detectable**: a probe is a signal, and signals can be
 noticed by anyone with an instrument tuned for them.
 
-**Magic never creates matter.** One litre of water is 9 × 10¹⁶ J by
+**Magic never creates matter.** One liter of water is 9 × 10¹⁶ J by
 E = mc². The postulate relocates; it does not manufacture mass. Every
 "conjuration" in the roster is therefore a **collection**, and has to
 be modelled as one.
 
 ⚠ **Do not over-read this into a ban on moving matter** — it is an
 *affordability* argument about **creation**, and it is silent on
-**transport**. Making a litre of water costs 9 × 10¹⁶ J and is
-therefore out forever. Moving a litre of water that already exists
+**transport**. Making a liter of water costs 9 × 10¹⁶ J and is
+therefore out forever. Moving a liter of water that already exists
 costs whatever its change in potential energy costs, which is usually
 very little. Conjuration is collection; teleportation is relocation;
 neither is creation.

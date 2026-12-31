@@ -108,12 +108,12 @@ export type ConditionTemplate = (typeof CONDITION_TEMPLATES)[number];
  * |---|---|
  * | `chattel` | **that** object — the one you pointed at, marked as somebody's |
  * | `template` | anything cloned from that row |
- * | ⭐ `category` | **what the business actually wants** — six litres of gin, in whatever you like |
+ * | ⭐ `category` | **what the business actually wants** — six liters of gin, in whatever you like |
  *
  * ⚠⚠ The third exists because the first two are opinions about
  * PACKAGING. A `supply` gig bound to a template path means "eight of
  * that exact row", so a player who brings one demijohn holding six
- * litres has done the job in every sense the bar cares about and the
+ * liters has done the job in every sense the bar cares about and the
  * engine counts zero. A business is denominated in category and unit;
  * saying so directly is what lets somebody solve the problem their own
  * way.
@@ -233,8 +233,8 @@ export class Condition {
     }
     if (d.template === "supply") {
       const n = d.count;
-      // ⚠ Whole things are counted in wholes; litres and kilos are not.
-      // "Six litres" is a perfectly good order and 6.5 is too.
+      // ⚠ Whole things are counted in wholes; liters and kilos are not.
+      // "Six liters" is a perfectly good order and 6.5 is too.
       const wholeOnly =
         item.kind !== "category" || item.unit === "count";
       if (typeof n !== "number" || !Number.isFinite(n) || n <= 0) {

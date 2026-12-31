@@ -56,8 +56,8 @@ function fromRow(path: string, rel: string): void {
 const item = (path: string, kg: number): BuildContribution => ({
   kind: 'item', measureL: 0, massKg: kg, gradeBand: 'fair', tags: [], materialPath: path,
 });
-const bulk = (path: string, litres: number): BuildContribution => ({
-  measureL: litres, gradeBand: 'fair', tags: [], materialPath: path,
+const bulk = (path: string, liters: number): BuildContribution => ({
+  measureL: liters, gradeBand: 'fair', tags: [], materialPath: path,
 });
 
 afterEach(() => StuffApi.clearAll());

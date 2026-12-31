@@ -101,7 +101,7 @@ function roomIn(zone: Zone): Location {
   return room;
 }
 
-/** The pressure the linear hydrostatic form gives at `h` metres. */
+/** The pressure the linear hydrostatic form gives at `h` meters. */
 const expectedPa = (h: number): number => SEA_LEVEL_PA - AIR_DENSITY * G * h;
 
 beforeEach(() => {

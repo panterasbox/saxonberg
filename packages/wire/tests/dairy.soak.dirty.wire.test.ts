@@ -406,12 +406,12 @@ suite('1–3. the dairy farm, and a cow into a washed pail', () => {
     expect(cow).toMatch(/in full milk|wants milking|heavy/i);
   });
 
-  it('⭐ `wash pail`, then `milk cow into pail` — litres of milk', async () => {
+  it('⭐ `wash pail`, then `milk cow into pail` — liters of milk', async () => {
     await doing(k, 'get 1 pail');
     const washed = await doing(k, 'wash me:i:pail');
     expect(washed).toMatch(/wash/i);
     const milked = await doing(k, 'milk cow into me:i:pail');
-    expect(milked).toMatch(/litre|pail|milk/i);
+    expect(milked).toMatch(/liter|pail|milk/i);
     expect(milked).not.toMatch(/on the floor|nothing to catch/i);
     const pail = await read(k, 'look me:i:pail');
     note(`look pail → ${pail}`);

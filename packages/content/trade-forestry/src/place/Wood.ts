@@ -52,7 +52,7 @@
  * ## The soil's three hooks, as Field answers them
  *
  * `watershedScope()` returns itself (a place is its own scope);
- * `soilCatchmentAreaM2()` returns `areaM2` (every square metre catches
+ * `soilCatchmentAreaM2()` returns `areaM2` (every square meter catches
  * rain); `soilWaterDemandPerGameDay()` returns the STAND's transpiration
  * — and only that. A Panel standing in the room is its own soil
  * checkpoint: the stools drink the panel's water, not the room's, so
@@ -88,8 +88,8 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
-/** Litres a square metre of loam holds at field capacity (Field's figure). */
-const LITRES_PER_M2_LOAM = 45;
+/** Liters a square meter of loam holds at field capacity (Field's figure). */
+const LITERS_PER_M2_LOAM = 45;
 
 // The ground half first, named — the Field/GardenBed rule.
 const WoodGround = SoilMixin(ReservedMixin(Locale));
@@ -110,7 +110,7 @@ export default class Wood extends WoodBase {
   public woodName = '';
 
   /**
-   * Square metres of ground. The rain catchment, and what sizes the
+   * Square meters of ground. The rain catchment, and what sizes the
    * reserves. Defaults to a 10 m cell; authored when a clearing is
    * bigger than its cell.
    */
@@ -196,7 +196,7 @@ export default class Wood extends WoodBase {
     return MixinApi.isContainer(self) ? (self as unknown as Stuff & Container) : null;
   }
 
-  /** Every square metre of it catches rain. */
+  /** Every square meter of it catches rain. */
   public override soilCatchmentAreaM2(): number {
     return this.areaM2;
   }
@@ -216,12 +216,12 @@ export default class Wood extends WoodBase {
   public installWoodReserves(): void {
     if (this.areaM2 <= 0) return;
     if (!this.hasReserve(SOIL_MOISTURE_RESERVE_KEY)) {
-      const litres = this.areaM2 * LITRES_PER_M2_LOAM;
+      const liters = this.areaM2 * LITERS_PER_M2_LOAM;
       this.setReserve(
         new Reserve(
           SOIL_MOISTURE_RESERVE_KEY,
-          Quantity.of(litres, 'L'),
-          Quantity.of(litres / 2, 'L'),
+          Quantity.of(liters, 'L'),
+          Quantity.of(liters / 2, 'L'),
           SOIL_RESERVE_THEME,
           null,
         ),

@@ -147,7 +147,7 @@ YIELDS the piece (`Clay.yieldPieces`).
   read (`CraftingApi.forms().need`) under `shape` always finds them; a typed word is
   resolved against that list, so two instruments may each know a
   `brick`. (They were `Form` Idea rows under `<root>/idea/form/` until the
-  documents path identity build, 2026-11-09.) `tall jug holding 3 pints`, `open vessel holding 2 litres`; an
+  documents path identity build, 2026-11-09.) `tall jug holding 3 pints`, `open vessel holding 2 liters`; an
   unknown word is refused naming the five classes.
 - ⭐ **The instrument is a kernel `FormingMixin`** (`lib/craft/Forming.ts`,
   made general in review, 2026-10-28): it owns the words, the class check,
@@ -369,7 +369,7 @@ Salt authors `vaporizesAboveK: 1350` and `vaporMaterial:
 `vapor: { …/gas/salt-vapor: /stuff/idea/material/glaze/salt }`. `put salt
 in kiln` while a load fires (the kiln is a Container): at the peak the salt
 becomes salt vapor by the one vapor route (`BiomeApi.vent`), the lit kiln
-keeps nine tenths of it as its own air (`chamberVapors`, litres by vapor
+keeps nine tenths of it as its own air (`chamberVapors`, liters by vapor
 row), and a body reaching its stoneware rung under it takes the salt glaze
 on its outside. When the fire goes out the kiln vents its air up the flue
 (an `Oven` is `Flued`); a flueless chamber lets it into the room, where

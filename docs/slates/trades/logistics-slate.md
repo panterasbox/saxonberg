@@ -685,7 +685,7 @@ ship and none of them covers this:
 
 | mechanism | meters |
 |---|---|
-| `Bulkable.interiorCapacity` | continuous matter, nullable litres — ⭐ already correct for grain, ore and liquid |
+| `Bulkable.interiorCapacity` | continuous matter, nullable liters — ⭐ already correct for grain, ore and liquid |
 | `SlotSpec.capacity` | fitted items per slot, a count |
 | encumbrance | what a **body** can bear |
 

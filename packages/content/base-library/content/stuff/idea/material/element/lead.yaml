@@ -38,7 +38,7 @@ data:
   latentHeatOfVaporization: 858000
   # ⭐ What a lead face gives the water it holds (water-supply D8): the lead
   # law, by the WATER's pH and softness. Soft acid upland water through a
-  # lead pipe overnight carries a few tenths of a milligram a litre; hard
+  # lead pipe overnight carries a few tenths of a milligram a liter; hard
   # water scales the pipe shut and carries none.
   leaches:
     - { toxin: lead, mgPerLPerDay: 40 }

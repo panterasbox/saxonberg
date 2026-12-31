@@ -48,8 +48,8 @@ const POTASH = '/stuff/idea/material/mineral/potash';
 /** The share of a cake of black salts that is potash (the rest char, iron, damp). */
 const PURITY = 0.65;
 /**
- * ⭐ Saturation, kg of potash per litre (potassium carbonate dissolves about
- * 1.1 kg in a litre of hot water). A lye boiled down to this is salts with
+ * ⭐ Saturation, kg of potash per liter (potassium carbonate dissolves about
+ * 1.1 kg in a liter of hot water). A lye boiled down to this is salts with
  * a little water in them: what is left SETS as the cake. (Found by the
  * drive: the plateau boils the last of a liquor ever more slowly and never
  * quite to nothing, so a cake waiting for "dry" never came.)
@@ -67,12 +67,12 @@ export default class IronPot extends IronPotBase {
 
   /**
    * The alkali the pot's liquor holds, kg — read off the strength the
-   * plateau keeps (dissolved solids × litres), never counted by the pot.
+   * plateau keeps (dissolved solids × liters), never counted by the pot.
    */
   public getAlkaliKg(): number {
     this.reconcileSetting();
-    const litres = this.getBulkAmount('interior').rawValue();
-    return litres > 0 ? this.strength() * litres : 0;
+    const liters = this.getBulkAmount('interior').rawValue();
+    return liters > 0 ? this.strength() * liters : 0;
   }
 
   /** A bank of the pot looks for the salts setting, after the plateau's. */
@@ -110,8 +110,8 @@ export default class IronPot extends IronPotBase {
     if (this.boiling) return;
     this.boiling = true;
     try {
-      const litres = this.getBulkAmount('interior').rawValue();
-      if (!(litres > 0)) return;
+      const liters = this.getBulkAmount('interior').rawValue();
+      if (!(liters > 0)) return;
       const kgPerL = this.strength();
       if (kgPerL < SATURATED_KG_PER_L) return;
       const payload = this.getBulkPayload('interior');
@@ -119,7 +119,7 @@ export default class IronPot extends IronPotBase {
       // ⭐ The lye's grade is its payload's (matter-model-overlaps D2).
       const band = payload?.grade;
       const grade = band !== undefined && Grade.isBand(band) ? Grade.of(band) : null;
-      const kg = kgPerL * litres;
+      const kg = kgPerL * liters;
       this.setBulkAmount('interior', Quantity.of(0, 'L'));
       this.setBulkMaterial('interior', null);
       this.setBulkPayload('interior', null);
