@@ -269,7 +269,16 @@ So content does write classes. The platform puts its **author-facing bases** in 
 - The author overrides what they care about and calls `this.…`; the base's methods are the doors.
 - The base decides what may be reached. A class in the box adds no mixin and no verb (above), and the live object is still a
   platform class named by the row.
-- ⭐ **The bases an author may extend are the platform, as an author sees it.** ⚠ That list is not drawn up.
+- ⭐⭐ **Nobody picks which classes may be extended.** The owner: *"why do we have to pick which classes get extended and which
+  don't?"* Any may be. The author surface already says what each one lets an author call and override (`@hook`; CLAUDE.md
+  § *The author-surface projection*), and the box can be built from it. Counted roughly: 1,500 classes and mixins, 8,500
+  methods, over 600 `@hook` marks.
+- ⭐⭐ **One check at the crossing, not a gate on each method: whose is the thing being called?** Yours: whatever its docs show.
+  Somebody else's: what looking would tell you, `affect()`, and reacting. So the open setters of § 3 need no gates for the
+  box's sake.
+- ⚠ **Needed for it:** the box must hold a live thing as a handle and call its methods, not only read a description.
+- **A script may `await`** (tried 2026-12-31: a two-leg walk, the game ticking throughout). The box has no loop of its own;
+  the game wakes it. A wait does not survive a restart.
 
 **Tried 2026-12-31** (scratch folder, the box of resilience-slate's second trial): a TypeScript `LoungeWarren` with the
 shipped rules (seat the least full, open at ten, close under three after a wait) and three kinds of room. 34 arrivals filled

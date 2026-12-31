@@ -96,9 +96,9 @@ Inside, `process`, `require`, `fetch`, `Buffer`, timers and `WebAssembly` are al
 the door handed in. The memory limit was proved in a third trial: *out of memory*, and the box carried on. ⭐ **This is the shape to
 prefer.** It does not use WIT: a door is a function we pass in, so WIT would only be a way of writing the list down.
 
-**Runtime.** The engine has no event loop of its own. A script runs only when the game calls it, inside that one call, and
-returns; so it cannot hold a timer or wait. What takes time is done by the command it returns, and it is called again
-when that ends. A slow script holds the game for its time limit at worst.
+**Runtime.** The engine has no event loop of its own. A script runs when the game calls it, against the clock. It has no
+timers, but it may `await` a door: the game settles the promise later and wakes the box *(tried; an earlier draft said it
+could not wait)*. A wait does not survive a restart. A slow script holds the game for its time limit at worst.
 
 **The worked example, a nut allergy:** the reaction is a condition row, as poisons are · *this one body reacts* cannot be
 said today and is one engine change · how he acts about it is the boxed script.
