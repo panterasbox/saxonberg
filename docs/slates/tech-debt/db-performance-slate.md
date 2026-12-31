@@ -329,3 +329,38 @@ Written at /requirements. Every row is one the plan must account for.
 - [test-world-lifecycle-slate.md](./test-world-lifecycle-slate.md)
 - [deployment.md](../../deployment.md), [persistence.md](../../subsystems/persistence.md),
   [renown.md](../../subsystems/renown.md), [consumer.md](../../subsystems/consumer.md)
+
+## The nightly copy, streamed and out of the game (2026-12-31) **[MEASURED in a scratch folder; PROPOSED]**
+
+Issue #442: the copy holds the game still for 3 to 30 seconds and runs the server out of memory from about 40 MB of rows. Then,
+finding no copy, it tries again a minute after every boot and does it again. `RecordCopy.seal` reads every row of every
+collection into memory, sorts it, writes the whole of it out as text twice, and zips it in one go, on the thread the game runs
+on.
+
+**The same steps as a stream.** Rows as the database stores them (BSON, never turned into objects), hashed, zipped, encrypted with the
+same `age` library and written to a file as they pass, in a process allowed 128 MB:
+
+| rows | took | most memory, whole process | longest pause | file | read back the same |
+|---|---|---|---|---|---|
+| 50 MB | 3.1 s | 126 MB | 33 ms | 11 MB | yes |
+| 200 MB | 14.3 s | 140 MB | 36 ms | 42 MB | yes |
+
+*(Invented rows made in memory, 20,000 of them repeated, on a busy machine: load 11 to 13. The database's own speed and the
+upload are not in it.)* Memory hardly moves with size, so what limits it now is the free database's 512 MB and not the copy.
+
+**Out of the game altogether.** The box tool already makes the same copy from outside (`archive copy`), sealed to the public key and
+logged. So the night's copy can be that tool, started by the machine at the hour, and the game does nothing. If it dies it dies
+alone; a slow one slows nobody. What the game still does is read the log, and say so when the last night has no copy in it.
+
+- **A new format, 2**: each collection's rows as stored, one collection after another, with a count and a hash for each, then a
+  last line naming them all. Reading format 1 stays, for the copies already made. A row that will not read spoils one
+  collection's hash and names it, where today it spoils the one hash of everything.
+- **No sorting**: ask the database for rows in `_id` order, which it keeps anyway.
+- **It is not one instant**, and is not today either: collections are read one after another while people play. Money moved in
+  between can be in one and missing from the next. *The copy should say when each collection was read; a restore checks the money
+  adds up before the doors open.*
+- **The hour is Pacific**, said in the setting. Today it is whatever the machine's clock says.
+- **One try a night.** A copy that started and never finished is written down, and is not tried again at the next boot.
+- **Restoring reads the same way**, a row at a time. The tool's `restore` and `drill` hold everything in memory too.
+
+⚠ **A copy nobody has opened is a hope.** The drill is the only proof, and the new format wants one before the old is retired.
