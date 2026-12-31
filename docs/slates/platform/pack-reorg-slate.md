@@ -1,7 +1,7 @@
 # Pack reorg slate — every shared thing in a pack that says what it is
 
-> **Status: UNBUILT** — the first piece, `cuisine` at `/goods/cuisine`, moves in !936
-> → [food-pack-move](../../plans/food-and-drink/food-pack-move.md)
+> **Status: STARTED** — the first piece, `cuisine` at `/goods/cuisine`, shipped in !936
+> → [content-packs](../../subsystems/content-packs.md)
 > **Left:** `generic-objects` and `base-library` taken apart · the `/goods` packs after
 > cuisine (clothing, arms and armor, furniture, tools, tableware) · a home for species,
 > materials and smells (perhaps `/nature`) · `/arcane-library` off the top level · the
@@ -55,8 +55,10 @@ The rest of `generic-objects` is odds and ends that belong to somebody already: 
 
 ## What cuisine leaves for the next one
 
-`docs/plans/food-and-drink/move/food_pack_move.py` moves rows by rule and rewrites every reference, with a dry run, and can be pointed at another pack. ⚠ That folder is retired when !936 is finalized: **graduate the script to `tools/` at that
-sweep**, or the next move writes it again. The two gates it proposes (a trade never depends on a product pack · a substance is defined once) hold for every pack here.
+`tools/pack-move/` holds the script: it moves rows by rule and rewrites every reference, with a dry run, and can be pointed at another
+pack. What it could not see, and a hand had to: tests that build a path from pieces, prose that names a path, and a row's `extends:`
+that crosses the new border the wrong way. Two gates hold for every pack here: `lint:goods-packs` (a trade never depends on a goods
+pack) and `lint:one-substance` (a substance is defined once).
 
 ## See also
 

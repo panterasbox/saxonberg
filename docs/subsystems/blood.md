@@ -46,8 +46,7 @@ graded harm. Built on the shipped `bloodVolume` vital; see
 
 A drawn unit is a **perishable Material** — `/stuff/idea/material/tissue/
 blood` — in any bulk holder; **no `FreshnessMixin` widening**. ⚠ It is not
-tagged `blood`: that word is the kitchen's (`food/meat/blood`, what a butcher catches,
-food-and-drink W11), so no recipe is ever filled from a ward's fridge. What
+tagged `blood`: that word is the kitchen's (`food/meat/blood`, what a butcher catches), so no recipe is ever filled from a ward's fridge. What
 cannot derive from the Material rides `BulkPayload.blood`
 (`lib/vitals/Blood.ts`, the per-module declaration-merge pattern):
 `{ speciesPath, type, labelled, donorIdentityPath }`. ⚠ **`type` is the

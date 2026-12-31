@@ -519,7 +519,7 @@ Verb-facing helpers on the same Api:
   (which water). One argument, so no caller passes a holder-specific
   field.
 - `amountFromOption(raw, of, fallback, exact?)` — what `--amount` says, in
-  litres; a weight by the density of what is poured. `null` for what is no
+  liters; a weight by the density of what is poured. `null` for what is no
   amount, or a weight of matter with no density: the verb refuses it
   (`not-a-measure`) and never pours everything instead.
 - `floorSurfaceNear(near)` — walk the containment chain to the
@@ -733,7 +733,7 @@ down rather than shadowing it. `KNOWN_COLLISIONS` went with `pour`, its last row
 Four verbs joined the category later, each still a direction over
 `transfer`: **`eat X`** — the solid analog of `drink`: a sitting's share off
 a solid or out of a dish (`Helping`), the rest left where it is
-([metabolism.md](./metabolism.md#a-bite-takes-its-own-weight)); **`water <plant> [with <source>]`** —
+([metabolism.md](./metabolism.md#-a-bite-takes-its-own-weight)); **`water <plant> [with <source>]`** —
 `drink` with the plant's moisture reserve in place of `ingest`
 ([husbandry.md](./husbandry.md)); **`feed <bed> [with <source>]`** —
 `water`'s twin, line for line, crediting compost to the ground's nitrogen

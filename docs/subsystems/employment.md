@@ -1230,7 +1230,7 @@ retired.
   wage settlement skips a proprietor-held Employment, and the tick never
   governs the proprietor). `endCover` drops it when a rostered bartender is
   back on. ⭐ Only somebody whose seat **serves the same discipline** answers for
-  it: a cook in the kitchen leaves the bar uncovered (food-and-drink), and a house's
+  it: a cook in the kitchen leaves the bar uncovered, and a house's
   other trades are never covered. A house with **no** fulfilling seat is never covered — there is
   nothing to cover.
   ⚠⚠ **A proprietor rostered on a FULFILLING seat of her own house never

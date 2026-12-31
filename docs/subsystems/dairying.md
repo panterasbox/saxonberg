@@ -40,7 +40,7 @@ boiling is not. ⚠ Milk scalded in a POT and poured into the vat arrives
 unmarked (the mark is the batch's, not the payload's) — the deferred
 `BulkPayload.peakK` seam.
 
-## Ice cream (food-and-drink, 2026-12-26)
+## Ice cream
 
 `sweet-cream` (cream and sugar, into a jug) and `salted-ice` (a block of ice and salt) are two recipes and no new verb.
 Shut the jug in an icebox with the salted ice, open it to `stir` as the cream stiffens, and it comes out as a batch of

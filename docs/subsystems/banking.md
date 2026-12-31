@@ -366,7 +366,7 @@ credential surface (`activeCredential` / `setActiveAccount` /
 returns the card holder (`Stuff & CredentialWallet`).
 
 The **risk ladder + recourse**: cash = bearer, no recourse; implant =
-body-bound (not a carryable Thing); card = its owner's alone (R28: a found or
+body-bound (not a carryable Thing); card = its owner's alone (a found or
 stolen one pays nobody), and bounded by `freeze`
 (report-lost → `frozen`, account/balance untouched, reissue via `issueCard`)
 and a per-credential `spendCap` (`authorize` refuses over-cap or frozen — a
@@ -515,7 +515,7 @@ A price shown must be the amount that will be taken, so three reads answer
   takes the holder the card is dealt into (the house card at hire).
   A linked business account is spendable through the ordinary `buy` — the
   seat check lives at the link (`wallet use house`). ⭐ **A card works only for whoever it is
-  made out to** (money-sweep Q3, every card's since food-and-drink R28):
+  made out to** (money-sweep Q3, and every card's since):
   `settle` and `clearingLeg` decline one unless the presenter owns the
   account or `buysFor` the house that does (`cardDeclines`, derived at the
   payment — no field on the credential); death unlinks a house's

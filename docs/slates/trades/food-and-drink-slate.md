@@ -1,13 +1,10 @@
 # Food and drink slate — what a dish is, who likes it, and the act of a meal
 
-> **Status: UNBUILT** — designed 2026-12-25 with the owner, from two surveys of the shipped game (a census of what can
-> be made, an audit of the cooking toolkit). What it stands on ships: the trades' chains, the palate and its liking read
-> ([metabolism.md](../../subsystems/metabolism.md) § *Aroma, taste and the palate*), the afterglow a liked mouthful gives
-> ([mind.md](../../subsystems/mind.md)), the upbringing ([culture.md](../../subsystems/culture.md)), sanitation.
-> **Left:** the broken chains and the gate that keeps them closed · food that remembers its ingredients and its cooking ·
-> recipe choices, counts, slices and seasoning · the larder and the missing bar makers · the recipe book · palates born,
-> raised and lived, for players and NPCs · the meal · drinking water · the bar's kitchen, free pizza and Stew's rounds
-> **Size:** a build
+> **Status: MOSTLY BUILT** — designed 2026-12-25 with the owner; shipped in !936, 2026-12-31 → [food.md](../../subsystems/food.md)
+> **Left:** the recipe book · foraging, and other peoples' foods as each culture is built · a kitchen with its own storage ·
+> a line on screen for a timed act and how to stop it · lists and *my* for every command · a nutrition label a person can
+> read · the soak's month and season, never yet run · Part 11 holds them
+> **Size:** a small build, joined to others
 > **Maturity:** designed · 2026-12-25 (the owner's rulings in Part 1; every **[LEAN]** is a proposal to confirm)
 
 The owner: *"I wanna do a complete food & drink build and cover all the little features and requirements we missed along the
@@ -56,7 +53,7 @@ and the matcher agree. Claims marked ✓ were checked a second time by hand.
 - **Salt, ice and sand come in the wrong shape**: crystals and blocks where recipes want them loose.
 - **No source at all, or only a shop's:** vodka, tequila, orange and bitter liqueurs, aperitivo, bitters, soda water, tonic,
   cola, ginger beer, coffee, tea.
-- **Four crops cannot be started** (carrot, turnip, saffron, clover): nobody sells the seed. **Pigs** are a species with a
+- ✓ **Four crops could not be started** (carrot, turnip, saffron, clover): nobody sold the seed. **Pigs** are a species with a
   butchery table and no herd.
 - **Produced and used in almost nothing:** cream, skim milk, buttermilk, yogurt, ricotta, honey, maple and raw sugar, wine
   vinegar, whale meat, crab.
@@ -377,5 +374,21 @@ NPCs keep state across a restart · lineage, later, for real parents.
 Verified at requirements: water drawn from a dirty reach already sickens the drinker, and boiling already makes it safe
 ([watershed.md](../../subsystems/watershed.md) § *Drawing at a shore*). Nothing shipped records what a person doesn't eat.
 
-The surface, the drive and the rulings live in
-[food-and-drink-requirements](../../requirements/food-and-drink-requirements.md).
+## Part 11 — What the build left
+
+- **The kitchen's own storage** (the owner, 2026-12-29). The pantry stands on the bar's back shelf, because that is the shelf the
+  par sheet reads. With the bar's money: it went from 113 z to 5 in a week with no customers.
+- **A line on screen for any timed act**, and how to stop it. The client reads no `engagement-started`.
+- **Lists and *and* for every command, and `my <thing>`** (#429): the command line's, never MQL's. The list type is
+  `object-list` ([command-spec](../../subsystems/command-spec.md)).
+- **A nutrition label reads like a lab report** (*water 353200mg*).
+- **Somebody else's card** at a shop shelf or the ferry is refused in older words than the approved *That card doesn't draw on an
+  account you can spend from.*
+- **People die of thirst when nobody is by** (#409): a body is not brought current between beats, a need that cannot be met blocks
+  the next, and Counting-Houses lists no commons, so the infirmary and the market square find no water.
+- **A fresh body is not refilled with protein or vitamin C**, as it is with food, water, salt and sleep.
+- **The soak drive**, `food-and-drink.soak.dirty.wire.test.ts`, has never run whole; the lounge's month first.
+- Filed: #422 to #426, #429, #434, #435, #443 (no ore gives lead, so lead white was cut).
+- **Hunting, whaling, taste genes from real parents, an allergy that harms**: [hunting](./hunting-slate.md) ·
+  [lineage](../society/lineage-slate.md) · [apiculture](./apiculture-slate.md) § *The allergy seam*. Other peoples' foods:
+  [culture](../world/culture-slate.md).

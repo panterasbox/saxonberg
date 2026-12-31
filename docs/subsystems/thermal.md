@@ -243,8 +243,7 @@ For each dose-law change:
 
 The changes read are the ORIGIN material's (`kineticRecord.origin`), so a clay
 keeps climbing through terracotta to stoneware. ⭐ When its ladder is DONE and what it
-became has changes of its own, the record starts over on those (`succeededBy`,
-food-and-drink W11): withered tea then wants firing. ⭐ The piece keeps its
+became has changes of its own, the record starts over on those (`succeededBy`): withered tea then wants firing. ⭐ The piece keeps its
 identity throughout: the same jug comes out of the kiln it went in. `fire`
 stamps `kineticRecord.firedBy`; a rung records its `discipline` in
 `kineticRecord.uncredited`, which `Burner.settleFiring` drains to the firer
@@ -332,7 +331,7 @@ And two seams in `ThermalMixin`, both on the **body being held**:
 | `holderK()` | a body in a shut Coolbox takes the box's interior as its ambient |
 | the lent-insulation clause in `effectiveR()` | the **coldest mass** borrows the box's `insulationR`, so the ice warms toward the ROOM through the walls |
 
-⭐ **Moving the lid settles what is inside first** (food-and-drink W9). A body drifts on read, by what holds it *when it is
+⭐ **Moving the lid settles what is inside first**. A body drifts on read, by what holds it *when it is
 read*, and nothing in a shut box can be read: so a box opened in the morning billed its food the whole night at the
 kitchen's heat, in any room whose walls keep a temperature. `Coolbox` brings its contents up to now under the air they
 had, then moves the lid. ⭐ And a thing in a jug or a basket in the box is in the box: `enclosingCoolbox` walks outward to
@@ -1075,7 +1074,7 @@ heat from `T` alone, `C·(mp − amb)·ln((mp − amb)/(T − amb))` — the old
 and only the time after it reached `mp` for a pool that started above it.
 ⭐ And what holds a thing has had its say before it goes (`settleBeforeMove`, called by `ContainmentApi.move`): the
 curve is drawn from where a body stands, so a kettle lifted off the fire before anybody read it used never to have boiled.
-⭐ The melt banks by time too (food and drink, 2026-12-27), by the same sum with the air on the
+⭐ The melt banks by time too, by the same sum with the air on the
 other side: a block of frozen milk left out all afternoon and looked at once has run back to milk. ⭐ The same driver sets molten metal
 in a crucible or an ingot mould (the dairy build's moulds, which had
 narrowed an earlier freeze driver to non-`liquid` pools to spare tallow
@@ -1186,7 +1185,7 @@ cold **ROOM**'s own floor puddle does not
 re-freeze — the content phase pass drives a scope's loose contents, and a
 `Floor` is a fixture, not a loose content.
 
-### ⭐⭐ Salt and sugar lower it (food-and-drink, 2026-12-26)
+### ⭐⭐ Salt and sugar lower it
 
 Both phase reads, a piece's (`Meltable.getMeltingPointK`) and a pool's, ask `Fusion.meltsAtK(makeup)`: the row's
 melting point less 1.86 K for every mole of particles in a kilogram of the water in it. Sugar is counted off the
@@ -1202,7 +1201,7 @@ point has counted what is in it (the sea, a bought brine); a metal, a glass, and
   (`Fresh.getPoured`), or a freezer would launder a bad cream. ⭐ Heat says WHEN: `Thermal` calls the two hooks of `Meltable`, which
   keep nothing by default, and knows no food.
 
-### ⭐⭐ Any drinkable food freezes (food-and-drink, review ruling, 2026-12-27)
+### ⭐⭐ Any drinkable food freezes
 
 `LiquidFood` composes `Fusion`, so a drink's row says where it freezes (273 K, on the kind: dairy, fresh juice, must, wort,
 beer, wash, wine, soda), its latent heat by its share of water, and what it sets as. Milk sets near 272.7 K, juice a little under
@@ -1309,8 +1308,7 @@ passes under it.
   in a keepnet is at the bath's temperature, not the room's air. Any
   interior bulk counts (there is no cheap phase predicate; a body buried
   in grain is at the grain's temperature too).
-- ⭐ **A dry vessel gives what lies in it the heat it has** (food-and-drink
-  W13a). The same rung with nothing poured in: a steak in a skillet on the
+- ⭐ **A dry vessel gives what lies in it the heat it has**. The same rung with nothing poured in: a steak in a skillet on the
   fire is at the skillet's temperature, so it cooks by hand and burns by
   neglect, and it cools with the pan once the pan is off. The body follows the
   vessel's own **trajectory**, not where it got to, so a pan that was slow

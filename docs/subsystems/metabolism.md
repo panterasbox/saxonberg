@@ -109,7 +109,7 @@ tags (`material.getToxicity()`) add their dose to the pool too (below).
 
 `nutrientAmounts` is **mg in a kilogram** of the material, on every row and for
 every reader: what it feeds, the label, the residue, the milk that makes curd,
-the sugar a must ferments. (Until food-and-drink W3 a tag fed by its presence,
+the sugar a must ferments. (Until 2026-12 a tag fed by its presence,
 the label read the same figures as per serving, and ferments read them as grams
 a liter.) What a mouthful adds is
 
@@ -150,7 +150,7 @@ bites it takes.
 
 ### ⭐⭐ A meal
 
-Somebody who **sits down** to food eats it a bite at a time (food-and-drink D46–D51); on their feet, in the saddle or with
+Somebody who **sits down** to food eats it a bite at a time; on their feet, in the saddle or with
 `--quick` it goes down at once. The two feed, poison and infect exactly alike, to the gram. That is `Helping`
 (`lib/metabolism/Helping.ts`): one sitting's share off a solid or out of a dish, swallowed whole or in shares. ⚠ Each share
 passes `Metabolic.ingest(…, hostKg, share)`: a dose stated by the serving, a germ and a caustic are all met by `share`, or ten
@@ -174,7 +174,7 @@ bites of a bad stew would be ten helpings of what is in it.
 refused by reason rows; somebody at a keyboard is asked (`PlayerMixin.wouldTake`), and the question lapses after 30 real seconds (`PromptOpts.lapsesInMs`);
 an `NPC` answers for itself. A yes is one mouthful. The feeder is whoever the food's maker is, in the harm ledger, as with any meal.
 
-**What it was** (D64): finished, a meal raises `share-meal` for each person who ate beside them, `finish-plate` to a cook who is
+**What it was**: finished, a meal raises `share-meal` for each person who ate beside them, `finish-plate` to a cook who is
 there, and `provide` from whoever's food it was ([narrative.md](./narrative.md)); in company the dish is remembered once more
 (`Palate.rememberFondly`). Left, or eaten alone, it raises nothing. ⭐ The one that may be raised for somebody alone is `leave-place`:
 whoever laid the table (`arrange`, `DiningMixin.hasLaid`, runtime) for exactly one more than sat down to it, and ate there.
@@ -320,7 +320,7 @@ does not change these.
 
 ⭐ Both are counted in `AfflictionRecord.atFloorSec`, which the cascade alone writes and reads. ⚠ Never in `elapsed`: the body's own
 progress (`Vitals.progressAffliction`) adds milliseconds there for the rows' `stage` law, and while the two shared it twenty-one days of
-hunger were half an hour (food and drink R30).
+hunger were half an hour.
 
 So eight game hours from half-fed and fully watered read *hungry* and *thirsty*
 (the felt bands, `Exerting.bodyState`), and one portion and a drink clear both
@@ -557,7 +557,7 @@ when it HAS a `floorEffect` — `wind` and tolerance are seeded empty.
 
 ### ⭐ Salt
 
-`salt` (food-and-drink D63): a person's sweat takes it (`body.sweatSaltPerL` points a liter, by the heat the sweat carried off),
+`salt`: a person's sweat takes it (`body.sweatSaltPerL` points a liter, by the heat the sweat carried off),
 and food puts it back by how salty it tastes, which is the salt in it: no row says it twice. A body short of it keeps less of
 the water it takes in, half with none, and the rest runs through. Its route is a `trace`: it fills no stomach. No floor effect,
 no word, no gauge; somebody who has worked all day in the heat finds broth does more for them than water. ⚠ Animals carry the
@@ -710,8 +710,8 @@ for nothing. `rememberFondly(dish)` counts it once more (a meal in company). A r
 flavor says where that can be read (a loaf on a counter), else a hunch seeded on who they are. It ranks, for the one
 choosing. ⛔ Nobody is ever told their own tastes or anybody else's.
 
-**Who keeps it.** A player's and a kept animal's palate rides their own record. ⭐ An authored person has none, and none is kept for them
-(R27): what they learn lasts until a restart, and the row makes them again as born, raised and authored. The childhood is seeded afresh
+**Who keeps it.** A player's and a kept animal's palate rides their own record. ⭐ An authored person has none, and none is kept for them:
+what they learn lasts until a restart, and the row makes them again as born, raised and authored. The childhood is seeded afresh
 at each mint at the strength it had the first day, neither faded by the time the world has been up nor added to, so a grown person is as
 far from home as their row says; a usual drink is `favorites`. At most 64 things lived, 48 of childhood, 32 aversions.
 

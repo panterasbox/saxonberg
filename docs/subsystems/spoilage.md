@@ -119,7 +119,7 @@ Growth is closed-form logistic from an inoculum
 (`L(t) = L₀e^{μt} / (1 − L₀ + L₀e^{μt})`) and death closed-form
 exponential, so a week-long gap costs exactly what a minute does.
 
-### ⭐⭐ Acid (food-and-drink, 2026-12-26)
+### ⭐⭐ Acid
 
 `f_pH` (`MaterialApi.acidTerm`) is 1 at pH 6 and above and falls in a straight line to 0 at 4.2 (`freshness.phFull`, `freshness.phFloor`). A
 vinegar pickle keeps for that reason and no other: nothing is flagged pickled. Two flora answer to it differently:
@@ -583,7 +583,7 @@ running toward completion and decides QUALITY. They point opposite ways in
 the cold, which is the lesson. Nor maturation: there the VESSEL runs a
 profile on its contents on purpose; here the substance changes on its own.
 
-⭐⭐ **A change with a `flavor:` runs on a PART of a food, not on the good** (food-and-drink W4). `flavor: { after, fades, gains }` says what it
+⭐⭐ **A change with a `flavor:` runs on a PART of a food, not on the good**. `flavor: { after, fades, gains }` says what it
 does to taste and smell; its extent lives on the makeup entry (`CompositionEntry.changes`), folded by mass in every pour, mix and craft
 (`MakeupFold`), and `PartChanges` (`Kinetics.parts()`) moves it. Cooking, browning, caramelizing, an allium's sweetening and charring are stated once each on the food kinds
 (`…/material/kind/*`). The mint applies the working's heat for the recipe's hold; after that the body's own thermal clock does

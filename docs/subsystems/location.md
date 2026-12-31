@@ -473,7 +473,7 @@ templates, populated by reference). See [crafting.md](./crafting.md).
   never enters `LoungeWarren`'s member set — a future consumer (a
   dungeon's boss room, its entrance) applies the same test rather than
   absorbing every reachable room into the graph.
-- **A room that closes loses nothing** (food-and-drink W18). `reapMember` moves everything loose to the host first, as it always
+- **A room that closes loses nothing**. `reapMember` moves everything loose to the host first, as it always
   moved the people: what lay on its floor, the pie on its table, and Stew if he is standing in it. Its own fixed things go with it.
 - **Lazy + runtime-only.** `LoungeWarren` composes `SingletonMixin`;
   `StuffApi.singleton('/world/lounge/idea/warren')` creates the one instance

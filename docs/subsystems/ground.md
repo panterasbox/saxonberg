@@ -296,7 +296,7 @@ protocol, never shapes.
 - Getting out is bare `stand` (posture.md); going in deliberately is bare
   `swim` (locomotion.md).
 
-## ⭐ A floor laid to live on (food-and-drink W18)
+## ⭐ A floor laid to live on
 
 A `CushionedFloor` (`platform/thing/CushionedFloor.ts`) is a floor under rugs and cushions, and the lounge's is the first:
 

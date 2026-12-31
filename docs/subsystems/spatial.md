@@ -990,7 +990,7 @@ hand](../antipatterns.md).
 
 ### ⭐ `arrange`: a surface laid to a pattern
 
-A `place-setting` document (`content/place-settings/`, `PlaceSetting`, `lib/craft/PlaceSetting.ts`, served by `CraftingApi.placeSettings()`; food-and-drink D62)
+A `place-setting` document (`content/place-settings/`, `PlaceSetting`, `lib/craft/PlaceSetting.ts`, served by `CraftingApi.placeSettings()`)
 is a recipe that uses nothing up. It lists pieces `perPlace:` and `shared:`, each `{ piece, kinds, where }`: what a sentence calls it, what will do for it (a vessel's
 `category`, a `utensilKind`, a tool capability, or a thing's row by path) and the placement it takes (`on` unless said). `order:` is its
 place in the list a player is told, `occasion:` what it is laid *for* (*tea*). Shipped: plain, bar, shared, hold; tea in the testbed. A

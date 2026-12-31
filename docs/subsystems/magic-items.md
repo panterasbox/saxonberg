@@ -399,7 +399,7 @@ powered thing on the frontier without lying about it — the cost is a
 clock, and the clock is the story. It also mints the *dead battery*: a
 failure that is nobody's fault and is recoverable.
 
-#### An oven on the line (`ManaOven`, food-and-drink W18)
+#### An oven on the line (`ManaOven`)
 
 `/system/arcana/thing/ManaOven` is the kernel's `Oven` on `ManaPoweredMixin`, with the lamp's bay. It is a
 `Burner`, because that is what a craft asks of a heat, whose `fuelSource()` is `worked`; it draws no air (`drawsAir()`, so bad air

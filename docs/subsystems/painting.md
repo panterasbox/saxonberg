@@ -192,7 +192,7 @@ and turpentine (cement).
   burden of two; grinding a lead stock and brushing lead paint dose the body
   (`metabolism.leadDustDose`, `leadSkinDosePerL`; a glove halves the skin).
   ⚠ Nothing grinds one today: the cake of lead white was sold and never made, so
-  its recipe was cut (food-and-drink D39), and the colorman sells it ready ground.
+  its recipe was cut, and the colorman sells it ready ground.
   The corrosion jar brings it back (paint-slate).
 - **Oily rags.** `SelfHeatingMixin` (kernel, promoted from hay): a heap
   heats from its host's hook and sheds by its own; a combustible heap whose

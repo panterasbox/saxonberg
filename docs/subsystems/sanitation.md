@@ -370,7 +370,7 @@ washbasin.*) is the carried-thing line; `wash toilet` takes the film, never
 the kept bowl (the next flush does); no laundry; public indecency on a
 street is a law not yet written.
 
-## A kitchen's bin, and the keeper's other seat (food-and-drink W18)
+## A kitchen's bin, and the keeper's other seat
 
 - A **`KitchenBin`** is a midden indoors: it takes food in any state, poured or whole, and the paper it came
   in, rots it down, and is not picked up. A midden takes only what is refuse already (`Midden.heaps`, the one thing it overrides).

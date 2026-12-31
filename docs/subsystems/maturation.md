@@ -392,7 +392,7 @@ tools, so the floors are authored residue; the work boards (Menus) are
 deliberately not needs (the bathroom rule). Reported by `analyze rooms`,
 never enforced; a second winery anywhere satisfies from any rows.
 
-## ⭐ What a working MAKES in the batch (food-and-drink, 2026-12-26)
+## ⭐ What a working MAKES in the batch
 
 `makes: { material, fraction }` on a profile: matter the working forms out of the batch as it converts, folded into the
 batch's own record a little at a time. The `lacto` profile (trade-cooking, `inputCategory: brined-vegetable`) makes one
@@ -402,7 +402,7 @@ and sour by the fifth, the pH falls from 6 to about 3.4, and when the culture st
 no product: the batch goes on being its own cabbage and chili. `productMaterial` is what a batch turns *into*; this is
 what turns up *in* it.
 
-## ⭐ Standing on the root, and corked on the yeast (food-and-drink W12, 2026-12-26)
+## ⭐ Standing on the root, and corked on the yeast
 
 Two families of rows over the shipped clock, with nothing added to it.
 

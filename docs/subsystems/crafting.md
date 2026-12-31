@@ -72,7 +72,7 @@ with a diegetic reason, not a flag flip.
   `CraftingLogic`'s. ⚠ A new fact about a made thing is a member here, never a second writer beside it.
 - **`Pinch`** (`Pinch.ts`) — one seasoning's worth, in the hand: how much of what, and all it brings. See *Seasoning*.
 - **`PlaceSetting`** (`PlaceSetting.ts`) — a recipe that uses nothing up: what makes a place at a table. See
-  [spatial § `arrange`](./spatial.md#arrange-a-surface-laid-to-a-pattern).
+  [spatial § `arrange`](./spatial.md#-arrange-a-surface-laid-to-a-pattern).
 - **`ToolCapability`** (`ToolCapability.ts`) — the capability
   **contract**: an **open** vocabulary (any kebab name a recipe's
   `toolCapabilities` and a tool row's `capabilities` agree on — the
@@ -253,7 +253,7 @@ a **`Document`** managed by a catalogue singleton — the
   - ⭐ `cure.solute` packs a piece in salt that is brushed off again; `cure.moisture`
     dries it and leaves its record alone (hardtack is flour and water). A salted
     piece cooked into a dish brings the salt it took up (`Moist.withSaltTakenUp`).
-  - ⭐⭐ **What a slot leaves to the cook** (food-and-drink D20; the decision is
+  - ⭐⭐ **What a slot leaves to the cook** (the decision is
     `lib/craft/RecipeSlot.ts`): `optional: true`; `oneOf: [fat, suet]` in place
     of `category` (the plain dish uses the first); `upTo: 3` — none, or up to
     three things of the category. Every key is closed: an unknown one is a
@@ -318,7 +318,7 @@ a **`Document`** managed by a catalogue singleton — the
   `mud/config/recipes.yaml` are gone; the collapse migration carried an
   existing dev DB's `recipes` rows across (`_id`s preserved).
 
-### ⭐⭐ Cooking with choices (food-and-drink D21, D22)
+### ⭐⭐ Cooking with choices
 
 `cook pizza with olives, mushrooms`. The view's `ingredient` slot is a `type: object-list`:
 each name is a query of its own, and the slot an array of their results. The controller hands
@@ -353,7 +353,7 @@ one. A recipe with an authored substance is found by that substance too, whoever
 
 A cook who names the thing after `with` has said so, and the question is not asked.
 
-### A flight: small pours of other drinks (food-and-drink D70, 2026-12-26)
+### A flight: small pours of other drinks
 
 `pours: [{ recipe, measureL, called, of? }]` in place of `inputSlots`: each entry is another drink's recipe, by path, made
 small. `Recipe.asPour` is that drink at the pour's measure (the same proportions, no ice and no garnish, into the glass this
@@ -720,7 +720,7 @@ because a sawmill's pace is the instrument's. A bole spends the endurance a
 length costs when the length LANDS, never before the engagement could refuse.
 `shear` is a tap, not a cut. ⚠ `fell bole` retired: a bole is `cut`.
 
-### ⭐ A whole food in portions (food-and-drink, 2026-12-26)
+### ⭐ A whole food in portions
 
 `PortionedMixin` (`lib/craft/Portioned.ts`) is a food made to be divided: `platform/thing/PortionedFood` (a pizza, a pie, a cake, a
 roast), baking's `Loaf`, the dairy's `Wheel`. Not `Provision`: an egg would answer *cannot be cut* forever.
@@ -742,7 +742,7 @@ roast), baking's `Loaf`, the dairy's `Wheel`. Not `Provision`: an egg would answ
   the whole of it, and it stays cut as it was. Drawing a portion is not a bite, so a house's cut wheel stays everybody's stock; one somebody
   has eaten from is nobody else's (`Ingredient.isOpenTo`).
 
-### ⭐ Seasoning (food-and-drink, 2026-12-26)
+### ⭐ Seasoning
 
 `season <food> with <seasoning>` (`platform/cmd/crafting/season.yaml`, conferred by `EatingMixin`, so every person has it
 anywhere) → `SeasonController` → `CraftingApi.season`. The measure is the seasoning's own: a material
@@ -1220,7 +1220,7 @@ R1-D2/D3; `matchBuild` → `Recipe.workedBy` + `Recipe.fit`). A build is a recip
 - **item slots are COUNTED** (a stack sums into its slot), so a workpiece build
   matches as it always did; a `massKg` slot takes as many pieces as reach it,
   none more than twice its weight;
-- ⭐ **the plain dish's gaps may be gaps** (D22): an optional slot by none, an
+- ⭐ **the plain dish's gaps may be gaps**: an optional slot by none, an
   `upTo` by none to N, a `oneOf` by any of them, none of it moving the
   proportion. A chosen pour has to be about the recipe's measure beside the rest;
 - **no leftovers** — a contribution that joins no slot makes the build
@@ -1239,7 +1239,7 @@ same bench cannot be told apart by hand: only the first is ever learned.
 The one-shot `craft` is untouched: it draws exactly each slot's measure,
 so its proportion is exact by construction.
 
-⭐⭐ **Water nobody graded is an ingredient** (food-and-drink R14): a butt, a
+⭐⭐ **Water nobody graded is an ingredient**: a butt, a
 bucket, a tap bank at `fair`, the grade the one-shot gives them. Into a vessel
 nobody is building in, a plain liquid is only what the vessel holds (a pot of
 water, to boil a bandage in); it becomes the build's first contribution the
@@ -1818,7 +1818,7 @@ and reads at the floor:
 went in and what heat did to it (`BlendLabel.notes`), each at its own strength; change what goes in and the reading
 changes with nothing else edited. `Material.tastes` is a CLOSED five-word set (sweet · salty · sour · bitter · umami, the
 physiology's own list, not a flavor-note bank); what a mouth feels beside them is a `sensation` any pack ships. The
-whole of it is [food.md](./food.md) and [metabolism.md](./metabolism.md#aroma-taste-and-the-palate).
+whole of it is [food.md](./food.md) and [metabolism.md](./metabolism.md#-aroma-taste-and-the-palate).
 
 The competence read is the SYNC digest cache, and a cold cache reads as
 the floor band — honest rather than defective: an unexercised palate IS a

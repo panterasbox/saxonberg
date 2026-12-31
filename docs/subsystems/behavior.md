@@ -54,7 +54,7 @@ inherits it visibly and one who must not says `{ remove:
   the warmest of those places if it is a few degrees warmer than here. A
   house or a home declares nothing; a second dairy, or a cottage, works by
   what stands in it.
-- ⭐⭐ **What they have is what they expect to like** (food-and-drink D59).
+- ⭐⭐ **What they have is what they expect to like**.
   The `Patron` half of an `NPC` (`lib/npc/Patron.ts`) does the buying. `chooseFare` asks every board of a place at once for its `fare()` — a
   counter's food, a menu's priced dishes — and takes what the palate says it
   would like best (`Palate.likesBest`) at or under a quarter of what they have,
@@ -63,12 +63,12 @@ inherits it visibly and one who must not says `{ remove:
   there is nothing else, a seasoning never. A made body chooses nothing. Then
   `buy` or `order` as a player would, and the rest of a loaf it bought comes
   before buying another (`keptMeal`). A board that served nothing is left alone
-  for a game hour. ⭐ They pay with their own card or in coin (R28): a
+  for a game hour. ⭐ They pay with their own card or in coin: a
   `/stuff/thing/PaymentCard` in the row's `props:` is made out to them. ⛔ No code deals
   them one, and the house's card never buys their supper: one with neither buys
   nothing, and `errors` tells the author. ⚠ `order` is the one verb here that is not
   forced: it finds its patron and its maker through the acting author.
-- ⭐ **A regular has one round** (D60). `frequents`, seated where something is
+- ⭐ **A regular has one round**. `frequents`, seated where something is
   sold, orders by the same choice (`Patron.orderRound`), has it on the next beat
   (`haveServing`), puts the glass on the bar, and orders no second in that visit. ⭐ Food had sitting is a meal
   ([metabolism.md](./metabolism.md) § A meal): the plate is cleared when it is over (`onMealOver`), and eating is not hungry. A
@@ -867,13 +867,13 @@ dangling brain path is caught at author time, not silently at spawn. A house's
   here). The Wave 1 requirements + plan were retired into this doc at the
   pre-merge sweep.
 
-## `caters`: food taken to people (food-and-drink W18)
+## `caters`: food taken to people
 
 `lib/behavior/caters.ts`, the cook seat's duty (Stew's second, on Dave's Bar). ⭐ Nobody orders: the rooms say
 what is owed. A member of the warren it `serves` with a person in it who could eat, and none of the seat's
 `dishes` fit to eat, is owed the next in turn. One beat does the first that applies: a pie in hand goes to the nearest room
 owed one (else back to the kitchen); a stale one of its own, or one of nobody's that has turned, is carried to the bin (a person's is theirs, and he touches neither it nor its slices); a room owed one gets one baked
-and walked out; ⭐ and last, once in `houseEveryS`, the house's own get one, left on the kitchen counter (R31): the hungry of
+and walked out; ⭐ and last, once in `houseEveryS`, the house's own get one, left on the kitchen counter: the hungry of
 the house find it by `Patron.setOutAtWork`. While one there is good he bakes no second, and it goes out to no room.
 
 - **`critical` with a pie in hand, `pressing` when one is owed, else `idle`**, so the cleaning seat's `tidies`
@@ -892,7 +892,7 @@ the house find it by `Patron.setOutAtWork`. While one there is good he bakes no 
 - ⭐ **It walks by its own steps, not `goTo`**: a warren's side rooms are clones of one row, so a route over the map
   cannot tell them apart. Every step is a `go`.
 
-⭐ **The bar's juice is `restocks`' too** (R22): a seat lent it with `presses: [{ juice, by, keepL }]` puts one fruit a
+⭐ **The bar's juice is `restocks`' too**: a seat lent it with `presses: [{ juice, by, keepL }]` puts one fruit a
 beat through the press when what is behind the bar runs under `keepL`, and says nothing. The bartender's seat has it and
 nothing else of the back loop.
 

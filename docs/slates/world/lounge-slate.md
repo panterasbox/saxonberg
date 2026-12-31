@@ -513,8 +513,10 @@ sustaining, you should be able to play the game without ever leaving the lounge 
    spam): one greeting, at the first waking.
 
 ⭐ **Taken by the food and drink build** (the owner, 2026-12-25: *"yes bring the cushioned floor in too"*): the cushioned floor, the
-brass table, the description, and the logout and login lines
-([requirements](../../requirements/food-and-drink-requirements.md)). Left here: the first-waking line, the regulars' greeting, the TV.
+brass table and the description. ⭐ **Left here, approved and not built:** dozing off and waking, seen by whoever is in the room.
+Signing out: *{who} stretches out on the cushions and drifts off.* Signing in: *{who} stirs on the cushions and sits up.* A dropped
+connection says the first only when its hold runs out, and elsewhere the lines are as they are. (The owner waived them for !936,
+2026-12-31; the food drive's step 35 has the test, skipped.) Also left: the first-waking line, the regulars' greeting, the TV.
 
 What it needs built: the cushioned floor as a middling rest surface, the low table, the logout and login lines; the first-waking line; the regulars' greeting moved
 to the first waking. Small — the launch-world or launch-walk build.

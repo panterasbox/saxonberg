@@ -68,7 +68,7 @@ it (`preconditions-changed`, inside the walker's act). See
 
 `lib/narrative/Beat.ts` — **public contract, versioned**
 (`BEAT_VOCABULARY_VERSION` — **6** since the table's `share-meal` · `finish-plate` · `leave-place` joined and a person may be
-`provide`d for (food-and-drink W16); **5** `entered-shod` · `entered-unshod`; **4** `hazard-left` · `tripped`; **3** was the
+`provide`d for; **5** `entered-shod` · `entered-unshod`; **4** `hazard-left` · `tripped`; **3** was the
 commons' `soil` · `tidy` · `trace` (sanitation W6), **2** `resolve`; pinned by a test; the Standard Model's measurement surface). The detected
 beats:
 
