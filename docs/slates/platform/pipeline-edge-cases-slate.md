@@ -18,6 +18,39 @@ The pipeline is [publication-slate](./publication-slate.md) §§ 7–11, what a 
 | **Play** (consumer) | arrival, first walks (B.2, B.4) · tropes (C.3–C.7), capped each and all together | the matcher, by the trope's digest |
 | **Fund** (capital) | real money | receipts |
 
+## ⭐⭐⭐ What standing should measure (2026-12-31) **[the owner's, as quoted; the arithmetic PROPOSED]**
+
+*"we need different layers working at different levels. you can only have one environment at a time so every room you're in is
+a choice. it's not a big one but it's exclusive … standing is engagement measured quality x quantity. quantity does matter
+here. someone who's logged into the game more often should earn more standing. but idling should earn you next to nothing …
+that's the quality axis so when it goes <1 you get diminishing returns pretty fast. but there are some choices that require
+you to give up a lot and the way we measure standing for that may be on a totally different tranche … what's 'right' here is
+a conversation I have with you and, when it comes, the community."*
+
+| layer | what was given up | worth |
+|---|---|---|
+| being there | an hour that could have been anywhere else | a little, fading as nothing changes |
+| doing something | attention | more |
+| putting something in | money, a promise, a night's work, a risk | a lot |
+| what is done once | the fire, the town | its own scale |
+
+⭐⭐ **Attendance pays the player [DECIDED — the owner]:** *"do we want to reward attendance, of course the answer is yes. I mean
+that's the whole ballgame right now is us trying to get people to just show up."* ⚖ This overturns 2026-12-12, by which Play
+came from deeds alone (Standing Act 1.7; standing-mint-slate Part 14). The Act is owed the change.
+
+**For the author, one person's hours fade** *(proposed)*: what a visitor's week is worth grows as the square root of their
+hours, and visitors add up. Forty hours are worth about 6 from one friend, 20 from ten regulars, 40 from forty strangers. So
+a pair cannot pump each other far, and a regular still counts. ⚠ It slows somebody with fifty accounts and does not stop
+them.
+
+**The board at the end of the stream [the owner's]:** *"a report at the end of the stream of which viewers logged in and how
+much standing they earned, it's a leaderboard for the viewers to fight over right from the get go."* *Proposed:* tonight's
+earnings, never totals, so a newcomer can win · with what they did, in words · the early hours of a night worth most ·
+attendance puts you on it and doing decides it.
+- ⚠ The Act keeps a member's Play lines to themselves (4.2). *Proposed:* on the board by default, told so at the first
+  sign-in, with a switch to stay off.
+- ⛔ 1.2 comes first, or a script wins the first night.
+
 ## 1. Pay for content (Make)
 
 | # | the case | status | |
@@ -34,7 +67,7 @@ The pipeline is [publication-slate](./publication-slate.md) §§ 7–11, what a 
 | 1.10 | **content in a repo of its own** | ⛔ hole | `gen-authorship` blames `packages/content/<pack>/content/**` in the engine's repo alone. A home's pack has no shares, and falls to the author of record |
 | 1.11 | extending somebody's thing | open | the credited path is the one touched; a parent earns nothing |
 | 1.12 | a boxed script, or engine work under content | open | code earns only where law binds it |
-| 1.13 | a script's own commands | to check | the law says a command a script gave counts nothing (Standing Act 1.2) |
+| 1.13 | a script's own commands | holds | they carry no connection, and only a connection's command counts (scripting.md; `CommandGiver`) |
 | 1.14 | home and studio work | holds | credits nobody until published |
 
 ## 2. Pay for playing (Play)
