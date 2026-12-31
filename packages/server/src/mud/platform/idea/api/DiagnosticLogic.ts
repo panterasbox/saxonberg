@@ -27,7 +27,6 @@ import { CompactApi } from '../../../api/compact';
 import { ProvenanceApi } from '../../../api/provenance';
 import { ParcelApi } from '../../../api/parcel';
 import { PlayerApi } from '../../../api/player';
-import { EventApi, Events } from '../../../api/event';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { MudlogApi } from '../../../api/mudlog';
@@ -186,7 +185,11 @@ async function insert(row: DiagnosticDoc): Promise<void> {
   );
 }
 
-/** Fire the per-row event the author-push router (and future subscribers) consume. */
+/**
+ * Push one live row to whoever it is for. ⭐ Called by the write itself, never
+ * over an event: a listener anybody could fire was a way to write a line into
+ * somebody's log (the inbox build, D17).
+ */
 function fire(row: DiagnosticDoc): void {
   const ev: DiagnosticEvent = {
     source: row.source,
@@ -197,7 +200,7 @@ function fire(row: DiagnosticDoc): void {
     message: row.message,
     ts: row.ts,
   };
-  EventApi.emit(Events.Diagnostic, ev);
+  pushToAuthor(ev);
 }
 
 /** Resolve an online Avatar for an author `templatePath`; undefined = offline. */
@@ -318,7 +321,7 @@ function toDoc(raw: Record<string, unknown>): DiagnosticDoc {
  * Two write paths (`record` for runtime, `recordDiagnostics` for the
  * compile batch), two reads (`list`, gated to author-tier with a
  * non-wizard compile-row redaction; `clear`, wizard-or-author-of-path),
- * and the idempotent author-push `startRouter`. Member state is TS
+ * and the author push each live write makes. Member state is TS
  * `private` (proxy-wrapped Stuff — `#` would throw); internal sub-logic
  * is module-private free functions so there are no intra-singleton
  * `this.x()` calls to trip the gate.
@@ -327,8 +330,6 @@ function toDoc(raw: Record<string, unknown>): DiagnosticDoc {
  */
 @Unshadowable
 export class DiagnosticLogic extends ApiLogic {
-  private routerStarted = false;
-
   /** See {@link DiagnosticApi.record}. */
   @CallSecurity(DiagnosticApiCallers)
   public async record(d: RuntimeDiagnostic): Promise<void> {
@@ -347,6 +348,7 @@ export class DiagnosticLogic extends ApiLogic {
       col: null,
       message: d.message,
       stack: d.stack ?? null,
+      ...(d.ref !== undefined ? { ref: d.ref } : {}),
     });
     await insert(row);
     fire(row); // runtime is always live
@@ -444,6 +446,8 @@ export class DiagnosticLogic extends ApiLogic {
     if (filter.severity) q.severity = filter.severity;
     if (filter.source) q.source = filter.source;
     if (filter.author) q.author = filter.author;
+    // A quoted reference is read aloud and typed: its case is not part of it.
+    if (filter.ref) q.ref = { $in: [filter.ref].flat().map((r) => r.trim().toUpperCase()) };
     // `mine`: the spoof-safe "my content" lens — author resolved from the
     // context actor here, never the caller. A subject with no durable
     // templatePath matches nothing.
@@ -506,18 +510,5 @@ export class DiagnosticLogic extends ApiLogic {
     if (refused !== null) throw refused;
     if (ExecutionContextApi.getActingAgent()?.bounded() === true) return [];
     return ConsoleTap.get().tail(filter);
-  }
-
-  /**
-   * See {@link DiagnosticApi.startRouter}. Registers the single
-   * author-push listener; idempotent (a second call is a no-op).
-   */
-  @CallSecurity(DiagnosticApiCallers)
-  public startRouter(): void {
-    if (this.routerStarted) return;
-    this.routerStarted = true;
-    EventApi.on(Events.Diagnostic, (payload: unknown) => {
-      pushToAuthor(payload as DiagnosticEvent);
-    });
   }
 }

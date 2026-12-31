@@ -54,7 +54,7 @@ README lists every slate in it by status, with size and what is left.
 | [trades/](./trades/README.md) | industries and their supply chains: what is made, from what, by whom | 28 | 60 | 4 | 0 |
 | [society/](./society/README.md) | governance, law, money, institutions, education, faith, standing | 43 | 44 | 0 | 1 |
 | [world/](./world/README.md) | places, peoples, creatures, lore and story content | 24 | 21 | 1 | 3 |
-| [client/](./client/README.md) | the UI: cards, the shell, the map, rendering | 11 | 13 | 1 | 2 |
+| [client/](./client/README.md) | the UI: cards, the shell, the map, rendering | 10 | 14 | 1 | 2 |
 | [platform/](./platform/README.md) | authoring tools, packs, hosting, integrations, the show and the business | 26 | 28 | 0 | 6 |
 
 <!-- END GENERATED -->

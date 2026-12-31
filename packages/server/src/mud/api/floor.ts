@@ -35,7 +35,6 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import { MixinApi } from './mixin';
 import { ExecutionContextApi } from './execution-context';
-import type { Mml } from './mml';
 import { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal } from '../lib/errors';
 import type {
@@ -160,17 +159,6 @@ export type {
   FloorMine,
   FloorBody,
 };
-
-/**
- * ⭐ The told-once read (D33, the court's shape): a body asks for ITSELF —
- * its own identity path — at `Avatar.enter`.
- */
-const FromTheOwedThemselves = SecurityPolicies.FromMixin(Mixins.Citizen, {
-  where: (caller, _target, _method, args) => {
-    const body = caller as Stuff;
-    return MixinApi.isCitizen(body) && body.getIdentityPath() === args[0];
-  },
-});
 
 /**
  * ⭐ The viewer's own read (owner, 2026-12-11): a citizen reading ITSELF —
@@ -408,13 +396,13 @@ export class FloorApi {
   }
 
   /**
-   * ⭐ The notices owed to a bill's author (G12, D33) — seconded, carried,
-   * law, vetoed, lapsed — each told once: those not told when they happened,
-   * read at the author's next entry. Reading marks them told.
+   * ⭐ Bring the bills of the person at `author` up to now: one past its window
+   * lapses, one past its hold becomes law, whoever has read the floor since.
+   * Asked as they sign in, so the news of it is among the rest.
    */
-  @CallSecurity(FromTheOwedThemselves)
-  public static owedNotices(identityPath: string): Promise<Mml[]> {
-    return logic().owedNotices(identityPath);
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'))
+  public static settleBillsOf(author: string): Promise<void> {
+    return logic().settleBillsOf(author);
   }
 
   /**

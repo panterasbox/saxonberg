@@ -1,0 +1,7 @@
+# A feed for the inbox drive (the inbox build): read-only, so `notify`
+# lists it among whoever follows it. ⚠ TEST-ONLY.
+path: /world/testbed/feeds/testbed-gazette
+name: Testbed Gazette
+description: What the testbed announces.
+channel: true
+posting: holder

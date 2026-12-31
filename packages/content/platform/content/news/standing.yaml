@@ -1,0 +1,8 @@
+# Support you gave became standing, or a gift was reversed.
+name: standing
+order: 6
+scope: account
+default: toast
+atArrival: line
+words: [standing-attached, standing-attached-many, standing-reversed]
+producers: [/platform/idea/api/StandingLogic#StandingLogic]

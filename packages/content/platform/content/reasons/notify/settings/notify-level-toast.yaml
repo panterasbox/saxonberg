@@ -1,0 +1,5 @@
+# `notify level <name> toast`.
+topic: shell.result
+facts:
+  name: text
+says: "{{ name }} prints a line and pops up now."

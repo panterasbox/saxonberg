@@ -34,7 +34,8 @@ import { StartScreen } from "./components/StartScreen";
 import { CharacterSelect } from "./components/CharacterSelect";
 import { CharGenStage } from "./components/CharGenStage";
 import { StatusBar } from "./components/frame/StatusBar";
-import { Toast } from "./components/frame/Toast";
+import { Toast, subjectOf } from "./components/frame/Toast";
+import { SendsNow, previewOf } from "./components/cards/noticeOpener";
 import { SettingsPanel } from "./components/settings/SettingsPanel";
 import { useCardFeed } from "./components/cards/useCardFeed";
 import { activeCardKinds } from "./store/cardViewActions";
@@ -429,11 +430,13 @@ function App() {
       // ⭐ A line for your attention (forums D9) — a mention, a reply — is
       // shown as a toast as well; it still goes in the buffer below.
       if (Array.isArray(frame.tags) && frame.tags.includes("attention:toast")) {
-        useStore.getState().pushToast({ id: frame.id, body: frame.body });
+        useStore.getState().pushToast({ id: frame.id, body: frame.body, ...subjectOf(frame) });
       }
+      // ⭐ What you typed, echoed: the topic is also your log's and `ping`'s,
+      // and one of theirs would take the sigil the next echo is owed.
       const isEcho =
-        frame.topic === "shell.diagnostic" ||
-        frame.topic === "shell.diagnostic";
+        frame.topic === "shell.diagnostic" &&
+        (frame.payload as { kind?: unknown } | undefined)?.kind === "issued";
       let sigil: string | undefined;
       if (isEcho) {
         const snap = useStore.getState().shiftEchoSnapshot();
@@ -690,8 +693,11 @@ function App() {
    * become two strings that agree today.
    */
   const sendDirect = (command: string) => {
-    sendCommand(command);
-    useStore.getState().flashGhost(`› ${command}`);
+    // One click may send several, one to a line: reading a notice and opening
+    // what it is about.
+    const commands = command.split("\n");
+    for (const c of commands) sendCommand(c);
+    useStore.getState().flashGhost(`› ${previewOf(commands)}`);
   };
 
   useEffect(() => {
@@ -810,6 +816,7 @@ function App() {
                   arrangement={resolved.arrangement}
                   onCommandClick={handleCommandClick}
                   onCommandPreview={handleCommandPreview}
+                  onCommandSend={sendDirect}
                   settingsActive={summonedPanel === "settings"}
                   onToggleSettings={() =>
                     summonedPanel === "settings" ? closePanel() : openPanel("settings")
@@ -907,14 +914,14 @@ function App() {
     }
   })();
   return (
-    <>
+    <SendsNow.Provider value={sendDirect}>
       {screen}
       {/* ⭐ The ONE stream player (stream arrival D3) — a sibling of every
           screen, so no phase or layout change ever reloads its video. */}
       <StreamPlayer />
-      <Toast />
+      <Toast onCommandClick={handleCommandClick} onCommandPreview={handleCommandPreview} />
       <TooltipLayer onCommandClick={handleCommandClick} onCommandPreview={handleCommandPreview} />
-    </>
+    </SendsNow.Provider>
   );
 }
 

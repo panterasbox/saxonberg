@@ -1,0 +1,5 @@
+# In your inbox: a followed thread has a new post.
+topic: session.inbox
+facts:
+  title: text
+says: 'New reply in "{{ title }}" (followed)'

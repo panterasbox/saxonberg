@@ -2,9 +2,11 @@
  * Held, never silent (aether-devices D8) and reading needs sight (D9).
  *
  * A line that cannot leave is held with a refusal that names the fix,
- * and re-run as typed when the person can send. A frame that cannot be
- * taken is held and delivered, in order, under "While you were away…".
- * Both lists are persistent fields on the person.
+ * and re-run as typed when the person can send; the held lines are a
+ * persistent field on the person. What cannot be taken as it arrives is
+ * missed: a message is kept on the recipient's phone list as it is sent,
+ * read when their line showed it and unread when it did not (the inbox
+ * build, D8), and a broadcast is kept only for whoever missed it.
  */
 
 import "../../../../test-bootstrap";
@@ -14,6 +16,10 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { ScheduleApi } from '../../../api/schedule';
 import { MessageApi } from '../../../api/message';
+import { ModuleApi } from '../../../api/module';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { TestHarnessApi } from '../../../api/test-harness';
+import { SocialApi, type NotificationSpec } from '../../../api/social';
 import Species from '../../species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
@@ -48,11 +54,6 @@ class Person extends CommsMixin(CommandGiverMixin(SlottedMixin(
   ];
   public received: MessageFrame[] = [];
   public ran: string[] = [];
-  /** The person's hook, as `Avatar` has it. */
-  protected override filterMessage(frame: MessageFrame): MessageFrame | null {
-    if (this.holdIfUnreachable(frame)) return null;
-    return super.filterMessage(frame);
-  }
   protected override handleMessage(frame: unknown): void {
     this.received.push(frame as MessageFrame);
   }
@@ -161,27 +162,21 @@ describe('held, never silent', () => {
     expect(ana.heldOutbound).toHaveLength(50);
   });
 
-  it('an inbound frame is held, then delivered in order under "While you were away"', async () => {
+  it('⭐ a frame nothing can show is missed: not kept on the body, and never replayed', async () => {
     const ana = makePerson('Ana');
     ana.onMessage(dmFrame('first'));
-    ana.onMessage(dmFrame('second'));
     expect(ana.received).toHaveLength(0);
-    expect(ana.heldInbound.map((f) => f.id)).toEqual(['f-first', 'f-second']);
-
     await seatImplant(ana);
     await ana.flushHeld();
-    const bodies = ana.received.map((f) => String(f.body));
-    const away = bodies.findIndex((b) => b.includes('While you were away'));
-    expect(away).toBeGreaterThanOrEqual(0);
-    expect(bodies.slice(away + 1)).toEqual(['Bob → you: first', 'Bob → you: second']);
-    expect(ana.heldInbound).toEqual([]);
+    expect(saidTo(ana)).not.toMatch(/first|While you were away/);
+    ana.onMessage(dmFrame('second'));
+    expect(ana.received.map((f) => f.id)).toEqual(['f-second']);
   });
 
-  it('the held lists are persistent fields on the person (they ride the snapshot)', () => {
+  it('the held lines are a persistent field on the person (they ride the snapshot), and nothing inbound is', () => {
     const fields = MixinApi.getAllPersistentFields(Person as unknown as AnyConstructor);
-    expect(fields).toEqual(
-      expect.arrayContaining(['heldOutbound', 'heldInbound', 'heldInboundLost']),
-    );
+    expect(fields).toContain('heldOutbound');
+    expect(fields.filter((f) => /^heldInbound/.test(f))).toEqual([]);
   });
 
   it('a held line written back by a restore re-runs (the restart)', async () => {
@@ -191,6 +186,106 @@ describe('held, never silent', () => {
     await seatImplant(ana);
     await ana.flushHeld();
     expect(ana.ran).toEqual(['dm bob after the restart']);
+  });
+});
+
+describe('⭐ what is sent is kept where they read it (the inbox build, D8)', () => {
+  const MESSAGES = '/platform/idea/app/messages';
+  let filed: { who: string; spec: NotificationSpec }[];
+
+  beforeEach(() => {
+    StuffApi.clearAll();
+    buildAllModalities();
+    filed = [];
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
+      withPath(makeStuff(() => new App()), path)) as never);
+    vi.spyOn(SocialApi, 'notification').mockImplementation(async (who, spec) => void filed.push({ who, spec }));
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  /** A person whose line runs Messages, at an identity. */
+  async function at(name: string, tuned = true): Promise<Person> {
+    const p = makePerson(name);
+    vi.spyOn(p, 'getIdentityPath').mockReturnValue(`/platform/agent/Avatar/${name.toLowerCase()}`);
+    if (tuned) await seatImplant(p);
+    else await p.installApp(MESSAGES);
+    return p;
+  }
+  const messages = (p: Person): App => p.getHostedApps().find((a) => a.getTemplatePath() === MESSAGES) as App;
+
+  it('a dm is filed on Messages for each recipient, in the sender’s name: read where it was shown, unread where not', async () => {
+    const ana = await at('Ana');
+    const bob = await at('Bob');
+    const cal = await at('Cal', false);
+    await ana.tell([bob, cal], 'the plan is set');
+    expect(filed).toEqual([
+      { who: '/platform/agent/Avatar/bob', spec: expect.objectContaining({ app: MESSAGES, key: 'message', from: '/platform/agent/Avatar/ana', facts: { text: 'the plan is set' }, shown: true }) },
+      { who: '/platform/agent/Avatar/cal', spec: expect.objectContaining({ shown: false }) },
+    ]);
+    expect(saidTo(bob)).toMatch(/the plan is set/);
+    expect(saidTo(cal)).toBe('');
+  });
+
+  it('⭐ quiet prints nothing and still keeps it; toast pops it up', async () => {
+    const ana = await at('Ana');
+    const bob = await at('Bob');
+    messages(bob)._notifyLevel = 'quiet';
+    await ana.tell(bob, 'hush');
+    expect(saidTo(bob)).toBe('');
+    expect(filed[0]!.spec).toMatchObject({ shown: false, facts: { text: 'hush' } });
+    messages(bob)._notifyLevel = 'toast';
+    await ana.tell(bob, 'ding');
+    expect(bob.received.at(-1)!.tags).toContain('attention:toast');
+    messages(bob)._notifyLevel = 'line';
+    await ana.tell(bob, 'plain');
+    expect(bob.received.at(-1)!.tags).not.toContain('attention:toast');
+  });
+
+  it('⭐ a broadcast is kept only for whoever could not be shown it', async () => {
+    const ana = await at('Ana');
+    const bob = await at('Bob');
+    const cal = await at('Cal', false);
+    await ana.announce([ana, bob, cal], 'the gates close at ten', '/world/testbed');
+    expect(saidTo(bob)).toMatch(/the gates close at ten/);
+    expect(filed.map((f) => f.who)).toEqual(['/platform/agent/Avatar/cal']);
+    expect(filed[0]!.spec).toMatchObject({ app: MESSAGES, key: 'message', facts: { text: 'the gates close at ten' }, shown: false });
+  });
+
+  it('⭐ only the person sends in their name, or reads whom they keep and who wrote to them, though somebody holds their body', async () => {
+    const ana = await at('Ana');
+    const bob = await at('Bob');
+    const kept = { here: [], away: [{ identity: '/platform/agent/Avatar/cal', name: 'Cal' }], count: 1 };
+    const acts: Record<string, () => Promise<unknown>> = {
+      tell: async () => ana.tell(bob, 'x'),
+      message: async () => ana.message(kept, 'x'),
+      announce: async () => ana.announce([bob], 'x', '/'),
+      addressees: async () => ana.addressees([], 'cal'),
+      whoToAnswer: async () => ana.whoToAnswer(false),
+    };
+    class Script {}
+    ModuleApi._stampForTest(Script, '/test/somebody/idea/Script#Script');
+    for (const [method, act] of Object.entries(acts)) {
+      // Bob's own code, and a script of his: he is the one acting.
+      for (const by of [bob, new Script()]) {
+        await expect(TestHarnessApi.actAs(bob, () => ExecutionContextApi.run(null, by as never, 'act', undefined, async () => act()))).rejects.toThrow(
+          new RegExp(method),
+        );
+      }
+    }
+    expect(filed).toEqual([]);
+    // Her own act, whoever's code runs it (a verb's controller).
+    await TestHarnessApi.actAs(ana, () => ExecutionContextApi.run(null, new Script() as never, 'act', undefined, async () => ana.message(kept, 'soon')));
+    expect(filed).toEqual([{ who: '/platform/agent/Avatar/cal', spec: expect.objectContaining({ from: '/platform/agent/Avatar/ana', facts: { text: 'soon' } }) }]);
+  });
+
+  it('⭐ a folded spoiler is kept folded', async () => {
+    const ana = await at('Ana');
+    const cal = await at('Cal', false);
+    await ana.tell(cal, 'psst <spoiler>the boss is a mimic</spoiler>');
+    expect(filed[0]!.spec.facts.text).toBe('psst <spoiler level="1">the boss is a mimic</spoiler>');
   });
 });
 

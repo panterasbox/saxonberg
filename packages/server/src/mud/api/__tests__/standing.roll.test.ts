@@ -33,6 +33,7 @@ import { AwardClause } from '../../lib/governance/Law';
 import StandingLine, { type StandingLineFields } from '../../lib/standing/StandingLine';
 import type { Stock } from '../../lib/standing/InfluenceStanding';
 import { AccountLink } from '../../lib/identity/AccountLink';
+import { SocialApi } from '../social';
 import { User } from '../../lib/identity/User';
 import { Collections } from '../../lib/persistence/Collections';
 import { installRecordTestDb, type RecordTestDb } from '../../lib/persistence/__tests__/record-test-db';
@@ -104,6 +105,8 @@ async function same(at?: number): Promise<void> {
 
 beforeEach(async () => {
   StuffApi.clearAll();
+  // What a holder is told is the inbox's own test.
+  vi.spyOn(SocialApi, 'notice').mockResolvedValue(undefined);
   db = installRecordTestDb();
   db.reset();
   now = Date.UTC(2026, 11, 21, 12);

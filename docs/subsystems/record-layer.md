@@ -176,6 +176,35 @@ paid for it. ⚠ Nothing drops an index the schema stops declaring, so a
 world built before that keeps `owner_1_body_text` until it is dropped by
 hand (a deploy step, not code).
 
+## ⭐ The session's log
+
+`log` is a third read of the same store (`RecordApi.sessionLog`): the acting
+player's frames tagged `log:line` since they signed in, the newest 500. What
+`MudlogApi` says carries the tag, printed or not
+([messaging.md § MudlogApi](./messaging.md)), and so does the sentence of a
+command that broke. `RecordApi.saveSessionLog` writes the copy `log save` keeps, a
+`log` document under `~/logs/`.
+
+- **Where the session began** is a sequence number per player, in memory, on
+  `RecordRegistry` (never the logic, which a hot reload builds again):
+  `PlayerMixin.enter` says it at every entry and only the first counts; signing out
+  drops it, and so does the last body of theirs going without one in the drop
+  window (dead, or its account closed). So a dropped connection, a circle and a death are one session (their
+  bodies are one owner), and a restart begins another.
+- **The read is bounded by the session**: `{owner, seq >= start}` on the shipped
+  index, newest first, stopping at 500. Rows a drain has not written yet are taken
+  from memory first, so a line said a moment ago is there.
+- **It shares the window.** A long busy session can push its first log lines out
+  with the rest of the scrollback (owner, 2026-12-29).
+- **A guest has no log**: their frames are not kept. `log` says so (`log-guest`), and a
+  broken command's reference does not point them at it.
+- What went wrong under a broken command's reference is asked of the diagnostics
+  as it reads, by `errors`' own rule, and is on no stored frame
+  ([diagnostics.md](./diagnostics.md)).
+- Through an access token it is read as `recall`'s frames are.
+
+`recall` searches these lines with the rest, those that did not print included.
+
 ## Retraction — the one write across owners
 
 `RecordApi.retract(key, body)` (gated `FromModule` to `ModerationLogic`; a Twitch
@@ -413,6 +442,7 @@ Two traps, both recorded before they were hit:
 - [persistence.md](./persistence.md) — the collection vocabulary
 - [messaging.md](./messaging.md) — where a frame comes from
 - [client-shell.md](./client-shell.md) — the buffer that is now a cache
+- [social-graph.md](./social-graph.md) — `notify level log`, what prints
 - [press.md](./press.md) — `RELEASE_DOCUMENT_KIND`, the one survivor
 - [connection.md](./connection.md) — the welcome payload
 

@@ -29,7 +29,7 @@ import type { CockpitMode, ConsoleTab, WatchTarget } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import type { Frame } from "../../store/index";
 import type { CardState } from "../../store/cardFeedSlice";
-import { visibleCards } from "../../store/cardFeedSlice";
+import { arrivedFor, visibleCards } from "../../store/cardFeedSlice";
 import { activeCardKinds } from "../../store/cardViewActions";
 import { framesFor } from "../../store/frameFilter";
 import type { LayoutProps } from "../../layouts/types";
@@ -45,6 +45,7 @@ import { useTerminalFrames } from "../cards/TerminalCardBody";
 import { EmoteSheet } from "../social/EmoteSheet";
 import { useSubjectRail } from "../social/SubjectRail";
 import { ChannelList } from "../chat/ChannelList";
+import { sendCommandFor } from "../chat/chatView";
 import { Browse } from "../social/Browse";
 import { StreamEmbed } from "../embed/StreamEmbed";
 import { ModeTabs } from "./ModeTabs";
@@ -209,11 +210,27 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   const inline = React.useMemo(
     () =>
       visibleCards(cards, { resultDisplay, kinds })
-        .filter((c) => !(mode === "chat" && c.role === "here"))
+        .filter((c) => !(mode === "chat" && c.role === "here") && c.instanceId !== sheet)
         .sort((a, b) => a.openedAt - b.openedAt),
-    [cards, resultDisplay, kinds, mode],
+    [cards, resultDisplay, kinds, mode, sheet],
   );
+  // ⭐ The bell's card opens over the whole screen as it arrives, however it
+  // arrives: a new one, or the one already open, asked again.
+  const asked = useStore((s) => s.sheetAsked);
+  const askForSheet = useStore((s) => s.askForSheet);
+  React.useEffect(() => {
+    if (asked === null) return;
+    const card = arrivedFor(asked, cards);
+    if (card === undefined) return;
+    setSheet(card.instanceId);
+    askForSheet(null);
+  }, [asked, askForSheet, cards]);
   const sheetCard = sheet ? cards[sheet] : undefined;
+  // ⭐ What the bell opened is over the screen and nowhere else: *done* closes
+  // it, rather than leaving a private list standing under the talk.
+  const rung = sheetCard?.cardId === "notifications";
+  // A tap that takes you somewhere else puts the sheet away.
+  React.useEffect(() => setSheet(null), [mode]);
   const here = live.find((c) => c.role === "here");
   const tray = live.filter((c) => c.minimized);
 
@@ -255,7 +272,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   );
 
   const renderCard = (card: CardState): React.ReactElement => (
-    <Card card={card} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview}>
+    <Card card={card} docked={rung && card === sheetCard} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview}>
       <CardBody card={card} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
     </Card>
   );
@@ -406,7 +423,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
                   setDrawer(null);
                   setChatView({ place: p });
                   if (p.kind === "channel") onCommandClick(`cockpit terminal #${p.path}`);
-                  else setSeed({ text: `${p.send} `, nonce: Date.now() });
+                  else setSeed({ text: `${sendCommandFor(p, Object.values(roster))} `, nonce: Date.now() });
                 }}
               />
             )}
@@ -436,7 +453,10 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
         {sheetCard ? (
           <CardSheet
             card={sheetCard}
-            onClose={() => setSheet(null)}
+            onClose={() => {
+              setSheet(null);
+              if (rung) onCommandSend?.("client-card close notifications");
+            }}
             renderCard={renderCard}
             strip={
               <>

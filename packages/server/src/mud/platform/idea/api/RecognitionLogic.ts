@@ -1340,9 +1340,12 @@ export class RecognitionLogic extends ApiLogic {
     this);
   }
 
-  /** The `kindOf` face — see the object surface (Stuff/BeliefStore). */
+  /**
+   * The `kindOf` face — see the object surface (Stuff/BeliefStore). Same
+   * aperture: whether they are masked is read off the far person.
+   */
   public kindOf(viewer: Stuff | undefined, target: Stuff): RefKind {
-    return kindOfImpl(viewer, target);
+    return SecurityApi.projectAcross(viewer ?? target, target, () => kindOfImpl(viewer, target), this);
   }
 
   /**

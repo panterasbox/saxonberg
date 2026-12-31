@@ -33,6 +33,8 @@ const EXPECTED = [
   'Embodiment',
   'ClientState',
   'Contacts',
+  'NotifyPolicy',
+  'SubjectSubscriber',
   'Alias',
   'Environment',
   'Vitals',

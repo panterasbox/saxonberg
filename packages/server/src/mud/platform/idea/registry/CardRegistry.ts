@@ -514,6 +514,7 @@ export default class CardRegistry extends CardRegistryBase {
       ...(opts.placed ? { placed: { ...opts.placed } } : {}),
       ...(role ? { role } : {}),
       ...(opts.params !== undefined ? { params: opts.params } : {}),
+      ...(def.private === true ? { private: true } : {}),
     };
 
     // A payload body is the controller's answer, live or not.

@@ -116,12 +116,12 @@ describe('the three states, from the snapshot clock', () => {
 });
 
 describe('the touch at a RETURN', () => {
-  it('past the vacancy clock, every seat held is vacated — and the member is told', async () => {
+  it('past the vacancy clock, every seat held is vacated, with how long they were gone', async () => {
     rows[ALICE] = NOW - 20 * DAY;
     const alice = makeAvatar('alice', true);
     const vacate = vi.spyOn(EmploymentApi, 'vacate').mockResolvedValue(['/test/idea/house']);
     const touch = await PlayerApi.touchEstate(ALICE, { returning: true });
-    expect(vacate).toHaveBeenCalledWith(alice);
+    expect(vacate).toHaveBeenCalledWith(alice, 20);
     expect(touch.vacated).toEqual(['/test/idea/house']);
     expect(touch.state).toBe('active'); // twenty days: vacated, not yet dormant
   });
@@ -144,6 +144,8 @@ describe('the touch at a RETURN', () => {
     const touch = await PlayerApi.touchEstate(ALICE, { returning: true });
     expect(reclaim).toHaveBeenCalledWith(ALICE);
     expect(touch.reclaimedMinor).toBe(37);
+    // Said on the sign-in screen by whoever brought them in, never kept.
+    expect(touch.notice).toEqual({ reason: 'estate-passed', facts: { paid: expect.stringContaining('37') as string } });
     expect(touch.state).toBe('escheated');
     expect(alice.getEscheatedAt()).toBe(0);
     // The estate already passed — there is no seat left to vacate.

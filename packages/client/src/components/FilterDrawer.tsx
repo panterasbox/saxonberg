@@ -28,6 +28,7 @@ import {
   setActiveFacetFilter,
 } from '../store/consoleActions';
 import { FacetFilterPanel } from './FacetFilterPanel';
+import { prints } from '../store/prints';
 import type { TopicDescriptor } from '@saxonberg/types';
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
@@ -129,7 +130,8 @@ interface FamilyGroup {
 export function FilterDrawer({ onClose, inline = false }: FilterDrawerProps) {
   const getTopicDescriptor = useStore((s) => s.getTopicDescriptor);
   const catalogue = useStore((s) => s.topicCatalogue);
-  const frames = useStore((s) => s.frames);
+  const kept = useStore((s) => s.frames);
+  const frames = useMemo(() => kept.filter(prints), [kept]);
   const mutedSinceSessionStart = useStore((s) => s.mutedSinceSessionStart);
   // Subscribe to clientState so toggling re-renders.
   useStore((s) => s.clientState);

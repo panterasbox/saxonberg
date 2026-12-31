@@ -16,6 +16,8 @@
 
 import { create } from "zustand";
 import type {
+  CardId,
+  NoticeOpens,
   ChatHistoryLine,
   AccountLinkSummary,
   AuthState,
@@ -57,6 +59,7 @@ export type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord | Forum
 import { createCmsSlice, type CmsSlice } from "./cmsSlice";
 import { createStudioSlice, type StudioSlice } from "./studioSlice";
 import { createCardFeedSlice, type CardFeedSlice } from "./cardFeedSlice";
+import { prints } from "./prints";
 import { createNavSlice, type NavSlice } from "./navSlice";
 import { createChangeSlice, type ChangeSlice } from "./changeSlice";
 import { createTooltipSlice, type TooltipSlice } from "./tooltipSlice";
@@ -232,6 +235,18 @@ export interface StuffMetadata {
   stuffId: string;
   displayName?: string;
   primaryKeyword?: string;
+}
+
+/**
+ * A line that popped up, and what a click on it opens (the inbox build): what
+ * its frame says it is about, or the conversation it is in.
+ */
+export interface ToastLine {
+  id: string;
+  body: string;
+  opens?: NoticeOpens;
+  /** A direct message: its conversation is found by the line itself. */
+  direct?: true;
 }
 
 /**
@@ -450,9 +465,16 @@ interface StoreState
    * `attention:toast` — a mention of you, a reply to your post. The same
    * line is in the terminal; a toast only draws the eye to it.
    */
-  toasts: { id: string; body: string }[];
-  pushToast: (toast: { id: string; body: string }) => void;
+  toasts: ToastLine[];
+  pushToast: (toast: ToastLine) => void;
   dismissToast: (id: string) => void;
+  /**
+   * ⭐ The card the bell asked for (the inbox build): the next one of this kind
+   * to arrive is put in front of whoever asked (a phone's whole screen, or over
+   * a stage with no column to show it in), and the asking is spent.
+   */
+  sheetAsked: { cardId: CardId; at: number } | null;
+  askForSheet: (cardId: CardId | null) => void;
   setConnection: (connection: Partial<ConnectionState>) => void;
   setConnected: (payload: ConnectionEstablishedPayload) => void;
   /**
@@ -1401,6 +1423,8 @@ export const useStore = create<StoreState>((set, get) => ({
   pushToast: (toast) =>
     set((state) => ({ toasts: [...state.toasts.filter((t) => t.id !== toast.id), toast].slice(-3) })),
   dismissToast: (id) => set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
+  sheetAsked: null,
+  askForSheet: (cardId) => set({ sheetAsked: cardId === null ? null : { cardId, at: Date.now() } }),
 
   // Connection-phase slice. Initial phase mirrors the initial auth
   // state (unauthenticated until /auth/status confirms a session);
@@ -2014,7 +2038,7 @@ export const useStore = create<StoreState>((set, get) => ({
       let unreadChanged = false;
       const nextUnread: Record<string, number> = { ...unreadCounts };
       for (const tab of tabs) {
-        if (tab.name === active) continue;
+        if (tab.name === active || !prints(frame)) continue;
         if (tab.muted.includes(frame.topic)) continue;
         const prev = nextUnread[tab.name] ?? 0;
         nextUnread[tab.name] = prev + 1;

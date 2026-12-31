@@ -15,18 +15,22 @@
 
 import { parseToTree, type MmlNode } from './tree';
 
+/** What a flatten does with a spoiler: says what it covers, or keeps the tag, so a later reader still opens it themselves. */
+export type FlattenSpoilers = 'open' | 'folded';
+
 /** Flatten a full MML body string by parsing + walking. */
-export function flatten(body: string): string {
-  return flattenNodes(parseToTree(body));
+export function flatten(body: string, spoilers: FlattenSpoilers = 'open'): string {
+  return flattenNodes(parseToTree(body), spoilers);
 }
 
-function flattenNodes(nodes: MmlNode[]): string {
-  return nodes.map(flattenNode).join('');
+function flattenNodes(nodes: MmlNode[], spoilers: FlattenSpoilers): string {
+  return nodes.map((n) => flattenNode(n, spoilers)).join('');
 }
 
-function flattenNode(n: MmlNode): string {
+function flattenNode(n: MmlNode, spoilers: FlattenSpoilers): string {
   if (n.kind === 'text') return n.text;
-  const inner = flattenNodes(n.children);
+  // One fold covers everything in it, a fold within a fold included.
+  const inner = flattenNodes(n.children, n.tag === 'spoiler' ? 'open' : spoilers);
   switch (n.tag) {
     case 'strong':
       return `**${inner}**`;
@@ -64,9 +68,9 @@ function flattenNode(n: MmlNode): string {
               c.kind === 'tag' && c.tag === 'list',
           );
           const marker = ordered ? `${idx + 1}. ` : '- ';
-          const lines = [`${marker}${flattenNodes(own)}`];
+          const lines = [`${marker}${flattenNodes(own, spoilers)}`];
           for (const sub of nested) {
-            for (const line of flattenNode(sub).split('\n')) {
+            for (const line of flattenNode(sub, spoilers).split('\n')) {
               lines.push(`  ${line}`);
             }
           }
@@ -102,7 +106,7 @@ function flattenNode(n: MmlNode): string {
           (c): c is Extract<MmlNode, { kind: 'tag' }> =>
             c.kind === 'tag' && (c.tag === 'th' || c.tag === 'td'),
         );
-        lines.push(`| ${cells.map((c) => flattenNodes(c.children)).join(' | ')} |`);
+        lines.push(`| ${cells.map((c) => flattenNodes(c.children, spoilers)).join(' | ')} |`);
         // A header row is followed by the separator that makes the
         // result re-parse as a table (the round-trip contract).
         const isHeader = cells.some((c) => c.tag === 'th');
@@ -124,8 +128,12 @@ function flattenNode(n: MmlNode): string {
     // see (criterion 24), so what remains is readable by construction.
     // Emitting `[spoiler]` here would hide text the reader is entitled
     // to on exactly the surfaces that have no client to un-hide it.
+    //
+    // ⭐ `folded` is for words that are KEPT and shown by the client later (a
+    // message on the phone's list): the literal tag a writer types, which the
+    // client folds again.
     case 'spoiler':
-      return inner;
+      return spoilers === 'open' ? inner : `<spoiler level="${n.attrs.level ?? '1'}">${inner}</spoiler>`;
     // A reference flattens to its label; a `web` one adds its domain,
     // `label (domain)`, so a terminal reader sees where it goes (forums D6).
     case 'ref': {

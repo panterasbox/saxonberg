@@ -28,6 +28,7 @@ export default class ErrorsListController extends ErrorsControllerBase {
       pathPrefix: model.path?.trim() || undefined,
       author: model.mine ? actor.getIdentityPath() ?? undefined : undefined,
       limit: model.limit,
+      ref: model.ref,
     });
 
     if (rows.length === 0) {
@@ -55,6 +56,8 @@ export default class ErrorsListController extends ErrorsControllerBase {
       ? `${r.path}${r.line != null ? `:${r.line}` : ''}`
       : r.channel;
     const code = r.code != null ? ` (TS${r.code})` : '';
-    return `• [${r.severity}] ${r.channel}  ${where}${code} — ${r.message}`;
+    // What the person it broke for was given, so theirs can be found.
+    const ref = r.ref !== undefined ? ` · reference ${r.ref}` : '';
+    return `• [${r.severity}] ${r.channel}  ${where}${code}${ref} — ${r.message}`;
   }
 }

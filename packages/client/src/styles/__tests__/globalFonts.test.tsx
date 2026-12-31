@@ -2,7 +2,7 @@
  * No-CDN guard — the four civic faces are self-hosted; no Google Fonts
  * (or any third-party) request is issued at runtime.
  *
- * Reads the `GlobalFonts` `@font-face` source and `index.html` and
+ * Reads the `@font-face` source (`fonts.css`) and `index.html` and
  * asserts every font `src` is a same-origin `/fonts/*.woff2` URL — no
  * `googleapis` / `gstatic` host, no `http(s)://`-scheme font URL, no
  * `@import url(http...)`. [AC: self-hosted, no Google CDN at runtime]
@@ -23,10 +23,7 @@ import { dirname, resolve, join } from 'node:path';
 import { GlobalFonts } from '../GlobalFonts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const globalFontsSrc = readFileSync(
-  resolve(here, '../GlobalFonts.ts'),
-  'utf8',
-);
+const globalFontsSrc = readFileSync(resolve(here, '../fonts.css'), 'utf8');
 const indexHtml = readFileSync(
   resolve(here, '../../../index.html'),
   'utf8',
@@ -150,19 +147,26 @@ describe('GlobalFonts — self-hosted, no third-party CDN', () => {
   });
 });
 
-describe('GlobalFonts — actually injects @font-face when rendered', () => {
-  // The source-string checks above can't catch a runtime injection
-  // failure. Render the component and assert styled-components emits the
-  // @font-face rules into the document (the gap that let a non-injecting
-  // mount ship: the faces declared but never registered → zero
-  // @font-face rules → prose silently fell back to the generic serif).
-  it('emits @font-face rules naming all four faces', () => {
+describe('the faces are in a sheet nothing rewrites', () => {
+  // A dev server's styled-components rewrites its one sheet when a component
+  // is first shown; faces in it reload, all text reflows, and a click under
+  // way is lost (GlobalFonts' header). jsdom applies no fonts, so what is held
+  // here is where the faces are declared.
+  it('no styled sheet carries an @font-face', () => {
     render(<GlobalFonts />);
     const css = Array.from(document.querySelectorAll('style'))
       .map((s) => s.textContent ?? '')
       .join('');
-    expect(css).toContain('@font-face');
-    for (const family of FAMILIES) expect(css).toContain(family);
+    expect(css).toContain('font-family');
+    expect(css).not.toContain('@font-face');
+    for (const file of walk(resolve(srcDir, 'components')).concat(walk(resolve(srcDir, 'lib')), walk(here.replace(/__tests__$/, '')))) {
+      if (file.endsWith('.css') || file.includes('__tests__')) continue;
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/@font-face\s*\{/);
+    }
+  });
+
+  it('GlobalFonts brings them in', () => {
+    expect(readFileSync(resolve(here, '../GlobalFonts.ts'), 'utf8')).toContain("import './fonts.css';");
   });
 });
 
@@ -170,7 +174,7 @@ describe('main.tsx — GlobalFonts mounted OUTSIDE StrictMode', () => {
   // Regression guard for the styled-components #3601 trap: a
   // createGlobalStyle nested under React 18 StrictMode is injected then
   // removed by the simulated mount→unmount→remount and never re-added,
-  // so its @font-face block silently never lands. GlobalFonts must sit
+  // so the base voice silently never lands. GlobalFonts must sit
   // outside <React.StrictMode>. Assert structurally on the entry source.
   it('renders <GlobalFonts /> before / outside <React.StrictMode>', () => {
     expect(mainSrc).toContain('<GlobalFonts />');

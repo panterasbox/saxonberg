@@ -58,7 +58,8 @@ export default class ClockApp extends ClockAppBase {
     this.settleReminders();
   }
 
-  override onReached(): void {
+  override async onReached(): Promise<void> {
     this.settleReminders();
+    await super.onReached();
   }
 }

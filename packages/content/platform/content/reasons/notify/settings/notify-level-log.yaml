@@ -1,0 +1,5 @@
+# `notify level log <level>`.
+topic: shell.result
+facts:
+  level: text
+says: "Your log prints {{ level }} and above now. `log` still shows the rest."

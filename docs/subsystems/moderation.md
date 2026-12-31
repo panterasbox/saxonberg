@@ -296,7 +296,9 @@ operator's script, `tsx scripts/moderation-addresses.ts <name>`, run on the box
 that command composed is replaced by *removed by a moderator*:
 `RecordApi.retract` rewrites stored `player_frames` (the partial index on
 `commandId`) and the pending buffer; `ChannelCatalogue.retractLine` rewrites
-history; `retract` returns the owners whose copy changed, and a
+history; `SocialApi.retractLine` rewrites the inbox entries that quote it (a
+feed's forwarded copy, a mention's excerpt), found by the line's id on their
+cards; `retract` returns the owners whose copy changed, and a
 `line-retracted` envelope goes to **those holders' screens only** — a
 non-holder is told nothing, and no overlay is told (a game line never
 reaches one). No event is emitted. A reconnect's backfill carries the
@@ -316,9 +318,9 @@ moderator — <reason>* to every reader ([forums.md](./forums.md)). `mod
 delete` stays chat's; a post is removed with `forum remove <entry>
 <reason>` (G4).
 
-⭐ **`chat delete` is the author's own retraction** through the same two
-calls (`RecordApi.retract`, its second admitted caller, and
-`ChannelCatalogue.retractLine`), worded *retracted by its author* — no
+⭐ **`chat delete` is the author's own retraction** through the same
+calls (`RecordApi.retract`, its second admitted caller, the rings and
+`SocialApi.retractLine`), worded *retracted by its author* — no
 moderation entry. A chat EDIT replaces only the message span in each
 copy (`RecordApi.amend` — record-layer.md).
 
@@ -431,7 +433,9 @@ is named as the player knows them, never by account; by name, the words typed
 are echoed; a `twitch:`/`kick:` login is refused `list-no-platform-login`.
 **Block** refuses every way past the room — `dm`, `reply`, `tell`, a group DM
 invitation, a remote emote — **as for someone not in the world**, word for
-word (`CommsMixin.unreachableAmong`). See [social-graph.md](./social-graph.md).
+word (`CommsMixin.addressees`). ⭐ A contact is reached by a `dm` while signed
+out, so to a sender who keeps them a block reads as a message sent, never as a
+refusal: a refusal would tell. See [social-graph.md](./social-graph.md).
 
 ## The relay
 

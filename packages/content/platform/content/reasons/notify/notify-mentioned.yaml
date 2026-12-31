@@ -1,0 +1,7 @@
+# In your inbox: somebody wrote your name, or called the whole channel.
+# `who` is how the line signed them; `where` how a line names the place.
+topic: session.inbox
+facts:
+  who: text
+  where: text
+says: "{{ who }} mentioned you in {{ where }}"

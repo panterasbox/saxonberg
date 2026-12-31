@@ -103,6 +103,19 @@ export default class PressBoard extends PressBoardBase {
     return [...pins, ...rest].slice(0, window);
   }
 
+  /**
+   * ⭐ What is on the sign-in screen now (the inbox build, D4), newest first:
+   * every release put there that is neither retracted nor expired. Kept warm
+   * whatever its age, so reading it asks the store nothing.
+   */
+  public onSignIn(): Release[] {
+    this.ensureCache();
+    const now = WorldClockApi.getNow().rawValue();
+    return [...this.cache!.values()]
+      .filter((r) => r.getSignInSinceMs() !== null && !r.isRetracted() && !r.isExpiredAt(now))
+      .sort((a, b) => (b.getSignInSinceMs() ?? 0) - (a.getSignInSinceMs() ?? 0));
+  }
+
   /** Insert or replace a release in the warm window (by id). */
   public upsert(release: Release): void {
     this.ensureCache();
@@ -116,8 +129,8 @@ export default class PressBoard extends PressBoardBase {
   }
 
   /**
-   * (Re)build the cache from the document tree — the pinned releases and
-   * the newest ones, read by key; `recentWindow()` does the
+   * (Re)build the cache from the document tree — the pinned releases, those
+   * on the sign-in screen and the newest ones, read by key; `recentWindow()` does the
    * retract/expiry filtering and the pin/length capping on read.
    * Soft-retracted releases stay cached (still reachable by id), they just
    * drop out of the window. Low-volume staff feed; a recency-bounded warm
@@ -132,22 +145,23 @@ export default class PressBoard extends PressBoardBase {
    * rather than trusting the `kind` tag.
    */
   public async warm(): Promise<void> {
-    // ⭐ Two bounded, ordered reads by the release card — the pins and the
-    // newest — never the whole kind. Each over-fetches its cap so retracted
+    // ⭐ Three reads by the release card — the pins, the sign-in screen's and
+    // the newest — never the whole kind. Each over-fetches its cap so retracted
     // and expired rows (filtered on read) do not shorten the window.
     const window = settingInt(AppSettingKeys.pressTickerWindow, TICKER_WINDOW_FALLBACK);
     const maxPins = settingInt(AppSettingKeys.pressMaxPins, MAX_PINS_FALLBACK);
-    const [pins, newest] = await Promise.all([
+    const [pins, onSignIn, newest] = await Promise.all([
       DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'pinned', {
         eq: true,
         limit: maxPins * WARM_OVERFETCH,
       }),
+      DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'signIn', { min: 1 }),
       DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'date', {
         order: 'desc',
         limit: window * WARM_OVERFETCH,
       }),
     ]);
-    const docs = [...pins, ...newest];
+    const docs = [...pins, ...onSignIn, ...newest];
     const cache = new Map<string, Release>();
     for (const doc of docs) {
       const release = Release.fromDocument(doc);

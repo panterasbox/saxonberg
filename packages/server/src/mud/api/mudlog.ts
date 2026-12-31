@@ -7,8 +7,13 @@
  *   1. `opts.to` (Sensor or Sensor[]) → deliver to those.
  *   2. Else `ExecutionContextApi.getCurrentCommandContext()?.commandGiver`
  *      → deliver to the command giver.
- *   3. Else throw — no stdout fallback. MudlogApi is purely an in-game
+ *   3. Else whoever ran the command this work comes from, when it lands late.
+ *   4. Else throw — no stdout fallback. MudlogApi is purely an in-game
  *      messaging facility; stdout/file logging is a separate concern.
+ *
+ * A line under the reader's own level (`notify level log`) is delivered and
+ * does not print; `log` shows it. A line to one person is private on the air;
+ * one to a list of them is not.
  *
  * Frame construction is internal — MudlogApi knows its recipients
  * explicitly and doesn't need Scene's per-audience plumbing. It does

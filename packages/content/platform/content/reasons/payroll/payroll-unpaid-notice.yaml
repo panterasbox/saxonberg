@@ -1,0 +1,9 @@
+# A message to a proprietor who was away, or to whoever runs a house with no
+# single one, when the house cannot pay a wage (Commerce Act 2.2). `owed` is
+# all the worker is owed.
+facts:
+  house: text
+  who: text
+  owed: text
+says: "{{ house | cap }} could not pay {{ who }}'s wage: {{ owed }} is owed."
+topic: system

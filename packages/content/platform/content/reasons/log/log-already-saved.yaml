@@ -1,0 +1,5 @@
+# `log save` under a name already used: a saved log is never written over.
+facts:
+  name: text
+says: "You already have a log called {{ name }}. Pick another name."
+topic: shell.error

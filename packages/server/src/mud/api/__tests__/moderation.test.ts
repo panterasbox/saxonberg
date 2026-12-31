@@ -69,6 +69,7 @@ import type Exit from '../../lib/boundary/Exit';
 import * as moderationModule from '../moderation';
 import { StreamApi } from '../stream';
 import { ParcelApi } from '../parcel';
+import { SocialApi } from '../social';
 import { StandingApi } from '../standing';
 import { SubjectApi } from '../subject';
 import StreamRelay from '../../platform/idea/StreamRelay';
@@ -740,6 +741,7 @@ describe('W3 — delete: a line is retracted everywhere it was delivered', () =>
   let sent: unknown[];
   let elsewhere: unknown[];
   let ringRetract: ReturnType<typeof vi.fn>;
+  let inboxRetract: unknown;
 
   beforeEach(() => {
     room = makeStuffAtPath(() => new Place(), ROOM);
@@ -760,6 +762,7 @@ describe('W3 — delete: a line is retracted everywhere it was delivered', () =>
     vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) => bodies[id]) as never);
     vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([screen(elsewhere)] as never);
     vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ retractLine: ringRetract } as never);
+    inboxRetract = vi.spyOn(SocialApi, 'retractLine').mockResolvedValue(undefined);
     // Two witnesses' stored copies of the line, and one unrelated line.
     col('player_frames').push(
       { _id: 'p1', owner: 'bea-1', seq: 1, id: 'f1', topic: 'speech.vocal', body: "Iffy says, 'zorp'", commandId: 'cmd-del' },
@@ -788,6 +791,8 @@ describe('W3 — delete: a line is retracted everywhere it was delivered', () =>
     expect(frames.find((r) => r._id === 'p2')?.owner).toBe('cal-1');
     expect(frames.find((r) => r._id === 'p3')?.body).toBe("Bea says, 'hi'");
     expect(ringRetract).toHaveBeenCalledWith('cmd-del', '<em>removed by a moderator</em>');
+    // ⭐ And every inbox that quotes it.
+    expect(inboxRetract).toHaveBeenCalledWith('cmd-del', '<em>removed by a moderator</em>');
     // ⭐ D24: exactly the holders' screens — three, across two people — and
     // nobody else's; a game line never reaches an overlay, so no event.
     const line = { type: 'line-retracted', commandId: 'cmd-del', body: '<em>removed by a moderator</em>' };

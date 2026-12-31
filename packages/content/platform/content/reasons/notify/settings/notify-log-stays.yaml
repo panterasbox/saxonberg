@@ -1,0 +1,3 @@
+# `notify forward log`: what the machinery says is no news.
+topic: shell.error
+says: "The log stays in the log. `log save &lt;name&gt;` keeps a copy."

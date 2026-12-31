@@ -1,0 +1,13 @@
+# Testbed Nudge — an author's app with no class of its own (the inbox build,
+# D7): rows alone notify the people who have it. Their own `score` sends it.
+# ⚠ TEST-ONLY.
+class: /platform/idea/App
+data:
+  appName: Nudge
+  # Louder than a pack's app may default to: it is held to a line.
+  notifyDefault: toast
+  notifications:
+    nudged:
+      reason: /world/terminus/reasons/nudged
+      runs: score
+      when: { acted: score }

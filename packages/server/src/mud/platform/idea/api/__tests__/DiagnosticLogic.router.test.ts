@@ -8,18 +8,22 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DiagnosticApi } from '../../../../api/diagnostics';
-import { EventApi } from '../../../../api/event';
+import { PersistApi } from '../../../../api/persist';
+import { ProvenanceApi } from '../../../../api/provenance';
 import { PackApi } from '../../../../api/pack';
 import { GroupApi } from '../../../../api/group';
 import { CompactApi } from '../../../../api/compact';
 import { MudlogApi } from '../../../../api/mudlog';
 import { StuffApi } from '../../../../api/stuff';
+import { ParcelApi } from '../../../../api/parcel';
+import { AccessApi } from '../../../../api/access';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import { ModuleApi } from '../../../../api/module';
+import { TestHarnessApi } from '../../../../api/test-harness';
 import Avatar from '../../../agent/PrimaryAvatar';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 
-type Listener = (payload: unknown) => void;
-let listener: Listener | null;
 let pushed: string[];
 
 function makeAvatar(id: string): Avatar {
@@ -28,22 +32,20 @@ function makeAvatar(id: string): Avatar {
   return av;
 }
 
-async function fire(ev: Record<string, unknown>): Promise<void> {
-  listener!({ source: 'runtime', severity: 'warning', path: null, author: null, ts: 1, message: 'm', ...ev });
-  // The pack route resolves asynchronously.
+/** One diagnostic, recorded; the push it makes resolves on its own. */
+async function fire(d: { path?: string | null; channel?: string; message?: string }): Promise<void> {
+  await DiagnosticApi.record({ path: d.path ?? null, message: d.message ?? 'm', ...(d.channel ? { channel: d.channel } : {}) });
   await new Promise((r) => setTimeout(r, 5));
 }
 
 beforeEach(() => {
   StuffApi.clearAll();
-  listener = null;
   pushed = [];
-  vi.spyOn(EventApi, 'on').mockImplementation(((_: unknown, cb: Listener) => { listener = cb; return { cancel() {} }; }) as never);
+  vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
+  vi.spyOn(PersistApi, 'save').mockResolvedValue(undefined as never);
   vi.spyOn(MudlogApi, 'error').mockImplementation(((_c: string, _m: unknown, opts: { to: Stuff }) => {
     pushed.push(opts.to.getTemplatePath() ?? '?');
   }) as never);
-  // A fresh logic singleton per test so startRouter registers again.
-  DiagnosticApi.startRouter();
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -56,7 +58,6 @@ describe('the diagnostic router', () => {
     const b = makeAvatar('b');
     vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({ maintainers: { group: '/test/groups/g1' }, staffed: true, fallback: { organization: '/compact/executive/organization/prime-minister' } });
     const members = vi.spyOn(GroupApi, 'membersOf').mockResolvedValue([a, b]);
-    if (!listener) return; // the router was registered by an earlier singleton; the path is covered below
     await fire({ channel: 'pack.lounge' });
     expect(members).toHaveBeenCalledWith('/test/groups/g1');
     expect(pushed.sort()).toEqual(['/platform/agent/Avatar/a', '/platform/agent/Avatar/b']);
@@ -66,7 +67,6 @@ describe('the diagnostic router', () => {
     const pm = makeAvatar('pm');
     vi.spyOn(PackApi, 'maintainersOf').mockResolvedValue({ maintainers: { group: 'world-seed-maintainers' }, staffed: false, fallback: { organization: '/compact/executive/organization/prime-minister' } });
     const committee = vi.spyOn(CompactApi, 'committeeMembersOf').mockResolvedValue([pm]);
-    if (!listener) return;
     await fire({ channel: 'pack.world-seed' });
     expect(committee).toHaveBeenCalledWith('/compact/executive/organization/prime-minister');
     expect(pushed).toEqual(['/platform/agent/Avatar/pm']);
@@ -74,8 +74,19 @@ describe('the diagnostic router', () => {
 
   it('an author channel → the author, as before', async () => {
     const alice = makeAvatar('alice');
-    if (!listener) return;
-    await fire({ channel: 'zone.lounge', author: alice.getTemplatePath() });
+    vi.spyOn(ProvenanceApi, 'authorOf').mockResolvedValue(alice.getTemplatePath());
+    await fire({ channel: 'zone.lounge', path: '/test/lounge/x' });
     expect(pushed).toEqual(['/platform/agent/Avatar/alice']);
+  });
+});
+
+describe('⭐ the push reaches whoever it names (the inbox build)', () => {
+  it('a title holder with no command running has the line', async () => {
+    vi.mocked(MudlogApi.error).mockRestore();
+    const keeper = makeAvatar('keeper');
+    const told = vi.spyOn(keeper, 'onMessage');
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'player', templatePath: '/platform/agent/Avatar/keeper' } as never);
+    await fire({ channel: 'content-error', path: '/home/keeper/recipes/x', message: 'not a band' });
+    expect(told.mock.calls.map(([f]) => [f.body, f.tags])).toEqual([['⚠ content-error: not a band', ['level:error', 'category:diagnostic.content-error', 'log:line', 'privacy:private']]]);
   });
 });

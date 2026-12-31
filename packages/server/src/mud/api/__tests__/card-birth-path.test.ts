@@ -184,6 +184,10 @@ describe('a card is born on the server, or not at all', () => {
         'mud/platform/idea/cmd/author/illustrate/IllustrateController.ts:open',
         'mud/platform/idea/cmd/author/illustrate/IllustrateController.ts:open',
         'mud/platform/idea/cmd/author/StudioController.ts:open',
+        // ⭐ the inbox build: `inbox` and `notifications` open one card, `log` its own.
+        'mud/platform/idea/cmd/device/notifications/NotificationsListController.ts:open',
+        'mud/platform/idea/cmd/shell/log/LogListController.ts:open',
+        'mud/platform/idea/cmd/social/people/inbox/InboxListController.ts:open',
         'mud/platform/idea/cmd/perception/LookController.ts:open',
         'mud/platform/idea/cmd/perception/LookController.ts:open',
         // ⭐ `map` opens the navigator (client-surface, 2026-11-01).
@@ -259,9 +263,12 @@ describe('a card is born on the server, or not at all', () => {
         // ⭐ An image's label and a set of them (images D14).
         'illustration',
         'illustration-set',
+        // ⭐ The session's log, and what reached you (the inbox build).
+        'log',
         // ⭐ `map` opens the navigator (client-surface, 2026-11-01).
         'map',
         'news',
+        'notifications',
         // ⭐ One standing line opened (standing plan W9).
         'receipt',
         'settings',

@@ -35,20 +35,16 @@
  */
 
 import { AppApi } from '../../api/app';
-import { SecurityApi } from '../../api/security';
 import { AppSettingKeys } from '../config/AppSettings';
-import { PlayerApi } from '../../api/player';
 import { EventApi } from '../../api/event';
+import { PlayerApi } from '../../api/player';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
 import { BiomeApi } from '../../api/biome';
 import { CombatApi } from '../../api/combat';
 import { MessageApi } from '../../api/message';
 import { ModerationApi } from '../../api/moderation';
-import { EmploymentApi } from '../../api/employment';
-import { CourtApi } from '../../api/court';
-import { FloorApi } from '../../api/floor';
-import { ContractApi } from '../../api/contract';
+import { RecordApi } from '../../api/record';
 import { Mml } from '../../api/mml';
 import { WorldClockApi } from '../../api/worldclock';
 import { ScheduleApi, type ScheduleHandle } from '../../api/schedule';
@@ -71,7 +67,6 @@ import type { SaxonbergClient } from './SaxonbergClient';
 import type { Contacts } from '../social/Contacts';
 import type { Citizen } from '../governance/Citizen';
 import type { Comms } from '../comms/Comms';
-import type { AetherHost } from '../augmentation/AetherHost';
 import type { SubjectSubscriber } from '../forum/SubjectSubscriber';
 import type { Persistable } from '../persistence/Persistable';
 import type Avatar from '../character/Avatar';
@@ -111,7 +106,6 @@ type PlayerBase = abstract new (...args: any[]) => ShelledCharacter &
   Contacts &
   Citizen &
   Comms &
-  Pick<AetherHost, 'notifyAppsReached'> &
   SubjectSubscriber &
   Persistable;
 
@@ -318,13 +312,10 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
      * state; default loadout (currently the AetherImplant) is
      * installed in `onCreate`. Both run before `enter` fires.
      *
-     * **One call per session-start, not per connection.** When a second
-     * Interactive multiplexes onto an already-playing body,
-     * `ConnectionApi.transfer` adds it to the body's `interactives`
-     * set directly — `enter` is NOT re-invoked. The two unguarded
-     * idempotency-sensitive steps here (welcome scene, PlayerLoggedIn
-     * emit) would double-fire if a caller did re-invoke; treat the
-     * method as session-start-only.
+     * **One call for every connection that takes this body**, a second window
+     * or a reconnect included. `markSessionStarted` tells a session's start from
+     * the rest, and what a second connection is told is what is new since the
+     * last (`arrivalToldAtMs`).
      *
      * ⭐ Session-start ceremony, as the sequence it is: the body of this
      * method is the ORDER — the part that is load-bearing — and each step
@@ -348,6 +339,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // no session is marked started after the drop that ended it.
       const startingLocation = this.assertStartingLocation();
       this.armSession();
+      RecordApi.sessionStarts(this.getPlayerId() ?? '');
       // ⭐ ARRIVE watching (stream arrival D4) — decided BEFORE the welcome, so
       // the first snapshot already says watch and no other mode is painted.
       // `watching` absent = a reconnect: leave this visit's mode alone.
@@ -402,6 +394,8 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       });
       if (hasLeft(this, interactive)) return;
       this.sendWelcome(payload, opts.firstArrival === true);
+      // From here its client shows what it is sent, so what is told now is read.
+      interactive.markWelcomed();
       // Force a sense so the player perceives where they are across every
       // channel they possess — FocusedMixin's auto-sense-on-arrival path,
       // reused rather than re-rendering the description here.
@@ -414,90 +408,11 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       if (hasLeft(this, interactive)) return;
       this.markSessionStarted(interactive);
       if (opts.firstArrival === true) this.announceFirstArrival(interactive);
-      // ⭐ Logged in during a reboot's countdown: told at once when the world
-      // reboots (the shutdown procedure, point 3) — on THIS
-      // connection, whose arrival it is; the others already heard the marks.
-      const reboot = AppApi.scheduledReboot();
-      if (reboot !== null && reboot.counting && reboot.zero === null) {
-        const { CommandApi } = await import('../../api/command');
-        const told = await CommandApi.wordReason('reboot-in', { left: reboot.left, why: reboot.reason });
-        if (told !== null && !interactive.isDestroyed()) {
-          interactive.sendMessage({
-            id: SecurityApi.uuid(),
-            topic: told.topic,
-            body: told.line.toString(),
-            meta: { timestamp: Date.now() },
-          });
-        }
-      }
-      // ⭐ The notice at the door (moderation-slate § 12): every act in force
-      // on the account says what, which rule, which seat, until when, and how
-      // to contest it in the court — at once, and again at the next login.
-      if (hasLeft(this, interactive)) return;
-      const owed = await this.owedNotices();
-      if (hasLeft(this, interactive)) return;
-      for (const notice of owed) {
-        MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
-      }
-      // ⭐ Hiring's notices, beside moderation's (hiring D5): a decided job of
-      // yours not yet told, and how many applications wait on jobs you
-      // appoint for — once each, then marked on the record.
-      // A guest has no record; records that cannot be read are logged and
-      // the notices wait for the next sign-in (they are marked only once told).
-      const hiring = this.getIsGuest()
-        ? []
-        : await EmploymentApi.owedHiringNotices(this.getIdentityPath() ?? '').catch((err: unknown) => {
-            console.warn(`Avatar.enter: could not read the hiring notices of ${this.getIdentityPath() ?? '?'}`, err);
-            return [];
-          });
-      if (hasLeft(this, interactive)) return;
-      for (const notice of hiring) {
-        MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
-      }
-      // ⭐ The court's notices (court D7), hiring's told-once shape: a case
-      // filed against this account and its outcome; the plea, contest,
-      // verdict or lapse of a case this character filed; each contested case
-      // awaiting the court, for the jury pool. Read here, marked told.
-      const court = await CourtApi.owedNotices(this.moderationSubject().key, this.getPlayerId()).catch((err: unknown) => {
-        console.warn(`Avatar.enter: could not read the court's notices for ${this.getIdentityPath() ?? '?'}`, err);
-        return [];
-      });
-      if (hasLeft(this, interactive)) return;
-      for (const notice of court) {
-        MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
-      }
-      // ⭐ A bill author's notices (floor D33, G12), the court's told-once
-      // shape: seconded, carried, law, vetoed or lapsed while they were away.
-      const identity = this.getIdentityPath();
-      const floor =
-        this.getIsGuest() || identity === null
-          ? []
-          : await FloorApi.owedNotices(identity).catch((err: unknown) => {
-              console.warn(`Avatar.enter: could not read the floor's notices for ${identity}`, err);
-              return [];
-            });
-      if (hasLeft(this, interactive)) return;
-      for (const notice of floor) {
-        MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
-      }
-      // ⭐ A claim that lapsed while you were away (standing D23, R-G2), the
-      // court's told-once shape: the escrow went back, no harm done.
-      const lapses =
-        this.getIsGuest() || identity === null
-          ? []
-          : await ContractApi.owedNotices(identity).catch((err: unknown) => {
-              console.warn(`Avatar.enter: could not read the lapsed claims of ${identity}`, err);
-              return [];
-            });
-      if (hasLeft(this, interactive)) return;
-      for (const notice of lapses) {
-        MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
-      }
-      // Whatever waited while you were gone (aether-devices D8).
-      await this.flushHeld();
-      if (hasLeft(this, interactive)) return;
-      // …and what an app owes them: an alarm that rang while they were away.
-      this.notifyAppsReached();
+      // ⭐ What this person is told as they come in, on THIS connection (the
+      // inbox build, D10): what is in force, what waits on them, the news.
+      const toldAt = await this.tellArrival(interactive, this.arrivalToldAtMs);
+      // Signed out while it was told: the next session starts from nothing.
+      if (this.sessionActive) this.arrivalToldAtMs = toldAt;
     }
 
     /**
@@ -758,39 +673,14 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       if (reconnect) EventApi.emit(Events.PlayerReconnected, { ...who, returned: this.dropTold });
       else EventApi.emit(Events.PlayerLoggedIn, who);
       this.dropTold = false;
-      // ⭐ The estate touch on a RETURN (economic bootstrap D16/D17): unclaimed
-      // property reclaimed, or seats held past the short clock vacated.
-      // Fire-and-forget — a login never waits on the ledger. A reconnect to
-      // a body that lingered counts too: the clock ran while nobody was on
-      // the socket, and the touch is idempotent.
-      if (!this.getIsGuest()) {
-        const key = this.getIdentityPath();
-        if (key) {
-          void PlayerApi.touchEstate(key, { returning: true }).catch((err) =>
-            console.warn(`Avatar.enter: the estate touch failed for ${key}: ${String(err)}`),
-          );
-        }
-      }
       // ⭐ Coming online is JOINING every channel you are tuned into (the
       // owner's 2026-12-16 ruling): the both-way channel introductions, once
-      // per login — a reconnect was already here. Fire-and-forget like the
-      // estate touch: a login never waits on who knows whom.
+      // per login — a reconnect was already here. Fire-and-forget: a login
+      // never waits on who knows whom.
       if (!reconnect) {
         void this.introduceOnChannels().catch((err) =>
           console.warn(`Avatar.enter: the channel introductions failed for ${this.getPlayerId()}: ${String(err)}`),
         );
-      }
-      // ⭐ The login digest (forums D10): one line, what waits in the inbox —
-      // silent when nothing is unread. Once per login, beside the estate's
-      // *While you were away* lines; a login never waits on it.
-      if (!reconnect && !this.getIsGuest()) {
-        void this.inboxDigest()
-          .then((line) => {
-            if (line !== null && !this.isDestroyed()) {
-              MessageApi.scene(this).topic('session.inbox').toSelf(line).send();
-            }
-          })
-          .catch((err) => console.warn(`Avatar.enter: the inbox digest failed for ${this.getPlayerId()}: ${String(err)}`));
       }
     }
 
@@ -810,6 +700,15 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
      * domain-code default (the mixin proxy can't reach `#`-private slots).
      */
     private sessionActive: boolean = false;
+
+    /**
+     * When this person was last told what waited for them (real ms), or `null`
+     * before the first time: another window, or a connection coming back, is
+     * told what is new since. Runtime, and forgotten as the session ends
+     * ({@link endSession}): a sign-out may leave the body standing, and after one
+     * everything unread is told.
+     */
+    private arrivalToldAtMs: number | null = null;
 
     /**
      * Has a drop been told that no return has answered? Said on the next
@@ -933,7 +832,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
 
       if (this.leaveIntent) {
         this.leaveIntent = false;
-        this.sessionActive = false;
+        this.endSession();
         EventApi.emit(Events.PlayerLoggedOut, { playerId: this.getPlayerId() });
         // ⭐⭐ Signed out, the body leaves the world (owner, D30). Only a linkdead
         // body stays, where it stands.
@@ -987,20 +886,36 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       const graceMs = PlayerMixin.dropGraceMs();
       this.dropGrace = ExecutionContextApi.runAsSelf(() => ScheduleApi.schedule(
         graceMs,
-        () => {
-          this.dropGrace = null;
-          // Nobody came back: a return, or a login's claim, cancels this. ⚠ It
-          // holds as well for a line that dropped while the body was still
-          // arriving, whose session never started.
-          if (this.isDestroyed() || !this.isLinkdead()) return;
-          this.sessionActive = false;
-          EventApi.emit(Events.PlayerLoggedOut, { playerId: this.getPlayerId() });
-          this.retireSignedOutBody().catch((err: unknown) =>
-            console.error(`Avatar: the drop window ended for playerId=${this.getPlayerId()}; the sign-out failed:`, err),
-          );
-        },
+        () => this.dropGraceEnded(),
         { propagateAttribution: false },
       ));
+    }
+
+    /**
+     * ⭐ The session is over, by a sign-out or the end of the drop window. The
+     * body may stay all the same (dying, fighting, in the water) and be come back
+     * to, so what belonged to the session goes here and not with the body: where
+     * its log begins, what they were told as they came in, the alerts' numbers.
+     */
+    private endSession(): void {
+      this.sessionActive = false;
+      this.arrivalToldAtMs = null;
+      this.setAlertsPrinted([]);
+      RecordApi.sessionEnds(this.getPlayerId() ?? '');
+    }
+
+    /** The window's end: a method of the body's own, since only the body ends its session's log and a timer's callback is nobody. */
+    private dropGraceEnded(): void {
+      this.dropGrace = null;
+      // Nobody came back: a return, or a login's claim, cancels this. ⚠ It
+      // holds as well for a line that dropped while the body was still
+      // arriving, whose session never started.
+      if (this.isDestroyed() || !this.isLinkdead()) return;
+      this.endSession();
+      EventApi.emit(Events.PlayerLoggedOut, { playerId: this.getPlayerId() });
+      this.retireSignedOutBody().catch((err: unknown) =>
+        console.error(`Avatar: the drop window ended for playerId=${this.getPlayerId()}; the sign-out failed:`, err),
+      );
     }
 
     /** The drop window, ms — a missing or unreadable seed is the default, never 0. */
@@ -1191,12 +1106,20 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
      * because that drop books one. Chains `super`.
      */
     public override onDestruct(): void {
+      const nobodyOn = this.getInteractives().size === 0;
       // Snapshot — detach() mutates the underlying set via removeInteractive.
       for (const interactive of [...this.getInteractives()]) {
         interactive.detach();
       }
       this.clearSignOutRecheck();
       this.clearDropGrace();
+      // ⭐ The last body of theirs, gone in the drop window without a sign-out
+      // (dead, or its account closed): nothing else ends the session's log. ⚠ A
+      // death with somebody at the line goes on: their next body is not standing
+      // yet, and their connections are still on this one. So does a crossing,
+      // which leaves another body in its place.
+      const playerId = this.getPlayerId() ?? '';
+      if (nobodyOn && playerId !== '' && PlayerApi.findAvatarByPlayerId(playerId) === undefined) RecordApi.sessionEnds(playerId);
       super.onDestruct();
     }
   }

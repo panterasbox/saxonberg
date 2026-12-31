@@ -27,13 +27,13 @@ import { CommandApi } from '../mud/api/command';
 import { PackApi } from '../mud/api/pack';
 import { WorldClockApi } from '../mud/api/worldclock';
 import { TemplateApi } from '../mud/api/template';
+import { DiagnosticApi } from '../mud/api/diagnostics';
 import { DocumentApi } from '../mud/api/document';
 import { SourceTreeApi } from '../mud/api/source-tree';
 import { AppApi } from '../mud/api/app';
 import { AppSettings } from '../mud/lib/config/AppSettings';
 import { MixinApi } from '../mud/api/mixin';
 import { PersistableApi } from '../mud/api/persistable';
-import { DiagnosticApi } from '../mud/api/diagnostics';
 import { RecordApi } from '../mud/api/record';
 import { StandingApi } from '../mud/api/standing';
 import { ResidencyApi } from '../mud/api/residency';
@@ -310,11 +310,6 @@ export class AppBootstrap {
     // Inert until a player tunes a Kick channel (and KICK_* env is
     // configured); safe to boot unconditionally.
     KickRelayReader.get().boot();
-
-    // Author diagnostics — register the single idempotent author-push
-    // listener (a runtime diagnostic notifies the content's author). Safe
-    // and cheap in every environment; nothing fires it if no producer runs.
-    DiagnosticApi.startRouter();
 
     // ⭐ Nobody is let in until the places the boot is standing up have stood
     // (owner, 2026-12-28; #303, #68). The roster pass brings up the houses

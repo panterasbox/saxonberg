@@ -225,14 +225,23 @@ export class SubjectLogic extends ApiLogic {
     return under.filter((s) => s.getParentPath() === path);
   }
 
-  /** See {@link SubjectApi.mayPost}. */
+  /**
+   * See {@link SubjectApi.mayPost}.
+   * @nothing they may post: there is nothing to refuse.
+   */
   @CallSecurity(SubjectApiCallers)
-  public async mayPost(actor: Stuff, subject: Subject): Promise<Refusal | null> {
+  public async mayPost(actor: Stuff, subject: Subject, on: SubjectSurface): Promise<Refusal | null> {
     AccessApi.requireActor(actor);
-    if (!(await AccessApi.mayRead(subject.getPath()))) {
-      return new Refusal('not-board-member', { path: subject.getPath() });
+    const path = subject.getPath();
+    if (!(await AccessApi.mayRead(path))) return new Refusal('not-board-member', { path });
+    const closed = closedRefusal(subject);
+    if (closed !== null) return closed;
+    // ⭐ Its chat may be its holder's alone to post on (the inbox build, D19);
+    // a board on the same subject is unaffected.
+    if (on === 'open-chat' && subject.isReadOnly() && !(await DocumentApi.mayWrite(actor, path))) {
+      return new Refusal('chat-read-only', { channel: subject.getLeaf() });
     }
-    return closedRefusal(subject);
+    return null;
   }
 
   /** See {@link SubjectApi.audienceOf}. */
@@ -429,7 +438,7 @@ export class SubjectLogic extends ApiLogic {
   /** See {@link SubjectApi.subscriptionOf}. */
   @CallSecurity(SubjectActorCallers)
   public async getSubscription(avatar: Avatar, path: string): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).getSubscription(avatar, path);
+    return (await requireCatalogue()).getSubscription(avatar, path, await followedByDefault(avatar, path));
   }
 
   /**
@@ -444,7 +453,7 @@ export class SubjectLogic extends ApiLogic {
     path: string,
     next: Partial<SubjectSubscription>,
   ): Promise<SubjectSubscription> {
-    const merged = (await requireCatalogue()).setSubscription(avatar, path, next);
+    const merged = (await requireCatalogue()).setSubscription(avatar, path, next, await followedByDefault(avatar, path));
     await keepFollowRecord(avatar, path);
     return merged;
   }
@@ -465,19 +474,19 @@ export class SubjectLogic extends ApiLogic {
     surface: SubjectSurface,
     muted: boolean,
   ): Promise<SubjectSubscription> {
-    const merged = (await requireCatalogue()).mute(avatar, path, surface, muted);
+    const merged = (await requireCatalogue()).mute(avatar, path, surface, muted, await followedByDefault(avatar, path));
     await keepFollowRecord(avatar, path);
     return merged;
   }
 
   /** See {@link SubjectApi.followersOf}. */
   @CallSecurity(SubjectApiCallers)
-  public async followersOf(path: string): Promise<string[]> {
+  public async followersOf(path: string, forwarding: boolean): Promise<string[]> {
     const everyone = (await AccessApi.readersOf(path)).mode === 'public';
     const out: string[] = [];
     for (const doc of await DocumentApi.findKept(FOLLOW_KIND, 'place', { eq: path })) {
-      const who = doc.getData().follower;
-      if (typeof who !== 'string' || who === '' || out.includes(who)) continue;
+      const { follower: who, forward } = doc.getData();
+      if (typeof who !== 'string' || who === '' || out.includes(who) || (forwarding && forward !== true)) continue;
       if (!everyone && !(await readsNow(who, path))) continue;
       out.push(who);
     }
@@ -495,7 +504,13 @@ export class SubjectLogic extends ApiLogic {
 // Helpers (module-private, off-class, not part of the public surface).
 // ---------------------------------------------------------------------------
 
-/** No module-level memo: a memo would pin a stale catalogue across an HMR reseed. */
+/** Does `avatar`, when they never chose, follow the subject at `path`? One that is gone says yes, as it always did. */
+async function followedByDefault(avatar: Avatar, path: string): Promise<boolean> {
+  // Chosen: nobody asks the subject.
+  if (avatar.getSubjectSubscription(path) !== undefined) return true;
+  return (await subjectAtImpl(path))?.isFollowedByDefault() ?? true;
+}
+
 /** Is `path` followed by `avatar`'s STORED choice (Home's bit, forums W9) — never the default? */
 function storedFollow(avatar: Avatar, path: string): boolean {
   return avatar.getSubjectSubscription(path)?.followed === true;
@@ -540,11 +555,15 @@ async function keepFollowRecord(avatar: Avatar, path: string): Promise<void> {
       await DocumentApi.deleteKept(FOLLOW_KIND, at);
       return;
     }
-    if ((await DocumentApi.readKept(FOLLOW_KIND, at)) !== null) return;
+    // ⭐ What a feed's poster reads for somebody away: whether its lines also
+    // go to their inbox (the inbox build, D2).
+    const forward = avatar.getSubjectSubscription(path)?.forward === true;
+    const kept = (await DocumentApi.readKept(FOLLOW_KIND, at))?.getData();
+    if (kept !== undefined && (kept.forward === true) === forward) return;
     await DocumentApi.fileKept(
       FOLLOW_KIND,
       `${home}/${FOLLOWS_FOLDER}`,
-      { place: path, follower: who, at: Date.now(), wipedWithAccounts: true },
+      { place: path, follower: who, ...(forward ? { forward } : {}), at: kept?.at ?? Date.now(), wipedWithAccounts: true },
       { leaf },
     );
   });
@@ -562,6 +581,7 @@ async function readsNow(who: string, path: string): Promise<boolean> {
   return body !== null && (await AccessApi.mayReadAs(body, path));
 }
 
+/** No module-level memo: a memo would pin a stale catalogue across an HMR reseed. */
 async function requireCatalogue(): Promise<SubjectCatalogue> {
   return StuffApi.singleton<SubjectCatalogue>(CATALOGUE_PATH);
 }

@@ -17,10 +17,8 @@
 # `seat`, `rule`, `filedBy`, `filedAt`), the sentence asked (`proposal`),
 # where it stands (`state`: filed · contested · pleaded · decided · lapsed),
 # the contest (`statement`, `contestedAt`, `poll` — the advisory jury's
-# vote, kept at <case>/jury), the outcome (`verdict`, `closedAt`), the lines
-# the act cited (`evidence`, copied at filing) and the once-each notices
-# (`toldFiled`, `toldOutcome`, `toldModerator`, `toldJury`). Times are
-# moderation-clock ms. A case is never wiped by the nightly reset (it
+# vote, kept at <case>/jury), the outcome (`verdict`, `closedAt`) and the lines
+# the act cited (`evidence`, copied at filing). Times are moderation-clock ms. A case is never wiped by the nightly reset (it
 # carries no `wipedWithAccounts`).
 title: Case
 traits:
@@ -33,7 +31,7 @@ fields:
   respondentKey: { type: string, required: true, index: respondentKey }
   respondentPlayerId: { type: string }
   handle: { type: string, required: true }
-  moderator: { type: string, index: moderator }
+  moderator: { type: string }
   seat: { type: map }
   rule: { type: number }
   proposal: { type: map }
@@ -46,7 +44,3 @@ fields:
   verdict: { type: map }
   closedAt: { type: number }
   evidence: { type: list, required: true }
-  toldFiled: { type: boolean }
-  toldOutcome: { type: boolean }
-  toldModerator: { type: list }
-  toldJury: { type: list }

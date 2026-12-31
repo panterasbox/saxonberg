@@ -1,0 +1,6 @@
+# The kinds of news the sign-in screen counts: `2 mentions, 1 reply`, each in
+# its own kind's words (`counted`).
+topic: session.inbox
+facts:
+  counts: text
+says: "{{ counts }}. (`inbox`)"

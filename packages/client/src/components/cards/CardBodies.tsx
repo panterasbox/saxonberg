@@ -39,6 +39,8 @@ import { NavCard } from "../nav/NavCard";
 import { SettingsPanel } from "../settings/SettingsPanel";
 import { StreamControls } from "./StreamControls";
 import { WhichBody } from "./WhichBody";
+import { NotificationsBody } from "./NotificationsBody";
+import { LogBody } from "./LogBody";
 import { IllustrationBody } from "./IllustrationBody";
 import { IllustrationSetBody } from "./IllustrationSetBody";
 import { useOnAir } from "../../lib/stream/onAir";
@@ -1350,6 +1352,16 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
           onCommandPreview={onCommandPreview}
         />
       );
+    case 'notifications':
+      return (
+        <NotificationsBody
+          answer={payload.answer}
+          onSendCommand={onSendCommand}
+          {...(onCommandPreview ? { onCommandPreview } : {})}
+        />
+      );
+    case 'log':
+      return <LogBody lines={payload.lines} />;
     case 'illustration':
       return (
         <IllustrationBody label={payload.label} onSendCommand={onSendCommand} {...(onCommandPreview ? { onCommandPreview } : {})} />

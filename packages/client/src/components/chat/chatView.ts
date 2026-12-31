@@ -15,23 +15,25 @@
  */
 
 import React from "react";
-import type { ForumChannelMemberRecord, ForumSubjectRecord } from "@saxonberg/types";
+import type { ForumChannelMemberRecord, ForumSubjectRecord, RosterRow } from "@saxonberg/types";
 import type { Frame } from "../../store";
 import { useStore } from "../../store";
 import { asMembers, subscribeForumScope, unsubscribeForumScope } from "../../store/forumActions";
 import { parseMml, type MmlNode } from "../../lib/mml/parseMml";
 import { findFirstTag, findFirstTagAny } from "../../lib/templates/renderHelpers";
 import { isLawSubject } from "../govern/floorWords";
+import { quoteWord } from "../post/postView";
 
 /** A channel (a subject's chat, by its path) or a direct conversation. */
 export type ChatPlace =
   | { kind: "channel"; path: string }
   /**
    * A direct conversation: `key` tells it apart (the other person's id, or
-   * a group's handle), `name` is how it is shown, `send` the command a line
-   * to it starts with (`dm <name>` · `chat <handle>`).
+   * a group's handle) and `name` is how it is shown. A group's carries the
+   * command a line to it starts with (`chat <handle>`); a person's is asked as
+   * the line goes ({@link sendCommandFor}), since they may have left.
    */
-  | { kind: "dm"; key: string; name: string; send: string };
+  | { kind: "dm"; key: string; name: string; send?: string };
 
 export interface ChatView {
   place: ChatPlace | null;
@@ -198,6 +200,9 @@ export function directConversations(
   selfStuffId: string | null,
 ): { place: Extract<ChatPlace, { kind: "dm" }>; lines: Frame[] }[] {
   const out = new Map<string, { place: Extract<ChatPlace, { kind: "dm" }>; lines: Frame[]; last: number }>();
+  // What you said to somebody signed out: their line names them in words alone,
+  // so it joins the conversation held under that name, if there is one.
+  const toNobodyHere: { name: string; frame: Frame }[] = [];
   const add = (place: Extract<ChatPlace, { kind: "dm" }>, f: Frame): void => {
     const at = out.get(place.key) ?? { place, lines: [], last: 0 };
     at.lines.push(f);
@@ -213,11 +218,12 @@ export function directConversations(
       }
       const other = actorsOf(parseMml(f.body)).find((a) => a.attrs["stuff-id"] !== selfStuffId);
       const id = other?.attrs["stuff-id"];
-      if (!other || !id) continue;
-      const name = textOf(other.children).trim();
-      // ⭐ By identity (`#<stuffId>`, MQL's anchor), not by name: a name
-      // reaches only someone here or in your contacts.
-      add({ kind: "dm", key: id, name, send: `dm #${id}` }, f);
+      if (!other || !id) {
+        const named = isOwn(f) ? / → ([^:]+):/.exec(textOf(parseMml(f.body)))?.[1]?.trim() : undefined;
+        if (named) toNobodyHere.push({ name: named, frame: f });
+        continue;
+      }
+      add({ kind: "dm", key: id, name: textOf(other.children).trim() }, f);
       continue;
     }
     // A group's thread: a chat line on a handle, not a path.
@@ -226,6 +232,11 @@ export function directConversations(
       add({ kind: "dm", key: handle, name: handle, send: `chat ${handle}` }, f);
     }
   }
+  for (const { name, frame } of toNobodyHere) {
+    const held = [...out.values()].sort((a, b) => b.last - a.last).find((c) => sameName(c.place.name, name));
+    add(held?.place ?? { kind: "dm", key: `name:${name.toLowerCase()}`, name }, frame);
+  }
+  for (const c of out.values()) c.lines.sort((a, b) => a.timestamp - b.timestamp);
   return [...out.values()].sort((a, b) => b.last - a.last).map(({ place, lines }) => ({ place, lines }));
 }
 
@@ -253,9 +264,28 @@ export function samePlace(a: ChatPlace | null, b: ChatPlace | null): boolean {
   return b.kind === "dm" && a.key === b.key;
 }
 
-/** The command a line to `place` is sent with; the message rides the `fields` side-channel. */
-export function sendCommandFor(place: ChatPlace): string {
-  return place.kind === "channel" ? `chat ${place.path}` : place.send;
+function sameName(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+/**
+ * The command a line to `place` is sent with; the message rides the `fields`
+ * side-channel.
+ *
+ * ⭐ A person is named by who they are while `online` shows exactly one by that
+ * name (`@<id>`, wherever and in whatever body). Somebody it does not show has
+ * signed out, and only their NAME reaches them, as a contact of yours. A name
+ * that is a description (*a weaver*) is nobody's to look up, so the body the
+ * line came from is named.
+ */
+export function sendCommandFor(place: ChatPlace, online: readonly RosterRow[] = []): string {
+  if (place.kind === "channel") return `chat ${place.path}`;
+  if (place.send !== undefined) return place.send;
+  const here = online.filter((r) => r.recognized && sameName(r.header.trim(), place.name));
+  if (here.length === 1 && here[0]!.address !== undefined) return `dm ${here[0]!.address}`;
+  const described = /^(an?|the|some|someone)\b/i.test(place.name);
+  if (!place.key.startsWith("name:") && (described || here.length > 0)) return `dm #${place.key}`;
+  return `dm ${quoteWord(place.name)}`;
 }
 
 /**

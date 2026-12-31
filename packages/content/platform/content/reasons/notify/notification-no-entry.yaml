@@ -1,0 +1,5 @@
+# `notifications read <#>` with a number the listing does not show.
+topic: shell.error
+facts:
+  which: text
+says: "There is no notification {{ which }}."

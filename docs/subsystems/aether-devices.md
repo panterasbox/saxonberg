@@ -75,7 +75,7 @@ A circle body gets no tuner: the holodeck forces no decision on its user.
 
 An app is an `App` (`platform/idea/App.ts`) — an incorporeal `Idea` bound
 to its host for life. Rows live under `/platform/idea/app/`: `messages`,
-`forums`, `wallet`, `calendar`, `rodney`. An app's **key** is its row's
+`forums`, `wallet`, `calendar`, `clock`, `rodney`. An app's **key** is its row's
 last segment.
 
 - `installApp(path)` is the **one** way software gets onto a host: clone the
@@ -124,7 +124,9 @@ person's own host is never in its own container chain.
   connected yet), `onPersonActed`, `onClientFact`, and `onReached` — the
   person may be reachable now where they were not: they came in, woke, finished
   an act, or a phone was readied, switched on or charged. An app that owes
-  somebody something tries again there (the Clock, the Calendar).
+  somebody something tries again there (the Clock, the Calendar). ⭐ An app
+  whose hook fails breaks neither its person's command nor the other apps: it is
+  a diagnostic at the app's row (`AetherHost.toldTo`).
 - **The Clock** (`ClockApp`, `platform/idea/app/clock`) is on every line and
   removable, as the Calendar is. ⭐ What either keeps is the app's own state, kept
   while it is installed: the timers and alarms ([timepieces.md](./timepieces.md)),
@@ -156,19 +158,69 @@ means go; otherwise the **typed line** is kept in `heldOutbound` (capped at
 on*, *charge it*, *that phone runs only for its owner*, *`apps install
 messages`*.
 
-Arriving: `CommsMixin.filterMessage` asks `holdIfUnreachable` **before** the
-sense gate, so a frame over the aether (`verbal-esp`, `emotive-esp`) that
-cannot be taken now goes to `heldInbound` (capped at 200, overflow counted)
-instead of being dropped. Every producer is covered without being touched.
+Arriving: `CommsMixin.filterMessage` asks `missesFrame` **before** the sense
+gate, and a frame over the aether (`verbal-esp`, `emotive-esp`) that cannot
+be taken now is dropped. A message is not lost by it: `tell` keeps each one on
+the recipient's phone list as it is sent (§ The phone's list), and `broadcast`
+keeps one for whoever could not be shown it. A channel's line is in the
+channel's history; a distant emote is missed.
 
 The flush has no event of its own: any frame the person receives, and
-`enter`, checks whether something held can move, and delivers *"While you
-were away…"* then re-runs the held lines as typed (*"Sending what you held:
-`dm bob hi`"*). Both lists ride the person's snapshot.
+`enter`, checks whether something can move, says how many notifications
+waited, then re-runs the held lines as typed (*"Sending what you held:
+`dm bob hi`"*). The typed lines ride the person's snapshot.
 
 **Reading needs sight.** A host's `manifestsAs` is `known` (an implant —
-straight to the mind) or `read` (a phone's screen). A `read` host holds what
-arrives while the person is unconscious or cannot see.
+straight to the mind) or `read` (a phone's screen). A `read` host shows
+nothing that arrives while the person is unconscious or cannot see.
+
+## The phone's list
+
+What every app told the person, Messages first: `notifications`, and
+`messages` for the messages alone. ⭐ The list is the **line's**: entries are
+`notice` documents under the person's home (`/home/<key>/phone/<n>`), written
+while nobody is there to read them, so a lost phone loses nothing. Reading it
+takes a carrier that works, and the refusal is the line's own (`lineReach`).
+
+An app files one with `App.notify(key, facts)`. The host's
+`HasLine.takeNotification` admits only an app it hosts, for itself
+(`SocialApi.notification` files it): an app nobody installed has no path to
+anybody. The words are the app **row's**, read at the act: its
+`notifications` map names, for each key, the reason row that words it (under
+the app's own root), the command clicking it `runs`, and `when` it is sent if
+no code sends it — `restored`, `reached`, `{ acted: <verb> }`,
+`{ client: <key> }` (`lib/social/AppNotifications.ts`). A pack's app defaults
+to a `line` at most; louder is the person's choice (`notify level`). An app
+uninstalled and put back has forgotten what was chosen for it. ⭐ A map that does
+not read declares nothing, and its author is told once each time the row loads or
+goes live; the two choices that are the person's (`_notifyLevel`,
+`_forwardedSince`) are `neverAuthored`, so no row and no edit of one states them.
+
+An entry shown in full as it arrives is filed read, and shown costs one use of
+the battery; one that could not be shown is unread, and *"3 notifications
+waited for you."* when the line can show again. Uninstalling an app clears
+its entries (`SocialApi.clearApp`).
+
+⭐ **A message is filed as it is sent.** `CommsMixin.tell` files one entry for
+each recipient, read when their screen showed it. So a `dm` reaches a **contact**
+who is signed out ([comms.md](./comms.md)), and `messages` always holds the whole
+of what was said to you. A business may message a character
+(`SocialApi.message`: a decided application, a vacated seat, a wage it cannot
+pay, a lapsed run); such an entry has a sender's words and no cohort, so `reply`
+never answers one. A calendar reminder nobody could show you is filed as missed
+and never told late. Asleep with only a screen to read, both lists are refused
+in the shipped `aether-asleep` words.
+
+### The home screen
+
+`HasLineMixin.homeScreen()` is what whatever shows the line looks like from the
+inside: the first working carrier's own name, what the apps said, then every
+installed app as a tile with its unread count, in the order `apps` prints. An
+app's row may name the one command that `opens` it; one that names none offers
+the verbs its class gives its person. With no working carrier it is the refusal
+and its fix, and nothing else. The answer is a plain description
+(`AppScreen` in `@saxonberg/types`), so any screen may draw it; the
+notifications card's Phone tab does ([card-surface.md](./card-surface.md)).
 
 ## The battery and the charger
 
@@ -258,6 +310,8 @@ starting brand (lineage-slate).
 
 ## History
 
+- **The inbox build (2026-12)** — what arrives is no longer held and replayed: the line keeps a list, any app
+  may file on it, and the home screen shows it.
 - **The aether-devices build** (`build/aether-devices`, MR !615, 2026-11-18/19) — waves W1–W10
   as above. Its blocking drive (`packages/wire/tests/aether-devices.dirty.wire.test.ts`, 21 steps)
   took seventeen runs and found thirteen defects no unit test could, among them: authored row

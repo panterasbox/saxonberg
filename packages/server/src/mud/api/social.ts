@@ -16,11 +16,14 @@
  * via `StuffApi.singletonSync`. `dest /platform/idea/api/social` reloads it.
  */
 
-import type { Stuff } from "../lib/stuff/Stuff";
 import type { Money } from "../lib/banking/Money";
 import type { BurdenBand } from "../lib/encumbrance/LoadBearing";
 import type { Mml } from "./mml";
 import type { GroupRef } from "../lib/social/GroupProvider";
+import type { Notice } from "../lib/social/Notice";
+import type { Stuff } from "../lib/stuff/Stuff";
+import { Mixins } from "../lib/mixin";
+import { TemplatePaths } from "../lib/paths";
 import type {
   NotifyRule,
   ResolvedRule,
@@ -30,36 +33,86 @@ import type {
 import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
 import type Avatar from "../lib/character/Avatar";
-import type { PresenceStatus, RosterRow } from "@saxonberg/types";
-import { SocialLogic, type NoticeSpec, type PresenceEvent } from "../platform/idea/api/SocialLogic";
+import type { PresenceStatus, ReachSetting, ReachSettings, RosterRow } from "@saxonberg/types";
+import {
+  SocialLogic,
+  type NoticeSpec,
+  type PresenceEvent,
+  type ForwardedLine,
+  type SignInSpec,
+  type MessageSpec,
+  type NotificationSpec,
+  type PhoneReadAnswer,
+  type ReachAnswer,
+} from "../platform/idea/api/SocialLogic";
 import { CallSecurity } from "../lib/security/decorators";
 import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { PresenceLogic } from "../platform/idea/api/PresenceLogic";
 import { ProfileLogic } from "../platform/idea/api/ProfileLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { ExecutionContextApi } from './execution-context';
 
-export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, PresenceEvent };
+export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec, PresenceEvent, ForwardedLine, MessageSpec, NotificationSpec, PhoneReadAnswer, SignInSpec };
+export type { ReachAnswer, ReachSetting, ReachSettings };
 
 /**
- * ⭐ Who files a notice (forums D8): the surfaces that own a write a person
- * can be named in — a post or a reply (`ForumsLogic`), a channel line
- * (`ChannelCatalogue`). Each calls after its own gates have passed.
+ * ⭐ Who may file news at all (the inbox build, D6, check 1): a **module**,
+ * code somebody shipped. Never an eval or a player's script, and never a
+ * command's controller: what a person typed is not news about them. Which
+ * module may file which kind is the kind's own row's to say (`producers`),
+ * asked in the logic of the caller this face names.
  */
-const NoticeCallers = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule("/platform/idea/api/ForumsLogic#ForumsLogic"),
-  SecurityPolicies.FromModule("/platform/idea/catalogue/ChannelCatalogue"),
-  // ⭐ A DM's sender, for a mention in their own DM (forums, after W3): only
-  // as themselves, and only a mention — a person cannot file a notice in
-  // somebody else's name.
-  SecurityPolicies.FromMixin("CommsMixin", {
-    where: (caller, _target, _method, args) => {
-      const spec = args[1] as { kind?: unknown; sender?: unknown } | undefined;
-      // FromMixin admitted it: the caller composes CommsMixin, so it is a Stuff.
-      const self = (caller as Stuff).getIdentityPath();
-      return spec?.kind === "mention" && self !== null && spec.sender === self;
-    },
-  }),
+const NoticeCallers = SecurityPolicies.AllOf(
+  SecurityPolicies.FromModule("/**"),
+  SecurityPolicies.Not(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule("/platform/idea/EvalScript", { includeSubclasses: true }),
+      SecurityPolicies.FromModule("/platform/idea/api/ScriptLogic#ScriptLogic"),
+      SecurityPolicies.FromModule("/lib/script/**", { includeSubclasses: true }),
+      SecurityPolicies.FromModule("/lib/command/CommandController#CommandController", { includeSubclasses: true }),
+    ),
+  ),
+);
+
+/** The person at `args[0]` (an identity path), asking for themself through their own line. */
+const TheirOwnLine = SecurityPolicies.FromMixin(Mixins.HasLine, {
+  where: (caller, _target, _method, args) => {
+    const own = (caller as Stuff).getIdentityPath();
+    return own !== null && args[0] === own;
+  },
+});
+
+/** `args[1]` names the Messages app: what a message's sender may file, and nothing else. */
+const OnMessages = SecurityPolicies.Custom(
+  (_caller, _target, _method, args) => (args?.[1] as NotificationSpec | undefined)?.app === TemplatePaths.messagesApp,
+  'OnMessages',
+);
+
+/**
+ * ⭐ Who may put an entry on a phone's list (the inbox build, D7), each
+ * bounded by its arguments:
+ *   (a) the person's own line, for an app on it: reached only through
+ *       `HasLine.takeNotification`, which admits only the app itself;
+ *   (b) a message's sender, on Messages alone and in their own name.
+ */
+const NotificationCallers = SecurityPolicies.AnyOf(
+  TheirOwnLine,
+  SecurityPolicies.AllOf(
+    SecurityPolicies.FromMixin(Mixins.Comms, {
+      where: (caller, _target, _method, args) => {
+        const own = (caller as Stuff).getIdentityPath();
+        return own !== null && (args[1] as NotificationSpec | undefined)?.from === own;
+      },
+    }),
+    OnMessages,
+  ),
+);
+
+/** The kernel's own message producers: a decided application, a vacated seat and an unpaid wage; a lapsed run. */
+const MessageCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
 );
 
 // Wire types crossing to the client live in @saxonberg/types (single
@@ -226,18 +279,116 @@ export class SocialApi {
   // --- The inbox (forums W3) ---
 
   /**
-   * ⭐ Tell the person at `recipient` (an identity path) about a line that
-   * named them, answered them, or moved a thread they follow (forums D8).
-   * Called by the surface that owns the write, AFTER its own gates pass —
-   * a refused line notices nobody. Skips an NPC, the sender themself, and a
-   * recipient who blocks the sender; files the notice under the recipient's
-   * home (private, online or not; `spec.keep: false` files nothing); tells
-   * an online recipient at once with a toast, unless it is a followed
-   * thread. An anonymous line's notice carries no `from`.
+   * ⭐ File one piece of news for `recipient`: an avatar's identity path for
+   * a character's kind, a user id for an account's (the inbox build, D3, D5).
+   * Called by the code that owns the write, AFTER its own gates pass: a
+   * refused line notices nobody. The entry names its kind (`spec.kind`, a
+   * `news` row a pack ships), the reason row that words it and the facts that
+   * row needs, never a sentence.
+   *
+   * ⭐ Refused with a `SecurityError` unless a pack ships the kind, its row
+   * names the caller among its `producers`, the reason is one of its `words`
+   * and the recipient is of its scope (D6).
+   *
+   * An NPC, the sender themself, a recipient who blocks the sender and one
+   * who may not read `spec.place` are told nothing. Filed under a home,
+   * private, online or not (`spec.keep: false` files nothing); whoever is
+   * playing is told at once, as the kind says. An anonymous line's entry
+   * carries no `from`.
    */
   @CallSecurity(NoticeCallers)
   public static notice(recipient: string, spec: NoticeSpec): Promise<void> {
-    return logic().notice(recipient, spec);
+    // The caller is named HERE, from the frame, and handed on: past this
+    // face every caller is this Api, and a producer never says who it is.
+    return logic().notice(recipient, spec, ExecutionContextApi.getCaller());
+  }
+
+  /**
+   * ⭐ File one entry on the phone's list of the person at `identity` (the
+   * inbox build, D7, D8), online or not: `spec.app` tells them `spec.key`, one
+   * of the notifications that app's row declares and words. An undeclared key
+   * throws. Whoever is playing is shown it at once as they set that app, when
+   * their line can show it; else it waits, unread. Nothing is filed for an
+   * NPC, a guest, the sender themself, somebody who blocks or ignores the
+   * sender, or a person at play without the app.
+   */
+  @CallSecurity(NotificationCallers)
+  public static notification(identity: string, spec: NotificationSpec): Promise<void> {
+    return logic().notification(identity, spec);
+  }
+
+  /**
+   * ⭐ A message to the person at `identity` that nobody typed, away or not:
+   * from a house, or whoever posted a run (`spec.who`), in the words of the
+   * reason row it names. On their phone's list like any other, and it cannot be
+   * answered. An NPC keeps no list and is sent nothing. The act it tells of is
+   * done: what goes wrong in telling it is kept as a diagnostic, never thrown.
+   */
+  @CallSecurity(MessageCallers)
+  public static message(identity: string, spec: MessageSpec): Promise<void> {
+    return logic().message(identity, spec);
+  }
+
+  /**
+   * ⭐ File a feed's line in the inbox of a follower who forwards it there (the
+   * inbox build, D2), away or not: `line.via` is the channel. Asked by the
+   * channels alone, of the followers whose own records say so.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+  public static forwarded(identity: string, line: ForwardedLine): Promise<void> {
+    return logic().forwarded(identity, line);
+  }
+
+  /**
+   * ⭐ The channel line composed by the command `line` was taken out: each inbox
+   * entry that quotes it (a forwarded copy, a mention's excerpt) reads `body` in
+   * its place, read or not. Found by the entry's own key. Asked by the two who
+   * take a line out: a moderator's record, and the channels for its author.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+      SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
+    ),
+  )
+  public static retractLine(line: string, body: string): Promise<void> {
+    return logic().retractLine(line, body);
+  }
+
+  /** What the apps told the person at `identity`, newest first: all of them, or `app`'s alone. Asked by their own line. */
+  @CallSecurity(TheirOwnLine)
+  public static phoneList(identity: string, app: string | null): Promise<Notice[]> {
+    return logic().phoneList(identity, app);
+  }
+
+  /** Mark read the entry that list numbers `which` (from 1), or `all` the unread ones; null for a number it does not show. */
+  @CallSecurity(TheirOwnLine)
+  public static readPhone(identity: string, which: string, app: string | null): Promise<PhoneReadAnswer> {
+    return logic().readPhone(identity, which, app);
+  }
+
+  /**
+   * ⭐ What is on the sign-in screen changed (the inbox build, D4). `added`,
+   * newly put there, is told at once to whoever is playing, as each keeps that
+   * kind; when the alerts moved, their unread counts follow. Its audience is
+   * everybody playing, as the news ticker's is. Nothing is filed: somebody
+   * away is told from the releases themselves when they arrive.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PressLogic#PressLogic'))
+  public static onSignInChanged(added: SignInSpec | null, alertsMoved: boolean): Promise<void> {
+    return logic().onSignInChanged(added, alertsMoved);
+  }
+
+  /** What an account held at the door is still told, which has no body to tell: its court's notices. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/Login'))
+  public static doorNotices(userId: string): Promise<Mml[]> {
+    return logic().doorNotices(userId);
+  }
+
+  /** `app` was uninstalled from the line of the person at `identity`: what it told them goes with it. */
+  @CallSecurity(TheirOwnLine)
+  public static clearApp(identity: string, app: string): Promise<void> {
+    return logic().clearApp(identity, app);
   }
 
 }

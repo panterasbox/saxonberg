@@ -44,6 +44,12 @@ help: |
   `1h30m`, `90 minutes`); without one it never expires. A bare
   number is refused — a duration names its unit.
 
+  ⭐ Two forms reach every player as they sign in, and only the
+  Prime Minister's office and the press office may use them. `--at-sign-in` shows the headline
+  once to each of them. `--kind security` is an alert: it stays on
+  each player's sign-in screen until they read it in their inbox.
+  `press retract` takes either off the screen.
+
   A release dates nothing: when an event HAPPENS is an entry on the
   publisher's calendar — `calendar add <date> [<time>] <what> --as
   <publisher>` — and the front page's *Coming up* reads those.
@@ -88,11 +94,15 @@ options:
   kind:
     type: string
     field: kind
-    description: "Classification: changelog | decision | event | notice | repost (publish default notice)"
+    description: "Classification: changelog | decision | event | notice | repost | security (publish default notice)"
   pin:
     type: boolean
     field: pin
     description: "Pin to the top of the ticker window"
+  at-sign-in:
+    type: boolean
+    field: atSignIn
+    description: "Show the headline once to each player at sign-in (the Prime Minister's office and the press office only)"
   expires:
     type: duration
     field: expires
@@ -112,8 +122,8 @@ subcommands:
     help: |
       Publish an announcement to the news ticker. Give the headline
       inline and the publisher with `--as`; the verb-scoped
-      `--body` / `--visibility` / `--kind` / `--pin` / `--expires`
-      options shape it. Bare `press <headline>` is the same thing.
+      `--body` / `--visibility` / `--kind` / `--pin` / `--at-sign-in` /
+      `--expires` options shape it. Bare `press <headline>` is the same thing.
     args:
       - name: headline
         type: string
@@ -128,7 +138,7 @@ subcommands:
       Revise a release you published. Give its id, then the new
       headline inline (or leave it off to edit only the flags). The
       same verb-scoped `--body` / `--visibility` / `--kind` / `--pin` /
-      `--expires` options apply, changing only the ones you pass.
+      `--at-sign-in` / `--expires` options apply, changing only the ones you pass.
     args:
       - name: id
         type: string

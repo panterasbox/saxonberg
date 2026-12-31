@@ -63,7 +63,6 @@ onLinkdead:packages/server/src/mud/lib/connection/Player.ts#PlayerMixin 1
 onLinkdead:packages/server/src/mud/platform/agent/sandbox/SandboxAvatar.ts#SandboxAvatar 1
 onRestored:packages/server/src/mud/lib/augmentation/AetherHosted.ts#AetherHostedMixin 1
 onRestored:packages/server/src/mud/lib/expanse/Voyaging.ts#VoyagingMixin 1
-onRestored:packages/server/src/mud/lib/livestream/Broadcast.ts#BroadcastMixin 1
 onRestored:packages/server/src/mud/lib/persistence/Persistable.ts#PersistableMixin 1
 onRestored:packages/server/src/mud/lib/sleep/SleepRegulation.ts#SleepRegulationMixin 1
 onTraversed:packages/server/src/mud/lib/place/Cartographer.ts#CartographerMixin 1

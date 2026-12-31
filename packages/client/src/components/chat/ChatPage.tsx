@@ -21,6 +21,7 @@ import { websocketClient } from "../../services/websocket";
 import { InlineComposer, sendOutcomeOf, type ComposedSend, type SendOutcome } from "../editor/InlineComposer";
 import { keptLineFor } from "../editor/kept";
 import { Stream } from "./Stream";
+import { ReadOnly } from "./ChannelList";
 import { Browse } from "../social/Browse";
 import { channelName, chatLineOf, lastReadChannel, placeFrames, sendCommandFor, type ChatPlace } from "./chatView";
 
@@ -40,6 +41,7 @@ const Head = styled.div`
   z-index: 2;
   display: flex;
   align-items: center;
+  gap: ${tokens.space.md};
   min-height: 48px;
   padding: 0 ${tokens.space.xl};
   border-bottom: 1px solid ${tokens.color.border};
@@ -108,6 +110,7 @@ export function ChatPage({
   const setView = useStore((s) => s.setChatView);
   const frames = useStore((s) => s.frames);
   const selfStuff = useStore((s) => s.selfAvatarId);
+  const roster = useStore((s) => s.roster);
   const moderates = useStore((s) => s.clientState["moderates"] === true);
   const [insert, setInsert] = React.useState<{ text: string; nonce: number } | undefined>();
   const browsing = useStore((s) => s.chatView.browsing === true);
@@ -175,11 +178,14 @@ export function ChatPage({
   }
 
   const subject = place.kind === "channel" ? subjects.find((s) => s.path === place.path) ?? null : null;
-  const command = sendCommandFor(place);
+  const command = sendCommandFor(place, Object.values(roster));
   const title = place.kind === "channel" ? `#${channelName(place.path)}` : `@${place.name}`;
   return (
     <Page data-testid="chat-page" data-place={place.kind === "channel" ? place.path : `dm:${place.key}`}>
-      <Head>{title}</Head>
+      <Head>
+        {title}
+        {subject?.readOnly === true ? <ReadOnly data-testid="read-only">read-only</ReadOnly> : null}
+      </Head>
       <Lines>
         <Stream
           lines={lines}
@@ -201,7 +207,8 @@ export function ChatPage({
           (pinned ▸)
         </PinsStrip>
       ) : null}
-      <Composer>
+      {/* ⭐ On a read-only channel only its holder has a box to write in. */}
+      {subject?.readOnly === true && subject.held !== true ? null : <Composer>
         <InlineComposer
           key={draftPlace(place)}
           place={draftPlace(place)}
@@ -211,7 +218,7 @@ export function ChatPage({
           {...(insert !== undefined ? { insert } : {})}
           send={(c) => sendLine(command, c, place.kind === "channel")}
         />
-      </Composer>
+      </Composer>}
     </Page>
   );
 }

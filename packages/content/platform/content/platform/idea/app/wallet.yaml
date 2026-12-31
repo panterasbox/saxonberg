@@ -5,4 +5,5 @@
 class: /platform/idea/WalletApp
 data:
   appName: Wallet
+  opens: wallet
   floor: true

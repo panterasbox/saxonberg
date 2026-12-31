@@ -1,0 +1,10 @@
+# A step in a case of yours: as the accused, or as the moderator who filed it.
+name: court
+order: 4
+scope: account
+default: toast
+atArrival: line
+# An account held at the door is told of its own case.
+atDoor: true
+words: [court-notice-pleaded, court-notice-contested, court-notice-decided, court-notice-lapsed]
+producers: [/platform/idea/api/CourtLogic#CourtLogic]

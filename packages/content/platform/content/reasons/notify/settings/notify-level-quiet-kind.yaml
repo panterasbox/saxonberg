@@ -1,0 +1,5 @@
+# `notify level <kind of news> quiet`.
+topic: shell.result
+facts:
+  name: text
+says: "{{ name }} waits in your inbox now."

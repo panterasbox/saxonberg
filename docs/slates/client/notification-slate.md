@@ -1,15 +1,12 @@
 # Notification slate (working doc)
 
-> **Status: UNBUILT** — nothing ships; `NotifyPolicy`, MQL
-> subscriptions, forum subscriptions and `Bulletin` are each explicitly
-> not this, and [wiki.md](../../subsystems/wiki.md) names the gap and
-> points back here.
-> **Left:** the subject-keyed event · the substrate-owned prose templates
-> (not a second bus) · the durable subscription (`PathTrie` routing) ·
-> derive-on-read delivery + the cursor/dismissal read state · coalescing +
-> digest · the both-ends spoiler gate · the `NotifyPolicy` boundary (shared
-> preference vocabulary, separate stores) · the first producers (wiki
-> watchlists, forums) · open questions 1–6
+> **Maturity:** designed · 2026-12-28
+> **Status: PARTIAL** — the inbox build shipped the lists: one kept store of notices, the inbox, the phone's list for
+> any app, read-only feeds, the sign-in screen, `notify level` and `notify forward`, the bell
+> ([social-graph.md](../../subsystems/social-graph.md), [chat.md](../../subsystems/chat.md)).
+> **Left:** watching a page, a place or a thing (the subject-keyed event, the durable subscription and its routing,
+> § *The event* to § *Coalescing and digest*) · digests · the spoiler gate at both ends of such an event · wiki
+> watchlists as its first producer · an NPC with an inbox · open questions 1, 3, 4 and 6, for those
 > **Size:** a build
 
 ---
@@ -257,3 +254,18 @@ delivery surface is queried. Where that lands is the reorg's business.
 - [contract.md](../../subsystems/contract.md),
   [retail.md](../../subsystems/retail.md),
   [husbandry.md](../../subsystems/husbandry.md) — claimants
+
+---
+
+## Left by the inbox build (!946)
+
+- **Question 2 is answered for an account's news**: read once for all of a person's characters. Question 4: an unread
+  entry waits, up to 500 in a list, read ones going first. Question 5: nothing leaves the game (the owner).
+- **"Waiting on you" has two producers** (hiring, the court), each a read called `waitingOn`. A third is the moment to make
+  it a protocol; the two already answer in one shape.
+- **Waiting applications are found by walking every waiting hire** at each sign-in and each `inbox`. Fine at the alpha's
+  size; an index by authority is the fix.
+- **An app uninstalled inside a circle** comes back on the way out, and what it had said does not.
+- **A crash between an act and the filing of its news loses the news.** Accepted by the owner (2026-12-30).
+- **A channel line typed inside a circle does not leave it**, since posting introduces the speaker to readers outside.
+  Left by the owner (2026-12-30).

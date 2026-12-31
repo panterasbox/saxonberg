@@ -15,6 +15,7 @@ import {
 } from '../../../lib/config/AppSettings';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import type { Stuff } from '../../../lib/stuff/Stuff';
+import type { Sensor } from '../../../lib/message/Sensor';
 import type {
   LawProjection,
   LocalLaw,
@@ -31,7 +32,6 @@ import { PACIFIC_ZONE, type BuildVersion } from '../../../lib/update/BuildVersio
 import UpdateEvent from '../../../lib/update/UpdateEvent';
 import { WallTime } from '../../../lib/time/WallTime';
 import { ScheduleApi } from '../../../api/schedule';
-import { SecurityApi } from '../../../api/security';
 import { ProxyApi } from '../../../api/proxy';
 import { Mml } from '../../../api/mml';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
@@ -273,8 +273,6 @@ const MIN_REBOOT_MS = MINUTE_MS;
 const MAX_REBOOT_MS = 7 * 24 * 60 * MINUTE_MS;
 /** Who a stop from the box is by, on the ledger. */
 const BY_BOX = 'box';
-/** The topic every countdown line rides — *word from whoever runs this place*. */
-const NOTICE_TOPIC = 'session.notice';
 
 /** `n` of `unit`, pluralized. */
 function count(n: number, unit: string): string {
@@ -972,25 +970,24 @@ export class AppLogic extends ApiLogic {
   }
 
   /**
-   * A line to every connection — per `Interactive`, so two tabs get one each
-   * (P17: a reboot stops everyone, so everyone is its audience). `except`'s
-   * connections are answered by their own command instead.
+   * A line to everybody connected (P17: a reboot stops everyone, so everyone
+   * is its audience): whoever each connection stands for, once, and they pass
+   * it to every window of theirs, the sign-in screen's included. At `fatal`,
+   * which no log level turns down. `except` is answered by their own command
+   * instead.
    */
   private async tellEveryone(line: Mml | null, except: Stuff | null): Promise<void> {
     if (line === null) return;
     const { ConnectionApi } = await import('../../../api/connection');
-    const skip = except === null ? null : ProxyApi.identityOf(except);
-    const body = line.toString();
+    const { MixinApi } = await import('../../../api/mixin');
+    const { MudlogApi } = await import('../../../api/mudlog');
+    const holders = new Map<unknown, Stuff & Sensor>();
     for (const interactive of ConnectionApi.getAllInteractives()) {
       const holder = interactive.getHolder();
-      if (skip !== null && holder !== null && ProxyApi.identityOf(holder) === skip) continue;
-      interactive.sendMessage({
-        id: SecurityApi.uuid(),
-        topic: NOTICE_TOPIC,
-        body,
-        meta: { timestamp: Date.now() },
-      });
+      if (holder !== null && MixinApi.isSensor(holder)) holders.set(ProxyApi.identityOf(holder), holder);
     }
+    if (except !== null) holders.delete(ProxyApi.identityOf(except));
+    MudlogApi.fatal(line, { to: [...holders.values()] });
   }
 
   /** Tell the build's subscribers (the status bar, the banner) the reboot changed. */

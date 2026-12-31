@@ -23,10 +23,10 @@ import {
 describe('the card catalogue', () => {
   // + the image's label and the set (images D14).
   // − the rulebook: one reading card (cms D16).
-  it('ships exactly eighteen cards, and the list and the map agree', () => {
-    expect(CARD_IDS.length).toBe(18);
-    expect(Object.keys(CARDS).length).toBe(18);
-    // + the `receipt` (standing plan W9).
+  it('ships exactly twenty cards, and the list and the map agree', () => {
+    expect(CARD_IDS.length).toBe(20);
+    expect(Object.keys(CARDS).length).toBe(20);
+    // + the `receipt` (standing plan W9), + `notifications` and `log` (the inbox build).
     expect([...CARD_IDS].sort()).toEqual(Object.keys(CARDS).sort());
   });
 
@@ -61,11 +61,13 @@ describe('the card catalogue', () => {
     // D14: a statement typed into its form must not age out).
     expect(pinnedAndStatic.length).toBe(10);
     // The stock sheet is a pinned instrument (B40): pinned and live.
-    expect(pinnedAndLive).toEqual(['stock']);
+    // + what reached you (the inbox build): a list worked through, kept current.
+    expect(pinnedAndLive).toEqual(['stock', 'notifications']);
     // + `illustration-set` (a reading, like `who`).
     // + the `receipt` (standing plan W9): a reading — unpinned, static.
     // − the rulebook: one reading card (cms D16).
-    expect(unpinnedAndStatic.length).toBe(5);
+    // + `log` (the inbox build): a reading.
+    expect(unpinnedAndStatic.length).toBe(6);
     const unpinnedAndLive = CARD_IDS.filter(
       (id) => !CARDS[id].pinnedByDefault && CARDS[id].live,
     );
@@ -80,7 +82,7 @@ describe('the card catalogue', () => {
    */
   it('at least one row is live, and it is `subject` (the stock sheet joins it)', () => {
     const live = CARD_IDS.filter((id) => CARDS[id].live);
-    expect(live).toEqual(['subject', 'stock', 'which']);
+    expect(live).toEqual(['subject', 'stock', 'which', 'notifications']);
     // A live card's source must be MQL — there is nothing else to wake.
     expect(CARDS.subject.source.kind).toBe('mql');
     expect(CARDS.stock.source.kind).toBe('mql');
@@ -118,8 +120,8 @@ describe('the card catalogue', () => {
     }
     // The navigator left the payload tier (navigation-server D1): its body is a subscription.
     // − the rulebook (cms D16): its producer is the reading card's second payload.
-    expect(producers.length).toBe(9);
-    expect(new Set(producers).size).toBe(9);
+    expect(producers.length).toBe(11);
+    expect(new Set(producers).size).toBe(11);
   });
 
   it('⭐ one reading card: `wiki` is a singleton carrying a page or a reference entry (cms D16)', () => {
@@ -198,7 +200,7 @@ describe('the card catalogue', () => {
         `${retired} should have been retired`,
       ).toBe(false);
     }
-    // …and the union really is the eighteen we expect, by name.
+    // …and the union really is the twenty we expect, by name.
     expect([...CARD_IDS].sort()).toEqual(
       (
         [
@@ -207,8 +209,11 @@ describe('the card catalogue', () => {
           // ⭐ An image's label and a set of them (images D14).
           'illustration',
           'illustration-set',
+          // ⭐ This session's log, and what reached you (the inbox build).
+          'log',
           'map',
           'news',
+          'notifications',
           'prompt',
           // ⭐ One standing line opened (standing plan W9).
           'receipt',

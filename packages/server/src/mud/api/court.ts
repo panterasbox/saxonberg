@@ -33,10 +33,7 @@ import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Refusal } from '../lib/errors';
-import type { Mml } from './mml';
-import { Mixins } from '../lib/mixin';
-import { MixinApi } from './mixin';
-import { PlayerApi } from './player';
+import type { WaitingOn } from '../lib/social/Notice';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { CourtLogic } from '../platform/idea/api/CourtLogic';
 import type { CaseState, Proposal } from '../lib/court/Case';
@@ -141,25 +138,8 @@ const FromFilers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
 );
 
-/**
- * ⭐ The told-once read (D7): a body asks for ITSELF — its own account and
- * its own character — at `Avatar.enter`; the sign-in screen asks for the
- * account it holds at the door (an account ban), with no character.
- */
-const FromTheOwedThemselves = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromMixin(Mixins.Citizen, {
-    where: (caller, _target, _method, args) => {
-      const body = caller as Stuff;
-      return (
-        MixinApi.isCitizen(body) &&
-        body.moderationSubject().key === args[0] &&
-        PlayerApi.isAvatarStuff(body) &&
-        body.getPlayerId() === args[1]
-      );
-    },
-  }),
-  SecurityPolicies.FromModule('/platform/idea/Login'),
-);
+/** What waits on somebody is read by the one that tells it: as they arrive, at the door, in their inbox. */
+const FromTheInbox = SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic');
 
 /** Moderation asks before a seat amends an entry (the verdict is final; a case's act is the court's). */
 const FromModeration = SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic');
@@ -288,15 +268,14 @@ export class CourtApi {
   }
 
   /**
-   * ⭐ The court's notices owed to one person, each told once (D7, hiring's
-   * shape): to the account (`account:<userId>`) a case filed against it and
-   * its outcome; to the character (`playerId`) the plea, contest, verdict
-   * and lapse of the cases it filed, and — when it is in the jury pool —
-   * each case awaiting the court. Reading marks them told.
+   * ⭐ What the court waits on somebody for (Court Act 5.1): the case filed on
+   * a hold of the account at `accountKey` (`account:<userId>`), until they plead
+   * or contest; and, when `person` is in the jury pool, each contested case
+   * until it is decided. A case whose hold has ended is closed first.
    */
-  @CallSecurity(FromTheOwedThemselves)
-  public static owedNotices(accountKey: string | null, playerId: string | null): Promise<Mml[]> {
-    return logic().owedNotices(accountKey, playerId);
+  @CallSecurity(FromTheInbox)
+  public static waitingOn(accountKey: string | null, person: Stuff | null): Promise<WaitingOn[]> {
+    return logic().waitingOn(accountKey, person);
   }
 }
 

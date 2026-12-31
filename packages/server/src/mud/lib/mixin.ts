@@ -431,6 +431,7 @@ export const Mixins = {
   /** ⭐ A source behind the one subscription protocol (navigation-server D1). */
   SubscriptionSource: 'SubscriptionSourceMixin',
   Environment: 'EnvironmentMixin',
+  /** A person's log of this session: how much of it prints. */
   Alias: 'AliasMixin',
   Singleton: 'SingletonMixin',
   // The room-holding half of a spatial zone (Cartesian/Spherical); a frame

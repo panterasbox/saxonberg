@@ -19,6 +19,7 @@ import { useStore } from '../store/index';
 import { ALL_VIEW, DEFAULT_VIEWS } from '@saxonberg/types';
 import type { ConsoleTab, FacetFilter } from '@saxonberg/types';
 import { facetFilterPasses } from './FacetFilterPanel';
+import { prints } from '../store/prints';
 import {
   addTab,
   deleteTab,
@@ -206,6 +207,7 @@ export function TabStrip({
     DEFAULT_VIEWS.find((v) => v.name === name)?.note;
   const countFor = (filter: FacetFilter): number =>
     frames.filter((f) => {
+      if (!prints(f)) return false;
       const d = getTopicDescriptor(f.topic);
       return facetFilterPasses(filter, {
         address: d.address,

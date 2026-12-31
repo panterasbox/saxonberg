@@ -135,6 +135,12 @@ describe('CommandGiverMixin.executeCommand lifecycle', () => {
     expect(giver.received[0]!.body).toContain('ping');
   });
 
+  it('⭐ the echo is a frame and never a log line', async () => {
+    await TestHarnessApi.actAs(giver, () => giver.executeCommand('ping'));
+    expect(giver.received[0]!.payload).toMatchObject({ kind: 'issued', rawText: 'ping' });
+    expect(giver.received[0]!.tags).toEqual(['level:info', 'category:command']);
+  });
+
   it('emits an input echo at shell.diagnostic on parse failure', async () => {
     // Empty input fails msh parse ("No command entered"). Unknown
     // verbs parse fine and only fail at the matcher stage, so they

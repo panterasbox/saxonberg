@@ -46,6 +46,7 @@ import type {
   AffordanceResultEnvelope,
   WikiExcerptResultEnvelope,
   LocalityFactsResultEnvelope,
+  PersonTipResultEnvelope,
   ActivityUpdateEnvelope,
   Note,
   StuffRefRecord,
@@ -299,6 +300,7 @@ export class Session extends GameConnection {
    * grepped its own echo would read green), for a drive that reads `errors`.
    */
   private readonly diagnosticFrames: string[] = [];
+  private readonly logFrames: string[] = [];
   private readonly envelopeWaiters: (() => void)[] = [];
 
   private readonly pendingSubscriptions = new Map<
@@ -316,6 +318,7 @@ export class Session extends GameConnection {
   >();
   private readonly pendingExcerpts = new Map<string, Pending<WikiExcerptResultEnvelope>>();
   private readonly pendingLocalityFacts = new Map<string, Pending<LocalityFactsResultEnvelope>>();
+  private readonly pendingPersonTips = new Map<string, Pending<PersonTipResultEnvelope>>();
   private readonly activity: ActivityUpdateEnvelope[] = [];
   private readonly activityWaiters: (() => void)[] = [];
   /** Frames seen before anyone asked — the roster arrives unbidden. */
@@ -806,6 +809,15 @@ export class Session extends GameConnection {
       p.resolve(frame as unknown as WikiExcerptResultEnvelope);
       return true;
     }
+    if (type === 'person-tip-result') {
+      const { requestId } = frame as unknown as PersonTipResultEnvelope;
+      const p = this.pendingPersonTips.get(requestId);
+      if (!p) return true;
+      this.pendingPersonTips.delete(requestId);
+      clearTimeout(p.timer);
+      p.resolve(frame as unknown as PersonTipResultEnvelope);
+      return true;
+    }
     if (type === 'locality-facts-result') {
       const id = String((frame as { requestId?: unknown }).requestId ?? '');
       const p = this.pendingLocalityFacts.get(id);
@@ -849,11 +861,14 @@ export class Session extends GameConnection {
       this.drain(this.identityWaiters);
       return true;
     }
+    const f = frame as { meta?: unknown; tags?: unknown };
+    const tags = Array.isArray(f.tags) ? (f.tags as string[]) : [];
     if (topic === 'shell.diagnostic') {
-      if (typeof frame.body === 'string') this.diagnosticFrames.push(frame.body);
+      // What a terminal would print of it: a line its reader keeps quiet is not.
+      if (typeof frame.body === 'string' && !tags.includes('attention:quiet')) this.diagnosticFrames.push(frame.body);
+      if (tags.includes('log:line')) this.pushRing(this.logFrames, frame.body as string);
       return true;
     }
-    const f = frame as { meta?: unknown; tags?: unknown };
     this.pushRing(this.rawFrames, {
       topic,
       body: typeof frame.body === 'string' ? frame.body : '',
@@ -937,6 +952,12 @@ export class Session extends GameConnection {
     this.envelopes.length = 0;
     this.rawFrames.length = 0;
     this.diagnosticFrames.length = 0;
+    this.logFrames.length = 0;
+  }
+
+  /** What the log was told since the last `cmd()`, printed or not, as plain text. */
+  logLines(): string[] {
+    return this.logFrames.map((body) => plain(body));
   }
 
   /**
@@ -1083,6 +1104,23 @@ export class Session extends GameConnection {
       }, frameTimeoutMs());
       this.pendingLocalityFacts.set(requestId, { resolve, reject, timer });
       this.ws.send(JSON.stringify({ type: 'locality-facts', payload: { type: 'locality-facts', requestId, address } }));
+    });
+  }
+
+  /**
+   * Who somebody a line names is, as this character may be told
+   * (`person-tip`): an identity path, or `#<stuffId>` for a body. `tip: null`
+   * for nobody they may be told of.
+   */
+  async personTip(who: string): Promise<PersonTipResultEnvelope> {
+    const requestId = `wire-${++this.queryCounter}-${Date.now().toString(36)}`;
+    return new Promise<PersonTipResultEnvelope>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pendingPersonTips.delete(requestId);
+        reject(new Error(`wire: no person-tip-result for '${who}' within ${frameTimeoutMs()}ms`));
+      }, frameTimeoutMs());
+      this.pendingPersonTips.set(requestId, { resolve, reject, timer });
+      this.ws.send(JSON.stringify({ type: 'person-tip', payload: { type: 'person-tip', requestId, who } }));
     });
   }
 

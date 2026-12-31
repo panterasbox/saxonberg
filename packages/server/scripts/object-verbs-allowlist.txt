@@ -255,6 +255,7 @@ b | SchedulerApi.cancelByPredicate | engagements ended by the registry that time
 b | SchedulerApi.cancelByType | engagements ended by the registry that times them; the body holds only their slots
 b | ScriptApi.cancelAll | the scripts of whoever is acting, ended; its first parameter is the reason
 b | ScriptApi.runSandboxed | a compiled script run in a context of its own
+c | SecurityApi.atReceiver | the sandbox boundary's delivery seam: it roots work in the scope read off the receiver, which may be null for the field, and is refused from any file but the few that tell
 b | ShadowApi.attach | a shadow put on a host or taken off, around a least-trusted host
 b | ShadowApi.detach | a shadow put on a host or taken off, around a least-trusted host
 b | ShadowApi.getAllShadows | what shadows a host, from the framework's own table; the host cannot see them

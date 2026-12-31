@@ -1,0 +1,3 @@
+# `log save` with an empty log.
+says: "Your log is empty; there is nothing to save."
+topic: shell.error

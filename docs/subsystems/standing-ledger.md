@@ -99,6 +99,18 @@ Play is paid only by the Standing Act, through three doors (`StandingApi`):
 A moderation act that is **lifted** (`settled(act, 'lifted')`) reverses each Play line paid on its `resolve` beat by its
 credited part (`units − debtPaid`): what paid debt stays paid.
 
+## A holder is told
+
+Support that becomes standing is **news of the account** (`SocialApi.notice`, the kind `/platform/news/standing`), told
+where a holder's answer changes: at a link, a step-up, a chosen Compact character or a return (`accountChangedImpl`,
+several gifts summed into one line), and at a gift's own write when its giver already answers to an account
+(`recordImpl`). *You have 12 capital standing from the $25 you gave on Twitch.* The figures are the ledger's: units at
+their era's weight, which is what `standing` shows, and what the giver paid, or what reached the project where the
+platform reports no price. A reversed gift that counted for somebody tells them so (`reverseImpl`). Told outside the
+ledger's writer, and never for a gift that counts for nobody, one that earned nothing, the founder's match, or Make and
+Play, which change all the time and are read with `standing`. A holder that moves between two characters of one account is
+no news; one unlinked and linked again is told again, because it counts again.
+
 ## Make — pledged, then minted
 
 Make reaches the ledger three ways: the week's **draw** ([influence.md](./influence.md) § The labor stock), **moderation
@@ -217,7 +229,6 @@ login; `recompute` refolds at boot (in a root of its own) and after `RecordApi.w
 Salvaged from the build's plan at retirement (MR !890). Each prints a minimal or generic line today:
 
 - a debt on any beat but `break` (the Slight) is recorded and told nothing; a pure debt line has no `--ledger` row;
-- a lapse found while the claimant is present has no present-tense line (owed to the next sign-in like any other);
 - the singular *"1 resolution awaiting its case or hold"*; `standing pledges <body>` naming no row prints the heading
   and the mint only; `standing award make`'s success line does not say *pledged*;
 - `--held`'s draw row carries no figure;

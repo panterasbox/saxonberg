@@ -1,7 +1,7 @@
 /**
  * MessagesApp — the open standard for talking at a distance (the Exchange
  * build, aether-devices-slate § 12): the app whose verbs are `dm`, `reply`,
- * `chat` and `broadcast`.
+ * `chat`, `broadcast` and `messages`.
  *
  * Messages is on the floor of every line: free, preinstalled, and it can't
  * be uninstalled (*can this leave someone unable to talk?*). It **rides the
@@ -10,6 +10,9 @@
  * `dm` still goes through. Its verbs are not gated by the dispatcher on reach
  * either: they ask the person's comms (`CommsMixin.sendOrHold`), which holds
  * a line that cannot go yet and sends it when a carrier shows the line again.
+ *
+ * `messages` reads the line's list as any reading of it does, with a carrier
+ * that works: the app rides the field, the list takes a screen.
  *
  * What is the PERSON's stays on the person (`CommsMixin`): the held lines,
  * the cohorts, reception. This class only declares the verbs. Row:
@@ -29,6 +32,7 @@ export default class MessagesApp extends App {
       'platform/cmd/social/speech/dm.yaml',
       'platform/cmd/social/speech/reply.yaml',
       'platform/cmd/social/speech/broadcast.yaml',
+      'platform/cmd/social/speech/messages.yaml',
       'platform/cmd/social/gathering/chat.yaml',
     ],
     peers: [],

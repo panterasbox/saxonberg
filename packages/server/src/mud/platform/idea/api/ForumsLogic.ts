@@ -1099,29 +1099,54 @@ async function noticeWrite(
   // The name opens the notice's line, so it reads with its capital (as a channel line's does).
   const name = MixinApi.isNamed(actor) && actor.getName() ? actor.getNameInFull() : actor.getPresentation();
   const fromWords = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
-  const text = Mml.flatten(stamped.body);
-  const base = { sender, anonymous: false, fromWords, place, placeWords };
+  const text = Mml.flatten(stamped.body, 'folded');
+  const facts = { who: fromWords, where: placeWords };
   const told = new Set<string>([sender, ...(opts.alreadyNamed ?? [])]);
+  const opens = { runs: `forum read ${entry._id ?? ''}`, post: entry._id ?? '' };
   for (const who of stamped.mentions) {
     if (told.has(who)) continue;
     told.add(who);
-    await SocialApi.notice(who, { ...base, kind: 'mention', text });
+    await SocialApi.notice(who, {
+      kind: '/platform/news/mentions',
+      reason: 'notify-mentioned',
+      facts,
+      from: sender,
+      place,
+      excerpt: text,
+      opens,
+    });
   }
   if (opts.parent === null || opts.alreadyNamed !== undefined) return;
   const answered = identityOfAuthor(opts.parent.getAuthor());
   if (answered !== null && !told.has(answered)) {
     told.add(answered);
-    await SocialApi.notice(answered, { ...base, kind: 'reply', text });
+    await SocialApi.notice(answered, {
+      kind: '/platform/news/replies',
+      reason: 'notify-replied',
+      facts,
+      from: sender,
+      place,
+      excerpt: text,
+      opens,
+    });
   }
   if (subject === null) return;
   const root = entry.getThread() === entry._id ? entry : await Entry.findById(entry.getThread());
-  const threadTitle = root?.getTitle() ?? '';
+  const title = root?.getTitle() ?? placeWords;
   // ⭐ The follower record (one indexed read, offline followers included) —
   // those who may read the board now; the notice files for an absent one.
   for (const who of await SubjectApi.followersOf(place)) {
     if (told.has(who)) continue;
     told.add(who);
-    await SocialApi.notice(who, { ...base, kind: 'followed', thread: entry.getThread(), threadTitle });
+    await SocialApi.notice(who, {
+      kind: '/platform/news/followed',
+      reason: 'notify-followed',
+      facts: { title },
+      from: sender,
+      place,
+      thread: entry.getThread(),
+      opens,
+    });
   }
 }
 
@@ -1226,7 +1251,7 @@ async function refuseUnlessMayPost(actor: Stuff, subject: Subject | null): Promi
   // who is acting must be who is named (call-security pass D5)
   AccessApi.requireActor(actor);
   if (!subject) throw new Refusal('board-unowned');
-  const refused = await SubjectApi.mayPost(actor, subject);
+  const refused = await SubjectApi.mayPost(actor, subject, 'open-forum');
   if (refused !== null) throw refused;
 }
 

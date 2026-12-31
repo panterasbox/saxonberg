@@ -1,6 +1,7 @@
 # To a bill's author: a house certified it carried (G12) (§ The words).
+# `houseName` is left out of a private body's.
 facts:
-  houseName: text
+  houseName: text?
   n: number
-says: "The {{ houseName }} carried your bill {{ n }}."
+says: "{% if houseName %}The {{ houseName }} carried your bill {{ n }}.{% else %}Your bill {{ n }} was carried.{% endif %}"
 topic: system

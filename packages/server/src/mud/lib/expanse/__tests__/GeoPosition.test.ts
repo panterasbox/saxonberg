@@ -1,3 +1,4 @@
+import '../../../../test-bootstrap';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { GeoPosition } from '../GeoPosition';
 import { BiomeApi } from '../../../api/biome';

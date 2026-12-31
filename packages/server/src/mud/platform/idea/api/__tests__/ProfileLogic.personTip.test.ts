@@ -94,11 +94,11 @@ afterEach(() => {
 });
 
 describe('ProfileLogic.personTip', () => {
-  it('a stranger in the world: how they look, the card facts, New here — nothing private', () => {
+  it('a stranger in the world: how they look, the card facts, New here — nothing private', async () => {
     const remy = makeRemy();
     stub(remy);
     const viewer = makeViewer();
-    const tip = logicRaw().personTip(viewer, REMY)!;
+    const tip = (await logicRaw().personTip(viewer, REMY))!;
     expect(AccessApi.requireActor).toHaveBeenCalledWith(viewer);
     expect(tip.name).toBe('a short dwarf');
     expect(tip.relation).toEqual({ kind: 'stranger' });
@@ -111,68 +111,68 @@ describe('ProfileLogic.personTip', () => {
     expect(JSON.stringify(tip)).not.toContain('Remy');
   });
 
-  it('standing shows only by the subject\'s own setting, from the cached reads', () => {
+  it('standing shows only by the subject\'s own setting, from the cached reads', async () => {
     stub(makeRemy({ shown: true, joined: Date.now() - 30 * DAY }));
-    const tip = logicRaw().personTip(makeViewer(), '#s-remy')!;
+    const tip = (await logicRaw().personTip(makeViewer(), '#s-remy'))!;
     expect(tip.standing).toEqual(['renown: dormant', 'skilled: smithing (novice)']);
     // An old account is not new.
     expect(tip.joinedAt).toBeUndefined();
   });
 
-  it('your relationship is your own: the first of your lists that keeps them, else introduced', () => {
+  it('your relationship is your own: the first of your lists that keeps them, else introduced', async () => {
     stub(makeRemy());
-    const contact = logicRaw().personTip(
+    const contact = (await logicRaw().personTip(
       makeViewer({ contacts: [{ kind: 'avatar', playerId: 'p-remy', label: 'smiths' }, { kind: 'avatar', playerId: 'p-remy', label: 'friends' }] }),
       REMY,
-    )!;
+    ))!;
     expect(contact.relation).toEqual({ kind: 'contact', label: 'friends' });
-    const met = logicRaw().personTip(makeViewer({ known: 'Remy' }), REMY)!;
+    const met = (await logicRaw().personTip(makeViewer({ known: 'Remy' }), REMY))!;
     expect(met.relation).toEqual({ kind: 'introduced' });
   });
 
-  it('not in the world: your memory alone — the name you know, your relationship, no card read', () => {
+  it('not in the world: your memory alone — the name you know, your relationship, no card read', async () => {
     stub(undefined);
-    const tip = logicRaw().personTip(
+    const tip = (await logicRaw().personTip(
       makeViewer({ known: 'Remy', contacts: [{ kind: 'avatar', playerId: 'p-remy', label: 'friends' }] }),
       REMY,
-    )!;
+    ))!;
     expect(tip).toEqual({ name: 'Remy', relation: { kind: 'contact', label: 'friends' }, here: false });
   });
 
-  it('a disguise that hides who they are is never tied to them', () => {
+  it('a disguise that hides who they are is never tied to them', async () => {
     stub(makeRemy({ masked: true }));
     const viewer = makeViewer({ contacts: [{ kind: 'avatar', playerId: 'p-remy', label: 'friends' }] });
     // Hovered on a line's body: only how they look.
-    expect(logicRaw().personTip(viewer, '#s-remy')).toEqual({ name: 'a short dwarf', relation: { kind: 'stranger' }, here: true });
+    expect(await logicRaw().personTip(viewer, '#s-remy')).toEqual({ name: 'a short dwarf', relation: { kind: 'stranger' }, here: true });
     // Hovered on a name: nothing ties the name to the body in the room.
-    expect(logicRaw().personTip(viewer, REMY)).toEqual({ name: null, relation: { kind: 'contact', label: 'friends' }, here: false });
+    expect(await logicRaw().personTip(viewer, REMY)).toEqual({ name: null, relation: { kind: 'contact', label: 'friends' }, here: false });
   });
 
-  it('anyone not a player gets nothing', () => {
+  it('anyone not a player gets nothing', async () => {
     stub(undefined);
-    expect(logicRaw().personTip(makeViewer(), '#s-gus')).toBeNull();
-    expect(logicRaw().personTip(makeViewer(), '/test/agent/gus')).toBeNull();
+    expect(await logicRaw().personTip(makeViewer(), '#s-gus')).toBeNull();
+    expect(await logicRaw().personTip(makeViewer(), '/test/agent/gus')).toBeNull();
   });
 
-  it('⭐ a body by its id answers only someone in your sight or on a channel you share (the /finalize audit)', () => {
+  it('⭐ a body by its id answers only someone in your sight or on a channel you share (the /finalize audit)', async () => {
     stub(makeRemy());
     vi.mocked(PerceptionApi.perceives).mockReturnValue(false);
-    const shares = vi.fn((a: string, b: string) => a === 'p-ava' && b === 'p-remy');
+    const shares = vi.fn(async (a: string, b: string) => a === 'p-ava' && b === 'p-remy');
     const find = vi.spyOn(StuffApi, 'findByTemplatePath').mockReturnValue(undefined);
     // Neither in sight nor on a shared channel: nobody, not even whether they are in the world.
-    expect(logicRaw().personTip(makeViewer(), '#s-remy')).toBeNull();
+    expect(await logicRaw().personTip(makeViewer(), '#s-remy')).toBeNull();
     find.mockReturnValue({ sharesChannel: shares } as never);
-    expect(logicRaw().personTip(makeViewer(), '#s-remy')?.here).toBe(true);
+    expect((await logicRaw().personTip(makeViewer(), '#s-remy'))?.here).toBe(true);
     expect(shares).toHaveBeenCalledWith('p-ava', 'p-remy');
-    shares.mockReturnValue(false);
-    expect(logicRaw().personTip(makeViewer(), '#s-remy')).toBeNull();
+    shares.mockResolvedValue(false);
+    expect(await logicRaw().personTip(makeViewer(), '#s-remy')).toBeNull();
     // A name (a mention) is the asker's own memory and the card's public facts — unchanged.
-    expect(logicRaw().personTip(makeViewer(), REMY)?.here).toBe(true);
+    expect((await logicRaw().personTip(makeViewer(), REMY))?.here).toBe(true);
   });
 
-  it('your own name: This is you', () => {
+  it('your own name: This is you', async () => {
     const remy = makeRemy();
     stub(remy);
-    expect(logicRaw().personTip(remy, REMY)?.relation).toEqual({ kind: 'self' });
+    expect((await logicRaw().personTip(remy, REMY))?.relation).toEqual({ kind: 'self' });
   });
 });

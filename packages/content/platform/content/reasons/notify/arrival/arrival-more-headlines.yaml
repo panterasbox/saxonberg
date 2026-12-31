@@ -1,0 +1,5 @@
+# Under the three newest headlines: how many more there are.
+topic: session.inbox
+facts:
+  count: number
+says: "{{ count }} more. (`press`)"

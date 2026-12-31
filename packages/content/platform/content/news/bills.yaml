@@ -1,0 +1,8 @@
+# What became of a bill you filed.
+name: bills
+order: 5
+scope: character
+default: toast
+atArrival: line
+words: [floor-notice-seconded, floor-notice-carried, floor-notice-vetoed, floor-notice-lapsed, floor-notice-law]
+producers: [/platform/idea/api/FloorLogic#FloorLogic]

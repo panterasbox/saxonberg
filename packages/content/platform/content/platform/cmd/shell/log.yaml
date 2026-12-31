@@ -1,0 +1,37 @@
+verbs: [log]
+category: shell
+opens_card: log
+# ⭐ Innate, on every body a person plays, a shade too (`NotifyPolicyMixin`): it reads the frames kept for them.
+controller: /platform/idea/cmd/shell/log/LogListController
+description: "What the game told you about its own workings since you signed in: a command that broke, a variable it did not know"
+help: |
+  Your log is what the machinery told you about your own commands since you
+  signed in, oldest first: when, how serious, what said it, and what it said.
+  A command that breaks leaves a reference here, the same one its line gave
+  you, to quote when you tell somebody about it.
+
+  Only the serious lines print as they happen. `notify level log info` prints
+  more of them and `notify level log error` fewer; `log` always shows them all.
+
+  It keeps the last 500 lines and ends when you sign out. `log save <name>`
+  keeps a copy in your home.
+examples:
+  - cmd: log
+    note: Read this session's log
+  - cmd: log save wear-broke
+    note: Keep a copy in your home
+subcommands:
+  save:
+    controller: /platform/idea/cmd/shell/log/LogSaveController
+    description: "Keep a copy of this session's log in your home"
+    help: |
+      `log save <name>` keeps a copy of the log as it stands now, at
+      `~/logs/<name>`. It is yours alone, as your home is, and it stays when
+      you sign out.
+    examples:
+      - cmd: log save wear-broke
+        note: Keep it as ~/logs/wear-broke
+    args:
+      - name: name
+        type: string
+        required: true

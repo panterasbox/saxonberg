@@ -39,6 +39,8 @@ import { findDocuments } from '../../../../lib/document/__tests__/document-query
 import { AppApi } from '../../../../api/app';
 import { AppSettingKeys } from '../../../../lib/config/AppSettings';
 import { Refusal } from '../../../../lib/errors';
+import { SocialApi } from '../../../../api/social';
+import { ModuleApi } from '../../../../api/module';
 
 class TestAuthor extends Idea {
   static _mixinName = 'TestAuthor';
@@ -86,6 +88,7 @@ function seed(
     retracted: false,
     visibility: null,
     source: '',
+    signInSinceMs: 0,
     ...fields,
   };
   const [owner, feed] =
@@ -106,6 +109,7 @@ function installPublisher(): void {
   org.realm = 'ooc';
   org.visibility = 'public';
   org.feedPath = FEED;
+  org.signInScreen = true;
   org.publishingPositions = [];
   org.positions = [
     { key: 'communications-director', label: 'speaking', wageRate: 0 },
@@ -275,6 +279,89 @@ describe('PressApi.publish (actor from context)', () => {
     ).rejects.toThrow(/no acting author/i);
     // Nothing persisted.
     expect(store.size).toBe(0);
+  });
+});
+
+describe('⭐ the sign-in screen is two offices’ (the inbox build, D4, D15)', () => {
+  const OUTSIDE = '/world/testbed/idea/gazette';
+  const P1 = '/platform/agent/Avatar/p1';
+  class Reader {}
+  const onScreen = (): Promise<Release[]> =>
+    ExecutionContextApi.run(null, new Reader() as never, 'read', undefined, async () => PressApi.onSignIn()) as Promise<Release[]>;
+  const code = async (act: Promise<unknown>): Promise<string> => {
+    const err = await act.then(() => null, (e: unknown) => e);
+    if (!(err instanceof Refusal)) throw new Error(`not refused: ${String(err)}`);
+    return err.reason;
+  };
+
+  beforeEach(() => {
+    ModuleApi._stampForTest(Reader, '/platform/idea/api/SocialLogic#SocialLogic');
+    vi.spyOn(SocialApi, 'onSignInChanged').mockResolvedValue(undefined);
+    const outside = makeStuffAtPath(() => new OrganizationEntity(), OUTSIDE);
+    outside.feedPath = `${OUTSIDE}/feed`;
+    outside.publishingPositions = [];
+    outside.positions = [{ key: 'editor', label: 'editing', wageRate: 0 }];
+    outside.rosterSlots = [{ positionKey: 'editor', assignee: P1, schedule: [] }];
+  });
+
+  it('a headline or an alert goes up, and comes down when retracted', async () => {
+    const author = makeStuffAtPath(() => new TestAuthor(), P1);
+    await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'Plain' }));
+    expect(await onScreen()).toEqual([]);
+    expect(SocialApi.onSignInChanged).not.toHaveBeenCalled();
+    const head = await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'Week 52', atSignIn: true }));
+    const alert = await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'Change it', kind: 'security' }));
+    expect((await onScreen()).map((r) => r.getHeadline()).sort()).toEqual(['Change it', 'Week 52']);
+    expect(SocialApi.onSignInChanged).toHaveBeenLastCalledWith({ path: alert.getPath(), headline: 'Change it', alert: true }, true);
+    await publishAs(author, () => PressApi.retract(head.getReleaseId()));
+    expect((await onScreen()).map((r) => r.getHeadline())).toEqual(['Change it']);
+    // Made into something else, an alert leaves the screen.
+    await publishAs(author, () => PressApi.edit(alert.getReleaseId(), { kind: 'notice' }));
+    expect(await onScreen()).toEqual([]);
+  });
+
+  it('⭐ an edit puts it up as of the edit, so whoever came in since it was published is still told', async () => {
+    const author = makeStuffAtPath(() => new TestAuthor(), P1);
+    const at = vi.spyOn(Date, 'now').mockReturnValue(1_000);
+    const b = await publishAs(author, () => PressApi.publish({ publisher: PUBLISHER, headline: 'Old news' }));
+    at.mockReturnValue(9_000);
+    const up = await publishAs(author, () => PressApi.edit(b.getReleaseId(), { atSignIn: true }));
+    expect(up!.getSignInSinceMs()).toBe(9_000);
+    at.mockReturnValue(20_000);
+    expect((await publishAs(author, () => PressApi.edit(b.getReleaseId(), { headline: 'Old news, mended' })))!.getSignInSinceMs()).toBe(9_000);
+  });
+
+  it('⭐ neither half is enough: a ministry whose row does not say so, nor a row elsewhere that does', async () => {
+    const author = makeStuffAtPath(() => new TestAuthor(), P1);
+    const TREASURY = '/compact/executive/organization/treasury';
+    const treasury = makeStuffAtPath(() => new OrganizationEntity(), TREASURY);
+    treasury.feedPath = `${TREASURY}/feed`;
+    treasury.positions = [{ key: 'clerk', label: 'keeping the books', wageRate: 0 }];
+    treasury.rosterSlots = [{ positionKey: 'clerk', assignee: P1, schedule: [] }];
+    StuffApi.findByTemplatePath<OrganizationEntity>(OUTSIDE)!.signInScreen = true;
+    for (const publisher of [TREASURY, OUTSIDE]) {
+      expect(await code(publishAs(author, () => PressApi.publish({ publisher, headline: 'Look', atSignIn: true })))).toBe('press-sign-in-executive');
+      expect(await code(publishAs(author, () => PressApi.publish({ publisher, headline: 'Look', kind: 'security' })))).toBe('press-alert-executive');
+    }
+    expect(store.size).toBe(0);
+  });
+
+  it('⭐ any other publisher is refused both, at the post and at the edit, and nothing is written', async () => {
+    const author = makeStuffAtPath(() => new TestAuthor(), P1);
+    const as = { publisher: OUTSIDE, headline: 'Look here' };
+    expect(await code(publishAs(author, () => PressApi.publish({ ...as, atSignIn: true })))).toBe('press-sign-in-executive');
+    expect(await code(publishAs(author, () => PressApi.publish({ ...as, kind: 'security' })))).toBe('press-alert-executive');
+    expect(store.size).toBe(0);
+    const plain = await publishAs(author, () => PressApi.publish(as));
+    expect(await code(publishAs(author, () => PressApi.edit(plain.getReleaseId(), { atSignIn: true })))).toBe('press-sign-in-executive');
+    expect(await code(publishAs(author, () => PressApi.edit(plain.getReleaseId(), { kind: 'security' })))).toBe('press-alert-executive');
+    // One that carries the stamp all the same is not shown.
+    StuffApi.findByTemplatePath<PressBoard>('/platform/idea/PressBoard')!.upsert(plain.withPatch({ signInSinceMs: 5 }));
+    expect(await onScreen()).toEqual([]);
+  });
+
+  it('nobody else reads what is on it', () => {
+    expect(() => PressApi.onSignIn()).toThrow();
   });
 });
 

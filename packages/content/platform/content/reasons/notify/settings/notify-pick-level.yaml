@@ -1,0 +1,3 @@
+# `notify level <name>` with no level, or none of the three.
+topic: shell.error
+says: "Pick toast, line or quiet."

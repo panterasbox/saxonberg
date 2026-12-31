@@ -1,0 +1,5 @@
+# A kind of news is the inbox's own: there is nothing to forward.
+topic: shell.error
+facts:
+  name: text
+says: "{{ name }} is in your inbox already."
