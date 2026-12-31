@@ -1,0 +1,49 @@
+# Packs and homes, part one: one person publishes a place — requirements
+
+> **Status: DRAFT, being written with the owner since 2026-12-31. Not agreed. Nothing may be planned from it yet.**
+> **Kind:** feature · **Leads from:** kernel (first consumer: the hut, a stranger's one-room place)
+> **Seeded by:** [publication-slate](../slates/platform/publication-slate.md) §§ 7–11 ·
+> [gitlab-and-packs-slate](../slates/platform/gitlab-and-packs-slate.md) ·
+> [authoring-walkthroughs-slate](../slates/platform/authoring-walkthroughs-slate.md) § A
+
+**The test [the owner]:** *A stranger opens their first place, and nobody else in the game notices anything except a new door.*
+
+## What already exists
+
+- Content is edited in the game, by typing or in the browser, by whoever holds the ground.
+- Everybody has a home they may write in, and a sandbox to try things in.
+- A GitLab account can be linked in the account settings. It says who somebody is and nothing more.
+- A pack already in the game can be brought up to date without a restart.
+- Ground can be made public or taken offline.
+
+*Therefore what is new here is:* a home that is a copy of a repo · starting a pack · publishing one that was never there before · bringing
+back the version before.
+
+## In, and out **[DECIDED — the owner: "yeah that split works"]**
+
+| in | where the rest goes |
+|---|---|
+| a home connected to a repo | suggesting a change to somebody else's place → part two, *working with others* |
+| starting a pack, and trying it in the sandbox | asking a neighbor for a door → part two; here the neighbor puts it in themselves |
+| ground, handed out by the Prime Minister | asking an office for ground → part two |
+| publishing: what it adds is shown, somebody says yes, no restart | committees, seats, `/studio` → part two |
+| still there after a restart; back to the version before | scripts → the box build |
+| a pack touches its own ground and no other | review juries → the review build. Until then the yes is the Prime Minister's |
+| every pack says its license (#466) | purses → the money build |
+
+## The surface
+
+### Connecting a home **[DECIDED — the owner, 2026-12-31]**
+
+| typed | what happens |
+|---|---|
+| `git clone <address>` | the home becomes a copy of that repo. What was written before is kept, and shows as not committed |
+| `git status` | what has changed and is not committed |
+| `git diff` | the changes |
+| `git commit "<message>"` | ⭐ commits **and pushes**, under your name. There is no `push` |
+| `git pull` | brings in what you did elsewhere |
+
+- *Why commit pushes:* a copy on our server is not promised to be kept, so a commit left there would look safe and not be.
+- Nothing commits by itself, and nothing asks you to.
+- If the game's account has not been let into the repo, the refusal says how, with a link, and typing it again goes on.
+- A home with no repo says, beside the files, that it is saved nowhere else.
