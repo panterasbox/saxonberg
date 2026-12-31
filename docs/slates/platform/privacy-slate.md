@@ -117,7 +117,8 @@ different thing and is not a power of the office: the person who runs the server
 
 ⭐ **The box closes most of § 1.** *"Any wizard can write a shadow that snoops on someone's entire session"* was true because
 an author's code ran beside the engine's. In the box a script has only the doors it is given, and none of them opens the
-privacy surface (§ 2). So prevention, impossible in October, is possible for every author but the few who write the platform.
+privacy surface (§ 2). So prevention, impossible in October, is possible for every author but the few who write the platform, **as long as the box holds
+and every door is right**; the engine we would use for it has not been audited (resilience-slate).
 
 ## 5a. ⭐⭐⭐ PII — the human, not the character **[DECIDED 2026-10-20]**
 
