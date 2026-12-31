@@ -38,6 +38,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'vocabularies-to-rows.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'base-library',
     'generic-objects',
     'test-fixtures',
@@ -159,7 +160,7 @@ suite('smell and taste', () => {
       // the body pointed at it.
       await evalOn(keen, 'me', `return (await StuffApi.singleton("${ORCUS}"), this._speciesPath = "${ORCUS}")`);
       // A faint smell, staged at the distance a person loses it.
-      await hand(person, '/trade/distilling/thing/spirit-bottle/whiskey');
+      await hand(person, '/goods/cuisine/thing/drink/spirit-bottle/whiskey');
       expect(await evalOn(keen, 'me', 'return this.getSpecies().senseProfile("smell").acuity')).toMatch(/keen/);
       // ⚠ The strength is the word BEFORE "of oak": compare that, or the check
       // compares a phrase with itself (it once did, and passed by luck).
@@ -191,7 +192,7 @@ suite('smell and taste', () => {
     });
 
     it('7. closing a lid holds the smell in', async () => {
-      await hand(wiz, '/trade/distilling/thing/spirit-bottle/whiskey', { interiorMaterial: '/stuff/idea/material/bulk/coal-tar' });
+      await hand(wiz, '/goods/cuisine/thing/drink/spirit-bottle/whiskey', { interiorMaterial: '/stuff/idea/material/bulk/coal-tar' });
       expectOk(await wiz.cmd('open me:i:whiskey'));
       expect(await say(wiz, 'analyze aroma me')).toMatch(/of tar/);
       expectOk(await wiz.cmd('close me:i:whiskey'));
@@ -202,16 +203,16 @@ suite('smell and taste', () => {
     });
 
     it('8. warm smells more, and a frozen thing barely registers', async () => {
-      await hand(wiz, '/trade/baking/thing/lean-loaf', { stampedTemperatureK: 330 });
+      await hand(wiz, '/goods/cuisine/thing/food/lean-loaf', { stampedTemperatureK: 330 });
       const ou = (t: string) => Number(/([\d.]+) OU/.exec(t)?.[1] ?? 0);
       const warm = ou(await say(wiz, 'measure aroma me:i:loaf with gas'));
-      await hand(wiz, '/trade/baking/thing/dog-loaf', { stampedTemperatureK: 253 });
+      await hand(wiz, '/goods/cuisine/thing/food/dog-loaf', { stampedTemperatureK: 253 });
       const frozen = ou(await say(wiz, 'measure aroma me:i:dog with gas'));
       expect(warm, `${warm} vs ${frozen}`).toBeGreaterThan(frozen * 10);
     });
 
     it('10. rot reaches the next room, and pathogens report to nothing', async () => {
-      await hand(wiz, '/trade/baking/thing/lean-loaf');
+      await hand(wiz, '/goods/cuisine/thing/food/lean-loaf');
       await evalOn(wiz, 'me:i:loaf', 'this.setMicrobialLoad(0.99)');
       expect(await evalOn(wiz, 'me:i:loaf', 'return this.getFreshnessBand()')).toMatch(/rotten/);
       expect(await say(wiz, 'smell me:i:loaf')).toMatch(/of rot/);
@@ -238,7 +239,7 @@ suite('smell and taste', () => {
     it('6. a little sulfur leads a lot of grain', async () => {
       const s = await open('sulfur', { startLocation: LOBBY, ...WIZARD });
       await hand(s, '/stuff/thing/lead-pig', { _materialPath: '/stuff/idea/material/mineral/sulfur', mass: 1 });
-      await hand(s, '/trade/farming/thing/crop/barley', { mass: 50 });
+      await hand(s, '/goods/cuisine/thing/crop/barley', { mass: 50 });
       const line = await say(s, 'measure aroma me with gas');
       expect(line.indexOf('sulfur'), line).toBeLessThan(line.indexOf('grain'));
       expect(line.indexOf('sulfur'), line).toBeGreaterThanOrEqual(0);
@@ -333,7 +334,7 @@ suite('smell and taste', () => {
     });
 
     it('19. a loaf gives a small bite that shows on it', async () => {
-      await hand(taster, '/trade/baking/thing/lean-loaf');
+      await hand(taster, '/goods/cuisine/thing/food/lean-loaf');
       const before = await evalOn(taster, 'me:i:loaf', 'return this.getMass().rawValue()');
       expect(before).toMatch(/\d/);
       const line = await say(taster, 'taste me:i:loaf');
@@ -355,7 +356,7 @@ suite('smell and taste', () => {
     });
 
     it('22. a peated whisky gives tongue and nose; a nose finds no salt; fouled water is silent', async () => {
-      await hand(taster, '/trade/distilling/thing/spirit-bottle/whiskey');
+      await hand(taster, '/goods/cuisine/thing/drink/spirit-bottle/whiskey');
       expectOk(await taster.cmd('open me:i:whiskey'));
       await evalOn(taster, 'me:i:whiskey', 'this.getBulk("interior").setPayload({ dissolvedAromatics: [{ type: "/base-library/aromas/works/smoke/peat-smoke", amount: 30 }] })');
       const whisky = await say(taster, 'taste me:i:whiskey');
@@ -375,7 +376,7 @@ suite('smell and taste', () => {
       const blend = (parts: [string, number][]) =>
         JSON.stringify({ makeup: parts.map(([materialPath, fraction]) => ({ materialPath, fraction })) });
       const SALT = '/stuff/idea/material/mineral/salt';
-      const SUGAR = '/trade/cooking/idea/material/sugar';
+      const SUGAR = '/trade/sugar/idea/material/sugar';
       const BITTER = '/stuff/idea/material/bulk/bittern';
       const read = async (parts: [string, number][]) => {
         await hand(taster, '/stuff/thing/items/bowl', { interiorMaterial: '/stuff/idea/material/bulk/water', interiorAmount: 0.3 });
@@ -405,7 +406,7 @@ suite('smell and taste', () => {
       expect(await evalOn(a, 'me', soup)).not.toBe(await evalOn(b, 'me', soup));
       for (const s of [a, b]) {
         expect(await evalOn(s, 'me', 'return this.liking([{ type: "salty", ou: 250 }]).word')).toMatch(/unpleasant|revolting/);
-        await hand(s, '/trade/baking/thing/lean-loaf');
+        await hand(s, '/goods/cuisine/thing/food/lean-loaf');
         await evalOn(s, 'me:i:loaf', 'this.setMicrobialLoad(0.99)');
         expect(await say(s, 'taste me:i:loaf')).toMatch(/revolting/);
       }
@@ -422,7 +423,7 @@ suite('smell and taste', () => {
     });
 
     it('26. eating says how it went down, and feeds you either way', async () => {
-      await hand(taster, '/trade/baking/thing/lean-loaf');
+      await hand(taster, '/goods/cuisine/thing/food/lean-loaf');
       const line = await say(taster, 'eat me:i:loaf');
       expect(line).toMatch(/You eat/);
     });
@@ -430,7 +431,7 @@ suite('smell and taste', () => {
     it('28. food poisoning leaves that food reading worse', async () => {
       const s = await open('ill', { startLocation: LOBBY, ...WIZARD });
       await nourish(s);
-      await hand(s, '/trade/baking/thing/lean-loaf');
+      await hand(s, '/goods/cuisine/thing/food/lean-loaf');
       const before = await say(s, 'taste me:i:loaf');
       await evalOn(s, 'me', 'this.recordAversion("/stuff/idea/material/food/bread", 0)');
       const after = await say(s, 'taste me:i:loaf');
@@ -451,7 +452,7 @@ suite('smell and taste', () => {
   it.skipIf(!isOwnedTestWorld())('32. restart reads it all back', async () => {
     const handle = uniqueHandle('keep');
     const s = await Session.open(handle, { startLocation: LOBBY, ...WIZARD });
-    await hand(s, '/trade/baking/thing/lean-loaf');
+    await hand(s, '/goods/cuisine/thing/food/lean-loaf');
     await s.cmd('taste me:i:loaf');
     await evalOn(s, 'me', 'this.recordAversion("kept-food", 7)');
     s.close();

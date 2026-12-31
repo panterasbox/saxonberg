@@ -10,7 +10,7 @@
 # problems. Human (canon).
 class: /world/terminus/city/terminal/agent/TicketClerk
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   name: Tootie
   keywords: [tootie, ticket, clerk]

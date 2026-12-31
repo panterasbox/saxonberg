@@ -117,6 +117,11 @@ help: |
   in one Discipline (`natural-history novice`) as the evidence a dossier
   writes; a body already past it keeps its own.
 
+  `testharness palate-stage <body> <food> <times> [over <duration>]` makes
+  a body one that has eaten that dish so often over that long, up to now
+  (`palate-stage me #<cheese> 60 over 28d`): used to it, or sick of it,
+  with nothing swallowed. `pool` sets how hungry or thirsty it is.
+
   `testharness light <band>` holds the light in the room you stand in at a
   band (`pitch-black`, `very-dim`, `dim`, `lit`, `bright`, `blinding`) for
   every viewer there, whatever its lamps and sky give; `clear` lets it go.
@@ -363,6 +368,28 @@ subcommands:
       - name: amount
         type: string
         required: true
+  palate-stage:
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessPalateStageController
+    description: "Stage what a body has eaten: `palate-stage <body> <food> <times> [over <duration>]` (28d; one sitting without it)"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: VitalsMixin
+      - name: food
+        type: object
+        required: true
+        scope: ["reachable"]
+        requires: any
+      - name: amount
+        type: string
+        required: true
+      - name: value
+        type: string
+        required: false
+        prepositions: [over]
+        prepositionRequired: true
   soil:
     controller: /platform/idea/cmd/system/testharness/environment/TestHarnessSoilController
     description: "Soil a thing that keeps dirt: `soil <thing> <kind> <amount>` — a kind is a word (sweat) or a /platform/dirt path; 0 cleans it off"

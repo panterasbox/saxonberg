@@ -55,7 +55,7 @@ data:
     # ⭐ (ceramics W7) The screw press beside the stone — a hoop on its bed
     # presses harder than the stone ever can (`turn press`).
     - /world/terminus/country/hearts-delight/creamery/thing/cheese-press
-    - /trade/cooking/thing/package/salt-sack
+    - /goods/cuisine/thing/larder/salt-sack
     - /trade/cooking/thing/salting-trough
     - /stuff/thing/fixture/water-butt
     - /stuff/thing/fixture/fitting/table

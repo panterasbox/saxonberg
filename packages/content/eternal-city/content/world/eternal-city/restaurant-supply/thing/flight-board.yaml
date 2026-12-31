@@ -1,0 +1,3 @@
+extends: /trade/hospitality/thing/flight-board
+data:
+  longDescription: "A paddle of dark wood with four shallow rounds cut in it. A paper tag on a string reads: Imported by Restaurant Supply, Market Street."

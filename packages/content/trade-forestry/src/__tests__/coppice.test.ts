@@ -25,6 +25,7 @@ function row(rel: string): Record<string, unknown> {
 }
 
 const STOOL = 'trade-forestry/content/trade/forestry/thing/plant/hazel-stool.yaml';
+const HAZEL_KIND = 'trade-forestry/content/trade/forestry/thing/plant/kind/hazel.yaml';
 const YARD_PANEL = 'test-fixtures/content/world/terminus/hills/rejection/thing/fuel-yard-panel.yaml';
 
 describe('the coppice', () => {
@@ -68,7 +69,7 @@ describe('the coppice', () => {
     expect(stool._flowering).toBe(true);
     expect(stool._seedSet).toBe(true);
     expect(stool._fruitFill).toBe(1);
-    expect(stool.lifecycleState).toBe('alive');
+    expect((row(HAZEL_KIND).data as Record<string, unknown>).lifecycleState).toBe('alive');
     const profile = stool.profile as { fruitFillDays: number; daysToStage: Record<string, number> };
     // ⭐ The rotation is ONE GAME YEAR — 360 game days.
     expect(profile.fruitFillDays).toBe(360);

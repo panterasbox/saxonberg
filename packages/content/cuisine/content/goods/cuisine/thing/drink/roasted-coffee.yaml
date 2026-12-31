@@ -1,0 +1,10 @@
+# Roasted coffee, out of the pan. Its matter is the beans that went in, roasted as far
+# as they were.
+class: /platform/thing/Provision
+data:
+  shortDescription: scoop of roasted coffee
+  keywords: [coffee, beans, bean, roasted, scoop]
+  longDescription: |
+    Beans still ticking as they cool, with flakes of papery skin blown loose among them.
+  _materialPath: /goods/cuisine/idea/material/coffee-bean
+  mass: 0.06

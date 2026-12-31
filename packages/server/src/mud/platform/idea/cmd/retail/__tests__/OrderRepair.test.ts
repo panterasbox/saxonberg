@@ -130,7 +130,7 @@ describe('order repair — the paid mend', () => {
   it('⭐⭐ AC5: the fault and its price are named BEFORE money; a broken head costs more than a slack joint', async () => {
     const t = slate();
     vi.spyOn(CraftingApi, 'fulfillingHand').mockResolvedValue(berta);
-    vi.spyOn(t, 'canSettle').mockReturnValue(true);
+    vi.spyOn(t, 'canSettle').mockResolvedValue(true);
     const diag = vi.spyOn(CraftingApi, 'diagnose');
     diag.mockResolvedValueOnce({
       ok: true, item: pick, hand: berta,
@@ -160,7 +160,7 @@ describe('order repair — the paid mend', () => {
   it('⭐⭐ AC6: "yes" mends as THE HAND and collects the quote, once', async () => {
     const t = slate();
     vi.spyOn(CraftingApi, 'fulfillingHand').mockResolvedValue(berta);
-    vi.spyOn(t, 'canSettle').mockReturnValue(true);
+    vi.spyOn(t, 'canSettle').mockResolvedValue(true);
     vi.spyOn(CraftingApi, 'diagnose').mockResolvedValue({
       ok: true, item: pick, hand: berta, faults: [fault({})],
     } as DiagnoseOutcome);
@@ -186,12 +186,12 @@ describe('order repair — the paid mend', () => {
       ok: true, item: pick, hand: berta, faults: [fault({})],
     } as DiagnoseOutcome);
     const repair = vi.spyOn(CraftingApi, 'repair');
-    vi.spyOn(t, 'canSettle').mockReturnValue(true);
+    vi.spyOn(t, 'canSettle').mockResolvedValue(true);
     await order(t, giver, null);
     expect(repair).not.toHaveBeenCalled();
     // ⭐ Fails CLOSED and names the answer it needed (D23).
     expect(notes.some((n) => n.reason === 'needs-input')).toBe(true);
-    vi.spyOn(t, 'canSettle').mockReturnValue(false);
+    vi.spyOn(t, 'canSettle').mockResolvedValue(false);
     await order(t, giver, true);
     expect(repair).not.toHaveBeenCalled();
     expect(lines.join(' ')).toMatch(/haven't the money/);
@@ -200,7 +200,7 @@ describe('order repair — the paid mend', () => {
   it('⭐ AC9: a hand who can only make it serviceable says so before taking money', async () => {
     const t = slate();
     vi.spyOn(CraftingApi, 'fulfillingHand').mockResolvedValue(berta);
-    vi.spyOn(t, 'canSettle').mockReturnValue(true);
+    vi.spyOn(t, 'canSettle').mockResolvedValue(true);
     vi.spyOn(CraftingApi, 'diagnose').mockResolvedValue({
       ok: true, item: pick, hand: berta,
       faults: [
@@ -249,7 +249,7 @@ describe('⭐ the board decides (controllers-are-io D11)', () => {
     expect(t.offersOrder('repair')).toBe(true);
     const context = ctx(giver, true);
     vi.spyOn(CraftingApi, 'fulfillingHand').mockResolvedValue(berta);
-    vi.spyOn(t, 'canSettle').mockReturnValue(true);
+    vi.spyOn(t, 'canSettle').mockResolvedValue(true);
     vi.spyOn(CraftingApi, 'diagnose').mockResolvedValue({
       ok: true, item: pick, hand: berta, faults: [fault({})],
     } as DiagnoseOutcome);

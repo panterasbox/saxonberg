@@ -1,0 +1,47 @@
+# Stir-fried cabbage. ⭐ Two minutes over the hottest fire in the house, and never still:
+# it takes a little scorch and keeps its bite. In a crowded pan it stews.
+name: Stir-Fried Cabbage
+keywords: [stir-fried-cabbage, "stir-fried cabbage", "fried cabbage"]
+inputSlots:
+- slot: cabbage
+  category: cabbage
+  minGrade: poor
+  kind: item
+  massKg: 0.4
+- slot: fat
+  category: fat
+  minGrade: poor
+  measureL: 0.02
+- slot: garlic
+  category: garlic
+  minGrade: poor
+  kind: item
+  massKg: 0.008
+- slot: ginger
+  category: ginger
+  minGrade: poor
+  kind: item
+  massKg: 0.008
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.0015
+- slot: chili
+  category: chili
+  minGrade: poor
+  kind: item
+  massKg: 0.002
+  optional: true
+toolCapabilities: [wok]
+outputTemplate: /stuff/thing/items/plated-dish
+outputAppearance: bright seared ribbons of cabbage
+outputApplication: edible
+outputPortionL: 0.4
+medium: fat
+requiresHeatK: 460
+maxHeatK: 560
+holdS: 120
+difficulty: standard
+discipline: cooking
+soils:
+- { kind: /platform/dirt/grease, amount: 0.05, where: hands }

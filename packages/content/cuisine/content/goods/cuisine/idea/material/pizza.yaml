@@ -1,0 +1,14 @@
+# What a pizza is as matter: bread with wet things on it. What it tastes of is
+# what went on it, so this row is only how it weighs and keeps.
+extends: /stuff/idea/material/food/bread
+data:
+  name: pizza
+  keywords: [pizza]
+  appearance: blistered crust with melted cheese run together on it
+  smells: [{ aroma: /base-library/aromas/food/grain/bread, strength: 300 }]
+  density: 600
+  waterActivity: 0.97
+  nutrients: [carb, protein, fat, water]
+  nutrientAmounts: { carb: 330000, protein: 110000, fat: 100000, water: 440000 }
+  servingKg: 0.1
+  tags: [food, pizza, baking]

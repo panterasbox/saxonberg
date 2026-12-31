@@ -1,0 +1,15 @@
+# Orange liqueur, laid down: four oranges, peel and all, in spirit and half a kilo of
+# sugar to two liters. 40 parts in 100, and 250 grams of sugar in every liter.
+name: Steeped orange liqueur
+keywords: [steep-orange-liqueur, "steeped orange liqueur"]
+discipline: distilling
+difficulty: standard
+inputSlots:
+- { slot: spirit, category: neutral-spirit, minGrade: poor, measureL: 0.85 }
+- { slot: water, category: water, minGrade: poor, measureL: 0.84 }
+- { slot: sugar, category: sugar, minGrade: poor, measureL: 0.31 }
+- { slot: peel, category: orange, minGrade: poor, kind: item, count: 4 }
+outputApplication: bulk
+outputTemplate: /trade/distilling/thing/infusing-jar
+outputMaterial: /trade/distilling/idea/material/spirit/infusing-orange-liqueur
+outputAppearance: oranges standing in sweetened spirit

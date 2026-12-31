@@ -65,7 +65,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'images.dirty.wire.test.ts',
-  packs: ['platform', 'species-and-names', 'generic-objects', 'panterasbox-lounge', 'test-fixtures'],
+  packs: ['platform', 'species', 'generic-objects', 'panterasbox-lounge', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 

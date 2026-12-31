@@ -1,0 +1,8 @@
+# Cumin threshed off one plant and its neighbors.
+extends: /goods/cuisine/thing/produce/kind/spice
+data:
+  shortDescription: twist of cumin
+  keywords: [cumin, twist, spice, "cumin seed", "twist of cumin"]
+  longDescription: |
+    A twist of dry ridged seeds with a few hairs of stalk still among them.
+  _materialPath: /goods/cuisine/idea/material/spice/cumin

@@ -1,0 +1,5 @@
+# More places than have an edge to sit at.
+facts:
+  places: text
+says: "There's room for {{ places }}."
+topic: act.deed

@@ -6,7 +6,7 @@
 # while letting Dave believe her ideas were his. Built from data: class
 # Cast + behaviors, no bespoke code.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   name: Tolla Ninthall
   keywords: [tolla, ninthall, dwarf, bartender]
@@ -28,6 +28,8 @@ data:
   upbringing:
     culture: /culture/ninefold-hold/cultures/ninefold-hold
     locality: /address/ninefold-hold
+  # Her Saturday glass is the Hold's own beer, taken slowly at the end of the rail.
+  favorites: [/culture/ninefold-hold/recipes/brakk]
   # Her own traits, over the dwarf's seed and Ninefold's: four, trimmed from
   # thirteen (npc-behavior-slate § The recipe, 2026-12-27). ⭐ Fair and
   # Paranoid are the two that argue: she is sure you are cheating, and sure
@@ -43,7 +45,7 @@ data:
     - "Has tended bar longer than Dave has been alive."
   competence:
     - { discipline: bartending, asserting: proficient }
-    - { discipline: mixology, asserting: proficient }
+    - { discipline: mixology, asserting: expert }
     - { discipline: business-administration, asserting: competent }
   # Her work clothes (daves-bar-slate § 8): over the person kind's, the
   # shirt and shoes replaced by her own, a waistcoat and an apron added.

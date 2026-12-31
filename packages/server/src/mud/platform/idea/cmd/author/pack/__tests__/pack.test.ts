@@ -233,8 +233,8 @@ describe('pack — one controller per subcommand', () => {
 
   it('sync <packId> → PackApi.sync; defaults to base-library', async () => {
     const sync = vi.spyOn(PackApi, 'sync').mockResolvedValue(OK);
-    await run({ subcommand: 'sync', packId: 'species-and-names' });
-    expect(sync).toHaveBeenCalledWith('species-and-names');
+    await run({ subcommand: 'sync', packId: 'species' });
+    expect(sync).toHaveBeenCalledWith('species');
     expect(note).not.toHaveBeenCalled();
     await run({ subcommand: 'sync' });
     expect(sync).toHaveBeenLastCalledWith('base-library');

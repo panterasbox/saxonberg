@@ -25,6 +25,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Percolating } from '@saxonberg/server/mud/lib/material/Percolating';
 import { BulkableApi } from '@saxonberg/server/mud/api/bulk';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable';
@@ -40,6 +41,11 @@ const LEACH = '/trade/chandlery/maturation-profiles/lye-leach';
 // (placementFor); Container outside Durable (captureSlice) stands until the
 // base takes the mixin itself.
 export default class Hopper extends ContainerMixin(Vat) {
+  /** @hook What lies in it, though no pour stands there. */
+  public override holdsMoreThanPour(viewer: Stuff): boolean {
+    return PerceptionApi.perceived(viewer, this.getContents()).length > 0;
+  }
+
   /**
    * ⭐ Water leaches into lye only through ash — and the ash is spent by
    * it. Anything else in a hopper does nothing.

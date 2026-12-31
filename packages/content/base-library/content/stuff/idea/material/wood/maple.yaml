@@ -25,10 +25,7 @@ data:
   waterAbsorptionCapacity: 35
   autoignitionTemperature: 560
   heatOfCombustion: 17.5
-  # ⭐ What burning it leaves in the grate (cleanliness D24) — the
-  # lye-maker's ash.
-  ashFraction: 0.01
-  # ⭐ The share of that ash which is alkali (potash D1) — what a lye
+  # ⭐ The share of its ash which is alkali (potash D1) — what a lye
   # leaches out of it. Grain: an author's numbers, broadleaves strong,
   # conifers weak.
   alkaliShare: 0.15

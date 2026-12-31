@@ -62,7 +62,7 @@ describe('a sugar loaf', () => {
   it('will not cut without nips', async () => {
     const l = loaf('fine');
     const actor = makeStuff(() => new Place());
-    const plan = await l.cutPlan({ actor, tools: [], part: null, length: null, options: {} });
+    const plan = await l.cutPlan({ actor, tools: [], part: null, length: null, into: null, options: {} });
     expect(plan.ok).toBe(false);
   });
 
@@ -77,7 +77,7 @@ describe('a sugar loaf', () => {
     ContainmentApi.move(l, room);
     const nips = makeStuff(() => new Tool());
     nips.setCapabilities(['nipping']);
-    const plan = await l.cutPlan({ actor: room, tools: [nips], part: null, length: null, options: {} });
+    const plan = await l.cutPlan({ actor: room, tools: [nips], part: null, length: null, into: null, options: {} });
     expect(plan.ok).toBe(true);
     if (!plan.ok) return;
     const done = await plan.onComplete();

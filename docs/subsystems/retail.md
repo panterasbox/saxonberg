@@ -218,6 +218,12 @@ map (`prices: Record<offerKey, minorUnits>` + `priceFor` / `setPrice` /
 an offer key *means* stays the consumer's concern (a recipe id for the
 bar's `Menu`, an item template path for the store's `Stock`).
 
+`fare()` is what a board sells that a person could eat or drink: a counter's
+food, one of each line, and a menu's priced dishes (a work board's unpriced
+lines and a flight are none). An NPC deciding on supper asks it
+([behavior.md](./behavior.md)); a reader of the menu is `offerings`, which marks
+each recipe known-of.
+
 ## ⭐⭐ The kernel/pack line
 
 > **The kernel provides businesses, corporations, money, an economy. A

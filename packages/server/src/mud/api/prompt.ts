@@ -112,6 +112,11 @@ export type PromptValidator<T> = (
 export interface PromptOpts<T> {
   foreground?: boolean;
   validate?: PromptValidator<T>;
+  /**
+   * How long the question stands, real ms. Unanswered by then it is taken back,
+   * and the await rejects as a cancel does ({@link PromptCancelledError}).
+   */
+  lapsesInMs?: number;
   body?: string | Mml;
 }
 

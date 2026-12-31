@@ -120,7 +120,8 @@ function scoreKeywords(keywords: readonly string[], queryWords: readonly string[
   if (queryWords.every((qw) => words.includes(qw))) return TIER_WORDS;
   const begun = queryWords.filter((qw) => words.some((w) => w.startsWith(qw)));
   if (begun.length === queryWords.length) return TIER_PREFIX;
-  return TIER_PARTIAL * begun.length;
+  // Four words out of five are still a partial: never as high as a whole tier.
+  return Math.min(TIER_PARTIAL * begun.length, TIER_PREFIX - 1);
 }
 
 /** Game seconds per written duration unit (naming overhaul D-C6: game time). */
@@ -142,9 +143,16 @@ const DURATION_NUMBER_WORDS: Readonly<Record<string, number>> = {
   twenty: 20, thirty: 30,
 };
 
-/** The regular English plural: `watch` → `watches`, `berry` → `berries`. */
+/** The words in -f and -fe that turn (*knives*, *loaves*, *halves*); the rest only take an s (*reefs*). */
+const VES = /(kni|li|wi|loa|lea|shea|hal|shel|cal|wol|thie|el|sel)fe?$/i;
+
+/** The words in -o that take an -es (*tomatoes*, *heroes*); the rest only take an s (*avocados*, *radios*). */
+const OES = /(tomat|potat|mosquit|torped|embarg|\bher|\bech|\bvet)o$/i;
+
+/** The regular English plural: `watch` → `watches`, `berry` → `berries`, `knife` → `knives`, `tomato` → `tomatoes`. */
 function pluralOf(word: string): string {
-  if (/(s|x|z|ch|sh)$/i.test(word)) return `${word}es`;
+  if (VES.test(word)) return word.replace(/fe?$/i, 'ves');
+  if (/(s|x|z|ch|sh)$/i.test(word) || OES.test(word)) return `${word}es`;
   if (/[^aeiou]y$/i.test(word)) return `${word.slice(0, -1)}ies`;
   return `${word}s`;
 }
@@ -582,12 +590,15 @@ export class GrammarApi {
    * authored prose. For non-list joining (CSV, tags) callers should
    * use `Array.join` directly; this method exists for natural-prose
    * sentences ("Added Iffy, Bobalu, and Jane to your friends list.").
+   *
+   * `serial: false` leaves the comma before the last out (*plain, bar and tea*).
    */
-  static joinList(items: readonly string[]): string {
+  static joinList(items: readonly string[], opts: { serial?: boolean } = {}): string {
     if (items.length === 0) return '';
     if (items.length === 1) return items[0]!;
-    if (items.length === 2) return `${items[0]} and ${items[1]}`;
-    return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+    const { serial = true } = opts;
+    const comma = serial && items.length > 2 ? ',' : '';
+    return `${items.slice(0, -1).join(', ')}${comma} and ${items[items.length - 1]}`;
   }
 
   /**

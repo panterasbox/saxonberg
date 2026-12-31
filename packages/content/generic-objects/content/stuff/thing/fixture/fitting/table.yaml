@@ -12,5 +12,7 @@ data:
   shortDescription: plain deal table
   keywords: [table, deal, top, plain]
   longDescription: |
-    A plain deal table with four square legs and a top scrubbed to the pale grey of old wood. Not fine, but flat, steady, and big enough for two to eat at.
+    A plain deal table with four square legs and a top scrubbed to the pale gray of old wood. Not fine, but flat, steady, and big enough for six to eat at if nobody minds elbows.
   mass: 40
+  # Its edge is what says how many it seats (`arrange`).
+  dimensions: { width: 1.2, depth: 0.75, height: 0.75 }

@@ -37,6 +37,11 @@ data:
   # The husk is the filter bed the mash lauters through — throwing it out
   # is how you get a stuck mash, not a cleaner wort. That is why a
   # brewer's grind and a baker's grind are different acts on one machine.
+  # Pale malt before malt: it is both.
+  - inputTag: pale-malt
+    product: /stuff/idea/material/food/cereal/pale-grist
+    residueFraction: 0
+    vessel: /trade/milling/thing/grist-sack
   - inputTag: malt
     product: /stuff/idea/material/food/cereal/grist
     residueFraction: 0
@@ -51,6 +56,19 @@ data:
     residue: /stuff/idea/material/food/cereal/bran
     vessel: /trade/milling/thing/flour-sack
     residueVessel: /trade/milling/thing/bran-sack
+  # ⭐ Maize, oats and rice go through whole: there is nothing to bolt out.
+  - inputTag: maize
+    product: /stuff/idea/material/food/cereal/cornmeal
+    residueFraction: 0
+    vessel: /trade/milling/thing/flour-sack
+  - inputTag: oats
+    product: /stuff/idea/material/food/cereal/oatmeal
+    residueFraction: 0
+    vessel: /trade/milling/thing/flour-sack
+  - inputTag: rice
+    product: /stuff/idea/material/food/cereal/rice-flour
+    residueFraction: 0
+    vessel: /trade/milling/thing/flour-sack
   productMaterial: /stuff/idea/material/food/cereal/wheat-flour
   residueMaterial: /stuff/idea/material/food/cereal/bran
   productVessel: /trade/milling/thing/flour-sack

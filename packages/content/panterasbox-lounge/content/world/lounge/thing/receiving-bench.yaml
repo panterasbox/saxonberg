@@ -2,3 +2,6 @@
 # land, cleared onto the rail by the head bartender every beat. Its own
 # path, for the board's reason: a supply gig names its destination by path.
 extends: /trade/haulage/thing/receiving-bench
+data:
+  # Not `counter`: in here that is the bar, and it is where you put a glass down.
+  keywords: [bench, dock, delivery, receiving]

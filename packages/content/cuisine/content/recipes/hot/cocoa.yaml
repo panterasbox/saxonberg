@@ -1,0 +1,34 @@
+# A mug of cocoa: ground beans and sugar wetted to a paste, and hot milk whisked into it.
+# ⭐ Roast the beans before they go through the stones, or it is a sour brown milk that smells
+# of nothing much.
+name: Cocoa
+keywords: [cocoa, "hot cocoa", "mug of cocoa"]
+inputSlots:
+- slot: milk
+  category: milk
+  minGrade: poor
+  measureL: 0.25
+- slot: cocoa
+  category: recipe:ground-cocoa
+  minGrade: poor
+  measureL: 0.03
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.012
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.03
+toolCapabilities: [pot]
+outputTemplate: /trade/hospitality/thing/serving-vessel/mug
+outputAppearance: a mug of thick brown cocoa
+outputApplication: edible
+outputPortionL: 0.3
+served: brings you a mug of cocoa
+medium: water
+requiresHeatK: 355
+maxHeatK: 700
+holdS: 300
+difficulty: easy
+discipline: bartending

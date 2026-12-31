@@ -2,7 +2,7 @@
  * ThermalDose — **how much cooking a thing has had**, as an integral over
  * time and temperature rather than a flag set by the verb that made it.
  *
- * ⭐⭐ The distinction this gauge exists for: `resolveSpoilage` already
+ * ⭐⭐ The distinction this gauge exists for: `Batch` already
  * models the *microbial* consequence of heat, but nothing modelled the
  * *culinary* one. A loaf was done because `bake` said so, and then stayed
  * done forever inside a 500 K oven. Doneness is a **dose**: the food
@@ -50,10 +50,14 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { BulkSlot } from '../bulk/Bulkable';
 import { Recipe } from '../craft/Recipe';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
+import { Piecewise } from '../Trajectory';
+import { BlendLabel } from '../metabolism/BlendLabel';
+import { MaterialApi } from '../../api/material';
 import type { MarkupAugmenter } from '../../api/mml';
 import { CraftingApi } from '../../api/crafting';
 
@@ -97,8 +101,13 @@ function temperatureOf(holder: Stuff | null): number {
   return holder !== null && MixinApi.isThermal(holder) ? holder.getTemperature().rawValue() : AMBIENT_K;
 }
 
-/** The senses doneness answers to: you see it and you smell it. */
-const DONENESS_CHANNELS: readonly string[] = ['vision', 'smell'];
+/** Burnt through by the dose, or scorched black by too fierce a fire. */
+function isRuinedBy(doseS: number, scorchS: number, recipe: Recipe | null): boolean {
+  return CraftingApi.isScorched(scorchS) || CraftingApi.donenessBandFor(doseS, recipe) === 'burnt';
+}
+
+/** The senses doneness answers to: you see it, you smell it and you taste it. */
+const DONENESS_CHANNELS: readonly string[] = ['vision', 'smell', 'taste'];
 
 /**
  * The player-facing phrase per band (never a raw number — the
@@ -119,6 +128,17 @@ const SCORCHED_PHRASE = 'The outside is scorched black.';
 const RUINED_BAND = 'poor';
 
 /**
+ * ⭐ What being burnt through does to the parts of a food:
+ * a minute at a black heat. One fact, so a thing that reads *burnt
+ * through, black and bitter* tastes it, and goes on tasting it when it is
+ * scraped into the next pot. The mint applies it to a working that scorched
+ * (`Batch`), the gauge to a thing left on too long.
+ */
+export const BLACKENING = new Piecewise([
+  { fromS: 0, toS: 60, startValue: 900, target: 900, tau: 0 },
+]);
+
+/**
  * Append the doneness line(s) to a host's long description. A host that
  * has never been near heat says nothing.
  */
@@ -136,12 +156,13 @@ function donenessAugmenter(
   const dosed = host as unknown as Dosed;
   const lines: string[] = [];
   const band = dosed.getDonenessBand();
-  if (band !== 'done') {
+  if (band === 'raw' || band === 'underdone') {
     // A thing that has taken no heat at all is not "raw", it is uncooked
-    // matter nobody has tried to cook — say nothing.
-    if (band !== 'raw' || dosed.getDoseSeconds() > 0) {
-      lines.push(DONENESS_PHRASE[band]);
-    }
+    // matter nobody has tried to cook — say nothing. Nor is a loaf from the
+    // shop raw because it stood by a fire: there is nothing in it to cook.
+    if (dosed.getDoseSeconds() > 0 && dosed.isStillToCook()) lines.push(DONENESS_PHRASE[band]);
+  } else if (band !== 'done') {
+    lines.push(DONENESS_PHRASE[band]);
   }
   if (dosed.isScorched()) lines.push(SCORCHED_PHRASE);
   if (lines.length === 0) return text;
@@ -176,6 +197,18 @@ export class ThermalDose {
       },
     });
   }
+
+  /**
+   * ⭐ A ruined batch is a POOR batch: `ThermalDoseMixin`'s rule
+   * (`writeDownIfRuined`), for matter in a vessel. Called by the mint once
+   * the batch has a grade to write down. It only ever lowers.
+   */
+  writeDownIfRuined(recipe: Recipe): void {
+    const payload = this.slot.getPayload();
+    const dose = payload?.dose;
+    if (!payload || !dose || payload.grade === RUINED_BAND) return;
+    if (isRuinedBy(dose.doseS, dose.scorchS, recipe)) this.slot.setPayload({ ...payload, grade: RUINED_BAND });
+  }
 }
 
 /** The doneness capability surface. */
@@ -188,6 +221,8 @@ export interface Dosed {
   getDonenessBand(): DonenessBand;
   /** Has the fire been too fierce for too long? */
   isScorched(): boolean;
+  /** Is there cooking still to be done in it: by the recipe that made it, or in any of its parts? */
+  isStillToCook(): boolean;
   /** Reconcile the elapsed dose (sync). */
   reconcileDose(): void;
   /** Stamp the gauge outright — the mint, and the test seam. */
@@ -220,9 +255,9 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
     public _doseS = 0;
     /** Accumulated seconds above the ceiling. */
     public _scorchS = 0;
-    /** Game-seconds stamp of the last reconcile; `0` = never touched. */
+    /** Game-seconds stamp of the last reconcile. */
     public doseClockStamp = 0;
-    /** The host's temperature at that stamp — the integral's left edge. */
+    /** The host's temperature at that stamp — the integral's left edge; `0` = never touched. */
     public doseSampleK = 0;
 
     /** Reentry guard — a reconcile must never recurse through a read. */
@@ -248,6 +283,19 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
       return CraftingApi.isScorched(this.getScorchSeconds());
     }
 
+    public isStillToCook(): boolean {
+      // What a recipe made is judged against that recipe (the bands).
+      if (this.doseRecipe() !== null) return true;
+      const self = this as unknown as Stuff;
+      const material = MixinApi.isTangible(self) ? self.getMaterial() : null;
+      if (material === null) return true;
+      const own = MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined;
+      return MaterialApi.makeupOf(material, own).some((e) => {
+        const part = MaterialApi.materials().peek(e.materialPath);
+        return part !== null && MixinApi.hasKinetic(part) && part.getKinetics()?.parts().isUncooked(e.changes) === true;
+      });
+    }
+
     // ---------- writes ----------
 
     public stampThermalDose(doseS: number, scorchS = 0): void {
@@ -267,6 +315,9 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public reconcileDose(): void {
       if (this._reconcilingDose) return;
+      // A room's reading holds the world still (crowded-rooms D9), its heat with
+      // it: a loaf billed here for the oven it is in would be billed cold.
+      if (ExecutionContextApi.worldHeldStill) return;
       const self = this as unknown as Stuff;
       // Nothing that is not Thermal has a temperature to integrate.
       if (!MixinApi.isThermal(self)) return;
@@ -276,8 +327,9 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
 
       const currentK = this.doseTemperatureK();
 
-      // First touch: seed the sample; integrate nothing from epoch.
-      if (this.doseClockStamp === 0) {
+      // First touch: seed the sample; integrate nothing from epoch. ⚠ Known
+      // by the sample, never by a stamp of 0: a new world's clock starts at 0.
+      if (this.doseSampleK === 0) {
         this.doseClockStamp = nowS;
         this.doseSampleK = currentK;
         return;
@@ -286,6 +338,7 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
       this._reconcilingDose = true;
       try {
         const ceilingK = CraftingApi.scorchCeilingFor(this.doseRecipe());
+        const wasRuined = this.isRuined();
         if (nowS > this.doseClockStamp) {
           // ⭐ Integrate the dose over the body's PUBLISHED temperature
           // trajectory, not a single constant-ambient reconstruction. Each
@@ -315,7 +368,10 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
           this.doseClockStamp = nowS;
           this.doseSampleK = currentK;
         }
-        this.writeDownIfRuined();
+        if (this.isRuined()) {
+          if (!wasRuined) this.blacken();
+          this.writeDown();
+        }
       } finally {
         this._reconcilingDose = false;
       }
@@ -335,19 +391,31 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
      * ⚠ No new terminal object and no burnt template: burnt is **the
      * object with the band**. The player is holding the loaf they ruined.
      */
-    private writeDownIfRuined(): void {
+    private writeDown(): void {
       const self = this as unknown as Stuff;
       if (!MixinApi.isGraded(self)) return;
-      const ruined =
-        CraftingApi.isScorched(this._scorchS) ||
-        CraftingApi.donenessBandFor(this._doseS, this.doseRecipe()) === 'burnt';
-      if (!ruined) return;
       const graded = self as unknown as {
         getGradeBand(): string;
         setGradeBand(band: string): void;
       };
       if (graded.getGradeBand() === RUINED_BAND) return;
       graded.setGradeBand(RUINED_BAND);
+    }
+
+    /** Burnt through, or scorched black, by the dose as it is stored. */
+    private isRuined(): boolean {
+      return isRuinedBy(this._doseS, this._scorchS, this.doseRecipe());
+    }
+
+    /** ⭐ Its parts char as it is ruined, once ({@link BLACKENING}): the taste of it. */
+    private blacken(): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isComposition(self) || !MixinApi.isTangible(self)) return;
+      const material = self.getMaterial();
+      if (material === null || !MixinApi.hasEdibility(material)) return;
+      const parts = MaterialApi.makeupOf(material, self.effectiveMakeup());
+      const black = new BlendLabel({ makeup: parts }, material).partsAfter(BLACKENING);
+      if (black !== parts) self.setMakeup(black);
     }
 
     /** This host's live temperature (K). */

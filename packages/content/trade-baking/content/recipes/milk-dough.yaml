@@ -18,8 +18,7 @@ inputSlots:
 - slot: salt
   category: salt
   minGrade: poor
-  kind: item
-  count: 1
+  measureL: 0.005
 toolCapabilities: []
 outputTemplate: /trade/baking/thing/dough-trough
 outputAppearance: a soft, pale dough, smelling faintly of milk

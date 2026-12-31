@@ -71,7 +71,7 @@ is that the animal changed its behaviour.
 ## The rate law
 
 ```
-μ = μ_max · f_T(T) · f_aw(a_w)          growth, logistic toward capacity
+μ = μ_max · f_T(T) · f_aw(a_w) · f_pH(pH)   growth, logistic toward capacity
 ```
 
 Two terms, and each is the honest one:
@@ -118,6 +118,23 @@ temperature bounds:
 Growth is closed-form logistic from an inoculum
 (`L(t) = L₀e^{μt} / (1 − L₀ + L₀e^{μt})`) and death closed-form
 exponential, so a week-long gap costs exactly what a minute does.
+
+### ⭐⭐ Acid
+
+`f_pH` (`MaterialApi.acidTerm`) is 1 at pH 6 and above and falls in a straight line to 0 at 4.2 (`freshness.phFull`, `freshness.phFloor`). A
+vinegar pickle keeps for that reason and no other: nothing is flagged pickled. Two flora answer to it differently:
+
+- **Spoilage** never falls under `freshness.moldShare` (0.05). Molds and yeasts do not mind acid, so a lemon goes off
+  in about a month where it used to take two days, and it does go off. At nothing at all below 4.2 no fruit would ever rot.
+- ⭐ **A raw bulb, tuber or root** grows it at a small share of the rate (1/100, about 1/60, about 1/8): a plant's own winter store,
+  alive and asleep in its skin. Read off the material's `biologicalSource.tissueType` and its `raw` tag, so a new one is a row.
+- **Pathogens** (`Contamination.growthRate`) stop altogether at the floor. Like cold, acid cleans nothing.
+
+**The pH of a food** is `BlendLabel.ph()` (a piece's is `Fresh.getPh()`): what the payload states (a water's own), else
+the mean of its parts, each counted by its share and by how strongly it **holds** its pH. Flesh and leaf count 1,
+each g/kg of `sour` adds a sixth, water and dry salt count 0.02. ⚠ Not the hydrogen-ion mean: that is right of acid in
+water and false of food, which takes acid up. By it a teaspoon of vinegar in a pot of stew reads 4.2 and `season` would
+be the cheapest preservative in the game; by this one it reads about 6, and a jar a quarter vinegar reads 3.1.
 
 ### ⭐ Light-strike — a THIRD, photochemical driver on the same gauge (glass build D8)
 
@@ -488,8 +505,7 @@ is the right number.
   own working `done` and only physics afterwards takes it past.
 
 `lint:doneness` gates both silent failures: a cookable working that
-states no ceiling (census-then-ratchet, 17 today, driven to 0 when the
-kitchen's roster is ceilinged), and a bread row on a class that cannot
+states no ceiling (0; edible is what the material's class composes), and a bread row on a class that cannot
 stale.
 
 ## ⭐⭐ Staling — the THIRD clock, and it runs the other way
@@ -567,7 +583,18 @@ running toward completion and decides QUALITY. They point opposite ways in
 the cold, which is the lesson. Nor maturation: there the VESSEL runs a
 profile on its contents on purpose; here the substance changes on its own.
 
-**Next (not yet built):** liquids. Cane juice inverts in the tub faster
+⭐⭐ **A change with a `flavor:` runs on a PART of a food, not on the good**. `flavor: { after, fades, gains }` says what it
+does to taste and smell; its extent lives on the makeup entry (`CompositionEntry.changes`), folded by mass in every pour, mix and craft
+(`MakeupFold`), and `PartChanges` (`Kinetics.parts()`) moves it. Cooking, browning, caramelizing, an allium's sweetening and charring are stated once each on the food kinds
+(`…/material/kind/*`). The mint applies the working's heat for the recipe's hold; after that the body's own thermal clock does
+(`BlendLabel.partsAfter`; `Thermal.reconcileParts` asks it for a pool and `Provision` for a piece), a pool stopping at the boil of the liquid in it, which is why nothing browns in a pot of soup.
+`BlendLabel.notes()` is what the tongue and the nose read. Burnt through or scorched blackens the parts (`BLACKENING`), so what `look` calls
+burnt tastes burnt, and nobody likes it.
+
+⭐ **A piece keeps what its makeup cannot say** (`Fresh.imparted`): smoke, dissolved doses, the working's heat, and the poison spoiling
+formed, which is mg in a 0.4 kg portion and goes by what is swallowed.
+
+**Next (not yet built):** a pool's own changes (as against its parts'). Cane juice inverts in the tub faster
 than the cut stalk; that is a field on the bulk payload, reconciled by the
 vessel. It was held out of the sugar build because juice losing grade in
 the estate's cistern over a shift could tip its strike into blackstrap.
@@ -950,6 +977,7 @@ dialled here — a global "meat spoils faster" knob would erase the point.
 | `cure.rehydrationPerHour` | 0.02 | fraction of the moisture gap a dried thing closes per game-hour |
 | `cure.ambientHumidity` | 60 | the relative humidity (%) assumed where nothing authors one |
 | `cure.band.{dried,drying,cured,curing}At` | 0.5 / 0.85 / 0.35 / 0.05 | presentation cutoffs for the cured-state line |
+| `freshness.phFloor` · `.phFull` · `.moldShare` | 4.2 · 6 · 0.05 | where acid stops the bacteria, where it slows nothing, and what the molds keep |
 
 ### The doneness dials (`thermal.dose.*`)
 
@@ -1053,9 +1081,8 @@ test, not a driven act.
   the reason recorded here rather than pretended at in the rate law.
   Staling by oxidation (coffee, oil going rancid) is not a microbial
   story and the gauge says nothing about it.
-- **Dish-as-ingredient** ("stock into soup") is out of scope: the cooked
-  blend base is excluded from the craft gather's intermediate test, and
-  there is a negative test that says so.
+- **Stock into soup** carries its load and its poisons with it: a dish may be
+  an ingredient of a recipe that names it ([crafting.md](./crafting.md#a-dish-as-an-ingredient)).
 
 ## History — `CuredMixin` became `MoistureMixin` (2026-09-24)
 

@@ -235,6 +235,18 @@
  *     curve you find by firing, and the requirements rule there is no
  *     knowledge gate; a published curve is inquiry-slate's.
  *
+ * **Food and drink.**
+ *   - `EdibilityMixin.pinch` and `Recipe.pinch` — level 0: how much of it a hand
+ *     takes is what your own hand does the first time you `season` anything.
+ *   - `EdibilityMixin.sensations` — `spoiler: 1, spoilerName: 0`, the tag
+ *     `tastes` carries: that a pepper does something to a mouth is public, and
+ *     how much is for the mouth to find.
+ *   - `Recipe.stages`, `.portions`, `.portionNoun`, `.portionKg` — 1, as the
+ *     recipe's other workings are; `.servedHot`, like `.served`, is table talk.
+ *   - `PortionedMixin.*`, `Discipline.verb` — level 0: you count the slices, and
+ *     the verb is typed. `FreshnessMixin.imparted` — runtime state, read as the
+ *     smoke on a ham and the ache after a bad loaf.
+ *
  * **Repair — assemblies part two (4 fields, and a relabel).** Every one
  * level 0, and why:
  *   - `DurableMixin.mends` — a thing's mend history. `look` says *It has

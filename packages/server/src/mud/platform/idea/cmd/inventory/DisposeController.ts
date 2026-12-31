@@ -44,10 +44,7 @@ export default class DisposeController extends CommandController<DisposeModel> {
         ? decline(Mml.compose`${Mml.thing(heap)} is not rubbish.`, 'not-refuse')
         : decline(Mml.compose`${Mml.thing(midden)} is heaped as high as it will go.`, 'midden-full');
     }
-    MessageApi.scene(giver)
-      .topic(TOPIC)
-      .toSelf(Mml.compose`You throw ${outcome.name} on ${Mml.thing(midden)}. It will rot down for the field.`)
-      .toPeers(Mml.compose`${Mml.actor(giver)} throws a heap on ${Mml.thing(midden)}.`)
-      .send();
+    const { self, peers } = midden.thrownLines(outcome.name, giver);
+    MessageApi.scene(giver).topic(TOPIC).toSelf(self).toPeers(peers).send();
   }
 }

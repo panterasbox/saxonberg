@@ -14,7 +14,8 @@
  * Storage shape:
  *   - `recipeId` — canonical lookup key. Unique-indexed.
  *   - `keywords` — what the order/serve/mix verbs resolve against.
- *   - `inputSlots` — input constraints (category tag + min grade + measure).
+ *   - `inputSlots` — input constraints ({@link RecipeSlot}): what fills each,
+ *     how good, how much, and which are the cook's to choose.
  *   - `toolCapabilities` — required tool capabilities (by kind).
  *   - `outputTemplate` — the **real cloneable** Stuff template to mint (a
  *     glass). The honest boundary: only the recipe-as-knowledge is a
@@ -38,31 +39,15 @@ import {
   DissolvedAromatics,
 } from '../metabolism/DissolvedAromatics';
 import { CraftingApi } from '../../api/crafting';
+import type { ActRefusal } from './ActPlan';
+import type { BuildContribution } from './ManualBuild';
+import type { Ingredient, SlotMatter } from './Ingredient';
+import type { AmountAsked } from './Pinch';
+import { RecipeSlot, type RecipeInputSlot } from './RecipeSlot';
+import { PinchMeasure } from '../material/PinchMeasure';
 import type { FieldMeta } from '../mixin';
 import type { StoredDocument } from '../document/StoredDocument';
 import type { Stuff } from '../stuff/Stuff';
-
-/**
- * One input slot, by constraint. `category` is a Material classification tag
- * the chosen input must carry ("gin" / "ferrous"); `minGrade` is the floor
- * band word. The slot's amount is discriminated by `kind`:
- *
- *   - `kind` absent or `'bulk'` — the bar's slot, byte-identical: `measureL`
- *     is the consumed volume in litres.
- *   - `kind: 'item'` — a discrete/glob slot: `count` units of a reachable
- *     Tangible whose Material carries the category tag (an ingot, a root
- *     vegetable). An ungraded item derives at `fair`.
- */
-export interface RecipeInputSlot {
-  slot: string;
-  category: string;
-  minGrade: string;
-  kind?: 'bulk' | 'item';
-  /** Consumed volume in litres — bulk slots only. */
-  measureL?: number;
-  /** Units consumed — item slots only (default 1). */
-  count?: number;
-}
 
 /**
  * How a recipe's output receives its substance — the branch discriminator
@@ -93,6 +78,112 @@ export type OutputApplication = 'bulk' | 'tangible' | 'edible';
  * Absent ⇒ dry: the fire reaches the food directly.
  */
 const MEDIUM_SHAPE = /^[a-z][a-z0-9-]*$/;
+
+/** A dish's noun: one plain word (`slice`, `cookie`). */
+const NOUN_SHAPE = /^[a-z]+$/;
+
+/** Keys that would have a recipe say what its dish tastes like. */
+const FLAVOR_KEYS: readonly string[] = [
+  'taste', 'tastes', 'smell', 'smells', 'aroma', 'aromas', 'flavor', 'sensations', 'notes',
+];
+
+/**
+ * ⭐ One stretch of a working at one heat: seared dry,
+ * then simmered. Each has its own medium, so its own ceiling on how hot the
+ * food can get.
+ */
+export interface RecipeStage {
+  requiresHeatK: number;
+  /** Game-seconds held; the dial's when the row names none. */
+  holdS: number;
+  /** `0` ⇒ no ceiling stated. */
+  maxHeatK: number;
+  /** `''` ⇒ dry. */
+  medium: string;
+}
+
+/** Every key a stage may state. */
+const STAGE_KEYS: readonly string[] = ['requiresHeatK', 'holdS', 'maxHeatK', 'medium'];
+
+/** A build taken to the heat once: how hot, and how much was in it by then. */
+export interface BuildHeat {
+  heatK: number;
+  /** How many contributions had been banked. */
+  after: number;
+}
+
+/** One stage as it was worked: what it asked, and what the food got. */
+export interface WorkedStage {
+  stage: RecipeStage;
+  deliveredK: number;
+}
+
+/** What a dish is divided into: twelve cookies, eight slices. */
+export interface RecipePortions {
+  count: number;
+  noun: string;
+}
+
+/**
+ * ⭐ One small pour of a flight: which drink, how much of
+ * it, and what it is called on the board. `of` narrows what a drink of one
+ * pour is drawn from, where its own row would take any (a pint of any beer).
+ */
+export interface RecipePour {
+  /** The drink's recipe, by path. */
+  recipe: string;
+  measureL: number;
+  /** As the board says it: *a dark ale*. */
+  called: string;
+  of?: string;
+}
+
+/** Every key a pour may state. */
+const POUR_KEYS: readonly string[] = ['recipe', 'measureL', 'called', 'of'];
+
+/** One name a cook gave after `with`, and what in reach answers to it. */
+export interface ChosenIngredient {
+  /** As typed. */
+  word: string;
+  /** Everything of that name the cook can see. */
+  among: readonly Ingredient[];
+  /** Those of them this cook may use: not what is on somebody's counter. */
+  usable: readonly Ingredient[];
+  /** How many or how much of it they said (`3 olives`); absent ⇒ the slot's own measure. */
+  asked?: AmountAsked;
+}
+
+/** One slot to be filled: what it may take, and what the cook named for it. */
+export interface SlotFill {
+  slot: RecipeSlot;
+  asks: readonly string[];
+  /** The named things; empty when the cook left it to the recipe. */
+  wants: readonly Ingredient[];
+  /** ⭐ So many of them, whole, and not the slot's measure: *three olives*. `Infinity` ⇒ all there are. */
+  count?: number;
+}
+
+/** Why a cook's choices were refused, for the reason's row. */
+export type ChoiceRefusal = ActRefusal<
+  'nothing-to-choose' | 'none-in-reach' | 'not-taken' | 'takes-fewer',
+  Record<string, string | number>
+>;
+
+/** How a build sits against a recipe. */
+export interface BuildFit {
+  /** `max_i |a_i − t_i|` over the required measured slots. */
+  d: number;
+  /** The slot each contribution filled, in the build's order. */
+  slots: readonly RecipeSlot[];
+}
+
+/** The proportion dials ({@link Recipe.fit}). */
+export interface ProportionDials {
+  tolerance: number;
+  minScale: number;
+}
+
+const EPS = 1e-9;
 
 /** Serving words: lowercase first, one space between words, no stop at the end. */
 const SERVED_SHAPE = /^[a-z][^\s]*(?: [^\s]+)*(?<![.!?])$/;
@@ -156,6 +247,8 @@ export interface RecipeCure {
   solute?: number;
 }
 
+export type { RecipeInputSlot };
+
 export class Recipe {
   /**
    * ⭐ **How to FIND a recipe is open; what it takes is level 1.**
@@ -207,8 +300,15 @@ export class Recipe {
     imparts: { persistent: true, spoiler: 1, spoilerName: 0 },
     volatiles: { persistent: true, spoiler: 1, spoilerName: 0 },
     soils: { persistent: true, spoiler: 1, spoilerName: 0 },
+    stages: { persistent: true, spoiler: 1, spoilerName: 0 },
+    portions: { persistent: true, spoiler: 1, spoilerName: 0 },
+    portionNoun: { persistent: true, spoiler: 1, spoilerName: 0 },
+    portionKg: { persistent: true, spoiler: 1, spoilerName: 0 },
+    pours: { persistent: true, spoiler: 1, spoilerName: 0 },
+    pinch: { persistent: true },
     // What the hand that makes it says it does — table talk, not the recipe.
     served: { persistent: true },
+    servedHot: { persistent: true },
   };
 
   /** The document's path (`/generic-objects/recipes/martini`). */
@@ -224,7 +324,7 @@ export class Recipe {
   keywords: string[] = [];
 
   /** Input slots, by constraint. */
-  inputSlots: RecipeInputSlot[] = [];
+  inputSlots: RecipeSlot[] = [];
 
   /** Required tool capabilities. */
   toolCapabilities: string[] = [];
@@ -282,6 +382,10 @@ export class Recipe {
    * ⭐⭐ **What fraction of the charge's summed mass comes out** — the
    * conservation knob for a firing that MELTS rather than transforms.
    *
+   * An item-fed BULK output reads it too (pounded salt, crushed ice): what
+   * lands in the vessel weighs this share of what the items weighed, so the
+   * portion field is not a guess at how big the crust was.
+   *
    * `0` (the stored default) = unauthored, and the firing mints the
    * output at its template's own authored mass, byte-identical to every
    * recipe before this one (`burn-lime` and the rest are untouched). A
@@ -333,6 +437,39 @@ export class Recipe {
    * the craft mint, the one choke every make passes. `[]` = a clean make.
    */
   soils: SoilSpec[] = [];
+
+  /**
+   * ⭐⭐ **Worked in stretches**: sear the meat dry, then add the water and
+   * simmer it. In place of the single `requiresHeatK · holdS · maxHeatK ·
+   * medium`, which then read as the LAST stretch's: the heat the dish came to
+   * the table from, and the one it goes on cooking against.
+   */
+  stages: RecipeStage[] = [];
+
+  /** How many portions one making is ({@link getPortions}); `0` ⇒ the row says nothing. */
+  portions: number = 0;
+
+  /** What one portion is called. */
+  portionNoun: string = '';
+
+  /**
+   * What one sitting takes of a served dish, in kilograms; `0` ⇒ the ordinary
+   * portion. A dish of olives is not a bowl of stew.
+   */
+  portionKg: number = 0;
+
+  /**
+   * ⭐ Small pours of other drinks, in place of ingredients ({@link RecipePour}):
+   * each is made as its own recipe makes it, into a glass of `outputTemplate`,
+   * and they come together on the one tool this row names.
+   */
+  pours: RecipePour[] = [];
+
+  /** The share of a whole making this one is: less than `1` only for a small pour ({@link asPour}). */
+  private share = 1;
+
+  /** What `season` takes of it, for a dish other dishes are seasoned with; null ⇒ it is nobody's seasoning. */
+  pinch: PinchMeasure | null = null;
 
   /** Output-application kind word; empty = `'bulk'` (the bar's default). */
   outputApplication: string = '';
@@ -407,6 +544,22 @@ export class Recipe {
   served: string = '';
 
   /**
+   * ⭐ Whether the dish is served hot, for a row that disagrees with
+   * {@link isServedHot}'s own answer: a custard is cooked and eaten cold, a
+   * coffee is drawn from an urn and drunk hot. `null` when the row is silent.
+   */
+  servedHot: boolean | null = null;
+
+  /**
+   * Whether this is a dish that should come hot, so that it can be scalding
+   * or gone stone cold. A plate worked over a fire is, unless the row says
+   * otherwise; anything else is only if it says so.
+   */
+  public isServedHot(): boolean {
+    return this.servedHot ?? (this.outputApplication === 'edible' && this.requiresHeatK > 0);
+  }
+
+  /**
    * Hydrate from a `kind: 'recipe'` document. Validates what the retired
    * `RecipeSeeder` validated — a non-empty `inputSlots` and a string
    * `outputTemplate` — so a malformed pack file fails at `read`.
@@ -470,7 +623,17 @@ export class Recipe {
     if (recipeId.length === 0) {
       throw new Error(`Recipe: document at '${path}' has no leaf to be its word`);
     }
-    if (!Array.isArray(data.inputSlots) || data.inputSlots.length === 0) {
+    for (const key of Object.keys(data)) {
+      if (FLAVOR_KEYS.includes(key)) {
+        throw new ContentError(path, key, 'a recipe never says what its dish tastes like: what goes in does, and the heat');
+      }
+      if (!(key in Recipe.fieldMeta)) {
+        throw new ContentError(path, key, `a recipe has no '${key}' key (${Object.keys(Recipe.fieldMeta).join(', ')})`);
+      }
+    }
+    const pours = Recipe.poursFrom(data, path);
+    const slots: unknown = pours.length > 0 ? [] : data.inputSlots;
+    if (!Array.isArray(slots) || (slots.length === 0 && pours.length === 0)) {
       throw new Error(`Recipe '${recipeId}' needs a non-empty 'inputSlots'`);
     }
     if (typeof data.outputTemplate !== 'string' || !data.outputTemplate) {
@@ -485,7 +648,8 @@ export class Recipe {
     r.recipeId = recipeId;
     r.name = str(data.name, recipeId);
     r.keywords = list(data.keywords).map((k) => k.toLowerCase());
-    r.inputSlots = data.inputSlots as RecipeInputSlot[];
+    r.pours = pours;
+    r.inputSlots = slots.map((raw, i) => new RecipeSlot(raw, path, `inputSlots[${i}]`));
     r.toolCapabilities = list(data.toolCapabilities);
     r.outputTemplate = data.outputTemplate;
     r.outputMaterial = str(data.outputMaterial);
@@ -496,15 +660,12 @@ export class Recipe {
     if (r.baseGradeBand !== '' && !Grade.isBand(r.baseGradeBand)) {
       throw new ContentError(path, 'baseGradeBand', `'${r.baseGradeBand}' is not a grade band (${GRADE_BANDS.join(', ')})`);
     }
-    (data.inputSlots as Array<{ minGrade?: unknown }>).forEach((slot, i) => {
-      const min = slot?.minGrade;
-      if (min !== undefined && min !== '' && !(typeof min === 'string' && Grade.isBand(min))) {
-        throw new ContentError(path, `inputSlots[${i}].minGrade`, `'${String(min)}' is not a grade band (${GRADE_BANDS.join(', ')})`);
-      }
-    });
-    r.requiresHeatK = num(data.requiresHeatK);
-    r.holdS = num(data.holdS);
-    r.maxHeatK = num(data.maxHeatK);
+    r.stages = Recipe.stagesFrom(data, path);
+    // ⭐ A staged dish reads as its last stretch everywhere one heat is asked for.
+    const heat: { [K in keyof RecipeStage]?: unknown } = r.stages.at(-1) ?? data;
+    r.requiresHeatK = num(heat.requiresHeatK);
+    r.holdS = num(heat.holdS);
+    r.maxHeatK = num(heat.maxHeatK);
     if (r.maxHeatK < 0) {
       throw new Error(
         `Recipe '${r.recipeId}': 'maxHeatK' must not be negative`,
@@ -524,7 +685,7 @@ export class Recipe {
           `(0 = unauthored, mint at the template mass)`,
       );
     }
-    r.medium = Recipe.mediumFrom(data.medium, r.recipeId);
+    r.medium = Recipe.mediumFrom(heat.medium, r.recipeId);
     r.outputApplication = str(data.outputApplication);
     r.outputPortionL = num(data.outputPortionL);
     r.outputAppearance = str(data.outputAppearance);
@@ -546,10 +707,125 @@ export class Recipe {
     r.outputResidue = Recipe.residueFrom(data.outputResidue, r.recipeId);
     r.cure = Recipe.cureFrom(data.cure, r.recipeId);
     r.served = Recipe.servedFrom(data.served, path);
+    if (data.servedHot !== undefined) {
+      if (typeof data.servedHot !== 'boolean') throw new ContentError(path, 'servedHot', 'is true or false');
+      r.servedHot = data.servedHot;
+    }
     r.imparts = Recipe.impartsFrom(data.imparts, r.recipeId);
     r.volatiles = Recipe.volatilesFrom(data.volatiles, r.recipeId);
     r.soils = [...new SoilSpecs(data.soils, `Recipe '${r.recipeId}'`).entries];
+    r.portionsFrom(data);
+    r.pinch = Recipe.pinchFrom(data.pinch, path);
     return r;
+  }
+
+  /** `portions` + `portionNoun` + `portionKg`, checked against what the recipe makes. */
+  private portionsFrom(data: Record<string, unknown>): void {
+    const fail = (key: string, why: string): never => {
+      throw new ContentError(this.path, key, why);
+    };
+    const { portions, portionNoun, portionKg } = data;
+    if (portions !== undefined || portionNoun !== undefined) {
+      if (typeof portions !== 'number' || !Number.isInteger(portions) || portions < 2) {
+        fail('portions', 'is how many it comes to: a whole number, two or more');
+      }
+      if (typeof portionNoun !== 'string' || !NOUN_SHAPE.test(portionNoun)) {
+        fail('portionNoun', 'is what one portion is called, one lowercase word (slice)');
+      }
+      if (this.getOutputApplication() !== 'tangible') {
+        fail('portions', 'divides a thing you can hold — a served dish says `portionKg`');
+      }
+      this.portions = portions as number;
+      this.portionNoun = portionNoun as string;
+    }
+    if (portionKg !== undefined) {
+      if (typeof portionKg !== 'number' || !(portionKg > 0)) fail('portionKg', 'is what one sitting takes, in kilograms');
+      if (this.getOutputApplication() !== 'edible') {
+        fail('portionKg', 'is a served dish\'s — a thing you can hold says `portions`');
+      }
+      this.portionKg = portionKg as number;
+    }
+  }
+
+  /** The `pours` list, or `[]` for a recipe with ingredients of its own. */
+  private static poursFrom(data: Record<string, unknown>, path: string): RecipePour[] {
+    const { pours, inputSlots, toolCapabilities } = data;
+    if (pours === undefined || pours === null) return [];
+    if (!Array.isArray(pours) || pours.length < 2) {
+      throw new ContentError(path, 'pours', 'lists two small drinks or more');
+    }
+    if (inputSlots !== undefined) {
+      throw new ContentError(path, 'inputSlots', 'and `pours` both say what goes in — a flight is its drinks');
+    }
+    if (!Array.isArray(toolCapabilities) || toolCapabilities.length !== 1) {
+      throw new ContentError(path, 'toolCapabilities', 'names the one thing the glasses come on');
+    }
+    return pours.map((raw, i): RecipePour => {
+      const at = `pours[${i}]`;
+      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new ContentError(path, at, 'is not a mapping');
+      for (const key of Object.keys(raw)) {
+        if (!POUR_KEYS.includes(key)) throw new ContentError(path, `${at}.${key}`, `a pour has no '${key}' key (${POUR_KEYS.join(', ')})`);
+      }
+      const { recipe, measureL, called, of } = raw as Partial<Record<keyof RecipePour, unknown>>;
+      if (typeof recipe !== 'string' || !recipe.startsWith('/')) throw new ContentError(path, `${at}.recipe`, 'is the drink\'s recipe, by path');
+      if (typeof measureL !== 'number' || !(measureL > 0)) throw new ContentError(path, `${at}.measureL`, 'is how much of it, in liters');
+      if (typeof called !== 'string' || GrammarApi.withoutArticle(called) === called) {
+        throw new ContentError(path, `${at}.called`, 'is what the board says it is, with its article (a dark ale)');
+      }
+      if (of !== undefined && (typeof of !== 'string' || of === '')) throw new ContentError(path, `${at}.of`, 'is the material tag it is poured from');
+      return { recipe, measureL, called, ...(of !== undefined ? { of } : {}) };
+    });
+  }
+
+  /** `pinch`, in a material row's own words ({@link PinchMeasure}). */
+  private static pinchFrom(value: unknown, path: string): PinchMeasure | null {
+    if (value === undefined || value === null) return null;
+    try {
+      return new PinchMeasure(value as { word: string; grams: number });
+    } catch (err) {
+      throw new ContentError(path, 'pinch', err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  /** The `stages` list, or `[]` for a working at one heat. */
+  private static stagesFrom(data: Record<string, unknown>, path: string): RecipeStage[] {
+    const { stages } = data;
+    if (stages === undefined || stages === null) return [];
+    if (!Array.isArray(stages) || stages.length < 2) {
+      throw new ContentError(path, 'stages', 'lists two stretches or more — one heat is `requiresHeatK`');
+    }
+    for (const key of STAGE_KEYS) {
+      if (data[key] !== undefined) {
+        throw new ContentError(path, key, 'and `stages` both say how it is cooked — each stage states its own');
+      }
+    }
+    return stages.map((raw, i) => {
+      const at = `stages[${i}]`;
+      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new ContentError(path, at, 'is not a mapping');
+      const stage = raw as Record<string, unknown>;
+      for (const key of Object.keys(stage)) {
+        if (!STAGE_KEYS.includes(key)) {
+          throw new ContentError(path, `${at}.${key}`, `a stage has no '${key}' key (${STAGE_KEYS.join(', ')})`);
+        }
+      }
+      const figure = (key: string): number => {
+        const v = stage[key];
+        if (v === undefined) return 0;
+        if (typeof v !== 'number' || !(v > 0)) throw new ContentError(path, `${at}.${key}`, 'is a number above zero');
+        return v;
+      };
+      const out: RecipeStage = {
+        requiresHeatK: figure('requiresHeatK'),
+        holdS: figure('holdS'),
+        maxHeatK: figure('maxHeatK'),
+        medium: Recipe.mediumFrom(stage.medium, path),
+      };
+      if (out.requiresHeatK <= 0) throw new ContentError(path, `${at}.requiresHeatK`, 'a stage is a heat: say how hot');
+      if (out.maxHeatK > 0 && out.maxHeatK < out.requiresHeatK) {
+        throw new ContentError(path, `${at}.maxHeatK`, 'is below its `requiresHeatK`');
+      }
+      return out;
+    });
   }
 
   /** What making this dirties, and where. */
@@ -732,16 +1008,27 @@ export class Recipe {
     return {
       name: this.name,
       keywords: [...this.keywords],
-      inputSlots: this.inputSlots,
+      ...(this.pours.length > 0 ? {} : { inputSlots: this.inputSlots.map((slot) => slot.toData()) }),
       toolCapabilities: [...this.toolCapabilities],
       outputTemplate: this.outputTemplate,
       outputMaterial: this.outputMaterial,
       baseGradeBand: this.baseGradeBand,
-      requiresHeatK: this.requiresHeatK,
-      holdS: this.holdS,
-      maxHeatK: this.maxHeatK,
+      ...(this.stages.length > 0
+        ? { stages: this.stages.map(({ medium, ...heat }) => ({
+            ...Object.fromEntries(Object.entries(heat).filter(([, v]) => v > 0)),
+            ...(medium ? { medium } : {}),
+          })) }
+        : {
+            requiresHeatK: this.requiresHeatK,
+            holdS: this.holdS,
+            maxHeatK: this.maxHeatK,
+            medium: this.medium,
+          }),
       massYield: this.massYield,
-      medium: this.medium,
+      ...(this.pours.length > 0 ? { pours: this.pours.map((p) => ({ ...p })) } : {}),
+      ...(this.portions > 0 ? { portions: this.portions, portionNoun: this.portionNoun } : {}),
+      ...(this.portionKg > 0 ? { portionKg: this.portionKg } : {}),
+      ...(this.pinch ? { pinch: { word: this.pinch.word, grams: this.pinch.grams } } : {}),
       outputApplication: this.outputApplication,
       outputPortionL: this.outputPortionL,
       outputAppearance: this.outputAppearance,
@@ -769,7 +1056,7 @@ export class Recipe {
   getKeywords(): readonly string[] {
     return this.keywords;
   }
-  getInputSlots(): readonly RecipeInputSlot[] {
+  getInputSlots(): readonly RecipeSlot[] {
     return this.inputSlots;
   }
   getToolCapabilities(): readonly string[] {
@@ -888,9 +1175,359 @@ export class Recipe {
     return this.ice !== 'none';
   }
 
-  /** Whether `slot` is a discrete/glob item slot (vs the bulk default). */
-  static isItemSlot(slot: RecipeInputSlot): boolean {
-    return slot.kind === 'item';
+  // ---------- what one making comes to ----------
+
+  /** What it is divided into, or null when the row does not say. */
+  getPortions(): RecipePortions | null {
+    return this.portions > 0 ? { count: this.portions, noun: this.portionNoun } : null;
+  }
+
+  /** What one sitting takes of the served dish, in kilograms; `0` ⇒ the ordinary portion. */
+  getPortionKg(): number {
+    return this.portionKg;
+  }
+
+  /** The small drinks a flight is, or none ({@link RecipePour}). */
+  getPours(): readonly RecipePour[] {
+    return this.pours;
+  }
+
+  /** What part of a whole making this is: `1`, but for a small pour. */
+  getShare(): number {
+    return this.share;
+  }
+
+  /**
+   * ⭐ This drink, small: the same proportions at the pour's measure, into a
+   * `glass`, plain. No ice and no garnish, for they are more than the glass
+   * holds. It is still this recipe, so whoever makes it has made one.
+   */
+  asPour(pour: RecipePour, glass: string): Recipe {
+    const whole = this.inputSlots.reduce((sum, slot) => sum + (slot.measureL ?? 0), 0);
+    if (this.getOutputApplication() !== 'bulk' || this.inputSlots.some((s) => s.isItem()) || !(whole > 0)) {
+      throw new ContentError(this.path, 'inputSlots', 'is not a drink of poured measures, so there is no small pour of it');
+    }
+    if (pour.of !== undefined && this.inputSlots.length !== 1) {
+      throw new ContentError(this.path, 'inputSlots', `is mixed, so 'of: ${pour.of}' says nothing about it`);
+    }
+    const small = Object.assign(new Recipe(), this);
+    small.share = pour.measureL / whole;
+    small.inputSlots = this.inputSlots.map((slot, i) => {
+      const { oneOf, ...said } = slot.toData();
+      const asked = pour.of !== undefined ? { ...said, category: pour.of } : { ...said, ...(oneOf ? { oneOf } : {}) };
+      return new RecipeSlot({ ...asked, measureL: (slot.measureL ?? 0) * small.share }, this.path, `inputSlots[${i}]`);
+    });
+    small.outputTemplate = glass;
+    small.outputAppearance = pour.called;
+    small.garnish = null;
+    small.ice = 'none';
+    return small;
+  }
+
+  /** What `season` takes of it, or null: a sauce by the spoonful, a stew not at all. */
+  getPinch(): PinchMeasure | null {
+    return this.pinch;
+  }
+
+  // ---------- the cook's choices ----------
+
+  /**
+   * ⭐ A name with what the cook chose in it: *a red pizza with olives and
+   * mushrooms*. The plain dish keeps its plain name.
+   */
+  calledWith(name: string, choices: readonly string[] | undefined): string {
+    return choices && choices.length > 0 ? `${name} with ${GrammarApi.joinList(choices)}` : name;
+  }
+
+  /**
+   * The dish as a sentence says it: *a baked custard*, *boiled roots*, *a hearty
+   * stew with red wine*. It takes an article when its own words do
+   * (`outputAppearance`: *a pale trembling custard*, *pale boiled roots*).
+   */
+  asDish(choices?: readonly string[]): string {
+    const name = this.getName().toLowerCase();
+    const words = this.getOutputAppearance();
+    const bare = words !== '' && GrammarApi.withoutArticle(words) === words;
+    const said = bare ? name : GrammarApi.phrase(name).indefinite();
+    return this.calledWith(said, choices);
+  }
+
+  /** Whether a sentence about the dish is about several things: *fried potatoes take*, *a pizza takes*. */
+  isSeveral(): boolean {
+    const dish = this.asDish();
+    return GrammarApi.withoutArticle(dish) === dish && /[^s]s$/.test(dish.split(/ (?:in|with|of|on) /)[0]!);
+  }
+
+  /**
+   * ⭐⭐ **What this making will put in each slot**, from what the cook
+   * named after `with`. Nothing named ⇒ the plain dish: the required slots, the
+   * first listed of a `oneOf`, and never an optional ingredient spent.
+   *
+   * A named thing goes to the first slot of the cook's own that takes it and
+   * has room. One that only a REQUIRED slot takes steers that slot to it, for
+   * to say a dish doesn't take the cheese it is made of would be untrue.
+   */
+  choose(named: readonly ChosenIngredient[]): { ok: true; fills: SlotFill[] } | ChoiceRefusal {
+    const dish = this.asDish();
+    if (named.length > 0 && !this.inputSlots.some((s) => s.isChoice())) {
+      return { ok: false, reason: 'nothing-to-choose', facts: { dish } };
+    }
+    const given = new Map<RecipeSlot, Pick<SlotFill, 'wants' | 'count'>[]>();
+    const absent = (what: string, counted: boolean): ChoiceRefusal => ({
+      ok: false,
+      reason: 'none-in-reach',
+      facts: { what, are: counted ? 'are' : 'is' },
+    });
+    for (const { word, among, usable, asked } of named) {
+      if (among.length === 0) return absent(word, /[^s]s$/i.test(word));
+      const taking = this.inputSlots.filter((s) => among.some((i) => s.answers(i)));
+      const own = taking.filter((s) => s.isChoice());
+      const open = (own.length > 0 ? own : taking).filter((s) => (given.get(s)?.length ?? 0) < s.capacity());
+      const slot = open[0];
+      if (slot === undefined) {
+        const full = own[0] ?? taking[0];
+        if (full === undefined) {
+          return { ok: false, reason: 'not-taken', facts: { dish, does: this.isSeveral() ? "don't" : "doesn't", what: among[0]!.word() } };
+        }
+        const most = full.capacity();
+        return {
+          ok: false,
+          reason: 'takes-fewer',
+          facts: {
+            dish,
+            takes: this.isSeveral() ? 'take' : 'takes',
+            most: GrammarApi.inWords(most),
+            what: most === 1 ? full.slot : GrammarApi.pluralWord(full.slot),
+          },
+        };
+      }
+      if (asked && (asked.kind === 'measure' || !slot.isItem())) {
+        // ⭐ Things are counted, and what is poured goes in by the recipe's
+        // measure: a number that would mean nothing is said, never dropped.
+        const said = asked.kind === 'measure' ? `${asked.measure.rawValue()} ${asked.measure.unit} of` : asked.n === Infinity ? 'all the' : asked.n;
+        return { ok: false, reason: 'not-taken', facts: { dish, does: this.isSeveral() ? "don't" : "doesn't", what: `${said} ${word}` } };
+      }
+      const wants = usable.filter((i) => slot.answers(i));
+      if (wants.length === 0) {
+        const there = among.find((i) => slot.answers(i))!;
+        return absent(there.word(), there.isCounted());
+      }
+      const count = asked?.kind === 'count' ? { count: asked.n } : {};
+      given.set(slot, [...(given.get(slot) ?? []), { wants, ...count }]);
+    }
+    const fills = this.inputSlots.flatMap((slot): SlotFill[] => {
+      const wanted = given.get(slot);
+      if (wanted) return wanted.map((fill) => ({ slot, asks: slot.asks, ...fill }));
+      return slot.isOptional() ? [] : [{ slot, asks: [slot.category], wants: [] }];
+    });
+    return { ok: true, fills };
+  }
+
+  /**
+   * ⭐ The words of what was chosen, of the things that went in: what filled a
+   * slot the plain dish leaves empty, or fills with something else. One word
+   * once, in the recipe's order, so either route gives the dish one name.
+   */
+  choicesAmong(went: readonly { slot: RecipeSlot; matter: Pick<SlotMatter, 'kind' | 'tags' | 'madeBy'>; word: string }[]): string[] {
+    const at = (slot: RecipeSlot): number => this.inputSlots.indexOf(slot);
+    const chosen = went
+      .filter(({ slot, matter }) => slot.isOptional() || !slot.answers(matter, [slot.category]))
+      .sort((a, b) => at(a.slot) - at(b.slot));
+    return [...new Set(chosen.map((c) => c.word))];
+  }
+
+  // ---------- the heat ----------
+
+  /** Every stretch it is worked at, in order; none for a dish that asks no heat. */
+  getStages(): readonly RecipeStage[] {
+    if (this.stages.length > 0) {
+      return this.stages.map((s) => ({ ...s, holdS: s.holdS > 0 ? s.holdS : CraftingApi.defaultHoldS() }));
+    }
+    if (this.requiresHeatK <= 0 && !this.medium) return [];
+    return [{ requiresHeatK: this.requiresHeatK, holdS: this.getHoldS(), maxHeatK: this.maxHeatK, medium: this.medium }];
+  }
+
+  /** The hottest it is ever worked at (K): the fire it needs. `0` ⇒ no heat. */
+  getPeakHeatK(): number {
+    return Math.max(0, ...this.getStages().map((s) => s.requiresHeatK));
+  }
+
+  /** Whether a fire makes it at all: a loaf, and not a dough. */
+  needsFire(): boolean {
+    return this.getPeakHeatK() > 0;
+  }
+
+  /**
+   * ⭐⭐ **Did these heats cook it?** The by-hand twin of the one-shot's heat
+   * gate: what each stretch gave the food, or null when one was never reached.
+   *
+   * A dish of one stretch asks only for the hottest the build was taken to. A
+   * staged one asks for its heats IN ORDER, and each is held to the boil of
+   * whatever liquid was in the pot BY THEN: water poured in before the sear and
+   * there was no sear. `capAt` answers a medium's ceiling among the first
+   * `after` contributions (`now` is all of them): `undefined` when none of them holds it, `0` when it
+   * has no ceiling.
+   */
+  workedBy(
+    heats: readonly BuildHeat[],
+    now: number,
+    capAt: (medium: string, after: number) => number | undefined,
+  ): WorkedStage[] | null {
+    const held = (k: number, medium: string, after: number): number => {
+      const cap = medium ? capAt(medium, after) ?? 0 : 0;
+      return cap > 0 ? Math.min(k, cap) : k;
+    };
+    const stages = this.getStages();
+    if (stages.length <= 1) {
+      const stage = stages[0];
+      const hottest = Math.max(0, ...heats.map((h) => h.heatK));
+      if (stage === undefined) return [];
+      if (stage.medium && capAt(stage.medium, now) === undefined) return null;
+      const deliveredK = held(hottest, stage.medium, now);
+      return stage.requiresHeatK > deliveredK ? null : [{ stage, deliveredK }];
+    }
+    const worked: WorkedStage[] = [];
+    let at = 0;
+    for (const stage of stages) {
+      let deliveredK = 0;
+      for (; at < heats.length && deliveredK < stage.requiresHeatK; at++) {
+        const { heatK, after } = heats[at]!;
+        if (stage.medium && capAt(stage.medium, after) === undefined) continue;
+        deliveredK = stages.reduce((k, s) => held(k, s.medium, after), heatK);
+      }
+      if (deliveredK < stage.requiresHeatK) return null;
+      worked.push({ stage, deliveredK });
+    }
+    return worked;
+  }
+
+  // ---------- the hand build ----------
+
+  /**
+   * ⭐⭐ **A recipe is a proportion, not a list of minimums** (ceramics re-plan
+   * R1-D2/D3). Returns how far off the build is and which slot each
+   * contribution filled, or null when it is not this recipe at all.
+   *
+   *  - **Required bulk slots are weighed.** Every pour joins the first slot
+   *    whose category it carries and whose grade floor it meets, so two pours
+   *    of gin are one gin. Over the measured categories the target fraction is
+   *    `t_i = measureL_i × ρ_i / Σ` and the build's is `a_i = kg_i / Σ`, both at
+   *    the BANKED material's density; the build matches while `d = max_i |a_i −
+   *    t_i|` is within the tolerance. `measureL: 0` is presence-only.
+   *  - **The scale floor.** The measured mass must reach `minScale` of the
+   *    recipe's: a half measure is still a martini, a thimble is a taste.
+   *  - **Item slots are COUNTED**, or weighed when the slot is a weight:
+   *    as many pieces as reach it, and no more. A whole sack where a cup was wanted
+   *    is a leftover: a hand measures it out (`pour … --amount`).
+   *  - ⭐ **What the plain dish leaves out may be left out**: an optional
+   *    slot by none, an `upTo` by none to N, a `oneOf` by any of them, and none
+   *    of that moves the proportion. A chosen pour still has to be about as
+   *    much as the recipe says beside the rest.
+   *  - **No leftovers.** A contribution that joins no slot means the build is
+   *    something else (→ the generic pot-luck / worked lump).
+   */
+  fit(
+    build: readonly BuildContribution[],
+    densities: ReadonlyMap<string, number>,
+    dials: ProportionDials,
+  ): BuildFit | null {
+    const joined = new Array<RecipeSlot | undefined>(build.length).fill(undefined);
+    // The slots that must be filled choose first: a topping that is also the
+    // cheese is the cheese.
+    const order = [...this.inputSlots].sort((a, b) => Number(a.isOptional()) - Number(b.isOptional()));
+    const takes = (slot: RecipeSlot, c: BuildContribution): boolean =>
+      slot.takes({
+        kind: c.kind ?? 'bulk',
+        tags: c.category ? [c.category, ...(c.tags ?? [])] : c.tags ?? [],
+        madeBy: c.madeBy ?? [],
+        grade: Grade.of(c.gradeBand),
+      });
+    for (const slot of order) {
+      if (!slot.isItem()) continue;
+      const most = slot.capacity();
+      let filled = 0;
+      let pieces = 0;
+      let kg = 0;
+      let any = false;
+      for (let i = 0; i < build.length && filled < most; i++) {
+        const c = build[i]!;
+        if (joined[i] !== undefined || !takes(slot, c) || slot.cutFrom((c.massKg ?? 0) / (c.count ?? 1)) > 0) continue;
+        joined[i] = slot;
+        any = true;
+        pieces += c.count ?? 1;
+        kg += c.massKg ?? 0;
+        // A stack banked as one is several fillings of it.
+        while (filled < most && slot.isFilledBy(pieces, kg)) {
+          filled++;
+          pieces -= slot.count ?? (slot.massKg === undefined ? 1 : pieces);
+          kg = 0;
+        }
+      }
+      if (slot.isOptional() ? any && (pieces > 0 || kg > EPS) : filled === 0) return null;
+    }
+
+    // The bulk categories, in recipe order: what the recipe asks of each
+    // (liters) and what the build banked into each (liters + kg).
+    const poured = order.filter((s) => !s.isItem());
+    const wanted = new Map<string, { slots: RecipeSlot[]; targetL: number; L: number; kg: number; n: number }>();
+    for (const slot of poured) {
+      const key = `${slot.asks.join('|')}${slot.isOptional() ? '?' : ''}`;
+      const seen = wanted.get(key) ?? { slots: [], targetL: 0, L: 0, kg: 0, n: 0 };
+      seen.slots.push(slot);
+      seen.targetL += Math.max(0, slot.measureL ?? 0);
+      wanted.set(key, seen);
+    }
+    for (let i = 0; i < build.length; i++) {
+      const c = build[i]!;
+      if (joined[i] !== undefined || ((c.kind ?? 'bulk') !== 'bulk' && !c.setL)) continue;
+      // A knob of butter melts: it is a pour of butter by the time anybody tastes it.
+      const slot = poured.find((s) => takes(s, { ...c, kind: 'bulk' }));
+      if (!slot) continue; // a leftover — refused below
+      const into = [...wanted.values()].find((w) => w.slots.includes(slot))!;
+      const rho = (c.materialPath ? densities.get(c.materialPath) : undefined) || 1000;
+      const litres = c.setL ?? Math.max(0, c.measureL);
+      into.L += litres;
+      into.kg += (litres * rho) / 1000;
+      into.n += 1;
+      joined[i] = slot;
+    }
+    const slots = joined.filter((s): s is RecipeSlot => s !== undefined);
+    if (slots.length !== build.length) return null; // a faithful build, exactly
+
+    let targetKg = 0;
+    let builtKg = 0;
+    const measured: { tKg: number; aKg: number }[] = [];
+    const chosen: { tKg: number; aKg: number }[] = [];
+    for (const w of wanted.values()) {
+      const plain = !w.slots[0]!.isOptional();
+      if (w.n === 0) {
+        if (plain) return null; // every category present
+        continue;
+      }
+      if (w.targetL <= EPS) continue; // presence-only
+      // The slot's density is what was banked into it — a recipe authored in
+      // liters is matched in liters, effectively, and recorded by mass.
+      const rho = w.L > EPS ? (w.kg * 1000) / w.L : 1000;
+      const tKg = (w.targetL * rho) / 1000;
+      if (!plain) {
+        // Each thing chosen is one measure of the slot.
+        chosen.push({ tKg: tKg * Math.min(w.n, w.slots[0]!.capacity()), aKg: w.kg });
+        continue;
+      }
+      measured.push({ tKg, aKg: w.kg });
+      targetKg += tKg;
+      builtKg += w.kg;
+    }
+    if (targetKg <= EPS) return { d: 0, slots };
+    if (builtKg < dials.minScale * targetKg - EPS || builtKg <= EPS) return null; // a taste
+    let d = 0;
+    for (const m of measured) d = Math.max(d, Math.abs(m.aKg / builtKg - m.tKg / targetKg));
+    if (d > dials.tolerance + EPS) return null;
+    for (const c of chosen) {
+      const off = Math.abs(c.aKg / (builtKg + c.aKg) - c.tKg / (targetKg + c.tKg));
+      if (off > dials.tolerance + EPS) return null;
+    }
+    return { d, slots };
   }
 
   /** The optional floor grade as a value-object, or null. */

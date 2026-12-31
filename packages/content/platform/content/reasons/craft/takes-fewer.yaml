@@ -1,0 +1,8 @@
+# More things named than the slot that takes them holds.
+facts:
+  dish: text
+  takes: text
+  most: text
+  what: text
+says: "{{ dish | cap }} {{ takes }} up to {{ most }} {{ what }}."
+topic: act.deed

@@ -1,0 +1,16 @@
+# Ginger beer, four liters: a whole hand of ginger and two lemons, sugar, and barm.
+# ⭐ This is the one that was always made so. The others borrowed it.
+name: Bottled ginger beer
+keywords: [bottle-ginger-beer, "bottled ginger beer"]
+discipline: fermenting
+difficulty: easy
+inputSlots:
+- { slot: water, category: water, minGrade: poor, measureL: 3.72 }
+- { slot: sugar, category: sugar, minGrade: poor, measureL: 0.26 }
+- { slot: root, category: ginger, minGrade: poor, kind: item, count: 1 }
+- { slot: citrus, category: lemon, minGrade: poor, kind: item, count: 2 }
+- { slot: barm, category: ale-lees, minGrade: poor, measureL: 0.02 }
+outputApplication: bulk
+outputTemplate: /trade/bottling/thing/pressure-bottle
+outputMaterial: /trade/bottling/idea/material/flat-ginger-beer
+outputAppearance: cloudy ginger water with a spoon of barm in it

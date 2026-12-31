@@ -61,6 +61,16 @@ see [spatial.md](./spatial.md) for the move's full sequence. A hand
 `stampChattel` remains only where title is a decision, not a derivation
 (a sale, a consignment, naming an animal).
 
+⭐⭐ **A good read back from a record is not a mint.** It arrives from
+nowhere too, and it keeps the title it was saved with, none included. The
+restore says so to each good it reads back (`Chattel.readBack()`, transient,
+callable inside `PersistableLogic` alone), and `followCustody` titles nothing
+that was; so it holds whoever puts the good down and when, a kept box stood up
+by its hall as much as a mug in a pocket. What a person set out for anybody
+(`setOutBy`) is still nobody's after a restart, and somebody else's unowned
+mug does not become yours because you signed out holding it. Until 2026-12-31
+every restore ran the four rungs again, so both did change hands.
+
 ⭐ **The made-from half is `MadeFromMixin`'s** (controllers-are-io D6,
 `lib/chattel/MadeFrom.ts`): `recordMadeFrom` / `getMadeFromOwner` /
 `recordMadeBy` / `isMadeByProcess` compose on **`Good` and `Vessel`
@@ -371,5 +381,7 @@ stored on the `transfer` event as `basis` / `txId`, beside `actId` /
 (never the labor-plane author or the shared lineage path). ⭐ `give` passes
 title by default: the good decides (`Chattel.handedOver(from, to, { lend })`
 — a stamped good its giver owns, not lent, not bound); `give … --lend`
-keeps it. An `unrequited` transfer is a `give` beat, a `sale` an `exchange`
+keeps it. ⭐ `Chattel.setOutBy(owner)` gives a good up to anybody: its title row
+is released and it is nobody's from there on (the cook's pizza, once it is on the
+table). Only its own owner, acting, may. An `unrequited` transfer is a `give` beat, a `sale` an `exchange`
 — see [narrative.md](./narrative.md).

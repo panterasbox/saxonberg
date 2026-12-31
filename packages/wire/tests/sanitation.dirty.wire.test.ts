@@ -68,10 +68,11 @@ export const DIRTY_REASON =
 declareFile({
   file: 'sanitation.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'platform',
     'base-library',
     'generic-objects',
-    'species-and-names',
+    'species',
     'arcana',
     'water',
     'panterasbox-lounge',
@@ -121,8 +122,8 @@ const MILK = '/stuff/idea/material/food/milk';
 const CUP = '/stuff/thing/vessel/cup';
 const POT = '/stuff/thing/vessel/chamber-pot';
 const SCARF = '/stuff/thing/clothes/scarf';
-const PRUNES = '/stuff/thing/items/prunes';
-const LOAF = '/trade/baking/thing/lean-loaf';
+const PRUNES = '/goods/cuisine/thing/larder/prunes';
+const LOAF = '/goods/cuisine/thing/food/lean-loaf';
 const ROLL = '/world/eternal-city/restaurant-supply/thing/toilet-paper';
 const TOILET = '/stuff/thing/fixture/toilet';
 const NEEDLE_CASE = '/trade/tailoring/thing/needle-case';
@@ -1241,11 +1242,12 @@ suite('sanitation — the blocking drive', () => {
     for (const s of [pru, mil]) await holds(s, { bladderL: 0, bowelKg: 0 });
     const loaf = await hand(pru, LOAF);
     const prunes = await hand(pru, PRUNES);
-    const kg = await ev<number>(
-      `StuffApi.findById('${loaf}').getMass().rawValue() + StuffApi.findById('${prunes}').getMass().rawValue()`,
-    );
+    const weigh = (id: string): Promise<number> => ev<number>(`StuffApi.findById('${id}')?.getMass().rawValue() ?? 0`);
+    const before = (await weigh(loaf)) + (await weigh(prunes));
     expectOk((await say(pru, `eat #${loaf}`)).r);
     expectOk((await say(pru, `eat #${prunes}`)).r);
+    // A bite takes its own weight: what is left of the loaf was not eaten.
+    const kg = before - (await weigh(loaf)) - (await weigh(prunes));
     // The same mass of milk (a litre of milk is about a kilogram), by the cup.
     for (let left = kg; left > 0.005; left -= 0.3) {
       const cup = await hand(mil, CUP, { interiorMaterial: MILK, interiorAmount: Math.min(0.3, left) });

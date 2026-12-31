@@ -40,7 +40,7 @@ import type {
   ClosureLevel,
 } from '../lib/bulk/Bulkable';
 import type Material from '../lib/material/Material';
-import type { MqlQuantity, MqlMatchVia } from './mql';
+import type { MqlMatchVia } from './mql';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { BulkableLogic } from '../platform/idea/api/BulkableLogic';
@@ -340,14 +340,6 @@ export class BulkableApi {
   }
 
   /**
-   * Translate an MQL quantity hint into a {@link TransferAmount}. A
-   * `'measure'` converts to canonical litres (via the unit
-   * converters); a missing hint or `'all'` yields the verb's
-   * `fallback` (`drink`/`spill` pass `{ kind: 'all' }`, `fill` passes
-   * its capacity target). A `'count'` is meaningless for bulk and
-   * falls back too.
-   */
-  /**
    * **A `--amount` option → a transfer amount.** `100ml`, `2cups`,
    * `0.5L` — anything `Quantity.parse` accepts, converted to litres at
    * this boundary.
@@ -360,9 +352,11 @@ export class BulkableApi {
    * depends on. An option is unambiguous by construction and already
    * parses on any arg shape.
    *
-   * Unparseable input returns `fallback` rather than throwing; the
-   * caller reports the miss, because silently taking everything when a
-   * player asked for a sip is the worse surprise.
+   * `of` is what is measured: a weight comes to a volume by its density
+   * (`200g` of flour). Nothing typed is `fallback`. ⚠ `null` is what cannot be
+   * poured by — no amount at all, or a weight of matter nobody has weighed —
+   * and the caller refuses it (`not-a-measure`): taking everything when a player
+   * asked for a sip is the worse surprise.
    *
    * `exact` is the `--exact` flag: **all of it or none.** The substrate
    * has always had the strict/lenient split (`TransferAmount.mode`) and
@@ -371,17 +365,11 @@ export class BulkableApi {
    */
   static amountFromOption(
     raw: string | undefined,
+    of: Material | null,
     fallback: TransferAmount,
     exact = false,
-  ): TransferAmount {
-    return logic().amountFromOption(raw, fallback, exact);
-  }
-
-  static amountFromQuantity(
-    quantity: MqlQuantity | undefined,
-    fallback: TransferAmount,
-  ): TransferAmount {
-    return logic().amountFromQuantity(quantity, fallback);
+  ): TransferAmount | null {
+    return logic().amountFromOption(raw, of, fallback, exact);
   }
 
   /**

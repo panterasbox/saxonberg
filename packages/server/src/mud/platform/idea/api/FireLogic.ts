@@ -776,7 +776,7 @@ function smotherStarvedBurners(room: Stuff & Container): void {
   for (const occ of standingAndHung(room)) {
     const s = occ as unknown as Stuff;
     if (s.isDestroyed() || !MixinApi.isBurner(s)) continue;
-    if (!s.isLit()) continue;
+    if (!s.isLit() || !s.drawsAir()) continue;
     s._setLit(false);
   }
 }

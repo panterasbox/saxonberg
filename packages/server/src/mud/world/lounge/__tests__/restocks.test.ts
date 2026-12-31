@@ -132,7 +132,7 @@ const BENCH = '/trade/haulage/thing/receiving-bench';
 const ICEBOX = '/world/lounge/thing/_test-icebox';
 const REWARD = 30;
 /** The kind the distributor's counter sells, and its posted price. */
-const GIN_BOTTLE = '/trade/distilling/thing/spirit-bottle/gin';
+const GIN_BOTTLE = '/goods/cuisine/thing/drink/spirit-bottle/gin';
 const GIN_PRICE = 10;
 /** One bottle's order: the goods alone — the carriage is the house's courier run's (front-page D83). */
 const ORDER = GIN_PRICE;
@@ -380,7 +380,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
       const here = who.getContainer() as Place;
       const [verb, ...rest] = text.split(' ');
       const find = (kw: string, from: Stuff[]): Stuff | undefined =>
-        from.find((c) => MixinApi.isPerceptible(c) && c.hasKeyword(kw));
+        from.find((c) => (kw.startsWith('#') ? c.stuffId === kw.slice(1) : MixinApi.isPerceptible(c) && c.hasKeyword(kw)));
       if (verb === 'wallet') {
         const c = ctx(who, here, null, text);
         await asPrincipal(who, () => TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new WalletUseController()).execute({ subcommand: 'use', corpo: 'house' } as never, c)));
@@ -424,9 +424,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
         return;
       }
       if (verb === 'get') {
-        // ⚠ `get 1 <kw>` — the count is the first token, and it is there
-        // because `get` binds greedily (see the brain). One at a time.
-        const kw = /^\d+$/.test(rest[0] ?? '') ? rest[1]! : rest[0]!;
+        const kw = rest[0]!;
         const item = find(kw, [
           ...(here.getContents() as Stuff[]),
           ...(here.getContents() as Stuff[]).flatMap((c) =>
@@ -534,6 +532,23 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER - REWARD) * 100);
   });
 
+  it('⭐ woken again while she is still posting, she orders nothing twice', async () => {
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
+    const onRail = ginBottle();
+    ContainmentApi.move(onRail as never, shelf as never);
+    await asPrincipal(tolla, () => onRail.stampChattel(barBiz as never));
+    ginOnCounter();
+    installDispatcher();
+    // Somebody speaks to her: `requestBeat` starts a beat beside the one that is running, on the same wiring.
+    const c = brainCtx();
+    await Promise.all([restocks.act(c), restocks.act(c)]);
+    expect(await gigs()).toHaveLength(1);
+    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER - REWARD) * 100);
+    // And the one errand over, the next beat works as ever.
+    await restocks.act(c);
+    expect(await gigs()).toHaveLength(1);
+  });
+
   it('⭐ a supplier nobody has loaded is FOLLOWED, not skipped (sugar W6 — load on use)', async () => {
     await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
     const onRail = ginBottle();
@@ -578,7 +593,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
       level: 1.5,
       unit: 'L',
       supplier: DISTRIBUTION,
-      exemplar: '/trade/distilling/thing/spirit-bottle/gin',
+      exemplar: '/goods/cuisine/thing/drink/spirit-bottle/gin',
     });
     // The kind is on the supplier's counter, at its price.
     ginOnCounter();
@@ -774,6 +789,20 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     });
   });
 
+  it('⭐⭐ what is on the bench is shelved one at a time, itself, and nothing off the rail is picked up for it', async () => {
+    barBiz.removeParLine('gin');
+    const onRail = ginBottle();
+    ContainmentApi.move(onRail as never, bar as never);
+    const came = [ginBottle(), ginBottle(), ginBottle()];
+    for (const b of came) ContainmentApi.move(b as never, bench as never);
+    const lines = installDispatcher();
+    await restocks.act(brainCtx());
+    const shelved = lines.map((l) => l.replace(/^(get #\S+|put #\S+).*$/, '$1'));
+    expect(shelved).toEqual(came.flatMap((b) => [`get #${b.stuffId}`, `put #${b.stuffId}`]));
+    expect(onRail.getContainer()).toBe(bar);
+    expect((bench as unknown as Place).getContents()).toEqual([]);
+  });
+
   it('the bussing beat: a soiled, empty glass loose in the bar is collected, washed and racked', async () => {
     barBiz.removeParLine('gin'); // nothing to order this beat — only the glass line
     const dirty = makeStuffAtPath(() => new CraftVessel(), '/trade/hospitality/thing/serving-vessel/coupe');
@@ -791,13 +820,23 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     const lines = installDispatcher();
     await restocks.act(brainCtx());
     // Nothing to order (no supplier on the glass line); the dirty glass
-    // cycles. ⚠⚠ `get 1 coupe`, never a bare `get coupe` — `get` binds
-    // greedily and a bar with six dirty coupes would put all six in her
-    // hands on the first pass.
-    expect(lines).toEqual(['get 1 coupe', 'wash coupe', 'put coupe in rack']);
+    // cycles. ⚠⚠ By its id, never `get coupe`: `get` binds greedily and a
+    // bar with six dirty coupes would put all six in her hands at once.
+    const it = `#${dirty.stuffId}`;
+    expect(lines).toEqual([`get ${it}`, `wash ${it}`, `put ${it} in rack`]);
     expect(dirty.getContainer()).toBe(rack);
     expect(dirty.isSoiled()).toBe(false);
     expect(clean.getContainer()).toBe(rack);
+    // ⭐ Two more: one a beat, for a wash takes time and the sink is one.
+    const more = [dirty, clean];
+    for (const g of more) {
+      (g as unknown as { soiled: boolean }).soiled = true;
+      ContainmentApi.move(g as never, bar as never);
+    }
+    await restocks.act(brainCtx());
+    expect(more.map((g) => g.getContainer() === rack && !g.isSoiled()).sort()).toEqual([false, true]);
+    await restocks.act(brainCtx());
+    expect(more.every((g) => g.getContainer() === rack && !g.isSoiled())).toBe(true);
   });
 
   it('⭐ a delivered block of ice goes IN the shut icebox, and the box is shut again (storage-and-ice D21 — unpackIntoCold)', async () => {
@@ -821,7 +860,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     ContainmentApi.move(block as never, bench as never);
     const lines = installDispatcher();
     await restocks.act({ ...brainCtx(), config: { ...brainCtx().config, cold: ICEBOX } } as BrainContext);
-    expect(lines).toEqual(['get 1 block', 'open icebox', 'put block in icebox', 'close icebox']);
+    expect(lines).toEqual([`get #${block.stuffId}`, 'open icebox', `put #${block.stuffId} in icebox`, 'close icebox']);
     expect(block.getContainer()).toBe(box);
     expect(box.isOpen()).toBe(false);
   });

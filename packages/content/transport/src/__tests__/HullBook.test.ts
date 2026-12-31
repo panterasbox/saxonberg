@@ -83,7 +83,7 @@ describe('buy smack — the yard\'s hull book', () => {
     // GovernmentApi is faked here; the setter's dictionary load has no store, so drop it.
     register.setGovernment('test-city');
     vi.spyOn(register, 'isNameTaken').mockImplementation(async (n: string) => n.toLowerCase() === 'gull');
-    vi.spyOn(BankingApi, 'canSettle').mockReturnValue(true);
+    vi.spyOn(BankingApi, 'canSettle').mockResolvedValue(true);
     settle = vi.spyOn(EmploymentApi, 'settleSale').mockResolvedValue({ tail: '(paid)', receipt: { method: 'cash' } } as never);
     vi.spyOn(StuffApi, 'classForRef').mockResolvedValue(Ship as never);
     clone = vi.spyOn(StuffApi, 'clone').mockImplementation((async () => makeStuff(() => new Ship())) as never);

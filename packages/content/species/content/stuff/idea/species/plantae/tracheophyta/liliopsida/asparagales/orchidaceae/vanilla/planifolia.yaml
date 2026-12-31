@@ -1,0 +1,8 @@
+# The vanilla orchid, the only orchid anybody eats. Each flower opens for one
+# morning.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla
+  binomial: Vanilla planifolia
+  commonNames: [vanilla, vanilla orchid]
+  lifespanMax: 15

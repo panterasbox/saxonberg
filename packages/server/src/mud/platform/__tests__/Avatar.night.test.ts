@@ -97,6 +97,22 @@ describe('logout is a night', () => {
     expect(n(a)._leftAtS).toBe(now);
   });
 
+  it('⭐ a night is well, all right or badly slept: the cushions, a bedroll and straw are all right', () => {
+    const nightAt = (quality: number, reasons: string[]): string | null => {
+      const a = body();
+      vi.spyOn(a, 'restRead').mockReturnValue({ quality, reasons } as never);
+      n(a)._leftAtS = now;
+      now += 8 * HOUR;
+      n(a).wakeFromAbsence();
+      return n(a)._nightLine;
+    };
+    expect(nightAt(1.5, [])).toBe('You slept well.');
+    expect(nightAt(1.4, [])).toBe('You slept all right.');
+    // An armchair, or beside a fire, and the bare ground.
+    expect(nightAt(1.2, [])).toBe('You slept badly — restlessly.');
+    expect(nightAt(1.0, ['ground'])).toBe('You slept badly — on the ground.');
+  });
+
   it('thirty days away: exactly the floor, one night, alive and not dying', () => {
     const a = body();
     n(a)._leftAtS = now;

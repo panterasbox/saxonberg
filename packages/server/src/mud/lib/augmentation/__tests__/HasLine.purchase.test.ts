@@ -103,7 +103,7 @@ beforeEach(() => {
     path === KEEPER ? exchange : null) as never);
   vi.spyOn(BankingApi, 'accountIdsOf').mockResolvedValue([]);
   vi.spyOn(BankingApi, 'compactCurrency').mockReturnValue('zorkmid' as never);
-  vi.spyOn(BankingApi, 'canSettle').mockImplementation((m) => (exchange?.balance ?? 0) >= m.minor);
+  vi.spyOn(BankingApi, 'canSettle').mockImplementation(async (m) => (exchange?.balance ?? 0) >= m.minor);
   vi.spyOn(PersistableApi, 'captureHostOf').mockResolvedValue(undefined as never);
   vi.spyOn(SocialApi, 'clearApp').mockResolvedValue(undefined);
   vi.spyOn(TemplateApi, 'appStore').mockReturnValue({

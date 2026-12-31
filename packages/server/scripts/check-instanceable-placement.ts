@@ -234,7 +234,7 @@ export function cashRowFindings(
 
 /**
  * Invariant 7, the pure decision: an instanceable template under
- * `/trade/<industry>/` must sit under that industry's `obj/` or
+ * `/trade/<industry>/` or `/goods/<pack>/` must sit under that industry's `obj/` or
  * `command/` segment. Exported for the test beside this script.
  */
 export const BRANCHES = ['thing', 'idea', 'agent', 'place'] as const;
@@ -244,13 +244,13 @@ export function tradePlacementOk(
   packRoots: readonly string[] = [],
 ): boolean {
   if (!hasClass) return true;
-  // The rooted trees: the platform, the commons, each industry — and
+  // The rooted trees: the platform, the commons, each industry, each pack of goods — and
   // every capability pack's own root (`/arcana`), which follows the
   // same `<root>/<branch>/` pattern.
-  const roots = ['/platform', '/stuff', ...packRoots.filter((r) => !/^\/(?:platform|stuff|trade|world)(?:\/|$)/.test(r))];
+  const roots = ['/platform', '/stuff', ...packRoots.filter((r) => !/^\/(?:platform|stuff|trade|goods|world)(?:\/|$)/.test(r))];
   const escaped = roots.map((r) => r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp(`^(?:${escaped.join('|')}|/trade/[^/]+)/([^/]+)/`);
-  const rooted = new RegExp(`^(?:${escaped.join('|')}|/trade/[^/]+)/`).test(path);
+  const re = new RegExp(`^(?:${escaped.join('|')}|/(?:trade|goods)/[^/]+)/([^/]+)/`);
+  const rooted = new RegExp(`^(?:${escaped.join('|')}|/(?:trade|goods)/[^/]+)/`).test(path);
   if (!rooted) return true;
   const m = re.exec(path);
   return !!m && (BRANCHES as readonly string[]).includes(m[1]!);

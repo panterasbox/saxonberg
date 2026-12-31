@@ -21,7 +21,7 @@ data:
   variants:
     sex:
       female: { commonNames: [hen, pullet], body: { add: [{ module: /trade/ranching/body-modules/oviduct-hen, as: [body.torso.oviduct], at: body.torso }] } }
-      male: { commonNames: [cockerel, cock], body: { add: [{ module: /species-and-names/body-modules/gonads, as: [body.torso.gonads], at: body.torso }] } }
+      male: { commonNames: [cockerel, cock], body: { add: [{ module: /species/body-modules/gonads, as: [body.torso.gonads], at: body.torso }] } }
     # ⭐ A cockerel cut young is a capon (review), fattened for the table.
     neutered: { commonNames: [capon] }
   # ⚠⚠ This said `BodyPlan/biped` until 2026-10-05 — the HUMAN plan. A hen

@@ -51,6 +51,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'documents-path-identity.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'base-library',
     'generic-objects',
     'expression',
@@ -94,7 +95,7 @@ const T = {
   board: '/trade/carpentry/thing/timber/board',
   clay: '/trade/quarrying/thing/clay',
   alluvial: '/world/terminus/country/hearts-delight/idea/material/alluvial-clay',
-  gin: '/trade/distilling/thing/spirit-bottle/crowsfoot-gin',
+  gin: '/goods/cuisine/thing/drink/spirit-bottle/crowsfoot-gin',
   primer: '/stuff/thing/magic/primer-of-glowlight',
 };
 

@@ -28,8 +28,8 @@ packages/server/src/mud/lib/maturation/MaturationProfile.ts 1
 packages/server/src/mud/lib/metabolism/Elimination.ts 4
 packages/server/src/mud/lib/metabolism/Metabolic.ts 1
 packages/server/src/mud/lib/mould/Mould.ts 3
-packages/server/src/mud/lib/npc/NPC.ts 2
-packages/server/src/mud/lib/paths.ts 12
+# paths.ts 12 to 13 (owner, 2026-12-30: "yes raise those six limits and fix Patron"): salt
+packages/server/src/mud/lib/paths.ts 13
 packages/server/src/mud/lib/slot/Carrying.ts 1
 packages/server/src/mud/lib/slot/Haulable.ts 1
 packages/server/src/mud/lib/spatial/Sealable.ts 1

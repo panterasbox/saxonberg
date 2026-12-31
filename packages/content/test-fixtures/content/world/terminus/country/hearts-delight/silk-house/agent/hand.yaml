@@ -4,7 +4,7 @@
 # counter. Runs while the house is loaded (a visitor, or the mill reeler's
 # buying trip), not for an audience.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   name: Tobin Ash

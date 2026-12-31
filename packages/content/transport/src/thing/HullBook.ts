@@ -209,7 +209,7 @@ export default class HullBook extends ForSaleMixin(Good) {
     if (sale.ask === null || !buyer.getIdentityPath()) {
       return no(Mml.compose`A ship is named by the one who buys her.`, 'no-namer', word);
     }
-    if (!BankingApi.canSettle(Money.of(first.priceMinor, BankingApi.compactCurrency()))) {
+    if (!(await BankingApi.canSettle(Money.of(first.priceMinor, BankingApi.compactCurrency())))) {
       return no(Mml.compose`You can't cover a ${leaf} just now.`, 'insufficient-funds', word);
     }
     const flag = register.getGovernmentKey();

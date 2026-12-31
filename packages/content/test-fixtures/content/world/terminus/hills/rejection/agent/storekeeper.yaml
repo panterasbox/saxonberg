@@ -1,7 +1,7 @@
 # The storekeeper at Provisioning — where money leaves, and where the
 # light dependency gets taught out loud.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
   # (`/stuff/agent/person`). Until the envelope build no

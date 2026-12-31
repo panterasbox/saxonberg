@@ -1,0 +1,7 @@
+# A rung of the living tree: a Clade the crops below it climb through. No folk
+# name, so nobody calls a thing by it.
+class: /platform/idea/species/Clade
+data:
+  name: Basidiomycota
+  rank: phylum
+  parent: /stuff/idea/species/fungi

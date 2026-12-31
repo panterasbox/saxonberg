@@ -22,7 +22,7 @@ data:
     - { itemTemplatePath: /trade/painting/thing/pigment/yellow-ochre, par: 6 }
     - { itemTemplatePath: /trade/painting/thing/pigment/red-ochre, par: 6 }
     - { itemTemplatePath: /trade/painting/thing/pigment/lampblack, par: 4 }
-    - { itemTemplatePath: /trade/painting/thing/lead-white-cake, par: 4 }
+    - { itemTemplatePath: /trade/painting/thing/pigment/lead-white, par: 4 }
     - { itemTemplatePath: /trade/painting/thing/pigment/verdigris, par: 3 }
     - { itemTemplatePath: /trade/painting/thing/pigment/madder-lake, par: 3 }
     - { itemTemplatePath: /trade/painting/thing/pigment/malachite-green, par: 3 }
@@ -53,7 +53,7 @@ data:
     /trade/painting/thing/pigment/yellow-ochre: 2
     /trade/painting/thing/pigment/red-ochre: 2
     /trade/painting/thing/pigment/lampblack: 2
-    /trade/painting/thing/lead-white-cake: 4
+    /trade/painting/thing/pigment/lead-white: 4
     /trade/painting/thing/pigment/verdigris: 4
     /trade/painting/thing/pigment/madder-lake: 6
     /trade/painting/thing/pigment/malachite-green: 5

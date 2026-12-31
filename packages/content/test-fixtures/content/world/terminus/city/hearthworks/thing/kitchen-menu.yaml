@@ -9,10 +9,10 @@ data:
   longDescription: |
     A floury board chalked with the day's cooking, prices smudged by a thumb.
   offeredRecipes:
-    - /trade/cooking/recipes/toasted-ration
-    - /trade/cooking/recipes/root-mash
-    - /trade/cooking/recipes/hearty-stew
-    - /trade/cooking/recipes/fine-roast
+    - /goods/cuisine/recipes/hearth/toasted-ration
+    - /goods/cuisine/recipes/hearth/root-mash
+    - /goods/cuisine/recipes/hearth/hearty-stew
+    - /goods/cuisine/recipes/hearth/fine-roast
   prices:
     toasted-ration: 2
     root-mash: 3

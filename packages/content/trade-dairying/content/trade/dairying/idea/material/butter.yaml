@@ -22,6 +22,8 @@ data:
   electricalConductivity: 0.4
   nutrients: ["fat", "protein", "water"]
   nutrientAmounts: { fat: 820000, protein: 8000, water: 160000 }
+  # The milk in it browns and catches long before the fat would.
+  smokePoint: 423
   meltingPoint: 305
   latentHeatOfFusion: 53000
   tags: ["food", "dairy", "fat", "cooking-fat", "butter"]

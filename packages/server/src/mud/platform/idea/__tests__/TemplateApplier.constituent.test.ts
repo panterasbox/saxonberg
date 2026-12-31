@@ -66,6 +66,17 @@ describe('the constituent step', () => {
     expect(single).not.toHaveBeenCalled();
   });
 
+  it('an aroma and a sensation a flavor change names are documents, never rows to stand up', async () => {
+    const ensure = vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
+    const flavor = { fades: ['smells', '/base-library/aromas/living/cut-leaves/mint', '/base-library/sensations/cool'] };
+    await applier().apply(
+      makeStuff(() => new Holder()),
+      { _parts: [{ key: 'curing', flavor, ladder: [{ becomes: '/m/vanilla' }] }] },
+      { mode: 'mint' },
+    );
+    expect(ensure.mock.calls.map((c) => c[0])).toEqual(['/m/vanilla']);
+  });
+
   it('the setter sees the constituent resident', async () => {
     vi.spyOn(StuffApi, 'ensureConstituent').mockImplementation(async (p) => {
       makeStuffAtPath(() => new Holder(), p);

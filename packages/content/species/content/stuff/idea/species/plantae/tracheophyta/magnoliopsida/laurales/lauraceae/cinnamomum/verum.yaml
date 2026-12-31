@@ -1,0 +1,8 @@
+# True cinnamon, a laurel, grown as a coppice for the inner bark of its young
+# shoots.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum
+  binomial: Cinnamomum verum
+  commonNames: [cinnamon]
+  lifespanMax: 60

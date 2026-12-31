@@ -20,12 +20,14 @@ import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type Interactive from '../Interactive';
 import type { Sensor } from '../../../lib/message/Sensor';
+import type { CommandContext } from '../../../api/command';
 import { MessageApi } from '../../../api/message';
 import { CardApi } from '../../../api/card';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { ProseApi } from '../../../api/prose';
+import { ScheduleApi } from '../../../api/schedule';
 import {
   PromptCancelledError,
   buildPromptContext,
@@ -129,6 +131,12 @@ function push<T>(
       byInteractive.set(interactive, bucket);
     }
     bucket.add(promptId);
+    if (opts?.lapsesInMs !== undefined) {
+      ScheduleApi.schedule(opts.lapsesInMs, () => {
+        const standing = resolvers.get(promptId);
+        if (standing) cancelOne(standing, 'cancelled');
+      });
+    }
 
     // Body MessageFrame — correlated by promptId so the client can
     // associate the long-form terminal prose with the prompt envelope.
@@ -150,10 +158,10 @@ function push<T>(
       // let cancel NAME the command it kills — cancelling rejects the
       // awaiting command, so a button reading only "cancel" is a lie
       // about what it does.
-      outcome: { notes: [{ ...note, ...currentAsker() }] },
+      outcome: { notes: [{ ...note, ...currentAsker(holder) }] },
       // ⭐ …and which BAR asked (client-surface D6, #97): the prompt is
       // that terminal's, not every bar's. Absent → the primary takes it.
-      ...askingBar(),
+      ...askingBar(holder),
     };
     holder.onEnvelope(template);
 
@@ -206,6 +214,18 @@ function answerableFrom(record: ResolverRecord, interactive: Interactive): boole
 }
 
 /**
+ * The innermost running command, when it is `holder`'s own. ⭐ A question put to
+ * somebody by ANOTHER person's command (`offer`) is none of theirs: marked with the
+ * offerer's bar it was shown in no bar at all, and the words the offerer typed are
+ * not theirs to read.
+ */
+function ownCommand(holder: Stuff): CommandContext | undefined {
+  const stack = ExecutionContextApi.getCommandStack();
+  const context = stack[stack.length - 1]?.context;
+  return context?.commandGiver.stuffId === holder.stuffId ? context : undefined;
+}
+
+/**
  * The command this prompt is being pushed from, if any.
  *
  * ⚠ The INNERMOST command frame, not the outermost: a verb that
@@ -217,16 +237,14 @@ function answerableFrom(record: ResolverRecord, interactive: Interactive): boole
  * outside a command frame has no honest answer here, and the client
  * hatches rather than inventing one.
  */
-function currentAsker(): {
+function currentAsker(holder: Stuff): {
   askedBy?: string;
   askedByDescription?: string;
   askedById?: string;
   askedAt: number;
 } {
-  const stack = ExecutionContextApi.getCommandStack();
-  const innermost = stack[stack.length - 1];
-  if (!innermost) return { askedAt: Date.now() };
-  const ctx = innermost.context;
+  const ctx = ownCommand(holder);
+  if (!ctx) return { askedAt: Date.now() };
   const text = ctx.commandText?.trim();
   const description = ctx.command?.description;
   return {
@@ -238,10 +256,9 @@ function currentAsker(): {
   };
 }
 
-/** The bar the innermost running command was typed into, if any. */
-function askingBar(): { barId?: string } {
-  const stack = ExecutionContextApi.getCommandStack();
-  const barId = stack[stack.length - 1]?.context.barId;
+/** The bar their own running command was typed into, if any. */
+function askingBar(holder: Stuff): { barId?: string } {
+  const barId = ownCommand(holder)?.barId;
   return barId ? { barId } : {};
 }
 

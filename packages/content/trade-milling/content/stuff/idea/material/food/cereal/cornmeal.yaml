@@ -1,0 +1,16 @@
+# Cornmeal: maize ground whole, coarse enough to feel. There is no gluten in
+# it to hold a gas, so it makes a cake, a mush or a flat bread. The germ goes
+# through the stones with the rest, and its oil is why it will not keep the
+# winter.
+extends: /stuff/idea/material/kind/flour
+data:
+  name: cornmeal
+  keywords: [cornmeal, meal, maize, corn, flour]
+  appearance: "coarse yellow meal, gritty between the fingers"
+  density: 640
+  waterAbsorptionCapacity: 70
+  waterActivity: 0.68
+  tastes: [{ type: sweet, amount: 12 }]
+  nutrientAmounts: { water: 103000, carb: 689000, protein: 81000, fibre: 73000, fat: 36000, sugar: 6400 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays, tissueType: seed }
+  tags: [food, flour, cornmeal, baking, granular]

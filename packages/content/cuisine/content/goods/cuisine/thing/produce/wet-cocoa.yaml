@@ -1,0 +1,10 @@
+# What one cocoa pod holds. ⭐ Leave it warm for a week and it becomes
+# something else.
+class: /platform/thing/Provision
+data:
+  shortDescription: clutch of wet cocoa beans
+  keywords: [cocoa, cacao, beans, clutch, "cocoa beans", produce]
+  longDescription: |
+    Thirty beans, near enough, holding together in the shape of the pod they were scooped out of.
+  _materialPath: /goods/cuisine/idea/material/fruit/wet-cocoa
+  mass: 0.12

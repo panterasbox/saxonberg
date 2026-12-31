@@ -124,7 +124,7 @@ describe("⭐ a trade-only counter", () => {
   it("⚠ a house whose account cannot cover it gets the broke line — never a cash sale", async () => {
     activeAccount = HOUSE_ACCOUNT;
     quote.mockResolvedValue({ by: "cash", pays: Money.of(200, "zm") } as never);
-    vi.spyOn(BankingApi, "canSettle").mockReturnValue(false);
+    vi.spyOn(BankingApi, "canSettle").mockResolvedValue(false);
     const out = await buyIce(counter());
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.note).toMatchObject({ reason: expect.not.stringMatching(/trade-only/) });

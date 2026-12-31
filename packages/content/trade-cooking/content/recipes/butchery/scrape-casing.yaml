@@ -25,3 +25,6 @@ inputSlots:
 toolCapabilities: []
 outputApplication: tangible
 outputTemplate: /trade/cooking/thing/provision/casing
+# ⚠ Said, or the thing is made of what went in: a scraped casing of `gut` never
+# carried the tag a sausage asks for, and only the shop's casing was one.
+outputMaterial: /trade/cooking/idea/material/casing

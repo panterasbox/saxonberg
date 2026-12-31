@@ -73,7 +73,7 @@ transfer.
 >   build composed it on `Location` (inert by default) and authored the
 >   tree's first ambient values, across Duncan Hall.
 > - **"the first `plantae` species row (the shelf is empty)"** — the peace
->   lily already shipped in the `species-and-names` pack. The build added a
+>   lily already shipped in the `species` pack. The build added a
 >   snake plant beside it so the two curves could diverge.
 >
 > It also **lifted a stated limitation in the persistence spine**: a nested

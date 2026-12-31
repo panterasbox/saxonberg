@@ -47,6 +47,7 @@ const V1_QUANTITY_UNITS: ReadonlyArray<Unit> = [
   'cup',
   'W/(m·K)',
   'J/(kg·K)',
+  'J/kg',
   'clo',
   'm/s',
   'MPa',

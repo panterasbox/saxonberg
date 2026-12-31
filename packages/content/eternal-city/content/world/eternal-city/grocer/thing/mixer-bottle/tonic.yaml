@@ -1,4 +1,4 @@
-extends: /trade/bottling/thing/tonic
+extends: /goods/cuisine/thing/drink/mixer-bottle/tonic
 data:
   keywords: [tonic, tonic-water, bottle, mixer, "tonic water", "bottle of tonic water"]
   longDescription: "A one-litre screw-capped bottle of tonic water. Imported by the Grocer, Market Street."

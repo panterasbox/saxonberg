@@ -223,6 +223,37 @@ settings:
   # The rest read at or above which the return says "You slept well."
   - key: sleep.goodNight
     value: "1.5"
+  # …and short of that, at or above this, "You slept all right.": cushions, a
+  # bedroll, straw. An armchair and the bare ground are still a bad night.
+  - key: sleep.fairNight
+    value: "1.3"
+
+  # Eating — the most one `eat` takes off a solid food (kg), and what `taste`
+  # takes of anything. A light food stops sooner, at the room it takes up.
+  - key: eating.portionKg
+    value: "0.4"
+  - key: eating.tasteKg
+    value: "0.01"
+  # Hot enough to be scalding, and to burn a tongue that hurries (72 C); cold
+  # enough that a dish meant to be hot is stone cold (10 C). Kelvin.
+  - key: eating.scaldingK
+    value: "345"
+  - key: eating.stoneColdK
+    value: "283"
+  # How long a burnt tongue is too sore to taste with: 30 game minutes, about
+  # 7 real ones.
+  - key: eating.soreTongueS
+    value: "1800"
+  # What a liter of sweat takes of the salt a person keeps: an eighth of it. A
+  # day at the forge is about three liters, and two slices of bread put that back.
+  - key: body.sweatSaltPerL
+    value: "12"
+  # How long somebody sits over it: a full helping is 13 to 20 game minutes,
+  # three to five real ones, by its weight; a scrap is less.
+  - key: eating.mealMinS
+    value: "780"
+  - key: eating.mealMaxS
+    value: "1200"
 
   # Endurance % a projected step may not leave the body under — the
   # double-shift refusal ("You're too tired for that.").

@@ -28,7 +28,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'material-decomposition.dirty.wire.test.ts',
-  packs: ['platform', 'base-library', 'generic-objects', 'trade-distilling', 'trade-chandlery', 'test-fixtures'],
+  packs: ['cuisine', 'platform', 'base-library', 'generic-objects', 'trade-distilling', 'trade-chandlery', 'test-fixtures'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -37,7 +37,7 @@ const GOODS = {
   oak: '/stuff/thing/fixture/washboard',
   iron: '/stuff/thing/cutlery/table-fork',
   bronze: '/stuff/thing/armor/bronze-breastplate',
-  gin: '/trade/distilling/thing/spirit-bottle/gin',
+  gin: '/goods/cuisine/thing/drink/spirit-bottle/gin',
   lye: '/trade/chandlery/thing/lye-flask',
   salt: '/stuff/thing/salt-crystals',
 };

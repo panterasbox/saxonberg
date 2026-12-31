@@ -24,6 +24,8 @@ data:
   thermalConductivity: 35
   # Linear thermal expansion (1/K), the handbook figure (decomposition W0 fill).
   thermalExpansion: 2.9e-05
+  # How far it gives before it stays bent, %.
+  elasticity: 0.03
   electricalConductivity: 4.55e6
   # Mechanical response: softer than tin is hard, and no use for an edge.
   hardness: 38

@@ -13,7 +13,7 @@
 # the business keeps the ground and the ore, and `hew` stamps the lump to
 # the co-op rather than to him. That is not a special case in the brain —
 # it is the chattel rule reading his shift.
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
   # (`/stuff/agent/person`). Until the envelope build no

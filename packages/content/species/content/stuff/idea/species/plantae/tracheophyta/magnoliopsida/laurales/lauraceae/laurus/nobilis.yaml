@@ -1,0 +1,7 @@
+# The bay laurel, the one the crowns were made of.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus
+  binomial: Laurus nobilis
+  commonNames: [bay, bay laurel, laurel]
+  lifespanMax: 100

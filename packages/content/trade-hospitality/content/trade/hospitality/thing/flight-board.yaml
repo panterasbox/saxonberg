@@ -1,0 +1,12 @@
+# The flight board — what four small glasses are brought on. It is carried, and they
+# go with it.
+class: /trade/hospitality/thing/FlightBoard
+data:
+  shortDescription: tasting board
+  keywords: [board, paddle, "tasting board"]
+  longDescription: |
+    A paddle of dark wood with four shallow rounds cut in it, each stained with a ring.
+  category: flight-board
+  capabilities: [tasting-board]
+  _materialPath: /stuff/idea/material/wood/oak
+  mass: 0.5

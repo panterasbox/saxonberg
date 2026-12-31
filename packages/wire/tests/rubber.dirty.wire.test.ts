@@ -28,6 +28,7 @@ import {
   unpinWeather,
   plain,
   measure,
+  nourish,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -158,6 +159,17 @@ async function at(handle: string, where: string): Promise<Session> {
   open.push(s);
   await s.drainProse();
   return s;
+}
+
+/** Fed and slept: jumped clock gives nobody a meal or a night. */
+async function rested(s: Session): Promise<void> {
+  await nourish(s);
+  const f = await Session.open('founder', { startLocation: STOVE_HOUSE, wizard: true });
+  try {
+    expectOk(await f.cmd(`testharness pool ${s.handle} sleep 100`));
+  } finally {
+    f.close();
+  }
 }
 
 async function funded(tag: string, where: string): Promise<Session> {
@@ -578,6 +590,9 @@ suite('⭐⭐ 7–11 — the stove house, the trees and the latex (AC 4, 1)', ()
     const cup = await examine(s, 'cup');
     expect(cup).toMatch(/latex|milk/i);
     await say(s, 'pour cup into pan');
+    // ⚠ Awake since the day before yesterday: another day of it and they are asleep on the floor of the stove
+    // house, the realm's one thermometer (step 4's) out of their hands.
+    await rested(s);
     // ⛔ One game day, the blocking line (soak-harness census): latex's
     // drainSetting is one day and the set rate is (1+ratio)/days, so the
     // pan reaches `set` a day from the pour; the real seconds since the
@@ -726,7 +741,7 @@ suite('⭐⭐⭐ 1–3, 5, 19 — in the rain, who is wet (AC 5, 6, 9, 13)', () 
     for (const [w, garment] of [[wb, 'gambeson'], [rb, 'coat']] as const) {
       await dress(w, `wear ${garment}`);
       const worn = await say(w, 'inventory');
-      expect(worn, `the ${garment} is on`).toMatch(new RegExp(`wearing:[^.]*${garment}`, 'i'));
+      expect(worn, `the ${garment} is on`).toMatch(new RegExp(`Worn:[^.]*${garment}`));
     }
     const wh = wb.handle;
     const rh = rb.handle;

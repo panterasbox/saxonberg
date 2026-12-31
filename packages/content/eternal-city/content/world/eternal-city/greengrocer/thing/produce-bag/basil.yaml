@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/produce-bag
+data:
+  shortDescription: bag of basil
+  keywords: [basil, bag, "bag of basil"]
+  longDescription: "A paper bag of basil, four soft bunches, the bag damp to the hand. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /goods/cuisine/thing/produce/kitchen-herb/basil, count: 4 }

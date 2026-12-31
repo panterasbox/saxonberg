@@ -23,7 +23,7 @@
  * The batch's state is a pure function of its inputs and temperature
  * history — **no resolutional randomness anywhere** (D4). The numbers
  * are derived and discoverable: starting sugar comes off the input
- * material (`nutrientAmounts.sugar`, g/L), ABV = starting sugar ×
+ * material (its row's `sugar`, in grams a liter), ABV = starting sugar ×
  * fraction converted / {@link SUGAR_G_PER_L_PER_ABV_PCT}, gravity =
  * 1 + remaining sugar × {@link GRAVITY_PER_SUGAR_G_PER_L} — so two vats
  * at two temperatures, gravity read over time, recover the profile's
@@ -86,6 +86,7 @@ import {
   SECONDS_PER_GAME_DAY,
 } from './MaturationClock';
 import { MaterialApi } from '../../api/material';
+import { MakeupFold } from '../material/MakeupFold';
 
 /** The batch phases, in lifecycle order. */
 export const FERMENT_PHASES = ['idle', 'active', 'finished', 'turned'] as const;
@@ -518,10 +519,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
           if (leesPath !== '') {
             const lees = MaterialApi.materials().peek(leesPath);
             if (lees) {
-              const bulkSelf = self as Stuff & {
-                setBulkMaterial(a: 'interior', m: Material): void;
-              };
-              bulkSelf.setBulkMaterial('interior', lees);
+              this.becomeMaterial(lees);
               this.startBatch(leesPath, nowS);
               return;
             }
@@ -629,10 +627,12 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
                   a + rateAt(profile, s.value) * (s.durationS / SECONDS_PER_GAME_DAY),
                 0,
               );
+              const before = this.fractionConverted;
               this.fractionConverted = Math.min(
                 1,
                 this.fractionConverted + convDays,
               );
+              this.makeInBatch(profile, this.fractionConverted - before);
               // ⚠⚠ **Microbial only.** A converting batch displaces the
               // room's air because *something is breathing* — it is CO₂ off
               // a ferment. Nothing breathes on a bleaching green or over a
@@ -785,8 +785,10 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.stampMadeFrom(materialPath);
       const profile = this.matchProfile(material);
       this.maturationProfilePath = profile?.getPath() ?? '';
+      // The row states mg in a kilogram, as every food does; a ferment is
+      // reckoned in grams a liter.
       this.startingSugarGPerL = MixinApi.hasEdibility(material)
-        ? (material.getNutrientAmounts()['sugar'] ?? 0)
+        ? ((material.getNutrientAmounts()['sugar'] ?? 0) * (material.getDensity().rawValue() || 1000)) / 1e6
         : 0;
       if (profile !== null && profile.getKind() === 'culture') {
         // A culture batch is alive from the fill (harvested lees): its
@@ -974,8 +976,51 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       const material = MaterialApi.materials().peek(path);
       if (!material) return;
-      self.setBulkMaterial('interior', material);
+      this.becomeMaterial(material);
       this.batchMaterialPath = path;
+    }
+
+    /**
+     * ⭐ The share of what this working makes that `converted` of it made
+     * ({@link MaturationProfile.makes}), folded into the batch's record: the
+     * rest gives way to it, so the weight stands. Folded a little at a time, so
+     * a batch that was topped up or seasoned on the way keeps that too.
+     */
+    private makeInBatch(profile: MaturationProfile, converted: number): void {
+      const makes = profile.getMakes();
+      const self = this as unknown as Stuff;
+      if (makes === null || !(converted > 0) || !MixinApi.isBulkable(self)) return;
+      const share = makes.fraction * converted;
+      const held = self.getBulkPayload('interior') ?? {};
+      const fold = new MakeupFold();
+      for (const e of MaterialApi.makeupOf(self.getBulkMaterial('interior'), held.makeup)) fold.add(e, 1 - share);
+      fold.add({ materialPath: makes.material, fraction: 1 }, share);
+      self.setBulkPayload('interior', { ...held, makeup: fold.entries() });
+    }
+
+    /**
+     * ⭐⭐ **The batch becomes `material`, and what it was made of goes unless
+     * it is still the same stuff**. A ferment, a set or a
+     * culture turns its parts into something else: wine is not grape juice and
+     * mead is not honey and water, so the product's own row speaks for it,
+     * its drink included. A dough that has risen is still dough (the product
+     * still carries the word the profile asked for), so its honey and its bran
+     * ride on into the loaf.
+     */
+    private becomeMaterial(material: Material): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isBulkable(self)) return;
+      const word = this.getMaturationProfile()?.getInputCategory() ?? '';
+      self.setBulkMaterial('interior', material);
+      const held = self.getBulkPayload('interior');
+      if (!held) return;
+      // The words its recipe gave it were of what went in: a dough that has risen
+      // is not a slack pale one.
+      const { appearance: _words, ...payload } = held;
+      if (payload.makeup && MixinApi.hasEdibility(material) && !(word !== '' && material.hasTag(word))) {
+        delete payload.makeup;
+      }
+      self.setBulkPayload('interior', payload);
     }
 
     // ---------- yeast, wild and kept (D14/P12) ----------
@@ -1313,7 +1358,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!MixinApi.isBulkable(self)) return;
       const material = MaterialApi.materials().peek(materialPath);
       if (!material) return;
-      self.setBulkMaterial('interior', material);
+      this.becomeMaterial(material);
       this.batchMaterialPath = materialPath;
       const profile = this.matchProfile(material);
       this.maturationProfilePath = profile?.getPath() ?? '';

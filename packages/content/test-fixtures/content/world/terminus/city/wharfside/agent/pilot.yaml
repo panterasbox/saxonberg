@@ -6,7 +6,7 @@
 # She is right about the Westerlies; the old chart in the Hesper's hold
 # is not.
 class: /system/water/agent/Pilot
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   name: Nell Abery

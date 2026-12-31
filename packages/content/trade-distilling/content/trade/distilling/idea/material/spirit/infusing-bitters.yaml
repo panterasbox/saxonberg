@@ -1,0 +1,7 @@
+# Bitters still on the root: the spirit it will be, and not much of the bitterness.
+extends: /trade/distilling/idea/material/spirit/bitters
+data:
+  name: steeping bitters
+  keywords: [infusion, "steeping bitters"]
+  appearance: spirit going brown around a heap of roots
+  tags: [liquid, alcoholic, spirit, infusing-bitters]

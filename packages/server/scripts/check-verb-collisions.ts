@@ -59,6 +59,7 @@ interface Claim {
 
 /** The parts of a positional arg D17's disjointness reads. */
 export interface PositionalShape {
+  type?: string;
   required?: boolean;
   greedy?: boolean;
   multiple?: boolean;
@@ -105,7 +106,7 @@ function isRequired(a: PositionalShape): boolean {
  * so the two shapes demand different words at the same place).
  *
  * ⚠ The count arm compares the RANGE of positionals each view can bind
- * (`[required, total]`, unbounded when an arg is greedy or multiple), not
+ * (`[required, total]`, unbounded when an arg is greedy, multiple or a list), not
  * the bare required count — the literal reading passed `pour`'s two views
  * (one required + an optional `into`, against two required), which
  * `pour gin into glass` binds both of.
@@ -157,7 +158,7 @@ export function disjointShapes(a: Claim, b: Claim): boolean {
   // required counts prove nothing when the ranges overlap.
   const range = (xs: PositionalShape[]): [number, number] => [
     xs.filter(isRequired).length,
-    xs.some((x) => x.greedy === true || x.multiple === true)
+    xs.some((x) => x.greedy === true || x.multiple === true || x.type === "object-list")
       ? Infinity
       : xs.length,
   ];

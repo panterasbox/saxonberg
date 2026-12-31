@@ -208,6 +208,7 @@ export default class Bole extends BoleBase {
    * (controller-liquidity C12).
    */
   public override async cutPlan(req: CutRequest): Promise<CutAnswer> {
+    if (req.into !== null) return { ok: false, reason: 'not-cuttable' };
     if (!req.tools.some((t) => MixinApi.isTool(t) && t.hasCapability(FELLING))) {
       return { ok: false, reason: 'no-felling-axe' };
     }

@@ -17,7 +17,10 @@
 # conversion and reads the zone's `cellSize` (10 m here).
 #
 #   0 … −1   drift      the overburden, and the whole lesson: waste first
-#  −1 … −2   clay       fires to a pot; closes `ceramic`
+#  −1 … −1.1 ochre clay the rusty crust where rain through the drift meets
+#                       clay it cannot pass; dug and ground, it is yellow
+#                       ochre
+# −1.1 … −2  clay       fires to a pot; closes `ceramic`
 #  −2 … −6   granite    building stone, the block you cannot lift
 #  −6 … −6.5 chalk
 # −6.5 … −6.8 gypsum    soft white sulphate rock; burnt, it is plaster
@@ -46,6 +49,9 @@ data:
   name: quarry-hill
   stratigraphy:
     - { toZ: -1, host: /stuff/idea/material/bulk/drift, wins: /trade/quarrying/thing/spoil }
+    # ⭐ The iron pan on top of the clay: the colorman's
+    # ochre, which was sold and never dug.
+    - { toZ: -1.1, host: /stuff/idea/material/mineral/ochre-clay, wins: /trade/quarrying/thing/ochre-clay }
     - { toZ: -1.6, host: /stuff/idea/material/earth/clay, wins: /trade/quarrying/thing/clay }
     # ⭐ (cleanliness D25) A seam of fuller's earth in the clay's foot.
     - { toZ: -2, host: /stuff/idea/material/earth/fullers-earth, wins: /trade/quarrying/thing/fullers-earth }

@@ -422,7 +422,7 @@ export const brain = class {
     });
     const seedPiece = here.find((s) => !(s instanceof SugarLoaf) && hasTag(s, 'loaf-sugar'));
     const isSack = (s: Stuff): boolean =>
-      s.getTemplatePath() === '/trade/cooking/thing/package/sugar-sack' &&
+      s.getTemplatePath() === '/trade/sugar/thing/sugar-sack' &&
       MixinApi.isBulkable(s) &&
       !s.isBulkEmpty('interior');
     const sackHere = here.find(isSack);

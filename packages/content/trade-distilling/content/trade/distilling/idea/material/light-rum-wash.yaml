@@ -10,3 +10,4 @@ data:
     # ~9% ABV: the dose is grams of ethanol per serving (a litre × 0.09 × 789 g/L).
     - { type: alcohol, amount: 71 }
   tags: ["liquid", "light-rum-wash"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

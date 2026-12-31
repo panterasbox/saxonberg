@@ -64,6 +64,19 @@ describe("ManualBuild buffer", () => {
     expect(shaker.getBuildMethod()).toBeNull();
   });
 
+  it("⭐ says what has gone in on the look, once each, as a vessel says what it holds", () => {
+    const pot = makeStuff(() => new BuildVessel());
+    const read = (): string => MixinApi.getAllMarkupAugmenters(BuildVessel).reduce((t, f) => f(t, pot, pot), "");
+    expect(read()).not.toContain("It holds");
+    const bank = (word: string): void => pot.addContribution({ word, measureL: 0.1, gradeBand: "fair" });
+    bank("water");
+    expect(read()).toContain("It holds water.");
+    ["onions", "onions", "red wine"].forEach(bank);
+    expect(read()).toContain("It holds water, onions and red wine.");
+    pot.clearBuild();
+    expect(read()).not.toContain("It holds");
+  });
+
   it("getContributions returns a snapshot (not the live array)", () => {
     const shaker = makeStuff(() => new BuildVessel());
     shaker.addContribution({ category: "gin", measureL: 0.06, gradeBand: "fine" });

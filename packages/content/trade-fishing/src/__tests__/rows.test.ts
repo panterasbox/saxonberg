@@ -197,7 +197,9 @@ describe('the material and the cuts', () => {
     expect(m.data.tags).toContain('meat');
     expect(m.data.tags).toContain('food');
     expect(m.data.spoilActivationEnergy).toBeGreaterThan(0);
-    expect(m.data.waterActivity).toBeGreaterThan(0.6);
+    // Its water is its kind's: every raw meat's is free.
+    const kind = YAML.parse(readFileSync(join(CONTENT, '..', '..', 'base-library', 'content', `${m.extends}.yaml`), 'utf8'));
+    expect({ ...kind.data, ...m.data }.waterActivity).toBeGreaterThan(0.6);
     for (const cut of ['fillet', 'roe']) {
       const row = YAML.parse(readFileSync(join(CONTENT, 'trade', 'fishing', 'thing', `${cut}.yaml`), 'utf8'));
       expect(row.class).toBe('/platform/thing/Provision');

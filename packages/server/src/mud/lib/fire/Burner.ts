@@ -186,6 +186,13 @@ export interface Burner extends Pumpable {
   fuelRemaining(): number;
   /** The chemical energy left in the bed, in joules. */
   fuelEnergyJ(): number;
+  /**
+   * @hook What `look` says of the fire, or `''`: what is burning, how, and
+   * whether it is banked. A heat with no fire in it says its own.
+   */
+  fireLook(): string;
+  /** @hook Does it want air to go on? Every fire does, a conjured one too; a heat with no fire in it does not. */
+  drawsAir(): boolean;
   /** What it is burning, heaviest first. Empty when the bed is empty. */
   fuelMaterials(): Material[];
   /** What the fire gives the air, by its fuel's own `burning`; empty unlit. */
@@ -401,54 +408,9 @@ function burnerAugmenter(
   _viewer: Stuff,
   opts?: { filter?: readonly string[] },
 ): string {
-  if (opts?.filter) return text;
-  if (!MixinApi.isBurner(host)) return text;
-  const lines: string[] = [];
-  const materials = host.fuelMaterials();
-  if (!host.isLit()) {
-    lines.push(
-      materials.length > 0
-        ? `It is cold. There is ${materials[0]!.getName()} laid in it.`
-        : 'It is cold, and the bed is empty.',
-    );
-    if (host.ashChoke() < 1) lines.push('The grate is deep in ash.');
-  } else {
-    if (materials.length === 1) {
-      lines.push(`It is burning ${materials[0]!.getName()}.`);
-    } else if (materials.length > 1) {
-      lines.push(
-        `It is burning ${materials[0]!.getName()}, with a little ` +
-          `${materials[1]!.getName()}.`,
-      );
-    }
-    const c = host.completeness();
-    lines.push(
-      c >= 0.85
-        ? 'The flame burns clean and pale, and sheds little light.'
-        : 'The flame is yellow and smoky, and lights the room.',
-    );
-    if (host.getDraught() <= BANKED_LOOK_THRESHOLD) {
-      lines.push('It is banked down under its own ash, and will keep.');
-    } else if (host.ashChoke() < 1) {
-      lines.push('The grate is choked with ash, and the fire draws badly.');
-    }
-    // ⭐⭐⭐ **The flame cap** — the tell the canary cannot give you.
-    //
-    // Firedamp is breathable at the fractions that will kill you by
-    // burning, so the bird sings right through it. What changes is the
-    // FLAME: it stands tall and wears a pale blue cap, which is the
-    // reading a Davy lamp exists to let you take safely. ⚠ It arrives at
-    // a fifth of the explosive limit, because a tell that arrived at the
-    // same fraction as the flash would be an epitaph rather than a
-    // warning.
-    if (host.flammableShare() >= burnerDial(AppSettingKeys.fireFlammableCapAt, 0.01)) {
-      lines.push(
-        'The flame stands tall and wears a faint blue cap above it.',
-      );
-    }
-  }
-  if (lines.length === 0) return text;
-  const line = lines.join(' ');
+  if (opts?.filter || !MixinApi.isBurner(host)) return text;
+  const line = host.fireLook();
+  if (!line) return text;
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
@@ -485,6 +447,55 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
   // grate — a pit, a brazier, a hearth.
   class BurnerMixin extends PumpableMixin(Base) implements Burner {
     static _mixinName = 'BurnerMixin';
+
+    /** @hook What `look` says of the fire: what burns in it, and how. */
+    public fireLook(): string {
+      const lines: string[] = [];
+      const materials = this.fuelMaterials();
+      if (!this.isLit()) {
+        lines.push(
+          materials.length > 0
+            ? `It is cold. There is ${materials[0]!.getName()} laid in it.`
+            : 'It is cold, and the bed is empty.',
+        );
+        if (this.ashChoke() < 1) lines.push('The grate is deep in ash.');
+      } else {
+        if (materials.length === 1) {
+          lines.push(`It is burning ${materials[0]!.getName()}.`);
+        } else if (materials.length > 1) {
+          lines.push(
+            `It is burning ${materials[0]!.getName()}, with a little ` +
+              `${materials[1]!.getName()}.`,
+          );
+        }
+        const c = this.completeness();
+        lines.push(
+          c >= 0.85
+            ? 'The flame burns clean and pale, and sheds little light.'
+            : 'The flame is yellow and smoky, and lights the room.',
+        );
+        if (this.getDraught() <= BANKED_LOOK_THRESHOLD) {
+          lines.push('It is banked down under its own ash, and will keep.');
+        } else if (this.ashChoke() < 1) {
+          lines.push('The grate is choked with ash, and the fire draws badly.');
+        }
+        // ⭐⭐⭐ **The flame cap** — the tell the canary cannot give you.
+        //
+        // Firedamp is breathable at the fractions that will kill you by
+        // burning, so the bird sings right through it. What changes is the
+        // FLAME: it stands tall and wears a pale blue cap, which is the
+        // reading a Davy lamp exists to let you take safely. ⚠ It arrives at
+        // a fifth of the explosive limit, because a tell that arrived at the
+        // same fraction as the flash would be an epitaph rather than a
+        // warning.
+        if (this.flammableShare() >= burnerDial(AppSettingKeys.fireFlammableCapAt, 0.01)) {
+          lines.push(
+            'The flame stands tall and wears a faint blue cap above it.',
+          );
+        }
+      }
+      return lines.join(' ');
+    }
 
     /** `rake`: the grate raked of its ash, into the raker's hands. */
     public rakePlan(raker: Stuff): RakePlan {
@@ -1023,6 +1034,10 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      */
     protected fuelSlot(): BulkSlot | null {
       return null;
+    }
+
+    public drawsAir(): boolean {
+      return true;
     }
 
     // ---------- the fuel ----------

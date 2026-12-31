@@ -1,0 +1,22 @@
+name: Root Mash
+keywords:
+- mash
+- root-mash
+inputSlots:
+- slot: roots
+  category: root-vegetable
+  minGrade: poor
+  kind: item
+  count: 1
+toolCapabilities:
+- pot
+outputTemplate: /stuff/thing/items/bowl
+outputAppearance: a pale steaming mash
+outputApplication: edible
+outputPortionL: 0.35
+requiresHeatK: 373
+# ⭐ On a range with its vents open (500 K) the roots catch and brown in the
+# pot, and it is a browner mash. A stove roaring under it burns it.
+maxHeatK: 520
+difficulty: easy
+discipline: cooking

@@ -1,4 +1,4 @@
-extends: /trade/distilling/thing/spirit-bottle/bitters
+extends: /goods/cuisine/thing/drink/spirit-bottle/bitters
 data:
   shortDescription: bottle of bitters
   keywords: [bitters, bottle, "bottle of bitters"]

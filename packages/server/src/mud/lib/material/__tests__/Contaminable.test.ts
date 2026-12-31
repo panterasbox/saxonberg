@@ -31,6 +31,7 @@ import {
   Contamination,
   type PathogenBehavior,
 } from '../Contaminable';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
@@ -249,6 +250,24 @@ describe('ContaminableMixin — the population no sense reports', () => {
     expect(p.getPathogenLoad('vegetative')).toBeGreaterThan(0.03);
   });
 
+  it('⭐ a room smelled while it cooks bills it nothing: its germs and its doneness wait for its heat', () => {
+    const f = food(303);
+    f.contaminate('vegetative');
+    f.ingestPayload();
+    const [germs, dose] = [f.pathogenClockStamp, f.doseClockStamp];
+    expect([germs, dose]).toEqual([now, now]);
+    setNow(HOUR * 6);
+    const release = ExecutionContextApi.holdWorldStill('smell fold');
+    try {
+      f.ingestPayload();
+    } finally {
+      release();
+    }
+    expect([f.pathogenClockStamp, f.doseClockStamp]).toEqual([germs, dose]);
+    f.ingestPayload();
+    expect([f.pathogenClockStamp, f.doseClockStamp]).toEqual([now, now]);
+  });
+
   it('a cold cellar stops it — below the growth floor nothing happens', () => {
     const p = food(277);
     p.contaminate('sporing'); // minGrowthK 285: 277 K is under it
@@ -314,7 +333,7 @@ describe('ContaminableMixin — the population no sense reports', () => {
     expect(raw).toContain('test-stable-toxin');
     expect(raw).toContain('test-labile-toxin');
 
-    // The tag carries the lability; `BlendLabel.toxicityOf` is what applies
+    // The tag carries the lability; `BlendLabel.toxicity` is what applies
     // it, so what this pins is that the tag is authored honestly.
     const labile = Contamination.formedToxins(loads).find(
       (t) => t.type === 'test-labile-toxin',

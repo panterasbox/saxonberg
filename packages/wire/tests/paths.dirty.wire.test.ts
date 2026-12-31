@@ -128,7 +128,7 @@ declareFile({
   // the felling axe's parts and recipe; the lounge the Volk neon and Dave's
   // Bar's house; `veshko` its mark; `eternal-city` Market Street, its grocer,
   // its 5% and its lampposts (with `energy`, `corpo-goodkin`, `trade-haulage`
-  // beneath them); `wiki-starter` the oak page; `species-and-names` the dwarf's.
+  // beneath them); `wiki-starter` the oak page; `species` the dwarf's.
   packs: [
     'platform',
     'test-fixtures',
@@ -149,7 +149,7 @@ declareFile({
     'corpo-goodkin',
     'trade-haulage',
     'wiki-starter',
-    'species-and-names',
+    'species',
   ],
   dirtyReason: DIRTY_REASON,
 });

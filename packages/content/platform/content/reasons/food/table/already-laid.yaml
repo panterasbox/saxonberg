@@ -1,0 +1,5 @@
+# Every piece of it stands there already.
+facts:
+  table: text
+says: "The {{ table }} is already laid."
+topic: act.deed

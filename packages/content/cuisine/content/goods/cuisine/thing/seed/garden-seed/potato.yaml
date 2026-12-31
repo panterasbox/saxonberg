@@ -1,0 +1,11 @@
+# Seed potatoes: small whole tubers kept back from the last crop. One with an
+# eye in it grows a plant.
+extends: /goods/cuisine/thing/seed/kind/garden-seed
+data:
+  shortDescription: seed potato
+  keywords: [seed, potato, "seed potato"]
+  longDescription: |
+    A small wrinkled potato that has been left in the light until it turned green and put out three stubby purple shoots. Not for eating.
+  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/potato
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/tuberosum
+  mass: 0.06

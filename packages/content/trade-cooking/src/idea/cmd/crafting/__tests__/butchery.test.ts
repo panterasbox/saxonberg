@@ -73,7 +73,7 @@ function shippedPathogen(key: string): PathogenBehavior {
 function shippedWolfYield(): { cut: string; units: number }[] {
   const file = join(
     CONTENT,
-    'species-and-names/content/stuff/idea/species/wolf.yaml',
+    'species/content/stuff/idea/species/wolf.yaml',
   );
   const row = YAML.parse(readFileSync(file, 'utf8')) as {
     data: { butcheryYield?: { cut: string; units: number }[] };
@@ -137,9 +137,9 @@ describe('butchery — the act, over the shipped rows', () => {
     const carcass = YAML.parse(readFileSync(join(CONTENT, 'trade-cooking/content/trade/cooking/thing/hanging-carcass.yaml'), 'utf8')) as { data: { _speciesPath: string } };
     const SUS = '/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/suidae/sus/domesticus';
     expect(carcass.data._speciesPath).toBe(SUS);
-    const pig = YAML.parse(readFileSync(join(CONTENT, 'species-and-names/content' + SUS + '.yaml'), 'utf8')) as { data: { _bodyPlanPath: string } };
+    const pig = YAML.parse(readFileSync(join(CONTENT, 'species/content' + SUS + '.yaml'), 'utf8')) as { data: { _bodyPlanPath: string } };
     expect(pig.data._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/swine');
-    expect(() => readFileSync(join(CONTENT, 'species-and-names/content/stuff/idea/species/hog.yaml'))).toThrow();
+    expect(() => readFileSync(join(CONTENT, 'species/content/stuff/idea/species/hog.yaml'))).toThrow();
   });
 
   // ---- D14: the gate ----

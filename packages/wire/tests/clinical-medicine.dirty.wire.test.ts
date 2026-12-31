@@ -25,7 +25,7 @@ declareFile({
     'test-fixtures',
     'trade-medicine',
     'generic-objects',
-    'species-and-names',
+    'species',
     'trade-forestry',
     'base-library',
   ],

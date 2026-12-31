@@ -49,7 +49,9 @@ A `Discipline` (`lib/advancement/Discipline.ts`) is a **pure-data leaf
 `/platform/idea/Discipline/<key>`, read by the catalogue directly from
 `template.data`, **never cloned as live Stuff**. Fields: `key`, `channel`
 (`skill | knowledge | conditioning` — the procedural / conceptual / bodily
-split), the three typed edge lists, and `conferrals`.
+split), the three typed edge lists, and `conferrals`, and `verb` (the
+command that makes one of its recipes in one go, `bake`; what a first making by
+hand is told to try, [crafting.md](./crafting.md)).
 
 ⭐ **Read raw, so the catalogue applies the class's defaults itself.** A
 row with no `channel` is a skill (`DEFAULT_CHANNEL`, !782 — the agent-rows

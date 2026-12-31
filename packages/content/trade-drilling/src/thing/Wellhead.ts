@@ -240,6 +240,9 @@ export default class Wellhead
   )
   implements LiftSource, PumpSource
 {
+  /** Sunk in the ground: nobody carries it off. */
+  public override fixedInPlace = true;
+
   /** Metres sunk. The hole's own fact, on the hole. */
   protected depthM = 0;
 

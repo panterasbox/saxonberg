@@ -139,6 +139,7 @@ import type { LoadBearing } from '../lib/encumbrance/LoadBearing';
 import type { Metabolic } from '../lib/metabolism/Metabolic';
 import type { Elimination } from '../lib/metabolism/Elimination';
 import type { Eating } from '../lib/metabolism/Eating';
+import type { Dining } from '../lib/metabolism/Dining';
 import type { Buoyant } from '../lib/encumbrance/Buoyant';
 import type { Exerting } from '../lib/exertion/Exerting';
 import type { Footing } from '../lib/ground/Footing';
@@ -345,6 +346,7 @@ import type { Splittable } from '../lib/ground/Splittable';
 import type { TravelNode } from '../lib/travel/TravelNode';
 import type { SeatIssuer } from '../lib/employment/SeatIssuer';
 import type { Cuttable } from '../lib/craft/Cuttable';
+import type { Portioned } from '../lib/craft/Portioned';
 import type { CutPlanner } from '../lib/craft/CutPlanner';
 import type { WaterDrawable } from '../lib/bulk/WaterDrawable';
 import type { Rivable } from '../lib/craft/Rivable';
@@ -1828,6 +1830,12 @@ export class MixinApi {
     return this.hasMixin(obj, Mixins.Eating);
   }
 
+  /** ⭐ A person, who sits down to a meal and may be offered one (`DiningMixin`). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isDining(obj: Stuff): obj is Stuff & Dining {
+    return this.hasMixin(obj, Mixins.Dining);
+  }
+
   public static isMetabolic(obj: Stuff): obj is Stuff & Metabolic {
     return this.hasMixin(obj, Mixins.Metabolic);
   }
@@ -2834,6 +2842,12 @@ export class MixinApi {
   /** ⭐ Plans its own cut — `cut` (`CuttableMixin`, a protocol). */
   public static isCuttable(obj: Stuff): obj is Stuff & Cuttable {
     return this.hasMixin(obj, Mixins.Cuttable);
+  }
+
+  /** ⭐ A whole food made to be divided: a pizza, a loaf, a cheese (`PortionedMixin`). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isPortioned(obj: Stuff): obj is Stuff & Portioned & Tangible {
+    return this.hasMixin(obj, Mixins.Portioned);
   }
 
   /** ⭐ Plans the cut of a thing it knows — `cut` (`CutPlannerMixin`, a protocol). */

@@ -1,0 +1,24 @@
+# Cinnamon, kept as a coppice: the shoots are cut at a thumb's thickness and
+# the bark slipped off them. It lives under glass away from the tropics.
+extends: /goods/cuisine/thing/plant/kind/orchard-tree
+data:
+  shortDescription: cinnamon tree
+  keywords: [cinnamon, tree, "cinnamon tree", plant]
+  longDescription: |
+    Straight, soft-barked shoots with leathery three-ribbed leaves. The new ones come out bright red, hang limp for a week, and turn green when nobody is looking.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/cinnamomum/verum
+  seedTemplatePath: /goods/cuisine/thing/seed/tree-seed/cinnamon
+  harvestTemplatePath: /goods/cuisine/thing/produce/spice/cinnamon
+  nutrientDraw: 7
+  profile:
+    moistureHappyAt: 0.42
+    moistureWiltAt: 0.12
+    litresPerGameDay: 0.3
+    luxHappyAt: 100
+    luxDarkAt: 12
+    coldStopK: 286
+    warmHappyK: 299
+    rootDemand: { seedling: 0.4, young: 2.0, established: 5.0, mature: 9.0 }
+    daysToStage: { young: 60, established: 220, mature: 400 }
+    fruitSetCount: 4
+    fruitFillDays: 120

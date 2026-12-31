@@ -27,8 +27,8 @@ const SHIPPED: Array<[file: string, path: string]> = [
   ['panterasbox-lounge/content/world/lounge/pens/engraving.yaml', '/world/lounge/pens/engraving'],
   ['panterasbox-lounge/content/world/lounge/pens/poster.yaml', '/world/lounge/pens/poster'],
   ['saxonberg/content/world/saxonberg/pens/beaux-arts.yaml', '/world/saxonberg/pens/beaux-arts'],
-  ['species-and-names/content/stuff/pens/audubon.yaml', '/stuff/pens/audubon'],
-  ['species-and-names/content/stuff/pens/portrait.yaml', '/stuff/pens/portrait'],
+  ['species/content/stuff/pens/audubon.yaml', '/stuff/pens/audubon'],
+  ['species/content/stuff/pens/portrait.yaml', '/stuff/pens/portrait'],
   ['generic-objects/content/generic-objects/pens/encyclopedie.yaml', '/generic-objects/pens/encyclopedie'],
 ];
 

@@ -694,10 +694,12 @@ export const Mixins = {
   Elimination: 'EliminationMixin',
   // ⭐ The act of eating (`eat`), carved off digestion at controllers-are-io.
   Eating: 'EatingMixin',
+  Dining: 'DiningMixin',
   NutritionLabel: 'NutritionLabelMixin',
   // The derived taste reading, projected through the taster's own
   // competence in the discipline that MADE the thing.
   Palate: 'PalateMixin',
+  Patron: 'PatronMixin',
   Thermal: 'ThermalMixin',
   ThermalRegulation: 'ThermalRegulationMixin',
   // ⭐ Sleep pressure on the body's own clock (organism-sleep) — the
@@ -865,6 +867,8 @@ export const Mixins = {
   SeatIssuer: 'SeatIssuerMixin',
   AppWorks: 'AppWorksMixin',
   Cuttable: 'CuttableMixin',
+  // ⭐ *A whole food made to be divided*: a pizza, a loaf, a cheese.
+  Portioned: 'PortionedMixin',
   CutPlanner: 'CutPlannerMixin',
   // ⭐ The cutting acts that are not `cut` (controller-liquidity D14).
   Rivable: 'RivableMixin',
@@ -1168,6 +1172,7 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   ContainableMixin: "{} can't be carried",
   ShapedMixin: "{} has no size to measure",
   PlacingMixin: "{} isn't something you can put things on or in",
+  PortionedMixin: "{} doesn't come in portions",
   ChamberedMixin: '{} has no compartments',
   CoolboxMixin: "{} isn't a cold box",
   HeldGoodsMixin: "{} isn't a shelf goods are held on",
@@ -1278,6 +1283,7 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   HandlingMixin: "{} isn't an animal you can work with",
   ProducingMixin: '{} does not give anything',
   BondedMixin: "{} isn't an animal that can be kept",
+  DiningMixin: "{} isn't somebody who eats",
   FeederMixin: "{} isn't something an animal can feed from",
   CultivableMixin: "{} isn't ground you can plant in",
   GrowingMixin: "{} isn't growing",

@@ -38,6 +38,8 @@ export interface HedonicCurve {
   width: number;
   /** +1 a pleasant smell; −1 a repellent one. */
   valence: number;
+  /** Past its peak nothing else in the food makes up for it: salt. */
+  spoils?: boolean;
 }
 
 /** An aroma (by path) and its strength: OU of one kilogram at 293 K. */

@@ -172,16 +172,6 @@ async function funded(prefix: string, amount = 400): Promise<string> {
   return handle;
 }
 
-async function setDial(key: string, value: string): Promise<void> {
-  // `config` is the Prime Minister's — the founder's by default.
-  const wiz = await Session.open('founder', { startLocation: SHOP });
-  try {
-    expectOk(await wiz.cmd(`config ${key} ${value}`));
-  } finally {
-    wiz.close();
-  }
-}
-
 async function carried(s: Session, keyword: string): Promise<number> {
   return (await s.query(`me:i:${keyword}`, { fields: ['displayName'] }).catch(() => [])).length;
 }
@@ -210,7 +200,6 @@ suite('paint — the blocking drive', () => {
       expect(b, b).not.toMatch(/bare|cannot afford|no one/i);
     }
     await say(s, 'buy rags');
-    for (let i = 0; i < 4; i++) await say(s, 'buy "cake of lead white"');
     expect(await carried(s, 'brush')).toBeGreaterThanOrEqual(1);
     expect(await carried(s, 'kettle')).toBe(1);
   }, 600_000);
@@ -330,16 +319,8 @@ suite('paint — the blocking drive', () => {
     expect(caught, caught).toMatch(/6 rags: false/);
   }, 600_000);
 
-  it('15. grinding white lead again and again: the lead is in the body', async () => {
-    // Staged: the dust dial raised so four cakes show what weeks of grinding
-    // would; put back after.
-    await setDial('metabolism.leadDustDose', '1');
-    const s = await session(painter, YARD);
-    for (let i = 0; i < 4; i++) await act(s, 'mill cake');
-    await setDial('metabolism.leadDustDose', '0.3');
-    const a = await say(s, 'assess me');
-    expect(a, a).toMatch(/pallid|aching|confused|lead/i);
-  }, 1_200_000);
+  // 15 (grinding white lead) went with the recipe: nothing in
+  // the world makes a cake of it until the corrosion jar does (paint-slate).
 
   it('19. letter a sign board in paint, and anyone reads it', async () => {
     const s = await session(painter, SHOP);

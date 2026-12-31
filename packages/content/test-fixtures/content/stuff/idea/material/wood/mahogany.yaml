@@ -9,7 +9,6 @@ data:
   thermalConductivity: 0.15
   waterAbsorptionCapacity: 25
   heatOfCombustion: 17
-  ashFraction: 0.01
   hardness: 35
   toughness: 55
   seasoningDays: 200

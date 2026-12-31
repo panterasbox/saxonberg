@@ -1,0 +1,11 @@
+# ⭐ The HAZEL kind — one species kept two ways: a stool cut to the ground for its
+# poles, a bush let grow for its nuts.
+#
+# ABSTRACT: a kind, not a plant — both extend it and nothing stands it up.
+abstract: true
+class: /platform/thing/Plant
+data:
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana
+  _materialPath: /stuff/idea/material/tissue/plant-tissue
+  lifecycleState: alive
+  nutrientDraw: 6

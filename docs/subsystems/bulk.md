@@ -103,7 +103,8 @@ bowl, and a pour into a non-empty pot dropped the source's parts.
 material's `servingKg` (`Material.servingKgOf`: the row's authored
 serving, else the `nutrition.servingLitres` dial — a quarter litre — at
 its density). So every reader that scales by servings takes the HOST's
-mass: `BlendLabel.amountsOf` / `toxicityOf`, `MaterialApi.blendToxicity`,
+mass: `BlendLabel.toxicity`, `MaterialApi.blendToxicity` (nutrients are per
+kilogram and take the mass directly, `BlendLabel.amounts`),
 and the ingest (`Metabolic.ingest(…, hostKg)`, the mass of the glass or
 the loaf BEFORE the draw). A full martini is gin 19 + vermouth 7; a
 half-drunk one is 13; a spirit's `servingKg` is its bar measure, so a
@@ -517,8 +518,10 @@ Verb-facing helpers on the same Api:
   `via.bulk.affordance` (which slot); a shore reads `via.detailPath`
   (which water). One argument, so no caller passes a holder-specific
   field.
-- `amountFromQuantity(quantity, fallback)` — translate an MQL measure
-  hint to litres (via the converters).
+- `amountFromOption(raw, of, fallback, exact?)` — what `--amount` says, in
+  liters; a weight by the density of what is poured. `null` for what is no
+  amount, or a weight of matter with no density: the verb refuses it
+  (`not-a-measure`) and never pours everything instead.
 - `floorSurfaceNear(near)` — walk the containment chain to the
   location's floor surface slot (the `spill` target and the
   drain-through destination).
@@ -537,7 +540,7 @@ material keywords never leak into room scope.
 - **keywords** drive material-keyword resolution (`drink coffee` finds
   the holder).
 - **appearance** is the rendered phrase, composed two ways: the verbs
-  speak it (`You drink the dark, steaming coffee.`), and it rides a
+  speak it (`You drink the dark coffee.`), and it rides a
   holder's **description**.
 
 Demo Materials (`coffee`, `water`) are **flat** — appearance + keywords
@@ -594,7 +597,14 @@ learner *"a veiling draught"* — [magic-items.md § Potions ride the
 MATERIAL](./magic-items.md)); otherwise the blend payload's `appearance`
 first (a mixed drink names itself, not its base material), then the
 material's own. It reads the payload, not `BlendIdentity`, because
-`lib/bulk` may not import `lib/craft`. Amount-aware phrasing (*a splash /
+`lib/bulk` may not import `lib/craft`. ⭐ A vessel with no pour that holds
+something else is not empty: `holdsMoreThanPour(viewer)`, which answers no by
+default. A vessel that is a container too answers for what stands in it
+(`CraftVessel`, the hopper, the sugar copper, the salt pan), and one being filled
+for what a cook has put in (`CookPot`, `DoughTrough`). ⭐ **Food says how it stands**
+after that (`foodStateAugmenter`): burnt off its record (`BlendLabel.isBurnt`),
+and *It is too hot to eat in a hurry.* or *It has gone cold.* from the tongue
+(`TasteModality.heatLine`), as a piece says it of itself. Amount-aware phrasing (*a splash /
 a glass / a pool*) is not built — the slate's open tail.
 
 ### `BulkPayload` — what a blend IS, and nothing else
@@ -618,6 +628,9 @@ reduced it to facts nothing else can recover:
 |---|---|---|
 | `makeup` | **what went in** — Material PATHS + mass fractions of the pool. Everything below reads this. | `lib/material/Composition` |
 | `recipeId` | which recipe made it. Not a property of the ingredients: the same inputs worked by a cook and a bartender are different makings. | `lib/bulk` |
+| `choices` | what the cook chose to put in it, in words: the part of a dish's name its recipe cannot say. | `lib/craft/BlendIdentity` |
+| `startedOn` | somebody has eaten or drunk from it, so no recipe reaches for it by itself. | `lib/craft/Ingredient` |
+| `handCarried` | what an eater's hand left in it, and whose. | `lib/cleanliness/CarriedLoads` |
 | `cookedAtK` | the temperature the working REACHED. The heat-labile toxin kill depends on it. | `lib/bulk` |
 | `appearance` | ⚠ a boundary: rendered by `bulkContentsAugmenter` in `lib/bulk`, which may not import `lib/craft` to ask the recipe. | `lib/bulk` |
 | `keywords` | ⚠ how the blend is FOUND. A missed lookup is not a degraded reading — it is an object that stopped existing. | `lib/bulk` |
@@ -628,7 +641,7 @@ reduced it to facts nothing else can recover:
 | `liquorDrainStampS` · `liquorDrainDueS` | a mould's spent liquor running out over its days (D13) — a fact about THAT mould, stripped on landing. | `lib/thermal/Thermal` |
 
 Everything else is **read**: the tastes and the tags (`BlendLabel` unions
-the ingredients'), the whole nutrition label (`BlendLabel`, each part's
+the ingredients', each part's at what heat has made of it: `CompositionEntry.changes`), the whole nutrition label (`BlendLabel`, each part's
 servings derived from its share of the host's mass — which is why the
 makeup carries shares), the name and
 the discipline (`BlendIdentity`, off the recipe, falling back to the
@@ -718,9 +731,9 @@ down rather than shadowing it. `KNOWN_COLLISIONS` went with `pour`, its last row
 | `sip X` | holder → discard sink | a fixed small measure; fires `ingest` |
 
 Four verbs joined the category later, each still a direction over
-`transfer`: **`eat X`** — the solid analog of `drink`, a discrete edible
-item handed to `ingest` as solid intake via `BulkableApi.ingestSolid`
-([metabolism.md](./metabolism.md)); **`water <plant> [with <source>]`** —
+`transfer`: **`eat X`** — the solid analog of `drink`: a sitting's share off
+a solid or out of a dish (`Helping`), the rest left where it is
+([metabolism.md](./metabolism.md#-a-bite-takes-its-own-weight)); **`water <plant> [with <source>]`** —
 `drink` with the plant's moisture reserve in place of `ingest`
 ([husbandry.md](./husbandry.md)); **`feed <bed> [with <source>]`** —
 `water`'s twin, line for line, crediting compost to the ground's nitrogen
@@ -732,21 +745,16 @@ was designed and is not built; none of the bulk verbs is durative.
 ### The ingest seam (`lib/creature/Creature.ts`)
 
 `drink` / `sip` hand the consumed `{ material, amount }` to
-`Creature.ingest(material, amount)` (via `BulkableApi.ingest`). v1 is a
-deliberate **no-op** — the socket exists; nothing is plugged in. A
-future `Metabolic` / `Digestive` capability overrides it. Per-entity
-method, not a registry (substrate has no content hooks).
-
-⭐ **Plugged in since the metabolism build.** `MetabolicMixin` (composed
-on `Creature`) overrides `ingest(material, amount, phase, payload)`: it
-reconciles first, caps intake by the digestion buffer's liquid / solid
-sub-volume, returns the litres actually accepted (the `eat` verb consumes
-a discrete item only on full acceptance) and routes the material's tags
-to their handlers — [metabolism.md § The digestion
-buffer](./metabolism.md). Arcana's `PotableMixin` duck-types the same
-bridge, so a draught's effect fires on every ingestion route without bulk
-importing magic ([magic-items.md](./magic-items.md)). The seam's shape
-above held; only the no-op is history.
+`Creature.ingest(material, amount)` (via `BulkableApi.ingest`): a per-entity
+method, not a registry (substrate has no content hooks). `MetabolicMixin`
+(composed on `Creature`) answers it with `ingest(material, amount, phase,
+payload, hostKg, share)`: it reconciles first, caps intake by the digestion
+buffer's liquid / solid sub-volume, returns the liters accepted, and routes
+what the record says went in to its handlers
+([metabolism.md § The digestion buffer](./metabolism.md)). Arcana's
+`PotableMixin` rides the same bridge, so a draught's effect fires on every
+ingestion route without bulk importing magic
+([magic-items.md](./magic-items.md)).
 
 The [respiration](./respiration.md) **air tank** (`obj/AirTank.ts`, a worn
 `Bulkable` whose `interior` is `air`) is another consumer of this surface:
@@ -789,7 +797,7 @@ Each lands in a named home later; none is in this slice.
 | `lib/bulk/UnboundedSource.ts` | `UnboundedSourceMixin` — inexhaustible-source override (urn) |
 | `lib/bulk/SourceSlot.ts` | `SourceSlot` — a slot held by a place: the water a shore is beside |
 | `obj/UnboundedReceptacle.ts` | the urn's class (`UnboundedSourceMixin(Receptacle)`) |
-| `api/bulk.ts` | `BulkableApi.transfer` + `slotFor` / `amountFromQuantity` / `floorSurfaceNear` / `floorPuddleSummary` / `ingest` |
+| `api/bulk.ts` | `BulkableApi.transfer` + `slotFor` / `amountFromOption` / `floorSurfaceNear` / `floorPuddleSummary` / `ingest` |
 | `platform/idea/cmd/perception/LookController.ts` | room-view puddle line (the only non-bulk file the build touches) |
 | `lib/material/Material.ts` | `PerceptibleMixin` + `appearance` |
 | `lib/quantity.ts` | `mL` / `cup` units + converters |

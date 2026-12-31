@@ -35,3 +35,4 @@ data:
   # goes in a pit is crushed, and `compost` because bark spent in a pit
   # was genuinely spread on fields — a second sink, free, with no row.
   tags: ["organic", "bark", "tanbark", "granular", "compost", "once-living"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur, tissueType: bark }

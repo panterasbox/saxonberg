@@ -37,6 +37,7 @@ import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
 import { ToolMixin } from '@saxonberg/server/mud/lib/craft/Tool';
 import { ManualBuildMixin } from '@saxonberg/server/mud/lib/craft/ManualBuild';
 import { AssembledMixin } from '@saxonberg/server/mud/lib/craft/Assembled';
+import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 
 // ⭐ `CraftVessel` = `Crafted(Thermal(Bulkable(Container(Detailed(Thing)))))`.
@@ -81,4 +82,9 @@ export default class CookPot extends CookPotBase {
 
   /** The defining capability default — authored seeds may extend it. */
   public override capabilities: string[] = ['pot'];
+
+  /** A pot being filled is not empty: what has gone in says so itself. */
+  public override holdsMoreThanPour(viewer: Stuff): boolean {
+    return !this.isBuildEmpty() || super.holdsMoreThanPour(viewer);
+  }
 }

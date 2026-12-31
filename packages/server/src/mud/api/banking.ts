@@ -33,6 +33,7 @@
  */
 
 import { Money } from "../lib/banking/Money";
+import type { Refusal } from "../lib/errors";
 import type { CurrencyTag } from "../lib/banking/Money";
 import { Currency } from "../lib/banking/Currency";
 import type {
@@ -683,8 +684,18 @@ export class BankingApi {
    * service is performed, so a mend nobody can pay for is refused rather
    * than done on the house (repair P1).
    */
-  public static canSettle(amount: Money, reader: Stuff | null = null): boolean {
+  public static canSettle(amount: Money, reader: Stuff | null = null): Promise<boolean> {
     return logic().canSettle(amount, reader);
+  }
+
+  /**
+   * ⭐ Why the person acting, for whom {@link canSettle} answered no, cannot pay
+   * `amount`: the card they show is somebody else's, or they are short of coin.
+   * For a board that refuses before a service is done; `settle` says the same itself.
+   */
+  @CallSecurity(SecurityPolicies.FromMixin(Mixins.PricedOffer))
+  public static settleRefusal(amount: Money, reader: Stuff | null = null): Promise<Refusal> {
+    return logic().settleRefusal(amount, reader);
   }
 
   /**

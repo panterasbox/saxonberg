@@ -1,0 +1,9 @@
+# A bunch of basil, two or three tops.
+extends: /goods/cuisine/thing/produce/kind/kitchen-herb
+data:
+  shortDescription: bunch of basil
+  keywords: [basil, bunch, herb, produce, "bunch of basil"]
+  longDescription: |
+    Three soft tops of basil, still trying to stand up. Every place a finger has touched them is going dark.
+  _materialPath: /goods/cuisine/idea/material/kitchen-herb/basil
+  mass: 0.02

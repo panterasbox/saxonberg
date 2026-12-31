@@ -178,7 +178,7 @@ surface (the card's chips, Studio's palette, `help <verb>`'s *answers:*) can
 show it as the verb it serves rather than as a noun. The kernel's:
 `PumpableMixin`, `LiftSourceMixin`, `PumpSourceMixin` (`lib/pump/`),
 `SplittableMixin` (`lib/ground/`), `CuttableMixin` and `CutPlannerMixin`
-(`lib/craft/`), `RivableMixin` and `ButcherableMixin`
+(`lib/craft/`; `PortionedMixin` sits over the first and answers it for food), `RivableMixin` and `ButcherableMixin`
 (`lib/craft/` — the cutting acts that are not `cut`, controller-liquidity
 D14; `SawableMixin` folded into `Bole.sawPlanFor` in W17 — one host; ⭐ a
 protocol with one host is a method on it — `WaterEntryMixin` likewise became

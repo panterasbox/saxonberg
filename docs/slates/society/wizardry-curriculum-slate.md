@@ -106,7 +106,7 @@ Culhaven, which is **560 rooms at 8% detail density.**
 ### The venue trace, checked against disk
 
 *"I want to make a coffee shop"* is **rows only, today.** The material
-`/trade/cooking/idea/material/coffee` exists with density, specific heat,
+`/goods/cuisine/idea/material/coffee` exists with density, specific heat,
 `tastes: [bitter]`, `waterActivity: 0.3`, `spoilActivationEnergy`. The
 supply exists — a 5 kg jute `coffee-sack`, `gradeBand: fair`, in the
 goods-yard pantry with `censusKey: pantry:coffee` and `regionTarget: 4`.

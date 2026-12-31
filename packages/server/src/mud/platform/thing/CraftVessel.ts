@@ -53,6 +53,7 @@ import { SoilableMixin } from '../../lib/cleanliness/Soilable';
 import type { WashOutcome, WashSpec } from '../../lib/cleanliness/Soilable';
 import { Freshness } from '../../lib/material/Freshness';
 import { MixinApi } from '../../api/mixin';
+import { PerceptionApi } from '../../api/perception';
 import type { MarkupAugmenter } from '../../api/mml';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
@@ -196,6 +197,15 @@ export default class CraftVessel extends CraftVesselBase {
 
   /** Reentry guard for the ice plateau (see `reconcileThermal`). */
   private _iceReconciling = false;
+  /** Reentry guard: a block's own reconcile reads the vessel it stands in. */
+  private _thawing = false;
+
+  /** @hook What lies in it, though no pour stands there. */
+  public override holdsMoreThanPour(viewer: Stuff): boolean {
+    return PerceptionApi.perceived(viewer, this.getContents()).length > 0;
+  }
+  /** Reentry guard: a read of the amount reconciles, and a reconcile reads the amount. */
+  private _amountReconciling = false;
 
   /**
    * Wash it: tip the dregs, destroy whatever was garnishing it, drop the
@@ -302,12 +312,37 @@ export default class CraftVessel extends CraftVesselBase {
   override reconcileThermal(): void {
     super.reconcileThermal();
     this.absorbIntoIce();
+    this.thawContents();
+  }
+
+  /**
+   * ⭐ A block standing in a jug runs back into it, whichever of the two is
+   * looked at or poured from: nothing else would read the block.
+   */
+  private thawContents(): void {
+    if (this._thawing) return;
+    this._thawing = true;
+    try {
+      for (const thing of [...this.getContents()]) {
+        if (MixinApi.isMeltable(thing) && MixinApi.isThermal(thing)) thing.getTemperature();
+      }
+    } finally {
+      this._thawing = false;
+    }
   }
 
   /** Reading the amount reconciles first — the melt is a real credit. */
   override getBulkAmount(affordance: BulkAffordance): Quantity<'L'> {
-    if (affordance === 'interior' && this.iceKg > 0 && !this._iceReconciling) {
-      this.reconcileThermal();
+    // ⚠ Once: the reconcile itself reads how much there is (what is in a glass
+    // goes on changing as it warms), and the clock has always moved on by then,
+    // so without the guard a held iced drink reconciled itself until the stack ran out.
+    if (affordance === 'interior' && (this.iceKg > 0 || this.getContents().length > 0) && !this._iceReconciling && !this._amountReconciling) {
+      this._amountReconciling = true;
+      try {
+        this.reconcileThermal();
+      } finally {
+        this._amountReconciling = false;
+      }
     }
     return super.getBulkAmount(affordance);
   }
@@ -367,6 +402,7 @@ export default class CraftVessel extends CraftVesselBase {
 
   /** The working, the ice, the fizz, the garnish (the verdict is an augmenter). */
   override getLong(): string {
+    if (this.getContents().length > 0) this.reconcileThermal();
     const base = super.getLong();
     const parts: string[] = [];
     if (!this.isBulkEmpty('interior')) {
@@ -376,10 +412,10 @@ export default class CraftVessel extends CraftVesselBase {
       if (this.iceKg > 0) {
         parts.push(this.iceForm === 'crushed' ? 'over crushed ice' : 'on the rocks');
       }
-      const tags = BlendLabel.tagsOf(
+      const tags = new BlendLabel(
         this.getBulkPayload('interior'),
         this.getBulkMaterial('interior'),
-      );
+      ).tags();
       if (tags.includes('carbonated')) parts.push('fizzing');
     }
     const contents = this.getContents();

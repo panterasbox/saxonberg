@@ -1,0 +1,16 @@
+# Cinnamon through a quern: bark to dust.
+name: Ground cinnamon
+keywords: ["ground-cinnamon", "ground cinnamon"]
+inputSlots:
+- slot: whole
+  kind: item
+  category: cinnamon
+  minGrade: poor
+  count: 1
+toolCapabilities:
+- millstone
+outputApplication: bulk
+outputTemplate: /stuff/thing/items/bowl
+outputMaterial: /goods/cuisine/idea/material/spice/cinnamon
+massYield: 1
+outputAppearance: a soft brown powder, fine as snuff

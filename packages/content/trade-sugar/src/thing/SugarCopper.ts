@@ -33,6 +33,7 @@ import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 import type Material from '@saxonberg/server/mud/lib/material/Material';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
@@ -94,6 +95,11 @@ export default class SugarCopper extends ContainerMixin(Vat) {
   protected boilsTo = '';
   public setBoilsTo(value: string): void {
     this.boilsTo = typeof value === 'string' ? value : '';
+  }
+
+  /** @hook What lies in it, though no pour stands there. */
+  public override holdsMoreThanPour(viewer: Stuff): boolean {
+    return PerceptionApi.perceived(viewer, this.getContents()).length > 0;
   }
 
   /** What the scum skims off as. */

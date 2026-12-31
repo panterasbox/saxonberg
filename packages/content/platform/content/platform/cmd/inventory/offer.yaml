@@ -1,11 +1,15 @@
 verbs: [offer]
 category: inventory
 controller: /platform/idea/cmd/inventory/OfferController
-description: "Hold food out to an animal — and let it decide"
+description: "Hold food out to a person or an animal, and let them decide"
 help: |
-  `offer <food> to <animal>` holds it out.
+  `offer <food> to <someone>` holds it out.
 
-  ⭐ Food from your hand is the strongest ordinary thing you can do for a
+  A person is asked, and may take a mouthful of it, shake their head, or
+  let it pass: after half a minute you have your answer. Somebody asleep
+  or too full can't.
+
+  With an animal it is more than a meal. ⭐ Food from your hand is the strongest ordinary thing you can do for a
   bond — worth more than petting, and the one thing a full bowl can never
   substitute for. An animal knows the difference between food and *you*.
 
@@ -38,4 +42,4 @@ args:
     required: true
     prepositions: [to]
     scope: ["~reachable"]
-    requires: BondedMixin
+    requires: [BondedMixin|DiningMixin]

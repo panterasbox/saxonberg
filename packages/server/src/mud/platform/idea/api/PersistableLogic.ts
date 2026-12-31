@@ -898,6 +898,9 @@ async function restoreState(
   state: Record<string, MixinSlice>,
   principal: Stuff,
 ): Promise<void> {
+  // ⭐ A good read back keeps the title it was saved with, none included: it
+  // is no mint, whoever puts it down and when (`Chattel.readBack`).
+  if (MixinApi.isChattel(target)) target.readBack();
   // (1) Fields — drift-guarded to the class's declared persistent fields,
   // so a forged record cannot inject `class`/`brain` (which
   // are Template-level, never persistent fields) nor any undeclared key.

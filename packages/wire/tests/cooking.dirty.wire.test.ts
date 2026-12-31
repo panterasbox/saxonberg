@@ -114,7 +114,7 @@ suite('order a stew — the medium, and the claim', () => {
      * is meant to be.
      */
     const dish = await cook.prose('look stew');
-    expect(dish).toMatch(/a thick brown stew, roots and meat in a dark gravy/i);
+    expect(dish).toMatch(/a thick brown stew of roots and meat/i);
     expect(dish, 'the honest label rides with it').toMatch(/carb 34000mg/);
   });
 

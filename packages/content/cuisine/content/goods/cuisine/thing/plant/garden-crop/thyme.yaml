@@ -1,0 +1,24 @@
+# Thyme: it asks for stones, sun and neglect, and rots if it is given anything
+# better.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: thyme bush
+  keywords: [thyme, herb, bush, crop, plant]
+  longDescription: |
+    A low mat of wiry stems and leaves you could lose under a fingernail. Brush past it and the whole bed knows.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus/vulgaris
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/thyme
+  harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/thyme
+  nutrientDraw: 3
+  profile:
+    moistureHappyAt: 0.15
+    moistureWiltAt: 0.03
+    litresPerGameDay: 0.04
+    luxHappyAt: 180
+    luxDarkAt: 20
+    coldStopK: 274
+    warmHappyK: 291
+    rootDemand: { seedling: 0.05, young: 0.2, established: 0.5, mature: 1.0 }
+    daysToStage: { young: 20, established: 60, mature: 120 }
+    fruitSetCount: 10
+    fruitFillDays: 10

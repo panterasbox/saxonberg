@@ -19,6 +19,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
+import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 
 const TOPIC = 'act.deed';
@@ -30,7 +31,7 @@ interface PlateModel extends CommandModel {
 }
 
 export default class PlateController extends ManualBuildController<PlateModel> {
-  execute(model: PlateModel, context: CommandContext): void {
+  async execute(model: PlateModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
 
     const vessel: Stuff | null =
@@ -43,7 +44,7 @@ export default class PlateController extends ManualBuildController<PlateModel> {
       );
       return;
     }
-    if (vessel.isBuildEmpty()) {
+    if (!(await vessel.readyToFinish())) {
       this.declineStep(
         context,
         Mml.compose`${Mml.thing(vessel)} is empty — there's nothing to plate.`,
@@ -51,15 +52,9 @@ export default class PlateController extends ManualBuildController<PlateModel> {
       );
       return;
     }
+    // ⭐ A build that comes to a thing you hold (a loaf, a cured cut) asks for no
+    // dish. Which it is, the mint says: only it matches the build to a recipe.
     const dish = model.dish?.stuff ?? null;
-    if (!dish) {
-      this.declineStep(
-        context,
-        Mml.compose`Plate it onto what? You need a dish.`,
-        'no-dish',
-      );
-      return;
-    }
 
     const makerPath =
       (ExecutionContextApi.getActingAuthor() as Stuff | null)?.getIdentityPath() ??
@@ -70,15 +65,28 @@ export default class PlateController extends ManualBuildController<PlateModel> {
     this.engageStep(context, {
       durationMs: this.paceMs(PLATE_MS, vessel, ['pot']),
       effortW: 200,
-      beginSelf: Mml.compose`You begin plating ${Mml.thing(vessel)} onto ${Mml.thing(dish)}.`,
+      beginSelf: into
+        ? Mml.compose`You begin plating ${Mml.thing(vessel)} onto ${Mml.thing(into)}.`
+        : Mml.compose`You begin turning out what is in ${Mml.thing(vessel)}.`,
       onComplete: () => {
         void (async (): Promise<void> => {
+          // ⚠ Either may be gone by now, or in somebody else's hands.
+          if ([built, ...(into ? [into] : [])].some((t) => t.isDestroyed() || !PerceptionApi.canReach(giver, t))) {
+            MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`The plating goes wrong, and nothing comes together.`).send();
+            return;
+          }
           const outcome = await CraftingApi.mintFromBuild({
-            vessel: into,
+            ...(into ? { vessel: into } : {}),
             contributions: [...built.getContributions()],
             heatedToK: built.getHeatedToK(),
+            heats: built.getHeats(),
             makerPath,
           });
+          if (!outcome.ok && outcome.reason === 'no-output' && !into) {
+            // ⚠ Never `this`: the command's controller is gone by now.
+            MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`Plate it onto what? You need a dish.`).send();
+            return;
+          }
           if (!outcome.ok) {
             MessageApi.scene(giver)
               .topic(TOPIC)
@@ -88,23 +96,18 @@ export default class PlateController extends ManualBuildController<PlateModel> {
           }
           const recipeId = outcome.recipeId;
           built.clearBuild();
+          const dished = PlateController.dishIn(outcome.output) ?? Mml.thing(outcome.output);
           MessageApi.scene(giver)
             .topic(TOPIC)
-            .toSelf(Mml.compose`You plate up ${Mml.thing(outcome.output)}.`)
-            .toPeers(Mml.compose`${Mml.actor(giver)} plates up ${Mml.thing(outcome.output)}.`)
+            .toSelf(Mml.compose`You plate up ${dished}.`)
+            .toPeers(Mml.compose`${Mml.actor(giver)} plates up ${dished}.`)
             .send();
 
           // ⭐ The knowledge ladder: crafting records the first making and
           // says so on the outcome — no script is written behind your back.
           if (outcome.learned === true && recipeId.length > 0) {
             const view = await CraftingApi.lookupRecipe(recipeId);
-            const name = view?.name ?? recipeId;
-            MessageApi.scene(giver)
-              .topic(TOPIC)
-              .toSelf(
-                Mml.compose`You've worked out how to cook ${name} — the recipe is yours now (try \`cook ${recipeId}\`).`,
-              )
-              .send();
+            if (view) MessageApi.scene(giver).topic(TOPIC).toSelf(PlateController.learnedLine(view, 'cook')).send();
           }
         })().catch((err: unknown) => {
           console.error('PlateController: mint failed', err);

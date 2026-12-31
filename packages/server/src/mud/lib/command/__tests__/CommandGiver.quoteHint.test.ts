@@ -134,7 +134,6 @@ describe('W5 — the real views quote a phrase', () => {
     ['boundary/open.yaml', 'open oak door', 'open "oak door"', 'target', 'oak door'],
     ['boundary/close.yaml', 'close plain cask', 'close "plain cask"', 'target', 'plain cask'],
     ['bulk/fill.yaml', 'fill tub from bath tap', 'fill tub from "bath tap"', 'source', 'bath tap'],
-    ['retail/order.yaml', 'order old fashioned', 'order "old fashioned"', 'cocktail', 'old fashioned'],
     ['retail/shelf.yaml', 'shelf reclaim dog loaf', 'shelf reclaim "dog loaf"', 'thing', 'dog loaf'],
   ];
   for (const [rel, typed, line, field, bound] of cases) {

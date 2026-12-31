@@ -137,10 +137,10 @@ describe('⭐ AC15 — the brains stop teleporting', () => {
       // ⚠⚠ `get 1 <kw>`, never a bare `get <kw>`: `get` binds GREEDILY,
       // and a floor holding many goods under one keyword would empty
       // itself in one call, making every `batch` cap meaningless. A live
-      // drive found this the expensive way.
-      const bareGet = /forceCommand\(`get \$\{/.test(code);
+      // drive found this the expensive way. One thing by its id (`it`) is one.
+      const bareGet = /forceCommand\(`get \$\{(?!it\})/.test(code);
       expect(bareGet, 'a bare `get <kw>` binds greedily').toBe(false);
-      expect(code).toMatch(/get 1 \$\{/);
+      expect(code).toMatch(/get (1 |#|\$\{it\})/);
     }
   });
 });

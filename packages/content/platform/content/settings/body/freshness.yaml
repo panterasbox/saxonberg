@@ -4,7 +4,7 @@
 settings:
   # Spoilage — the per-object microbial-load gauge (0..1). Growth is
   # logistic from an inoculum, reconcile-on-read over game-time, with the
-  # rate μ = μ_max · f_T(T) · f_aw(a_w). The per-material half of that law
+  # rate μ = μ_max · f_T(T) · f_aw(a_w) · f_pH(pH). The per-material half of that law
   # (activation energy, water activity) is tabulated on the Material, not
   # here. See docs/subsystems/spoilage.md.
   - key: freshness.muMaxPerHour
@@ -39,6 +39,20 @@ settings:
   # salt, sugar and spirits all sit under it, which is why they keep.
   - key: freshness.awFloor
     value: "0.6"
+
+  # Acid. At pH 6 and above it slows nothing; from there a straight line down to
+  # 4.2, the classical floor for the bacteria that spoil and sicken. That is why
+  # a pickle keeps.
+  - key: freshness.phFloor
+    value: "4.2"
+
+  - key: freshness.phFull
+    value: "6"
+
+  # Molds and yeasts do not mind acid: what is left of the rate however sour the
+  # food is. A lemon goes off in the end, in weeks and not days.
+  - key: freshness.moldShare
+    value: "0.05"
 
   - key: freshness.awDefault
     value: "0.97"

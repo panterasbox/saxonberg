@@ -1,4 +1,4 @@
-extends: /trade/distilling/thing/spirit-bottle/tequila
+extends: /goods/cuisine/thing/drink/spirit-bottle/tequila
 data:
   shortDescription: bottle of premium tequila
   keywords: [tequila, premium, bottle, spirit, "premium tequila", "bottle of premium tequila"]

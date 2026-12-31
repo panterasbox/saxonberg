@@ -19,6 +19,7 @@ import type { Fault } from "../../api/crafting";
 import type { ActPlan } from "../craft/ActPlan";
 import type { CraftingFailure } from "../craft/CraftingDecline";
 import { BankingApi } from "../../api/banking";
+import { CommandApi } from "../../api/command";
 import { EmploymentApi, type BusinessStuff } from "../../api/employment";
 import { MixinApi } from "../../api/mixin";
 import { Money } from "../banking/Money";
@@ -167,6 +168,15 @@ export type Offering =
     }
   | { kind: 'recipe'; recipeId: string; name: string };
 
+/**
+ * One thing a board sells that a person could eat or drink, at what it asks
+ * (minor units): a good on its shelf (`buy`), or a dish somebody makes to order
+ * (`order`).
+ */
+export type Fare =
+  | { kind: 'good'; good: Stuff; price: number }
+  | { kind: 'dish'; recipeId: string; price: number; eaten: boolean };
+
 /** The public price-list surface a priced-offer venue exposes. */
 export interface PricedOffer {
   /**
@@ -188,6 +198,12 @@ export interface PricedOffer {
    * `Tariff` and `CommerceMenu` override it.
    */
   offerings(reader: Stuff): Promise<readonly Offering[]>;
+  /**
+   * ⭐ What here a person could eat or drink, priced. The default sells none:
+   * a tariff of services, a fare. ⚠ Unlike {@link offerings} it marks nothing:
+   * somebody deciding on supper is not reading a recipe source.
+   */
+  fare(): readonly Fare[];
   /** The ask (minor units) for `key`, or null if unpriced — derived by a Stock's stocking rule, authored elsewhere. */
   priceFor(key: string): number | null;
   /** The AUTHORED base price for `key` (what `priceFor` derives from), in minor units, or null. */
@@ -225,16 +241,16 @@ export interface PricedOffer {
    * coin? Asked BEFORE a service is performed (repair P1): a mend nobody
    * can pay for is refused, not done on the house.
    */
-  canSettle(amount: number): boolean;
+  canSettle(amount: number): Promise<boolean>;
   /**
    * ⭐ Why the person asking could NOT pay `amount` now, in words — or
-   * `null` when they can. Honest about the one case that is not poverty:
-   * the implant's payment credential is session-durable, so after a
-   * restart a returning player's implant carries no linked account until
-   * `bank open` re-links it (found by the cleanliness browser walk: a
-   * player with 397 in the bank was told they had no money).
+   * `null` when they can. Honest about the two cases that are not poverty: a
+   * card that is somebody else's says so, and the implant's payment credential
+   * is session-durable, so after a restart a returning player's implant carries
+   * no linked account until `bank open` re-links it (found by the cleanliness
+   * browser walk: a player with 397 in the bank was told they had no money).
    */
-  payRefusal(amount: number): string | null;
+  payRefusal(amount: number): Promise<string | null>;
 }
 
 export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -266,6 +282,11 @@ export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** See {@link PricedOffer.offerings}. */
     public async offerings(_reader: Stuff): Promise<readonly Offering[]> {
+      return [];
+    }
+
+    /** See {@link PricedOffer.fare}. */
+    public fare(): readonly Fare[] {
       return [];
     }
 
@@ -336,13 +357,17 @@ export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
     }
 
-    public canSettle(amount: number): boolean {
+    public async canSettle(amount: number): Promise<boolean> {
       if (amount <= 0) return true;
       return BankingApi.canSettle(Money.of(amount, BankingApi.compactCurrency()));
     }
 
-    public payRefusal(amount: number): string | null {
-      if (this.canSettle(amount)) return null;
+    public async payRefusal(amount: number): Promise<string | null> {
+      if (await this.canSettle(amount)) return null;
+      const why = await BankingApi.settleRefusal(Money.of(amount, BankingApi.compactCurrency()));
+      if (why.reason === "house-card-declined") {
+        return (await CommandApi.wordReason(why.reason, why.facts))?.line.toString() ?? why.reason;
+      }
       const cred = BankingApi.activeCredential();
       if (cred && cred.getActiveAccount() === null) {
         return "Your implant has no account linked to it — `bank open` at your bank links it again.";

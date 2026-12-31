@@ -451,7 +451,7 @@ export class Archetype {
     if (!recipes) throw new DocumentNotResidentError('recipe', RECIPES_PATH);
     for (const r of recipes.recipesOf(industry)) {
       for (const cap of r.getToolCapabilities()) add({ tool: cap }, r.getRecipeId());
-      const heat = r.getRequiresHeatK();
+      const heat = r.getPeakHeatK();
       if (heat > 0) add({ heatK: heat }, r.getRecipeId());
     }
     return order.map((k) => rows.get(k)!);

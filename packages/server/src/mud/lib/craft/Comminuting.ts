@@ -649,7 +649,7 @@ export function ComminutingMixin<TBase extends MixinConstructor<Stuff>>(
       const self = this as unknown as Stuff;
       const material = MixinApi.isTangible(source) ? source.getMaterial() : null;
       const recipe = material
-        ? await CraftingApi.recipeTaking('millstone', material.getTags())
+        ? await CraftingApi.recipeTaking('millstone', source)
         : null;
       if (!recipe) return refuse('not-grindable');
       // ⚠ Named BEFORE the stones take it: a destroyed source presents as

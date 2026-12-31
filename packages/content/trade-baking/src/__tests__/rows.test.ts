@@ -24,6 +24,8 @@ const MATS = join(PACK, 'content', 'stuff', 'idea', 'material', 'food');
 // The dough states sit in their family's folder (row-folders W4); bread stays beside them.
 const matFile = (m: string): string => join(MATS, m === 'bread' ? '' : 'dough', `${m}.yaml`);
 const RECIPES = join(PACK, 'content', 'recipes');
+const CUISINE = join(PACK, '..', 'cuisine', 'content');
+const FOOD = join(CUISINE, 'goods', 'cuisine', 'thing', 'food');
 
 /** A row as the game reads it: a dough extends the `dough` kind (idea-rows W4), whose lines sit under its own. */
 function row(file: string): Record<string, unknown> {
@@ -41,8 +43,9 @@ function row(file: string): Record<string, unknown> {
   return { __class: doc.class, ...(doc.data ?? (doc as Record<string, unknown>)) };
 }
 function recipe(name: string): Record<string, unknown> {
+  const own = join(RECIPES, `${name}.yaml`);
   return YAML.parse(
-    readFileSync(join(RECIPES, `${name}.yaml`), 'utf-8'),
+    readFileSync(existsSync(own) ? own : join(CUISINE, 'recipes', 'baking', `${name}.yaml`), 'utf-8'),
   ) as Record<string, unknown>;
 }
 
@@ -186,7 +189,7 @@ describe('the recipes', () => {
 describe('the rows', () => {
   it('every loaf row is a `Loaf`, so every loaf can stale', () => {
     for (const l of ['lean-loaf', 'white-loaf', 'wholemeal-loaf', 'flatbread']) {
-      expect(row(join(BAKING, 'thing', `${l}.yaml`)).__class, l).toBe(
+      expect(row(join(FOOD, `${l}.yaml`)).__class, l).toBe(
         '/trade/baking/thing/Loaf',
       );
     }
@@ -196,12 +199,13 @@ describe('the rows', () => {
     // An NPC counter must be able to stock two loaves priced apart on
     // day one, before any player has milled anything. That is what these
     // rows are for — the white and (nutrition-and-fitness W4) the
-    // wholemeal, the same two materials in different shares.
-    const white = row(join(BAKING, 'thing', 'white-loaf.yaml'));
+    // wholemeal, the same three materials in different shares.
+    const white = row(join(FOOD, 'white-loaf.yaml'));
     const parts = white.makeup as Array<Record<string, unknown>>;
     expect(Array.isArray(parts)).toBe(true);
-    expect(parts.length).toBe(2);
-    const wholemeal = row(join(BAKING, 'thing', 'wholemeal-loaf.yaml'));
+    // Flour, bran, and the hundredth of salt a loaf tastes of.
+    expect(parts.length).toBe(3);
+    const wholemeal = row(join(FOOD, 'wholemeal-loaf.yaml'));
     const wparts = wholemeal.makeup as Array<Record<string, unknown>>;
     expect(wparts.map((p) => p.materialPath)).toEqual(parts.map((p) => p.materialPath));
     expect(wparts).not.toEqual(parts);
@@ -210,16 +214,16 @@ describe('the rows', () => {
     // chain carrying whatever the miller decided; this row does not
     // presume to say, and "not knowing what you are made of" is not the
     // same as "being pale".
-    expect(row(join(BAKING, 'thing', 'lean-loaf.yaml')).makeup).toBeUndefined();
+    expect(row(join(FOOD, 'lean-loaf.yaml')).makeup).toBeUndefined();
   });
 
   it('⚠ nothing anywhere reads a `white` band', () => {
     // There is no `white` in any vocabulary the engine consults. The
     // row's keywords are how a person says it; the mechanism is
     // continuous underneath.
-    const white = row(join(BAKING, 'thing', 'white-loaf.yaml'));
+    const white = row(join(FOOD, 'white-loaf.yaml'));
     expect(white._materialPath).toBe('/stuff/idea/material/food/bread');
-    expect(row(join(BAKING, 'thing', 'lean-loaf.yaml'))._materialPath).toBe(
+    expect(row(join(FOOD, 'lean-loaf.yaml'))._materialPath).toBe(
       white._materialPath,
     );
   });
@@ -227,7 +231,7 @@ describe('the rows', () => {
   it('⭐ two loaves from one wheat show DIFFERENT amounts, and neither row authored one', () => {
     // The label derives from the parts: mg per serving × each part's
     // servings, which is its share of the loaf's mass over the row's
-    // `servingKg` (`BlendLabel.amountsOf`, ceramics re-plan R1-D1). Same
+    // `servingKg` (`BlendLabel.amounts`, ceramics re-plan R1-D1). Same
     // arithmetic here, over the milling pack's two material rows, so the
     // claim is checked against the shipped numbers and not a stub.
     const MILL = join(PACK, '..', 'trade-milling', 'content', 'stuff', 'idea', 'material', 'food', 'cereal');
@@ -236,17 +240,17 @@ describe('the rows', () => {
       '/stuff/idea/material/food/cereal/bran': row(join(MILL, 'bran.yaml')),
     };
     const label = (name: string): Record<string, number> => {
-      const r = row(join(BAKING, 'thing', `${name}.yaml`));
+      const r = row(join(FOOD, `${name}.yaml`));
       expect(r.nutrientAmounts).toBeUndefined();
       const out: Record<string, number> = {};
       for (const part of r.makeup as Array<{ materialPath: string; fraction: number }>) {
+        // The pinch of salt feeds nobody.
+        if (part.materialPath === '/stuff/idea/material/mineral/salt') continue;
         const m = mats[part.materialPath] ?? {};
-        // ⭐ Both rows author the mill's 100 g serving, so the loaf's
-        // 0.8 kg is the eight servings these rows always meant.
-        expect(m.servingKg).toBe(0.1);
-        const servings = (part.fraction * (r.mass as number)) / (m.servingKg as number);
-        for (const [tag, mg] of Object.entries((m.nutrientAmounts ?? {}) as Record<string, number>)) {
-          out[tag] = (out[tag] ?? 0) + mg * servings;
+        // A row states its amounts per kilogram; the part weighs its share.
+        const kg = part.fraction * (r.mass as number);
+        for (const [tag, mgPerKg] of Object.entries((m.nutrientAmounts ?? {}) as Record<string, number>)) {
+          out[tag] = (out[tag] ?? 0) + mgPerKg * kg;
         }
       }
       return out;
@@ -257,14 +261,13 @@ describe('the rows', () => {
     expect(wholemeal.protein).toBeGreaterThan(white.protein ?? 0);
     expect(white.carb).toBeGreaterThan(wholemeal.carb ?? 0);
 
-    // ⭐ And the label is the one the rows showed when they authored
-    // SERVINGS (7.8 : 0.2 and 6.5 : 1.5) — re-authoring them as mass
-    // fractions of the 0.8 kg loaf changed nothing a player reads.
+    // ⭐ The label is what 0.8 kg can hold: flour and bran in the shares the
+    // miller chose, less the hundredth that is the baker's salt.
     const flour = mats['/stuff/idea/material/food/cereal/wheat-flour']!.nutrientAmounts as Record<string, number>;
     const bran = mats['/stuff/idea/material/food/cereal/bran']!.nutrientAmounts as Record<string, number>;
     for (const [name, got, f, b] of [
-      ['white', white, 7.8, 0.2],
-      ['wholemeal', wholemeal, 6.5, 1.5],
+      ['white', white, 0.772, 0.02],
+      ['wholemeal', wholemeal, 0.642, 0.15],
     ] as const) {
       for (const tag of new Set([...Object.keys(flour), ...Object.keys(bran)])) {
         const was = (flour[tag] ?? 0) * f + (bran[tag] ?? 0) * b;

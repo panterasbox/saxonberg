@@ -1,0 +1,9 @@
+# A handful of mushrooms.
+class: /platform/thing/Provision
+data:
+  shortDescription: handful of mushrooms
+  keywords: [mushrooms, mushroom, handful, produce, "handful of mushrooms"]
+  longDescription: |
+    A handful of white mushrooms with their caps still half shut, dry and cool to touch, flecked with black where the compost clung.
+  _materialPath: /goods/cuisine/idea/material/vegetable/mushroom
+  mass: 0.1

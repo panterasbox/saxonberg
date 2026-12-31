@@ -1,0 +1,41 @@
+# Noodles in broth. ⭐ Two things made earlier and eight minutes: the broth did its work
+# on somebody's fire this morning, and the noodles drink some of it.
+name: Noodles in Broth
+keywords: [noodle-soup, "noodle soup", "noodles in broth"]
+inputSlots:
+- slot: broth
+  category: recipe:clear-broth
+  minGrade: poor
+  measureL: 0.35
+- slot: noodles
+  category: recipe:noodles
+  minGrade: poor
+  kind: item
+  massKg: 0.12
+- slot: onion
+  category: onion
+  minGrade: poor
+  kind: item
+  massKg: 0.02
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.001
+# Whatever wants using: an egg, a few greens, the end of last night's meat.
+- slot: addition
+  category: food
+  minGrade: poor
+  kind: item
+  massKg: 0.06
+  upTo: 2
+toolCapabilities: [pot]
+outputTemplate: /stuff/thing/items/bowl
+outputAppearance: yellow noodles tangled in clear broth
+outputApplication: edible
+outputPortionL: 0.45
+medium: water
+requiresHeatK: 373
+maxHeatK: 373
+holdS: 480
+difficulty: easy
+discipline: cooking

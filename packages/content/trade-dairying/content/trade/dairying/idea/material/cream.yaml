@@ -7,8 +7,14 @@ data:
   keywords: [cream]
   appearance: thick, rich and pale yellow
   density: 1000
+  # Little over half of it is water.
+  latentHeatOfFusion: 182000
   tastes: [{ type: sweet, amount: 30 }]
   nutrientAmounts: { fat: 400000, protein: 20000, sugar: 30000, water: 545000 }
   spoilActivationEnergy: 60000
   waterActivity: 0.98
   tags: ["food", "dairy", "liquid", "perishable", "cream"]
+  # Two tablespoons.
+  servingKg: 0.03
+  # Sweet cream, 6.6.
+  ph: 6.6

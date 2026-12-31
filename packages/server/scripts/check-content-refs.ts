@@ -23,7 +23,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join, relative } from "path";
 import { parse as parseYaml } from "yaml";
-import { CONTENT, MUD, ratchet } from "./pack-roots";
+import { CONTENT, MUD, ratchet, shippedDocumentFiles } from "./pack-roots";
 import { reasonRowOf, reasonRows } from "./check-reason-rows";
 
 const REPO_ROOT = join(MUD, "../../../..");
@@ -70,7 +70,7 @@ function census(): string[] {
   const reasons = reasonRows();
   const findings: string[] = [];
   for (const pack of packDirs) {
-    for (const file of filesUnder(join(pack, "content", "recipes"), ".yaml")) {
+    for (const file of shippedDocumentFiles(join(pack, "content"), "recipe")) {
       const rel = relative(REPO_ROOT, file);
       const data = (parseYaml(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;
       const base = data.baseGradeBand;

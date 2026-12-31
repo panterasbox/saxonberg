@@ -34,7 +34,6 @@ data:
     coiled where somebody dropped it. Whoever worked this hole left in a
     hurry, or did not care.
   mass: 90
-  fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 60
   depthM: 25

@@ -85,4 +85,23 @@ describe('a vessel speaks its contents’ spoilage', () => {
     // Not to the ear.
     expect(augmented(warm, ['hearing'])).not.toMatch(/off|bad|rotten/i);
   });
+
+  it('⭐ an iced drink drunk to the bottom leaves an empty glass, and it stays one while its ice melts', () => {
+    // A drink has weight, so it has heat to give the ice.
+    milk().setDensity(Quantity.of(1030, 'kg/m³'));
+    const glass = jug(296);
+    glass.setIce(0.6, 'cubes');
+    // The clock runs while it is drunk, as it always does.
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds((now += 0.05)) * 1000);
+    now += 60;
+    // Still melting as it is drunk.
+    const [was, is] = [glass.getBulkAmount('interior').rawValue(), glass.getBulkAmount('interior').rawValue()];
+    expect(is).toBeGreaterThan(was);
+    expect(glass.iceKg).toBeGreaterThan(0);
+    BulkableApi.transfer(BulkableApi.slotFor(glass, undefined)!, null, { kind: 'all' });
+    expect(glass.isBulkEmpty('interior')).toBe(true);
+    now += 6 * HOUR;
+    glass.getBulkAmount('interior');
+    expect(glass.isBulkEmpty('interior')).toBe(true);
+  });
 });

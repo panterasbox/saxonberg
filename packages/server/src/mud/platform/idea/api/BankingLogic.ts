@@ -372,6 +372,16 @@ async function openAccountImpl(
     throw new Error("BankingLogic.openAccount: no persistence connection");
   }
   const owner = actingActorKey();
+  return inOpeningTurn(owner, () => openAccountWithin(owner, bank, corpoKey, currency));
+}
+
+/** {@link openAccountImpl} in the owner's turn ({@link inOpeningTurn}). */
+async function openAccountWithin(
+  owner: string,
+  bank: string,
+  corpoKey: string,
+  currency: string,
+): Promise<string> {
   const owned = await accountsOfImpl(owner);
   // An account is single-currency, so `(bank, currency)` is the identity: a
   // holder with zorkmid and scrip accounts at one bank has two rows.
@@ -470,6 +480,16 @@ async function ensureVenueAccountImpl(
         `with a live branch)`,
     );
   }
+  return inOpeningTurn(ownerPath, () => ensureVenueAccountWithin(ownerPath, bank, corpoKey, currency));
+}
+
+/** {@link ensureVenueAccountImpl} in the owner's turn ({@link inOpeningTurn}). */
+async function ensureVenueAccountWithin(
+  ownerPath: string,
+  bank: string,
+  corpoKey: string,
+  currency: string,
+): Promise<string> {
   const owned = await accountsOfImpl(ownerPath);
   const existing = owned.find((a) => a.bank === bank) ?? owned[0];
   if (existing) return existing.accountId;
@@ -1684,6 +1704,9 @@ async function transferFeeFor(
  * — a revoked card is not a usable routing credential, so a reissued card is
  * found in its place even while the dead one is still carried.
  *
+ * ⭐ Of several, the one made out to THEM first: a purchasing
+ * hand carries the house's card beside its own, and somebody else's found on the way.
+ *
  * ⭐ `reader` (the Exchange build, D4): a terminal that a restricted carrier
  * shows the line to (a TPA node reads a travel card) names itself, and the
  * line shown to it is tried first.
@@ -1691,17 +1714,19 @@ async function transferFeeFor(
 function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCredential | null {
   const shown = (s: Stuff): PaymentCredential | undefined =>
     MixinApi.isCredentialWallet(s) ? s.presentCredential("payment", reader ?? null) : undefined;
-  const holder =
-    MqlApi.resolveMany("~person", {
-      // The settling actor is a Character (a CommandGiver); the static
-      // type at this seam is only `Stuff`.
-      commandGiver: actor as Stuff & CommandGiver,
-      scope: "~person",
-    }).stuff.find((s) => {
-      const pay = shown(s);
-      return !!pay && !pay.isFrozen();
-    }) ?? null;
-  return holder ? (shown(holder) ?? null) : null;
+  const cards = MqlApi.resolveMany("~person", {
+    // The settling actor is a Character (a CommandGiver); the static
+    // type at this seam is only `Stuff`.
+    commandGiver: actor as Stuff & CommandGiver,
+    scope: "~person",
+  }).stuff.flatMap((s) => {
+    const pay = shown(s);
+    return pay && !pay.isFrozen() ? [pay] : [];
+  });
+  const who = actor.getIdentityPath();
+  const own = who ? cards.find((c) => [...c.getLinkedAccounts()].some((id) => partyOf(id) === who)) : undefined;
+  // Else one that draws on something, whoever's: it is what they would show.
+  return own ?? cards.find((c) => c.getActiveAccount() !== null) ?? cards[0] ?? null;
 }
 
 /**
@@ -1800,17 +1825,13 @@ function credentialLegClears(cred: PaymentCredential, account: string, amount: M
  * credential's balance, or by coin on hand? The question `settle` answers
  * by trying; asked first so a service nobody can pay for is refused
  * before it is performed (repair P1). Read-only. `reader` is the terminal
- * the credential is shown to, as on a `Charge`. ⚠ Synchronous, so it does
- * not ask whether the account's holder is frozen — {@link quoteSettleImpl}
- * does.
+ * the credential is shown to, as on a `Charge`. ⚠ It asks what `settle` asks
+ * ({@link clearingLeg}), whose card it is with the rest: an easier question here was
+ * a service done for a card the settlement then refused.
  */
-function canSettleImpl(amount: Money, reader: Stuff | null = null): boolean {
+async function canSettleImpl(amount: Money, reader: Stuff | null = null): Promise<boolean> {
   const payer = ExecutionContextApi.getActor() as Stuff | null;
-  if (!payer) return false;
-  const cred = reachableCredential(payer, reader);
-  const account = cred?.getActiveAccount() ?? null;
-  if (cred && account && credentialLegClears(cred, account, amount)) return true;
-  return cashLegTotal(payer, amount) !== null;
+  return payer !== null && (await clearingLeg(payer, amount, reader)) !== null;
 }
 
 /**
@@ -1843,7 +1864,7 @@ async function clearingLeg(payer: Stuff, amount: Money, reader: Stuff | null): P
     account &&
     credentialLegClears(cred, account, amount) &&
     !(await frozenReasonOf(account)) &&
-    !(await houseCardDeclines(payer, account))
+    !(await cardDeclines(payer, account))
   ) {
     return "credential";
   }
@@ -1901,10 +1922,11 @@ async function settleLegs(
   // posts — the credential when it would clear, else coin. A chosen leg that
   // refuses or throws is never followed by the other: a card posting that
   // threw after it posted must not be paid a second time in coin. With
-  // neither clearing, the cash leg words the refusal (short of coin).
+  // neither clearing, the refusal says which it was: not their card, or short of coin.
   if (method.kind === "any") {
     const by = await clearingLeg(payer, charge.amount, charge.reader ?? null);
-    return settleLegs(payer, charge, { kind: by ?? "cash" }, tax);
+    if (by === null) throw await settleRefusalFor(payer, charge.amount, charge.reader ?? null);
+    return settleLegs(payer, charge, { kind: by }, tax);
   }
   // ⭐ The sale's tax rides its own posting (money-sweep W4): legs from the
   // payee's account, read before any coin is taken. A coin handover to a
@@ -2015,9 +2037,9 @@ async function settleLegs(
       "BankingLogic.settle: the credential declined (frozen or over its cap)",
     );
   }
-  // A house's account pays only for someone who buys for the house — a
-  // refusal the player reads (its row), never an engine error.
-  if (await houseCardDeclines(payer, routingAccount)) {
+  // Somebody else's card, or a house's they don't buy for — a refusal the
+  // player reads (its row), never an engine error.
+  if (await cardDeclines(payer, routingAccount)) {
     throw new Refusal("house-card-declined");
   }
   {
@@ -2318,29 +2340,37 @@ async function frozenReasonOf(accountId: string): Promise<string | null> {
     const state = await PlayerApi.estateStateOf(owner);
     return state === "active" ? null : `the account is frozen — its holder is ${state}`;
   }
-  const live = StuffApi.findByTemplatePath(owner);
-  if (live && MixinApi.isBusiness(live) && live.isClosed()) {
+  if (StuffApi.findByIdentityPath(owner).some((s) => MixinApi.isBusiness(s) && s.isClosed())) {
     return "the house is closed — its keeper is away";
   }
   return null;
 }
 
 /**
- * ⭐⭐ **The house card works only for its holder** (money-sweep Q3) — DERIVED
- * at the moment it is presented, never a field on the card: a credential
- * routing to a house's account pays only for somebody who buys for that
- * house (a `purchases` seat, or its proprietor — `buysFor`). A card lifted
- * off a corpse, found on a floor or handed to a friend pays nothing. A
- * personal account is untouched; a house that is not resident cannot be
- * asked, and its card pays as before.
+ * ⭐ Why `payer`, who can clear `amount` by no leg, is refused, in one row's words:
+ * the card they show is somebody else's, else they are short of coin. ⛔ A card that
+ * is not theirs is said to be so whatever is behind it: *short* of one and not of
+ * another would tell a finder what its owner has.
  */
-async function houseCardDeclines(payer: Stuff, accountId: string): Promise<boolean> {
+async function settleRefusalFor(payer: Stuff, amount: Money, reader: Stuff | null): Promise<Refusal> {
+  if (!MixinApi.isContainer(payer)) return new Refusal("cannot-hold-coin");
+  const account = reachableCredential(payer, reader)?.getActiveAccount() ?? null;
+  return account && (await cardDeclines(payer, account)) ? new Refusal("house-card-declined") : shortOfCoin(payer, amount);
+}
+
+/**
+ * ⭐⭐ **A card is made out to one person** (money-sweep Q3 for
+ * the house's) — DERIVED at the moment it is presented, never a field on the card:
+ * the account knows its owner. It pays for that owner, or for somebody who buys for
+ * the house that owns it (a `purchases` seat, or its proprietor — `buysFor`). A card
+ * lifted off a corpse, found on a floor or handed to a friend pays nothing.
+ */
+async function cardDeclines(payer: Stuff, accountId: string): Promise<boolean> {
   const owner = (await accountByIdImpl(accountId))?.owner ?? "";
-  if (!owner || PlayerApi.isAvatarIdentityPath(owner)) return false;
-  const house = StuffApi.findByTemplatePath(owner);
-  if (!house || !MixinApi.isBusiness(house)) return false;
+  // No such account: there is nothing in it, and that is what refuses.
+  if (!owner || owner === payer.getIdentityPath()) return false;
   if (!MixinApi.isEmployed(payer)) return true;
-  return !(await payer.buysFor()).some((b) => b === house);
+  return !(await payer.buysFor()).some((b) => b.getIdentityPath() === owner);
 }
 
 async function payDrawImpl(
@@ -3022,7 +3052,7 @@ async function mayReissueOn(accountId: string, asker: Stuff | null): Promise<boo
   if (owner === actingActorKey()) return true;
   if (PlayerApi.isAvatarIdentityPath(owner)) return false;
   const house = StuffApi.findByTemplatePath(owner);
-  return !!house && MixinApi.isBusiness(house) && !(await houseCardDeclines(asker, accountId));
+  return !!house && MixinApi.isBusiness(house) && !(await cardDeclines(asker, accountId));
 }
 
 /**
@@ -3110,8 +3140,20 @@ function postTransaction(
  * ⚠ Innermost, always: a section here never awaits another queue, and never
  * calls {@link postTransaction} (it would wait on itself) — it calls
  * {@link postWithin}.
+ *
+ * ⭐ **An owner's accounts are opened in it too, one at a time** ({@link inOpeningTurn}).
  */
 const postings = new SerialQueue();
+
+/**
+ * ⭐ `open` in the owner's turn. Whether they have an account is read, and their first
+ * is written, across an await: a house whose whole roster stands up at boot is asked
+ * for its account by each hand at once, and opened one for each, with its money in one
+ * and a purchasing hand's card on another. ⚠ It posts nothing, and never enters itself.
+ */
+function inOpeningTurn(owner: string, open: () => Promise<string>): Promise<string> {
+  return postings.run(`opening:${owner}`, open);
+}
 
 /**
  * The body of a posting — ONLY ever called inside a {@link postings} section
@@ -4119,8 +4161,16 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.canSettle}. */
   @CallSecurity(BankingApiCallers)
-  public canSettle(amount: Money, reader: Stuff | null = null): boolean {
+  public canSettle(amount: Money, reader: Stuff | null = null): Promise<boolean> {
     return canSettleImpl(amount, reader);
+  }
+
+  /** See {@link BankingApi.settleRefusal}. */
+  @CallSecurity(BankingApiCallers)
+  public async settleRefusal(amount: Money, reader: Stuff | null = null): Promise<Refusal> {
+    const payer = ExecutionContextApi.getActor() as Stuff | null;
+    if (!payer) throw new Error("BankingLogic.settleRefusal: nobody is acting");
+    return settleRefusalFor(payer, amount, reader);
   }
 
   /** See {@link BankingApi.quoteSettle}. */

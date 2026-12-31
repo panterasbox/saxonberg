@@ -78,7 +78,7 @@ beforeEach(async () => {
     made = shoes();
     return { ok: true, output: made, maker: hand, grade: null, recipeId: 'pair' } as never;
   });
-  vi.spyOn(slate, 'canSettle').mockReturnValue(true);
+  vi.spyOn(slate, 'canSettle').mockResolvedValue(true);
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -122,7 +122,7 @@ describe('order boots', () => {
   });
 
   it('who cannot pay is refused before anything is made', async () => {
-    vi.spyOn(slate, 'canSettle').mockReturnValue(false);
+    vi.spyOn(slate, 'canSettle').mockResolvedValue(false);
     expect(await ask('boots')).toMatchObject({ ok: false, reason: 'cannot-pay' });
     expect(craft).not.toHaveBeenCalled();
   });

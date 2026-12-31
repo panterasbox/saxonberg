@@ -48,6 +48,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'cleanliness.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'trade-chandlery',
     'trade-cooking',
     'trade-tailoring',
@@ -93,7 +94,7 @@ const T = {
   flueBrush: '/stuff/thing/gear/flue-brush',
   soap: '/trade/chandlery/thing/soap-bar',
   sulfur: '/trade/quarrying/thing/sulfur',
-  wheat: '/trade/farming/thing/crop/wheat',
+  wheat: '/goods/cuisine/thing/crop/wheat',
 };
 
 /**

@@ -1,0 +1,27 @@
+name: Fine Roast
+keywords:
+- roast
+- fine-roast
+inputSlots:
+- slot: meat
+  category: meat
+  minGrade: fine
+  kind: item
+  count: 1
+toolCapabilities:
+- pot
+outputTemplate: /stuff/thing/items/platter
+outputAppearance: a burnished crackling roast
+outputApplication: edible
+outputPortionL: 0.4
+requiresHeatK: 500
+# The fire may be fiercer than the working wants — and then the
+# outside burns while the middle is still coming. Not a decline: a
+# scorched dish is a dish you are holding.
+maxHeatK: 560
+difficulty: hard
+discipline: cooking
+# A roast: dripping fat on the hands and the apron (cleanliness D6).
+soils:
+- { kind: /platform/dirt/grease, amount: 0.15, where: hands }
+- { kind: /platform/dirt/grease, amount: 0.1, where: apron }

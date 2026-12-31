@@ -1,0 +1,6 @@
+# The Ninefold Hold's table: a board and a mug. ⭐ No knife is laid, because
+# you brought yours. A wide platter does where nobody has cut a board.
+order: 4
+perPlace:
+  - { piece: board, kinds: [trencher, platter] }
+  - { piece: mug, kinds: [mug, copper-mug] }

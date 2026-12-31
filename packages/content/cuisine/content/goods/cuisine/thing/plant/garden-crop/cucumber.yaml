@@ -1,0 +1,29 @@
+# A cucumber vine: warm, thirsty and quick. A dry spell makes the fruit
+# bitter. Its male and female flowers are apart, so half the crop is the
+# bees'.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: cucumber vine
+  keywords: [cucumber, cucumbers, vine, crop, plant]
+  longDescription: |
+    A bristly vine hauling itself up by its tendrils, each one wound tight as a watch spring round whatever it found. Turn the leaves over to look for fruit: it hangs where it is hardest to see.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/cucurbitales/cucurbitaceae/cucumis/sativus
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/cucumber
+  harvestTemplatePath: /goods/cuisine/thing/produce/cucumber
+  # Off each picking; it bears again.
+  nutrientDraw: 8
+  profile:
+    moistureHappyAt: 0.5
+    moistureWiltAt: 0.15
+    litresPerGameDay: 0.32
+    luxHappyAt: 180
+    luxDarkAt: 20
+    coldStopK: 285
+    warmHappyK: 295
+    rootDemand: { seedling: 0.3, young: 1.2, established: 2.8, mature: 4.5 }
+    daysToStage: { young: 10, established: 30, mature: 50 }
+    saltThresholdDsm: 2.5
+    saltSlopePerDsm: 13
+    fruitSetCount: 4
+    fruitFillDays: 12
+    pollinationBaseline: 0.5

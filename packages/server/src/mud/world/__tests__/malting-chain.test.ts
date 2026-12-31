@@ -53,7 +53,7 @@ import { forgetProfiles, rememberProfile } from '../../lib/maturation/__tests__/
 
 const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url));
 const MALTING = join(PACKS, 'trade-malting');
-const FARMING = join(PACKS, 'trade-farming');
+const CUISINE = join(PACKS, 'cuisine');
 const BASE = join(PACKS, 'base-library');
 const DISTILLING = join(PACKS, 'trade-distilling');
 
@@ -79,7 +79,7 @@ function recipeOf(pack: string, id: string): Recipe {
 /** Every tag on every material row this chain touches. */
 function tagsAcrossChain(): Set<string> {
   const rows: [string, string][] = [
-    [FARMING, 'content/stuff/idea/material/food/cereal/barley-grain.yaml'],
+    [CUISINE, 'content/goods/cuisine/idea/material/cereal/barley-grain.yaml'],
     [MALTING, 'content/trade/malting/idea/material/steeped-barley.yaml'],
     [MALTING, 'content/trade/malting/idea/material/green-malt.yaml'],
     [BASE, 'content/stuff/idea/material/food/malt.yaml'],
@@ -140,10 +140,14 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     // `barley-grain` because its sibling `wheat-grain` carries `wheat`
     // and this row carried only the purpose tag `brewing`.
     const barley = row(
-      FARMING,
-      'content/stuff/idea/material/food/cereal/barley-grain.yaml',
+      CUISINE,
+      'content/goods/cuisine/idea/material/cereal/barley-grain.yaml',
     );
     expect(barley.tags as string[]).toContain('barley');
+    // ⭐ …and in the shape barley comes in: a sack you carry. Asked for as a
+    // pour, the slot could never fill, and nobody in the world malted any.
+    const slot = steep.getInputSlots().find((s2) => s2.category === 'barley')!;
+    expect(slot.isItem()).toBe(true);
   });
 
   it('kiln-malt consumes what the floor produces, and produces what the mill wants', () => {
@@ -188,6 +192,22 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     expect(steep.getOutputTemplate()).toBe(
       '/trade/malting/thing/malting-floor',
     );
+  });
+
+  it('⭐ roasted malt is another substance than the malt it is roasted from, and tastes of it', () => {
+    const roast = recipeOf(MALTING, 'roast-malt');
+    const made = 'content/trade/malting/idea/material/roasted-malt.yaml';
+    expect(roast.getOutputMaterial()).toBe('/trade/malting/idea/material/roasted-malt');
+    // Its own words and its own bitterness: topping up the sack it came out of renamed the pale corn in it.
+    const [black, brown] = [row(MALTING, made), row(BASE, 'content/stuff/idea/material/food/malt.yaml')];
+    const taste = (m: Record<string, unknown>, type: string): number =>
+      (m.tastes as { type: string; amount: number }[]).find((t) => t.type === type)?.amount ?? 0;
+    expect([taste(black, 'bitter') > taste(brown, 'bitter'), taste(black, 'sweet') < taste(brown, 'sweet')]).toEqual([true, true]);
+    // …and no miller, kiln or oven takes it for malt.
+    expect(black.tags).not.toContain('malt');
+    // The one mash that wants it asks for it by the roasting.
+    const brakk = row(join(PACKS, 'cultures'), 'content/ninefold-hold/recipes/brakk-mash.yaml');
+    expect((brakk.inputSlots as { category: string }[]).map((s) => s.category)).toContain('recipe:roast-malt');
   });
 
   it('the malting chain feeds the mash the distiller already ships', () => {

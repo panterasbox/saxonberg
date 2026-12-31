@@ -1,8 +1,8 @@
 /**
  * Loaf — bread you can hold, and the far end of the whole chain.
  *
- * `NutritionLabelMixin(Provision)`. Three things it is, in order of how
- * surprising they are:
+ * `NutritionLabelMixin` and `PortionedMixin` over `Provision`. Four things it is, in
+ * order of how surprising they are:
  *
  *  1. a **`Provision`** — so it spoils, carries a maker's mark and a
  *     grade, has a temperature, and (since the grain chain) carries a
@@ -16,6 +16,8 @@
  *     `ThermalMixin` on `Provision`; baking's own `StalingMixin` retired
  *     into it (sugar build, 2026-10-24; `KineticMixin` folded into the
  *     thermal record, 2026-10-28).
+ *  4. it is **cut into slices** (`PortionedMixin`): eight, unless the row says
+ *     otherwise, as a flatbread does.
  *
  * ## ⭐⭐ The appearance is WORDS for a continuous number
  *
@@ -30,6 +32,8 @@
 
 import Provision from '@saxonberg/server/mud/platform/thing/Provision';
 import { NutritionLabelMixin } from '@saxonberg/server/mud/lib/metabolism/NutritionLabel';
+import { CuttableMixin } from '@saxonberg/server/mud/lib/craft/Cuttable';
+import { PortionedMixin } from '@saxonberg/server/mud/lib/craft/Portioned';
 import type { MarkupAugmenter } from '@saxonberg/server/mud/api/mml';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -68,6 +72,9 @@ function crumbAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
-export default class Loaf extends NutritionLabelMixin(Provision) {
+export default class Loaf extends PortionedMixin(NutritionLabelMixin(CuttableMixin(Provision))) {
+  public override portions = 8;
+  public override portionNoun = 'slice';
+
   static markupAugmenters: MarkupAugmenter[] = [crumbAugmenter];
 }

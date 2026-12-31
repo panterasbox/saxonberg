@@ -1,0 +1,8 @@
+# What a table is laid to when nobody says otherwise: a plate, a fork and a
+# knife, and something to drink out of.
+order: 1
+perPlace:
+  - { piece: plate }
+  - { piece: fork }
+  - { piece: knife, kinds: [table-knife] }
+  - { piece: cup, kinds: [cup, mug, copper-mug, rocks, highball, collins, pint] }

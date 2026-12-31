@@ -1,5 +1,5 @@
 # Lager — brewing's second line. Category tags `beer`, `lager`.
-class: /platform/idea/material/LiquidFood
+extends: /trade/brewing/idea/material/kind/beer
 data:
   smells: [{ aroma: /base-library/aromas/food/alcohol/beer, strength: 200 }]
   tastes: [{ type: sweet, amount: 5 }, { type: sour, amount: 0.6 }, { type: bitter, amount: 0.05 }]
@@ -7,10 +7,8 @@ data:
   keywords: [lager, beer, brew]
   appearance: "a pale, bright lager"
   density: 1008
-  # One serving, kg (the unit of its label and its dose): a pint, near enough — 500 ml at 1008 kg/m³.
+  # One serving, kg (the unit of its dose): a pint, near enough — 500 ml at 1008 kg/m³.
   servingKg: 0.504
-  thermalConductivity: 0.5
-  specificHeat: 3800
   nutrients: ["carb", "water"]
   toxicity:
     - { type: alcohol, amount: 13 }
@@ -22,3 +20,4 @@ data:
   nutrientAmounts:
     carb: 11000
     water: 925000
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

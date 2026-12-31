@@ -44,6 +44,7 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { PerceptionLogic } from '../platform/idea/api/PerceptionLogic';
 import { fileURLToPath } from 'url';
 import AromaCatalogue from '../platform/idea/catalogue/AromaCatalogue';
+import SensationCatalogue from '../platform/idea/catalogue/SensationCatalogue';
 
 /**
  * The depth of an active detection act (D5). `broad` = a whole-room
@@ -204,6 +205,17 @@ export class PerceptionApi {
    */
   public static aromas(): AromaCatalogue {
     return StuffApi.singletonSync('/platform/idea/catalogue/AromaCatalogue', () => new AromaCatalogue());
+  }
+
+  /**
+   * ⭐ What a mouth feels that is neither a taste nor a smell (heat, cool,
+   * fizz) — the `sensation` documents, in any pack's `content/sensations/`,
+   * served by {@link SensationCatalogue}. A shared vocabulary that answers
+   * every reader alike.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static sensations(): SensationCatalogue {
+    return StuffApi.singletonSync('/platform/idea/catalogue/SensationCatalogue', () => new SensationCatalogue());
   }
 
   /**

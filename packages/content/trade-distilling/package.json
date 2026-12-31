@@ -2,7 +2,7 @@
   "name": "@saxonberg/content-trade-distilling",
   "version": "0.1.0",
   "private": true,
-  "description": "The distilling trade \u2014 the spirit materials, the SpiritBottle stock vessel, the still, the distilling discipline, the cash-and-carry distributor with its consigning floor outfits, and the corpo-owned yards (Veshko's distillery, Hollis's bottling floor \u2014 products of the trade, owned via parentOrganization). A capability pack.",
+  "description": "The distilling trade — the still, the washes, cuts and infusions, the spirits as substances, the SpiritBottle vessel and the distilling discipline. The filled bottles are cuisine's. A capability pack.",
   "type": "module",
   "scripts": {
     "build": "tsc",
@@ -16,6 +16,7 @@
     "@saxonberg/content-distribution": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/content-trade-brewing": "workspace:*",
     "@saxonberg/content-trade-milling": "workspace:*",
     "@saxonberg/content-trade-shopkeeping": "workspace:*",
     "@saxonberg/server": "workspace:*",

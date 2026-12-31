@@ -72,17 +72,20 @@ export default class PourController extends ManualBuildController<PourModel> {
       ...(model.amount !== undefined ? { amount: model.amount } : {}),
       ...(model.exact === true ? { exact: true } : {}),
     });
+    if (!plan.ok && plan.reason === 'not-a-measure') return this.refuse(context, plan);
     if (!plan.ok) {
       this.declineStep(context, PourController.refusalWords(plan), plan.reason);
       return;
     }
+    // Named now: an ingredient is gone into the pot by the time it is said to be.
+    const what = source.describeFor(giver);
     await this.engagePlan(context, plan, {
       beginSelf: (f) => PourController.beginSelf(f),
       beginPeers: (f) => PourController.beginPeers(f, giver),
       onRefused: (r) => PourController.refusalWords(r),
       onDone: (f) => {
         for (const note of f.notes) context.note(note);
-        return PourController.doneWords(f, giver);
+        return PourController.doneWords(f, giver, what);
       },
     });
   }
@@ -127,7 +130,7 @@ export default class PourController extends ManualBuildController<PourModel> {
     return null;
   }
 
-  private static doneWords(f: PourDone, giver: Stuff): { self: Composed; peers?: Composed | null } {
+  private static doneWords(f: PourDone, giver: Stuff, what: string): { self: Composed; peers?: Composed | null } {
     const { source, target } = f;
     switch (f.kind) {
       case 'melted':
@@ -179,7 +182,9 @@ export default class PourController extends ManualBuildController<PourModel> {
           peers: Mml.compose`${Mml.actor(giver)} pours ${Mml.thing(source)} into ${Mml.thing(target)}.`,
         };
       case 'added':
-        return { self: Mml.compose`You add ${Mml.thing(source)} to ${Mml.thing(target)}.` };
+        return {
+          self: Mml.compose`You add ${f.units === undefined ? what : source.presentationPhrase().withCount(f.units).render()} to ${Mml.thing(target)}.`,
+        };
       default: {
         const unworded: never = f.kind;
         throw new Error(`PourController: no words for '${String(unworded)}'`);

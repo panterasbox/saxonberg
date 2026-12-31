@@ -66,7 +66,9 @@ import { TemplatePaths } from '../paths';
 import { WorldClockApi, type ClockHandle } from '../../api/worldclock';
 import { SubscriptionApi } from '../../api/subscription';
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
-import type { MarkupAugmenter } from '../../api/mml';
+import type { AugmentOpts, MarkupAugmenter } from '../../api/mml';
+import { BlendLabel } from '../metabolism/BlendLabel';
+import type { TasteModality } from '../../platform/idea/modalities/TasteModality';
 import type Material from '../material/Material';
 import type { Tangible } from '../material/Tangible';
 import type { ImpactOutcome, ImpactSpec } from '../material/Integrity';
@@ -576,6 +578,13 @@ export interface Bulkable {
    * asks of a vessel before serving from it.
    */
   holdsFood(): boolean;
+  /**
+   * @hook With no pour in it, does `viewer` find something else there, so that it is
+   * not empty? Nothing, for a vessel that holds only what is poured in it. One
+   * that is a container too answers for its contents (the block its milk froze to),
+   * and one being filled for those (a pot).
+   */
+  holdsMoreThanPour(viewer: Stuff): boolean;
   debitBulk(affordance: BulkAffordance, litres: number): void;
 
   /**
@@ -675,13 +684,14 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       if (toSlot === null) {
         return { ok: false, reason: 'not-a-holder', facts: { source, target } };
       }
+      const amount = BulkableApi.amountFromOption(req.amount, fromSlot.getMaterial(), { kind: 'all' }, req.exact === true);
+      if (amount === null) return { ok: false, reason: 'not-a-measure', facts: { what: req.amount ?? '' } };
       return {
         ok: true,
         durationMs: 0,
         effortW: 0,
         facts: { kind: 'now' },
         onComplete: async () => {
-          const amount = BulkableApi.amountFromOption(req.amount, { kind: 'all' }, req.exact === true);
           // What the mould is made of, read BEFORE the pour: a mould the pour
           // consumes is gone by the time the line is written.
           const waxMould =
@@ -835,13 +845,13 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * Compose the contained matter into the holder's long description
-     * (`look thermos` → "… It holds dark, steaming coffee."). Rides the
+     * (`look thermos` → "… It holds dark coffee."). Rides the
      * same `getMarkupLong` augmenter pipeline `DetailedMixin` uses, so
      * a non-empty bulk slot's `Material.appearance` surfaces wherever a
      * host's description is rendered. The surface affordance renders as
      * a puddle (`look floor`).
      */
-    static markupAugmenters: MarkupAugmenter[] = [bulkContentsAugmenter, batchVerdictAugmenter];
+    static markupAugmenters: MarkupAugmenter[] = [bulkContentsAugmenter, batchVerdictAugmenter, foodStateAugmenter];
 
     // ---- affordance presence flags (authored per host) ----
     /**
@@ -1757,6 +1767,10 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       );
     }
 
+    public holdsMoreThanPour(_viewer: Stuff): boolean {
+      return false;
+    }
+
     public isBulkEmpty(affordance: BulkAffordance): boolean {
       if (this.getBulkMaterialPath(affordance) === null) return true;
       return this.getBulkAmount(affordance).rawValue() <= 0;
@@ -1832,6 +1846,25 @@ function batchVerdictAugmenter(text: string, host: Stuff, viewer: Stuff): string
   return text && text.length > 0 ? `${text}\n\n${verdict}` : verdict;
 }
 
+/** What a burnt dish says of itself: a burnt piece's own words (`ThermalDose`), of what is in the bowl. */
+const BURNT_CONTENTS = 'What is in it is burnt through, black and bitter.';
+
+/**
+ * ⭐ The food in it, as it stands: burnt, too hot to hurry, or gone cold. The
+ * batch's again and nobody's vessel, and each is the food's own answer (its
+ * record's, and the tongue's); a well or a tank holds no food and says nothing.
+ */
+function foodStateAugmenter(text: string, host: Stuff, _viewer: Stuff, opts?: AugmentOpts): string {
+  if (opts?.filter && !opts.filter.includes('vision')) return text;
+  if (!MixinApi.isBulkable(host) || !host.holdsFood()) return text;
+  const lines: string[] = [];
+  if (new BlendLabel(host.getBulkPayload('interior'), host.getBulkMaterial('interior')).isBurnt()) lines.push(BURNT_CONTENTS);
+  const heat = StuffApi.findByTemplatePath<TasteModality>(TemplatePaths.tasteModality)?.heatLine(host);
+  if (heat) lines.push(heat);
+  if (lines.length === 0) return text;
+  return text && text.length > 0 ? `${text}\n\n${lines.join(' ')}` : lines.join(' ');
+}
+
 function bulkContentsAugmenter(
   text: string,
   host: Stuff,
@@ -1854,7 +1887,7 @@ function bulkContentsAugmenter(
       // ⚠ The kind is no longer Bulkable's — a puddle has volume and no
       // par key — so the substrate asks whether this host has one.
       const kind = MixinApi.isVesselKind(host) ? host.getCategory() : '';
-      if (affordance === 'interior' && kind) {
+      if (affordance === 'interior' && kind && !host.holdsMoreThanPour(viewer)) {
         // The category is a slug (`cheese-vat`); the sentence wants words
         // (found by the dairy's browser walk: "The cheese-vat is empty").
         lines.push(`The ${kind.replace(/-/g, ' ')} is empty.`);

@@ -158,3 +158,10 @@ the able is called*, over a candidate set the caller filters, by a rule the
 house authors (`call: regulars | rota`). Same shape, opposite question; see
 [employment.md](./employment.md) § The call. The two have not been unified
 and should not be until a third consumer asks for it.
+
+## A service point is a counter
+
+`AttendancePoint` takes things on it (`PlacingMixin`): `put glass on bar`. An NPC done with a drink at one puts the glass
+there by the same `put`, and the room reads `put`'s own line (`Patron.clearAway`); it drops it only where there is no counter. What lies on it is
+still loose in the room, so the bussing beat finds it.
+

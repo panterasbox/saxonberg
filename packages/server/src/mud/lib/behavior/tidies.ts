@@ -45,16 +45,13 @@ import { Urgency } from './Urgency';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
-import type { Soilable, WashSpec } from '../cleanliness/Soilable';
+import type { Soilable } from '../cleanliness/Soilable';
 import { Commons } from '../cleanliness/Commons';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { ContainmentApi } from '../../api/containment';
 import { CraftingApi } from '../../api/crafting';
 import { WorldClockApi } from '../../api/worldclock';
-
-/** A water source that names no hardness — the wash's own reading of "unknown" (°dH). */
-const UNKNOWN_HARDNESS_DGH = 8;
 
 /** One supply a holder takes, as the row says it. */
 interface SupplySpec {
@@ -215,29 +212,12 @@ async function clean(ctx: BrainContext, keeper: Keeper, room: Stuff & Container,
     (t) => (t === floor || reachable.has(t.stuffId)) && !state.washed.includes(t.stuffId) && t.washRefusal() === null,
   );
   if (!target) return false;
-  const spec = await waterHere(keeper, room);
+  const spec = await new Commons(room).washWater(keeper);
   if (spec === null) return false;
   state.washed.push(target.stuffId);
   CraftingApi.wash({ items: [target as Stuff & Soilable], spec });
   if (target === floor) say(ctx, lineOf(ctx, 'mop'));
   return true;
-}
-
-/** The place's own water, as a wash takes it — `null` when there is none. */
-async function waterHere(keeper: Keeper, room: Stuff & Container): Promise<Omit<WashSpec, 'coWashed'> | null> {
-  for (const c of room.getContents()) {
-    if (!MixinApi.isWaterDrawable(c)) continue;
-    const drawn = await c.drawWaterFor(keeper);
-    if (!drawn.ok) continue;
-    return {
-      waterK: drawn.facts.draw.temperatureK,
-      hardnessDgh: drawn.facts.draw.hardnessDgh ?? UNKNOWN_HARDNESS_DGH,
-      cleansers: [],
-      effort: 1,
-      by: keeper,
-    };
-  }
-  return null;
 }
 
 function supplies(ctx: BrainContext): SupplySpec[] {
@@ -361,6 +341,13 @@ async function moveOn(ctx: BrainContext, state: RoundState): Promise<void> {
   if (round.length === 0) return;
   const dwell = typeof ctx.config.dwell === 'number' && ctx.config.dwell >= 0 ? ctx.config.dwell : 0;
   if (WorldClockApi.getNow().rawValue() - state.arrivedS < dwell) return;
+  // ⭐ Off its round (a second seat took it to the kitchen, or a room off the
+  // lounge), none of these is a way out of here: it leaves by the way there is.
+  const ways = [...exitsHere(ctx.host)];
+  if (ways.length > 0 && !ways.some((w) => round.includes(w))) {
+    await ctx.go(ways[0]!);
+    return;
+  }
   const dir = round[state.step % round.length]!;
   // ⭐ A way refused here is skipped, and tried again next time round
   // (sanitation W10): the round's place in it is runtime (P32), so a keeper
@@ -368,4 +355,10 @@ async function moveOn(ctx: BrainContext, state: RoundState): Promise<void> {
   // never moved again.
   await ctx.go(dir);
   state.step = (state.step + 1) % round.length;
+}
+
+/** The ways out of where it stands. */
+function exitsHere(keeper: Stuff): Iterable<string> {
+  const here = MixinApi.isContainable(keeper) ? keeper.getContainer() : null;
+  return here && MixinApi.isExitable(here) ? here.getExits().keys() : [];
 }

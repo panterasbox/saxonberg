@@ -55,7 +55,7 @@ function standFixtures(): void {
     m.setName('test must');
     m.setTags(['liquid', 'must', 'test-must']);
     m.setNutrients(['water', 'sugar']);
-    m.setNutrientAmounts({ sugar: SUGAR_G_PER_L });
+    m.setNutrientAmounts({ sugar: SUGAR_G_PER_L * 1000 });
     return m;
   }, MUST);
   makeStuffAtPath(() => {

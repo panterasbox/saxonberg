@@ -65,7 +65,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'culture-language.dirty.wire.test.ts',
-  packs: ['platform', 'cultures', 'panterasbox-lounge', 'species-and-names', 'expression', 'compact-law'],
+  packs: ['platform', 'cultures', 'panterasbox-lounge', 'species', 'expression', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 

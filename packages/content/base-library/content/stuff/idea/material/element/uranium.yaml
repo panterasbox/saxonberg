@@ -22,6 +22,10 @@ data:
   thermalConductivity: 27
   # Linear thermal expansion (1/K), the handbook figure (decomposition W0 fill).
   thermalExpansion: 1.4e-05
+  # How far it gives before it stays bent, %.
+  elasticity: 0.14
+  boilingPoint: 4404
+  latentHeatOfVaporization: 1750000
   tags: ["element", "metal", "actinide", "radioactive", "heavy"]
   symbol: U
   atomicNumber: 92

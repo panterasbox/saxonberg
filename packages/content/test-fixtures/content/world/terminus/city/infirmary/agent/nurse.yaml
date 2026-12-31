@@ -5,7 +5,7 @@
 # prescribing.
 class: /platform/agent/Cast
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   name: Mabley Crole
   keywords: [nurse, mabley, crole, brisk]

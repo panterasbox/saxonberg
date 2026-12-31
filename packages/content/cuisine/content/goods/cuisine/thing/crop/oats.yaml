@@ -1,0 +1,10 @@
+# A sack of oats, threshed and hulled.
+class: /platform/thing/SeedCrop
+data:
+  shortDescription: sack of oats
+  keywords: [oats, oat, crop, sack, grain, groats]
+  longDescription: |
+    Plump, soft-looking grains with a crease down each and a bloom of pale dust, smelling a little of cream.
+  _materialPath: /goods/cuisine/idea/material/cereal/oats
+  mass: 25
+  growsIntoPath: /goods/cuisine/thing/plant/field-crop/oats

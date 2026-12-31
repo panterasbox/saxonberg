@@ -47,6 +47,7 @@ export default class MaturationProfileCatalogue extends DocumentCatalogue<Matura
       p.getLeesMaterial(),
       ...p.getTransforms().map((t) => t.becomes),
       p.getOffGas()?.material ?? '',
+      p.getMakes()?.material ?? '',
     ];
     for (const path of paths) if (path) await MaterialApi.materials().ensure(path);
   }

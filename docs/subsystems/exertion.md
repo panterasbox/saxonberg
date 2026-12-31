@@ -292,7 +292,7 @@ own slate at 14.
 - content: `platform/idea/Condition/metabolism/scurvy.yaml`,
   `platform/idea/Discipline/wind.yaml`, `generic-objects/archetypes/
   gym.yaml`, `trade-smithing/…/barbell.yaml` + `recipes/barbell.yaml`,
-  the ten `trade-farming` fruit rows, `trade-baking/…/wholemeal-loaf.
+  the `cuisine` fruit rows and `wholemeal-loaf.
   yaml`, rejection's `winze-ladder` + `winze-foot`
 - the drive: `packages/wire/tests/nutrition-fitness.wire.test.ts`
 

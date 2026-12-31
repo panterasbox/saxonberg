@@ -91,17 +91,34 @@ describe('⭐ #312 — no money, no drink', () => {
   const ask = (by: Stuff) => ({ by, phrase: 'martini', key: 'martini', subject: null, location: null });
 
   it('a customer who cannot pay is refused in the short-of-cash words, before anything is made', async () => {
-    vi.spyOn(BankingApi, 'canSettle').mockReturnValue(false);
-    vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue(Money.of(100, 'zorkmid'));
+    vi.spyOn(BankingApi, 'canSettle').mockResolvedValue(false);
+    const why = vi.spyOn(BankingApi, 'settleRefusal').mockResolvedValue(new Refusal('insufficient-coin', { amount: '⊙2.00', have: '⊙1.00' }));
     const craft = vi.spyOn(CraftingApi, 'craft');
     const refused = await priced().orderPlanFor(ask(patron()) as never).catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(Refusal);
     expect(refused).toMatchObject({ reason: 'insufficient-coin', facts: { amount: '⊙2.00', have: '⊙1.00' } });
+    expect(why).toHaveBeenCalledWith(Money.of(200, 'zorkmid'));
     expect(craft).not.toHaveBeenCalled();
   });
 
+  it('⭐ on the house is still on the house; a card the house will not take is not', async () => {
+    const drink = makeStuff(() => new Patron());
+    vi.spyOn(CraftingApi, 'craft').mockResolvedValue({ ok: true, output: drink } as never);
+    vi.spyOn(EmploymentApi, 'settleSale').mockResolvedValue(null);
+    const can = vi.spyOn(BankingApi, 'canSettle').mockResolvedValue(true);
+    const free = await priced().orderPlanFor(ask(patron()) as never);
+    if (!free.ok) throw new Error('no plan');
+    expect(await free.onComplete()).toMatchObject({ ok: true, facts: { drink } });
+    // Good when it was ordered, and nobody's money by the time it was made.
+    vi.spyOn(BankingApi, 'settleRefusal').mockResolvedValue(new Refusal('house-card-declined'));
+    const declined = await priced().orderPlanFor(ask(patron()) as never);
+    if (!declined.ok) throw new Error('no plan');
+    can.mockResolvedValue(false);
+    await expect(declined.onComplete()).rejects.toMatchObject({ reason: 'house-card-declined' });
+  });
+
   it('a settlement that fails at the till serves nothing: the drink is poured away and the refusal stands', async () => {
-    vi.spyOn(BankingApi, 'canSettle').mockReturnValue(true);
+    vi.spyOn(BankingApi, 'canSettle').mockResolvedValue(true);
     const drink = makeStuff(() => new Patron());
     vi.spyOn(CraftingApi, 'craft').mockResolvedValue({ ok: true, output: drink } as never);
     vi.spyOn(EmploymentApi, 'settleSale').mockRejectedValue(new Refusal('insufficient-coin', { amount: '⊙2.00', have: '⊙1.00' }));

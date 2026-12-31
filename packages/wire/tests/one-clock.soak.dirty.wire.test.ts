@@ -45,13 +45,13 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'one-clock.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'trade-farming', 'base-library'],
+  packs: ['cuisine', 'platform', 'test-fixtures', 'generic-objects', 'species', 'trade-farming', 'base-library'],
   dirtyReason: DIRTY_REASON,
 });
 
 const STARTER_POT = '/trade/farming/thing/pot/starter';
 const LARGE_POT = '/trade/farming/thing/pot/large';
-const CARROT_SEED = '/trade/farming/thing/seed/carrot';
+const CARROT_SEED = '/goods/cuisine/thing/seed/carrot';
 const POTTING_SOIL = '/stuff/idea/material/bulk/potting-soil';
 
 let wiz: Session;

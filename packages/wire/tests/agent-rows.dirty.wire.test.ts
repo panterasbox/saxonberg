@@ -45,7 +45,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'agent-rows.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'trade-fishing'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'species', 'trade-fishing'],
   dirtyReason: DIRTY_REASON,
 });
 

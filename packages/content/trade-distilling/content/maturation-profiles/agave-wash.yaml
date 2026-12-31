@@ -1,0 +1,11 @@
+# The agave ferment — the wash's shape, warmer and slower: it comes from hot country,
+# and the juice is thin food for a yeast.
+mechanism: microbial
+inputCategory: agave-wort
+stallBelowK: 285
+happyK: 299
+damageAboveK: 308
+killK: 313
+ratePerDay: 0.25
+productMaterial: /trade/distilling/idea/material/agave-wash
+turnDays: 6

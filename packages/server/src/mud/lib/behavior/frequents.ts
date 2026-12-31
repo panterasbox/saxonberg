@@ -18,6 +18,10 @@
  * - `home` — optional: where to go when the visit ends. Absent: back to
  *   wherever it set out from.
  *
+ * ⭐ Seated where something is sold, it has ONE round a visit:
+ * `Patron.orderRound()` says what, by its own taste and purse, and the next
+ * beat has it. Nobody is told why it was that one.
+ *
  * ⚠ It never works a shift's hours: an employed host that is on shift is
  * left alone (the roster tick owns where a working hand stands).
  *
@@ -33,20 +37,27 @@ import { DefaultCalendar } from '../time/DefaultCalendar';
 import { Postures } from '../slot/Postured';
 import type { Stuff } from '../stuff/Stuff';
 import type { ShiftEntry } from '../employment/Roster';
+import { Quantity } from '../quantity';
 import { ShiftSchedule } from '../employment/ShiftSchedule';
 import type { EngagementSlot } from '../activity/Engaged';
 import type { BrainContext, BrainStatics } from './brain';
 import { Urgency } from './Urgency';
 import type { TaskKind } from './Urgency';
+import { NPC } from '../npc/NPC';
+import type { Serving } from '../npc/Patron';
+
+/** Game seconds in a day. */
+const DAY_S = 86_400;
 
 /** What this beat calls for — read once, by both `urgency` and `act`. */
-type Wants = 'go' | 'sit' | 'leave' | null;
+type Wants = 'go' | 'sit' | 'order' | 'have' | 'leave' | null;
 
 export const brain = class {
   static label = 'frequents';
   static kind: TaskKind = 'social';
   static summary =
-    'Goes to a place at set hours as a regular, takes a free seat, and leaves when the hours are up.';
+    'Goes to a place at set hours as a regular, takes a free seat, has one round of what it likes and can afford, ' +
+    'and leaves when the hours are up.';
   static claims: readonly EngagementSlot[] = ['body'];
   /**
    * ⚠ Runs unwatched: a regular sets out from where nobody is looking (a
@@ -64,6 +75,10 @@ export const brain = class {
         return new Urgency('wanted', 'heads out for a drink');
       case 'sit':
         return new Urgency('wanted', 'looks for somewhere to sit');
+      case 'order':
+      case 'have':
+        // Unsaid: the order and the drink are what the room sees.
+        return new Urgency('wanted');
       case 'leave':
         return new Urgency('wanted', 'settles up and heads out');
       default:
@@ -99,6 +114,20 @@ export const brain = class {
         if (seat) await host.forceCommand(`sit #${seat.stuffId}`);
         return;
       }
+      case 'order': {
+        if (!(host instanceof NPC)) return;
+        // Asked, whatever comes of it: one round a visit.
+        ctx.state.orderedAt = WorldClockApi.getNow().rawValue();
+        const served = await host.orderRound();
+        if (served) ctx.state.served = served;
+        return;
+      }
+      case 'have': {
+        const served = ctx.state.served as Serving;
+        delete ctx.state.served;
+        if (host instanceof NPC) await host.haveServing(served);
+        return;
+      }
       case 'leave': {
         if (MixinApi.isPosed(host) && host.currentRest()) await host.forceCommand('stand');
         const home = String(ctx.config.home ?? ctx.state.from ?? '');
@@ -124,6 +153,8 @@ export const brain = class {
       const sit = ctx.config.sit;
       const seated = MixinApi.isPosed(host) && host.currentRest() !== null;
       if (typeof sit === 'string' && !seated && brain.freeSeat(host, sit)) return 'sit';
+      if (ctx.state.served) return 'have';
+      if (seated && host instanceof NPC && brain.sellsHere(host) && !brain.hasOrdered(ctx)) return 'order';
       return null;
     }
     // Only a visit it MADE ends here — a regular who happens to be in the
@@ -133,11 +164,32 @@ export const brain = class {
 
   /** Is the clock inside one of the visit windows (the roster's calendar)? */
   static inVisit(raw: unknown): boolean {
+    return brain.inVisitAt(raw, WorldClockApi.getNow().rawValue());
+  }
+
+  /** …or was it, at `nowS`? */
+  static inVisitAt(raw: unknown, nowS: number): boolean {
     if (!Array.isArray(raw)) return false;
-    const date = DefaultCalendar.singleton().decompose(WorldClockApi.getNow());
+    const date = DefaultCalendar.singleton().decompose(Quantity.of(nowS, 's'));
     // The roster's one reading of a window (organism-sleep D17): a night
     // window `[22, 6)` runs on into the small hours, as a shift's does.
     return new ShiftSchedule(raw as ShiftEntry[]).covers({ weekday: date.weekday, hour: date.hour });
+  }
+
+  /** Is anything sold where the host sits? */
+  static sellsHere(host: Stuff): boolean {
+    const room = MixinApi.isContainable(host) ? host.getContainer() : null;
+    return room !== null && MixinApi.isContainer(room) && room.getContents().some((x) => MixinApi.isPricedOffer(x));
+  }
+
+  /** Has it had its round THIS visit: asked since, with the window open every hour between? */
+  static hasOrdered(ctx: BrainContext): boolean {
+    const then = ctx.state.orderedAt;
+    if (typeof then !== 'number') return false;
+    const now = WorldClockApi.getNow().rawValue();
+    if (now - then >= DAY_S) return false;
+    for (let t = then; t < now; t += 3600) if (!brain.inVisitAt(ctx.config.visits, t)) return false;
+    return true;
   }
 
   /** A seat in the host's room answering to `keyword` with a free posture slot. */

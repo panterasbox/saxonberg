@@ -114,9 +114,9 @@ now*, *one screen in every room*, and § *Symmetry: UNIFORM PROPS* below.
   with the bookshelf, which opens first and is the main one, and the plain one, for side rooms. Neither is dealt or swapped yet.
 - **The bookshelf comes first, with the religion build**: one small shelf, a prop of its kind of room. Side rooms have none. It holds two books: Scripture and the Constitution (the
   owner: *"just the two for now I think"*).
-- ⚠ **When food-and-drink joins**: its floor and table go into **both** rows, `place/lounge` and `place/side-room`; the three lines that
-  give each its light stay, and the light is read again with the new lamps (print wants 60 lux, the main room has about 65); its way of
-  closing a side room moves what is loose and never touches the main room, so the shelf is safe.
+- **The floor and the table are every room's** (food-and-drink, 2026-12-30): on the kind both rows extend, `place/kind/lounge-room`, with
+  the light. The main room reads 75 lux and a side room 90, where print wants 60: the kitchen's lamp gives 10 through the bar.
+  A side room that closes gives the main room what is loose in it, and nothing there is moved, so the shelf is safe.
 
 **Web games, later.** The owner: *"like this big library of web games that we put in different rooms according to our whole
 lounge warren concept."* That is § *The machine* below. A live example to watch is Manticore's Harmony (alpha, December
@@ -512,8 +512,31 @@ sustaining, you should be able to play the game without ever leaving the lounge 
    *newcomers, constantly; welcoming is renewable* (§ above). ⚠ That replaces greeting on every arrival (issue #61's
    spam): one greeting, at the first waking.
 
+⭐ **Taken by the food and drink build** (the owner, 2026-12-25: *"yes bring the cushioned floor in too"*): the cushioned floor, the
+brass table and the description. ⭐ **Left here, approved and not built:** dozing off and waking, seen by whoever is in the room.
+Signing out: *{who} stretches out on the cushions and drifts off.* Signing in: *{who} stirs on the cushions and sits up.* A dropped
+connection says the first only when its hold runs out, and elsewhere the lines are as they are. (The owner waived them for !936,
+2026-12-31; the food drive's step 35 has the test, skipped.) Also left: the first-waking line, the regulars' greeting, the TV.
+
 What it needs built: the cushioned floor as a middling rest surface, the low table, the logout and login lines; the first-waking line; the regulars' greeting moved
 to the first waking. Small — the launch-world or launch-walk build.
+
+## ⭐⭐ The room as an arrangement (2026-12-25) **[OPEN — the owner's direction, no mechanism yet]**
+
+The owner, while the food build was planned: *"I want the pizza to … act as a sort of weighting mechanism on how different rooms
+compose and what players go where when it gets crowded and we have to thin people out, or vice versa. like I want the lounge to
+be this orchestration of putting different players together in different settings and we can actually have quite a bit of variety
+between rooms. the pizza that's served in a room is one thing but also whats on the screen, or any other minigames we want to
+put in a given room."*
+
+- **What varies between rooms**: the pie on the table · what is on the screen · a small game some rooms get. The owner has an *"old
+  variant on Connect 4"* for that, playable in a card.
+- **What it is for**: deciding who sits with whom when a crowd is thinned or rooms merge.
+- **Not settled**: what a topping means and by what mechanism (*"culture maybe?"*), and whether and how anyone orders: *"I dont really
+  understand the decision matrix there."* ⚠ § *The toppings* below calls its answer resolved (2026-08-01); **this reopens it.**
+- **What may unlock it** (the owner): the food build's tastes. Once people have palates, *who likes what* is a pattern a room can use.
+  ⛔ It must not become a reading of anyone's culture (`lint:no-degree`) nor a list of a person's tastes shown to others.
+- **Where it plugs in**: the food build ships Stew bringing three pies in turn, chosen in one place that carries no meaning.
 
 ## The restroom (2026-12-12) **[DECIDED — the owner]**
 

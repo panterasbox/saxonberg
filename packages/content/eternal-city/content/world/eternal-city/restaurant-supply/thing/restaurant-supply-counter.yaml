@@ -25,6 +25,8 @@ data:
     - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/serving-vessel/flute, par: 12 }
     - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/serving-vessel/copper-mug, par: 12 }
     - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/serving-vessel/mug, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/serving-vessel/taster, par: 12 }
+    - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/flight-board, par: 4 }
     # ⭐ A bar's restroom sundries (sanitation D25): soap by the bar, and
     # paper by the SHEET — a roll is a stack of 200, and a stack's count and
     # price are per piece (twelve rolls on hand; a roll comes to 2z).
@@ -40,5 +42,7 @@ data:
     /world/eternal-city/restaurant-supply/thing/serving-vessel/flute: 3
     /world/eternal-city/restaurant-supply/thing/serving-vessel/copper-mug: 3
     /world/eternal-city/restaurant-supply/thing/serving-vessel/mug: 3
+    /world/eternal-city/restaurant-supply/thing/serving-vessel/taster: 1
+    /world/eternal-city/restaurant-supply/thing/flight-board: 4
     /world/eternal-city/restaurant-supply/thing/toilet-paper: 0.01
     /trade/chandlery/thing/soap-bar: 3

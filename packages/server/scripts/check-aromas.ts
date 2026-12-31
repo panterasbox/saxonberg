@@ -18,6 +18,12 @@
  *      not itself an aroma — except a GROUPING folder directly under `aromas/`
  *      (row-folders D3), which holds roots — a `parent:` naming an aroma in the SAME pack (the
  *      folder says it — move the file), or a `parent:` beside a parent folder;
+ *   1c. the same for an aroma a flavor change brings or takes away
+ *      (`kinetics[].flavor`: a browning that gains a smell nothing defines
+ *      would be a browning nobody ever smells);
+ *   1d. the same for a sensation (`sensations[].type`, and one a flavor change
+ *      names): what a mouth feels is an open list of documents too, under
+ *      `content/sensations/`, and one nothing defines is one nobody feels;
  *   2. `smells:` or `burning:` on a row whose class cannot hold one (a plain
  *      `Material`), because the applier would drop the key silently;
  *   3. a `tastes:` entry in the old word-list shape, or naming a word outside
@@ -29,11 +35,12 @@
  * already takes.
  */
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
+import { readFileSync, readdirSync, existsSync } from 'fs';
 import { join, relative } from 'path';
 import { pathToFileURL } from 'url';
 import YAML from 'yaml';
 import { shippedDirOf,
+  shippedDocumentFiles,
   CONTENT,
   SERVER_SRC,
   composesMixin,
@@ -45,6 +52,7 @@ import { shippedDirOf,
 } from './pack-roots';
 
 const AROMA_DIR = shippedDirOf('aroma');
+const SENSATION_DIR = shippedDirOf('sensation');
 const LEAF_SHAPE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const BASIC_TASTES = new Set(['sweet', 'sour', 'salty', 'bitter', 'umami']);
 /** The kernel names these itself (rot, decay and a corpse's stale blood). */
@@ -53,6 +61,8 @@ const KERNEL_AROMAS = [
   '/base-library/aromas/living/rot/decay',
   '/base-library/aromas/living/blood',
 ];
+/** The sensations the kernel puts in a mouthful itself (`KernelSensations`). */
+const KERNEL_SENSATIONS = ['burn', 'rich', 'scalding', 'stone-cold'].map((w) => `/base-library/sensations/${w}`);
 /** Where a row's aromas live, and which key carries the path. */
 const AROMA_FIELDS: Readonly<Record<string, string>> = {
   smells: 'aroma',
@@ -60,6 +70,7 @@ const AROMA_FIELDS: Readonly<Record<string, string>> = {
   combustionImparts: 'type',
   imparts: 'type',
   dissolvedAromatics: 'type',
+  sensations: 'type',
 };
 
 /** A pack's document root: its manifest's `root:`, else `/<id>` (PackLogic's rule). */
@@ -101,6 +112,17 @@ function aromasIn(data: unknown, into: { field: string; aroma: unknown }[] = [])
         for (const tag of value) {
           into.push({ field: key, aroma: (tag as Record<string, unknown>)?.[pathKey] });
         }
+      } else if (key === 'flavor' && value && typeof value === 'object') {
+        // A flavor change on a `kinetics:` entry: what it
+        // brings, and what it takes away by path.
+        const { fades = [], gains = [] } = value as { fades?: unknown[]; gains?: Record<string, unknown>[] };
+        for (const note of fades) {
+          if (String(note).includes('/')) into.push({ field: 'flavor.fades', aroma: note });
+        }
+        for (const gain of gains) {
+          if ('aroma' in gain) into.push({ field: 'flavor.gains', aroma: gain.aroma });
+          if ('sensation' in gain) into.push({ field: 'flavor.gains', aroma: gain.sensation });
+        }
       } else {
         aromasIn(value, into);
       }
@@ -112,10 +134,8 @@ function aromasIn(data: unknown, into: { field: string; aroma: unknown }[] = [])
 function recipeFiles(content: string): { pack: string; file: string }[] {
   const out: { pack: string; file: string }[] = [];
   for (const pack of readdirSync(content)) {
-    const dir = join(content, pack, 'content', shippedDirOf('recipe'));
-    if (existsSync(dir) && statSync(dir).isDirectory()) {
-      for (const file of walkYamlFiles(dir)) out.push({ pack, file });
-    }
+    const root = join(content, pack, 'content');
+    if (existsSync(root)) for (const file of shippedDocumentFiles(root, 'recipe')) out.push({ pack, file });
   }
   return out;
 }
@@ -162,12 +182,27 @@ export function checkAromas(
       aromas.set(`${root}/${AROMA_DIR}/${rel}`, { pack, parent: doc.parent });
     }
   }
+  // Every sensation document, by path: a flat list, so a path is the whole of it.
+  const sensations = new Map<string, { pack: string }>();
+  for (const pack of readdirSync(content)) {
+    const dir = join(content, pack, 'content', SENSATION_DIR);
+    if (!existsSync(dir)) continue;
+    for (const file of walkYamlFiles(dir)) {
+      const word = relative(dir, file).split(/[\\/]/).join('/').replace(/\.yaml$/, '');
+      if (!LEAF_SHAPE.test(word)) {
+        findings.push(`${relative(content, file)}: a sensation is one lowercase word directly under ${SENSATION_DIR}/`);
+        continue;
+      }
+      sensations.set(`${rootOf(pack, content)}/${SENSATION_DIR}/${word}`, { pack });
+    }
+  }
   const tagsByPack = new Map<string, Set<string>>();
 
   const checkAroma = (pack: string, owner: string, field: string, aroma: unknown): void => {
-    const doc = aromas.get(String(aroma));
+    const felt = field === 'sensations' || String(aroma).includes(`/${SENSATION_DIR}/`);
+    const doc = felt ? sensations.get(String(aroma)) : aromas.get(String(aroma));
     if (!doc) {
-      findings.push(`${owner}: ${field} names '${String(aroma)}', which is not an aroma document's path`);
+      findings.push(`${owner}: ${field} names '${String(aroma)}', which is not ${felt ? 'a sensation' : 'an aroma'} document's path`);
     } else if (doc.pack !== pack && !reachFor(pack).has(doc.pack)) {
       findings.push(`${owner}: ${field} names '${String(aroma)}', shipped by '${doc.pack}', which '${pack}' does not depend on`);
     }
@@ -196,6 +231,9 @@ export function checkAromas(
       findings.push(`${row.path}: authors burning, but its class ${cls || '(none)'} does not burn; name a kind that composes Combustion`);
     }
     const tastes = data.tastes;
+    if ('sensations' in data && !composesMixin(cls, 'EdibilityMixin', roots)) {
+      findings.push(`${row.path}: authors sensations, but its class ${cls || '(none)'} cannot hold one: a mouth feels a food (Edibility)`);
+    }
     if (Array.isArray(tastes)) {
       for (const t of tastes) {
         const tag = t as { type?: unknown; amount?: unknown };
@@ -265,6 +303,9 @@ export function checkAromas(
     for (const path of KERNEL_AROMAS) {
       if (!aromas.has(path)) findings.push(`the kernel names aroma '${path}', which has no document`);
     }
+    for (const path of KERNEL_SENSATIONS) {
+      if (!sensations.has(path)) findings.push(`the kernel names sensation '${path}', which has no document`);
+    }
   }
   return findings;
 }
@@ -272,7 +313,7 @@ export function checkAromas(
 function main(): void {
   const findings = checkAromas();
   if (findings.length === 0) {
-    console.info('check-aromas: ok — every aroma path resolves and every medium is carried.');
+    console.info('check-aromas: ok — every aroma and sensation path resolves and every medium is carried.');
     return;
   }
   for (const f of findings) console.error(`  ⚠ ${f}`);

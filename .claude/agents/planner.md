@@ -110,7 +110,7 @@ convention is rework. Check the current state of at least:
 - Locations, not rooms — `Location` / `SphericalLocation`.
 - Persistence is chosen per piece of CONTENT, never per class — a row
   picks staged or live, with a named purpose (review question P6).
-- The five namespace axes and `<root>/<branch>/` path pattern.
+- The six namespace axes and `<root>/<branch>/` path pattern.
 - Module scope declares; lifecycles initialize.
 - The import boundary (`lint:imports`) and the module categories —
   **no new module category, no new free helper, without sign-off.**

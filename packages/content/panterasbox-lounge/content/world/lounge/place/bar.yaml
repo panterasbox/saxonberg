@@ -46,7 +46,7 @@ data:
   longDescription: |
     A narrow, warm room that smells of citrus peel and old wood. The bar itself is a single slab of something dark and scarred, lit from beneath so the bottles ranked behind it throw long colored shadows up the wall. Stools wait in a patient row. Behind the taps a chalkboard menu has been wiped and rewritten so many times it's gone soft and grey. Neon signs and brass tap handles wash the far wall in an amber haze — a wall crowded with framed photographs, a chipped mug on a high shelf, and a few curling, signed dollar bills.
 
-    The lounge is back through the doorway to the south.
+    The lounge is back through the doorway to the south. A narrower one, to the east, lets out the smell of the kitchen.
   # Examine-on-demand (the barfly look-closely layer). The room `look`
   # names these; the stories are latent until pulled (`look at the
   # photos`, `look at the signs`). The corpo legibility surface ties the
@@ -114,16 +114,20 @@ data:
       concealment: hidden
       hint: A hairline seam runs up the north wall behind the taps, and a thread of cooler air leaks from it — as though a door were pretending to be a wall.
       bidirectional: false
+    # The kitchen, where Stew bakes.
+    east:
+      destination: /world/lounge/place/kitchen
+      media: [ground]
   # The corpo battlefield, lit. Branded neon signs attached as non-
   # portable wall fixtures (AdornableMixin.applyAdornments): each carries
   # a corpo mark and emits light, so rival Veshko (amber) and Aevex
   # (cool blue) literally glow against each other over the back-bar —
   # the fault line the `signs` detail describes.
   adornments:
-    - { template: /world/lounge/thing/neon-veshko, slot: sign:veshko }
-    - { template: /world/lounge/thing/neon-aevex, slot: sign:aevex }
+    - { template: /world/lounge/thing/neon-sign/neon-veshko, slot: sign:veshko }
+    - { template: /world/lounge/thing/neon-sign/neon-aevex, slot: sign:aevex }
     # The slab's own light — see the row. Without it the room is `dim`.
-    - { template: /world/lounge/thing/under-bar-light, slot: lamp:under-bar }
+    - { template: /world/lounge/thing/sconce-lamp/under-bar-light, slot: lamp:under-bar }
   # The crafting fixtures stock the rail; the cast spawns here on
   # hydration too. Each cast member is an NPC template + behavior data;
   # the `shifts` brain sorts them by the game clock — whoever's on shift
@@ -210,6 +214,7 @@ data:
     - { template: /world/eternal-city/merchant/thing/wine-bottle/sparkling-wine, count: 4, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/merchant/thing/keg/ale-keg, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/merchant/thing/keg/lager-keg, count: 3, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/merchant/thing/keg/brakk-keg, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/soda-water, count: 6, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/tonic, count: 6, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/ginger-beer, count: 4, on: /trade/hospitality/thing/back-bar }
@@ -218,7 +223,9 @@ data:
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/cranberry-juice, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/orange-juice, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/limes, count: 2, on: /trade/hospitality/thing/back-bar }
-    - { template: /trade/farming/thing/provision/lime, count: 8, on: /trade/hospitality/thing/back-bar }
+    - { template: /goods/cuisine/thing/produce/lime, count: 8, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/lounge/thing/pressed-lime, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/lounge/thing/pressed-lemon, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/lemons, count: 3, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/oranges, count: 3, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/grapefruit, count: 3, on: /trade/hospitality/thing/back-bar }
@@ -231,6 +238,19 @@ data:
     - { template: /world/eternal-city/grocer/thing/syrup, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/vinegar, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/ice, count: 3, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/restaurant-supply/thing/serving-vessel/taster, count: 8, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/restaurant-supply/thing/flight-board, count: 2, on: /trade/hospitality/thing/back-bar }
+    # What the kitchen bakes with. Stew takes it through as
+    # he runs short, and the par sheet sees it gone.
+    - { template: /world/eternal-city/grocer/thing/flour, count: 2, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/grocer/thing/yeast, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/grocer/thing/salt, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/grocer/thing/olive-oil, count: 2, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/grocer/thing/cheese, count: 2, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/greengrocer/thing/produce-bag/tomatoes, count: 2, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/greengrocer/thing/produce-bag/basil, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/greengrocer/thing/produce-bag/garlic, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/greengrocer/thing/produce-bag/oregano, on: /trade/hospitality/thing/back-bar }
     # The restroom's supplies (sanitation's par lines, D25): three rolls of
     # paper (600 sheets) and four bars of soap, so the opening rail is short
     # of nothing but the three opening orders.
@@ -248,5 +268,5 @@ data:
     # out front for an hour of an evening and parks him out back the rest
     # of the time ("Dave keeps to the back these days").
     - /world/lounge/agent/dave
-    # Stew keeps the restroom on his round (sanitation D27).
+    # Stew keeps the restroom on his round (sanitation D27) and cooks.
     - /world/lounge/agent/stew

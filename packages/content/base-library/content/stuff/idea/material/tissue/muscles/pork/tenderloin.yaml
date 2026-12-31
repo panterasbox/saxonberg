@@ -1,0 +1,8 @@
+# Pork tenderloin. The one muscle on a pig that is hardly fat at all.
+extends: /stuff/idea/material/kind/pork
+data:
+  name: pork tenderloin
+  keywords: [tenderloin, fillet, pork, "pork tenderloin"]
+  work: 0.05
+  composition:
+    - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.03 }

@@ -2,7 +2,7 @@
 # `master` seat, on her deck. Her voyages are not automated this build:
 # the drive lays her courses by appointing a player to the seat.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   bornStature: 1.84

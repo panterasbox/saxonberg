@@ -29,7 +29,7 @@ data:
     - "Twenty years behind bars; the weekends are hers."
   competence:
     - { discipline: bartending, asserting: competent }
-    - { discipline: mixology, asserting: competent }
+    - { discipline: mixology, asserting: proficient }
   behaviors:
     # ⭐ Off shift, a regular here of a weekday evening.
     - brain: /lib/behavior/frequents

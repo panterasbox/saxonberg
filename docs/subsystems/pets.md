@@ -113,7 +113,7 @@ Constants (`Bonded.ts`): `TOUCH_BAND = 'wary'` · `FOLLOW_BOND = 0.5` ·
 
 ## Species carries the dials
 
-On `Species` (species-and-names): `handlingRange {floor, ceiling}`
+On `Species` (species): `handlingRange {floor, ceiling}`
 (what handling can reach — a cat's ceiling is 0.9, a canary's 0.8),
 `biddability` (0–1, **nullable** — a species that declares none is *not
 askable at all*, not "average"; a cat's is 0.1, a collie's 0.9), and
@@ -173,7 +173,8 @@ detector you can read off. The reason is for the code, never the prose.
 
 ## ⭐⭐ The offer is a moment — the animal decides
 
-`offer <food> to <animal>` is *the give that can be refused*. After the
+`offer <food> to <animal>` is *the give that can be refused* (a person answers for themself:
+[metabolism.md](./metabolism.md) § A meal). After the
 food itself is judged, the animal answers on one of three rungs —
 `Bonded.offerRung(person)`, deterministic from its handling band and its
 regard for **this** person (each can stand in for the other one rung):

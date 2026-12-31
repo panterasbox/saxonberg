@@ -1,0 +1,8 @@
+# ⭐ The KITCHEN HERB kind — a kitchen herb as it is picked, a sprig or a bunch.
+#
+# ABSTRACT: a kind, not a good — every member row extends it and nothing
+# stands it up.
+abstract: true
+class: /platform/thing/Provision
+data:
+  mass: 0.01

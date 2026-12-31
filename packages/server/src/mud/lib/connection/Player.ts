@@ -54,6 +54,8 @@ import { DiagnosticApi } from '../../api/diagnostics';
 import { TemplateApi } from '../../api/template';
 import { ContentError } from '../errors';
 import { Events } from '../events';
+import { PromptCancelledError } from '../../api/prompt';
+import type { OfferAnswer } from '../metabolism/Dining';
 import type { Stuff } from '../stuff/Stuff';
 import type { FieldMeta } from '../mixin';
 import type { ShelledCharacter } from '../shell/ShelledCharacter';
@@ -83,6 +85,9 @@ export interface ArrivalWatching {
   program: string;
   carrier: ProgramCarrier;
 }
+
+/** How long food is held out for an answer, real ms. */
+const OFFER_STANDS_MS = 30_000;
 
 /** The place a session enters into: whatever holds the body. */
 type StartingLocation = NonNullable<ReturnType<Containable['getContainer']>>;
@@ -154,6 +159,32 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
      * presence announcements and the sign-out hold ask it.
      */
     public abstract isParked(): boolean;
+
+    /* ── what is asked of the person ── */
+
+    /**
+     * @hook Food held out to a player: the person at the keyboard is asked. ⭐ By
+     * somebody they block they are not, and it goes as long unanswered as a question
+     * nobody answers: an answer at once would tell the other one why.
+     */
+    public override async wouldTake(_food: Stuff, from: Stuff, named: string): Promise<OfferAnswer> {
+      const asked = [...this.getInteractives()][0];
+      if (!asked) return 'unanswered';
+      if (this.blocks(from)) {
+        await new Promise<void>((lapsed) => ScheduleApi.schedule(OFFER_STANDS_MS, lapsed));
+        return 'unanswered';
+      }
+      try {
+        const yes = await asked.promptConfirm(`${from.describeFor(this)} holds out ${named} to you. Eat it?`, 'no', {
+          lapsesInMs: OFFER_STANDS_MS,
+        });
+        return yes ? 'taken' : 'refused';
+      } catch (err) {
+        // Put aside, or left standing until it lapsed: no answer either way.
+        if (err instanceof PromptCancelledError) return 'unanswered';
+        throw err;
+      }
+    }
 
     /* ── last seen, and the night ── */
 

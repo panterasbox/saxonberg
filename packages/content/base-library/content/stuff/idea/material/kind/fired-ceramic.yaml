@@ -10,3 +10,9 @@ data:
   specificHeat: 880
   toughness: 6
   thermalConductivity: 1.5
+  # Fired, it does not bend: a tenth of a percent and it is two pieces.
+  elasticity: 0.12
+  # …and they break where they like, with no grain to follow.
+  cleavability: 0.08
+  # Water that gets in takes nothing off its strength; frost is another matter.
+  wetStrength: 1

@@ -1,0 +1,9 @@
+# The onion. A biennial that spends its first year packing sugar and sulfur
+# into a bulb of thickened leaves, and is pulled before it can spend either on
+# a flower.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium
+  binomial: Allium cepa
+  commonNames: [onion, onions]
+  lifespanMax: 2

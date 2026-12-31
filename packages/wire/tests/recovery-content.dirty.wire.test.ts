@@ -18,7 +18,7 @@ declareFile({
   packs: [
     'test-fixtures',
     'generic-objects',
-    'species-and-names',
+    'species',
     'trade-medicine',
   ],
   dirtyReason: DIRTY_REASON,

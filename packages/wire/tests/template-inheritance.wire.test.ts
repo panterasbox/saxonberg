@@ -56,6 +56,7 @@ import {
 declareFile({
   file: 'template-inheritance.wire.test.ts',
   packs: [
+    'cuisine',
     'panterasbox-lounge',
     'test-fixtures',
     'trade-hospitality',
@@ -147,7 +148,7 @@ suite('B — Dave’s Bar: the parent’s fixtures, the child’s five lines', (
 suite('A — the child clones into its parent (step 4)', () => {
   it('a can of cola is a CAN: the parent’s vessel, the child’s fill', async () => {
     const wiz = await at(BAR, 'author');
-    const res = await wiz.cmd('clone /trade/bottling/thing/can-of-cola');
+    const res = await wiz.cmd('clone /goods/cuisine/thing/drink/can-of-cola');
     // A protowizard cannot clone; this session may or may not be one, so
     // the claim is about the ROW resolving, not about the actor.
     const said = plain(await res.said()).toLowerCase();

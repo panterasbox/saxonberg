@@ -19,6 +19,7 @@ import Location from '../../place/Location';
 import WorldClockRegistry from '../../idea/registry/WorldClockRegistry';
 import { Character } from '../../../lib/character/Character';
 import { StuffApi } from '../../../api/stuff';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
@@ -120,6 +121,21 @@ describe('a rope is a length with a strength (D4, D6)', () => {
     expect(r.getDryMass().rawValue()).toBeCloseTo(bare * 1.15, 5);
   });
 
+  it('⭐ weighed while a room is being read, it answers and writes nothing down', () => {
+    // `smell` weighs every thing two rooms round (crowded-rooms D9): a rope nobody had weighed yet
+    // broke it wherever one lay, in a test world.
+    const r = rope(fiber('hemp', 4), 20, 12);
+    const release = ExecutionContextApi.holdWorldStill('smell fold');
+    let held = 0;
+    try {
+      held = r.getMass().rawValue();
+    } finally {
+      release();
+    }
+    expect(held).toBeGreaterThan(1);
+    expect(r.getMass().rawValue()).toBe(held);
+  });
+
   it('the look tells its length, fiber and what it holds in words', () => {
     const r = rope(fiber('hemp', 4), 20, 12);
     const line = r.describeRope()[0]!;
@@ -145,7 +161,7 @@ describe('cut, splice, coil (D4, D9, D10)', () => {
     const r = rope(fiber('hemp', 4), 20);
     r.marks = ['red'];
     const { who, knife } = await cutter(r);
-    const plan = await r.cutPlan({ actor: who as unknown as Stuff, tools: [knife as unknown as Stuff], part: null, length: '8 m', options: {} });
+    const plan = await r.cutPlan({ actor: who as unknown as Stuff, tools: [knife as unknown as Stuff], part: null, length: '8 m', into: null, options: {} });
     if (!plan.ok) throw new Error('the cut refused');
     expect(await plan.onComplete()).toMatchObject({ ok: true, facts: { kind: 'rope', takeM: 8, leftM: 12 } });
     // Both hands are full (the rope, the knife): the cut length is set down
@@ -162,9 +178,9 @@ describe('cut, splice, coil (D4, D9, D10)', () => {
     const r = rope(fiber('hemp', 4), 20);
     const { who, knife } = await cutter(r);
     const actor = who as unknown as Stuff;
-    expect(await r.cutPlan({ actor, tools: [], part: null, length: '5', options: {} })).toMatchObject({ ok: false, reason: 'no-knife' });
-    expect(await r.cutPlan({ actor, tools: [knife as unknown as Stuff], part: null, length: null, options: {} })).toMatchObject({ ok: false, reason: 'no-length' });
-    expect(await r.cutPlan({ actor, tools: [knife as unknown as Stuff], part: null, length: '30 meters', options: {} })).toMatchObject({ ok: false, reason: 'too-long' });
+    expect(await r.cutPlan({ actor, tools: [], part: null, length: '5', into: null, options: {} })).toMatchObject({ ok: false, reason: 'no-knife' });
+    expect(await r.cutPlan({ actor, tools: [knife as unknown as Stuff], part: null, length: null, into: null, options: {} })).toMatchObject({ ok: false, reason: 'no-length' });
+    expect(await r.cutPlan({ actor, tools: [knife as unknown as Stuff], part: null, length: '30 meters', into: null, options: {} })).toMatchObject({ ok: false, reason: 'too-long' });
   });
 
   it('⭐ a splice makes one rope, keeps nine tenths and shows both ropes\' marks', async () => {

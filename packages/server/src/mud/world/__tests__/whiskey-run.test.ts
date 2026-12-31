@@ -913,7 +913,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     expect(tagsOf('blended-whisky')).toContain('whiskey');
     const sour = parse(
       readFileSync(
-        join(PACKS, 'trade-hospitality', 'content', 'recipes', 'whiskey-sour.yaml'),
+        join(PACKS, 'cuisine', 'content', 'recipes', 'cocktail', 'whiskey-sour.yaml'),
         'utf8',
       ),
     ) as { inputSlots: { category: string; minGrade?: string }[] };

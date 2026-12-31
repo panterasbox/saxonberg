@@ -4,4 +4,4 @@ data:
   keywords: [cranberries, cranberry, bag, "bag of cranberries"]
   longDescription: "A small paper bag of cranberries, the top rolled down. Imported by the Greengrocer, Market Street."
   props:
-    - { template: /trade/farming/thing/provision/cranberry, count: 24 }
+    - { template: /goods/cuisine/thing/produce/cranberry, count: 24 }

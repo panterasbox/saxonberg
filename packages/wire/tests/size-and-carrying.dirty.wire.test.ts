@@ -47,9 +47,10 @@ export const DIRTY_REASON =
 declareFile({
   file: 'size-and-carrying.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'platform',
     'generic-objects',
-    'species-and-names',
+    'species',
     'panterasbox-lounge',
     'test-fixtures',
     'residence',
@@ -105,8 +106,8 @@ const T = {
   handcart: '/stuff/thing/gear/handcart',
   tarpaulin: '/trade/textiles/thing/tarpaulin',
   headlamp: '/trade/smithing/thing/headlamp',
-  rations: '/stuff/thing/items/ration-stock',
-  loaf: '/trade/baking/thing/lean-loaf',
+  rations: '/goods/cuisine/thing/larder/ration-stock',
+  loaf: '/goods/cuisine/thing/food/lean-loaf',
   pail: '/stuff/thing/vessel/pail',
 } as const;
 

@@ -367,6 +367,17 @@ export default class MaturationProfile {
    */
   public offGas: { material: string; litresPerDay: number } | null = null;
 
+  /**
+   * ⭐⭐ **What the working MAKES in the batch, and how much**:
+   * cabbage packed in a crock turns its own sugar into lactic acid, one
+   * part in a hundred of it by the end. It is matter like the rest, so it goes
+   * into the record as the batch converts: the taste turns sharp and then sour,
+   * the pH falls, and by then the acid keeps what the culture kept while it
+   * worked. No row says *sour* and nothing is flagged pickled. `null` (the
+   * default) makes nothing; what a ferment turns INTO is {@link productMaterial}.
+   */
+  public makes: { material: string; fraction: number } | null = null;
+
   // ── the inter-Stuff contract (methods, never fields) ──
 
   /** The profile's word — an authored key, else its document's leaf (`red-wine`). */
@@ -529,6 +540,20 @@ export default class MaturationProfile {
       );
     }
     this.mechanism = value as MaturationMechanism;
+  }
+
+  getMakes(): { material: string; fraction: number } | null {
+    return this.makes;
+  }
+  setMakes(value: { material: string; fraction: number } | null): void {
+    if (value === null) {
+      this.makes = null;
+      return;
+    }
+    if (typeof value.material !== 'string' || value.material === '' || !(value.fraction > 0) || !(value.fraction < 1)) {
+      throw new RangeError('MaturationProfile.setMakes: expected { material, fraction } with a share between 0 and 1');
+    }
+    this.makes = { material: value.material, fraction: value.fraction };
   }
 
   getStrain(): string {
@@ -734,6 +759,7 @@ const AUTHORED_FIELDS = [
   'scaldAboveK',
   'leesShare',
   'offGas',
+  'makes',
 ] as const;
 
 function requireFiniteK(site: string, value: number): number {

@@ -1,0 +1,16 @@
+# Bay. A whole leaf goes into the pot and comes out again, because no amount
+# of boiling makes it something to chew.
+extends: /goods/cuisine/idea/material/kind/woody-herb
+data:
+  name: bay leaf
+  keywords: [bay, laurel, "bay leaf"]
+  appearance: "a stiff, pointed leaf with a dull shine"
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/bay, strength: 1000 }]
+  tastes: [{ type: bitter, amount: 0.06 }]
+  hardness: 1.5
+  toughness: 0.7
+  # Half water, behind wax.
+  waterActivity: 0.9
+  nutrientAmounts: { water: 500000, fibre: 139000, carb: 257000, protein: 40000, fat: 44000, vitamin-c: 250 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/laurales/lauraceae/laurus/nobilis, tissueType: leaf }
+  tags: [food, produce, herb, bay]

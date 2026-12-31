@@ -26,6 +26,9 @@ import { MixinApi } from "../../../api/mixin";
 import { ContainmentApi } from "../../../api/containment";
 import { WorldClockApi } from "../../../api/worldclock";
 import { ExecutionContextApi } from "../../../api/execution-context";
+import { CommandApi } from "../../../api/command";
+import { Mml } from "../../../api/mml";
+import Menu from "../../commerce/Menu";
 import { Quantity } from "../../quantity";
 import { Idea } from "../../stuff/Idea";
 import Place from "../../stuff/Place";
@@ -223,6 +226,14 @@ describe("⭐ Q3 — the house card pays only for who buys for the house", () =>
     });
     // ⭐ `any` does not reach for the card at all: it is not a leg that clears.
     expect(await as(looter, () => BankingApi.quoteSettle(looter, zm(200)))).toBeNull();
+    // ⭐ …so nothing is made or mended for it on the house: whoever asks first is told no,
+    // and in the card's own words.
+    expect(await as(looter, async () => BankingApi.canSettle(zm(200)))).toBe(false);
+    expect(await as(buyer, async () => BankingApi.canSettle(zm(200)))).toBe(true);
+    const slate = makeStuff(() => new Menu());
+    vi.spyOn(CommandApi, "wordReason").mockImplementation(async (code) => ({ line: Mml.compose`${code}`, topic: "" }));
+    expect(await as(looter, async () => slate.payRefusal(200))).toBe("house-card-declined");
+    expect(await as(buyer, async () => slate.payRefusal(200))).toBeNull();
     expect(asSystem(() => BankingApi.balanceOf(houseAccount)).minor).toBe(10_000 - 200);
   });
 
@@ -310,6 +321,24 @@ describe("⭐ the house card is dealt only to a body still standing", () => {
     rostered(path);
     const issue = vi.spyOn(BankingApi, "issueCard").mockResolvedValue(null as never);
     EmploymentApi.tickRoster();
+    await settled();
+    expect(issue).toHaveBeenCalledTimes(1);
+  });
+
+  it("⛔ asked twice at once, by the hour pass and the hire, it is dealt one", async () => {
+    const path = "/test/authority/agent/twice-buyer";
+    const buyer = person(path, "a buyer");
+    rostered(path);
+    const issue = vi.spyOn(BankingApi, "issueCard").mockImplementation((async (account: string) => {
+      // The clone is awaited: whoever asked beside it still finds no card.
+      await new Promise((r) => setTimeout(r, 5));
+      const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
+      card.ensureCredential("payment").linkAccount(account);
+      ContainmentApi.move(card as never, buyer as never);
+      return card;
+    }) as never);
+    EmploymentApi.tickRoster();
+    await house.appoint(buyer as never, "buyer");
     await settled();
     expect(issue).toHaveBeenCalledTimes(1);
   });

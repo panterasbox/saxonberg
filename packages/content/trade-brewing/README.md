@@ -1,3 +1,3 @@
 # trade-brewing
 
-The brewing trade, as a stub: materials (`ale`, `lager`), the `keg`/`cask` presets, two floor kegs at target in the brewery outfit's stock, the outfit's hand consigning them onto `/world/terminus/city/counting-houses/distributor/thing/counter`, and the `pint` recipe. Production (the ferment) is the distillery build's — see `docs/slates/trades/libations-slate.md` Part 1.
+The brewing trade: the mash tun, the vats and the brewhouse board; the worts, ale, lager and their lees, with the mashes and ferments that make them; the cask and the keg; and spent grain, the one sack of it every mash leaves, a distiller's too. The `pint` recipe is a good, and ships in `cuisine`; brakk, its wort and its recipes are Ninefold Hold's own, in `cultures`.

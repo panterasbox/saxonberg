@@ -1,0 +1,13 @@
+# A mortar and its pestle: what breaks up a handful of different things at once, where
+# a quern grinds a sack of one.
+extends: /trade/cooking/thing/kind/cookware
+data:
+  shortDescription: stone mortar
+  keywords: [mortar, pestle, "mortar and pestle"]
+  longDescription: |
+    A bowl of gray granite as heavy as a small dog, rough inside where it needs to be, with a pestle the length of a forearm standing in it.
+  capabilities: [mortar]
+  category: mortar
+  interiorCapacity: 0.5
+  _materialPath: /stuff/idea/material/rock/granite
+  mass: 4

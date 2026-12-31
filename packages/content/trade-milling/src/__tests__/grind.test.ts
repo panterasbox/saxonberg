@@ -161,7 +161,7 @@ describe('bone grinds, and what comes out feeds the ground', () => {
 });
 
 describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
-  const loaf = recipeIn('trade-baking', 'dog-loaf');
+  const loaf = recipeIn('cuisine', 'baking/dog-loaf');
 
   it('⭐⭐ consumes OFFAL, which is twelve percent of every carcass', () => {
     // Edible, and nobody much wants to eat it. This is where it goes —
@@ -174,9 +174,9 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     expect(tags('/stuff/idea/material/food/meat/offal')).toContain('offal');
   });
 
-  it('⭐ and bone meal, bran and a cooking fat — four inputs, three chains', () => {
+  it('⭐ and beans, bran and a cooking fat: the horse-bread it is named for, and all of it food', () => {
     const cats = (loaf.inputSlots ?? []).map((s) => s.category).sort();
-    expect(cats).toEqual(['bone-meal', 'bran', 'cooking-fat', 'offal']);
+    expect(cats).toEqual(['beans', 'bran', 'cooking-fat', 'offal']);
   });
 
   it('⭐⭐ the fat slot is `cooking-fat`, so the chandler is a COMPETITOR', () => {
@@ -192,14 +192,14 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
   });
 
   it('⭐ the loaf carries `feed`, which is what the pets chain reads', () => {
-    expect(tags('/stuff/idea/material/food/dog-bread')).toContain('feed');
+    expect(tags('/goods/cuisine/idea/material/dog-bread')).toContain('feed');
   });
 
   it('⚠ and it IS edible — the game makes no class judgement', () => {
     // People ate horse-bread when it was the only bread they could
     // afford. Refusing it would be a judgement the world should be
     // making with a price instead.
-    expect(kindOf('/stuff/idea/material/food/dog-bread')).toBe('/platform/idea/material/SolidFood');
+    expect(kindOf('/goods/cuisine/idea/material/dog-bread')).toBe('/platform/idea/material/SolidFood');
   });
 
   it('⚠⚠ authors no unrouted nutrient', () => {
@@ -209,7 +209,7 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     // thing a body banks.
     const ROUTED = ['water', 'carb', 'sugar', 'fat', 'protein', 'vitamin-c'];
     const nutrients =
-      (row('/stuff/idea/material/food/dog-bread')['nutrients'] as string[]) ??
+      (row('/goods/cuisine/idea/material/dog-bread')['nutrients'] as string[]) ??
       [];
     expect(nutrients.length).toBeGreaterThan(0);
     for (const n of nutrients) expect(ROUTED).toContain(n);
@@ -221,13 +221,13 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     // about the town that nobody had to author.
     const counter = row('/world/terminus/city/market/thing/bread-counter');
     const prices = counter['prices'] as Record<string, number>;
-    expect(prices['/trade/baking/thing/dog-loaf']).toBe(1);
-    expect(prices['/trade/baking/thing/dog-loaf']).toBeLessThan(
-      prices['/trade/baking/thing/lean-loaf']!,
+    expect(prices['/goods/cuisine/thing/food/dog-loaf']).toBe(1);
+    expect(prices['/goods/cuisine/thing/food/dog-loaf']).toBeLessThan(
+      prices['/goods/cuisine/thing/food/lean-loaf']!,
     );
     const lines = counter['stockLines'] as { itemTemplatePath: string }[];
     expect(lines.map((l) => l.itemTemplatePath)).toContain(
-      '/trade/baking/thing/dog-loaf',
+      '/goods/cuisine/thing/food/dog-loaf',
     );
   });
 });

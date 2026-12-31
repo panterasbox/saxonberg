@@ -223,7 +223,8 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   dead on 43 rows); (c) no row authors a capability at "not applicable" (a child clearing its
   parent's value excepted); (d) **census, then ratchet** on the data gaps — capability fields a
   material class composes that a row has not authored yet, printed per pack (`--gaps`), may fall and never
-  rise.
+  rise. ⭐ Four fields are passed over (`ABSENCE_IS_THE_ANSWER`): `sensations` and `pinch`, because a turnip has no fizz and
+  nobody seasons with it, and `ruinedByFreezing` and `chillsTo`, true of blood and of cast iron alone. Leaving them out is the answer. The list is closed; a figure nobody has looked up is a gap.
 - ⭐⭐ **`lint:closed-vocabularies`** — **the census of kernel words
   content is not allowed to add to.** A closed list in kernel source that
   stands between a pack author and their row breaks *a pack must never
@@ -1230,6 +1231,33 @@ a live bucket on the class — the `self` line was deleted) and the two
 `Spade`s, whose `self` was the verb's only route, so **`plot` had been
 sayable nowhere** and `dig` only at a quarry face. Those moved to
 `environment` (both verbs take the spade from your hands).
+
+### ⭐⭐⭐ `lint:producers` — everything a recipe asks for can be made from the ground (2026-12)
+
+`steep-barley` asked for its barley as a poured liquid, and barley is a sack you carry. So nobody ever
+malted any, and every beer and whiskey behind it came off a shop shelf. Both rows were well formed, both
+had tests, and `lint:reachability` passed them, because there a counter's stock line is a faucet.
+
+**A shelf is not a producer.** The gate works up from nothing: what the ground, a plant, an animal or a
+water gives, then every recipe, mill, vat, still, firing and boil whose own inputs are already in hand, until
+nothing new appears. Starting from nothing is what makes two recipes that only feed each other fail. It
+reads every shipped recipe, food or not. Five arms:
+
+- **A** — a slot whose tag nothing makes; a `medium` no slot can hold; a recipe that goes by a word other
+  recipes ask for and pours a nameless blend.
+- **S** — made, but only in the other shape (poured, carried).
+- **T** — a recipe for food that takes something which is not food because it carries the tag (saltpeter as
+  *salt*).
+- **N** — a food that lists a nutrient and gives no amount.
+- **C** — a seed nobody sells and no plant drops.
+
+**A zero invariant.** It opened at A 32 · T 1 · N 47 with the first two breaks already mended, fell a wave at
+a time under a ceiling, and at zero the ceilings were deleted. There is no list of known gaps and no
+opt-out key: a slot nothing makes is closed by making it, or the recipe is cut. Two were cut that way: lead
+white, for want of any lead ore, and the dog loaf's bone meal, which is not food.
+
+⚠ An act whose charge and yield are both TypeScript is invisible to it unless `CODE_ACTS` names it, with the
+file that does it; and it reads whether a thing *can* be made, never whether anybody does.
 
 ### ⭐⭐⭐ `lint:reachability` — a verb nothing confers, a row nothing reaches (2026-10)
 
@@ -2639,6 +2667,23 @@ is told *"You can't cover …"* — which blames their purse. Six counters
 shipped that way (the timber yard, the Rejection till, the lounge bar, the
 bloodworks, the haulage depot, the bale store); the assembly drive found
 it when no stave was ever sold.
+
+**`lint:goods-packs` — a trade never depends on a pack of goods (ceiling 0
+from the first day; the food build, 2026-12).** A pack rooted at `/goods/…`
+names the trades that make what it sells; a trade that names one good back
+cannot ship without all of them. Read for every `/trade/` pack: its
+`package.json` (dev dependencies included, and what its dependencies depend
+on), every path in its rows, documents and shipped code, and a `recipe:` word
+only a pack of goods answers. A trade asks by tag. ⚠ Its tests are not read:
+one may open a good's row by file to prove the trade's own work on it.
+
+**`lint:one-substance` — a substance is defined once (ceiling 0; the food
+build, 2026-12).** Two material rows with one name are two different things
+to a palate, a pile and a pour: the carton's orange juice never met the
+juice from the press. Kinds are not substances and do not count. Three words
+name two things each (ash, blood, plaster) and are listed in `TWO_THINGS`
+with their rows and the reason; a listing whose rows are gone fails. ⚠ It
+compares names, so two names for one substance pass it.
 
 **`lint:water-citations` — a water a place cites is a feature of that
 place (ceiling 0; storage-and-ice build, 2026-10).** A shore honours a

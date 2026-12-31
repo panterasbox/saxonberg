@@ -7,13 +7,13 @@ packs wave 4b). Root `/world/lounge`; the `lounge` group holds title over
 | where | what |
 |---|---|
 | `content/world/lounge.yaml` | the `/world/lounge` FolderZone |
-| `content/world/lounge/place/` | `lounge` (the Room every warren instance clones), `bar`, `office`, `offstage` — ⚠ the `wire-alcove` was deleted: a doorless room nothing linked to, which existed so the E2E suite had a spawn point. Its wardrobe (the sandbox door) moved to the bar. |
+| `content/world/lounge/place/` | `lounge` and `side-room` (the kinds of room the warren opens, below), `bar`, `office`, `restroom`, `kitchen` (east of the bar, where Stew bakes), `offstage` — ⚠ the `wire-alcove` was deleted: a doorless room nothing linked to, which existed so the E2E suite had a spawn point. Its wardrobe (the sandbox door) moved to the bar. |
 | `content/world/lounge/thing/` | `terminal` (the TPA node — the pack's boot entry), `bar-menu`, `back-bar`, `bar-counter`, the four bottles, `cocktail-glass`, `mixing-glass`, `shaker`, `tip-jar`, the two neons, `bandage` |
 | `content/world/lounge/idea/` | `warren`, `business` |
 | `content/world/lounge/agent/` | the cast: `ambrose`, `bev`, `dave`, `jory`, `tolla`, `wren` |
 | `content/stuff/idea/lounge.yaml` | the library root |
 | `content/world/lounge/idea/warren.yaml` | what the lounge is made of: its kinds of room, and what stands in the main one |
-| `content/world/lounge/place/{lounge,side-room}.yaml` | the kinds of room, on `kind/lounge-room`: the one with the bookshelf, and the plain one |
+| `content/world/lounge/place/{lounge,side-room}.yaml` | the kinds of room, on `kind/lounge-room`, which gives each its light, its cushioned floor and its brass table: the one with the bookshelf, and the plain one |
 | `content/world/lounge/thing/bookshelf/main-room.yaml` | the bookshelf. It keeps its books, open where they lay |
 | `content/world/lounge/texts/constitution.yaml` | the Constitution as a book to read: it presents the law, and copies none of it |
 | `content/religion/jeruelism/`, `content/wiki/main/` | Jeruelism (below) |

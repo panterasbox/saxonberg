@@ -4,4 +4,4 @@ data:
   keywords: [cherries, cherry, jar, "cocktail cherries", "jar of cocktail cherries"]
   longDescription: "A glass jar of dark cocktail cherries in syrup, the lid screwed down. Imported by the Greengrocer, Market Street."
   props:
-    - { template: /trade/farming/thing/provision/cherry, count: 24 }
+    - { template: /goods/cuisine/thing/produce/cherry, count: 24 }

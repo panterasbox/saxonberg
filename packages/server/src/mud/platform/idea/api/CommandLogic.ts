@@ -661,6 +661,7 @@ async function walkScopes(
 ): Promise<{ result: MqlMany; discarded: Stuff[] }> {
   let firstRaw: MqlMany | null = null;
   let isSet = false;
+  let quantity: MqlMany['quantity'];
   const discarded: Stuff[] = [];
   // ⭐ TIERS ACROSS TRIES (one-resolution § 3 row 11): every try is asked,
   // and the best keyword tier wins — a whole-name hit in a later try beats
@@ -672,6 +673,7 @@ async function walkScopes(
   for (const scope of tries) {
     let got = await scopedMany(raw, giver, scope, field, context);
     if (got.isSet) isSet = true;
+    quantity ??= got.quantity;
     if (got.stuff.length > 0 && !firstRaw) firstRaw = got;
     // ⭐ Nothing of the kind survived the name tiers: ask again with the
     // kind applied BEFORE they cut. `unlock
@@ -705,7 +707,7 @@ async function walkScopes(
   if (firstRaw) return { result: withOrdinal(firstRaw), discarded: [] };
   // ⭐ An EMPTY set is still a set (`look horizon` from an interior is
   // "you see nothing there", not "you don't see any 'horizon'").
-  return { result: isSet ? { stuff: [], isSet: true } : { stuff: [] }, discarded };
+  return { result: { stuff: [], ...(isSet ? { isSet: true } : {}), ...(quantity ? { quantity } : {}) }, discarded };
 }
 
 /**
@@ -1817,18 +1819,19 @@ export class CommandLogic extends ApiLogic {
     // focus-update); the option resolve loop below iterates it as
     // its own spec map.
     const optionDefs = collectActiveOptionDefs(subcommand, command);
-    // Resolve positional `type: object` / `type: objects` fields.
+    // Resolve positional `object`, `objects` and `object-list` fields.
     // Options of the same types are resolved in a parallel loop
     // below — they share the resolution shape but live in a
     // separate spec map.
     for (const [fname, def] of Object.entries(fieldDefs)) {
       const typedRaw = resolved[fname];
-      if (def.type !== 'object' && def.type !== 'objects') continue;
-      if (typeof typedRaw !== 'string' || typedRaw.length === 0) continue;
+      if (!namesThings(def.type)) continue;
+      const list = def.type === 'object-list' ? listTyped(typedRaw) : null;
+      if (list === null && (typeof typedRaw !== 'string' || typedRaw.length === 0)) continue;
       // ⭐ The player's query aliases respell the head word (`here` →
       // `~here`, `it` → `~it` — naming overhaul D-B7); an authored
       // default never carries one.
-      const raw = ShellApi.expandQueryAliases(typedRaw, giver);
+      const raw = typeof typedRaw === 'string' ? ShellApi.expandQueryAliases(typedRaw, giver) : '';
 
 
 
@@ -1880,9 +1883,20 @@ export class CommandLogic extends ApiLogic {
         return near.length > 0 ? { pool: near, near: true } : { pool, near: false };
       };
 
-      if (def.type === 'objects') {
+      if (def.type !== 'object') {
         let r: MqlMany;
         try {
+          // ⭐ Each name of an `object-list` is a question of its own, with an
+          // ordinary answer of its own.
+          if (list !== null) {
+            const found = await resolveList(list, async (name) => {
+              const query = ShellApi.expandQueryAliases(name, giver);
+              const { result } = await walkScopes(query, giver, tries, fname, context, admissible);
+              return { query, result };
+            });
+            resolved[fname] = fieldPrep === undefined ? found : found.map((f) => ({ ...f, prep: fieldPrep }));
+            continue;
+          }
           const walked = await walkScopes(
             raw,
             giver,
@@ -1955,10 +1969,10 @@ export class CommandLogic extends ApiLogic {
             for (const scope of tries) {
               const r = withOrdinal(await scopedMany(raw, giver, scope, fname, context));
               const top = toHand(r.stuff).pool[0];
+              quantity ??= r.quantity;
               if (top !== undefined) {
                 stuff = [top];
                 via = r.vias ? r.vias[Math.max(0, r.stuff.indexOf(top))] : r.via;
-                quantity = r.quantity;
                 isSet = r.isSet === true;
                 break;
               }
@@ -1976,6 +1990,9 @@ export class CommandLogic extends ApiLogic {
               admissible,
             );
             const got = walked.result;
+            // A count is the player's word whether or not the name is a thing's:
+            // `eat 2 slices from pizza`, when no slice is one yet.
+            quantity = got.quantity;
             const pool = toHand(got.stuff).pool;
             if (pool.length > 0) {
               stuff = useTop ? [pool[0] as Stuff] : pool;
@@ -1986,7 +2003,6 @@ export class CommandLogic extends ApiLogic {
               // the feature it was named by). The result carries each
               // match's own now, so nothing is resolved twice.
               via = useTop && got.vias ? got.vias[Math.max(0, got.stuff.indexOf(pool[0] as Stuff))] : got.via;
-              quantity = got.quantity;
               isSet = got.isSet === true;
             }
             if (
@@ -2460,7 +2476,10 @@ const AFFORDANCE_PROBE_ID = 'affordance-probe';
  * The object-shaped field types. A verb can take our target as an
  * argument only if it declares one of these somewhere.
  */
-const OBJECT_FIELD_TYPES = new Set(['object', 'objects']);
+const OBJECT_FIELD_TYPES: ReadonlySet<string | undefined> = new Set(['object', 'objects', 'object-list']);
+
+/** Is what a slot of this type takes a thing's name, for MQL to find? */
+const namesThings = (type: string | undefined): boolean => OBJECT_FIELD_TYPES.has(type);
 
 /**
  * Every object-shaped **positional** a definition declares, in slot
@@ -3390,6 +3409,7 @@ function coerceOptionValue(
       return coerceValues(def.values ?? [], raw);
     case 'object':
     case 'objects':
+    case 'object-list':
       // object/objects keep the raw text — the matcher's
       // resolveAndValidate runs MQL on it. Plural-cardinality for
       // options (`type: objects`) comes from the resolution, not
@@ -3550,6 +3570,7 @@ function bindWithSource(
   giver: Stuff & CommandGiver,
 ): ReturnType<typeof bindPositionalsImpl> {
   const idx = args.findIndex((a) => {
+    // (A source is one thing, and never a list of names.)
     if (a.type !== 'object' && a.type !== 'objects') return false;
     const terms = (a as { _requirementTerms?: RequirementTerm[] })._requirementTerms ?? [];
     return admitsAll(terms)(source);
@@ -3624,8 +3645,13 @@ function bindPositionalsImpl(
     return c.ok ? c.value : text;
   };
 
-  for (let ai = 0; ai < args.length; ai++) {
-    const def = args[ai]!;
+  // ⭐ Slots that bind only behind their preposition bind in the order typed:
+  // `cook stew on range with olives using skillet`, and any other way round.
+  const slots = [...args];
+  for (let ai = 0; ai < slots.length; ai++) {
+    const opened = pi < positionals.length ? opensLater(slots, ai, positionals[pi]!.value) : -1;
+    if (opened > ai) slots.splice(ai, 0, ...slots.splice(opened, 1));
+    const def = slots[ai]!;
     const name = def.name;
 
     // Peek for a leading preposition this field declared. Consume
@@ -3728,11 +3754,11 @@ function bindPositionalsImpl(
       // Greedy fields stop at the next *later* field's declared
       // preposition (boundary lookahead). Scan forward for a token
       // that matches one of those, and slice up to it.
-      const laterPreps = collectLaterPrepositions(args, ai);
+      const laterPreps = collectLaterPrepositions(slots, ai);
       // ⭐ A preposition that opens only NUMBER fields (`read notebook page 3`)
       // ends the span only when a number follows it: otherwise it is part
       // of the name (`read torn-out page`, `read me:i:'directory page'`).
-      const numericPreps = collectNumericOnlyPrepositions(args, ai);
+      const numericPreps = collectNumericOnlyPrepositions(slots, ai);
       let stopAt = positionals.length;
       if (laterPreps.size > 0) {
         for (let k = pi; k < positionals.length; k++) {
@@ -3886,8 +3912,8 @@ function bindPositionalsImpl(
     // names by the one rule (`party adopt the wedge`, naming overhaul): it
     // folds too. A greedy (prose) slot was bound above and keeps every word;
     // a string slot with others after it keeps its shape.
-    const namesLast = (def.type === 'string' || def.type === undefined) && ai === args.length - 1;
-    const isObject = def.type === 'object' || def.type === 'objects' || namesLast || namesAnOfferedGood(args, ai);
+    const namesLast = (def.type === 'string' || def.type === undefined) && def === args.at(-1);
+    const isObject = def.type === 'object' || def.type === 'objects' || namesLast || namesAnOfferedGood(args, args.indexOf(def));
     if (isObject && pi + 1 < positionals.length) {
       const head = positionals[pi]!;
       if (head.raw === head.value && FOLDED_ARTICLES.has(head.value.toLowerCase())) pi++;
@@ -3900,13 +3926,12 @@ function bindPositionalsImpl(
     // keeps the determiner with the word it counts, so a brain's `get 1
     // coupe` and a player's `look first hive` read as they always did.
     if ((def.type === 'object' || def.type === 'objects') && pi + 1 < positionals.length) {
-      const width = determinerWidth(positionals, pi, collectLaterPrepositions(args, ai));
+      const { width, text } = nameAt(positionals, pi, collectLaterPrepositions(slots, ai));
       if (width > 1) {
         const span = positionals.slice(pi, pi + width);
-        const joined = span.map((t) => t.value).join(' ');
         positionals = [
           ...positionals.slice(0, pi),
-          { kind: 'word', value: joined, raw: span.map((t) => t.raw).join(' '), pos: span[0]!.pos },
+          { kind: 'word', value: text, raw: span.map((t) => t.raw).join(' '), pos: span[0]!.pos },
           ...positionals.slice(pi + width),
         ];
       }
@@ -3916,10 +3941,18 @@ function bindPositionalsImpl(
     // next available token belongs to a later field's `prepositions`
     // list, this field has no input — apply the default (or fail
     // when required without default).
-    const laterPreps = collectLaterPrepositions(args, ai);
+    const laterPreps = collectLaterPrepositions(slots, ai);
     const nextBelongsToLater =
       pi < positionals.length &&
       laterPreps.has(positionals[pi]!.value.toLowerCase());
+
+    // ⭐ An `object-list` slot reads its own words, name by name ({@link listAt}).
+    if (def.type === 'object-list' && pi < positionals.length && !nextBelongsToLater) {
+      const { names, width } = listAt(positionals, pi, laterPreps);
+      bound[name] = names.map((n) => (typeof n === 'string' ? expand(n) : n.map(expand)));
+      pi += width;
+      continue;
+    }
 
     // ⭐ A duration may be written as two words (`2 hours`): a number
     // followed by a unit is one value.
@@ -4018,24 +4051,186 @@ function bindPositionalsImpl(
 /** The words the article fold drops before an object slot's name (D3). */
 const FOLDED_ARTICLES: ReadonlySet<string> = new Set([...GrammarApi.ARTICLES, 'some']);
 
+/** A word typed bare: no quotes and no escapes in it. */
+const isBare = (t: WordToken | undefined): t is WordToken => t !== undefined && t.raw === t.value;
+
+/** A bare word that may be part of a thing's name, and no query of its own (`#id`, `me:i:olives[1]`, `~last`). */
+const isPlainWord = (t: WordToken | undefined): t is WordToken => isBare(t) && !/[#:~@[\](){}/,]/.test(t.value);
+
 /**
- * ⭐ How many unquoted words at `pi` are ONE name because they lead with
- * a determiner MQL reads (W5, D3): `<n> <unit> <name>` (a measure — 3),
- * `<n> <name>` · `all <name>` · `<ordinal> <name>` (2), else 1. A word
- * that opens a later slot (`drop 2 in box`) is never swallowed.
+ * ⭐ The ONE name at `pi`: how many words it takes, and what MQL is asked. It is
+ * a word, or a determiner MQL reads and the word it counts: `<n> <unit>
+ * <name>` · `<n> <name>` · `all <name>` · `<ordinal> <name>`. A word that opens a
+ * later slot (`drop 2 in box`) is never swallowed.
+ *
+ * ⭐ The *of* after a measure is English and not the query's: `2 cups of water`
+ * asks for `2 cups water`.
  */
-function determinerWidth(positionals: WordToken[], pi: number, laterPreps: ReadonlySet<string>): number {
-  const at = (k: number): WordToken | undefined => positionals[k];
-  const plain = (t: WordToken | undefined): t is WordToken =>
-    t !== undefined && t.raw === t.value && !laterPreps.has(t.value.toLowerCase());
+function nameAt(
+  positionals: readonly WordToken[],
+  pi: number,
+  laterPreps: ReadonlySet<string>,
+): { width: number; text: string } {
+  const at = (k: number): WordToken | undefined => positionals[pi + k];
+  const plain = (t: WordToken | undefined): t is WordToken => isBare(t) && !laterPreps.has(t.value.toLowerCase());
   // The name after the determiner may be quoted: `get 1 "mooring line"`.
-  const name = (t: WordToken | undefined): t is WordToken => t !== undefined && (t.raw !== t.value || plain(t));
-  const head = at(pi);
-  if (!head || head.raw !== head.value) return 1;
-  const lower = head.value.toLowerCase();
-  const integer = /^\d+$/.test(lower);
-  if (integer && plain(at(pi + 1)) && QuantityApi.isUnitToken(at(pi + 1)!.value) && name(at(pi + 2))) return 3;
-  return isDeterminer(lower) && name(at(pi + 1)) ? 2 : 1;
+  const name = (t: WordToken | undefined): t is WordToken => t !== undefined && (!isBare(t) || plain(t));
+  const isOf = (t: WordToken | undefined): boolean => plain(t) && CommandDefinition.matchValue(['of'], t.value) !== undefined;
+  const said = (...words: WordToken[]): string => words.map((w) => w.value).join(' ');
+
+  const head = at(0)!;
+  const alone = { width: 1, text: head.value };
+  if (!isBare(head)) return alone;
+  const [second, third, fourth] = [at(1), at(2), at(3)];
+  if (/^\d+$/.test(head.value)) {
+    if (plain(second) && QuantityApi.isUnitToken(second.value)) {
+      if (isOf(third) && name(fourth)) return { width: 4, text: said(head, second, fourth) };
+      if (name(third)) return { width: 3, text: said(head, second, third) };
+    }
+  }
+  return isDeterminer(head.value.toLowerCase()) && name(second) ? { width: 2, text: said(head, second) } : alone;
+}
+
+/**
+ * ⭐ Does a comma after this word end a name in a list? One typed outside quotes
+ * and not escaped, with no bracket left open: `ham,` and `"black olives",` do;
+ * the commas in `me:i:[a,b]`, `"salt, pepper"` and `ham\,` are part of the name.
+ */
+function endsAName({ raw }: WordToken): boolean {
+  if (!raw.endsWith(',') || (/\\*$/.exec(raw.slice(0, -1))![0].length % 2 === 1)) return false;
+  let open = 0;
+  for (const c of raw) open += '[({'.includes(c) ? 1 : '])}'.includes(c) ? -1 : 0;
+  return open <= 0;
+}
+
+/**
+ * ⭐ A word with commas inside it, cut after each of its own ({@link endsAName}):
+ * `olives,ham` is `olives,` and `ham`, as if there had been a space. A comma in
+ * quotes, in brackets or behind a backslash cuts nothing.
+ */
+function cutAtCommas(token: WordToken): WordToken[] {
+  const { raw, value, pos } = token;
+  const cuts: number[] = [];
+  let [quoted, open] = [false, 0];
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i]!;
+    if (c === '\\') i++;
+    else if (c === '"') quoted = !quoted;
+    else if (quoted) continue;
+    else if ('[({'.includes(c)) open++;
+    else if ('])}'.includes(c)) open--;
+    else if (c === ',' && open <= 0 && i + 1 < raw.length) cuts.push(i + 1);
+  }
+  if (cuts.length === 0) return [token];
+  return [0, ...cuts].map((from, k) => {
+    const piece = raw.slice(from, cuts[k]);
+    // What a quoted piece says is the tokenizer's to read.
+    const read = raw === value ? undefined : CommandLineApi.parsePipeline(`_ ${piece}`).commands[0]?.rawTokens[1];
+    return { kind: 'word', raw: piece, value: read?.kind === 'word' ? read.value : piece, pos: pos + from };
+  });
+}
+
+/**
+ * ⭐⭐ **The names of an `object-list` slot**, read off the TOKENS and never
+ * off the text: a comma, with a space after it or without, or an *and* between names,
+ * starts the next. Each is one name ({@link nameAt}), so one with a space in it is quoted.
+ *
+ * ⚠ Whether an *and* is part of a name (`bread and butter`) only the world can
+ * say. Bare words joined by one are handed on as a run of their own, for
+ * {@link resolveList} to ask about.
+ */
+function listAt(
+  positionals: readonly WordToken[],
+  pi: number,
+  laterPreps: ReadonlySet<string>,
+): { names: (string | string[])[]; width: number } {
+  const typed = positionals.slice(pi).map(cutAtCommas);
+  const rest = typed.flat();
+  // Which typed word each piece is of: the slot takes typed words, whole.
+  const wordOf = typed.flatMap((pieces, k) => pieces.map(() => k));
+  const ends = rest.map((t, i) => endsAName(t) || rest[i + 1]?.raw.startsWith(',') === true);
+  const words = rest.map((t): WordToken => {
+    const [from, to] = [t.raw.startsWith(',') ? 1 : 0, endsAName(t) ? -1 : undefined];
+    return from === 0 && to === undefined ? t : { ...t, value: t.value.slice(from, to), raw: t.raw.slice(from, to) };
+  });
+  const isWord = (t: WordToken | undefined, among: (w: string) => boolean): boolean => isBare(t) && among(t.value.toLowerCase());
+  const isAnd = (i: number): boolean => i + 1 < words.length && isWord(words[i], (w) => w === 'and');
+
+  const names: (string | string[])[] = [];
+  let run: string[] | null = null;
+  let i = 0;
+  while (i < words.length && !(wordOf[i] !== wordOf[i - 1] && isWord(words[i], (w) => laterPreps.has(w)))) {
+    if (isAnd(i)) i++;
+    // The words of this name, and no further than its comma.
+    const until = ends.indexOf(true, i);
+    const span = words.slice(i, until < 0 ? undefined : until + 1);
+    const folds = span.length > 1 && isWord(span[0], (w) => FOLDED_ARTICLES.has(w)) ? 1 : 0;
+    const { width, text } = nameAt(span, folds, laterPreps);
+    if (run !== null && folds === 0 && width === 1 && isPlainWord(span[0])) run.push(text);
+    else if (text !== '') names.push((run = [text]));
+    if (!isPlainWord(span[folds + width - 1])) run = null;
+    i += folds + width;
+    if (ends[i - 1]) run = null;
+    else if (!isAnd(i)) break;
+  }
+  const said = names.map((n) => (n.length === 1 ? n[0]! : n));
+  return { names: said.length > 0 ? said : [rest[0]!.value], width: wordOf[i] ?? typed.length };
+}
+
+/** An `object-list` slot's value as {@link listAt} or a structured client left it; `null` for anything else. */
+function listTyped(value: FieldValue | undefined): (string | string[])[] | null {
+  if (typeof value === 'string') return value.length > 0 ? [value] : null;
+  if (!Array.isArray(value)) return null;
+  const isName = (n: FieldValue): n is string | string[] =>
+    typeof n === 'string' || (Array.isArray(n) && n.length > 0 && n.every((w) => typeof w === 'string'));
+  return value.every(isName) ? (value as (string | string[])[]) : null;
+}
+
+/**
+ * ⭐ Each name of a list with what answered to it, a name nothing answered to
+ * among them. Of words with *and* between, the longest that some thing answers
+ * to by its whole name is one name (`bread and butter`); otherwise each is its own.
+ *
+ * ⭐ Of what answers to one name any will do. A query that says several itself, by
+ * a comma of its own (`me:i:[a,b]`, `"salt, pepper"`) or by naming a set (`them`),
+ * means every thing it finds: each is a value, under its own name.
+ */
+async function resolveList(
+  list: readonly (string | string[])[],
+  ask: (name: string) => Promise<{ query: string; result: MqlMany }>,
+): Promise<MqlManyResult[]> {
+  const found: MqlManyResult[] = [];
+  for (const entry of list) {
+    const words = typeof entry === 'string' ? [entry] : entry;
+    for (let from = 0; from < words.length; ) {
+      for (let to = words.length; to > from; to--) {
+        const { query, result } = await ask(words.slice(from, to).join(' and '));
+        // A partial match (tier 0) is only the olives answering for both.
+        const whole = result.stuff.length > 0 && (result.tiers ?? []).every((t) => t > 0);
+        if (!whole && to > from + 1) continue;
+        const { stuff, quantity, isSet } = result;
+        const several = stuff.length > 1 && (isSet === true || query.includes(','));
+        if (several) found.push(...stuff.map((x) => ({ stuff: [x], raw: x.presentationPhrase().bare() })));
+        else found.push({ stuff, raw: query, ...(quantity ? { quantity } : {}) });
+        from = to;
+        break;
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * ⭐ The slot the word at hand opens, when it is not the one next in the view's
+ * order: a later one that binds only behind its preposition, past others of the
+ * same sort. `-1` when the next slot is the word's own, or nobody's.
+ */
+function opensLater(slots: readonly PositionalDefinition[], ai: number, word: string): number {
+  const head = word.toLowerCase();
+  for (let k = ai; k < slots.length && slots[k]!.prepositionRequired; k++) {
+    if (collectLaterPrepositions([slots[k]!], -1).has(head)) return k === ai ? -1 : k;
+  }
+  return -1;
 }
 
 /**
@@ -4049,13 +4244,13 @@ function isDeterminer(lower: string): boolean {
 
 /**
  * ⭐ Does the slot at `ai` take a NAME — one word, or a quoted phrase?
- * An `object` / `objects` slot always does; so does a non-greedy `string`
+ * A slot that names things always does; so does a non-greedy `string`
  * slot (a key, a good's name, a variable) — never an `enum`, whose words are closed.
  * The quote hint joins words into exactly these (controller-liquidity D3).
  */
 function takesAName(def: PositionalDefinition): boolean {
   if (def.greedy) return false;
-  if (def.type === 'object' || def.type === 'objects') return true;
+  if (namesThings(def.type)) return true;
   return (def.type ?? 'string') === 'string';
 }
 
@@ -4070,10 +4265,10 @@ function takesAName(def: PositionalDefinition): boolean {
  */
 function namesAnOfferedGood(args: PositionalDefinition[], ai: number): boolean {
   const def = args[ai]!;
-  if (!takesAName(def) || def.type === 'object' || def.type === 'objects') return false;
+  if (!takesAName(def) || namesThings(def.type)) return false;
   return args
     .slice(ai + 1)
-    .some((a) => (a.type === 'object' || a.type === 'objects') && (a.prepositions?.length ?? 0) > 0);
+    .some((a) => namesThings(a.type) && (a.prepositions?.length ?? 0) > 0);
 }
 
 /**
@@ -4085,13 +4280,15 @@ function namesAnOfferedGood(args: PositionalDefinition[], ai: number): boolean {
  * the line is wrong some other way, and the plain shape error stands.
  */
 function quoteHintFor(
-  positionals: WordToken[],
+  typed: WordToken[],
   args: PositionalDefinition[],
   parsed: ParsedCommand,
   expand: (text: string) => string,
   expandDefault: (text: string) => string,
 ): string | undefined {
   if (!args.some(takesAName)) return undefined;
+  const hasList = args.some((a) => a.type === 'object-list');
+  const positionals = hasList ? typed.flatMap(cutAtCommas) : typed;
   const n = positionals.length;
   // A word that opens a slot (`with`, `from`, `at`) or an article is never
   // INSIDE the name the hint quotes: `paint cottage with ochre paint` is
@@ -4101,56 +4298,66 @@ function quoteHintFor(
   // Shortest join first, leftmost first: the fewest words quoted that make
   // the line fit — and a join an OBJECT slot takes before one a string slot
   // takes (`analyze pump "deep well"`, not `analyze "pump deep" well`).
-  const objectSlot = (a: PositionalDefinition): boolean => a.type === 'object' || a.type === 'objects';
-  for (const lands of [objectSlot, takesAName]) {
-    for (let width = 2; width <= n; width++) {
-      for (let start = 0; start + width <= n; start++) {
-        const end = start + width;
-        const span = positionals.slice(start, end);
-        if (span.some((t) => t.raw === t.value && boundary.has(t.value.toLowerCase()))) continue;
-        // A count or an ordinal stays outside the quotes: `get 1 "mooring line"`.
-        if (span[0]!.raw === span[0]!.value && isDeterminer(span[0]!.value.toLowerCase())) continue;
-        const joined = span.map((t) => t.value).join(' ');
-        const merged: WordToken = { kind: 'word', value: joined, raw: `"${joined}"`, pos: span[0]!.pos };
-        const tried = [...positionals.slice(0, start), merged, ...positionals.slice(end)];
-        const r = bindPositionalsImpl(tried, args, parsed, expand, expandDefault, false);
-        if (r.error !== undefined) continue;
-        // The slot holds the joined name — after a count or an ordinal the
-        // determiner fold put in front of it (`1 "mooring line"`).
-        const holds = (v: unknown): boolean =>
-          v === expand(joined) || (typeof v === 'string' && v.endsWith(` ${expand(joined)}`));
-        const named = args.some((a) => takesAName(a) && lands(a) && holds(r.bound[a.name]));
-        if (!named) continue;
-        const head = parsed.source.substring(0, positionals[0]!.pos - parsed.start).trimEnd();
-        const line = [head, ...tried.map((t) => t.raw)].filter((x) => x.length > 0).join(' ');
-        return line;
+  const objectSlot = (a: PositionalDefinition): boolean => namesThings(a.type);
+  // ⭐ In a list a comma ends a name and an *and* stands between two, so neither
+  // is inside the words to quote: `with ham, black olives and feta cheese` wants
+  // two pairs. Failing that the *and* may be a name's own (`"bread and butter"`).
+  for (const inside of hasList ? [new Set([...boundary, 'and']), boundary] : [boundary]) {
+    const isWord = (t: WordToken | undefined): boolean => t !== undefined && !(isBare(t) && inside.has(t.value.toLowerCase()));
+    const goesOn = (t: WordToken): boolean => !hasList || !endsAName(t);
+    /** Those words as one quoted name, a list's comma left outside it. */
+    const quote = (span: readonly WordToken[]): WordToken & { name: string } => {
+      const joined = span.map((t) => t.value).join(' ');
+      const name = goesOn(span.at(-1)!) ? joined : joined.slice(0, -1);
+      return { kind: 'word', value: joined, raw: `"${name}"${joined.slice(name.length)}`, pos: span[0]!.pos, name };
+    };
+    const lineOf = (words: readonly WordToken[]): string =>
+      [parsed.source.substring(0, positionals[0]!.pos - parsed.start).trimEnd(), ...words.map((t) => t.raw)]
+        .filter((x) => x.length > 0)
+        .join(' ');
+    for (const lands of [objectSlot, takesAName]) {
+      for (let width = 2; width <= n; width++) {
+        for (let start = 0; start + width <= n; start++) {
+          const end = start + width;
+          const span = positionals.slice(start, end);
+          if (!span.every(isWord) || !span.slice(0, -1).every(goesOn)) continue;
+          // A count or an ordinal stays outside the quotes: `get 1 "mooring line"`.
+          if (isBare(span[0]) && isDeterminer(span[0].value.toLowerCase())) continue;
+          // *3 pinches of salt* is no name after its count, whatever is quoted.
+          const before = positionals[start - 1];
+          const counted = isBare(before) && isDeterminer(before.value.toLowerCase());
+          if (hasList && counted && span.some((t) => isBare(t) && CommandDefinition.matchValue(['of'], t.value) !== undefined)) continue;
+          const merged = quote(span);
+          const tried = [...positionals.slice(0, start), merged, ...positionals.slice(end)];
+          const r = bindPositionalsImpl(tried, args, parsed, expand, expandDefault, false);
+          if (r.error !== undefined) continue;
+          // The slot holds the joined name — after a count or an ordinal the
+          // determiner fold put in front of it (`1 "mooring line"`).
+          const said = expand(merged.name);
+          const holds = (v: unknown): boolean =>
+            Array.isArray(v) ? v.some(holds) : v === said || (typeof v === 'string' && v.endsWith(` ${said}`));
+          if (args.some((a) => takesAName(a) && lands(a) && holds(r.bound[a.name]))) return lineOf(tried);
+        }
       }
     }
-  }
-  // ⭐ Two names in one line (`fit oak haft to old pick`): quote EVERY run
-  // of two or more words between the slot words at once, and offer that
-  // if it fits.
-  const isWord = (t: WordToken | undefined): boolean =>
-    t !== undefined && !(t.raw === t.value && boundary.has(t.value.toLowerCase()));
-  const runs: WordToken[] = [];
-  let quoted = 0;
-  for (let k = 0; k < n; ) {
-    let e = k;
-    while (e < n && isWord(positionals[e])) e++;
-    if (e - k >= 2) {
-      const span = positionals.slice(k, e);
-      const joined = span.map((t) => t.value).join(' ');
-      runs.push({ kind: 'word', value: joined, raw: `"${joined}"`, pos: span[0]!.pos });
-      quoted++;
-      k = e;
-    } else {
-      runs.push(positionals[k]!);
-      k++;
+    // ⭐ Two names in one line (`fit oak haft to old pick`): quote EVERY run
+    // of two or more words between the slot words at once, and offer that
+    // if it fits.
+    const runs: WordToken[] = [];
+    let quoted = 0;
+    for (let k = 0; k < n; ) {
+      let e = k;
+      while (e < n && isWord(positionals[e])) if (!goesOn(positionals[e++]!)) break;
+      if (e - k >= 2) {
+        runs.push(quote(positionals.slice(k, e)));
+        quoted++;
+        k = e;
+      } else {
+        runs.push(positionals[k]!);
+        k++;
+      }
     }
-  }
-  if (quoted >= 2 && bindPositionalsImpl(runs, args, parsed, expand, expandDefault, false).error === undefined) {
-    const head = parsed.source.substring(0, positionals[0]!.pos - parsed.start).trimEnd();
-    return [head, ...runs.map((t) => t.raw)].filter((x) => x.length > 0).join(' ');
+    if (quoted >= 2 && bindPositionalsImpl(runs, args, parsed, expand, expandDefault, false).error === undefined) return lineOf(runs);
   }
   return undefined;
 }

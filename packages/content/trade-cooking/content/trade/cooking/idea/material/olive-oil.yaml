@@ -10,6 +10,7 @@ data:
   tastes: [{ type: bitter, amount: 0.05 }]
   name: olive oil
   keywords: [olive, oil, olive-oil]
+  pinch: { word: splash, grams: 8 }
   appearance: green-gold olive oil
   density: 915
   thermalConductivity: 0.17
@@ -24,4 +25,4 @@ data:
   nutrients: [fat]
   nutrientAmounts:
     fat: 1000000
-  tags: [liquid, food, fat, cooking-fat, pressed]
+  tags: [liquid, food, fat, cooking-fat, olive-oil, pressed]

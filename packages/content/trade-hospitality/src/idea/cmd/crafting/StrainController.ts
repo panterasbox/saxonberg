@@ -110,13 +110,7 @@ export default class StrainController extends ManualBuildController<StrainModel>
           // behind the player's back — a script is something you write.
           if (outcome.learned === true && recipeId.length > 0) {
             const view = await CraftingApi.lookupRecipe(recipeId);
-            const name = view?.name ?? recipeId;
-            MessageApi.scene(giver)
-              .topic(TOPIC)
-              .toSelf(
-                Mml.compose`You've worked out how to mix ${name} — the recipe is yours now (try \`mix ${recipeId}\`).`,
-              )
-              .send();
+            if (view) MessageApi.scene(giver).topic(TOPIC).toSelf(StrainController.learnedLine(view, 'mix')).send();
           }
         })().catch((err: unknown) => {
           console.error("StrainController: mint failed", err);

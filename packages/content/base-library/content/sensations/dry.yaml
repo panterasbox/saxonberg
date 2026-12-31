@@ -1,0 +1,8 @@
+# Tannin's grip, g/kg: it binds what keeps the mouth slick, so a red wine or a
+# strong tea leaves the tongue dry. Some is welcome; a lot is a mouthful of
+# oak bark.
+threshold: 0.3
+liking: { peak: 0.5, width: 0.9, valence: 1 }
+words:
+  - [3, faintly dry]
+  - [10, dry in the mouth]

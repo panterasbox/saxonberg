@@ -23,7 +23,6 @@ data:
   waterAbsorptionCapacity: 0
   # The oil keeps the cloth's strength in the wet: it does not give way.
   wetStrength: 1
-  ashFraction: 0.01
   heatOfCombustion: 25
   autoignitionTemperature: 600
   # `oiled`: impermeable on purpose — the oil is what it is for (WetLaw).

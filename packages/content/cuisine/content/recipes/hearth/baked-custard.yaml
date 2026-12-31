@@ -1,0 +1,39 @@
+# Baked custard (dairy D15) — eggs beaten into milk and cooked gently
+# until it sets. ⭐ The narrowest window in the kitchen. Under it, it does not
+# set; over it, the egg tightens and the milk weeps out. A range damped right
+# down holds 375 K, and that is the fire a custard wants: with the vents open
+# it is ruined. A custard teaches what a damper is for.
+#
+# Two spoons of sugar, which is what makes it a custard and not eggs in milk.
+name: Baked Custard
+keywords:
+- baked-custard
+- custard
+inputSlots:
+- slot: egg
+  category: egg
+  minGrade: poor
+  kind: item
+  count: 2
+- slot: milk
+  category: milk
+  minGrade: poor
+  kind: bulk
+  measureL: 0.4
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.02
+toolCapabilities:
+- pot
+outputTemplate: /stuff/thing/items/bowl
+outputAppearance: a pale trembling custard
+outputApplication: edible
+outputPortionL: 0.4
+requiresHeatK: 353
+holdS: 1800
+maxHeatK: 380
+difficulty: standard
+discipline: cooking
+# Cooked, and as good cold.
+servedHot: false

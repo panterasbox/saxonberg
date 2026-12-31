@@ -65,7 +65,7 @@ export const TURNS: Readonly<Record<string, string>> = {
   "packages/server/src/mud/lib/persistence/Document.ts#turns": "⭐ THE line for a saved row, on the record's class",
   "packages/server/src/mud/lib/document/StoredDocument.ts#keeperTurns": "⭐ THE outer line for a saved document: what `DocumentApi.keptTurns` answers",
   "packages/server/src/mud/lib/document/StoredDocument.ts#writes": "⭐ THE inner line for a saved document: every transport's writes at a path",
-  "packages/server/src/mud/platform/idea/api/BankingLogic.ts#postings": "the ledger, per currency: a posting reads balances, writes rows and folds the supply. Innermost, always (money sweep D1)",
+  "packages/server/src/mud/platform/idea/api/BankingLogic.ts#postings": "the ledger, per currency: a posting reads balances, writes rows and folds the supply. Innermost, always (money sweep D1). And an owner's first account, in the owner's own turn",
   "packages/server/src/mud/platform/idea/api/PersistableLogic.ts#recordWrites": "a host's snapshot, per record: a capture writes the live object, and nobody amends one",
   "packages/server/src/mud/platform/idea/api/ChattelLogic.ts#custody": "a good's custody as it is moved: each reads who holds it NOW, off the live good",
   "packages/server/src/mud/platform/idea/api/TemplateLogic.ts#rowWrites": "a content row at a path (`content`, not a saved document), with the version its writer named",

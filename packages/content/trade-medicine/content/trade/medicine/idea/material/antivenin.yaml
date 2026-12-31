@@ -8,7 +8,11 @@
 # metabolism burden key it crashes (`venom`, later `botulinum`, `lead`…).
 class: /platform/idea/material/LiquidFood
 data:
-  smells: [{ aroma: /base-library/aromas/food/herbal, strength: 100 }]
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 310000
+  castTemplate: /stuff/thing/items/frozen-food
+  smells: [{ aroma: /base-library/aromas/food/herbs, strength: 100 }]
   tastes: [{ type: bitter, amount: 0.2 }]
   name: antivenin
   keywords: [antivenin, antivenom, serum, remedy]

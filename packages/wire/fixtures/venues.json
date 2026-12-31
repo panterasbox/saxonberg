@@ -35,15 +35,15 @@
       ],
       "stock": [
         [
-          "/trade/distilling/thing/spirit-bottle/gin",
+          "/goods/cuisine/thing/drink/spirit-bottle/gin",
           12
         ],
         [
-          "/trade/bottling/thing/tonic",
+          "/goods/cuisine/thing/drink/mixer-bottle/tonic",
           20
         ],
         [
-          "/trade/farming/thing/provision/lime",
+          "/goods/cuisine/thing/produce/lime",
           20
         ],
         [

@@ -1,0 +1,11 @@
+# Vanilla is grown from a cutting: its seed is finer than dust and wants a
+# fungus to sprout it.
+extends: /goods/cuisine/thing/seed/kind/garden-seed
+data:
+  shortDescription: vanilla cutting
+  keywords: [seed, cutting, vanilla, "vanilla cutting"]
+  longDescription: |
+    An arm's length of green vine, coiled, with the cut end sealed in wax. It has already put out a hopeful root.
+  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/vanilla
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia
+  mass: 0.15

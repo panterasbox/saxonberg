@@ -1,0 +1,7 @@
+# The kitchen's sink: water for the dough, and where the bowls are washed.
+extends: /trade/hospitality/thing/basin
+data:
+  shortDescription: sink
+  keywords: [sink, basin, water, wash]
+  longDescription: |
+    A deep stone sink with one brass tap, a bristle brush on a nail above it, and a drip that keeps slightly better time than the clock in the bar.

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 
 const CONTENT = fileURLToPath(new URL('../../../', import.meta.url));
-const ROOTS: Record<string, string> = { 'species-and-names': '/species-and-names', 'trade-ranching': '/trade/ranching' };
+const ROOTS: Record<string, string> = { 'species': '/species', 'trade-ranching': '/trade/ranching' };
 
 /** A document path → its file, for the two packs whose modules the farm uses. */
 function moduleFile(path: string): string {
@@ -37,7 +37,7 @@ function rowsOf(planFile: string, added: string[] = []): Set<string> {
   return out;
 }
 
-const PLAN = (name: string): string => `${CONTENT}species-and-names/content/stuff/idea/species/BodyPlan/${name}.yaml`;
+const PLAN = (name: string): string => `${CONTENT}species/content/stuff/idea/species/BodyPlan/${name}.yaml`;
 
 describe('the farm animals yield named joints, from their bodies', () => {
   it('a ewe and a bullock give shoulder, leg, loin, rib, neck, belly and shank', () => {
@@ -58,6 +58,25 @@ describe('the farm animals yield named joints, from their bodies', () => {
     expect(rowsOf(PLAN('quadruped')).has('suet')).toBe(true);
   });
 
+  it('⭐ what a sow gives is pork, joint for joint', () => {
+    const plan = yaml<{ data: { modules: { module: string }[] } }>(PLAN('swine'));
+    const cuts = plan.data.modules.flatMap(
+      (m) => yaml<{ comesOffAs?: { tissue: string; cut: string }[] }>(moduleFile(m.module)).comesOffAs ?? [],
+    );
+    const joints = cuts.filter((c) => c.tissue.includes('/muscles/'));
+    expect(joints.length).toBeGreaterThanOrEqual(9);
+    for (const j of joints) {
+      expect(j.tissue).toContain('/muscles/pork/');
+      expect(j.cut).toContain('/cut/pork/');
+    }
+  });
+
+  it('⭐ cattle carry horns, and a horn comes off as one', () => {
+    const file = `${CONTENT}trade-ranching/content/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus.yaml`;
+    const added = yaml<{ data: { body: { add: { module: string }[] } } }>(file).data.body.add.map((m) => m.module);
+    expect(rowsOf(PLAN('quadruped'), added).has('horn')).toBe(true);
+  });
+
   it('⭐ the vell comes off a calf\'s own part — no adult plan names it', () => {
     expect(rowsOf(PLAN('quadruped')).has('vell')).toBe(false);
     expect(rowsOf(PLAN('quadruped'), ['/trade/ranching/body-modules/abomasum']).has('vell')).toBe(true);
@@ -68,7 +87,7 @@ describe('the farm animals yield named joints, from their bodies', () => {
       'mammalia/artiodactyla/bovidae/bos/taurus.yaml',
       'mammalia/artiodactyla/bovidae/ovis/aries.yaml',
       // ⭐ The one Sus domesticus is the commons' (idea-rows D11).
-      'species-and-names:mammalia/artiodactyla/suidae/sus/domesticus.yaml',
+      'species:mammalia/artiodactyla/suidae/sus/domesticus.yaml',
     ]) {
       const [pack, path] = rel.includes(':') ? rel.split(':') : ['trade-ranching', rel];
       const file = `${CONTENT}${pack}/content/stuff/idea/species/animalia/chordata/${path}`;

@@ -1,0 +1,8 @@
+# ⭐ The TREE SEED kind — a stone, a pip or a slip, in a twist of paper.
+#
+# ABSTRACT: a kind, not a seed — every member row extends it and nothing
+# stands it up.
+abstract: true
+class: /platform/thing/Seed
+data:
+  mass: 0.02

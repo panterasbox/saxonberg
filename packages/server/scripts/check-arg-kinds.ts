@@ -194,7 +194,7 @@ function recordField(
   out: FieldRecord[],
 ): void {
   const type = typeof def.type === "string" ? def.type : "";
-  if (type !== "object" && type !== "objects") return;
+  if (type !== "object" && type !== "objects" && type !== "object-list") return;
 
   const raw = def.requires;
   let requires: string | string[] | undefined;

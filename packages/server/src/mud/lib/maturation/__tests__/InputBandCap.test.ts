@@ -51,7 +51,7 @@ function material(path: string, tags: string[], sugar = 0): void {
     const m = new Food();
     m.setName(path.split('/').pop()!);
     m.setTags(tags);
-    if (sugar > 0) m.setNutrientAmounts({ sugar });
+    if (sugar > 0) m.setNutrientAmounts({ sugar: sugar * 1000 });
     return m;
   }, path);
 }

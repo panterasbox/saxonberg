@@ -107,7 +107,7 @@ export function census(contentDir: string = CONTENT): InstitutionFinding[] {
     const args = Array.isArray(v.doc.args) ? (v.doc.args as Array<Record<string, unknown>>) : [];
     const declared = args.find(
       (a) =>
-        (a.type === "object" || a.type === "objects") &&
+        (a.type === "object" || a.type === "objects" || a.type === "object-list") &&
         typeof a.name === "string" &&
         BOOK_ARGS.has(a.name) &&
         requiresOf(a).some((m) => BOOK_MIXINS.has(m)),

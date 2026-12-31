@@ -26,7 +26,7 @@ data:
   variants:
     sex:
       female: { commonNames: [cow, heifer], body: { add: [{ module: /trade/ranching/body-modules/udder-cattle, as: [body.torso.udder], at: body.torso }] } }
-      male: { commonNames: [bull], handlingRange: { floor: 0.05, ceiling: 0.8 }, body: { add: [{ module: /species-and-names/body-modules/gonads, as: [body.torso.gonads], at: body.torso }] } }
+      male: { commonNames: [bull], handlingRange: { floor: 0.05, ceiling: 0.8 }, body: { add: [{ module: /species/body-modules/gonads, as: [body.torso.gonads], at: body.torso }] } }
     # ⭐ A male cut young (D8, W7) — derived from the lost part, never
     # authored: a steer, and grown, an ox. Heavier than a bull of his age
     # and steadier in hand, which is why oxen pulled the plough.
@@ -50,13 +50,16 @@ data:
           add: [{ module: /trade/ranching/body-modules/abomasum, as: [body.torso.abomasum], at: body.torso }]
           scale: { body.head: 1.6, body.leg.frontLeft: 1.25, body.leg.frontRight: 1.25, body.leg.rearLeft: 1.25, body.leg.rearRight: 1.25 }
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
-  # A cloven hoof at the end of each leg: an ox is shod in two halves.
+  # ⭐ Horned, both sexes, as cattle are that nobody has bred otherwise:
+  # the horn a bow is tipped with came off one of these.
   body:
     add:
-      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.frontLeft.hoof], at: body.leg.frontLeft }
-      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.frontRight.hoof], at: body.leg.frontRight }
-      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.rearLeft.hoof], at: body.leg.rearLeft }
-      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.rearRight.hoof], at: body.leg.rearRight }
+      - { module: /species/body-modules/horn, as: [body.head.horn.left, body.head.horn.right], at: body.head }
+      # A cloven hoof at the end of each leg: an ox is shod in two halves.
+      - { module: /species/body-modules/hoof-cloven, as: [body.leg.frontLeft.hoof], at: body.leg.frontLeft }
+      - { module: /species/body-modules/hoof-cloven, as: [body.leg.frontRight.hoof], at: body.leg.frontRight }
+      - { module: /species/body-modules/hoof-cloven, as: [body.leg.rearLeft.hoof], at: body.leg.rearLeft }
+      - { module: /species/body-modules/hoof-cloven, as: [body.leg.rearRight.hoof], at: body.leg.rearRight }
   vitalProfile:
     coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
     heartRate: { baseline: 65, survivableMin: 35, survivableMax: 160 }

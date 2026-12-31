@@ -9,8 +9,8 @@
 # sack you bought the same good at the counter.
 extends: /stuff/thing/kind/sack
 data:
-  shortDescription: empty malt sack
-  keywords: [sack, "malt sack", empty, malt]
+  shortDescription: malt sack
+  keywords: [sack, "malt sack", malt]
   longDescription: A coarse hemp sack, folded flat, with a faded mill stamp across the belly.
   # ⭐ The vessel-kind tie this row's header describes comes from the `sack`
   # kind (thing-rows W4). It could not be stated while the row was a plain

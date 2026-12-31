@@ -1,0 +1,5 @@
+# `arrange … with <piece>`, and the one named is dirty or has something in it.
+facts:
+  what: text
+says: "{{ what | cap }} isn't clean."
+topic: act.deed

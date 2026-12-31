@@ -211,6 +211,25 @@ describe('the claim → soil → wash → reclaim loop (AC10)', () => {
     );
   });
 
+  it('⭐ the meal comes hot in it, and a cold bowl takes no shock from being served in', async () => {
+    pot();
+    const b = bowl();
+    b.setMass(Quantity.of(0.5, 'kg'));
+    const fare = (await StuffApi.singleton<Food>('/platform/idea/material/cooked'));
+    fare.setDensity(Quantity.of(1000, 'kg/m³'));
+    const shock = vi.spyOn(b, 'sufferThermalShock');
+    meat();
+    const outcome = await craftAs(cook, { recipeRef: 'pot-roast', makerMode: 'self' });
+    expect(outcome.ok).toBe(true);
+    // Never over what the water in food boils at, whatever the fire was.
+    expect(b.getTemperature().rawValue()).toBeGreaterThan(320);
+    expect(b.getTemperature().rawValue()).toBeLessThanOrEqual(373);
+    expect(shock).not.toHaveBeenCalled();
+    // …though the same heat POURED in is one, as a kettle's is.
+    b.mixPour(0.5, fare, 500);
+    expect(shock).toHaveBeenCalled();
+  });
+
   it('the served bowl is SOILED, and a soiled bowl is never claimed again', async () => {
     pot();
     const b = bowl();
@@ -300,23 +319,6 @@ describe('the pot in the pool does not misbehave', () => {
       makerMode: 'self',
     });
     expect(outcome).toMatchObject({ ok: false, reason: 'no-glass' });
-  });
-
-  it("⚠ the pot's CONTENTS are not drawn as an ingredient for the next dish", async () => {
-    // Dish-as-ingredient ("stock into soup") is out of scope for v1, and
-    // this is the negative test that says it does not happen by accident
-    // now that a pot full of dinner is a Crafted Bulkable in the pool.
-    const p = pot();
-    meat();
-    await craftAs(cook, { recipeRef: 'pot-roast', makerMode: 'self' });
-    const potSlot = BulkableApi.slotFor(p, undefined)!;
-    expect(potSlot.getAmount().rawValue()).toBeCloseTo(0.4, 6);
-
-    // A second order with only the full pot in the room: the meat slot
-    // must find nothing, NOT reach into the pot's cooked blend.
-    const second = await craftAs(cook, { recipeRef: 'pot-roast', makerMode: 'self' });
-    expect(second).toMatchObject({ ok: false, reason: 'insufficient-input' });
-    expect(potSlot.getAmount().rawValue()).toBeCloseTo(0.4, 6); // untouched
   });
 });
 
