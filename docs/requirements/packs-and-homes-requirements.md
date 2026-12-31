@@ -69,32 +69,49 @@ back the version before.
 |---|---|
 | `pack publish <name>` | reads the commit, shows what it adds to the world, asks whether it is all yours to share, and sends it for a yes. Uncommitted work stops it, and it says so |
 | *(the yes)* | in the inbox of whoever says it: the same summary on top, the changes under it. Yes, or no with a reason |
-| `title open` | ⭐ **the author chooses when it opens.** The yes makes it ready and shows nobody anything |
-| `title close` | shuts it: says so to those inside, sees them out, and its doors say closed |
+| `startup <name>` | ⭐ **the author chooses when it opens.** The yes makes it ready and shows nobody anything (next section) |
 | `pack back <name>` | the version before, with everything people did there since left as it is |
 
-- *`title open` and `title close` are today's `title publish` and `title offline` under plainer names: the act is the ground's, and
-  "publish" now means one thing.*
 - **The summary** lists places, people, goods, money, ways in, code, problems and the license. Each line that is not *none* says how
   many and which.
 - **A problem stops it** and names the file. A name that leads nowhere is said and does not stop it.
 - **After the first**: words, looks and behavior go live when the author publishes them. Anything that adds to the world is asked
   about again. An update to an open place shows at once, unless the author says to wait.
 
-### Going away: closing up, and being pulled **[the difference is the owner's, 2026-12-31: "if someone actually needs to offline something and yank it from the game that's its own thing"; the workings PROPOSED]**
+### ⭐⭐⭐ One shutdown, at any size **[the owner, 2026-12-31: "we need to democratize the shutdown system we have for restarting the whole game, and localize the whole thing"; the workings PROPOSED]**
 
-| | **closing up for good** | **pulled** |
-|---|---|---|
-| why | the author is done with it | something is wrong and it has to stop now |
-| who | the ground's holder | the holder; a constable, for a day, with a reason (authoring-walkthroughs § *Closing a place in an emergency*); a court; the Prime Minister |
-| those inside | told, given time to leave, seen out | out at once, and told why after |
-| its people, its stock, its own things | go with it | stop where they are. Nothing in it moves, sells or pays |
-| ⭐ **what others left there** | goes back to them, by way of the lounge's lost and found, with a message | **stays put, untouched**, until it is settled: it comes back with the place, or goes home if the place never does |
-| its goods already out in the world | theirs who hold them | the same, unless what is wrong is the thing itself; then those stop too (pipeline-edge-cases § *Striking a version*) |
-| can it be undone | publish again | yes, as it was, to the minute |
+The game already knows how to stop well: it says why, counts down, warns whoever starts something that will not finish, sees acts
+to their end, saves, and comes back with everybody where they stood. Today that is the Prime Minister's, for the whole game. It
+becomes anybody's, for whatever they hold the pen over.
 
-- **Pulling needs no working pack.** It has to be possible when the place itself is broken, from outside it, by its name.
-- **It says so where people look**: the door, the map, the author's inbox.
+| typed | does |
+|---|---|
+| `shutdown <what> in 10m` · `at 9pm` · `at quiet` · `now`, with `--reason` | stops it |
+| `shutdown cancel <what>` | calls it off |
+| `startup <what>`, with the same times | starts it. ⭐ **This is how a place opens**, the first time and every time |
+| `reboot <what>` | both, one after the other. With nothing named, the whole game, as now |
+
+**What** is a path, so it is any size: the game · a city · a place · one room · **one kind of thing** (every copy of a sword).
+Nothing named, and it is the ground you are standing on, never the game.
+
+| | the whole game *(ships)* | a place | one kind of thing |
+|---|---|---|---|
+| who | the Prime Minister | whoever holds it, or holds the ground it is part of | whoever holds the pen on it |
+| the countdown and the reason | to everybody | to those inside, and at its doors | to whoever carries one |
+| the last minute | an act that will not finish says so | the same | the same |
+| zero | acts end, saved, sockets close | acts end, saved, everybody is seen out to the nearest way | it stops working, in the hand |
+| while it is down | the maintenance page | its doors say closed, and when it is back if that is known | it is still yours, and says it is out of order |
+| coming back | everybody where they stood | what was left there is as it was | it works again, mended |
+| the record | who, when, why | the same | the same |
+
+- **`now` is the emergency.** No countdown; those inside are out at once and told why; everything in it stands still, and what others
+  left there is not touched. It works on a place too broken to walk into. A constable may do it to somebody else's place for a
+  day, with a reason, once the house has been asked or cannot be; a court may, for longer.
+- **For good** is a shutdown nobody starts up again, said when it is done (`pack remove`): then what others left goes back to them by way
+  of the lounge's lost and found, with a message, and nothing of the place is left.
+- **An update that cannot go in while people are there** is a reboot of that place, and offers itself as one.
+- ⛔ **The lounge is where people are seen out to when there is nowhere nearer**, so shutting the lounge is shutting the game.
+- *`title publish` and `title offline` go: this is that act, done properly.*
 
 ### Ground
 
@@ -133,16 +150,17 @@ Two people and the Prime Minister. **Ana** has never made anything. **Ben** is n
 | 10 | Ben | looks | nothing new | instant | player |
 | 11 | neighbor | puts a way in on their own ground | — | instant | player |
 | 12 | Ben | tries the door | it says it is closed | instant | player |
-| 13 | Ana | `title open` | Ben, still talking, sees the door open and **nothing else**; the game does not pause | instant | player; the pause measured |
+| 13 | Ana | `startup hartwell` | Ben, still talking, sees the door open and **nothing else**; the game does not pause | instant | player; the pause measured |
 | 14 | Ben | walks in, puts out the lamp, sets down a cup, stays | — | instant | player |
 | 15 | Ana | changes what the person says, adds a stool; commits; publishes | asked about the stool and not the words; after the yes both are there, the lamp is still out, the cup is where Ben put it | instant | player |
 | 16 | Ana | publishes a pack whose file lies on somebody else's ground | refused, naming the ground | instant | player |
 | 17 | PM | restarts the world | Hartwell, the stool, the cup, the dark lamp, Ben inside | short | staged |
 | 18 | Ana | `pack back hartwell` | no stool; the cup and the lamp as they were | instant | player |
-| 19 | Ana | `title close` | Ben is told, and is outside; the door says closed | instant | player |
-| 20 | PM | opens it again, Ben goes in with his cup; pulls it, from elsewhere, with a reason | Ben is out at once and told why; the cup is still inside; put back, all is as it was | instant | player |
-| 21 | Ana | closes it up for good | Ben has a message and finds his cup in the lost and found; nothing of Hartwell is left; the neighbor's door does no harm | instant | player |
-| 22 | Ben | looks at Hartwell in its own light, by day and by night, before 19 | it can be seen | short | player |
+| 19 | Ana | `shutdown hartwell in 1m --reason "stocktaking"` | Ben is told now and at the end, is outside, and the door says closed; next door, nothing | instant | player |
+| 20 | PM | starts it up, Ben goes in; `shutdown hartwell now`, from elsewhere, with a reason | Ben is out at once and told why; the cup is still inside; put back, all is as it was | instant | player |
+| 21 | Ana | `pack remove hartwell` | Ben has a message and finds his cup in the lost and found; nothing of Hartwell is left; the neighbor's door does no harm | instant | player |
+| 22 | Ana | `shutdown` of her stool alone, while Ben sits on one he bought | his stool says it is out of order and is still his; started up again, it works | instant | player |
+| 23 | Ben | looks at Hartwell in its own light, by day and by night, before 19 | it can be seen | short | player |
 
 ### Soak drive
 
