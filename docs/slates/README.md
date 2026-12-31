@@ -44,7 +44,7 @@ it; a slate that straddles two goes where its *first build* would land.
 
 <!-- BEGIN GENERATED — ./tools/slate-index -->
 
-**510 slates in 7 folders.** Open a folder: its
+**512 slates in 7 folders.** Open a folder: its
 README lists every slate in it by status, with size and what is left.
 
 | folder | what is in it | unbuilt | partial | done? | no block |
@@ -55,7 +55,7 @@ README lists every slate in it by status, with size and what is left.
 | [society/](./society/README.md) | governance, law, money, institutions, education, faith, standing | 42 | 45 | 0 | 1 |
 | [world/](./world/README.md) | places, peoples, creatures, lore and story content | 24 | 21 | 1 | 3 |
 | [client/](./client/README.md) | the UI: cards, the shell, the map, rendering | 10 | 14 | 1 | 2 |
-| [platform/](./platform/README.md) | authoring tools, packs, hosting, integrations, the show and the business | 26 | 29 | 0 | 6 |
+| [platform/](./platform/README.md) | authoring tools, packs, hosting, integrations, the show and the business | 26 | 30 | 0 | 7 |
 
 <!-- END GENERATED -->
 
