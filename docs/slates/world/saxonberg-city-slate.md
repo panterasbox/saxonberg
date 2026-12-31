@@ -562,7 +562,7 @@ says whose pen holds it. The prose rule holds (plain repeated lines; rich descri
    pen and no work. `help` works everywhere; the help ladder (the book, the wiki, the Help channel, then a person) is
    said by `help` itself; ~~the bell that reaches a person moves to the PM's office~~ (⛔ removed in review — the owner, 2026-12-12: it assumed the Prime Minister works from the office; the owner works from the studio and the bar).
 6. **Court Street** — herringbone brick, a short block east off the Square: **the Courthouse** (eight columns, a
-   weathered pediment, a line over the doors quoted from the constitution's article on the courts), **the Archive** (grey
+   weathered pediment, a line over the doors quoted from the constitution's article on the courts), **the Archive** (gray
    granite, nearly windowless, behind bronze gates — *"designed to be the last building left standing"*), and between
    them **the watch-house** (red brick, a blue lamp). Pens: the courts (by their clerk), the Archivist, the Constabulary.
 7. **The Courthouse** — one great room: marble columns, a coffered ceiling, curtains *"the color of dried blood"*, a

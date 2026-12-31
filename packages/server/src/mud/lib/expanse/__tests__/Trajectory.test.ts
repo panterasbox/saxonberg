@@ -61,7 +61,7 @@ describe('a trajectory', () => {
     const t = new TrajectoryBuilder(RIVER, km(30), 0)
       .mark({ name: 'phase', phase: 'sound' })
       .hold(20 * DAY)
-      .mark({ name: 'phase', phase: 'rotten', words: 'The ice greys and softens.' })
+      .mark({ name: 'phase', phase: 'rotten', words: 'The ice grays and softens.' })
       .glide(km(20), 30 * DAY)
       .mark({ name: 'phase', phase: 'breaking', words: 'The floe cracks across.' })
       .build();

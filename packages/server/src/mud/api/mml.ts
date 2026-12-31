@@ -707,7 +707,7 @@ export class Mml {
    * `<speech>` describe *meaning*), but a thing's color is a real
    * property of what's perceived (visible light has color), so we name
    * it explicitly. The value is a theme-palette token / friendly color
-   * name (`purple`, `blue`, `red`, `grey`, …) resolved client-side
+   * name (`purple`, `blue`, `red`, `gray`, …) resolved client-side
    * through the palette, so it stays legible under any theme — never a
    * raw hex. Raw strings in the body are escaped; pass an `Mml`
    * fragment to nest markup (e.g. a clickable `<item>` whose label is

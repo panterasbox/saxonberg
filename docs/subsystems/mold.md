@@ -247,7 +247,7 @@ Gypsum burns to plaster by the ONE heat rule (`rock/gypsum`'s
 
 | property of the mold | effect |
 |---|---|
-| **conductivity** | the **chill**: `Material.chillsTo [{moldConductivityAbove, becomes}]`, first match by the MOLD's thermal conductivity — cast iron sets WHITE in an iron chill mold (80 W/mK), GREY in sand |
+| **conductivity** | the **chill**: `Material.chillsTo [{moldConductivityAbove, becomes}]`, first match by the MOLD's thermal conductivity — cast iron sets WHITE in an iron chill mold (80 W/mK), GRAY in sand |
 | **absorbency** (`absorbent`) | drinks a slip's water; drinks plain water poured into it (`receivedPour`) — so a watered flask is a damp flask |
 | **wetness** | a hot pour (> 373 K) into a mold wetter than `mold.blowWetness` (0.3) **BLOWS**: the cast is a *blown lump* carrying a visible `blowhole` flaw (its look says so; the flaw caps the grade at poor, B104 — it was a baked grade and baked prose), and the pourer is burned — `afterPouredInBy` (a `Bulkable` `@hook` the pour verb calls) inflicts `heat` on the hands through `ConditionApi`, so a glove takes the edge off |
 | **melting / ignition point** | **survival** (S13, below) |

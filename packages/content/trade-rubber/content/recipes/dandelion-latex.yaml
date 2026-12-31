@@ -41,4 +41,4 @@ outputTemplate: /stuff/thing/vessel/pail
 outputMaterial: /stuff/idea/material/organic/latex
 # A kilo of root gives up about half a liter of milk — a small sheet.
 outputPortionL: 0.5
-outputAppearance: a thin grey-white milk
+outputAppearance: a thin gray-white milk

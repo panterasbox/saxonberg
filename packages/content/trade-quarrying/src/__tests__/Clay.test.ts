@@ -144,7 +144,7 @@ describe('what a lump looks like', () => {
     lump.setLongDescription('A heavy lump of clay.');
     const read = lump.getMarkupLong(lump as never);
     expect(read).toMatch(/red-brown river clay/);
-    expect(read).not.toMatch(/grey/);
+    expect(read).not.toMatch(/gray/);
   });
 });
 

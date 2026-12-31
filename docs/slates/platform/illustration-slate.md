@@ -400,7 +400,7 @@ Not a prompt failure. **Three independent instructions** push the same
 way:
 
 1. the style block's palette, verbatim: *"earthy palette: sage and moss
-   green, dusty brown, ochre, faded slate-blue, warm grey, soft
+   green, dusty brown, ochre, faded slate-blue, warm gray, soft
    terracotta, cream paper white"*;
 2. the `AVOID` block: **"no neon or saturated color"**;
 3. the references themselves — **Potter and Shepard are both deliberately

@@ -18,7 +18,7 @@ help: |
   boon, which is fuel and litter. Neither is waste.
 
   ⚠ Straw that has not been retted refuses, and so does straw that has
-  been retted too long — that one is grey and short and there is nothing
+  been retted too long — that one is gray and short and there is nothing
   in it to save.
 validators:
   - /lib/command/validators/requiresAnimate

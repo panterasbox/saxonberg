@@ -1,9 +1,9 @@
 class: /platform/thing/equipment/DisguiseGarment
 data:
-  shortDescription: deep grey hood
-  keywords: [hood, deep, grey]
+  shortDescription: deep gray hood
+  keywords: [hood, deep, gray]
   longDescription: >
-    A plain grey hood of coarse wool, cut deep enough to throw a face
+    A plain gray hood of coarse wool, cut deep enough to throw a face
     into shadow. Drawn up, it leaves little to recognize but a shape.
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": [head]

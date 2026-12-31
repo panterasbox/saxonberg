@@ -4,6 +4,6 @@ class: /trade/painting/thing/Pigment
 data:
   shortDescription: paper of lampblack
   keywords: [paper, pigment, lampblack, black, soot, "paper of lampblack"]
-  longDescription: A twist of paper gone grey with the black that creeps out of every fold.
+  longDescription: A twist of paper gone gray with the black that creeps out of every fold.
   _materialPath: /trade/painting/idea/material/lampblack
   mass: 0.25

@@ -213,7 +213,7 @@ multicolor fills.**
    immersion-damaging move available; the boundary is architectural, not
    a matter of taste.
 2. ⚠⚠ **An icon must never encode quality**, and color makes the
-   temptation far stronger than shape did. A dim grey mark on somebody's
+   temptation far stronger than shape did. A dim gray mark on somebody's
    content *says* this is lesser. Per
    [feedback-slate](../platform/feedback-slate.md) and **B4**: a color that means
    *well-rated* is **a gauge**.

@@ -372,7 +372,7 @@ arithmetic already happened. It is deliberately muted *and* carries a
 **pale band** (`pale blue`, `sage`, `straw`, `oatmeal`), which is
 load-bearing: a bath tops out around strength 0.8 and a vat builds from
 0.35, so most real cloth lands light, and a palette of saturated words
-only would answer "grey" for a perfectly good pale blue.
+only would answer "gray" for a perfectly good pale blue.
 
 ⭐ On the wire it is `<color value="…">` — the seam that already
 existed, whose grammar says *"a thing's color is a real property of
@@ -383,7 +383,7 @@ already said the color, so the tint is emphasis and never the channel.
 ⚠⚠ **`DYE_COLOR_TAGS` lives in `@saxonberg/types` because the two ends
 must not drift.** An unlisted token falls through to `neutral`
 *silently* in `MmlRenderer`, so a word added server-side and forgotten
-client-side would render a whole textile economy grey with nothing
+client-side would render a whole textile economy gray with nothing
 raised. Both ends assert against that array.
 
 ⚠ **The color line is gated on light**, reusing

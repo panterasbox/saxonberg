@@ -69,8 +69,8 @@ when it has burned down — in game time, not read at a day's end.
   material row, `extends:` the wood, overriding only the two ash fields. A raked
   heap's composition is `[{ fire.ash.alkaliMaterial, alkaliKg / kg }]`;
   `gradedByStrength` rows re-grade by it (<0.10 poor · <0.165 fair · <0.22
-  fine · <0.30 exceptional) and the look line reads it: *grey and gritty* ·
-  *an even grey* · *pale and fine … strong ash*.
+  fine · <0.30 exceptional) and the look line reads it: *gray and gritty* ·
+  *an even gray* · *pale and fine … strong ash*.
 - **Lye.** `dissolvedSolidsKgPerL` on the liquor's payload — **the sugar
   build's member**, one field for a lye's alkali and a juice's sugar. The
   leach adds `Σ(heap mass × strength) / liters × (1 − 0.04 × °dH)` to what a

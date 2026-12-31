@@ -171,7 +171,7 @@ const clayAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   );
   // ⭐ The color is the CLAY's, not the row's: one lump row serves every
   // band that wins it, so the Delight's red river clay must not read as the
-  // quarry's grey (the ceramics drive).
+  // quarry's gray (the ceramics drive).
   const looks = host.getMaterial()?.getAppearance();
   const line = looks ? `It is ${looks}. ${weathered}` : weathered;
   return text && text.length > 0 ? `${text}\n\n${line}` : line;

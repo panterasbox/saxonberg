@@ -1164,7 +1164,7 @@ export interface PositionalDefinition extends FieldDefinition {
  *   - **relation** — `canReach`, `mustBeInInventory`: needs the viewer.
  *   - **state** — is it already open, currently lit, out of charge:
  *     changes moment to moment, and a menu must not freeze it into a
- *     greyed-out row.
+ *     grayed-out row.
  *
  * A slot may declare `requires:` **and** carry validators; that is the
  * normal shape for anything with a condition beyond composition —

@@ -487,7 +487,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage A, the Terminus sugar 
     expect(tempered).toMatch(/lime goes in|scum/i);
     const skimmed = await say(boiler, 'skim copper into pail');
     expect(skimmed).toMatch(/scum off|runs clear/i);
-    expect(await examine(boiler, 'pail')).toMatch(/grey-brown froth|skimmings|scum/i);
+    expect(await examine(boiler, 'pail')).toMatch(/gray-brown froth|skimmings|scum/i);
   }, 600_000);
 
   it('4. ⭐⭐ the arch lit, the copper heated: the boil CLIMBS, and the thread names it (no `boil` verb)', async () => {

@@ -74,11 +74,11 @@ const PARCEL = '--parcel /world/terminus/city/market';
  */
 const ANGLER = { wizard: true, committees: ['/world/terminus'] };
 /** A fish as the inventory lists it → the keyword a verb reaches it by. */
-const FISH = /\b(brown trout|eel|grey mullet|carp|shore crab|sturgeon)\b/i;
+const FISH = /\b(brown trout|eel|gray mullet|carp|shore crab|sturgeon)\b/i;
 const KEYWORD: Record<string, string> = {
   'brown trout': 'trout',
   eel: 'eel',
-  'grey mullet': 'mullet',
+  'gray mullet': 'mullet',
   carp: 'carp',
   'shore crab': 'shore-crab',
   sturgeon: 'sturgeon',
@@ -700,7 +700,7 @@ suite('17 · the rig, the lure and the keepnet (B8)', () => {
     try {
       await eat(s);
       await setAbundance(s, 'sturgeon', 2);
-      await bias(s, 'grey-mullet', 0.1);
+      await bias(s, 'gray-mullet', 0.1);
       // The leger pins the worm to the bottom; the mullet feed at the top.
       expect(await castFor(s, 'fish with worm using leger-rod', 10)).not.toBe('mullet');
       // The float hangs it where they are.
@@ -713,7 +713,7 @@ suite('17 · the rig, the lure and the keepnet (B8)', () => {
   it('⭐ the hook selects: a big hook over the crabs never takes a crab; the plain hook takes one', async () => {
     const s = await Session.open(handle, { startLocation: BANK, ...ANGLER });
     try {
-      await setAbundance(s, 'grey-mullet', 50);
+      await setAbundance(s, 'gray-mullet', 50);
       await bias(s, 'shore-crab', 0.1);
       // Legered right on the bottom where they are — and a hook a crab
       // cannot get round. A crab's nibble prints nothing; the eels share

@@ -97,7 +97,7 @@ export default class ReachPatch extends ReachPlaceBase {
 
   public override wayUp(): { exit: Exit } | { reason: string; line: string } {
     if (this.underIce()) {
-      return { reason: 'under-ice', line: 'The ice is over you, grey and hard; there is no up. The current is taking you along under it.' };
+      return { reason: 'under-ice', line: 'The ice is over you, gray and hard; there is no up. The current is taking you along under it.' };
     }
     return super.wayUp();
   }
@@ -208,7 +208,7 @@ export default class ReachPatch extends ReachPlaceBase {
     if (!this.worthTelling(after.kind, after.bendName ?? null)) return;
     const iced = this.underIce();
     const said = iced
-      ? 'The ice closes over your head: grey light, the sheet a hand above you, and the current taking you along under it.'
+      ? 'The ice closes over your head: gray light, the sheet a hand above you, and the current taking you along under it.'
       : CHANGE_WORDS[after.kind] ?? 'The river carries you on.';
     const bend = after.bendName ? ` This is ${after.bendName}.` : '';
     // ⭐ Through the chunked teller (D42): a fast run through three riffles

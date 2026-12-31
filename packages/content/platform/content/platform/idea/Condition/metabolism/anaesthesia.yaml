@@ -4,7 +4,7 @@
 # the burden reads as a stage against the bands, and at stage 2 the
 # `sedation` effect makes the body read `unconscious`.
 #
-# ⭐ Fiction is ours (greywort, a hooded marsh herb); the mechanism a
+# ⭐ Fiction is ours (graywort, a hooded marsh herb); the mechanism a
 # player touches is honest — a substance, administered, with an effect
 # they can reason about. Controlled: a doctor prescribes, a nurse gives.
 extends: /platform/idea/Condition/kind/toxin

@@ -130,7 +130,7 @@ describe('the single dyes read as their own prose', () => {
     for (let i = 1; i < tags.length; i++) {
       expect(tags[i]!.depth()).toBeGreaterThan(tags[i - 1]!.depth());
     }
-    // ⚠ And a shallow dip is a PALE blue, not "grey". The pale band in
+    // ⚠ And a shallow dip is a PALE blue, not "gray". The pale band in
     // the palette is what makes that answerable — the reachable region
     // of a natural-dye economy is light, so the words have to be there.
     expect(WOAD.atStrength(vatDepthAfter(1)).nearestTag()).toBe('pale blue');
@@ -182,7 +182,7 @@ describe('the arithmetic itself', () => {
     expect(Color.of(2, -1, Number.NaN).toHex()).toBe('#ff0000');
   });
 
-  it('dimming walks toward grey, because scotopic vision is colorless', () => {
+  it('dimming walks toward gray, because scotopic vision is colorless', () => {
     const lit = MADDER_ALUM.atStrength(MORDANT_BATH);
     const dim = lit.dimmed(0.3);
     const dark = lit.dimmed(0);
@@ -224,7 +224,7 @@ describe('⚠⚠ the palette does not drift from the client', () => {
      * The failure this exists to stop is SILENT: `MmlRenderer`'s
      * `paletteFor` falls through to `neutral` for a token it does not
      * know, so a color word added here and forgotten there renders
-     * grey with nothing raised. `DYE_COLOR_TAGS` lives in
+     * gray with nothing raised. `DYE_COLOR_TAGS` lives in
      * `@saxonberg/types` precisely so both ends can be checked, and
      * this is the server end.
      */

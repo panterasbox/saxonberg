@@ -7,7 +7,7 @@ data:
   burning: [{ aroma: /base-library/aromas/works/smoke/coal-smoke, strength: 30 }]
   name: breeze
   keywords: [breeze, cinders, "coal ash"]
-  appearance: gritty black-grey cinders and ash
+  appearance: gritty black-gray cinders and ash
   density: 900
   specificHeat: 840
   thermalConductivity: 0.2

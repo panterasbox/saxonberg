@@ -6,7 +6,7 @@
  * | width | shows |
  * |---|---|
  * | `line` · `unit` (a phone) | verb · the source's handle |
- * | `medium` (across the terminal) | + the source and where it is · greyed with the reason when unusable |
+ * | `medium` (across the terminal) | + the source and where it is · grayed with the reason when unusable |
  * | `full` (the stage) | + help's one-line *what it does* · a `help` link |
  *
  * ⚠ The *what it does* line is **help's own**, borrowed knowingly and
@@ -71,7 +71,7 @@ const Muted = styled.span`
   color: ${tokens.color.fgMuted};
 `;
 
-/** Your line's section — greyed while no carrier shows it (the Exchange build). */
+/** Your line's section — grayed while no carrier shows it (the Exchange build). */
 const LineSection = styled.div<{ $dim: boolean }>`
   margin-top: 4px;
   opacity: ${(p) => (p.$dim ? 0.55 : 1)};
@@ -124,7 +124,7 @@ const REACH_WORDS: Record<WhichVerb["reach"], string> = {
 /**
  * ⭐ A verb's tooltip — where it comes from, icons first (owner, review):
  * the mixin that declared it, how it reaches you, its view, its category,
- * and why it is greyed when it is.
+ * and why it is grayed when it is.
  */
 function verbDoc(v: WhichVerb | string): TooltipDoc {
   if (typeof v === "string") return { header: { icon: "verb.types", name: v, kindWord: "verb" } };
@@ -193,7 +193,7 @@ function VerbChips({ verbs, clicks }: { verbs: readonly string[]; clicks: Clicks
 /**
  * ⭐ One source's row (owner, review: one row per SOURCE, as the terminal
  * groups — not the source repeated on every verb). Its verbs as chips; at
- * `medium` the source's place and a greyed verb's reason; at `full` each
+ * `medium` the source's place and a grayed verb's reason; at `full` each
  * verb's help line and link.
  */
 function GroupRow({ g, size, clicks }: { g: WhichGroup; size: WidthClass; clicks: Clicks }): React.ReactElement {

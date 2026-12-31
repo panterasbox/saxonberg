@@ -9,7 +9,7 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/open-water
   longDescription: |
-    An iron walk round the lantern, a rail at your hip and nothing past it but air and the sea a long way down. The lamp's great lens stands at your back; the coast lies along the north-west, low and grey.
+    An iron walk round the lantern, a rail at your hip and nothing past it but air and the sea a long way down. The lamp's great lens stands at your back; the coast lies along the north-west, low and gray.
   coords:
     x: 0
     y: 0

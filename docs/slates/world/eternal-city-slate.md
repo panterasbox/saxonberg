@@ -295,7 +295,7 @@ vision for how we solve problems."*
    nodes — the lounge and Market Street (the board's name for it, § 0b); the placeholder city's terminal is off the board.
 2. **One big battery.** Eternal City has no mana source, so its gate runs on TPA cells, and a gate drains
    standing ready (*absence is a cost*). The cell is sized so standby plus demo traffic never takes it
-   to grey — one number on the row. **Left: swapping the TPA's batteries as a player job** (the slate's
+   to gray — one number on the row. **Left: swapping the TPA's batteries as a player job** (the slate's
    *maintenance round the Authority owes*). No technician, no rescue rule.
 3. **The machinery is ordinary** — the board and lights on Market Street's feeder from the intertie;
    the hop is the magic.
@@ -469,7 +469,7 @@ never small unless smallness is the point; no prose that claims a changing state
    § The TPA console); here it is enclosed in a booth, an `ExitableVessel` on the corner as street furniture, the console
    and plate inside, the plain chime, one at a time.
    It replaces the "terminal hall" (no separate room). Temporary here (§ 6n).
-2. **Market Street, the corner** — grey slabs, green iron lampposts with frosted globes, a green bench, unbroken
+2. **Market Street, the corner** — gray slabs, green iron lampposts with frosted globes, a green bench, unbroken
    shopfronts *"as though the street had been ordered whole from a catalogue and delivered in a single night"*; nobody
    behind the counters. Details: the lampposts (`MARKET ST.` plates), the bench (unscuffed), the pavement, the
    shopfronts, Goodkin's facade, the booth.
@@ -494,7 +494,7 @@ never small unless smallness is the point; no prose that claims a changing state
    never needed, a single floorboard creak *"and then never again"*. **One self-service counter** described as **a tall
    brass register that rings up a sale by itself** — *THE REGISTER WILL ATTEND YOU*. Its line, plain: *The register
    rings.*
-7. **Market Street, the far end** — the street **stops at a high blank wall of the same grey stone**, the last lampposts
+7. **Market Street, the far end** — the street **stops at a high blank wall of the same gray stone**, the last lampposts
    a pace from it — the end that leads nowhere. The merchant's dark front (bottles necks-out behind old glass, no brands
    until branding names them); an archway, TRADE ENTRANCE, to the court; an alley beside the merchant toward the hum; a
    black cable on porcelain insulators carried down the street from lamppost to lamppost into each shop — the power,
@@ -547,7 +547,7 @@ Every shop has its own machine and no machine has a person behind it — the str
 3. The clerks' cast, if clerk work ever comes to Market Street (§ 6j).
 4. **Market Street has no floor** (2026-12-27, found in review of wearables !933; the owner: *"it probably does need some
    kind of floor"*). No row under it states one, so the game falls back to the outdoor default and takes the street for
-   **bare earth**: it can muddy a bare foot, and a look at the ground is of soil. § 6o's street is *grey slabs*, so the
-   likely answer is one line on `place/kind/street.yaml`, `floor: { material: <a grey stone>, worked: true }`, with no
+   **bare earth**: it can muddy a bare foot, and a look at the ground is of soil. § 6o's street is *gray slabs*, so the
+   likely answer is one line on `place/kind/street.yaml`, `floor: { material: <a gray stone>, worked: true }`, with no
    word of the prose changed. Open: which stone. The same goes for the alley. ⚠ The slabs are flawless on purpose (*no cracks
    to speak of*), so no loose cobbles and no hazards come with it.

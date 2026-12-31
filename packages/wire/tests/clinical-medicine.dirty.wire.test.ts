@@ -172,7 +172,7 @@ suite('the prescribe → administer → operate flow', () => {
   it('⭐⭐ a doctor prescribes an anaesthetic; a nurse administers it; the patient goes under', async () => {
     const rx = (await (await doctor.cmd('prescribe patient anaesthesia')).said()).toLowerCase();
     expect(afforded(rx), `prescribe: ${rx}`).toBe(true);
-    // The nurse administers from the ward's grey-draught vial.
+    // The nurse administers from the ward's gray-draught vial.
     const adm = (await (await nurse.cmd('dose patient with vial')).said()).toLowerCase();
     expect(afforded(adm), `administer: ${adm}`).toBe(true);
   }, 120_000);
@@ -228,10 +228,10 @@ suite('autarky: harvest → steep', () => {
     const walk = await patient.cmd('go north');
     expectOk(walk);
     const look = (await (await patient.cmd('look')).said()).toLowerCase();
-    expect(/greywort|wardmoss|willow|garden/.test(look), `garden: ${look}`).toBe(true);
-    const harvest = (await (await patient.cmd('harvest greywort')).said()).toLowerCase();
+    expect(/graywort|wardmoss|willow|garden/.test(look), `garden: ${look}`).toBe(true);
+    const harvest = (await (await patient.cmd('harvest graywort')).said()).toLowerCase();
     expect(afforded(harvest), `harvest: ${harvest}`).toBe(true);
-    const steep = (await (await patient.cmd('steep greywort in pot')).said()).toLowerCase();
+    const steep = (await (await patient.cmd('steep graywort in pot')).said()).toLowerCase();
     expect(afforded(steep), `steep: ${steep}`).toBe(true);
   }, 120_000);
 });

@@ -2865,7 +2865,7 @@ function physicalRead(state: ReachReadState): string[] {
   if (ice !== null && ice.thicknessM > 0) {
     out.push(
       ice.rotting
-        ? 'Ice lies on it from bank to bank, grey and rotten.'
+        ? 'Ice lies on it from bank to bank, gray and rotten.'
         : 'Ice lies on it from bank to bank.',
     );
   } else if (ice !== null && ice.reason === 'warm') {

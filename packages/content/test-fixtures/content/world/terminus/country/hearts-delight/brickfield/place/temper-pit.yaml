@@ -19,7 +19,7 @@ data:
     worked: false
     onGrade: true
   longDescription: |
-    A patch of yard trodden to slurry around a square brick-lined pit, its edges slick with clay to the knee. A heap of grey-black cinders and a heap of sand stand by it, and a couple of pails.
+    A patch of yard trodden to slurry around a square brick-lined pit, its edges slick with clay to the knee. A heap of gray-black cinders and a heap of sand stand by it, and a couple of pails.
 
     West is the weathering ground; east, the open door of the molding shed.
   coords: { x: 1, y: 0, z: 0 }

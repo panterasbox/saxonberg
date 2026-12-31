@@ -189,7 +189,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
     expect(kitchen.data?.props).toEqual([
       "/stuff/thing/firebox/range",
       // The opening the kitchen's daylight comes in by, as a real pane —
-      // the range's soot greys it (cleanliness D19).
+      // the range's soot grays it (cleanliness D19).
       "/stuff/thing/fixture/window",
       "/stuff/thing/fixture/fitting/counter",
       "/stuff/thing/fixture/larder",

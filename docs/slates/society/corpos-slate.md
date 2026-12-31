@@ -205,7 +205,7 @@ has a legitimate business **and a covert arm fitting its ethos**:
 | **Veshko** — the ruthless optimizer | the bank across the avenue | repo men who become enforcers; collection by other means |
 | **Vionne** — the prestige house | luxury, restricted supply | spies and blackmail — knowing things about the right people |
 | **Aevex** — the disruptor (*you pay in data*) | free services | information brokering and surveillance |
-| **Hollis** — the populist | cheap goods everywhere | smuggling and the grey market |
+| **Hollis** — the populist | cheap goods everywhere | smuggling and the gray market |
 | **Goodkin** — the paternalist mutual | the credit union | the family — mutual protection sliding into a code of silence (how the Mafia began); **or clean on purpose [OPEN]** |
 
 Honest under the rules: **hidden in the fiction, not in the code** (concealment, disguise and belief

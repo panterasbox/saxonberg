@@ -209,7 +209,7 @@ describe("the gate runs on mana", () => {
 
   // ─────────────────────────── AC9 ───────────────────────────
 
-  it("AC9 — an exhausted gate reports `dry`, shows grey, and refuses", async () => {
+  it("AC9 — an exhausted gate reports `dry`, shows gray, and refuses", async () => {
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 0, floor: 200 });
     const t = await traveler("alice");
     ContainmentApi.move(t as never, dRoom as never);

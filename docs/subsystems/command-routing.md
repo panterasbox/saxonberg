@@ -1915,7 +1915,7 @@ of the target:
   the viewer, and is recomputed every resolve.
 - **state** — already open, currently lit, out of charge: changes
   between one moment and the next, and a menu must not freeze it into a
-  greyed-out row.
+  grayed-out row.
 
 A slot may declare `requires:` **and** carry validators; that is the
 normal shape for anything with a condition beyond composition. `eat`

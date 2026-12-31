@@ -13,7 +13,7 @@ extends: /stuff/idea/material/rock/kind/stone
 data:
   name: limestone
   keywords: [limestone, lime, stone]
-  appearance: pale grey limestone
+  appearance: pale gray limestone
   density: 2550
   specificHeat: 840
   thermalConductivity: 1.3

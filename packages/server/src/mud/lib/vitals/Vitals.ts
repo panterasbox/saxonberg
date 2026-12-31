@@ -1271,7 +1271,7 @@ export interface Vitals {
   isSlotDisabledByAnatomy(slot: string): boolean;
   /**
    * Trauma part→slot coupling: an active fracture above the impair
-   * threshold at the slot's `bodyPart` greys the slot's affordances. A
+   * threshold at the slot's `bodyPart` grays the slot's affordances. A
    * derived read (heals as the fracture heals), sibling of
    * `isSlotDisabledByAnatomy`.
    */

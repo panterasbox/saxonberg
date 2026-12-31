@@ -1,4 +1,4 @@
-# Grey-draught — the anaesthetic (D10). Steeped from greywort root. The
+# Gray-draught — the anaesthetic (D10). Steeped from graywort root. The
 # `active` tag + a `toxicity` dose of `anaesthesia` are the whole mechanism
 # (the metabolism/anaesthesia Condition carries the effect + prescription
 # gate). Fiction ours; honest mechanism.
@@ -10,9 +10,9 @@ data:
   castTemplate: /stuff/thing/items/frozen-food
   smells: [{ aroma: /base-library/aromas/food/herbs, strength: 300 }]
   tastes: [{ type: bitter, amount: 0.5 }]
-  name: grey-draught
-  keywords: [grey-draught, draught, anaesthetic, greywort]
-  appearance: a cloudy grey infusion
+  name: gray-draught
+  keywords: [gray-draught, draught, anaesthetic, graywort]
+  appearance: a cloudy gray infusion
   density: 1000
   # One serving, kg (the unit of its dose): a 250 ml draught at 1000 kg/m³.
   servingKg: 0.25

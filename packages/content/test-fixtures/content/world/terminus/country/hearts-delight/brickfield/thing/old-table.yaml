@@ -9,7 +9,7 @@ data:
   keywords: [table, "old table", "molding table", bench, old]
   register: definite
   longDescription: >-
-    A grey, split old bench on the bank, its wooden mold worn smooth inside
+    A gray, split old bench on the bank, its wooden mold worn smooth inside
     and noticeably bigger than the ones in the shed.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 80

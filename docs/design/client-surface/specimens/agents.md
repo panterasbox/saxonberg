@@ -38,7 +38,7 @@ fold order on a person is fixed by composition depth:
 | # | owner | augmenter | condition → text (verbatim) | hosts |
 |---|---|---|---|---|
 | 1 | Wet (`lib/wetness/Wet.ts:132,120-124`) | `wetnessAugmenter` | band ≠ dry → `It is damp.` / `It is wet.` / `It is soaked through.` | all four |
-| 2 | Organism (`lib/species/Organism.ts:132-144`) | `ageAugmenter` | lifeStage `aged` → `It is grey about the muzzle and slow to rise.`; `senescent` → `It is very old.` `getLifeStage()` is null for any HasInteractive body (:305) and null when the species has no `ageCurve` (`platform/idea/species/Species.ts:1621`) | effectively cat only (sapiens/sensitivus/caballus-major have no `ageCurve`) |
+| 2 | Organism (`lib/species/Organism.ts:132-144`) | `ageAugmenter` | lifeStage `aged` → `It is gray about the muzzle and slow to rise.`; `senescent` → `It is very old.` `getLifeStage()` is null for any HasInteractive body (:305) and null when the species has no `ageCurve` (`platform/idea/species/Species.ts:1621`) | effectively cat only (sapiens/sensitivus/caballus-major have no `ageCurve`) |
 | 3 | Attired (`lib/slot/Attired.ts:352-368`, phrasings `lib/slot/Impression.ts:78-167`) | `impressionAugmenter` | non-empty `wornStack()` + body plan → ≤2 clauses (quality = mean `gradeBand`; upkeep = wet/soil/condition; brand when one mark covers the whole stack). Phrase chosen by FNV seed of **(host id, facet digest, viewer id)** → e.g. `Dressed plainly.` / `Turned out well, but grubby.` | anyone wearing graded garments |
 | 4 | Vitals (`lib/vitals/Vitals.ts:697-728`) | `missingPartsAugmenter`, `scarsAugmenter` | `Missing the left hand.` / `A pale scar marks the <part>.` | all |
 | 5 | Soilable (`lib/cleanliness/Soilable.ts:797-821`; Creature override `lib/creature/Creature.ts:436-468`) | `soilAugmenter` | vision: bare-skin soil only → `Their hands are bloodied.` (`Your` if self); smell (≥ `cleanlinessOdorNoticedPpm`, default 10): `It smells of X.` / ≥100 `It reeks of X.` (body + worn layers, `Creature.soilOdor` :389) | all |
@@ -246,14 +246,14 @@ Identical long description (no `<sense>` authoring) — `listen dave` "hears" th
 `class: /platform/agent/Extra`, extends student. Same as Dave **minus Named, Singleton, CastMixin**; `keepsPersonalRegard() → false` (`platform/agent/Extra.ts:58`). Same augmenters (Character body line included).
 
 ### b. Authored data
-`shortDescription: hewer on tutwork`, `register: indefinite`, `keywords: [hewer, miner, tutwork]`, species `homo/sensitivus` (commonNames `sensitive, attuned-born`; illustration `species/sapiens.png`), no pronouns field (Gendered default — cannot determine the default value statically without reading Gendered; the row says "He" in prose). Long: "Wiry, grey with rock dust to the eyebrows, working a face with the unhurried economy of somebody who intends to still be doing it at the end of the shift. He nods and goes back to it."
+`shortDescription: hewer on tutwork`, `register: indefinite`, `keywords: [hewer, miner, tutwork]`, species `homo/sensitivus` (commonNames `sensitive, attuned-born`; illustration `species/sapiens.png`), no pronouns field (Gendered default — cannot determine the default value statically without reading Gendered; the row says "He" in prose). Long: "Wiry, gray with rock dust to the eyebrows, working a face with the unhurried economy of somebody who intends to still be doing it at the end of the shift. He nods and goes back to it."
 Costume: parent's three + `- /stuff/thing/clothes/field-jacket` (bare string → key = path → **appended**, `docs/subsystems/templates.md` by-entry rule); jacket and shirt both claim torso (both band 0, not a layer violation). Props: `pick`, `timber-set`, `glowcap-jar` — staged by `ContainmentApi.move(inst, host)` (`lib/stuff/Staged.ts:319-321`) → **carried, not held**.
 
 ### c. `look hewer`
 ```
 a hewer on tutwork           ← every viewer, always (no name exists; introduceSelf returns false)
 
-Wiry, grey with rock dust … He nods and goes back to it.
+Wiry, gray with rock dust … He nods and goes back to it.
 
 Dressed without fuss.        ← 'fair' bank, viewer-seeded
 
@@ -291,7 +291,7 @@ Augmenters horse: Wet, Organism, Attired (nothing worn → silent), Vitals×2, S
 
 ### b. Authored data
 Horse: `shortDescription: heavy draft horse`, indefinite, keywords `[horse, draft-horse, carthorse, shire, team, heavy, draft]`, `mass: 700`, long "Seventeen hands of deliberate animal with feathered feet … The collar has molded itself to its shoulders over years." (the collar is prose, not an object), idles pool ×4. Species has no `ageCurve`, no illustration.
-Cat: `shortDescription: thin cat`, `primaryKeyword: cat`, keywords `[cat, thin, stray, moggy]`, `handling: 0.25` (→ `flighty`, `lib/husbandry/Handling.ts:167`), long "A thin cat, grey where it is not dust-colored … It watches you without any especial concern.", behaviors follows/feeds/homes. Species cat has `ageCurve` and `handlingRange`.
+Cat: `shortDescription: thin cat`, `primaryKeyword: cat`, keywords `[cat, thin, stray, moggy]`, `handling: 0.25` (→ `flighty`, `lib/husbandry/Handling.ts:167`), long "A thin cat, gray where it is not dust-colored … It watches you without any especial concern.", behaviors follows/feeds/homes. Species cat has `ageCurve` and `handlingRange`.
 
 ### c. `look horse` / `look cat`
 ```
@@ -304,7 +304,7 @@ That is all (plus wet/soil/scar/combat lines if they apply). **Hitched state, ri
 ```
 a thin cat                     ← "Mouse" for EVERYONE once named (names are public for animals, RecognitionLogic.ts:420-433)
 
-A thin cat, grey … without any especial concern.
+A thin cat, gray … without any especial concern.
 
 it swings away the moment you move, and it will go through a fence rather than past you It moves off as you look at it.
 ```

@@ -11,7 +11,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/earth/wet-clay, strength: 10 }]
   name: clay
   keywords: [clay, earth]
-  appearance: grey-brown clay
+  appearance: gray-brown clay
   # Bulk density of a compacted clay soil (kg/m^3).
   density: 1700
   thermalConductivity: 1.1

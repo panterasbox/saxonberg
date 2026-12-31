@@ -36,14 +36,14 @@ describe("Corpo", () => {
     c.setLabel("Veshko");
     c.setSector("heavy industry");
     c.setEthos("the Ruthless Optimizer");
-    c.setAesthetic("brutalist grey");
+    c.setAesthetic("brutalist gray");
     c.setTemperament("pragmatists");
     c.setDescription("makes the hard infrastructure");
     expect(c.getKey()).toBe("veshko");
     expect(c.getLabel()).toBe("Veshko");
     expect(c.getSector()).toBe("heavy industry");
     expect(c.getEthos()).toBe("the Ruthless Optimizer");
-    expect(c.getAesthetic()).toBe("brutalist grey");
+    expect(c.getAesthetic()).toBe("brutalist gray");
     expect(c.getTemperament()).toBe("pragmatists");
     expect(c.getDescription()).toBe("makes the hard infrastructure");
   });

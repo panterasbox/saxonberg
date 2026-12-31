@@ -35,7 +35,7 @@ export default class TemperController extends CommandController<TemperModel> {
       .topic(TOPIC)
       .toSelf(
         out.facts.limed === 1
-          ? Mml.compose`The lime goes in; the liquor clouds, and a grey scum starts to rise.`
+          ? Mml.compose`The lime goes in; the liquor clouds, and a gray scum starts to rise.`
           : Mml.compose`More lime goes in. The liquor darkens — that is too much.`,
       )
       .toPeers(Mml.compose`${Mml.actor(actor)} tips lime into ${Mml.thing(copper)}.`)

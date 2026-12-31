@@ -879,7 +879,7 @@ Lending / fractional reserve / interest / bank-failure + deposit insurance;
 the governed reserve (legislative fiscal cycle); the employment
 relationship (banking ships wage *payment* only); live/governed taxation;
 player-run banks; the corpo faction-approval consequence of an account's
-affiliation; the grey market; a full reporting/analytics surface (v1 ships
+affiliation; the gray market; a full reporting/analytics surface (v1 ships
 only the P&L + supply/reconcile consumers).
 
 ⭐ **A realm-level house bank** (deferred by the idea-rows build, ⚖ the

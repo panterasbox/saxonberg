@@ -4,7 +4,7 @@
  * A live drive of the textile chain found that it did not. Retting is a
  * real slow bacterial ferment — flax straw in standing water for a
  * fortnight, pectin hydrolyzed off the bast bundles, and four days past
- * ready the rot is into the cellulose and the batch is grey ruin — so
+ * ready the rot is into the cellulose and the batch is gray ruin — so
  * it models on `MaturingMixin` exactly as a wine does, and the
  * textile pack ships it as a `MaturationProfile` over a `Vat`.
  *

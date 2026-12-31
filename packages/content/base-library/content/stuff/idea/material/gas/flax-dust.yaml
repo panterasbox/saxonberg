@@ -8,7 +8,7 @@ data:
   burning: [{ aroma: /base-library/aromas/works/smoke/straw-smoke, strength: 100 }]
   name: flax dust
   keywords: [dust, flax]
-  appearance: a fine grey haze of flax tow in the air
+  appearance: a fine gray haze of flax tow in the air
   density: 1.2
   boilingPoint: 100
   thermalConductivity: 0.03

@@ -482,7 +482,7 @@ suite('⭐ drive 1–4 — brash, the pit, and ash of a strength (AC 2, 3, 10)',
     // eslint-disable-next-line no-console -- the drive's own record
     console.log(`  [drive] ⭐ pine: ${heaps.length} heap(s): ${JSON.stringify(heaps.map((h) => [h.mass?.value, h.longDescription.split('\n').pop()]))}`);
     expect(heaps.length, 'pine heaps').toBeGreaterThanOrEqual(1);
-    expect(words, `pine ash: ${words}`).toMatch(/grey/i);
+    expect(words, `pine ash: ${words}`).toMatch(/gray/i);
     expect(words, `pine ash: ${words}`).not.toMatch(/strong ash/i);
     expect(words).not.toMatch(NO_NUMBER);
   }, 1_800_000);

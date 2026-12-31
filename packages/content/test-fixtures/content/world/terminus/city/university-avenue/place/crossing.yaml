@@ -99,7 +99,7 @@ data:
     terminal:
       keywords: [terminal, station, terminus, facade, mouth, arch]
       description: |
-        The grey mouth of the Terminus station fronts the crossing to the south — a frosted-glass arch under a weathered stone facade, arrivals coming through it in ones and twos, blinking at the daylight. It is where everyone here has just come from, and where most of them are already leaving to.
+        The gray mouth of the Terminus station fronts the crossing to the south — a frosted-glass arch under a weathered stone facade, arrivals coming through it in ones and twos, blinking at the daylight. It is where everyone here has just come from, and where most of them are already leaving to.
     street:
       keywords: [street, avenue, road, stone, kerb, curb, gutter]
       description: |

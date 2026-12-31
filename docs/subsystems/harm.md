@@ -150,7 +150,7 @@ in the `HARM_DEFAULTS` const-object (the driver `*_DEFAULTS` convention).
 - **fracture** — a slow natural heal. **The impairment is a derived read**,
   not a tick effect: `Vitals.isSlotImpairedByTrauma(slot)` folds into
   `Slotted.canOccupy` alongside the anatomy gate, so a fracture at a slot's
-  `bodyPart` above `FRACTURE_IMPAIR_SEVERITY` greys that slot's
+  `bodyPart` above `FRACTURE_IMPAIR_SEVERITY` grays that slot's
   affordances — and healing/clearing the fracture restores them with no
   separate un-impair step.
 - **burn** — real behavior: severity + a slow heal at its own rate.

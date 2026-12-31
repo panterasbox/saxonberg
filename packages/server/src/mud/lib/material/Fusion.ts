@@ -44,7 +44,7 @@ const CRYOSCOPIC_K = 1.86;
 /**
  * ⭐ A metal that sets differently against a cold, conducting mold
  * (ceramics S12 — chill casting): cast iron in an iron mold sets WHITE and
- * hard, in sand GREY and soft. The first arrow whose threshold the mold's
+ * hard, in sand GRAY and soft. The first arrow whose threshold the mold's
  * thermal conductivity (W/(m·K)) exceeds decides.
  */
 export interface ChillArrow {

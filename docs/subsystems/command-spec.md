@@ -1624,7 +1624,7 @@ thing can compose `BulkableMixin` and still expose no slot, so the
 refusal is `BulkableApi.slotFor(x) === null`, not the mixin.
 
 ⚠ The **state** axis is deliberately excluded. A thing unlit now is
-ignitable a second later; freezing that into a greyed-out menu row
+ignitable a second later; freezing that into a grayed-out menu row
 would be wrong within the second. State refusals belong to the
 controller where they can change.
 

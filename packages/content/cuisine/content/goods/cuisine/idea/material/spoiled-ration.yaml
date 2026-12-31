@@ -9,7 +9,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/rot, strength: 100 }]
   name: spoiled ration
   keywords: [spoiled, ration, food]
-  appearance: a greying, sour-smelling ration
+  appearance: a graying, sour-smelling ration
   density: 900
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected

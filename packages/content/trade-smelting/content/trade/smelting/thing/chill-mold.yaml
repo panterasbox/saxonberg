@@ -1,7 +1,7 @@
 # A chill mold (ceramics S12) — ⭐ an IRON ingot mold. Iron draws the heat
 # out of a pour fast, so cast iron run into it freezes before its carbon
 # can come out as graphite: it sets WHITE and glass-hard. The same pig in
-# a sand flask sets grey and soft (`cast-iron`'s `chillsTo`).
+# a sand flask sets gray and soft (`cast-iron`'s `chillsTo`).
 class: /platform/thing/Mold
 data:
   # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).

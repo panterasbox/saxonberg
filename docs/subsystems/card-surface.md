@@ -452,7 +452,7 @@ icon for how it reaches you (held · here · next door · yours); every verb is
 two links — the verb, typed onto the primary bar (`primarySeed`), never sent,
 and a help icon that runs `help <verb>` — each with its own tooltip (the
 verb's: what gives it, how it reaches you, its view, its category, why it is
-greyed — each fact led by its icon, `TooltipFact.icon`). Every link previews
+grayed — each fact led by its icon, `TooltipFact.icon`). Every link previews
 its command in the status bar, and no tooltip says what a click does. Titled
 by what was typed, never an id.
 

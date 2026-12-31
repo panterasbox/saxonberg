@@ -407,7 +407,7 @@ Late at night any warmth adds: *"Long night?"*
 #### His look (2026-11-29) **[DRAFT — the owner: *"as far as a check in point, this is good. it's not comprehensive though"*]**
 
 > *A man in his sixties who has never once been seen sitting down in his own bar. Pressed shirt, sleeves turned back
-> exactly twice, a dish towel over one shoulder he no longer needs. Grey at the temples, an easy grin he keeps mostly put
+> exactly twice, a dish towel over one shoulder he no longer needs. Gray at the temples, an easy grin he keeps mostly put
 > away, and the posture of someone who learned to stand on a set and never unlearned it. He watches the room the way
 > other people listen to music.*
 
@@ -636,7 +636,7 @@ office, the first bar, the deep layer, the tree's shape and its hub openings, hi
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
-  than they speak and an iron-grey braid. *"Counted these bottles ten thousand
+  than they speak and an iron-gray braid. *"Counted these bottles ten thousand
   times."* The spine of the place.
 - **Traits:** diligence, patience, composure and temperance high (+70);
   sociability low (−70). Five axes, and the slate says that's *why* she's
@@ -697,7 +697,7 @@ office, the first bar, the deep layer, the tree's shape and its hub openings, hi
 
 ## Augie — the Veteran (weekends, 06–24)
 
-- **Who:** an old half-orc, grey at the temples, with hands like worn
+- **Who:** an old half-orc, gray at the temples, with hands like worn
   saddle-leather. He pours like the bar is an old friend's kitchen.
   Semi-retired: *"I only work the weekends now — semi-retired, they tell me."*
   The bar's living history, told only to someone who's shown they love the

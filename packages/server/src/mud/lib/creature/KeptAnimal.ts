@@ -60,7 +60,7 @@
  * ⭐⭐ **`NamedMixin` is composed here, explicitly** — and that is the
  * right cost. The presentation build took `Named` off `Creature` (a body
  * is not a somebody) and put `Perceptible` on it (every body is
- * addressable by keyword). So a wolf is *a rangy grey wolf* and can
+ * addressable by keyword). So a wolf is *a rangy gray wolf* and can
  * never be anything else, while a class that can hold a proper name has
  * to say so. **Naming the cat is the moment it stops being *a* cat**, and
  * the composition is where that claim lives.

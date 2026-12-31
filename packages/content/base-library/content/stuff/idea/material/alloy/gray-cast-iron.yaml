@@ -1,13 +1,13 @@
-# Grey cast iron — ⭐ cast iron that cooled slowly enough in sand for its
-# carbon to come out as flakes of graphite (ceramics S12): grey where it
+# Gray cast iron — ⭐ cast iron that cooled slowly enough in sand for its
+# carbon to come out as flakes of graphite (ceramics S12): gray where it
 # breaks, soft enough to file and machine, and it damps a ring — the stove
 # plate, the pot, the cannon. Brittle still (the flakes are cracks waiting),
 # but nothing like the chilled white.
 extends: /stuff/idea/material/kind/cast-iron
 data:
-  name: grey cast iron
-  keywords: [grey-iron, "grey iron", "grey cast iron", "gray iron"]
-  appearance: dull grey cast iron
+  name: gray cast iron
+  keywords: [gray-iron, "gray iron", "gray cast iron", "gray iron"]
+  appearance: dull gray cast iron
   density: 7150
   thermalConductivity: 52
   hardness: 450

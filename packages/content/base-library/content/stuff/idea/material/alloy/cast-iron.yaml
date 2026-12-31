@@ -5,7 +5,7 @@
 # 1811 K to around 1420 K, which is a heat a charcoal furnace reaches
 # without trying — so a bloomery charged too rich with fuel does not make
 # better iron, it makes iron that RUNS. The metal pours, which looks like
-# success, and it comes out of the mold hard, grey and completely
+# success, and it comes out of the mold hard, gray and completely
 # unworkable.
 #
 # ⚠ **It is not `forgeable`, and that absence is the entire mechanic.**
@@ -26,7 +26,7 @@ extends: /stuff/idea/material/kind/cast-iron
 data:
   name: cast iron
   keywords: [cast-iron, "cast iron", pig, pig-iron]
-  appearance: hard grey cast iron
+  appearance: hard gray cast iron
   density: 7200
   thermalConductivity: 55
   # Mechanical response: HARDER than steel and barely tough at all, which
@@ -42,11 +42,11 @@ data:
   # ⭐⭐ Chill casting (ceramics S12): how it sets depends on how fast the
   # MOLD takes its heat. Against a conducting iron mold it freezes before
   # its carbon can come out as graphite and sets WHITE and hard; in sand it
-  # cools slowly and sets GREY and soft. The first arrow whose threshold the
+  # cools slowly and sets GRAY and soft. The first arrow whose threshold the
   # mold's thermal conductivity (W/(m·K)) beats decides.
   chillsTo:
     - { moldConductivityAbove: 20, becomes: /stuff/idea/material/alloy/white-cast-iron }
-    - { moldConductivityAbove: 0, becomes: /stuff/idea/material/alloy/grey-cast-iron }
+    - { moldConductivityAbove: 0, becomes: /stuff/idea/material/alloy/gray-cast-iron }
   composition:
     - { materialPath: /stuff/idea/material/element/iron, fraction: 0.96 }
     - { materialPath: /stuff/idea/material/element/carbon, fraction: 0.04 }

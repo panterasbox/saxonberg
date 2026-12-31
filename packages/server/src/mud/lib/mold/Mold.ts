@@ -37,7 +37,7 @@
  *     leaves it ({@link Mold.pressRelease}).
  *
  * ⭐ **The envelope** (S12): the mold's conductivity chills a metal (cast
- * iron sets white in iron, grey in sand — `Material.chillsTo`); its
+ * iron sets white in iron, gray in sand — `Material.chillsTo`); its
  * wetness blows a hot pour; its melting or ignition point decides whether
  * it survives the pour at all (`BulkableMixin.canReceiveAtK`, asked by the
  * transfer for every vessel). And a metal pour obeys Chvorinov's rule

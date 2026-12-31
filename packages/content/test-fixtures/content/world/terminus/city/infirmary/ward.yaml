@@ -12,7 +12,7 @@ data:
   alternateNames: [ward, clinic, surgery]
   _address: terminus/city/counting-houses/infirmary
   longDescription: |
-    A low white room that smells of lye and boiled linen. Two cots stand along the far wall under a window with the shutters folded back; between them a scrubbed deal table holds a basin, a jug, and a roll of clean cloth, and beside it a brazier keeps a pot of water at the boil. A tall cabinet by the door is stacked with folded dressings, and beside it a slate lists what the house does and what the house charges, in a small square hand that has written it many times. There is a chair by the near cot, angled for sitting with somebody. Set into the inner wall is a low barred blood window, cold air sighing off the fridge behind it; over it hangs a dead Goodkin sign, GOODKIN BLOODWORKS in grey unlit tubes, and a door east leads back to the collection room.
+    A low white room that smells of lye and boiled linen. Two cots stand along the far wall under a window with the shutters folded back; between them a scrubbed deal table holds a basin, a jug, and a roll of clean cloth, and beside it a brazier keeps a pot of water at the boil. A tall cabinet by the door is stacked with folded dressings, and beside it a slate lists what the house does and what the house charges, in a small square hand that has written it many times. There is a chair by the near cot, angled for sitting with somebody. Set into the inner wall is a low barred blood window, cold air sighing off the fridge behind it; over it hangs a dead Goodkin sign, GOODKIN BLOODWORKS in gray unlit tubes, and a door east leads back to the collection room.
   coords:
     x: 0
     y: 0
@@ -84,7 +84,7 @@ data:
     # ⭐ The clinical-medicine kit (blood + operations + drugs): the
     # syringe backs bleed/transfuse/test, the suture kit backs suture, the
     # pad backs prescribe, the bags hold blood + saline, and a vial of
-    # grey-draught is the clinic's anaesthetic stock.
+    # gray-draught is the clinic's anaesthetic stock.
     # ⚠ An instrument affords its verb to whoever CARRIES it (the
     # `environment` bucket flows up the containment chain), so the ward
     # keeps two of the shared ones — the doctor and the nurse each take a
@@ -96,7 +96,7 @@ data:
     - /trade/medicine/thing/blood-bag
     - /trade/medicine/thing/blood-bag
     - /trade/medicine/thing/saline-bag
-    - /trade/medicine/thing/grey-draught-vial
+    - /trade/medicine/thing/gray-draught-vial
   cast:
     - /world/terminus/city/infirmary/agent/physician
     - /world/terminus/city/infirmary/agent/nurse

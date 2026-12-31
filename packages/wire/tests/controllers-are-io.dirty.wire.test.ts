@@ -1154,7 +1154,7 @@ suite('20. `reel` is fishing\'s; `unwind` is silk\'s', () => {
     let landed = false;
     for (let i = 0; i < 60 && !landed; i++) {
       await new Promise((r) => setTimeout(r, 5_500));
-      landed = /\b(brown trout|eel|grey mullet|carp|shore crab|sturgeon)\b/i.test(await s.prose('inventory'));
+      landed = /\b(brown trout|eel|gray mullet|carp|shore crab|sturgeon)\b/i.test(await s.prose('inventory'));
       if (landed) break;
       const reel = await s.cmd('reel');
       expect(reasonOf(reel), notesOf(reel)).not.toBe('unknown-verb');
@@ -1316,7 +1316,7 @@ suite('24. a script has nobody to ask; `--async` frees the line', () => {
 
 suite('25. a protocol reads as the verb it serves', () => {
   afterAll(parkAll);
-  it('25. the dip pot answers dip; `help dip` lists who does; a greyed offer says why', async () => {
+  it('25. the dip pot answers dip; `help dip` lists who does; a grayed offer says why', async () => {
     const s = await stager(uniqueHandle('caio-chandler'), SQUARE);
     const pot = await hand(s, '/trade/chandlery/thing/dip-pot');
     const answer = await s.affordances(pot);
@@ -1326,9 +1326,9 @@ suite('25. a protocol reads as the verb it serves', () => {
     expect(page).toMatch(/answers:/);
     expect(page).toMatch(/DipPot/);
     expect(page).toMatch(/PaintPot/);
-    const greyed = answer.verbs.filter((v) => v.state === 'disabled');
-    expect(greyed.length, `something here is greyed: ${JSON.stringify(answer.verbs.map((v) => [v.verb, v.state]))}`).toBeGreaterThan(0);
-    for (const v of greyed) {
+    const grayed = answer.verbs.filter((v) => v.state === 'disabled');
+    expect(grayed.length, `something here is grayed: ${JSON.stringify(answer.verbs.map((v) => [v.verb, v.state]))}`).toBeGreaterThan(0);
+    for (const v of grayed) {
       expect(v.reason, `${v.verb} says why`).toBeTruthy();
       expect(v.validator, `${v.verb} says which gate`).toBeTruthy();
     }

@@ -271,7 +271,7 @@ Every move exists for everyone; what decides whether it can be used **now**:
 
 | source | decides | examples |
 |---|---|---|
-| **the body** | what it can do, and what an injury takes away | a bite or a tail sweep for a species that has one; a broken arm greys the moves that need it (shipped — *injury edits the menu*) |
+| **the body** | what it can do, and what an injury takes away | a bite or a tail sweep for a species that has one; a broken arm grays the moves that need it (shipped — *injury edits the menu*) |
 | **the gear** | what a weapon or shield makes possible | shield bash, sweep, entangle, dual-wielding (shipped — *the weapon edits the menu*) |
 | **the situation** | stance, range, their footing, being down | `close` only at range; a gap only when they are reeling; the desperate grab only when downed |
 | **knowledge** | what you know is there | a gap in their armor; a monster's counter |

@@ -331,7 +331,7 @@ function maturationAugmenter(text: string, host: Stuff, _viewer: Stuff): string 
       const v = host.getViability();
       line =
         v <= 0
-          ? 'The sediment lies grey and dead-still.'
+          ? 'The sediment lies gray and dead-still.'
           : v < 0.4
             ? 'The culture looks thin and hungry, barely creaming.'
             : 'A pale sediment stirs and creams against the glass.';

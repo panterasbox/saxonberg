@@ -229,7 +229,7 @@ describe('DoseController — the active branch', () => {
     const me = carrier();
     ContainmentApi.move(me, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/grey-draught', 'anaesthesia', 4),
+      activeVial('/stuff/idea/material/_test/gray-draught', 'anaesthesia', 4),
       me,
     );
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new DoseController()).execute({ with: firstOf(reachable(me)), prescription: reachable(me) }, ctx$)))(ctxFor(me));
@@ -248,7 +248,7 @@ describe('DoseController — the active branch', () => {
     ContainmentApi.move(nurse, room);
     ContainmentApi.move(patient, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/grey-draught-2', 'anaesthesia', 4),
+      activeVial('/stuff/idea/material/_test/gray-draught-2', 'anaesthesia', 4),
       nurse,
     );
     const slip = makeStuff(() => new Prescription());
@@ -279,7 +279,7 @@ describe('DoseController — the active branch', () => {
     ContainmentApi.move(nurse, room);
     ContainmentApi.move(patient, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/grey-draught-3', 'anaesthesia', 4),
+      activeVial('/stuff/idea/material/_test/gray-draught-3', 'anaesthesia', 4),
       nurse,
     );
     const slip = makeStuff(() => new Prescription());

@@ -85,27 +85,27 @@ peers bucket (trade-cooking ButcherBlock.ts 52) → `actor`-sourced.
 
 ---
 
-## 1. The vial — `blue-vial.yaml` (identifiable) vs `grey-draught-vial.yaml` (not) vs `potion-of-mana.yaml`
+## 1. The vial — `blue-vial.yaml` (identifiable) vs `gray-draught-vial.yaml` (not) vs `potion-of-mana.yaml`
 
 ### 1a. Chain & mixins
 | row | class | effective mixins (verified) |
 |---|---|---|
 | `content/generic-objects/content/stuff/thing/items/blue-vial.yaml` (`unreachable: awaiting:magic-items-slate`) | `/platform/thing/IdentifiableThing` = `IdentifiableMixin(Good)` (S/platform/thing/IdentifiableThing.ts) | Containable, Tangible, Perceptible†, **Detailed**\*†, **Visible**\*†, **Wet**\*, Concealable, **Chattel**\*, Identifiable |
-| `content/trade-medicine/.../thing/grey-draught-vial.yaml` | `/platform/thing/Receptacle` = `Assembled(Durable(Thermal(Bulkable(Good))))` | Thing+Good set, **Bulkable**\*†, Thermal, **Durable**\*, **Assembled**\* |
+| `content/trade-medicine/.../thing/gray-draught-vial.yaml` | `/platform/thing/Receptacle` = `Assembled(Durable(Thermal(Bulkable(Good))))` | Thing+Good set, **Bulkable**\*†, Thermal, **Durable**\*, **Assembled**\* |
 | `content/arcane-library/.../thing/magic/potion-of-mana.yaml` (also `unreachable`) | `/system/arcana/thing/Potion` extends Receptacle (content/arcana/src/thing/Potion.ts: glass, interior 0.25 L, keywords reset to `[flask, vial, potion, draught]`, primary `potion`) | same as Receptacle; **its interior material** `mana-draught` is `PotionMaterial = Potable(Identifiable(Arcane(ConsumableMaterial)))` |
 
 (\* = has `markupAugmenters`; † = declares `subscribableFields`; Containable/Tangible/Stuff also declare subscribable fields.)
 Census helper agreed with all three sets.
 
-**Only blue-vial is itself Identifiable.** grey-draught is plain. potion-of-mana is identifiable *through its contents*
+**Only blue-vial is itself Identifiable.** gray-draught is plain. potion-of-mana is identifiable *through its contents*
 (the flask isn't; the material is) — the richer case, because its material has `descriptorClass: potion`.
 
 ### 1b. Authored data
 - blue-vial: `shortDescription: blue potion`, `register: indefinite`, `keywords: [potion, blue]`,
   long *"A small stoppered vial of faintly luminous blue liquid. Whatever it is, it doesn't say."*,
   `identifiedName: a potion of healing`. **No `descriptorClass`**, no material, no mass, no illustration.
-- grey-draught: short `stoppered vial of grey-draught`, long *"A small stoppered vial of cloudy grey infusion, labeled GREY-DRAUGHT."*,
-  interior 0.25 L of `/trade/medicine/idea/material/grey-draught` (material `appearance: a cloudy grey infusion`, toxicity anaesthesia 4). No vessel material/mass.
+- gray-draught: short `stoppered vial of gray-draught`, long *"A small stoppered vial of cloudy gray infusion, labeled GRAY-DRAUGHT."*,
+  interior 0.25 L of `/trade/medicine/idea/material/gray-draught` (material `appearance: a cloudy gray infusion`, toxicity anaesthesia 4). No vessel material/mass.
 - potion-of-mana: short `stoppered glass flask`, long *"A squat glass flask with a waxed stopper. Whatever is in it is thick, and clings to the glass when tilted."*,
   interior 0.25 L `mana-draught` (`descriptorClass: potion`, `identifiedName: a mana draught`, `selfIdentifying: false`).
   Bank `content/arcana/content/descriptor-banks/potion.yaml`: color × clarity (azure, crimson, viridian… × limpid, turbid, effervescent…),
@@ -150,12 +150,12 @@ It is one piece.
 - The potion bank's `unidentifiedLong` ("{A} {descriptor} draught, filling its vessel to about the shoulder…") is **never
   shown** for a flask: `getLongFor` only overrides on an Identifiable *host*, and the host is the flask.
 
-**grey-draught**: same shape → `…labeled GREY-DRAUGHT.` + `It holds a cloudy grey infusion.` + `It is one piece.`
+**gray-draught**: same shape → `…labeled GRAY-DRAUGHT.` + `It holds a cloudy gray infusion.` + `It is one piece.`
 
 ### 1d. Other senses
 - blue-vial (not Thermal): `smell/listen/taste/feel blue` all print header + the full authored long (nothing is sense-tagged).
   `listen potion` → "A small stoppered vial of faintly luminous blue liquid…" — noise.
-- Receptacle vials are Thermal → `feel vial` → `A stoppered vial of grey-draught feels comfortable.` (room temp) — the only
+- Receptacle vials are Thermal → `feel vial` → `A stoppered vial of gray-draught feels comfortable.` (room temp) — the only
   sense that isn't a replay. `smell/listen/taste` → full long incl. `It holds …` and `It is one piece.`
 - `sense` = look long without `──` lines.
 
@@ -412,7 +412,7 @@ A pale scar marks the left forearm.
 ── In it: a plain linen shirt, a belt knife, a purse and a white loaf, and 3 more things — `inventory body`.
 ```
 - Header tag is **`npc`** (Organism, no Interactive). Label = `getPresentation()` of the body *at death*, viewer-blind — for a named persona this is very likely their **name** ("the body of Ada"), shown to every viewer regardless of recognition (the corpse itself is not a Persona, so describeCore never consults recognition).
-- Organism age (Organism.ts 132–144): aged/senescent animal → `It is grey about the muzzle and slow to rise.` / `It is very old.` (age frozen at `diedAt`, set when `lifecycleState` becomes dead).
+- Organism age (Organism.ts 132–144): aged/senescent animal → `It is gray about the muzzle and slow to rise.` / `It is very old.` (age frozen at `diedAt`, set when `lifecycleState` becomes dead).
 - Vitals (Vitals.ts 697–728): `Missing {the left hand, …}.`; worst scar `A pale scar marks the {site}.` **Open wounds/trauma, cause and wound map have no look line.**
 - Attired impression: `wornStack()` — the loadout was *moved* into the corpse, not slotted, so nothing is worn → silent.
 - Postmortem decay stage (fresh <1 h, stale, decomposed, spent ≥3 h game time; DECAY_STAGE_SEC 3600, MortalArc.ts 64): **no look line.** It appears only in the `distinguishing` form — disambiguation prompts and targeting keywords: `the body of a ewe, stale` (RecognitionLogic.ts 296–350), so `butcher decomposed` works but `look body` never says it.
@@ -441,7 +441,7 @@ Subject verbs: **`throw` only** (Tangible). Vitals' `treat/undress/dose/tend` an
 | loadout | `── In it:` / card Here list | `inventory body` |
 
 ### 5h. Gaps & noise
-Long promises "whatever happened is written on it" but wounds/decay aren't; decay unsmellable; `npc` tag on a thing; probable name leak in the minted short; clothes listed as "In it"; "Holds yes" row; `throw` as the body's only affordance; the "grey about the muzzle and slow to rise" line can attach to a dead animal.
+Long promises "whatever happened is written on it" but wounds/decay aren't; decay unsmellable; `npc` tag on a thing; probable name leak in the minted short; clothes listed as "In it"; "Holds yes" row; `throw` as the body's only affordance; the "gray about the muzzle and slow to rise" line can attach to a dead animal.
 
 ---
 

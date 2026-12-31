@@ -38,7 +38,7 @@ describe("WhichBody", () => {
     expect(screen.getByTestId("which-help-buy")).toBeTruthy();
   });
 
-  it("across the terminal: the place and the greyed reason", () => {
+  it("across the terminal: the place and the grayed reason", () => {
     render(<WhichBody answer={answer} size="medium" onSendCommand={() => undefined} />);
     expect(screen.getAllByTestId("which-source")[0]!.textContent).toBe("the counter here");
     expect(screen.getByText(/You have nothing to sell\./)).toBeTruthy();

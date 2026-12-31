@@ -18,7 +18,7 @@ risk-dial at the trap seam.
 
 `obvious` used to be the floor, and a floor is the wrong shape for this
 axis: a person in a hi-vis vest is not merely un-hidden, they are
-**harder to miss** than a person in grey. So the vocabulary gains one
+**harder to miss** than a person in gray. So the vocabulary gains one
 band **below** `obvious`, with a **negative** requirement
 (`concealment.level.conspicuous`, seeded `-2`) — a dial like every other
 band. `obvious` stays a hardcoded 0.
@@ -55,7 +55,7 @@ keep on the ACTOR side**, in `hideLevelFor`'s floor: a failed hide used
 to bottom out at `obvious` however loudly the actor was dressed, and
 below `stealth.hide.band.conspicuous` it now bottoms out one band worse.
 A person in a hi-vis vest who tries to hide is easier to see than one in
-grey — which is the whole point, and it is recorded here rather than
+gray — which is the whole point, and it is recorded here rather than
 papered over.
 
 ## ⭐ `getConcealment()` derives — authored base + what you are wearing

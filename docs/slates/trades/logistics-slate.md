@@ -839,7 +839,7 @@ Everything else (Hinkley Hills, newbie-wilds, Terminus departure terminals A–C
 
 **⭐ The light on a terminal's name says what kind it is (DECIDED — the owner, 2026-11-16).** Today
 the name's color carries two axes at once: direction (blue arrival, red departure, purple both)
-and status (amber, grey) ([fasttravel.md](../../subsystems/fasttravel.md)). Adding cargo would make
+and status (amber, gray) ([fasttravel.md](../../subsystems/fasttravel.md)). Adding cargo would make
 three. So:
 
 | the light | means |

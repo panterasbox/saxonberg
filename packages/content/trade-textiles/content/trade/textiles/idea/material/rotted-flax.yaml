@@ -2,7 +2,7 @@
 #
 # ⚠⚠ Retting is a judgement, not a wait. Too little and the fiber will
 # not come away from the boon; too much and the rot goes past the pectin
-# into the cellulose, and the fiber goes grey, weak and short. There is
+# into the cellulose, and the fiber goes gray, weak and short. There is
 # no undoing it — this material has no path back into the chain, and
 # that is the point of it.
 #
@@ -15,7 +15,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/rot/retting, strength: 3000 }]
   name: rotted flax
   keywords: [flax, rotted-flax, rot, slime, ruin, rotted]
-  appearance: grey slimy rotted flax
+  appearance: gray slimy rotted flax
   density: 450
   thermalConductivity: 0.06
   # ⚠ Weaker than the straw it came from, let alone the fiber it should

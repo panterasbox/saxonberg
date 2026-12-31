@@ -7,7 +7,7 @@ data:
   shortDescription: squat granite-capped rod
   keywords: [wand, rod, granite, stonefist]
   longDescription: >
-    A short, heavy rod capped with a knuckle of grey granite. It sits in
+    A short, heavy rod capped with a knuckle of gray granite. It sits in
     the hand like a thing that wants to be swung.
   carriedSpellPath: /stuff/idea/magic/Spell/stonefist
   materialTags: [stone, wood]

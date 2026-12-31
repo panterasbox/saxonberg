@@ -6,6 +6,6 @@ extends: /stuff/thing/lead-pig
 data:
   keywords: [pig, "lead pig", "pig of lead", lead, ingot]
   longDescription: >-
-    A heavy, dull-grey bar of lead with a rounded back, the smelter's mark
-    stamped into its top. It leaves a grey smear on your fingers.
+    A heavy, dull-gray bar of lead with a rounded back, the smelter's mark
+    stamped into its top. It leaves a gray smear on your fingers.
   mass: 10

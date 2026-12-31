@@ -1088,7 +1088,7 @@ an animal nothing is paying attention to does not age out.
 
 ⭐ `senescent` also closes a loop this file left open: `AgeCurveSpec.
 senescentAt` shipped with the curve, five species rows author it, and
-**nothing read it** until now. An old animal reads old — *grey about the
+**nothing read it** until now. An old animal reads old — *gray about the
 muzzle and slow to rise* — well before the span ends, so the warning
 arrives long before the consequence.
 

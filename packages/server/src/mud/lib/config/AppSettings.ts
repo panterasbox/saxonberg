@@ -1397,7 +1397,7 @@ export const AppSettingKeys = {
   stealthHideCoverWeight: "stealth.hide.coverWeight",
   /** Stealth — how many concealment band-ranks a fully conspicuous (or
    * fully quiet) worn covering is worth. ⭐ A person in a hi-vis vest
-   * who hides gets a worse FLOOR than a person in grey. */
+   * who hides gets a worse FLOOR than a person in gray. */
   stealthHideCoveringWeight: "stealth.hide.coveringWeight",
   /** Stealth (hide) — score per band of darkness below neutral light (a
    * dark corner hides better). Read with a seeded-literal fallback. */
@@ -1415,7 +1415,7 @@ export const AppSettingKeys = {
   stealthHideBandSubtle: "stealth.hide.band.subtle",
   /** Stealth — the hide score BELOW which a failed hide bottoms out one
    * band worse than obvious. ⭐ The floor is no longer flat: a person in
-   * a hi-vis vest who hides is easier to see than one in grey. */
+   * a hi-vis vest who hides is easier to see than one in gray. */
   stealthHideBandConspicuous: "stealth.hide.band.conspicuous",
   stealthHideBandHidden: "stealth.hide.band.hidden",
   stealthHideBandDeep: "stealth.hide.band.deep",

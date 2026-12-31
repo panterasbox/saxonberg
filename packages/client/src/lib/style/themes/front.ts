@@ -39,8 +39,8 @@ export const FRONT_PALETTE = {
   ink: INVARIANT_GROUND.white,
   /** The mark's disc and the player's frame: pure black. */
   pitch: "#000000",
-  greyed: "#471846",
-  greyedFg: "#b9a3bf",
-  greyedBorder: "#8a75a0",
+  grayed: "#471846",
+  grayedFg: "#b9a3bf",
+  grayedBorder: "#8a75a0",
   ring: "#7f9bd0",
 } as const;

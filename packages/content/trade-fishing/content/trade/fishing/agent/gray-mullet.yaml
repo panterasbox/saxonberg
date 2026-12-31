@@ -1,13 +1,13 @@
-# A grey mullet — an individual drawn out of a reach's record by a hook, a
+# A gray mullet — an individual drawn out of a reach's record by a hook, a
 # pot or a net. Alive until it is not: in a hand it drowns on the shipped
 # clock; in a bowl of water it lives. Nothing about it says what water
 # it came from or what it carries.
 extends: /trade/fishing/agent/fish
 data:
-  _speciesPath: /stuff/idea/species/grey-mullet
-  shortDescription: grey mullet
+  _speciesPath: /stuff/idea/species/gray-mullet
+  shortDescription: gray mullet
   primaryKeyword: mullet
-  keywords: [mullet, grey, fish]
+  keywords: [mullet, gray, fish]
   longDescription: >-
-    A grey mullet, silver-grey and thick-lipped, tail slapping.
+    A gray mullet, silver-gray and thick-lipped, tail slapping.
   handling: 0.05

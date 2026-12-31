@@ -1657,7 +1657,7 @@ returns for **stay**. Somebody who quit has their coat in there.
 
 **Persistence answer — a shelf and a book.** Recent items are **real
 objects** on the shelf; the residency sweep **DEMOTES rather than
-deletes**, turning an object into a line — *"a grey scarf, left some
+deletes**, turning an object into a line — *"a gray scarf, left some
 weeks ago."* The **memorial lives in the ledger** (bytes), the
 **interaction lives on the shelf** (bounded), and the clear-out is
 honest rather than lossy: *"the box was emptied, and here is what was in

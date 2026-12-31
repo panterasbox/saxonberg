@@ -313,7 +313,7 @@ export type SlaughterRefusal =
  * ⭐⭐ **An old animal LOOKS old**, and that is the whole warning system.
  *
  * Band words, never a number and never a countdown: a keeper who is
- * paying attention sees the grey muzzle and has time to feel something
+ * paying attention sees the gray muzzle and has time to feel something
  * about it. ⚠ The stage is authored per species (`ageCurve.senescentAt`)
  * rather than derived from the span, so a species can be visibly old for
  * a long while, or barely at all.
@@ -325,7 +325,7 @@ export type SlaughterRefusal =
  * be a guard re-narrowing the host, and an old ewe looks old too.
  */
 const AGE_PHRASE: Partial<Record<LifeStage, string>> = {
-  aged: 'It is grey about the muzzle and slow to rise.',
+  aged: 'It is gray about the muzzle and slow to rise.',
   senescent: 'It is very old.',
 };
 

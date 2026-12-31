@@ -28,7 +28,7 @@ data:
   longDescription: |
     An old pit gone back to water: a long oblong pond with steep red banks, reeds along the shallow end and a moorhen working the edge. You can still see where the face was, a straight bank under the water's skin.
 
-    On the bank stands a grey, weathered molding table nobody has used in years. East, over the spoil, is the working pit.
+    On the bank stands a gray, weathered molding table nobody has used in years. East, over the spoil, is the working pit.
   coords: { x: -1, y: -1, z: 0 }
   props:
     - /world/terminus/country/hearts-delight/brickfield/thing/pond

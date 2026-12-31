@@ -10,7 +10,7 @@
  * it was; press the yard key into wax, cast it in brass and unlock the yard
  * door with the cast; misrun a thin pour, blow a damp flask, and leave a
  * cast porous for want of a riser; burn a wooden frame and melt a tin cup
- * with the pour, and chill cast iron white in iron and grey in sand; press a
+ * with the pour, and chill cast iron white in iron and gray in sand; press a
  * cheese firmer than the stone did, press a tile that comes straight out,
  * strike a token on the founder's die; salvage the pewter to pewter and a
  * pot to sherds, and fit a cast pommel without a joint; carve a pattern that
@@ -755,7 +755,7 @@ suite('⭐⭐ 30 — every pour obeys its receiver; the chill', () => {
     expect(await examine(caster, '"latex cup"'), 'the cup is gone').not.toMatch(/cup/i);
   }, 1_800_000);
 
-  it('cast iron into an iron mold sets WHITE; into sand, GREY', async () => {
+  it('cast iron into an iron mold sets WHITE; into sand, GRAY', async () => {
     // A checkpoint owns its position: never trust where the last one left off.
     caster = await goTo(caster, FOUNDRY);
     await melt(FOUNDRY, T.crucible, M.castIron, 1650);
@@ -773,8 +773,8 @@ suite('⭐⭐ 30 — every pour obeys its receiver; the chill', () => {
     await advance('2 hours');
     await examine(caster, 'flask'); // a mold sets on read
     await new Promise((r) => setTimeout(r, 1_500)); // …and the cast lands a beat later
-    const grey = await examine(caster, 'cast');
-    expect(grey, `in sand: ${grey}`).toMatch(/grey cast iron/i);
+    const gray = await examine(caster, 'cast');
+    expect(gray, `in sand: ${gray}`).toMatch(/gray cast iron/i);
     await clearFloor();
   }, 1_800_000);
 });

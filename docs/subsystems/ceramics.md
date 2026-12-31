@@ -273,7 +273,7 @@ heat-work decides what it comes out as, by the clay's three transitions**
   A soaked skin (≈ 1129 K) does not complete terracotta at all — under-burnt.
   ⭐ Fired `--draught half` the burn is starved (completeness ≈ 0.59, under
   the kernel's 0.6) and **reducing**: the middle ≈ 1322 K comes out the
-  earthenware's reducing twin — the blue brick — and the skin grey.
+  earthenware's reducing twin — the blue brick — and the skin gray.
 - It glows (a `Firebox` is a `LightSource`) and smells of its fuel's
   combustion products (the fire build's).
 - ⭐ **A split brick is the stack's brick.** `Brick.onSplit` carries the

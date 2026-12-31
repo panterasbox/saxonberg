@@ -9,7 +9,7 @@ data:
   institution: /world/terminus/city/wharfside/lavoir/idea/laundry
   shortDescription: washerwoman
   longDescription: |
-    A thin woman bent over the trough with a basket of her family's washing, working a shirt against the board with a lump of grey soap.
+    A thin woman bent over the trough with a basket of her family's washing, working a shirt against the board with a lump of gray soap.
   behaviors:
     - brain: /lib/behavior/greets
       trigger: arrival

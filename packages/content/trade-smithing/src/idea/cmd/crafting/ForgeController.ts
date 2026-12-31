@@ -14,7 +14,7 @@
  * *silently* is the problem: a smith standing over a pig with nothing
  * else to hand would be told only that there was no stock, which is true
  * and teaches nothing. So when the gather comes up empty and there IS
- * cast in reach, the refusal says what the grey bar actually is.
+ * cast in reach, the refusal says what the gray bar actually is.
  */
 
 import { CraftController } from '@saxonberg/server/mud/platform/idea/cmd/crafting/CraftController';

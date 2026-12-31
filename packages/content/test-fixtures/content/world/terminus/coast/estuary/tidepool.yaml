@@ -23,7 +23,7 @@ data:
   # off, the pool's oxygen falls by the hour until the flood comes back.
   water: { of: /stuff/idea/WaterExpanse/greywater, depthM: -0.5, feature: tidepool, rimM: 0.4 }
   cast:
-    - /trade/fishing/agent/grey-mullet
+    - /trade/fishing/agent/gray-mullet
   exits:
     north:
       destination: /world/terminus/coast/estuary/strand

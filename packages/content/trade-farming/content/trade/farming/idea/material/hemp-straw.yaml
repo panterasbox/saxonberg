@@ -9,7 +9,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/cut-leaves/straw, strength: 15 }]
   name: hemp straw
   keywords: [hemp, straw, hemp-straw, stalks, hurds]
-  appearance: tall grey-green hemp stalks
+  appearance: tall gray-green hemp stalks
   density: 380
   hardness: 4
   toughness: 3

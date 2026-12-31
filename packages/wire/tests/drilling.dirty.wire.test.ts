@@ -496,7 +496,7 @@ suite('2. the free evidence, and what a trained eye makes of it', () => {
 
   it('⭐ `look` shows the spring — the one thing in this trade that is free', async () => {
     const here = await read(k, 'look');
-    expect(here).toMatch(/spring|pool|grey|salt/i);
+    expect(here).toMatch(/spring|pool|gray|salt/i);
     const prop = await read(k, 'look spring');
     expect(prop).toMatch(/salt|crust|water/i);
   });

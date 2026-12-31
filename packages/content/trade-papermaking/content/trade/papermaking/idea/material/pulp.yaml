@@ -7,7 +7,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/rot/retting, strength: 60 }]
   name: pulp
   keywords: [pulp, stuff, "paper pulp"]
-  appearance: a grey-white milky slurry with fiber hanging in it
+  appearance: a gray-white milky slurry with fiber hanging in it
   density: 1010
   specificHeat: 4100
   thermalConductivity: 0.58

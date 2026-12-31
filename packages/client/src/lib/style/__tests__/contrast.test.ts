@@ -118,7 +118,7 @@ const EXEMPT: Record<string, string> = {
  * Structural roles: grounds, rules, films and third-party marks. **No
  * floor is invented for them.** The AC is about foreground pairs, and
  * high-contrast deliberately sets `ground === surface === sunken ===
- * #000000` — any separation floor between structural greys would fail
+ * #000000` — any separation floor between structural grays would fail
  * exactly the theme that needs the most contrast.
  */
 const STRUCTURAL: GroundRole[] = [

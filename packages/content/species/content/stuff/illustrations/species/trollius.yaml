@@ -22,18 +22,18 @@ commissioner:
 recipe:
   subjectFacts:
     kind: an adult troll
-    description: A great, broad, heavy-built figure that fills a doorway, slate-grey
+    description: A great, broad, heavy-built figure that fills a doorway, slate-gray
       of hide and slow in the way of something that has always been here and means
       to stay; immovable, deliberate, with a steady, watchful gaze that reads as
       a dull brute only to those who never look twice.
-    size: 'Huge and heavy: about 2.4 m tall, broad enough to fill a doorway, slate-grey
+    size: 'Huge and heavy: about 2.4 m tall, broad enough to fill a doorway, slate-gray
       hide. The WHOLE figure fits inside the frame, the head fully visible with
       clear space above it.'
   marks:
   - 'clothing: a rugged waxed-canvas chore coat; black denim jeans; brown canvas
     high-top sneakers'
   - 'backdrop: an ancient mossy stone aqueduct and bridge, enormous weathered blocks.
-    MUSCLE: porters carry stone on their backs up a ramp, a misty grey-green morning'
+    MUSCLE: porters carry stone on their backs up a ramp, a misty gray-green morning'
 prompt: >-
   1930s Art Deco poster illustration: bold simplified shapes, clean geometric contours,
   airbrushed gradients with a polished, glossy sheen, strong diagonals; Deco geometry
@@ -54,14 +54,14 @@ prompt: >-
   sneakers.
 
   BACKDROP: an ancient mossy stone aqueduct and bridge, enormous weathered blocks.
-  MUSCLE: porters carry stone on their backs up a ramp, a misty grey-green morning.
+  MUSCLE: porters carry stone on their backs up a ramp, a misty gray-green morning.
 
 
   The subject: an adult troll. A great, broad, heavy-built figure that fills a doorway,
-  slate-grey of hide and slow in the way of something that has always been here
+  slate-gray of hide and slow in the way of something that has always been here
   and means to stay; immovable, deliberate, with a steady, watchful gaze that reads
   as a dull brute only to those who never look twice. Huge and heavy: about 2.4
-  m tall, broad enough to fill a doorway, slate-grey hide. The WHOLE figure fits
+  m tall, broad enough to fill a doorway, slate-gray hide. The WHOLE figure fits
   inside the frame, the head fully visible with clear space above it.
 at: 1797076800000
 hangings:

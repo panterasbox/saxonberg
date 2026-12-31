@@ -81,7 +81,7 @@ const CLOUD_FORM_LABELS: Record<CloudForm, string> = {
   cirrus: 'high, thin wisps (cirrus)',
   cirrostratus: 'a thin, spreading veil (cirrostratus)',
   cumulus: 'fair-weather heaps (cumulus)',
-  stratus: 'a flat grey sheet (stratus)',
+  stratus: 'a flat gray sheet (stratus)',
   nimbostratus: 'a low, sodden ceiling (nimbostratus)',
   cumulonimbus: 'a towering anvil (cumulonimbus)',
 };

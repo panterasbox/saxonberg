@@ -4082,7 +4082,7 @@
         "kg": 0.8
       }
     ],
-    "/stuff/idea/species/grey-mullet": [
+    "/stuff/idea/species/gray-mullet": [
       {
         "ageDays": 0,
         "kg": 0.105
@@ -4542,7 +4542,7 @@
         }
       ]
     },
-    "/stuff/idea/species/grey-mullet": {
+    "/stuff/idea/species/gray-mullet": {
       "liveKg": 1.5,
       "lines": [
         {
@@ -5884,7 +5884,7 @@
         "/trade/fishing/thing/roe"
       ]
     },
-    "/stuff/idea/species/grey-mullet": {
+    "/stuff/idea/species/gray-mullet": {
       "adult": [
         {
           "row": "/trade/fishing/thing/fish-skins",

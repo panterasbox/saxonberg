@@ -569,7 +569,7 @@ left a fork, the lens that chose is named.
   `gradeBand`, written from the fraction at mint
   (`Ash.gradeFromStrength()`), and the look line reads the band in the
   heap's own words (a `markupAugmenter` on `Ash`: *pale and sharp* ·
-  *grey* · *grey and gritty*). `wood-ash.yaml` and `ash.yaml` retarget
+  *gray* · *gray and gritty*). `wood-ash.yaml` and `ash.yaml` retarget
   `class: /trade/fuel/thing/Ash` (off `Provision` — a heap of ash has no
   freshness, cure or pathogens). Mass-weighting: the burner accrues
   `ashAlkaliKg` beside `ashKg`; the raked heap's fraction is
@@ -987,7 +987,7 @@ rushes/sweepings/manure — pre-existing on master, rows untouched here.
   (band words, no digit).
 
 **Acceptance** — a 1000 kg beech burn in a test burner (10 kg of ash) rakes 17 heaps whose
-fractions read 0.18; a pine burn's heap reads `poor` and *grey and
+fractions read 0.18; a pine burn's heap reads `poor` and *gray and
 gritty*; the clamp at draught 0.8 over 8 cordwood yields `8 × 3.2 × 0.01`
 kg of ash in heaps; `lint:family` green; `pnpm test:near`.
 

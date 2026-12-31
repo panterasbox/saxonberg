@@ -69,7 +69,7 @@ export class Paint {
   /**
    * ⭐ The color of a coat of this: each pigment's color weighted by its
    * share × hiding power — an opaque pigment dominates a mix (a little
-   * lampblack greys a lot of chalk) — or the binder's own body when there
+   * lampblack grays a lot of chalk) — or the binder's own body when there
    * is no pigment in it (a lime is white).
    */
   public color(faded = 0): Color {

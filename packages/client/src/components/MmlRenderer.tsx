@@ -48,7 +48,7 @@ export const COLOR_ALIASES: Record<string, string> = {
   purple: 'violet',
   blue: 'sky',
   red: 'rose',
-  grey: 'slate',
+  gray: 'slate',
   gray: 'slate',
   green: 'emerald',
   gold: 'amber',
@@ -58,7 +58,7 @@ export const COLOR_ALIASES: Record<string, string> = {
   // palette was ever going to contain — 'russet', 'oatmeal', 'woad
   // blue'. Every one of them has to land here, because an unlisted
   // token falls through to `neutral` SILENTLY: a whole textile economy
-  // would have rendered grey and nothing would have said so.
+  // would have rendered gray and nothing would have said so.
   //
   // ⚠ Many-to-one on purpose. The theme palette is eight tints, 1:1
   // with the ground's `tint-*` tier so a theme swap is one edit, and

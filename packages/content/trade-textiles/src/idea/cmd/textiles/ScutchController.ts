@@ -82,7 +82,7 @@ export default class ScutchController extends ManualBuildController<ScutchModel>
       case 'not-fiber':
         return Mml.compose`${Mml.thing(source)} holds nothing you could work into a fiber.`;
       case 'over-retted':
-        return Mml.compose`It has gone past. Grey, slimy and short — there is nothing in there to save.`;
+        return Mml.compose`It has gone past. Gray, slimy and short — there is nothing in there to save.`;
       case 'too-little':
         return Mml.compose`There is not enough there to work.`;
       case 'not-made':

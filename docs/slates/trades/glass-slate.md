@@ -171,7 +171,7 @@ Meanwhile the textiles build shipped `lib/perception/Color.ts`:
 you see light reflected off, the other one you see it through; the
 arithmetic is identical, written, and tested (`stack()`, `over()`). And
 `Window.baseTransmissivity` — a scalar in [0,1] the light walk already
-multiplies — is the **one-channel greyscale version of `Color`**.
+multiplies — is the **one-channel grayscale version of `Color`**.
 
 ⚠ `Window` has never been authored by any row (`light.md` § 632: *"The
 class is authorable and nothing authors it."*) — because **the game has

@@ -4,7 +4,7 @@ data:
   censusKey: spirit:volk
   shortDescription: "bottle of Volk vodka"
   keywords: [volk, vodka, bottle, spirit, "bottle of volk vodka"]
-  longDescription: "A grey-labeled bottle of Volk \u2014 the well-rail vodka, industrially perfect."
+  longDescription: "A gray-labeled bottle of Volk \u2014 the well-rail vodka, industrially perfect."
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/spirit/vodka
   interiorAmount: 0.75

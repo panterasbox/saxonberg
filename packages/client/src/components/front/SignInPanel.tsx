@@ -6,7 +6,7 @@
  *
  * - **start** — *Sign in*, under it the people inside (*N people inside right
  *   now*, from one person) or, at zero, the next broadcast; the came-from line
- *   (G8); the shipped provider buttons (a provider without keys greyed); *Look
+ *   (G8); the shipped provider buttons (a provider without keys grayed); *Look
  *   around as a guest* and its line; the alpha line, and the reset sentence
  *   when the server states a policy (G8).
  * - **age** — {@link AgeQuestion}, asked once (D85). A provider's button signs
@@ -101,7 +101,7 @@ const Note = styled.p`
   font-size: 14px;
 `;
 
-/** A provider button: seal red with its mark; greyed when the server has no keys for it. */
+/** A provider button: seal red with its mark; grayed when the server has no keys for it. */
 const ProviderButton = styled.button`
   display: flex;
   align-items: center;
@@ -121,9 +121,9 @@ const ProviderButton = styled.button`
   cursor: pointer;
 
   &:disabled {
-    background: ${FRONT.greyed};
-    color: ${FRONT.greyedFg};
-    border-color: ${FRONT.greyedBorder};
+    background: ${FRONT.grayed};
+    color: ${FRONT.grayedFg};
+    border-color: ${FRONT.grayedBorder};
     cursor: not-allowed;
   }
   svg {

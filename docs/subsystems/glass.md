@@ -130,7 +130,7 @@ imparting into what melts in it, on the heat-work rung.
 
 ## Kernel seams (shipped in this build's Stage A)
 
-> (rubber build, 2026-10) The glass ROW now carries a grey
+> (rubber build, 2026-10) The glass ROW now carries a gray
 > `lightAbsorption` (α 8/m: 4 mm passes 0.97) — what a construction face
 > of glass reads, by Beer–Lambert. `Tinted`'s per-channel color term is
 > unchanged and multiplies where both exist (a glazed `Window`).

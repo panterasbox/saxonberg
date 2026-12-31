@@ -835,7 +835,7 @@ async function resolveCastImpl(
 
   if (overchanneled) {
     reports.push(
-      'The working takes more than you had — the world greys at the edges.',
+      'The working takes more than you had — the world grays at the edges.',
     );
   }
 

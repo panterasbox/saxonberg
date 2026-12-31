@@ -35,7 +35,7 @@ The windows went independent — bought, or simply let go, and run by
 whoever already stood behind the bars. But the signs stayed. For years
 you could walk the city and read the old house names in dead neon over
 doors those houses no longer kept: GOODKIN BLOODWORKS over a window
-Goodkin had not run since the Decree, its tubes grey, nobody paying to
+Goodkin had not run since the Decree, its tubes gray, nobody paying to
 relight them.
 
 The registrar behind the bars will tell you, if you ask and she is in

@@ -3000,7 +3000,7 @@ export interface WhichSource {
 
 /**
  * The verbs one source gives, with each verb's state as the radial
- * reports it (the validator's own words when greyed). Alike sources — the
+ * reports it (the validator's own words when grayed). Alike sources — the
  * same handle, place and verbs — are one group with a `count`.
  */
 export interface WhichGroup {
@@ -3064,7 +3064,7 @@ export interface WhichAsk {
 /**
  * ⭐ Your apps in `which`, in their own section headed by how your line at
  * the Exchange reaches you (the Exchange build): *Your line, through your
- * Hollis Pal*. Greyed (`dim`) with its `mark` (*dead — charge it*) when no
+ * Hollis Pal*. Grayed (`dim`) with its `mark` (*dead — charge it*) when no
  * carrier shows it — still listed, so the fix is in reach.
  */
 export interface WhichLine {
@@ -5602,7 +5602,7 @@ export type TopicAudience = 'player' | 'author' | 'all';
 export type TopicAffordance =
   /** Still valid; re-resolve on use and expect it to work. */
   | 'live'
-  /** Was valid when emitted; grey it once the frame is not current. */
+  /** Was valid when emitted; gray it once the frame is not current. */
   | 'decays'
   /** Never goes stale — a wiki link, a press archive entry. */
   | 'permanent';
@@ -6664,7 +6664,7 @@ export interface ClientStateWriteMessage {
  * ⚠⚠ It lives here because the two sides must not drift. An unlisted
  * token falls through to `neutral` **silently** in the renderer, so a
  * word added on the server and forgotten on the client would render a
- * whole textile economy grey with nothing to say so. Both ends assert
+ * whole textile economy gray with nothing to say so. Both ends assert
  * against this array, which is what turns that into a failing test
  * instead of a shrug.
  */
@@ -6673,7 +6673,7 @@ export const DYE_COLOR_TAGS = [
   'cream',
   'oatmeal',
   'fawn',
-  'grey',
+  'gray',
   'black',
   'pale blue',
   'sage',

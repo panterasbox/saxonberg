@@ -11,7 +11,7 @@ import { openWorldAs, openWorldAsFounder, runCommand } from './helpers';
  *     --verb dm` naming Messages and the phone;
  *  5. buying an app — the price question in the command bar, answered `yes`;
  *  8. a dead phone — the refusal naming the app and the phone, and the
- *     `which` card's app section greyed under *dead — charge it*.
+ *     `which` card's app section grayed under *dead — charge it*.
  *
  * Reads the TRANSCRIPT for prose and the `which` CARD (`which-line`) for the
  * section. Stands in the testbed (a funded stand-in at its bank).
@@ -33,7 +33,7 @@ async function sayAwaiting(page: Page, cmd: string, reply: RegExp, timeout = 40_
   return (await transcript(page)).slice(before.length);
 }
 
-/** The `which` card's line section, as a person reads it — and whether it is greyed. */
+/** The `which` card's line section, as a person reads it — and whether it is grayed. */
 async function lineSection(page: Page): Promise<{ text: string; dim: string }> {
   const section = page.getByTestId('which-line').last();
   // Narrower than one card unit, the right column is a strip of chips: a
@@ -82,15 +82,15 @@ test.describe('the Exchange build, in a browser', () => {
         .toMatch(/You buy Notes for 10z/);
       expect(await sayAwaiting(A, 'apps', /Notes/)).toMatch(/Installed:.*Notes/);
 
-      // ── 8. A dead phone: the refusal names the link; the card's section greys ──
+      // ── 8. A dead phone: the refusal names the link; the card's section grays ──
       await sayAwaiting(A, 'switch phone off', /off/i);
       expect(await sayAwaiting(A, 'calendar', /can't reach your line/)).toMatch(
         /Calendar can't reach your line: your Hollis Pal is off/,
       );
       await sayAwaiting(A, 'which', /Your line, through your Hollis Pal/);
-      const greyed = await lineSection(A);
-      expect(greyed.dim).toBe('yes');
-      expect(greyed.text).toMatch(/off — switch it on/);
+      const grayed = await lineSection(A);
+      expect(grayed.dim).toBe('yes');
+      expect(grayed.text).toMatch(/off — switch it on/);
       await sayAwaiting(A, 'switch phone on', /on/i);
     } finally {
       await w.close();

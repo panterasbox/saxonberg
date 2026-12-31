@@ -107,12 +107,12 @@ travelers land — the node's own container).
 The concrete `TpaTerminal` (`/system/tpa/thing/TpaTerminal`) renders this
 directionality as a **diegetic status light** — the *color of the
 terminal's name* in a room listing (purple both-ways / blue arrival /
-red departure / grey out-of-service), via a `getPresentationMml`
+red departure / gray out-of-service), via a `getPresentationMml`
 override that wraps the name in a `<color>` tag (see
 [message-rendering.md](./message-rendering.md)). The color carries the
 meaning; the long description spells the same condition out in words
 (the non-color-alone channel) on a deliberate `look`. The reform added
-**amber** — running, but short for *this* ride — and made the grey
+**amber** — running, but short for *this* ride — and made the gray
 band mean something (below).
 
 ⭐⭐ **`LoungeTerminal` is gone.** It was a subclass carrying exactly two
@@ -678,7 +678,7 @@ for one.
 ### The condition, and why there are two reads
 
 `status` used to be a persisted string that **nothing ever wrote**: an
-author could grey a light and no mechanism in the game could. It now
+author could gray a light and no mechanism in the game could. It now
 DERIVES from `supplyState()`, in the shipped six-word supply vocabulary
 (`dry` · `cut` · `frozen` · `fouled` · `off` · `overdrawn` — see
 [watershed.md](./watershed.md), whose `SupplyState` this is the second
@@ -702,7 +702,7 @@ both. Nothing about `drawMode`'s meaning changes.
 
 | band | light | what happens |
 |---|---|---|
-| below the floor | **grey** | `dry`. The gate refuses **even a BYO ride** — below its floor it is not a gate, and there is nothing for your mana to arrive INTO. |
+| below the floor | **gray** | `dry`. The gate refuses **even a BYO ride** — below its floor it is not a gate, and there is nothing for your mana to arrive INTO. |
 | armed, short for THIS ride | **amber** | `overdrawn`. Refuses an unfunded ride, **accepts one you power** — and accepts a *cheaper* ride unfunded, which is what proves `overdrawn` is a **relationship**, not a property. |
 | armed and covered | blue/red/purple | it runs. |
 

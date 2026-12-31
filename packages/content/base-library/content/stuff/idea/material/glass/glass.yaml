@@ -13,7 +13,7 @@ data:
   elasticity: 0.1
   thermalConductivity: 1.0
   # ⭐ Beer–Lambert α (1/m, rubber build): 4 mm of clear glass passes
-  # e^(−8·0.004) ≈ 0.97 — the grey term a construction face reads. The
+  # e^(−8·0.004) ≈ 0.97 — the gray term a construction face reads. The
   # COLOR term is Tinted's (iron/carbon per channel); they multiply.
   lightAbsorption: 8
   specificHeat: 840

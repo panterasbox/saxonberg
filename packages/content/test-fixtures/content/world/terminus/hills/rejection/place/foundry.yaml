@@ -25,14 +25,14 @@ data:
   ambientOpening: windows
   ambientIntensity: 10000
   longDescription: |
-    A long shed with a floor of black, burnt molding sand, lit by a row of high windows gone grey with dust. Flasks are stacked against the back wall in two-handled pairs, and a low brick core oven stands beside the door to the smelter, its iron door scorched brown.
+    A long shed with a floor of black, burnt molding sand, lit by a row of high windows gone gray with dust. Flasks are stacked against the back wall in two-handled pairs, and a low brick core oven stands beside the door to the smelter, its iron door scorched brown.
 
     Under the windows is the plaster bench, white with splashes, and at the far end an oak screw press with a tile mold on its bed. A door at the north end lets out into the casting yard.
   details:
     windows:
       keywords: [windows, window]
       description: |
-        A row of high windows down the long wall, grey with the dust of the molding floor. Enough light comes through them to read the color of a melt by — which is what they are for.
+        A row of high windows down the long wall, gray with the dust of the molding floor. Enough light comes through them to read the color of a melt by — which is what they are for.
   coords: { x: 3, y: 1, z: 0 }
   exits:
     west:

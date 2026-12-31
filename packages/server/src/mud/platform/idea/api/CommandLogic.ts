@@ -2649,7 +2649,7 @@ async function evaluateAffordance(
    * with THIS*). `which` passes false — the source GIVES the verb and is not
    * its object (a hearth gives `heat`; the hearth is not what is heated), so
    * an object slot is an operand still to choose, and only verb-level
-   * refusals grey a verb (the which drive found the hearth refusing itself).
+   * refusals gray a verb (the which drive found the hearth refusing itself).
    */
   bindTarget = true,
 ): Promise<AffordanceEntry> {
@@ -3063,7 +3063,7 @@ function collisionsOf(verbs: string[], givers: Givers, viewer: Stuff): WhichColl
 
 /**
  * ⭐ The line section (the Exchange build, D8): your apps' verbs as groups,
- * under *Your line, through your Hollis Pal* — greyed with its mark when no
+ * under *Your line, through your Hollis Pal* — grayed with its mark when no
  * carrier shows the line, so the verbs (and the fix) are still listed.
  */
 async function whichLine(

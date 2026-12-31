@@ -64,7 +64,7 @@ export default class ManaCell extends ManaCellBase {
     const flavor =
       this.longDescription && this.longDescription.length > 0
         ? this.longDescription
-        : 'A palm-sized cell of wound brass and grey glass, warm at one end.';
+        : 'A palm-sized cell of wound brass and gray glass, warm at one end.';
     const f = this.getChargeFraction();
     const weight =
       f <= 0

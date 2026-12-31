@@ -738,7 +738,7 @@ suite('⭐ 8 — reduce the draught: blue brick', () => {
     await advance('1 day');
     await say(digger, 'get bricks from clamp');
     const blue = await examine(digger, 'me:i:brick');
-    expect(blue, 'the starved burn').toMatch(/blue|starved of air|smoke-grey|grey/i);
+    expect(blue, 'the starved burn').toMatch(/blue|starved of air|smoke-gray|gray/i);
   }, 3_600_000);
 });
 

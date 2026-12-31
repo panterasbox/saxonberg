@@ -20,7 +20,7 @@
  * Surfaces the affordance two ways so `tpa`-shows-the-board is
  * discoverable: a default **long description** that says how to use it, and a
  * diegetic **status light** — blue arrival / red departure / purple both /
- * grey offline. The light is the *color of the terminal's name*: the
+ * gray offline. The light is the *color of the terminal's name*: the
  * `getPresentationMml` override builds the name fragment wrapped in an
  * explicit `<color>` MML tag (`Mml.color`), resolved client-side through the
  * theme palette, so the color does the work without spelling it out; the
@@ -368,11 +368,11 @@ export default class TpaTerminal extends TpaTerminalBase {
   }
 
   /**
-   * The terminal's operating condition as a color name: grey out of
+   * The terminal's operating condition as a color name: gray out of
    * service, else blue inbound / red outbound / purple both-ways.
    */
   private statusColor(): string {
-    if (this.getStatus() !== "operational") return "grey";
+    if (this.getStatus() !== "operational") return "gray";
     // ⭐ AMBER — the fourth color, and the one that is a RELATIONSHIP
     // rather than a property. The gate is armed and running, and short
     // for the ride currently selected; a cheaper ride off the same
@@ -392,7 +392,7 @@ export default class TpaTerminal extends TpaTerminalBase {
    * **The gate's condition, derived — never a stored string.**
    *
    * ⭐ `status` was a persisted field nothing ever wrote: an author
-   * could set it and the light would go grey, and no mechanism in the
+   * could set it and the light would go gray, and no mechanism in the
    * game could dim a terminal for a reason. It now DERIVES from
    * `ManaPoweredMixin.supplyState()`, so a gate is out of service iff
    * something is actually wrong with its supply — which is what makes

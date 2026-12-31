@@ -14,7 +14,7 @@
 
 **The roster** (quadrant · class):
 
-- **ordinary:** brown bear, grey wolf (the pack), red deer, common adder, North American beaver,
+- **ordinary:** brown bear, gray wolf (the pack), red deer, common adder, North American beaver,
   sperm whale (plus a reference entry for the real electric eel);
 - **adapted:** spring eel (invented), wyvern, basilisk;
 - **bound:** troll, werewolf (plus the curse *lycanthropy*), leshy, noonwraith, vampire (plus the
@@ -275,7 +275,7 @@ it lives*). It's a small kernel fix with no design question in it.
 ---
 
 
-Five entries: brown bear, grey wolf (the pack), red deer, adder, North American beaver.
+Five entries: brown bear, gray wolf (the pack), red deer, adder, North American beaver.
 Biology is real; where I am unsure I say so in place. Realm lore is marked **[suggestion]**.
 
 Tag key for the last section of each entry: ✅ exists in the shipped engine · ⚠ proposed
@@ -409,7 +409,7 @@ What your acts mean to it:
 
 ---
 
-### Grey wolf (the pack) — /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/lupus
+### Gray wolf (the pack) — /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/lupus
 
 - **Quadrant · class** — real · not a person · ordinary
 - *(The shipped `species/wolf.yaml` row is the existing seed; this entry is what it should
@@ -1423,7 +1423,7 @@ the curse itself.
   binds harder and the change comes on more fully in strong fields.
 - **How it behaves** — By day it is the person: tired, hungry and secretive. On the full moon it
   becomes a very large wolf, and **mass is conserved**: a 70 kg man is a 70 kg wolf, at the top of
-  the real range (grey wolves are 30–80 kg). An NPC werewolf runs a predator's brain. ⚠ **A player's
+  the real range (gray wolves are 30–80 kg). An NPC werewolf runs a predator's brain. ⚠ **A player's
   never seizes the decision** (combat's morale rule): the curse changes the body, the senses and the
   hunger, and the player still chooses. It ranges widely, hunts livestock, and comes home at dawn
   exhausted.

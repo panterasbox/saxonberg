@@ -9,7 +9,7 @@
  *   - a face casts a likeness and writes no belief;
  *   - Chvorinov: a thin shape poured too near its melting point misruns; a
  *     closed cavity with no riser goes porous; a riser feeds it sound;
- *   - the chill: cast iron in an iron mold sets white, in sand grey;
+ *   - the chill: cast iron in an iron mold sets white, in sand gray;
  *   - a damp mold blows: the cast is a ruined lump and the pourer burned;
  *   - an absorbent mold drinks plain water into its own wetness;
  *   - a one-piece reusable mold refuses a shape with an undercut;
@@ -88,7 +88,7 @@ const SAND = '/stuff/idea/material/_env/sand';
 const IRON = '/stuff/idea/material/_env/iron';
 const CAST_IRON = '/stuff/idea/material/_env/cast-iron';
 const WHITE = '/stuff/idea/material/_env/white-iron';
-const GREY = '/stuff/idea/material/_env/grey-iron';
+const GRAY = '/stuff/idea/material/_env/gray-iron';
 const WATER = '/stuff/idea/material/_env/water';
 const PINE = '/stuff/idea/material/_env/pine';
 const TIN = '/stuff/idea/material/_env/tin';
@@ -127,14 +127,14 @@ function mats(): void {
   metal(STEEL, 1723, 7800);
   metal(IRON, 1811, 7870, 80);
   metal(WHITE, 1420, 7700);
-  metal(GREY, 1420, 7150);
+  metal(GRAY, 1420, 7150);
   metal(TIN, 505, 7310, 67);
   metal(LEAD, 600, 11340, 35);
   metal(BRONZE, 1220, 8800, 60, 1.8e-5);
   const ci = metal(CAST_IRON, 1420, 7200, 55, 1.1e-5);
   ci.setChillsTo([
     { moldConductivityAbove: 20, becomes: WHITE },
-    { moldConductivityAbove: 0, becomes: GREY },
+    { moldConductivityAbove: 0, becomes: GRAY },
   ]);
   material(SAND, (m) => {
     m.setTags(['granular']);
@@ -384,7 +384,7 @@ describe('the mold as an envelope (ceramics W7)', () => {
     expect(desc(porous).long).not.toMatch(/porous/i);
   });
 
-  it('⭐ the chill: cast iron in an iron mold sets white; in sand, grey', async () => {
+  it('⭐ the chill: cast iron in an iron mold sets white; in sand, gray', async () => {
     const iron = makeStuff(() => new TestMold());
     iron.setMaterial(mat(IRON));
     iron.setCastTemplate(LUMP);
@@ -398,8 +398,8 @@ describe('the mold as an envelope (ceramics W7)', () => {
     await sand.takeImpression(sword(), sand);
     sand.setRiser(true);
     pour(sand, CAST_IRON, 1.2, 1700);
-    const grey = (await set(sand, CAST_IRON, 1.2)) as unknown as Good;
-    expect(grey.getMaterial()?.getTemplatePath()).toBe(GREY);
+    const gray = (await set(sand, CAST_IRON, 1.2)) as unknown as Good;
+    expect(gray.getMaterial()?.getTemplatePath()).toBe(GRAY);
   });
 
   it('⭐ a damp flask BLOWS: a ruined lump, and the pourer is burned', async () => {

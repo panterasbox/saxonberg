@@ -4,7 +4,7 @@
  * Composition: `Behaved(Actor)` — the `NPC` shape one
  * rung down, and without `Costumed`, because an animal is not dressed.
  *
- * A rangy grey wolf. A fox in the yard, a boar in the wood. It has a
+ * A rangy gray wolf. A fox in the yard, a boar in the wood. It has a
  * brain, it fights back when you hit it, it answers to nobody, it has no
  * name and it never will — `lint:identity` rule 6 refuses a `name:` on
  * it, and that refusal is the point rather than a limitation.

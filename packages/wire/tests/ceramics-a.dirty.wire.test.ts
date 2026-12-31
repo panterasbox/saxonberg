@@ -679,7 +679,7 @@ suite('⭐ 8 — reduce the draught: blue brick', () => {
     // ⛔ STAGED (soak-harness census): a second load dug, molded, dried for weeks and burnt three days starved of air lives in ceramics-a.soak.dirty; here the blue bricks are set directly.
     await hand(digger, BRICK, { _materialPath: '/stuff/idea/material/ceramic/earthenware-reduced', quantity: 3 });
     const blue = await examine(digger, 'me:i:brick');
-    expect(blue, 'the starved burn').toMatch(/blue|starved of air|smoke-grey|grey/i);
+    expect(blue, 'the starved burn').toMatch(/blue|starved of air|smoke-gray|gray/i);
   }, 3_600_000);
 });
 

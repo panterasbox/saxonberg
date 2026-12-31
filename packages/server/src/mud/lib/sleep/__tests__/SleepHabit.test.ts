@@ -98,16 +98,16 @@ describe('SleepHabit — placed on the rhythm (D6)', () => {
 
 describe('SleepHabit — what wakes a sleeper (D9)', () => {
   it('its own name, aloud', () => {
-    expect(wolf.wakesTo({ db: 60, text: 'Here, Grey!' }, 'Grey', W)).toBe('name');
-    expect(wolf.wakesTo({ db: 30, text: 'grey' }, 'Grey', W)).toBeNull();
-    expect(wolf.wakesTo({ db: 60, text: 'greyhound' }, 'Grey', W)).toBeNull();
+    expect(wolf.wakesTo({ db: 60, text: 'Here, Gray!' }, 'Gray', W)).toBe('name');
+    expect(wolf.wakesTo({ db: 30, text: 'gray' }, 'Gray', W)).toBeNull();
+    expect(wolf.wakesTo({ db: 60, text: 'greyhound' }, 'Gray', W)).toBeNull();
   });
   it('a shout disturbs any sleeper', () => {
     expect(person.wakesTo({ db: 90, text: 'hey' }, null, W)).toBe('disturbed');
   });
   it('what is felt on the body itself wakes any sleeper, as a hand would', () => {
     expect(person.wakesTo({ felt: true }, null, W)).toBe('shaken');
-    expect(wolf.wakesTo({ felt: true }, 'Grey', W)).toBe('shaken');
+    expect(wolf.wakesTo({ felt: true }, 'Gray', W)).toBe('shaken');
     expect(person.wakesTo({}, null, W)).toBeNull();
   });
   it('a footstep disturbs a light sleeper only, and only with exposure', () => {

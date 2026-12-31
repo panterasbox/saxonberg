@@ -117,7 +117,7 @@ export default class SmeltController extends CommandController<SmeltModel> {
     if (d.liquid) {
       // ⭐ It ran EASIER, and the prose says so — the failure looks like the success.
       return {
-        self: Mml.compose`It runs. You were expecting to rake a mass out of the bottom and instead the furnace pours, easily, a grey stream ${where} — ${kg} kg of it. Too much charcoal: at ${pct}% carbon this melted at ${String(Math.round(d.meltK))} K instead of ${String(IronCarbon.T_FE)}, and what it will set into is hard, grey and good for nothing you can hammer.`,
+        self: Mml.compose`It runs. You were expecting to rake a mass out of the bottom and instead the furnace pours, easily, a gray stream ${where} — ${kg} kg of it. Too much charcoal: at ${pct}% carbon this melted at ${String(Math.round(d.meltK))} K instead of ${String(IronCarbon.T_FE)}, and what it will set into is hard, gray and good for nothing you can hammer.`,
         peers,
       };
     }

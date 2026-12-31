@@ -63,7 +63,7 @@ function mat(name: string, fill: (m: SolidFuel) => void = () => {}): SolidFuel {
 let clay: SolidFuel;
 function setup(): void {
   seq += 1;
-  for (const n of ['terracotta', 'grey', 'earthenware', 'blue', 'stoneware', 'celadon', 'clinker']) mat(n);
+  for (const n of ['terracotta', 'gray', 'earthenware', 'blue', 'stoneware', 'celadon', 'clinker']) mat(n);
   const t = (key: string, ref: number, becomes: string, reducing: string, scorch?: number) => ({
     key,
     rate: { referenceK: ref, zK: 30, fullDoseS: 7200 },
@@ -73,7 +73,7 @@ function setup(): void {
   clay = mat('clay', (m) => {
     m.setTags(['earth', 'plastic', 'clay']);
     m.setKinetics([
-      t('terracotta', 1200, 'terracotta', 'grey'),
+      t('terracotta', 1200, 'terracotta', 'gray'),
       t('earthenware', 1330, 'earthenware', 'blue'),
       t('stoneware', 1480, 'stoneware', 'celadon', 1560),
     ]);

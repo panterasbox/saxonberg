@@ -85,13 +85,13 @@ const PALETTE: readonly PaletteEntry[] = [
   { tag: 'cream', r: 0.94, g: 0.9, b: 0.78 },
   { tag: 'oatmeal', r: 0.86, g: 0.82, b: 0.72 },
   { tag: 'fawn', r: 0.8, g: 0.71, b: 0.55 },
-  { tag: 'grey', r: 0.55, g: 0.55, b: 0.55 },
+  { tag: 'gray', r: 0.55, g: 0.55, b: 0.55 },
   { tag: 'black', r: 0.09, g: 0.09, b: 0.1 },
   /*
    * ⭐⭐ The PALE band, and it is load-bearing rather than decorative.
    * A bath tops out around strength 0.8 and a vat builds from 0.35, so
    * most real cloth lands LIGHT — and a palette of saturated words only
-   * would answer "grey" for a perfectly good pale blue, because grey is
+   * would answer "gray" for a perfectly good pale blue, because gray is
    * genuinely the nearest saturated thing to it. The palette has to
    * span what the dyes can REACH, not what a color wheel contains.
    */
@@ -237,8 +237,8 @@ export class Color {
    *
    * ⚠⚠ **This is NOT saturation, and it was called that for one
    * commit.** Saturation in every standard color model measures
-   * distance from GREY; this measures distance from UNDYED. A neutral
-   * grey dye scores 0 on saturation and 0.5 here, and the two readings
+   * distance from GRAY; this measures distance from UNDYED. A neutral
+   * gray dye scores 0 on saturation and 0.5 here, and the two readings
    * come apart exactly when somebody overdyes into mud. The name was
    * the only wrong thing — every call site wanted dye load — but a
    * method called `saturation` will eventually be read as saturation
@@ -322,7 +322,7 @@ export class Color {
   }
 
   /**
-   * ⭐ The same color seen in dim light — desaturated toward grey.
+   * ⭐ The same color seen in dim light — desaturated toward gray.
    *
    * **Not a stylistic choice: scotopic vision genuinely is colorless.**
    * `factor` 1 is full daylight color, 0 is fully achromatic. It is
@@ -331,11 +331,11 @@ export class Color {
    */
   dimmed(factor: number): Color {
     const f = unit(factor);
-    const grey = (this.r + this.g + this.b) / 3;
+    const gray = (this.r + this.g + this.b) / 3;
     return new Color(
-      grey + (this.r - grey) * f,
-      grey + (this.g - grey) * f,
-      grey + (this.b - grey) * f,
+      gray + (this.r - gray) * f,
+      gray + (this.g - gray) * f,
+      gray + (this.b - gray) * f,
     );
   }
 }

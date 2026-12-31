@@ -34,7 +34,7 @@ damageAboveK: 305
 # or pond retting, and slow enough that judging it is a real act.
 ratePerDay: 0.07
 productMaterial: /stuff/idea/material/textile/linen
-# ⚠⚠ Four days past ready and the rot is into the cellulose. Grey,
+# ⚠⚠ Four days past ready and the rot is into the cellulose. Gray,
 # weak, short, and no way back.
 turnedMaterial: /trade/textiles/idea/material/rotted-flax
 turnDays: 4

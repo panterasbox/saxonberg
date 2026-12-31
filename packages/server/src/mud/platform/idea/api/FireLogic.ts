@@ -578,7 +578,7 @@ function emitExhaustInto(
 
 /**
  * Load of soot a kilogram of fuel burnt SMOKILY leaves on each thing in a
- * shut room (cleanliness D6, D19) — a winter of bad fires greys a pane.
+ * shut room (cleanliness D6, D19) — a winter of bad fires grays a pane.
  */
 const SOOT_PER_KG = 0.01;
 

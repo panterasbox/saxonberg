@@ -78,7 +78,7 @@ layered outside-in stack all shipped — see
   (armor mass → `LoadBearingMixin` → drains the endurance reserve → caps
   poise recovery; the plate knight's guard wears down from 25kg, not an
   arbitrary penalty). And *armor protects affordances* (armoring the sword
-  arm prevents the disarm/impair trauma that would grey its gambits).
+  arm prevents the disarm/impair trauma that would gray its gambits).
 
 ---
 

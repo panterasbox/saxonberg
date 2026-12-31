@@ -15,7 +15,7 @@ data:
   pinch: { word: pinch, grams: 3 }
   name: rock salt
   keywords: [halite, "rock salt", salt]
-  appearance: glassy grey-pink rock salt
+  appearance: glassy gray-pink rock salt
   density: 2170
   specificHeat: 880
   thermalConductivity: 6.5

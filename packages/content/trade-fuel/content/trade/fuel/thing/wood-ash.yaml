@@ -9,7 +9,7 @@ data:
   shortDescription: heap of wood ash
   keywords: [ash, ashes, "wood ash", heap, "heap of wood ash"]
   longDescription: >-
-    Soft grey ash raked out of a grate, with a few black flecks of charcoal
+    Soft gray ash raked out of a grate, with a few black flecks of charcoal
     in it. It is lighter than it looks, and gets everywhere.
   _materialPath: /stuff/idea/material/mineral/ash
   # ⭐ Its grade IS its strength (potash D1): a raked heap's composition is

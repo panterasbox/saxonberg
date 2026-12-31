@@ -147,7 +147,7 @@ export const MATURATION_LINES: Record<
     // Unreachable while no photochemical profile authors a
     // `turnedMaterial` — kept so the record is total rather than
     // relying on a `null` that a later row could quietly falsify.
-    turned: 'It has gone past pale into a thin, chalky grey.',
+    turned: 'It has gone past pale into a thin, chalky gray.',
     stalled: 'Nothing is reaching it. The color sits exactly where it was.',
     killed: 'It has scorched rather than bleached, and will not come back.',
   },
@@ -167,7 +167,7 @@ export const MATURATION_LINES: Record<
     // Unreachable while no evaporative profile authors a `turnedMaterial`
     // — kept so the Record stays total rather than resting on a `null` a
     // later row could quietly falsify.
-    turned: 'It has baked past clean salt into a scorched grey cake.',
+    turned: 'It has baked past clean salt into a scorched gray cake.',
     stalled: 'It sits frozen over. Nothing is leaving it.',
     // ⭐ NEVER "rained back" — rain is a setback, not a death. This is the
     // pan boiled dry and burnt, which is the one way to ruin one.

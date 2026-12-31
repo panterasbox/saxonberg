@@ -8,7 +8,7 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/open-water
   longDescription: |
-    High on the iron ladder, the tower's curve under your hands and the sea all round, grey and moving. The gallery rail is just above.
+    High on the iron ladder, the tower's curve under your hands and the sea all round, gray and moving. The gallery rail is just above.
   coords:
     x: 0
     y: 0

@@ -124,14 +124,14 @@ class Ash extends AshBase {
 
   /**
    * How the heap looks for its strength — in words, never a number
-   * (AC 12): strong ash is pale and bites the tongue; weak ash is grey
+   * (AC 12): strong ash is pale and bites the tongue; weak ash is gray
    * and gritty with unburnt char.
    */
   public strengthLine(): string {
     if (!this.gradedByStrength || this.getMakeup().length === 0) return '';
     const band = this.getGrade().getBand();
-    if (band === 'poor') return 'It is grey and gritty, more cinder than salt.';
-    if (band === 'fair') return 'It is an even grey, soft between the fingers.';
+    if (band === 'poor') return 'It is gray and gritty, more cinder than salt.';
+    if (band === 'fair') return 'It is an even gray, soft between the fingers.';
     return 'It is pale and fine, and it bites the tongue — strong ash.';
   }
 

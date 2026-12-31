@@ -140,7 +140,7 @@ function boneMeal(): Material {
   return makeStuffAtPath(() => {
     const m = new Material();
     m.setName('bone meal');
-    m.setAppearance('fine grey bone meal');
+    m.setAppearance('fine gray bone meal');
     m.setTags(['granular', 'solid', 'feed', 'bone-meal', 'slow-amendment']);
     m.setSpecificHeat(Quantity.of(1400, 'J/(kg·K)'));
     m.setThermalConductivity(Quantity.of(0.2, 'W/(m·K)'));

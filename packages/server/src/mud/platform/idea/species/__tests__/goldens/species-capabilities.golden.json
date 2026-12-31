@@ -6699,10 +6699,10 @@
     "naturalAttacks": [],
     "affordedGambits": []
   },
-  "/stuff/idea/species/grey-mullet": {
+  "/stuff/idea/species/gray-mullet": {
     "binomial": "Chelon labrosus",
     "commonNames": [
-      "grey mullet",
+      "gray mullet",
       "mullet"
     ],
     "variants": {},
@@ -10031,7 +10031,7 @@
   "/stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida": {
     "binomial": "Somnaria pallida",
     "commonNames": [
-      "greywort"
+      "graywort"
     ],
     "variants": {},
     "development": {},
@@ -12553,7 +12553,7 @@
     "binomial": "Canis lupus",
     "commonNames": [
       "wolf",
-      "grey wolf",
+      "gray wolf",
       "wolfshead",
       "beast"
     ],

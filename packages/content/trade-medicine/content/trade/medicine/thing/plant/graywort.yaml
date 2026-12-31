@@ -1,15 +1,15 @@
-# greywort — a physic-garden plant, harvested BY HAND for a simple (D10).
+# graywort — a physic-garden plant, harvested BY HAND for a simple (D10).
 # Authored ready to harvest; regrows within a fortnight so the garden
 # refills within a drive's patience.
 extends: /trade/medicine/thing/plant/kind/herb
 data:
-  shortDescription: greywort
-  keywords: [greywort,herb, plant, physic]
+  shortDescription: graywort
+  keywords: [graywort,herb, plant, physic]
   longDescription: |
-    A pale, hooded marsh herb standing in a bed of wet grey soil.
+    A pale, hooded marsh herb standing in a bed of wet gray soil.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida
   mass: 1.5
-  harvestTemplatePath: /trade/medicine/thing/greywort-root
+  harvestTemplatePath: /trade/medicine/thing/graywort-root
   nutrientDraw: 2
   growthStage: mature
   _vigor: 0.9

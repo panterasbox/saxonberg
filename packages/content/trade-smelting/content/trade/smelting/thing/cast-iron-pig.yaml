@@ -5,7 +5,7 @@
 # until it saturates, at around 4 %. Carbon LOWERS iron's melting point —
 # from 1811 K down to about 1420 K — so past a certain fraction the
 # charge stops being a bloom and simply RUNS. The metal pours, which
-# looks like success. It comes out hard, grey, and completely unworkable:
+# looks like success. It comes out hard, gray, and completely unworkable:
 # hit it hot and it shatters instead of spreading.
 #
 # ⭐ The refusal is a signpost and not a dead end. Cast iron is what a
@@ -18,9 +18,9 @@ data:
   shortDescription: pig of cast iron
   keywords: [pig, cast-iron, "cast iron", iron, ingot]
   longDescription: >-
-    A blunt grey bar with the runner still on one end where it was broken
+    A blunt gray bar with the runner still on one end where it was broken
     off the sow. The fracture is coarse and glittering, nothing like the
-    grey silk a wrought bar breaks with, and the whole thing rings like a
+    gray silk a wrought bar breaks with, and the whole thing rings like a
     stone when you set it down.
   _materialPath: /stuff/idea/material/alloy/cast-iron
   mass: 1.0

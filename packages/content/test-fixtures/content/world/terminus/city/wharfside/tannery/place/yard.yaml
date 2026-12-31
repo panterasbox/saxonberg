@@ -20,7 +20,7 @@ data:
   longDescription: |
     Two long pits sunk in the ground with boards laid over the gaps between them, and the smell arrives a good while before you do — sour bark, wet hair, and something underneath that you decide not to think about. A leat runs in off the river at one end and out at the other, and what goes out is not the color of what came in.
 
-    Skins hang on a rail along the wall in every condition from wet grey to dark brown. A shelf holds bundles of bark, split and stacked, and a scraping beam leans against it.
+    Skins hang on a rail along the wall in every condition from wet gray to dark brown. A shelf holds bundles of bark, split and stacked, and a scraping beam leans against it.
 
     Nobody here is in a hurry. Everything in this yard is waiting for something.
   exits:
@@ -42,4 +42,4 @@ data:
     rail:
       keywords: [rail, skins, hides, hooks]
       description: |
-        A dozen skins on hooks, and you can read the whole process along the rail from left to right: wet grey, then pale and stiffening, then the brown of a saddle. The far end is a skin somebody left too long — dark, hard, and cracked across the middle where it was folded.
+        A dozen skins on hooks, and you can read the whole process along the rail from left to right: wet gray, then pale and stiffening, then the brown of a saddle. The far end is a skin somebody left too long — dark, hard, and cracked across the middle where it was folded.

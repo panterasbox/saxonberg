@@ -74,7 +74,7 @@ export const FACTS: Fact[] = [
   { trade: "Medicine", text: "A bleeding patient's blood pressure looks normal right up until it crashes.", strong: false, source: "harm.md § Circulation", verbs: ["assess", "bandage", "transfuse"] },
   { trade: "Medicine", text: "A dwarf can take a human's blood; an elf can't.", strong: false, source: "blood.md § The type", verbs: ["transfuse", "bleed"] },
   { trade: "Combat", text: "Onlookers push a fight to break up — a taproom brawl ends, an alley fight doesn't.", strong: false, source: "combat.md § Onlookers", verbs: ["attack", "kill", "fight"] },
-  { trade: "Stealth", text: "Hiding in a hi-vis vest goes worse than hiding in grey.", strong: false, source: "stealth.md § What you are wearing", verbs: ["hide", "sneak"] },
+  { trade: "Stealth", text: "Hiding in a hi-vis vest goes worse than hiding in gray.", strong: false, source: "stealth.md § What you are wearing", verbs: ["hide", "sneak"] },
   { trade: "Magic", text: "A teleport wand set to a mountaintop holds fewer charges than one set to a valley.", strong: true, source: "magic.md § relocate", verbs: ["cast", "zap"] },
   { trade: "Magic", text: "A firebolt is real heat — whatever catches fire then burns by ordinary fire rules.", strong: false, source: "magic.md", verbs: ["cast"] },
   { trade: "Shops", text: "A store that's short of something pays more when you sell it one.", strong: false, source: "retail.md § The house buys", verbs: ["buy", "sell", "consign"] },

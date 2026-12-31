@@ -11,7 +11,7 @@ data:
   burning: [{ aroma: /base-library/aromas/works/smoke/paper-smoke, strength: 300 }]
   name: hemp
   keywords: [hemp]
-  appearance: coarse grey-gold hemp
+  appearance: coarse gray-gold hemp
   density: 1480
   thermalConductivity: 0.06
   # Mechanical response (materials-response): MPa / MJ·m⁻³, marshalled.

@@ -212,11 +212,11 @@ describe("composeOccupants — density tiers", () => {
         recognized: true,
         speciesName: "human",
         pluralForm: "humans",
-        feature: "grey cloaks",
+        feature: "gray cloaks",
       }),
     );
     const out = (await v.composeOccupants(crowd, 150)).toString();
-    expect(out).toContain("3 humans in grey cloaks");
+    expect(out).toContain("3 humans in gray cloaks");
     expect(out).not.toContain("Bob");
   });
 });

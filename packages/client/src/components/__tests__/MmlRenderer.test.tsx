@@ -343,11 +343,11 @@ describe("⭐ the quote hint is a tappable suggestion (controller-liquidity D3)"
   });
 });
 
-describe("⚠⚠ the dye color vocabulary resolves — no silent grey", () => {
+describe("⚠⚠ the dye color vocabulary resolves — no silent gray", () => {
   /*
    * `paletteFor` falls through to `neutral` for a token it does not
    * know, and says nothing. So a color word the server can emit but
-   * the client has never heard of renders GREY, and the only symptom
+   * the client has never heard of renders GRAY, and the only symptom
    * is that a whole textile economy looks drab — which reads as a
    * design choice, not a bug. `DYE_COLOR_TAGS` is shared so both ends
    * can be checked against it; this is the client end.

@@ -747,7 +747,7 @@ The impulse half shipped: `ManaPoweredMixin` declares `DrawMode = 'impulse' |
 battery-shaped draw per use, fed by a cell, the city line, or a person in
 contact, the supply chosen per row (`fasttravel.md` § The gate runs on mana,
 § The three supplies; Terminus line-fed, the frontier on cells). `status`
-now DERIVES from supply, so the grey light has its cause (§ The condition).
+now DERIVES from supply, so the gray light has its cause (§ The condition).
 ⚠ Nothing yet reads `'binding'`: no device draws per second and no binding
 lapses when its reservoir runs dry — that half is the build item.
 
@@ -1107,7 +1107,7 @@ industry) still holds and is why it is kept as doctrine rather than cut.
 | ✳ **Mana as a supply commodity** | the third one; ⭐ **volume-tiered** — retail / bulk contract / pipe (Part 5) | **rides [supply](../trades/supply-design-pack.md)** |
 | ✳ **Mana-fertilized cropping** | soil mana as a `feed`-able input; the premium rides bioavailability + extended release | **rides smallholding + metabolism** |
 | ⭐⭐ **Device mana reservoirs** | impulse → battery (per use) · binding → wired (per second); a lapsed binding when it runs dry | **new — `ChargedMixin` is most of the battery half** |
-| ⭐ **TPA retrofit** | teleport as a real Control·Body effect: fare = `mgh` (altitude × mass), **distance-free**; supply per terminal; the `status` seam gains `dry` | **rides [fasttravel](../../subsystems/fasttravel.md) — the status seam + grey light already ship** |
+| ⭐ **TPA retrofit** | teleport as a real Control·Body effect: fare = `mgh` (altitude × mass), **distance-free**; supply per terminal; the `status` seam gains `dry` | **rides [fasttravel](../../subsystems/fasttravel.md) — the status seam + gray light already ship** |
 
 **4. Verbs & affordances.** **No new verbs.** Drawing on a flask is `drink` /
 `fill` / the charge economy; refining is `craft`; assaying is `analyze`.

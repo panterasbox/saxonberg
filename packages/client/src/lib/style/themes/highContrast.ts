@@ -14,7 +14,7 @@
  *
  * ⚠ **`ground === surface === sunken === #000000` on purpose.** Maximal
  * separation between text and field is the whole point, and inventing a
- * separation floor *between* the structural greys would fail exactly the
+ * separation floor *between* the structural grays would fail exactly the
  * theme that needs the most contrast. `contrast.test.ts` classifies the
  * structural roles as carrying no floor for this reason.
  *

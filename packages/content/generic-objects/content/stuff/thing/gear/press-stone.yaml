@@ -10,7 +10,7 @@ data:
   shortDescription: press stone
   keywords: [stone, press-stone, weight]
   longDescription: |
-    A squared block of grey granite with an iron ring let into the top,
+    A squared block of gray granite with an iron ring let into the top,
     worn smooth where hands have lifted it.
   _materialPath: /stuff/idea/material/rock/granite
   mass: 12

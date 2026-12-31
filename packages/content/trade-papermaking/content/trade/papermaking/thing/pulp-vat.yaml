@@ -8,7 +8,7 @@ data:
   keywords: [vat, "pulp vat", tub, stuff]
   register: definite
   longDescription: |
-    A broad wooden vat, waist high, full of a milky grey slurry with a paddle across it; a plank bridge spans one end for the mold to rest on.
+    A broad wooden vat, waist high, full of a milky gray slurry with a paddle across it; a plank bridge spans one end for the mold to rest on.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 120
   fixedInPlace: true

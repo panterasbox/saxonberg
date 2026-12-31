@@ -4,8 +4,8 @@ extends: /stuff/idea/material/kind/vegetable
 class: /platform/idea/material/Herb
 data:
   smells: [{ aroma: /base-library/aromas/food/herbs, strength: 60 }]
-  name: greywort root
-  keywords: [greywort, root, herb]
+  name: graywort root
+  keywords: [graywort, root, herb]
   appearance: a pale, hooded marsh root
   density: 900
   spoilActivationEnergy: 70000

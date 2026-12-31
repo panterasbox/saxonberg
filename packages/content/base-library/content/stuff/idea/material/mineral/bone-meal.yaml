@@ -22,7 +22,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/flesh, strength: 30 }]
   name: bone meal
   keywords: ["bone meal", bonemeal, meal, bone]
-  appearance: a fine grey-white meal
+  appearance: a fine gray-white meal
   density: 1100
   specificHeat: 900
   thermalConductivity: 0.3

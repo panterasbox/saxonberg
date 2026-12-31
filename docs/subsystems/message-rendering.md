@@ -57,7 +57,7 @@ real property of what's perceived (visible light has color), so MML
 names it explicitly: `<color value="…">…</color>`
 (`Mml.color(value, body)`; flatten: children verbatim). The value is a
 theme-palette token or a friendly color name (`purple`/`blue`/`red`/
-`grey`, aliased to the palette tokens client-side in `paletteFor`), so
+`gray`, aliased to the palette tokens client-side in `paletteFor`), so
 it resolves through the same theme cascade as every other color and
 stays legible under any theme — **never a raw hex**. The renderer tints
 a `ColorSpan`; when `<color>` wraps a clickable identity tag the inner

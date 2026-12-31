@@ -507,7 +507,7 @@ afford existing gambits bodily — see
 an impaired slot is *rejected when attempted* (`Vitals.isSlotImpairedByTrauma`
 → the wielding grip's `bodyPart`), and `disarm` is rejected when the
 opponent is unarmed. This is the "injury edits the menu" behavior — the
-visible menu-greying is a client-card concern, deferred with the card; the
+visible menu-graying is a client-card concern, deferred with the card; the
 terminal build needs only the reject. **Fisticuffs shipped (the bar-fight
 build):** every humanoid (`homo/*` clade) species row declares a
 mass-scaled blunt **fist** on `naturalAttacks` (`massScaled: true`), so a
