@@ -19,7 +19,7 @@
  * (`Trauma.behaviors.test.ts`), the limp drain
  * (`ConditionLogic.limp-coverage.test.ts`), the in-host infection law
  * (`Vitals.infection.test.ts`), `LoadBearing` band → capacity
- * (`lib/encumbrance/__tests__/LoadBearing.gauge.test.ts`), armour wear per
+ * (`lib/encumbrance/__tests__/LoadBearing.gauge.test.ts`), armor wear per
  * blow (`CombatLogic.gearwear.test.ts`).
  */
 

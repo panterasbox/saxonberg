@@ -83,7 +83,7 @@
 ## Electricity (platform)
 - **Ohm's law shock** — Ohm's law — electricity
 - **Wet skin conducts** — skin impedance — electricity
-- **Armour inversion** — series resistance — electricity; fire
+- **Armor inversion** — series resistance — electricity; fire
 
 ## The body (platform)
 - **Coupled recovery** — energy balance — metabolism

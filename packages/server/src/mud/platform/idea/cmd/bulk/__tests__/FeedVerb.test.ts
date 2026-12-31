@@ -594,9 +594,9 @@ describe('feed <ground> with a slow amendment', () => {
     expect(sack.getBulkAmount('interior').rawValue()).toBeLessThan(20);
   });
 
-  it('⭐ and a little of it IS available now — the mineralisation line', async () => {
+  it('⭐ and a little of it IS available now — the mineralization line', async () => {
     // `addOrganicMatter` credits a fraction of what went in to nitrogen
-    // immediately and leaves the rest to mineralise over years. That one
+    // immediately and leaves the rest to mineralize over years. That one
     // line is why an amendment is a long investment rather than a
     // fertilizer.
     const { giver, room, bed } = amendScene(0, 0);

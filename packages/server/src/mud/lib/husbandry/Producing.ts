@@ -14,7 +14,7 @@
  * because production sits at priority 4 in the partitioning cascade and
  * the store is what is left over.
  *
- * ## The three behaviours, and why they differ
+ * ## The three behaviors, and why they differ
  *
  * ⭐⭐ **Accrual for the on-ramp, expiry for the committed** (D93):
  *

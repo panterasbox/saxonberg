@@ -1,6 +1,6 @@
 # The tap feedback law — a law of nature, received from the code that
 # implements it (platform lib/husbandry/Producing: reconcileProduction's three
-# behaviours, glandFactor, tapWindow). Census:
+# behaviors, glandFactor, tapWindow). Census:
 # docs/slates/society/principle-census.md § Life.
 title: The Tap Feedback Law
 instrument: natural

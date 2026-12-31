@@ -2857,7 +2857,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /**
-     * Root satisfaction — one curve, two behaviours: the ratio of soil
+     * Root satisfaction — one curve, two behaviors: the ratio of soil
      * volume to the current stage's demand, **floored** at
      * `husbandry.rootFloor` (a pot-bound plant holds at a visible band and
      * never dies of it) and — because the floor sits below

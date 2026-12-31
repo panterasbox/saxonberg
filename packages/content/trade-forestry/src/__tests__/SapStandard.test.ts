@@ -6,7 +6,7 @@
  *
  *  1. ⭐ `productionFactor()` is `spiles × vigor`, so an untapped tree
  *     gives NOTHING, a second spile doubles the run, and a bad year
- *     slows it — three behaviours, no extra mechanism.
+ *     slows it — three behaviors, no extra mechanism.
  *  2. ⭐⭐ `maxSpiles()` is the GIRTH: a seedling takes none, an
  *     established stem one, a mature one two. The refusal is a fact
  *     about this tree that a player can see, not a cooldown.

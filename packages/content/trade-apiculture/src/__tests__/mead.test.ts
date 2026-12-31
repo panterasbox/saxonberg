@@ -9,7 +9,7 @@
  * ⭐ And both are **spontaneous** — `spontaneousLagDays > 0` is the
  * shipped `requiresFlora` predicate's third clause, so a must left open
  * catches wild yeast out of the air after a few days, a pitched one
- * starts at once, and a sealed one never starts. Three behaviours, two
+ * starts at once, and a sealed one never starts. Three behaviors, two
  * rows, no code.
  *
  * ⚠⚠ **These tests build their profiles FROM THE SHIPPED ROWS**, parsed

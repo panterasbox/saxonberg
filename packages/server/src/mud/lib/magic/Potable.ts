@@ -4,7 +4,7 @@
  * The decision worth understanding here is *what a potion is*
  * (requirements D4). The slate had `Consumable` as orthogonal to
  * `Bulkable`; composing them instead — for potions only — buys four
- * behaviours that would otherwise be invented mechanics:
+ * behaviors that would otherwise be invented mechanics:
  *
  * - **dose** — half a flask is half a dose, and what that means is
  *   `Dose`'s job.

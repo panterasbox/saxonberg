@@ -7,7 +7,7 @@
  * stops having weather. So the drive reads the surface where a claim IS
  * visible — the wiki's `<composition>` panel, which derives itself from
  * the running world every time somebody opens the page — and then drives
- * the two behaviours the subtraction paid for:
+ * the two behaviors the subtraction paid for:
  *
  *  - **a thing in a bag is no longer frozen in time**, which it was, for
  *    every perishable any player has ever carried;
@@ -989,7 +989,7 @@ suite('F — a key the applier never writes is a key nobody wrote', () => {
  *
  * ⚠ Nothing ever called any of it — the defect was in what the classes
  * CLAIMED — so like part E this reads the panel for the claim, and
- * drives the two behaviours the move had to keep and the one it nearly
+ * drives the two behaviors the move had to keep and the one it nearly
  * broke.
  */
 

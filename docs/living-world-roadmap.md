@@ -224,7 +224,7 @@ budding field-rooms, the tend loop, weather-driven growth.
 - **sun→ambient light** — genuinely net-new; `setAmbientFlux` has zero non-test
   callers and nothing derives room light from the sun. Farming owns it.
   `Lamp.ts` is the pattern.
-- **the time-parameterised weather resolve** — ~2 lines, because every internal
+- **the time-parameterized weather resolve** — ~2 lines, because every internal
   weather function already takes a time and only the public entry reads the
   clock. Three consumers want it; settle it here.
 
@@ -376,7 +376,7 @@ natural home above:
 | the maturation driver | **phase 5** |
 | `Species` schema fields | **phase 5** |
 | the accept/refuse hook | **phase 5** |
-| the time-parameterised weather resolve | **phase 4** |
+| the time-parameterized weather resolve | **phase 4** |
 | quarantine as a power | **phase 6–7** |
 | the diagnosis surface | **phase 7** |
 | a production brain | **phase 8** — ⭐ shipped early (farming Stage A: `/trade/farming/behavior/farms`) |

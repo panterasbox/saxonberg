@@ -562,7 +562,7 @@ was only meant to filter.
 
 ## Components and snippets — the capability line
 
-**Snippets compose and parameterise; only components reach live state.**
+**Snippets compose and parameterize; only components reach live state.**
 An author can build any presentation they like and cannot reach game
 state except through a component a developer wrote.
 
@@ -589,7 +589,7 @@ export const component = class WikiInfobox {
 > component *cannot* leak because it never learns what the reader may
 > see. **Do not add a reader field.**
 
-Returns **nodes, never a string** — a string would bypass sanitisation.
+Returns **nodes, never a string** — a string would bypass sanitization.
 A throwing component yields an inline error naming it and the rest of
 the page renders.
 

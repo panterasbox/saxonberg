@@ -8,7 +8,7 @@
  * consumer to keep it honest."* That wait was right, and its consumer is
  * here now.
  *
- * The claim: **armour answers PRESSURE, not energy.** A sword thrust and
+ * The claim: **armor answers PRESSURE, not energy.** A sword thrust and
  * a musket ball can carry comparable energy; what differs is the area it
  * arrives over, and that is two orders of magnitude.
  */
@@ -71,7 +71,7 @@ describe('penetration is DERIVED, never authored', () => {
     expect(narrow.penetration).toBeGreaterThan(wide.penetration);
   });
 
-  it('never falls BELOW 1 — armour is never made better by being shot', () => {
+  it('never falls BELOW 1 — armor is never made better by being shot', () => {
     const feeble = profile({ massKg: 0.001, speedMs: 2, caliberM: 0.05 });
     expect(feeble.penetration).toBe(1);
   });

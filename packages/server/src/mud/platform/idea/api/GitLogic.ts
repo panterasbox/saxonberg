@@ -261,7 +261,7 @@ async function pushCurrentBranch(branch: string): Promise<{
  * a method other than through the Api gets `SecurityError`.
  *
  * Stateless by construction (no `onCreate` override): the repo root is
- * memoised in the module-private `rootCache`, and all non-gate logic lives
+ * memoized in the module-private `rootCache`, and all non-gate logic lives
  * in module-private free functions (the token read, the path-space
  * translations, the verbatim source-write gate, the push) so there are no
  * intra-singleton `this.x()` self-calls the gate would deny — the

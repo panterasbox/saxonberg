@@ -364,7 +364,7 @@ third consumer* on its own. It also retires `ShadeAvatar.shadeSpecies` and
 ✅ **DONE 2026-10-05, by the carcass chain (MR !334) rather than the
 narrowing pass.** `Corpse` is `platform/thing/Corpse` now, and the
 trigger was not tidiness: being on the Agent branch made three shipped
-behaviours wrong for it, all consumers of `isAgent()` — **nothing inside
+behaviors wrong for it, all consumers of `isAgent()` — **nothing inside
 a corpse was reachable** (agents are excluded from `isOpenContainer`, so
 the loadout could not be taken), a body in the dark read as *"someone"*,
 and `put coin in body` offered no region.

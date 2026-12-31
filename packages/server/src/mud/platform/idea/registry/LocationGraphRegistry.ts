@@ -97,7 +97,7 @@ export default class LocationGraphRegistry extends Idea {
 
   /** `classPath → what kind of thing it is`, for one boot. */
   private readonly classKinds = new Map<string, ClassKind>();
-  /** Exit class path → its `static conditional` (idea-rows D13), memoised. */
+  /** Exit class path → its `static conditional` (idea-rows D13), memoized. */
   private readonly conditionalClasses = new Map<string, boolean>();
 
   /** Residency veto — a culled registry re-warms nothing. */

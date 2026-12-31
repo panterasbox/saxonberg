@@ -56,8 +56,8 @@ function rows(dir: string): Row[] {
 }
 
 const CLOTHING = rows(CLOTHES);
-const ARMOUR = rows(ARMOR);
-const ALL = [...CLOTHING, ...ARMOUR];
+const ARMOR = rows(ARMOR);
+const ALL = [...CLOTHING, ...ARMOR];
 
 describe("every worn row is a real physical object", () => {
   it("there are twenty clothing rows and six armor rows", () => {
@@ -78,7 +78,7 @@ describe("every worn row is a real physical object", () => {
     // mittens, oilskin, work shirt, work jacket).
     // ⚠ 20 → 21: the sleep build's nightshirt.
     expect(CLOTHING).toHaveLength(21);
-    expect(ARMOUR).toHaveLength(6);
+    expect(ARMOR).toHaveLength(6);
   });
 
   it.each(ALL.map((r) => [r.file, r] as const))(

@@ -236,8 +236,8 @@ floor's place — the same function the river's snowpack reads, so the
 snow on the ground and the snow in the catchment can never disagree.
 The gate is a fact about the PLACE (on grade and under the sky), never a
 class test: an indoor floor answers 0 because nothing falls on it.
-Memoised per weather segment; an unresolved site or weather locality
-answers 0 and is NOT memoised (unknown must never be cached as bare).
+Memoized per weather segment; an unresolved site or weather locality
+answers 0 and is NOT memoized (unknown must never be cached as bare).
 
 `getSnowBand()` reads `none · dusting · ankle-deep · knee-deep · deep`
 (dials `climate.snow.bandM.*`); a second markup augmenter appends the

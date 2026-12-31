@@ -763,7 +763,7 @@ the water, no new mechanism, no weather of its own.
 ⭐ It reads the river through the kernel's `LineFrame` — the frame its
 `crossesAt: {frame, cite}` names (`locate` · `waterAt` · `handIn`,
 river W16) — never by shape: a ford whose river is not there is simply
-always passable. It memoises on the
+always passable. It memoizes on the
 catalogue's own **six-game-hour weather segment**, so a ford and
 `measure` cannot disagree about the same water at the same moment.
 
@@ -776,7 +776,7 @@ gate refuses, in the exit's own words; conditional by class — `static conditio
 
 - **`SnowboundExit`** (`_closesAboveM`, default 0.5 m) reads the snow
   lying on the floor of the place it starts from (`getSnowDepthM`
-  through `MixinApi.isFloor` — the floor is kernel) and shuts while it is deeper. Memoised per
+  through `MixinApi.isFloor` — the floor is kernel) and shuts while it is deeper. Memoized per
   weather segment. *"The way is under snow — deeper than your knee…"*
 - **`IceCrossingExit`** (`_crossesReach`, `_bearsMarginKg`) is the
   ford's INVERSE: a road the ice OPENS. Across iff the sheet on the reach

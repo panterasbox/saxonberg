@@ -1159,7 +1159,7 @@ export function SaxonbergClientMixin<
        * from, not a live channel, and a separate envelope would cost a
        * round trip to say the same thing.
        *
-       * ⚠ The read is owner-derived, never owner-parameterised, so the
+       * ⚠ The read is owner-derived, never owner-parameterized, so the
        * call has to say WHO is acting — and `enter` runs outside any
        * command frame. `RecordApi.backfill` opens that frame inside the
        * Api tier, because only framework files may push or tag one; a

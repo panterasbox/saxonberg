@@ -1064,7 +1064,7 @@ class TraceShadow extends Shadow {
 ```
 
 **Why the rule is "explicit declaration only".** The earlier rule
-auto-enroled every method a composed mixin contributed. That
+auto-enrolled every method a composed mixin contributed. That
 collapses badly with Witness mixins (the `canX` / `onX` optional
 hooks `ContainmentApi.move` and friends fire). A shadow that
 composed `Containable` purely to react to `onMoved` would

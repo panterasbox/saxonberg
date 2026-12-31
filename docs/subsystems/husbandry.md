@@ -251,7 +251,7 @@ a **closed `Sealable`** — a sealed container is an honest dark.
 > instead, so the cause line describes where the plant is *now* rather
 > than the window that just ended.
 
-**Root room** is the third factor, and one curve gives two behaviours with
+**Root room** is the third factor, and one curve gives two behaviors with
 no special-casing:
 
 ```

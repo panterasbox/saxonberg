@@ -513,7 +513,7 @@ stale.
 Bread goes stale, and **staling is not spoilage.** Spoilage is microbial:
 warm and wet is where things grow, so the freshness gauge runs faster as
 it gets hotter and pauses at freezing. Staling is not alive at all. It is
-**retrogradation** — the starch that gelatinised in the oven slowly
+**retrogradation** — the starch that gelatinized in the oven slowly
 re-crystallizing — and its rate **peaks a few degrees above freezing**,
 falls away as it warms, and stops when actually frozen.
 

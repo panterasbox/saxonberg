@@ -6,7 +6,7 @@
  * or the identification surface. A thing is blessable when its author
  * says so.
  *
- * ## The two behaviours, and why they are here rather than elsewhere
+ * ## The two behaviors, and why they are here rather than elsewhere
  *
  * **Hidden until revealed.** The true band is the item's own fact; what
  * the world knows about it is a separate, also-per-instance fact. The

@@ -25,7 +25,7 @@ data:
   # Baked hard and dry — it keeps, which is most of why it was made in
   # loaves at all.
   spoilActivationEnergy: 60000
-  # ⭐⭐ Staling (kinetics): the oven's gelatinised starch re-crystallizing
+  # ⭐⭐ Staling (kinetics): the oven's gelatinized starch re-crystallizing
   # (retrogradation). NOT spoilage, and the two run opposite ways in the
   # cold: fastest a few degrees above freezing, stopped by ice, and
   # REVERSED by heat (a stale loaf comes back in the oven, but only to the

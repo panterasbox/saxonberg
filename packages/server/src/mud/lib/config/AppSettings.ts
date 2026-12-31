@@ -1084,7 +1084,7 @@ export const AppSettingKeys = {
    * it you can buy back.
    *
    * A `grazes` only shoves — it never caps — so trading light blows stays a
-   * contest of pressure and armour buys a margin in that contest rather
+   * contest of pressure and armor buys a margin in that contest rather
    * than immunity. `ceilingFloor` bounds a body full of wounds, so a long
    * fight cannot arithmetically reach zero recovery.
    *
@@ -2122,7 +2122,7 @@ export const AppSettingKeys = {
   fireFlammableIgnitesAt: "fire.flammable.ignitesAt",
   /** Fire — joules a flash delivers to everything in the scope at exactly
    * the ignition fraction; it scales with how rich the mixture was. ⭐ Into
-   * the one HEAT channel, so armour inversion applies and a mail shirt is
+   * the one HEAT channel, so armor inversion applies and a mail shirt is
    * no help. */
   fireFlammableFlashEnergy: "fire.flammable.flashEnergy",
   /** Fire — the fraction at which a lit flame visibly wears a cap in a
@@ -2752,7 +2752,7 @@ export const AppSettingKeys = {
   /** Body — the time constant (active game-days) muscle relaxes back
    * toward its seed with no overload. Idleness detrains; absence does not. */
   bodyLeanDetrainDays: "body.leanDetrainDays",
-  /** Body — muscle catabolised (`%`-points per active game-day) while
+  /** Body — muscle catabolized (`%`-points per active game-day) while
    * satiation sits at or below the flesh-deficit line: a starving body
    * burns its lean too. */
   bodyLeanCatabolismPerDay: "body.leanCatabolismPerDay",

@@ -8,7 +8,7 @@
 # - `solidsKgPerL` is a fresh liquor's strength; the plateau rewrites the
 #   pan's own figure as it boils water off.
 # - `boilingPointElevation` is sucrose's: the boil climbs from 100 °C to
-#   about 122 °C at the strike and past 140 °C as it caramelises, which
+#   about 122 °C at the strike and past 140 °C as it caramelizes, which
 #   is what `measure temperature copper` reads rising.
 # - `concentratesTo` is the syllabus — syrup at two-thirds sugar, the
 #   strike at nine-tenths (and only from a liquor pure enough to grain: an

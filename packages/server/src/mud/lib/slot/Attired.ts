@@ -39,7 +39,7 @@
  * DEGRADED** in this same code (`WORN_BELOW`, `RAGGED_BELOW`, and the
  * impression's `band: 'worn'` for a shabby garment).
  *
- * `Attired` covers clothes *and* armour — "battle attire" — which
+ * `Attired` covers clothes *and* armor — "battle attire" — which
  * `Clothed` strains at for a hauberk, and unlike `Dressed` it does not
  * collide with medical's shipped `dress` (treat / bind / dress a
  * wound).

@@ -98,7 +98,7 @@ least-explored consequence of having built weather at all.
 
 ---
 
-## ⚠ The blocking gap — no time-parameterised resolve
+## ⚠ The blocking gap — no time-parameterized resolve
 
 **Resolved (shipped).** `WeatherApi.precipitationBetween(t0, t1, locality)` /
 `segmentsBetween(...)` are exactly this design: one async locality+pin

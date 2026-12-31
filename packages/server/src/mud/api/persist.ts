@@ -185,7 +185,7 @@ function isOutage(err: unknown): boolean {
 @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
 export class PersistApi {
   /**
-   * Drop the memoised keys — `TOKEN_ENC_KEY`'s and the keyed digest's —
+   * Drop the memoized keys — `TOKEN_ENC_KEY`'s and the keyed digest's —
    * forcing the next seal, unseal or digest to re-read `process.env`.
    * Test-only seam: the keys are process-wide config, so the caches are
    * process-wide too, and a suite that mutates the env between cases has

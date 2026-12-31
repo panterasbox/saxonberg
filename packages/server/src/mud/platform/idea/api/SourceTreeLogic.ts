@@ -64,7 +64,7 @@ const fileWrites = new SerialQueue();
  * calls a method other than through the Api gets `SecurityError`.
  *
  * Stateless by construction (no `onCreate` override): the sandbox
- * root is memoised in the module-private `rootCache`, not on the
+ * root is memoized in the module-private `rootCache`, not on the
  * instance. The discovery body shared by `getSandboxRoot`, `resolvePath`,
  * and `toDisplayPath` lives in the module-private `sandboxRoot` free
  * function (off-class, ungated, un-callable from outside), so those
@@ -547,7 +547,7 @@ function displayPathOf(absolute: string): string {
 }
 
 /**
- * Return the absolute path to the sandbox root. Memoised in
+ * Return the absolute path to the sandbox root. Memoized in
  * `rootCache`. Module-private — shared by `getSandboxRoot`,
  * `resolvePath`, and `toDisplayPath` so there are no intra-singleton
  * self-calls.
@@ -626,7 +626,7 @@ function sourceFilesUnder(dir: string): string[] {
 /**
  * The mud tree's own root — the anchor of the `/`-rooted template
  * namespace. Derived from THIS module's location (`<mud>/platform/idea/api/`), so
- * `src/` and `dist/` both land on their own `mud` directory. Memoised
+ * `src/` and `dist/` both land on their own `mud` directory. Memoized
  * process-wide; module-private so the logic singleton stays stateless.
  */
 let mudRootCache: string | null = null;

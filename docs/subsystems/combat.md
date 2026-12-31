@@ -140,12 +140,12 @@ Until the consequence build, **a landed wound made no tactical difference
 at all.** The fight was decided by pressure alone and the injury was
 bookkeeping happening beside it: a cut fighter bought their footing back
 exactly as readily as an untouched one, so breaking off to heal was a
-forfeit rather than a decision — which is why armour read as immunity and a
+forfeit rather than a decision — which is why armor read as immunity and a
 fight had no shape between *fine* and *down*. `applyWoundToPoise`
 (`CombatLogic`, called from inside `commitInflict` and its shock twin, so a
 future blow path inherits the edge instead of silently missing it) lowers
 the ceiling on a `bites` / `bites-deep` outcome. A `grazes` does not cap,
-so trading light blows stays a contest of pressure and **armour buys a
+so trading light blows stays a contest of pressure and **armor buys a
 margin in the contest rather than immunity**. `combat.wound.ceilingFloor`
 bounds a body full of wounds; the ceiling is a ratchet (a wound does not
 un-happen mid-fight) and is seeded at session open from the body's live

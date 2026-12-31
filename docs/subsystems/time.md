@@ -622,7 +622,7 @@ resolved through the zone chain (`ZoneApi.climateSiteFor`), with
 `CAMPUS_LATITUDE` (42) surviving as the DEFAULT for a chain that authors
 none. The location-taking calls (`isDayAt`, `sunAltitude`,
 `currentSeason`, `daylightFractionAt`, `nextSunrise`…) resolve it;
-`skyFactorNow(latitudeDeg?)` / `skyFactorDailyPeak(latitudeDeg?)` memoise
+`skyFactorNow(latitudeDeg?)` / `skyFactorDailyPeak(latitudeDeg?)` memoize
 per ½° of latitude within the minute / day, and the vision walk passes
 the room's memoized site — so a polar station sits in its polar night
 while the campus has a dawn, and `analyze sky` says *polar night* /

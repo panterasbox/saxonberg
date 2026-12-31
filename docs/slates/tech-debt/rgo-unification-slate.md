@@ -86,7 +86,7 @@ distinct."*
 `ProducingMixin` lives at `packages/content/trade-ranching/src/lib/Producing.ts`
 — a pack lib. A **tap** is a recurring, non-lethal draw on a living thing's
 surplus, rate-limited by the organism's condition, with a neglect behavior.
-`ranching.md § The taps` already ships three behaviours:
+`ranching.md § The taps` already ships three behaviors:
 
 | | behavior | neglect |
 |---|---|---|
@@ -378,7 +378,7 @@ is the institution the technology requires.**
 ✅ **The lens-5 test passes cleanly**: at every rung the verb is the
 same — divert, deliver, water — and `Conduit` already covers
 gravity-versus-pumped as **one object** (*"which one you have is the sign
-of `headM`"*). Nothing is rewritten; it is re-parameterised.
+of `headM`"*). Nothing is rewritten; it is re-parameterized.
 
 ⭐⭐⭐ **But *who is holding the obsolete half* has a NEW KIND of
 answer:** the four recorded instances (the ferryman, the whaler, the
@@ -618,7 +618,7 @@ directly:
 
 ## Open questions
 
-1. Does the tap promotion carry the three **neglect behaviours** as a closed
+1. Does the tap promotion carry the three **neglect behaviors** as a closed
    vocabulary, or does a pack declare its own?
 2. Does honey's "surplus you may take, and the colony dies if you take more"
    fit the tap, or is it a fourth behavior?

@@ -702,7 +702,7 @@ function flammableMediumCheck(
     const s = occ as unknown as Stuff;
     if (s.isDestroyed()) continue;
     if (MixinApi.isVitals(s)) {
-      // ⭐ The one heat channel, so armour inversion applies for free: a
+      // ⭐ The one heat channel, so armor inversion applies for free: a
       // mail shirt is no help against a flash and a wet coat is.
       void ConditionApi.inflict(s, {
         mechanism: 'heat',

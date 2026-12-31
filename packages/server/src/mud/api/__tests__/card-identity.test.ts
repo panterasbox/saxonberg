@@ -47,7 +47,7 @@ function canonical(input: string, canonicalVerb: string): string {
  * transcript does not dedupe, and neither does this. Asking twice gives
  * you two cards because you asked twice.
  *
- * The key still matters, and the canonicalisation with it: it is what a
+ * The key still matters, and the canonicalization with it: it is what a
  * card's refresh control re-issues, so `examine a` and `look a` must
  * both compose to `look a`.
  */
@@ -60,7 +60,7 @@ describe('the normalized command is what a card re-issues', () => {
     CardApi._clearAllForTesting();
   });
 
-  it('composes the key through the parser, canonicalising the verb', async () => {
+  it('composes the key through the parser, canonicalizing the verb', async () => {
     const h = await makeHarness();
     const ctx = makeContext(h, {
       commandText: 'examine   brass lamp',
@@ -196,7 +196,7 @@ describe('the normalized command is what a card re-issues', () => {
       );
     const first = open('examine a');
     const second = open('look a');
-    // One subject, one card; one refresh command (the canonicalisation).
+    // One subject, one card; one refresh command (the canonicalization).
     expect(second).toBe(first);
     expect(h.interactive.listCards().map((c) => c.key)).toEqual(['look a']);
   });

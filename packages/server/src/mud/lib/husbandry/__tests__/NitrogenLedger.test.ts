@@ -92,7 +92,7 @@ describe('the four reserves', () => {
     expect(PROTEIN_PER_NITROGEN).toBe(6.25);
   });
 
-  it('⭐⭐ ORGANIC MATTER is the long game: it mineralises into nitrogen', () => {
+  it('⭐⭐ ORGANIC MATTER is the long game: it mineralizes into nitrogen', () => {
     const g = ground({ nitrogen: 10, organicMatter: 60 });
     const n0 = g.nutrientFraction()!;
     const om0 = g.organicMatterFraction()!;

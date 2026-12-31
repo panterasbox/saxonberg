@@ -121,7 +121,7 @@ function logic(): SourceTreeLogic {
 
 export class SourceTreeApi {
   /**
-   * Return the absolute path to the sandbox root. Memoised.
+   * Return the absolute path to the sandbox root. Memoized.
    *
    * Discovery: walk up until we find a directory named `packages`;
    * its parent is the sandbox root. The walk stops at the filesystem

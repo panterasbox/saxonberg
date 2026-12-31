@@ -14,8 +14,8 @@
  * ⭐⭐ **`caliber` is the one field this class adds**, and it is what makes
  * the whole tech curve work. `DeliveryProfile` derives `penetration` from
  * energy over cross-section, so an author writes the diameter of the
- * thing — a physical fact they would write anyway — and armour answers
- * the pressure. Nobody maintains an "armour-piercing" number by hand.
+ * thing — a physical fact they would write anyway — and armor answers
+ * the pressure. Nobody maintains an "armor-piercing" number by hand.
  */
 
 import Good from '../../../lib/stuff/Good';

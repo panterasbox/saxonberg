@@ -933,7 +933,7 @@ export interface FieldDefinition {
    *   answered. The command line splits it, on its own words. Positionals only.
    * - `struct` — structured-input-only blob (`Record<string, unknown>`).
    *   Cannot be bound from text — `msh` returns a clear error if a
-   *   verb's positional or option of this type appears in tokenised
+   *   verb's positional or option of this type appears in tokenized
    *   input. Used by widget/editor clients via
    *   `assembleFromStructured`. Validated against the optional
    *   `schema` (JSON Schema) before user-defined validators fire.

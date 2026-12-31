@@ -183,7 +183,7 @@ and `water.snow.lapseRateKPerKm`. ⭐ **Calibration pins**
 default site averages ≈ 285 K, winter quarter ≈ 274, summer ≈ 297, the
 coldest clear dawn ≥ 268 K, the coldest month 20–45 days after the
 solstice. ⚠ Polar summers run warm (no ice-albedo term) — an accepted
-abstraction. The memos quantise latitude to ½° and continentality to
+abstraction. The memos quantize latitude to ½° and continentality to
 0.1, keyed by day of year (bounded by construction).
 
 **Under the sky the temperature is derived.** `BiomeLogic`'s temperature

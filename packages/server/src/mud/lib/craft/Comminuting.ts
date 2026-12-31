@@ -292,7 +292,7 @@ export interface Comminuting {
   /**
    * Bring the power read UP TO DATE before a sync read of it. A pack's
    * read may be a cached figure refreshed asynchronously (a water mill
-   * reads a river that is memoised per six game-hours), and the FIRST
+   * reads a river that is memoized per six game-hours), and the FIRST
    * read of a cold cache answers 0 — which the verb would then report
    * as "nothing is driving it", a lie. No-op on the kernel mixin.
    */

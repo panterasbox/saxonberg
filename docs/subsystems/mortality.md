@@ -337,7 +337,7 @@ a non-Agent the second question is Space (`Location`) vs Matter (`Thing`)
 vs Information (`Idea`). A corpse cannot act on its own behalf and never
 can again, so it is matter. ⚠ It lived on the Agent branch as
 `class Corpse extends Creature {}` until 2026-10-05, and three shipped
-behaviours were wrong for it the whole time — every consumer of
+behaviors were wrong for it the whole time — every consumer of
 `Stuff.isAgent()`: **nothing inside a corpse was reachable** (agents are
 excluded from `MixinApi.isOpenContainer`, which `mql/scope-walk` and
 `PerceptionApi.canReach` both gate on, so the loadout could not be

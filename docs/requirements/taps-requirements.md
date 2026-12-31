@@ -67,7 +67,7 @@ build keeps its core untouched:
   to copy and its `par` semantics is emphatically not — a counter topped
   up to par is a faucet wearing a hat."*
 
-⭐ **The three behaviours are also already right**, and they encode
+⭐ **The three behaviors are also already right**, and they encode
 exactly the axis that genuinely differs between taps — what neglect
 costs:
 
@@ -535,7 +535,7 @@ through the one consumable every player needs every session. That is a
 build, not a freebie. **Tapping is the medieval supply of pitch and the
 retort the industrial one**, so the two slates are an epoch pair.
 
-### The three behaviours are kept exactly as they are
+### The three behaviors are kept exactly as they are
 
 `expire` · `accrue` · `continuous` already encode the axis that genuinely
 differs — what neglect costs. ⭐ The one part of the taps that had a

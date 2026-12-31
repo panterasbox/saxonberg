@@ -939,7 +939,7 @@ export default class WikiRenderer extends Idea {
 
     if (!isNodeArray(produced)) {
       // ⚠ Nodes, never a raw string (criterion 56). A string would
-      // bypass sanitisation entirely — a component returning
+      // bypass sanitization entirely — a component returning
       // `'<script>'` would have it parsed as markup rather than
       // escaped as text. Refusing is the whole reason the contract
       // says "returns MML nodes".

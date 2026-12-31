@@ -29,7 +29,7 @@
  *
  * ⭐⭐ `penetration` **has its consumer now** (the injury build), and the
  * wait was the right call: it is a sectional-behavior axis that only
- * earns its keep against armour, and until armour was reachable there
+ * earns its keep against armor, and until armor was reachable there
  * was nothing to keep the number honest. It is **derived, never
  * authored** — `energyJ / area` against a reference — so an author
  * writes a caliber, which is a fact about the projectile they would
@@ -86,7 +86,7 @@ export interface DeliveryInputs {
   hardness?: number;
   /**
    * ⭐⭐ **Projectile caliber (m)** — the diameter of what actually meets
-   * the armour, and the whole of what makes a bullet different from a
+   * the armor, and the whole of what makes a bullet different from a
    * sword thrust.
    *
    * Absent for anything that is not a projectile shaped to concentrate
@@ -130,7 +130,7 @@ export class DeliveryProfile {
     readonly beyondEnvelope: boolean,
     /**
      * ⭐⭐ **How concentrated the arrival is**, as a multiple of the
-     * reference. `1` is an ordinary blow; above that the armour's
+     * reference. `1` is an ordinary blow; above that the armor's
      * attenuation is divided by it.
      */
     readonly penetration: number,
@@ -173,7 +173,7 @@ export class DeliveryProfile {
    *
    * ⚠ **Derived, never authored.** An author writes a `caliber`, which is
    * a fact about the projectile they would write anyway; nobody writes an
-   * "armour-piercing: 3" that has to be kept honest by hand. And a thing
+   * "armor-piercing: 3" that has to be kept honest by hand. And a thing
    * with no caliber — a rock, a chair leg — reads exactly `1`, so every
    * shipped thrown object is byte-identical.
    */

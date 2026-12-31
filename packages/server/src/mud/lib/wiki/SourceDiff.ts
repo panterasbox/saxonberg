@@ -14,7 +14,7 @@
  * problem — move-vs-edit detection, stable node identity — for marginal
  * benefit over prose that is already paragraph-shaped. If snippet
  * invocations later make source diffs noisy, the cheap fix is
- * normalizing whitespace harder before tokenising, not a tree
+ * normalizing whitespace harder before tokenizing, not a tree
  * algorithm.
  *
  * ## Why hand-rolled
@@ -52,7 +52,7 @@ export class SourceDiff {
   /**
    * Word-level diff of `before` → `after`.
    *
-   * Whitespace is normalized before tokenising (D-7), so a reflowed
+   * Whitespace is normalized before tokenizing (D-7), so a reflowed
    * paragraph does not read as an entire rewrite — which is the single
    * most common way a naive diff becomes useless on prose.
    */

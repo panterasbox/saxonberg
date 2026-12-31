@@ -5,7 +5,7 @@
  * real content classes (`Fuel` / `Ingot` / `Firebox`) and a sealed room
  * (the Hearthworks pack's `SealedCellar` shape — `ReservedMixin` over a
  * location, composed here locally because the class ships in the pack) drive
- * the shipped `FireApi` behaviours in a room-shaped scene:
+ * the shipped `FireApi` behaviors in a room-shaped scene:
  *
  *  - the woodshed — a lit log spreads to a dry neighbor, a wet one resists;
  *  - the smithy — a bellows-fed forge melts an iron ingot to a molten pool;

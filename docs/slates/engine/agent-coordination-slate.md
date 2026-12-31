@@ -641,7 +641,7 @@ metric will not derive:
 
 ⭐⭐ **That constrains the vocabulary completely.** Whatever we name must be
 **a claim an author makes that a reviewer can falsify.** Which rules out a
-catalogue of behaviours — and rules out the shape this slate kept reaching
+catalogue of behaviors — and rules out the shape this slate kept reaching
 for:
 
 > ⭐⭐⭐ **Intelligence is not a level. It is a PROFILE OF FACULTIES,

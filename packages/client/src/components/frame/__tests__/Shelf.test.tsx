@@ -465,7 +465,7 @@ describe('Shelf', () => {
 
     /*
      * ⭐ Preview EQUALS send — asserted as one claim rather than as two
-     * behaviours that happen to agree. That equality is the axiom the
+     * behaviors that happen to agree. That equality is the axiom the
      * status bar advertises, so a test that checked them separately
      * would be testing the wrong thing.
      */

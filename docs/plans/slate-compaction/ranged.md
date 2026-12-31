@@ -24,7 +24,7 @@ Three things a reviewer should know first:
    advance/withdraw`, the splash consent gate, the `deliverAt` band gate.
    **Nothing else in the slate has code**: no `Cover` mixin
    (`AimResolution.ts:34` — *"`cover` resolves as `stand` until cover
-   exists"*), no point→blunt armour conversion
+   exists"*), no point→blunt armor conversion
    (`materials-response.md § Deferred` still names it), no fouling axis
    on anything but water, no `elasticity` anywhere, no cartridge /
    magazine / action / chambering fields (the flintlock musket row is
@@ -102,7 +102,7 @@ Three things a reviewer should know first:
 - `## Condition and crafting` → *Why (3) matters beyond mechanism: interchangeable parts is the industrialization story*
 
 ### Uncertain — kept
-- `### Armor rides the response grid` → truth 1 *Stab armor ≠ ballistic armor* (380–386) — **partly realized** by shipped `penetration` (`ranged.md § The Delivery Profile`: *an arrow beats mail by being a point, not by arriving at firearm pressure*) and `Construction.ts:230–235` (`mail: point: 'fail'`, `padded: point: 'poor'`); but no soft-ballistic textile construction exists, and the paragraph is inseparable from the unbuilt W2 armour design. Kept whole; requirements should treat the arrow-vs-bullet half as done
+- `### Armor rides the response grid` → truth 1 *Stab armor ≠ ballistic armor* (380–386) — **partly realized** by shipped `penetration` (`ranged.md § The Delivery Profile`: *an arrow beats mail by being a point, not by arriving at firearm pressure*) and `Construction.ts:230–235` (`mail: point: 'fail'`, `padded: point: 'poor'`); but no soft-ballistic textile construction exists, and the paragraph is inseparable from the unbuilt W2 armor design. Kept whole; requirements should treat the arrow-vs-bullet half as done
 - `## The old GunCode` → *the poker layer* paragraph (148–159) — says cover *"rides the concealment substrate (partial presence-concealment degrading targeting)"*; the slate's own later `## Cover` section separates cover from concealment (*cover ≠ concealment … two numbers*). Same-slate tension, kept for requirements to reconcile
 - `## Open questions` **Q3** cross-room fire and **Q9** energy weapons — both *parked* rather than resolved; `ranged.md § Deliberately out of scope` carries the parking. Kept as open because parking is not an answer
 - **Q11** *Multi-party ranged* — the first half (per-edge bands to A and B) is shipped and documented (`ranged.md § Bands`); the second half (can one held aim cover two approaches) is the kept *aim is a single-target commitment* design with no code. One item; kept whole

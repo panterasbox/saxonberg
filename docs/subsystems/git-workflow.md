@@ -82,7 +82,7 @@ plumbing detail:
 | absolute fs | `<repoRoot>/packages/…` | `simple-git` cwd |
 
 The repo root (where `.git` lives) is `path.dirname(SourceTreeApi.getSandboxRoot())`
-(the sandbox root is the `packages/` dir itself), memoised process-wide. A
+(the sandbox root is the `packages/` dir itself), memoized process-wide. A
 path **outside `packages/`** (`docs/`, `deploy/`, root config) has *no*
 source-logical form → the write gate resolves no title for it
 (`ownerOf` → `null`, which fails closed) → **denied** to anyone who does

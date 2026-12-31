@@ -157,7 +157,7 @@ large*), the apex named *a royal fish* and **the one factor that limits
 each species the water does not suit** at proficient. The band words
 read `level / full` (the capacity at a perfect fit), so a species the
 water barely suits reads *a few* and the limiter line says why. Never a
-number. ⛔ The room's own `look` adds nothing. The read is memoised per
+number. ⛔ The room's own `look` adds nothing. The read is memoized per
 cited feature on the place (refreshed per 6 game hours, when the ref
 moves, or while pending); a look before it lands says *the water is hard
 to read yet*.

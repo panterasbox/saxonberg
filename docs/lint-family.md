@@ -2020,7 +2020,7 @@ clone pipeline. See
 ### `lint:graph-walks` — one traversal, or none (2026-10)
 
 ⭐⭐ **The doctrine:** a walk over the world's shape is *machinery*, and
-machinery that exists in eleven copies has eleven behaviours. The
+machinery that exists in eleven copies has eleven behaviors. The
 routing build's census found eleven hand-written walks — a frontier, a
 visited set and a bound each — and **four of them were order-dependent
 in ways players can perceive**: all four perception walks thread one

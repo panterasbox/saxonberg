@@ -6,7 +6,7 @@
 # and this is the third: a must left **OPEN** catches wild yeast out of
 # the air after four game days. A pour from a `wine-culture` jar pitches
 # it at once; a must sealed from the start never starts at all. Three
-# behaviours, one row, no code.
+# behaviors, one row, no code.
 mechanism: microbial
 inputCategory: honey-must
 stallBelowK: 283

@@ -441,7 +441,7 @@ anywhere:
 
 The claim in one pair: **a steel breastplate sheds lye and is eaten by an
 acid whose row says `corrosiveTo: [metal]`**, and no amount of steel
-changes either answer. For corrosion the armour question is not *how much
+changes either answer. For corrosion the armor question is not *how much
 is there* but *what is it made of* — which is why it needed its own
 `InflictSpec` variant: the agent's chemistry cannot ride an energy
 scalar.

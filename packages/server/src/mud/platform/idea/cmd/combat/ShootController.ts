@@ -7,7 +7,7 @@
  * muzzle speed, the energy source, and the ammunition's mass and
  * caliber. The consequence is the whole tech curve in one line: the
  * energy stops being a fact about the wielder, so a body can fight past
- * its own strength and armour has to answer pressure rather than effort.
+ * its own strength and armor has to answer pressure rather than effort.
  *
  * Three things this controller owns and nothing else does:
  *

@@ -546,7 +546,7 @@ child**, smell's dominant identity turns on **walk order**, and the
 gather pushes a level **down** and emits pre-order into an array
 `Scene` consumes in order. What was identical in all four was the
 frontier, the visited set and the depth gate — and four copies of a
-frontier is four behaviours nobody chose.
+frontier is four behaviors nobody chose.
 
 ⚠⚠ **The order-dependence is PRESERVED DELIBERATELY.** All four thread
 one mutable `visited` through a depth-first recursion, so neighbor

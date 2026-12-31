@@ -286,7 +286,7 @@ credited, never gated — so a wrongly-picked maker crafts successfully and
 is credited with a trade they do not practice."*
 
 ⚠⚠ **And the reason `order` is exempt:** across all 70 NPC rows, 47
-author a competence band, 63 author behaviours, 44 author a costume, and
+author a competence band, 63 author behaviors, 44 author a costume, and
 **zero author any recipe knowledge whatsoever.** Gating `order` today
 would close every bar, kitchen and smithy in the realm. The output's grade
 derives from the inputs, the recipe's base and the *tools'* control bands

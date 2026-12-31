@@ -1033,7 +1033,7 @@ function climateDials(): ClimateDials {
 
 /**
  * The seasonal memos. Pure-function memos (the `seasonCache`
- * precedent), bounded by construction: latitude is quantised to half a
+ * precedent), bounded by construction: latitude is quantized to half a
  * degree (≤ 361 keys), continentality to a tenth (≤ 11), and the season
  * repeats yearly, so every key is `(latitude, [continentality,] day of
  * year)`. They depend on the dials, so a change of dial (an operator's
@@ -1053,12 +1053,12 @@ function syncClimateMemos(d: ClimateDials): void {
   climateMemoSignature = sig;
 }
 
-/** Latitude quantised to half a degree — the memo's key and its value. */
+/** Latitude quantized to half a degree — the memo's key and its value. */
 function latitudeKey(latitudeDeg: number): number {
   return Math.round(Math.max(-90, Math.min(90, latitudeDeg)) * 2);
 }
 
-/** Continentality quantised to a tenth. */
+/** Continentality quantized to a tenth. */
 function continentalityKey(c: number): number {
   return Math.round(Math.max(0, Math.min(1, c)) * 10);
 }
@@ -1828,7 +1828,7 @@ export class WeatherLogic extends ApiLogic {
     let minK = Number.POSITIVE_INFINITY;
     let maxK = Number.NEGATIVE_INFINITY;
     // Hourly: the diurnal term and a segment change both resolve at an
-    // hour, and 24 samples of a memoised expression cost nothing.
+    // hour, and 24 samples of a memoized expression cost nothing.
     for (let h = 0; h < 24; h++) {
       const k = temperatureAtSite(site, locality, t0 + h * 3600, d);
       if (k < minK) minK = k;

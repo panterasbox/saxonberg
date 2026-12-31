@@ -195,7 +195,7 @@ area ends up 41% hollow.**
 | `set("descs", keyword→prose)` | `Detailed` — ⭐ the one reflex that transfers nearly 1:1, so teach it early as the bridge |
 | `day_long` + `night_long` + two light levels per room | zone field inheritance over real time/weather/light. ⚠ **A strict upgrade that will feel like a loss** — they give up authoring the exact night sentence, and that must be sold, not announced |
 | `MonsterCode` + `set_chat` | `Cast`/`Extra`, brains, dialogue — ⭐ and teach **the ask**, since only 5% of their NPCs could be asked anything |
-| `ArmorCode` with a number on it | materials × construction × response grids; layered armour emerges |
+| `ArmorCode` with a number on it | materials × construction × response grids; layered armor emerges |
 | a shop, a week apiece | tier 3 |
 | a quest | they wrote **48 in 45,380 files**. The census says they did not need them |
 | a transit fiction to justify an off-genre area | ⭐ **the Smurf probe** — build it from materials, construction, textiles, employment and a locality, or admit the models do not reach |
@@ -226,7 +226,7 @@ the corpus:
   talent.
 - ⚠⚠ **The checklist city.** Mean pairwise institution overlap **0.39**;
   they derived their building list by looking at each other. Gnomelands is
-  memorable partly because **you cannot buy armour there.** ⭐ *So
+  memorable partly because **you cannot buy armor there.** ⭐ *So
   distinctiveness is subtraction* — and ⚠⚠ the hazard is ours:
   `settlement-model.md`'s sixteen needs are a demand model that **our own
   map entry calls "also the archetype list."** Taught as a building list,

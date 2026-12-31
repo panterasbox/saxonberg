@@ -339,13 +339,13 @@ one in another basin; or the drainage contains a loop. A failed parse
 does not **stick** — the promise is dropped so the next read retries and
 re-reports, rather than inheriting a rejection forever.
 
-### One `branchesFrom`, two behaviours
+### One `branchesFrom`, two behaviors
 
 A course names one parent node. **Which end of it attaches there is
 derived from elevation**: whichever of the branch's own endpoints sits
 closest to the junction's height is the junction. A branch attached by
 its **last** node is a tributary joining; one attached by its **first**
-node is a distributary leaving. One authored structure, both behaviours,
+node is a distributary leaving. One authored structure, both behaviors,
 and no arrow anywhere.
 
 ### The compile: a reachability SET, not a graph walk
@@ -508,7 +508,7 @@ all* — without it, seniority never binds and the whole allocation layer
 is decoration.
 
 The snowpack walk looks back to the last melt-out and is the most expensive
-read in the build, so natural flow is **memoised per weather segment**.
+read in the build, so natural flow is **memoized per weather segment**.
 Weather is piecewise-constant over six-hour segments, so the segment
 index is a cache key whose invalidation is *by construction* rather than
 enumerated.
@@ -544,7 +544,7 @@ enumerated.
   at 6 cm, a horse at 14, a loaded cart at 20.
 
 Read by `analyze water` (by `physics`), by a shore's look at its water, and by
-transport's `IceCrossingExit` (logistics.md). Memoised per weather
+transport's `IceCrossingExit` (logistics.md). Memoized per weather
 segment beside the flow memo.
 
 ⭐ **A patch has a history** (storage-and-ice): `iceAt(ref, t, history?)`
@@ -861,13 +861,13 @@ re-registration on materialize, and every one of those is a way for the
 roster to go quietly stale — a failure this codebase has paid for three
 times. A scan cannot go stale.
 
-⚠⚠ **And the scan is deliberately NOT memoised**, unlike natural flow.
+⚠⚠ **And the scan is deliberately NOT memoized**, unlike natural flow.
 Caching it looked free and was a correctness bug in waiting: a player
 who shut a sluice would have watched the river stay dirty for up to six
 game-hours, because the closed outfall was still sitting in a cache
 keyed on the *weather*. The walk is a `typeof` per resident object and
 costs microseconds; the expensive part is the snowpack integral it calls
-per withdrawer, and that is already memoised per reach per segment.
+per withdrawer, and that is already memoized per reach per segment.
 **Cache the expensive derivation, never the enumeration.**
 
 ⭐⭐ **It used to walk every object in the world** and duck-type each
@@ -879,14 +879,14 @@ check, over a set the size of the answer.
 ⭐⭐ **The row is the record; the live object is the override.** A work
 that is standing is read live (so a shut sluice stops drawing on the
 next query). One that is not is read from its ROW — one exact
-`findByPaths` query, memoised with the index — through the same two
+`findByPaths` query, memoized with the index — through the same two
 answers its class gives (`Conduit`: direction, `on`, `cut`, capacity,
 load and kind; `ControlStructure`: `passFraction`). So the outfall below
 the city fouls the confluence whether or not anybody ever walked onto
 the wharf, and a work's unpersisted live state comes back as its row
 says when it unloads.
 
-Nothing above changes. The ROW list is memoised — authored content only
+Nothing above changes. The ROW list is memoized — authored content only
 moves at install — while the LIVE resolution is not, so a shut sluice
 stops drawing on the very next query. ⚠ The roster has its **own** lazy
 slot rather than riding the compiled reach index: the two expire on
@@ -1392,7 +1392,7 @@ each one is a rule rather than a detail:
   water belong to?"* was asked. The five-axis namespace taxonomy in
   CLAUDE.md is the answer, and its test is that **a system is true
   whether or not anyone is participating in it**.
-- **The world scan is deliberately UNCACHED.** Memoising it meant a
+- **The world scan is deliberately UNCACHED.** Memoizing it meant a
   player who shut a sluice watched the river stay dirty for six
   game-hours. ⭐ Cache the expensive *derivation*; never the
   *enumeration*.

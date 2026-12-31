@@ -239,7 +239,7 @@ describe('failure is inline, never fatal (13, 55)', () => {
 
 describe('⭐ nodes, never a raw string (56)', () => {
   it('refuses a component that returns a string', async () => {
-    // A string would bypass sanitisation entirely — `'<script>'` would
+    // A string would bypass sanitization entirely — `'<script>'` would
     // be parsed as markup rather than escaped as text. That is the
     // whole reason the contract says "returns MML nodes".
     register('bad', fixture((() => '<strong>raw</strong>') as never));

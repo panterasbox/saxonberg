@@ -573,7 +573,7 @@ Reported 2026-08-02, not yet diagnosed.
 `office assign <player> <office>` answers **"No such player."** for a
 character that is demonstrably online in a second live session.
 Reproduced with a randomized handle and with a plain one (`grover`), so
-it is not name tokenisation. The subcommand's `target` arg is
+it is not name tokenization. The subcommand's `target` arg is
 `type: object`, then `scope: "online"` (the seed retired with naming-overhaul B3b; `["~peers", "~contacts"]` now).
 
 If it reproduces outside the e2e harness, the consequence is large: this

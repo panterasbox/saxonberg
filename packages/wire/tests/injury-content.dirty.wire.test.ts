@@ -17,7 +17,7 @@
  *   - **`assess` renders the anatomy.** The unit test proves the strings;
  *     only a live `assess` proves they reach the card. Textiles found
  *     three defects at exactly this seam.
- *   - ⭐⭐ **The armour is BUYABLE.** Six armour rows shipped months ago
+ *   - ⭐⭐ **The armor is BUYABLE.** Six armor rows shipped months ago
  *     and not one was named by any `props:`, `cast:` or stock line — so
  *     the entire outside-in covering model had nothing a player could
  *     reach. A stock line resolving is four links (row on disk, path
@@ -89,8 +89,8 @@ let player: Session;
 /**
  * ⚠ A SECOND session, placed at the shop. The drive's first run tried
  * `goto <path>` and learned there is no such verb — the player never left
- * the crossroads, `buy` was unafforded, and the two armour assertions
- * failed for a reason that had nothing to do with armour. Placement is
+ * the crossroads, `buy` was unafforded, and the two armor assertions
+ * failed for a reason that had nothing to do with armor. Placement is
  * the harness's job (`startLocation`), not a command's.
  */
 let shopper: Session;
@@ -108,10 +108,10 @@ afterAll(() => {
   player?.close();
   shopper?.close();
 });
-/* ───────────── AC 8: armour, finally reachable ───────────── */
+/* ───────────── AC 8: armor, finally reachable ───────────── */
 
-suite('⭐⭐ AC 8 — armour is REACHABLE (see the drive record on price)', () => {
-  it('the counter STOCKS armour — it stocked none, anywhere, before this', async () => {
+suite('⭐⭐ AC 8 — armor is REACHABLE (see the drive record on price)', () => {
+  it('the counter STOCKS armor — it stocked none, anywhere, before this', async () => {
     // ⚠⚠ **What this can and cannot prove, stated honestly.** A wire
     // session is a guest, and the onboarding stipend is granted at
     // char-gen commit — so this character has **no money at all** and
@@ -233,8 +233,8 @@ suite('⭐⭐ steps 20-22 — magic that hurts through every seam', () => {
     // The substance-contact seam gives a thrown caustic corrosion for
     // free, but only if something in the world can be thrown. A row nobody
     // stocks is the dead-content failure — so the flask sits on the arms
-    // shelf, the same link the armour rows proved (read via `look
-    // counter`, as the armour-ladder step does — `buy` chokes on the
+    // shelf, the same link the armor rows proved (read via `look
+    // counter`, as the armor-ladder step does — `buy` chokes on the
     // preposition in "flask of vitriol").
     const out = await shopper.cmd('look counter');
     expectOk(out);

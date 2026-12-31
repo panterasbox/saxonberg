@@ -19,7 +19,7 @@ is where that sentence lands.
 
 - **The depth.** `Floor.getSnowDepthM()` — derived on read from the
   weather the place has had (the same integral the river's snowpack
-  banks), memoised per weather segment. Bands are dials
+  banks), memoized per weather segment. Bands are dials
   (`climate.snow.bandM.*`).
 - **The exertion seam.** `Exerting.exertTraverse(mode)` already scales the
   walk's power by the mode's `costMultiplier` and the load; deep snow is a

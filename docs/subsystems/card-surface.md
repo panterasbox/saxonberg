@@ -184,7 +184,7 @@ A card is identified by the command that produced it —
 `CardLogic.normalizeKey`, three rungs:
 
 1. `ShellApi.expandAliases` — the player's own aliases.
-2. **Canonicalise the verb to `command.verbs[0]`** — the view's one
+2. **Canonicalize the verb to `command.verbs[0]`** — the view's one
    word. Since controllers-are-io (one view, one word) a view declares
    exactly one verb, so this rung only matters for a word that reached
    the view another way (a default player alias such as `l`). It once

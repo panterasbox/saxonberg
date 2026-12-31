@@ -128,7 +128,7 @@ Ordered by how often each runs; the first three are per command.
    can drive are the ones PAIRED to the actor — the actor's own records
    should answer, and `mayDrive` should run over that handful.
 4. ✅ **Fixed (sweep-2 W9)** — `banking.branches`. *Was:* **`branchOf` rescans on a miss.** `BankingLogic.findBranchOf`
-   (`BankingLogic.ts:315`) memoises a hit but not a miss, so validating a
+   (`BankingLogic.ts:315`) memoizes a hit but not a miss, so validating a
    custodian that has no live branch rereads the `BankMixin` bucket every
    time, on a money path. A negative entry, dropped when a branch stands
    up, closes it.
@@ -160,7 +160,7 @@ Ordered by how often each runs; the first three are per command.
     materialized, on EVERY call (`#inheritedMatches`). Its docstring says
     *"one extra query, at boot-warm time"* — true of the catalogues, not
     of the ~18 callers, some of which run at runtime (item 2). Either the
-    `extends` set is memoised per process and dropped on a template write,
+    `extends` set is memoized per process and dropped on a template write,
     or runtime callers are moved to an index.
 
 ## Legitimately global — NOT defects

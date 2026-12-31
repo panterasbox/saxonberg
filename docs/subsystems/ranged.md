@@ -177,14 +177,14 @@ grid's business.
 
 ⭐⭐ **`penetration` has SHIPPED** (the injury build), and the wait was
 right: it was held back *"until armor gives it a consumer"*, and the
-consumer arrived when armour became buyable. It is
+consumer arrived when armor became buyable. It is
 `energyJ / (π·(caliberM/2)²)` against
 `response.penetration.referenceJPerM2`, and it **divides the mechanical
-attenuation** — armour answers *pressure*, not energy.
+attenuation** — armor answers *pressure*, not energy.
 
 - ⭐ **Derived, never authored.** An author writes a `caliber`, which is a
   fact about the projectile they would write anyway. There is no
-  "armour-piercing" number to keep honest by hand, and no second resist
+  "armor-piercing" number to keep honest by hand, and no second resist
   table.
 - ⚠ **An arrow reads barely penetrative, and that is the honest answer.**
   ~50 J over a broad head is nowhere near a round's pressure: an arrow

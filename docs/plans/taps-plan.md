@@ -61,7 +61,7 @@ premise in the requirements or the task brief, it says so.
   `APICULTURE`, `mint()` → N one-kilo comb frames carrying the forage
   `composition`, and `execute()` only to remember the hive.
 - Tests: `trade-ranching/src/__tests__/taps.test.ts` (8 cases over the
-  three behaviours + 4 breeding-window cases); apiculture's
+  three behaviors + 4 breeding-window cases); apiculture's
   `colony.test.ts` / `forage.test.ts` touch `takeFrom`/`standingIn`.
 - Rows: `trade-ranching/content/trade/ranching/thing/{milk,eggs,fleece}.yaml`
   are all `/platform/thing/Provision` ("pail of milk" mass 10 — the pail
@@ -368,7 +368,7 @@ abstract `TapActController`, and the shared engagement bookkeeping is
 promoted once.** New `lib/command/EngagedActController.ts` (abstract,
 only inherited → `lib/`) holds `engageAct(context, opts)` and
 `decline(context, prose, reason)` verbatim from `GroundWorkController`,
-parameterised by topic (`act.deed`). `GroundWorkController extends
+parameterized by topic (`act.deed`). `GroundWorkController extends
 EngagedActController` (its body shrinks; `WorkedActController` is
 untouched). New `platform/idea/cmd/inventory/TapActController.ts`
 (abstract; beside `HarvestController` — taking a renewable yield off a

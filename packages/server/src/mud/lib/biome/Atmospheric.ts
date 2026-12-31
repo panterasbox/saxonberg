@@ -231,7 +231,7 @@ export interface Atmospheric {
   /**
    * Whether {@link weatherLocality} has an ANSWER (a Locality, or none)
    * rather than not having looked yet — the difference a reader that
-   * memoises must not blur (a floor's snow).
+   * memoizes must not blur (a floor's snow).
    */
   isWeatherLocalityResolved(): boolean;
 

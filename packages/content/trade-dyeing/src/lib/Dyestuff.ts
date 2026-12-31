@@ -25,7 +25,7 @@
  *
  * ⭐ The asymmetry worth knowing: **mordant dyes EXHAUST** (first dip
  * deep, second paler) and **vat dyes ACCUMULATE** (each dip builds
- * depth). Two chemistries, two opposite bath behaviours, one verb.
+ * depth). Two chemistries, two opposite bath behaviors, one verb.
  */
 
 /** One `(mordant → outcome)` row of the shade table. */

@@ -9,7 +9,7 @@
 # ⭐⭐ **Its `corrosiveTo` eats METAL as well as flesh** — the deliberate
 # contrast with lime, which spares metal entirely. That single difference
 # is the whole "acid eats the breastplate AND burns the arm under it"
-# interop case: a steel layer is armour against lime and NO armour against
+# interop case: a steel layer is armor against lime and NO armor against
 # vitriol, and the covering fold reads exactly that off this one list.
 class: /platform/idea/material/Acid
 data:

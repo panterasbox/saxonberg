@@ -970,7 +970,7 @@ one. The **subject** kind's `loadStamped` mints across collections and
 renders its own preimage.
 
 ⚠ **The installer's content WRITES cannot be batched the same way.**
-They look like a serial loop worth parallelising (987 saves × ~33 ms on
+They look like a serial loop worth parallelizing (987 saves × ~33 ms on
 a fresh boot) but they are order-dependent *through the hook chain*:
 `content`'s around-save hook walks the row's ancestors for the
 folder/leaf invariant, which reads rows an earlier save in the same

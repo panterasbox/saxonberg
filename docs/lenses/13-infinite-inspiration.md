@@ -291,7 +291,7 @@ jeweler 10% · casino 5%                        ← where the distinctiveness
 decades later, unprompted, by its author's name: **no temple, no armory,
 no weapons shop, no general store, no market** — a bakery, a jeweler and
 a library, three of the four rarest institutions in 45,000 files.
-**You cannot buy armour there.** Its density is why it is *good*; **its
+**You cannot buy armor there.** Its density is why it is *good*; **its
 missing checklist is why it is itself.**
 
 ## ⚠⚠ What it says about how this deck is being written

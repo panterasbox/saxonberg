@@ -3,7 +3,7 @@
  * acceptance 1 true with nothing authored anywhere: the same room at
  * noon and at midnight renders two different things.
  *
- * Three behaviours, and the second is the one that matters:
+ * Three behaviors, and the second is the one that matters:
  *
  *   1. At `lit` and `bright` the room says nothing about its light.
  *      Light you only notice when there is too little of it or too much.

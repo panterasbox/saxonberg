@@ -139,7 +139,7 @@ const POND_DRAIN_PER_DAY = 0.3;
 const IMMEDIATE_MINERALIZATION = 0.15;
 
 /**
- * Fraction of standing organic matter that mineralises into nitrogen per
+ * Fraction of standing organic matter that mineralizes into nitrogen per
  * GAME day (D89). ⭐ Slow — a fifth of it a game year — which is what
  * *the long game* means, and the mechanical reason **land you farmed
  * well is better land**.
@@ -165,7 +165,7 @@ export const SOIL_NITROGEN_RESERVE_KEY = "nitrogen";
  * Slow, built by exactly what ranching produces, and the mechanical
  * reason **land you farmed well is better land**: permanence you can
  * sell, and the reason your own survey record is worth having. It
- * mineralises slowly into nitrogen, which is why muck applied this year
+ * mineralizes slowly into nitrogen, which is why muck applied this year
  * is still feeding the field in three.
  */
 export const SOIL_ORGANIC_MATTER_RESERVE_KEY = "organicMatter";
@@ -546,7 +546,7 @@ export interface Soil {
   /**
    * Work organic matter in — muck, compost, residues, green manure.
    * ⭐ It credits NITROGEN as well, but only a little of it now: the
-   * rest mineralises over years, which is why a well-mucked field is
+   * rest mineralizes over years, which is why a well-mucked field is
    * still feeding you in three.
    */
   addOrganicMatter(fraction: number): number;
@@ -2112,7 +2112,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
      * ⚠ It RECONCILES, and that was a real bug before the ledger
      * existed: with nothing but `feed` and `drawNutrient` moving it, a
      * stale read was indistinguishable from a fresh one. Now that
-     * organic matter mineralises INTO this reserve over game-time, a
+     * organic matter mineralizes INTO this reserve over game-time, a
      * read that skipped the reconcile would report last week's
      * fertility — and the test that caught it was the one asserting
      * muck is an investment.
@@ -2255,7 +2255,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
      * ⭐⭐ **The two slow reserves, integrated** — and between them they
      * are why the ledger CLOSES rather than merely balancing.
      *
-     * Organic matter mineralises into nitrogen a little at a time over
+     * Organic matter mineralizes into nitrogen a little at a time over
      * years; structure rebuilds toward whole, slower than hooves take it
      * away. Neither is a faucet: every gram of nitrogen arriving here
      * came out of organic matter somebody put in.

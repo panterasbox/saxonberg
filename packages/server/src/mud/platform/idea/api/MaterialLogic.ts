@@ -536,7 +536,7 @@ function acidTerm(
  * cook to have *killed* anything. Read by the crafting output step as
  * well as by the gauge, so "hot enough to cook" is one fact.
  *
- * ⚠ **Not parameterised, and that is the finding.** This does not READ a
+ * ⚠ **Not parameterized, and that is the finding.** This does not READ a
  * dial on its way to an answer — it IS the dial read. Giving it a
  * `value = dial(…)` parameter would produce `(x) => x`. A settings
  * accessor is a different thing from a formula that answers to a
@@ -565,7 +565,7 @@ function killTemperatureK(): number {
  *
  * ⚠ They travel together because **purity is transitive**:
  * {@link killOver} reads `killK` directly and then calls
- * {@link killRatePerHourAt}, which reads all three. Parameterising only
+ * {@link killRatePerHourAt}, which reads all three. Parameterizing only
  * the direct read would have produced a signature that LOOKS complete
  * and is not — worse than saying nothing, because a reader would trust
  * it.
@@ -632,7 +632,7 @@ function killOver(
 /**
  * The seed population a perishable starts from (fraction of capacity).
  *
- * ⚠ **Not parameterised, and that is the finding.** This does not READ a
+ * ⚠ **Not parameterized, and that is the finding.** This does not READ a
  * dial on its way to an answer — it IS the dial read. Giving it a
  * `value = dial(…)` parameter would produce `(x) => x`. A settings
  * accessor is a different thing from a formula that answers to a
@@ -1192,7 +1192,7 @@ function attenuateImpl(
   // ⚠ No hardness anywhere, and that is the claim: a steel breastplate
   // sheds lye and is EATEN by an acid whose row says `corrosiveTo:
   // [metal]`, and no amount of steel changes either answer. The one
-  // channel where the armour question is *what is it made of* rather
+  // channel where the armor question is *what is it made of* rather
   // than *how much of it is there*.
   if (channel === 'corrosion') {
     return {
@@ -1212,10 +1212,10 @@ function attenuateImpl(
   // ⭐⭐ **Penetration divides the attenuation**, and that one line is the
   // whole of what makes a firearm different from a sword in this engine.
   //
-  // Armour answers PRESSURE, not energy: the same joules arriving over a
+  // Armor answers PRESSURE, not energy: the same joules arriving over a
   // tenth the area go through. So mail that turns a thrust fails against
   // a round, and plate that turns a round fails against a bigger one —
-  // with no "armour-piercing" flag anywhere, and with a sword's
+  // with no "armor-piercing" flag anywhere, and with a sword's
   // penetration of 1 leaving every shipped blow byte-identical.
   const atten = clamp01((base * height * scale) / Math.max(1, penetration));
   return { residualEnergy: e * (1 - atten), channel };
@@ -1273,7 +1273,7 @@ function resolveTraumaImpl(
       // trauma type with no deliverer.
       //
       // ⚠ No bone gate, unlike the blunt rung: what stops a blade taking
-      // your hand off is armour and the arm behind it, both of which the
+      // your hand off is armor and the arm behind it, both of which the
       // fold has already priced into this residual. Bone resists a break;
       // it does not resist being cut through by 3× the energy that opened
       // the skin.

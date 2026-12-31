@@ -449,7 +449,7 @@ from the casting yard — the bell pit; the `founding` Discipline
 `trade-fuel` is **one craft, not a product list**: burn matter in starved
 air, the volatiles leave, the carbon stays — wood in, charcoal out (coal
 in, coke out, later). The judgment is the damper: too much air and the
-charge burns through to **ash**, too little and it never carbonises and
+charge burns through to **ash**, too little and it never carbonizes and
 you open the clamp on half-burnt **brands**; the band between chars. It
 runs for a game-day and is read at the end (`CharController`), which
 gives the trade what most crafting lacks — **you can lose a whole burn**.

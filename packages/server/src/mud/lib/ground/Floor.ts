@@ -344,10 +344,10 @@ export interface Floor {
   /**
    * ⭐ Meters of snow lying on this floor (the climate build). Derived on
    * read from the weather the place has had — `WeatherApi.snowCoverAt`,
-   * the same function the river's snowpack reads — and memoised per
+   * the same function the river's snowpack reads — and memoized per
    * weather segment. `0` indoors, off grade, with weather inactive, or
    * while the place's site is still resolving (that answer is NOT
-   * memoised, so the next read has the real one).
+   * memoized, so the next read has the real one).
    */
   getSnowDepthM(): number;
   /** The depth, as a body standing in it would put it. */
@@ -1252,7 +1252,7 @@ export function FloorMixin<
       } catch {
         sky = false;
       }
-      // ⚠ Not memoised (found by the climate drive): the first read of a
+      // ⚠ Not memoized (found by the climate drive): the first read of a
       // floor happens as its room MATERIALIZES, before the room's biome
       // resolves, so "not under the sky" was cached for a whole six-hour
       // segment and a snowfield read bare. The check is two cheap sync
@@ -1263,7 +1263,7 @@ export function FloorMixin<
         return;
       }
       if (!MixinApi.isAtmospheric(place)) return;
-      // ⚠ Unresolved place: answer 0 and do NOT memoise, so the read after
+      // ⚠ Unresolved place: answer 0 and do NOT memoize, so the read after
       // the walks land has the real depth (the soil tri-state's lesson —
       // unknown must never be cached as bare).
       if (!place.isClimateSiteResolved() || !place.isWeatherLocalityResolved()) {

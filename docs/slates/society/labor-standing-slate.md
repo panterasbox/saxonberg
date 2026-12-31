@@ -189,7 +189,7 @@ only renewal catches it.
 
 | when a contributor does not confirm | consequence |
 |---|---|
-| ⛔ their share goes to the others | ⚠⚠ **co-contributors are now incentivised not to remind each other** |
+| ⛔ their share goes to the others | ⚠⚠ **co-contributors are now incentivized not to remind each other** |
 | ⭐⭐⭐ their share **stops minting** | **nobody profits from another's silence** |
 
 > The artifact earns less in total and no one gains — the same

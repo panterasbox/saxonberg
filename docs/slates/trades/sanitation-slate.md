@@ -393,7 +393,7 @@ currently available.**
 ### ⭐⭐ Pawn is the credit face, and it belongs at the bottom
 
 The Gray already has a pawnshop. **Pawn is not a sale** — it is a
-**collateralised loan with a redemption period**, the **third instance
+**collateralized loan with a redemption period**, the **third instance
 of hold-and-redeem** after impound and the warehouse receipt.
 
 More importantly it is **the poor person's bank**: you do not sell your

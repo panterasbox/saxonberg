@@ -241,9 +241,9 @@ const TACKLE_LINES = [
   "/trade/fishing/thing/keepnet",
 ] as const;
 
-// ⭐ The armour + arms line (injury build W-A5 / W-C1 / W-C2) and the
+// ⭐ The armor + arms line (injury build W-A5 / W-C1 / W-C2) and the
 // corrosion flask (Stage D) — commons `/stuff/thing/` rows stocked
-// cross-pack like the pots. The armour is a `Garment` ladder (padded →
+// cross-pack like the pots. The armor is a `Garment` ladder (padded →
 // plate), the launchers a bow and a musket, and the ammunition
 // (arrow, musket-ball) the one STACKABLE good the store sells — a
 // quantity, not a chattel-stamped instance.

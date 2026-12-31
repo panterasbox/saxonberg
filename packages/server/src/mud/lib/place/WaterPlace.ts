@@ -27,7 +27,7 @@
  * {@link WaterPlace.mediumFor} is how `BiomeApi.mediumFor` asks.
  *
  * The host must also compose `ShoreMixin` (the water as a source to draw
- * from, the memoised read) and `SwimmableMixin` (the swim enablement) —
+ * from, the memoized read) and `SwimmableMixin` (the swim enablement) —
  * a class rule a test pins, never a runtime guard. The place's own water
  * is registered in `waters` under its own key, so `fill`, `drink`, `wash`
  * and `look water` find it with no `details:` feature: the place IS the

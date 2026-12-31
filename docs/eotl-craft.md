@@ -399,7 +399,7 @@ institutions are `bakery bank bar inn jeweler library` — **no temple, no
 weapons shop, no armory, no general store, no market**, and three of the
 four rarest institutions in the corpus.
 
-> **You cannot buy armour in Gnomelands.** The 89% detail is what makes
+> **You cannot buy armor in Gnomelands.** The 89% detail is what makes
 > it *good*; the missing checklist is what makes it *itself*.
 >
 > ⚠⚠ **This is the trap `settlement-model.md` is exposed to.** Its
@@ -881,7 +881,7 @@ the word *gnome* ever appearing: `aviator_cap` `goggles` `parachute` ·
 `labcoat` `battery` `magnetic_armor` `steam_armor` `toolbelt` ·
 `denim_overalls` `plaid_overalls` `wafflestompers` · `taffy_armor`
 `stew_pot` `cone` `veil` `tux`. Flight, tinkering, working clothes,
-whimsy. ⭐ A **stew pot** as armour is technique 5 at full strength.
+whimsy. ⭐ A **stew pot** as armor is technique 5 at full strength.
 
 ### ⚠ What it lacks, and why that matters
 

@@ -26,7 +26,7 @@
 is one thing but if we wanted to have derived or emergent breakages that actually
 reflect some kind of internal schematic …"* — and the scaling worry: *"does the
 grist mill have big machines and do those big machines have small machines? …
-there's kind of a fractalisation that happens with mechanics and assemblies because
+there's kind of a fractalization that happens with mechanics and assemblies because
 it's all based on interchangeable parts. Even our pre-industrial epoch is still
 basically based on interchangeable parts just because that's the platform
 mechanics."*

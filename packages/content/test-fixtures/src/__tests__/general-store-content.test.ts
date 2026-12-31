@@ -327,7 +327,7 @@ describe("general-store content integrity", () => {
     // `Part` (thing-rows D11): made, worn, fitted, and no tool on its own.
     "/platform/thing/Part",
     "/platform/thing/equipment/Weapon",
-    // ⭐ The injury build's armour + arms line (W-A5 / W-C1). A `Garment`
+    // ⭐ The injury build's armor + arms line (W-A5 / W-C1). A `Garment`
     // is the covering class (padded gambeson → steel breastplate, one
     // class differing by row data and material); a `Launcher` is the bow
     // and the musket (a `Weapon` that fires a projectile). Both discrete,

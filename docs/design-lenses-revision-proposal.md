@@ -358,7 +358,7 @@ makes you hoard tells you nothing about whether you hoard.
 
 **C4c. ⭐⭐ Incentives are neutral; the dials belong to two parties; the
 two dials do not have the same reach.** The platform should not be
-opinionated about which behaviours are good. The dials are set by
+opinionated about which behaviors are good. The dials are set by
 (1) the player, for what they want to work on, and (2) the legislature,
 for what it wants at scale. Both are moral questions, so only players
 can answer them — individually or in aggregate. This is
@@ -370,7 +370,7 @@ independently, which is evidence the doctrine is right.
 > The polity's dial **stops at the fiction's edge.** Only the subject's
 > own dial is licensed to cross it.
 
-A legislature incentivising behavior **in the world** is the product
+A legislature incentivizing behavior **in the world** is the product
 working. A sensor reading your real life and interrupting — *"normally
 you'd do this, are you sure?"* — is licensed **only by a goal you set
 for yourself**; the same interruption driven by what a majority wants
@@ -381,7 +381,7 @@ criterion must be readable by the person it is about and revocable by
 them, because they are the only one who authored it.
 
 ⚠ **And non-opinionated has a price:** the platform must be able to
-incentivise something its authors disapprove of. If it cannot — if
+incentivize something its authors disapprove of. If it cannot — if
 there is a quiet clamp — the dials are decorative and tier C is
 theater. Either players can answer the moral question wrong, or they are
 not answering it.
@@ -546,7 +546,7 @@ judged. ⚠ That is odd, because
 is the differentiator, the interaction question ought to be first-class
 and is not. Related: power-level mismatch between neighboring content
 (the lightsaber next to a locality whose NPCs have no comparable
-armour), which is [#37](./lenses/37-fairness.md)'s even-contest problem
+armor), which is [#37](./lenses/37-fairness.md)'s even-contest problem
 arriving between *authors* rather than between players.
 
 ⭐ **And the thing that makes both tractable:** a contradiction requires

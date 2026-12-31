@@ -48,7 +48,7 @@ data:
     - { itemTemplatePath: /trade/farming/thing/sickle, par: 2 }
     - { itemTemplatePath: /trade/sugar/thing/cane-knife, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/scythe, par: 1 }
-    # ⭐⭐ **Armour, finally BUYABLE.** Six armour rows shipped months ago
+    # ⭐⭐ **Armor, finally BUYABLE.** Six armor rows shipped months ago
     # and not one was referenced by any `props:`, `cast:` or stock line —
     # so the whole outside-in covering model (the resist fold, the layer
     # ladder, per-part insulation) had nothing a player could reach. The
@@ -541,7 +541,7 @@ data:
     # butcher is worth paying and why an unskilled hand's output is a real
     # loss rather than a flavor note.
     #
-    # ⚠ Not a balance claim — the shape is the claim, as with the armour
+    # ⚠ Not a balance claim — the shape is the claim, as with the armor
     # ladder below. Trim at 3 sits where rations do, because that is what
     # it is: the cheap protein a poor household eats. A loin at 12 sits
     # with a hide jerkin, because a prime cut is a luxury.
@@ -578,7 +578,7 @@ data:
     # ⚠ Priced against the shipped ladder (stipend 20, wages 4-6 per
     # game-hour, bed 45, wagon 95), not as a balance claim. The shape is
     # the claim: a gambeson is a few days' wages and a breastplate is a
-    # season's — armour is the most expensive thing a new player wants,
+    # season's — armor is the most expensive thing a new player wants,
     # which is why the gambeson exists at 14.
     /trade/rubber/thing/rubber-gloves: 6
     /trade/rubber/thing/rubberized-coat: 18

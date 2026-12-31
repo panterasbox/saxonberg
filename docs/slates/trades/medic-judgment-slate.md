@@ -117,7 +117,7 @@ Q-matrix's per-decision sub-checks (advancement.md:96-101, `recordSignature`
 |---|---|---|
 | **Stop auto-selecting** | `treat` requires the player to *choose* the target + modality (which wound, which patient, which intervention) — the auto-pick of "the worst bleeding wound" (harm.md:198) is removed. This alone restores the decision. | harm.md `treat` |
 | **Cues, not answers** | `assess`/`analyze` expose signs + measurements, **withhold the condition name and the correct action** (extend mortality's signs-before-names, mortality.md:422-431). | harm/perception `assess` |
-| **Triage under a clock** | multiple wounds/patients → the player *prioritizes*; the **honest deterioration clocks** (the dying window mortality.md:36-59, bleed rate harm.md) make mis-prioritisation *consequential* — treat the wrong problem first and the right one worsens. | mortality dying clocks + harm bleed |
+| **Triage under a clock** | multiple wounds/patients → the player *prioritizes*; the **honest deterioration clocks** (the dying window mortality.md:36-59, bleed rate harm.md) make mis-prioritization *consequential* — treat the wrong problem first and the right one worsens. | mortality dying clocks + harm bleed |
 | **Decision → consequence grade** | the intervention's effect **is the sim's honest response**; grade the *decision* by whether the body improved, **never a roll**. | harm/vitals reconcile-on-read |
 | **Clinical-judgment competence** | a Discipline (or a channel on `medicine`, harm.md:225-227) banded from the decision sub-checks — the "recognize / prioritize / intervene / evaluate" Q-matrix, not the outcome. | advancement Competence + `ActSignature` |
 | **The unfolding case** | a patient NPC whose modeled state **deteriorates on a timeline** (the NGN 0815→0930 shape) — recognize→prioritize→act→**evaluate** over time, as a lab quest / live scenario. | classroom lab quest (college-slate) + behavior/NPC |
@@ -158,7 +158,7 @@ reference later; it is never a prerequisite.
    body's honest response; the graded sub-check is the *choice*, not the
    dressing quality.
 3. **Triage under the clock** — multiple problems/patients + the
-   deterioration clocks make prioritisation consequential.
+   deterioration clocks make prioritization consequential.
 4. **Clinical-judgment competence** — the `ActSignature` sub-checks
    (recognize/prioritize/intervene/evaluate) band into a Discipline.
 5. **The unfolding case + SBAR handoff** — the NGN-timeline patient
@@ -182,7 +182,7 @@ classroom composition; 6 waits on the integration.
   reasoning a channel on `medicine`, or its own leaf? (Mirrors the
   inquiry-slate's "scientific-method Discipline" question.)
 - **How much triage before it's busywork?** The clock must make
-  prioritisation matter without turning into reflex-twitch; tune against
+  prioritization matter without turning into reflex-twitch; tune against
   the dying-window durations (mortality.md:36-59).
 - **Grading the SBAR communication** — the lived handoff is
   consequence-gradable (did the receiver act correctly on what you sent?);

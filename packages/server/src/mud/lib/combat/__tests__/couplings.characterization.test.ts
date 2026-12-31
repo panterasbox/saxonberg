@@ -17,7 +17,7 @@
  * Couplings already characterized elsewhere, deliberately not duplicated:
  * the Sharpness curve and its inert `g(composure)` (`Sharpness.test.ts`),
  * the poise band ladder and `restore` capped by endurance
- * (`Poise.test.ts`), weapon + armour wear per blow
+ * (`Poise.test.ts`), weapon + armor wear per blow
  * (`CombatLogic.gearwear.test.ts`).
  *
  * ⚠ Combat is fully deterministic — no `Math.random`, no drawn
@@ -137,7 +137,7 @@ function armWith(f: TestFighter): Weapon {
   return w;
 }
 
-function armourWith(f: TestFighter): Garment {
+function armorWith(f: TestFighter): Garment {
   const a = makeStuff(() => new Garment());
   a.setMaterial(steel());
   a.setConstruction(Construction.of('plate'));
@@ -217,7 +217,7 @@ describe('combat couplings — characterization', () => {
     // Two identical fights. The only difference is the defender's plate:
     // one takes a wound, one turns the blow. Poise erosion is
     // `poiseDamage × reachScale`, which reads the ATTACKER's weapon and
-    // the reach, never the defender's armour — so the pressure applied is
+    // the reach, never the defender's armor — so the pressure applied is
     // byte-identical across the pair. If the wound touched poise, the
     // bands would diverge. They do not.
     const roomA = makeStuff(() => new TestRoom());
@@ -231,7 +231,7 @@ describe('combat couplings — characterization', () => {
     const atkrB = makeFighter(roomB);
     armWith(atkrB);
     const plated = makeFighter(roomB);
-    armourWith(plated);
+    armorWith(plated);
     const sB = open(atkrB, plated);
     landStrike(sB, atkrB, plated);
 

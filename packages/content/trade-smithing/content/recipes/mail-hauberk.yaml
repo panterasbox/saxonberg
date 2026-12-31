@@ -8,7 +8,7 @@
 # metal you made, so the STOCK's material flows onto it. Forge this out
 # of a wrought bar and it is iron; out of a steel bar and it is steel,
 # and the difference is worth about 20 % of every blow you land.
-# ⚠ Three bars and the lowest heat of the armour, because mail is not
+# ⚠ Three bars and the lowest heat of the armor, because mail is not
 # forged hot — it is thousands of rings drawn, wound, cut, closed and
 # riveted one at a time. `hard` is the labor, not the temperature.
 name: Mail Hauberk

@@ -1051,7 +1051,7 @@ five being false of a corpse is not the reason a corpse is not an
 `Actor`. **`Agent` vs non-Agent is the first question the taxonomy
 asks** — can it act on its own behalf — and a corpse never can again, so
 it is Matter: `platform/thing/Corpse` since 2026-10-05. Being on the
-Agent branch had made three shipped behaviours wrong for it, every one a
+Agent branch had made three shipped behaviors wrong for it, every one a
 consumer of `isAgent()` (its loadout unreachable, *"someone"* in the
 dark, no `in` region). ⭐ The lesson for this section: a sub-rung's mixin
 set is evidence about COMPOSITION and never about BRANCH, and reading it

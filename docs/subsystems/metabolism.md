@@ -540,7 +540,7 @@ See [quantities.md](./quantities.md).
 
 Five more biological reserves ride the slice, steps 6–9 after
 `partitionFlesh`: `lean` (muscle — exact-exponential relaxation toward
-its seed over `body.leanDetrainDays`, catabolised while satiation sits at
+its seed over `body.leanDetrainDays`, catabolized while satiation sits at
 the deficit line; the GAIN is `ExertingMixin`'s), `wind` and
 `alcohol-tolerance` (half-life decay, `body.windHalfLifeDays` /
 `body.toleranceHalfLifeDays`; tolerance is fed in `absorbToxin` for

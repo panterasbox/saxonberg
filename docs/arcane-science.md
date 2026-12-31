@@ -476,7 +476,7 @@ up as a measurable price list.
 
 | Delivered as | Typical η | Why |
 |---|---|---|
-| Heat | 0.85 | thermalisation is the cheapest thing energy can do |
+| Heat | 0.85 | thermalization is the cheapest thing energy can do |
 | Kinetic / mechanical | 0.55 | ordered motion from a disordered store — **and see recoil** |
 | Electrical potential | 0.40 | high-quality, highly ordered |
 | Coherent / directed light | 0.30 | the most ordered form we can deliver |

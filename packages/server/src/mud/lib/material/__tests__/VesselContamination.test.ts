@@ -6,7 +6,7 @@
  * pot and a bad stew are genuinely different things, and only one of them
  * survives emptying the pot.
  *
- * Three behaviours fall out of that split, and all three are the point:
+ * Three behaviors fall out of that split, and all three are the point:
  *
  *   1. **Filling a contaminated vessel contaminates its contents.** This is
  *      the entire reason `wash` matters.

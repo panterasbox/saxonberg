@@ -588,7 +588,7 @@ export class BulkableLogic extends ApiLogic {
       // ⭐⭐ **A dirty vessel contaminates what you fill it with**, and its
       // SURFACE load is a different fact from its contents'. A pot that
       // held a bad stew keeps that load on the pot; only one of the two
-      // survives emptying it. Three behaviours fall out of that split and
+      // survives emptying it. Three behaviors fall out of that split and
       // all three are the point:
       //
       //   - filling a contaminated vessel contaminates the contents (here);

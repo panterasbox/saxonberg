@@ -57,7 +57,7 @@ describe('SourceTreeApi.getSandboxRoot', () => {
     expect(SourceTreeApi.getSandboxRoot()).toBe(SANDBOX_ROOT);
   });
 
-  it('is memoised — repeated calls return the same value', () => {
+  it('is memoized — repeated calls return the same value', () => {
     const a = SourceTreeApi.getSandboxRoot();
     const b = SourceTreeApi.getSandboxRoot();
     expect(a).toBe(b);

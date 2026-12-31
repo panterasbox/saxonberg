@@ -2404,12 +2404,12 @@ function wearWeaponOnStrike(weapon: Stuff | null, channel: Channel): void {
  * fight was decided by pressure (`erode`) alone, and the injury was
  * bookkeeping happening beside it. A cut fighter recovered their footing
  * exactly as readily as an untouched one, so **breaking off to heal was a
- * forfeit rather than a decision** — which is the whole reason armour read
+ * forfeit rather than a decision** — which is the whole reason armor read
  * as immunity and the fight had no shape between "fine" and "down".
  *
  * The edge is **one mutation, not two**: a bite lowers the recovery
  * ceiling. *Staying cut keeps you losing.* A `grazes` does not cap at
- * all, so trading light blows stays a contest of pressure and armour buys
+ * all, so trading light blows stays a contest of pressure and armor buys
  * a **margin in the contest** rather than immunity.
  *
  * ⚠⚠ **It deliberately does NOT spend poise, and that is a measured

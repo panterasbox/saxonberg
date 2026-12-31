@@ -79,7 +79,7 @@ export type Percept = unknown;
  * attenuate per child, smell's dominant identity turns on walk order,
  * and the gather pushes a level down and emits pre-order — but the
  * FRONTIER was identical in all four, and four copies of a frontier
- * is four behaviours. All four now walk
+ * is four behaviors. All four now walk
  * `lib/place/Traversal.ts` and keep their own accumulator; the
  * narrowed decision is *one skeleton, four accumulators.* What is
  * still shared here is the depth budget and the per-exit attenuation

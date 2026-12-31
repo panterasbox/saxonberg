@@ -40,7 +40,7 @@
  * endpoints sits closest to the junction's height is the junction.
  * A branch attached by its **last** node is a tributary joining; one
  * attached by its **first** node is a distributary leaving. One authored
- * structure, both behaviours, and no arrow anywhere.
+ * structure, both behaviors, and no arrow anywhere.
  *
  * See [docs/subsystems/watershed.md].
  */
@@ -676,7 +676,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * union of every node's authored `works:`, read off the compiled index.
    * Authored content, so it changes only at install, and the installer's
    * go-live fires {@link invalidateCache}. The rows behind them are read
-   * with ONE exact query (`findByPaths`) and memoised the same way; what is
+   * with ONE exact query (`findByPaths`) and memoized the same way; what is
    * STANDING is still read live on every scan.
    */
   private async works(): Promise<string[]> {
@@ -1254,10 +1254,10 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * Who is taking water out and who is putting dirt in are the same
    * question asked of the same objects, so they share one pass.
    *
-   * ⚠ **Deliberately NOT memoised**, unlike natural flow. The walk
+   * ⚠ **Deliberately NOT memoized**, unlike natural flow. The walk
    * itself is a `typeof` check per resident object and costs
    * microseconds; the expensive part is the snowpack integral it calls
-   * per withdrawer, and that is *already* memoised per reach per
+   * per withdrawer, and that is *already* memoized per reach per
    * weather segment. Caching the walk on top bought nothing and cost
    * correctness: a player who shut a sluice would have watched the
    * river stay dirty for up to six game-hours, because the closed
@@ -1276,7 +1276,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
    * template table) — five objects rather than eighteen hundred — reading
    * each LIVE when standing and from its ROW when not.
    *
-   * ⭐ Nothing in the paragraphs above changes: the ROW list is memoised
+   * ⭐ Nothing in the paragraphs above changes: the ROW list is memoized
    * (authored content only moves at install), the LIVE resolution is
    * not (so a shut sluice stops drawing on the very next query), and
    * there is still no registry to go stale.
@@ -1379,7 +1379,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
   }
 
   /**
-   * Natural flow, memoised per weather **segment**.
+   * Natural flow, memoized per weather **segment**.
    *
    * Weather is piecewise-constant over six-hour segments, so flow only
    * changes when the segment does — which makes the segment index a
@@ -1750,7 +1750,7 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
 
   /**
    * ⭐⭐ **The river at a position, now** (river D1/D17) — what a body in
-   * it feels and a boatman reads. Memoised per weather segment beside the
+   * it feels and a boatman reads. Memoized per weather segment beside the
    * flow memo (flow changes only when the segment does).
    *
    * - **Flow** interpolated by km between the node pair that brackets it.
@@ -2628,7 +2628,7 @@ function buildSuccessors(
 
 /**
  * For every reach, the full set of reaches downstream of it — a
- * memoised DFS with a visiting guard, so an author who somehow wrote a
+ * memoized DFS with a visiting guard, so an author who somehow wrote a
  * loop gets a named error instead of a hang.
  */
 function compileDownstream(

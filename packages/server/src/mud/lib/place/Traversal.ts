@@ -4,7 +4,7 @@
  * ⭐⭐ **The doctrine: one traversal, or none.** This repo had eleven
  * hand-written walks over the world's shape — a frontier, a visited
  * set and a bound each. That is not eleven implementations of one
- * thing; it is **eleven behaviours**, and four of them were
+ * thing; it is **eleven behaviors**, and four of them were
  * order-dependent in ways a player can perceive. The three perception
  * modalities and the audience gather each thread one mutable `visited`
  * set through a depth-first recursion, so neighbor order decides

@@ -548,7 +548,7 @@ Both lean on `spontaneousLagDays > 0`, which is the shipped
 `requiresFlora` predicate's **third clause**: a vessel left **open**
 catches wild flora out of the air after the lag, a pitch from a
 `wine-culture` jar starts it at once, and a vessel sealed from the start
-never starts at all. Three behaviours, two rows, no code — and
+never starts at all. Three behaviors, two rows, no code — and
 historically that is exactly how mead was made.
 
 ⭐ What makes the pair legible is the water activity: honey keeps forever

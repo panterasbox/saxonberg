@@ -90,7 +90,7 @@ metric) is graduated into
 ("Poise stays combat-scoped — rejected, not merely undone") along with
 **the three clocks** doctrine this slate also argued. Cut here.
 
-The **player-expectations table**, the **armour failure mode** (armour
+The **player-expectations table**, the **armor failure mode** (armor
 buys a margin in the poise contest, never immunity — the exact finding
 now in `combat.md`'s wound-ceiling section), and **the lens pass** are
 cut: every row/claim maps to a decision documented above.

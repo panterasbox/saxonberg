@@ -97,7 +97,7 @@ below, never written into that doc.
   bulk or the weather-dim stamp anywhere outside the fan-out); doc:
   graduated into weather.md section Wave-2 consequences (the pull/push
   intro sentence + the puddle/light bullets) below.
-- `## The blocking gap — no time-parameterised resolve` (133 lines) —
+- `## The blocking gap — no time-parameterized resolve` (133 lines) —
   code: `WeatherApi.precipitationBetween` / `segmentsBetween`
   (`WeatherLogic.ts`) implement exactly this design (locality-keyed,
   exact segment walk, tail-capped, the `Math.ceil` exclusive-boundary

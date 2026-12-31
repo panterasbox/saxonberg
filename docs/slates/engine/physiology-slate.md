@@ -136,7 +136,7 @@ correct.**
    the alarm is a hint, never a fact.
 4. **Time is the free heal; everything else buys time** — the humane floor,
    in the physics.
-5. **Function returns fast, structure returns slow** — and **armour
+5. **Function returns fast, structure returns slow** — and **armor
    converts one into the other.**
 6. **Medicine spends money; magic spends you** — magic adds **no medical
    verbs**, only a payment method.

@@ -239,7 +239,7 @@ Both insect rows declare `lifecycleStates: ["alive", "dead"]`, and that is
 right here: since individuals are not agents, **brood is a fraction of the
 colony record** — eggs → larvae → pupae → workers, with a ~21-day lag.
 
-⭐ That one lag produces several behaviours: a queenless colony dies on a
+⭐ That one lag produces several behaviors: a queenless colony dies on a
 clock, varroa breeds on the brood cycle, and a split takes three weeks to
 become a colony. ⚠ And **foulbrood eats larvae specifically**, so
 brood-as-a-stock is what the disease consumes — the stages are not decoration.
@@ -553,7 +553,7 @@ verb as rows. But two of these afford **nothing**, and that is the finding:
 |---|---|
 | ⭐ **smoker** | **not a verb** — a held instrument that changes the outcome of opening the hive |
 | **veil · gloves · suit** | **not a verb** — worn covering that changes the same outcome |
-| **hive tool** | prying apart boxes and frames propolised shut |
+| **hive tool** | prying apart boxes and frames propolized shut |
 | **frames · supers** | the room you give the colony; **supering is `place`** |
 | **extractor** | spinning honey out without destroying comb (the advance rung) |
 

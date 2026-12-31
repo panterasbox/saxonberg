@@ -191,7 +191,7 @@ export interface AgeCurveSpec {
  *
  * ## ⭐⭐⭐ The feedback law — what the taps build found (2026-09-30)
  *
- * The three behaviours say what NEGLECT costs. They do not say the thing
+ * The three behaviors say what NEGLECT costs. They do not say the thing
  * that actually distinguishes these products, which is **whether the act
  * of taking feeds back on the RATE**:
  *

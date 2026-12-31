@@ -138,7 +138,7 @@ DERIVED position while a course is set:
 integrated piecewise along the undisplaced track, split at every
 boundary. ⭐ A course set for a node **stops where the track first comes
 inside its radius** (`Expanse.craftPositionAt` over the raw `driftAtS`; sampled at
-half the radius, bisected, memoised per course) — between watch beats
+half the radius, bisected, memoized per course) — between watch beats
 she lies off the node instead of sailing through it and snapping back at
 the beat (the live browser walk, 2026-10-14). `rebase` is the one
 writer; `steer` / `anchorHere` / `placeAt` are the acts. The drift and the

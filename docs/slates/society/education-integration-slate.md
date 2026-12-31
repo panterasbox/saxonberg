@@ -287,7 +287,7 @@ Three contributions, all diegetic, **none a stat buff**:
 
 | Contribution | What it is | Rides |
 |---|---|---|
-| ⭐ **Legibility (the diagnostic)** | reads the real physics the world will not show as numbers — *"layered armour, a thrust slides off — it needs a crushing blow"; "not fire, a phase threshold — hit it with cold."* The epistemic-advantage thesis **as a party role**: in a game with no weakness-tooltip, the loremaster **is** the tooltip, earned. **Resists wiki-automation** for the same reason the exams do — the live situation is world-sampled and unique, so it cannot be pre-answered, only *read.* | vocations' epistemic gate; college-slate world-sampling |
+| ⭐ **Legibility (the diagnostic)** | reads the real physics the world will not show as numbers — *"layered armor, a thrust slides off — it needs a crushing blow"; "not fire, a phase threshold — hit it with cold."* The epistemic-advantage thesis **as a party role**: in a game with no weakness-tooltip, the loremaster **is** the tooltip, earned. **Resists wiki-automation** for the same reason the exams do — the live situation is world-sampled and unique, so it cannot be pre-answered, only *read.* | vocations' epistemic gate; college-slate world-sampling |
 | ⭐ **Conferral (the force multiplier)** | does not buff the party — **teaches** it. The mid-fight *"brace against the charge — like this"* leaves each teammate permanently, actually better: a real **deed / competence event, not an aura.** The applied-hours loop running *inside the party.* | advancement **conferrals** |
 | ⭐ **Command (the coordinator)** | pedagogical leadership in field-tactics clothing — the Warlord who positions everyone | the **command Discipline** + formations |
 

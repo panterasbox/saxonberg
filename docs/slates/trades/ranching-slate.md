@@ -605,7 +605,7 @@ ship, a flee brain does not.*
 - ~~**Land dependency**~~ resolved: the stock rides the chattel stamp on `Creature`; the ground is `trade-farming`'s.
 - ~~**Sequence with farming**~~ resolved: shipped riding the farmstead build; `trade-ranching` depends on `trade-farming`.
 
-### Dependency — the time-parameterised weather resolve
+### Dependency — the time-parameterized weather resolve
 
 *Superseded by the code: `WeatherApi.precipitationBetween(t0, t1, locality)`
 shipped — [weather.md § precipitationBetween](../../subsystems/weather.md).*

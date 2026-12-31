@@ -486,7 +486,7 @@ export interface ComponentStatics {
   spoilerFloor?: SpoilerLevel;
   /**
    * Produce nodes. **Nodes, never a raw string** — a string would
-   * bypass sanitisation, so the pipeline refuses one (criterion 56).
+   * bypass sanitization, so the pipeline refuses one (criterion 56).
    *
    * `children` are the raw, unresolved nodes between the tags; the
    * component decides whether to use, transform or drop them.

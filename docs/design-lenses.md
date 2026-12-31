@@ -560,7 +560,7 @@ fiction's edge:
 > **The polity's dial stops at the fiction's edge. Only the subject's
 > own dial is licensed to cross it.**
 
-A polity incentivising behavior **in the world** is the product
+A polity incentivizing behavior **in the world** is the product
 working. A reading of your real life that interrupts you — *"normally
 you'd do this, are you sure?"* — is licensed **only by a goal you set
 for yourself**; the same interruption driven by what a majority wants
@@ -571,7 +571,7 @@ by the person it is about and revocable by them, because they are the
 only one who authored it.
 
 ⚠ **Unopinionated has a price:** the platform must be able to
-incentivise something its authors disapprove of. If it cannot — if there
+incentivize something its authors disapprove of. If it cannot — if there
 is a quiet clamp — the dials are decorative. Either players can answer
 the moral question wrong, or they are not answering it.
 

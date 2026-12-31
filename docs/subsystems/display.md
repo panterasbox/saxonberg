@@ -120,7 +120,7 @@ be active — and a display hosts no updates. So the screen composes **no**
 aether mixin. Driving *by mind* is `MixinApi.isActive(driver,
 'AetherMixin')` checked on the driver, and it works from anywhere the
 display exists; driving *by hand* needs reach. (Plan deviation 4 from
-the requirements' wording; the five D12 behaviours hold.)
+the requirements' wording; the five D12 behaviors hold.)
 
 ### The implicit-screen ladder (`CommandController.resolveScreen`)
 

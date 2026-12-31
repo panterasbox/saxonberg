@@ -1418,7 +1418,7 @@ The same face owns **encrypt-at-rest**: `PersistApi.sealString` /
 `EncryptedEnvelope` stored shape). `crypto` is outside `src/mud/`, so the
 cipher lives in the Api tier and `EncryptedStringMarshaller` is the
 field-level adapter over it — it keeps the envelope validation and the
-`Marshaller` shape, and holds no key. The key is memoised process-wide
+`Marshaller` shape, and holds no key. The key is memoized process-wide
 and lazily loaded; `_resetEncryptionKeyForTest` invalidates it.
 
 ## Collections, and the schema docs that describe them

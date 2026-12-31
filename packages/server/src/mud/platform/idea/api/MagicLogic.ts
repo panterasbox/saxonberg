@@ -2198,7 +2198,7 @@ const CARRIER_WALK_CAP = 8;
  * reach anything.
  *
  * The walk steps out through **Organisms only**. That is what keeps the
- * two shipped behaviours intact: a caster inside a vessel (an entered
+ * two shipped behaviors intact: a caster inside a vessel (an entered
  * wardrobe) still delivers *into the vessel*, because a vessel is not a
  * body; and a wand set down on the floor still delivers into the room,
  * because its container already is one. A wand at the bottom of a

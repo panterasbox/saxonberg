@@ -725,7 +725,7 @@ describe('⭐⭐ the ferrous ladder — the charge decides the metal', () => {
  * ⭐⭐ **The flux and the sulfur — what the quarry did to the smelt.**
  *
  * Both are read off a MATERIAL TAG and neither is a recipe or a row check, so
- * the smelt gained two behaviours and learned no new nouns:
+ * the smelt gained two behaviors and learned no new nouns:
  *
  *  - **`flux`** — limestone in the charge lowers the gangue's melting point,
  *    so the waste runs OUT of the bloom instead of staying in it as sponge.

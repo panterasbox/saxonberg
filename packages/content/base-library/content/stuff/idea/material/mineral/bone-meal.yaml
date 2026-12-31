@@ -10,7 +10,7 @@
 #
 # The `slow-amendment` tag is what `feed` reads: it credits ORGANIC
 # MATTER rather than nitrogen, and `Soil.addOrganicMatter` already passes
-# a little of it straight to nitrogen and leaves the rest to mineralise
+# a little of it straight to nitrogen and leaves the rest to mineralize
 # over years. Which is exactly what ground bone does in a field, said
 # through a face that already existed.
 #
