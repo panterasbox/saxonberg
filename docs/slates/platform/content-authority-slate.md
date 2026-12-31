@@ -285,3 +285,12 @@ shipped rules (seat the least full, open at ten, close under three after a wait)
 four rooms in 7.6 ms; an emptied one closed. The memory limit, unproved before, refused a script that ate memory, and the
 same box went on seating people.
 
+### ⭐⭐ Causes cross the line; hands do not (2026-12-31) **[DECIDED — the owner: "yeah that's right, write it down"]**
+
+A script may only push what is its author's. What our own code does from there goes where the world takes it: her barrel
+explodes, and the fire reaches the bakery next door. That is allowed, and it is hers, on the record.
+
+- **So the physics is where the security is.** Whoever wants to reach across a line will use an honest method that does more
+  than it says. A platform method says what it touches.
+- **The act keeps its author's name** all the way through, as a player's act does (narrative.md's act id; the harm ledger).
+
