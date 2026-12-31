@@ -329,6 +329,20 @@ daves-bar/
 - ⚠ An error in a script counts lines from the script, not from the file.
 - Mechanical, and of a piece with relative paths and the pack reorganization.
 
+### When it commits **[DECIDED — the owner, 2026-12-31: "commit when I stop"]**
+
+- **Every save is written to disk**, so nothing is lost. **A commit is made when the author stops**: at a publish, at sign-out,
+  or when the work has been left alone a while. The message is written from what changed. An author may commit at any time
+  with a better one.
+- **Your own files, outside any pack** (`documents/login.msh.yaml`), are in your repo and ship to nobody. A folder with a
+  `pack.yaml` is a pack.
+
+**Working in two places [PROPOSED].** The same repo is cloned on the author's machine and in their home on the server.
+- When their repo moves and nothing is unsaved in the game, the home follows.
+- When both have moved, nothing is merged for them. The game's work goes to a branch of its own, they are told, and they
+  settle it as they like.
+- A publish names a commit, so what is live is never in doubt.
+
 ### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
 *"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.
 but I want it to ship in the same pack as the lounge, which is run by the lounge committee."*
