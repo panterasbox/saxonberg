@@ -160,7 +160,7 @@ export default class Lamp extends LampBase {
   public override lit = false;
   public override burnTemperatureK: number = LAMP.BURN_TEMPERATURE_K;
   /**
-   * The wick's power at full draught (W) — see the dials above: a pint a
+   * The wick's power at full draft (W) — see the dials above: a pint a
    * night. ⚠ A LITERAL, so `lint:light-sources` (h) reads it as the class
    * default (the hung lanterns state no power of their own).
    */

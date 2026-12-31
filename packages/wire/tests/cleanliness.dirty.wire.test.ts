@@ -586,7 +586,7 @@ suite('⭐ drive 14 — mill dust hangs in the mill house; swept, it settles (AC
     // anyone, and a flammable share of flour is well under that.
     for (let i = 0; i < 6; i++) await s.cmd('practice awareness hard success');
     // Three grinds close together: a long jump between them airs the
-    // dust out of the house, which is the point of a draught.
+    // dust out of the house, which is the point of a draft.
     for (let i = 0; i < 3; i++) {
       await cloneHere(MILL_HOUSE, T.wheat);
       // ⚠ `corn`, not `wheat`: the flour sacks answer to `wheat` too.

@@ -255,7 +255,7 @@ unfurnishable.
 
 `ParcelRecord.area: number` (m², `0` = undeclared), set at provision.
 `subdivide` refuses a child outside its effective use's band — measured
-against ground area, never `area × storeys`. It is a plain scalar because
+against ground area, never `area × levels`. It is a plain scalar because
 the furnishing build's `ParcelApi.spaceOf` does arithmetic on it; the
 `Quantity<'m²'>` display banding still exists and wraps it at read time
 (`Quantity.of(area, 'm²').tag('lot')` → `"a quarter-acre lot"`).

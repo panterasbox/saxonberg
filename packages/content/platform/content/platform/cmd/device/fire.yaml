@@ -18,7 +18,7 @@ help: |
   be lit first, and it says so if it is not.
 
   ⭐ **`for <how long>` holds it** (`fire the oven for 30 minutes`); without
-  it you tend it a minute. `--draught <word>` sets the air first —
+  it you tend it a minute. `--damper <word>` sets the air first —
   `wide`, `open`, `half`, `low`, `banked`. A starved fire is a reducing
   one: what is in it comes out differently (the blue brick), and wood in
   it chars instead of burning. A charge loaded INTO a mold standing in
@@ -31,7 +31,7 @@ examples:
     note: Tend it at heat for a minute
   - cmd: fire the limekiln for 2 hours
     note: Hold it long enough for the stone to burn through
-  - cmd: fire the kiln --draught low for 6 hours
+  - cmd: fire the kiln --damper low for 6 hours
     note: A starved, reducing firing
 validators:
   - /lib/command/validators/requiresAnimate
@@ -60,12 +60,12 @@ args:
     default: "1 minute"
     min: "1 minute"
     prepositions: [for]
-# ⭐ The air, set as the firing begins — the draught ladder's words. An
+# ⭐ The air, set as the firing begins — the draft ladder's words. An
 # OPTION, never a positional arg, so it can never swallow the kiln: `fire
 # kiln` and `fire in retort` bind exactly as before. The
-# in-burn adjustment stays the `draught` verb.
+# in-burn adjustment stays the `damper` verb.
 options:
-  draught:
+  draft:
     type: string
-    field: draught
+    field: damper
     description: "The air to fire at: wide, open, half, low or banked"

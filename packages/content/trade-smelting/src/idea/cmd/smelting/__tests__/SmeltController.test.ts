@@ -549,7 +549,7 @@ describe('⭐⭐ the ferrous ladder — the charge decides the metal', () => {
     return null;
   }
 
-  it('⚠⚠ an UNLIT furnace is refused for being cold, not for the draught', async () => {
+  it('⚠⚠ an UNLIT furnace is refused for being cold, not for the damper', async () => {
     // ⚠⚠ **The refusal that sent players in a circle.**
     // `getHeldTemperatureK()` is `burnTemperatureK × bellows` and never
     // consults `lit`, so a stone-cold shaft reports 1420 K. The heat

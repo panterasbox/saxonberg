@@ -175,7 +175,7 @@ needed inserting.
   honesty argument).
 - `## Corrections … ` item 2 (the ceiling-is-a-maximum-not-usable-area
   note, 3 lines) — doc: `furnishing.md § The space account` now states
-  this plainly ("`area × storeys` is a ceiling… nobody plans against a
+  this plainly ("`area × levels` is a ceiling… nobody plans against a
   maximum").
 - `- **Minted identity may already unblock per-room extent.**` open
   question (7 lines) — SUPERSEDED: the `asTemplatePath` minting channel

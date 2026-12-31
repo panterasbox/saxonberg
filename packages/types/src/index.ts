@@ -1923,8 +1923,8 @@ export interface HorizonSection {
 export interface BuildingSection {
   v: number;
   name?: string;
-  storey?: number;
-  storeys?: number;
+  level?: number;
+  levels?: number;
   /** `{ here: true }`, or the entrance's name and the first way toward it on your map. */
   entrance?: { here: true } | { name: string; dir?: string };
   heightM?: number;

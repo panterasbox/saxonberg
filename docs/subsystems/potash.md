@@ -33,7 +33,7 @@ tag and the heap's own makeup, never the material's class.
 | step | act | mechanism | where it lives |
 |---|---|---|---|
 | fell | `fell beech` | every felling trims **brash** (ten bundles, a fifth of the bole) of the stand entry's `brashMaterialPath` | `FellController.dropStandard` |
-| burn | `stoke brash into pit`, `light pit`, `draught wide` | the **ash pit** is simply a big Burner (a `Firebox` row) | trade-potash |
+| burn | `stoke brash into pit`, `light pit`, `damper wide` | the **ash pit** is simply a big Burner (a `Firebox` row) | trade-potash |
 | rake | `rake pit` (its own verb since controller-liquidity W18; no tool gate) | the grate rule: kg burnt × `ashFraction`, its alkali by `alkaliShare` → heaps of `fire.ash.heapKg` | `Burner.consumeFuel`, `mintAshHeaps` |
 | leach | `put ash in hopper`, `pour pail into hopper` | the liquor PERCOLATES down through the heaps over half a day, each giving up its alkali; heaps leave **spent ash** once it is through; a lye poured back through fresh ash is a second pass | `Ash` (`PercolatingMixin`), `Hopper.leach` |
 | leach where it lies | `pour pail onto ash` (a heap on a bare floor, or over a pot) | ⭐ the heap is a pour target (matter-model-overlaps D10b): it keeps the water poured on it, and as the water works down it comes out of the bottom as **lye** — the row's `leachesTo`, carrying the alkali that share of the heap gave, its strength as its grade — by the one drip: into the pot under it, else a puddle of lye on the floor. The hopper's leach is unchanged | `Ash.percolateOut`, `BulkableApi.drip` |
@@ -51,7 +51,7 @@ fortnight carries a clear oak note, which `smell hopper` finds. Oak is
 changes; the potash drive pins the note.
 
 **Why the pit is a bare `Firebox`, and why there is no `burn`.** The
-slate designed the heap as the charcoal clamp run at the open draught, with
+slate designed the heap as the charcoal clamp run at the open draft, with
 `burn` an alias of `char`. It shipped as a firebox instead (its own
 `AshPit extends Firebox` until thing-rows W5 retired the empty class: the
 row names the kernel `Firebox` twin): every other class of the firebox chain

@@ -55,7 +55,7 @@ You asked me to call it. **`ParcelApi.spaceOf(extent)`**, shipped on
 { capacity, allocated, unallocated, utilization }   // all derived, none stored
 ```
 
-`capacity` = `area × storeys`; `allocated` = Σ **child parcel** areas;
+`capacity` = `area × levels`; `allocated` = Σ **child parcel** areas;
 `utilization` reads as site coverage on a lot and efficiency in a building.
 `workableAreaOf` is now just the `unallocated` half.
 
@@ -81,9 +81,9 @@ before — one consumer doesn't justify the indirection.
 ## 3. The band check — you were right to refuse, and right to say so
 
 **Concession, no argument.** Your check asks *is this lot a sane size for
-its use*; mine conserves children against a parent's capacity. A four-storey
-building does stand on the same dirt as a one-storey one, and multiplying
-yours by storeys would refuse a modest tower for being a large lot. Two
+its use*; mine conserves children against a parent's capacity. A four-story
+building does stand on the same dirt as a one-story one, and multiplying
+yours by levels would refuse a modest tower for being a large lot. Two
 different questions that happen to share an arithmetic shape.
 
 Withdrawn. Documenting it in `LandUse.ts` so the merge can't silently do it

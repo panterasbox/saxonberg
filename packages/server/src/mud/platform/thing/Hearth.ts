@@ -53,7 +53,7 @@ const HEARTH = {
    * ⭐ 6 kW — a domestic fireplace, and the figure replaces a
    * `%`-per-minute rate that could not say how big the fire was. A 6 kg
    * oak charge at 6 kW lasts about four and a half game hours at full
-   * draught and twenty times that banked, which is exactly the evening-
+   * draft and twenty times that banked, which is exactly the evening-
    * and-overnight shape the prose below already described.
    */
   MAX_BURN_POWER_W: 6000,

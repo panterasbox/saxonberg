@@ -4,7 +4,7 @@
 # stoke the firebox under it, light it and `fire` it: the charge cooks,
 # and what leaves goes up the pipe to whatever is standing on the head.
 #
-# ⭐ It affords NOTHING new. `fire`, `stoke`, `draught`, `cover`, `light`
+# ⭐ It affords NOTHING new. `fire`, `stoke`, `damper`, `cover`, `light`
 # and `douse` all reach it through `BurnerMixin`, and which recipe fires
 # is decided by what is in the chamber — wood gives charcoal and tar,
 # coal gives coke and tar and gas. A third feedstock is a third recipe
@@ -39,8 +39,8 @@ data:
   # ≈ 0.35, the wood and coal in it char and coke by their own
   # transitions and nothing catches. Held ≈ 1500 × 0.84 ≈ 1260 K with
   # charcoal in the firebox — still past coal's 1100 K reference. Open the
-  # draught wide and the charge catches and burns: a retort fired open.
-  draught: 0.3
+  # damper wide and the charge catches and burns: a retort fired open.
+  damper: 0.3
   bellowsMultiplier: 1
   lit: false
   maxBurnPowerW: 14000

@@ -84,7 +84,7 @@ built and already has the fields:
 | outdoor conditions | [weather](../../subsystems/weather.md) + `SkyExposed` |
 
 **Passive tier:** thermal mass and `barrier` — a stone room holds temperature,
-a draughty one does not. **Active tier:** a fire in the grate, then a furnace.
+a drafty one does not. **Active tier:** a fire in the grate, then a furnace.
 
 ⭐ **Law-2 is already clean here and for a reason worth keeping**: fire ticks
 are **presence-gated**, so a hearth burns no fuel while you are away, and a

@@ -54,6 +54,6 @@ data:
     - /world/terminus/city/goods-yards/sugar-house/agent/refiner
   details:
     louver:
-      keywords: [louver, louver, vent, roof, ridge, steam, light]
+      keywords: [louver, vent, roof, ridge, steam, light]
       description: |
         A long louvered vent along the roof ridge, slats set open, that the steam off the copper pours up through in a gray column — and the only daylight the floor gets comes down the same way. Every boiling house has one; a closed roof over a boil is a room full of fog.

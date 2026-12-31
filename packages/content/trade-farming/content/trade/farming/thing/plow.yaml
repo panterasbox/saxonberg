@@ -3,7 +3,7 @@
 # at the locality. Whose ox is a fact about the place; what a plow is
 # is a fact about farming.
 #
-# ⚠ It is heavy on purpose. Plowing costs draught power, and by hand it
+# ⚠ It is heavy on purpose. Plowing costs draft power, and by hand it
 # is punishing — which is what makes an ox a genuine capital investment
 # and the first rung of a mechanization ladder nobody authors ahead of
 # demand.
@@ -14,7 +14,7 @@
 # Delight's `old-plow`).
 class: /platform/thing/Tool
 data:
-  keywords: [plow, plow, ard, wooden]
+  keywords: [plow, ard, wooden]
   shortDescription: wooden plow
   longDescription: >-
     An ash beam with an iron share and a moldboard worn bright as a

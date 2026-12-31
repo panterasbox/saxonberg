@@ -1232,9 +1232,9 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/lib/description/Labelled.ts",
+    "file": "packages/server/src/mud/lib/description/Labeled.ts",
     "index": 0,
-    "className": "LabelledMixin",
+    "className": "LabeledMixin",
     "persistentFields": [
       "label"
     ],
@@ -2177,7 +2177,7 @@
       "extent",
       "zonePath",
       "area",
-      "storeys",
+      "levels",
       "owner",
       "parentParcel",
       "grants",

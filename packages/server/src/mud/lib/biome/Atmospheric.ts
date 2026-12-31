@@ -1652,8 +1652,8 @@ export function AtmosphericMixin<
       const side = volume > 0 ? Math.cbrt(volume) : 0;
       const faceArea = side * side;
 
-      const storey =
-        structure !== null && path !== null ? structure.storeyOf(path) : null;
+      const level =
+        structure !== null && path !== null ? structure.levelOf(path) : null;
       const enclosed = (m: Stuff): boolean => {
         if (!MixinApi.isAtmospheric(m)) return false;
         const c = m.construction();
@@ -1662,8 +1662,8 @@ export function AtmosphericMixin<
 
       // ── the top ──
       let top: 'open' | 'roof' | 'ceiling' = own.roof.none ? 'open' : 'roof';
-      if (structure !== null && storey !== null) {
-        for (const above of structure.storeysStandingOn(storey.key)) {
+      if (structure !== null && level !== null) {
+        for (const above of structure.levelsStandingOn(level.key)) {
           if (structure.membersOf(above.key).some(enclosed)) {
             top = 'ceiling';
             break;
@@ -1718,9 +1718,9 @@ export function AtmosphericMixin<
       let floorIsRoofOf: Stuff | null = null;
       let onGrade: boolean;
       if (structure !== null) {
-        onGrade = storey === null || !storey.on;
-        if (storey?.on) {
-          const below = structure.membersOf(storey.on);
+        onGrade = level === null || !level.on;
+        if (level?.on) {
+          const below = structure.membersOf(level.on);
           floorIsRoofOf =
             below.find((b) => neighbors.some((n) => n.dest === b)) ??
             below[0] ??
@@ -1735,7 +1735,7 @@ export function AtmosphericMixin<
 
       return new Exposure({
         structure,
-        storey: storey?.key ?? null,
+        level: level?.key ?? null,
         declared: own.declared,
         top,
         roof:
@@ -1761,7 +1761,7 @@ export function AtmosphericMixin<
       }
     }
 
-    /** An exit up or down a storey couples, but consumes no wall. */
+    /** An exit up or down a level couples, but consumes no wall. */
     private static isVertical(direction: string): boolean {
       return direction === 'up' || direction === 'down';
     }

@@ -78,7 +78,7 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
   /**
    * How high its water stands above its room's floor, m — what gives a tap
    * fed from it its head (D4). A butt on the ground: about a meter; a roof
-   * cistern: a storey and more. That is why a house puts its cistern in the
+   * cistern: a level and more. That is why a house puts its cistern in the
    * roof.
    */
   protected standsM = 1;

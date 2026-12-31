@@ -7,7 +7,7 @@ data:
   # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: chill mold
-  keywords: [mold, mold, "chill mold", "iron mold", "chill mold"]
+  keywords: [mold, "chill mold", "iron mold"]
   longDescription: >-
     A thick block of cast iron with an oblong trough in its top, blued and
     scaled from the heat of old pours.

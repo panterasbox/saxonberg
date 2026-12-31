@@ -309,7 +309,7 @@ async function lit(s: Session, oven: string): Promise<void> {
     if ((await s.cmd(`stoke #${log} into ${oven}`)).status !== 'ok') await s.cmd(`drop #${log}`);
   }
   await say(s, `light ${oven}`, { ms: 1_000 });
-  await say(s, `draught wide at ${oven}`);
+  await say(s, `damper wide at ${oven}`);
   const look = await say(s, `look ${oven}`);
   log('the fire', look.text);
 }
@@ -640,7 +640,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const s = await person('onions', COOKHOUSE);
     await lit(s, 'oven');
     // A low fire: onions sweat for an hour, and burn on a high one.
-    await say(s, 'draught banked at oven');
+    await say(s, 'damper banked at oven');
     const onions = await hand(s, `${FOOD}crop/onion`);
     const raw = (await say(s, `taste #${onions}`)).text;
     const pan = await hand(s, `${COOK}cookware/skillet`);

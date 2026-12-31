@@ -7,7 +7,7 @@
 extends: /trade/rubber/thing/kind/mold
 data:
   shortDescription: tube mold
-  keywords: [mold, mold, tube-mold, "tube mold", "tube mold", "hose mold"]
+  keywords: [mold, tube-mold, "tube mold", "hose mold"]
   longDescription: >-
     A long split bronze cylinder with a mandrel down its middle, for casting a length of hose.
   castTemplate: /trade/rubber/thing/hose

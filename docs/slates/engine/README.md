@@ -146,7 +146,7 @@ block, never this file. Back to [all slates](../README.md).
 |---|---|---|---|
 | [persistence-model](./persistence-model-slate.md) | build | BUILT | the stage manager (restage on unload, part policies, strays decided at the restage) → staging. |
 | [routing](./routing-slate.md) | tail | SHIPPED | seven attach points, each with a named destination; two content gaps the build surfaced and did not close (75 of 128 places declare no address; a `walked` claim does not record what you were driving); and one vacancy — `knows:` makes a **guide** an economically coherent role for the first time. |
-| [structures](./structures-slate.md) | build | BUILT | what a BUILDING owns beyond the ship's case — the roof, the stack, the envelope between rooms (the flue below), fire spread and storeys. |
+| [structures](./structures-slate.md) | build | BUILT | what a BUILDING owns beyond the ship's case — the roof, the stack, the envelope between rooms (the flue below), fire spread and levels. |
 
 ## ⚠ No readable status block — fix the block (3)
 

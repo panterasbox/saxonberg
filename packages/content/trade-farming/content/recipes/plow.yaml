@@ -8,7 +8,7 @@
 # is the line the ground wears, and `fit share to plow` replaces it
 # every season with the beam, the moldboard and the stilts untouched.
 name: Plow
-keywords: [plow, plow]
+keywords: [plow]
 inputSlots:
   - { slot: plow-beam, category: wood, minGrade: fair, kind: item, count: 1 }
   - { slot: moldboard, category: wood, minGrade: poor, kind: item, count: 1 }

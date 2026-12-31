@@ -1,5 +1,5 @@
 /**
- * Draught and the dog (W13 / D40–D42) — ⭐⭐ **there is no new mechanism
+ * Draft and the dog (W13 / D40–D42) — ⭐⭐ **there is no new mechanism
  * in either of them**, which is the claim worth testing.
  *
  * the draft animals' own doc already said it: carry capacity derives from body
@@ -40,7 +40,7 @@ const HERDS_SRC = readFileSync(
 
 class TestBeast extends HandlingMixin(Creature) {}
 
-describe('⭐⭐ draught power is body mass, and nothing else', () => {
+describe('⭐⭐ draft power is body mass, and nothing else', () => {
   it('the ox/person ratio is the two MASSES, authored nowhere', () => {
     // An ox is 700 kg. A person is about 70. So an ox is worth about ten
     // of you in the traces, and there is no multiplier anywhere saying

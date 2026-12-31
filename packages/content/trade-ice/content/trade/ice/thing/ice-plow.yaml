@@ -4,7 +4,7 @@
 # you — and the horse will not go out on ice too thin to bear it.
 class: /trade/ice/thing/IceMarker
 data:
-  keywords: [plow, "ice plow", "ice plow"]
+  keywords: [plow, "ice plow"]
   shortDescription: ice plow
   longDescription: >-
     A low iron frame on runners, a gang of toothed blades set under it and
@@ -13,5 +13,5 @@ data:
   mass: 60
   capabilities: ["marking"]
   gridM: 0.56
-  draught: horse
+  draft: horse
   _materialPath: /stuff/idea/material/element/iron

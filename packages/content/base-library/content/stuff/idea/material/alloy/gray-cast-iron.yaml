@@ -6,7 +6,7 @@
 extends: /stuff/idea/material/kind/cast-iron
 data:
   name: gray cast iron
-  keywords: [gray-iron, "gray iron", "gray cast iron", "gray iron"]
+  keywords: [gray-iron, "gray iron", "gray cast iron"]
   appearance: dull gray cast iron
   density: 7150
   thermalConductivity: 52

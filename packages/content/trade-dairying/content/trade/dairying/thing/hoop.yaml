@@ -8,7 +8,7 @@ data:
   # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: cheese hoop
-  keywords: [hoop, "cheese hoop", mold, mold]
+  keywords: [hoop, "cheese hoop", mold]
   longDescription: >-
     A ring of beech staves bound with willow, open at the top, standing on
     a slatted board. Whey has stained the wood the color of weak tea.

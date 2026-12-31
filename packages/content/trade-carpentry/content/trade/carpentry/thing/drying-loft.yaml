@@ -5,10 +5,10 @@
 # Container with its own air — minted by the sawmill that declares it and
 # standing beside it. A board `put … in loft` is the loft's contents (size
 # and carrying W9) and seasons in its air rather than the
-# yard's: dry, and with a draught through the
+# yard's: dry, and with a draft through the
 # louvers — the conditions a timber yard pays for. ⚠ Its warmth is NOT
 # authored (`lint:envelope`: a room's warmth is derived); what the loft
-# declares is its dryness and its draught. Its biome is indoor,
+# declares is its dryness and its draft. Its biome is indoor,
 # so the rain that sets back a stack in the open never reaches it.
 #
 # The loft charges nothing (`admission` is the maritime lane's field, not

@@ -1,7 +1,7 @@
 # A plow beam — ⭐ the part a plow is built round and the one that
 # outlives everything fitted to it. The share wears out every season and
 # the stilts every few; the beam is hewn once and passed down. Hewn ash:
-# it takes the whole draught of whatever is pulling, along its length.
+# it takes the whole draft of whatever is pulling, along its length.
 class: /platform/thing/Timber
 data:
   shortDescription: plow beam

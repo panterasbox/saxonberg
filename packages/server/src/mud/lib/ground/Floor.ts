@@ -687,7 +687,7 @@ export function FloorMixin<
     /**
      * ⭐ D8: on grade iff the room is sky-exposed **or** sits below datum.
      * A street and a field are on grade; a mine gallery and a cellar are
-     * on grade; an indoor ground-floor room, an upper storey, a holodeck
+     * on grade; an indoor ground-floor room, an upper level, a holodeck
      * circle and the Lounge are not.
      *
      * An unattached floor answers `false` — it is not anywhere, so
@@ -697,7 +697,7 @@ export function FloorMixin<
       if (this.onGrade !== null) return this.onGrade;
       const host = this.hostOf();
       if (!host) return false;
-      // ⭐ A storey standing on another (a roof terrace) has the roof of
+      // ⭐ A level standing on another (a roof terrace) has the roof of
       // the place below for a floor: nothing continues beneath it. The
       // ONLY change the construction makes here — every other floor keeps
       // the derivation below byte-for-byte.

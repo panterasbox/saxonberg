@@ -848,7 +848,7 @@ suite.skipIf(!isOwnedTestWorld())('the season: the larder and the pig (S2, S3)',
     await say(s, 'open window');
     await say(s, `stoke log into #${oven}`);
     await say(s, `light #${oven}`);
-    await say(s, `draught #${oven} banked`);
+    await say(s, `damper #${oven} banked`);
     await advanceWorldClock('40 minutes');
     await hand(s, SALT);
     await hasMade(s, 'ham');

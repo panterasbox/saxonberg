@@ -168,15 +168,15 @@ const AUTHORED_SWARD_START = 0.8;
 const SECONDS_PER_GAME_DAY = 86_400;
 
 /**
- * Body mass, in kilograms, that one unit of draught represents — a person
+ * Body mass, in kilograms, that one unit of draft represents — a person
  * is about 70 kg and an ox about 700 (D40).
  */
 const KG_PER_DRAUGHT = 70;
-/** A bout by hand, ms, before stoniness and draught. */
+/** A bout by hand, ms, before stoniness and draft. */
 const PLOW_BASE_MS = 14_000;
-/** Felt cost of a bout by hand, percentage points; divided by the draught. */
+/** Felt cost of a bout by hand, percentage points; divided by the draft. */
 const PLOW_FELT_COST = 14;
-/** Labor one bout banks per unit of draught (`improvementBill` units). */
+/** Labor one bout banks per unit of draft (`improvementBill` units). */
 const PLOW_LABOR_PER_ACT = 1;
 /**
  * Condition one bout takes off the plow — which lands on its share.
@@ -196,7 +196,7 @@ export type PlowRefusal = ActRefusal<PlowRefusalReason, { plow: Stuff; part: str
 /** What the begin words need. */
 export interface PlowBegin {
   plow: Stuff;
-  /** A beast in the traces (draught > 1.5). */
+  /** A beast in the traces (draft > 1.5). */
   beast: boolean;
 }
 
@@ -910,11 +910,11 @@ export default class Tract extends TractBase {
       if (field.cropsOn().length > 0) return refuse('crop-stands');
       if (field.isSeedbedFresh()) return refuse('already-plowed');
     }
-    const draught = Tract.draughtFor(actor);
-    const beast = draught > 1.5;
-    const durationMs = Math.round((PLOW_BASE_MS * (1 + sample.stoniness)) / Math.max(0.5, draught));
+    const draft = Tract.draftFor(actor);
+    const beast = draft > 1.5;
+    const durationMs = Math.round((PLOW_BASE_MS * (1 + sample.stoniness)) / Math.max(0.5, draft));
     // ⚠ And so is the cost: a man dragging a plow spends himself.
-    const cost = Math.round(PLOW_FELT_COST / Math.max(1, draught));
+    const cost = Math.round(PLOW_FELT_COST / Math.max(1, draft));
     return {
       ok: true,
       durationMs,
@@ -934,7 +934,7 @@ export default class Tract extends TractBase {
         }
         // ⭐⭐ The ox works ground a person cannot, at the same rate — the
         // multiplier is the animal's mass, not a number here.
-        const after = this.bankWork('clearing', PLOW_LABOR_PER_ACT * draught, bill);
+        const after = this.bankWork('clearing', PLOW_LABOR_PER_ACT * draft, bill);
         await this.creditAgriculture(actor, bill.clearing + bill.stonePicking);
         return {
           ok: true,
@@ -956,7 +956,7 @@ export default class Tract extends TractBase {
    * A man in the traces is worth about one and an ox about ten, and that
    * ratio is the two animals' masses (D40).
    */
-  private static draughtFor(actor: Stuff): number {
+  private static draftFor(actor: Stuff): number {
     const massOf = (s: Stuff): number => (MixinApi.isTangible(s) ? s.getMass().rawValue() : 0);
     let kg = massOf(actor);
     const room = MixinApi.isContainable(actor) ? actor.getContainer() : null;
@@ -964,7 +964,7 @@ export default class Tract extends TractBase {
       for (const occupant of room.getContents()) {
         if (occupant === actor) continue;
         if (!MixinApi.isOrganism(occupant) || !occupant.isAlive()) continue;
-        // ⚠ Only something big enough to pull — a hen is not draught.
+        // ⚠ Only something big enough to pull — a hen is not draft.
         const mass = massOf(occupant);
         if (mass >= KG_PER_DRAUGHT * 2) kg += mass;
       }

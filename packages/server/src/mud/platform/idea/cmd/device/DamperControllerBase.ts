@@ -1,16 +1,16 @@
 /**
- * DraughtControllerBase — what the `draught` shapes share (controller-
+ * DamperControllerBase — what the `damper` shapes share (controller-
  * liquidity W7b, D13 rung 4 + D1): the fire the line names, and the
  * words a dial is told in.
  *
- *   draught [at <fire>]              — {@link DraughtReadController}: where it stands
- *   draught <setting> [at <fire>]    — {@link DraughtSetController}
- *   draught <fire> <setting>         — {@link DraughtSetController}, the same act
+ *   damper [at <fire>]              — {@link DamperReadController}: where it stands
+ *   damper <setting> [at <fire>]    — {@link DamperSetController}
+ *   damper <fire> <setting>         — {@link DamperSetController}, the same act
  *
  * `setting` is a `values:` slot — `wide · open · half · low · banked` —
- * so `draught forge medium` is refused by the view, naming the five, and
+ * so `damper forge medium` is refused by the view, naming the five, and
  * the value each word means is the burner's one vocabulary
- * (`Burner.draughtFor`).
+ * (`Burner.damperFor`).
  *
  * ⭐⭐ One number, three consequences. The narration is the point: a
  * player who opens the vents has to be TOLD the fire got hotter, cleaner
@@ -27,16 +27,16 @@ import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Burner } from '../../../../lib/fire/Burner';
 
-export interface DraughtModel extends CommandModel {
+export interface DamperModel extends CommandModel {
   fire?: MqlOneResult;
   /** One of the view's `values:` — `wide · open · half · low · banked`. */
   setting?: string;
 }
 
-export abstract class DraughtControllerBase extends CommandController<DraughtModel> {
+export abstract class DamperControllerBase extends CommandController<DamperModel> {
   /** The burner the line names, or a refusal said and `null`. */
   protected fireOf(
-    model: DraughtModel,
+    model: DamperModel,
     context: CommandContext,
   ): (Stuff & Burner) | null {
     const fireResult = model.fire;
@@ -60,7 +60,7 @@ export abstract class DraughtControllerBase extends CommandController<DraughtMod
     return fire as Stuff & Burner;
   }
 
-  /** How a fire at this draught reads, in words. */
+  /** How a fire at this draft reads, in words. */
   protected static narrate(value: number): string {
     if (value >= 0.9) {
       return 'You open the vents wide. It draws hard, burns pale and clean — and sheds less light than you would think.';

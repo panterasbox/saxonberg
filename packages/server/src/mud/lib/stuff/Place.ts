@@ -447,7 +447,7 @@ export default class Place extends PlaceBase {
    * - `at.zone`: its zone's IDENTITY — in a copy (a house of a lot, a ship
    *   of a kind) the copy's own minted zone, so two copies of one plan are
    *   two places on a map (zone instancing). `at.x/y/z`: its cell, written
-   *   at perception and never afterwards; `level` is its storey (`z`).
+   *   at perception and never afterwards; `level` is its level (`z`).
    *
    * @hook A moving place answers its river or sea instead. Default: as above.
    */
@@ -557,7 +557,7 @@ export default class Place extends PlaceBase {
 
   /**
    * How high this place stands above the ground its zone stands on,
-   * meters. `0` on a place with no storey of its own; a {@link Location}
+   * meters. `0` on a place with no level of its own; a {@link Location}
    * answers `z × cellSize` (the rule `SpatialZone` documents).
    */
   public heightAboveGroundM(): number {

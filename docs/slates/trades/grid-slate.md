@@ -7,7 +7,7 @@
 >
 > **Status: PARTIAL** — the network is unbuilt (verified 2026-09-19:
 > `ParcelRecord` has no service field — `extent · zonePath · owner ·
-> parentParcel · grants · allowance · landUse · area · storeys · reach`;
+> parentParcel · grants · allowance · landUse · area · levels · reach`;
 > exits carry no service attribute; no `Street.ts`; no lint). The two
 > ENDS shipped: generation — `ControlStructure.generationW` computes real
 > watts and `analyze power` reads it, a `GristMill` draws

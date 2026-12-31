@@ -333,7 +333,7 @@ describe('⚠ coords.z is NOT elevation — a stairwell is not a waterfall', () 
   it('⭐ …but the AIR reads the total height: the flat is thinner air (geography D13)', async () => {
     // The owner, 2026-11-17: "z tells you elevation within a zone but not
     // the total height". The ground and its water stay on `elevationFor`;
-    // pressure reads the zone's ground PLUS the storey.
+    // pressure reads the zone's ground PLUS the level.
     installInMemoryStore([
       { path: '/tower', class: '/platform/idea/zone/CartesianZone', data: {} },
     ]);
@@ -356,7 +356,7 @@ describe('⚠ coords.z is NOT elevation — a stairwell is not a waterfall', () 
     );
   });
 
-  it('a storey at a sea-level zone still derives: the short-circuit tests the total', async () => {
+  it('a level at a sea-level zone still derives: the short-circuit tests the total', async () => {
     installInMemoryStore([
       { path: '/quay', class: '/platform/idea/zone/CartesianZone', data: {} },
     ]);

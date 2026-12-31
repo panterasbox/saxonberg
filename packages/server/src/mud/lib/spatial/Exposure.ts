@@ -46,7 +46,7 @@ export type ExposureTop = 'open' | 'roof' | 'ceiling';
 
 export interface ExposureInit {
   structure: Structure | null;
-  storey: string | null;
+  level: string | null;
   declared: boolean;
   top: ExposureTop;
   roof: Face | null;
@@ -64,8 +64,8 @@ export interface ExposureInit {
 export class Exposure {
   /** The set this place belongs to, if any. */
   public readonly structure: Structure | null;
-  /** Its storey key within that structure (`null` = the implicit one). */
-  public readonly storey: string | null;
+  /** Its level key within that structure (`null` = the implicit one). */
+  public readonly level: string | null;
   /**
    * The ROOF came from the row or the class hook. `false` ⇒ the legacy
    * biome discriminator answered — the row is an interior that has not
@@ -89,7 +89,7 @@ export class Exposure {
 
   constructor(init: ExposureInit) {
     this.structure = init.structure;
-    this.storey = init.storey;
+    this.level = init.level;
     this.declared = init.declared;
     this.top = init.top;
     this.roof = init.roof;

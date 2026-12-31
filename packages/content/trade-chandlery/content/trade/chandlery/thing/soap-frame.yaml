@@ -7,7 +7,7 @@ data:
   # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: soap frame
-  keywords: [frame, "soap frame", mold, mold]
+  keywords: [frame, "soap frame", mold]
   longDescription: >-
     A shallow box of planed boards with a loose bottom, the inside
     rubbed white with old soap.

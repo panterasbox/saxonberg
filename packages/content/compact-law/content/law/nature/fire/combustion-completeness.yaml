@@ -36,8 +36,8 @@ articles:
         deliberation: [BiomeApi.airShareOf; Atmospheric.airChangesPerHour]
       - id: "1.2"
         text: >-
-          A burner's completeness is c = clamp(draught × air share /
-          {fire.air.completeAirShare}, 0, 1), draught 0 to 1. Under water it
+          A burner's completeness is c = clamp(draft × air share /
+          {fire.air.completeAirShare}, 0, 1), draft 0 to 1. Under water it
           is 0.
         enforcement: wall
         cites: [combustion-completeness/S.2]

@@ -59,7 +59,7 @@ describe('felt cost — the five debits, preserved by construction', () => {
     ] as const) {
       expect(debit(c.wattsForFeltCost(cost, durationS), durationS)).toBeCloseTo(cost, 6);
     }
-    // …and the draught still divides the plow: 14 / 2 behind an ox.
+    // …and the draft still divides the plow: 14 / 2 behind an ox.
     expect(debit(c.wattsForFeltCost(7, 7), 7)).toBeCloseTo(7, 6);
   });
 

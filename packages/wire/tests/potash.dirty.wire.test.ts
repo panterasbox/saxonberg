@@ -5,7 +5,7 @@
  *
  * The drive in one sentence: *fell a beech and a pine for their brash, burn
  * each to ash in the Hanging Wood's pit and read the difference off the
- * heap; burn a clamp through with the draught wide and find its ash sized
+ * heap; burn a clamp through with the damper wide and find its ash sized
  * to the charge; leach the beech ash with rain and read the lye by an egg,
  * pass it back through fresh ash and watch the egg rise; leach with well
  * water and find it weaker; boil a strong lye and a weak one to black salts
@@ -392,7 +392,7 @@ async function brashOf(handle: string, species: string, bundles: number): Promis
 async function burnAndSweep(handle: string): Promise<{ swept: string; heaps: { longDescription: string; mass?: { value: number } }[] }> {
   let s = await goTo(handle, ASHERY);
   await say(s, 'light pit').catch(() => '');
-  await say(s, 'draught wide');
+  await say(s, 'damper wide');
   const burning = await examine(s, 'pit');
   expect(burning, `the pit, lit: ${burning}`).toMatch(/burn|flame|fire|smoke|alight/i);
   s.close();

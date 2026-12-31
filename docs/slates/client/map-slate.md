@@ -749,7 +749,7 @@ modeled; marked from the subsystem docs, not checked in code):
 
 - **Structures:** footprints over street cells ✅ · ⭐ the face or landing
   you are at and what you can do to it ◐ · faces as edges on the cell they
-  are reachable from ◐ · storeys, roofs, covered vs open sky ✅ · windows
+  are reachable from ◐ · levels, roofs, covered vs open sky ✅ · windows
   ◐ · façade paint and building condition ✅ · doors locked / yours / which
   key ✅ · tapped rooms ✅ · a holding's gate ring ✅ · planned warren
   streets not yet walked ✅ · lots for sale or rent ◐ · construction under
@@ -965,13 +965,13 @@ the game's content as you explore*:
    tooltip (lean). Traffic at sea is a name, a bearing and a range only.
 5. **The structure** — three situations ([construction.md](../../subsystems/construction.md)):
    **inside** — *The Counting-house · ground floor of 3 · out: south* (name
-   and description, the storey you are on and what stands on what, the way
+   and description, the level you are on and what stands on what, the way
    to its entrance, height, landmark, its outside's condition, persistent or
    staged); **outside, at a landing** — *Beside: the Counting-house (door
    N) · the cottage* (per structure: which face you can reach from here, its
    outside's condition, the way in, height); **aboard ship** — her decks as
-   storeys, the gangway, where she is made fast, whether she is leaking.
-   ⭐ *Floor N of M* comes from **storeys**, never `z`. The owner's name is
+   levels, the gangway, where she is made fast, whether she is leaking.
+   ⭐ *Floor N of M* comes from **levels**, never `z`. The owner's name is
    the structure card's; the nav card says only persistent or staged (how
    long your map of its inside stays true). Click: `look` at it. Trade
    verbs that bind at a landing (`paint`, `survey`) are not offered here.
@@ -1015,7 +1015,7 @@ the game's content as you explore*:
    something); hazards you have found here; your knowledge of it — first
    walked, last seen, sources, conflicts; staged or persistent; crowding as
    a count. Not its description, contents, people or illustration (the
-   inspection card's), nor its position or storey (above). Click: bring its
+   inspection card's), nor its position or level (above). Click: bring its
    inspection card forward.
 8. **You** — your person as a navigator: *You · walking · light load · lamp
    lit*. Pace and endurance; load — what you can climb or swim with and

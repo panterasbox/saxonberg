@@ -510,7 +510,7 @@ Instruments.
 - **The generic consumable mechanism beyond body effects.** Vitals
   defines the nutritive / pharmacological / hazardous effect
   operations; a fully general `Consumable` substrate and non-body
-  payloads (buffs, teleport draughts) belong to the subsystems that
+  payloads (buffs, teleport drafts) belong to the subsystems that
   own those effects.
 - **Character creation / stats / attributes** (strength, etc.) —
   RPG character-sheet territory, deferred with the rest of RPG.

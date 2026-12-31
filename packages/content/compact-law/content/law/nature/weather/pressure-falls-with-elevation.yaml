@@ -28,7 +28,7 @@ articles:
           is the root biome's sea-level pressure (101325 Pa), ρ the density of
           the place's atmosphere (air 1.225 kg/m³), g the place's gravity
           (9.81 m/s² where none is stated) and h the place's height in meters:
-          its zone's elevation plus the height of its storey above the ground.
+          its zone's elevation plus the height of its level above the ground.
           The result is not floored.
         enforcement: wall
         deliberation: ["pressureFromElevation — source 'elevation'; ZoneApi.elevationFor + heightAboveGroundM"]

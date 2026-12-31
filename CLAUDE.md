@@ -17,9 +17,11 @@ product vision see [docs/vision.md](./docs/vision.md).
 **Write American English everywhere** — prose, docs, comments, content rows,
 help text, commit messages, and every new name: *harbor*, *color*, *center*,
 *behavior*, *gray*, *mold*, *meter*, *program*. The owner: *"we speak
-american here."* Shipped identifiers with British spellings (`Color`,
-`MoldMixin`, `mold.md`, `programme`) are not renamed piecemeal; a rename is a
-deliberate sweep. Proper nouns keep their authored spelling (the Greywater).
+american here."* `pnpm lint:american-spelling` refuses the British spellings
+listed in `tools/american-spelling/words.txt`. Kept on purpose: `catalogue`;
+`programme` (the row a home is stamped from, apart from the stream's
+`program`); a potion is a `draught`, air is a `draft`, a fire's control is its
+`damper`. Proper nouns keep their authored spelling (the Greywater).
 
 ## Documentation Map
 
@@ -287,7 +289,7 @@ behavior. Read the relevant doc before editing in its area.
   - [smallholding.md](./docs/subsystems/smallholding.md) — ground you own: CultivableMixin (a pot is a bed with one slot), soil's own checkpoint, land use's closed six, weakest-link harvest grade, `title`, PlatBook/PlatWarren/LotGateExit, Hinkley Hills
   - [ground.md](./docs/subsystems/ground.md) — ⭐ what you are STANDING on: every Location's floor minted at `postRegister`, the five-rung material ladder, the derived ten-word kind (never authored), `noDefaultFloor` vs `onGrade` as two different questions, and the `/system/ground` pack the column + the surface character moved into
   - [footing.md](./docs/subsystems/footing.md) — a body standing on the ground: the sole it puts down, the step decided and never rolled, the one fall, what a floor does to a bare foot, a shoe or a hoof, calluses, horseshoes, and the hazards a place lists (none by default)
-  - [construction.md](./docs/subsystems/construction.md) — what is over and around a place: `enclosure:`/`roof:` on the PLACE (a layer, a list outermost first, or `none`), a `Structure` that holds only membership and `storeys`, ONE face rule computed as `Exposure` (top · faces · `holdsAir` · `rainReaches` · sky light by Beer–Lambert), the sun through glass as a heat term, and `lint:biome-sky` counting the places still on the legacy biome flag
+  - [construction.md](./docs/subsystems/construction.md) — what is over and around a place: `enclosure:`/`roof:` on the PLACE (a layer, a list outermost first, or `none`), a `Structure` that holds only membership and `levels`, ONE face rule computed as `Exposure` (top · faces · `holdsAir` · `rainReaches` · sky light by Beer–Lambert), the sun through glass as a heat term, and `lint:biome-sky` counting the places still on the legacy biome flag
   - [soil.md](./docs/subsystems/soil.md) — ground as a ledger: SoilMixin's four reserves + the sky edge, GroundCharacter (the third seeded field; character prices IMPROVEMENT, never yield), the survey ladder, tracts and the fields marked on them (`mark`), the sward, winter
   - [ranching.md](./docs/subsystems/ranching.md) — the animal economy: the herdbook as a filed record (you file, you do not hold the pen), draft/return, `flesh` as a stock, the taps, three ROLES not three classes, ⚠ breeding writes SERVED only
   - [dairying.md](./docs/subsystems/dairying.md) — milk and what you make it into before it turns: the `trade-dairying` pack (no verb, no Api) over maturation, fractionation, molds and spoilage — cream, butter, the scald, curd and whey, the wheel that ripens on a rack; the Delight's creamery and Rejection's goats
@@ -872,7 +874,7 @@ reason.
   (`buy`/`sell`/`rent`/`menu`/`order`, `shelf consign|reclaim`,
   `rack check|reclaim`), harbor (the transport pack's `berth`), device
   ("operating a built object or mechanism" —
-  `wind`/`adjust`/`switch`/`fold`/`unfold`/`disarm`/`pump`/`bail`/`draught`/`rake` — one bucket over any lift source, the drilling pack's view retired; `lock`/`unlock`
+  `wind`/`adjust`/`switch`/`fold`/`unfold`/`disarm`/`pump`/`bail`/`damper`/`rake` — one bucket over any lift source, the drilling pack's view retired; `lock`/`unlock`
   stay under `boundary`), mining (the metal chain's cutting acts —
   `hew`/`drift`/`sink`/`raise`/`shore`/`stake`; `drive` is the
   vehicle's), fuel (`char`), smelting
@@ -913,7 +915,7 @@ reason.
   `client-style` (shell), `stream-rotation` (stream; folded into `rodney
   pin|skip|unpin` by stream arrival), `churn`, `spud`, and the
   `rooms`/`paint` readings (`analyze rooms`, `measure paint`); it retired
-  `survey`, `equip set`, `char <n>` (`draught`) and `heat <pot>` (`put <pot> on
+  `survey`, `equip set`, `char <n>` (`damper`) and `heat <pot>` (`put <pot> on
   <hearth>`). ⚠ The metal chain's acts are a `mining`
   CATEGORY of their own, and its survey channels are `Reading` ROWS the
   trade ships (`measure strike`/`dip`, `analyze ground`) — the platform's

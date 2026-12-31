@@ -1,7 +1,7 @@
 # Rubber slate — the first technology
 
 > **Status: PARTIAL** — shipped in MR !379 (2026-10-18): construction
-> (walls + roof on the place, storeys on a `Structure`), Beer–Lambert light
+> (walls + roof on the place, levels on a `Structure`), Beer–Lambert light
 > and solar gain, heat between rooms, the cure (`Crosslinking`), the four
 > corrections, the supply (Hevea under glass, dandelion, caprock sulfur),
 > the rubber works, and stretch → [construction.md](../../subsystems/construction.md)

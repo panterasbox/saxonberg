@@ -16,7 +16,7 @@
  * Every act that draws awaits {@link Supplied.ensureSupply} first.
  *
  * ⭐ **Pressure is head** (D4): the supply's water surface against this
- * outlet's own height — its room's zone elevation plus its storey. No head
+ * outlet's own height — its room's zone elevation plus its level. No head
  * and nothing comes; little head and a draw gives a trickle.
  *
  * ⭐⭐ **A room has water because a pipe brings it** (D10): a plumbed room
@@ -347,29 +347,29 @@ export function SuppliedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
 
     /**
      * This outlet's elevation, m ASL: its room's zone elevation plus the
-     * room's storey × the storey height (D4). A room in no structure, or on
-     * the implicit storey, stands at its zone's elevation.
+     * room's level × the level height (D4). A room in no structure, or on
+     * the implicit level, stands at its zone's elevation.
      */
     public async outletElevationM(): Promise<number | null> {
       const room = this.roomOf() ?? (this as unknown as Stuff);
       const ground = await ZoneApi.elevationFor(room).catch(() => null);
       if (ground === null) return null;
-      return ground + this.storeyIndexOf(room) * dial(AppSettingKeys.constructionStoreyHeightM, 3);
+      return ground + this.levelIndexOf(room) * dial(AppSettingKeys.constructionLevelHeightM, 3);
     }
 
-    /** How many storeys up the room stands: the depth of its storey in its structure's `on:` chain. */
-    private storeyIndexOf(room: Stuff): number {
+    /** How many levels up the room stands: the depth of its level in its structure's `on:` chain. */
+    private levelIndexOf(room: Stuff): number {
       const path = room.getTemplatePath();
       if (!path) return 0;
       const structure = NavigationApi.structureAtNow(path);
       if (structure === null) return 0;
-      let storey = structure.storeyOf(path);
+      let level = structure.levelOf(path);
       let depth = 0;
       const seen = new Set<string>();
-      while (storey?.on !== undefined && !seen.has(storey.key)) {
-        seen.add(storey.key);
+      while (level?.on !== undefined && !seen.has(level.key)) {
+        seen.add(level.key);
         depth++;
-        storey = structure.storeyByKey(storey.on);
+        level = structure.levelByKey(level.on);
       }
       return depth;
     }

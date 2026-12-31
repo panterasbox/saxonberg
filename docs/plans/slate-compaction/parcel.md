@@ -35,7 +35,7 @@ instrument, the docket sweep, the denominators, the ops seat, the standing
 ladder, disclosure, Part 8). Grep: no `Statute`/`Instrument`/`bound`
 kind/`docket`/`enactment`/`quarantine` under `packages/server/src/mud`
 outside forums/sandbox; `ParcelRecord` carries no class-per-matter field
-(`lib/parcel/ParcelRecord.ts:132–142`: extent · zonePath · area · storeys ·
+(`lib/parcel/ParcelRecord.ts:132–142`: extent · zonePath · area · levels ·
 owner · parentParcel · grants · allowance · keyway · landUse · reach);
 `allowance` has no consumer (`ResidencyLogic.ts:254` says so). `LICENSE`
 is plain AGPL-3. Cuts are three.

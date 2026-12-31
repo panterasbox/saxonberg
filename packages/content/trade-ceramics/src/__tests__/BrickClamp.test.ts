@@ -1,7 +1,7 @@
 /**
  * ⭐⭐ A clamp grades its bricks by where they sat (ceramics D15): the
  * same clay, one burn, three bodies — by the clay's own heat transitions.
- * A better setter puts fewer bricks by the channels; a starved draught
+ * A better setter puts fewer bricks by the channels; a starved draft
  * reduces them blue.
  */
 
@@ -80,7 +80,7 @@ function setup(): void {
   });
 }
 
-async function clampWith(n: number, draught: number): Promise<{ clamp: BrickClamp; room: Room }> {
+async function clampWith(n: number, damper: number): Promise<{ clamp: BrickClamp; room: Room }> {
   const room = makeStuff(() => {
     const r = new Room();
     r.setTemperature(Quantity.of(290, 'K'));
@@ -89,7 +89,7 @@ async function clampWith(n: number, draught: number): Promise<{ clamp: BrickClam
   const clamp = makeStuff(() => {
     const c = new BrickClamp();
     c.setBurnTemperatureK(1474);
-    c.setDraught(draught);
+    c.setDamper(damper);
     chargeHot(c as unknown as Stuff & Burner, 1500);
     return c;
   });

@@ -429,7 +429,7 @@ multi-modal**:
 
 | Sign | Route |
 |---|---|
-| a draught — a void ahead | **touch** (skin) |
+| a draft — a void ahead | **touch** (skin) |
 | damp — water | touch |
 | a change in the rock — a seam | vision + touch |
 | a **drummy** back — detached rock | **hearing** (sounding, with a bar) |

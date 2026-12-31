@@ -3,7 +3,7 @@
  *
  * *A face is exterior unless the space across it is an enclosed place of
  * the same structure.* Every case the requirements name is here as one
- * fixture: a structure with a storey tree (works floor under a loft, a
+ * fixture: a structure with a level tree (works floor under a loft, a
  * stove house roofed in glass, a terrace on the loft's roof), a lone hut,
  * a lone pen, an open-fronted shed, a row that says nothing under each
  * kind of biome, and a vessel.
@@ -107,11 +107,11 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-describe('a structure: the storey tree decides the top', () => {
+describe('a structure: the level tree decides the top', () => {
   function works() {
     const s = makeStuffAtPath(() => new Structure(), `${WORKS}/structure`);
     s.setExtent(WORKS);
-    s.setStoreys([
+    s.setLevels([
       { key: 'ground', extent: `${WORKS}/place/ground` },
       { key: 'works', extent: `${WORKS}/place/ground/works` },
       { key: 'loft', extent: `${WORKS}/place/loft`, on: 'works' },
@@ -134,7 +134,7 @@ describe('a structure: the storey tree decides the top', () => {
     const { floor, s } = works();
     const e = floor.exposure();
     expect(e.structure).toBe(s);
-    expect(e.storey).toBe('works');
+    expect(e.level).toBe('works');
     expect(e.top).toBe('ceiling');
     expect(e.rainReaches()).toBe(false);
     expect(e.skyVisible()).toBe(false);
@@ -144,7 +144,7 @@ describe('a structure: the storey tree decides the top', () => {
   it('the stove house has nothing over it but its own glass roof', () => {
     const { stove } = works();
     const e = stove.exposure();
-    expect(e.storey).toBe('ground');
+    expect(e.level).toBe('ground');
     expect(e.top).toBe('roof');
     expect(e.declared).toBe(true);
     expect(e.rainReaches()).toBe(false);
@@ -269,8 +269,8 @@ describe('a structure with no member places is still a structure', () => {
   it('stands, attached to an extent covering nothing; no place asks it anything', () => {
     const s = makeStuffAtPath(() => new Structure(), '/world/_exp/castle/structure');
     s.setExtent('/world/_exp/castle');
-    expect(s.getStoreys()).toHaveLength(0);
-    expect(s.storeyOf('/world/_exp/castle/keep')).toBeNull();
+    expect(s.getLevels()).toHaveLength(0);
+    expect(s.levelOf('/world/_exp/castle/keep')).toBeNull();
     expect(s.membersOf('anything')).toHaveLength(0);
   });
 });

@@ -935,11 +935,11 @@ async function pressureFromElevation(
   seaLevel: Quantity<'Pa'>,
 ): Promise<{ value: Quantity<'Pa'>; zonePath: string | null } | null> {
   // ⭐ Geography D13 (the owner, Q7): the air reads a place's TOTAL height
-  // — its zone's ground plus its storey — so a tower top is thinner air
+  // — its zone's ground plus its level — so a tower top is thinner air
   // than the street. The ground and its water stay on `elevationFor`.
   const ground = await ZoneApi.elevationFor(scope);
-  const storey = scope.isPlace() ? scope.heightAboveGroundM() : 0;
-  const elevation = ground === null && storey === 0 ? null : (ground ?? 0) + storey;
+  const level = scope.isPlace() ? scope.heightAboveGroundM() : 0;
+  const elevation = ground === null && level === 0 ? null : (ground ?? 0) + level;
   if (elevation === null || !Number.isFinite(elevation) || elevation === 0) {
     return null;
   }

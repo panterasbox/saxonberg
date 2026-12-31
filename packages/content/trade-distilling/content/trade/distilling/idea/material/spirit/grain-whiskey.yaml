@@ -16,7 +16,7 @@ extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 500 }]
   name: grain whiskey
-  keywords: ["grain whiskey", "grain whiskey", grain, whiskey]
+  keywords: ["grain whiskey", grain, whiskey]
   appearance: "a pale straw whiskey, light and a little sweet"
   tags: [liquid, beverage, drinkable, alcoholic, spirit, whiskey, grain-whiskey]
   # Oak gives a spirit its acid along with its color.

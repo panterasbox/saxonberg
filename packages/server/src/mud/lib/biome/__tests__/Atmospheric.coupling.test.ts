@@ -106,7 +106,7 @@ function link(r: Room, exits: Array<[string, Stuff, ('open' | 'shut')?]>): void 
 function house(): void {
   const s = makeStuffAtPath(() => new Structure(), `${HOUSE}/structure`);
   s.setExtent(HOUSE);
-  s.setStoreys([
+  s.setLevels([
     { key: 'ground', extent: `${HOUSE}/ground` },
     { key: 'loft', extent: `${HOUSE}/loft`, on: 'ground' },
   ]);

@@ -39,7 +39,7 @@ kernel's `WaterStore` (+ `SingletonWaterStore`).
 water here*), ahead of `cut` in precedence.
 
 **Pressure is head.** Head is the supply's water surface minus the outlet's
-height (its zone's elevation plus its storey × `construction.storeyHeightM`).
+height (its zone's elevation plus its level × `construction.levelHeightM`).
 At or below 0 the outlet reads `dry` (*"the water stands below here"*).
 Below `water.weakHeadM` the tap runs weak (a draw gives at most
 `water.weakDrawL`). A pumped main holds its line at
@@ -231,8 +231,8 @@ flush through the same premises supply. The sink is a `WasteSink` (`lib/supply/W
 
 Each with where it goes (salvaged from the plan at the sweep, 2026-11-06):
 
-- **The loft** (a tap on an upper storey reading its head) — paint's
-  storeys landed; the head rule is unit-tested, the content is not built.
+- **The loft** (a tap on an upper level reading its head) — paint's
+  levels landed; the head rule is unit-tested, the content is not built.
 - **A plumbing line on `analyze rooms`** — `look run` gives the state in words today.
 - **The irrigates / rides brains** (the ditch rider riding, a farmer
   irrigating unwatched by choice) → irrigation-slate.

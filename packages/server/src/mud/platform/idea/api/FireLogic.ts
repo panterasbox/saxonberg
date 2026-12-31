@@ -319,8 +319,8 @@ function tryAutoigniteImpl(stuff: Stuff): boolean {
  * gate (ceramics R3). The chamber-air arm: a thing whose immediate
  * container is a `Burner` chamber burns only while that burner's
  * `completeness()` is at or above `fire.air.flamingCompleteness` — so
- * cordwood sealed in a clamp at draught 0.45 (≈ 0.53) or in a shut retort
- * chars by its material's transition and never catches, and at `draught
+ * cordwood sealed in a clamp at draft 0.45 (≈ 0.53) or in a shut retort
+ * chars by its material's transition and never catches, and at `draft
  * wide` it burns. The medium arm (underwater D29 seam 1): a thing under
  * the water, or in any medium that will not burn, never catches. Two arms,
  * ONE gate — never a second gate beside it.

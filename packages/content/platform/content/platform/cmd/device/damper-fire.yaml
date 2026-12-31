@@ -1,19 +1,19 @@
-# `draught <fire> <setting>` — the same act as draught-set.yaml with the
+# `damper <fire> <setting>` — the same act as damper-set.yaml with the
 # fire named first (controller-liquidity W7b; the owner's read names this
-# form: `draught <clamp> <setting>`). ⚠ Tried BEFORE draught-set.yaml:
+# form: `damper <clamp> <setting>`). ⚠ Tried BEFORE damper-set.yaml:
 # an enum slot refuses rather than falling through, so the shape
-# whose first word may be a fire has to be asked first — `draught low`
+# whose first word may be a fire has to be asked first — `damper low`
 # shape-fails here (no setting after the fire) and binds there.
-verbs: [draught]
+verbs: [damper]
 category: device
-controller: /platform/idea/cmd/device/DraughtSetController
-description: "Set a named fire's air: draught <fire> <setting>"
+controller: /platform/idea/cmd/device/DamperSetController
+description: "Set a named fire's air: damper <fire> <setting>"
 help: |
-  `draught <fire> <setting>` — `draught clamp low`, `draught forge
+  `damper <fire> <setting>` — `damper clamp low`, `damper forge
   wide`. The settings are `wide` (or `open`), `half`, `low` and
   `banked`; anything else is refused with the five.
 examples:
-  - cmd: draught clamp low
+  - cmd: damper clamp low
     note: Choke the clamp's vents down
 validators:
   - /lib/command/validators/requiresAnimate
@@ -21,7 +21,7 @@ validators:
   - /lib/command/validators/requiresAwake
 args:
   # ⭐ `prepositions` without `prepositionRequired`: the fire binds bare
-  # (`draught forge low`) or after its word (`draught low at forge`), so
+  # (`damper forge low`) or after its word (`damper low at forge`), so
   # the second line does not reach the setting slot as `at`.
   - name: fire
     type: object

@@ -1,5 +1,5 @@
 /**
- * PlowController — `plow`, and ⭐⭐ **draught power is body mass.
+ * PlowController — `plow`, and ⭐⭐ **draft power is body mass.
  * There is no new mechanism** (D40).
  *
  * `DraftAnimal` is the shipped precedent and its own doc says it: carry
@@ -14,7 +14,7 @@
  * rung of a mechanization ladder nobody authors ahead of demand. And
  * ⚠ **an ox eats whether or not it works** — the
  * depreciating-asset-that-consumes insight applied to a tool, which is
- * the honest economics of draught power and falls out of the animal
+ * the honest economics of draft power and falls out of the animal
  * being an animal rather than being modeled here.
  *
  * ## What plowing IS, mechanically
@@ -58,7 +58,7 @@ interface PlowModel extends CommandModel {
 
 /**
  * ⭐⭐ **The tract decides** (controller-liquidity W10): clearing or
- * seedbed, the draught by mass, the pace, the wear on the share, what is
+ * seedbed, the draft by mass, the pace, the wear on the share, what is
  * banked — `Tract.plowPlanFor`. This file binds the plow and writes the
  * words.
  */

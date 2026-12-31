@@ -137,7 +137,7 @@ export type TwistPlan = ActPlan<TwistBegin, TwistDone, TwistRefusal>;
 
 /** `10`, `10 m`, `10 meters` → 10; anything else → null. */
 function parseMeters(text: string): number | null {
-  const m = /^(\d+(?:\.\d+)?)\s*(m|meters?|meters?)?$/i.exec(text.trim());
+  const m = /^(\d+(?:\.\d+)?)\s*(m|meters?)?$/i.exec(text.trim());
   if (!m) return null;
   const n = Number.parseFloat(m[1]!);
   return Number.isFinite(n) && n > 0 ? n : null;

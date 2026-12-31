@@ -88,7 +88,7 @@ function lumpOf(mat: Material, kg = 2): Lump {
   });
 }
 
-async function litChamber<T extends Oven>(make: () => T, heldK: number, draught = 1): Promise<T> {
+async function litChamber<T extends Oven>(make: () => T, heldK: number, damper = 1): Promise<T> {
   const room = makeStuff(() => {
     const r = new TestRoom();
     r.setTemperature(Quantity.of(293, 'K'));
@@ -97,7 +97,7 @@ async function litChamber<T extends Oven>(make: () => T, heldK: number, draught 
   const o = makeStuff(make);
   chargeHot(o as unknown as Stuff & Burner, 400);
   o.setBurnTemperatureK(heldK);
-  o.setDraught(draught);
+  o.setDamper(damper);
   await ContainmentApi.move(o, room);
   if (!o.isLit()) o.ignite();
   return o;
@@ -248,7 +248,7 @@ describe('pyrolysis — a flame needs air', () => {
     const oven = makeStuff(() => new Oven());
     chargeHot(oven as unknown as Stuff & Burner, 400);
     oven.setBurnTemperatureK(720);
-    oven.setDraught(0.45);
+    oven.setDamper(0.45);
     await ContainmentApi.move(oven, yard as never);
     if (!oven.isLit()) oven.ignite();
     const length = lumpOf(wood, 4);

@@ -693,7 +693,7 @@ suite('⭐ 7 — fire the clamp', () => {
   }, 300_000);
 });
 
-suite('⭐ 8 — reduce the draught: blue brick', () => {
+suite('⭐ 8 — reduce the damper: blue brick', () => {
   it('a second clamp fired starved of air comes out blue', async () => {
     // Read by daylight: in the dark a query sees nothing (perception gates the read).
     await toHour(9, 15);
@@ -732,8 +732,8 @@ suite('⭐ 8 — reduce the draught: blue brick', () => {
     await say(digger, 'get coal');
     await say(digger, 'stoke coal into clamp');
     await say(digger, 'light clamp');
-    const fired = await act(digger, 'fire clamp --draught half for 3 days', '3 days');
-    expect(fired).not.toMatch(/stone cold|empty|draught\?/i);
+    const fired = await act(digger, 'fire clamp --damper half for 3 days', '3 days');
+    expect(fired).not.toMatch(/stone cold|empty|damper\?/i);
     await say(digger, 'douse clamp');
     await advance('1 day');
     await say(digger, 'get bricks from clamp');

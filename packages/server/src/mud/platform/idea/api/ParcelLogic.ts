@@ -174,12 +174,12 @@ export class ParcelLogic extends ApiLogic {
     parentExtent: string,
     owner: ParcelOwner,
     area = 0,
-    storeys = 1,
+    levels = 1,
     landUse: LandUse | null = null,
   ): Promise<ParcelRecord | null> {
     const reg = lookupRegistry();
     return reg
-      ? reg.subdivide(childPath, parentExtent, owner, area, storeys, landUse)
+      ? reg.subdivide(childPath, parentExtent, owner, area, levels, landUse)
       : null;
   }
 

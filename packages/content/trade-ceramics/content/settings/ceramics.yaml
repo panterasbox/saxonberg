@@ -66,11 +66,11 @@ settings:
     value: "30"
 
   # ⭐ The clamp (ceramics D15): one burn, three bodies by where each brick
-  # sat. At the clamp row's burn (1474 K, draught 0.6) the middle holds
+  # sat. At the clamp row's burn (1474 K, draft 0.6) the middle holds
   # ≈ 1366 K — sound earthenware after three days; the fire channels run
   # × 1.25 ≈ 1707 K, past the clay's 1560 K scorch — clinker; the casing
   # × 0.9 ≈ 1229 K — terracotta, the soft place brick. A starved burn
-  # (`--draught half`) is reducing: the middle comes out blue.
+  # (`--damper half`) is reducing: the middle comes out blue.
   - key: ceramics.clamp.channelFactor
     value: "1.25"
   - key: ceramics.clamp.skinFactor

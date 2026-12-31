@@ -147,7 +147,7 @@ It is one piece.
   so **a drained flask still reads "Whatever is in it is thick…"**.
 - Durable silent while sound (`It is worn.` / `It is badly worn.` / `It is broken.` + `It has been mended by {name}.`, Durable.ts 106–143 region).
 - `assemblyAugmenter`: no bill and no parts → **`It is one piece.`** (Assembled.ts 443–446) on every vial.
-- The potion bank's `unidentifiedLong` ("{A} {descriptor} draught, filling its vessel to about the shoulder…") is **never
+- The potion bank's `unidentifiedLong` ("{A} {descriptor} draft, filling its vessel to about the shoulder…") is **never
   shown** for a flask: `getLongFor` only overrides on an Identifiable *host*, and the host is the flask.
 
 **gray-draught**: same shape → `…labeled GRAY-DRAUGHT.` + `It holds a cloudy gray infusion.` + `It is one piece.`

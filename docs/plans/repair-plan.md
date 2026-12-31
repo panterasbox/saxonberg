@@ -642,7 +642,7 @@ these files changed in dairy.
   thickness)* and defers that to structures-slate (`:411`, deferred
   seams `:1578–1615`); **D2** (`:415`) the place owns every material
   (`AtmosphericMixin` gains `roof` + `roofDefaults()`; a `Structure`
-  carries neither); **D3** storeys as relations on the structure; **D4**
+  carries neither); **D3** levels as relations on the structure; **D4**
   (`:466`) `lib/spatial/Exposure.ts`, `exposure()` per room — `top:
   'open' | 'roof' | 'ceiling'`, `roof: Face | null`, `walls: Face[]`,
   `Face {material, areaM2, exterior, neighbor?, exit?}`,
@@ -1238,7 +1238,7 @@ bedroom, bathroom}` rows that feed every programme. Hinkley
 `house-programme`'s **enclosed** rooms (⛔ not `lots/yard` — it is outdoors; cleanliness, 2026-10-17): lime over brick, `roof: [{thatch 0.3}]` —
 where thatch lives in the world (AC 15's *slate and thatch on one
 calendar* is a unit test; the drive's home is the dorm, where the lime
-goes before the slate). Without a `Structure`'s storeys every room's
+goes before the slate). Without a `Structure`'s levels every room's
 roof is exterior (rubber's lone-place rule) — a ground-floor room
 weathers a roof it does not have; grain, Deferred seams.
 
@@ -2167,8 +2167,8 @@ Nothing unmapped.
     migration. If the owner keeps the kit's name, the trowel and leggett
     become rows of `HouseholdersKit` and the name lies a little.
 18. **Rubber's lone-place rule makes every dorm room's roof exterior**
-    (no storeys on the hall) — harmless for a one-room holding; the
-    storeys are rubber's content or the structures-slate's.
+    (no levels on the hall) — harmless for a one-room holding; the
+    levels are rubber's content or the structures-slate's.
 19. **`mendTerms` is the ONE seam between `maintain` and `repair`'s
     band table** — never copy the numbers into the pack.
 
@@ -2352,7 +2352,7 @@ generated file.
   works, the icehouse; the programme's clock generalized onto a
   `Structure`) → `structures-slate`, with erection (D20's written-down
   narrowing).
-- **Storeys for the hall and Seznick** (a ground-floor room has a
+- **Levels for the hall and Seznick** (a ground-floor room has a
   ceiling, not a roof) → rubber's content pass / `structures-slate`.
 - **A supply chain for reed, lime and slate** (reed beds, lime burning,
   slate from the quarry) → `vocations.md` gap list.

@@ -158,7 +158,7 @@ describe('scrape and groove hand the act to the sheet', () => {
     const plow = makeStuff(() => {
       const m = new IceMarker();
       m.setCapabilities(['marking']);
-      m.draught = 'horse';
+      m.draft = 'horse';
       m.gridM = 0.56;
       return m;
     });
@@ -180,7 +180,7 @@ describe('the rows', () => {
     const r = rows();
     const offered = new Set(Object.values(r).flatMap((x) => (x.data?.capabilities as string[] | undefined) ?? []));
     for (const kind of ['ice-sawing', 'spudding', 'scraping', 'marking']) expect(offered.has(kind)).toBe(true);
-    expect(r['ice-plow']!.data!.draught).toBe('horse');
+    expect(r['ice-plow']!.data!.draft).toBe('horse');
     expect(r['hand-marker']!.data!.gridM).toBe(0.3);
   });
 });

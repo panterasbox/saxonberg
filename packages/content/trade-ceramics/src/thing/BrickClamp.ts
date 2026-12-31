@@ -18,7 +18,7 @@
  * ⭐ A better SETTER narrows it: the setter's `brickmaking` band decides
  * how much of the charge ends up in the channels (`ceramics.clamp.
  * channelShare.<band>`), deterministically — fewer bad bricks, never fewer
- * failures by luck. A starved draught is a REDUCING one: the bricks come
+ * failures by luck. A starved draft is a REDUCING one: the bricks come
  * out the clay's reducing twins (the blue brick).
  *
  * The positions are set when the firing starts (`onFireStart`): each stack

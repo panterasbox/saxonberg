@@ -37,7 +37,7 @@ settings:
   # REDUCING (ceramics D3): a clay rung takes its reducing twin — the blue
   # brick, celadon. ⭐ The same number as `fire.air.flamingCompleteness`:
   # a chamber too starved for a flame is a reducing one — one meaning of
-  # "starved". A clamp fired `--draught half` (≈ 0.59) is reducing.
+  # "starved". A clamp fired `--damper half` (≈ 0.59) is reducing.
   - key: thermal.heatWork.reducingBelow
     value: "0.6"
 

@@ -11,7 +11,7 @@
 class: /platform/place/PersistentHall
 data:
   shortDescription: molding shed
-  keywords: [shed, "molding shed", "molding shed", tables]
+  keywords: [shed, "molding shed", tables]
   register: definite
   _address: terminus/hearts-delight/brickfield
   _biomePath: /stuff/idea/biome/indoor/baseline

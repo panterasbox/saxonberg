@@ -18,7 +18,7 @@
 > Stage A in the future tense — originally: it is the **cheapest door into
 > the industrial epoch**, because it is an upgrade to a trade that already
 > ships rather than a new one. `trade-fuel` ships the collier: `char`, the
-> `CharcoalPit` clamp, the draught decision, and charcoal · ash · brands.
+> `CharcoalPit` clamp, the draft decision, and charcoal · ash · brands.
 > Coal and peat ship (MR !291). ⚠ **No tar, pitch, naphtha or creosote
 > material exists anywhere in the tree.**
 > **Left:** Stage B — the first plastic (a thermoset from coal-tar
@@ -158,7 +158,7 @@ build, and it is beautiful here for four reasons:
    industrial history, is extraordinary to teach honestly, and must be
    *deliberate, visible and survivable* rather than an accident somebody
    discovers.
-4. **The draught mechanic already teaches the right thing.** The same
+4. **The draft mechanic already teaches the right thing.** The same
    dial that decides ash-vs-charcoal decides how much volatile you drive
    off, so the retort does not need a new decision — it needs a second
    *reading* of the decision already there.

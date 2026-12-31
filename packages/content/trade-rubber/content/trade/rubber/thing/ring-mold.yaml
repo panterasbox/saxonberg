@@ -7,7 +7,7 @@
 extends: /trade/rubber/thing/kind/mold
 data:
   shortDescription: ring mold
-  keywords: [mold, mold, ring-mold, "ring mold", "ring mold", "packing mold"]
+  keywords: [mold, ring-mold, "ring mold", "packing mold"]
   longDescription: >-
     A small bronze ring-cavity the size of a pump's plunger, for casting a packing cup.
   castTemplate: /trade/rubber/thing/packing

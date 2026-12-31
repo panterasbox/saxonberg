@@ -225,7 +225,7 @@
  *   - `AtmosphericMixin.roof` — what is over a place, as its sibling
  *     `enclosure` is what is around it: a material and a thickness you
  *     can walk in and look up at.
- *   - `Structure.storeys` — which of a building's places stand on which;
+ *   - `Structure.levels` — which of a building's places stand on which;
  *     you learn it by climbing the stair.
  *   - (W2) `Material.lightAbsorption` — how much light a thickness of it
  *     passes: you hold a pane up to the sky and see.

@@ -14,7 +14,7 @@
 class: /platform/idea/material/Salt
 data:
   name: saltpeter
-  keywords: [saltpeter, saltpetre, niter, niter, "potassium nitrate"]
+  keywords: [saltpeter, saltpetre, niter, "potassium nitrate"]
   appearance: colorless needles of saltpeter
   density: 2109
   specificHeat: 950

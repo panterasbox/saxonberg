@@ -4,7 +4,7 @@
 > [construction.md](../../subsystems/construction.md) · [rubber.md](../../subsystems/rubber.md) (shipped, MR !379): sky
 > exposure leaves the biome. A place's construction is **walls + roof**
 > (material + thickness, layered, or none), owned by **the place
-> itself** — a `Structure` owns only membership and storeys (a tree,
+> itself** — a `Structure` owns only membership and levels (a tree,
 > `on:`; no `open:`, no materials); one rule — *a face is exterior unless
 > the space across it is an enclosed place of the same structure* — answers rain · light (Beer–Lambert) · sky
 > view · wind · heat for every face, and `onGrade` stops borrowing the
@@ -112,7 +112,7 @@ sea is the dark bands of a marine biome.
 - A `Structure` is *a set of places that together are one thing seen from outside* — what the sea
   sights. Since the paint build `Building` is the subtype with an outside; a mountain is not one.
 - **Landform** — mountain, volcano, sea stack, headland, cliff, island, a cave system: members, an
-  appearance from afar, no outside to paint, no storeys.
+  appearance from afar, no outside to paint, no levels.
 - ⭐ **A place belongs to at most one built structure and at most one Landform; nothing nests.**
   Innermost wins within a family; across families they are two different questions — the boiling
   house kitchen is in the boiling house *and* on Waponi Woo. The owner: buildings and ships never nest,

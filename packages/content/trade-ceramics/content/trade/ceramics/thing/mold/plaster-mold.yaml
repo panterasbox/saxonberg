@@ -9,7 +9,7 @@ data:
   # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: plaster mold
-  keywords: [mold, mold, "plaster mold", "plaster mold"]
+  keywords: [mold, "plaster mold"]
   longDescription: >-
     A heavy block of chalky white plaster, smooth inside where a shape was
     pressed into it before it set.

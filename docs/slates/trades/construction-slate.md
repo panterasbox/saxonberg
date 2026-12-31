@@ -33,7 +33,7 @@ should have a better answer than 'structures have materials'."*
 
 **How real buildings go up** — by **phase across the whole building**, each on
 the one beneath: the site cleared, **foundations** sized to what the ground
-bears, **structure** storey by storey (each standing on the one below),
+bears, **structure** level by level (each standing on the one below),
 **roof** (*dried in* — everything inside sheltered), **openings** (doors,
 windows, the glazier), **finish** (floors, plaster, fittings). Elements cross
 rooms — a roof covers six; nobody builds the kitchen, then the bedroom.
@@ -44,12 +44,12 @@ rooms — a roof covers six; nobody builds the kitchen, then the bedroom.
 
 So the work is real and the picture is a shortcut:
 
-- ⭐ **The project has ELEMENTS** — foundation, walls by storey, roof, openings,
+- ⭐ **The project has ELEMENTS** — foundation, walls by level, roof, openings,
   finish (for a ship: keel, frames, hull planking, decks, masts) — each with a
   **derived bill** (material × thickness × area from the blueprint), raised by
   **its trade** (mason, carpenter or shipwright, bricklayer, tiler, glazier,
-  plasterer) in the **derived order** (no roof before walls; storey two waits
-  on storey one — the Structure already says *what stands on what*). The act is
+  plasterer) in the **derived order** (no roof before walls; level two waits
+  on level one — the Structure already says *what stands on what*). The act is
   **W7's `maintain` run from zero**: erection is upkeep starting from nothing.
   Lens 1 decided it: sequencing, load paths and drying in are what room-by-room
   could not teach.

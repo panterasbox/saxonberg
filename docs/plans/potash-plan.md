@@ -236,7 +236,7 @@ the requirements or the task brief, it says so inline.
   Provision hangs a freshness clock, a cure state and a pathogen population
   on a heap of ash (the cordwood row's own header records the same mistake
   for a stick).
-- Settings: `fire.ash.chokeStartShare/chokeFullShare/chokedDraught` in
+- Settings: `fire.ash.chokeStartShare/chokeFullShare/chokedDraft` in
   `packages/content/platform/content/settings/fire.yaml` (line 144+);
   keys in `packages/server/src/mud/lib/config/AppSettings.ts`
   (`fireAshChokeStartShare` line 1798, `cleanlinessAshTemplate` line 2367).
@@ -277,7 +277,7 @@ the requirements or the task brief, it says so inline.
   `ContainerMixin(Firebox)`, affords `trade/fuel/cmd/fuel/char.yaml` from
   its own `commandContributions` (environment + peers); `outcomeFor`,
   `yieldFor`, three template fields. `clamp.yaml` row: `maxBurnPowerW
-  2000`, `fuelCapacityKg 4000`, `draught 0.45`.
+  2000`, `fuelCapacityKg 4000`, `draft 0.45`.
 
 ### The hopper, the soap, the misnamed profile
 
@@ -582,9 +582,9 @@ left a fork, the lens that chose is named.
   `/trade/potash/thing/AshPit extends Firebox` (one line, no overrides,
   no new mixin) with a row `/trade/potash/thing/ash-pit` (`maxBurnPowerW
   300000`, `fuelCapacityKg 2000`, `lit: false`, `burnTemperatureK 900`,
-  `emittedIntensity`, `draught 1.0`). The act is the Burner's: `stoke pit
+  `emittedIntensity`, `damper 1.0`). The act is the Burner's: `stoke pit
   with brash` / `stoke pit with cordwood` (the bed), `ignite pit`,
-  `draught wide`, `sweep pit`. ⚠ The requirements wrote `put` for the
+  `damper wide`, `sweep pit`. ⚠ The requirements wrote `put` for the
   lay-in; the Burner's lay-in verb is `stoke` (Grounding) — recorded, not
   reshaped: no new verb either way. Not a `CharcoalPit` row: that would
   afford `char` and `burn` at the ashery, which the requirements rejected
@@ -887,7 +887,7 @@ helper, collection or module category; **nothing in `Thermal.ts` or
   untouched except `FireController` (the carry) and `CharController`
   (the mint). No `XApi.verb(host, …)`; `lint:object-verbs` stays 0.
 - **No new verb** — every act is shipped (`fell`, `stoke`, `ignite`,
-  `draught`, `sweep`, `put`, `pour`, `fill`, `analyze`, `measure`, `fire`,
+  `damper`, `sweep`, `put`, `pour`, `fill`, `analyze`, `measure`, `fire`,
   `sell`, `get`).
 - **Import boundary** — pack code imports `@saxonberg/server/mud/…`
   specifiers only; `FromModule` gates absolute. `lint:imports`.
@@ -988,7 +988,7 @@ rushes/sweepings/manure — pre-existing on master, rows untouched here.
 
 **Acceptance** — a 1000 kg beech burn in a test burner (10 kg of ash) rakes 17 heaps whose
 fractions read 0.18; a pine burn's heap reads `poor` and *gray and
-gritty*; the clamp at draught 0.8 over 8 cordwood yields `8 × 3.2 × 0.01`
+gritty*; the clamp at draft 0.8 over 8 cordwood yields `8 × 3.2 × 0.01`
 kg of ash in heaps; `lint:family` green; `pnpm test:near`.
 
 **Commit** — `build(potash W0): ash sized and strengthened by the wood — the grate, the clamp, the Ash class`
@@ -1306,9 +1306,9 @@ gate — each fails closed and silent.
 
 | capability | verb | affordance (who lists the view) | data | boot | arg gate |
 |---|---|---|---|---|---|
-| lay and light the pit | `stoke`, `ignite`, `draught`, `cover` | `BurnerMixin.commandContributions` (environment + peers) — the `AshPit` row inherits it; the pit must NOT redeclare a static (a class static shadows the mixin's list) | `ash-pit.yaml` with power, capacity, `lit: false` | none (a room prop) | `stoke.fuel requires TangibleMixin` (brash, cordwood are Goods with a material whose `heatOfCombustion > 0`); `burner requires BurnerMixin` |
+| lay and light the pit | `stoke`, `ignite`, `damper`, `cover` | `BurnerMixin.commandContributions` (environment + peers) — the `AshPit` row inherits it; the pit must NOT redeclare a static (a class static shadows the mixin's list) | `ash-pit.yaml` with power, capacity, `lit: false` | none (a room prop) | `stoke.fuel requires TangibleMixin` (brash, cordwood are Goods with a material whose `heatOfCombustion > 0`); `burner requires BurnerMixin` |
 | rake the pit / a hearth | `sweep` | `SweepingTool` + the platform view's `requires: any` target; `SweepController` narrows `isBurner` | the heap rows, `fire.ash.heapKg` | — | none beyond the target |
-| char with the draught open | `char` | `CharcoalPit.commandContributions` (shipped) | `clamp.yaml` | — | `clamp requires BurnerMixin` + `[class.CharcoalPit]` |
+| char with the damper open | `char` | `CharcoalPit.commandContributions` (shipped) | `clamp.yaml` | — | `clamp requires BurnerMixin` + `[class.CharcoalPit]` |
 | fell for brash | `fell` | `StandMixin` from `inventory` (shipped) | stand `mix:` entries, brash rows, species rows | — | axe on `capability.felling` |
 | leach | `put`, `pour`, `fill` | platform inventory/bulk views | the hopper row; `lye-leach` by key; `spent-ash` row | the profile roster warms by key (`MaturationProfileRef.byKey`) — verify a pack root's profile resolves (forestry's sap rows prove it) | `pour` target Bulkable |
 | read strength | `analyze density`, `measure density` | the Avatar's (readings are global); `ReadingCatalogue` by `/idea/reading/` infix | `density.yaml` `handTool: flotation`; the `test-egg` row `capabilities: [flotation]`; the hydrometer | lazy warm + `onCreate` | `subjectRequires [BulkableMixin]`; `tool requires [ToolMixin]` (the egg IS a Tool) |
@@ -1638,7 +1638,7 @@ left are rows 13–21 below; run 20 is the re-drive.
 | 3 | `get ash` reached for the ash-man ("ash man" keyword) | he answers to `ashman` — `27d28eab8` |
 | 4 | a flask of lye off a shelf had no strength: the egg called it water, a pot boiled it to nothing | `UNMEASURED_LYE_KG_PER_L` (soap strength) until sugar's `solidsKgPerL` — `27d28eab8` |
 | 5 | ⚠ PRE-EXISTING: a long clock jump with storms crashed the server — `Vitals.shockCircuitLive` singleton-looked-up a shock source by template path; a storm has several live strikes | any live instance carrying current holds the circuit — `27d28eab8` |
-| 6 | ⚠ PRE-EXISTING, not fixed: `char 0.45` binds the number as the clamp | the drive uses `draught wide` then `char`; recorded in mining.md |
+| 6 | ⚠ PRE-EXISTING, not fixed: `char 0.45` binds the number as the clamp | the drive uses `damper wide` then `char`; recorded in mining.md |
 | 7 | `sweep pit` swept the FLOOR — only a flued burner's grate could be raked | any Burner is raked; only a flued one takes the brush — `73133653b` |
 | 8 | the open ashery soaked its wood; the drive's ash-burner died of exposure in the rain | the lean-to is its own roofed place (hearth, two pots, hopper, butt, ash store, cordwood); waits happen indoors — `73133653b` |
 | 9 | a novice cannot tell weak lye from water by the egg (by design) — the rank checks were vacuous | the drive trains its reader to competent — `73133653b` |

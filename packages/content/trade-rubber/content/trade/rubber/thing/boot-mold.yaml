@@ -7,7 +7,7 @@
 extends: /trade/rubber/thing/kind/mold
 data:
   shortDescription: boot mold
-  keywords: [mold, mold, boot-mold, "boot mold", "boot mold"]
+  keywords: [mold, boot-mold, "boot mold"]
   longDescription: >-
     A pair of heavy bronze lasts and their shells, hinged, the cavity a boot's shape between them.
   castTemplate: /trade/rubber/thing/rubber-boots

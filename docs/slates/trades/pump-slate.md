@@ -249,7 +249,7 @@ hearth or campfire with no built-in bellows can never be blown hotter.
 - It is the first bellows that **wears**: leather and a flap valve — the
   packing's story again, and the same tanner's demand.
 
-**The open question it carries:** how a burner reads draught from a tool
+**The open question it carries:** how a burner reads draft from a tool
 rather than a field. Today a built-in bellows multiplies the held
 temperature by `bellowsMultiplier`; a hand bellows would want that
 multiplier to come from the instrument and to lapse when nobody is

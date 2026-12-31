@@ -632,7 +632,7 @@ invent a drug?* — and resolves well:
 
 Pharmacologically true (preparations are combinations and concentrations
 of known actives) and mechanically ideal: **Grade becomes potency** — the
-same herbs in better hands yield a stronger draught. **Recipe packs still
+same herbs in better hands yield a stronger draft. **Recipe packs still
 add zero material rows**, exactly as the doctrine requires. Meds ride the
 existing `recipes` collection; no new machinery.
 
@@ -1569,7 +1569,7 @@ pouring*, § Part 7b). The temptation is to mint `apply` / `inject` /
 > **`treat <target> with <item>` — and the ITEM's route determines the
 > mechanism.**
 
-Poultice → topical; syrette → injection; draught → you drink it. **One
+Poultice → topical; syrette → injection; draft → you drink it. **One
 verb, and the OBJECT carries the knowledge** — the affordance doctrine
 running its usual direction: *instruments confer*, so let the instrument
 determine the shape of the act.

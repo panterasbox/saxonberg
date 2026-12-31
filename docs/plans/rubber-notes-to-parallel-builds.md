@@ -32,7 +32,7 @@ this note is each build's share of it. Rubber's DECISIONS live in
 | `Attired.immerse(parts?)` | **ice** |
 | the envelope heat formula: `RoomHeatExchange {fixedW, conductanceWperK, anchorK}`, `envelopeSteadyStateK` | **ice** |
 | the ice material's move to `/stuff/idea/material/bulk/ice` | **ice** |
-| `enclosure:`/`roof:` on places (layered, `'none'` legal for both, getters return the RAW authored form); `Structure.storeys`; `exposure()`; `lint:biome-sky` and its ceiling list | **rubber** |
+| `enclosure:`/`roof:` on places (layered, `'none'` legal for both, getters return the RAW authored form); `Structure.levels`; `exposure()`; `lint:biome-sky` and its ceiling list | **rubber** |
 | `/stuff/idea/material/ceramic/brick`, `/stuff/idea/material/textile/canvas`, `/stuff/idea/material/mineral/sulfur` | **rubber** |
 | `Attired.exposeToRain` (rain on the outermost layer, each distinct garment wetted once by its covered share) | **rubber** |
 | one per-face transmission method on `Exposure`, which sky light and solar gain both call | **rubber** |
@@ -181,7 +181,7 @@ Every other shared piece is "keep both". The conflict map lists them.
      *interiors* that lack `enclosure:` **or** `roof:`.
    - A walled room does **not** have to stand in a building. A lone place
      with its own walls and roof is complete; a Structure is relations
-     only (members, storeys).
+     only (members, levels).
    - Your requirements § Collisions and CR:67/239–241 need that change.
 3. ⚠ **The lavoir (your D27) gets three things wrong:**
    - `enclosure: none` **is** legal; the lint only counts rows *lacking*
@@ -378,7 +378,7 @@ From `origin/reqs/cleanliness:docs/plans/cleanliness-note-to-siblings.md`
    `Floor.isOnGrade()` keeps today's derivation for floor-material
    resolution (rung 3 ground-beneath, rung 4 `floorDefaults`); W1 does
    NOT route it through `exposure().onGrade`. The only floor `Exposure`
-   changes is an `on:` storey's — a roof terrace's floor is the roof
+   changes is an `on:` level's — a roof terrace's floor is the roof
    below. A test pins the ground kind byte-identical for every shipped
    structure member (the terminal's six rooms, every `Ship` cabin).
 2. **An authored `ambientSource` rung is NOT multiplied by

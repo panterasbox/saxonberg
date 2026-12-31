@@ -23,7 +23,7 @@
  *    sentence *"this fuel does not burn hot enough"* is arithmetic
  *    rather than a dial. ⭐ `heatOfCombustion` is authored on 26
  *    material rows and was read by **nothing** before this.
- *  - **Air decides how clean**, and the draught is the air control. One
+ *  - **Air decides how clean**, and the draft is the air control. One
  *    continuous `completeness()` drives the held temperature, the light
  *    and the exhaust together, which is why opening the vents makes a
  *    fire hotter, cleaner and *dimmer* — luminosity is incandescent
@@ -244,7 +244,7 @@ export interface Burner extends Pumpable {
     opts: { template: string; madeFrom: Stuff[]; into: Stuff | null },
   ): Promise<Stuff[]>;
   /**
-   * What the ash in the grate does to the draught, `(0, 1]` — 1 while the
+   * What the ash in the grate does to the draft, `(0, 1]` — 1 while the
    * grate is clear. A deep ash bed starves the fire of air from below, so a
    * hearth nobody rakes burns worse (cleanliness, the ash lens pass).
    */
@@ -257,8 +257,8 @@ export interface Burner extends Pumpable {
   /** The bellows boost factor (1 = no bellows fitted). */
   getBellowsMultiplier(): number;
   /** The air control, `0..1`. 1 = vents wide; the floor is banked. */
-  getDraught(): number;
-  setDraught(value: number): void;
+  getDamper(): number;
+  setDamper(value: number): void;
   /** Is the flame behind gauze — a safety lamp. */
   isFlameEnclosed(): boolean;
   /** How much of the medium here would BURN, 0..1 — the flame-cap read. */
@@ -285,14 +285,14 @@ export interface Burner extends Pumpable {
   /** ⭐ `douse` asks this (W8): the furnace put out and wetted. */
   extinguishPlanFor(by: Stuff): Promise<ExtinguishPlan>;
   /**
-   * ⭐ The draught a named setting stands for — `wide`/`open`/`half`/`low`/
+   * ⭐ The draft a named setting stands for — `wide`/`open`/`half`/`low`/
    * `banked` — or `null` for a word that is not one (controller-liquidity
-   * W8: the one vocabulary `draught` and `fire --draught` read).
+   * W8: the one vocabulary `damper` and `fire --damper` read).
    */
-  draughtFor(word: string): number | null;
+  damperFor(word: string): number | null;
   /**
    * ⭐ `cover` (W8): bank the fire to the banked floor (the
-   * `fire.draught.banked` dial the burner reads itself); `not-lit` when it
+   * `fire.damper.banked` dial the burner reads itself); `not-lit` when it
    * is out.
    */
   bank(): BankRefusal | ActOutcome<undefined>;
@@ -393,7 +393,7 @@ export interface SettledFiring {
  *     never say. A mixed bed names its dominant fuel and admits the
  *     rest.
  *  2. **How it is burning** — clean and dim, or yellow and smoky. The
- *     brightness sentence is the one that teaches the draught: a player
+ *     brightness sentence is the one that teaches the damper: a player
  *     who opens the vents is TOLD the fire got dimmer, so the trade-off
  *     is legible instead of being a number in a log.
  *  3. **Whether it is banked** — because *bank it and come back* only
@@ -414,14 +414,14 @@ function burnerAugmenter(
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
-/** At or below this draught a fire reads as banked. */
+/** At or below this draft a fire reads as banked. */
 const BANKED_LOOK_THRESHOLD = 0.1;
 
 /**
- * ⭐ The draught ladder's words, and what each is worth — ONE vocabulary on
- * the host (controller-liquidity W8), read by `draught` and by `fire
- * --draught`. The words are the ones a person says; the fuel trade's `char
- * <n>` is where a FIGURE is worth having. ⚠ The `draught` view's words
+ * ⭐ The draft ladder's words, and what each is worth — ONE vocabulary on
+ * the host (controller-liquidity W8), read by `damper` and by `fire
+ * --damper`. The words are the ones a person says; the fuel trade's `char
+ * <n>` is where a FIGURE is worth having. ⚠ The `draft` view's words
  * mirror these keys: a word here the view does not offer is unreachable.
  */
 const DRAUGHT_WORDS: Readonly<Record<string, number>> = {
@@ -474,7 +474,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
             ? 'The flame burns clean and pale, and sheds little light.'
             : 'The flame is yellow and smoky, and lights the room.',
         );
-        if (this.getDraught() <= BANKED_LOOK_THRESHOLD) {
+        if (this.getDamper() <= BANKED_LOOK_THRESHOLD) {
           lines.push('It is banked down under its own ash, and will keep.');
         } else if (this.ashChoke() < 1) {
           lines.push('The grate is choked with ash, and the fire draws badly.');
@@ -538,7 +538,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       // controller tests stayed green. `ChargedMixin` (the mana wand
       // you hold) declares both buckets for exactly this reason.
       //
-      // ⭐ `stoke`, `draught` and `cover` join ignite/douse in BOTH
+      // ⭐ `stoke`, `damper` and `cover` join ignite/douse in BOTH
       // buckets: feeding a lamp in your hand, opening its wick and
       // turning it down are all things you do to a light you are
       // holding, and all three would have died at the affordance link
@@ -547,21 +547,21 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
         'platform/cmd/device/light.yaml',
         'platform/cmd/device/douse.yaml',
         'platform/cmd/device/stoke.yaml',
-        // ⭐ `draught`'s three shapes, in the order the chain must try
+        // ⭐ `damper`'s three shapes, in the order the chain must try
         // them (controller-liquidity W7b): the fire-first set refuses a
         // bad setting rather than falling through, so it goes first.
-        'platform/cmd/device/draught-fire.yaml',
-        'platform/cmd/device/draught-set.yaml',
-        'platform/cmd/device/draught.yaml',
+        'platform/cmd/device/damper-fire.yaml',
+        'platform/cmd/device/damper-set.yaml',
+        'platform/cmd/device/damper.yaml',
         'platform/cmd/device/cover.yaml',
       ],
       peers: [
         'platform/cmd/device/light.yaml',
         'platform/cmd/device/douse.yaml',
         'platform/cmd/device/stoke.yaml',
-        'platform/cmd/device/draught-fire.yaml',
-        'platform/cmd/device/draught-set.yaml',
-        'platform/cmd/device/draught.yaml',
+        'platform/cmd/device/damper-fire.yaml',
+        'platform/cmd/device/damper-set.yaml',
+        'platform/cmd/device/damper.yaml',
         'platform/cmd/device/cover.yaml',
         // ⭐ Raking the grate (controller-liquidity W18): a fire you stand
         // at — a hearth, a pit, a brazier. Peers only: nobody rakes the
@@ -596,7 +596,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       heatTransferFraction: { persistent: true, authorable: true },
       fuelCapacityKg: { persistent: true, authorable: true },
       fuelBed: { persistent: true, authorable: true },
-      draught: { persistent: true, authorable: true },
+      damper: { persistent: true, authorable: true },
       flameEnclosed: { persistent: true, authorable: true },
       burnerFuelClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       ashKg: { persistent: true, runtimeState: true },
@@ -903,7 +903,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      * ⭐ The grate chokes. Measured against the burner's OWN capacity — a
      * great hearth holds more ash than a stove before it suffers: clear
      * below `fire.ash.chokeStartShare` of it, down to
-     * `fire.ash.chokedDraught` at `fire.ash.chokeFullShare`, linear
+     * `fire.ash.chokedDraft` at `fire.ash.chokeFullShare`, linear
      * between.
      */
     public ashChoke(): number {
@@ -911,7 +911,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       if (!(cap > 0) || !(this.ashKg > 0)) return 1;
       const start = burnerDial(AppSettingKeys.fireAshChokeStartShare, 0.1) * cap;
       const full = burnerDial(AppSettingKeys.fireAshChokeFullShare, 0.3) * cap;
-      const floor = burnerDial(AppSettingKeys.fireAshChokedDraught, 0.4);
+      const floor = burnerDial(AppSettingKeys.fireAshChokedDraft, 0.4);
       if (this.ashKg <= start) return 1;
       if (this.ashKg >= full || full <= start) return floor;
       const t = (this.ashKg - start) / (full - start);
@@ -958,7 +958,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
     public lit = true;
     /**
      * The most power (W) this vessel can draw through itself at full
-     * draught — the vessel's size, replacing `fuelBurnRatePerMin`. A
+     * draft — the vessel's size, replacing `fuelBurnRatePerMin`. A
      * forge 20 kW, a hearth 6 kW, a lamp 80 W.
      */
     public maxBurnPowerW: number = 0;
@@ -989,7 +989,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      * bank a hearth down under. ⭐ On the mixin because **every** fire
      * has one; no `isX` guard re-narrows the host set.
      */
-    public draught: number = 1;
+    public damper: number = 1;
     /**
      * Is the flame behind gauze. `false` everywhere except the one row
      * that says otherwise — a safety lamp, which is a CONSTRUCTION fact
@@ -1171,9 +1171,9 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      * is why *leave it banked and come back to it still in* is
      * arithmetic rather than a feature.
      */
-    private draughtFactor(): number {
-      const floor = burnerDial(AppSettingKeys.fireDraughtBanked, 0.05);
-      const d = Number.isFinite(this.draught) ? this.draught : 1;
+    private damperFactor(): number {
+      const floor = burnerDial(AppSettingKeys.fireDamperBanked, 0.05);
+      const d = Number.isFinite(this.damper) ? this.damper : 1;
       // A choked grate takes air the vents would give (above the banked
       // floor: ash smothers a fire, it does not put it out).
       return Math.max(Math.min(1, d) * this.ashChoke(), floor);
@@ -1236,21 +1236,21 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
             );
       const needed = burnerDial(AppSettingKeys.fireAirCompleteAirShare, 0.85);
       if (!(needed > 0)) return 1;
-      // ⭐⭐ The draught and the room's air are the SAME lever from two
+      // ⭐⭐ The draft and the room's air are the SAME lever from two
       // sides: a fire gets the air it is allowed to draw, and it is
       // allowed to draw what its vents admit of what is there. One
       // product, so closing the damper in a clean room and opening it
       // in a foul one starve the fire identically — which is true, and
-      // is what makes AC4 (starve the draught → sooty) and AC7 (fill
+      // is what makes AC4 (starve the draft → sooty) and AC7 (fill
       // the room → sooty) one mechanism instead of two.
-      const c = (this.draughtFactor() * airShare) / needed;
+      const c = (this.damperFactor() * airShare) / needed;
       return c > 1 ? 1 : c < 0 ? 0 : c;
     }
 
     public burnPowerW(): number {
       const mult = this.bellowsActive ? this.bellowsMultiplier : 1;
       const ceiling =
-        this.effectiveMaxPowerW() * this.draughtFactor() * mult;
+        this.effectiveMaxPowerW() * this.damperFactor() * mult;
       if (this.fuelSource().kind === 'worked') return ceiling;
       const kg = this.fuelRemaining();
       if (!(kg > 0)) return 0;
@@ -1378,24 +1378,24 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
           };
     }
 
-    public getDraught(): number {
-      return this.draught;
+    public getDamper(): number {
+      return this.damper;
     }
 
-    public draughtFor(word: string): number | null {
+    public damperFor(word: string): number | null {
       return DRAUGHT_WORDS[word.trim().toLowerCase()] ?? null;
     }
 
     public bank(): BankRefusal | ActOutcome<undefined> {
       if (!this.isLit()) return { ok: false, reason: 'not-lit' };
-      this.setDraught(burnerDial(AppSettingKeys.fireDraughtBanked, 0.05));
+      this.setDamper(burnerDial(AppSettingKeys.fireDamperBanked, 0.05));
       return { ok: true, facts: undefined };
     }
 
-    public setDraught(value: number): void {
+    public setDamper(value: number): void {
       if (!Number.isFinite(value)) return;
       this.settleRoomAir();
-      this.draught = Math.max(0, Math.min(1, value));
+      this.damper = Math.max(0, Math.min(1, value));
       this.restampHeated();
     }
 
@@ -1434,7 +1434,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      * ⭐⭐ **Luminosity is incandescent soot.**
      *
      * A clean flame is nearly invisible and a sooty one is bright, so
-     * one draught dial drives heat, light and exhaust in three
+     * one draft dial drives heat, light and exhaust in three
      * directions at once: open the vents and the fire runs hotter,
      * cleaner and *dimmer*; shut them and it cools, smokes and glares.
      * That is why a gas lamp is disappointing until somebody invents a
@@ -1442,7 +1442,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      * than authoring it.
      *
      * Two floors, because sootiness is a property of the FUEL and not of
-     * the draught alone:
+     * the draft alone:
      *
      *  - a **solid or liquid** fuel's flame is a cloud of particles and
      *    is luminous even when it is burning well (`sootyFloor`);

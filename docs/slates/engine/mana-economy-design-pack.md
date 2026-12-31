@@ -1034,7 +1034,7 @@ reconcile the two before authoring nodes.
 # Part 7 — What this does to the wood question
 
 The supply-chain thread asked what is possible with wood alone. Answer
-unchanged, but now with an upper storey:
+unchanged, but now with an upper level:
 
 - **Wood alone supports the complete pre-industrial economy** —
   agriculture, distilling, ironworking (via charcoal, ~1900 K), glass,

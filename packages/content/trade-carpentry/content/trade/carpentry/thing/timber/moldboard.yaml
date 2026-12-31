@@ -4,7 +4,7 @@
 class: /platform/thing/Timber
 data:
   shortDescription: oak moldboard
-  keywords: [moldboard, moldboard, "mold board", breastboard]
+  keywords: [moldboard, "mold board", breastboard]
   longDescription: |
     A broad curved board of hewn oak, twisted along its length like a strip of peel, the concave face meant to run against the soil.
   _materialPath: /stuff/idea/material/wood/oak

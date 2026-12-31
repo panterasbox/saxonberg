@@ -56,7 +56,7 @@ to jug`); the mismatched slip join —
   **updraft** kiln (Stoke's bottle kilns — the ceramics pack's kiln, the
   brickfield's Scotch kiln rung), the **climbing** kiln (East Asia — later or
   elsewhere).
-- Atmosphere from the draught — shipped: [ceramics.md § The clamp grades by
+- Atmosphere from the draft — shipped: [ceramics.md § The clamp grades by
   position](../../subsystems/ceramics.md) (the reducing twins).
 - Thermal shock — shipped: [thermal.md § Thermal shock is Integrity's
   judgment](../../subsystems/thermal.md).

@@ -448,7 +448,7 @@ from the casting yard — the bell pit; the `founding` Discipline
 
 `trade-fuel` is **one craft, not a product list**: burn matter in starved
 air, the volatiles leave, the carbon stays — wood in, charcoal out (coal
-in, coke out, later). The judgment is the draught: too much air and the
+in, coke out, later). The judgment is the damper: too much air and the
 charge burns through to **ash**, too little and it never carbonises and
 you open the clamp on half-burnt **brands**; the band between chars. It
 runs for a game-day and is read at the end (`CharController`), which
@@ -787,7 +787,7 @@ catch is somebody who already staked this exact ground.
 Limestone's smelting tag is `smelting-flux` (bare `flux` is the
 glassmaker's, the potash family's); `burn-lime` burns a `carbonate`. The
 clamp's ash is sized to the charge (kg × the wood's ash fraction), in heaps,
-not one fixed drift. `char` lights the burn and `draught clamp low`
-sets its air (the `char <n>` figure retired into `draught`,
+not one fixed drift. `char` lights the burn and `damper clamp low`
+sets its air (the `char <n>` figure retired into `damper`,
 controller-liquidity W7b). See
 [potash.md](potash.md).

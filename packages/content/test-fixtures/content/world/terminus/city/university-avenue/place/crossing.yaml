@@ -101,7 +101,7 @@ data:
       description: |
         The gray mouth of the Terminus station fronts the crossing to the south — a frosted-glass arch under a weathered stone facade, arrivals coming through it in ones and twos, blinking at the daylight. It is where everyone here has just come from, and where most of them are already leaving to.
     street:
-      keywords: [street, avenue, road, stone, curb, curb, gutter]
+      keywords: [street, avenue, road, stone, curb, gutter]
       description: |
         University Avenue runs east and west, swept stone gone smooth down the middle and grittier at the gutters. It is a passage, not a place — nobody's shopfront, nobody's corner; the doors along it are shut and dark, businesses that keep their custom somewhere the locals actually live.
     trees:

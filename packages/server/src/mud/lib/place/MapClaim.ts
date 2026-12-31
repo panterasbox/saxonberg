@@ -112,7 +112,7 @@ export interface MapClaimPosition {
   x?: number;
   y?: number;
   z?: number;
-  /** The storey, on a grid. */
+  /** The level, on a grid. */
   level?: number;
   /** On a river's line: which course, and how far above the mouth (0.1 km). */
   line?: { course: string; km: number };

@@ -319,7 +319,7 @@ partial-yield rule would change every polycarp, and is the slate's).
 **The charcoal arithmetic**, stated in each panel row's header and pinned
 by `coppice.test.ts` from the rows: six stools × eight lengths a game
 year = 48 lengths = six burns (8 a burn) = twelve baskets (2 a burn at a
-draught of 0.45) = **six smelts per panel per game year** (2 a smelt);
+draft of 0.45) = **six smelts per panel per game year** (2 a smelt);
 three panels in the realm make eighteen. *Not a number to raise when
 somebody runs out.*
 

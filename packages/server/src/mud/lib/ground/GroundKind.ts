@@ -44,7 +44,7 @@ export const GROUND_KINDS = [
   'rock',
   /** Stone or gravel laid and dressed by somebody — a street, a forge. */
   'set-paving',
-  /** Mineral, not on grade — a flagged upper storey, a stone deck. */
+  /** Mineral, not on grade — a flagged upper level, a stone deck. */
   'slab',
   /** Bare earth, dry. */
   'earth',

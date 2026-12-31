@@ -1305,7 +1305,7 @@ suite('⭐ 20 — flame and body', () => {
       await say(potter, `get "${piece}"`);
       await say(potter, `put "${piece}" in kiln`);
     }
-    await fireKiln(potter, '20 hours', '--draught wide ');
+    await fireKiln(potter, '20 hours', '--damper wide ');
     await say(potter, 'douse kiln');
     // ⛔ BOUNDED (soak-harness census): the cooling was a whole day, which
     // took the step past a day. The shock this step reads is in the first

@@ -43,7 +43,7 @@ class ParcelRecord extends Document {
   allowance: unknown | null;    // INERT 0a seam (Phase 1 compute economy)
   landUse: LandUse | null;      // what may be done here; null = inherit
   area: number;                 // declared ground area, m²; 0 = undeclared
-  storeys: number;              // how many floors stand on it (default 1)
+  levels: number;              // how many floors stand on it (default 1)
   reach: string;                // the reach this land fronts; '' = not on water
   feeder: string;               // the grid node metering this land; '' = no line
   powerBand: PowerBand | null;  // electric posture; null = inherit
@@ -236,9 +236,9 @@ act: *"this ground is residential, at this size."*
   policed). `ParcelRegistry.subdivide` refuses a child outside its
   effective use's permissible band, which is the whole of "constrained by
   zoning": one check at mint time, not an ongoing simulation. The band is
-  measured against **`area`, not `area × storeys`** — it is a ground-area
-  band, and a four-storey building stands on the same dirt as a
-  one-storey one. Display banding (`"a quarter-acre lot"`) wraps the
+  measured against **`area`, not `area × levels`** — it is a ground-area
+  band, and a four-story building stands on the same dirt as a
+  one-story one. Display banding (`"a quarter-acre lot"`) wraps the
   number at read time via `Quantity.of(area, 'm²').tag('lot')`; the
   stored field stays a scalar so `spaceOf`'s arithmetic needs no
   unwrapping.
@@ -698,16 +698,16 @@ made it unnecessary and it was deleted (`ownerOf` → `null`).
 
 Acreage landed. See [furnishing.md](./furnishing.md) § Acreage.
 
-- **`ParcelRecord.area`** (m², gross ground) and **`storeys`** (default 1).
+- **`ParcelRecord.area`** (m², gross ground) and **`levels`** (default 1).
   Declared at provision, **never derived**.
-- **`subdivide` conserves children against `area × storeys`**, not `area`.
-  Multi-storey is why: a 300 m² footprint at four storeys offers ~1200 m²
+- **`subdivide` conserves children against `area × levels`**, not `area`.
+  Multi-story is why: a 300 m² footprint at four stories offers ~1200 m²
   of interior, so a rule written against ground area alone refuses
-  apartments on the second floor. `storeys` rather than a `grossFloorArea`
+  apartments on the second floor. `levels` rather than a `grossFloorArea`
   field because the row **already encoded floors** — `slotOfExtent` parses
   `f<floor>-r<pos>`, built for the dorm.
 - **`ParcelApi.spaceOf`** — the space account: `capacity` (`area ×
-  storeys`), `allocated` (Σ children), `unallocated` and `utilization`.
+  levels`), `allocated` (Σ children), `unallocated` and `utilization`.
   Reads as **coverage + yard** on a lot and **efficiency + common area** in
   a building. All derived on read, none stored — a ceiling alone is useless,
   these are the numbers anybody plans against.

@@ -54,7 +54,7 @@ build's review-log entry kept, `pnpm install` for the lock,
 1. **`onGrade`.** Keep floor MATERIAL resolution (rung 3 ground-beneath,
    rung 4 `floorDefaults`) on today's answer, or prove the ground kind
    byte-identical for every structure member — as written, the
-   terminal's six rooms and every `Ship` cabin (one implicit storey) flip
+   terminal's six rooms and every `Ship` cabin (one implicit level) flip
    from boards to earth, which changes our `cleaningMethod` and
    `soilFeetOf`. We pin the drive floors' kinds after your merge either way.
 2. **`ambientSource: sky`.** Say in D4/W1 that an AUTHORED `ambientSource`

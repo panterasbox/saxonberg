@@ -84,7 +84,7 @@ The clamp and its grades by position — shipped:
   from its firing, and **W7's weathering rate depends on it**: soft brick in
   an outside wall needs `maintain` far sooner — **the brick's grade becomes
   the building's upkeep bill**, and § 1's demand sustains itself.
-- Color from iron and the draught — shipped: [ceramics.md § Clay is a
+- Color from iron and the draft — shipped: [ceramics.md § Clay is a
   composition](../../subsystems/ceramics.md) (`firedColor`), § *The clamp*
   (the reducing blue brick).
 - **The kiln is the next rung** — the Scotch kiln fired through arches burns

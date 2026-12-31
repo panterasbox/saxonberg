@@ -3,9 +3,9 @@
  *
  * A **watched engagement over game time**: the collier lights the clamp
  * and three days later breaks it open. The AIR is the kernel's device verb
- * — `draught <clamp> <setting>` — which works the same vents on any fire;
+ * — `damper <clamp> <setting>` — which works the same vents on any fire;
  * re-issuing `char` while you watch a burn points there rather than
- * starting a second one. (`char <n>` retired into `draught`,
+ * starting a second one. (`char <n>` retired into `damper`,
  * controller-liquidity W7b.)
  *
  * ⭐⭐ **The verb decides nothing about the charge** (ceramics ruling A):
@@ -65,7 +65,7 @@ export default class CharController extends CommandController<CharModel> {
   protected static refusalWords(r: CharRefusal): Composed {
     switch (r.reason) {
       case 'watching':
-        return Mml.compose`The clamp is burning. Work its vents with draught — draught clamp low, draught clamp half.`;
+        return Mml.compose`The clamp is burning. Work its vents with damper — damper clamp low, damper clamp half.`;
       case 'cannot-watch':
         return Mml.compose`A burn is three days of watching, and you cannot hold a watch.`;
       case 'empty-clamp':
@@ -89,7 +89,7 @@ export default class CharController extends CommandController<CharModel> {
 
   protected static beginWords(b: CharBegin): Composed {
     const laid = b.laid ? 'You lay a length down the chimney and drop a coal in after it. ' : '';
-    return Mml.compose`${laid}You fire the clamp and turf it over. Smoke finds its way out in a dozen places. Draught set at ${b.draught.toFixed(2)}; now it is three days of watching.`;
+    return Mml.compose`${laid}You fire the clamp and turf it over. Smoke finds its way out in a dozen places. Damper set at ${b.damper.toFixed(2)}; now it is three days of watching.`;
   }
 
   /** What the clamp opened on — the heat already decided. */

@@ -1215,7 +1215,7 @@ suite('⭐ 20 — flame and body', () => {
       await say(potter, `get "${piece}"`);
       await say(potter, `put "${piece}" in kiln`);
     }
-    await fireKiln(potter, '20 hours', '--draught wide ');
+    await fireKiln(potter, '20 hours', '--damper wide ');
     await say(potter, 'douse kiln');
     await advance('1 day');
     await say(potter, `get "${crock}" from kiln`);

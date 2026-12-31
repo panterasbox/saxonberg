@@ -882,7 +882,7 @@ consumer yet.
 ## What a claim knows (navigation-server, 2026-11)
 
 A claim records **where** its place is, written at perception and never
-afterwards (`at`: zone — in a copy, the copy's own minted zone (zone instancing) — cell and storey; a
+afterwards (`at`: zone — in a copy, the copy's own minted zone (zone instancing) — cell and level; a
 river's course and km; at sea, the sea alone, or the helm's reckoning with
 its error and bracket). The place answers (`Place.mapSubject()`): a copy's
 room is `<row>#<minted key>`, so two houses of one plan are two places;

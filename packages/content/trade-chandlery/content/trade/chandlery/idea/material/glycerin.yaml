@@ -5,7 +5,7 @@ class: /platform/idea/material/Lipid
 data:
   smells: [{ aroma: /base-library/aromas/food/sugar, strength: 3 }]
   name: glycerin
-  keywords: [glycerin, glycerin, lees]
+  keywords: [glycerin, lees]
   appearance: a clear, sweet, syrupy liquid
   density: 1260
   specificHeat: 2400

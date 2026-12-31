@@ -478,9 +478,9 @@ export default class Location extends LocationBase {
   }
 
   /**
-   * ⭐ Above the zone's ground by its storey: `z × cellSize` (geography
+   * ⭐ Above the zone's ground by its level: `z × cellSize` (geography
    * D4; the rule `SpatialZone` documents beside `elevation`). The zone's
-   * cell, not this room's own extent — a storey is the grid's.
+   * cell, not this room's own extent — a level is the grid's.
    */
   public override heightAboveGroundM(): number {
     const z = this._coords?.z ?? 0;

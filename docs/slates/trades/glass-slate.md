@@ -243,7 +243,7 @@ reason most beer is brown, and brands that ship clear bottles must use
 pre-isomerized hop extract to dodge the reaction.
 
 Same mechanism: **wine** (dark green, and it hides sediment) ·
-**apothecary amber** (`trade-medicine`'s draughts exactly) · **olive
+**apothecary amber** (`trade-medicine`'s drafts exactly) · **olive
 oil** (`trade-cooking` ships it).
 
 ⭐⭐ **So the bottle's color is a term in the spoilage clock, and it is

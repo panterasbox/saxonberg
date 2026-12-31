@@ -4,7 +4,7 @@
 class: /platform/thing/Lump
 data:
   shortDescription: heap of molding sand
-  keywords: [sand, "molding sand", "molding sand", heap]
+  keywords: [sand, "molding sand", heap]
   longDescription: >-
     A heap of dark, fine sand, burnt black where it lay against the metal,
     that still holds a shape when you squeeze it.

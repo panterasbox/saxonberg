@@ -58,8 +58,8 @@ process). Big ash is the forest converted.
 ## 2. The burn — the clamp's other end **[DECIDED]**
 
 *Superseded by the code: the heap shipped as `AshPit extends Firebox`, a
-big Burner driven by `stoke`/`ignite`/`draught`/`sweep` in game time — not
-the clamp at the open draught, and no `burn` alias of `char` —
+big Burner driven by `stoke`/`ignite`/`damper`/`sweep` in game time — not
+the clamp at the open draft, and no `burn` alias of `char` —
 [potash.md § The chain, "Why the pit is its own
 `Firebox`"](../../subsystems/potash.md). Strength carried on the ash:
 potash.md's blockquote + § The numbers.*
@@ -212,7 +212,7 @@ first boiling white → later darker there).
    ordinance; later a pollution inspectorate for alkali works.
 
 **Altitude** — *invariant*: one material and one set of roles whatever the
-source; the draught decides what stays. *Grain*: ash fractions, the egg
+source; the draft decides what stays. *Grain*: ash fractions, the egg
 test's threshold, the leach rate. *Title*: Hanging Wood's ash-burner,
 Wharfside's ashery.
 

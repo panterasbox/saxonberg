@@ -2,10 +2,10 @@
  * Acreage — buildings consume ground, interiors consume floors (wave 6,
  * D17).
  *
- * The finding this exists for: **multi-storey breaks area conservation.**
- * A single-storey house never surfaces it, so build-2's `gross − footprint`
+ * The finding this exists for: **multi-story breaks area conservation.**
+ * A single-story house never surfaces it, so build-2's `gross − footprint`
  * is complete for them; an apartment building is not. A 300 m² footprint at
- * four storeys offers ~1200 m² of interior, and a rule written against
+ * four stories offers ~1200 m² of interior, and a rule written against
  * ground area alone refuses apartments at `subdivide` on the second floor.
  *
  * Two ledgers, one new field:
@@ -14,8 +14,8 @@
  *     stored. Any child consumes ground whether it is a building or a
  *     sub-lot, so there is no structure/non-structure distinction, and a
  *     building's footprint needs no field: it IS its parcel's `area`.
- *   - **floor** — `storeys`, default 1. Children conserve against
- *     `area × storeys`.
+ *   - **floor** — `levels`, default 1. Children conserve against
+ *     `area × levels`.
  *
  * The regression that matters most is the last one: a parcel that declares
  * nothing behaves exactly as it did before any of this existed.
@@ -131,8 +131,8 @@ describe("the ground ledger", () => {
   });
 });
 
-describe("the floor ledger — storeys", () => {
-  it("a four-storey building lets FOUR TIMES its footprint", async () => {
+describe("the floor ledger — levels", () => {
+  it("a four-story building lets FOUR TIMES its footprint", async () => {
     await ParcelApi.subdivide(LOT, "", LANDLORD, 1000);
     await ParcelApi.subdivide(BUILDING, LOT, LANDLORD, 300, 4);
 
@@ -145,7 +145,7 @@ describe("the floor ledger — storeys", () => {
     expect(units.length).toBe(2);
   });
 
-  it("...and the same sum against a single-storey lot is refused", async () => {
+  it("...and the same sum against a single-story lot is refused", async () => {
     await ParcelApi.subdivide(LOT, "", LANDLORD, 300);
     await ParcelApi.subdivide(`${LOT}/a`, LOT, LANDLORD, 200);
     await expect(
@@ -166,8 +166,8 @@ describe("the floor ledger — storeys", () => {
 
 describe("the named regression — unmeasured land is untouched", () => {
   it("a parcel that declares no area behaves exactly as it did before", async () => {
-    // Every parcel predating these fields: no area, no storeys, no ceiling,
-    // no refusal. `storeys` defaults to 1 and the ceiling is not policed.
+    // Every parcel predating these fields: no area, no levels, no ceiling,
+    // no refusal. `levels` defaults to 1 and the ceiling is not policed.
     await ParcelApi.subdivide(LOT, "", LANDLORD);
     const a = await ParcelApi.subdivide(`${LOT}/a`, LOT, LANDLORD);
     const b = await ParcelApi.subdivide(`${LOT}/b`, LOT, LANDLORD);
@@ -176,10 +176,10 @@ describe("the named regression — unmeasured land is untouched", () => {
     expect(await ParcelApi.workableAreaOf(LOT)).toBe(0);
   });
 
-  it("storeys defaults to 1 — a ground parcel is behaviorally identical", async () => {
+  it("levels defaults to 1 — a ground parcel is behaviorally identical", async () => {
     await ParcelApi.subdivide(LOT, "", LANDLORD, 800);
     const row = col("parcels").find((d) => d.extent === LOT);
-    expect(row?.storeys).toBe(1);
+    expect(row?.levels).toBe(1);
   });
 });
 
@@ -189,7 +189,7 @@ describe("the space account — the numbers anybody actually cares about", () =>
     await ParcelApi.subdivide(BUILDING, LOT, LANDLORD, 300, 4);
 
     const lot = await ParcelApi.spaceOf(LOT);
-    expect(lot.capacity).toBe(1000); // storeys 1 — ground
+    expect(lot.capacity).toBe(1000); // levels 1 — ground
     expect(lot.allocated).toBe(300); // the building's footprint
     expect(lot.unallocated).toBe(700); // the yard
     expect(lot.utilization).toBeCloseTo(0.3); // 30% site coverage
@@ -198,7 +198,7 @@ describe("the space account — the numbers anybody actually cares about", () =>
   it("a building reports EFFICIENCY and its common area", async () => {
     await ParcelApi.subdivide(LOT, "", LANDLORD, 1000);
     await ParcelApi.subdivide(BUILDING, LOT, LANDLORD, 300, 4);
-    // Four storeys over a 300 m² footprint = 1200 m² of interior. Let 960
+    // Four stories over a 300 m² footprint = 1200 m² of interior. Let 960
     // of it as units and the rest is what you had to build to reach them.
     await ParcelApi.subdivide(`${BUILDING}/f1-r1`, BUILDING, LANDLORD, 480);
     await ParcelApi.subdivide(`${BUILDING}/f2-r1`, BUILDING, LANDLORD, 480);

@@ -48,10 +48,10 @@
  * band. That is the whole of "constrained by zoning" — one check when a
  * lot is minted, not an ongoing simulation.
  *
- * **The band is GROUND area, and multi-storey does not enlarge it.** A
- * four-storey residential lot offers more floor but stands on the same
- * dirt; if a `storeys` factor lands on the record, the band must keep
- * reading `area` and not `area × storeys`, or a modest tower is refused
+ * **The band is GROUND area, and multi-story does not enlarge it.** A
+ * four-story residential lot offers more floor but stands on the same
+ * dirt; if a `levels` factor lands on the record, the band must keep
+ * reading `area` and not `area × levels`, or a modest tower is refused
  * for being a large lot.
  *
  * **A district is not a lot, and is not checked against these numbers.**

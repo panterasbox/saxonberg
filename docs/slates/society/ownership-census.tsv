@@ -28,7 +28,7 @@ content/trade-farming/src/place/Tract.ts	legumeFraction	Tract	PLACE-FACT		Initia
 content/trade-farming/src/place/Tract.ts	share	Tract	PLACE-FACT		Tract's share of its holding's open ground (sizing).
 content/trade-forestry/src/thing/Bole.ts	lengthsLeft	Bole	THING-NATURE		Cross-cut lengths of timber left in the bole (instance state).
 content/trade-glass/src/thing/Sheet.ts	form	Sheet	THING-NATURE		Glass sheet's form: cylinder or opened pane.
-content/trade-ice/src/thing/IceMarker.ts	draught	IceMarker	THING-NATURE		Whether the ice marker is hand- or horse-drawn.
+content/trade-ice/src/thing/IceMarker.ts	draft	IceMarker	THING-NATURE		Whether the ice marker is hand- or horse-drawn.
 content/trade-ice/src/thing/IceMarker.ts	gridM	IceMarker	THING-NATURE		Grid spacing the ice marker cuts.
 content/trade-mining/src/lib/Working.ts	airPhrases	WorkingMixin	EXPRESSION		How the air reads at each band; prose.
 content/trade-mining/src/lib/Working.ts	backPhrases	WorkingMixin	EXPRESSION		How the back reads; prose phrases.
@@ -350,7 +350,7 @@ server/src/mud/lib/expanse/Expanse.ts	prevailingDeg	Expanse	PLACE-FACT		prevaili
 server/src/mud/lib/expanse/Expanse.ts	trafficDefault	Expanse	PLACE-FACT		seeded traffic density
 server/src/mud/lib/fire/Burner.ts	bellowsMultiplier	BurnerMixin	THING-NATURE		bellows temperature multiplier
 server/src/mud/lib/fire/Burner.ts	burnTemperatureK	BurnerMixin	THING-NATURE		vessel temperature ceiling
-server/src/mud/lib/fire/Burner.ts	draught	BurnerMixin	THING-NATURE		air control setting
+server/src/mud/lib/fire/Burner.ts	draft	BurnerMixin	THING-NATURE		air control setting
 server/src/mud/lib/fire/Burner.ts	flameEnclosed	BurnerMixin	THING-NATURE		construction fact of the lamp
 server/src/mud/lib/fire/Burner.ts	fuelBed	BurnerMixin	THING-NATURE	AMBIGUOUS	seeded starting fuel charge is instance state but also mints fuel from nothing (small faucet)
 server/src/mud/lib/fire/Burner.ts	fuelCapacityKg	BurnerMixin	THING-NATURE		fuel bed capacity
@@ -640,7 +640,7 @@ server/src/mud/lib/structure/Structure.ts	extent	Structure	LINK		template-path p
 server/src/mud/lib/structure/Structure.ts	heightM	Structure	PLACE-FACT		height of the structure
 server/src/mud/lib/structure/Structure.ts	landmark	Structure	EXPRESSION		opt-in horizon emphasis, presentation not visibility
 server/src/mud/lib/structure/Structure.ts	showsLight	Structure	PLACE-FACT		shows a light by night
-server/src/mud/lib/structure/Structure.ts	storeys	Structure	PLACE-FACT		which places stand on which
+server/src/mud/lib/structure/Structure.ts	levels	Structure	PLACE-FACT		which places stand on which
 server/src/mud/lib/thermal/ClimateControl.ts	coolingCapacityW	ClimateControlMixin	THING-NATURE		cooling capacity of the unit
 server/src/mud/lib/thermal/ClimateControl.ts	setpointK	ClimateControlMixin	THING-NATURE		thermostat setpoint of the unit
 server/src/mud/lib/time/ClockDrifting.ts	beatError	ClockDriftingMixin	THING-NATURE		how far its beat is out: its regulation

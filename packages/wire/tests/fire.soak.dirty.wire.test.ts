@@ -11,7 +11,7 @@
  * The requirements' drive in one sentence: *look at a fire and be told
  * what it is burning, stoke it with the wrong thing and be refused in
  * its own words, stoke it right and run it twice, open and shut its
- * draught and watch heat, light and smoke move together, cover it and
+ * draft and watch heat, light and smoke move together, cover it and
  * come back to it still in, run one in a sealed cellar and be warned
  * before it smothers, fire a retort bare and taste the room, fire it
  * with a condenser and get tar, boil the tar to pitch, coke a charge of
@@ -32,8 +32,8 @@
  *     (`fuelEnergyJ / burnPowerW`), which is the whole claim.
  *   - AC 5's middle — *bank it and come back* is twenty times the
  *     duration by construction. The ratio is asserted in
- *     `draught.test.ts`; what this file can see is that the
- *     fire is still lit and its draught is at the floor.
+ *     `damper.test.ts`; what this file can see is that the
+ *     fire is still lit and its draft is at the floor.
  *   - AC 12's *burns until doused or empty* — a lamp's 16 game hours.
  *     `Lamp.test.ts` walks it in game-hour steps.
  *
@@ -211,36 +211,36 @@ suite('⭐⭐ 1–2. a fire is its fuel, its air and its vessel', () => {
     expect(looked).toMatch(/burning|charcoal|flame/i);
   }, 180_000);
 
-  it('⭐⭐ drive 6–7 — the draught moves heat, soot and LIGHT together', async () => {
+  it('⭐⭐ drive 6–7 — the damper moves heat, soot and LIGHT together', async () => {
     // ⚠⚠ **Start it LOW and open it, not the other way round.** A forge
-    // ships at draught 1, so setting it wide and reading "wide" back
+    // ships at draft 1, so setting it wide and reading "wide" back
     // proves nothing — and that is how the first drive run passed this
     // checkpoint while the verb was binding no setting at all. ⭐ Read
     // the state you did NOT start in.
-    const low = await say(h, 'draught low');
-    understood(low, 'draught low');
-    const lowProse = await h.prose('draught');
-    expect(lowProse, 'the draught did not move').toMatch(/shut|nearly/i);
+    const low = await say(h, 'damper low');
+    understood(low, 'damper low');
+    const lowProse = await h.prose('damper');
+    expect(lowProse, 'the damper did not move').toMatch(/shut|nearly/i);
 
-    const wide = await say(h, 'draught wide');
-    understood(wide, 'draught wide');
-    const wideProse = await h.prose('draught');
+    const wide = await say(h, 'damper wide');
+    understood(wide, 'damper wide');
+    const wideProse = await h.prose('damper');
     expect(wideProse).toMatch(/wide/i);
     // ⚠ And no FIGURE in the read: a dial is read in words.
     expect(lowProse.replace(/<[^>]*>/g, '')).not.toMatch(/\d/);
   }, 180_000);
 
   it('⭐⭐ drive 8 — `cover` banks it, and it is still in', async () => {
-    await say(h, 'draught wide');
+    await say(h, 'damper wide');
     const covered = await say(h, 'cover forge');
     understood(covered, 'cover forge');
     expect(refusedFor(covered)).toBeNull();
     // ⭐ The word is the curfew bell's — `couvre-feu` — and the verb
     // collision with banking was resolved by taking the better word
     // rather than by conceding it. `banked` survives on the scale.
-    const read = await h.prose('draught');
+    const read = await h.prose('damper');
     expect(read).toMatch(/banked/i);
-    // Still lit: banking is the draught at its floor, not a mechanism.
+    // Still lit: banking is the damper at its floor, not a mechanism.
     const looked = await h.prose('look forge');
     expect(looked).toMatch(/banked|burning|glow/i);
   }, 180_000);
@@ -306,7 +306,7 @@ suite('⭐⭐⭐ 10–19. the clamp, then the retort — and the three products'
     // ⚠ (soak lane, 2026-11-26) Picked up first, one length at a time:
     // `put` takes only what you carry, and a count-less `get` takes the
     // yard's whole set, more than two hands.
-    // ⭐⭐ Ceramics ruling A: `char` lights the clamp at its own draught (the
+    // ⭐⭐ Ceramics ruling A: `char` lights the clamp at its own draft (the
     // row's 0.45) and holds the watch; the cordwood chars because at 0.45 the heap is
     // starved (completeness ≈ 0.53, below the flaming dial) and every
     // length's own material says what three days of that makes of it.
@@ -320,11 +320,11 @@ suite('⭐⭐⭐ 10–19. the clamp, then the retort — and the three products'
       understood(loaded, 'put cordwood in clamp');
       expect(refusedFor(loaded), 'the cordwood would not go into the clamp').toBeNull();
     }
-    // ⚠ (soak lane, 2026-12-04) `char` takes no draught since
+    // ⚠ (soak lane, 2026-12-04) `char` takes no draft since
     // controller-liquidity W7b (2026-11-09): `char 0.45` bound "0.45" as the
     // CLAMP, was declined before the controller ran, and the three days
     // passed on a cold clamp ("It is cold. There is hazel laid in it."). The
-    // row's own draught is 0.45; the burn must start an engagement, or fail.
+    // row's own draft is 0.45; the burn must start an engagement, or fail.
     const charred = await say(f, 'char');
     understood(charred, 'char');
     expect(refusedFor(charred), 'the clamp would not light').toBeNull();

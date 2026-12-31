@@ -503,7 +503,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * — storage-only here. Idempotent-ish: a duplicate extent overwrites the
    * row but still logs the event (genesis is expected once).
    *
-   * `area`/`storeys` declare the child's extent (0 = unmeasured, the
+   * `area`/`levels` declare the child's extent (0 = unmeasured, the
    * pre-field default) and `landUse` its zoning (null = inherit). **This
    * is where zoning constrains a lot** — an area outside the effective
    * use's permissible band is refused, naming both. One check at mint
@@ -515,17 +515,17 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     parentExtent: string,
     owner: ParcelOwner,
     area = 0,
-    storeys = 1,
+    levels = 1,
     landUse: LandUse | null = null,
   ): Promise<ParcelRecord> {
     // Sandbox needs-a-guard (docs/subsystems/sandbox.md): field-visible
     // shared state; denied under circle scope with a receipt.
     SecurityApi.assertFieldMutation(this, 'subdivide');
     // ── the ground/floor ledger (D17) ────────────────────────────────
-    // A child conserves against its parent's FLOOR area (`area × storeys`),
-    // not its ground area. Every ground parcel is `storeys: 1`, so this is
+    // A child conserves against its parent's FLOOR area (`area × levels`),
+    // not its ground area. Every ground parcel is `levels: 1`, so this is
     // the plain conservation rule there and unchanged for them; a building
-    // at four storeys may let four times its footprint, which is the case a
+    // at four stories may let four times its footprint, which is the case a
     // rule written against `area` alone would refuse on the second floor.
     //
     // Unmeasured land (`area: 0`) is not policed — every parcel that
@@ -555,7 +555,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.owner = owner;
     record.parentParcel = parentExtent.length > 0 ? parentExtent : null;
     record.area = area;
-    record.storeys = storeys;
+    record.levels = levels;
     record.setLandUse(landUse);
     await record.save();
     await this.appendEvent("subdivide", childPath, null, owner);
@@ -599,7 +599,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
             detail:
               `${childPath} would take ${taken} m² of ` +
               `${parentExtent}'s ${ceiling} m² (area ${parent?.getArea() ?? 0} × ` +
-              `${parent?.getStoreys() ?? 1} storeys)`,
+              `${parent?.getLevels() ?? 1} levels)`,
           };
         }
       }
@@ -611,9 +611,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     // it is checked BEFORE anything is touched so a refusal leaves
     // neither a row nor a mutated live record behind.
     //
-    // ⚠ Measured against `area`, NOT `area × storeys`: the band is a
-    // GROUND-area band, and a four-storey building stands on the same
-    // dirt as a one-storey one. Multiplying would refuse a modest tower
+    // ⚠ Measured against `area`, NOT `area × levels`: the band is a
+    // GROUND-area band, and a four-story building stands on the same
+    // dirt as a one-story one. Multiplying would refuse a modest tower
     // for being a large lot.
     const effectiveUse =
       landUse ??
@@ -1222,7 +1222,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * The parcel's **space account** — the numbers anybody actually cares
    * about, all derived on read and none of them stored.
    *
-   * `capacity` is a ceiling (`area × storeys`) and a ceiling on its own is
+   * `capacity` is a ceiling (`area × levels`) and a ceiling on its own is
    * useless — nobody plans against a maximum. What matters is how much of
    * it is **spoken for** and how much is **left**, which is measurable the
    * moment children exist, because every child declares its area at

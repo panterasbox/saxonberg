@@ -221,7 +221,7 @@ describe('onGrade — the derivation, and what it is NOT', () => {
     expect(f.isOnGrade()).toBe(true);
   });
 
-  it('an upper storey is not on grade', () => {
+  it('an upper level is not on grade', () => {
     const room = makeStuff(() => new Location());
     room.setCoordinates([0, 0, 2]);
     const f = bareFloor();

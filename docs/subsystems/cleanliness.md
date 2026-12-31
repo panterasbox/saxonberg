@@ -280,7 +280,7 @@ hygienic one.
   clears it; `rake hearth` takes the grate's ash out (W18 — not a sweep).
 - **The grate** — a wood fire leaves `ashFraction` of what it burns; past
   `fire.ash.chokeStartShare` of the burner's capacity the ash **chokes the
-  draught** (down to `fire.ash.chokedDraught`), and the fire says *the grate
+  draft** (down to `fire.ash.chokedDraft`), and the fire says *the grate
   is choked with ash*. Raked out as `/trade/fuel/thing/wood-ash`, **made
   from the hearth** — the hearth owner's by the fresh-title rule, so raking
   a stranger's grate is the taking case. ⭐ Since the potash build the ash

@@ -20,7 +20,7 @@ data:
   keywords: [hall, terminus, terminal, station]
   register: proper
   longDescription: |
-    The great hall of Terminus rises three storeys to a ribbed glass vault, gray daylight pooling on a floor worn to a shine by a century of boots. Departure gates open off the concourse to either side and a cordoned dead gate at the south end; an arrival alcove yawns to the north, letting in a slice of University Avenue, and a raised ticket office overlooks it all from a mezzanine reached by a short iron stair.
+    The great hall of Terminus rises three stories to a ribbed glass vault, gray daylight pooling on a floor worn to a shine by a century of boots. Departure gates open off the concourse to either side and a cordoned dead gate at the south end; an arrival alcove yawns to the north, letting in a slice of University Avenue, and a raised ticket office overlooks it all from a mezzanine reached by a short iron stair.
 
     A loudspeaker crackles overhead at intervals, announcing stops in a bored contralto nobody quite listens to. Rows of bolted benches face a great split-flap departures board; the walls between the gates are papered edge to edge in advertisements, layered so deep the oldest have fossilized. Above the arch to the arrival gate, the Teleport Authority's seal is set in tarnished brass: a compass rose swallowing its own tail.
   coords:

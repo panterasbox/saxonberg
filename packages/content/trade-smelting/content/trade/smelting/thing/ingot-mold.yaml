@@ -8,7 +8,7 @@ data:
   # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: ingot mold
-  keywords: [mold, mold, "ingot mold", "ingot mold"]
+  keywords: [mold, "ingot mold"]
   longDescription: >-
     A heavy block of fired clay with a single oblong trough in its top,
     blackened inside from the metal that has been poured into it.

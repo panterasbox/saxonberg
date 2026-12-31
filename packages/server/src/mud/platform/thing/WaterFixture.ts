@@ -17,7 +17,7 @@
  * the resolve happens on the async path that is already there.
  *
  * ⭐ **Pressure is head** (D4): the supply's water surface against this
- * outlet's own height — its room's zone elevation plus its storey. No head
+ * outlet's own height — its room's zone elevation plus its level. No head
  * and nothing comes; little head and a draw gives a trickle.
  *
  * ⭐ **Composition: `ThermalMixin(BulkableMixin(Thing))` — its own stack,

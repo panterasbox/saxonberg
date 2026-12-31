@@ -4,7 +4,7 @@
 class: /trade/papermaking/thing/PaperMold
 data:
   shortDescription: paper mold
-  keywords: [mold, mold, "paper mold", "paper mold", frame, deckle]
+  keywords: [mold, "paper mold", frame, deckle]
   longDescription: A shallow wooden frame faced with close brass wire, with a loose deckle that fits round its edge.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 1.2

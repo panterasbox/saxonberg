@@ -667,7 +667,7 @@ suite('⭐ 7 — fire the clamp', () => {
   }, 300_000);
 });
 
-suite('⭐ 8 — reduce the draught: blue brick', () => {
+suite('⭐ 8 — reduce the damper: blue brick', () => {
   it('a second clamp fired starved of air comes out blue', async () => {
     // Read by daylight: in the dark a query sees nothing (perception gates the read).
     await toHour(9, 15);

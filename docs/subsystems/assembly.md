@@ -602,7 +602,7 @@ First composer: `trade-carpentry`'s **`LoftedSawmill`** =
 `ChamberedMixin(Sawmill)` (the `sawmill` row; `chambers: [{key: loft,
 template: drying-loft}]`). ⚠ Not on `Sawmill` — the pit saw is a blade
 and would have had an empty compartment. The loft is an indoor, warm,
-dry, draughty `Chamber` row: rain never reaches it. ⛔ **No shipped verb
+dry, drafty `Chamber` row: rain never reaches it. ⛔ **No shipped verb
 places a PERSON in a compartment** (`put` is inventory-only; nothing
 `enter`s), and none was invented — the goods half shipped; the person
 half is the slate's.

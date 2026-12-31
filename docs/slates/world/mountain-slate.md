@@ -23,7 +23,7 @@ at once, and nothing nests.
 
 **Sits on:** [expanse.md](../../subsystems/expanse.md) (landmarks, sight by
 curvature, `Sighted`) · [construction.md](../../subsystems/construction.md)
-(`Structure` — membership, storeys) ·
+(`Structure` — membership, levels) ·
 [watershed.md](../../subsystems/watershed.md) § Elevation
 (`SpatialZone.elevation`, `ZoneApi.elevationFor`) ·
 [biome.md](../../subsystems/biome.md) (pressure from elevation, the chain) ·

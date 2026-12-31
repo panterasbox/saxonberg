@@ -13,7 +13,7 @@ data:
   smells: [{ aroma: /base-library/aromas/works/sulfur, strength: 300 }]
   burning: [{ aroma: /base-library/aromas/works/sulfur, strength: 20000 }]
   name: sulfur
-  keywords: [sulfur, sulfur, brimstone]
+  keywords: [sulfur, brimstone]
   appearance: bright yellow crystalline sulfur
   density: 2070
   specificHeat: 710

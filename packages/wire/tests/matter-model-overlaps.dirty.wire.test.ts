@@ -1204,9 +1204,9 @@ suite('⭐⭐ one vaporization — the kiln, the copper, the retort (AC 7, 8)', 
     await say(potter, 'light kiln');
     // ⚠ Eight hours, not ten, and every read inside the potter's night: she
     // is back at 06:00 and unloads a kiln (run 2 found the jug out of it).
-    // At a WIDE draught: run 4's kiln held 1395 K and fired the jug to
+    // At a WIDE damper: run 4's kiln held 1395 K and fired the jug to
     // earthenware, short of the stoneware rung the salt glaze is laid at.
-    const fired = await say(potter, 'fire kiln --draught wide for 8 hours');
+    const fired = await say(potter, 'fire kiln --damper wide for 8 hours');
     note(`  [12] fire: ${fired}`);
     // ⚠ Smelled within the hour: the salt goes to vapor minutes into the
     // firing (its own wake), the chamber keeps nine tenths, and the tenth

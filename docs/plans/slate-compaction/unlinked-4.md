@@ -403,7 +403,7 @@ to thirteen because the body carried seven unrepresented deliverables.
 
 The network is unbuilt: `ParcelRecord` (`parcel.md:36-49`,
 `lib/parcel/ParcelRecord.ts:132-139`) carries `extent · zonePath · owner ·
-parentParcel · grants · allowance · landUse · area · storeys · reach` and
+parentParcel · grants · allowance · landUse · area · levels · reach` and
 no service declaration; `Exit.ts` carries no service attribute; no
 `Street*.ts` anywhere; no lint. **Both ends of the wire shipped without
 the wire.** Generation: `ControlStructure.generationW` (water pack,

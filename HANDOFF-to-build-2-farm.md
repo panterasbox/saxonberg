@@ -93,9 +93,9 @@ Merging soon; rebase onto it rather than duplicating:
 - **`ParcelRecord.area`** (m², gross ground) — declared at provision, never
   derived. Same declaration shape build-2 was already planning, so the merge
   is trivial.
-- **`ParcelRecord.storeys`** (default 1) — `subdivide` conserves children
-  against `area × storeys`. Multi-storey breaks plain area conservation: a
-  300 m² footprint at four storeys offers ~1200 m² of interior, and a rule
+- **`ParcelRecord.levels`** (default 1) — `subdivide` conserves children
+  against `area × levels`. Multi-story breaks plain area conservation: a
+  300 m² footprint at four stories offers ~1200 m² of interior, and a rule
   written against ground area alone refuses apartments on the second floor.
 - **`ParcelApi.workableAreaOf(extent)`** = `area − Σ children.area`, derived
   on read, never stored.
@@ -107,7 +107,7 @@ Merging soon; rebase onto it rather than duplicating:
    Wrong for the corridor reason — a circulation sub-parcel consumes
    lettable capacity it does not produce from. **Only productive children
    should draw.**
-2. **`area × storeys` is a MAXIMUM, not usable area.** It is gross floor;
+2. **`area × levels` is a MAXIMUM, not usable area.** It is gross floor;
    real lettable is less (walls, cores, corridors). Documented as a ceiling.
 
 ---
@@ -116,7 +116,7 @@ Merging soon; rebase onto it rather than duplicating:
 
 1. **Land `PersistableApi.restoreOrSeed` on master first** — your Wave 2
    extracts it, and build-3's unit provisioning uses exactly that shape.
-2. **Write your `subdivide` band check as `area × (storeys ?? 1)`** — costs
+2. **Write your `subdivide` band check as `area × (levels ?? 1)`** — costs
    nothing today, avoids two commits on one function.
 
 ---
@@ -126,7 +126,7 @@ Merging soon; rebase onto it rather than duplicating:
 Efficiency (`lettable cells ÷ built cells`), coverage, FAR, and
 entitlement-vs-built are all in the slate. They matter for **buildings**, not
 for your farm — the farm only needs the productive-draw half. The one line
-worth knowing: **a building is how you beat the land cap** (four storeys fit
+worth knowing: **a building is how you beat the land cap** (four stories fit
 four times the draw on one footprint), which makes **vertical farming a
 coherent late unlock** rather than a special case.
 

@@ -5,8 +5,8 @@ description: "Run a charcoal burn"
 help: |
   `char` starts a burn in the clamp you are standing at (`char at clamp`
   when there are two). It runs over game time and you can come back to
-  it. The air is the fire's own dial — `draught clamp low`, `draught clamp
-  half`, `draught banked at clamp` — and working it while the burn runs
+  it. The air is the fire's own dial — `damper clamp low`, `damper clamp
+  half`, `damper banked at clamp` — and working it while the burn runs
   is the whole of the craft.
 
   ⭐ Airflow is the decision. Too much air and the charge burns all the

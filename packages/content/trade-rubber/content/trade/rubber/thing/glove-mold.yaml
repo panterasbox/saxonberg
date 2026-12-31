@@ -7,7 +7,7 @@
 extends: /trade/rubber/thing/kind/mold
 data:
   shortDescription: glove mold
-  keywords: [mold, mold, glove-mold, "glove mold", "glove mold"]
+  keywords: [mold, glove-mold, "glove mold"]
   longDescription: >-
     A pair of bronze hand-forms in a hinged case, fingers spread, for casting gloves round.
   castTemplate: /trade/rubber/thing/rubber-gloves

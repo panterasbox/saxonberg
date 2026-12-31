@@ -1459,7 +1459,7 @@ export class CommandLogic extends ApiLogic {
     } else {
       // ⭐⭐ A stanza, a flat verb, or a fallthrough verb with no word
       // to fall through WITH — the fire drive is why the last one
-      // binds: a bare `draught` reached the subcommand branch and bound
+      // binds: a bare `damper` reached the subcommand branch and bound
       // nothing at all, not even its top-level args' `default:`. The
       // verb opted into the flat path; with no subcommand matched it
       // owns the invocation, and binding an empty positional list
@@ -3618,9 +3618,9 @@ function bindPositionalsImpl(
    * number that is not one) is the VIEW's refusal — but only once the
    * line's SHAPE fits this view (controller-liquidity W7b). It is held
    * here and said at the end, so a missing slot or a leftover word still
-   * moves the chain on to the next shape: `draught low at forge` is not
-   * `draught <fire> <setting>` with the setting `at`; it is the next view's
-   * `draught <setting> at <fire>`.
+   * moves the chain on to the next shape: `damper low at forge` is not
+   * `damper <fire> <setting>` with the setting `at`; it is the next view's
+   * `damper <setting> at <fire>`.
    */
   let unread: { error: 'bind'; summary: string; refusal?: { reason: string; facts: Record<string, string> } } | undefined;
   /**

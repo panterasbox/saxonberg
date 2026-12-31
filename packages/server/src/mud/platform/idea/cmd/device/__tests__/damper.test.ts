@@ -1,5 +1,5 @@
 /**
- * The `draught` controllers (read · set) + CoverController — ⭐⭐ **one dial, three
+ * The `damper` controllers (read · set) + CoverController — ⭐⭐ **one dial, three
  * consequences, and the player is told all three.**
  *
  * Opening a fire's vents makes it hotter, cleaner and *dimmer*, because
@@ -18,8 +18,8 @@
 
 import '../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import DraughtSetController from '../DraughtSetController';
-import DraughtReadController from '../DraughtReadController';
+import DamperSetController from '../DamperSetController';
+import DamperReadController from '../DamperReadController';
 import CoverController from '../CoverController';
 import Firebox from '../../../../thing/Firebox';
 import Place from '../../../../../lib/stuff/Place';
@@ -60,7 +60,7 @@ class FakeAvatar extends FakeAvatarBase {
 const one = (stuff: unknown, raw: string): MqlOneResult =>
   ({ stuff, raw }) as MqlOneResult;
 
-describe('the draught', () => {
+describe('the damper', () => {
   let avatar: FakeAvatar;
   let room: Place;
   let forge: Firebox;
@@ -80,11 +80,11 @@ describe('the draught', () => {
     });
   }
 
-  async function setDraught(setting: string): Promise<CommandContext> {
-    const c = ctx('draught');
-    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new DraughtSetController()).execute(
+  async function setDamper(setting: string): Promise<CommandContext> {
+    const c = ctx('damper');
+    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new DamperSetController()).execute(
       // ⭐ The setting is an enum slot on the set shapes (W7b). A bare
-      // word after `draught` once bound to the fire and never arrived —
+      // word after `damper` once bound to the fire and never arrived —
       // three drive runs found it; the read shape now needs `at <fire>`
       // (asserted through the real views below).
       { fire: one(forge, 'forge'), setting } as CommandModel,
@@ -116,11 +116,11 @@ describe('the draught', () => {
   afterEach(() => StuffApi.clearAll());
 
   it('⭐⭐ wide open: hotter, cleaner — and DIMMER, and it says so', async () => {
-    await setDraught('low');
+    await setDamper('low');
     const cool = forge.getHeldTemperatureK();
     const bright = forge.getEmittedFlux().rawValue();
 
-    const c = await setDraught('wide');
+    const c = await setDamper('wide');
     const hot = forge.getHeldTemperatureK();
     const dim = forge.getEmittedFlux().rawValue();
 
@@ -137,9 +137,9 @@ describe('the draught', () => {
   });
 
   it('starved: cooler, sootier, brighter, and the words say THAT', async () => {
-    await setDraught('wide');
+    await setDamper('wide');
     avatar.received.length = 0;
-    await setDraught('low');
+    await setDamper('low');
     const said = avatar.received.join(' ');
     expect(said).toMatch(/cools/);
     expect(said).toMatch(/sooty/);
@@ -147,28 +147,28 @@ describe('the draught', () => {
   });
 
   it('⭐ five words, and `half` is the middle one', async () => {
-    await setDraught('half');
-    expect(forge.getDraught()).toBeCloseTo(0.5);
-    await setDraught('open');
-    expect(forge.getDraught()).toBeCloseTo(1);
+    await setDamper('half');
+    expect(forge.getDamper()).toBeCloseTo(0.5);
+    await setDamper('open');
+    expect(forge.getDamper()).toBeCloseTo(1);
   });
 
   it('⚠ a word the view does not offer still cannot set NaN', async () => {
     // Unreachable through the view (its `values:` are exactly five words),
     // and asserted anyway: a controller that trusted its matcher and was
-    // wrong would put `NaN` in a fire's draught.
-    const c = await setDraught('sideways');
+    // wrong would put `NaN` in a fire's draft.
+    const c = await setDamper('sideways');
     expect(c.getNotes().some((n) => n.kind === 'controller-rejected')).toBe(
       true,
     );
-    expect(Number.isFinite(forge.getDraught())).toBe(true);
+    expect(Number.isFinite(forge.getDamper())).toBe(true);
   });
 
-  it('⭐ bare `draught` READS it — asking where a dial stands is not a mistake', async () => {
-    await setDraught('banked');
+  it('⭐ bare `damper` READS it — asking where a dial stands is not a mistake', async () => {
+    await setDamper('banked');
     avatar.received.length = 0;
-    const c = ctx('draught');
-    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new DraughtReadController()).execute(
+    const c = ctx('damper');
+    await TestHarnessApi.actAs(c.commandGiver, () => makeStuff(() => new DamperReadController()).execute(
       { fire: one(forge, 'forge') } as CommandModel,
       c,
     ));
@@ -194,7 +194,7 @@ describe('the draught', () => {
     }
 
     it('⭐⭐ banks it: a twentieth of the rate, twenty times as long, still in', async () => {
-      await setDraught('wide');
+      await setDamper('wide');
       const wideW = forge.burnPowerW();
       const wideHours = forge.fuelEnergyJ() / wideW / 3600;
 
@@ -205,13 +205,13 @@ describe('the draught', () => {
       expect(bankedW).toBeLessThan(wideW / 10);
       expect(bankedHours).toBeGreaterThan(wideHours * 10);
       // ⭐ Still in. That is the whole acceptance criterion, and it is
-      // arithmetic rather than a mechanism: banking IS the draught floor.
+      // arithmetic rather than a mechanism: banking IS the draft floor.
       expect(forge.isLit()).toBe(true);
-      expect(forge.getDraught()).toBeCloseTo(0.05);
+      expect(forge.getDamper()).toBeCloseTo(0.05);
     });
 
     it('a banked fire is EMBERS, not a dim bonfire', async () => {
-      await setDraught('wide');
+      await setDamper('wide');
       const wide = forge.getEmittedFlux().rawValue();
       await cover();
       const embers = forge.getEmittedFlux().rawValue();
@@ -229,15 +229,15 @@ describe('the draught', () => {
 
     it('⭐ W8: the burner banks itself and refuses, from a direct call', () => {
       expect(forge.bank()).toEqual({ ok: true, facts: undefined });
-      expect(forge.getDraught()).toBeCloseTo(0.05);
+      expect(forge.getDamper()).toBeCloseTo(0.05);
       expect(forge.douse()).toBe(true);
       expect(forge.bank()).toEqual({ ok: false, reason: 'not-lit' });
     });
 
-    it('⭐ W8: one draught vocabulary on the burner', () => {
-      expect(forge.draughtFor(' Wide ')).toBe(1);
-      expect(forge.draughtFor('half')).toBe(0.5);
-      expect(forge.draughtFor('medium')).toBeNull();
+    it('⭐ W8: one damper vocabulary on the burner', () => {
+      expect(forge.damperFor(' Wide ')).toBe(1);
+      expect(forge.damperFor('half')).toBe(0.5);
+      expect(forge.damperFor('medium')).toBeNull();
     });
 
     it('⭐ W8: the burner answers light and douse — a refusal from a direct call', async () => {
@@ -251,27 +251,27 @@ describe('the draught', () => {
       });
     });
 
-    it('⭐ `draught banked` and `cover` are the same act', async () => {
+    it('⭐ `damper banked` and `cover` are the same act', async () => {
       await cover();
-      const byCover = forge.getDraught();
-      await setDraught('wide');
-      await setDraught('banked');
-      expect(forge.getDraught()).toBeCloseTo(byCover);
+      const byCover = forge.getDamper();
+      await setDamper('wide');
+      await setDamper('banked');
+      expect(forge.getDamper()).toBeCloseTo(byCover);
     });
   });
 
   /*
    * ⭐⭐ The three shapes, through the REAL views in the order the burner
-   * offers them (draught-fire → draught-set → draught). A shape error
+   * offers them (damper-fire → damper-set → draft). A shape error
    * moves the chain on; a bind error stops it — so the first view that
-   * binds is the one that runs, and `draught forge medium` is refused by
+   * binds is the one that runs, and `damper forge medium` is refused by
    * the view with the five words.
    */
   describe('the shapes', () => {
     const VIEWS = [
-      'platform/cmd/device/draught-fire.yaml',
-      'platform/cmd/device/draught-set.yaml',
-      'platform/cmd/device/draught.yaml',
+      'platform/cmd/device/damper-fire.yaml',
+      'platform/cmd/device/damper-set.yaml',
+      'platform/cmd/device/damper.yaml',
     ];
     function chain(line: string): { view?: string; setting?: unknown; fire?: string; refused?: string } {
       for (const path of VIEWS) {
@@ -293,13 +293,13 @@ describe('the draught', () => {
 
     it('binds each typed form to the act it means', async () => {
       if (!CommandApi.getCommand(VIEWS[0]!)) await CommandApi.preloadAll();
-      expect(chain('draught low')).toMatchObject({ view: VIEWS[1], setting: 'low' });
-      expect(chain('draught low at forge')).toMatchObject({ setting: 'low', fire: 'forge' });
-      expect(chain('draught forge low')).toMatchObject({ view: VIEWS[0], setting: 'low', fire: 'forge' });
-      expect(chain('draught')).toMatchObject({ view: VIEWS[2] });
-      expect(chain('draught at forge')).toMatchObject({ view: VIEWS[2], fire: 'forge' });
+      expect(chain('damper low')).toMatchObject({ view: VIEWS[1], setting: 'low' });
+      expect(chain('damper low at forge')).toMatchObject({ setting: 'low', fire: 'forge' });
+      expect(chain('damper forge low')).toMatchObject({ view: VIEWS[0], setting: 'low', fire: 'forge' });
+      expect(chain('damper')).toMatchObject({ view: VIEWS[2] });
+      expect(chain('damper at forge')).toMatchObject({ view: VIEWS[2], fire: 'forge' });
       // ⭐ Drive step 8's option representative: refused by the VIEW.
-      expect(chain('draught forge medium')).toEqual({ refused: 'bind' });
+      expect(chain('damper forge medium')).toEqual({ refused: 'bind' });
     });
   });
 });

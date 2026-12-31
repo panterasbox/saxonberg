@@ -261,7 +261,7 @@ export class ParcelApi {
     parentExtent: string,
     owner: ParcelOwner,
     area = 0,
-    storeys = 1,
+    levels = 1,
     landUse: LandUse | null = null,
   ): Promise<ParcelRecord | null> {
     return logic().subdivide(
@@ -269,7 +269,7 @@ export class ParcelApi {
       parentExtent,
       owner,
       area,
-      storeys,
+      levels,
       landUse,
     );
   }

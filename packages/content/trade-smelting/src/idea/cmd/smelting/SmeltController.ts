@@ -75,10 +75,10 @@ export default class SmeltController extends CommandController<SmeltModel> {
         const wanted = String(Math.round(r.facts.wantedK));
         // ⭐ Iron does not want to be melted; it wants to be reduced, and the
         // heat that reduces it is the fuel-technology rung. Once the bellows
-        // is going, the shortfall is the fuel's, not the draught's.
+        // is going, the shortfall is the fuel's, not the draft's.
         if (r.facts.ferrous) {
           return r.facts.bellowsGoing
-            ? Mml.compose`The furnace is holding ${held} K with the bellows already going, and the ore will not give up its oxygen below about ${wanted} K. The draught is not the problem — this fuel does not burn hot enough.`
+            ? Mml.compose`The furnace is holding ${held} K with the bellows already going, and the ore will not give up its oxygen below about ${wanted} K. The damper is not the problem — this fuel does not burn hot enough.`
             : Mml.compose`The furnace is holding ${held} K and the ore will not give up its oxygen below about ${wanted} K. It is not a question of melting the rock — work the bellows.`;
         }
         return r.facts.bellowsGoing

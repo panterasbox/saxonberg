@@ -13,7 +13,7 @@ data:
   # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: bell pit
-  keywords: [pit, "bell pit", "casting pit", mold, mold]
+  keywords: [pit, "bell pit", "casting pit", mold]
   register: definite
   longDescription: >-
     A square pit in the yard floor, shored with planks, and at the bottom

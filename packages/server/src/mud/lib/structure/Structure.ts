@@ -26,10 +26,10 @@
  * building that stands on a sea's rock (a light) has no position of its
  * own either — it is where its rock's node is, and the EXPANSE says so.
  *
- * - **which places stand on which** — `storeys`, a small tree of
- *   relations (rubber build, 2026-10-17): each storey is an extent prefix
+ * - **which places stand on which** — `levels`, a small tree of
+ *   relations (rubber build, 2026-10-17): each level is an extent prefix
  *   (membership is the longest one) and may stand `on:` another. No
- *   storeys means one implicit storey.
+ *   levels means one implicit level.
  *
  * ⭐⭐ **It IS made of materials — but not as a Thing is** (the owner,
  * paint requirements, 2026-10-31). A structure is an Idea, so what it is
@@ -62,7 +62,7 @@
  * not a Parcel (a parcel is title in a gated collection; a structure is
  * content anybody holding the ground may author).
  *
- * This is the BASE (`lib/`): membership, entrance, height, storeys and
+ * This is the BASE (`lib/`): membership, entrance, height, levels and
  * the landing, with no `Singleton` — so a holding can mint one building
  * per `(scope, key)`. The platform twin (`platform/idea/Structure`) is the
  * default building every row names: one row, one structure, and the
@@ -84,7 +84,7 @@ import { DetailedMixin } from '../description/Detailed';
 import type { FieldMeta } from '../mixin';
 import type { EvictionContext } from '../stuff/Stuff';
 import type { VetoResult } from '../errors';
-import type { StoreySpec } from '../spatial/Enclosed';
+import type { LevelSpec } from '../spatial/Enclosed';
 import type { GeoPosition } from '../expanse/GeoPosition';
 import type { Stuff } from '../stuff/Stuff';
 import { StuffApi } from '../../api/stuff';
@@ -143,7 +143,7 @@ export default class Structure extends NamedMixin(
     entrance: { persistent: true, authorable: true },
     landmark: { persistent: true, authorable: true },
     heightM: { persistent: true, authorable: true },
-    storeys: { persistent: true, authorable: true },
+    levels: { persistent: true, authorable: true },
     showsLight: { persistent: true, authorable: true },
   };
 
@@ -156,7 +156,7 @@ export default class Structure extends NamedMixin(
   /** Its height as a TARGET, meters (a tower's top, a ship's truck). */
   protected heightM = 0;
   /** Which of its places stand on which — relations only. */
-  protected storeys: StoreySpec[] = [];
+  protected levels: LevelSpec[] = [];
   /**
    * ⭐ Shows a light by night (geography D6) — a lighthouse's lamp, a
    * ship's riding lights. Read off the row by the skyline and by the sea's
@@ -253,23 +253,23 @@ export default class Structure extends NamedMixin(
    */
   protected memberExtent(): string { return this.extent; }
 
-  public getStoreys(): readonly StoreySpec[] { return this.storeys; }
-  public setStoreys(value: StoreySpec[] | null): void {
-    this.storeys = (value ?? []).map((s) => ({
+  public getLevels(): readonly LevelSpec[] { return this.levels; }
+  public setLevels(value: LevelSpec[] | null): void {
+    this.levels = (value ?? []).map((s) => ({
       ...s,
       extent: (s.extent ?? '').replace(/\/+$/, ''),
     }));
   }
 
   /**
-   * The storey a member place belongs to — the longest storey `extent`
+   * The level a member place belongs to — the longest level `extent`
    * prefix of its path, on a segment boundary — or `null` for the
-   * implicit storey (no storeys authored, or a member under none of
+   * implicit level (no levels authored, or a member under none of
    * them, which stands on the ground).
    */
-  public storeyOf(locationPath: string): StoreySpec | null {
-    let best: StoreySpec | null = null;
-    for (const s of this.storeys) {
+  public levelOf(locationPath: string): LevelSpec | null {
+    let best: LevelSpec | null = null;
+    for (const s of this.levels) {
       const ext = s.extent;
       if (ext === '') continue;
       if (locationPath !== ext && !locationPath.startsWith(`${ext}/`)) continue;
@@ -278,34 +278,34 @@ export default class Structure extends NamedMixin(
     return best;
   }
 
-  /** The storeys that stand `on:` the storey keyed `key`. */
-  public storeysStandingOn(key: string): StoreySpec[] {
-    return this.storeys.filter((s) => s.on === key);
+  /** The levels that stand `on:` the level keyed `key`. */
+  public levelsStandingOn(key: string): LevelSpec[] {
+    return this.levels.filter((s) => s.on === key);
   }
 
-  /** The storey keyed `key`, or `null`. */
-  public storeyByKey(key: string): StoreySpec | null {
-    return this.storeys.find((s) => s.key === key) ?? null;
+  /** The level keyed `key`, or `null`. */
+  public levelByKey(key: string): LevelSpec | null {
+    return this.levels.find((s) => s.key === key) ?? null;
   }
 
   /**
-   * The RESIDENT member places of a storey — a sync read of the template
+   * The RESIDENT member places of a level — a sync read of the template
    * index under its extent, never a search of the content tree. A member
-   * belongs to the storey only if that storey is its longest prefix (the
+   * belongs to the level only if that level is its longest prefix (the
    * loft's extent may sit inside the ground floor's).
    */
   public membersOf(key: string): Stuff[] {
-    const storey = this.storeyByKey(key);
-    if (storey === null || storey.extent === '') return [];
+    const level = this.levelByKey(key);
+    if (level === null || level.extent === '') return [];
     const out: Stuff[] = [];
     const candidates = [
-      ...StuffApi.findAllByTemplatePath(storey.extent),
-      ...StuffApi.findByPathGlob(`${storey.extent}/**`),
+      ...StuffApi.findAllByTemplatePath(level.extent),
+      ...StuffApi.findByPathGlob(`${level.extent}/**`),
     ];
     for (const s of candidates) {
       if (s.isDestroyed()) continue;
       const path = s.getTemplatePath();
-      if (!path || this.storeyOf(path)?.key !== key) continue;
+      if (!path || this.levelOf(path)?.key !== key) continue;
       out.push(s);
     }
     return out;

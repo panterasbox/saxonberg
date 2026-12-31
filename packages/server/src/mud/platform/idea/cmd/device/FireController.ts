@@ -1,5 +1,5 @@
 /**
- * FireController — `fire [<kiln>] [--draught <word>] [for <hold>]` /
+ * FireController — `fire [<kiln>] [--damper <word>] [for <hold>]` /
  * `burn …`: ⭐⭐ **hold a lit chamber at heat; decide nothing about the
  * charge.**
  *
@@ -56,8 +56,8 @@ export interface FireModel extends CommandModel {
   /** `for 30 minutes` — how long to hold the chamber at heat. */
   /** The hold in game seconds (`type: duration`). */
   hold?: number;
-  /** `--draught low` — the air to fire at. */
-  draught?: string;
+  /** `--damper low` — the air to fire at. */
+  damper?: string;
 }
 
 export default class FireController extends CommandController<FireModel> {
@@ -75,15 +75,15 @@ export default class FireController extends CommandController<FireModel> {
     }
     const kiln = bound as Stuff & Container & Burner;
 
-    let draught: number | null = null;
-    if (typeof model.draught === 'string' && model.draught.trim() !== '') {
+    let damper: number | null = null;
+    if (typeof model.damper === 'string' && model.damper.trim() !== '') {
       // ⭐ The ladder's words are the burner's one vocabulary (W8).
-      draught = kiln.draughtFor(model.draught);
-      if (draught === null) {
+      damper = kiln.damperFor(model.damper);
+      if (damper === null) {
         this.decline(
           context,
-          Mml.compose`Fire it at what draught? Say wide, open, half, low or banked.`,
-          'bad-draught',
+          Mml.compose`Fire it at what damper? Say wide, open, half, low or banked.`,
+          'bad-damper',
         );
         return;
       }
@@ -128,7 +128,7 @@ export default class FireController extends CommandController<FireModel> {
       return;
     }
 
-    if (draught !== null) kiln.setDraught(draught);
+    if (damper !== null) kiln.setDamper(damper);
     const giver = context.commandGiver;
     const identity = giver.getIdentityPath() ?? '';
     // ⭐ Whoever holds the firing is credited for what it makes — stamped

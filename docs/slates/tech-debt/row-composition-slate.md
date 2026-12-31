@@ -386,7 +386,7 @@ For the place-rows build (requirements and plan retired at its sweep, 2026-12-02
 | gates that read a raw row | `effectiveDoc` (agent-rows fixed five gates) | reuse — census the place readers: `lint:envelope`, `lint:biome-sky`, `lint:light-sources`, `lint:ground`, `lint:location-graph`, construction's own |
 | a realm-wide sky value | `light.sky.noonLux` (AppSetting read by `AmbientLitMixin.skyNoonFlux`) | generalize — a sibling setting for daylight's color, read where `VisionModality` takes a sky-lit place's color |
 | walls and roof | `enclosure:` / `roof:` on the place (construction.md) | reuse — the kinds carry the same keys |
-| a building as one thing | `Structure` / `Building` (membership, storeys) | ⚠ NOT reused and not touched — a premises row is not a Structure; the word *building* stays the Structure's |
+| a building as one thing | `Structure` / `Building` (membership, levels) | ⚠ NOT reused and not touched — a premises row is not a Structure; the word *building* stays the Structure's |
 
 ## Reuse ledger for the plan (thing rows, 2026-12-02)
 
@@ -565,7 +565,7 @@ The place-rows build armed arm P for `place` (433), added seven construction kin
 - **The testbed's granite rooms** (cellar, passage, shaft-foot) share granite all round but are not one working; left stated.
 - **The trade-field tail, ~94 lines** — `fields`, `oreRow`, `legumeFraction`, `groundSpotX/Y`, `harbor`, `faceRunM`, `areaM2`, `woodName`, `waters`, `publicLighting`, a shared `details` entry. Which of these are measurements (per-individual) and which want a parent (a tract kind, a working kind, the harbor) is each trade's question.
 - **Dead sub-keys in `details`** — still top-level keys only.
-- **C4 — a Structure supplying its rooms' fabric.** A `Building` row already knows its storeys; if it ever supplies its rooms' walls and roof, it replaces the premises row.
+- **C4 — a Structure supplying its rooms' fabric.** A `Building` row already knows its levels; if it ever supplies its rooms' walls and roof, it replaces the premises row.
 
 ## What the agent-rows build left (2026-11-30)
 

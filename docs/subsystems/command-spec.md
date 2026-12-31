@@ -2528,7 +2528,7 @@ that fits**:
    behind one protocol; one controller (`heat` → `Heated.takeHeat` on three
    hosts; `fell` → `Fellable`). A head that was really another verb's act
    retires into that verb (`heat pot` → `put pot on hearth`, `fell log` →
-   `cut`, `belay off` → `untie`, `char 0.5` → `draught`, `tan hide` as a check
+   `cut`, `belay off` → `untie`, `char 0.5` → `damper`, `tan hide` as a check
    → `look pit`).
 2. **A manner of the same act** → an option (`wash --hard`).
 3. **Different acts the player already groups** → subcommands of a noun, one
@@ -2718,7 +2718,7 @@ Build range `14af1e8ba..726c1f195`. What shifted between design and code:
   the remedy ladder (§ The remedy ladder); two rung-5 words were minted
   (`spud`, `paste`), and five heads retired into existing verbs (`heat
   <pot>` → `put … on`, `fell <bole>` → `cut`, `belay off` → `untie`,
-  `char <n>` → `draught`, `tan` as a check → `look`). W18–W19 undid two
+  `char <n>` → `damper`, `tan` as a check → `look`). W18–W19 undid two
   false unifications (`stir`/`knead`/`churn`, `sweep`/`rake`). `survey`
   retired in W17 (`analyze rooms`, `measure paint`).
 

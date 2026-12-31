@@ -466,10 +466,10 @@ prose** (*"the firebox swept and ready"*) and their own class docstring
 
 `platform/cmd/device/fire.yaml`, `verbs: [fire]`, afforded on
 **`BurnerMixin.commandContributions.peers`**. Since the ceramics build (W0)
-it is **`fire [<kiln>] [--draught <word>] [for <hold>]`** and it decides
+it is **`fire [<kiln>] [--damper <word>] [for <hold>]`** and it decides
 nothing about the charge:
 
-1. `--draught wide|open|half|low|banked` (an OPTION, so it can never swallow
+1. `--damper wide|open|half|low|banked` (an OPTION, so it can never swallow
    the kiln — `fire kiln` and `fire in retort` bind as before; the `burn`
    synonym is deleted)
    sets the air;
@@ -530,15 +530,15 @@ minted. Charcoal, coke, ash, the tars, pitch and coal gas live in
 `base-library` now (R4: commons name only commons).
 
 - **The clamp** (`CharcoalPit`, `Container(Firebox)`) is a heap at ~720 K
-  whose row draught (0.45 → completeness ≈ 0.53) keeps it STARVED; its row
+  whose row draft (0.45 → completeness ≈ 0.53) keeps it STARVED; its row
   lays 40 kg of hazel down the chimney, which `char` lights. At 0.45 hazel
   chars through in about two and a half days; at 0.3 the heap runs ~30 K
   cooler and three days only reach brands; opened past ≈ 0.51 a flame can
   burn in it and the wood catches — ash in the grate. `char` sets the
-  draught, lights, stamps `firedBy`, holds a three-day watch and settles;
+  draft, lights, stamps `firedBy`, holds a three-day watch and settles;
   the threshold table (`outcomeFor`, `yieldFor`) and the three template
   rows it minted from are gone.
-- **The retort** is SHUT: its row draught 0.3 (≈ 0.35) keeps the charge
+- **The retort** is SHUT: its row draft 0.3 (≈ 0.35) keeps the charge
   starved while the firebox still holds ≈ 1260 K on charcoal, so `fire in
   retort for 3 hours` chars wood and cokes coal, and the transition's
   volatiles go by the one vapor route (`BiomeApi.vent`, matter-model-overlaps
@@ -546,7 +546,7 @@ minted. Charcoal, coke, ash, the tars, pitch and coal gas live in
   condenser on its head → the gasometer on the condenser, each link asking
   `VolatileReceiverMixin` of what stands on it (the pack's predicate, never a
   `typeof` probe); what none of them took goes on to the air of the room — a
-  retort keeps no air of its own, it is all pipe. `draught wide` on a retort
+  retort keeps no air of its own, it is all pipe. `damper wide` on a retort
   is a retort fired open: the charge catches.
 - **The clamp keeps its smoke while it burns** (D16): a lit chamber keeps
   what leaves its charge as its own air (less `fire.chamber.leakShare`), and
@@ -611,8 +611,8 @@ ceiling. From those three everything else derives —
   honest heats; ash moved off the fuel class to `Alkali` and does not
   burn);
 - **duration** from the mass in the bed;
-- **completeness** as `clamp01(draught × airShare / completeAirShare)`,
-  which is what makes the draught and the room's air *one lever seen from
+- **completeness** as `clamp01(damper × airShare / completeAirShare)`,
+  which is what makes the draft and the room's air *one lever seen from
   two sides*;
 - **light** from soot, because ⭐⭐ **luminosity is incandescent soot** — a
   clean flame is dim and a sooty one is bright, so one dial moves heat,
@@ -625,9 +625,9 @@ ceiling. From those three everything else derives —
 
 Three verbs carry it, afforded by the burner itself in both
 `environment` and `peers`: **`stoke`** (lay fuel in the bed — and it is
-all-or-nothing, so an item heavier than the bed is refused), **`draught`**
+all-or-nothing, so an item heavier than the bed is refused), **`damper`**
 (the air dial: `wide`/`open`/`half`/`low`/`banked` as SUBCOMMANDS, with a
-bare `draught` reading where it stands), and **`cover`** (bank it under
+bare `damper` reading where it stands), and **`cover`** (bank it under
 its own ash — *couvre-feu*, which is why the word is not `bank`).
 
 ⚠ **What a row must now say.** `maxBurnPowerW` and `fuelCapacityKg` both

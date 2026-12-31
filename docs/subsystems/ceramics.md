@@ -264,14 +264,14 @@ heat-work decides what it comes out as, by the clay's three transitions**
 - **The fire answers each brick by its place** (`heldTemperatureKFor`):
   channel × `channelFactor` 1.25 · middle × 1 · skin × `skinFactor` 0.9,
   less `rainK` 100 K × the clamp's own wetness and `windKPerMs` 6 K per m/s.
-- **The numbers** (clamp row 1474 K, draught 0.6 → completeness ≈ 0.71,
+- **The numbers** (clamp row 1474 K, draft 0.6 → completeness ≈ 0.71,
   held ≈ 1366 K; a three-day burn; clay's transitions at 1200/1330/1480 K,
   zK 30, 7200 s — over three days a rung completes ≈ 47 K under its
   reference): the middle ≈ 1366 K → **earthenware** (the sound brick); the
   channels ≈ 1707 K, past the stoneware rung's 1560 K scorch → **clinker**
   (over-burnt); the skin ≈ 1229 K → **terracotta** (the soft place brick).
   A soaked skin (≈ 1129 K) does not complete terracotta at all — under-burnt.
-  ⭐ Fired `--draught half` the burn is starved (completeness ≈ 0.59, under
+  ⭐ Fired `--damper half` the burn is starved (completeness ≈ 0.59, under
   the kernel's 0.6) and **reducing**: the middle ≈ 1322 K comes out the
   earthenware's reducing twin — the blue brick — and the skin gray.
 - It glows (a `Firebox` is a `LightSource`) and smells of its fuel's
@@ -280,7 +280,7 @@ heat-work decides what it comes out as, by the clay's three transitions**
   material, the composition, the water state, the temperature, the heat-work
   record, the maker, the mark and the grade onto the split-off — a fresh
   clone of the row otherwise came back green (the `Clay`/`Ore` precedent).
-- The rows — `clamp`, `pit-firing` (same class: 1250 K, oak, draught 0.45 —
+- The rows — `clamp`, `pit-firing` (same class: 1250 K, oak, draft 0.45 —
   smoky and reducing), `updraft-kiln` (an `Oven` with a 30-firebrick lining)
   — stand in the Delight brickfield's clamp ground and potter's shop (W6).
   ⚠ The clamp answers to `clamp`, never `brick`/`bricks`/`stack`: `put

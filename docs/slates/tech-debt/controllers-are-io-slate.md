@@ -536,12 +536,12 @@ the tool, which keeps `reachable`.
 | `custody/store.yaml` | withdraw | `book` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/bail.yaml` |  | `target` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/cover.yaml` |  | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` |  | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | banked | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | half | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | low | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | open | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `device/draught.yaml` | wide | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` |  | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | banked | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | half | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | low | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | open | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `device/damper.yaml` | wide | `fire` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/fire.yaml` |  | `kiln` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/lift.yaml` |  | `device` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `device/pump.yaml` |  | `target` | `[reachable]` | **room-first** | world act — underfoot or standing |

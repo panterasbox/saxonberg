@@ -149,7 +149,7 @@ describe('the mana oven', () => {
     expect(oven.isFlameEnclosed()).toBe(true);
     // …so air gone bad does not put it out (`FireChemistry`: a heat that wants none).
     expect(oven.drawsAir()).toBe(false);
-    oven.setDraught(0);
+    oven.setDamper(0);
     expect(oven.getHeldTemperatureK()).toBe(700);
   });
 });

@@ -156,7 +156,7 @@ export interface UnitSlot {
  * corridors, cores and stairs you had to build to reach the units).
  */
 export interface ParcelSpace {
-  /** `area × storeys` — the ceiling, and the least interesting number. */
+  /** `area × levels` — the ceiling, and the least interesting number. */
   capacity: number;
   /** Declared by the children: footprints on a lot, floor area in a building. */
   allocated: number;
@@ -172,7 +172,7 @@ export class ParcelRecord extends Document {
     extent: { persistent: true },
     zonePath: { persistent: true },
     area: { persistent: true },
-    storeys: { persistent: true },
+    levels: { persistent: true },
     owner: { persistent: true },
     parentParcel: { persistent: true },
     grants: { persistent: true },
@@ -241,24 +241,24 @@ export class ParcelRecord extends Document {
   area: number = 0;
 
   /**
-   * How many **storeys** stand on this parcel. Default 1, which is every
+   * How many **levels** stand on this parcel. Default 1, which is every
    * ground parcel and is behavior-identical to not having the field.
    *
-   * The multi-storey correction (D17). Two different quantities get called
+   * The multi-story correction (D17). Two different quantities get called
    * "area": **ground** area is conserved (children ≤ parent), **floor**
-   * area is not — it is multiplied by storeys. A 300 m² footprint at four
-   * storeys offers ~1200 m² of interior to subdivide into units, so a
+   * area is not — it is multiplied by levels. A 300 m² footprint at four
+   * levels offers ~1200 m² of interior to subdivide into units, so a
    * conservation rule written against `area` alone would refuse apartments
-   * at `subdivide` on the second floor. The ceiling is `area × storeys`.
+   * at `subdivide` on the second floor. The ceiling is `area × levels`.
    *
-   * `storeys` rather than a `grossFloorArea` field because **the row
+   * `levels` rather than a `grossFloorArea` field because **the row
    * already encodes floors**: `slotOfExtent` parses a trailing
    * `f<floor>-r<pos>` ("the extent IS the slot"), built for the dorm. The
    * vertical dimension was already in the extent grammar with no area
    * semantics attached; this gives it some. Unequal floor plates are the
    * LOD ladder's problem, not v1's.
    */
-  storeys: number = 1;
+  levels: number = 1;
 
   /** The parent parcel's `extent` (the sparse-hierarchy edge), or null. */
   parentParcel: string | null = null;
@@ -716,18 +716,18 @@ export class ParcelRecord extends Document {
     return this.area;
   }
 
-  getStoreys(): number {
-    return this.storeys > 0 ? this.storeys : 1;
+  getLevels(): number {
+    return this.levels > 0 ? this.levels : 1;
   }
 
   /**
    * The **floor** area available to subdivide out of this parcel:
-   * `area × storeys`. For every ground parcel (`storeys: 1`) this is just
+   * `area × levels`. For every ground parcel (`levels: 1`) this is just
    * its area, so nothing changes; for a building it is what lets four
-   * storeys let four times the footprint.
+   * levels let four times the footprint.
    */
   getGrossFloorArea(): number {
-    return this.getArea() * this.getStoreys();
+    return this.getArea() * this.getLevels();
   }
 
   /** Is the content on this ground ready to be walked into? */

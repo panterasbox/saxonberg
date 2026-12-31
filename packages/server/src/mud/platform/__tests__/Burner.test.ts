@@ -116,10 +116,10 @@ describe('the furnace family — a burnt-out fire casts no light', () => {
     const f = forge(1300);
     f.setEmittedFlux(120);
     // ⭐⭐ The authored flux is a CEILING, not the reading. Luminosity is
-    // incandescent soot, so a solid-fuel flame at full draught sheds
+    // incandescent soot, so a solid-fuel flame at full draft sheds
     // `fire.light.sootyFloor` (0.6) of it — 72 of 120 — and a starved
     // one climbs back toward the ceiling. That is the fire build's
-    // signature trade-off and the reason `draught wide` reads *"sheds
+    // signature trade-off and the reason `damper wide` reads *"sheds
     // less light than you would think"*.
     expect(f.getEmittedFlux().rawValue()).toBeCloseTo(72);
     expect(f.getEmittedFlux().rawValue()).toBeLessThan(120);

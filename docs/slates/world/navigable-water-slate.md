@@ -1664,7 +1664,7 @@ The second draft gave a ship **a hull (a Thing) plus a warren
 | claimed for the hull | where it actually belongs |
 |---|---|
 | **its position** | ⭐⭐⭐ the **Structure** — by the slate's own justification test (below) |
-| **mass / draught** | **derived** from Structure membership — size plus what is in the holds |
+| **mass / draft** | **derived** from Structure membership — size plus what is in the holds |
 | **hull material / crush depth** | `response = f(mechanism, material, **construction**)`, and the envelope build put **construction on the ROOM** — so a hull's resistance is the deck's and the hold's, per space |
 | **the outside description a lookout sights** | ⚠ **backwards** — the structures slate already gives a Structure *"a unit of description, read from outside"*. **The Structure is what you sight.** |
 | **chattel identity** | ⚠ **wrong** — `architecture.md`: `Chattel`+`Concealable` are `Good`'s because *"those are what it means to be carried off"*, and **a ship cannot be.** |
@@ -1684,7 +1684,7 @@ belongs to the Structure by the test**, and a Parcel's extent and a
 Locality's coverage are the precedent for a coordinator holding spatial
 data. The only new thing is that it **changes.**
 
-⭐⭐ **Draught falls out derived, which is the same test a third time**:
+⭐⭐ **Draft falls out derived, which is the same test a third time**:
 it gates shallow water, it is `f(size, load)`, and the cargo lives in the
 **holds** — so the load is **a sum over membership.** ⭐ Which also means a
 ship rides higher as it empties, and a whaler coming home full draws more

@@ -16,7 +16,7 @@ extends: /trade/distilling/idea/material/kind/spirit
 data:
   smells: [{ aroma: /base-library/aromas/food/alcohol/spirit, strength: 500 }]
   name: blended whiskey
-  keywords: ["blended whiskey", "blended whiskey", blend, blended, whiskey]
+  keywords: ["blended whiskey", blend, blended, whiskey]
   appearance: a deep amber blended whiskey
   tags:
     [liquid, beverage, drinkable, alcoholic, spirit, whiskey, blended-whiskey]

@@ -16,7 +16,7 @@ data:
   # A stock mold passes a batch up to fine (D3: a cast is min(batch, mold)).
   gradeBand: fine
   shortDescription: molding flask
-  keywords: [flask, "molding flask", "molding flask", "sand mold", mold, mold]
+  keywords: [flask, "molding flask", "sand mold", mold]
   longDescription: >-
     An open iron-bound box in two halves, packed with dark, damp molding
     sand that holds the print of a thumb.

@@ -2065,7 +2065,7 @@ export const AppSettingKeys = {
   /** Fire — the temperature (K) an air-starved (incomplete) fire holds;
    * cooler than complete combustion (the ventilation lesson). */
   fireFlameTemperatureIncompleteK: "fire.flameTemperatureIncompleteK",
-  /* ── the burner: fuel, draught, power, heat, light (the fire build) ── */
+  /* ── the burner: fuel, draft, power, heat, light (the fire build) ── */
   /** Fire — watts a kilogram of fuel can deliver. ⭐ The DURATION term: a
    * small charge in a big forge burns at the charge's rate, so a heavy log
    * outlasts kindling of the same wood with no "fire size" field anywhere. */
@@ -2087,23 +2087,23 @@ export const AppSettingKeys = {
   fireLightCleanFloor: "fire.light.cleanFloor",
   /** Fire — the same for a SOLID or LIQUID fuel, whose flame is a cloud of
    * particles and is luminous even burning well. A wood fire is always
-   * yellow; only how yellow is up to the draught. */
+   * yellow; only how yellow is up to the draft. */
   fireLightSootyFloor: "fire.light.sootyFloor",
   /** Fire — the fraction of a vessel's maximum power at which it is
    * throwing its full authored light. ⭐ Below it a fire is EMBERS: how
    * much light there is depends on how much fire there is. */
   fireLightFullSizeFraction: "fire.light.fullSizeFraction",
-  /** Fire — the draught floor. ⭐⭐ BANKING IS THIS NUMBER: you can shut a
+  /** Fire — the draft floor. ⭐⭐ BANKING IS THIS NUMBER: you can shut a
    * fire down but not off, so *bank it, leave, come back to it still in* is
    * arithmetic rather than a mechanism. */
-  fireDraughtBanked: "fire.draught.banked",
+  fireDamperBanked: "fire.damper.banked",
   /** Fire — the ash share of a burner's capacity at which its grate
-   * begins to choke the draught (cleanliness). */
+   * begins to choke the draft (cleanliness). */
   fireAshChokeStartShare: "fire.ash.chokeStartShare",
   /** Fire — the ash share of capacity at which the grate is fully choked. */
   fireAshChokeFullShare: "fire.ash.chokeFullShare",
-  /** Fire — the draught multiplier a fully choked grate leaves. */
-  fireAshChokedDraught: "fire.ash.chokedDraught",
+  /** Fire — the draft multiplier a fully choked grate leaves. */
+  fireAshChokedDraft: "fire.ash.chokedDraft",
   /** Fire — the mass (kg) of one raked heap of ash (potash D4): a grate's
    * ash comes out as countable heaps, the last one the remainder. */
   fireAshHeapKg: "fire.ash.heapKg",
@@ -2645,13 +2645,13 @@ export const AppSettingKeys = {
   waterWeakHeadM: "water.weakHeadM",
   /** Water supply — the pressure a PUMPED main holds its line at, as meters
    * of head over the ground it serves (a gravity main gives its source's
-   * elevation instead). Twenty meters is two bar: three storeys. */
+   * elevation instead). Twenty meters is two bar: three stories. */
   waterMainPressureHeadM: "water.mainPressureHeadM",
   /** Water supply — the most a weak tap gives in one draw, liters. */
   waterWeakDrawL: "water.weakDrawL",
-  /** Construction — the height of one storey, meters: a tap on the loft
-   * stands this much higher than one on the ground floor per storey. */
-  constructionStoreyHeightM: "construction.storeyHeightM",
+  /** Construction — the height of one level, meters: a tap on the loft
+   * stands this much higher than one on the ground floor per level. */
+  constructionLevelHeightM: "construction.levelHeightM",
 
   /* ─────────────────────────── textiles ─────────────────────────── */
   /**
@@ -3673,10 +3673,10 @@ export const AppSettingTiers: Readonly<
   fireLightCleanFloor: "B",
   fireLightSootyFloor: "B",
   fireLightFullSizeFraction: "B",
-  fireDraughtBanked: "B",
+  fireDamperBanked: "B",
   fireAshChokeStartShare: "B",
   fireAshChokeFullShare: "B",
-  fireAshChokedDraught: "B",
+  fireAshChokedDraft: "B",
   fireAshHeapKg: "B",
   fireAshAlkaliMaterial: "B",
   fireBurnerDefaultMaxPowerW: "B",
@@ -3989,13 +3989,13 @@ export const AppSettingTiers: Readonly<
   potashLyeSoapFromKgPerL: "B",
   potashLyeStrongFromKgPerL: "B",
   potashLyeHardnessWastePerDgh: "B",
-  // Water supply: the outlet's head, the storey's height and the default
+  // Water supply: the outlet's head, the level's height and the default
   // pipe are physics and an authoring default — the code's (B).
   plumbingDefaultRun: "B",
   waterWeakHeadM: "B",
   waterWeakDrawL: "B",
   waterMainPressureHeadM: "B",
-  constructionStoreyHeightM: "B",
+  constructionLevelHeightM: "B",
   // Moderation (moderation-go-live): every dial is the code's (B) — the
   // Prime Minister's `config`; `mod dial` moves the automod dials only
   // inside `moderation.automod.bounds`, and logs it.

@@ -1,4 +1,4 @@
-# draught — ⭐⭐ the air control, which every fire has.
+# draft — ⭐⭐ the air control, which every fire has.
 #
 # A damper, a wick, a tuyère, the ash you rake over a hearth: the thing
 # that decides how much air a fire draws, and therefore — through ONE
@@ -6,29 +6,29 @@
 # sheds and what it puts into the room. Open the vents and a fire gets
 # hotter, cleaner and *dimmer*, because luminosity is incandescent soot.
 #
-# ⭐ The collier's clamp is worked with this verb too (`draught clamp
+# ⭐ The collier's clamp is worked with this verb too (`damper clamp
 # low`); `char <n>` retired into it (controller-liquidity W7b).
-verbs: [draught]
+verbs: [damper]
 category: device
 # ⭐⭐ Three shapes, two acts (controller-liquidity W7b, D13 rung 4):
-#   draught [at <fire>]            — this view, the READ
-#   draught <setting> [at <fire>]  — draught-set.yaml
-#   draught <fire> <setting>       — draught-fire.yaml
+#   damper [at <fire>]            — this view, the READ
+#   damper <setting> [at <fire>]  — damper-set.yaml
+#   damper <fire> <setting>       — damper-fire.yaml
 # The setting is an enum slot on the two set shapes (it was five
-# subcommands), so `draught forge medium` is refused by the view, naming
+# subcommands), so `damper forge medium` is refused by the view, naming
 # the five words.
-controller: /platform/idea/cmd/device/DraughtReadController
+controller: /platform/idea/cmd/device/DamperReadController
 description: "Set how much air a fire draws"
 help: |
-  Set a fire's air — `draught wide`, `draught half`, `draught low`,
-  `draught banked` — or bare `draught` to be told where it stands.
+  Set a fire's air — `damper wide`, `damper half`, `damper low`,
+  `damper banked` — or bare `damper` to be told where it stands.
 
-  Name the fire when there is more than one: `draught wide at forge`,
-  or `draught forge wide`; `draught at forge` tells you where it stands.
+  Name the fire when there is more than one: `damper wide at forge`,
+  or `damper forge wide`; `damper at forge` tells you where it stands.
   The settings are exactly `wide` (or `open`), `half`, `low` and
   `banked`.
 
-  ⭐ A charcoal clamp's air is this same dial: `draught clamp low`.
+  ⭐ A charcoal clamp's air is this same dial: `damper clamp low`.
   (`char <n>` set it as a figure until controller-liquidity W7b; the
   collier's trade lights the burn and this verb works its vents.)
 
@@ -42,10 +42,10 @@ validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresEmbodied
   - /lib/command/validators/requiresAwake
-# ⭐⭐ The read's fire needs its PREPOSITION. A bare word after `draught`
+# ⭐⭐ The read's fire needs its PREPOSITION. A bare word after `damper`
 # is a setting, and a read shape that took one bound it to the fire —
-# the verb silently became a read and the draught never moved (three
-# drive runs). `draught low` shape-fails here and binds a set shape.
+# the verb silently became a read and the draft never moved (three
+# drive runs). `damper low` shape-fails here and binds a set shape.
 args:
   - name: fire
     type: object

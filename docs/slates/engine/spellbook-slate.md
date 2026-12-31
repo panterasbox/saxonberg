@@ -238,7 +238,7 @@ in combat."*
 - An item gates nothing — it carries its specification, so a novice can fire it; skill shows in *when*.
 - A runed weapon is how a spellsword escapes the hand-slot competition — why swords get sockets.
 - Using an item is a **tell**, read through the fog.
-- ⭐ **Potions are pharmacology — the route decides the onset**: a **draught** (swallowed — slow;
+- ⭐ **Potions are pharmacology — the route decides the onset**: a **draft** (swallowed — slow;
   before or after), a **drop under the tongue** (fast, small), a **vapor** (inhaled — fastest;
   second wind), a **dart** (injected — immediate). A combat healing potion is a vapor or a drop.
 - ⭐ **A potion is any spell effect carried in a liquid** (the owner, 2026-11-28 — and *"even the
@@ -419,7 +419,7 @@ Water (ε about 80), or spirit (ε about 24):
 | wand, rod, staff | body: wood or metal · conduit: silver wire or inlay, or a doped body | a stone: mined, lapidary-cut (plate cut), jeweler-set | carved rune | active, a charge per use |
 | ring, amulet | a setting | a stone, **or none** (a doped band draws on the wearer) | engraved rune | passive, held |
 | scroll | paper (the paper build) | ⭐ **charged ink**: titanium white (rutile) in drying oil, charged by residence or with mana-water. The owner's own first thought | the scribe's written working | active, read, once |
-| potion | a vial | the charged base | brewed: reagents plus the brewer's act | active, drunk; the route (draught, drop, vapor, dart) sets the onset |
+| potion | a vial | the charged base | brewed: reagents plus the brewer's act | active, drunk; the route (draft, drop, vapor, dart) sets the onset |
 | spellbook | paper, uncharged ink | none (knowledge) | copied, with the shipped defective-copy risk | learning |
 | runed weapon or armor | the smith's doped blade or inlay; sockets | stones | runes on its faces | passive, on your strike |
 | talisman | a small worn charm | a stone | a rune keyed to a trigger | reactive |

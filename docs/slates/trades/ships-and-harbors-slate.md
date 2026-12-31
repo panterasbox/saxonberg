@@ -12,7 +12,7 @@
 > where they stand. Compacted 2026-11-04 against the harbors build's code.
 > **Left:** a hove-to ship's water drifting with the set · `course` refused
 > for her own BOATS in the water · a ship among an authored water's places
-> (room to room, admission by draught and beam) · boats as Durable chattel
+> (room to room, admission by draft and beam) · boats as Durable chattel
 > assemblies · a building naming the warren inside it · how else a ship is
 > got (commissioned, claimed abandoned, inherited) · a second register,
 > re-flagging, flags of convenience, the stateless ship · false and struck
@@ -78,7 +78,7 @@ A survey of what shipped found:
 
 **What holds**: *a boat is a thing you are in, a ship a place you are aboard*;
 the hull-as-Thing refusal; stations as `Chamber`s (*the station is where the
-gear is*); draught derived from the holds; one `Ship` across frames (river
+gear is*); draft derived from the holds; one `Ship` across frames (river
 slate); the berth as the liveaboard's address.
 
 ## 1. ⭐⭐⭐ Boats and ships — where each can be **[DECIDED]**
@@ -117,7 +117,7 @@ her PEOPLE in the water, `--leaving-them` records `abandonment`.*
 |---|---|---|
 | the expanse (or a lake you cannot see across) | budded where she stops | a course across the field; under way she is alongside nothing |
 | a river | the `RiverWarren`'s stretches + authored places | the river voyage — a distance along |
-| ⭐ a fully authored water (a mere, a basin, a canal, a lagoon) | the authored water places | **room to room through their water exits**; her position IS which room she is alongside; admission = her draught against the room's `depthM`, her beam against an exit's width |
+| ⭐ a fully authored water (a mere, a basin, a canal, a lagoon) | the authored water places | **room to room through their water exits**; her position IS which room she is alongside; admission = her draft against the room's `depthM`, her beam against an exit's width |
 
 *⚠ The river row is superseded by the river build → [river.md](../../subsystems/river.md) § Ships on a river: no `RiverWarren`, no stretch rooms — she is positioned on the LINE, alongside a landing when she lies within a rope's throw of it, and the landing's `aboard` is authored and names one ship.*
 
@@ -136,7 +136,7 @@ the degenerate case … there is no singleton-vs-multi branch."*
   singleton; a **kind** (a rowboat, a coracle) is cloned many times, **keyed
   by its chattel id**. `Boat` loses its singleton marker; owned boats ride
   chattel and the estate. Boats become **`Durable`**, **assemblies** (hull +
-  propulsion, the river slate), with **capacity** and **draught derived from
+  propulsion, the river slate), with **capacity** and **draft derived from
   load** (an overloaded boat rides low and swamps).
 - *Ships — shipped by the harbors build in another shape → [ship.md](../../subsystems/ship.md),
   [holding.md](../../subsystems/holding.md) § The lift landed, § Plans: the kernel
@@ -259,7 +259,7 @@ address** (*your post goes to the berth*).
   harbor office, ⭐ the **harbormaster** (a seat, NPC or player) assigns a
   berth or sends you to the roads; **a leased berth** is its holder's.
 - The harbormaster keeps the **queue**, charges **dues** (banking's Terms),
-  and **refuses entry on a posted criterion** — draught, ⭐ **quarantine** (the
+  and **refuses entry on a posted criterion** — draft, ⭐ **quarantine** (the
   yellow flag), unpaid debt, an enemy flag — with an appeal (lens 7).
 - **Ownership is adjacent, never nested**: the water's holder holds the water
   (navigable § 5 stands); **quays and berths** belong to a **harbor
@@ -395,7 +395,7 @@ estuary mouth (harbors P26, P4).*
 
 ## 12. The lens pass (2026-10-19)
 
-1. **Pedagogy** — buoyancy, draught and freeboard; leak against pump;
+1. **Pedagogy** — buoyancy, draft and freeboard; leak against pump;
    construction sequencing and load paths; the ship's geography as class;
    seasickness and sea legs; watches breaking sleep; flag-state law; lofting,
    clinker vs carvel, why caulking wears.
@@ -641,7 +641,7 @@ monopoly) by archaeology, reopenable when the river has the traffic.
 ### The harbormaster's day **[DECIDED]**
 
 A day run **on the tide**. An arrival **hails** the harbor office and is worked
-through **health** (quarantine), **draught against the bar** (in now, or wait for
+through **health** (quarantine), **draft against the bar** (in now, or wait for
 the flood), **a pilot** if required, and **a berth or the anchorage** (by length,
 archetype — fish to the fish quay — and the queue). **Dues are derived**: tonnage
 dues from her kind's dimensions, wharfage by cargo landed, at posted rates. **The
@@ -705,7 +705,7 @@ never rolled. Lightering and kedging stay deferred.
 **The pilot's work**: ⭐ the **pilot cutter** waits outside the bar; an incoming
 ship meets it (an encounter, a budded room) and the pilot boards — ⭐ cutters
 **raced** to be first, the first aboard taking the fee; **the pilot takes the
-conn** (her course follows his claims); the fee by draught and size at posted
+conn** (her course follows his claims); the fee by draft and size at posted
 rates; ⭐ **compulsory pilotage** above a size, by the harbormaster's posted
 criterion; **licensing** by the flag state or the mariners' guild; ⚠ **the
 master keeps legal responsibility** — fault is the accountability ledger's,

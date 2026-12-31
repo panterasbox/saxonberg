@@ -28,7 +28,7 @@
  * into the room, which is why firing a retort with no condenser makes the
  * air go bad — and is the lesson rather than a defect.
  *
- * ⭐ It affords nothing new. `fire`, `stoke`, `draught`, `cover`,
+ * ⭐ It affords nothing new. `fire`, `stoke`, `damper`, `cover`,
  * `light` and `douse` all reach it through `BurnerMixin`.
  */
 
