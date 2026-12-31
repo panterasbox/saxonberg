@@ -743,9 +743,9 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!this.canBeNamedBy(by.getIdentityPath() ?? '', by)) {
         return { ok: false, reason: 'not-chosen' };
       }
-      // ⚠ Partial name defence — a connected player's name may not be
+      // ⚠ Partial name defense — a connected player's name may not be
       // taken. The live-`Cast` half wants a name index nobody has built;
-      // the naming slate owns the real defence (Defence B).
+      // the naming slate owns the real defense (Defense B).
       if (PlayerApi.isNameOnline(wanted)) return { ok: false, reason: 'name-taken' };
 
       // ── the naming, in order ──

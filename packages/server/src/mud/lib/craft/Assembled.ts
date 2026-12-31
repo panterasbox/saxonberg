@@ -392,7 +392,7 @@ export interface LineMend {
   ceiling: number;
   /** Grade bands lost to the hand. */
   gradeLoss: number;
-  /** An unpractised hand leaves the joints it touched slack. */
+  /** An unpracticed hand leaves the joints it touched slack. */
   slackens: boolean;
   record: MendRecord;
   /** The line was failed and is re-made (a reforge). */
@@ -1380,7 +1380,7 @@ export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
         ).getBand();
       }
       if (mend.slackens) {
-        // An unpractised hand leaves what it touched just short of tight.
+        // An unpracticed hand leaves what it touched just short of tight.
         const slack = dial(AppSettingKeys.craftingJointSlackThreshold, 0.5) - 0.01;
         for (const j of this.joints) {
           if (j.members.includes(part) || j.fastener === part) {

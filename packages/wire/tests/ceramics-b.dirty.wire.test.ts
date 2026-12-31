@@ -351,7 +351,7 @@ suite('⭐ 10 — make firebrick', () => {
     expect(won, 'fireclay in hand').toMatch(/fireclay|clay/i);
     const read = await say('analyze clay lump');
     // ⭐ An untrained hand reads only fat or lean; whether a clay will stand
-    // a furnace is a PRACTISED reader's detail (competence resolves detail,
+    // a furnace is a PRACTICED reader's detail (competence resolves detail,
     // never access) — so this drive's fresh character reads the worm.
     expect(read, `the fireclay: ${read}`).toMatch(/fat|lean|worm/i);
   }, 3_600_000);

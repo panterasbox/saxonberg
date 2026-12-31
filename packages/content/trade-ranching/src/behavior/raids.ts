@@ -8,7 +8,7 @@
  * insure and why you diversify, and it is the only failure in this build
  * that arrives in one night.
  *
- * ⭐ **And it has a real, buildable defence**, which is what keeps it a
+ * ⭐ **And it has a real, buildable defense**, which is what keeps it a
  * hazard rather than a tax: a working dog guards as well as herds
  * (D41/D42 gain a third reason to exist), and a shut door is a shut
  * door. The brain checks for both before it does anything, so a keeper
@@ -25,7 +25,7 @@
  * ⚠⚠ **Nothing here rolls to decide what the fox DID.** It arrives on a
  * cadence, it finds what is there, and it kills what it finds. The
  * player's uncertainty is about *when*, which is environmental — the
- * legitimate provenance — and never about whether their own defence
+ * legitimate provenance — and never about whether their own defense
  * worked.
  *
  * config: `{ guardKeywords?: string[] }` — what counts as a guard. The
@@ -50,7 +50,7 @@ export const brain = class {
   static label = 'raids';
   static kind: TaskKind = 'threat';
   static summary =
-    'Kills everything in an unguarded hen house and carries one off — a sudden total loss, with a buildable defence.';
+    'Kills everything in an unguarded hen house and carries one off — a sudden total loss, with a buildable defense.';
   static claims: readonly EngagementSlot[] = ['body'];
   static urgency(): Urgency {
     return new Urgency('pressing', 'slips along the fence line, testing it');
@@ -73,7 +73,7 @@ export const brain = class {
     const guards = config.guardKeywords ?? DEFAULT_GUARDS;
     const contents = room.getContents();
 
-    // ⭐ The defence, checked FIRST. A keeper who kept a dog is simply
+    // ⭐ The defense, checked FIRST. A keeper who kept a dog is simply
     // not raided — no roll, no partial loss, no "the dog was asleep".
     const guarded = contents.some((c) => {
       const words = (c as unknown as { getKeywords?(): readonly string[] })

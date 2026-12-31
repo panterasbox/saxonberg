@@ -527,7 +527,7 @@ export default abstract class Avatar extends AvatarBase {
         // The wire carries a band NAME, not a serialized value object.
         // `Band`'s one public member is `name`, so `JSON.stringify`
         // would emit `{band: {name}}` — a shape nobody designed and no
-        // test asserts as a contract. `practisingCompetence` already
+        // test asserts as a contract. `practicingCompetence` already
         // puts its band on the wire as a plain string; this matches it.
         return { band: standing.standing.band.name };
       },

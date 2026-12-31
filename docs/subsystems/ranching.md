@@ -630,7 +630,7 @@ because it is not a judgement on you.
   die too, because that is what an unbreathable medium does. ⚠ The one
   hazard that punishes courage rather than negligence.
 - ⭐⭐ **The fox** kills the lot and carries one off — a sudden total loss
-  in one night, with a real defence (a dog stops it outright, no roll)
+  in one night, with a real defense (a dog stops it outright, no roll)
   and a **commons** dimension: predators range across parcels, so
   abatement is a hired job on the shipped work-contract substrate (D64).
 - **Handling injury** — see above.

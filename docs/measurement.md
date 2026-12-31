@@ -757,7 +757,7 @@ to fork** — which is the founder's only constraint, stated as such in
 | B4 | **A declared standard is never a gauge** — the write is visible, the position is not. ⚠ **Scoped 2026-09-29**; performance is readable under B3 | Part 6.3–6.4 |
 | B5 | **No variable-ratio reinforcement.** No loot boxes, gacha, pity timers | [uncertainty.md](./uncertainty.md) |
 | B6 | **The wizard roster stays small, and its holders owe a fiduciary duty** — the *policy* half of code-trust. ⚠ The *invariant* half is **A9**, not this | [wizard-duty-slate](./slates/society/wizard-duty-slate.md) |
-| B7 | **AGPL-3, and the right to run your own** | the licence |
+| B7 | **AGPL-3, and the right to run your own** | the license |
 | B8 | ⭐⭐ **The engine reads measurements, never valuations** — and runs no leaderboard of its own | Part 1 |
 
 > ⚠ **B7 is the tier's own enforcement.** Every other entry here is a

@@ -168,7 +168,7 @@ export class WeatherApi {
    *
    * `maxSegments` overrides the default cap for a caller that genuinely
    * needs a longer look back (a snowpack has to see a whole winter to
-   * know what is sitting on the mountain). It is a bound, not a licence:
+   * know what is sitting on the mountain). It is a bound, not a license:
    * the walk still keeps the TAIL of the window.
    *
    * Sync and pure, like the integral.

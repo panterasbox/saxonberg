@@ -440,9 +440,9 @@ Which teaches the flip side of everything the other three taught:
 2. **What counts as "public ground"** — the parcel walk answers it, but
    confirm the unowned/frontier case (probably: no collection service
    at all out there, which is why the frontier is littered).
-3. **Does collection need a licence**, or may anyone scavenge? (The
+3. **Does collection need a license**, or may anyone scavenge? (The
    informal sector argues for anyone; the municipal contract argues for
-   a licence. Possibly both, at different tiers.)
+   a license. Possibly both, at different tiers.)
 4. **Yard capacity pressure** — what happens when the impound yard is
    full? (Shorten the hold? Refuse intake? Both are real, and both are
    political.)

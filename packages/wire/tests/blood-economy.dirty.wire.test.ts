@@ -49,7 +49,7 @@ let patient: Session; // plain
 const lc = async (s: Session, text: string): Promise<string> =>
   (await (await s.cmd(text)).said()).toLowerCase();
 
-async function practise(s: Session, discipline: string, n: number): Promise<void> {
+async function practice(s: Session, discipline: string, n: number): Promise<void> {
   for (let i = 0; i < n; i++) await s.cmd(`practice ${discipline} hard success`);
 }
 
@@ -68,7 +68,7 @@ beforeAll(async () => {
   });
   patient = await Session.open(uniqueHandle('bloodpt'), { startLocation: WARD });
   // Proficient nursing so `analyze bank` reads the custody trail.
-  await practise(wiz, 'nursing', 8);
+  await practice(wiz, 'nursing', 8);
 }, 420_000);
 
 afterAll(() => {

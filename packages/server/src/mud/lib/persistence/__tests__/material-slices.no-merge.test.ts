@@ -100,7 +100,7 @@ describe('material fork slices are fork-only', () => {
   it('adoptMaterialState is the only way in, and it is gated', () => {
     const corpse = makeStuff(() => new Creature());
     // Called from a test — i.e. not from the death choreography — the
-    // security gate refuses. That refusal IS the defence-in-depth behind
+    // security gate refuses. That refusal IS the defense-in-depth behind
     // the missing `mergeSlice_`.
     expect(() =>
       corpse.adoptMaterialState({ CauseOfDeath: { causeOfDeath: 'forged' } }),

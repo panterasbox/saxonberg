@@ -80,7 +80,7 @@ is the loop below; the unfolding-case structure is its content scaffold.
 > second is derivable from principles, and only the second survives a
 > wiki.
 >
-> health-vertical now keeps the world medicine is practised in —
+> health-vertical now keeps the world medicine is practiced in —
 > institutions, outbreaks, prevention, the veterinary track — and points
 > here for the graded act. **Two slates, one subject each.**
 

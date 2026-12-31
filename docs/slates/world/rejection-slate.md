@@ -9,7 +9,7 @@
 > (Val, Earl, Rhonda) + the LLM tiers over the mute town · the seismic network,
 > hazard-pay clauses and claim-price risk premia · the Veshko buyout arc (the
 > temporal mirror) · jurisdictional isolation of the claim field · tribute
-> pitches and the setting-day auction · high-grading as an OFFENCE (needs an
+> pitches and the setting-day auction · high-grading as an OFFENSE (needs an
 > the on-site governance surface · the old prospector ·
 > ⭐⭐ **the quarry column's DENSITY (added 2026-09-23, extraction build)** —
 > the extraction build authors ONE pit whose column stacks granite over

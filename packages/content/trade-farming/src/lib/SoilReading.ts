@@ -97,7 +97,7 @@ const PH_ERROR: Readonly<Record<CompetenceBandName, number>> = {
  * How many sampled spots a band can generalize a HOLDING from.
  * ⭐ Competence decides whether the inference is available at all: four
  * spadefuls under an untrained hand are four spadefuls, and the same four
- * under a practised one are a map of the field.
+ * under a practiced one are a map of the field.
  */
 const GENERALIZE_FROM: Readonly<Record<CompetenceBandName, number>> = {
   untrained: Number.POSITIVE_INFINITY,

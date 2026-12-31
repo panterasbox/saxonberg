@@ -139,7 +139,7 @@ grade of the leather). Chandling probably does not.
 |---|---|---|
 | **victualler** (preserving) | designed | ⭐ the packing house — drying, salting, the pack. **The strongest second candidate for a pack.** |
 | **warehouseman** | designed — *premises + **bailee duty*** | the depot; the receipt-as-collateral chain |
-| **pawnbroker** | designed — *capital + licence* | ⭐ the Gray's legitimate twin |
+| **pawnbroker** | designed — *capital + license* | ⭐ the Gray's legitimate twin |
 | **innkeeper** | designed *(condition met 2026-07-31)* | the Rest · Rovere's · the flophouse |
 | **scavenger** | designed — *"none — the entry-level vocation"* | ⭐ waste, and it is the **rung-0 job** the business ladder wanted |
 | **tanner · miller** | **GAP** | ⭐⭐ this slate (tanner) · barley (miller) |

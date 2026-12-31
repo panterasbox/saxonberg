@@ -270,12 +270,12 @@ bullets only.
 
 ### Kept (UNBUILT)
 - Movement 1 → the three-things-a-parcel-carries bullet (compute inert; publish-state design), the publish-gate bullet (see Uncertain), public vs private land (see Uncertain), *Why it's federalism*, *due process not exclusivity*, *the frontier term drops away*
-- all of **Movement 2** (Levels 0–2, over-budget, felt/legible scarcity, the admission taxonomy, subsidiarity) · all of **Movement 3** (the license regime; the distribution bullet is mixed — content-packs shipped, the licence split did not) · `## The kernel/necessity refinement` · `## Open questions` · `## Cross-refs`
+- all of **Movement 2** (Levels 0–2, over-budget, felt/legible scarcity, the admission taxonomy, subsidiarity) · all of **Movement 3** (the license regime; the distribution bullet is mixed — content-packs shipped, the license split did not) · `## The kernel/necessity refinement` · `## Open questions` · `## Cross-refs`
 
 ### Uncertain — kept
 - Movement 1 → *public / commons = the kernel … "The `core` default in the parcel `ownerOf` walk"* — contradicted: content-packs wave 3 deleted `core`; `ownerOf` returns `null` on an untitled path and the platform's roots are explicit claims held by `/compact/executive` (`parcel.md § ownerOf`, `access.md § History`). The public/private doctrine stands; the mechanism clause is stale
 - Movement 1 → *The publish gate … pre-gate / sandbox (`/home/<playerid>/`) … powerless by design* — shipped in a different shape: the holodeck's circle-scope taint (`sandbox.md`), with `/home/<self>` as the self-home title; kept because the bullet's point is the *boundary being security, not compute*, which is design
-- Movement 3 → *Distribution — content-packs + code-modules* — content-packs shipped (36 packs, capability packs with `src/` — `content-packs.md`); *AGPL if it touches the core, the author's license if it composes* has no licence text behind it. One bullet, kept
+- Movement 3 → *Distribution — content-packs + code-modules* — content-packs shipped (36 packs, capability packs with `src/` — `content-packs.md`); *AGPL if it touches the core, the author's license if it composes* has no license text behind it. One bullet, kept
 - Overlap for the cluster pass: Movement 2 ↔ `property-slate` Phase 1 / §C (the same compute economy from two ends — the slate says so); the takings path ↔ `courts-judiciary-primitive` (memory); the eternity-clause framing ↔ `amendment-library-slate`
 
 ### Handoff

@@ -76,7 +76,7 @@ clips are farmed from it, and the owner needs live controls to say where the cli
    viewer. **[LEAN]** A cap on marks per viewer per show, so a mark stays a judgment.
 7. **Clipping and editing are later jobs** — the owner: *"clipping and an editor could definitely be later jobs. we'd
    want to talk about what trades they employ."* ⚠ **Gap:** no media-production Discipline exists (the roster has
-   printing and papermaking, nothing for video) — which trade a clipper and an editor practise is its own
+   printing and papermaking, nothing for video) — which trade a clipper and an editor practice is its own
    conversation. They would sit in Bobalu Smallberries Productions, paid like the show mods.
 
 ## 2. ⭐ Ticker content — its job is to bring people in (2026-11-29) **[DECIDED — the owner]**

@@ -14,7 +14,7 @@
  * kind use a way of this kind* — of plain data on both sides. The
  * answer mirrors `Exit.allowsMode` + `isWheelPassable` exactly, and
  * ⚠ the mirroring is the hazard: this is a second copy of a rule, and
- * the only defence is that there is exactly one copy of the copy.
+ * the only defense is that there is exactly one copy of the copy.
  * `world/__tests__/logistics-corridors.test.ts` used to carry a THIRD
  * — three predicates it described in its own comment as *"mirrored
  * from `Exit.allowsMode`"* — and it reads this instead now.

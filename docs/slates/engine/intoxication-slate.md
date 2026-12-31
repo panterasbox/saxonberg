@@ -123,7 +123,7 @@ stand: Alcohol server training (Q4713310), Alcohol intoxication (Q205972), Blood
 
 ## 7. ⭐⭐ Driving — and the moments of judgement it needs **[LEAN]**
 
-**The anchor:** England's Licensing Act 1872, section 12, made it an offence to be drunk in charge
+**The anchor:** England's Licensing Act 1872, section 12, made it an offense to be drunk in charge
 of *"a carriage, horse, cattle, or steam engine"* on a public road. That is our epoch: a team and
 wagon, the coach, a barge, a mount.
 
@@ -135,7 +135,7 @@ wagon, the coach, a barge, a mount.
   something in the road ahead, a grade taken too fast, someone crossing. ⭐ University Avenue is a
   busy crossing with a crossing guard ([university-avenue-slate](../world/university-avenue-slate.md)).
 - **Harm caused while drunk** is recorded with the intoxication as context; Terminus's law can make
-  *drunk in charge* an offence; the bartender who over-served is in the chain.
+  *drunk in charge* an offense; the bartender who over-served is in the chain.
 
 ## 8. The lens pass
 

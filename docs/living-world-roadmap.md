@@ -397,7 +397,7 @@ pure data, and it unblocks builds without competing with them:
 - the first `plantae` species rows (`seeds/lib/species/` holds only `wolf.yaml`)
 - the **agricultural Disciplines** — ~~39 ship and **none are agricultural**~~
   **partly done (phase 1):** `agriculture` (the ISCED-F narrow-field spine
-  node) and `horticulture` (the practised plant leaf) now ship, so the branch
+  node) and `horticulture` (the practiced plant leaf) now ship, so the branch
   is open and the remaining rows have a parent. Farming's crop rows,
   ranching's animal husbandry and stewardship's land care are still to author
 - preservation recipes · pet/livestock species rows

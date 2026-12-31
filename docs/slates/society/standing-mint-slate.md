@@ -225,7 +225,7 @@ Tier 3.
 
 1. **Keep the measurable vocabulary small and physical.** We choose what
    is measurable *at all*; the polity only chooses weights. That is
-   structural power no licence dissolves, because forking costs more
+   structural power no license dissolves, because forking costs more
    than any player will pay.
 2. **Prefer deeds over dispositions.** A deed is checkable and
    contestable; a disposition is an accusation.

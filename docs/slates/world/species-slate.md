@@ -59,7 +59,7 @@ medical burden**, which is a real phenomenon with a real consequence:
 **those communities run their own donor drives.**
 
 > ⭐⭐⭐⭐ **A species that must organize its own blood supply is a diaspora
-> practising MUTUAL AID** — true, specific, and exactly the register the
+> practicing MUTUAL AID** — true, specific, and exactly the register the
 > defamiliarized-prejudice thread wants. *The burden falls on the
 > minority; the answer is solidarity.*
 

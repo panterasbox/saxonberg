@@ -118,8 +118,8 @@ demand*) **passes harder than for any shipped trade.**
 > the thing that's gated. but it's all one spectrum, we're all wizards."**
 
 ⭐⭐ An earlier pass made the Discipline and the code-trust bit
-**orthogonal** — competence measures skill, `isWizard` grants licence,
-and never the twain. That is worse, because **it leaves the licence with
+**orthogonal** — competence measures skill, `isWizard` grants license,
+and never the twain. That is worse, because **it leaves the license with
 no ladder**: you have it or you do not, and there is no path.
 
 ### ⭐⭐⭐ And it does NOT violate the band rule — it is the rule working
@@ -149,7 +149,7 @@ CATEGORY ERROR*.
 
 > **`isWizard` stops being staff and becomes the top of a ladder
 > everybody is already on.** There is no author *tier*; there is an
-> author *gradient*, and the apex is **a licence over the substrate**,
+> author *gradient*, and the apex is **a license over the substrate**,
 > not a class of person.
 
 ## 5. What is in-game and what leaves
@@ -159,7 +159,7 @@ CATEGORY ERROR*.
 | **the practice** — acquire land, build, ship packs, consume others' templates | ⭐ **in** | it is an economy with real inputs and a real market (§ 3) |
 | **the reputation** — who builds well | ⭐ **in** | it is already labor standing and renown |
 | **the competence band** | ⭐⭐ **in** | and it confers nothing except eligibility for the apex |
-| **the apex licence** (`isWizard`) | ⭐ **in, and gated** | § 4 |
+| **the apex license** (`isWizard`) | ⭐ **in, and gated** | § 4 |
 | **the transcript** — portable applied hours | **out** | `antecedents-and-federation`: ⭐⭐ *skill travels* |
 
 ⭐⭐⭐ **And the two judges do not compete**, which was the objection that
@@ -305,7 +305,7 @@ shipped trade.
 **⚠ 7 — governance.** A competence band **judges a person**, so name the
 criterion (§ 2's rubric), the appeal (`chronicle`'s **deed vs claim**),
 and the entrenchment tier. ⭐ All three have homes; none is written.
-⭐⭐ And the apex is a **licence**, so its conferral is an office act with
+⭐⭐ And the apex is a **license**, so its conferral is an office act with
 an appeal — which is `governance.md`'s territory rather than a new
 mechanism.
 
@@ -346,7 +346,7 @@ mechanism.
 - [wizardry-curriculum-slate.md](./wizardry-curriculum-slate.md) — ⭐⭐⭐
   how the Discipline is taught, and why it is the first curriculum.
 - [object-taxonomy-slate.md](../tech-debt/object-taxonomy-slate.md) — what a
-  non-wizard may mint, and where the apex licence stops being needed.
+  non-wizard may mint, and where the apex license stops being needed.
 - [labor-standing-slate.md](./labor-standing-slate.md) — the work item
   that stays **non-diegetic**, and the credit this Discipline sits beside
   without duplicating.

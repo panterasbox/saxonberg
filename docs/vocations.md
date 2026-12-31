@@ -36,7 +36,7 @@ stored, broken down, and sold when the price is unknown.
 | # | Criterion | Why it bites |
 |---|---|---|
 | 1 | **Unmet demand** | somebody needs it and **cannot self-serve** |
-| 2 | ⭐⭐ **A gated capability** | competence, an instrument, a licence, or access. **If anyone can do it, it is a chore, not a job.** |
+| 2 | ⭐⭐ **A gated capability** | competence, an instrument, a license, or access. **If anyone can do it, it is a chore, not a job.** |
 | 3 | **A repeatable loop** | not a one-off errand |
 | 4 | ⭐ **Income that is PAID, not MINTED** | a vocation funded by the central bank is a **subsidy**. Real work is paid by another player or by an NPC business with an actual budget. |
 | 5 | **A failure mode** | you can do it *badly*, or it is not a skill |
@@ -177,7 +177,7 @@ Per entry: **what gates it**, **who pays**, **which subsystem it rides**.
 | warehouseman | designed | premises + **bailee duty** | depositors |
 | **forwarder** | designed | *no premises* — pure broker | shippers |
 | shopkeeper | **shipped** | premises + stock | customers |
-| pawnbroker | designed | capital + licence | borrowers |
+| pawnbroker | designed | capital + license | borrowers |
 | auctioneer | designed ([auction](./slates/society/auction-slate.md)) | venue + **reputation** | commission |
 | **broker / trader** | **GAP** | information | spread |
 | **loan officer / credit assessor** | designed ([insurance § banking](./slates/society/insurance-slate.md)) | **judgment** | the bank |
@@ -269,11 +269,11 @@ right per row is most of the civic design.
 | constable | designed ([policing](./slates/society/policing-slate.md)) | post | training + warrant | *most police work is order and service, not crime* |
 | **detective / investigator** | designed ([deduction](./slates/world/deduction-slate.md)) | post | competence | *"check the yard's book"* is its shipped-substrate act |
 | commissioner | designed | **office** | appointment | the charter → policy hook |
-| **gaoler / warden** | designed ([prison](./slates/society/prison-slate.md)) | post | licence | the custody book |
+| **gaoler / warden** | designed ([prison](./slates/society/prison-slate.md)) | post | license | the custody book |
 | **bailiff** | **GAP** | post | warrant | court enforcement, distinct from policing |
 | judge / juror | designed ([cooperative](./slates/society/cooperative-slate.md)) | **duty** | sortition + tenure | ⚠ **a duty, not a vocation** |
 | advocate / public defender | designed | post or trade | competence | client-paid *or* treasury-paid |
-| **court clerk / registrar of the Roll** | **GAP** | post | licence | somebody maintains the Roll and the docket |
+| **court clerk / registrar of the Roll** | **GAP** | post | license | somebody maintains the Roll and the docket |
 | inspector (roads, scrap, weights) | designed | post | certified instrument | **the `directive` instrument forces this role into existence** |
 | **weighmaster** | **GAP** | post | certified instrument | named in the depot design |
 | **customs officer** | **GAP** | post | warrant | the Gate; tariffs; ⭐ **and the vocation of the concealment substrate — the one who finds what is hidden** |
@@ -284,7 +284,7 @@ right per row is most of the civic design.
 | **surveyor (insurance)** | designed | certified instrument | ⭐ **the insurer is a private regulator** — prevention becomes a discount |
 | **sanitarian / public health** | **GAP** | post | competence | quarantine, contagion; the disease thread |
 | **coroner** | **GAP** | office | competence | ⭐ `causeOfDeath` is a **stamped field** — somebody should *determine* it. Feeds the accountability ledger. |
-| **registrar (births, deaths, names)** | **GAP** | post | licence | ⭐ the **chronicle**'s vocation |
+| **registrar (births, deaths, names)** | **GAP** | post | license | ⭐ the **chronicle**'s vocation |
 | **archivist / librarian** | **GAP** | post | competence | the integrity branch's human face; the Museum |
 | **assessor / tax collector** | **GAP** | post | warrant | blocked with the fiscal cycle |
 | **postmaster** | designed ([delivery](./slates/trades/delivery-slate.md)) | post | the provider | the post office you can walk into |
@@ -342,7 +342,7 @@ exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade
 | **icehouse keeper / ice cutter** | **GAP** | premises + thermal read | ⭐⭐ **THIS IS THERMAL'S MISSING VOCATION** — and it is what makes the refrigeration arc possible before machines |
 | tanner | **shipped** — see § Secondary | premises (industrial zoning) | the classic nuisance trade, and ⭐ the LULU zone is what expresses its unity with the chandler rather than a shared package |
 | **charcoal burner / collier** | **shipped** ([mining](./subsystems/mining.md)) | skill | ⭐⭐ *a judgment craft with a real downside — too much air and the charge goes to ash, too little and you draw half-burnt brands, and you can lose a whole burn.* Fuel for everything above, and the mine's timber comes off the same stand — *which is the FORESTER's since the forestry build; the collier is its customer* |
-| **gunsmith · powder maker** | designed ([ranged](./slates/engine/ranged-slate.md)) | licence | credential-gated |
+| **gunsmith · powder maker** | designed ([ranged](./slates/engine/ranged-slate.md)) | license | credential-gated |
 | **shipwright · ship-breaker** | **GAP** | premises | the breaker is a LULU |
 | **quarrier** | **GAP** | land + tools | mining's sibling |
 | **almanac-maker / weather-reader** | **designed** ([insurance § the almanac-maker](./slates/society/insurance-slate.md)) | ⭐ **a TIME SERIES** (years of records — not skill or capital) | farmers — *a tighter planting window*; ⭐⭐ **owns DATA where the ratings agency owns a METHOD** |
@@ -360,7 +360,7 @@ exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade
 | gatekeeper | designed | employment | the trust (**wage**) |
 | **lamplighter** | **GAP — the demand is real now** (thing-rows G2, G4: the ten hung lanterns and the three laundry coppers burn their fuel out and stay dark or cold until somebody refills, lights or stokes them) | none | the house or the locality (**wage**) |
 | **scavenger** | designed ([sanitation](./slates/trades/sanitation-slate.md)) | **none — the entry-level vocation** | scrap buyers (**trade**) |
-| municipal collector | designed | licence | the locality (**treasury**) |
+| municipal collector | designed | license | the locality (**treasury**) |
 
 ## ⭐⭐⭐ Teaching — the vocation is not blocked; the CONTENT is
 

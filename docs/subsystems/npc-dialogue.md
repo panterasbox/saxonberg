@@ -198,7 +198,7 @@ a wizard, and her intake dialogue dispatches it; the wizard-axis cleanup
 the only gate. See [residence.md](./residence.md).
 
 ⭐ **Controller-level authorization is still right**, just for the ordinary
-reason rather than the stated one: **defence in depth.** A controller should
+reason rather than the stated one: **defense in depth.** A controller should
 not rely solely on its YAML, and `execute()` is where a *relational* rule
 ("an agent of this parcel's owner") belongs, since a validator cannot see
 the bound model. Provisioning's `isDormsAgent` is a good gate. It is simply

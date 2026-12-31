@@ -48,10 +48,10 @@ describe('Fade — the four axes (pure)', () => {
     // on NEW additions rather than on the whole repertoire, so a large
     // mature library is nearly free.
     const fresh = Fade.ratePerGameSec(BASE);
-    const practised = Fade.ratePerGameSec({ ...BASE, maturity: 4 });
+    const practiced = Fade.ratePerGameSec({ ...BASE, maturity: 4 });
     const veteran = Fade.ratePerGameSec({ ...BASE, maturity: 10 });
-    expect(practised).toBeLessThan(fresh);
-    expect(veteran).toBeLessThan(practised);
+    expect(practiced).toBeLessThan(fresh);
+    expect(veteran).toBeLessThan(practiced);
     expect(veteran).toBeGreaterThan(0); // never quite free
   });
 

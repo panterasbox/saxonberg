@@ -668,10 +668,10 @@ places Stage A deliberately shaped itself for a later one:
   residential residue to leave behind or make optional is the shell
   condition and its weathering clock; the keyed-member convention, the
   tenure/promotion split and the reconcile are already the shared shape.
-- ⚠ **High-grading ships as pooling and an honest assay; the OFFENCE
+- ⚠ **High-grading ships as pooling and an honest assay; the OFFENSE
   does not.** A miner can already pool a rich lump with lean ones and the
   scale reads the pooled figure — so the lie has moved from physics to
-  declaration, which is where an offence can be defined. What is missing
+  declaration, which is where an offense can be defined. What is missing
   is an adjudicator, and that is not a mining problem.
 
 ⏳ And the boundary of the whole stage is a fact about the ground rather

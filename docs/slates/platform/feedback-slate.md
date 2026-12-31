@@ -51,7 +51,7 @@ standing"*:
 standing channel is wired to the thing nobody can fake — people showing
 up.**
 
-⚠⚠ **The load-bearing condition.** The defence holds *only* while
+⚠⚠ **The load-bearing condition.** The defense holds *only* while
 reallocation genuinely bites. A committee that can fund and never defund
 makes the obligation free, and the loop degenerates into a like button
 with extra steps. **Reallocation rides the existing dormancy ladder** —

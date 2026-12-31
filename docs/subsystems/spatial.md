@@ -970,7 +970,7 @@ held-before-floor ordering is part of the contract, so a first-match
 consumer prefers your own gear over what happens to be lying about.
 
 ⚠⚠ **It applies NO perception**, deliberately. This is engine
-bookkeeping, the same licence system mode takes. A *player* asking what
+bookkeeping, the same license system mode takes. A *player* asking what
 they can reach must be answered by the `reachable:[…]` MQL query, which
 applies honest fog, recognition-relative naming and via-attribution.
 Prefer the query whenever a viewer is involved.

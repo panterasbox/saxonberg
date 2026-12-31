@@ -420,7 +420,7 @@ physiology-slate's.
 
 ## ⭐⭐ The diving trade — `/trade/diving`
 
-The `trade-diving` pack (root `/trade/diving`): practised and quittable;
+The `trade-diving` pack (root `/trade/diving`): practiced and quittable;
 it owns no water. A second dive shop is rows.
 
 **Verb protocols are protocol mixins** (review): what a verb narrows its

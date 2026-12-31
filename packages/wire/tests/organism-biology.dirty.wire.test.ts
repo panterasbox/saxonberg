@@ -354,7 +354,7 @@ suite.skipIf(!isOwnedTestWorld())('organism biology — the blocking drive', () 
     const calf = await beast(CATTLE, 'male', 40);
     // `operate` is afforded by what afforded it before this build — a
     // surgeon's kit (plan, reachability: castrate); the knife is named.
-    // Castration wants novice medicine (its row); the player practises it.
+    // Castration wants novice medicine (its row); the player practices it.
     for (let i = 0; i < 4; i++) await player.cmd('practice medicine hard success');
     // Two hands: the butchering is done, the boning knife goes down.
     expectOk(await player.cmd(`drop ${boningKnife}`));

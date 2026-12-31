@@ -2,7 +2,7 @@
  * TravelProfile — the admission rule, over plain data.
  *
  * ⚠⚠ This is a **second copy** of `Exit.allowsMode` + `isWheelPassable`,
- * and the only defence against a second copy is that it is checked
+ * and the only defense against a second copy is that it is checked
  * against the thing it mirrors. These cases are written from the
  * original's branches, one per branch, including the one that reads
  * backwards until you know why: **an empty `media` list is not

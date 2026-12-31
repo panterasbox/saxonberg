@@ -8,7 +8,7 @@ Package `@saxonberg/content-trade-haulage`; namespace root
 is true whether or not anyone is participating in it.* A road and a river
 exist with nobody employed by them, so the lane, the `Route`, the Journey
 and the vehicle substrate are `/system/transport`'s. Who carries what
-across them for money is practised by somebody and can be quit, so it is
+across them for money is practiced by somebody and can be quit, so it is
 here.
 
 ## What is here

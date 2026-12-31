@@ -97,7 +97,7 @@ people answer when they next log in — and asynchronous justice can leave someb
 and unresolved indefinitely. The module puts an outer bound on it.
 
 Two more sit in the same area. **Counsel** — whether you may be represented, which is what
-turns advocacy into a profession somebody practises. And a **punishment ceiling** — the
+turns advocacy into a profession somebody practices. And a **punishment ceiling** — the
 outer limit on what any sentence may do. Permanent death, total forfeiture, confinement
 without end: a community settles whether those are available before it is angry enough to
 want them.

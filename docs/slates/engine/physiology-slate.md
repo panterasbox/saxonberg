@@ -1696,14 +1696,14 @@ because the safe move is to walk away.
 
 ### ⭐⭐ Reputation is the primary enforcement; the court is the exception
 
-**Most bad practitioners lose patients long before they lose licences.**
+**Most bad practitioners lose patients long before they lose licenses.**
 The record is public, renown is reception from others, and people simply
 stop coming. **No court, no new machinery.** The judiciary thread stays
 available for cases that escalate — **the exception, not the mechanism.**
 
 ### The next legislative object in the series
 
-> **Does a locality require a LICENCE to practise?**
+> **Does a locality require a LICENSE to practice?**
 
 Same shape as blood-selling and drug scheduling: real tradeoffs (fewer
 quacks, **fewer practitioners**), measurable in the record, and localities

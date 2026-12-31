@@ -6,7 +6,7 @@
  *
  * Words only, finer with `ropework`: anybody can tell the fiber and the
  * thickness; a competent hand reads how much of its strength it still has;
- * a practised one opens the lay and finds the marks.
+ * a practiced one opens the lay and finds the marks.
  */
 
 import Reading from '@saxonberg/server/mud/lib/instrument/Reading';

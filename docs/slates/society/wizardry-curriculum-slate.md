@@ -422,7 +422,7 @@ wizardry as one subject. **They are separate departments.**
 **⭐ 3b — participation.** *The world has an author-shaped hole*; a course
 is how you advertise the vacancy.
 
-**⚠ 4 — values.** The grading institution and the licence-admitting
+**⚠ 4 — values.** The grading institution and the license-admitting
 institution must not be the same one (§ 13.2). And the detail-density
 mirror is a gauge converting an undecidable (*is this good?*) into a
 calculable (*is this finished?*) — ⚠ **honest only while it stays a
@@ -448,7 +448,7 @@ entrenchment tier. All three have homes; none is written.
    best location row, at **four answered of fourteen promised (29%),
    below the ancestor's 41% mean.**
 2. ⚠ **Who admits to the apex?** If the university teaches the course
-   *and* admits to the licence that gates the substrate, that is capture.
+   *and* admits to the license that gates the substrate, that is capture.
    ⭐ Lean: **the university grades, an office admits, the chronicle is
    the appeal** — how every licensed profession works.
 3. ⚠ **Still open, and sharpened by the rubric** (§ 10.6): the course's

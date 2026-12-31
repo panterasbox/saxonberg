@@ -178,7 +178,7 @@ socket for the ore in their pack.
 |---|---|---|
 | `depth` | **capacity** — 80/120/180 pt | the tank |
 | `serenity` | **recovery rate** | the refill |
-| `composure` | **resistance to being patterned by another** (the Reeve Line, `C = C_band·(f + (1−f)·m)`) | ⚠ a *defence* stat, **not** a spend limit |
+| `composure` | **resistance to being patterned by another** (the Reeve Line, `C = C_band·(f + (1−f)·m)`) | ⚠ a *defense* stat, **not** a spend limit |
 
 > ⚠⚠ **There is no discharge-rate cap anywhere.** The faculty models how much
 > you hold and how fast it comes back, and says nothing about how fast you can

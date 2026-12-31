@@ -2,7 +2,7 @@
 
 > **Status: PARTIAL — recovery vertical shipped 2026-09-24 (MR !278)** — the
 > convalescence rate model, every wound treatable, offline mend, the clinic
-> that practises, hygiene + sepsis, the mend spell, labor-priced care, and
+> that practices, hygiene + sepsis, the mend spell, labor-priced care, and
 > scars + re-injury. Durable behavior is in
 > [harm.md](../../subsystems/harm.md) / [vitals.md](../../subsystems/vitals.md).
 > **Left:** the deferred lens-tails, each now its own slate — prosthetics → [augmentation-slate](./augmentation-slate.md) · the absent body → [absent-body-slate](./absent-body-slate.md) · surgery + blood (transfusion / donation) → the [clinical-medicine-slate](../trades/clinical-medicine-slate.md) umbrella (which pulls in [blood-slate](./blood-slate.md) for the deep blood economy) · whether a sprain limps (§ the last).

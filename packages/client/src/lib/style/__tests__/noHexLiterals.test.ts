@@ -90,15 +90,15 @@ function stripComments(source: string): string {
     );
 }
 
-interface Offence {
+interface Offense {
   file: string;
   line: number;
   text: string;
   why: string;
 }
 
-function scan(): Offence[] {
-  const out: Offence[] = [];
+function scan(): Offense[] {
+  const out: Offense[] = [];
   for (const file of scannableFiles()) {
     const rel = file.slice(srcDir.length + 1);
     const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
@@ -140,12 +140,12 @@ function scan(): Offence[] {
 
 describe('no color value outside the theme modules', () => {
   it('the whole client resolves color through the token layer', () => {
-    const offences = scan();
-    const report = offences
+    const offenses = scan();
+    const report = offenses
       .map((o) => `  ${o.file}:${o.line}  ${o.why}\n      ${o.text}`)
       .join('\n');
     expect(
-      offences,
+      offenses,
       `Color values found outside src/lib/style/themes/. Every one of ` +
         `these is a component that will NOT repaint on a theme change:\n` +
         report,
@@ -177,7 +177,7 @@ describe('no color value outside the theme modules', () => {
 
   it('permits a color function composed from the ground', () => {
     // The GutterStripe pattern. The hue is computed; the calibration is
-    // the ground's. This must NOT be an offence, or the only correct way
+    // the ground's. This must NOT be an offense, or the only correct way
     // to keep a computed color theme-aware would be banned.
     const composed = 'hsl(210 var(--sx-stripe-s) var(--sx-stripe-l))';
     const fn = /\b(rgba?|hsla?)\(([^)]*)\)/.exec(composed);

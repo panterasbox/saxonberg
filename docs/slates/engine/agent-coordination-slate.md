@@ -392,7 +392,7 @@ decoration.
 |---|---|---|
 | `kind` | threat · body · work · social · filler (closed) | the cross-class order |
 | `summary` | what this brain is, in a sentence | ⭐ lens 2 — the CMS palette, today 38 identical filename labels |
-| `discipline?` | which of the 77 it practises | lens 1 legibility; connects a brain to the dossier and the vocations register |
+| `discipline?` | which of the 77 it practices | lens 1 legibility; connects a brain to the dossier and the vocations register |
 | `produces?` / `consumes?` | the **kinds** of flow, never quantities | ⭐⭐ lens 6 — makes the demand test computable instead of hand-maintained |
 | `requires?` | host mixins + world preconditions, failing **loud** | the silent-wrong-host class; mirrors a command view's `args[].requires` |
 | `claims` | **mandatory** for anything durative | the 17 brains that claim nothing and read as idle |

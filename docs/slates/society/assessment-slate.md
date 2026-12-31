@@ -1,4 +1,4 @@
-# Assessment slate — we measure real competence, and the world is where you practise it
+# Assessment slate — we measure real competence, and the world is where you practice it
 
 > **Status: UNBUILT** — designed at high level 2026-11-02 with the owner, out of the lock
 > slate's question 2 (*how does a pick resolve?*). Most of the parts are already designed in
@@ -35,7 +35,7 @@ questioning."*
 ## 1. ⭐⭐⭐ The thesis, re-emphasized **[DECIDED — the owner]**
 
 > **We measure real competence in a domain, mostly by assessment; the world is built from the
-> concepts the assessments measure, so the content is where you practise them.**
+> concepts the assessments measure, so the content is where you practice them.**
 
 What this changes, against the shipped and slated design:
 
@@ -107,7 +107,7 @@ locks — you don't need to take the whole course."*
 |---|---|---|
 | issues | course exams within a curriculum it designs | standardized exams for the Disciplines it **chooses to regulate** |
 | breadth | a program of study | one competence |
-| for | learning, in a sequence | certifying — proof to others that you can practise |
+| for | learning, in a sequence | certifying — proof to others that you can practice |
 
 **One mechanism:** an **issuer** (any organization) offers **exams** over nodes; answers mint
 `claim` evidence attested by the issuer. The university and each guild are **rows**; a rival
@@ -157,7 +157,7 @@ Study.com's assessment interface is the reference to study. Design deferred to t
 - **Misconceptions** — the distractor source (the college slate's bank, per node).
 - **Where the game models it** — the subsystem doc.
 
-**Derived, never authored** (it cannot go stale): where you practise it (the verbs and acts that
+**Derived, never authored** (it cannot go stale): where you practice it (the verbs and acts that
 credit it, the venues that afford them), the recipes and locks that set floors in it, the exams
 that cover it, the issuers that examine it. This is the player's *how do I engage with this*
 page — plausibly the Discipline's wiki subject page.
@@ -203,7 +203,7 @@ and the **Locksmiths' Guild** as its first issuer. See [lock-slate](../engine/lo
 ## 12. Open
 
 1. **One standing or two?** A tester and a doer reach "competent" by different evidence. One
-   band fed by both, or *assessed* and *practised* shown side by side? **Lean: side by side** —
+   band fed by both, or *assessed* and *practiced* shown side by side? **Lean: side by side** —
    the dual-transcript argument already holds that the comparison is the product, and the channel decides which a floor reads (a pick reads `skill`; reading a lock
    reads `knowledge`).
 2. **Open book.** Many online courses' finals are open-book and unproctored, and the industry
@@ -212,7 +212,7 @@ and the **Locksmiths' Guild** as its first issuer. See [lock-slate](../engine/lo
 3. **Upkeep.** Spaced re-testing as the loadout's answer — or capacity-not-decay as the
    advancement slate has it?
 4. **The university's governance** — the superintendent, the committee, the Compact.
-5. **Licensure** — a polity requiring a guild's certificate to practise is tier C and waits for
+5. **Licensure** — a polity requiring a guild's certificate to practice is tier C and waits for
    a polity that wants it.
 
 ## 13. Lens pass
@@ -224,7 +224,7 @@ and the **Locksmiths' Guild** as its first issuer. See [lock-slate](../engine/lo
 3. **3a Immersion** — the exam is out-of-fiction in its interface and in-fiction in its issuer
    and venue; the refusal speaks in-world. **3b Participation** — a guild that refuses someone,
    an issuer nobody trusts, a rival that founds a better exam.
-4. **Values** — study or practise; look it up or know it; take the strong exam before a master
+4. **Values** — study or practice; look it up or know it; take the strong exam before a master
    or the weak one at home. No gauge.
 5. **Continuity** — an exam is the same act in every epoch; the issuer changes (the master's
    hall, the university, the online test).

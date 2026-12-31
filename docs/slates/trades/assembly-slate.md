@@ -250,7 +250,7 @@ than by name. **No new mechanism.**
 > a hoop on a pitching deck. Nobody can press a bearing out there. **The
 > portability of the JOIN decides the portability of the TRADE.**
 
-⭐ It generalizes: what a traveling tinker can practise, what needs a
+⭐ It generalizes: what a traveling tinker can practice, what needs a
 town, what needs a city — which the settlement model and the logistics
 cost surface would both read. ⚠ And note it is `comms.md`'s portability
 ladder (*a place you go to → an object you carry → a device you operate →
@@ -614,7 +614,7 @@ restart, read it again), ⛔ not from the `master` worktree.
   new stave, a hammer with a replacement haft of different wood.
   **Repair becomes visible**, which a transformation can never be.
 - **3b Participation** — ⭐⭐ **a player can supply an industry they do
-  not practise.** And a polity that agrees a thread pitch has done
+  not practice.** And a polity that agrees a thread pitch has done
   something arithmetic and real.
 - **4 Values** — ⭐⭐ **repair versus replace**, a genuine undecidable:
   the engine prices both exactly and cannot say which, because the answer
@@ -720,7 +720,7 @@ a shipped subsystem.**
 5. ⚠ **The verb name**, via the collision ladder (§ 7).
 6. **Does `Vat` compose `Crafted`/`Grade`?** It would need to.
 7. ⭐ **Is the three-rung portability ladder general?** If it holds it
-   answers *where can this trade be practised*, which the settlement model
+   answers *where can this trade be practiced*, which the settlement model
    and the logistics cost surface both want.
 
 ## 15. Sequencing

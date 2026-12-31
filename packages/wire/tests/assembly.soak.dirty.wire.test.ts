@@ -241,7 +241,7 @@ async function untilRestocked(s: Session, keyword: string, atLeast: number, ms =
   }
 }
 
-async function practise(s: Session, discipline: string, n: number): Promise<void> {
+async function practice(s: Session, discipline: string, n: number): Promise<void> {
   for (let i = 0; i < n; i++) await s.cmd(`practice ${discipline} hard success`);
 }
 
@@ -399,7 +399,7 @@ suite('⭐⭐ the novice cooper (drive 9; AC 22)', () => {
     await cloneHere(SMITHY, T.hoop, 12);
     const refused = await say(cooper, 'fit cask');
     expect(refused, `untrained fit cask: ${refused}`).toMatch(/proficient/i);
-    await practise(cooper, 'coopering', 4);
+    await practice(cooper, 'coopering', 4);
     const barrel = await say(cooper, 'fit slack-barrel');
     expect(barrel, `slack barrel: ${barrel}`).toMatch(/barrel/i);
     await cloneHere(SMITHY, T.peg, 3);
@@ -468,7 +468,7 @@ suite('⭐⭐ the proficient cooper (drive 6, 7, 8, 11, 17, 22; AC 6, 14, 23, 24
     await buy(cooper, 'stave', 30);
     cooper.close();
     cooper = await goTo(handle, SMITHY);
-    await practise(cooper, 'coopering', 16);
+    await practice(cooper, 'coopering', 16);
     const made = await say(cooper, 'fit cask');
     expect(made, `fit cask: ${made}`).toMatch(/cask/i);
     const looked = await examine(cooper, 'cask');
@@ -629,7 +629,7 @@ suite('⭐⭐ the cut — glue wants a flat board (plan D16)', () => {
     const handle = w.handle;
     w.close();
     wright = await goTo(handle, SMITHY);
-    await practise(wright, 'smithing', 4);
+    await practice(wright, 'smithing', 4);
   }, 600_000);
   afterAll(() => wright?.close());
 

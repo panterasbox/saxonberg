@@ -669,7 +669,7 @@ suite('14–15 · the kept carp', () => {
 });
 
 suite('16 · the sturgeon', () => {
-  it('⭐ a practised reader is told a royal fish lies in the confluence; landed, its catch is a deed', async () => {
+  it('⭐ a practiced reader is told a royal fish lies in the confluence; landed, its catch is a deed', async () => {
     const s = await Session.open(handle, { startLocation: BANK, ...ANGLER });
     try {
       await eat(s);

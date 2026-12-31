@@ -156,7 +156,7 @@ about a routine act, and it exists to support a habit rather than to
 defeat one.
 
 ⚠ **It does not dissolve entirely.** The activity still has to be worth
-doing, and "the routine is the point" is not a licence for the routine
+doing, and "the routine is the point" is not a license for the routine
 to be dull. That is lens 3's problem, not this one's, but this lens is
 where it would be easy to pretend otherwise.
 

@@ -305,7 +305,7 @@ requirements retired at the sweep; the slate's *tail* section carries
 what the plan's deferred seams named). Review added the soft-limit
 clamp (work never collapses a body) and the feedback surfaces (the
 `BODY` shelf row, the `self.body` cue); the browser walk removed
-conditioning stocks from the *practising* figure and from the
+conditioning stocks from the *practicing* figure and from the
 `competence` listing when untrained. Decisions the build made that the plan did not: the Vitals
 floor guard (D22), farming's felt cost converted through the body
 (D23), `char` declares no effort and the mill is 620 W (D24), the

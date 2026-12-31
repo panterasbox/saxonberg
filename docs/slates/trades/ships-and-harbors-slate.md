@@ -870,7 +870,7 @@ deep dredged, 4,700 new species, oceanography founded.
 
 *"Pedagogy of what? 'The sea' isn't one thing… you're teaching a little bit of
 everything — the slice of everything that matters at sea."* **No oceanography
-discipline.** The sea is where many disciplines are practised under one set of
+discipline.** The sea is where many disciplines are practiced under one set of
 conditions — physics (waves, pressure, buoyancy, sound in water), chemistry (salinity,
 dissolved oxygen, corrosion), geology (the bed), life by band, navigation (astronomy's
 slice), weather-reading, and every trade aboard. **The research ship is a rotation of

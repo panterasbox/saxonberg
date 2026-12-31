@@ -406,7 +406,7 @@ four rarest institutions in the corpus.
 > sixteen needs are a demand model and they are right — but the map entry
 > calls them *"also the archetype list"*, and **a needs list that becomes
 > a building list reproduces this failure faster and more uniformly than
-> imitation ever could.** The defence is the inverse rule: **a settlement
+> imitation ever could.** The defense is the inverse rule: **a settlement
 > is distinctive in proportion to how many of its institutions appear
 > nowhere else.**
 

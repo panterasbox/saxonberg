@@ -103,7 +103,7 @@ slate.** Because the animals move, *your neighbor's hunting depletes your
 deer*. You cannot fence it, you cannot husband it privately, and restraint by
 one party is a gift to everyone else. That is the tragedy of the commons
 proper — the version foraging deliberately avoids — and it is why real game
-regimes are always **collective**: close seasons, bag limits, licences,
+regimes are always **collective**: close seasons, bag limits, licenses,
 gamekeepers, or a lord who owns the deer outright.
 
 So the two slates are complements, not duplicates: **forage teaches that

@@ -144,7 +144,7 @@ export const DEFAULT_WEAPON_PROFILE_CONFIG: WeaponProfileConfig = {
   guardHardnessRef: 300,
 };
 
-/** Base guard class per delivery form (the form's own self-defence). */
+/** Base guard class per delivery form (the form's own self-defense). */
 const FORM_GUARD: Record<DeliveryForm, GuardClass> = {
   bladed: "good",
   pointed: "fair",
@@ -253,7 +253,7 @@ export class WeaponProfile {
           ? "long"
           : "medium";
 
-    // Guard: the form's own defence, nudged by a hard/soft material, plus an
+    // Guard: the form's own defense, nudged by a hard/soft material, plus an
     // explicit assist bonus (shield / off-hand). Kept as a class for
     // legibility and a numeric factor for the parry seam.
     const baseGuard: GuardClass = form ? FORM_GUARD[form] : "none";

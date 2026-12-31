@@ -51,7 +51,7 @@ import {
 export const DIRTY_REASON =
   'wins clay and sand from the Delight clay pit (a persisted per-band ledger ' +
   'nothing refills), leaves heaps and green bricks on persisted brickfield ' +
-  'grounds, burns two charges in the brickfield clamp, practises brickmaking ' +
+  'grounds, burns two charges in the brickfield clamp, practices brickmaking ' +
   'onto its characters, and moves the world clock through a winter';
 
 declareFile({

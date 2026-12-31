@@ -581,7 +581,7 @@ export default class RouteController extends CommandController<RouteModel> {
   /**
    * ⚠⚠ The engine's assumption text carries place IDENTITIES, which
    * are handles or row paths. Swapping them for the player's own names
-   * here is the last line of defence against a path reaching a reader.
+   * here is the last line of defense against a path reaching a reader.
    */
   private static renamePlaces(text: string, known: readonly Known[]): string {
     let out = text;

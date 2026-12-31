@@ -113,7 +113,7 @@ export default class QuenchController extends ManualBuildController<QuenchModel>
         };
       case 'cracked':
         return {
-          self: Mml.compose`It goes into the water and comes apart in your tongs with a sound like a dropped plate. Two pieces, a clean gray fracture down the middle, and both of them exactly as useless as the whole one was. Cast iron does not take a quench; it takes offence.`,
+          self: Mml.compose`It goes into the water and comes apart in your tongs with a sound like a dropped plate. Two pieces, a clean gray fracture down the middle, and both of them exactly as useless as the whole one was. Cast iron does not take a quench; it takes offense.`,
           peers: Mml.compose`Something cracks in ${Mml.actor(giver)}'s slack tub, loudly.`,
         };
       default: {

@@ -165,7 +165,7 @@ gates it behind money. The honest resolution is the real-world one:
 > **The record is always free. You are paying for the editing, not the
 > facts.**
 
-Which is the genuine defence of paid journalism, and **having the argument
+Which is the genuine defense of paid journalism, and **having the argument
 available in-world is better content than settling it by fiat.**
 
 ### ⭐⭐ The piece most worth stealing

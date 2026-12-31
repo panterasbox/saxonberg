@@ -233,7 +233,7 @@ channel's own discipline is empty because a nose bands per word
 - **`latitude`** (`/platform/idea/reading/here/latitude`) — `measure latitude`
   on the SAME `sighting` capability the shipped sextant offers `measure
   elevation`: a second reading on one tool is a row. The center is the
-  true latitude and the bracket is by band, so a novice and a practised
+  true latitude and the bracket is by band, so a novice and a practiced
   hand get the same answer with a different bracket. Refused under any
   non-`clear` sky in the sky's own word, and with the sun down.
   ⭐ Ashore too (geography D11): under an open sky it reads the latitude
@@ -305,7 +305,7 @@ The `condition` channel (`ConditionReading`, eye rung only,
 code reader): competence resolves detail, never access. Every band reads
 the condition word and whether it was mended (what `look` already says);
 a novice how many times; a competent eye the worst hand in it, in words
-(*an unpractised hand*), and the grade; a proficient one part by part; an
+(*an unpracticed hand*), and the grade; a proficient one part by part; an
 expert the menders by name. Never a digit. See
 [assembly.md](./assembly.md) and [crafting.md § The lifecycle](./crafting.md).
 

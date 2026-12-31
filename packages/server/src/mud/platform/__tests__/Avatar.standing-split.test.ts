@@ -304,7 +304,7 @@ describe('standing splits by level', () => {
    */
   it('routes the dashboard field through the same seam the verbs use', () => {
     // ⚠ The wire carries the band NAME, not a serialized `Band` value
-    // object — `{band: 'nascent'}`, matching `practisingCompetence`'s
+    // object — `{band: 'nascent'}`, matching `practicingCompetence`'s
     // already-plain band. The assertion is exactly as strong either way.
     const viaField = as(alice, () => readField('makeStanding', alice as unknown as Stuff)) as {
       band: string;
@@ -386,7 +386,7 @@ describe('standing splits by level', () => {
   it('exposes the competence digest and the notify policy', () => {
     const names = [...collectSubscribableFields(alice as unknown as Stuff).keys()];
     expect(names).toContain('competenceDigest');
-    expect(names).toContain('practisingCompetence');
+    expect(names).toContain('practicingCompetence');
   });
 
   /*
@@ -405,7 +405,7 @@ describe('standing splits by level', () => {
         }
       ).subscribableFields.map((f) => f.name);
       expect(own).not.toContain('competenceDigest');
-      expect(own).not.toContain('practisingCompetence');
+      expect(own).not.toContain('practicingCompetence');
     });
 
     it('an NPC has the same competence fields a player does', () => {
@@ -413,7 +413,7 @@ describe('standing splits by level', () => {
       stampTemplatePathForTest(dave, '/obj/npc/dave-test');
       const names = [...collectSubscribableFields(dave).keys()];
       expect(names).toContain('competenceDigest');
-      expect(names).toContain('practisingCompetence');
+      expect(names).toContain('practicingCompetence');
     });
 
     /*

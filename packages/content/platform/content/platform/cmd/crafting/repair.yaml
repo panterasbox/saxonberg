@@ -5,8 +5,8 @@ description: "Repair a worn or broken durable good"
 help: |
   Mend a worn or broken good — `repair pick`. Each part is mended by the
   trade that made it, and HOW WELL it comes back is your hand's: an
-  unpractised hand leaves a part serviceable but short of sound, and a
-  grade the worse for it (and again the next time); a practised hand
+  unpracticed hand leaves a part serviceable but short of sound, and a
+  grade the worse for it (and again the next time); a practiced hand
   brings it back sound and wastes less stock. Nothing is left to chance —
   the same hand gets the same result. Iron wants a fire hot enough to
   work it (a broken part, the heat it was forged at), wood an edge, soft

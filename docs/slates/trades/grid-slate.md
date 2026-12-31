@@ -631,7 +631,7 @@ Renaming `trade-fuel → trade-energy` would be a category error — it collapse
 *"who makes"* axis into the *"how the world works"* axis.
 
 - **`/trade/fuel` STAYS a trade.** It is the collier's craft (coppice, burn,
-  charcoal — `pack.yaml`: *"the coppice, the burn and the charcoal"*): practised,
+  charcoal — `pack.yaml`: *"the coppice, the burn and the charcoal"*): practiced,
   quittable, produces a good. It may grow siblings (an oil-presser, a gas-works),
   but "fuel" is the right name for the *production* trade — there is no
   "energy-maker" vocation, only colliers, coal-miners, oil-pressers and linemen.

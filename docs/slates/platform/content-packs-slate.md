@@ -112,7 +112,7 @@ the packaging.
 
 # Part 4 — Trade ⊗ locality: the tension, and where the seam falls
 
-> *Cut 2026-09-18 (slate compaction) — shipped as the trade/venue split → [content-packs.md](../../subsystems/content-packs.md) § The requires phase (*what a trade introduces … where it is practised is a venue under `/world/`*), § The shipped packs (hearthworks: every station a `props:` reference to a trade's row). Crowd vs cast → [identity.md](../../subsystems/identity.md) (the `Extra`/`Cast` rungs). The showroom shipped in a different shape: a trade's working floor ships INSIDE the trade pack (the still-house, the Wharfside mill), not as a sibling venue pack.*
+> *Cut 2026-09-18 (slate compaction) — shipped as the trade/venue split → [content-packs.md](../../subsystems/content-packs.md) § The requires phase (*what a trade introduces … where it is practiced is a venue under `/world/`*), § The shipped packs (hearthworks: every station a `props:` reference to a trade's row). Crowd vs cast → [identity.md](../../subsystems/identity.md) (the `Extra`/`Cast` rungs). The showroom shipped in a different shape: a trade's working floor ships INSIDE the trade pack (the still-house, the Wharfside mill), not as a sibling venue pack.*
 
 ## Reconcile, don't copy
 

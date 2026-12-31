@@ -81,7 +81,7 @@ let seq = 0;
 
 beforeEach(() => {
   StuffApi.clearAll();
-  // A practised hand with a good rule: the blur is a hair's breadth.
+  // A practiced hand with a good rule: the blur is a hair's breadth.
   vi.spyOn(SizeReading.prototype as never, 'bandOf').mockResolvedValue('proficient' as never);
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};

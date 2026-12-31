@@ -255,7 +255,7 @@ neither depth nor coherence is the criterion on its own.
 | **volume** — rows, lines, commits, edits | *"how many times someone made a change to the content database is useless as a metric"* — and BKT already makes grinding inert |
 | **speed** | nothing in the corpus suggests it correlates with anything; `timeguess`'s author took nine months and was honest about it |
 | **popularity** | § 4 — that is standing's |
-| **code** | there is no `mechanism` leaf. ⭐ TypeScript is the apex licence's domain, and measuring it before the licence is granted is circular. What a non-coder can demonstrate instead is **that their work did not need code** — lens 2's test, which is `composition`'s criterion already |
+| **code** | there is no `mechanism` leaf. ⭐ TypeScript is the apex license's domain, and measuring it before the license is granted is circular. What a non-coder can demonstrate instead is **that their work did not need code** — lens 2's test, which is `composition`'s criterion already |
 | **compliance with the lenses as a checklist** | ⚠ the lenses are a **scorecard, not a gate**, by their own standing rule. They belong to the crit, where a human argues; they are not a sub-check |
 
 ## 8. The apex, and the governance a band judging a person owes

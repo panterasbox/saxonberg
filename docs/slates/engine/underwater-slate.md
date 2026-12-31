@@ -61,7 +61,7 @@ the namespace test (*is it true whether or not anyone participates?*):
 - **The physics is `/system/water`** and kernel seams: water as a state,
   the column, the body, the medium, buoyancy, tides. Rivers flow and people
   drown with nobody employed.
-- ⭐ **Diving is a trade, `/trade/diving`** (§ 11) — practised and
+- ⭐ **Diving is a trade, `/trade/diving`** (§ 11) — practiced and
   quittable. It owns gear, a discipline and services, and **no resource**:
   it is the alternate SITE for RGOs that already exist. *"Diving as a means
   to an end"* (2026-10-08) and *"diving is its own trade with its own
@@ -829,7 +829,7 @@ human diver beside them cannot, and cannot be heard on the dock.
    salvage is the only demand that existed first; **repair of submerged
    works** (§ 11) is demand that physics creates on content that exists;
    river craft are supply waiting for destinations.
-7. **Governance** — thin, correctly: the bed licence, the right of wreck,
+7. **Governance** — thin, correctly: the bed license, the right of wreck,
    the foreshore, the guide's seat, whether a tender answers for a diver —
    criterion, appeal and tier as each is designed.
 

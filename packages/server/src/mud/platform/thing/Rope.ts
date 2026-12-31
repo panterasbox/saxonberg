@@ -125,7 +125,7 @@ const THROWS_UNCOILED_M = 5;
 
 const SECONDS_PER_GAME_DAY = 86_400;
 
-/** What a practised hand's dressing keeps of a knot, by band (D7). */
+/** What a practiced hand's dressing keeps of a knot, by band (D7). */
 const DRESSING: Record<CompetenceBandName, number> = {
   untrained: 0.8,
   novice: 0.8,

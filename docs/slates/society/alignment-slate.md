@@ -193,7 +193,7 @@ reward or punishment.
 > [lenses/110-transformation.md](../../lenses/110-transformation.md)
 > places **B2** (*players are never evil*) as the **answer** to Schell's
 > *how could my game change players for the worse* — a game that lets you
-> practise being a piece of shit is a plausible mechanism, and this
+> practice being a piece of shit is a plausible mechanism, and this
 > design declines it. ⭐ And it argues the **locked axis is the right
 > one**: good/evil is closed for players while Lawful/Chaotic stays fully
 > expressible, and **how you relate to law and order is precisely the

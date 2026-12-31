@@ -10,7 +10,7 @@
 > notice) · the barricade as `wall`'s physical form (owned by
 > freight-slate) · the evidence firewall · testimony
 > as claims never queries, and the lie discriminator · credibility
-> derived from the claims record + false accusation as an offence · the
+> derived from the claims record + false accusation as an offense · the
 > intrinsic vs social two-layer split (the unadjudicated `honesty` write)
 > **Size:** a build
 

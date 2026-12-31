@@ -1063,7 +1063,7 @@ function rangeStandingImpl(actor: Stuff): RangeStanding | null {
   };
 }
 
-/** A reach-holder who spends a beat on defence also re-opens distance: any
+/** A reach-holder who spends a beat on defense also re-opens distance: any
  * foe who had closed on them, and whom they out-reach, is pushed back to
  * `reach` (the reversal half of the reach dance). */
 function resetReachOnDefend(
@@ -1994,7 +1994,7 @@ function resolveExchange(
   const whiffPenalty = dial(AppSettingKeys.combatPoiseWhiffPenalty, 0.25);
   // Guard-graded: the defender parries only if their weapon (or off-hand)
   // can bring a guard — a guardless flail is "armed" but can't self-guard,
-  // so a guard-breaker bypasses its steady defence (the offense↔defense
+  // so a guard-breaker bypasses its steady defense (the offense↔defense
   // axis, §4). Rides the existing steady-guard → parry → riposte seam.
   const targetCanParry = canGuard(targetState);
   // Out of range → the blow finds only air (a whiff that self-opens); the
@@ -4187,7 +4187,7 @@ function resolveInstrument(
 ): ResolvedInstrument | null {
   const actor = state.combatant;
   // Mid-switch: the guard is down and there is nothing to strike with (the
-  // vulnerable window). Both offence and parry read this as unarmed.
+  // vulnerable window). Both offense and parry read this as unarmed.
   if (state.weaponSwitch && !state.weaponSwitch.isReady()) return null;
   if (!state.flags.has("disarmed")) {
     const weapon = wieldedWeapon(actor, state);
@@ -5612,7 +5612,7 @@ function presentationOf(s: Stuff): string {
 /* ───────────────────────── advancement ───────────────────────── */
 
 /**
- * ⭐ **What this combatant just practised.** `melee-combat` always (every
+ * ⭐ **What this combatant just practiced.** `melee-combat` always (every
  * exchange is melee practice), plus whatever the instrument in hand
  * *declares* it exercises — `Weapon.exercises`, authored on the row —
  * plus `unarmed` for an innate exchange.

@@ -540,7 +540,7 @@ The inversion worth building on:
   wild singles · no recipe slot absorbs them at scale.** ⭐ Three greps,
   and a candidate census-and-ratchet with a ceiling of zero.
 - ⭐ **And if it is lucrative anyway, that is the content.** A valuable
-  commons gets **enclosed** — game law, close seasons, licences, poaching
+  commons gets **enclosed** — game law, close seasons, licenses, poaching
   — which [hunting-slate](../trades/hunting-slate.md) already owns. So the
   lottery is not prevented, it is **answered**, and the answer is the
   polity noticing. A non-excludable reservoir with a recharge law *is* the

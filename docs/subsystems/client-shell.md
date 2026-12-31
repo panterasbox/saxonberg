@@ -948,7 +948,7 @@ answering.
 | `AETHER` | **live** | ✅ | `aetherState` — whether you can reach past the room, as a WORD: `tuned 80%` (a phone, its charge in tens), `tuned`, `packed`, `off`, `dead`, `not yours`, `no Messages`, `no tuner`; poked when the word changes (aether-devices D13). ⚠ Not `PHONE` — that word is this client's name for its mobile layout. See [aether-devices.md](./aether-devices.md) |
 | `PLAY` | **live** | ✅ | `playStanding` |
 | `RENOWN` | **live** | ✅ | `renown` |
-| `SKILL` | **live** | ✅ | `practisingCompetence` |
+| `SKILL` | **live** | ✅ | `practicingCompetence` |
 | `BODY` | **live** | ✅ | `bodyState` — breath · hunger · thirst as WORDS, the build beside them; poked on a band crossing (nutrition-and-fitness). See [exertion.md](./exertion.md) § Feedback |
 | `MAKE` | **live** | — | `makeStanding` |
 | `COIN` | hatched | — | `unexposed` |

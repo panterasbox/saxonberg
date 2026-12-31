@@ -1892,7 +1892,7 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
 - **People and it** — the venom is milked for medicine and poison. The silk is prized: the real
   2009 golden-orb silk cape, woven from silk drawn from about a million Madagascan *Trichonephila*,
   shows silk can be **drawn from a living spider** (forced reeling, as Camboué did in 1890s
-  Madagascar). *Realm-lore suggestion:* a silker's licence, and a law against killing a breeding
+  Madagascar). *Realm-lore suggestion:* a silker's license, and a law against killing a breeding
   female.
 - **What it yields** — **silk**, drawn alive as a renewable yield (the gland refills over days,
   and the rate does not depend on how often you draw), or cut from the burrow. **Venom**, milked

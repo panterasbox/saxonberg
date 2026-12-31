@@ -529,7 +529,7 @@ these files changed in dairy.
 - Wire harness: `packages/wire/tests/assembly.dirty.wire.test.ts`
   (`say`, `examine` by projection, `inReach`, `cloneHere`, `newPlayer`
   via a 400-coin reserve override, `goTo`, `buy`, `untilRestocked`,
-  `practise` = `practice <discipline> hard success`, `toDaylight`; the
+  `practice` = `practice <discipline> hard success`, `toDaylight`; the
   restart block `:638–676`); `advanceWorldClock` (`src/harness/world.ts:157`).
 
 ### Building upkeep (W7) — master today, and the rubber PLAN
@@ -893,7 +893,7 @@ Order: Durable's line, then Assembled's (made of … the work of …).
 `appraisal`, scope `subject`, `subjectRequires: [DurableMixin]`, eye
 rung only — the ladder's *competence resolves detail, never access*):
 untrained — the word and whether mended; novice — how many times;
-competent — the worst hand's band in words (*by an unpractised hand*)
+competent — the worst hand's band in words (*by an unpracticed hand*)
 and the grade band; proficient — per part; expert — the menders by
 name. `analyze condition <thing>`. The first code reader of `appraisal`.
 `improves`/`stakes` authored on the row.
@@ -2114,7 +2114,7 @@ Nothing unmapped.
    in the room does not satisfy the cask's `hoop` slot (row lineage
    wins; keyword is the fallback — verify which the gather tries first).
 9. **The cobbler's `requires: {leatherwork, novice}`** — the drive's
-   player must `practise leatherwork` to apply; `lint:menu-staff` rule
+   player must `practice leatherwork` to apply; `lint:menu-staff` rule
    on dossiers vs offered difficulty does not apply (no menu).
 10. **Overlapping roster windows** for one assignee: refused by the new
     `lint:openings` arm; the tinker's are disjoint.

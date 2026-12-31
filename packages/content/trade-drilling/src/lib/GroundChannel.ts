@@ -80,7 +80,7 @@ export const DEPTH_FRACTION: Readonly<Record<CompetenceBandName, number>> = {
  * How many observation points a band can average into a better answer.
  * ⭐ Competence decides whether the inference is available at all: two
  * guesses under an untrained eye are two guesses, and the same two under
- * a practised one are a structure.
+ * a practiced one are a structure.
  */
 export const SOLVE_FROM: Readonly<Record<CompetenceBandName, number>> = {
   untrained: Number.POSITIVE_INFINITY,

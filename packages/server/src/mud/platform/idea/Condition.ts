@@ -267,7 +267,7 @@ export interface Trauma {
    * ⭐ **How well this wound's treatment was done**, `[0, 1]` (D5) —
    * stamped by `Vitals.applyTreatment` from the treater's skill × the
    * supply. `mend` scales the TREATED heal rate by `0.5 + 0.5 ×
-   * careQuality`, so a clean bandage in a practised hand knits fast and a
+   * careQuality`, so a clean bandage in a practiced hand knits fast and a
    * filthy rag in an untrained one barely helps. Absent → treated as `1`
    * (a wound dressed by a path that does not grade the care). Read only
    * while `dressed`.
@@ -595,7 +595,7 @@ export const HARM_DEFAULTS = {
    * `TendingEngagement` is live (`convalescenceFactor` adds `1 + bonus`).
    * By the carer's MEDICINE competence band — the same vocabulary
    * `assess` and `treat` read. An untrained sitter helps not at all; a
-   * practised physician doubles the rate.
+   * practiced physician doubles the rate.
    */
   CARER_BONUS_BY_BAND: {
     untrained: 0,

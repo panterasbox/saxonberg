@@ -145,7 +145,7 @@ Discipline, which must exist when the row ships** (`lint:bills` arm 5):
 | `trade-coopering` | `slack-hooped` novice · `hooped` competent · `tight-hooped` proficient (tool `driving`) |
 
 ⭐ `pegged` and the three hoopings being shipped by the trades that
-practise them is the proof that a new way of joining is a row with no
+practice them is the proof that a new way of joining is a row with no
 engine change.
 
 ⭐ **Knots are joints too** (cordage D7): `bowline`, `clove-hitch`,

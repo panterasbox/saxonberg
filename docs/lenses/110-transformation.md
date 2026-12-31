@@ -198,7 +198,7 @@ Lawful─Neutral─Chaotic). The constitutional bet is about **collective
 choice.** Different objects.
 
 ⭐⭐ **They sit on opposite sides of this lens.** A game that lets you
-practise being a piece of shit is a plausible mechanism for changing
+practice being a piece of shit is a plausible mechanism for changing
 players *for the worse* — and this design declines it, and *actively
 works against it*. **B2 is #110's answer; the constitutional optimism is
 #110's risk.**

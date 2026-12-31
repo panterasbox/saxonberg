@@ -280,7 +280,7 @@ being mistakable for an exam is a specific and serious risk.
 
 ⚠⚠ **"Less feedback = dirtier floor" generalizes to the economy.** If
 evidence of progress drives how often somebody does the thing, then the
-trades with the thinnest feedback will be the least practised — and
+trades with the thinnest feedback will be the least practiced — and
 nothing measures which those are. ⭐ The gym pattern would see it, which
 is the **sixth** ask for it.
 

@@ -483,7 +483,7 @@ describe('harvest <plant>', () => {
     expect(noteReasons(ctx)).toContain('not-a-plant');
   });
 
-  it('credits horticulture — the practised leaf', async () => {
+  it('credits horticulture — the practiced leaf', async () => {
     const { giver, room, bed } = scene();
     const plant = ripe(bed);
     const ctrl = makeStuff(() => new HarvestController());

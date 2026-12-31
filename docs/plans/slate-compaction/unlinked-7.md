@@ -236,7 +236,7 @@ grew. One status block only.
 
 ### Status block
 - Status: UNBUILT → UNBUILT (re-verified clause added)
-- Left: *the enforcement-mode vocabulary … as a committee-picked field · the evidence firewall · testimony as claims never queries, and the lie discriminator · the intrinsic vs social two-layer split* → *+ posted law on the land (the border notice) · the barricade as `wall`'s physical form (owned by freight-slate) · credibility derived from the claims record + false accusation as an offence · (the two-layer split's) unadjudicated `honesty` write* (the body wins: the border notice is a *hard build requirement* in the body and Q4/Q5 hang on it; the barricade blockquote and the four costs were unrepresented)
+- Left: *the enforcement-mode vocabulary … as a committee-picked field · the evidence firewall · testimony as claims never queries, and the lie discriminator · the intrinsic vs social two-layer split* → *+ posted law on the land (the border notice) · the barricade as `wall`'s physical form (owned by freight-slate) · credibility derived from the claims record + false accusation as an offense · (the two-layer split's) unadjudicated `honesty` write* (the body wins: the border notice is a *hard build requirement* in the body and Q4/Q5 hang on it; the barricade blockquote and the four costs were unrepresented)
 - Size: a build → a build
 
 ---

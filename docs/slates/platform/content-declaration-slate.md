@@ -73,7 +73,7 @@ added descriptions."* Measured: **enterprise 18% · ds9 7% · borg 0%.**
 stood for thirty years. ⭐⭐ The remedy is a **mirror, not a penalty** —
 *you declared density, here is your density* — which is the speed-camera
 doctrine pointed at content. **Drift is information before it is an
-offence.**
+offense.**
 
 ---
 

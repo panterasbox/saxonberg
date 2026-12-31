@@ -190,7 +190,7 @@ This exposes a bias in the slate above: **the Bill of Rights is CIVIC,
 and a player's daily life is ECONOMIC.** A rights series made only of
 speech, process and franchise describes a life nobody in this game leads.
 
-> ⭐⭐ **Video W — "Work."** Who may practise a trade · who sets wages ·
+> ⭐⭐ **Video W — "Work."** Who may practice a trade · who sets wages ·
 > can you be fired, and must there be cause · **may workers combine** ·
 > company scrip · debt, and what happens when you cannot pay.
 

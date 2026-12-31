@@ -510,7 +510,7 @@ Forging a frame is the same threat model as forging a module-id: an
 attacker who can plant a frame whose `target` is an admin Avatar, or
 whose `kind` is `Root`, sidesteps every policy.
 
-Defence: stack-walk the immediate caller's file URL on entry; reject
+Defense: stack-walk the immediate caller's file URL on entry; reject
 if the URL doesn't match the framework allowlist:
 
 ```typescript
@@ -2586,7 +2586,7 @@ there to gate.** Neither buys anything: both are `@internal` helpers
 under the Public fallback, and nothing anywhere reads a
 `ShadowApi._shadowsFor` frame.
 
-The framework paying its own toll is not defence in depth; it is the
+The framework paying its own toll is not defense in depth; it is the
 toll booth queueing for itself.
 
 #### BAD

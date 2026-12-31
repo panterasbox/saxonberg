@@ -643,7 +643,7 @@ is computed. Procedural generation does not defend the item bank; it
 
 **The human-graded half is not**, and pretending otherwise would be
 silly: an argument can be cribbed. That half relies on the ordinary
-defences — oral defence, originality, and provenance — which is exactly
+defenses — oral defense, originality, and provenance — which is exactly
 where real courses already are.
 
 So: no spoiler-gating is required for assessment integrity. The two

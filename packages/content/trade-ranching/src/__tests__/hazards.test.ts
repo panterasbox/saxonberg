@@ -81,7 +81,7 @@ describe('⭐⭐ the fox kills more than it takes (D50)', () => {
 
   it('⭐ a GUARD stops it outright — no roll, no partial loss', () => {
     // A keeper who kept a dog is simply not raided. That is what keeps
-    // it a hazard with a buildable defence rather than a tax.
+    // it a hazard with a buildable defense rather than a tax.
     expect(RAIDS_SRC).toMatch(/if \(guarded\) return;/);
   });
 
@@ -95,7 +95,7 @@ describe('⭐⭐ the fox kills more than it takes (D50)', () => {
   it('⚠⚠ it never ROLLS for the outcome — only the timing is uncertain', () => {
     // `uncertainty.md`'s resolutional ban. The player's uncertainty is
     // about WHEN, which is environmental and legitimate; never about
-    // whether their own defence worked.
+    // whether their own defense worked.
     expect(RAIDS_SRC).not.toMatch(/Math\.random/);
   });
 

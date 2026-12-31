@@ -17,7 +17,7 @@ whether or not anyone is participating in it*:
 | pack | root | what |
 |---|---|---|
 | **`transport`** | `/system/transport` | the ways. A road and a river exist with nobody employed by them. |
-| **`trade-haulage`** | `/trade/haulage` | the hauling. Practised by somebody, and quittable. |
+| **`trade-haulage`** | `/trade/haulage` | the hauling. Practiced by somebody, and quittable. |
 
 ---
 

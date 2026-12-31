@@ -283,7 +283,7 @@ and then:
 
 …alongside the already-flagged consequence that *"a recipe's discipline is
 credited, never gated — so a wrongly-picked maker crafts successfully and
-is credited with a trade they do not practise."*
+is credited with a trade they do not practice."*
 
 ⚠⚠ **And the reason `order` is exempt:** across all 70 NPC rows, 47
 author a competence band, 63 author behaviours, 44 author a costume, and

@@ -4,7 +4,7 @@
 # has it; the moor's head does not), room to move, and clean water.
 #
 # ⭐ `role: apex` is what the read calls *something large* until a
-# practised eye names it. Nothing else makes it special — its fight
+# practiced eye names it. Nothing else makes it special — its fight
 # does.
 extends: /stuff/idea/species/kind/fish
 class: /platform/idea/species/AquaticAnimal

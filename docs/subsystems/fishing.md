@@ -308,7 +308,7 @@ market says `offShift: out`), replaceable through
 `house appoint`; the fisher fishes the confluence bare-hooked on his own
 cadence and **reads the water aloud from the record** (`reads-water`, an
 `engage` responder building a one-beat tree from `readFor` at the
-practised band — his lines keyed *empty / thin / holds / apex*, `{{read}}`
+practiced band — his lines keyed *empty / thin / holds / apex*, `{{read}}`
 filled by the registry; the record holds no names, so neither does he).
 ⚠ Once he has introduced himself his keywords are his NAME (`talk tull`).
 

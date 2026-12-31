@@ -258,7 +258,7 @@ polity.
 ### ⚠ What the chamber analysis does NOT license
 
 A chamber's native interest is a **prediction about pressure**, not a
-licence to decide on its behalf, and not a claim about individuals. The
+license to decide on its behalf, and not a claim about individuals. The
 chambers are three tallies over one crowd — every member holds all three.
 *"Consumers want speed"* means a bill that trades depth for speed will
 tally well in the consumer column; it does not mean players are the speed

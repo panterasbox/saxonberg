@@ -263,7 +263,7 @@ describe('⭐ apply — the player moves first', () => {
     const c = await apply();
     expect(reasons(c)).toEqual(['band']);
     expect(said).toMatch(/competent hand at tailoring; you are untrained/);
-    expect(said).toMatch(/Practising lifts it/);
+    expect(said).toMatch(/Practicing lifts it/);
   });
 
   it('…and doing the thing LIFTS it — the same act, taken', async () => {

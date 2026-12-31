@@ -1,6 +1,6 @@
 # A stoppered vial of gray-draught — the clinic's anaesthetic stock (D10).
 # `dose` reads the `active` matter; a controlled active, so a nurse
-# needs a prescription (or a doctor's licence).
+# needs a prescription (or a doctor's license).
 class: /platform/thing/Receptacle
 data:
   shortDescription: stoppered vial of gray-draught

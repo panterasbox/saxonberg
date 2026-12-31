@@ -362,7 +362,7 @@ it completely. Naming it as a goal is what makes it get *tuned* for —
 which means the consequences of dressing wrong must be legible enough to
 learn from and forgiving enough to survive.
 
-⚠ **And the solvability risk needs its defence written down.** If clo
+⚠ **And the solvability risk needs its defense written down.** If clo
 derives from physics there is a correct outfit for a given biome, and a
 wiki will publish it. [lineage-slate](../society/lineage-slate.md) already answers
 this exact shape — *"a wiki can tell you the best body for a given life;

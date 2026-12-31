@@ -255,7 +255,7 @@ bailee (a brewery's ice, for a fee).
   → [fishing-slate](./fishing-slate.md). The build makes frozen water
   fishable only through a hole.
 - **Who holds the water licenses the cut** — the shipped holding is enough
-  for now; a licence beyond it → navigable-water § 5.
+  for now; a license beyond it → navigable-water § 5.
 
 ## 10. ⭐⭐ The epoch arc is the inverse of whaling's
 

@@ -223,7 +223,7 @@ lock (it is concealed), and dual control is a lock with two keyways. A lock name
   (skill). Earned by doing until the assessment build adds exams; the finer tree is the deferred
   tree pass's.
 - **A lock's floor reads the hand; a reading reads knowledge.**
-- **Refusals name only what exists**: today *"this lock wants a finer hand than yours — practise
+- **Refusals name only what exists**: today *"this lock wants a finer hand than yours — practice
   on easier locks"*; when the Locksmiths' Guild examines (the assessment build), the same refusal
   names it.
 

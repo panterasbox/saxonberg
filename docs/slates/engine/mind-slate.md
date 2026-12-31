@@ -411,7 +411,7 @@ taken because it feels good is **the truth**.
 
 ### Depression, and the part that is not fun
 
-**No pretence available.** Two honest mitigations:
+**No pretense available.** Two honest mitigations:
 
 - ⭐ **The social layer stays intact** — goal-directed activity is heavy;
   **talking to people is not.** You can be present without being able to

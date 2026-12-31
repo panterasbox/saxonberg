@@ -113,7 +113,7 @@ describe('analyze condition', () => {
     const body = await read(pick(), 'untrained');
     expect(body).toMatch(/It is worn\./);
     expect(body).toMatch(/It has been mended\./);
-    expect(body).not.toMatch(/twice|Berta|unpractised/);
+    expect(body).not.toMatch(/twice|Berta|unpracticed/);
   });
 
   it('novice: how many times', async () => {
@@ -122,7 +122,7 @@ describe('analyze condition', () => {
 
   it('⭐ competent: the worst hand in it, in words, and the grade', async () => {
     const body = await read(pick(), 'competent');
-    expect(body).toMatch(/an unpractised hand/);
+    expect(body).toMatch(/an unpracticed hand/);
     expect(body).toMatch(/fair work/);
     expect(body).not.toMatch(/Berta/);
   });

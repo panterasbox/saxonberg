@@ -373,7 +373,7 @@ per row: which is honest, and whether the player may choose.
 
 | situation | shipped today | honest policy | a hook? |
 |---|---|---|---|
-| **in combat** | the session ticks against a linkdead combatant to `combat.maxBeats` | autonomic defence (option B) | ⭐ **yes** — stand or withdraw-at-a-price are both defensible |
+| **in combat** | the session ticks against a linkdead combatant to `combat.maxBeats` | autonomic defense (option B) | ⭐ **yes** — stand or withdraw-at-a-price are both defensible |
 | **on shift, earning** | ⚠ nothing stops it; the coroutine hole above | **clock off** — ⭐ not a new rule, the *existing* one (a clock runs neither against an absent body nor for it) | ⛔ **no** — a rule |
 | **a script running** | ⚠ nothing stops it | **suspend**, resume on reconnect | ⛔ no — a rule |
 | **mid-engagement affecting only you** (a craft, a build) | aborts or holds per activity | freeze | maybe — low stakes |

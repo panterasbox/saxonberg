@@ -753,7 +753,7 @@ export class SecurityApi {
    * else a `SecurityError` naming the op and the modules.
    *
    * ⚠ It checks the STACK, not the immediate caller: that is the
-   * mistake-level boundary (a row, a clone, a stray write), not a defence
+   * mistake-level boundary (a row, a clone, a stray write), not a defense
    * against a hostile wizard (money-sweep D6).
    */
   public static assertWithin(

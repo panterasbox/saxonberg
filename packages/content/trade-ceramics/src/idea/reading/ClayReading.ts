@@ -3,7 +3,7 @@
  * (ceramics M3, D12). Fat or lean, iron-rich or pale, limy, how far a winter
  * has weathered it — in WORDS, and the words get finer with competence: a
  * novice tells fat from lean, a competent hand the color it will fire, a
- * practised one the lime and whether it would stand a furnace.
+ * practiced one the lime and whether it would stand a furnace.
  *
  * Reads the subject's own composition through `Clay`'s methods (probed — a
  * pack reading may not import another pack's class), so a second clay of any

@@ -77,7 +77,7 @@ export interface Tooled {
    * are read by a POTTER's eye (a competent potter calls them by number),
    * not by the general awareness a thermometer's dial wants. A reading
    * that takes a hand tool reads its finer detail at the reader's band in
-   * this discipline (the ceramics drive C, run 35: the practised potter
+   * this discipline (the ceramics drive C, run 35: the practiced potter
    * read the cones exactly as the novice did).
    */
   getDiscipline(): string;

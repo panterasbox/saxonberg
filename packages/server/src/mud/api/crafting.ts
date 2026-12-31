@@ -339,7 +339,7 @@ export interface RepairRequest {
 /**
  * ⭐ One part a mend reached (repair D8). `part` is absent for a thing of
  * one piece. `result` is `short` when the hand could not bring it back
- * sound — an unpractised hand's mend.
+ * sound — an unpracticed hand's mend.
  */
 export interface MendOutcome {
   part?: string;

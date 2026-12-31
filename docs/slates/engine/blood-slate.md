@@ -151,7 +151,7 @@ compatible, you die.* Every "no" should be a "yes, but worse."
 ⚠ **Real ABO is a hierarchy** — O− strictly better as a donor, AB+
 strictly better as a recipient. Ported naively across species that is a
 **rank**, and the species slate is explicit that hierarchy is the hazard
-and *incomparability* is the defence. A universal-donor species becomes
+and *incomparability* is the defense. A universal-donor species becomes
 structurally the most valuable person in the room, which also implies
 something genuinely grim about that population.
 

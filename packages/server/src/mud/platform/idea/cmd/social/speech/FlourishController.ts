@@ -32,7 +32,7 @@
  * So: `trade-hospitality`'s `BarStation` affords it, beside the three
  * acts already performed at that surface — *the instrument affords the
  * verb* — and the band is checked right here, on the shape
- * `DoseController` already ships for a prescription licence. A player at
+ * `DoseController` already ships for a prescription license. A player at
  * a bar gets told. A player in a field gets nothing, because there is no
  * rail to flourish at, which is the correct silence.
  */

@@ -1490,7 +1490,7 @@ could author it:
   `/platform/idea/Party` with `/platform/idea/party/<uuid>` as its
   identity, exactly as an Avatar does. So does the eval scratch.
 - ~~Transient single-use vessels~~ — *"a template would be a seed row
-  nothing ever edits"* was the strike's defence. A row nobody edits is
+  nothing ever edits"* was the strike's defense. A row nobody edits is
   still a row somebody CAN.
 
 **What survives, enumerated and gated** (`pnpm lint:create-sites`,

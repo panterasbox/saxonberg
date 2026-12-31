@@ -363,7 +363,7 @@ TPA's **arming floor and amber band** over a derived rate
 
 A–E are **our** logic, and our logic can be wrong: a retry loop, a cache
 that stops hitting, a brain stuck in a tool loop. **The last line of
-defence must not live inside the thing that might be causing the
+defense must not live inside the thing that might be causing the
 problem.**
 
 > ⭐⭐ **And give each budget line its own provider workspace with its own

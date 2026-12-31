@@ -50,7 +50,7 @@ floor route (`passage`) as the price of coming back cheap — authors
 atStage: 12}`. `VitalsMixin.expressionSuppression()` derives the live cost
 (two bands for six game-hours, one for six more, then clear) and
 `AdvancementMixin` applies it at its **four read surfaces**
-(`competenceBandFor`, `competenceBands`, `practisingCompetenceCached`,
+(`competenceBandFor`, `competenceBands`, `practicingCompetenceCached`,
 `competenceDigestCached`).
 
 ⚠⚠ **The Transcript is byte-identical before and after.** `chronicle`

@@ -216,7 +216,7 @@ Compact's coins are "a 5-zorkmid piece"; Hollis pays you in **chits**.
 
 Three rows cut 2026-09-20, resolved by shipping: *the temptation to build
 FX* (the never-cross-currencies leg rule is now an enforced invariant,
-not a defence-in-depth hope — `banking.md` § Conservation); *per-currency
+not a defense-in-depth hope — `banking.md` § Conservation); *per-currency
 conservation is subtle* (shipped, and it held: `bank_supply` is N
 independent domains); *the rename is a live-data migration* (done — the
 `?? 1` fallback is now a throw, so a future re-key fails loudly instead

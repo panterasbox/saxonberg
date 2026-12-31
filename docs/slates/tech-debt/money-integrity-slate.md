@@ -693,7 +693,7 @@ Shape it as **three passes**:
    hypothesis into a work list.
 2. **The gates** — apply the call-security discipline to every
    value-bearing mutation the census flags. Mostly decorators.
-3. **The property tests** — the durable defence: conservation as an
+3. **The property tests** — the durable defense: conservation as an
    invariant test over the *object* layer, the way `assertConserving`
    already covers the ledger layer.
 

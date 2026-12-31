@@ -13,7 +13,7 @@
 > the called cage) · the drainage commons + hoist toll · sulfides and roasting ·
 > collapse entrapment + the rescue clock + the timberman + sounding/convergence ·
 > the deep ecology, apex and Hush cast · tribute pitches + the setting-day
-> auction · high-grading as an offence · the costean/test-pit rung · the
+> auction · high-grading as an offense · the costean/test-pit rung · the
 > town-below, the deep folk and the deep-law · the sensorium underground
 > (knocking, taste, the lamp-as-tool) · the byproduct stream · the
 > Ordinance / Delving 9 temporal mirror · archaeology · the automation

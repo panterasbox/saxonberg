@@ -1,6 +1,6 @@
 /**
  * `arms` brain — take up a weapon and wield it. A humanoid has no innate
- * attack, so a seeded fighter is defenceless until a weapon is in its
+ * attack, so a seeded fighter is defenseless until a weapon is in its
  * hand. This brain closes that gap: on its cadence it finds the first
  * wieldable within reach — its own inventory first, then the room it
  * stands in — takes it up if needed, and wields it (the host's `occupyAll`,

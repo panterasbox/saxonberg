@@ -104,7 +104,7 @@ something to be about.** Ship the material first and the theory second,
 which is the sequence that actually happened, and the thermoset then
 becomes the first thing a realm makes *because* it understood something.
 
-⚠ **The one thing this must not be read as:** a licence to skip the
+⚠ **The one thing this must not be read as:** a license to skip the
 on-ramp whenever a rung looks old enough. The test is the epistemic one
 above, asked per rung and answered in the table — not *"is this
 pre-1900?"* The thermoset is gated and stays gated; it is the proof case

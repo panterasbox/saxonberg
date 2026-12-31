@@ -3322,11 +3322,11 @@ export interface SelfFigureRecord {
   /** Signed standing. Present only when the scope is materialized. */
   renown?: { value: number };
   /**
-   * The competence currently being practised. `null` — as distinct from
+   * The competence currently being practiced. `null` — as distinct from
    * absent — means the transcript answered and nothing is being
-   * practised.
+   * practiced.
    */
-  practisingCompetence?: { discipline: string; band: string } | null;
+  practicingCompetence?: { discipline: string; band: string } | null;
   /**
    * ⭐ The body, as WORDS — breath (`fresh`·`tired`·`winded`·`spent`),
    * hunger, thirst, and the build phrase the mirror prints. Re-resolved

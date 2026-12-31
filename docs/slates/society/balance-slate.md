@@ -870,7 +870,7 @@ money bounty here would get farmed and collides with the shipped rail
 the relator's name on the docket entry. Consistent with standing being
 earned rather than bought, and it fails soft if abused.
 
-⭐ **A defence bar is a real vocation.** If the office can bring a case,
+⭐ **A defense bar is a real vocation.** If the office can bring a case,
 the holder needs representation — genuine unmet demand, a real skill
 (reading the record), real stakes. For [vocations.md](../../vocations.md),
 not for this build.

@@ -62,7 +62,7 @@ questions hiding inside *"education costs money":*
 > **curates** which licensed content the world activates. It holds **only
 > if the direction stays one-way**: the legislature's *zorkmid budget*
 > decides *which* catalogue is switched on (the polity chooses what is
-> taught); the *real* licence is paid out-of-band by the platform.
+> taught); the *real* license is paid out-of-band by the platform.
 > **"The polity prioritizes the catalogue," never "zorkmids buy the
 > content."** Blur it and you have breached the college-slate firewall
 > (*"real money never buys in-game advantage"*).

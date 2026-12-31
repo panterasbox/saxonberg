@@ -40,7 +40,7 @@
  * > **Competence resolves detail. It never resolves access.**
  *
  * Every rung of every channel is open to everybody. An untrained reader
- * gets a true answer, coarsely; a practised one gets the same answer
+ * gets a true answer, coarsely; a practiced one gets the same answer
  * narrowly; an instrument raises the CEILING of what practice can
  * realize, and never substitutes for it. So:
  *

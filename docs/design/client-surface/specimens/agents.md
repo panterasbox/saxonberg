@@ -176,7 +176,7 @@ abstract person kind, whose own class is `Extra` — Dave's `class` wins,
 Effective: Agent(Tangible, Wet) + all Creature + Actor + Character + NPC (Behaved,
 Costumed, Props) + Named, Singleton, CastMixin.
 markupAugmenters: Wet, Organism, Attired, Vitals×2, Soilable, Visible, Combatant, Character.
-subscribableFields: Stuff(displayName), Tangible(bulkMaterial, mass, detailMaterial), Containable(placement), Container(contents, holds), Visible(shortDescription, register, longDescription, illustration), Perceptible(primaryKeyword), Attired(worn), LoadBearing(borneBurden, carryCapacity, loadRatio), Creature(bodyState), Named(name), Advancement(practisingCompetence, competenceDigest). Only the DETAIL_FIELDS subset ships on the card.
+subscribableFields: Stuff(displayName), Tangible(bulkMaterial, mass, detailMaterial), Containable(placement), Container(contents, holds), Visible(shortDescription, register, longDescription, illustration), Perceptible(primaryKeyword), Attired(worn), LoadBearing(borneBurden, carryCapacity, loadRatio), Creature(bodyState), Named(name), Advancement(practicingCompetence, competenceDigest). Only the DETAIL_FIELDS subset ships on the card.
 
 ### b. Authored perceivable data
 - `name: Dave`, `keywords: [dave, barkeep]`, `alternateNames: [barkeep, bartender]`, `pronouns: he`, species homo/sapiens, `register: proper`, `shortDescription: Dave the Barkeep`.

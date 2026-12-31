@@ -143,7 +143,7 @@ export const SHELF_CATALOGUE: readonly ShelfRow[] = [
   {
     id: "skill",
     label: "SKILL",
-    desc: "the competence you are practising",
+    desc: "the competence you are practicing",
     source: "live",
   },
   {
@@ -336,14 +336,14 @@ export function figureFor(
         : { state: "live", value: formatRenown(value) };
     }
     case "skill": {
-      const c = figures?.practisingCompetence;
+      const c = figures?.practicingCompetence;
       if (c === undefined) {
         // Absent ≠ null: the transcript fold had not landed when this
         // record was projected, and a later poke will bring it.
         return { state: "empty", reason: "the transcript fold has not landed yet" };
       }
       if (c === null) {
-        return { state: "empty", reason: "nothing being practised" };
+        return { state: "empty", reason: "nothing being practiced" };
       }
       return { state: "live", value: `${c.discipline} · ${c.band}` };
     }

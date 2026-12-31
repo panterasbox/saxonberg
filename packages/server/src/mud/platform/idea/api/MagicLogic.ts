@@ -888,7 +888,7 @@ async function resolveCastImpl(
  *    manufacture; the user is spending stored labor, not competence.
  *    This is the whole of *"a novice using a master-made wand genuinely
  *    outperforms that novice casting."*
- * 2. **No Transcript credit.** Firing a wand is not practising the art —
+ * 2. **No Transcript credit.** Firing a wand is not practicing the art —
  *    the specification is pre-formed, and nothing was learned. Competence
  *    derives from deeds only, so crediting here would write evidence the
  *    character did not earn (the derive-don't-track constraint, and

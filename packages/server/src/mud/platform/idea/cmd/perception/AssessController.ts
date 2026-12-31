@@ -231,7 +231,7 @@ export default class AssessController extends CommandController<AssessModel> {
     //
     // A wound inside a cavity is not visible and cannot be judged by
     // looking. The shipped competence rule already says a novice reads
-    // *"bleeding badly"* and a practised eye reads the site; this is that
+    // *"bleeding badly"* and a practiced eye reads the site; this is that
     // rule one clause wider:
     //
     //   - **untrained / novice on someone else** — nothing at all. There

@@ -162,7 +162,7 @@ The inversion is the precise part:
 
 | | direction |
 |---|---|
-| **gamification, as practised** | take game **mechanics** and apply them to life — points for exercise, streaks for habits |
+| **gamification, as practiced** | take game **mechanics** and apply them to life — points for exercise, streaks for habits |
 | ⭐⭐⭐ **Schell's thesis** | the skill of making a good **game** *is* the skill of making a good **life** — the same **design**, not the same mechanisms |
 
 > **We refuse the first and are built on the second**, and the docs already
@@ -204,7 +204,7 @@ against:
 > actually, what's unique is our particular synthesis** of all these
 > different ideas."*
 
-That is *"they all get their tricks from each other."* And the defence —
+That is *"they all get their tricks from each other."* And the defense —
 **synthesis** — is real: [`30`](./30-emergence.md) carries it as a rule
 (*borrow to the depth the combination needs, not the depth the source
 went*), and Schell's own body text licenses it (*"each can build on

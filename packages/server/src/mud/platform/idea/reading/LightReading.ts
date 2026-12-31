@@ -94,7 +94,7 @@ export default class LightReading extends Reading {
     }
 
     // ⭐ The per-source working is the EXPERT's read — the thing a
-    // practised eye can actually do, and the thing the photometer does
+    // practiced eye can actually do, and the thing the photometer does
     // better. Below that band it is not withheld; it is not available,
     // which is a different sentence and the honest one.
     if (CompetenceBand.atOrAbove(band, 'proficient') && light.sources.length > 0) {

@@ -4,7 +4,7 @@
 #
 # The practice is distinct in a way the engine already enforces: a
 # hinged weapon brings no guard of its own, so it bypasses a steady
-# defence and cannot answer a riposte. It is the offense-only limb of the
+# defense and cannot answer a riposte. It is the offense-only limb of the
 # offense↔defense axis, and learning it is learning to live without a
 # guard.
 class: /platform/idea/Discipline

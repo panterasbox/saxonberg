@@ -269,7 +269,7 @@ function notEnoughYet(
 ): string {
   const faces = new Set(assays.map((a) => a.at)).size;
   if (!Number.isFinite(solveFrom)) {
-    return `You are carrying ${assays.length} assay${assays.length === 1 ? '' : 's'}, and they are ${assays.length === 1 ? 'a figure' : 'figures'} rather than a picture. A practised eye would make something of them.`;
+    return `You are carrying ${assays.length} assay${assays.length === 1 ? '' : 's'}, and they are ${assays.length === 1 ? 'a figure' : 'figures'} rather than a picture. A practiced eye would make something of them.`;
   }
   const want = solveFrom - faces;
   return `${faces} face${faces === 1 ? '' : 's'} assayed. ${want} more from ${want === 1 ? 'a different face' : 'different faces'} and the body's shape comes out.`;

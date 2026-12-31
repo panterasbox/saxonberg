@@ -813,7 +813,7 @@ URLs mean real static instances (ship both).
 
 **OFL requires the copyright notice to travel with the font** —
 `public/fonts/OFL.txt` carries all four families' notices plus the
-shared licence text.
+shared license text.
 
 **Single source, app-wide.** The face stacks live once in
 `styles/faces.ts`; both the transcript register table

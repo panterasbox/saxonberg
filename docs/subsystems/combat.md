@@ -1037,7 +1037,7 @@ weapon engine):
   `close · reach · near · far` ladder
   (`ThreatEdge.range`, `setRange`/`rangeBetween` keeping both directed edges
   in sync). A longer weapon **controls until closed** — a genuinely out-ranged
-  attacker (a 2-rank gap) is simply **out of range** and *whiffs* (offence AND
+  attacker (a 2-rank gap) is simply **out of range** and *whiffs* (offense AND
   riposte); reach-advantaged actors resolve first (a stable reach-order sort).
   ⚠ The ranged build widened that tier to four bands and moved the
   OPENING band off reach rank onto the room's real size — see
@@ -1050,7 +1050,7 @@ weapon engine):
   the clinch, the spear is a liability. Per-edge, so a 2v1 carries mixed ranges.
 - **guard** ← form (× a light material term). A crossguard parries + ripostes;
   the two **guardless** forms (`guard: none`, new weapon-delivery forms) can't
-  self-guard, so a guard-breaker **bypasses** their steady defence: `flail`
+  self-guard, so a guard-breaker **bypasses** their steady defense: `flail`
   (blunt, a chained head) and `whip` (a cutting-lash `edge`, and the **long-
   reach extreme** — it controls at `reach` and is helpless inside). Rides the
   existing steady-guard → parry → riposte seam (the binary `targetCanParry`

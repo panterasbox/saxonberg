@@ -609,7 +609,7 @@ of these arguments gets re-derived from scratch next time.
 | ⚠ **Sea of Thieves** | proves **navigating by looking is pleasurable** — but it is 1:1 continuous, so its uncertainty lives in the player's head and it **cannot** tell us how to do this over an abstraction |
 
 **Literature** — ⭐⭐⭐ **Twain, *Life on the Mississippi*** is not an
-analogy: he held the licence, and the book contains the moving channel,
+analogy: he held the license, and the book contains the moving channel,
 the unteachable knowledge in both directions and by night, the **Pilots'
 Benevolent Association** (an actual licensing monopoly — the lens-7
 structure, attested), and ⭐ **the obsolescence**, written by a man who
@@ -838,7 +838,7 @@ belongs to whoever's land it is on.
 
 ⭐⭐ And it *sharpens* the design rather than weakening it. A
 water-holder's only assets are **passage** and **stock**, so its only
-revenue instruments are **a toll** and **a licence** — which is exactly
+revenue instruments are **a toll** and **a license** — which is exactly
 why § 5's fishery case and the canal's chokepoint case came out as the
 only two shapes available. **It has no berths to let, because it has no
 land.**
@@ -917,7 +917,7 @@ Self-punishing on a delay, which is a *story* rather than a rule.
 ⚑ **The lens-7 question that remains: can the water be held by somebody
 who works it?** A whaling outfit that acquires title to its own ground
 pays the stock's capacity, levies a duty on itself (a wash) and then sets
-the season and the licence for every competitor. **Regulatory capture
+the season and the license for every competitor. **Regulatory capture
 arriving as a lawful land acquisition, with no rule broken.**
 
 ⭐ Per the subsection above, **the criterion lives in the charter** — so

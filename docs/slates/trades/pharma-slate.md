@@ -72,7 +72,7 @@ humane reasons. **Nothing has to be written to make quackery possible.**
 
 ### ⭐⭐⭐⭐ Which makes pharma where the game teaches STATISTICS
 
-The only defence against a credence good is **evidence at scale.**
+The only defense against a credence good is **evidence at scale.**
 
 > **One patient tells you nothing. A hundred tells you everything.**
 

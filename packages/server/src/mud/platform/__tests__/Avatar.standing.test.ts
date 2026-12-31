@@ -46,7 +46,7 @@ const FIGURES = [
   'playStanding',
   'makeStanding',
   'renown',
-  'practisingCompetence',
+  'practicingCompetence',
 ];
 
 /**
@@ -188,7 +188,7 @@ describe('Avatar standing figures — projection', () => {
       ).toBe('object');
     }
     // ⚠ The band rides the wire as a NAME, not a serialized `Band`
-    // value object — the shape `practisingCompetence` already used.
+    // value object — the shape `practicingCompetence` already used.
     expect(typeof (out.playStanding as { band: unknown }).band).toBe(
       'string'
     );
@@ -211,13 +211,13 @@ describe('Avatar standing figures — projection', () => {
     const avatar = makeAvatar('tester');
     const out = SubscriptionApi.projectFields(
       avatar as unknown as Stuff,
-      ['practisingCompetence', 'renown'],
+      ['practicingCompetence', 'renown'],
       avatar as unknown as Stuff & Sensor
     );
     // `read` returned undefined -> projectFields skipped the key
     // entirely. The client renders nothing. If this ever becomes `0`
     // or `null`-by-default, the honesty convention has been broken.
-    expect('practisingCompetence' in out).toBe(false);
+    expect('practicingCompetence' in out).toBe(false);
     expect('renown' in out).toBe(false);
   });
 

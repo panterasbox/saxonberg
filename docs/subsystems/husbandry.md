@@ -620,8 +620,8 @@ Two Discipline rows ship, opening the Catalog's **first agricultural branch**
 
 | key | channel | ISCED-F | role |
 |---|---|---|---|
-| `agriculture` | knowledge | `081` | the narrow-field spine node; nothing practises it |
-| `horticulture` | skill | `0812` | the practised leaf — `specializes: [agriculture]` |
+| `agriculture` | knowledge | `081` | the narrow-field spine node; nothing practices it |
+| `horticulture` | skill | `0812` | the practiced leaf — `specializes: [agriculture]` |
 
 `agriculture` is minted ahead of its siblings on purpose: it is the home
 farming's crop rows, ranching's animal husbandry and stewardship's land care

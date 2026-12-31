@@ -59,7 +59,7 @@ row with no `channel` is a skill (`DEFAULT_CHANNEL`, !782 — the agent-rows
 every one vanished from `competence`), empty edge lists read as `[]`, and
 **abstract rows are skipped**: two kinds carry family lines —
 `/platform/idea/Discipline/kind/knowledge` (`channel: knowledge`, the
-ISCED-F fields the practised skills hang under) and arcana's
+ISCED-F fields the practiced skills hang under) and arcana's
 `/system/arcana/idea/Discipline/kind/magic` (`iscedf: "0288"`, the 18 grid
 disciplines). A kind has no `key`. `lint:row-repeats` lists this
 catalogue in `RAW_READERS`, so `--fix` cannot cut a line it does not
@@ -317,7 +317,7 @@ The Api OO sweep retired `AdvancementApi`/`AdvancementLogic`: the family
 lives ON `AdvancementMixin` (`lib/advancement/Advancement.ts`), P4-named
 per ledger — `creditSignature` / `creditDeed` / `transcriptEntries` /
 `competenceBandFor` / `competenceBands` / `conferredVerbs`, plus the two
-sync fold-cache reads (`practisingCompetenceCached` /
+sync fold-cache reads (`practicingCompetenceCached` /
 `competenceDigestCached`, over `DerivedStandingCache`). The credit
 mutators are UNGATED with the seal (the writer set is every acting
 controller and engagement, kernel and packs alike — an honest ungated
@@ -363,12 +363,12 @@ The gated `Api` ↔ HMR logic-singleton split (the `ChronicleApi` /
 | `bandFor(owner, discipline)` | the derived band for one Discipline (bands only) |
 | `bandsFor(owner)` | a band per Discipline with evidence (the self-view read) |
 | `conferredVerbs(owner)` | the verb yaml-paths the current bands confer |
-| `practisingCompetenceCached(owner)` | **sync** — the one Discipline being practised |
+| `practicingCompetenceCached(owner)` | **sync** — the one Discipline being practiced |
 | `competenceDigestCached(owner)` | **sync** — the whole projection (the digest) |
 
 ### ⭐ The competence digest
 
-`practisingCompetence` answers *what am I working on*;
+`practicingCompetence` answers *what am I working on*;
 **`competenceDigest`** answers *what do I know* — every Discipline with
 evidence and its band. Both ship as subscribable fields on
 **`AdvancementMixin`** — the mixin that owns the subsystem, not on
@@ -605,7 +605,7 @@ the anchor is what keeps the register from filling with **job titles**:
 > position, and positions live on a Business roster.
 
 The test settles the hard cases immediately: *"pantry hand"* anchors to
-nothing and correctly gets none (a hand practises their trade's
+nothing and correctly gets none (a hand practices their trade's
 Discipline); *mining* anchors to a real field and gets one.
 
 - **`mining`** — ISCED-F **0724** (mining and extraction). The metal
@@ -654,7 +654,7 @@ narrowed by `isAdvancing`); the NPC path credits nobody. See
 `/platform/idea/Discipline/knowledge/natural-history` (ISCED-F 0511,
 the knowledge kind) — **telling a living thing by its marks**. It is what
 GENERALIZES where familiarity cannot: a `FieldMark`'s `skill` is the band
-that reads it unaided, so a practised eye names a creature it has never met
+that reads it unaided, so a practiced eye names a creature it has never met
 ([race.md](./race.md) § *A creature is named to the rung you can tell*).
 One Discipline for now; botany, zoology and mycology `specialize` it when a
 trade needs the depth.
@@ -764,7 +764,7 @@ read a ledger missing the row it was just told about.
 
 `bandsFor` read the whole transcript of its owner on every call. A third
 `DerivedStandingCache` (`foldCache`) now holds the fold per owner, under
-the practising and digest caches, which derive from it. The ledger has one
+the practicing and digest caches, which derive from it. The ledger has one
 writer (`buildAndSave`), which refreshes the fold before the two. ⚠ Inside
 a sandbox circle the cache is bypassed — a circle reads its own stamped
 rows beside the field's, so its view is not the cached one — and a deed

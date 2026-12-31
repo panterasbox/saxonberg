@@ -24,7 +24,7 @@ gates what you can DO; an item gates nothing.** The wand does not make
 you a caster: you are not casting at all, you are using a thing.
 
 The randomness in distribution is the point, not a concession. **In a
-game where competence is hours practised, randomness is the only thing
+game where competence is hours practiced, randomness is the only thing
 that produces UPSETS** — a found wand is the only way a newcomer does
 something a veteran cannot, a brief inversion of a hierarchy that is
 otherwise strictly monotonic in time spent.

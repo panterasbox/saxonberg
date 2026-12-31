@@ -286,7 +286,7 @@ function toView(recipe: Recipe, verb = ''): RecipeView {
  *     separates a smith from a cook inside one business, and it is the
  *     only leg that can: the discipline is *credited* downstream, never
  *     *gated*, so a wrongly-picked maker succeeds and is credited with a
- *     trade they do not practise.
+ *     trade they do not practice.
  *  2. **Then a stable key**, so the answer is at least the SAME wrong
  *     answer twice rather than a different one each order.
  *
@@ -2274,7 +2274,7 @@ function proportionBands(d: number): number {
  *     got a Discipline**: all 25 hospitality rows author
  *     `discipline: bartending`, and so does every other recipe in the
  *     realm — 97 of 97, across thirteen packs, in ten disciplines. So
- *     the guard is a defence against a row that forgot, not a
+ *     the guard is a defense against a row that forgot, not a
  *     description of a venue. Pouring a drink credits a bartending deed
  *     and always did.
  *  2. **Watch = claim**: every *other* present command-giving agent in
@@ -3948,7 +3948,7 @@ async function workCraft(req: CraftRequest, plan: Matched): Promise<CraftOutcome
  * Per part, under the trade that made the part (`disciplineOf`), at the
  * HAND's band in that trade, by {@link MEND_BY_BAND} — derived, never
  * rolled: two hands of one band mending one part get one result, and an
- * unpractised hand's mend comes back short and a grade down, and another
+ * unpracticed hand's mend comes back short and a grade down, and another
  * one loses another grade (the compounding IS the grade loss).
  *
  * The ladder, for a thing of parts: (1) a FAILED metal member is re-made
@@ -4140,7 +4140,7 @@ async function runMendLadder(
  * ⭐⭐ How well a hand mends, by its band (repair D8) — the requirements'
  * own numbers, grain, beside {@link RECOVERY_BY_BAND}. `ceiling` is the
  * condition the hand can bring a part to; `gradeLoss` the bands it costs;
- * `slackens` that an unpractised hand leaves the joints it touched just
+ * `slackens` that an unpracticed hand leaves the joints it touched just
  * short of tight; `stock` the share of the material a hand needs (a
  * master wastes less).
  */

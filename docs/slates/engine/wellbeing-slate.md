@@ -181,7 +181,7 @@ adds **what a good night GIVES**, from **Borbély's two-process model**:
   quality** — wellbeing's largest **relief** (fatigue and soreness gone) and
   strongest **afterglow**, fading as pressure builds through the day; felt
   through the five channels;
-- ⭐⭐ **sleep consolidates learning** — skills practised in the day are
+- ⭐⭐ **sleep consolidates learning** — skills practiced in the day are
   consolidated in sleep (people perform better next morning without more
   practice), so **advancement's day banks fully after a good night** and less
   after a bad one;

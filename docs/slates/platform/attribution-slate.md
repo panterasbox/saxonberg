@@ -727,7 +727,7 @@ Under the mint rule it settles itself with shipped machinery:
 author may not want a signature NPC or a plot-critical item cloned at
 all. Its homes exist: **publish-state** (unpublished is unclonable),
 **`canAtPath`**, and ⭐ `corpo.md`'s **mark substrate** — cloning a
-branded good without licence is **counterfeiting**, a *legal* question
+branded good without license is **counterfeiting**, a *legal* question
 inside the game rather than an engine permission.
 
 > ⭐⭐ **The engine permits it; the law may not.** Law as content,

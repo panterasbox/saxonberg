@@ -595,7 +595,7 @@ rung, same shape, added to the sibling chain.
 - **There is no combat witness topic.** Witness aliases are only `arrival` /
   `departure` / `emote` / `speech`, so "your dog reacts when you are jumped" is
   **cadence-polled** (2s in the shipped sellsword). Workable, but it is a beat
-  of delay rather than a leap to your defence — the obvious candidate if that
+  of delay rather than a leap to your defense — the obvious candidate if that
   moment should land properly.
 
 ### What bond and training do here
@@ -666,7 +666,7 @@ a person. Our stack already has the shape for it:
 
 > **Animal welfare is a locality's law, not an engine rule.** The engine
 > supplies the *facts* — condition derived and visible, harm rows recorded. The
-> **government decides what counts as an offence.**
+> **government decides what counts as an offense.**
 
 So cities differ: a frontier settlement doesn't care, Terminus has an ordinance.
 Same substrate, different politics. Enforcement machinery is the polity's and
@@ -688,7 +688,7 @@ life — a neighbor who has been quietly feeding your starving dog holds both
 
 Real hoarding law is about keeping more animals than you can care for, and the
 model makes that **automatically visible**: many animals, degrading condition.
-It needs no separate offence.
+It needs no separate offense.
 
 That also closes the obvious dodge — the cap is per-residence, so someone could
 spread animals across properties. Fine: **the difference between a kennel and a
@@ -697,7 +697,7 @@ read off the same derived fact.
 
 ### Abandonment already has a mechanical basis
 
-Abandoning a domesticated animal is an offence in life because **it cannot
+Abandoning a domesticated animal is an offense in life because **it cannot
 survive** — and the model already knows the difference, because
 **domesticability is the axis**. A high-domesticability lapdog has no fear
 baseline and no survival skills; a semi-wild barn cat does. Releasing one and
@@ -707,13 +707,13 @@ open *feral / release rules* question.)
 ### The guard rail
 
 > **Ordinary absence must never be a crime.** A player who logs off for a week
-> and returns to a sad dog has committed no offence — that is what arrangements
+> and returns to a sad dog has committed no offense — that is what arrangements
 > are for, and the condition curve is asymptotic by design.
 
 The primary consequence of neglect is already **relational**: the bond drifts
 and eventually the animal leaves. That is the punishment and it is the right
 one. **Legal** consequence is reserved for the egregious and the *active* —
-cruelty is an act; neglect-as-offence needs sustained extreme failure **plus a
+cruelty is an act; neglect-as-offense needs sustained extreme failure **plus a
 witness willing to report it.** This keeps the time-respect contract intact
 while still letting the world have laws worth having.
 

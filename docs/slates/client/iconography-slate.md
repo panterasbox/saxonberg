@@ -261,7 +261,7 @@ tier's cost and is the thing most likely to derail a naive adoption.
 
 ### Candidate sources
 
-⚠ **Licences below are from memory and were NOT verified in this
+⚠ **Licenses below are from memory and were NOT verified in this
 session — read them before adoption.**
 
 | set | shape | fit |

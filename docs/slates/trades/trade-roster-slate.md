@@ -254,7 +254,7 @@ If the generator always matches them, cut the column.
    space, but the *plausible* combinations are far fewer than the
    cartesian product.
 3. **Second-generation trades.** Nothing here covers a household whose
-   trade is *no longer practised* — a reduced family, a closed shop.
+   trade is *no longer practiced* — a reduced family, a closed shop.
    `Standing: reduced` implies it; the roster does not model it.
 4. **Do the 18 `magic-*` Disciplines want trades at all?** Only
    `practicum hand` touches them. Either arcane households are genuinely

@@ -45,7 +45,7 @@ function afforded(said: string): boolean {
   return !s.includes("don't understand") && !s.includes('unknown');
 }
 
-async function practise(s: Session, discipline: string, n: number): Promise<void> {
+async function practice(s: Session, discipline: string, n: number): Promise<void> {
   for (let i = 0; i < n; i++) {
     await s.cmd(`practice ${discipline} hard success`);
   }
@@ -61,8 +61,8 @@ beforeAll(async () => {
   patient = await Session.open(uniqueHandle('clinicpt'), {
     startLocation: WARD,
   });
-  await practise(doctor, 'medicine', 8);
-  await practise(nurse, 'nursing', 8);
+  await practice(doctor, 'medicine', 8);
+  await practice(nurse, 'nursing', 8);
   // ⚠ An instrument affords its verb only to whoever CARRIES it (the
   // `environment` bucket flows up the containment chain, not to a sibling
   // in the room). So the clinicians pick up their kit first.

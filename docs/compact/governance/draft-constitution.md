@@ -428,7 +428,7 @@
 >   is concentration, so the guard is never ONE keeper: "more hands than one,
 >   and no one may alter or erase it alone" is federation and split keys in
 >   constitutional form (a single Archivist holding a single key would be
->   unconstitutional). "As the threats to it grow" is the common-defence move
+>   unconstitutional). "As the threats to it grow" is the common-defense move
 >   — the duty scales from a backup off the box to what a nation would need
 >   (the owner: armies, orbit, encryption quantum computers cannot break)
 >   without the text dating itself. **"The polity's first duty"** is a

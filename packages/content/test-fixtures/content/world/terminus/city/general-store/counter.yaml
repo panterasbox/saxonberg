@@ -376,7 +376,7 @@ data:
     - { itemTemplatePath: /trade/farming/thing/crate/basket, par: 4 }
     - { itemTemplatePath: /trade/haulage/thing/supply-crate, par: 4 }
     - { itemTemplatePath: /stuff/thing/cutlery/table-fork, par: 6 }
-    # ⭐ The two trades you can practise at home, and both were unbuyable.
+    # ⭐ The two trades you can practice at home, and both were unbuyable.
     # A drop spindle is the hand version of the wheel and a household vat
     # is the hand version of the dyehouse — the same suburban-garden path
     # the seed and pot lines already start, with nothing to start it with.

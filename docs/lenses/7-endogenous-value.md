@@ -130,7 +130,7 @@ the firewalls between real capital and in-game reward or capability are
 being written into **law** rather than left to policy.
 
 > **If money is what players end up caring about, we passed his test and
-> failed our own.** The defence we are obliged to build against that
+> failed our own.** The defense we are obliged to build against that
 > pressure is the thing he would read as success.
 
 ⭐ **And standing does not rescue it.** By his definition standing is the
@@ -143,7 +143,7 @@ world. It is the better *currency*; it is not the promised *value*.
 
 *"What is valuable to the players **in my game**"* presumes there is
 one game and it is ours. **There is not.** The educational game is one
-title on a platform that ships an authoring stack and an open licence,
+title on a platform that ships an authoring stack and an open license,
 and the deck's whole frame — one designer, one artifact, one set of
 values — is the thing [#37](./37-fairness.md) already found it cannot
 see past.

@@ -347,7 +347,7 @@ function _pushFrame<T>(
  * attacker who can plant a frame whose `target` is an admin Avatar,
  * or whose `kind` is `Root`, sidesteps every policy.
  *
- * Defence: stack-walk the immediate caller's file URL on entry,
+ * Defense: stack-walk the immediate caller's file URL on entry,
  * reject if the URL doesn't match the framework allowlist below.
  * Same mechanism `ModuleApi.stamp` uses, same trust boundary.
  *

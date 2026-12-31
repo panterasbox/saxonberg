@@ -92,7 +92,7 @@ const ERROR_DEG: Readonly<Record<CompetenceBandName, number>> = {
  * How many measurement points a band can actually SOLVE a plane from.
  * ⭐ Competence decides whether an inference is available at all: three
  * green rocks under a novice are three green rocks, and the same three
- * points under a practised eye are a strike.
+ * points under a practiced eye are a strike.
  */
 const SOLVE_FROM: Readonly<Record<CompetenceBandName, number>> = {
   untrained: Number.POSITIVE_INFINITY,

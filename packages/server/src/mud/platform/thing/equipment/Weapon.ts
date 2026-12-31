@@ -124,7 +124,7 @@ export default class Weapon extends WeaponBase {
   };
 
   /**
-   * ⭐⭐ **Which Disciplines fighting with this thing PRACTISES.** Discipline
+   * ⭐⭐ **Which Disciplines fighting with this thing PRACTICES.** Discipline
    * keys, authored on the row.
    *
    * Everything else about a weapon derives from its shape — reach from
@@ -147,7 +147,7 @@ export default class Weapon extends WeaponBase {
    */
   public exercises: string[] = [];
 
-  /** The Disciplines this weapon practises (empty when unauthored). */
+  /** The Disciplines this weapon practices (empty when unauthored). */
   getExercises(): readonly string[] {
     return this.exercises;
   }

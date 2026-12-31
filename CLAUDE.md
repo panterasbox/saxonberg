@@ -996,7 +996,7 @@ decided by which question it answers:
 | what is written down | `/home` `/studio` `/wiki` `/compact` `/blueprints` `/expression` `/morality` `/culture` | document trees; **no classes** |
 
 ⭐ **The test for `/system/`** is that *a system is true whether or not
-anyone is participating in it*. A trade is practised by somebody and can
+anyone is participating in it*. A trade is practiced by somebody and can
 be quit; a place can be walked to; a thing can be picked up. But rivers
 flow with nobody employed by them, magic obeys its laws with nobody
 casting, and tenure exists with nobody renting. Members today:

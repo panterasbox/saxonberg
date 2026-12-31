@@ -310,7 +310,7 @@ taxonomy stops being a person.
 subtraction that could hide is an immersion weapon.
 
 **⭐ 3b — participation.** A naming committee is a polity doing something
-we did not script, over stakes small enough to practise on.
+we did not script, over stakes small enough to practice on.
 
 **⭐⭐ 4 — values.** Lens 4's own shape — a gauge (the signature) converts
 *are these the same kind?* into something calculable, and ⚠ § 3 is the

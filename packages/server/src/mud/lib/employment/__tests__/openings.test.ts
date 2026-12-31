@@ -215,7 +215,7 @@ describe('⭐⭐ considerApplicant — every refusal names a number', () => {
       wanted: 'competent',
       held: 'untrained',
     });
-    // …and practising lifts it. At or above, never equal-only.
+    // …and practicing lifts it. At or above, never equal-only.
     alice.setBand('proficient');
     expect(await TestHarnessApi.actAs(alice, () => biz.considerApplicant(alice, 'tailor'))).toEqual({ ok: true });
   });

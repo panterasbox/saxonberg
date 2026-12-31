@@ -584,5 +584,5 @@ standing vacancy for a mixologist. `lint:menu-staff` reports it; it does not
 demand it be closed.
 
 ⭐ And the asymmetry is the point: **only a dossier writes claims**, so this
-licence does not exist for players. A player earns a recipe by making it,
+license does not exist for players. A player earns a recipe by making it,
 every time. See [advancement.md](./advancement.md) § `seededBandFor`.

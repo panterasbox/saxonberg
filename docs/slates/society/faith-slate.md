@@ -551,7 +551,7 @@ attendance lands in `chronicles`.
    [measurement.md](../../measurement.md) Part 8 makes two properties
    non-negotiable — **declaring is opt-in, and leaving is cheap.** A
    congregation is a club, not a jurisdiction. If social or economic
-   pressure makes leaving costly, none of this document's defences apply
+   pressure makes leaving costly, none of this document's defenses apply
    to it any more.
 2. **The subject is real and the mechanics will read as commentary.** A
    system that computes whether you are a good believer makes a claim

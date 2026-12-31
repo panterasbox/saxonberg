@@ -25,7 +25,7 @@ function entry(over: Partial<CharGenRosterEntry> = {}): CharGenRosterEntry {
     lastLocation: "The Cartwright's Yard",
     binomial: 'Homo sapiens',
     portrait: 'species/sapiens.png',
-    practice: [{ discipline: 'smithing', band: 'practised' }],
+    practice: [{ discipline: 'smithing', band: 'practiced' }],
     ...over,
   };
 }

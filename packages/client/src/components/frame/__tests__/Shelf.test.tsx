@@ -35,7 +35,7 @@ const LIVE_FIGURES: SelfFigureRecord = {
   playStanding: { band: 'nascent' },
   makeStanding: { band: 'dormant' },
   renown: { value: 4 },
-  practisingCompetence: { discipline: 'metalwork', band: 'apprentice' },
+  practicingCompetence: { discipline: 'metalwork', band: 'apprentice' },
 };
 
 function groups(): HTMLElement[] {
@@ -210,11 +210,11 @@ describe('Shelf', () => {
      */
     it('tells a null competence from an absent one', () => {
       useStore.setState({
-        shelfFigures: { stuffId: 'me', practisingCompetence: null },
+        shelfFigures: { stuffId: 'me', practicingCompetence: null },
       });
       const { unmount } = render(<Shelf />);
       expect(groupFor('SKILL').getAttribute('aria-label')).toContain(
-        'nothing being practised',
+        'nothing being practiced',
       );
       unmount();
 
@@ -558,7 +558,7 @@ describe('Shelf', () => {
       expect(next?.renown).toEqual({ value: 9 });
       // The untouched fields survived.
       expect(next?.playStanding).toEqual({ band: 'nascent' });
-      expect(next?.practisingCompetence).toEqual({
+      expect(next?.practicingCompetence).toEqual({
         discipline: 'metalwork',
         band: 'apprentice',
       });

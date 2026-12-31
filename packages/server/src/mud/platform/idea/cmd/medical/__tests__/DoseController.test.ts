@@ -223,7 +223,7 @@ describe('DoseController — the active branch', () => {
     expect(me.toxinBurdens.analgesia ?? 0).toBeGreaterThan(0);
   });
 
-  it('refuses a controlled active with no licence and no slip', async () => {
+  it('refuses a controlled active with no license and no slip', async () => {
     seedCondition('anaesthesia', true);
     const room = makeStuff(() => new Place());
     const me = carrier();

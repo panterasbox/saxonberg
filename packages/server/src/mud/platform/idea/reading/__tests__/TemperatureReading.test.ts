@@ -213,7 +213,7 @@ describe('TemperatureReading', () => {
     expect((avatar.received.at(-1) as { body: string }).body).not.toMatch(/cone/i);
   });
 
-  it('⭐ cones that name their craft are read at the reader\'s band IN it — a practised potter, untrained in awareness (ceramics run 35)', async () => {
+  it('⭐ cones that name their craft are read at the reader\'s band IN it — a practiced potter, untrained in awareness (ceramics run 35)', async () => {
     const room = makeStuff(() => new TestLocation());
     const avatar = makeStuff(() => new FakeAvatar());
     avatar.setName('Potter');

@@ -149,7 +149,7 @@ false only for a caster acting deliberately.
 
 **What it does not break:** everything else. The first law holds. The
 second law holds — *this one is load-bearing and easy to lose*:
-relocating energy is not a licence to move heat up a temperature
+relocating energy is not a license to move heat up a temperature
 gradient for free, so a caster who cools something is running a heat
 pump and pays a heat pump's price (below). **Momentum is conserved
 too** — the channel carries momentum along with energy, so a caster
@@ -210,7 +210,7 @@ channel, so Newton's third law is not suspended: give a 70 kg target
 200 J.** A symmetric shove costs *double*, because you pay for both
 ends of it.
 
-Which is why a practised caster **braces** — plants, and lets friction
+Which is why a practiced caster **braces** — plants, and lets friction
 carry the recoil into the ground — exactly as a rifle is braced
 against a shoulder. Bracing is not flavor text; it is the difference
 between spending 200 τ and spending 400 τ, and between shoving

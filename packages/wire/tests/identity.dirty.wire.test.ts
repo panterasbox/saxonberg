@@ -214,7 +214,7 @@ suite('the watchpost', () => {
     // answer with "a watchful sentry" (MQL matches a prefix), and
     // `competence dave` used to answer with "Dave's Bar".
     expect(await c.prose('competence watch')).toMatch(
-      /body of people, not somebody who practises/i
+      /body of people, not somebody who practices/i
     );
   });
 });

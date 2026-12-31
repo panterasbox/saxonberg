@@ -1438,7 +1438,7 @@ inside. so in that way they really frame the whole moderation economy."*
 
 2. ⭐ **A Discipline tree — different institutions need different mods:**
 
-   | node | practised by | the real skill |
+   | node | practiced by | the real skill |
    |---|---|---|
    | **moderation** (root) | everyone | presiding — keeping a conversation usable, de-escalating, reporting with context |
    | ↳ **parliamentary procedure** | the floor's deputies | Robert's Rules — recognition, the order of business, points of order |

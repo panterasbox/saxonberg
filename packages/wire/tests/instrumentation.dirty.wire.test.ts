@@ -108,7 +108,7 @@ async function say(s: Session, text: string): Promise<string> {
 }
 
 /**
- * Practise a Discipline up. `practice` is the SHIPPED competence harness
+ * Practice a Discipline up. `practice` is the SHIPPED competence harness
  * (`author/practice.yaml`) — open to any session in a test world, and the
  * plan's D18 route for a drive that needs a trained reader.
  */

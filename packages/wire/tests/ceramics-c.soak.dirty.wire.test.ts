@@ -52,7 +52,7 @@ export const DIRTY_REASON =
   'and glazes ware in the pottery (spending its cones, charcoal and glaze ' +
   'stock), breaks pots on the market square, consigns at and buys off the ' +
   'Terminus potter\'s stall and the general store, clones a campfire and a ' +
-  'thermometer, practises pottery onto its characters, buys water filters and ' +
+  'thermometer, practices pottery onto its characters, buys water filters and ' +
   'crocks and stands contaminated pails in the yard and the temper pit, and moves the clock';
 
 declareFile({
@@ -413,7 +413,7 @@ beforeAll(async () => {
   await dress(novice);
   await dress(potter);
   await dressFounder();
-  // ⭐ The practiced potter is practised by the shipped harness; the
+  // ⭐ The practiced potter is practiced by the shipped harness; the
   // novice is left alone. That difference is all of 15 and 24.
   for (let i = 0; i < 40; i++) await potter.cmd('practice pottery hard success');
   await potter.drainProse();

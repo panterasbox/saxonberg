@@ -129,7 +129,7 @@ describe("ReactionRegistry", () => {
     }
   });
 
-  it("an unknown act is not reactable (defence in depth)", () => {
+  it("an unknown act is not reactable (defense in depth)", () => {
     const d = ReactionApi.onScopedEmote({
       reactor: fakeReactor("r1"),
       inReactionTo: "never-noted",

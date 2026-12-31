@@ -113,7 +113,7 @@ found: `full`, `tan`, any leatherwork pack, `livery`, a pattern artifact,
 - `### ⚠ The market: Fortnite's model is a MINT, and cannot be imported` (Decision 12) — the conserved-economy thesis and *a garment here can mean more than a skin*
 - `### ⚠⚠ Re-sort the build around the BUYER` (Decision 12) — *overwhelmingly buy, not make*; *dyeing is the customization market's core loop*. `DyeVat.ts:9-15` carries the *domestic trade* half of this (evenness is what the dyehouse sells; you recolor at home) — the doc does not; a candidate for `textiles.md § The three businesses`
 - `## The four-lens pass (2026-09-02)` intro — the framing for the kept lens sections
-- `### Lens 4 · Gamification & self-improvement — the thinnest lens` — the player-knowledge loop (*you learn it by being cold*) and the solvability defence as a design constraint (*a parka merely worse in heat collapses the question*). Feeds OQ15
+- `### Lens 4 · Gamification & self-improvement — the thinnest lens` — the player-knowledge loop (*you learn it by being cold*) and the solvability defense as a design constraint (*a parka merely worse in heat collapses the question*). Feeds OQ15
 
 ### Uncertain — kept
 - Open question **1** *Which locality gets which trade?* — three-quarters answered: mill + dyehouse at Wharfside, tailor off Mayfield Row, dye plants at Hinkley (`textiles.md § Siting`); the **tannery's** siting is genuinely open and is the tail table's last row. One list item, kept whole

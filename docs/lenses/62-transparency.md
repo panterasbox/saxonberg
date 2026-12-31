@@ -307,7 +307,7 @@ overload warning arriving from a different door.
    are all true is **the Compact needs them to be.** *A constitution over
    people who cannot see what they govern is theater* belongs in
    [positioning.md](../positioning.md) next to the substrate claim — it
-   is a better answer to *“why is the engine open source”* than the licence
+   is a better answer to *“why is the engine open source”* than the license
    is.
 7. ⭐ **Keep the “nobody else does this” claim in its checkable form.**
    MUDs shared the world; NetHack shared the source; DAOs have
