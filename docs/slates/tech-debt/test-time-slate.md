@@ -59,6 +59,28 @@ map 11 · ⭐ **standing up the 67 boot entries 108**, of which the log says alm
 clock jump and sign-ins 15. So the pre-built file is for tests and not for drives, and the 108 seconds are what to look into. The
 live game stands up the same entries. **Build-3 looks into it next [the owner, 2026-12-31].**
 
+## 5a. What a world does while it starts *(build-3, 2026-12-31; load 4 to 7, like runs varied by up to 40%)*
+
+| | empty database | nothing changed |
+|---|---|---|
+| the test world | 211 s | 182 s |
+| set up like the live game, on this machine | 130 s | 66 to 94 s |
+
+The 108 seconds are **one** of the 67 entries; the other 66 take about 6 s together. Slowest first, all of it our own code on one thread and not
+the database:
+
+1. ⭐ **A place loads the far side of every way out of it, and waits.** One shop in Terminus pulls in most of the city: 8,981 of 9,662
+   objects. The live game has the same chain through its travel consoles, about 30 s. *Mend: load the far side when somebody goes or looks. Danger:
+   people who work while nobody watches need their places standing.* ⚠ With strangers' places joined to ours it only grows.
+2. **An install where nothing changed still loads every class any row names**: 1,894 files, 21 to 28 s live. *Skip a pack that has
+   not changed.*
+3. **Stock is made twice**: filled from its row, destroyed, then made again from what was saved. *Do not fill what is about to be
+   restored.*
+4. **Every olive is an object**: 2,024 of the 3,526 made at a live start. *A count on a stack; a content question.*
+5. **An object costs about 10 ms**, most of it the proxy and the security checks.
+
+What each mend would save has not been measured. Findings: `spike/test-load`, `test-load-findings.md`.
+
 ## 6. Next, if wanted
 
 1. The table that keeps file names, tried against the escape tests: if those cannot be kept honest, stop.
