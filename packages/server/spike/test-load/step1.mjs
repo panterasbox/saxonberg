@@ -18,7 +18,12 @@ const { StuffApi } = await get("mud/api/stuff.ts");
 const { ModuleApi } = await get("mud/api/module.ts");
 const Thing = (await get("mud/lib/stuff/Thing.ts")).default;
 const out = { mode: mode ?? "cached", ...pack.stats, open: Math.round(tOpen - t0), externals: Math.round(tExt - tOpen), ours: Math.round(tRun - tExt), totalMs: Math.round(performance.now() - t0), stamp: ModuleApi.lookup(Thing) };
-if (mode === "record") out.saved = pack.saveCache();
+if (mode === "record") {
+  // Everything this load did not reach is compiled without being run, so no module is without a cache.
+  const vm = await import("node:vm");
+  for (const [f, e] of Object.entries(pack.index)) if (!pack.scripts.has(f)) pack.scripts.set(f, new vm.Script(pack.source(f), { filename: f, columnOffset: -e.c }));
+  out.saved = pack.saveCache(false);
+}
 // The guards, from a file that has no right to pass them.
 const { Stuff } = await get("mud/lib/stuff/Stuff.ts");
 const refused = {};

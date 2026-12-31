@@ -55,6 +55,9 @@ In a test process the runner itself is also reachable from a global, as it is to
 
 - ⛔ **A stale pack runs old code, silently.** Shown: an edited file was ignored. Checking all 3,807 dates took 21 ms, so the real
   thing must check every run and rebuild what changed. A date check misses a checkout that keeps old dates; a content hash does not.
+- ⛔ **The compiled form is tied to node's settings.** Recorded without the full suite's `--max-old-space-size=1536` and read with
+  it, all 1,449 pieces were rejected with no message, and a load went from 0.9 s to 1.6 s. It must be recorded under the settings it
+  runs with, and the run must count rejections and say so.
 - **Stack traces:** same files and lines in the one failure compared; the source excerpt printed under it came from a different
   frame.
 - **Debugging:** not tried.
@@ -69,7 +72,22 @@ In a test process the runner itself is also reachable from a global, as it is to
 
 ## A drive's start
 
-*(being measured)*
+One ordinary drive (`boundary.wire.test.ts`, 5 steps), its database dropped first, load 5 to 9, one run.
+**About 235 s before the first step; about 24 s of steps.** Read off the server's log, whose stamps are good to a second or two:
+
+| part | about |
+|---|---|
+| the process starts and loads its code | 8 s |
+| database and indexes, then reading the packs | 21 s |
+| installing the packs into the empty database | 36 s |
+| conditions, commands and other catalogues | 21 s |
+| the map | 11 s |
+| **standing the rest of the 67 boot entries** (the log names only two moments in it) | **108 s** |
+| opening the world | 14 s |
+| the harness: the clock moved 12 game hours, first logins | 15 s |
+
+Loading code is 8 s of it, so the pack would barely help a drive. A world stood up once and copied would. A drive on a
+database that already holds the packs was not timed. No profile was taken of the 108 s.
 
 ## What the real build would involve
 
