@@ -278,6 +278,34 @@ aimed at it. ⚠ Today *grave acts get no server-side confirmation; the agent's 
 | 13.9 | the platform changes and a good pack breaks | it is tried against the next version before that goes live, and the author is told what will break. If nobody mends it, it runs as well as it can (content-authority-slate § 2) | rule |
 | 13.10 | a token is stolen | it does what it was cut for, on that ground, until taken back; everything it did carries its name | rule |
 
+## 14. Being found
+
+Visitors earn a place its standing, so **whatever sends people to a place hands out votes**: the front page, the console, a
+runner's errand, a word on the stream.
+
+- **The game's own lists say their rule** (*most visited this week*, *newest*). *(proposed)*
+- **What is new always has a turn**, or nothing new is ever found. *(proposed)*
+- **A person's pick is marked as theirs.** On the stream, or anywhere, liking one place more is no fault. *(proposed)*
+
+⭐⭐ **The lounge is a monopoly, and is regulated as one [the owner, 2026-12-31]:** *"the lounge absolutely counts but there have
+to be diminishing returns. the lounge has to count because like anything else it requires maintenance and that needs to be
+compensated … if it sucks people will leave it like anything else … the monopoly is the whole point of the lounge. it's the
+one thing that binds everyone even someone who never steps another foot anywhere else in the game. we just have to treat
+monopolies the way real states treat them so they compete on the same terms as everyone else in the market."*
+
+⛔ Rejected with it: breaking the monopoly up, as by where a character's people wake.
+
+| how states do it | here *(proposed)* |
+|---|---|
+| paid for the service, with a limit on what having everybody brings | it counts, and fades like any holder's ground (§ 1.15), which bites hardest where everybody comes |
+| passing through is not custom | waking there counts for next to nothing; staying is a choice, and counts in full |
+| it must be kept up | its upkeep is judged harder, since nobody can go round it |
+| **it may not favor its own** | every way out of it treats everybody alike. The console lists all by one published rule |
+
+⚠ **The bar has the only front door in the lounge, and is the founder's.** That is as it has always been (bar-cast-slate:
+going through that door is a choice, perhaps the first). It should be written into the law as the one exception and say why,
+before somebody asks.
+
 ## The rules so far
 
 Most of the above is a handful, said again:
