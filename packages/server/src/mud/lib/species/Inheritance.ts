@@ -1,5 +1,6 @@
 /**
- * Inheritance — ⭐ **one heritable measure of one body**: a height, a foot.
+ * Inheritance — ⭐ **one heritable measure of one body**: a height, a foot,
+ * what its mouth makes of salt.
  *
  * Two parents and a life. Each parent gives a standard score (how far from
  * the kind's mean, in the kind's own spread), the rest is the body's own
@@ -7,7 +8,9 @@
  *
  *     z = h² · (z₁ + z₂)/2 + √(1 − h⁴/2) · zₑ        value = mean · (1 + spread · z)
  *
- * so the population keeps its spread from one generation to the next, and a
+ * (or `value = deviation · z` for a measure that is itself how far from ordinary
+ * somebody is, an {@link OffsetSpec}: its mean is 0, and a share of nothing is
+ * nothing), so the population keeps its spread from one generation to the next, and a
  * child regresses toward the mean by exactly what is not inherited.
  *
  * Parents nobody recorded are IMPLICIT: their scores are drawn from the
@@ -32,6 +35,20 @@ export interface LocusSpec {
   readonly mean: number;
   /** The coefficient of variation: one standard deviation over the mean. */
   readonly spread: number;
+  /** The share of the variance parents account for, 0 to 1 (h²). */
+  readonly heritability: number;
+  /** An {@link OffsetSpec}'s: a size varies by a share of its mean. */
+  readonly deviation?: undefined;
+}
+
+/**
+ * ⭐ A measure whose ordinary value is 0: how far to one side of its kind a body
+ * is, in the measure's own units. There is one for every note a mouth knows, so
+ * it is keyed by a word and never listed.
+ */
+export interface OffsetSpec {
+  /** One standard deviation, in the measure's own units. */
+  readonly deviation: number;
   /** The share of the variance parents account for, 0 to 1 (h²). */
   readonly heritability: number;
 }
@@ -73,14 +90,24 @@ export class KindMeasures extends Said {
   }
 }
 
-/** Two parents, each by their own measures, metres. */
-export interface Heritage {
-  readonly parents: readonly [Readonly<Record<BodyLocus, number>>, Readonly<Record<BodyLocus, number>>];
+/** Two parents, each by their own measures (a body's in meters). */
+export interface Heritage<L extends string = BodyLocus> {
+  readonly parents: readonly [Readonly<Record<L, number>>, Readonly<Record<L, number>>];
+}
+
+/**
+ * ⭐ What is known of a body's two parents. Their sizes are listed, for there are
+ * two; what they were born making of a note is asked by the note, for there is
+ * no end of those.
+ */
+export interface BodyHeritage extends Heritage {
+  /** What each was born making of the note `locus` keys, or `null` where nobody recorded it. */
+  offsets(locus: string): readonly [number, number] | null;
 }
 
 /** The measure this one goes with, and how closely. */
-export interface GoesWith {
-  readonly of: Inheritance;
+export interface GoesWith<L extends string = BodyLocus> {
+  readonly of: Inheritance<L>;
   /** The other measure as this body has it, metres (drawn or stated). */
   readonly value: number;
   /** Their correlation in the kind, −1 to 1. */
@@ -93,17 +120,19 @@ export const FOOT_SHARE = 0.152;
 /** No draw is farther out than this many standard deviations. */
 const FARTHEST = 3;
 
-export class Inheritance {
+export class Inheritance<L extends string = BodyLocus> {
   constructor(
-    private readonly locus: BodyLocus,
-    private readonly spec: LocusSpec,
+    /** A size, unless the caller says which other kind of measure it is. */
+    private readonly locus: NoInfer<L>,
+    private readonly spec: LocusSpec | OffsetSpec,
     private readonly bornKey: string | null,
-    private readonly heritage: Heritage | null = null,
-    private readonly goesWith: GoesWith | null = null,
+    private readonly heritage: Heritage<L> | null = null,
+    private readonly goesWith: GoesWith<L> | null = null,
   ) {}
 
-  /** This body's measure, metres. */
+  /** This body's measure: meters for a size, its own units for an offset. */
   public value(): number {
+    if (this.spec.deviation !== undefined) return this.spec.deviation * this.score();
     return this.spec.mean * (1 + this.spec.spread * this.score());
   }
 
@@ -115,8 +144,9 @@ export class Inheritance {
     return correlation * of.scoreOf(value) + Math.sqrt(1 - correlation * correlation) * own;
   }
 
-  /** The standard score of a measure in this kind; 0 for a kind that does not vary. */
+  /** The standard score of a measure in this kind, {@link value} undone; 0 for a kind that does not vary. */
   public scoreOf(value: number): number {
+    if (this.spec.deviation !== undefined) return this.spec.deviation > 0 ? value / this.spec.deviation : 0;
     const { mean, spread } = this.spec;
     return mean > 0 && spread > 0 ? (value / mean - 1) / spread : 0;
   }
@@ -133,7 +163,7 @@ export class Inheritance {
   }
 
   /** A known parent's score, less what its other measure already carries. */
-  private parentScore(parent: Readonly<Record<BodyLocus, number>>): number {
+  private parentScore(parent: Readonly<Record<L, number>>): number {
     const score = this.scoreOf(parent[this.locus]);
     if (this.goesWith === null) return score;
     const { of, correlation } = this.goesWith;

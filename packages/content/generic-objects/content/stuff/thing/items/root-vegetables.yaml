@@ -1,7 +1,0 @@
-# Pantry roots — cooking stock (the `vegetable` category slot).
-class: /platform/thing/Provision
-data:
-  shortDescription: bundle of root vegetables
-  keywords: [vegetables, roots, bundle, veg, root]
-  _materialPath: /stuff/idea/material/food/root-vegetable
-  mass: 0.6

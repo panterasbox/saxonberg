@@ -1,0 +1,18 @@
+# Apple, a sharp red-streaked keeper that will do for the hand or the pot.
+extends: /goods/cuisine/idea/material/kind/fruit
+data:
+  name: apple
+  keywords: [apple]
+  appearance: "a red-streaked apple with a russet collar round the stalk"
+  density: 840
+  smells: [{ aroma: /base-library/aromas/food/fruit/apple, strength: 60 }]
+  tastes: [{ type: sweet, amount: 95 }, { type: sour, amount: 5 }]
+  # Crisp: it breaks where a cherry squashes.
+  hardness: 0.7
+  toughness: 0.15
+  waterActivity: 0.98
+  # Apples, 3.3 to 4.0 (the FDA table).
+  ph: 3.6
+  nutrientAmounts: { water: 855000, sugar: 104000, fibre: 24000, carb: 10000, protein: 2600, fat: 1700, vitamin-c: 46 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica, tissueType: fruit }
+  tags: [solid, food, produce, apple, fruit]

@@ -1,0 +1,17 @@
+# Crushed ice — a block or a lump under the muddler until it is loose enough to
+# scoop. The ice in a glass is drawn from a bin or a bag, and until this row the
+# only loose ice in the world came in a shop's bag.
+name: Crushed ice
+keywords: [crush-ice, "crushed ice"]
+inputSlots:
+- slot: block
+  kind: item
+  category: ice
+  minGrade: poor
+  count: 1
+toolCapabilities: [muddler]
+outputApplication: bulk
+outputTemplate: /trade/bottling/thing/ice-bag
+outputMaterial: /stuff/idea/material/bulk/ice
+massYield: 1
+outputAppearance: loose crushed ice, wet at the edges

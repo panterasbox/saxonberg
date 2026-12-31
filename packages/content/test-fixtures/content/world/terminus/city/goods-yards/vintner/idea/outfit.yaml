@@ -37,6 +37,7 @@ data:
             compounds: [dry-vermouth, sweet-vermouth]
             buys:
               - { keyword: grapes, count: 2 }
+              - { keyword: white grapes, count: 2 }
               - { keyword: spirit, count: 1 }
               - { keyword: juniper, count: 1 }
               - { keyword: sugar, count: 1 }

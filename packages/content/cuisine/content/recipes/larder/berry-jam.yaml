@@ -1,0 +1,32 @@
+# Berry jam: nearly as much sugar as fruit, boiled until a drop of it holds on a cold
+# plate. ⭐ Two bunches of grapes, which a cook has. Cranberries set harder and taste better
+# for it, and want picking two hundred and fifty at a time.
+name: Berry Jam
+keywords: [berry-jam, jam, "berry jam"]
+inputSlots:
+- slot: berry
+  oneOf: [grape, cranberry]
+  minGrade: poor
+  kind: item
+  massKg: 0.5
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.25
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.1
+toolCapabilities: [pot]
+outputTemplate: /trade/cooking/thing/preserve-jar
+outputAppearance: dark red jam
+outputApplication: bulk
+outputPortionL: 0.75
+pinch: { word: spoonful, grams: 20 }
+medium: water
+requiresHeatK: 373
+maxHeatK: 373
+holdS: 2400
+servedHot: false
+difficulty: easy
+discipline: cooking

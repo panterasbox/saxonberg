@@ -34,6 +34,7 @@ import {
   Contamination,
   type PathogenBehavior,
 } from '../../../lib/material/Contaminable';
+import { MakeupFold } from '../../../lib/material/MakeupFold';
 import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
 import type { BulkPayload } from '../../../lib/bulk/Bulkable';
 import type { ToxinTag } from '../../../lib/metabolism/Metabolic';
@@ -249,7 +250,7 @@ export class MaterialLogic extends ApiLogic {
     payload: BulkPayload | null,
     blend: Material | null,
   ): boolean {
-    return BlendLabel.isEdible(payload, blend);
+    return new BlendLabel(payload, blend).isEdible();
   }
 
   /** See {@link MaterialApi.blendToxicity}. */
@@ -258,8 +259,9 @@ export class MaterialLogic extends ApiLogic {
     payload: BulkPayload | null,
     blend: Material | null,
     hostKg: number,
+    swallowedKg: number,
   ): readonly ToxinTag[] {
-    return BlendLabel.toxicityOf(payload, blend, hostKg);
+    return new BlendLabel(payload, blend).toxicity(hostKg, swallowedKg);
   }
 
   // ---------- what a thing is made of (ceramics re-plan R1-D6) ----------
@@ -290,18 +292,13 @@ export class MaterialLogic extends ApiLogic {
   /** See {@link MaterialApi.foldMakeup}. */
   @CallSecurity(MaterialApiCallers)
   public foldMakeup(parts: readonly MakeupPart[]): CompositionEntry[] {
-    const kgByPath = new Map<string, number>();
+    const fold = new MakeupFold();
     for (const part of parts) {
       if (!(part.kg > 0)) continue;
-      for (const e of makeupOfImpl(part.material, part.makeup)) {
-        kgByPath.set(e.materialPath, (kgByPath.get(e.materialPath) ?? 0) + e.fraction * part.kg);
-      }
+      for (const e of makeupOfImpl(part.material, part.makeup)) fold.add(e, part.kg);
     }
-    const total = [...kgByPath.values()].reduce((a, b) => a + b, 0);
-    if (!(total > 0)) return [];
-    return [...kgByPath]
-      .map(([materialPath, kg]) => ({ materialPath, fraction: kg / total }))
-      .filter((e) => e.fraction > MAKEUP_EPSILON);
+    const total = fold.total();
+    return total > 0 ? fold.entries(total) : [];
   }
 
   // ---------- spoilage: the microbial load's model (sweep-2 D14) ----------
@@ -314,8 +311,14 @@ export class MaterialLogic extends ApiLogic {
 
   /** See {@link MaterialApi.spoilageGrowthRate}. */
   @CallSecurity(MaterialApiCallers)
-  public spoilageGrowthRate(material: Material | null, tempK: number, water: WaterState | null): number {
-    return spoilageGrowthRate(material, tempK, water);
+  public spoilageGrowthRate(material: Material | null, tempK: number, water: WaterState | null, ph?: number): number {
+    return spoilageGrowthRate(material, tempK, water, ph);
+  }
+
+  /** See {@link MaterialApi.acidTerm}. */
+  @CallSecurity(MaterialApiCallers)
+  public acidTerm(ph: number): number {
+    return acidTerm(ph);
   }
 
   /** See {@link MaterialApi.killTemperatureK}. */
@@ -345,8 +348,9 @@ export class MaterialLogic extends ApiLogic {
     tempK: number,
     water: WaterState | null,
     extraRatePerHour: number,
+    ph?: number,
   ): number {
-    return advanceSpoilage(load, elapsedS, material, tempK, water, extraRatePerHour);
+    return advanceSpoilage(load, elapsedS, material, tempK, water, extraRatePerHour, ph);
   }
 
   /** See {@link MaterialApi.freshnessBandFor}. */
@@ -390,7 +394,7 @@ export class MaterialLogic extends ApiLogic {
 //
 // ⭐ The rate law is real microbiology, not a decay timer (see
 // `lib/material/Freshness.ts`'s header and docs/subsystems/spoilage.md):
-// `μ = μ_max · f_T(T) · f_aw(a_w)`, logistic growth from an inoculum,
+// `μ = μ_max · f_T(T) · f_aw(a_w) · f_pH(pH)`, logistic growth from an inoculum,
 // exponential death above the kill temperature.
 
 const SPOILAGE = {
@@ -420,6 +424,10 @@ const SPOILAGE = {
   AW_FLOOR: 0.6,
   /** The a_w a perishable Material that tabulates none is assumed to have. */
   AW_DEFAULT: 0.97,
+  /** Acid: the pH floor, the pH above which it slows nothing, and the molds' share. */
+  PH_FLOOR: 4.2,
+  PH_FULL: 6,
+  MOLD_SHARE: 0.05,
   /** The seed population a perishable host starts from (fraction of K). */
   INOCULUM: 0.002,
   /** Band thresholds on the load. */
@@ -445,6 +453,19 @@ interface KillTuning {
 }
 
 /**
+ * How fast a plant's own winter stores rot, beside a leaf of the same wetness. In a
+ * room: a head of garlic or an onion keeps a season, a potato two months, a carrot
+ * about a week; and each much longer in the cold.
+ */
+const WINTER_STORES: Readonly<Record<string, number>> = { bulb: 0.01, tuber: 0.017, root: 0.13 };
+
+/** ⭐ The share of the growth its own skin and life leave to `material`: all of it, but for a raw winter store. */
+function storeShare(material: Material): number {
+  if (!MixinApi.hasTissue(material) || !material.hasTag('raw')) return 1;
+  return WINTER_STORES[material.getBiologicalSource()?.tissueType ?? ''] ?? 1;
+}
+
+/**
  * The specific growth rate (per game-hour) at a temperature, for a
  * material. Returns `0` for an inert material (no tabulated activation
  * energy), for a frozen one, and for one below the water-activity
@@ -455,6 +476,8 @@ function spoilageGrowthRate(
   material: Material | null,
   tempK: number,
   water: WaterState | null = null,
+  /** How acid the food is; the material's own when nobody mixed it. */
+  ph: number = new BlendLabel(null, material).ph(),
 ): number {
   if (!material) return 0;
   if (!MixinApi.hasPerishability(material)) return 0;
@@ -490,9 +513,22 @@ function spoilageGrowthRate(
     AppSettingKeys.freshnessMuMaxPerHour,
     SPOILAGE.MU_MAX_PER_HOUR,
   );
-  return muMax * fT * fAw;
+  const mold = dial(AppSettingKeys.freshnessMoldShare, SPOILAGE.MOLD_SHARE);
+  return muMax * fT * fAw * Math.max(mold, acidTerm(ph)) * storeShare(material);
 }
 
+/**
+ * ⭐ What acid leaves of a bacterium's growth, `[0, 1]`: all of it at pH 6 and
+ * above, none at the floor (4.2) and below. One read, for the flora that
+ * spoils food and the pathogens that say nothing (`Contamination`).
+ */
+function acidTerm(
+  ph: number,
+  floor = dial(AppSettingKeys.freshnessPhFloor, SPOILAGE.PH_FLOOR),
+  full = dial(AppSettingKeys.freshnessPhFull, SPOILAGE.PH_FULL),
+): number {
+  return full > floor ? clamp01((ph - floor) / (full - floor)) : 1;
+}
 
 /**
  * The temperature (K) at/above which the flora dies rather than grows —
@@ -626,9 +662,11 @@ function advanceSpoilage(
    * The thermal-death curve (μ < 0) is photochemically untouched.
    */
   extraRatePerHour: number = 0,
+  /** How acid the food is; the material's own when nobody mixed it. */
+  ph: number = new BlendLabel(null, material).ph(),
 ): number {
   if (!(elapsedS > 0)) return clamp01(load);
-  const mu0 = spoilageGrowthRate(material, tempK, water);
+  const mu0 = spoilageGrowthRate(material, tempK, water, ph);
   const mu = mu0 >= 0 ? mu0 + Math.max(0, extraRatePerHour) : mu0;
   if (mu === 0) return clamp01(load);
   const hours = elapsedS / SPOILAGE.SECONDS_PER_HOUR;
@@ -787,6 +825,7 @@ function hostTemperatureK(host: Stuff | null): number {
 /** The smallest fraction of a makeup worth keeping. */
 const MAKEUP_EPSILON = 1e-6;
 
+
 /**
  * The one expansion behind {@link MaterialApi.makeupOf}: the record, else
  * the kind, else the whole — then the remainder is the material itself
@@ -809,7 +848,14 @@ function makeupOfImpl(
   const rest = 1 - sum;
   if (self === '' || !(rest > MAKEUP_EPSILON)) return entries;
   const mine = entries.find((e) => e.materialPath === self);
-  if (mine) mine.fraction += rest;
+  if (mine) {
+    // The rest of it is the same matter, and no heat has been recorded on it.
+    const fold = new MakeupFold();
+    fold.add(mine, 1);
+    fold.add({ materialPath: self, fraction: rest }, 1);
+    Object.assign(mine, { changes: undefined }, fold.entries()[0]);
+    if (mine.changes === undefined) delete mine.changes;
+  }
   else entries.push({ materialPath: self, fraction: rest });
   return entries;
 }

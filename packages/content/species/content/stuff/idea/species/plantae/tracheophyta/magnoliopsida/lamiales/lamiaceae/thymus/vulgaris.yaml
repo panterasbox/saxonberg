@@ -1,0 +1,7 @@
+# Garden thyme, a small evergreen shrub of dry limestone hills.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/thymus
+  binomial: Thymus vulgaris
+  commonNames: [thyme, garden thyme]
+  lifespanMax: 12

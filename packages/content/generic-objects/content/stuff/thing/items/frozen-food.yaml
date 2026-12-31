@@ -1,0 +1,10 @@
+# What a drink sets as in the cold, when its material names no frozen form of its
+# own (ice cream does): one row for all of them. ⭐ Its name is written as it sets, by
+# what it is made of: *a block of frozen milk*, *a block of frozen orange juice*.
+class: /platform/thing/FrozenFood
+data:
+  shortDescription: block of frozen food
+  keywords: [block, frozen]
+  longDescription: |
+    A solid block, white with trapped air at the heart and clear toward the edges, the shape of whatever it froze in.
+  mass: 1

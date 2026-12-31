@@ -1,0 +1,9 @@
+# The old hazel in the corner, grown and in full bearing (the walk mulberry's
+# fields), so it can be picked on a fresh boot.
+extends: /trade/forestry/thing/plant/hazel-bush
+data:
+  growthStage: mature
+  _vigor: 0.9
+  _flowering: true
+  _seedSet: true
+  _fruitFill: 1

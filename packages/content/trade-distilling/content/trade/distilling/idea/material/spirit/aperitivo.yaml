@@ -8,7 +8,7 @@ data:
   keywords: [aperitivo]
   appearance: a bright red, bittersweet aperitivo
   density: 1040
-  # One serving, kg (the unit of its label and its dose): one 30 ml measure at 1040 kg/m³.
+  # One serving, kg (the unit of its dose): one 30 ml measure at 1040 kg/m³.
   servingKg: 0.0312
   thermalConductivity: 0.48
   specificHeat: 3700
@@ -16,3 +16,5 @@ data:
     - { type: alcohol, amount: 2.6 }
   heatOfCombustion: 6
   tags: [liquid, beverage, drinkable, alcoholic, spirit, liqueur, aperitivo]
+  nutrientAmounts: { water: 815000, sugar: 96000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, tissueType: fruit }

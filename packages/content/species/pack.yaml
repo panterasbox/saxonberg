@@ -1,0 +1,3 @@
+id: species
+version: 0.2.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+description: Species (the Species/Clade tree, the body plans, and every plant that is grown, crop or ornamental); a species is there before anybody farms it.

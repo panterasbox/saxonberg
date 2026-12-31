@@ -12,6 +12,8 @@ help: |
   takes to do it are the thing's own business, and it says so when you look
   at it.
 
+  Food is not split: `cut` divides a loaf, a pie or a wheel of cheese.
+
   ⚠ It is work, and it wants the right tool — something to strike and
   wedge with. The thing refuses in its own words when you have the wrong
   one, and when there is nothing left in it.
@@ -26,7 +28,7 @@ validators:
   - /lib/command/validators/requiresEmbodied
 args:
   # ⭐ The split PROTOCOL (`SplittableMixin`, controllers-are-io D8a): a
-  # quarried block, a cheese wheel and a hive compose it, and the THING
+  # quarried block and a hive compose it, and the THING
   # refuses in its own words.
   - name: target
     type: object

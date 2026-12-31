@@ -79,7 +79,7 @@ import type { CommandResult } from '../src/harness';
 
 declareFile({
   file: 'cms.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'wiki-starter', 'species-and-names', 'trade-glass', 'trade-farming', 'generic-objects'],
+  packs: ['platform', 'test-fixtures', 'wiki-starter', 'species', 'trade-glass', 'trade-farming', 'generic-objects'],
   dirtyReason:
     'edits the annex lot row and two /trade/glass rows, creates an annex row and a wiki page, leaves revoked access-token documents, and restarts the world twice (step 12 with the box\'s prepare)',
 });

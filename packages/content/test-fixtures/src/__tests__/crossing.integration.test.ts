@@ -39,10 +39,10 @@ import { rememberDisciplines } from "@saxonberg/server/mud/lib/advancement/__tes
 const PH = TemplateApplier.templatePath;
 // The rows this stand-up reads live across the packs (content-packs
 // wave 3): the locality rows in the locality packs, the species in
-// species-and-names, the rest in the platform / generic-objects packs.
+// species, the rest in the platform / generic-objects packs.
 const PACKS = fileURLToPath(new URL("../../../", import.meta.url));
 const SEEDS = `${PACKS}test-fixtures/content`;
-const ROOTS = ["test-fixtures", "species-and-names", "generic-objects", "platform"].map(
+const ROOTS = ["test-fixtures", "species", "generic-objects", "platform"].map(
   (p) => `${PACKS}${p}/content`,
 );
 

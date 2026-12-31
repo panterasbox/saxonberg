@@ -120,12 +120,6 @@ export default class Reclaimer extends ReclaimerBase {
     return n;
   }
 
-  public override async onCreate(context?: unknown): Promise<void> {
-    await super.onCreate(context);
-    this.installChargeReserve();
-    await this.armSupply();
-  }
-
   // ---------- the sink ----------
 
   /** ⭐ It serves the premises under the parcel its own row stands under — the house it was built for. */

@@ -40,7 +40,7 @@ function makeVessel(amountL: number): TestVessel {
 // The name, the appearance, the label and the tastes are all READ off
 // these — so this suite asserts the round-trip of the facts, not of a
 // derived string.
-const ROOT = '/stuff/idea/material/food/root-vegetable';
+const ROOT = '/goods/cuisine/idea/material/vegetable/root-vegetable';
 const MEAT = '/stuff/idea/material/food/meat/stew-meat';
 const STEW_PAYLOAD: BulkPayload = {
   recipeId: 'hearty-stew',

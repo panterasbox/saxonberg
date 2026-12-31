@@ -13,8 +13,8 @@ data:
     A tall card in a nickel stand on the counter, lettered in black and gold
     with a sunburst at its head: THE BUTTONWOOD.
   offeredRecipes:
-    - /trade/hospitality/recipes/coffee
-    - /trade/hospitality/recipes/hot/tea
+    - /goods/cuisine/recipes/hot/coffee
+    - /goods/cuisine/recipes/hot/tea
   prices:
     coffee: 2
     tea: 2

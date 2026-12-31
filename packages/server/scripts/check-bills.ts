@@ -79,7 +79,7 @@ import {
   effectiveRow,
   packSources,
   inheritanceIndex,
-  walkYamlFiles,
+  shippedDocumentFiles,
   type TemplateRow,
 } from "./pack-roots";
 
@@ -499,9 +499,9 @@ export function readRecipes(contentDir: string = CONTENT): RecipeDoc[] {
   const out: RecipeDoc[] = [];
   if (!existsSync(contentDir)) return out;
   for (const pack of readdirSync(contentDir).sort()) {
-    const dir = join(contentDir, pack, "content", "recipes");
-    if (!existsSync(dir)) continue;
-    for (const file of walkYamlFiles(dir)) {
+    const root = join(contentDir, pack, "content");
+    if (!existsSync(root)) continue;
+    for (const file of shippedDocumentFiles(root, "recipe")) {
       let doc: Record<string, unknown>;
       try {
         doc = (YAML.parse(readFileSync(file, "utf8")) ?? {}) as Record<string, unknown>;

@@ -491,7 +491,7 @@ export class MaterialApi {
   // ---------- what a material DOES to a body ----------
   //
   // ⭐ These three were public statics on `lib/` value classes
-  // (`Contamination.behaviorOf`, `BlendLabel.isEdible`/`toxicityOf`),
+  // (`Contamination.behaviorOf`, `BlendLabel.isEdible`/`toxicity`),
   // which the author-surface projection drops — callable and invisible,
   // the invariant this sweep exists to restore. They answer MATERIAL
   // questions: what a pathogen does, whether a material is food, what
@@ -533,14 +533,16 @@ export class MaterialApi {
    *
    * ⚠ A **formed** toxin rides past the heat filter unless its author
    * marked it labile — heat stops growth, it does not un-poison what the
-   * growth already produced.
+   * growth already produced. ⭐ It goes by the `swallowedKg` of it, so a bite
+   * of a bad loaf carries a bite's share.
    */
   public static blendToxicity(
     payload: BulkPayload | null,
     blend: Material | null,
     hostKg: number,
+    swallowedKg = hostKg,
   ): readonly ToxinTag[] {
-    return logic().blendToxicity(payload, blend, hostKg);
+    return logic().blendToxicity(payload, blend, hostKg, swallowedKg);
   }
 
   // ---------- spoilage: the microbial load's model ----------
@@ -554,15 +556,27 @@ export class MaterialApi {
    * The specific growth rate (per game-hour) of `material`'s spoilage flora
    * at `tempK`: `0` for an inert material (no tabulated activation energy),
    * a frozen one, or one below the water-activity floor; NEGATIVE above the
-   * kill temperature, where the population dies.
+   * kill temperature, where the population dies. `ph` is how acid the food is,
+   * the material's own when nobody mixed it.
    */
   @CallSecurity(SecurityPolicies.Public)
   public static spoilageGrowthRate(
     material: Material | null,
     tempK: number,
     water: WaterState | null = null,
+    ph?: number,
   ): number {
-    return logic().spoilageGrowthRate(material, tempK, water);
+    return logic().spoilageGrowthRate(material, tempK, water, ph);
+  }
+
+  /**
+   * What acid leaves of a bacterium's growth, `[0, 1]`: all of it at pH 6 and
+   * above, none at the floor and below. One read, for the flora that spoils
+   * food and the pathogens that say nothing (`Contamination`).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static acidTerm(ph: number): number {
+    return logic().acidTerm(ph);
   }
 
   /**
@@ -596,7 +610,8 @@ export class MaterialApi {
    * A microbial load integrated forward `elapsedS` game-seconds at
    * `material`'s rate for `tempK` — closed-form, so a week's gap costs what
    * a minute does. `extraRatePerHour` is a photochemical term (light-strike)
-   * added to a non-negative microbial rate.
+   * added to a non-negative microbial rate; `ph` is how acid the food is, the
+   * material's own when nobody mixed it.
    */
   @CallSecurity(SecurityPolicies.Public)
   public static advanceSpoilage(
@@ -606,8 +621,9 @@ export class MaterialApi {
     tempK: number,
     water: WaterState | null = null,
     extraRatePerHour: number = 0,
+    ph?: number,
   ): number {
-    return logic().advanceSpoilage(load, elapsedS, material, tempK, water, extraRatePerHour);
+    return logic().advanceSpoilage(load, elapsedS, material, tempK, water, extraRatePerHour, ph);
   }
 
   /** A load, banded for presentation (`fresh` · `tainted` · `spoiled` · `rotten`). */

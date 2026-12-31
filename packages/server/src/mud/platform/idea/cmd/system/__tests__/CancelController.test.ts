@@ -26,6 +26,7 @@ import { ContainableMixin } from '../../../../../lib/spatial/Containable';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import Place from '../../../../../lib/stuff/Place';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
+import { MessageApi } from '../../../../../api/message';
 import { SchedulerApi } from '../../../../../api/scheduler';
 import { StuffApi } from '../../../../../api/stuff';
 import { ShadowApi } from '../../../../../api/shadow';
@@ -137,6 +138,26 @@ describe('CancelController', () => {
 
     expect(actor.getEngagements().length).toBe(0);
     expect(ctx.getStatus()).toBe('ok');
+  });
+
+  it('⭐ what tells its own ending is not told of again, bare or by its name', async () => {
+    const loc = makeStuff(() => new Place());
+    const actor = makeStuff(() => new TestActor());
+    ContainmentApi.move(actor, loc);
+    const controller = makeStuff(() => new CancelController());
+    const scene = vi.spyOn(MessageApi, 'scene');
+    for (const [typed, saysItsEnd, lines] of [
+      [undefined, true, 0],
+      ['walking', true, 0],
+      ['walking', undefined, 1],
+    ] as const) {
+      SchedulerApi.start(Object.assign(makeEngagement(actor, 'walking'), { saysItsEnd }) as never);
+      scene.mockClear();
+      const ctx = makeContext(actor, loc);
+      await TestHarnessApi.actAs(ctx.commandGiver, () => controller.execute(makeModel(typed) as Parameters<CancelController['execute']>[0], ctx));
+      expect(actor.getEngagements().length).toBe(0);
+      expect(scene).toHaveBeenCalledTimes(lines);
+    }
   });
 
   it('cancel <type> aborts the matching engagement only', async () => {

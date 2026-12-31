@@ -35,6 +35,8 @@ import { IdentifiableMixin } from '../../lib/identification/Identifiable';
 import { BeliefStoreMixin, IDENTIFICATION } from '../../lib/belief/BeliefStore';
 import { OrganismMixin } from '../../lib/species/Organism';
 import { SplittableMixin } from '../../lib/ground/Splittable';
+import PortionedFood from '../../platform/thing/PortionedFood';
+import Provision from '../../platform/thing/Provision';
 import { ContainmentApi } from '../containment';
 import Clade from '../../platform/idea/species/Clade';
 import Species from '../../lib/species/Species';
@@ -190,6 +192,25 @@ describe('resolveAffordances — the shape of the answer', () => {
     // The verbs are read off the views that `requires:` it — the same
     // derivation `CommandApi.verbsRequiring` answers.
     expect(entry?.verbs).toEqual(CommandApi.verbsRequiring('SplittableMixin'));
+  });
+
+  it('⭐ a pizza on the table affords `cut` to somebody holding nothing, and an egg does not', async () => {
+    const room = makeStuff(() => new Room());
+    const viewer = makeAnimateViewer();
+    const pizza = makeStuff(() => new PortionedFood());
+    pizza.setKeywords(['pizza']);
+    pizza.setPortions(8);
+    pizza.setPortionNoun('slice');
+    const egg = makeStuff(() => new Provision());
+    for (const s of [viewer, pizza, egg]) ContainmentApi.move(s, room);
+    expect(viewer.getContents()).toEqual([]);
+
+    const verbsOf = async (thing: Stuff): Promise<Map<string, string>> =>
+      new Map((await CommandApi.resolveAffordances(thing, viewerOf(viewer)))!.verbs.map((v) => [v.verb, v.state]));
+    expect((await verbsOf(pizza)).get('cut')).toBe('enabled');
+    expect(viewer.getAvailableCommands().some((c) => c.verbs?.includes('cut'))).toBe(true);
+    ContainmentApi.move(pizza, makeStuff(() => new Room()));
+    expect(viewer.getAvailableCommands().some((c) => c.verbs?.includes('cut'))).toBe(false);
   });
 
   it('every entry carries one of the three states', async () => {

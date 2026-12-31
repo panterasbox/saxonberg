@@ -1,0 +1,12 @@
+# A skillet: a pan, for food worked in a little fat or none, on a fierce fire.
+# It is a build vessel like the cook pot, so a cutlet can be fried in it by hand.
+extends: /trade/cooking/thing/kind/pan
+data:
+  shortDescription: iron skillet
+  keywords: [skillet, pan, frying-pan]
+  longDescription: |
+    A flat black pan as broad as two hands, its handle cast in one piece with it. The inside shines with old fat, baked on until it is nearly glass.
+  category: skillet
+  interiorCapacity: 2
+  _materialPath: /stuff/idea/material/alloy/cast-iron
+  mass: 2.2

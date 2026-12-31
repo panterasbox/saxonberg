@@ -64,6 +64,7 @@ declareFile({
 /** The packs whose content the acts below stand in (hoisted so the table can be read first). */
 function PACKS(): string[] {
   return [
+    'cuisine',
     'platform',
     'generic-objects',
     'panterasbox-lounge',
@@ -351,7 +352,6 @@ const P = {
   homeField: '/world/terminus/eternal/campus-field/place/home-field',
   saltSpring: '/world/terminus/hills/rejection/place/salt-spring',
   upperBench: '/world/terminus/country/hearts-delight/bench-field/place/upper-bench',
-  cheeseRoom: '/world/terminus/country/hearts-delight/creamery/place/cheese-room',
   quay: '/world/terminus/city/wharfside/bank',
   goodsYard: '/world/terminus/city/goods-yards/yard',
   estuaryMouth: '/world/terminus/coast/estuary/estuary-mouth',
@@ -382,7 +382,7 @@ const ACTS: Act[] = [
   {
     key: 'mill',
     at: P.millHouse,
-    hand: [['wheat', '/trade/farming/thing/crop/wheat', undefined, true]],
+    hand: [['wheat', '/goods/cuisine/thing/crop/wheat', undefined, true]],
     cmd: (id) => `mill #${id.wheat} 0.72 at stones`,
     awaitMine: '/trade/milling/thing/flour-sack',
   },
@@ -467,18 +467,11 @@ const ACTS: Act[] = [
   { key: 'transfuse', at: P.ward, stage: typed('get syringe'), cmd: () => 'transfuse me from saline' },
   { key: 'pump', at: P.smithy, stage: typed('light forge'), cmd: () => 'pump forge' },
   {
-    key: 'split',
-    at: P.cheeseRoom,
-    hand: [['wheel', '/trade/dairying/thing/wheel']],
-    stage: typed('get knife'),
-    cmd: (id) => `split #${id.wheel} with knife`,
-  },
-  {
     key: 'plant',
     at: SQUARE,
     hand: [
       ['pot', '/trade/farming/thing/pot/small', { interiorMaterial: '/stuff/idea/material/bulk/potting-soil', interiorAmount: 0.5 }],
-      ['seed', '/trade/farming/thing/seed/turnip'],
+      ['seed', '/goods/cuisine/thing/seed/turnip'],
     ],
     cmd: (id) => `plant #${id.seed} in #${id.pot}`,
   },
@@ -923,7 +916,7 @@ suite('4–9. the player-facing forms', () => {
   it('4. `eat orange` finds it in the open bag you carry; a shut chest says so; `me:I:` finds it anywhere', async () => {
     const s = await stager(uniqueHandle('cliq-eat'), SQUARE);
     const bag = await hand(s, '/trade/papermaking/thing/bag');
-    const orange = await hand(s, '/trade/farming/thing/provision/orange');
+    const orange = await hand(s, '/goods/cuisine/thing/produce/orange');
     expect((await s.cmd(`put #${orange} in #${bag}`)).status).toBe('ok');
     // (`--top` retired with the reach rungs — size and carrying W3: reach
     // is one rule, and the open bag you carry is in it.)
@@ -933,7 +926,7 @@ suite('4–9. the player-facing forms', () => {
     expect(ate.status, `in the open bag: ${notesOf(ate)}`).toBe('ok');
     const chest = await hand(s, '/world/terminus/ships/hesper/thing/sea-chest', undefined);
     expect((await s.cmd(`drop #${chest}`)).status).toBe('ok');
-    const second = await hand(s, '/trade/farming/thing/provision/orange');
+    const second = await hand(s, '/goods/cuisine/thing/produce/orange');
     expect((await s.cmd(`put #${second} in #${chest}`)).status).toBe('ok');
     expect((await s.cmd(`close #${chest}`)).status).toBe('ok');
     const shut = await s.cmd('eat orange');
@@ -1154,7 +1147,7 @@ suite.skipIf(!isOwnedTestWorld())('14. a restart mid-act', () => {
     open.push(m);
     await m.drainProse();
     await nourish(m);
-    const wheat = await hand(m, '/trade/farming/thing/crop/wheat');
+    const wheat = await hand(m, '/goods/cuisine/thing/crop/wheat');
     expect((await m.cmd(`drop #${wheat}`)).status).toBe('ok');
     const g = await m.cmd(`mill #${wheat} 0.72 at stones`);
     expect(g.status, `${notesOf(g)} ${await g.said()}`).toBe('ok');

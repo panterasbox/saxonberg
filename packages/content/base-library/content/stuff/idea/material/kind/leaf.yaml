@@ -1,0 +1,22 @@
+# ⭐ The LEAF kind — a green leaf off a living plant, whoever eats it:
+# a kitchen herb, a silkworm's supper.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/EdibleHerb
+data:
+  # A blade of leaf tears at a fraction of a megapascal, and takes hardly any
+  # work to do it.
+  hardness: 0.3
+  toughness: 0.08
+  # It folds and comes back; the vein is what keeps the crease.
+  elasticity: 8
+  # It tears along the veins as often as across them.
+  cleavability: 0.25
+  # Four fifths water: a third of water's volume growth, along a line.
+  thermalExpansion: 1.1e-4
+  # Living tissue is full already. A wilted sprig stood in water drinks a little.
+  waterAbsorptionCapacity: 9
+  wetStrength: 1

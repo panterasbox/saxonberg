@@ -1,4 +1,4 @@
-extends: /trade/cooking/thing/package/coffee-sack
+extends: /goods/cuisine/thing/larder/coffee-sack
 data:
   shortDescription: bag of coffee
   keywords: [coffee, bag, beans, "bag of coffee"]

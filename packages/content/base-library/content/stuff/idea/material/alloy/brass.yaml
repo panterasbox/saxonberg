@@ -23,6 +23,8 @@ data:
   meltingPoint: 1200
   latentHeatOfFusion: 168000
   thermalExpansion: 1.9e-05
+  # How far it gives before it stays bent, %.
+  elasticity: 0.16
   tags: ["alloy", "metal", "non-ferrous", "copper", "zinc"]
   composition:
     - { materialPath: /stuff/idea/material/element/copper, fraction: 0.67 }

@@ -1,0 +1,16 @@
+# Hardtack: flour and water with the water taken out again. ⭐ `preserved`: this is
+# where a ship's dry stores begin.
+extends: /stuff/idea/material/food/bread
+data:
+  name: hardtack
+  keywords: [hardtack, biscuit]
+  appearance: a pale dry slab with nothing to recommend it
+  smells: [{ aroma: /base-library/aromas/food/grain, strength: 5 }]
+  tastes: [{ type: sweet, amount: 7 }]
+  density: 650
+  hardness: 7
+  elasticity: 0.8
+  waterAbsorptionCapacity: 90
+  nutrientAmounts: { carb: 730000, protein: 100000, water: 90000 }
+  ph: 6
+  tags: [food, hardtack, preserved, baking]

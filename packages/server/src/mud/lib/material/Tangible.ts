@@ -155,6 +155,12 @@ export interface Tangible {
    * runtime API.
    */
   setMass(value: Quantity<'kg'>): void;
+  /**
+   * ⭐ `kg` of it goes, by whatever hand: a bite, a slice, a recipe's share.
+   * The one way matter comes off a thing that stays itself; the last of it
+   * takes the thing with it.
+   */
+  lighten(kg: number): Promise<void>;
   /** A small bite really comes out of it; bitten to nothing, it is gone. */
   takeBite(kg: number): Promise<void>;
 
@@ -541,12 +547,19 @@ export function TangibleMixin<TBase extends MixinConstructor>(Base: TBase) {
      * authoring is the marshaller's job, not a runtime API concern.
      */
     public async takeBite(kg: number): Promise<void> {
-      const left = this.getMass().rawValue() - kg;
+      await this.lighten(kg);
+    }
+
+    public async lighten(kg: number): Promise<void> {
+      // By share, so the water a soaked crust holds goes with the bite and is
+      // not written into the matter that is left.
+      const whole = this.getMass().rawValue();
+      const left = whole - kg;
       if (left <= 0) {
         await StuffApi.destruct(this as unknown as Stuff);
         return;
       }
-      this.setMass(Quantity.of(left, 'kg'));
+      this.setMass(Quantity.of(this._mass.rawValue() * (left / whole), 'kg'));
     }
 
     public setMass(value: Quantity<'kg'>): void {

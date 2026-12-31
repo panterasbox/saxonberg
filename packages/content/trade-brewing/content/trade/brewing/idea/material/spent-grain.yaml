@@ -12,3 +12,4 @@ data:
   thermalConductivity: 0.4
   specificHeat: 3000
   tags: ["solid", "compost", "spent-grain"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

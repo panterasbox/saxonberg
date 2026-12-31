@@ -26,7 +26,7 @@ interface SitModel extends CommandModel {
 }
 
 export default class SitController extends CommandController<SitModel> {
-  execute(model: SitModel, context: CommandContext): void {
+  async execute(model: SitModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const target = model.target.stuff;
     if (!target) {
@@ -56,6 +56,9 @@ export default class SitController extends CommandController<SitModel> {
       );
     }
 
+    // ⭐ The host decides what sitting on it comes to, and what it is called.
+    const answer = await target.acceptPosture(giver, Postures.Sit);
+    if (!answer.ok) return this.refuse(context, answer);
     const result = giver.transferPosture(target,
       Postures.Sit,
       'sit'
@@ -73,9 +76,10 @@ export default class SitController extends CommandController<SitModel> {
       return;
     }
 
+    const on = answer.facts.as === 'rest' ? answer.facts.on : undefined;
     MessageApi.scene(giver)
       .topic('act.deed')
-      .toSelf(Mml.compose`You sit down.`)
+      .toSelf(on ? Mml.compose`You sit down on ${on}.` : Mml.compose`You sit down.`)
       .toPeers(Mml.compose`${Mml.actor(giver)} sits down.`)
       .send();
     return;

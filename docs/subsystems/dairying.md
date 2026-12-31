@@ -26,8 +26,8 @@ no controller, no Api**.
 | `pour vat into pail` | the whey comes off down to the curd; poured into the crock it is next time's starter | the lees split |
 | `pour vat into hoop`, `get stone`, `put stone on hoop`, wait, `get wheel` | the curd **drains and sets** in the hoop's shape; pressed, it is drier and keeps longer. ⭐ The whey runs to what is under the hoop — a pail it stands on, else a puddle of whey on the floor under a hoop on a bare board — a band under the curd's grade (the one drip, matter-model-overlaps D10) | `Hoop` = a kernel `Mould` (`mould.md`); the curds' `drainSetting` |
 | `cure wheel` | salt binds water — the hard wheel's second hurdle; the same wheel comes back, still what it was made from | trade-cooking's `cure`, which finds dairying's `salt-wheel` recipe by its item slot |
-| `put wheel on rack` (the cheese room) | the wheel **ripens** by its own temperature: young · coming on · ripe · (soft) over · (too warm) dead | `Wheel` = `RipeningMixin(Provision)` (`maturation.md` § the discrete twin) |
-| `split wheel`, `shelf consign wedge` | wedges carrying the wheel's state, sold on the co-op shelf | `Splittable`; `retail.md` |
+| `put wheel on rack` (the cheese room) | the wheel **ripens** by its own temperature: young · coming on · ripe · (soft) over · (too warm) dead | `Wheel` = `RipeningMixin(PortionedMixin(CuttableMixin(Provision)))` (`maturation.md` § the discrete twin) |
+| `cut wheel`, `get wedge from wheel`, `shelf consign wedge` | eight wedges, neat with a knife and ragged without; one carried off keeps the wheel's state (not its ripening) and sells on the co-op shelf. A recipe that wants *one cheese* draws a wedge off a cut wheel | the kernel's `PortionedMixin` (`crafting.md` § A whole food in portions); it was `split wheel` until food had its own act; `retail.md` |
 
 ## Heat, and its cost
 
@@ -39,6 +39,13 @@ peak temperature since the fill passed its profile's `scaldAboveK`
 boiling is not. ⚠ Milk scalded in a POT and poured into the vat arrives
 unmarked (the mark is the batch's, not the payload's) — the deferred
 `BulkPayload.peakK` seam.
+
+## Ice cream
+
+`sweet-cream` (cream and sugar, into a jug) and `salted-ice` (a block of ice and salt) are two recipes and no new verb.
+Shut the jug in an icebox with the salted ice, open it to `stir` as the cream stiffens, and it comes out as a batch of
+ice cream; plain ice is not cold enough to set it. Left alone it sets coarse, a band down; left out it melts back to
+sweet cream. The physics is thermal.md § *Salt and sugar lower it*.
 
 ## A live ferment holds spoilage
 

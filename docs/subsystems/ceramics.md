@@ -544,9 +544,6 @@ From the review's combining re-plan (R1):
 - `dissolve` → `dissolvedSolidsKgPerL`, never `makeup` (R1-D9).
 - A bar wire drive (`hospitality.dirty.wire.test.ts`): pour · stir · strain
   a martini and a negroni by serving, read the glass's dose.
-- `nutrientAmounts` units are heterogeneous (per litre, per 100 g, per
-  serving) and display-only; a nutrition pass should re-base them on
-  `servingKg` — a slate item, not this MR.
 - The dough rows hydrate above 100 % by mass (flour 1 L = 0.565 kg against
   0.6 kg water, `dough.yaml`); a batter, not a dough. Rows, baking's.
 - `Clay`'s stash fold → `absorbMakeup`.

@@ -42,6 +42,7 @@ data:
   thermalConductivity: 0.6
   specificHeat: 4100
   nutrients: [water]
+  nutrientAmounts: { water: 980000 }
   tags: [liquid, drinkable, arcane]
   # ── the arcane half: which cell, whose making, how well it delivers ──
   carriedSpellPath: /stuff/idea/magic/Spell/veil

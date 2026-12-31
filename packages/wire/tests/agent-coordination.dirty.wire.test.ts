@@ -49,6 +49,7 @@ export const DIRTY_REASON =
 declareFile({
   file: import.meta.url,
   packs: [
+    'cuisine',
     'platform',
     'test-fixtures',
     'panterasbox-lounge',
@@ -127,9 +128,9 @@ async function beat(keyword: string, brain: string): Promise<void> {
  */
 async function stockTheRail(): Promise<void> {
   for (const path of [
-    '/trade/distilling/thing/spirit-bottle/gin',
-    '/trade/bottling/thing/tonic',
-    '/trade/farming/thing/provision/lime',
+    '/goods/cuisine/thing/drink/spirit-bottle/gin',
+    '/goods/cuisine/thing/drink/mixer-bottle/tonic',
+    '/goods/cuisine/thing/produce/lime',
     '/trade/bottling/thing/ice-bag',
   ]) {
     await founder.prose(`clone ${path} --here`);

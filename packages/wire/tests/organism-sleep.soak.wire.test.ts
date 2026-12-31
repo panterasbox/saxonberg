@@ -37,7 +37,7 @@ import {
 
 declareFile({
   file: 'organism-sleep.soak.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'transport', 'trade-ranching'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'species', 'transport', 'trade-ranching'],
 });
 
 const DAYS = 7;

@@ -23,7 +23,7 @@ const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
 const SQUARE = '/world/terminus/city/market/square';
 const STORE = '/world/terminus/city/general-store/shop-floor';
 /** A row from a W4 family folder (trade-distilling `spirit-bottle/`). */
-const MOVED_THING_FOLDER = '/trade/distilling/thing/spirit-bottle/';
+const MOVED_THING_FOLDER = '/goods/cuisine/thing/drink/spirit-bottle/';
 const SHOTS = 'test-results/row-folders-walk';
 const WIDE = { contextOptions: { viewport: { width: 1600, height: 1000 } } };
 

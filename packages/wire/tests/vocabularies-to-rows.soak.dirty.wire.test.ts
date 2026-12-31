@@ -23,7 +23,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'vocabularies-to-rows.soak.dirty.wire.test.ts',
-  packs: ['base-library', 'generic-objects', 'test-fixtures', 'trade-baking'],
+  packs: ['cuisine', 'base-library', 'generic-objects', 'test-fixtures', 'trade-baking'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -51,7 +51,7 @@ suite('smell and taste, on the clock', () => {
     await nourish(s);
     const before = await read();
     for (let week = 0; week < 3; week++) {
-      await hand(s, '/trade/baking/thing/lean-loaf');
+      await hand(s, '/goods/cuisine/thing/food/lean-loaf');
       await s.cmd('eat me:i:loaf');
       await advanceLiving('7 days', [s]);
       await nourish(s);
@@ -62,7 +62,7 @@ suite('smell and taste, on the clock', () => {
 
   it('35. food left out goes off unstaged, and reaches the next room', async () => {
     const s = await Session.open(uniqueHandle('left'), { startLocation: LOBBY, ...WIZARD });
-    await hand(s, '/trade/baking/thing/lean-loaf');
+    await hand(s, '/goods/cuisine/thing/food/lean-loaf');
     await s.cmd('drop me:i:loaf');
     s.close();
     await advanceWorldClock('14 days');

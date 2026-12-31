@@ -19,7 +19,7 @@ export const DIRTY_REASON = 'starves and frightens two testbed people for a game
 
 declareFile({
   file: 'mind.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'species-and-names'],
+  packs: ['platform', 'test-fixtures', 'species'],
   dirtyReason: DIRTY_REASON,
 });
 

@@ -835,6 +835,11 @@ export class LocomotionLogic extends ApiLogic {
         const out = source.canExit(actor, exit);
         if (!out.ok) return { ok: false, gate: 'veto', mode: modeName, reason: out.reason };
       }
+      // ⭐ A meal is left at the table, where the people it was eaten with see
+      // it left: said before the crossing, not in the next room.
+      if (MixinApi.isEngaged(actor)) {
+        SchedulerApi.cancelByPredicate(actor, (e) => e.interruptibleBy.has('preconditions-changed'), 'preconditions-changed');
+      }
       // 6. the bare crossing.
       const crossed = await actor.traverse(exit, modeName, words);
       if (crossed.ok && enabler) await enabler.afterEnabledTraverse(actor, exit.getDirection(), exit);

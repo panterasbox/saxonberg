@@ -1,0 +1,14 @@
+# ⭐ The STONE kind — what the building stones share: a thing that hardly gives before it
+# breaks, is as strong wet as dry, and swells a very little in the heat.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+abstract: true
+class: /platform/idea/material/Stone
+data:
+  # How far it gives before it breaks, %.
+  elasticity: 0.045
+  wetStrength: 1
+  thermalExpansion: 8.0e-6
+  # S/m. Dry stone is near inert: a stone floor does not ground you.
+  electricalConductivity: 1.0e-5

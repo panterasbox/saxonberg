@@ -1,0 +1,13 @@
+# The pigs' feed bin — barley by the sack, and what the trough is kept from while
+# nobody is here to fork it. ⚠ TEST-ONLY.
+extends: /stuff/thing/kind/fitted-holder
+data:
+  shortDescription: feed bin
+  keywords: [bin, "feed bin", feed, barley]
+  register: definite
+  longDescription: >-
+    A deep plank bin with a sloping lid and a stone on the lid.
+  mass: 45
+  _materialPath: /stuff/idea/material/wood/pine
+  props:
+    - { template: /goods/cuisine/thing/crop/barley, count: 12 }

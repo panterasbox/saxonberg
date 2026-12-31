@@ -1,0 +1,5 @@
+# `eat` in the middle of a meal: one thing at a time.
+facts:
+  what: text
+says: "You're already eating the {{ what }}."
+topic: act.deed

@@ -232,6 +232,7 @@ behavior. Read the relevant doc before editing in its area.
   - [standing-ledger.md](./docs/subsystems/standing-ledger.md) — one standing: `StandingApi`, the append-only standing ledger every chamber's awards are lines of, each chamber kept by its office (Fund the Receiver-General, Make the PM), Make's draw and pledges, Play's milestones · tropes · debt, every number from law, receipts and the award log
   - [provenance.md](./docs/subsystems/provenance.md) — authorship ledger: `authoring_events`, context-derived author, the `recordAuthoring` gate, `sharesOf` over the git authorship projection
   - [crafting.md](./docs/subsystems/crafting.md) — craft-resolve, Grade/Tool/Durable/Crafted mixins, Recipe docs, the by-hand manual build, Dave's Bar
+  - [food.md](./docs/subsystems/food.md) — what a dish IS and who owns each part: one record of what went in, every taste, smell and dose read off it; choices, portions, seasoning, palates, the meal, place settings, Stew's kitchen; how to write a food
   - [assembly.md](./docs/subsystems/assembly.md) — a made thing that KEEPS its parts: ⭐ transformation destroys identity, assembly preserves it; the bill on the kind + the parts record on the instance, `Joint` rows (reversibility decides `salvage`), localized wear and `repair`, the one verb `fit`, the families it composes on (no bill = one piece) and part state on the line, the wood column (`rive`/`saw`/`carve`, seasoning, the grain carry) and the compartment
   - [decay.md](./docs/subsystems/decay.md) — rust · rot · mold · frost · fade as AUTHORED per-part marks (a condition ceiling, lost metal, a failing band) or DERIVED ONCE at mint from a history of `decay-environment` stays — no clock; `DegradationMixin` on the material, `brush` as a protocol each host answers, `analyze soundness`
   - [retail.md](./docs/subsystems/retail.md) — the general store: PricedOffer, the Stock counter, consignment over chattel, `buy`/`shelf consign`/`shelf reclaim`, the `ForSale` offer protocol, the hire (`rent`); the kernel/pack line (the MECHANISM is kernel substrate, the class a row names is `trade-shopkeeping`'s) + `lint:counters`
@@ -247,7 +248,7 @@ behavior. Read the relevant doc before editing in its area.
   - [collections.md](./docs/subsystems/collections.md) — canonical surfaces for collection-shaped mixins, naming axes
   - [hot-reload.md](./docs/subsystems/hot-reload.md) — HotReloadApi state machine, clone integration, controller dispatch
   - [live-ops.md](./docs/subsystems/live-ops.md) — the box follows master: the version (read from the checkout), the `update_events` ledger, `reboot` (countdown, zero, the box's stop, the maintenance page), `update`, `MasterFollower` + `DeployNeed`'s table (bounded dependent reload, merges in order, holds, rollback, memory), deleted-vs-kept, the client's reboot mode, the kill switch
-  - [content-packs.md](./docs/subsystems/content-packs.md) — versioned content packages: the PackApi reconcile installer, the contribution kinds (domain / document over `DocumentKinds` / settings / subject / wiki / command-view) and their policies, `sourcePack` stamps, the manifest's `requires` (groups + title claims) / `boot` / `maintainers`, the boot union, `SAXONBERG_PACKS`, the **capability rung** (a pack ships `src/`; the class-source table, `resolveClassFile`, the server's `exports` map as the pack import profile, the deployment manifest, the rung check), the seventy shipped packs (the platform is pack zero; arcana, trade-distilling and trade-hospitality the capability packs; trade-shopkeeping the first carved OUT of the kernel; distribution the decoupler; the metal chain's trade-mining/trade-fuel/trade-smelting over rejection, a venue pack with no `src/` at all — and trade-forestry, whose pack-owned LOCATION class that venue's rows name, so a second wood is rows; tpa the teleport network's works behind the kernel's `TravelNode` shape; brains in packs via `src/behavior/`; a pack's own `src/lib/` for inherited substrate; the `archetype` kind; the stub trades; no seeders)
+  - [content-packs.md](./docs/subsystems/content-packs.md) — versioned content packages: the PackApi reconcile installer, the contribution kinds (domain / document over `DocumentKinds` / settings / subject / wiki / command-view) and their policies, `sourcePack` stamps, the manifest's `requires` (groups + title claims) / `boot` / `maintainers`, the boot union, `SAXONBERG_PACKS`, the **capability rung** (a pack ships `src/`; the class-source table, `resolveClassFile`, the server's `exports` map as the pack import profile, the deployment manifest, the rung check), the shipped packs (the platform is pack zero; arcana, trade-distilling and trade-hospitality the capability packs; trade-shopkeeping the first carved OUT of the kernel; distribution the decoupler; the metal chain's trade-mining/trade-fuel/trade-smelting over rejection, a venue pack with no `src/` at all — and trade-forestry, whose pack-owned LOCATION class that venue's rows name, so a second wood is rows; tpa the teleport network's works behind the kernel's `TravelNode` shape; brains in packs via `src/behavior/`; a pack's own `src/lib/` for inherited substrate; the `archetype` kind; the stub trades; no seeders)
   - [race.md](./docs/subsystems/race.md) — Material substrate (capabilities named for the physics, a tree of material classes, `lint:material-classes`), Clade scope (the tree by `parent`), BodyPlan, Species decomposed the same way (capabilities · classes · `lint:species-classes`, `isPerson`), the rung a creature is named to, OrganismMixin, animacy gating
   - [vitals.md](./docs/subsystems/vitals.md) — body-state substrate: the Agent/Creature/Character split, VitalsMixin, BodyPlan anatomy, death seams
   - [harm.md](./docs/subsystems/harm.md) — the injury driver: `ConditionApi.inflict`, five trauma behaviors, reconcile-on-read wounds, the medic vertical
@@ -957,7 +958,7 @@ where the `.ts` file sits, and where its templates live:
 > attachments. Template rows follow the same pattern under a ROOT the
 > pack decides: the platform pack's rows at `/platform/<branch>/…`,
 > every other pack's at `/stuff/<branch>/…` (the commons), an industry's
-> at `/trade/<industry>/<branch>/…`, and a **system**'s at
+> at `/trade/<industry>/<branch>/…`, a pack of goods' at `/goods/<pack>/<branch>/…`, and a **system**'s at
 > `/system/<system>/<branch>/…`. A controller is an `Idea` at
 > `<root>/idea/cmd/<category>/<Name>Controller`; its view is the document
 > at `<root>/cmd/<category>/<verb>` (a `cmd` dir is views unless its
@@ -979,7 +980,7 @@ promoting it to the kernel is wrong for substrate only that pack
 composes. **Still the kernel's, always:** an Api, a logic singleton, a
 free helper function.
 
-### ⭐ The five namespace axes — which root a pack takes
+### ⭐ The six namespace axes — which root a pack takes
 
 Every top-level root answers exactly one question, and a pack's root is
 decided by which question it answers:
@@ -990,6 +991,7 @@ decided by which question it answers:
 | **what things are** | `/stuff` | the commons — materials, ideas, objects |
 | **where** | `/world/<place>` | localities and their rooms |
 | **who makes · who owns** | `/trade/<industry>` · `/corpo/<firm>` · `/guild/<name>` · `/religion/<name>` | industries, firms, guilds and faiths |
+| **what you get** | `/goods/<pack>` | goods and their recipes, content only (`cuisine`): it depends on the trades, never a trade on it. A substance has one owner, the pack whose process makes or grows it; goods made of it are anybody's |
 | **how the world works** | **`/system/<system>`** | a named system other packs' content sits on |
 | what is written down | `/home` `/studio` `/wiki` `/compact` `/blueprints` `/expression` `/morality` `/culture` | document trees; **no classes** |
 

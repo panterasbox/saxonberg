@@ -1,0 +1,5 @@
+# Food held out to somebody asleep, unconscious or under water.
+facts:
+  who: text
+says: "{{ who | cap }} can't eat right now."
+topic: act.deed

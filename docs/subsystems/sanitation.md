@@ -233,8 +233,10 @@ above declares `amenities.restroom`, or when it is born with a toilet.
   please.*, same place).
 - ⭐⭐ **What a house rule can speak of is declared by whoever can judge it**
   (the owner, 2026-12-27: the law does not know what a shoe is). No
-  governance code names a subject. Three ship: `UPKEEP` (`Soilable.ts`, one of
-  the soil bands), `STAFF_WASH` and `FOOTWEAR` (`Hygiene.ts`).
+  governance code names a subject. Four ship: `UPKEEP` (`Soilable.ts`, one of
+  the soil bands), `STAFF_WASH` and `FOOTWEAR` (`Hygiene.ts`), and
+  `TABLE_SETTING` (`lib/craft/PlaceSetting.ts`: the word a table is laid to
+  when nobody says one).
   **To add one**, in the kernel or in a pack's `src/`, export a
   `NormSubject` (`lib/governance/NormSubject.ts`) beside the mixin that
   judges it, and read it there:
@@ -367,3 +369,10 @@ The wash's begin line for a fixed thing (*You take a toilet to a
 washbasin.*) is the carried-thing line; `wash toilet` takes the film, never
 the kept bowl (the next flush does); no laundry; public indecency on a
 street is a law not yet written.
+
+## A kitchen's bin, and the keeper's other seat
+
+- A **`KitchenBin`** is a midden indoors: it takes food in any state, poured or whole, and the paper it came
+  in, rots it down, and is not picked up. A midden takes only what is refuse already (`Midden.heaps`, the one thing it overrides).
+- **Stew holds two seats**, cleaner and cook ([behavior.md](./behavior.md) § `caters`). The restroom comes first.
+- `Commons.washWater(by)` is the place's own water as a wash takes it, for every keeper.

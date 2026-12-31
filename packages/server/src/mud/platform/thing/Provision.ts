@@ -13,6 +13,9 @@
  */
 
 import Good from '../../lib/stuff/Good';
+import { StuffApi } from '../../api/stuff';
+import { TemplatePaths } from '../../lib/paths';
+import type { TasteModality } from '../idea/modalities/TasteModality';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { FieldMeta } from '../../lib/mixin';
 import type { AugmentOpts, MarkupAugmenter } from '../../api/mml';
@@ -20,10 +23,16 @@ import { ThermalMixin } from '../../lib/thermal/Thermal';
 import { ThermalDoseMixin } from '../../lib/thermal/ThermalDose';
 import { FreshnessMixin } from '../../lib/material/Freshness';
 import { MoistureMixin } from '../../lib/material/Moisture';
-import { ContaminableMixin } from '../../lib/material/Contaminable';
+import { ContaminableMixin, type PathogenLoads } from '../../lib/material/Contaminable';
 import { SampledMixin } from '../../lib/instrument/Sampled';
 import { CraftedMixin } from '../../lib/craft/Crafted';
 import { CompositionMixin } from '../../lib/material/Composition';
+import type { CompositionEntry } from '../../lib/material/Mixture';
+import type { BulkPayload } from '../../lib/bulk/Bulkable';
+import type { Piecewise } from '../../lib/Trajectory';
+import { BlendLabel } from '../../lib/metabolism/BlendLabel';
+import { MaterialApi } from '../../api/material';
+import { MixinApi } from '../../api/mixin';
 import type { Crafted } from '../../lib/craft/Crafted';
 
 // Thermal AND Freshness, because a Provision IS food by construction —
@@ -91,6 +100,14 @@ function biteAugmenter(text: string, host: Stuff, _viewer: Stuff, opts?: Augment
   return text ? `${text}\n\n${line}` : line;
 }
 
+/** …and its heat, when that matters to whoever would eat it (`TasteModality.heatLine`). */
+function heatAugmenter(text: string, host: Stuff, _viewer: Stuff, opts?: AugmentOpts): string {
+  if (opts?.filter && !opts.filter.includes('vision')) return text;
+  const line = StuffApi.findByTemplatePath<TasteModality>(TemplatePaths.tasteModality)?.heatLine(host);
+  if (!line) return text;
+  return text ? `${text}\n\n${line}` : line;
+}
+
 /**
  * ⚠ TS drops an inner mixin's surface through a nested generic mixin:
  * `CraftedMixin` composes `GradedMixin` internally, and swapping the base
@@ -108,7 +125,7 @@ class Provision extends ProvisionBase {
   };
 
   /** A bite that was tasted shows on it. */
-  static markupAugmenters: MarkupAugmenter[] = [biteAugmenter];
+  static markupAugmenters: MarkupAugmenter[] = [biteAugmenter, heatAugmenter];
 
   /** How many times somebody has tasted this. */
   public bites = 0;
@@ -117,8 +134,46 @@ class Provision extends ProvisionBase {
     return this.bites;
   }
 
+  /** ⭐ Its doneness counts from its first reading. Begun at the first LOOK, a loaf nobody checked for six hours in the oven read *raw*. */
+  protected override startCounting(): void {
+    this.reconcileDose();
+  }
+
+  /** ⭐ What is hot goes on cooking, each part of it at its own rate. */
+  protected override heatOwnParts(curve: () => Piecewise): void {
+    const material = this.getMaterial();
+    if (material === null || !MixinApi.hasEdibility(material)) return;
+    const parts = MaterialApi.makeupOf(material, this.effectiveMakeup());
+    const next = new BlendLabel({ makeup: parts }, material).partsAfter(curve());
+    if (next !== parts) this.setMakeup(next);
+  }
+
+  protected override ownMakeup(): readonly CompositionEntry[] {
+    return this.effectiveMakeup();
+  }
+
+  protected override doseRecord(): BulkPayload['dose'] {
+    if (!(this.getDoseSeconds() > 0 || this.getScorchSeconds() > 0)) return undefined;
+    return {
+      doseS: this.getDoseSeconds(),
+      scorchS: this.getScorchSeconds(),
+      stamp: this.doseClockStamp,
+      tempK: this.doseSampleK,
+    };
+  }
+
+  protected override caughtLoads(): PathogenLoads {
+    return this.getPathogenLoads();
+  }
+
+  /** ⭐ Acid slows what it caught as it slows what grows in it. */
+  protected override surfacePh(): number {
+    return this.getPh();
+  }
+
   public override async takeBite(kg: number): Promise<void> {
     this.bites += 1;
+    this.setImparted({ ...this.getImparted(), startedOn: true });
     await super.takeBite(kg);
   }
 }

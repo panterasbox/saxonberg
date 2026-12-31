@@ -27,6 +27,13 @@ import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { SubscriptionApi } from '../../api/subscription';
 
+declare module '@saxonberg/types' {
+  interface AbortReasonRegistry {
+    /** The body stood, sat or lay down: told to an act that said it minds. */
+    'posture-changed': true;
+  }
+}
+
 /**
  * ⭐ **The posture → rest-base table** — how much a posture lets a body
  * recover, lying (1.0) down through standing (0.2). The posture
@@ -233,8 +240,16 @@ export function PosedMixin<TBase extends MixinConstructor>(Base: TBase) {
     public setPosture(value: string): void {
       // ⭐ Fires: a screen showing your posture (what you can reach, the
       // ways you can take, a low ceiling) re-reads it.
-      this.posture = SubscriptionApi.fireFieldChange(this, 'posture', this.posture, value);
+      const was = this.posture;
+      this.posture = SubscriptionApi.fireFieldChange(this, 'posture', was, value);
+      if (value !== was) this.endWhatNeededThePosture();
     }
+
+    /**
+     * @hook What the body was at that needed it as it was. Nothing here: a body
+     * that lies there does nothing. One that acts answers its own (`Actor`).
+     */
+    protected endWhatNeededThePosture(): void {}
 
     public getRestingOnPath(): string {
       return this.restingOnPath;

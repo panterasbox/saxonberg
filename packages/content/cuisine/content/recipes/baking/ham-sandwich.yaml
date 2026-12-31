@@ -1,0 +1,31 @@
+# A ham sandwich: bread, butter, ham. ⭐ No fire, no pan, no knife. Anybody who can hold
+# both halves can make one.
+name: Ham Sandwich
+keywords: [ham-sandwich, "ham sandwich", sandwich]
+inputSlots:
+- slot: bread
+  category: bread
+  minGrade: poor
+  kind: item
+  massKg: 0.11
+- slot: ham
+  category: recipe:ham
+  minGrade: poor
+  kind: item
+  massKg: 0.06
+- slot: butter
+  category: butter
+  minGrade: poor
+  measureL: 0.012
+- slot: extra
+  category: food
+  minGrade: poor
+  kind: item
+  massKg: 0.04
+  upTo: 2
+toolCapabilities: []
+outputTemplate: /goods/cuisine/thing/food/ham-sandwich
+outputApplication: tangible
+outputMaterial: /goods/cuisine/idea/material/sandwich
+difficulty: trivial
+discipline: cooking

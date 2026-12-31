@@ -131,7 +131,7 @@ frontmatter). `WikiApi.pageAbout(path)` reads it **synchronously** — the
 creature card's species chip asks it from a projection, which cannot
 await. A cold index answers `null` and warms.
 
-⭐ **The species pages** (species N19, `species-and-names`,
+⭐ **The species pages** (species N19, `species`,
 `content/wiki/main/`): one per people of the kit (slug = the common name:
 `troll`, `human`, `constructed-person`, …), one each for the lambret and
 the ringtail, and one per rung of the tree with a folk name (slug = the

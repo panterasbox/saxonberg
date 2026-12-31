@@ -27,6 +27,9 @@ abstract: true
 class: /platform/agent/Extra
 data:
   lifecycleState: alive
+  # ⭐ What nobody calls a supper while there is anything else to be had: what is still
+  # to be cooked, and what is sold for a beast. (The tags are the food's own row's.)
+  lastResort: [raw, feed]
   costume:
     - { template: /stuff/thing/clothes/student-shirt, as: shirt }
     - { template: /stuff/thing/clothes/student-trousers, as: trousers }

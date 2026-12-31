@@ -13,3 +13,4 @@ data:
   # material — a spilled, ignited spirit burns.
   autoignitionTemperature: 638
   heatOfCombustion: 22
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

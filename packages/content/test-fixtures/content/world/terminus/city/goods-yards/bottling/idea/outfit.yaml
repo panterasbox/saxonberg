@@ -8,12 +8,15 @@
 extends: /world/terminus/idea/crown-outfit
 data:
   name: "the bottling outfit"
+  call: rota
   positions:
     - key: hand
       hiring: on-the-spot
       noun: hand
       label: running the bottling floor's floor
       wageRate: 3
+      # The corking-up on the board is a small ferment.
+      fulfills: [fermenting]
       purchases: true
       # ⭐ The job's standing work (agent-taxonomy W5): moved from the
       # holder's row as found; `while: held` where it ran regardless of shift.
@@ -48,6 +51,7 @@ data:
   rosterSlots:
     - positionKey: hand
       assignee: /world/terminus/city/goods-yards/bottling/agent/hand
+      station: /world/terminus/city/goods-yards/bottling/place/floor
       schedule:
         # ⭐ Real hours (envelope S8). This authored `[0, 24]` — a house
         # staffed around the clock — which was never true of it and made

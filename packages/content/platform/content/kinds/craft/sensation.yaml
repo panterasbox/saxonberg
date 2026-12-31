@@ -1,0 +1,4 @@
+title: Sensation
+traits:
+  shipped: { dir: sensations }
+  catalogued: { by: /platform/idea/catalogue/SensationCatalogue, load: per-path }

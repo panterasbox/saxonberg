@@ -150,8 +150,8 @@ const TAPE_REASONS = new Set(['too-big-for-mouth', 'too-big-inside', 'no-room', 
 /**
  * Public shape provided by ContainerMixin.
  *
- * The optional Witness methods (`canAddContainable`,
- * `canRemoveContainable`, `onContainableAdded`, `onContainableRemoved`)
+ * The optional Witness methods (`canAddContainable`, `onContainableAdded`,
+ * `onContainableRemoved`) and `canRemoveContainable`, which lets go by default,
  * fire from `ContainmentApi.move`. Implement only the ones you care
  * about; absence is treated as "no opinion."
  */
@@ -316,10 +316,12 @@ export interface Container {
    */
   reconcilePressing(only?: Stuff): Stuff[];
   /**
-   * Optional pre-remove veto. `to` is where it is going (`null`: nowhere) —
-   * a custodian asks who is taking it (sanitation W8, `HeldGoods`).
+   * @hook May this leave? `to` is where it is going (`null`: nowhere) — a
+   * custodian asks who is taking it (sanitation W8, `HeldGoods`). The default
+   * lets everything go. ⭐ Also asked of a thing that stays while part of it
+   * goes: what keeps a pie keeps a slice of it (`Portioned.takeAway`).
    */
-  canRemoveContainable?(thing: Stuff & Containable, to?: Stuff | null): VetoResult;
+  canRemoveContainable(thing: Stuff & Containable, to?: Stuff | null): VetoResult;
   /** Fired after the Containable has been added; `from` is where it was. */
   onContainableAdded?(thing: Stuff & Containable, from?: Stuff | null): void;
   /** Fired after the Containable has been removed; `to` is where it went. */
@@ -535,6 +537,11 @@ export function ContainerMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (how?.placed === true && !this.hasInterior()) return { ok: true };
       const refusal = this.fitRefusal(thing);
       return refusal === null ? { ok: true } : { ok: false, reason: refusal.reason };
+    }
+
+    /** The default: anything may leave. @hook */
+    public canRemoveContainable(_thing: Stuff & Containable, _to?: Stuff | null): VetoResult {
+      return { ok: true };
     }
 
     /**

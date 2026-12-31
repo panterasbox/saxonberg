@@ -248,7 +248,7 @@ None from the room itself. Verbs live on the props: `order` on the bar-counter, 
 
 ### b. Authored
 - `shortDescription: lounge`, `register: definite`, `keywords [lounge]`, `illustration: location/lounge.png`.
-- Long description: *"A low-ceilinged room … Mismatched armchairs and a sagging couch … a rug worn pale … A coffee machine ticks to itself … a hand-lettered sign above it that just reads BE NICE.\n\nA doorway north opens onto the warm light of Dave's Bar."*
+- Long description (since food-and-drink W18): *"A low-ceilinged room with no furniture to speak of, because the floor is the furniture … In the middle stands one low brass table … a hand-lettered sign that just reads BE NICE.\n\nA doorway north opens onto the warm light of Dave's Bar."*
 - **No `details`, no props, no exits authored.**
 
 ### c. `look`
@@ -274,7 +274,7 @@ A doorway north opens onto the warm light of Dave's Bar.
 
 ### d. `sense`, `smell`, `listen`
 - **`sense`** is what new players see on login: header, prose, exits and the contents list, with no "dim" line.
-- **`smell` and `listen`** fall through to the full prose, so `listen` "hears" the BE NICE sign and the coffee machine ticking. The coffee machine is prose, not an object.
+- **`smell` and `listen`** fall through to the full prose, so `listen` "hears" the BE NICE sign.
 
 ### e. Card
 ```
@@ -455,7 +455,7 @@ contents: [panel-north, …]   exits: [{south},{west}]
 
 ---
 
-## 5. A species: `content/species-and-names/.../hominidae/homo/sapiens.yaml`
+## 5. A species: `content/species/.../hominidae/homo/sapiens.yaml`
 
 ### a. Chain
 `class: /platform/idea/species/Species` (`platform/idea/species/Species.ts:639-660`) = `SingletonMixin(VisibleMixin(Idea))`. It is **Visible**, but not Perceptible and not Detailed. The only augmenter is senseStrip.

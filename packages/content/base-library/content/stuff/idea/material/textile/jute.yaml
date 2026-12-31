@@ -10,7 +10,7 @@
 # insulator because the weave is open rather than lofted.
 extends: /stuff/idea/material/kind/bast-fiber
 data:
-  smells: [{ aroma: /base-library/aromas/living/green/straw, strength: 20 }]
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/straw, strength: 20 }]
   burning: [{ aroma: /base-library/aromas/works/smoke/paper-smoke, strength: 300 }]
   name: jute
   keywords: [sacking, jute, hessian, burlap]
@@ -27,6 +27,7 @@ data:
   # Water absorption capacity (% of dry mass, ASTM D570): jute is
   # notoriously thirsty — a wet sack is a heavy sack.
   waterAbsorptionCapacity: 25
+  elasticity: 1.6
   tags: ["textile", "fibre", "organic", "plant", "cellulose", "once-living"]
   # ⭐⭐ 16 MJ/kg — dry plant cellulose, and the FIRE BUILD is why a
   # textile authors one. Burlap is jute, and burning sacking is how a

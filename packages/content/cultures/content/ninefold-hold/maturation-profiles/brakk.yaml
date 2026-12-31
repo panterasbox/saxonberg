@@ -1,0 +1,14 @@
+# Brakk ferments as an ale does, with the ale's own barm, in a colder room: a hold has no
+# warm one. So it takes a week and a half where an ale takes four days.
+mechanism: microbial
+inputCategory: brakk-wort
+spontaneousLagDays: 4
+stallBelowK: 279
+happyK: 285
+damageAboveK: 295
+killK: 310
+ratePerDay: 0.1
+productMaterial: /culture/ninefold-hold/idea/material/brakk
+turnDays: 6
+leesFraction: 0.05
+leesMaterial: /trade/brewing/idea/material/ale-lees

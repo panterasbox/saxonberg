@@ -27,15 +27,22 @@
  */
 
 import type { CommandContributions } from "../../api/command";
+import type { BulkPayload, BulkSlot } from "../bulk/Bulkable";
 import type { CompositionEntry } from '../material/Material';
-import type { PathogenLoads } from '../material/Contaminable';
+import { Contamination, type PathogenLoads } from '../material/Contaminable';
 import type { NestingConstructor } from "../mixin";
+import type { MarkupAugmenter } from "../../api/mml";
 import type { Stuff } from "../stuff/Stuff";
 import { MixinApi } from "../../api/mixin";
+import { PerceptionApi } from "../../api/perception";
+import { MaterialApi } from "../../api/material";
+import { GrammarApi } from "../../api/grammar";
 import { BulkableApi } from "../../api/bulk";
 import { StuffApi } from "../../api/stuff";
-import { Contamination } from "../material/Contaminable";
-import { Freshness } from "../material/Freshness";
+import type { BuildHeat } from "./Recipe";
+import { Ingredient } from "./Ingredient";
+import { Freshness, type ImpartedMatter } from "../material/Freshness";
+import type { Pinch } from "./Pinch";
 import type Material from "../material/Material";
 import { PourTargetMixin, type PourAnswer, type PourRequest } from "../bulk/PourTarget";
 import { Grade } from "./Grade";
@@ -77,6 +84,8 @@ export interface BuildContribution {
    * mass is derived, `measureL × ρ`, and is never banked.
    */
   massKg?: number;
+  /** ⭐ What a food that had set comes to as a pour, L: it melts in the pot (`Ingredient.setLitres`). */
+  setL?: number;
   /**
    * ⭐ The contribution's **microbial load** at the moment it was banked.
    *
@@ -122,6 +131,18 @@ export interface BuildContribution {
    * the mint reads its material identity exactly as before.
    */
   makeup?: readonly CompositionEntry[];
+  /**
+   * What was IN it that no ingredient names (a badly-cut spirit's methanol, a
+   * peated malt's smoke, the poison a bad batch had formed), banked for the
+   * same reason. Absent ⇒ nothing was.
+   */
+  imparted?: Readonly<ImpartedMatter>;
+  /** The recipes it is the making of, by word (`Ingredient.madeBy`). */
+  madeBy?: readonly string[];
+  /** What a dish's name calls it (`Ingredient.word`). */
+  word?: string;
+  /** Where a pour was drawn from: the fat a dish was fried in goes back to it. */
+  from?: BulkSlot;
 }
 
 /** Public method surface contributed by {@link ManualBuildMixin}. */
@@ -139,6 +160,14 @@ export interface Builds {
    * host carries no material to bank.
    */
   bankWorkpiece(): boolean;
+  /** Whether any of what is banked is food, and so may be seasoned. */
+  hasFoodBanked(): Promise<boolean>;
+  /**
+   * ⭐ A pinch into a pot still being filled: it goes into the most of what is
+   * there, and is no ingredient of its own that would leave the pot matching no
+   * recipe.
+   */
+  takePinch(pinch: Pinch): Promise<void>;
   /** The contributions banked so far (snapshot-safe). */
   getContributions(): readonly BuildContribution[];
   /** Record how the build was worked. */
@@ -159,6 +188,12 @@ export interface Builds {
   /** True iff nothing has been banked yet. */
   isBuildEmpty(): boolean;
   /**
+   * ⭐ Whether there is anything here to finish: what was banked, or else what
+   * the vessel holds, banked now (milk scalded in its pot, dough turned onto a
+   * sheet from a pail). A dish already made is not a build.
+   */
+  readyToFinish(): Promise<boolean>;
+  /**
    * Latch the highest heat (K) this build has been worked at — the
    * `heat` step records the reachable heat here; a recipe with
    * `requiresHeatK` above the latch never reverse-matches. Max-latching
@@ -167,6 +202,11 @@ export interface Builds {
   noteHeat(kelvin: number): void;
   /** The highest heat (K) this build reached; 0 = never heated. */
   getHeatedToK(): number;
+  /**
+   * ⭐ Every heat this build was taken to, in order, each with how much was in
+   * it by then: a sear, then a simmer.
+   */
+  getHeats(): readonly BuildHeat[];
   /** Reset the buffer (the terminal step clears it after minting). */
   clearBuild(): void;
 }
@@ -198,6 +238,17 @@ function pacedMs(vessel: Stuff, baseMs: number, kinds: readonly string[] = BUILD
     best = best === null ? rate : Math.max(best, rate);
   }
   return Math.round(baseMs / (best ?? 1));
+}
+
+/**
+ * Whether a pour that took its time still has both ends of it: what is poured and
+ * what it goes into, neither gone nor in somebody else's hands. The place one stands
+ * in, or its boat is on (a river), is always to hand.
+ */
+function stillToHand({ by, source }: PourRequest, target: Stuff): boolean {
+  if (by.isDestroyed()) return false;
+  const about: (Stuff | null)[] = MixinApi.isContainable(by) ? [by.getContainer(), by.getEnclosingPlace()] : [];
+  return [source, target].every((s) => !s.isDestroyed() && (about.includes(s) || PerceptionApi.canReach(by, s)));
 }
 
 /** ⭐ The working a vessel names — its finishing technique, else stirring (D16). */
@@ -274,17 +325,28 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      * R1-D4) — the material's own `servingKg` at its density, gin 60 ml, dry
      * vermouth 10 ml, bitters 2 ml — so the jigger is the row's and a new spirit
      * needs no code. `--amount` measures instead. A discrete ingredient goes in
-     * whole (the cooking `add`). On a build vessel that is also a holder (a cook
-     * pot, a trough), a plain jug of something ungraded is an ordinary pour.
+     * whole (the cooking `add`).
+     *
+     * ⭐ Water out of a butt, a bucket or a tap goes in like anything else, at
+     * `fair`, the grade the one-shot gives it. Two pours are the plain
+     * holder's all the same, and only while nothing is being made: an ungraded
+     * liquid into a vessel that holds liquid is a pot of water, and stays one
+     * until something goes in with it ({@link takeInBelly}); and a liquid into a
+     * batch that is working (a leaven into a dough) is the batch's.
      */
     public async receivePour(req: PourRequest): Promise<PourAnswer> {
       const target = this as unknown as Stuff & Builds;
       const { source } = req;
-      if (MixinApi.isBulkable(source) && MixinApi.isGraded(source)) {
-        return this.servingPlan(req);
+      const slot = MixinApi.isBulkable(source) ? BulkableApi.slotFor(source, req.sourceVia) : null;
+      if (slot !== null) {
+        const plain =
+          MixinApi.isBulkable(target) &&
+          this.isBuildEmpty() &&
+          (!MixinApi.isGraded(source) || this.isWorkingBatch());
+        return plain ? super.receivePour(req) : this.servingPlan(req, slot);
       }
-      if (MixinApi.isBulkable(source) && MixinApi.isBulkable(target) && BulkableApi.slotFor(source, req.sourceVia)) {
-        return super.receivePour(req);
+      if (MixinApi.isBulkable(source)) {
+        return { ok: false, reason: "nothing-in-source", facts: { source, target } };
       }
       if (
         MixinApi.isTangible(source) &&
@@ -296,62 +358,81 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
         // not.
         (!MixinApi.isCrafted(source) || MixinApi.hasEdibility(source.getMaterial()!))
       ) {
-        return this.ingredientPlan(source);
+        return this.ingredientPlan(source, req);
       }
       return { ok: false, reason: "not-a-holder", facts: { source, target } };
     }
 
+    /** @hook Whether what the vessel holds is a batch at work (a dough): a vessel one works in answers. */
+    protected isWorkingBatch(): boolean {
+      return false;
+    }
+
+    /** The vessel's own liquid and its substance, when there is any. */
+    private async belly(): Promise<Ingredient | null> {
+      const self = this as unknown as Stuff;
+      const slot = MixinApi.isBulkable(self) ? BulkableApi.slotFor(self, undefined) : null;
+      const path = slot?.getMaterialPath() ?? null;
+      if (slot === null || path === null || slot.isEmpty()) return null;
+      return new Ingredient(self, await StuffApi.singleton<Material>(path), slot);
+    }
+
+    /**
+     * ⭐ What is already in the vessel is part of what is being made, from the
+     * moment something goes in with it: a pot filled at the river is the water of
+     * the stew. It goes first, for it was there first.
+     */
+    private takeInBelly(held: Ingredient | null): void {
+      const slot = held?.slot ?? null;
+      if (held === null || slot === null || slot.isEmpty() || !this.isBuildEmpty()) return;
+      const banked = held.banked();
+      const { applied } = BulkableApi.transfer(slot, null, { kind: "all" });
+      if (applied > POUR_EPS) this.addContribution({ ...banked, measureL: applied });
+    }
+
+    public async readyToFinish(): Promise<boolean> {
+      if (!this.isBuildEmpty()) return true;
+      const belly = await this.belly();
+      if (belly !== null && !belly.blended) this.takeInBelly(belly);
+      return !this.isBuildEmpty();
+    }
+
     /** Debit one measure off the bottle at completion, and bank it. */
-    private async servingPlan(req: PourRequest): Promise<PourAnswer> {
+    private async servingPlan(req: PourRequest, slot: BulkSlot): Promise<PourAnswer> {
       const target = this as unknown as Stuff & Builds;
       const { source } = req;
-      const slot = BulkableApi.slotFor(source, req.sourceVia);
-      if (!slot) return { ok: false, reason: "nothing-in-source", facts: { source, target } };
-      // The serving's grade is the batch's — its payload's (matter-model-
-      // overlaps D2), never the bottle's own making; ungraded pours at fair.
-      const gradeBand = slot.getPayload()?.grade ?? "fair";
       // The onComplete is sync, but a Material singleton may need a load first.
       const mpath = slot.getMaterialPath();
       const material = mpath ? await StuffApi.singleton<Material>(mpath) : null;
+      const belly = await this.belly();
       // One serving of what is in the bottle, unless the hand measures (a row
       // with no density measures as water). An empty bottle pours nothing.
       const density = material?.getDensity().rawValue() ?? 0;
       const servingL = material
         ? (material.servingKgOf() / (density > 0 ? density : 1000)) * 1000
         : 0;
-      const measure = BulkableApi.amountFromOption(req.amount, {
+      const measure = BulkableApi.amountFromOption(req.amount, material, {
         kind: "measure",
         litres: servingL,
         mode: "lenient",
       });
+      if (measure === null) return { ok: false, reason: "not-a-measure", facts: { what: req.amount ?? "" } };
       return {
         ok: true,
         durationMs: pacedMs(target, POUR_MS),
         effortW: POUR_EFFORT_W,
         facts: { kind: "serving", source, target },
         onComplete: () => {
-          // ⚠ Read the spoilage BEFORE the draw — a full drain clears the
-          // source's payload, and the gauge rides the payload.
-          const freshnessLoad = new Freshness(slot).load();
-          const pathogenLoads = new Contamination(slot).loads();
-          // ⭐ …and what the source was MADE OF, for the same reason: a blend
-          // poured from a blend must arrive at the mint knowing its ingredients.
-          const sourceMakeup = slot.getPayload()?.makeup;
+          if (!stillToHand(req, target)) return { ok: false, reason: "ingredient-gone", facts: { source, target } };
+          // ⚠ Read it BEFORE the draw: a full drain clears the source's payload,
+          // and its spoilage, its makeup and its grade all ride the payload.
+          const banked = material ? new Ingredient(source, material, slot).banked() : null;
           const result = BulkableApi.transfer(slot, null, measure);
-          if (result.applied <= POUR_EPS) {
+          if (result.applied <= POUR_EPS || banked === null) {
             return { ok: false, reason: "source-empty", facts: { source, target } };
           }
-          this.addContribution({
-            // The material's authored tags are the vocabulary a recipe slot
-            // matches on — never a keyword or the display name.
-            tags: material ? [...material.getTags()] : [],
-            measureL: result.applied,
-            gradeBand,
-            materialPath: material?.getTemplatePath() ?? undefined,
-            freshnessLoad,
-            pathogenLoads,
-            makeup: sourceMakeup,
-          });
+          this.takeInBelly(belly);
+          this.addContribution({ ...banked, measureL: result.applied });
           return { ok: true, facts: { kind: "banked", source, target, notes: [] } };
         },
       };
@@ -360,35 +441,54 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
     /**
      * The discrete ingredient, at completion: consumed whole (chattel released
      * by the shipped path) and banked as an item-contribution (category by
-     * tags, grade or `fair`, a stack's stack as its count).
+     * tags, grade or `fair`, a stack's stack as its count). ⭐ `--amount` measures
+     * it as it measures a pour, when that is less than there is: a cup of rice out
+     * of the sack, and the sack stays. ⭐ Off a heap it is as many as come to it.
      */
-    private ingredientPlan(ingredient: Stuff): PourAnswer {
+    private async ingredientPlan(ingredient: Stuff, req: PourRequest): Promise<PourAnswer> {
       const target = this as unknown as Stuff & Builds;
-      const material = MixinApi.isTangible(ingredient) ? ingredient.getMaterial() : null;
+      const tangible = MixinApi.isTangible(ingredient) ? ingredient : null;
+      const material = tangible?.getMaterial() ?? null;
+      const asked = BulkableApi.amountFromOption(req.amount, material, { kind: "all" });
+      if (asked === null) return { ok: false, reason: "not-a-measure", facts: { what: req.amount ?? "" } };
+      const wantedKg =
+        asked.kind === "measure" && material !== null
+          ? (asked.litres * (material.getDensity().rawValue() || 1000)) / 1000
+          : 0;
+      const belly = await this.belly();
       return {
         ok: true,
         durationMs: pacedMs(target, POUR_MS),
         effortW: POUR_EFFORT_W,
         facts: { kind: "ingredient", source: ingredient, target },
-        onComplete: () => {
-          if (ingredient.isDestroyed() || !MixinApi.isTangible(ingredient) || !material) {
+        onComplete: async () => {
+          if (!material || !stillToHand(req, target)) {
             return { ok: false, reason: "ingredient-gone", facts: { source: ingredient, target } };
           }
-          const count = MixinApi.isStackable(ingredient) ? ingredient.getQuantity() : 1;
-          this.addContribution({
-            measureL: 0,
-            gradeBand: MixinApi.isGraded(ingredient) ? ingredient.getGradeBand() : "fair",
-            kind: "item",
-            count,
-            // Every unit's mass — `getMass()` is one unit's.
-            massKg: ingredient.getMass().rawValue() * count,
-            tags: [...material.getTags()],
-            materialPath: material.getTemplatePath() ?? undefined,
-            pathogenLoads: MixinApi.isContaminable(ingredient) ? ingredient.getPathogenLoads() : {},
-            freshnessLoad: MixinApi.isFresh(ingredient) ? ingredient.getMicrobialLoad() : 0,
-          });
-          // The words name it, and go first: the destruct is the last thing.
+          const unitKg = tangible?.getMass().rawValue() ?? 0;
+          if (MixinApi.isStackable(ingredient) && wantedKg > 0 && unitKg > 0) {
+            const units = Math.max(1, Math.ceil(wantedKg / unitKg - POUR_EPS));
+            if (units < ingredient.getQuantity()) {
+              const some = await ingredient.split(units);
+              this.takeInBelly(belly);
+              this.addContribution(new Ingredient(some, material).banked());
+              await StuffApi.destruct(some);
+              return { ok: true, facts: { kind: "added", source: ingredient, target, notes: [], units } };
+            }
+          }
+          this.takeInBelly(belly);
+          const banked = new Ingredient(ingredient, material).banked();
           const out = { ok: true as const, facts: { kind: "added" as const, source: ingredient, target, notes: [] } };
+          if (tangible !== null && !MixinApi.isStackable(ingredient) && wantedKg > 0 && wantedKg < unitKg) {
+            const share = wantedKg / unitKg;
+            this.addContribution({ ...banked, massKg: wantedKg, ...(banked.setL ? { setL: banked.setL * share } : {}) });
+            void tangible.lighten(wantedKg).catch((err: unknown) => {
+              console.error('ManualBuild: what was poured did not come off the piece', err);
+            });
+            return out;
+          }
+          this.addContribution(banked);
+          // The words name it, and go first: the destruct is the last thing.
           void StuffApi.destruct(ingredient);
           return out;
         },
@@ -403,6 +503,8 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      * instrument row (where the shaker and the mixing glass carried the
      * identical six-verb list and the bar's own stations carried none).
      */
+    static markupAugmenters: MarkupAugmenter[] = [bankedAugmenter];
+
     static commandContributions: CommandContributions = {
       environment: [
         "platform/cmd/bulk/pour.yaml",
@@ -421,10 +523,42 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      */
     private _contributions: BuildContribution[] = [];
     private _method: BuildMethod | null = null;
-    private _heatedToK: number = 0;
+    private _heats: BuildHeat[] = [];
 
     addContribution(contribution: BuildContribution): void {
       this._contributions.push({ ...contribution });
+    }
+
+    async hasFoodBanked(): Promise<boolean> {
+      return (await this._mostFood()) !== null;
+    }
+
+    async takePinch(pinch: Pinch): Promise<void> {
+      const most = await this._mostFood();
+      if (most === null) throw new RangeError('ManualBuild.takePinch: no food is banked here');
+      const { index, kg, material } = most;
+      const c = this._contributions[index]!;
+      this._contributions[index] = {
+        ...c,
+        ...(c.kind === 'item' ? { massKg: kg + pinch.kg } : { measureL: c.measureL * ((kg + pinch.kg) / kg) }),
+        makeup: pinch.recordIn(material, c.makeup, kg),
+        freshnessLoad: MaterialApi.blendSpoilageLoads(c.freshnessLoad ?? 0, kg, pinch.load(), pinch.kg),
+        pathogenLoads: Contamination.blend(c.pathogenLoads ?? {}, kg, pinch.pathogens(), pinch.kg),
+        // ⚠ The pot is nobody's dish yet: its own doses are signed by the cook who finishes it.
+        imparted: { ...c.imparted, ...pinch.steeped(c.imparted ?? {}, material.litresIn(kg), kg, '') },
+      };
+    }
+
+    /** The heaviest food banked. */
+    private async _mostFood(): Promise<{ index: number; kg: number; material: Material } | null> {
+      let most: { index: number; kg: number; material: Material } | null = null;
+      for (const [index, c] of this._contributions.entries()) {
+        const material = c.materialPath ? await StuffApi.singleton<Material>(c.materialPath) : null;
+        if (material === null || !MixinApi.hasEdibility(material)) continue;
+        const kg = c.kind === 'item' ? c.massKg ?? 0 : material.kilogramsIn(c.measureL);
+        if (kg > (most?.kg ?? 0)) most = { index, kg, material };
+      }
+      return most;
     }
 
     bankWorkpiece(): boolean {
@@ -478,19 +612,39 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
     }
 
     noteHeat(kelvin: number): void {
-      if (Number.isFinite(kelvin) && kelvin > this._heatedToK) {
-        this._heatedToK = kelvin;
-      }
+      if (!Number.isFinite(kelvin) || kelvin <= 0) return;
+      this._heats.push({ heatK: kelvin, after: this._contributions.length });
     }
 
     getHeatedToK(): number {
-      return this._heatedToK;
+      return Math.max(0, ...this._heats.map((h) => h.heatK));
+    }
+
+    getHeats(): readonly BuildHeat[] {
+      return [...this._heats];
     }
 
     clearBuild(): void {
       this._contributions = [];
       this._method = null;
-      this._heatedToK = 0;
+      this._heats = [];
     }
   };
+}
+
+/**
+ * What has gone in, on the look, in the words a vessel's contents have: *It holds
+ * water, onions and red wine.* A workpiece is its own matter and holds nothing.
+ */
+function bankedAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  if (!MixinApi.isBuildVessel(host) || host.isBuildEmpty()) return text;
+  const words = new Set<string>();
+  for (const { word, materialPath } of host.getContributions()) {
+    if (!word) continue;
+    // What nobody has identified is what it looks like, in a pot as in a flask.
+    const material = materialPath ? StuffApi.findByTemplatePath(materialPath) : null;
+    words.add((material && MixinApi.isIdentifiable(material) && material.describeFor(viewer)) || word);
+  }
+  if (words.size === 0) return text;
+  return `${text}\n\nIt holds ${GrammarApi.joinList([...words], { serial: false })}.`;
 }

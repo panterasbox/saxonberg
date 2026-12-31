@@ -1,0 +1,8 @@
+# Rice, a grass that breathes down to its roots through hollow stems and so
+# can stand in water that drowns its weeds.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/oryza
+  binomial: Oryza sativa
+  commonNames: [rice]
+  lifespanMax: 1

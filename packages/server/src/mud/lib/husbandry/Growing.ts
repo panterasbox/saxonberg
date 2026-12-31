@@ -538,7 +538,7 @@ export interface Growing {
    */
   settleCycle(): void;
   /**
-   * The `/trade/farming/thing/crop/…` template a harvest mints, mirroring the host's
+   * The `/goods/cuisine/thing/crop/…` template a harvest mints, mirroring the host's
    * seed path exactly (the same instantiate-don't-resolve identity-ref
    * variant). Null for an ornamental that yields nothing — a houseplant
    * is not harvestable, and saying so costs one null.

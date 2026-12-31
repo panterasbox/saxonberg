@@ -191,6 +191,9 @@ and turpentine (cement).
   named the condition and every dose was dropped). The colic band comes at a
   burden of two; grinding a lead stock and brushing lead paint dose the body
   (`metabolism.leadDustDose`, `leadSkinDosePerL`; a glove halves the skin).
+  ⚠ Nothing grinds one today: the cake of lead white was sold and never made, so
+  its recipe was cut, and the colorman sells it ready ground.
+  The corrosion jar brings it back (paint-slate).
 - **Oily rags.** `SelfHeatingMixin` (kernel, promoted from hay): a heap
   heats from its host's hook and sheds by its own; a combustible heap whose
   core passes its autoignition point catches. A rag dipped in the pot heats

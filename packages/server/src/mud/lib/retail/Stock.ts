@@ -35,7 +35,7 @@
 import { GrammarApi } from "../../api/grammar";
 import Holder from "../stuff/Holder";
 import { ContainerMixin } from "../spatial/Container";
-import { PricedOfferMixin } from "../commerce/PricedOffer";
+import { PricedOfferMixin, type Fare } from "../commerce/PricedOffer";
 import { AttendantMixin } from "../attendant/Attendant";
 import { ResettableMixin } from "../residency/Resettable";
 import { PersistableMixin } from "../persistence/Persistable";
@@ -457,6 +457,18 @@ export default class Stock extends StockBase {
     return (this as unknown as Stuff & Container).getContents();
   }
 
+  /** ⭐ The food on the shelf: one of each line, since alike goods are one choice. */
+  public override fare(): readonly Fare[] {
+    const out = new Map<string, Fare>();
+    for (const good of this.offeredItems()) {
+      const key = good.getTemplatePath() ?? "";
+      if (out.has(key) || !MixinApi.isTangible(good) || !good.isEdible()) continue;
+      const price = this.priceFor(key);
+      if (price !== null) out.set(key, { kind: "good", good, price });
+    }
+    return [...out.values()];
+  }
+
   /**
    * Resolve a shelf good by keyword, or null.
    *
@@ -513,6 +525,7 @@ export default class Stock extends StockBase {
 
   /**
    * ⭐ What this counter offers: a line it carries (even on a bare shelf),
+   * a good standing on it by any word of its own (*seed wheat*, of the line `wheat`),
    * a priced good its house keeps lying in the room (a boat on the shingle),
    * or a good consigned to it. `ForSaleMixin.sellerFor` asks it, so a market
    * square's several stalls each answer for their own — `buy water filter`
@@ -521,7 +534,12 @@ export default class Stock extends StockBase {
    * controller.
    */
   public override offers(word: string): boolean {
-    return this.carriesLine(word) || this.pricedKeyFor(word) !== null || this.resolveConsigned(word) !== null;
+    return (
+      this.carriesLine(word) ||
+      this.resolveBuy(word, true) !== null ||
+      this.pricedKeyFor(word) !== null ||
+      this.resolveConsigned(word) !== null
+    );
   }
 
   /**
@@ -572,7 +590,7 @@ export default class Stock extends StockBase {
     // buyer's `buy block 1000` draws nothing for the count and is refused
     // for it, the shelf as it was.
     const count = sale.count ?? 1;
-    const covers = this.buyerCovers(word, count);
+    const covers = await this.buyerCovers(word, count);
     await this.bringUpFor(word, covers ? count : 1);
     const candidate = this.resolveBuy(word);
     const listed = candidate && MixinApi.isChattel(candidate) ? this.listingFor(candidate.getChattelId()) !== null : false;
@@ -1018,7 +1036,7 @@ export default class Stock extends StockBase {
    * names? True for anything else (a shelf-only line is sold as it stands,
    * short or not) and for an unpriced line (refused at the sale).
    */
-  private buyerCovers(word: string, count: number): boolean {
+  private async buyerCovers(word: string, count: number): Promise<boolean> {
     const line = this.lineForWord(word);
     if (line === null || this.sourceOf(line).kind !== "store") return true;
     const price = this.priceFor(line.itemTemplatePath);

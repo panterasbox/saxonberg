@@ -8,5 +8,6 @@ class: /platform/idea/material/Water
 data:
   density: 1000
   nutrients: [water]
+  nutrientAmounts: { water: 1000000 }
   specificHeat: 4186
   thermalConductivity: 0.6

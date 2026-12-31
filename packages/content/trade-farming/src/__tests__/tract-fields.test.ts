@@ -132,7 +132,7 @@ function crop(f: Tract, area: number, part = '', stage = 'young'): Plant {
     plant.setKeywords(['wheat', 'stand']);
     plant.setLifecycleState('alive');
     plant.setProfile(profile());
-    plant.setHarvestTemplatePath('/trade/farming/thing/crop/wheat');
+    plant.setHarvestTemplatePath('/goods/cuisine/thing/crop/wheat');
     plant.setSownAreaM2(area);
     plant.setGroundPart(part);
     return plant;

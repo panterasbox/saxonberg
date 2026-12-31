@@ -1,0 +1,10 @@
+# ⭐ The FIELD CROP kind — a grain or a pulse sown by the area and cut or pulled
+# when it is dry on the stalk.
+#
+# ABSTRACT: a kind, not a plant — every member row extends it and nothing
+# stands it up.
+abstract: true
+extends: /trade/farming/thing/plant/kind/plant
+data:
+  # Cut with a sickle or a scythe; bare hands cut a little.
+  harvestTool: reaping

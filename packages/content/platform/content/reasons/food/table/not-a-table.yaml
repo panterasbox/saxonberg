@@ -1,0 +1,5 @@
+# Places laid on something that is no surface.
+facts:
+  what: text
+says: "You can't lay places on {{ what }}."
+topic: act.deed

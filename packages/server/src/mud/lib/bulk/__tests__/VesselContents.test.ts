@@ -35,6 +35,9 @@ import { PerceptionMixin } from '../../perception/Perception';
 import { SensorMixin } from '../../message/Sensor';
 import { Idea } from '../../stuff/Idea';
 import Material from '../../material/Material';
+import CraftVessel from '../../../platform/thing/CraftVessel';
+import Provision from '../../../platform/thing/Provision';
+import { ContainmentApi } from '../../../api/containment';
 import { Stuff } from '../../stuff/Stuff';
 import { Quantity } from '../../quantity';
 import {
@@ -251,5 +254,22 @@ describe('getContentsDescriptionFor — the shipped path, unchanged', () => {
     // universal read.
     const rock = makeStuff(() => new Rock());
     expect(MixinApi.isBulkable(rock)).toBe(false);
+  });
+});
+
+describe('a vessel with no pour in it', () => {
+  it('is empty, unless something solid stands in it: a jug its milk froze in is not', () => {
+    const viewer = makeStuff(() => new Viewer());
+    const jug = makeStuff(() => new CraftVessel());
+    jug.setShortDescription('jug');
+    (jug as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    jug.setInteriorCapacity(Quantity.of(1, 'L'));
+    jug.setCategory('jug');
+    const read = (): string => MixinApi.getAllMarkupAugmenters(CraftVessel).reduce((t, f) => f(t, jug, viewer), '');
+    expect(read()).toContain('The jug is empty.');
+    const block = makeStuff(() => new Provision());
+    block.setShortDescription('block of frozen milk');
+    ContainmentApi.move(block, jug);
+    expect(read()).not.toContain('is empty');
   });
 });

@@ -30,11 +30,15 @@ import type { Stuff } from '../lib/stuff/Stuff';
 import type { WashOutcome, WashSpec } from '../lib/cleanliness/Soilable';
 import type { Grade } from '../lib/craft/Grade';
 import type { BuildContribution, BuildMethod } from '../lib/craft/ManualBuild';
+import type { BuildHeat } from '../lib/craft/Recipe';
+import type { ActOutcome, ActRefusal } from '../lib/craft/ActPlan';
+import type { AmountAsked } from '../lib/craft/Pinch';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';
 import JointCatalogue from '../platform/idea/catalogue/JointCatalogue';
 import FormCatalogue from '../platform/idea/catalogue/FormCatalogue';
+import PlaceSettingCatalogue from '../platform/idea/catalogue/PlaceSettingCatalogue';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
@@ -73,6 +77,15 @@ export type MakerMode = 'self' | 'fulfilling-bartender';
  */
 export type Landing = 'hands' | 'here' | { into: Stuff } | 'none';
 
+/** One thing somebody named, and how much of it they said: `3 olives`. */
+export interface NamedMatter {
+  /** What they called it, without the count. */
+  word: string;
+  /** Everything that answers to it, any of which would do; empty when nothing does. */
+  stuff: readonly Stuff[];
+  asked?: AmountAsked;
+}
+
 /** The craft request. Carries no maker — only the `makerMode` enum. */
 export interface CraftRequest {
   /** Where the output lands — see {@link Landing}. Default `'hands'` for a
@@ -83,6 +96,23 @@ export interface CraftRequest {
   makerMode: MakerMode;
   /** Optional `with <brand>` input choice — a keyword matched against present inputs. */
   brand?: string;
+  /**
+   * ⭐ What the cook named for the recipe's own choices (`cook pizza with
+   * olives, mushrooms`), each name with everything in sight that answers to it,
+   * and how many of them when they said (`3 olives`). Absent ⇒ the plain dish ({@link Recipe.choose}).
+   */
+  chosen?: readonly NamedMatter[];
+  /**
+   * ⭐ The fire the maker named (`cook stew on range`): the working is done at
+   * that one, too hot or too cold as it may be. Absent ⇒ the one that suits.
+   */
+  fire?: Stuff;
+  /**
+   * ⭐ The kit the maker named (`… using skillet`), each name with everything
+   * that answers to it. It is what the work is done with, wherever it does; the
+   * rest is found as ever. A name that will do for none of it is refused.
+   */
+  kit?: readonly NamedMatter[];
   /**
    * ⭐ Refuse unless what is here would make this many of it, one after
    * another. Makes one. For a job that is no use half done: four shoes.
@@ -109,11 +139,33 @@ export interface CraftRequest {
   target?: Stuff;
 }
 
+/**
+ * `season <food> with <seasoning>, <seasoning>…`: the food,
+ * and each word the person used for a seasoning with everything in reach that
+ * answers to it, and how much of it they said. Whoever does it is the one acting,
+ * never passed.
+ */
+export interface SeasonRequest {
+  food: Stuff;
+  seasonings: readonly NamedMatter[];
+}
+
+/** What a seasoning came to, or the reason it did not; the reason's row has the words. */
+export type SeasonOutcome =
+  /** *a pinch* of *salt* and *three pinches* of *pepper*, to *the stew*. */
+  | ActOutcome<{ added: readonly { amount: string; seasoning: string }[]; food: string }>
+  | ActRefusal<'no-seasoning-named'>
+  | ActRefusal<'seasoning-not-in-reach', { what: string }>
+  | ActRefusal<'not-a-seasoning', { what: string }>
+  | ActRefusal<'cannot-be-seasoned', { what: string }>;
+
 /** Why a craft was infeasible (rendered diegetically by the controller). */
 export type CraftDeclineReason =
   | 'no-recipe'
   | 'no-maker'
   | 'missing-tool'
+  /** Kit the maker named, carried but shut away or packed (`detail` names the next command). */
+  | 'tool-out-of-reach'
   | 'insufficient-input'
   | 'insufficient-heat'
   | 'no-glass'
@@ -136,7 +188,12 @@ export type CraftDeclineReason =
    * there is no one rule to apply. Declining beats routing the call to
    * whichever candidate the container happened to yield first.
    */
-  | 'ambiguous-house';
+  | 'ambiguous-house'
+  /** The cook's choices were refused ({@link CraftFailure.facts}; `Recipe.choose`). */
+  | 'nothing-to-choose'
+  | 'none-in-reach'
+  | 'not-taken'
+  | 'takes-fewer';
 
 export interface CraftSuccess {
   ok: true;
@@ -169,6 +226,8 @@ export interface CraftFailure {
   reason: CraftDeclineReason;
   /** Optional detail — the missing capability, the understocked category. */
   detail?: string;
+  /** The facts its reason's ROW is worded with, for a reason that has one. */
+  facts?: Record<string, string | number>;
 }
 
 /**
@@ -183,6 +242,8 @@ export interface RecipeView {
   recipeId: string;
   name: string;
   keywords: readonly string[];
+  /** The command its trade makes it with in one go (`cook`, `bake`); `''` when its trade names none. */
+  verb: string;
 }
 
 /**
@@ -217,6 +278,12 @@ export interface BuildMintRequest {
    */
   charge?: Stuff;
   /**
+   * ⭐ A thing laid in `vessel`'s liquid to steep (barley in the malting
+   * floor's water): it and all of the liquid are the build. Consumed only when
+   * a recipe makes something of the two; otherwise refused with nothing spent.
+   */
+  steep?: Stuff;
+  /**
    * The accumulated build buffer (banked contributions). Ignored when
    * `charge` is given — the charge IS the build.
    */
@@ -224,6 +291,8 @@ export interface BuildMintRequest {
   /** The highest heat (K) the build was worked at (the vessel's latch);
    * a recipe with `requiresHeatK` above it never reverse-matches. */
   heatedToK?: number;
+  /** Every heat it was taken to, in order (`Builds.getHeats`), for a dish cooked in stages. */
+  heats?: readonly BuildHeat[];
   /** How the build was worked (recorded; not yet quality-affecting in v1). */
   method?: BuildMethod | null;
   /**
@@ -576,6 +645,7 @@ function logic(): CraftingLogic {
 
 const JOINT_CATALOGUE = '/platform/idea/catalogue/JointCatalogue';
 const FORM_CATALOGUE = '/platform/idea/catalogue/FormCatalogue';
+const PLACE_SETTING_CATALOGUE = '/platform/idea/catalogue/PlaceSettingCatalogue';
 const RECIPE_CATALOGUE = '/platform/idea/catalogue/RecipeCatalogue';
 
 export class CraftingApi {
@@ -624,6 +694,17 @@ export class CraftingApi {
   }
 
   /**
+   * ⭐ The place settings — the patterns a surface is laid to (`plain`, `bar`,
+   * a shop window's), any pack's `content/place-settings/`, served by
+   * {@link PlaceSettingCatalogue}. `Public`: a shared vocabulary that answers
+   * everybody the same.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static placeSettings(): PlaceSettingCatalogue {
+    return StuffApi.singletonSync(PLACE_SETTING_CATALOGUE, () => new PlaceSettingCatalogue());
+  }
+
+  /**
    * Resolve a recipe against the maker's reachable inputs + tools at a fixed
    * control level into a cloned, stamped output Thing, consuming the inputs.
    * Returns a {@link CraftOutcome}; throws only on a programmatic
@@ -649,6 +730,17 @@ export class CraftingApi {
     request: BuildMintRequest,
   ): Promise<CraftOutcome> {
     return logic().mintFromBuild(request);
+  }
+
+  /**
+   * ⭐ A pinch, a spoonful or a splash of a seasoning goes into a food that is
+   * already made: a pot, a bowl, a loaf, a slice. What the seasoning loses the
+   * food gains, by weight, and the dish stays its cook's. See
+   * {@link CraftingLogic.season}.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/cmd/crafting/SeasonController'))
+  public static async season(request: SeasonRequest): Promise<SeasonOutcome> {
+    return logic().season(request);
   }
 
   /**
@@ -776,6 +868,18 @@ export class CraftingApi {
     return logic().scorchCeilingFor(recipe);
   }
 
+  /** The cooking (seconds at the reference heat) a working at `tempK` held for `holdS` comes to; no hold said is the default one. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static wantedDoseS(tempK: number, holdS: number): number {
+    return logic().wantedDoseS(tempK, holdS);
+  }
+
+  /** The seconds above its ceiling at which a thing reads as scorched. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static scorchedAtS(): number {
+    return logic().scorchedAtS();
+  }
+
   /** Has a thing spent long enough above its ceiling to read scorched? */
   @CallSecurity(SecurityPolicies.Public)
   public static isScorched(scorchS: number): boolean {
@@ -794,16 +898,18 @@ export class CraftingApi {
 
   /**
    * ⭐ The recipe an instrument would run for a stock: the one whose tool
-   * capability is `capability` and whose single item input names one of
-   * `tags` (a material's tags). So the stones take bone, or a dandelion
-   * root, because a recipe row says so — a second grindable is a row and
-   * a material tag, with no instrument's list to edit.
+   * capability is `capability` and whose single item input `thing` answers:
+   * by what it is, or by what made it (a quern takes ROASTED coffee). So the
+   * stones take bone, or a dandelion root, because a recipe row says so — a
+   * second grindable is a row, with no instrument's list to edit. A
+   * `capability` of `''`
+   * is no tool at all: the recipe that only lays such a thing in a liquid.
    */
   public static async recipeTaking(
     capability: string,
-    tags: readonly string[],
+    thing: Stuff,
   ): Promise<RecipeView | null> {
-    return logic().recipeTaking(capability, tags);
+    return logic().recipeTaking(capability, thing);
   }
 
   /**

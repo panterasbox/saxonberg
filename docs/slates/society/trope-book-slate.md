@@ -1,6 +1,6 @@
 # The book of tropes — entry by entry
 
-> **Status: PARTIAL** — the kit is filed, 19 tropes and 9 manners with 32 endings the game can see, each a page in the wiki →
+> **Status: PARTIAL** — the kit is filed, 19 tropes and 12 manners with 36 endings the game can see, each a page in the wiki →
 > [narrative.md](../../subsystems/narrative.md); their words were approved 2026-12-30. Begun with the owner 2026-12-27. The one book of
 > [faith-slate](./faith-slate.md) § 8a: tightly held, finite and *"probably quite large"*, its tropes discovered and
 > never invented. The matcher and the shipped rows are [narrative.md](../../subsystems/narrative.md); the test and the
@@ -251,16 +251,14 @@ a third.
   ([tropes-slate](../engine/tropes-slate.md) § 6a); it needs paying for somebody else's drink
   ([daves-bar-slate](../world/daves-bar-slate.md) § 14).
 
-## When food-and-drink joins the kit
+## Food-and-drink in the kit (done, 2026-12-30)
 
-Its five files in `content/tropes/table/` each hold one ending in the old shape. `lint:tropes` stays red until each is one of these:
+Its five files joined the kit in the shape it has here, their words unchanged:
 
-- `the-host` → an ending of `give-or-withhold/tropes/the-gift.yaml`, after *You give when it is short.*: `- name: You feed somebody who
-  needed it.`, then that file's own lines from `key:` down, indented under it. `tropes/table/the-host.yaml` goes.
-- `breaking-bread`, `the-cooks-thanks`, `the-empty-chair` → manners, where they are: `name:` (what was `title:`), `manners: true`,
-  `endings:`, and the rest of the file as the one ending, as `tropes/the-courtesy.yaml` reads.
-- `the-bad-meal` → its move, its new comment and `provided: {}` go onto the shape it has here. Its cast is a new digest; nothing pays it.
-- `roster.test.ts` pins the four, and the changed one: 19 tropes, 12 manners, 36 endings.
+- *The Host* is an ending of [The Gift](#the-gift), *You feed somebody who needed it.* (`the-host`).
+- *Breaking Bread*, *The Cook's Thanks* and *The Empty Chair* are manners, in `tropes/table/`.
+- *The Bad Meal* is manners there too, and is anybody's now, person or animal. Its cast made a new digest; nothing pays it.
+- The kit is nineteen tropes and twelve manners, with thirty-six endings the game can see (`roster.test.ts` pins them).
 
 ## Found, not yet written up
 

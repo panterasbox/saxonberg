@@ -1,0 +1,9 @@
+# ⭐ The GARDEN SEED kind — a paper of seed for a bed or a pot.
+# A set, a clove or a jar of spawn weighs what it weighs and says so.
+#
+# ABSTRACT: a kind, not a seed — every member row extends it and nothing
+# stands it up.
+abstract: true
+class: /platform/thing/Seed
+data:
+  mass: 0.01

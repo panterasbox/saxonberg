@@ -60,6 +60,7 @@ import { packSources,
   effectiveRow,
   inheritanceIndex,
   fieldMetaEntries,
+  kindDocumentFiles,
   MUD,
 } from './pack-roots';
 
@@ -133,11 +134,17 @@ function isPath(v: unknown): v is string {
   return typeof v === 'string' && v.startsWith('/');
 }
 
+/** A material row's path, as against a recipe's (a person's `favorites:` may name either). */
+const MATERIAL_ROW = /\/idea\/material\//;
+
 export function refsOf(data: Record<string, unknown>): Array<{ field: string; path: string }> {
   const out: Array<{ field: string; path: string }> = [];
   const push = (field: string, v: unknown): void => {
     if (isPath(v)) out.push({ field, path: v });
   };
+  if (Array.isArray(data.favorites)) {
+    for (const f of data.favorites) if (typeof f === 'string' && MATERIAL_ROW.test(f)) push('favorites', f);
+  }
   // Reference-Idea citations: each names a real row (a biome, a species,
   // a material, a body plan) that the hydrator resolves. They are plain
   // path strings, and censusing them is the whole point of clause (b).
@@ -1004,6 +1011,8 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // `burning`, an impart's `type`. `lint:aromas` resolves every one against
   // the aroma documents the packs ship, with the dependency reach checked.
   'smells',
+  // …and a SENSATION's, its sibling (`sensations: [{ type: /base-library/sensations/heat }]`).
+  'sensations',
   'burning',
   'imparts',
   'combustionImparts',
@@ -1184,8 +1193,11 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // The text a printed book is a copy of (`/world/lounge/texts/constitution`):
   // a `text` document, printed as the book is made.
   text: 'texts',
-  // A menu's offered recipes (`/trade/hospitality/recipes/martini`).
+  // A menu's offered recipes (`/goods/cuisine/recipes/cocktail/martini`).
   offeredRecipes: 'recipes',
+  // ⭐ A person's favorites: dishes by recipe. One named by
+  // its material is a row, and `refsOf` reads it.
+  favorites: 'recipes',
   patterns: 'recipes',
   // A pump's mechanism (`/platform/pump-mechanisms/suction`) — a rowless one
   // is a pump with no law: it would lift from any depth.
@@ -1205,7 +1217,7 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // A garment's fabric (`/platform/fabrics/woven`) — load-on-use W2; a
   // kernel form (`plate`) is a word, so only path-shaped values are checked.
   constructionForm: 'fabrics',
-  // ⭐ A body plan's modules (`/species-and-names/body-modules/torso/torso-quadruped`,
+  // ⭐ A body plan's modules (`/species/body-modules/torso/torso-quadruped`,
   // organism-biology D1) — each entry's `module` is a document path.
   modules: 'body-modules',
   // …and the sizes its stock clothes and shoes come in.
@@ -1258,6 +1270,7 @@ function checkDocumentRefs(rows: Map<string, string>): number {
         // A field name another family uses for a WORD (a maturation
         // profile's `mechanism: microbial`) is checked only where it holds
         // a path; a pump naming a bare word fails at its setter instead.
+        if (field === 'favorites' && typeof path === 'string' && MATERIAL_ROW.test(path)) continue;
         if (SHARED_FIELD_NAMES.has(field) && !(typeof path === 'string' && path.startsWith('/'))) {
           continue;
         }
@@ -1287,6 +1300,7 @@ const DOCUMENT_ROW_CITATIONS: Readonly<Record<string, (d: Record<string, unknown
     d.productMaterial, d.turnedMaterial, d.leesMaterial,
     ...(Array.isArray(d.transforms) ? d.transforms.map((t) => (t as Record<string, unknown>)?.becomes) : []),
     (d.offGas as Record<string, unknown> | undefined)?.material,
+    (d.makes as Record<string, unknown> | undefined)?.material,
   ],
   'fraction-schedules': (d) => [
     d.productMaterial, d.residueMaterial,
@@ -1323,9 +1337,10 @@ function checkDocumentCitations(rows: Map<string, string>): number {
   if (!existsSync(CONTENT)) return checked;
   for (const [contentDir, cites] of Object.entries(DOCUMENT_ROW_CITATIONS)) {
     for (const pack of readdirSync(CONTENT)) {
-      const dir = join(CONTENT, pack, 'content', contentDir);
-      if (!existsSync(dir)) continue;
-      for (const file of walk(dir, '.yaml')) {
+      const content = join(CONTENT, pack, 'content');
+      if (!existsSync(content)) continue;
+      for (const { dir, file } of kindDocumentFiles(content)) {
+        if (dir !== contentDir || !file.endsWith('.yaml')) continue;
         let data: Record<string, unknown> | null;
         try { data = YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown> | null; }
         catch { continue; }
@@ -1576,7 +1591,7 @@ const BY_ENTRY_FIELDS = ['props', 'cast', 'costume', 'adornments'] as const;
  *
  * Census-then-ratchet: it may fall, never rise.
  */
-const PURE_REPEAT_CEILING = 45;
+const PURE_REPEAT_CEILING = 44;
 
 function countPureRepeats(rows: Map<string, string>): number {
   let extra = 0;

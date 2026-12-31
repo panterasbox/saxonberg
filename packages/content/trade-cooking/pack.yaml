@@ -2,15 +2,11 @@ id: trade-cooking
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /trade/cooking
 description: >-
-  The cooking trade — what cooking at a hearth introduces: its
-  recipes (toasted-ration, root-mash, fine-roast, hearty-stew, simple-
-  syrup). Its stock (cuts, roots, rations) is commons under
-  /stuff/thing/items (A16.3), and the Hearthworks cookhouse
-  (/world/terminus/city/hearthworks/place/cookhouse) is the venue that hosts it.
-  Libations adds the PANTRY: sugar, salt and coffee as materials, the sack
-  preset, three floor sacks at target in the pantry stock, the outfit that
-  consigns them onto the cash-and-carry, and the syrup. Content packs wave
-  4a; the second pass 4b.
+  The cooking trade — what cooking at a hearth introduces: the steps
+  (`cook`, `plate`, `cure`, `smoke`, `butcher`), the pots, pans and knives,
+  the cuts a body gives, and what the kitchen does to matter before it is a
+  dish: rendering, salting, smoking, pressing oil. It ships no dish and no
+  pantry: those, and their recipes, are the `cuisine` pack's.
 requires:
   # The trade is placeless (economic bootstrap D6/D7): its mechanism is
   # held by the Ministry of Trade — a seat, never a committee. Its

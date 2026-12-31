@@ -1,0 +1,66 @@
+# Chicken curry with rice. ⭐ The heat in it came out of a jar somebody filled weeks
+# ago, and it is a heat you grow into: what makes your eyes water tonight is only
+# spicy by the end of the month. The rice is there to put it out.
+name: Chicken Curry with Rice
+keywords: [chicken-curry, curry, "chicken curry"]
+inputSlots:
+- slot: chicken
+  category: chicken
+  minGrade: poor
+  kind: item
+  massKg: 0.25
+- slot: onion
+  category: onion
+  minGrade: poor
+  kind: item
+  massKg: 0.12
+- slot: garlic
+  category: garlic
+  minGrade: poor
+  kind: item
+  massKg: 0.01
+- slot: ginger
+  category: ginger
+  minGrade: poor
+  kind: item
+  massKg: 0.01
+- slot: spice
+  category: recipe:curry-powder
+  minGrade: poor
+  measureL: 0.025
+- slot: fat
+  category: cooking-fat
+  minGrade: poor
+  measureL: 0.02
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.0015
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.15
+- slot: rice
+  category: recipe:cooked-rice
+  minGrade: poor
+  measureL: 0.3
+# Something green, or a handful of beans to make it go further.
+- slot: vegetable
+  category: vegetable
+  minGrade: poor
+  kind: item
+  massKg: 0.1
+  optional: true
+toolCapabilities: [pot]
+outputTemplate: /stuff/thing/items/platter
+outputAppearance: chicken in a thick brown-gold sauce over white rice
+outputApplication: edible
+outputPortionL: 0.75
+medium: water
+requiresHeatK: 373
+maxHeatK: 373
+holdS: 2400
+difficulty: standard
+discipline: cooking
+soils:
+- { kind: /platform/dirt/grease, amount: 0.05, where: hands }

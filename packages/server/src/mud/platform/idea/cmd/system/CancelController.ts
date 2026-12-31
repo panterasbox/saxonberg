@@ -54,11 +54,16 @@ export default class CancelController extends CommandController<CancelModel> {
 
     const targetType = model.type?.trim();
 
+    // What was going on, and whether each of them tells its own ending.
+    const running = giver.getEngagements().filter((e) => !targetType || e.type === targetType);
+    const told = running.length > 0 && running.every((e) => e.saysItsEnd === true);
+
     if (!targetType) {
       SchedulerApi.cancelAll(giver);
       // Barge-in: stop any running script too (its in-flight engaged step
       // aborts; partial matter stands, no rollback).
       ScriptApi.cancelAll('barge-in');
+      if (told) return;
       MessageApi.scene(giver)
         .topic('act.deed')
         .toSelf(Mml.compose`You cancel what you were doing.`)
@@ -83,6 +88,7 @@ export default class CancelController extends CommandController<CancelModel> {
       return;
     }
 
+    if (told) return;
     MessageApi.scene(giver)
       .topic('act.deed')
       .toSelf(Mml.compose`You stop ${targetType}.`)

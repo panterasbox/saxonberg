@@ -33,7 +33,11 @@
 # does nothing.
 class: /platform/idea/material/LiquidFood
 data:
-  smells: [{ aroma: /base-library/aromas/living/green, strength: 30 }]
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 277000
+  castTemplate: /stuff/thing/items/frozen-food
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves, strength: 30 }]
   name: cane juice
   keywords: [cane-juice, juice]
   appearance: pale green and cloudy, sweet and grassy
@@ -45,7 +49,7 @@ data:
   spoilActivationEnergy: 60000
   waterActivity: 0.98
   nutrients: ["sugar", "water"]
-  nutrientAmounts: { sugar: 480000, water: 500000 }
+  nutrientAmounts: { sugar: 160000, water: 830000 }
   tags: ["liquid", "food", "cane-juice", "perishable", "once-living"]
   boilingPoint: 373
   latentHeatOfVaporization: 2260000
@@ -94,3 +98,4 @@ data:
       - [0, poor]
       - [0.88, fair]
       - [0.92, fine]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

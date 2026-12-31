@@ -101,7 +101,7 @@ function profileOf(plant: Row): Record<string, unknown> {
 describe('trade-farming — the ten grown families resolve end to end', () => {
   for (const key of KEYS) {
     it(`${key}: seed → plant → produce → material, on the cycle`, () => {
-      const seed = byPath.get(`/trade/farming/thing/seed/${key}`);
+      const seed = byPath.get(`/goods/cuisine/thing/seed/${key}`);
       expect(seed, 'seed row').toBeDefined();
       expect(seed!.class).toBe('/platform/thing/Seed');
 
@@ -110,7 +110,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
       expect(plant, `plant row ${plantPath}`).toBeDefined();
       expect(plant!.class).toBe('/platform/thing/Plant');
       // The seed loops back — a flowering episode re-mints THIS packet.
-      expect(plant!.data.seedTemplatePath).toBe(`/trade/farming/thing/seed/${key}`);
+      expect(plant!.data.seedTemplatePath).toBe(`/goods/cuisine/thing/seed/${key}`);
 
       // ⭐ The cycle fields are the polycarp marker — authored on all ten.
       const profile = profileOf(plant!);
@@ -129,7 +129,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
       expect(material, `material row ${materialPath}`).toBeDefined();
       // Plain, or with a smell of its own: both are a consumable.
       // Edible matter (the A4 gather predicate): its KIND composes Edibility.
-      expect(material!.class).toMatch(/^\/platform\/idea\/material\/(Food|SolidFood|Syrup|LiquidFood|Spirit|Flesh|Muscle|Fat|EdibleHerb|EdibleSalt|Water)$/);
+      expect(material!.class).toMatch(/^\/platform\/idea\/material\/(Food|SolidFood|Syrup|LiquidFood|Spirit|Flesh|Muscle|Fat|EdibleHerb|CulinaryHerb|EdibleSalt|Water)$/);
       expect(material!.data.tags as string[]).toContain(key);
 
       // The species row exists at the plant's own path.
@@ -140,7 +140,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
   }
 
   it('⭐ the carrot is the ANNUAL PIN — no cycle fields', () => {
-    const carrot = byPath.get('/trade/farming/thing/plant/carrot');
+    const carrot = byPath.get('/goods/cuisine/thing/plant/carrot');
     expect(carrot).toBeDefined();
     const profile = profileOf(carrot!);
     expect(profile.fruitSetCount).toBeUndefined();
@@ -156,7 +156,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
     }>;
     const prices = (counter!.data.prices ?? {}) as Record<string, number>;
     for (const key of KEYS) {
-      const seedPath = `/trade/farming/thing/seed/${key}`;
+      const seedPath = `/goods/cuisine/thing/seed/${key}`;
       const line = lines.find((l) => l.itemTemplatePath === seedPath);
       expect(line, `stock line ${seedPath}`).toBeDefined();
       expect(line!.par).toBeGreaterThan(0);
@@ -204,7 +204,7 @@ describe('trade-farming — the ten grown families resolve end to end', () => {
     // grown family's MATURE root demand must fit a whole bed to itself,
     // or the drive's tree stalls below thriving and never fruits.
     for (const key of KEYS) {
-      const seed = byPath.get(`/trade/farming/thing/seed/${key}`)!;
+      const seed = byPath.get(`/goods/cuisine/thing/seed/${key}`)!;
       const plant = byPath.get(seed.data.growsIntoPath as string)!;
       const demand = (
         profileOf(plant).rootDemand as Record<string, number>

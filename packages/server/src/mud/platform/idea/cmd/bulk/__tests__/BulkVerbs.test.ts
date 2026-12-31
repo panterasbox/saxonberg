@@ -347,6 +347,33 @@ describe('Bulk verbs — pour clamp / mismatch / drain; spill', () => {
     );
   });
 
+  it('⭐ pour --amount 100g is a hundred grams of it, by its density', async () => {
+    const pour = async (amount: string): Promise<ReturnType<typeof ctxFor>> => {
+      const ctx = ctxFor(actor, loc, 'pour');
+      await TestHarnessApi.actAs(ctx.commandGiver, () => makeStuff(() => new PourController()).execute(
+        model({ amount: amount as never, source: one(waterSrc, 'water'), target: one(mug, 'mug') }), ctx));
+      return ctx;
+    };
+    const water = (waterSrc as unknown as Receptacle).getBulkMaterial('interior')!;
+    water.setDensity(Quantity.of(0, 'kg/m³'));
+    // Nobody has weighed it, or it is no amount at all: refused, and nothing is poured.
+    for (const amount of ['100g', 'plenty']) {
+      expect((await pour(amount)).getNotes()).toContainEqual(expect.objectContaining({ kind: 'refused', reason: 'not-a-measure' }));
+      expect(amountL(mug)).toBe(0);
+    }
+    water.setDensity(Quantity.of(2000, 'kg/m³'));
+    await pour('100g');
+    expect(amountL(mug)).toBeCloseTo(0.05, 9);
+  });
+
+  it('⛔ drink --amount of what is no amount drinks nothing', async () => {
+    const ctx = ctxFor(actor, loc, 'drink');
+    await TestHarnessApi.actAs(ctx.commandGiver, () => makeStuff(() => new DrinkController()).execute(
+      model({ amount: 'plenty' as never, target: one(waterSrc, 'water') }), ctx));
+    expect((actor as TestActor).ingested).toEqual([]);
+    expect(ctx.getNotes()).toContainEqual(expect.objectContaining({ kind: 'refused', reason: 'not-a-measure' }));
+  });
+
   it('pour --amount 99cups --exact → declined, rejected note', async () => {
     const ctx = ctxFor(actor, loc, 'pour');
     await TestHarnessApi.actAs(ctx.commandGiver, () => makeStuff(() => new PourController()).execute(
@@ -475,13 +502,16 @@ describe('Bulk verbs — drink prose, and the two article rules', () => {
     return said;
   }
 
-  it('a plain material keeps its shipped "the"', async () => {
+  it('⭐ a drink whose words bring an article is said once with "the"', async () => {
     const coffee = material('/stuff/idea/material/bulk/coffee2', 'coffee');
     const mug = vessel('a mug', { material: coffee, amountL: 0.3, capacityL: 0.5 });
     ContainmentApi.move(mug as never, actor as never);
-    // `appearance` is a BARE phrase ("some coffee"), so the verb supplies
-    // the article. This is the shipped wording and must not drift.
+    // Words with no article of their own keep the verb's.
     expect((await drink(mug)).join(' ')).toContain('You drink the some coffee');
+    const coupe = vessel('a coupe', { material: coffee, amountL: 0.1, capacityL: 0.2 });
+    BulkableApi.slotFor(coupe, undefined)!.setPayload({ appearance: 'a crystal-clear martini, beaded with cold' });
+    ContainmentApi.move(coupe as never, actor as never);
+    expect((await drink(coupe)).join(' ')).toContain('You drink the crystal-clear martini, beaded with cold.');
   });
 
   it('an identifiable substance carries its OWN article', async () => {

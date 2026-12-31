@@ -24,6 +24,7 @@
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { CommandContributions } from '../../api/command';
+import type { RecipeView } from '../../api/crafting';
 import type { ActPlan, ActRefusal } from './ActPlan';
 import { StirTargetMixin, type StirAnswer, type StirRequest } from './StirTarget';
 
@@ -78,8 +79,8 @@ export type KneadBegin =
 export type KneadFacts =
   /** Compounded into one product (`null` = the vessel's own belly). */
   | { kind: 'compounded'; product: Stuff | null }
-  /** The dough came together in the trough. */
-  | { kind: 'dough' };
+  /** The dough came together in the trough; `learned` is the recipe, the first time it is made. */
+  | { kind: 'dough'; learned: RecipeView | null };
 
 /** A knead plan. */
 export type KneadPlan = ActPlan<KneadBegin, KneadFacts, KneadRefusal>;

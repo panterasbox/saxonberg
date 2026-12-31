@@ -1,0 +1,9 @@
+# A head of garlic: what one clove turned into.
+class: /platform/thing/Crop
+data:
+  shortDescription: head of garlic
+  keywords: [garlic, head, bulb, "head of garlic"]
+  longDescription: |
+    A tight white head of a dozen cloves, streaked with purple under the outer paper. Whatever it is kept beside will taste of it by morning.
+  _materialPath: /goods/cuisine/idea/material/vegetable/garlic
+  mass: 0.06

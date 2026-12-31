@@ -1,0 +1,9 @@
+# A few stems of oregano.
+extends: /goods/cuisine/thing/produce/kind/kitchen-herb
+data:
+  shortDescription: sprig of oregano
+  keywords: [oregano, marjoram, sprig, herb, produce]
+  longDescription: |
+    A few downy stems tied with one of themselves. Even to look at them is to think of something hot with cheese on it.
+  _materialPath: /goods/cuisine/idea/material/kitchen-herb/oregano
+  mass: 0.012

@@ -80,7 +80,10 @@ describe('the hearthworks venue pack props/cast rows the packs ship at those pat
     expect([...seen].filter((p) => p.startsWith('/stuff/thing/items/')).sort()).toEqual([
       '/stuff/thing/items/bowl', '/stuff/thing/items/dry-log', '/stuff/thing/items/hide-stock',
       '/stuff/thing/items/plated-dish', '/stuff/thing/items/platter', '/stuff/thing/items/prime-cut',
-      '/stuff/thing/items/ration-stock', '/stuff/thing/items/root-vegetables', '/stuff/thing/items/stew-meat', '/stuff/thing/items/wet-log',
+      '/stuff/thing/items/stew-meat', '/stuff/thing/items/wet-log',
+    ]);
+    expect([...seen].filter((p) => p.startsWith('/goods/cuisine/')).sort()).toEqual([
+      '/goods/cuisine/thing/larder/kitchen-salt', '/goods/cuisine/thing/larder/ration-stock', '/goods/cuisine/thing/larder/root-vegetables',
     ]);
     expect([...seen].filter((p) => p.startsWith('/world/terminus/city/hearthworks/')).sort()).toEqual([
       '/world/terminus/city/hearthworks/agent/cook',

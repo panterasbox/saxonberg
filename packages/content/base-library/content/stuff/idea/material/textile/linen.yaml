@@ -47,3 +47,4 @@ data:
   tags: ["textile", "fibre", "organic", "plant", "cellulose", "greige", "once-living"]
   formula: C6H10O5
   molarMass: 162.14
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, tissueType: stem }

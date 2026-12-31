@@ -18,7 +18,8 @@ data:
   # ⭐ A light of its own (the owner, 2026-12-29): a lounge is dim and people sleep
   # in it, and nobody in it should be unable to read a page (60 lux). So this is the
   # least that does it: 25 lux over the room's 16 m², on top of the 40 that comes
-  # from the bar through the doorway. A side room has the main room's light besides
+  # from the bar through the doorway. The kitchen's lamp, two doorways off, adds 10,
+  # and the page does not wait on it. A side room has the main room's light besides
   # its own, so more here would make a busy lounge glare.
   ambientSource: glow
   ambientIntensity: 400
@@ -26,3 +27,8 @@ data:
   shortDescription: The Lounge
   keywords: [lounge, pantera's, box]
   register: proper
+  # ⭐ What people sit, eat and sleep on, and where Stew sets the pie: here, so
+  # every kind of room has both. A kind's own `props:` are added to these.
+  floor: { template: /world/lounge/thing/floor/cushioned-floor }
+  props:
+    - /world/lounge/thing/brass-table

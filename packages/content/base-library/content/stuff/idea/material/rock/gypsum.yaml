@@ -4,7 +4,7 @@
 # mould-maker's material (ceramics W7 gives it that transition). A commons
 # row (ceramics R4 — gypsum has ONE home): the quarry's lump row names it,
 # and the hill's band stamps it.
-class: /platform/idea/material/Stone
+extends: /stuff/idea/material/rock/kind/stone
 data:
   name: gypsum
   keywords: [gypsum, alabaster, selenite]
@@ -16,6 +16,9 @@ data:
   waterAbsorptionCapacity: 3
   hardness: 20
   toughness: 3
+  # A crystal of it peels in sheets; the massive stone less well.
+  cleavability: 0.65
+  thermalExpansion: 1.6e-5
   tags: ["rock", "mineral", "sedimentary", "sulphate", "gypsum"]
   # ⭐⭐ Burning gypsum is the same ONE rule as burning lime (ceramics M1,
   # W7): held at about 420 K for an hour it gives up three-quarters of its

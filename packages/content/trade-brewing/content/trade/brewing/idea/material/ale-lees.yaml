@@ -1,8 +1,13 @@
 # Ale lees — the yeast an ale batch drops under the rack floor. A
 # LIVING material (D13): biologicalSource bridges to S. cerevisiae;
 # the ale-culture profile makes a jar of this a kept culture (D14).
-class: /platform/idea/material/Residue
+# ⭐ And it is food: it raises bread, and it puts the gas in a bottle of ginger beer.
+class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 281000
+  castTemplate: /stuff/thing/items/frozen-food
   smells: [{ aroma: /base-library/aromas/food/yeast, strength: 300 }]
   name: ale lees
   keywords: [ale, lees, barm]
@@ -14,3 +19,13 @@ data:
   biologicalSource:
     speciesPath: /stuff/idea/species/fungi/saccharomycetaceae/saccharomyces/cerevisiae
     tissueType: culture
+  tastes: [{ type: bitter, amount: 0.15 }, { type: sour, amount: 1 }, { type: umami, amount: 3 }]
+  nutrients: [protein, carb, water]
+  nutrientAmounts: { water: 840000, protein: 80000, carb: 60000 }
+  # A spoonful.
+  servingKg: 0.015
+  ph: 4.3
+  latentHeatOfVaporization: 1900000
+  # It boils as the water it mostly is, and that is the end of the yeast.
+  boilingPoint: 373
+  vapourMaterial: /stuff/idea/material/gas/water-vapor

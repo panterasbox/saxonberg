@@ -45,6 +45,7 @@
 
 import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type Material from '../material/Material';
 import type { ParUnit } from './ParLine';
 
 /** A thing that names its own category (a glass, a vessel kind). */
@@ -58,18 +59,33 @@ interface Categorized {
  * surface.
  */
 export class CategoryMeasure {
+  /** Each read of the thing is made once, when a line first needs it. */
+  private category: string | null | undefined;
+  private material: Material | null | undefined;
+  private held: Material | null | undefined;
+  private litres: number | undefined;
+
+  /**
+   * One thing, measured against a whole sheet of lines ({@link towards}): a
+   * bottle settles its account with the air at every reading, so it is read once.
+   */
+  public constructor(private readonly item: Stuff) {}
+
   /**
    * Whether `item` counts against `category` at all — the discrete
    * reading: it names the category itself, or it is made of it.
    */
   public static names(item: Stuff, category: string): boolean {
-    const named = (item as unknown as Categorized).getCategory?.();
-    if (named === category) return true;
-    if (MixinApi.isTangible(item)) {
-      const material = item.getMaterial();
-      if (material?.hasTag(category)) return true;
-    }
-    return false;
+    return new CategoryMeasure(item).isNamed(category);
+  }
+
+  /** {@link names}, of this thing. */
+  private isNamed(category: string): boolean {
+    const item = this.item;
+    if (this.category === undefined) this.category = (item as unknown as Categorized).getCategory?.() ?? null;
+    if (this.category === category) return true;
+    if (this.material === undefined) this.material = MixinApi.isTangible(item) ? item.getMaterial() : null;
+    return this.material?.hasTag(category) ?? false;
   }
 
   /** Whether `item` HOLDS the category as interior bulk (a bottle of gin). */
@@ -100,14 +116,21 @@ export class CategoryMeasure {
     category: string,
     unit: ParUnit,
   ): number {
+    return new CategoryMeasure(item).towards(category, unit);
+  }
+
+  /** {@link contribution}, of this thing: one measure, asked line after line. */
+  public towards(category: string, unit: ParUnit): number {
+    const item = this.item;
     if (unit === 'count') {
-      if (!CategoryMeasure.names(item, category)) return 0;
+      if (!this.isNamed(category)) return 0;
       return MixinApi.isStackable(item) ? item.getQuantity() : 1;
     }
-    if (!MixinApi.isBulkable(item) || !item.hasInteriorBulk()) return 0;
-    const material = item.getBulkMaterial('interior');
+    if (!MixinApi.isBulkable(item)) return 0;
+    if (this.held === undefined) this.held = item.hasInteriorBulk() ? item.getBulkMaterial('interior') : null;
+    const material = this.held;
     if (!material?.hasTag(category)) return 0;
-    const litres = item.getBulkAmount('interior').rawValue();
+    const litres = (this.litres ??= item.getBulkAmount('interior').rawValue());
     if (unit === 'L') return litres;
     return (litres / 1000) * material.getDensity().rawValue();
   }

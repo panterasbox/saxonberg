@@ -23,6 +23,9 @@
  *   2. **Edges** — member A reads member B off `this`, off an alias of it
  *      (`const self = this`), or by destructuring it. A read that is thrown
  *      away (`void this.b;`, `this.b;` alone) is not an edge.
+ *      ⭐ A field declared in the constructor's parameters (`private readonly
+ *      x`) ties the groups that read it together, and makes none by itself:
+ *      a value object's one-line reads of what it was given are not ideas.
  *   3. **Groups** — the connected components of two nodes or more (the six
  *      and six), plus each **stranger** (the one that obviously does not):
  *      a public method of six lines or more that never touches `this` or
@@ -129,6 +132,15 @@ function readsOf(m: ts.ClassElement): { names: Set<string>; touches: boolean } {
   return { names, touches };
 }
 
+/** The fields a class declares in its constructor's own parameters (`constructor(private readonly x: X)`). */
+function constructorFields(cls: ts.ClassLikeDeclaration): string[] {
+  return cls.members.flatMap((m) =>
+    ts.isConstructorDeclaration(m)
+      ? m.parameters.flatMap((p) => (ts.isParameterPropertyDeclaration(p, m) && ts.isIdentifier(p.name) ? [p.name.text] : []))
+      : [],
+  );
+}
+
 /** The clusters (components of ≥ 2 members) of one class's co-use graph. */
 export function clustersOf(cls: ts.ClassLikeDeclaration): string[][] {
   const names = new Set<string>();
@@ -154,6 +166,14 @@ export function clustersOf(cls: ts.ClassLikeDeclaration): string[][] {
       linked.add(stemOf(self));
       linked.add(stemOf(other));
     }
+  }
+  // Two groups that both read a field the constructor declares share it.
+  for (const field of constructorFields(cls)) {
+    const readers = cls.members.flatMap((m) => {
+      const self = memberName(m);
+      return self && linked.has(stemOf(self)) && readsOf(m).names.has(field) ? [stemOf(self)] : [];
+    });
+    for (const reader of readers.slice(1)) parent.set(find(reader), find(readers[0]!));
   }
   const groups = new Map<string, string[]>();
   for (const n of linked) {

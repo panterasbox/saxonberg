@@ -75,6 +75,7 @@ import { KineticRecord } from "../material/KineticRecord";
 import type { Fusion } from "../material/Fusion";
 import type { MarkupAugmenter } from "../../api/mml";
 import type { Composition } from "../material/Composition";
+import type { CompositionEntry } from "../material/Mixture";
 import { Grade } from "../craft/Grade";
 import { Evaporation } from "../material/Evaporation";
 import { DetachedError } from "../errors";
@@ -83,6 +84,7 @@ import {
   TrajectoryLog,
   type Breakpoint,
 } from "../Trajectory";
+import { BlendLabel } from '../metabolism/BlendLabel';
 import { MaterialApi } from '../../api/material';
 
 // ⭐ The latent-heat accumulator for a freezing bulk pool, declared from the
@@ -217,6 +219,8 @@ export const THERMAL_DEFAULTS = {
   COLD_SPEND_MAX_BASAL_MULT: 3,
   /** Hot-side water spend (hydration %-points per game-min per K of gap). */
   HEAT_SPEND_PER_DEGREE: 0.06,
+  /** What a kilogram of sweat carries off as it dries, J: water's latent heat at skin temperature. */
+  SWEAT_LATENT_J_PER_KG: 2_430_000,
   /**
    * ⭐⭐ **How fast a body can shed an internal heat load**, in watts.
    *
@@ -357,8 +361,11 @@ export interface Thermal {
   /** Set (or clear, `0`) that moment, and arm its wake. */
   setVaporWakeAtS(value: number): void;
   reachableHeatK(): number;
-  /** The hottest lit burner in reach, or `null` — the fire, not its heat. */
-  reachableHeatSource(): (Stuff & Burner) | null;
+  /**
+   * The hottest lit burner in reach, or `null` — the fire, not its heat. With
+   * a band, the hottest that sits in it when one does: what a cook works at.
+   */
+  reachableHeatSource(band?: { fromK: number; toK: number }): (Stuff & Burner) | null;
   /** The lit furnace this body is in or on, or `null` (sugar D2). */
   heatSource(): (Stuff & Burner) | null;
   /**
@@ -441,15 +448,27 @@ export interface Thermal {
    * own body (`mass × specific heat`), settling to the energy-weighted
    * temperature. Call BEFORE the litres land.
    */
-  mixPour(litres: number, material: Material, temperatureK: number): void;
+  mixPour(litres: number, material: Material, temperatureK: number, how?: 'poured' | 'ladled'): void;
   /** Deposit `joules` of heat, raising temperature by ΔT = Q / C + re-anchor. */
   depositHeat(joules: number): void;
   /** Time constant τ = R·C. */
   getTau(): Quantity<"s">;
   /** Lazy reconcile — drift the stamped temperature over elapsed game-time. */
   reconcileThermal(): void;
+  /**
+   * ⭐ Bring it to now, and wait for whatever set in it to stand. A pool that sets
+   * is empty at once and its lump is a moment behind, so whoever reads
+   * a crock for what it HOLDS asks this first.
+   */
+  awaitSetting(): Promise<void>;
   /** Resolve fresh ambient, freeze current T under the old ambient, re-stamp. */
   restamp(): Promise<void>;
+  /**
+   * ⭐ It is about to be taken off the fire or out of the cold that holds it:
+   * the heat it had there is read now. The curve is drawn from where a thing
+   * stands, so once it is moved nothing knows it was ever on the fire.
+   */
+  settleBeforeMove(): void;
   /**
    * ⭐ **This body's temperature over `[fromS, toS]`, as a trajectory** —
    * reconstructed from the body's breakpoint ring (a {@link TemperatureTrajectory}
@@ -596,41 +615,47 @@ function driftTowardMoving(
 }
 
 /**
- * The shut `Coolbox` holding this body, or null.
+ * The shut `Coolbox` holding this body, or null: the nearest one outward, so a
+ * thing in a jug in the icebox is in the icebox (a cream that
+ * set in its jug sat in the cold and warmed to the kitchen). It stops at the
+ * first thing with air of its own, and at a holder with something poured in it,
+ * whose heat is the bath's to say.
  *
  * ⚠⚠ Called from `effectiveR`, which runs on every reconcile of every
  * Thermal body in the game, so it must fail fast: the `isCoolbox` test
  * on the scope is the first real work, and for a body standing in a
- * room it is one mixin lookup that answers no.
+ * room it is two mixin lookups that answer no.
  */
 function enclosingCoolbox(host: Stuff): (Stuff & Coolbox & Thermal) | null {
-  const scope = ambientScopeOf(host);
-  if (scope === null) return null;
-  if (!MixinApi.isCoolbox(scope)) return null;
-  return scope.isHoldingCold() ? scope : null;
+  let scope = ambientScopeOf(host);
+  for (let depth = 0; scope !== null && depth < AIR_SCOPE_DEPTH_CAP; depth++) {
+    if (MixinApi.isCoolbox(scope)) return scope.isHoldingCold() ? scope : null;
+    if (MixinApi.isAtmospheric(scope) || !MixinApi.isContainable(scope)) return null;
+    if (MixinApi.isBulkable(scope) && scope.hasInteriorBulk() && scope.getBulkAmount('interior').rawValue() > 0) return null;
+    scope = ambientScopeOf(scope);
+  }
+  return null;
 }
 
 /**
- * ⭐ **The bath holding this body**, or null — the second holder rung
- * (silk W4): a solid IMMERSED in a vessel's bulk is at the bulk's
- * temperature, not the room's air. A bolt of raw silk in a copper of
- * simmering water is at the water's temperature; so is a wheel in brine
- * and a fish in a keepnet. Before this rung every one of them read the
- * room, which made boiling anything in a liquid unrepresentable.
+ * ⭐ **The vessel this body lies in**, or null — the second holder rung
+ * (silk W4): a solid in a vessel made to hold a pour is at
+ * the vessel's temperature, not the room's air. Under a bath that is the
+ * bath's: a bolt of raw silk in a copper of simmering water, a wheel in brine,
+ * a fish in a keepnet. In a dry one it is the vessel's own: a steak in a
+ * skillet on the fire cooks, and burns if nobody takes it off. Off the
+ * fire the pan cools, and what is in it with it.
  *
- * ⚠ Immediate holder only (the {@link enclosingCoolbox} discipline), and
- * any interior bulk counts: a body buried in a sack of grain is at the
- * grain's temperature too. Fails fast for a body in a room — one
+ * ⚠ Immediate holder only: a bag is no vessel for a pour, so a loaf in a bag is
+ * still in the room's air. Fails fast for a body in a room — one
  * `isBulkable` lookup that answers no.
  */
-function enclosingBath(host: Stuff): (Stuff & Thermal) | null {
+function vesselAround(host: Stuff): (Stuff & Thermal) | null {
   const scope = ambientScopeOf(host);
   if (scope === null) return null;
   if (!MixinApi.isBulkable(scope) || !MixinApi.isThermal(scope)) return null;
   if (!MixinApi.isContainer(scope)) return null;
-  if (!scope.hasInteriorBulk()) return null;
-  if (!(scope.getBulkAmount("interior").rawValue() > 0)) return null;
-  return scope;
+  return scope.hasInteriorBulk() ? scope : null;
 }
 
 function assertFiniteNonNeg(value: number, what: string): void {
@@ -771,6 +796,16 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     public noteAgitated(): boolean {
       const self = this as unknown as Stuff;
       if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk()) return false;
+      // ⭐ A cream worked while it sets: the dasher breaks
+      // the crystals as they form. Too early, and it does nothing for the grain.
+      const held = self.getBulkPayload('interior');
+      const mat = self.getBulkMaterial('interior');
+      if (
+        mat !== null && MixinApi.hasFusion(mat) && MixinApi.hasEdibility(mat) &&
+        this.getTemperature().rawValue() <= mat.meltsAtK(held?.makeup ?? []) + SETTING_SLACK_K
+      ) {
+        self.setBulkPayload('interior', { ...(self.getBulkPayload('interior') ?? {}), nucleated: true });
+      }
       const over = this.supersaturation();
       if (over === null || !(over.ratio > 1 + 1e-9)) return false;
       self.setBulkPayload('interior', { ...(self.getBulkPayload('interior') ?? {}), nucleated: true });
@@ -924,7 +959,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     private forwardTemperatureK(): number {
       const nowS = this.thermalNowSeconds();
       const T = this.stampedTemperatureK;
-      if (nowS === null || this.thermalClockStamp === 0) return T;
+      if (nowS === null || this.isThermallyUntouched()) return T;
       const dt = nowS - this.thermalClockStamp;
       const tau = this._lastDrift?.tauS ?? this.getTau().rawValue();
       if (!(dt > 0) || !(tau > 0)) return T;
@@ -1005,6 +1040,11 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       const step = Math.abs(k - this.stampedTemperatureK);
       const body = this as unknown as Stuff;
       if (step > 5 && MixinApi.isIntegrity(body)) body.sufferThermalShock(step, 0);
+      this.adoptTemperature(k);
+    }
+
+    /** Take `k` as the temperature from now on. */
+    private adoptTemperature(k: number): void {
       this.stampedTemperatureK = k;
       const nowS = this.thermalNowSeconds();
       if (nowS !== null) this.thermalClockStamp = nowS;
@@ -1028,8 +1068,16 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * poured into it, as a founder's unheated mould does. The step the
      * wall feels is the step to that mixed temperature. Must run BEFORE the
      * litres land (`C_held` is the pre-pour contents).
+     *
+     * ⭐ Food is `ladled`, not poured: a spoonful at a time warms the wall as
+     * it goes, so a hot stew settles at the same temperature and cracks no bowl.
      */
-    public mixPour(litres: number, material: Material, temperatureK: number): void {
+    public mixPour(
+      litres: number,
+      material: Material,
+      temperatureK: number,
+      how: 'poured' | 'ladled' = 'poured',
+    ): void {
       assertFiniteNonNeg(temperatureK, "ThermalMixin.mixPour");
       if (!(litres > 0)) return;
       if (!this._thermalReconciling) this.reconcileThermal();
@@ -1041,11 +1089,12 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
         MixinApi.isBulkable(self) && self.hasInteriorBulk() ? this.contentsCapacity(self) : 0;
       const resident = held + this.bodyCapacity();
       const total = incoming + resident;
-      this.setContentsTemperature(
+      const mixedK =
         total > 0
           ? (incoming * temperatureK + resident * this.stampedTemperatureK) / total
-          : temperatureK,
-      );
+          : temperatureK;
+      if (how === 'ladled') this.adoptTemperature(mixedK);
+      else this.setContentsTemperature(mixedK);
     }
 
     /** The vessel's own body — `mass × specificHeat` (J/K), its contents aside. */
@@ -1168,9 +1217,15 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * while a fire was a number. A fire knows what it is BURNING now, so
      * the thing worked over it can be peated by the peat — and the fuel
      * stops being anonymous the moment anything wants to ask.
+     *
+     * ⭐ Asked for a `band`, it is the fire that SUITS: green malt is kilned
+     * at the kiln, though a still roars across the floor. With none in the
+     * band it is the hottest again, and the working takes what that does.
      */
-    public reachableHeatSource(): (Stuff & Burner) | null {
-      return reachableHeatSourceImpl(this as unknown as Stuff);
+    public reachableHeatSource(
+      band?: { fromK: number; toK: number },
+    ): (Stuff & Burner) | null {
+      return reachableHeatSourceImpl(this as unknown as Stuff, band);
     }
 
     /** What this body was immersed in at the last restamp, or null (air). */
@@ -1337,7 +1392,13 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       const heat = this.heatSourceK();
       if (heat !== null) return flat(heat);
       const holderCold = this.holderK();
-      if (holderCold !== null) return flat(holderCold);
+      if (holderCold !== null) {
+        // ⭐ A pan warms and cools while nobody looks, so its curve and not where
+        // it got to: a steak put in a cold skillet did not spend the
+        // first five minutes at a red heat.
+        const vessel = enclosingCoolbox(self) === null ? vesselAround(self) : null;
+        return vessel === null ? flat(holderCold) : vessel.temperatureTrajectory(fromS, toS);
+      }
       const scope = airScopeOf(self);
       // ⚠ Only an APPLYING envelope publishes a trajectory the pull side
       // reads — the same split the scalar `refreshAmbientFromEnvelope`
@@ -1433,6 +1494,20 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.thermalRing().window(fromS, toS, this.stampedTemperatureK);
     }
 
+    /**
+     * Has nothing ever read this body? ⚠ A stamp of 0 alone does not say so:
+     * a brand-new world's clock starts there. The first touch always leaves
+     * a breakpoint, so an empty log does.
+     */
+    private isThermallyUntouched(): boolean {
+      return this.thermalClockStamp === 0 && this.thermalLog.length === 0;
+    }
+
+    public async awaitSetting(): Promise<void> {
+      this.getTemperature();
+      await settingIn.get(this.thermalHost.stuffId);
+    }
+
     public reconcileThermal(): void {
       if (this._thermalReconciling) return;
       // The room's reading holds the world still (crowded-rooms D9).
@@ -1445,7 +1520,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       // First touch: seed the stamp AND a flat breakpoint so a fresh
       // object doesn't integrate a giant gap from epoch, and a gauge that
       // reads immediately gets a constant at the current temperature.
-      if (this.thermalClockStamp === 0) {
+      if (this.isThermallyUntouched()) {
         this.thermalClockStamp = nowS;
         this.thermalRing().record(
           nowS,
@@ -1453,6 +1528,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
           this.stampedTemperatureK,
           0,
         );
+        this.startCounting();
         return;
       }
 
@@ -1472,6 +1548,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
 
+      const driftFromS = this.thermalClockStamp;
       this._thermalReconciling = true;
       try {
         const tau = this.getTau().rawValue();
@@ -1543,12 +1620,48 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       // a crucible in a furnace and a loaf on a shelf are ONE rule. One
       // lookup that answers no for every material that declares nothing.
       this.reconcileKineticRecord();
+      // ⭐⭐ …and each PART of a food goes on changing while it is hot.
+      this.reconcileParts(driftFromS, nowS);
       // ⭐ …and a wet coat on it fuses when the body reaches its heat
       // (ceramics M6) — a glaze laid on bisque, glost-fired.
       this.reconcileCoats();
       // ⭐ …and a brittle body heated or cooled too fast cracks (M5).
       this.reconcileShock();
     }
+
+    /**
+     * ⭐⭐ **What is hot goes on cooking**: the parts of a
+     * food, and of a food this vessel holds, change in flavor along the
+     * stretch this reconcile has just drifted — a pan left on the hob, a loaf
+     * left in the oven. Every hot second is billed once, by the body's own
+     * clock, because this is the one place that clock moves; so nothing else
+     * is stored. The making's own heat is the mint's (`Batch`).
+     *
+     * ⭐ A pool with water in it stops at the boil, whatever the fire under it
+     * is: which is all of why nothing ever browned in a pot of soup.
+     *
+     * ⭐ Asked of the whole stretch before anything is read: what stood hot and
+     * has cooled since still cooked, and a cold stretch changes nothing.
+     */
+    private reconcileParts(fromS: number, toS: number): void {
+      const self = this as unknown as Stuff;
+      const curve = this.thermalRing().window(fromS, toS, this.stampedTemperatureK);
+      if (!new BlendLabel(null, null).couldChangeOver(curve)) return;
+      this.heatOwnParts(() => curve);
+      if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk() || self.isBulkEmpty('interior')) return;
+      const held = self.getBulkMaterial('interior');
+      if (held === null || !MixinApi.hasEdibility(held)) return;
+      const payload = self.getBulkPayload('interior');
+      const parts = MaterialApi.makeupOf(held, payload?.makeup);
+      const next = new BlendLabel({ makeup: parts }, held).partsAfter(curve, boilingAmong(parts));
+      if (next !== parts) self.setBulkPayload('interior', { ...payload, makeup: [...next] });
+    }
+
+    /** @hook The first reading of its heat: a thing that counts its cooking starts to (`Provision`). */
+    protected startCounting(): void {}
+
+    /** @hook It was hot along `curve`: a food made of parts changes in each (`Provision`). */
+    protected heatOwnParts(_curve: () => Piecewise): void {}
 
     /**
      * Report the heating since the last look, off this body's own curve, to
@@ -1736,7 +1849,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * own. `null` with no material.
      */
     private kineticsOf(source: Material | null) {
-      return source !== null && MixinApi.hasKinetic(source) ? source.getKinetics() : null;
+      const kinetics = source !== null && MixinApi.hasKinetic(source) ? source.getKinetics() : null;
+      // A food's flavor changes run on its parts ({@link reconcileParts}); a
+      // material with nothing else is inert here and keeps no record.
+      return kinetics !== null && kinetics.changes().length > 0 ? kinetics : null;
     }
 
     private kineticSource(): Material | null {
@@ -1982,6 +2098,22 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       for (const { c, conv } of reached) {
         if (this.applyRung(c, conv, nowS) === "cast") return;
       }
+      if (reached.some(({ c, conv }) => conv.rung === c.getLadder().length - 1)) this.startOnWhatItBecame(nowS);
+    }
+
+    /**
+     * ⭐ A piece that has finished becoming something ELSE goes on by that
+     * matter's own changes, from now: withered tea wants
+     * firing, a dried coffee bean colors in the pan. Until the ladder is done,
+     * and for ever when what it became has no changes of its own, the record
+     * stays with what the piece was: a clay climbs three rungs as clay.
+     */
+    private startOnWhatItBecame(nowS: number): void {
+      const now = MixinApi.isTangible(this.thermalHost) ? this.thermalHost.getMaterial() : null;
+      const path = now?.getTemplatePath() ?? null;
+      if (this.kineticRecord === null || path === null || path === this.kineticRecord.origin) return;
+      if (this.kineticsOf(now) === null) return;
+      this.kineticRecord = new KineticRecord(this.kineticRecord).succeededBy(path, nowS).toData();
     }
 
     /** The piece's own share of an agent (ruling B) — never its neighbours'. */
@@ -2141,6 +2273,17 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       const was = self.getMaterial();
       self.setMaterial(mat);
+      // A food whose heat is on record is on record as what it WAS: that part of it
+      // is the new matter now, with the new matter's own flavor.
+      if (MixinApi.isComposition(piece) && was !== null) {
+        const stale = was.getTemplatePath();
+        const makeup = piece.getMakeup();
+        if (makeup.some((e) => e.materialPath === stale)) {
+          piece.setMakeup(
+            makeup.map((e) => (e.materialPath === stale ? { materialPath: out.materialPath, fraction: e.fraction } : e)),
+          );
+        }
+      }
       const rung = c.getLadder()[conv.rung];
       restampProse(piece, rec.data, was, mat, rung?.describes ?? "");
       // ⭐ A vapor in the chamber's air at the rung lays a fused coat on the
@@ -2224,12 +2367,11 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this.thermalHost;
       const holder = enclosingCoolbox(self);
       if (holder === null) {
-        // ⭐ Rung two: immersed in a bath, a body is at the bath's
-        // temperature (see `enclosingBath`). Read in the same position
-        // on the pull and the push side as the coolbox, for the same
-        // reason.
-        const bath = enclosingBath(self);
-        return bath === null ? null : bath.getContentsTemperature().rawValue();
+        // ⭐ Rung two: in a vessel, a body is at the vessel's temperature (see
+        // `vesselAround`). Read in the same position on the pull and
+        // the push side as the coolbox, for the same reason.
+        const vessel = vesselAround(self);
+        return vessel === null ? null : vessel.getContentsTemperature().rawValue();
       }
       const coldest = holder.coldestMass() as unknown as Stuff | null;
       if (coldest !== null && coldest.stuffId === (self as Stuff).stuffId) {
@@ -2264,6 +2406,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
           stack: err instanceof Error ? (err.stack ?? null) : null,
         }).catch(() => undefined);
       }
+    }
+
+    public settleBeforeMove(): void {
+      if (this.heatSource() !== null || this.holderK() !== null) this.reconcileThermal();
     }
 
     /** {@link restamp}'s body — the only path that may throw. */
@@ -2413,7 +2559,22 @@ const CROPS_MINTING = new Map<string, { kg: number }>();
 /** Game-seconds in a game-day — a spent liquor's `drainDays`. */
 const SECONDS_PER_GAME_DAY = 86_400;
 
-/** `look` reads each change in words, through the senses its row names. */
+/** The share of a pool a liquid must be before the pool boils at its boil. */
+const WET_SHARE = 0.1;
+
+/** The heat a pool of these parts cannot pass, K: the boil of the liquid in it. */
+function boilingAmong(parts: readonly CompositionEntry[]): number {
+  let ceilingK = Number.POSITIVE_INFINITY;
+  for (const { materialPath, fraction } of parts) {
+    if (fraction < WET_SHARE) continue;
+    const m = MaterialApi.materials().peek(materialPath);
+    const boils = m !== null && MixinApi.hasVolatility(m) ? m.getBoilingPoint().rawValue() : 0;
+    if (boils > 0) ceilingK = Math.min(ceilingK, boils);
+  }
+  return ceilingK;
+}
+
+/** `look` reads each change in words, through the senses its row names */
 function kineticAugmenter(
   text: string,
   host: Stuff,
@@ -2562,12 +2723,17 @@ function describeOffRung(cast: Stuff, mat: Material): void {
  * `CraftingLogic`'s heat gate (`recipe.requiresHeatK`) — the smithing/cooking
  * temperature-control read.
  */
-function reachableHeatSourceImpl(position: Stuff): (Stuff & Burner) | null {
+function reachableHeatSourceImpl(
+  position: Stuff,
+  band?: { fromK: number; toK: number },
+): (Stuff & Burner) | null {
   const scope = (position as unknown as { getContainer(): Stuff | null })
     .getContainer();
   if (scope === null || !MixinApi.isContainer(scope)) return null;
   let best: (Stuff & Burner) | null = null;
+  let suited: (Stuff & Burner) | null = null;
   let hottest = 0;
+  let suitedK = 0;
   for (const occ of (scope as Stuff & Container).getContents()) {
     const s = occ as unknown as Stuff;
     if (s.isDestroyed() || !MixinApi.isBurner(s)) continue;
@@ -2577,8 +2743,12 @@ function reachableHeatSourceImpl(position: Stuff): (Stuff & Burner) | null {
       hottest = t;
       best = s as unknown as Stuff & Burner;
     }
+    if (band && t >= band.fromK && t <= band.toK && t > suitedK) {
+      suitedK = t;
+      suited = s as unknown as Stuff & Burner;
+    }
   }
-  return best;
+  return suited ?? best;
 }
 
 function reachableHeatForImpl(position: Stuff): number {
@@ -2613,6 +2783,9 @@ function thermalCapacityOf(stuff: Stuff, mat: Material | null): number {
   return massKg * c;
 }
 
+/** How near its setting point a cream is when a stir begins to matter to its grain, K. */
+const SETTING_SLACK_K = 0.5;
+
 /** Litres of liquid `massKg` of `mat` becomes (`volume = mass / density`). */
 function massToLitres(massKg: number, mat: Material): number {
   const density = mat.getDensity().rawValue();
@@ -2646,7 +2819,7 @@ function reconcilePhaseImpl(stuff: Stuff, clock: PhaseClock): void {
     const asVessel = MixinApi.isBulkable(stuff) && stuff.hasInteriorBulk();
     const mp = (stuff as Stuff & Meltable).getMeltingPointK();
     if (!asVessel || (mp > 0 && stuff.getTemperature().rawValue() >= mp)) {
-      reconcileMelt(stuff as Stuff & Meltable & Thermal);
+      reconcileMelt(stuff as Stuff & Meltable & Thermal, clock);
       return;
     }
   }
@@ -2665,19 +2838,21 @@ function reconcilePhaseImpl(stuff: Stuff, clock: PhaseClock): void {
  * melts — it destructs and its mass flows to a `Bulkable` liquid pool in the
  * scope's `Floor`.
  */
-function reconcileMelt(m: Stuff & Meltable & Thermal): void {
+function reconcileMelt(m: Stuff & Meltable & Thermal, clock: PhaseClock): void {
   const mp = m.getMeltingPointK();
   if (mp <= 0) return; // does not melt in the modelled range
   const temp = m.getTemperature().rawValue();
   if (temp < mp) return; // below the melting point — no transition yet
 
   const mat = MixinApi.isTangible(m) ? m.getMaterial() : null;
-  const overshootJ = (temp - mp) * thermalCapacityOf(m as unknown as Stuff, mat);
+  const need = m.getLatentHeatToMeltJ();
+  // ⭐ By time, as the freeze banks: a block left out all afternoon and looked
+  // at once has melted, however seldom anybody looked.
+  const overshootJ = plateauHeatJ(mp, temp, m.lastAmbientK, thermalCapacityOf(m as unknown as Stuff, mat), clock.drift ?? null);
   if (overshootJ > 0) {
-    m._absorbLatent(overshootJ);
+    m._absorbLatent(Math.min(overshootJ, Math.max(0, need - m.getLatentAbsorbedJ())));
     m.setContentsTemperature(mp); // clamp — the plateau
   }
-  const need = m.getLatentHeatToMeltJ();
   if (need > 0 && m.getLatentAbsorbedJ() >= need) {
     doMelt(m, mat);
   }
@@ -2740,24 +2915,16 @@ function doMelt(m: Stuff & Meltable, mat: Material | null): void {
   const litres = massToLitres(massKg, mat);
   // Checked first: a melt with no place throws before anything is destroyed.
   const dest = meltDestination(solid, mat);
-  // ⭐ What was dissolved in the piece goes with it into the pool.
-  const dissolved = MixinApi.isComposition(solid) ? [...solid.getMakeup()] : [];
+  // ⭐ What was dissolved in the piece goes with it into the pool, and whatever
+  // else the piece says it was (`Meltable.meltedInto`): asked while it is there.
+  const held = dest === null ? 0 : dest.into.getBulkAmount(dest.aff).rawValue();
+  const pool = dest?.aff === "interior" ? m.meltedInto(dest.into.getBulkPayload("interior"), held, litres) : {};
   void StuffApi.destruct(solid);
   if (dest === null || litres <= 0) return;
   const { into, aff } = dest;
-  const cur = into.getBulkAmount(aff).rawValue();
-  const payload = into.getBulkPayload(aff);
-  if (cur <= 0 || into.getBulkMaterial(aff) === null) into.setBulkMaterial(aff, mat);
-  into.setBulkAmount(aff, Quantity.of(cur + litres, "L"));
-  if (aff === "interior") {
-    const folded = BulkableApi.blendPayloads(
-      dissolved.length > 0 ? { makeup: dissolved } : null,
-      litres,
-      payload,
-      cur,
-    );
-    into.setBulkPayload(aff, Object.keys(folded).length > 0 ? folded : null);
-  }
+  if (held <= 0 || into.getBulkMaterial(aff) === null) into.setBulkMaterial(aff, mat);
+  into.setBulkAmount(aff, Quantity.of(held + litres, "L"));
+  if (aff === "interior") into.setBulkPayload(aff, Object.keys(pool).length > 0 ? pool : null);
 }
 
 /**
@@ -2919,8 +3086,9 @@ function purifyIfHeld(
  * driven by the same heat read — so ice → water → steam falls out for free.
  */
 /**
- * ⭐ The heat a freezing pool gave up since it last sat at `mp` — by TIME,
- * not by how often anybody looked. On the plateau a pool loses
+ * ⭐ The heat a freezing pool gave up since it last sat at `mp`, or a melting
+ * solid took in (the same sum with the air on the other side) — by TIME, not by
+ * how often anybody looked. On the plateau a pool loses
  * `C·(mp − amb)/τ` a second; the reconcile has meanwhile drifted it, as if
  * nothing were freezing, to `T = amb + (mp − amb)·e^(−t/τ)`, so the time it
  * spent there is `τ·ln((mp − amb)/(T − amb))` and the heat is
@@ -2938,10 +3106,13 @@ function plateauHeatJ(
   capacityJ: number,
   drift: { seconds: number; tauS: number } | null,
 ): number {
-  const gap = mp - ambientK;
-  if (!(gap > 0)) return (mp - temp) * capacityJ;
-  if (temp >= mp) return 0;
-  const above = temp - ambientK;
+  if (temp === mp) return 0;
+  // Which way it is going: down through `mp`, or up.
+  const way = temp < mp ? 1 : -1;
+  const past = way * (mp - temp) * capacityJ;
+  const gap = way * (mp - ambientK);
+  if (!(gap > 0)) return past;
+  const above = way * (temp - ambientK);
   if (above <= 1e-9) {
     // ⚠ AT (or below) the air the drift cannot say how long the pool sat
     // there: below it, the air warmed over the gap — a sunrise, or a damp
@@ -2950,7 +3121,7 @@ function plateauHeatJ(
     // So by the time the drift actually covered: on the plateau a pool loses
     // C·(mp − amb)/τ a second. No drift on record: the old figure.
     if (drift && drift.tauS > 0) return capacityJ * gap * (drift.seconds / drift.tauS);
-    return (mp - temp) * capacityJ;
+    return past;
   }
   return capacityJ * gap * Math.log(gap / above);
 }
@@ -3053,7 +3224,8 @@ function reconcileBulkPhase(
     return;
   }
 
-  const mp = MixinApi.hasFusion(mat) ? mat.getMeltingPoint().rawValue() : 0;
+  // ⭐ What is dissolved in it lowers it: a sweetened cream is still a cream at 273.
+  const mp = MixinApi.hasFusion(mat) ? mat.meltsAtK(v.getBulkPayload(aff)?.makeup ?? []) : 0;
   if (MixinApi.hasFusion(mat) && mp > 0 && temp <= mp) {
     // ⭐⭐ **Freezing honours its latent heat, the mirror of melting.** A
     // pool below its melting point does not solidify on the instant: it
@@ -3062,6 +3234,11 @@ function reconcileBulkPhase(
     // latentHeatOfFusion` does the pool actually solidify. (Boil above was
     // left a flip — no boiling feature rides this build; the asymmetry is
     // noted in thermal.md.)
+    if (staysInIt(v, mat)) {
+      // As cold as it gets while it is freezing, and still all there.
+      if (temp < mp) v.setContentsTemperature(mp);
+      return;
+    }
     const massKg = (amount / 1000) * mat.getDensity().rawValue();
     const specificHeat = mat.getSpecificHeat().rawValue();
     const capacityJ = massKg * specificHeat;
@@ -3121,7 +3298,7 @@ function reconcileBulkPhase(
       // the mould's shape row (one ingot row for copper, tin and iron); a
       // `liquid`-tagged pool (water) has its own solid row (ice), which the
       // shape row authors and keeps.
-      void v
+      const casting = v
         .castInto({
           material: mat,
           massKg,
@@ -3136,12 +3313,40 @@ function reconcileBulkPhase(
         .catch((err: unknown) => {
           console.error('Thermal: what froze in the mould could not be cast', err);
         });
+      noteSetting(v, casting);
       return;
     }
-    void setLump(scope as Stuff & Container, mat, massKg, setPayload).catch((err: unknown) => {
+    const lump = setLump(scope as Stuff & Container, mat, massKg, setPayload, mp).catch((err: unknown) => {
       console.error('Thermal: what froze could not be set', err);
     });
+    noteSetting(v, lump);
   }
+}
+
+/**
+ * ⭐ A drink that freezes where no block of it could stand stays where it is:
+ * in a closed bottle, a keg, a skin, which hold no things, and in a vat or a pan
+ * that is at work on it, whose batch a block would be the end of. It goes no
+ * colder than its freezing point, and nothing is lost: the bottle is as full in the
+ * morning, and the ferment, which the cold had stopped long before, goes on. ⚠ It
+ * is slush in there and says nothing of it. (Water, metal, wax and fat are as
+ * they were: a lump, in the vessel or beside it.)
+ */
+function staysInIt(v: Stuff & Bulkable, mat: Material): boolean {
+  if (!MixinApi.hasPerishability(mat) || !MixinApi.hasSolution(mat) || MixinApi.isMould(v)) return false;
+  if (!MixinApi.isContainer(v) || MixinApi.isFractionating(v)) return true;
+  return MixinApi.isMaturing(v) && v.getMaturationPhase() === "active";
+}
+
+/** What is setting out of a vessel's pool, until it stands: the pool is empty at once, and the lump is a clone away. */
+const settingIn = new Map<string, Promise<unknown>>();
+
+function noteSetting(v: Stuff, standing: Promise<unknown>): void {
+  settingIn.set(v.stuffId, standing);
+  const stood = (): void => {
+    if (settingIn.get(v.stuffId) === standing) settingIn.delete(v.stuffId);
+  };
+  void standing.then(stood, stood);
 }
 
 /**
@@ -3155,12 +3360,16 @@ async function setLump(
   mat: Material & Fusion,
   massKg: number,
   setPayload: BulkPayload | null,
+  setsAtK: number,
 ): Promise<void> {
   const cast = await StuffApi.clone<Stuff>(mat.getCastTemplate());
   if (!(MixinApi.isTangible(cast) && MixinApi.isVisible(cast) && MixinApi.isPerceptible(cast) && MixinApi.isContainable(cast))) {
     await StuffApi.destruct(cast);
     throw new TypeError(`Thermal: '${mat.getCastTemplate()}' is not a thing a pool could set as`);
   }
+  cast.setMass(Quantity.of(massKg, 'kg'));
+  // ⭐ The piece says first what it keeps of the pour, and what it is called.
+  if (MixinApi.isMeltable(cast)) cast.setFrom(mat, setPayload, setsAtK);
   // Stamp material/prose/keywords only when the row authored no material of
   // its own (the generic cast) — ice-block rows ship their own.
   if (cast.getMaterial() === null) {
@@ -3168,7 +3377,6 @@ async function setLump(
     cast.setKeywords(['lump', 'cast', ...mat.getName().split(/\s+/)]);
     cast.setMaterial(mat);
   }
-  cast.setMass(Quantity.of(massKg, 'kg'));
   // ⭐ The pool's composition sets into the lump (ceramics ruling C).
   const dissolved = setPayload?.makeup;
   if (dissolved && dissolved.length > 0 && MixinApi.isComposition(cast)) cast.setMakeup(dissolved);

@@ -1,0 +1,8 @@
+# ⭐ The SPICE kind — a spice as a grower sells it, whole, in a twist of paper.
+#
+# ABSTRACT: a kind, not a good — every member row extends it and nothing
+# stands it up.
+abstract: true
+class: /platform/thing/Provision
+data:
+  mass: 0.03

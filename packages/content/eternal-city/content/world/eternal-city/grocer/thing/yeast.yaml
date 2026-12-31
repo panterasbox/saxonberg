@@ -1,0 +1,9 @@
+# A live culture, as the baker's crock is: kept long enough without flour, it dies.
+extends: /trade/baking/thing/starter-crock
+data:
+  shortDescription: crock of yeast
+  keywords: [yeast, crock, starter, leaven, "crock of yeast"]
+  longDescription: "A little brown stoneware crock with a paper lid tied down over it, and the lid is domed. Imported by the Grocer, Market Street."
+  interiorCapacity: 0.5
+  interiorAmount: 0.4
+  mass: 0.6

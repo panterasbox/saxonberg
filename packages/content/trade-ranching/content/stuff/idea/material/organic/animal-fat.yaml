@@ -17,10 +17,7 @@ data:
   keywords: [animal, fat, tallow, suet]
   appearance: hard and waxy white
   density: 900
-  thermalConductivity: 0.17
   electricalConductivity: 1.0e-12
-  hardness: 1
-  toughness: 1
   # ⚠ The smoke point stays — it is a true property of the matter — but
   # nothing reads it off this row, because raw fat is not a cooking medium.
   # What makes something a medium is the `fat` tag, and rendering is what

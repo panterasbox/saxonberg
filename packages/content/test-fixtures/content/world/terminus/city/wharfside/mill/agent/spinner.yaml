@@ -4,7 +4,7 @@
 # shop, which is not an oversight and is not hers to fix. It is the fact
 # the whole build is arranged to let a player notice.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
   # (`/stuff/agent/person`). Until the envelope build no

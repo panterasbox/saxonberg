@@ -4,9 +4,9 @@
 #
 # A recipe yield, a material density, a tool's epoch — changing one
 # changes the world for everyone, the way the window rate does. So
-# `/trade/*` and `/stuff/*` do NOT belong to committees the way a
+# `/trade/*`, `/goods/*` and `/stuff/*` do NOT belong to committees the way a
 # locality does; they belong to a SEAT: one officer, rules published,
-# discretion recorded. Every trade pack's title claim and the commons'
+# discretion recorded. Every trade's and pack of goods' title claim and the commons'
 # name this organization as their holder, and its appointing authority is
 # the Minister of Trade's office — so the Minister acts through title
 # (`canAtPath` admits the organization's authority) and needs no

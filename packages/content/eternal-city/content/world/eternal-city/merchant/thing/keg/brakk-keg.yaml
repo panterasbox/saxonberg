@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/keg
+data:
+  shortDescription: keg of brakk
+  keywords: [keg, brakk, "keg of brakk"]
+  longDescription: "A twenty-liter steel keg of brakk, near-black at the coupler where a drop has dried, with a paper tag wired to it. Imported by the Wine and Spirits Merchant, Market Street."
+  interiorMaterial: /culture/ninefold-hold/idea/material/brakk
+  materialTags: [beer, brakk]

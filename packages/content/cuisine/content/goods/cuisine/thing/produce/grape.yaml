@@ -1,0 +1,10 @@
+# A bunch of grapes — the discrete produce item (a graded Provision over
+# its own material, the prime-cut shape). D8: it ships ahead of its
+# consumer — the wine press is a later distilling build.
+class: /platform/thing/Provision
+data:
+  shortDescription: bunch of grapes
+  keywords: [grapes, grape, bunch, produce]
+  longDescription: "A tight bunch of wine grapes, dusty-skinned."
+  _materialPath: /goods/cuisine/idea/material/fruit/grape
+  mass: 0.4

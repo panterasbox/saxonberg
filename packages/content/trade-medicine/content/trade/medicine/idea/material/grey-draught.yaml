@@ -4,13 +4,17 @@
 # gate). Fiction ours; honest mechanism.
 class: /platform/idea/material/LiquidFood
 data:
-  smells: [{ aroma: /base-library/aromas/food/herbal, strength: 300 }]
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 310000
+  castTemplate: /stuff/thing/items/frozen-food
+  smells: [{ aroma: /base-library/aromas/food/herbs, strength: 300 }]
   tastes: [{ type: bitter, amount: 0.5 }]
   name: grey-draught
   keywords: [grey-draught, draught, anaesthetic, greywort]
   appearance: a cloudy grey infusion
   density: 1000
-  # One serving, kg (the unit of its label and its dose): a 250 ml draught at 1000 kg/m³.
+  # One serving, kg (the unit of its dose): a 250 ml draught at 1000 kg/m³.
   servingKg: 0.25
   toxicity:
     - { type: anaesthesia, amount: 4 }

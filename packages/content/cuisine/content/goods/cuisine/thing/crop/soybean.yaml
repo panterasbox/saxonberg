@@ -1,0 +1,10 @@
+# A sack of soybeans.
+class: /platform/thing/SeedCrop
+data:
+  shortDescription: sack of soybeans
+  keywords: [soybeans, soybean, soy, beans, crop, sack]
+  longDescription: |
+    Small hard beans, round as shot and the color of old ivory. They leave the hand very slightly greasy.
+  _materialPath: /goods/cuisine/idea/material/pulse/soybean
+  mass: 25
+  growsIntoPath: /goods/cuisine/thing/plant/field-crop/soybean

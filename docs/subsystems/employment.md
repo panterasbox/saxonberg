@@ -1229,7 +1229,9 @@ retired.
   the bar to serve, not into the bookkeeping. Unpaid by construction (the
   wage settlement skips a proprietor-held Employment, and the tick never
   governs the proprietor). `endCover` drops it when a rostered bartender is
-  back on. A house with **no** fulfilling seat is never covered — there is
+  back on. ⭐ Only somebody whose seat **serves the same discipline** answers for
+  it: a cook in the kitchen leaves the bar uncovered, and a house's
+  other trades are never covered. A house with **no** fulfilling seat is never covered — there is
   nothing to cover.
   ⚠⚠ **A proprietor rostered on a FULFILLING seat of her own house never
   covers** (owner's ruling, 2026-10-17; narrowed by culture-language D8d). Two builds found the same defect the
@@ -1323,7 +1325,9 @@ and settlement never checks that the payer *owns* the routing account
   position has `purchases: true` and the holder is not an Avatar
   (`issueHouseCardImpl`, idempotent, `UNCAPPED` — seat authority, not a
   number). Same credential kind, same `wallet use house`, same `buy`.
-  Players get nothing minted. ⭐ **The card works only for its holder**
+  Players get nothing minted. ⚠ It is the house's: a hand's own lunch goes on their own
+  card (`props:`), which is looked for first and says whose money it is at each purchase.
+  ⭐ **The card works only for its holder**
   (money-sweep Q3): a card on a house's account pays only when the
   presenter `buysFor` that house, so a card picked up off a counter or a
   corpse pays for nobody; death and leaving unlink it.

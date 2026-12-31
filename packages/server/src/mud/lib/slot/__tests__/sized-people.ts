@@ -19,10 +19,10 @@ import { setFlatParts } from '../../species/__tests__/flat-body';
 import { rememberFabric, fabricPath } from '../../material/__tests__/fabrics';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 
-const SPECIES = fileURLToPath(new URL('../../../../../../content/species-and-names/content/', import.meta.url));
+const SPECIES = fileURLToPath(new URL('../../../../../../content/species/content/', import.meta.url));
 const read = (rel: string): Record<string, unknown> => YAML.parse(readFileSync(`${SPECIES}${rel}.yaml`, 'utf8')) as Record<string, unknown>;
 
-export const CHART = '/species-and-names/size-charts/biped';
+export const CHART = '/species/size-charts/biped';
 export const PLAN = '/stuff/idea/species/BodyPlan/biped';
 const HOMO = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
 /** The eight peoples `embody species` offers, by name. */

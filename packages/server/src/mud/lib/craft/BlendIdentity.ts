@@ -31,6 +31,17 @@ import type Material from '../material/Material';
 import { Recipe } from './Recipe';
 import { CraftingApi } from '../../api/crafting';
 
+declare module '../bulk/Bulkable' {
+  interface BulkPayload {
+    /**
+     * ⭐ What the cook chose to put in it, in words, in the order it went in
+     * (`olives`, `mushrooms`): the part of a dish's name its recipe cannot say.
+     * Absent on the plain dish.
+     */
+    choices?: string[];
+  }
+}
+
 export class BlendIdentity {
   /** The recipe that made this blend, or `null` — most bulk has none. */
   private static recipeOf(payload: BulkPayload | null): Recipe | null {
@@ -60,7 +71,8 @@ export class BlendIdentity {
     payload: BulkPayload | null,
     material: Material | null,
   ): string {
-    return BlendIdentity.recipeOf(payload)?.getName() ?? material?.getName() ?? '';
+    const recipe = BlendIdentity.recipeOf(payload);
+    return recipe?.calledWith(recipe.getName(), payload?.choices) ?? material?.getName() ?? '';
   }
 
   /**

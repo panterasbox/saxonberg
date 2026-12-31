@@ -124,7 +124,7 @@ it('⭐ the look bench — forty bodies, one viewer, CPU per group', async () =>
   buildModality('vision');
   vi.spyOn(VisionModality.prototype, 'canSee').mockReturnValue(true);
 
-  // The living tree as species-and-names ships it, six deep.
+  // The living tree as species ships it, six deep.
   rung(A, 'kingdom', null, 'an animal');
   rung(CH, 'phylum', A, '');
   rung(MA, 'class', CH, 'a mammal', [{ key: 'fur', words: 'a coat of fur', detail: 'detail' }]);

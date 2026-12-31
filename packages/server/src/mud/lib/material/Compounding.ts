@@ -206,6 +206,7 @@ export function CompoundingMixin<TBase extends NestingConstructor<Stuff>>(Base: 
           makeup: MixinApi.isComposition(piece) ? piece.effectiveMakeup() : undefined,
           freshnessLoad: MixinApi.isFresh(piece) ? piece.getMicrobialLoad() : 0,
           pathogenLoads: MixinApi.isContaminable(piece) ? piece.getPathogenLoads() : {},
+          ...(MixinApi.isFresh(piece) ? { imparted: piece.getImparted() } : {}),
         });
       }
       if (MixinApi.isBulkable(self) && self.hasInteriorBulk()) {

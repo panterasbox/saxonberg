@@ -30,6 +30,9 @@ import { makeStuff,
 import { MixinApi } from '../../../api/mixin';
 import { LocomotionApi } from '../../../api/locomotion';
 import { AppApi } from '../../../api/app';
+import { Creature } from '../../../lib/creature/Creature';
+import Good from '../../../platform/thing/Good';
+import Fitting from '../../../platform/thing/Fitting';
 
 type Doc = Record<string, unknown> & {
   _id?: string;
@@ -119,6 +122,21 @@ describe('LoungeWarren policy', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     StuffApi.clearAll();
+  });
+
+  it('⭐ a room that closes loses nothing: what lay in it, and whoever stood in it, are in the first room', async () => {
+    const warren = await StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH);
+    const host = await warren.getHost();
+    const other = await (warren as WarrenInternals).spawnMember();
+    const [scarf, keeper] = [makeStuff(() => new Good()), makeStuff(() => new Creature())];
+    const table = makeStuff(() => new Fitting());
+    for (const thing of [scarf, keeper, table]) ContainmentApi.move(thing as never, other);
+    (warren as unknown as { reapMember(m: unknown): void }).reapMember(other);
+    expect(other.isDestroyed()).toBe(true);
+    expect(scarf.getContainer()).toBe(host);
+    expect(keeper.getContainer()).toBe(host);
+    // The room's own table goes with the room.
+    expect(host.getContents()).not.toContain(table);
   });
 
   it('quiet landing: getHost lazily creates the host, wires the Dave’s Bar fixture, carries the description (AC 1, 6)', async () => {

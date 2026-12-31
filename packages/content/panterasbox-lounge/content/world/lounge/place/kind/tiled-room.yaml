@@ -1,0 +1,10 @@
+# A tiled room of the lounge's pocket, kept as it was left: the restroom and the kitchen.
+# ⭐ Tiled, so it is mopped (sanitation W9: an earth floor is strewn and swept, and
+# water on it only makes mud, so it would never wash).
+#
+# ABSTRACT: a kind, never a place.
+abstract: true
+extends: /world/lounge/place/kind/pocket-room
+class: /platform/place/PersistentHall
+data:
+  floor: { material: /stuff/idea/material/ceramic/terracotta, worked: true }

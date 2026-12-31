@@ -1,0 +1,9 @@
+# A bunch of parsley.
+extends: /goods/cuisine/thing/produce/kind/kitchen-herb
+data:
+  shortDescription: bunch of parsley
+  keywords: [parsley, bunch, herb, produce, "bunch of parsley"]
+  longDescription: |
+    A tight fistful of dark curls that squeaks a little when it is squeezed.
+  _materialPath: /goods/cuisine/idea/material/kitchen-herb/parsley
+  mass: 0.03

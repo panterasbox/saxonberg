@@ -184,7 +184,15 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // hand the carrier Market Street's goods by their rows: the bar's restocking
 // IS the front page's Play block (requirements steps 10–12, S2), and the
 // scaffold has no house that buys. The owner approved the +2 (2026-12-24).
-export const WIRE_CONTENT_CEILING = 145;
+// food and drink W19: +1 (145 → 146, a test-only rise) — `food-and-drink.soak.dirty`
+// reads a month of the lounge's own kitchen, its par sheet and its cook, Market
+// Street's goods, and whether the city's hands still buy the baker's bread. Those are
+// the subject; its crocks, its crops and its pig stand in the testbed.
+// food and drink W19: +1 (146 → 147, a test-only rise, agreed in the plan) —
+// `food-and-drink.dirty`, the blocking drive: the bar's menu and its flight, the
+// lounge, its kitchen and Stew's pies, Market Street's grocer, and the testbed
+// market's café, bakery, cookhouse and Crowsfoot floor are the subject. No game code.
+export const WIRE_CONTENT_CEILING = 147;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

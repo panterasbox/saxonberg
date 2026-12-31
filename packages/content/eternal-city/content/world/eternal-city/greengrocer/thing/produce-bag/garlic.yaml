@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/produce-bag
+data:
+  shortDescription: bag of garlic
+  keywords: [garlic, bag, "bag of garlic"]
+  longDescription: "A paper bag with three tight white heads of garlic in it. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /goods/cuisine/thing/crop/garlic, count: 3 }

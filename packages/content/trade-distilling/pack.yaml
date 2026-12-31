@@ -6,21 +6,15 @@ description: >-
   turning a wash into a spirit introduces, cut at the trade's PROCESS and
   never at a substance: the spirit materials (gin, vodka, whiskey, the two
   rums, tequila, the liqueurs, aperitivo, bitters), the stock vessel every
-  floor product is a row over (`SpiritBottle`), the still (run daily now —
+  bottle of spirits is a row over (`SpiritBottle`; the filled bottles are
+  the `cuisine` pack's), the still (run daily now —
   fermentation W6), the `distilling` discipline its recipes will
   derive. (The cash-and-carry moved OUT to the
   `distribution` pack — fermentation D10: a distributor is distribution
   infrastructure, and while it lived here every sibling trade depended
-  on distilling for exactly that one path.) Nothing here is
-  `props`-magic: the floor product stands
-  at target through the spawn sweep (the sanctioned faucet), and a
-  producer's own outfit consigns it onto the distributor's counter with
-  the `consigns` brain. The two corpo-owned producers live HERE too —
-  Veshko's yard (the `location/veshko-yard` locality, the zone that authors `stocks:`) and Hollis's
-  bottling floor (the flat `hollis-*` rows) — because a bottle of Volk is a product of
-  the distilling PROCESS; the corpo pack supplies the capital and the
-  mark, and each yard's `parentOrganization` points up at it. The trade
-  names nobody downstream; every producer names distribution's counter.
+  on distilling for exactly that one path.) The producers' premises are
+  rows of the place they stand in; a corpo pack supplies the capital and
+  the mark. The trade names nobody downstream.
 requires:
   # The trade is placeless (economic bootstrap D6/D7): its mechanism is
   # held by the Ministry of Trade — a seat, never a committee. Its

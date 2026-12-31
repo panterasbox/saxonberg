@@ -1,0 +1,9 @@
+# Mustard for sowing.
+extends: /goods/cuisine/thing/seed/kind/garden-seed
+data:
+  shortDescription: packet of mustard seed
+  keywords: [seed, seeds, packet, mustard, "mustard seed"]
+  longDescription: |
+    A spoonful of hard yellow beads that will not stay in the hand.
+  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/mustard
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/sinapis/alba

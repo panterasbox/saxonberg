@@ -4,6 +4,10 @@
 # in the code.
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 287000
+  castTemplate: /stuff/thing/items/frozen-food
   smells: [{ aroma: /base-library/aromas/food/honey, strength: 200 }, { aroma: /base-library/aromas/food/alcohol, strength: 100 }]
   name: mead
   keywords: [mead, metheglin, honeywine]
@@ -15,8 +19,12 @@ data:
   nutrients: ["water", "alcohol", "sugar"]
   nutrientAmounts:
     alcohol: 11000
-    sugar: 30
+    sugar: 29700
     water: 860000
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.7
   tags: ["liquid", "drink", "alcoholic", "mead"]
+  # By its share of water; `boilingPoint` is what says whether it boils.
+  latentHeatOfVaporization: 1960000
+  # A glass, 150 ml.
+  servingKg: 0.15

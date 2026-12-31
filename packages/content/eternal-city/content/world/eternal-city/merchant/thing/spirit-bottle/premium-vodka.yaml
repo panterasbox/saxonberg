@@ -1,4 +1,4 @@
-extends: /trade/distilling/thing/spirit-bottle/vodka
+extends: /goods/cuisine/thing/drink/spirit-bottle/vodka
 data:
   shortDescription: bottle of premium vodka
   keywords: [vodka, premium, bottle, spirit, "premium vodka", "bottle of premium vodka"]

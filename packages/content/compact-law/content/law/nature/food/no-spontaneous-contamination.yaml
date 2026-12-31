@@ -71,8 +71,11 @@ articles:
       - id: "2.2"
         text: >-
           Each organism grows and dies by its own temperature floor, ceiling,
-          Arrhenius steepness, and water-activity floor.
+          Arrhenius steepness, and water-activity floor. Acid slows them all as
+          it slows spoilage (microbial-spoilage/1.5), and at or below pH
+          {freshness.phFloor} none of them grows.
         enforcement: wall
+        cites: [microbial-spoilage/1.5]
         deliberation: [the pathogen Condition rows]
       - id: "2.3"
         text: >-

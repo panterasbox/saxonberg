@@ -1,0 +1,8 @@
+# Kimchi. ⭐ Still `brined-vegetable`: the word the pickling crock takes it by. What
+# it tastes of is its own record, and the acid is the crock's to add.
+extends: /trade/cooking/idea/material/salted-cabbage
+data:
+  name: kimchi
+  keywords: [kimchi, cabbage]
+  appearance: "red-stained cabbage in its own brine"
+  tags: [food, brined-vegetable, kimchi, raw]

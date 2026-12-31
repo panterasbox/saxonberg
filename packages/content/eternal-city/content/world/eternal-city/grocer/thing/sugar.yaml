@@ -1,4 +1,4 @@
-extends: /trade/cooking/thing/package/sugar-sack
+extends: /trade/sugar/thing/sugar-sack
 data:
   shortDescription: bag of sugar
   keywords: [sugar, bag, "bag of sugar"]

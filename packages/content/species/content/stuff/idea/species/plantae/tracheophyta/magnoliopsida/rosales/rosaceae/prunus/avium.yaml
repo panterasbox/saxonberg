@@ -1,0 +1,10 @@
+# Prunus avium — the sweet cherry. Sessile body plan, the same
+# kingdom as every plant, inherited from the plant kind (the directory
+# carries the taxonomy's names and decides nothing). What makes it a crop
+# is entirely on its `/goods/cuisine/thing/plant/cherry` template: the
+# harvest surface and — for a fruiting plant — the cycle fields.
+extends: /stuff/idea/species/kind/plant
+data:
+  binomial: Prunus avium
+  commonNames: ["cherry", "sweet cherry"]
+  lifespanMax: 120

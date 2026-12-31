@@ -1,0 +1,9 @@
+# Cabbage seed, which cannot be told from turnip seed by anybody.
+extends: /goods/cuisine/thing/seed/kind/garden-seed
+data:
+  shortDescription: packet of cabbage seed
+  keywords: [seed, seeds, packet, cabbage, "cabbage seed"]
+  longDescription: |
+    Perfectly round dark brown shot, rolling about in the fold of the paper. Every cabbage, kale and turnip there is starts as a seed exactly like these.
+  growsIntoPath: /goods/cuisine/thing/plant/garden-crop/cabbage
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea

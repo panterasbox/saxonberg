@@ -370,6 +370,14 @@ export interface MindReport {
   readonly band: string;
 }
 
+/** What `testharness palate-stage` taught: one food, so often, over so long. */
+export interface PalateStageReport {
+  readonly body: string;
+  readonly food: string;
+  readonly times: number;
+  readonly over: string;
+}
+
 /** What `testharness pool` set (mind W1). */
 export interface ReserveReport {
   readonly body: string;
@@ -1152,6 +1160,24 @@ export class TestHarnessLogic extends ApiLogic {
     return { body: body.getPresentation(), key, pct };
   }
 
+  /** See {@link TestHarnessApi.stagePalate}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stagePalate(handle: string, foodId: string, times: number, over: string): Promise<PalateStageReport> {
+    const body = await this.bodyByHandle(handle, 'palate-stage');
+    if (!MixinApi.isPalate(body)) throw new Error(`testharness palate-stage: '${body.getPresentation()}' has no palate`);
+    const food = StuffApi.findById(foodId.replace(/^#/, ''));
+    if (!food) throw new Error('testharness palate-stage: name a food in reach');
+    if (!(Number.isInteger(times) && times > 0 && times <= 400)) {
+      throw new Error(`testharness palate-stage: say how many times, 1 to 400 (got ${times})`);
+    }
+    const span = over === '' ? 0 : WorldClockApi.durationSeconds(over);
+    const now = WorldClockApi.getNow().rawValue();
+    await body.settleMouthful(food);
+    // The last of them is now, and the rest are spread back over the span.
+    for (let i = times - 1; i >= 0; i--) body.takeMouthful(food, { at: now - (span * i) / times });
+    return { body: body.getPresentation(), food: food.getPresentation(), times, over: over || 'one sitting' };
+  }
+
   /**
    * See {@link TestHarnessApi.measureBody}: a stated size, and the mass
    * re-seeded from it (`setSpecies`'s rule).
@@ -1360,7 +1386,7 @@ export class TestHarnessLogic extends ApiLogic {
         const r = body.getReserve('hydration');
         if (!r) throw new Error(`testharness body-dying: '${name}' carries no 'hydration' reserve`);
         body.adjustReserve('hydration', Quantity.of(-r.current.rawValue(), r.current.unit));
-        this.restageAffliction(body, TemplatePaths.metabolismDehydration, METABOLIC_DEFAULTS.DEHYDRATION_LETHAL_SEC);
+        this.restageAffliction(body, TemplatePaths.metabolismDehydration, 0, METABOLIC_DEFAULTS.DEHYDRATION_LETHAL_SEC);
         body.setMetabolicClockStamp(Math.max(0, nowS - METABOLIC_DEFAULTS.STEP_SEC));
         body.reconcileMetabolism();
         break;
@@ -1377,12 +1403,12 @@ export class TestHarnessLogic extends ApiLogic {
     };
   }
 
-  /** Replace the body's `path` affliction with one whose dwell is `elapsedS` (a driver's lethal accrual). */
-  private restageAffliction(body: Stuff & Vitals, path: string, elapsedS: number): void {
+  /** Replace the body's `path` affliction with one whose dwell is `elapsedS`, or `atFloorSec` for hunger's and thirst's (a driver's lethal accrual). */
+  private restageAffliction(body: Stuff & Vitals, path: string, elapsedS: number, atFloorSec?: number): void {
     for (const c of [...body.getConditions()]) {
       if (c.kind === 'affliction' && c.templatePath === path) body.relieve(c);
     }
-    body.afflict({ kind: 'affliction', templatePath: path, stage: 0, elapsed: elapsedS });
+    body.afflict({ kind: 'affliction', templatePath: path, stage: 0, elapsed: elapsedS, ...(atFloorSec === undefined ? {} : { atFloorSec }) });
   }
 
   /**

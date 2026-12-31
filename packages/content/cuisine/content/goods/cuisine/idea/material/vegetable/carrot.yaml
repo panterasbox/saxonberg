@@ -1,0 +1,16 @@
+# Carrot, raw. Sweet and hardly anything else, which is why it goes in every
+# pot: it is the cook's cheap sugar. The sweetness is really there, near a
+# twentieth of it by weight.
+extends: /stuff/idea/material/kind/vegetable
+data:
+  name: carrot
+  keywords: [carrot, carrots]
+  appearance: "a straight orange root, crisp to the core"
+  density: 1030
+  smells: [{ aroma: /base-library/aromas/living/cut-leaves/leaf, strength: 8 }, { aroma: /base-library/aromas/living/earth, strength: 4 }]
+  tastes: [{ type: sweet, amount: 48 }, { type: bitter, amount: 0.005 }]
+  nutrientAmounts: { water: 883000, sugar: 47000, carb: 20000, fibre: 28000, protein: 9300, fat: 2400, vitamin-c: 59 }
+  # Canned and fresh, 5.9 to 6.4 (the FDA table).
+  ph: 6.1
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/apiales/apiaceae/daucus/carota, tissueType: root }
+  tags: [food, produce, vegetable, root-vegetable, carrot, raw]

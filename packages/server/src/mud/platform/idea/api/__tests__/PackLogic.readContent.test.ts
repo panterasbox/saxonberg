@@ -75,8 +75,8 @@ describe('the template walk', () => {
   });
 
   it('a yaml document-kind dir (name-banks here; emotes, recipes, blueprints, releases alike) is never walked as templates', async () => {
-    const root = writePack('species-and-names', [], {
-      root: '/species-and-names',
+    const root = writePack('species', [], {
+      root: '/species',
       nameBanks: [{ key: 'human', given: ['Ana'], surname: ['Bell'] }],
     });
     const [r] = await PackApi.install([root]);

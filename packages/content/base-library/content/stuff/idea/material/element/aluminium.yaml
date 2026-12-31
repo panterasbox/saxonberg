@@ -20,6 +20,8 @@ data:
   thermalConductivity: 237
   # Linear thermal expansion (1/K), the handbook figure (decomposition W0 fill).
   thermalExpansion: 2.3e-05
+  # How far it gives before it stays bent, %.
+  elasticity: 0.05
   # Electrical conductivity (S/m) — ~3.5×10⁷, ~60 % of copper by volume
   # but twice copper per unit mass (overhead power lines are aluminium).
   electricalConductivity: 3.5e7

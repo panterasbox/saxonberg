@@ -36,6 +36,9 @@ data:
   # a hot-short bloom (controller-liquidity W9: the smelt asks the material, it
   # no longer scans the trade's rows for a `_materialPath` match).
   castTemplate: /trade/smelting/thing/hot-short-bloom
+  # How far it gives before it stays bent, %.
+  elasticity: 0.11
+  boilingPoint: 3120
   tags: ["alloy", "metal", "ferrous", "brittle", "sulfurous"]
   composition:
     - { materialPath: /stuff/idea/material/element/iron, fraction: 0.99 }

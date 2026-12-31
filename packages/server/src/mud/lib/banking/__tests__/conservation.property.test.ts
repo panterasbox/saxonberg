@@ -554,7 +554,7 @@ async function fundPeople(w: World): Promise<number> {
 const READS: ReadonlySet<string> = new Set([
   "compactCurrency", "money", "balanceOf", "moneySupply", "entriesFor", "latestDayOf",
   "rebuildBalance", "recomputeSupply", "rewarm", "myAccountAt", "accountsOf", "accountIdsOf",
-  "primaryAccountIdOf", "corpoKeyOf", "ownerKeyOf", "bankFor", "canSettle", "quoteSettle",
+  "primaryAccountIdOf", "corpoKeyOf", "ownerKeyOf", "bankFor", "canSettle", "settleRefusal", "quoteSettle",
   "cashOnHand", "activeCredential", "escrowBalanceOf", "defaultCustodianBank", "branchOf",
   "custodianOf", "profitAndLoss", "reconcile", "fullReconcile", "priceIndex", "reserveDashboard",
   "treasuryAccountId", "ensureVenueAccount", "ensureCorpoTreasury", "openAccount", "linkAccount",

@@ -81,7 +81,8 @@ data:
     - { template: /trade/farming/thing/bed/garden, as: bed-north }
     - { template: /trade/farming/thing/bed/garden, as: bed-middle }
     - { template: /trade/farming/thing/bed/garden, as: bed-south }
-    - { template: /trade/farming/thing/plant/cherry, as: cherry-north }
-    - { template: /trade/farming/thing/plant/cherry, as: cherry-middle }
-    - { template: /trade/farming/thing/plant/cherry, as: cherry-south }
+    - { template: /goods/cuisine/thing/plant/cherry, as: cherry-north }
+    - { template: /goods/cuisine/thing/plant/cherry, as: cherry-middle }
+    - { template: /goods/cuisine/thing/plant/cherry, as: cherry-south }
+    - /world/terminus/country/hearts-delight/bench-field/thing/wall-bed
     - /world/terminus/country/hearts-delight/thing/close-trough

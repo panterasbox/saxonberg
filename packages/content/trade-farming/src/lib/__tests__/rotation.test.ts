@@ -26,7 +26,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
@@ -48,7 +48,9 @@ const DAY = 86_400;
 const CONTENT = new URL('../../../content/trade/farming/', import.meta.url);
 
 function row(rel: string): Record<string, unknown> {
-  const doc = parse(readFileSync(fileURLToPath(new URL(rel, CONTENT)), 'utf8')) as {
+  const own = fileURLToPath(new URL(rel, CONTENT));
+  const file = existsSync(own) ? own : fileURLToPath(new URL(`../../../../cuisine/content/goods/cuisine/${rel}`, import.meta.url));
+  const doc = parse(readFileSync(file, 'utf8')) as {
     data: Record<string, unknown>;
   };
   return doc.data;
@@ -71,7 +73,7 @@ describe('the four courses, as authored', () => {
 
   it('⭐ barley is what MALT is made from, and the row now exists', () => {
     expect(row('thing/crop/barley.yaml')._materialPath).toBe(
-      '/stuff/idea/material/food/cereal/barley-grain',
+      '/goods/cuisine/idea/material/cereal/barley-grain',
     );
   });
 

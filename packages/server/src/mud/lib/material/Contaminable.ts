@@ -63,14 +63,19 @@
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from './Material';
+import type { Pinch } from '../craft/Pinch';
+import { CarriedLoads } from '../cleanliness/CarriedLoads';
+import { ExecutionContextApi } from '../../api/execution-context';
 import type Condition from '../../platform/idea/Condition';
 import type { ToxinTag } from '../metabolism/Metabolic';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
 import type { WaterState } from './Moisture';
 import { MixinApi } from '../../api/mixin';
+import { MaterialApi } from '../../api/material';
 import { StuffApi } from '../../api/stuff';
 import { TemplatePathPrefixes } from '../paths';
 import { Freshness } from './Freshness';
+import { BlendLabel } from '../metabolism/BlendLabel';
 
 /**
  * How an ingested population reaches the eater.
@@ -177,18 +182,29 @@ function advanceContaminationOverHost(
   stampS: number,
   nowS: number,
   aw: number,
+  ph: number,
 ): PathogenLoads {
   if (host !== null && MixinApi.isThermal(host)) {
     const pw = host.temperatureTrajectory(stampS, nowS);
     let acc = loads;
     for (const s of pw.samples(CONTAMINATION_DEFAULTS.SUB_STEPS)) {
-      acc = Contamination.advanceAll(acc, s.durationS, s.value, aw);
+      acc = Contamination.advanceAll(acc, s.durationS, s.value, aw, ph);
     }
     return acc;
   }
   const tempK =
     host !== null ? Contamination.hostTemperatureK(host) : CONTAMINATION_DEFAULTS.AMBIENT_K;
-  return Contamination.advanceAll(loads, nowS - stampS, tempK, aw);
+  return Contamination.advanceAll(loads, nowS - stampS, tempK, aw, ph);
+}
+
+/** The pH of a surface nobody said anything about: a knife, a board. */
+const NO_ACID_PH = 7;
+
+/** What hands carry, on top of what is there: contact adds, held to 1. */
+function withHands(here: PathogenLoads, hands: CarriedLoads): PathogenLoads {
+  const out: PathogenLoads = { ...here };
+  for (const [organism, load] of Object.entries(hands.loads())) out[organism] = clamp01((out[organism] ?? 0) + (load ?? 0));
+  return out;
 }
 
 function clamp01(x: number): number {
@@ -261,6 +277,7 @@ export class Contamination {
     behavior: PathogenBehavior,
     tempK: number,
     aw: number,
+    ph: number = NO_ACID_PH,
   ): number {
     const R = CONTAMINATION_DEFAULTS.GAS_CONSTANT;
     if (tempK >= behavior.killK) {
@@ -279,7 +296,9 @@ export class Contamination {
     const fT = Math.exp(
       (-behavior.activationEnergy / R) * (1 / tempK - 1 / behavior.referenceK),
     );
-    return behavior.muMaxPerHour * fT;
+    // ⭐ And no mold share here: at the floor (pH 4.2) nothing on the roster
+    // grows. Acid stops them; like cold, it cleans nothing.
+    return behavior.muMaxPerHour * fT * MaterialApi.acidTerm(ph);
   }
 
   /**
@@ -298,11 +317,12 @@ export class Contamination {
     behavior: PathogenBehavior,
     tempK: number,
     aw: number,
+    ph: number = NO_ACID_PH,
   ): number {
     const l0 = clamp01(load);
     if (l0 <= 0) return 0; // nothing to grow: contamination is an event
     if (!(elapsedS > 0)) return l0;
-    const mu = Contamination.growthRate(behavior, tempK, aw);
+    const mu = Contamination.growthRate(behavior, tempK, aw, ph);
     if (mu === 0) return l0;
     const hours = elapsedS / CONTAMINATION_DEFAULTS.SECONDS_PER_HOUR;
 
@@ -324,6 +344,7 @@ export class Contamination {
     elapsedS: number,
     tempK: number,
     aw: number,
+    ph: number = NO_ACID_PH,
   ): PathogenLoads {
     const out: PathogenLoads = {};
     for (const [key, load] of Object.entries(loads)) {
@@ -333,7 +354,7 @@ export class Contamination {
       // contaminated carcass — the failure mode would be invisible and
       // would read as generosity.
       const next = behavior
-        ? Contamination.advance(load, elapsedS, behavior, tempK, aw)
+        ? Contamination.advance(load, elapsedS, behavior, tempK, aw, ph)
         : clamp01(load);
       if (next > 0) out[key] = next;
     }
@@ -452,7 +473,7 @@ export class Contamination {
    *
    * ⚠ **The heat filter is NOT applied here, deliberately.** The tag it
    * emits carries `labileAtK` when the organism authors one, and
-   * `BlendLabel.toxicityOf` is the ONE place that compares it against the
+   * `BlendLabel.toxicity` is the ONE place that compares it against the
    * working's `cookedAtK` — for authored toxins and formed ones alike.
    * Filtering in both places would be two functions deciding one fact.
    *
@@ -476,7 +497,7 @@ export class Contamination {
       if (clamp01(load) < behavior.infectiousDose) continue;
       const amount = toxin.scaleMg * clamp01(load);
       if (amount <= 0) continue;
-      const tag: ToxinTag = { type: toxin.type, amount };
+      const tag: ToxinTag = { type: toxin.type, amount, silent: true };
       if (toxin.labileAtK !== undefined) tag.labileAtK = toxin.labileAtK;
       out.push(tag);
     }
@@ -564,9 +585,33 @@ export class Contamination {
       stamp,
       nowS,
       Contamination.slotWaterActivity(this.slot),
+      new BlendLabel(payload, this.slot.getMaterial()).ph(),
     );
     this.slot.setPayload({ ...payload, pathogens: next, pathogenStamp: nowS });
     return next;
+  }
+
+  /** ⭐ What lives in a pinch goes into the `kg` of food here, by weight. */
+  catchFrom(pinch: Pinch, kg: number): void {
+    const here = this.loads();
+    if (Contamination.isClean(here) && Contamination.isClean(pinch.pathogens())) return;
+    this.stampLoads(Contamination.blend(here, kg, pinch.pathogens(), pinch.kg));
+  }
+
+  /**
+   * ⭐ Bare hands were in the food here: what they carry goes in, and the dish
+   * remembers WHOSE hands (`handCarried`), not whose gut it first left.
+   */
+  catchFromHands(hands: CarriedLoads, whose: string): void {
+    if (this.slot.getMaterial() === null) return;
+    this.stampLoads(withHands(this.loads(), hands));
+    const actId = ExecutionContextApi.getCurrentAct()?.actId ?? null;
+    const theirs = Object.fromEntries(
+      Object.entries(hands.record()).map(([organism, c]) => [organism, { load: c.load, from: whose, actId }]),
+    );
+    const payload = this.slot.getPayload() ?? {};
+    const handCarried = new CarriedLoads(payload.handCarried).merge(new CarriedLoads(theirs)).record();
+    this.slot.setPayload({ ...payload, handCarried });
   }
 
   /** Stamp a blend's loads outright — the craft's kill, the pour's blend. */
@@ -607,6 +652,10 @@ export interface Contaminable {
   contaminate(key: string, severity?: number): void;
   /** Move whatever this carries onto another surface (contact transfer). */
   transferContaminationTo(other: Stuff, fraction?: number): void;
+  /** What lives in a pinch goes into the `kg` it weighs: {@link Contamination.catchFrom}, for a piece. */
+  catchFrom(pinch: Pinch, kg: number): void;
+  /** Bare hands were on it, and what they carry goes in ({@link Contamination.catchFromHands}, for a piece). */
+  catchFromHands(hands: CarriedLoads): void;
   /** Clear every population — what `wash` does to an implement. */
   clearContamination(): void;
   /** Reconcile the elapsed growth / die-off (sync). */
@@ -703,8 +752,24 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
       other.setPathogenLoads(moved);
     }
 
+    public catchFrom(pinch: Pinch, kg: number): void {
+      const here = this.getPathogenLoads();
+      if (Contamination.isClean(pinch.pathogens())) return;
+      this.setPathogenLoads(Contamination.blend(here, kg, pinch.pathogens(), pinch.kg));
+    }
+
+    public catchFromHands(hands: CarriedLoads): void {
+      if (hands.isEmpty()) return;
+      this.setPathogenLoads(withHands(this.getPathogenLoads(), hands));
+    }
+
     public clearContamination(): void {
       this.setPathogenLoads({});
+    }
+
+    /** @hook How acid what the organisms live on is. A knife or a cloth says nothing; a food answers its own. */
+    protected surfacePh(): number {
+      return NO_ACID_PH;
     }
 
     // ---------- reconcile-on-read ----------
@@ -719,6 +784,9 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public reconcileContamination(): void {
       if (this._reconcilingContamination) return;
+      // A room's reading holds the world still (crowded-rooms D9), its heat with
+      // it: a kill billed here would be billed at yesterday's temperature.
+      if (ExecutionContextApi.worldHeldStill) return;
       if (Object.keys(this._pathogenLoads).length === 0) return;
 
       const nowS = Freshness.nowSeconds();
@@ -742,6 +810,7 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
           this.pathogenClockStamp,
           nowS,
           Contamination.hostWaterActivity(self),
+          this.surfacePh(),
         );
         this.pathogenClockStamp = nowS;
       } finally {

@@ -81,12 +81,41 @@ describe('a solid in a bath reads the bath', () => {
     expect(lump.getTemperature().rawValue()).toBeGreaterThan(340);
   });
 
-  it('an EMPTY pan is no bath: the lump reads what it read before', async () => {
+  it('⭐ a dry pan gives what lies in it the heat it has', async () => {
     const p = pan(0, 360);
+    p.setMass(Quantity.of(2, 'kg'));
     const lump = makeStuff(() => new Lump());
+    lump.setMass(Quantity.of(0.5, 'kg'));
     pin(lump as never, 293);
     ContainmentApi.move(lump, p);
     await lump.restamp();
-    expect((lump as unknown as { lastAmbientK: number }).lastAmbientK).not.toBeCloseTo(360, 0);
+    expect((lump as unknown as { lastAmbientK: number }).lastAmbientK).toBeCloseTo(360, 0);
+    now = BASE + 3600;
+    expect(lump.getTemperature().rawValue()).toBeGreaterThan(340);
+  });
+
+  it('⭐ and read once at the end, it is where a pan that was slow to warm left it', async () => {
+    const twice = async (looks: number): Promise<number> => {
+      now = BASE;
+      const p = pan(0, 293);
+      p.setMass(Quantity.of(20, 'kg'));
+      const lump = makeStuff(() => new Lump());
+      lump.setMass(Quantity.of(0.2, 'kg'));
+      pin(lump as never, 293);
+      ContainmentApi.move(lump, p);
+      await lump.restamp();
+      p.getTemperature();
+      lump.getTemperature();
+      (p as unknown as { lastAmbientK: number }).lastAmbientK = 700;
+      for (let i = 1; i <= looks; i++) {
+        now = BASE + (3600 * i) / looks;
+        lump.getTemperature();
+      }
+      return lump.getTemperature().rawValue();
+    };
+    const watched = await twice(60);
+    const forgotten = await twice(1);
+    expect(watched).toBeGreaterThan(300);
+    expect(Math.abs(watched - forgotten)).toBeLessThan(5);
   });
 });

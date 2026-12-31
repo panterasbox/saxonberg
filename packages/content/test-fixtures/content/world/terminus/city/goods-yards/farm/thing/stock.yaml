@@ -13,13 +13,14 @@ data:
   # the reset sweep makes each one up to par here. The goods say nothing
   # about where they are made.
   stockLines:
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-cherries, par: 4 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-cranberries, par: 4 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-grapefruits, par: 4 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-grapes, par: 4 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-juniper, par: 3 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-lemons, par: 4 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-limes, par: 6 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-mint, par: 4 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-olives, par: 4 }
-    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-oranges, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-cherries, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-cranberries, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-grapefruits, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-grapes, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-white-grapes, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-juniper, par: 3 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-lemons, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-limes, par: 6 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-mint, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-olives, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crate/crate-of-oranges, par: 4 }

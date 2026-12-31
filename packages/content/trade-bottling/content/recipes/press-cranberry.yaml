@@ -1,0 +1,19 @@
+# Cranberry juice — a quarter kilo of berries through the press, let down with as much
+# water, and sugared, because nobody ever drank it otherwise. ⭐ The skins stay behind
+# in the cloth.
+name: Pressed cranberry juice
+keywords: [press-cranberry, "pressed cranberry"]
+discipline: bartending
+difficulty: easy
+inputSlots:
+- { slot: fruit, category: cranberry, minGrade: poor, kind: item, massKg: 0.25 }
+- { slot: water, category: water, minGrade: poor, measureL: 0.22 }
+- { slot: sugar, category: sugar, minGrade: poor, measureL: 0.03 }
+toolCapabilities: [juicer]
+outputApplication: bulk
+outputTemplate: /trade/hospitality/thing/serving-vessel/juice-bottle
+outputMaterial: /trade/bottling/idea/material/cranberry-juice
+outputPortionL: 0.25
+outputResidue:
+  template: /trade/bottling/thing/cranberry-skins
+  count: 1

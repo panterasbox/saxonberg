@@ -48,7 +48,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'mind.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'base-library', 'arcana', 'trade-distilling', 'morality-commons', 'arcane-library'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'species', 'base-library', 'arcana', 'trade-distilling', 'morality-commons', 'arcane-library'],
   dirtyReason: DIRTY_REASON,
 });
 

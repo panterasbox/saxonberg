@@ -1,0 +1,9 @@
+# A bag of sesame, shaken out of the pods.
+class: /platform/thing/Crop
+data:
+  shortDescription: bag of sesame seed
+  keywords: [sesame, bag, seed, "sesame seed", crop]
+  longDescription: |
+    A small cloth bag, filled as tight as a pincushion. Pinch a corner and the whole thing moves like water.
+  _materialPath: /goods/cuisine/idea/material/oilseed/sesame
+  mass: 0.08

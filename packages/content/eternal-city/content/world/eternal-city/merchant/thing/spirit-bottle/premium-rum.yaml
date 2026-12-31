@@ -1,4 +1,4 @@
-extends: /trade/distilling/thing/spirit-bottle/rum-dark
+extends: /goods/cuisine/thing/drink/spirit-bottle/rum-dark
 data:
   shortDescription: bottle of premium rum
   keywords: [rum, premium, bottle, spirit, "premium rum", "bottle of premium rum"]

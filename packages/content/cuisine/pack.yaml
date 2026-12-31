@@ -1,0 +1,11 @@
+id: cuisine
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /goods/cuisine
+description: >-
+  Cuisine: food and drink, what is grown to be eaten, cooked, baked, bottled, poured and
+  served, and the recipes for it. Content only: the substances and the ways of
+  making them belong to the trades.
+requires:
+  title:
+    # Placeless, as a trade is: the Ministry of Trade holds it, content and documents both.
+    - { extent: /goods/cuisine, holder: { organization: /compact/executive/organization/trade } }

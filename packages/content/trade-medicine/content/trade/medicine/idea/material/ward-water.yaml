@@ -1,13 +1,17 @@
 # Ward-water — the antibiotic (D10). Steeped from wardmoss.
 class: /platform/idea/material/LiquidFood
 data:
-  smells: [{ aroma: /base-library/aromas/food/herbal, strength: 30 }]
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 330000
+  castTemplate: /stuff/thing/items/frozen-food
+  smells: [{ aroma: /base-library/aromas/food/herbs, strength: 30 }]
   tastes: [{ type: bitter, amount: 0.05 }]
   name: ward-water
   keywords: [ward-water, draught, antibiotic, wardmoss]
   appearance: a dark green infusion
   density: 1000
-  # One serving, kg (the unit of its label and its dose): a 250 ml draught at 1000 kg/m³.
+  # One serving, kg (the unit of its dose): a 250 ml draught at 1000 kg/m³.
   servingKg: 0.25
   toxicity:
     - { type: antibiosis, amount: 2 }

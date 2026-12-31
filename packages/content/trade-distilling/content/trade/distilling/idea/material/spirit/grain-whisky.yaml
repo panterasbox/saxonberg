@@ -19,3 +19,6 @@ data:
   keywords: ["grain whisky", "grain whiskey", grain, whisky]
   appearance: "a pale straw whisky, light and a little sweet"
   tags: [liquid, beverage, drinkable, alcoholic, spirit, whiskey, grain-whisky]
+  # Oak gives a spirit its acid along with its color.
+  ph: 4.4
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

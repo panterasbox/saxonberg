@@ -12,6 +12,7 @@ import Location from '../../place/Location';
 import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { ContainmentApi } from '../../../api/containment';
 import { LocomotionApi } from '../../../api/locomotion';
+import { SchedulerApi } from '../../../api/scheduler';
 import { MixinApi } from '../../../api/mixin';
 import { Mml } from '../../../api/mml';
 import { SensorMixin } from '../../message/Sensor';
@@ -84,6 +85,23 @@ describe('movement lines — built from the move', () => {
       await LocomotionApi.go(wren, north, 'walk');
       expect(left.lines()).toEqual(['Wren walks north.']);
       expect(there.lines()).toEqual(['Wren walks in from the south.']);
+    });
+
+    it('⭐ a meal is left where it was: before the body goes, so the table sees it', async () => {
+      const real = MixinApi.isEngaged.bind(MixinApi);
+      vi.spyOn(MixinApi, 'isEngaged').mockImplementation(((o: Stuff) => o.stuffId === wren.stuffId || real(o)) as never);
+      (wren as unknown as { getEngagements(): unknown[] }).getEngagements = () => [];
+      const seen: Array<{ gone: boolean; meal: boolean; work: boolean }> = [];
+      vi.spyOn(SchedulerApi, 'cancelByPredicate').mockImplementation((_who, picks) => {
+        seen.push({
+          gone: left.lines().length > 0,
+          meal: picks({ interruptibleBy: new Set(['preconditions-changed']) } as never),
+          work: picks({ interruptibleBy: new Set() } as never),
+        });
+      });
+      await LocomotionApi.go(wren, north, 'walk');
+      expect(seen).toEqual([{ gone: false, meal: true, work: false }]);
+      expect(left.lines()).toEqual(['Wren walks north.']);
     });
 
     it('the verb is the mode row\'s', () => {

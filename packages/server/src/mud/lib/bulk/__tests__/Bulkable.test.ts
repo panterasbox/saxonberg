@@ -189,6 +189,17 @@ describe('Bulkable — transfer clamp + material rules', () => {
     );
   });
 
+  it('⭐ pours the last glass of a bottle, and leaves it empty', () => {
+    const wine = makeMaterial('/stuff/idea/material/bulk/water', 'water', ['water']);
+    const bottle = makeVessel({ material: wine, amountL: 0.75, capacityL: 0.75 });
+    const poured = [1, 2, 3, 4, 5].map(
+      () => transfer(bottle.getBulk('interior'), null, { kind: 'measure', litres: 0.15, mode: 'strict' }).applied,
+    );
+    for (const litres of poured) expect(litres).toBeCloseTo(0.15, 9);
+    expect(bottle.isBulkEmpty('interior')).toBe(true);
+    expect(bottle.getBulkMaterialPath('interior')).toBeNull();
+  });
+
   it('declines an empty source', () => {
     const dst = makeVessel({ capacityL: 1 });
     const src = makeVessel({ capacityL: 1 });

@@ -18,7 +18,7 @@
  */
 
 import Good from '../stuff/Good';
-import { PricedOfferMixin, type Offering, type OrderAnswer, type OrderDone, type OrderRefusal, type OrderRequest } from './PricedOffer';
+import { PricedOfferMixin, type Fare, type Offering, type OrderAnswer, type OrderDone, type OrderRefusal, type OrderRequest } from './PricedOffer';
 import { RecipeKnowledge } from '../craft/RecipeKnowledge';
 import { ContainmentApi } from '../../api/containment';
 import { MessageApi } from '../../api/message';
@@ -27,7 +27,6 @@ import { EmploymentApi } from '../../api/employment';
 import { MixinApi } from '../../api/mixin';
 import { BankingApi, Money } from '../../api/banking';
 import { StuffApi } from '../../api/stuff';
-import { Refusal } from '../errors';
 import type { Attendant } from '../attendant/Attendant';
 import type { Stuff } from '../stuff/Stuff';
 import type { ActDone } from '../craft/ActPlan';
@@ -60,7 +59,7 @@ export default class CommerceMenu extends CommerceMenuBase {
 
   /**
    * The recipes this menu offers, by **document path**
-   * (`/trade/hospitality/recipes/martini`) — an authored citation names the
+   * (`/goods/cuisine/recipes/cocktail/martini`) — an authored citation names the
    * path (the census lint checks each one ships). An order is matched by the
    * recipe's word, which is the path's leaf.
    */
@@ -109,6 +108,21 @@ export default class CommerceMenu extends CommerceMenuBase {
   }
 
   /**
+   * ⭐ The dishes and drinks on it that carry a price. ⚠ An unpriced line is a
+   * work board's (the brewhouse's mash), and a flight of small pours is four
+   * drinks and not one.
+   */
+  override fare(): readonly Fare[] {
+    const recipes = CraftingApi.recipes();
+    return this.offeredRecipes.flatMap((path): Fare[] => {
+      const recipe = recipes.getRecipeAt(path);
+      const price = this.priceFor(leafOf(path));
+      if (!recipe || price === null || recipe.getPours().length > 0) return [];
+      return [{ kind: 'dish', recipeId: recipe.getRecipeId(), price, eaten: recipe.getOutputApplication() !== 'bulk' }];
+    });
+  }
+
+  /**
    * Map an order keyword to an **offered** recipe id, or null. Gates on the
    * offer (what's on the menu), not on craftability — the maker + reachable
    * matter decide whether it can actually be made.
@@ -153,12 +167,11 @@ export default class CommerceMenu extends CommerceMenuBase {
     const venuePath = location?.getTemplatePath() ?? null;
     if (venuePath) await EmploymentApi.ensureOperatorAt(venuePath);
     // ⭐ No money, no drink (money-sweep #312): a priced drink the customer
-    // cannot pay for is refused before anything is made, in the short-of-cash
-    // row's words.
+    // cannot pay for is refused before anything is made, in the bank's words for
+    // why: short of coin, or a card that is not theirs.
     const price = this.priceFor(recipeId);
-    if (price != null && price > 0 && !BankingApi.canSettle(Money.of(price, BankingApi.compactCurrency()))) {
-      throw this.shortOf(by, price);
-    }
+    const owed = Money.of(price ?? 0, BankingApi.compactCurrency());
+    if (price != null && price > 0 && !(await BankingApi.canSettle(owed))) throw await BankingApi.settleRefusal(owed);
     return {
       ok: true,
       durationMs: 0,
@@ -193,9 +206,9 @@ export default class CommerceMenu extends CommerceMenuBase {
           // purse emptied by the customer's other connection since the check
           // above. Asked again: if the customer can no longer pay, the null
           // was the refusal, and the drink is poured away (W8 drive).
-          if (paid === null && price > 0 && !BankingApi.canSettle(Money.of(price, BankingApi.compactCurrency()))) {
+          if (paid === null && price > 0 && !(await BankingApi.canSettle(owed))) {
             await StuffApi.destruct(drink);
-            throw this.shortOf(by, price);
+            throw await BankingApi.settleRefusal(owed);
           }
         }
         if (MixinApi.isContainable(drink) && MixinApi.isContainer(by)) {
@@ -214,16 +227,6 @@ export default class CommerceMenu extends CommerceMenuBase {
         };
       },
     };
-  }
-
-  /** The short-of-cash refusal for a price `by` cannot pay (PG4e's words). */
-  private shortOf(by: Stuff, priceMinor: number): Refusal {
-    const currency = BankingApi.compactCurrency();
-    const have = BankingApi.cashOnHand(by);
-    return new Refusal('insufficient-coin', {
-      amount: Money.of(priceMinor, currency).renderSignFixed(),
-      have: have.renderSignFixed(),
-    });
   }
 
   /** Append the offer to the description (sync; the `menu` verb renders the full view). */

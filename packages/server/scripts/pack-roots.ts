@@ -952,6 +952,18 @@ export function shippedDocuments(m: { dir: string; root: string }, contentDir: s
 }
 
 /**
+ * ⭐ Every YAML file of one shipped kind in a pack's `content/`: at the root and one
+ * folder down (a culture's own recipes). A gate that reads a kind asks this, never
+ * the root's folder by name.
+ */
+export function shippedDocumentFiles(contentRoot: string, kind: string, contentDir: string = CONTENT): string[] {
+  const dir = shippedDirOf(kind, contentDir);
+  return kindDocumentFiles(contentRoot, contentDir)
+    .filter((d) => d.dir === dir && d.file.endsWith(".yaml"))
+    .map((d) => d.file);
+}
+
+/**
  * An entry's identity: `as`, else the entry's `keyProp` (the field's
  * declared `entryKey`, default `template`), else the bare string.
  */

@@ -268,6 +268,7 @@ export const INHERENT_GLOWS: readonly string[] = [
  */
 export const NO_FUEL_OF_ITS_OWN: readonly string[] = [
   '/stuff/thing/magic/worked-flame', // ⭐ heat without fuel; the spell is the power
+  '/world/lounge/thing/oven/kitchen-oven', // heat off the lounge's mana line: `ManaOven` holds no fuel
 ];
 
 /**

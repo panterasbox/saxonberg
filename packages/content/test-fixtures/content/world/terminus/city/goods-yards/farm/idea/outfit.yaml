@@ -50,6 +50,7 @@ data:
               produce:olive: 5
               produce:cranberry: 5
               produce:grape: 5
+              produce:white-grape: 5
               produce:juniper: 5
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:

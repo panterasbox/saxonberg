@@ -4,7 +4,12 @@
 # winemaking because the process that makes it lives here.
 class: /platform/idea/material/LiquidFood
 data:
-  smells: [{ aroma: /base-library/aromas/food/sour/vinegar, strength: 3000 }]
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 314000
+  castTemplate: /stuff/thing/items/frozen-food
+  pinch: { word: splash, grams: 5 }
+  smells: [{ aroma: /base-library/aromas/food/souring/vinegar, strength: 3000 }]
   tastes: [{ type: sour, amount: 50 }]
   name: wine vinegar
   keywords: [vinegar, wine]
@@ -12,10 +17,14 @@ data:
   density: 1010
   thermalConductivity: 0.5
   specificHeat: 3900
+  # Its water's share of what water takes to boil.
+  latentHeatOfVaporization: 2120000
   nutrients: ["water"]
+  nutrientAmounts: { water: 940000 }
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 2.5
   tags: ["liquid", "vinegar", "condiment"]
   # ⭐ What it washes as (cleanliness B50): the wash reads this row,
   # loaded with the material — never a search of cleansers by tag.
   cleanser: /platform/cleansers/vinegar
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

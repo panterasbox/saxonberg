@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/produce-bag
+data:
+  shortDescription: bag of dried oregano
+  keywords: [oregano, bag, "bag of oregano", "dried oregano", "bag of dried oregano"]
+  longDescription: "A paper bag of dried oregano, four brittle bunches, and you know what it is before you open it. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /goods/cuisine/thing/produce/kitchen-herb/dried-oregano, count: 4 }

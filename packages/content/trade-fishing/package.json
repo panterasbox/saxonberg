@@ -8,7 +8,7 @@
     "@saxonberg/content-base-library": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
-    "@saxonberg/content-species-and-names": "workspace:*",
+    "@saxonberg/content-species": "workspace:*",
     "@saxonberg/content-trade-tanning": "workspace:*",
     "@saxonberg/content-water": "workspace:*",
     "@saxonberg/server": "workspace:*",

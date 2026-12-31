@@ -44,13 +44,13 @@ import { StuffApi } from '../../api/stuff';
 import { MaterialApi } from '../../api/material';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
+import { MixinApi } from '../../api/mixin';
 import type { CleanserDescriptor } from '../cleanliness/Cleanser';
 import type { BoundaryRole } from '../security/BoundaryRole';
 import type { WaterState } from './Moisture';
 
 export type { ChillArrow } from './Fusion';
 export type { TasteTag } from './Edibility';
-export { BASIC_TASTES, TASTE_THRESHOLDS, TASTE_HEDONICS } from './Edibility';
 export type { LeachSpec } from './Extraction';
 export type { ConcentrationArrow, CrystallizesTo } from './Solution';
 export type { PigmentSpec, AdhesiveSpec } from './Coating';
@@ -113,7 +113,7 @@ export default class Material extends SingletonMixin(
 
   /**
    * Free-prose appearance phrase for the substance as it reads in a
-   * holder — e.g. `'dark, steaming coffee'`, `'clear water'`. The bulk
+   * holder — e.g. `'dark coffee'`, `'clear water'`. The bulk
    * substrate composes this into a holder's description (`look thermos`)
    * and a surface puddle's line (`a puddle of water`). Plain property
    * field; storage IS the value.
@@ -421,6 +421,34 @@ export default class Material extends SingletonMixin(
   public servingsOf(kg: number): number {
     if (!Number.isFinite(kg) || kg <= 0) return 0;
     return kg / this.servingKgOf();
+  }
+
+  /** What `litres` of it weigh, kg; `0` for a row with no density. */
+  public kilogramsIn(litres: number): number {
+    return (Math.max(0, litres) * this.getDensity().rawValue()) / 1000;
+  }
+
+  /** The room `kg` of it takes up, L; water's for a row with no density. */
+  public litresIn(kg: number): number {
+    const density = this.getDensity().rawValue();
+    return kg / ((density > 0 ? density : 1000) / 1000);
+  }
+
+  /**
+   * ⭐ **The most heat it can carry into what is cooked in it**, K, however hot
+   * the fire is: the lower of the two limits it tabulates. Water pins at its
+   * boiling point (the excess goes into steam, not into the stew); a fat pins
+   * at its smoke point (past it the fat breaks down, which is a different thing
+   * happening, not a hotter version of this one). `0` when it tabulates neither
+   * (sand): no ceiling, the fire wins. Syrup's elevated boiling point needs no
+   * special case: it rides its own row.
+   */
+  public heatCeilingK(): number {
+    const limits = [
+      MixinApi.hasCombustion(this) ? this.getSmokePoint().rawValue() : 0,
+      MixinApi.hasVolatility(this) ? this.getBoilingPoint().rawValue() : 0,
+    ].filter((k) => k > 0);
+    return limits.length > 0 ? Math.min(...limits) : 0;
   }
 
   public getThermalConductivity(): Quantity<'W/(m·K)'> {

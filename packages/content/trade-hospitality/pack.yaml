@@ -8,11 +8,10 @@ description: >-
   basin, the glass rack, the back-bar, the house tablet), the bar tools
   (shaker, mixing glass, muddler, bar spoon, strainer, juicer), the nine
   glasses of the cycling pool (claimed, served, bussed, washed — never
-  minted per drink), the twenty-four-line menu of a healthy neighbourhood
-  bar plus the press and the house-made juices, the `bar` and `cellar`
+  minted per drink), the press and the juices it gives, the `bar` and `cellar`
   bundles a venue populates by reference, and the `hospitality` venue
-  archetype. The bottles are a venue's own stock bought from the
-  cash-and-carry (trade-distilling); the positions are rows on a venue's
+  archetype. The drinks and their recipes are the `cuisine` pack's, and the
+  bottles a venue's own stock; the positions are rows on a venue's
   Business (employment.md). Dave's Bar (/world/lounge/place/bar) is the
   venue that hosts this trade.
 requires:

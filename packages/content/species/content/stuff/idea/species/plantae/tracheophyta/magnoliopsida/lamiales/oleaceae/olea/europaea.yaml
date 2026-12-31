@@ -1,0 +1,10 @@
+# Olea europaea — the olive — drought-hardy, and older than most towns. Sessile body plan, the same
+# kingdom as every plant, inherited from the plant kind (the directory
+# carries the taxonomy's names and decides nothing). What makes it a crop
+# is entirely on its `/goods/cuisine/thing/plant/olive` template: the
+# harvest surface and — for a fruiting plant — the cycle fields.
+extends: /stuff/idea/species/kind/plant
+data:
+  binomial: Olea europaea
+  commonNames: ["olive", "olive tree"]
+  lifespanMax: 1000

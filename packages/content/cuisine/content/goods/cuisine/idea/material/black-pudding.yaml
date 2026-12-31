@@ -1,0 +1,21 @@
+# Black pudding — set blood, grain and fat.
+extends: /goods/cuisine/idea/material/sausage
+data:
+  smells: [{ aroma: /base-library/aromas/food/flesh/cooked-meat, strength: 200 }, { aroma: /base-library/aromas/living/blood, strength: 10 }]
+  name: black pudding
+  keywords: ["black pudding", pudding, blood]
+  density: 1060
+  waterAbsorptionCapacity: 18
+  tastes: [{ type: salty, amount: 15 }, { type: umami, amount: 3 }]
+  # ⭐ Cooked, so it keeps better than anything it was made of — which is
+  # the point of a pudding.
+  spoilActivationEnergy: 85000
+  waterActivity: 0.93
+  nutrientAmounts:
+    water: 470000
+    protein: 140000
+    fat: 200000
+    carb: 150000
+  # Blood is 7.4 and the groats bring it down.
+  ph: 6.6
+  tags: [food, meat, pudding, organic, edible, cooked, once-living]

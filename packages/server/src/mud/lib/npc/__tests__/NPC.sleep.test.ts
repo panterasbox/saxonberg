@@ -21,6 +21,7 @@ import Species from '../../species/Species';
 import Fauna from '../../species/Fauna';
 import Condition from '../../../platform/idea/Condition';
 import Furniture from '../../../platform/thing/Furniture';
+import { Template } from '../../stuff/Template';
 import { SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
 import { StuffApi } from '../../../api/stuff';
 import { AppApi } from '../../../api/app';
@@ -85,7 +86,7 @@ describe('a person on stage answers tiredness', () => {
     now = midnight + hour * HOUR;
   };
 
-  function person(): { p: NPC; lines: string[] } {
+  function person(opts: { read?: boolean } = {}): { p: NPC; lines: string[] } {
     const s = makeStuff(() => new Fauna());
     s.setCircadianBand('diurnal');
     s.setSleepNeed(8);
@@ -95,7 +96,7 @@ describe('a person on stage answers tiredness', () => {
     const p = makeStuffAtPath(() => new NPC(), `/test/npc-sleep/agent/hand-${seq++}`) as NPC;
     p.setSpecies(s);
     p.setLifecycleState('alive');
-    p.reconcileSleep();
+    if (opts.read !== false) p.reconcileSleep();
     const lines: string[] = [];
     vi.spyOn(p, 'forceCommand').mockImplementation(async (line: string) => {
       lines.push(line);
@@ -137,6 +138,20 @@ describe('a person on stage answers tiredness', () => {
     at(14);
     setLevel(p, 60);
     expect(p.discomfort('sleep').band).toBe('idle');
+  });
+
+  it('⭐ stood up with a thing to carry, it is as new four days on as one with nothing, and lives from there', async () => {
+    const { p } = person({ read: false });
+    // What the taking up of a card, a brush or a billhook asks: can it carry this?
+    vi.spyOn(Template, '_stageEntries').mockImplementation(async () => void p.getReserve('endurance'));
+    await p.applyProps(['/stuff/thing/PaymentCard']);
+    now += 4 * DAY;
+    // The order a beat asks in: tiredness sends it to bed, and going to bed reads its food and water.
+    expect(p.discomfort('sleep').band).toBe('idle');
+    const left = (): number[] => ['hydration', 'satiation'].map((k) => p.getReserve(k)!.current.rawValue());
+    expect(left()).toEqual([100, 100]);
+    now += DAY;
+    expect(left().every((n) => n < 60)).toBe(true);
   });
 
   it('a person with a home yawns, and heads off home', () => {

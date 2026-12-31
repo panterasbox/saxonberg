@@ -72,7 +72,7 @@ function crop(f: Field, area: number, stage = 'young'): Plant {
     plant.setShortDescription('stand of wheat');
     plant.setLifecycleState('alive');
     plant.setProfile(profile());
-    plant.setHarvestTemplatePath('/trade/farming/thing/crop/wheat');
+    plant.setHarvestTemplatePath('/goods/cuisine/thing/crop/wheat');
     plant.setSownAreaM2(area);
     return plant;
   }, '/trade/farming/thing/plant/_test-wheat');

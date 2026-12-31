@@ -7,7 +7,7 @@
 # Authors no spoilage constants: a salt extract keeps.
 extends: /stuff/idea/material/kind/dairy
 data:
-  smells: [{ aroma: /base-library/aromas/food/sour, strength: 300 }]
+  smells: [{ aroma: /base-library/aromas/food/souring, strength: 300 }]
   name: rennet
   keywords: [rennet]
   appearance: clear and faintly brown
@@ -16,3 +16,7 @@ data:
   nutrients: ["water"]
   nutrientAmounts: { water: 900000 }
   tags: ["liquid", "coagulant", "rennet"]
+  # A spoonful, and nobody takes it neat.
+  servingKg: 0.005
+  # Stomach juice in brine, let down: 5.5.
+  ph: 5.5

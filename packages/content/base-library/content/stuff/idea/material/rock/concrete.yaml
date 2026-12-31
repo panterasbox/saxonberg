@@ -29,4 +29,9 @@ data:
   # tension — under granite, well over any earth.
   hardness: 140
   toughness: 15
+  # How far it gives before it breaks, %.
+  elasticity: 0.012
+  # No grain at all.
+  cleavability: 0.03
+  thermalExpansion: 1.0e-5
   tags: ["ceramic", "mineral", "solid", "brittle", "cast"]

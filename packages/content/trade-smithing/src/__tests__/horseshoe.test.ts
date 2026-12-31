@@ -41,7 +41,7 @@ import { standShippedModules } from '@saxonberg/server/mud/lib/species/__tests__
 import { ChattelMixin } from '@saxonberg/server/mud/lib/chattel/Chattel';
 import { makeStuff, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
-const SPECIES = fileURLToPath(new URL('../../../species-and-names/content/stuff/idea/species/', import.meta.url));
+const SPECIES = fileURLToPath(new URL('../../../species/content/stuff/idea/species/', import.meta.url));
 const row = (rel: string): Record<string, unknown> => (YAML.parse(readFileSync(`${SPECIES}${rel}.yaml`, 'utf8')) as { data: Record<string, unknown> }).data;
 
 /** A beast somebody can own. */
@@ -490,7 +490,7 @@ describe('`order shoeing`', () => {
     ContainmentApi.move(slate, place);
     vi.spyOn(CraftingApi, 'recipes').mockReturnValue({ getRecipeAt: () => ({ getDiscipline: () => 'smithing' }) } as never);
     vi.spyOn(CraftingApi, 'fulfillingHand').mockResolvedValue(satyr());
-    vi.spyOn(slate as never, 'payRefusal').mockReturnValue(null as never);
+    vi.spyOn(slate as never, 'payRefusal').mockResolvedValue(null as never);
     vi.spyOn(slate, 'collect').mockResolvedValue({ paid: true, note: '' });
     vi.spyOn(slate as never, 'payPiecework').mockResolvedValue(undefined as never);
     craft = vi.spyOn(CraftingApi, 'craft').mockImplementation(async (req) => {

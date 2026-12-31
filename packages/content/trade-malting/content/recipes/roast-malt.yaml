@@ -1,0 +1,16 @@
+# Roasted malt: malt taken past brown, two hours in an oven much hotter than any kiln.
+# ⭐ It has given up everything a brewer mashes for, so a mash wants only a little of it,
+# for the color and the burnt-crust bitterness. A hold roasts it on the heat its forges
+# throw away.
+name: Roasted malt
+keywords: [roast-malt, "roasted malt", "black malt"]
+discipline: malting
+difficulty: standard
+inputSlots:
+- { slot: malt, category: malt, minGrade: poor, measureL: 5 }
+requiresHeatK: 450
+maxHeatK: 500
+holdS: 7200
+outputApplication: bulk
+outputTemplate: /trade/malting/thing/malt-sack
+outputMaterial: /trade/malting/idea/material/roasted-malt

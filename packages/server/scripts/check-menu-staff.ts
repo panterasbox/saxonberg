@@ -238,9 +238,10 @@ function main(): void {
 
   for (const row of rows) {
     byPath.set(row.path, row);
-    // A recipe document: a file under a pack's `content/recipes/`; its word
+    // A recipe document: a file under a pack's `content/recipes/`, or one folder
+    // down (a culture's own); its word
     // is its file name (the path's leaf) — no field repeats it.
-    const recipeFile = /\/content\/recipes\/(?:.*\/)?([^/]+)\.yaml$/.exec(row.file);
+    const recipeFile = /\/content\/(?:[^/]+\/)?recipes\/(?:.*\/)?([^/]+)\.yaml$/.exec(row.file);
     if (recipeFile) {
       const id = recipeFile[1]!;
       const difficulty =

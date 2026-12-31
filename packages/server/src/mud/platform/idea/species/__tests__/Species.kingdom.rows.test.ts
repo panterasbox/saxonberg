@@ -17,6 +17,9 @@
 import { describe, expect, it } from 'vitest';
 import { effectiveRow, inheritanceIndex, isAbstractRow } from '../../../../../../scripts/pack-roots';
 
+/** Every shipped row, read once: reading them again for each species took a quarter of an hour. */
+const idx = inheritanceIndex();
+
 /** A species class — every class that extends the base (species W1). */
 const SPECIES = /^\/platform\/idea\/species\/(Insect|Animal|Domesticate|AquaticAnimal|Person|ConstructedPerson|Spirit|Plant|Fungus)$/;
 const ROOT = '/stuff/idea/species/';
@@ -29,7 +32,6 @@ const FOLDERLESS_ANIMALS = [
 ];
 
 function rows(): { path: string; data: Record<string, unknown> }[] {
-  const idx = inheritanceIndex();
   const out: { path: string; data: Record<string, unknown> }[] = [];
   for (const path of idx.rows.keys()) {
     const eff = effectiveRow(path, idx.rows, idx.rules);
@@ -42,7 +44,6 @@ function rows(): { path: string; data: Record<string, unknown> }[] {
 
 /** The kingdom a species' rung chain reaches (row data, `parent` by `parent`). */
 function kingdomOf(clade: unknown): string | null {
-  const idx = inheritanceIndex();
   let at: unknown = clade;
   for (let hops = 0; typeof at === 'string' && hops < 16; hops++) {
     const eff = effectiveRow(at, idx.rows, idx.rules);
@@ -65,8 +66,9 @@ describe('the kingdom is inherited (idea-rows D8, census 1)', () => {
   // 87 until species W2 (D17): the half species and the tutor-bot's row
   // retired (−3), four peoples added (+4).
   // 88 until species W5 (D16): the lambret and the ringtail (+2).
-  it('90 species ship, and every one has a kingdom', () => {
-    expect(all).toHaveLength(90);
+  // 90 until food and drink: the plants its new foods come from (+38).
+  it('128 species ship, and every one has a kingdom', () => {
+    expect(all).toHaveLength(128);
     const none = all.filter((r) => kingdomOf(r.data.clade) === null);
     expect(none.map((r) => r.path)).toEqual([]);
   });
@@ -92,7 +94,6 @@ describe('the kingdom is inherited (idea-rows D8, census 1)', () => {
   });
 
   it('each kingdom a species names is a Clade row of rank kingdom', () => {
-    const idx = inheritanceIndex();
     for (const k of new Set(all.map((r) => kingdomOf(r.data.clade) as string))) {
       const eff = effectiveRow(k, idx.rows, idx.rules);
       expect(eff.class, k).toBe('/platform/idea/species/Clade');
@@ -125,7 +126,6 @@ describe('thermalStrategy is the species\' (idea-rows D10)', () => {
   });
 
   it('no body plan states a thermal strategy any more', () => {
-    const idx = inheritanceIndex();
     for (const path of idx.rows.keys()) {
       const eff = effectiveRow(path, idx.rows, idx.rules);
       if (eff.class !== '/platform/idea/species/BodyPlan') continue;

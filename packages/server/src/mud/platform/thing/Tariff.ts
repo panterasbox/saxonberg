@@ -541,7 +541,7 @@ export default class Tariff extends TariffBase {
     const hand = await CraftingApi.fulfillingHand(by, this, recipe.getDiscipline() || undefined);
     if (!hand) return { ok: false, reason: 'no-hand', facts: { line: NOBODY_TO_WORK } };
     const price = this.priceFor(key) ?? 0;
-    const cannotPay = this.payRefusal(price);
+    const cannotPay = await this.payRefusal(price);
     if (cannotPay) return { ok: false, reason: 'cannot-pay', facts: { line: cannotPay } };
     return {
       ok: true,
@@ -651,7 +651,7 @@ export default class Tariff extends TariffBase {
       throw new Refusal('nothing-cut-for-you', { people: GrammarApi.phrase(people, 'indefinite').render() });
     }
     const price = this.priceFor(key) ?? 0;
-    const cannotPay = this.payRefusal(price);
+    const cannotPay = await this.payRefusal(price);
     if (cannotPay) return { ok: false, reason: 'cannot-pay', facts: { line: cannotPay } };
     return {
       ok: true,
@@ -796,7 +796,7 @@ export default class Tariff extends TariffBase {
       prices: quote.lines.map((l) => l.price),
       total: quote.total,
     };
-    const cannotPay = this.payRefusal(quote.total);
+    const cannotPay = await this.payRefusal(quote.total);
     if (cannotPay) {
       return { ok: false, reason: 'cannot-pay', facts: { quote: named, line: cannotPay } };
     }
@@ -852,7 +852,7 @@ export default class Tariff extends TariffBase {
     const quote = this.quoteLaundry(key, look.kinds, method);
     const who = hand.getPresentation() ?? 'They';
     const named = { kind: 'wash' as const, who, said: look.said, total: quote.total };
-    const cannotPay = this.payRefusal(quote.total);
+    const cannotPay = await this.payRefusal(quote.total);
     if (cannotPay) {
       return { ok: false, reason: 'cannot-pay', facts: { quote: named, line: cannotPay } };
     }
@@ -941,7 +941,7 @@ export default class Tariff extends TariffBase {
     const tub = this.houseVessel('tub');
     if (!copper || !tub || !(tub instanceof Tub)) return { ok: false, reason: 'no-tub', facts: { phrase: 'none' } };
     const price = this.priceFor(key) ?? 0;
-    const cannotPay = this.payRefusal(price);
+    const cannotPay = await this.payRefusal(price);
     if (cannotPay) return { ok: false, reason: 'cannot-pay', facts: { line: cannotPay } };
     const drawn = tub.drawFrom(copper, 80);
     if (!drawn.ok) {

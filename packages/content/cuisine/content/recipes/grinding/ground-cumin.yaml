@@ -1,0 +1,16 @@
+# Cumin through a quern.
+name: Ground cumin
+keywords: ["ground-cumin", "ground cumin"]
+inputSlots:
+- slot: whole
+  kind: item
+  category: cumin
+  minGrade: poor
+  count: 1
+toolCapabilities:
+- millstone
+outputApplication: bulk
+outputTemplate: /stuff/thing/items/bowl
+outputMaterial: /goods/cuisine/idea/material/spice/cumin
+massYield: 1
+outputAppearance: a coarse khaki powder

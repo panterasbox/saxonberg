@@ -582,7 +582,7 @@ pot` as readily as `water the lily`.
   authored values: lobby `bright`, dorm room `lit`, corridor `dim`, front
   steps outdoor daylight, cistern unauthored (dark).
 
-- **A second cereal — wheat (the grain chain).** `trade-farming` ships
+- **A second cereal — wheat (the grain chain).** `cuisine` ships
   wheat as **barley's five rows, shifted where the agronomy says**: the
   species (`…/poaceae/triticum/aestivum`), the grain material
   (`food/wheat-grain` — inert; grain in a dry sack does not rot), the

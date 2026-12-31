@@ -100,7 +100,8 @@ describe('who detects what', () => {
     vi.spyOn(a, 'getIdentityPath').mockReturnValue('/x/a');
     vi.spyOn(b, 'getIdentityPath').mockReturnValue('/x/b');
     expect(a.bornSensitivity('tar')).not.toBe(b.bornSensitivity('tar'));
-    expect(Math.abs(a.bornSensitivity('tar'))).toBeLessThanOrEqual(0.2);
+    // Three deviations out is as far as anybody is.
+    expect(Math.abs(a.bornSensitivity('tar'))).toBeLessThanOrEqual(3 * 1.42 * 0.115);
   });
 });
 

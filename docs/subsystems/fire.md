@@ -154,6 +154,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   the breather's metabolism toxin burden** (`BiomeApi.contaminantOf` → the
   `carbonMonoxide` `Condition` — the laid-unread `ATMOSPHERE_CONTAMINANT`
   seam's first consumer). Air floors → the oxygen leg fails → **self-smother**.
+  A burner with no fire in it says `drawsAir()` is false and is not smothered (the mana oven).
   An enclosed fire kills by CO, not flame. Dials: `fire.air.*`,
   `respiration.contaminantBurdenPerBreath`.
 

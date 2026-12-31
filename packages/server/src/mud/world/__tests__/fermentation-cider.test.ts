@@ -48,7 +48,7 @@ describe('cider from rows alone (the second-drink test)', () => {
       m.setName('apple must');
       m.setTags(['liquid', 'must', 'apple-must']);
       m.setNutrients(['water', 'sugar']);
-      m.setNutrientAmounts({ sugar: 130 });
+      m.setNutrientAmounts({ sugar: 130_000 });
       return m;
     }, '/test/cider/idea/material/apple-must');
     makeStuffAtPath(() => {

@@ -7,6 +7,7 @@
 extends: /stuff/idea/material/kind/water
 data:
   nutrients: []
+  nutrientAmounts: {}
   smells: [{ aroma: /base-library/aromas/living/rot/stale-urine, strength: 300 }]
   name: urine
   keywords: [urine]

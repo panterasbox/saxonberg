@@ -1,0 +1,8 @@
+# The bird chili. Birds do not feel the heat and carry the seed; anything with
+# teeth feels it and does not come back.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum
+  binomial: Capsicum frutescens
+  commonNames: [chili, bird chili]
+  lifespanMax: 5

@@ -149,7 +149,7 @@ describe("a hide is cut as cloth is", () => {
     const shears = makeStuff(() => new CuttingTool());
     shears.setCapabilities([{ kind: "cutting", rate: 1, control: "fine" }] as never);
     const cut = (target: Good): ReturnType<CuttingTool["cutPlanFor"]> =>
-      shears.cutPlanFor(target, { actor: me, tools: [shears], part: null, length: null, options: {} });
+      shears.cutPlanFor(target, { actor: me, tools: [shears], part: null, length: null, into: null, options: {} });
     expect(await cut(hide(11, "rawhide"))).toBeNull();
     const book = makeStuff(() => new Good());
     book.setMaterial(stuffOf("leather"));

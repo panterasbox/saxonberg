@@ -115,7 +115,7 @@ describe("a counter fed from a store", () => {
 
   it("⚠ a broke buyer's oversize count draws nothing for it — refused, the shelf as it was", async () => {
     vi.spyOn(EmploymentApi, "ensureOperatorAt").mockResolvedValue(null as never);
-    vi.spyOn(BankingApi, "canSettle").mockReturnValue(false);
+    vi.spyOn(BankingApi, "canSettle").mockResolvedValue(false);
     const settle = vi.spyOn(EmploymentApi, "settleSale");
     counter.staffingPolicy = "self-service";
     counter.attendDurationMs = 0;
@@ -130,7 +130,7 @@ describe("a counter fed from a store", () => {
 
   it("a buyer who covers the count has it brought up to order", async () => {
     vi.spyOn(EmploymentApi, "ensureOperatorAt").mockResolvedValue(null as never);
-    vi.spyOn(BankingApi, "canSettle").mockReturnValue(true);
+    vi.spyOn(BankingApi, "canSettle").mockResolvedValue(true);
     vi.spyOn(EmploymentApi, "settleSale").mockResolvedValue(null as never); // the settle itself is not this test's
     counter.staffingPolicy = "self-service";
     counter.attendDurationMs = 0;

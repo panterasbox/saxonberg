@@ -4,4 +4,4 @@ data:
   keywords: [oranges, orange, bag, "bag of oranges"]
   longDescription: "A brown paper bag of four oranges, the top rolled down. Imported by the Greengrocer, Market Street."
   props:
-    - { template: /trade/farming/thing/provision/orange, count: 4 }
+    - { template: /goods/cuisine/thing/produce/orange, count: 4 }

@@ -1,0 +1,43 @@
+# Lentils stewed down with onion and cumin until they hold a shape: thick enough to
+# pick up with bread, which is how it is meant to leave the pot.
+name: Lentil Stew
+keywords: [lentil-stew, "lentil stew", lentils]
+inputSlots:
+- slot: lentils
+  category: lentil
+  minGrade: poor
+  kind: item
+  massKg: 0.15
+- slot: onion
+  category: onion
+  minGrade: poor
+  kind: item
+  massKg: 0.1
+- slot: fat
+  category: cooking-fat
+  minGrade: poor
+  measureL: 0.02
+- slot: cumin
+  category: cumin
+  minGrade: poor
+  kind: item
+  count: 1
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.0015
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.35
+toolCapabilities: [pot]
+outputTemplate: /stuff/thing/items/bowl
+outputAppearance: thick glossy brown lentils
+outputApplication: edible
+outputPortionL: 0.55
+medium: water
+requiresHeatK: 373
+maxHeatK: 373
+holdS: 3000
+difficulty: easy
+discipline: cooking

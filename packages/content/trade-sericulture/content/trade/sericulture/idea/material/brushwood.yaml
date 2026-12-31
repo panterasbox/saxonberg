@@ -16,3 +16,4 @@ data:
   hardness: 2
   toughness: 2
   tags: ["wood", "plant", "organic", "mounting", "once-living"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba, tissueType: wood }

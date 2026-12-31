@@ -1,0 +1,8 @@
+# The pepper vine. Black, white and green pepper are one berry, picked and
+# dried three ways.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/piperales/piperaceae/piper
+  binomial: Piper nigrum
+  commonNames: [black pepper, pepper vine]
+  lifespanMax: 30

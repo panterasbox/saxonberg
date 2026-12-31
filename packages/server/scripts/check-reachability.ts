@@ -198,7 +198,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { basename, join, relative, sep } from "path";
 import YAML from "yaml";
 import ts from "typescript";
-import { shippedDirOf,
+import {
   CONTENT,
   MUD,
   SERVER_SRC,
@@ -207,6 +207,7 @@ import { shippedDirOf,
   inheritanceIndex,
   packSources,
   packSrcFiles,
+  shippedDocumentFiles,
   walkYamlFiles,
   type PackSource,
 } from "./pack-roots";
@@ -559,8 +560,8 @@ function recipeFiles(contentDir: string): string[] {
   const out: string[] = [];
   if (!existsSync(contentDir)) return out;
   for (const pack of readdirSync(contentDir).sort()) {
-    const dir = join(contentDir, pack, "content", shippedDirOf("recipe"));
-    if (existsSync(dir)) out.push(...walkYamlFiles(dir));
+    const root = join(contentDir, pack, "content");
+    if (existsSync(root)) out.push(...shippedDocumentFiles(root, "recipe"));
   }
   return out;
 }
@@ -576,6 +577,7 @@ function recipeFiles(contentDir: string): string[] {
  * *Named by a field* is not enough; the field must mint.
  */
 const CITATIONS: Record<string, string> = {
+  kinds: "what will do for a piece of a place setting (a `place-setting` document) — named, never minted: `arrange` finds one in reach (food-and-drink W17)",
   stop: "the stop a dialogue's ticket names — named, not minted: the console stands in its own booth (eternal-city W5)",
   gates: "the departure gates a ticket window sells rides from — named, not minted: each stands in its own room (first-hour W4)",
   stops: "the stops a TPA agency (a `tpa-agency` document) may issue tickets to — named, not minted: each console stands in its own booth (alpha-places W11)",
@@ -616,6 +618,7 @@ const CITATIONS: Record<string, string> = {
   bell: "the bell a hoist carries — the bell is propped by the water it hangs in (underwater)",
   stock: "as `shelf`",
   counter: "as `shelf`",
+  setsOn: "the table a cook sets a dish down on (`caters`) — named, not minted: every room it serves stands its own (food-and-drink W18)",
   furnace: "a keeper brain's furnace (`relines`) — propped by its room (ceramics W5)",
   kiln: "as `furnace` — the potter's kiln (`pots`), propped by her shop (ceramics W6)",
   clamp: "as `furnace` — the setter's clamp (`sets`), propped by the clamp ground (ceramics W6)",
@@ -868,7 +871,7 @@ export const PHRASE_SHAPE_CEILING = 5;
  * Ceramics W6 re-pointed the store's pot and jar lines to the pottery's
  * rows, whose names they answer to (69 → 68).
  */
-export const UNNAMEABLE_GOOD_CEILING = 68;
+export const UNNAMEABLE_GOOD_CEILING = 67;
 
 /**
  * ⭐⭐ **Arm A is a ZERO INVARIANT.** There is no ceiling: every command

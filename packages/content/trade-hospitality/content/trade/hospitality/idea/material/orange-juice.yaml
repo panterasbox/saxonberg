@@ -1,14 +1,11 @@
-# Fresh orange juice — house-made (the `press-orange` recipe's authored output
-# material). Tag `orange-juice` is what a sour slot matches.
-class: /platform/idea/material/LiquidFood
+# Orange juice — what the `press-orange` recipe makes and what the carton holds:
+# one substance, whoever pressed it. Tag `orange-juice` is what a slot asks for.
+extends: /trade/hospitality/idea/material/kind/fresh-juice
 data:
   smells: [{ aroma: /base-library/aromas/food/fruit/citrus/orange, strength: 200 }]
   name: orange juice
   keywords: [orange, orange-juice, juice]
   appearance: bright fresh orange juice
-  density: 1030
-  thermalConductivity: 0.58
-  specificHeat: 3900
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.
@@ -17,9 +14,11 @@ data:
   # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
   # steeply this food answers to warmth; `waterActivity` is how much of its
   # water a microbe can actually use. Under the 0.60 floor nothing grows.
-  spoilActivationEnergy: 70000
-  waterActivity: 0.99
-  nutrients: [water, sugar, vitamin-c]
+  nutrientAmounts: { water: 880000, sugar: 84000, vitamin-c: 500 }
+  # A glass, which is how orange juice is drunk: its kind's 30 g is a squeeze of
+  # lime. It is what one pour takes too; a recipe states its own measure.
+  servingKg: 0.25
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.5
   tags: [liquid, beverage, drinkable, juice, citrus, fresh, orange-juice]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, tissueType: fruit }

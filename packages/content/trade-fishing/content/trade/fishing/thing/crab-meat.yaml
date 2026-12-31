@@ -1,0 +1,10 @@
+# The meat out of a crab's claws. A mouthful for a good deal of picking.
+class: /platform/thing/Provision
+data:
+  shortDescription: pick of crab meat
+  keywords: [crab, meat, "crab meat", pick, flesh]
+  longDescription: >-
+    A small heap of white shreds, a scrap of shell still in it somewhere. There is
+    always a scrap of shell in it somewhere.
+  _materialPath: /trade/fishing/idea/material/crab-meat
+  mass: 0.01

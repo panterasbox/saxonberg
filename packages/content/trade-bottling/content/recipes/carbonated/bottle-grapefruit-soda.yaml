@@ -1,0 +1,14 @@
+# Grapefruit soda, four liters: three grapefruit squeezed in whole, sugar, and barm.
+name: Bottled grapefruit soda
+keywords: [bottle-grapefruit-soda, "bottled grapefruit soda"]
+discipline: fermenting
+difficulty: easy
+inputSlots:
+- { slot: water, category: water, minGrade: poor, measureL: 3.73 }
+- { slot: sugar, category: sugar, minGrade: poor, measureL: 0.25 }
+- { slot: fruit, category: grapefruit, minGrade: poor, kind: item, count: 3 }
+- { slot: barm, category: ale-lees, minGrade: poor, measureL: 0.02 }
+outputApplication: bulk
+outputTemplate: /trade/bottling/thing/pressure-bottle
+outputMaterial: /trade/bottling/idea/material/flat-grapefruit-soda
+outputAppearance: pink cloudy water with a spoon of barm in it

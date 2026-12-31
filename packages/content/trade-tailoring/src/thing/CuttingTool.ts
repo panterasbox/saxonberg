@@ -87,6 +87,7 @@ export default class CuttingTool extends CutPlannerMixin(Tool) {
   public override async cutPlanFor(target: Stuff, req: CutRequest): Promise<CutAnswer | null> {
     const have = unitsIn(target);
     if (have === null) return null;
+    if (req.into !== null) return { ok: false, reason: 'not-cuttable' };
     const cloth = target;
     const tight = req.options.tight === true;
     const generous = req.options.generous === true;

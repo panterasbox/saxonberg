@@ -138,8 +138,9 @@ export interface ManaPowered {
   reconcileStandby(): void;
 
   /**
-   * Stand the linked mains up, if this device names one. A host calls
-   * it once at `onCreate`.
+   * Stand the linked mains up, if this device names one. The mixin does it
+   * as the device is born; a host whose own `onCreate` must come first and
+   * so does not run this one (the terminal, which seats its booth) calls it.
    */
   armSupply(): Promise<void>;
 
@@ -156,6 +157,7 @@ export interface ManaPowered {
  * `ChargedMixin requires ReservedMixin` precedent, stated in the type
  * rather than in a comment nobody reads.
  */
+// mixin-order: outside PersistableMixin -- onCreate: the line it names is part of what a restored device is
 export function ManaPoweredMixin<
   TBase extends MixinConstructor<Stuff & Slotted & Charged>,
 >(Base: TBase) {
@@ -285,6 +287,11 @@ export function ManaPoweredMixin<
       }
     }
 
+    public async onCreate(context?: unknown): Promise<void> {
+      await super.onCreate(context);
+      await this.armSupply();
+    }
+
     /**
      * ⚠⚠ **Stand the linked line up.** Found by the live drive, and it
      * is the difference between a design and a working one: a
@@ -321,19 +328,18 @@ export function ManaPoweredMixin<
     /**
      * **Which supply is on the other end** — resolved here and nowhere
      * else, in precedence order: the cell in the bay, then the mains,
-     * then a person in contact.
+     * then a person in contact. ⭐ A spent cell is passed over for a line
+     * that answers, and is what the device has only when there is none.
      *
      * `actor` is supplied only when a draw is short AND somebody is
      * present, which is why contact is last: it is the supply that
      * needs a volunteer.
      */
     public resolveSupply(actor?: Stuff | null): ManaSupply | null {
-      const cell = this.host.getOccupant(BATTERY_SLOT);
-      if (cell && MixinApi.isCharged(cell)) {
-        return ManaPoweredMixin.chargedSupply(cell as unknown as Stuff & Charged, 'a cell');
-      }
-      const main = this.resolveMain();
+      const cell = this.cellInBay();
+      const main = cell && cell.getStoredTau() > 0 ? null : this.resolveMain();
       if (main) return main;
+      if (cell) return ManaPoweredMixin.chargedSupply(cell, 'a cell');
       if (actor && MixinApi.isCaster(actor) && MixinApi.isReserved(actor)) {
         return ManaPoweredMixin.contactSupply(actor);
       }
@@ -341,9 +347,16 @@ export function ManaPoweredMixin<
     }
 
     public getSupplyMode(): SupplyMode {
+      const cell = this.cellInBay();
+      if (cell && cell.getStoredTau() > 0) return 'cell';
+      if (this.resolveMain()) return 'main';
+      return cell ? 'cell' : 'none';
+    }
+
+    /** The cell in the bay, spent or not. */
+    private cellInBay(): (Stuff & Charged) | null {
       const cell = this.host.getOccupant(BATTERY_SLOT);
-      if (cell && MixinApi.isCharged(cell)) return 'cell';
-      return this.resolveMain() ? 'main' : 'none';
+      return cell && MixinApi.isCharged(cell) ? (cell as unknown as Stuff & Charged) : null;
     }
 
     /** The linked mains, when it resolves and is neither cut nor off. */

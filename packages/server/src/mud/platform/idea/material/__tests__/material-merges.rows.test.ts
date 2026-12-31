@@ -127,7 +127,7 @@ const M = "/platform/idea/material/";
 describe("idea-rows W3: rows on the class that is true of them", () => {
   beforeAll(() => {
     installV1QuantityMarshallers();
-    for (const unit of ["J/kg", "MJ/kg", "S/m"] as Unit[]) {
+    for (const unit of ["MJ/kg", "S/m"] as Unit[]) {
       registerMarshallerForTest(() => {
         const q = new QuantityMarshaller<typeof unit>();
         (q as unknown as { unit: Unit }).unit = unit;

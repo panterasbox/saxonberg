@@ -55,7 +55,7 @@ describe('a house-rule subject of a pack', () => {
     const laws = cat();
     expect(await laws.normAt(UPKEEP, DOOR)).toBe('clean');
     expect(said).toHaveLength(1);
-    expect(said[0]).toMatch(/law r\/1\.1: norm: 'weapons' is not a dimension a house rule sets \(footwear, staffWash, upkeep, at\)/);
+    expect(said[0]).toMatch(/law r\/1\.1: norm: 'weapons' is not a dimension a house rule sets \(footwear, setting, staffWash, upkeep, at\)/);
 
     // The pack arrives. Nobody has imported its mixin, and the law is read again.
     ModuleApi.registerPackSource(PACK_SRC, '/test/house-rule-pack');

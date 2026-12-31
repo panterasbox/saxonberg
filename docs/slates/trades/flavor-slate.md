@@ -1,5 +1,8 @@
 # Flavor slate — dishes that taste of what went into them
 
+> ⭐ **Absorbed by [food-and-drink-slate](./food-and-drink-slate.md)** (2026-12-25), Parts 3 and 5, which re-verified the
+> gaps below. Gap 6 is stale: `trade-hearth-cooking` no longer exists (it became `trade-cooking`).
+
 > **Status: UNBUILT** — audited 2026-11-28 (the owner: *"for cooking and baking and anything we need for
 > tastes do we have everything we need?"*). What ships: five closed tastes (sweet · salty · sour ·
 > bitter · umami, g/kg, `lib/material/Edibility.ts`), 134 aroma documents (`base-library/content/aromas/`),

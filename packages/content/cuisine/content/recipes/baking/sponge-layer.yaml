@@ -1,0 +1,40 @@
+# A layer of sponge: as much flour as sugar as butter, and the eggs to hold it
+# up. ⭐ No leaven: the lift is air, beaten in, which is why it is all arm.
+name: Sponge layer
+keywords: [sponge-layer, sponge, "sponge layer"]
+inputSlots:
+- slot: flour
+  category: flour
+  minGrade: poor
+  measureL: 0.2
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.07
+- slot: butter
+  category: butter
+  minGrade: poor
+  measureL: 0.12
+- slot: egg
+  category: egg
+  minGrade: poor
+  kind: item
+  count: 2
+# A shaving of the peel, against the butter.
+- slot: lemon
+  category: lemon
+  minGrade: poor
+  kind: item
+  massKg: 0.01
+toolCapabilities: [tin]
+outputTemplate: /goods/cuisine/thing/food/sponge-layer
+outputApplication: tangible
+outputMaterial: /goods/cuisine/idea/material/cake
+# Hot enough that the sugar in the crust turns: a pale sponge smells of eggs.
+requiresHeatK: 470
+maxHeatK: 520
+holdS: 1500
+difficulty: standard
+discipline: baking
+soils:
+- { kind: /platform/dirt/flour, amount: 0.1, where: hands }

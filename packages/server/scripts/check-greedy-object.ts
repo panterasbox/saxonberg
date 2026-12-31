@@ -37,7 +37,7 @@ export function greedyObjectArgs(doc: Record<string, unknown>): string[] {
     const n = node as Record<string, unknown>;
     if (Array.isArray(n.args)) {
       for (const a of n.args as Array<Record<string, unknown> | null>) {
-        if (a && a.greedy === true && (a.type === "object" || a.type === "objects")) {
+        if (a && a.greedy === true && (a.type === "object" || a.type === "objects" || a.type === "object-list")) {
           out.push(`${prefix}${String(a.name ?? "?")}`);
         }
       }

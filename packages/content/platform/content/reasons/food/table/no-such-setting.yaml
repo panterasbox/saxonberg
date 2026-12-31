@@ -1,0 +1,6 @@
+# A setting no pack ships; `known` lists the ones that are.
+facts:
+  word: text
+  known: text
+says: "You don't know how to lay a table as \"{{ word }}\". You know {{ known }}."
+topic: act.deed

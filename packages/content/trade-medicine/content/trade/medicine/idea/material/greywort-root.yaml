@@ -1,6 +1,9 @@
+# A wet root, crisp as a parsnip, and no food: it breaks and swells as the
+# vegetable kind does, on a class that nobody eats.
+extends: /stuff/idea/material/kind/vegetable
 class: /platform/idea/material/Herb
 data:
-  smells: [{ aroma: /base-library/aromas/food/herbal, strength: 60 }]
+  smells: [{ aroma: /base-library/aromas/food/herbs, strength: 60 }]
   name: greywort root
   keywords: [greywort, root, herb]
   appearance: a pale, hooded marsh root
@@ -8,3 +11,4 @@ data:
   spoilActivationEnergy: 70000
   waterActivity: 0.9
   tags: [herb, root, organic, once-living]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida, tissueType: root }

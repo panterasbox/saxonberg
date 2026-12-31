@@ -1,0 +1,26 @@
+# Rendering lard — tallow's recipe with a pig in it: leaf fat held at a gentle heat
+# until it runs. Dry, for tallow's reason, and into a crock.
+name: Render Lard
+keywords: [render-lard, lard]
+inputSlots:
+- slot: fat
+  category: leaf-fat
+  minGrade: poor
+  kind: item
+  count: 1
+toolCapabilities:
+- pot
+outputTemplate: /trade/cooking/thing/lard-crock
+outputMaterial: /trade/cooking/idea/material/lard
+outputApplication: bulk
+# What does not run is cracklings: a seventh of it.
+massYield: 0.85
+outputAppearance: clear warm lard, going white at the edges
+requiresHeatK: 373
+# Any household fire does; a forge burns it (tallow's row says why).
+maxHeatK: 1000
+difficulty: easy
+discipline: cooking
+soils:
+- { kind: /platform/dirt/grease, amount: 0.3, where: hands }
+- { kind: /platform/dirt/grease, amount: 0.2, where: apron }

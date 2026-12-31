@@ -1,0 +1,13 @@
+# ⭐ The DRY SEED kind — a cereal, a pulse, a malt: starch and protein with a tenth
+# of it water.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+abstract: true
+class: /platform/idea/material/SolidFood
+data:
+  electricalConductivity: 1.0e-9
+  # A dry kernel gives a percent or two before it cracks.
+  elasticity: 2
+  # Dry starch and protein: 1.5e-4 of its volume a kelvin, a third along a line.
+  thermalExpansion: 5.0e-5

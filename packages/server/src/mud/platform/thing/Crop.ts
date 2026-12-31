@@ -14,7 +14,7 @@
  * neither needed new code:
  *
  *   - **It is eaten through the shipped metabolism path.** The crop's
- *     material (`/stuff/idea/material/food/root-vegetable`) already declares
+ *     material (`/goods/cuisine/idea/material/vegetable/root-vegetable`) already declares
  *     `edibility` and nutrients, so `eat` works with no new consumer.
  *   - **The maker is never a parameter.** `CraftedMixin`'s rule is that
  *     the maker derives from the execution context; the harvest verb

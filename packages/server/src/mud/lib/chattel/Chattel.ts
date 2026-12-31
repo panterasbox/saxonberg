@@ -31,6 +31,7 @@ import { SecurityPolicies } from "../security/SecurityPolicies";
 import { StuffApi } from "../../api/stuff";
 import { MixinApi } from "../../api/mixin";
 import { AccessApi } from "../../api/access";
+import { SecurityApi } from "../../api/security";
 // eslint-disable-next-line no-restricted-imports -- the F1 object face: a good's chattelOwner()/stampChattel()/transferChattel() forward into the chattel logic singleton exactly as the api/chattel facade does (the Combustible/Energized precedent)
 import { ChattelLogic } from "../../platform/idea/api/ChattelLogic";
 import type { ChattelOwner } from "./ChattelRecord";
@@ -97,6 +98,11 @@ export interface Chattel {
    */
   followCustody(arrival?: { fresh: boolean; to: Stuff | null }): Promise<void>;
   /**
+   * ⭐ This good was read back from a record: it has the title it was saved
+   * with, or none, and arriving from nowhere never makes it a mint.
+   */
+  readBack(): void;
+  /**
    * Establish ownership — mint the durable id and title it to `owner`.
    * `bound` binds the title: it can never be transferred (D10).
    */
@@ -117,6 +123,13 @@ export interface Chattel {
    * title passed.
    */
   handedOver(from: Stuff, to: Stuff, opts?: { lend?: boolean }): Promise<boolean>;
+  /**
+   * ⭐ Its owner sets it out for anybody: it is nobody's from here on, and says
+   * so (`look` names no owner, and a slice taken off it is nobody's too). Only
+   * the one it is titled to, and acting, may; a bound title stays. Answers
+   * whether it was theirs to set out.
+   */
+  setOutBy(owner: Stuff): Promise<boolean>;
 }
 
 /**
@@ -155,6 +168,9 @@ export function ChattelMixin<TBase extends MixinConstructor<Stuff>>(
      * *programmatic* mutation path.
      */
     public _chattelId: string = "";
+
+    /** Transient: set by {@link readBack}; never cleared, for a good is stood up once. */
+    private _readBack = false;
 
     public getChattelId(): string {
       return this._chattelId;
@@ -224,6 +240,23 @@ export function ChattelMixin<TBase extends MixinConstructor<Stuff>>(
       return moved.ok;
     }
 
+    /** See {@link Chattel.setOutBy} — the good decides its own title. */
+    @Final
+    @Unshadowable
+    public async setOutBy(owner: Stuff): Promise<boolean> {
+      AccessApi.requireActor(owner);
+      // ⚠ Its title may still be on the way: a thing just made is titled a moment
+      // after it lands, and set down at once it came out its maker's all the same.
+      await this.followCustody();
+      const titled = this.stampedOwner();
+      if (titled?.kind !== "player" || titled.templatePath !== owner.getIdentityPath() || this.isTitleBound()) return false;
+      const id = this._chattelId;
+      this._chattelId = "";
+      const { ChattelApi } = await import("../../api/chattel");
+      await ChattelApi.release(id);
+      return true;
+    }
+
     /**
      * See {@link Chattel.isStamped}. Synchronous, and that is the point
      * — the persistence capture walk cannot await, and the stamp IS the
@@ -238,7 +271,16 @@ export function ChattelMixin<TBase extends MixinConstructor<Stuff>>(
     @Final
     @Unshadowable
     public followCustody(arrival?: { fresh: boolean; to: Stuff | null }): Promise<void> {
-      return chattelLogic().followCustody(this as unknown as Stuff, arrival);
+      const mint = arrival && { ...arrival, fresh: arrival.fresh && !this._readBack };
+      return chattelLogic().followCustody(this as unknown as Stuff, mint);
+    }
+
+    /** See {@link Chattel.readBack}. Only inside the spine's restore. */
+    @Final
+    @Unshadowable
+    public readBack(): void {
+      SecurityApi.assertWithin("readBack", ["/platform/idea/api/PersistableLogic#PersistableLogic"]);
+      this._readBack = true;
     }
 
     /**

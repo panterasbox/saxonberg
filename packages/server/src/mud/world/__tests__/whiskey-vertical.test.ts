@@ -69,7 +69,7 @@ const PACKS = fileURLToPath(new URL('../../../../../content/', import.meta.url))
 const MALTING = join(PACKS, 'trade-malting');
 const MILLING = join(PACKS, 'trade-milling');
 const DISTILLING = join(PACKS, 'trade-distilling');
-const FARMING = join(PACKS, 'trade-farming');
+const CUISINE = join(PACKS, 'cuisine');
 const BASE = join(PACKS, 'base-library');
 
 let clockS = 0;
@@ -217,7 +217,7 @@ function age(host: { getMaturationPhase(): string }, gameDays: number): void {
 }
 
 const P = {
-  barley: '/stuff/idea/material/food/cereal/barley-grain',
+  barley: '/goods/cuisine/idea/material/cereal/barley-grain',
   steeped: '/trade/malting/idea/material/steeped-barley',
   green: '/trade/malting/idea/material/green-malt',
   malt: '/stuff/idea/material/food/malt',
@@ -242,7 +242,7 @@ beforeEach(() => {
   WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
 
   tags = {
-    barley: material(FARMING, 'content/stuff/idea/material/food/cereal/barley-grain.yaml', P.barley),
+    barley: material(CUISINE, 'content/goods/cuisine/idea/material/cereal/barley-grain.yaml', P.barley),
     steeped: material(MALTING, 'content/trade/malting/idea/material/steeped-barley.yaml', P.steeped),
     green: material(MALTING, 'content/trade/malting/idea/material/green-malt.yaml', P.green),
     malt: material(BASE, 'content/stuff/idea/material/food/malt.yaml', P.malt),

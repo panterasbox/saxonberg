@@ -399,6 +399,7 @@ export default class IceSheet extends IceSheetBase implements Cuttable {
    * not cuts: controller-liquidity D14.)
    */
   public override async cutPlan(req: CutRequest): Promise<CutAnswer> {
+    if (req.into !== null) return { ok: false, reason: 'not-cuttable' };
     const refuse = (r: CutRefusal): CutAnswer => r;
     const saw = req.tools.find((t) => MixinApi.isTool(t) && t.hasCapability('ice-sawing'));
     if (!saw) return refuse({ ok: false, reason: 'no-ice-saw' });

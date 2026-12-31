@@ -31,4 +31,4 @@ data:
       destination: /world/terminus/city/general-store/shop-floor
   props:
     - /stuff/thing/items/prime-cut
-    - /stuff/thing/items/root-vegetables
+    - /goods/cuisine/thing/larder/root-vegetables

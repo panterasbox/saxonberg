@@ -1,0 +1,15 @@
+# The bottling board — the floor's work board: what there is to cork up today. It is
+# unpriced, as the brewhouse's is.
+class: /platform/thing/Menu
+data:
+  shortDescription: bottling board
+  keywords: [board, slate, "bottling board"]
+  register: definite
+  longDescription: |
+    A slate screwed to a pillar with five drinks chalked on it and a row of strokes after each.
+  offeredRecipes:
+    - /trade/bottling/recipes/carbonated/bottle-soda-water
+    - /trade/bottling/recipes/carbonated/bottle-tonic
+    - /trade/bottling/recipes/carbonated/bottle-cola
+    - /trade/bottling/recipes/carbonated/bottle-ginger-beer
+    - /trade/bottling/recipes/carbonated/bottle-grapefruit-soda

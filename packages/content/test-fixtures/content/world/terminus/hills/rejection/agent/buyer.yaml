@@ -3,7 +3,7 @@
 # ordinary circulation: there is no endowment and no lending tier behind
 # him, because this build removed the need for one by building the trade.
 class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /stuff/agent/account-holder
 data:
   # ⭐ What this person has on comes from the person kind
   # (`/stuff/agent/person`). Until the envelope build no

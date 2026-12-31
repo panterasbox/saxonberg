@@ -194,7 +194,7 @@ describe('the cellars beat — rack, cork, consign, home', () => {
         m.setName('test must');
         m.setTags(['liquid', 'cellars-must']);
         m.setNutrients(['water', 'sugar']);
-        m.setNutrientAmounts({ sugar: 200 });
+        m.setNutrientAmounts({ sugar: 200_000 });
         return m;
       }, MUST);
       makeStuffAtPath(() => {

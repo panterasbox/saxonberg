@@ -6,7 +6,7 @@
 # nitrogen, its depth. It ripens on the season, and the farm cuts it.
 # ⚠ An `extends:` row, because a `props:` entry carries no overrides
 # (cover build B10).
-extends: /trade/farming/thing/plant/wheat
+extends: /goods/cuisine/thing/plant/wheat
 data:
   sownAreaM2: 1000
   groundPart: lane-end

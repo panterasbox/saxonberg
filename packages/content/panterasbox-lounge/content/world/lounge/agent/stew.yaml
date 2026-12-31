@@ -3,7 +3,7 @@
 # pocket-dimension bar owned by a man who used to be somebody: two
 # has-beens, one establishment. A constructed person — a Cast, not an
 # Extra — paid like the staff, who keeps the restroom on the bar's cleaner
-# seat and walks his round. He does not socialize, and he does not go: a
+# seat, bakes on its cook's, and walks his rounds. He does not socialize, and he does not go: a
 # construct makes no waste (no `fends` — he is not a person of flesh, so
 # he does not extend the person kind and its student clothes).
 class: /platform/agent/Cast
@@ -26,6 +26,10 @@ data:
   prologue:
     - "Came off an aevex line as a Steward 6, and kept on working after aevex stopped making them."
     - "Ended up in Dave's pocket bar, where somebody still needed looking after."
+  # What a Steward 6 came knowing: he bakes by thermometer.
+  competence:
+    - { discipline: baking, asserting: proficient }
+    - { discipline: cooking, asserting: competent }
   # The slate's carve: work done well is his liking; company is not.
   dispositions:
     - { disposition: diligence, valence: 70 }

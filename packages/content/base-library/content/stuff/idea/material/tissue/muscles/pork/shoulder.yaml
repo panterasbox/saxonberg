@@ -1,0 +1,10 @@
+# Pork shoulder. The hardest-working muscle on it, and marbled all through: the braise.
+extends: /stuff/idea/material/kind/pork
+data:
+  name: pork shoulder
+  keywords: [shoulder, pork, "pork shoulder"]
+  work: 0.8
+  composition:
+    - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.16 }
+  # The word a recipe asks for it by.
+  tags: [tissue, animal, muscle, organic, edible, food, meat, pork, pork-shoulder, raw]

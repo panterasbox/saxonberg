@@ -473,6 +473,8 @@ templates, populated by reference). See [crafting.md](./crafting.md).
   never enters `LoungeWarren`'s member set — a future consumer (a
   dungeon's boss room, its entrance) applies the same test rather than
   absorbing every reachable room into the graph.
+- **A room that closes loses nothing**. `reapMember` moves everything loose to the host first, as it always
+  moved the people: what lay on its floor, the pie on its table, and Stew if he is standing in it. Its own fixed things go with it.
 - **Lazy + runtime-only.** `LoungeWarren` composes `SingletonMixin`;
   `StuffApi.singleton('/world/lounge/idea/warren')` creates the one instance
   on first landing. Every room instance is a runtime clone, gone on
@@ -529,7 +531,7 @@ The lounge is made of what its warren's row lists, `/world/lounge/idea/warren`:
 
 - **`roomKinds:`** — the kinds of room, in the order they open. The first opens into an empty lounge and so is the main room,
   the one with the bookshelf (`place/lounge`); the next is every side room (`place/side-room`). A kind is a row on
-  `place/kind/lounge-room`, which holds what every room of the lounge shares (its light, its name, its warren), and says only
+  `place/kind/lounge-room`, which holds what every room of the lounge shares (its light, its cushioned floor, its brass table, its name, its warren), and says only
   what is in it and a few words of description. Dealing out more of them comes with the screens
   ([lounge-slate](../slates/world/lounge-slate.md) § *Kinds of room*).
 - **`props:`** — what stands in the main room WHICHEVER kind it is: the terminal, the weapons rack, the mana main. The warren

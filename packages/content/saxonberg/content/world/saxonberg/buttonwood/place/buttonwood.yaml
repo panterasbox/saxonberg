@@ -59,8 +59,8 @@ data:
     # ⭐ The house's supplies stand loose behind the counter, as the bar's do
     # (an order's craft draws only on reachable matter, never on a priced
     # counter's stock — so no Stock row here). A fresh set each boot.
-    - { template: /trade/cooking/thing/package/coffee-sack, as: coffee }
-    - { template: /trade/cooking/thing/package/tea-sack, as: tea }
+    - { template: /goods/cuisine/thing/larder/coffee-sack, as: coffee }
+    - { template: /goods/cuisine/thing/larder/tea-sack, as: tea }
     - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-1 }
     - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-2 }
     - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-3 }

@@ -29,6 +29,9 @@ data:
   thermalExpansion: 2.3e-05
   leaches:
     - { toxin: lead, mgPerLPerDay: 0.5 }
+  # How far it gives before it stays bent, %.
+  elasticity: 0.05
+  boilingPoint: 2860
   tags: ["alloy", "metal", "non-ferrous", "tin", "lead"]
   composition:
     - { materialPath: /stuff/idea/material/element/tin, fraction: 0.8 }

@@ -1,0 +1,15 @@
+# A domed oven for flat things: the fire stays in it, along one side, where a bread
+# oven's is raked out. Bread burns black in it. ⚠ 700 K with nobody at the damper.
+class: /platform/thing/Oven
+data:
+  shortDescription: domed oven
+  keywords: [oven, dome, "domed oven", furnace]
+  longDescription: |
+    A low brick dome no higher than your chest, whitewashed outside and burnt white inside, with a mouth just wide enough for a peel. The heat comes out of it in a straight line.
+  burnTemperatureK: 700
+  lit: false
+  emittedIntensity: 80
+  emittedColorTemperature: 1900
+  mass: 900
+  maxBurnPowerW: 9000
+  fuelCapacityKg: 25

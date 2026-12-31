@@ -85,7 +85,7 @@ declareFile({
     'trade-shopkeeping',
     'generic-objects',
     'base-library',
-    'species-and-names',
+    'species',
     'test-fixtures',
     ],
   dirtyReason: DIRTY_REASON,

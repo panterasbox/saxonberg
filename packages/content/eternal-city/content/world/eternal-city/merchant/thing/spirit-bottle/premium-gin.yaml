@@ -1,4 +1,4 @@
-extends: /trade/distilling/thing/spirit-bottle/gin
+extends: /goods/cuisine/thing/drink/spirit-bottle/gin
 data:
   shortDescription: bottle of premium gin
   keywords: [gin, premium, bottle, spirit, "premium gin", "bottle of premium gin"]

@@ -1,0 +1,9 @@
+extends: /trade/milling/thing/flour-sack
+data:
+  shortDescription: bag of flour
+  keywords: [flour, bag, "bag of flour"]
+  longDescription: "A two-kilo paper bag of white wheat flour, folded shut and leaking a little at the seam. Imported by the Grocer, Market Street."
+  interiorCapacity: 4
+  interiorAmount: 3.5
+  _materialPath: /stuff/idea/material/organic/paper
+  mass: 0.04

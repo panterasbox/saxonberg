@@ -11,6 +11,7 @@ import { brain as tidies } from '../tidies';
 import type { BrainContext } from '../brain';
 import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
+import Location from '../../place/Location';
 import { ContainerMixin } from '../../spatial/Container';
 import { ContainableMixin } from '../../spatial/Containable';
 import { ContainmentApi } from '../../../api/containment';
@@ -95,6 +96,19 @@ describe('tidies', () => {
     // runs from the arrival, so the next beat takes the next way.
     await tidies.act(c);
     expect(c.go).toHaveBeenLastCalledWith('down');
+  });
+
+  it('⭐ somewhere none of its round leads out of, it leaves by the way there is', async () => {
+    const kitchen = makeStuff(() => new Location());
+    vi.spyOn(kitchen, 'getExits').mockReturnValue(new Map([['west', {}]]) as never);
+    vi.spyOn(kitchen, 'getContents').mockReturnValue([]);
+    vi.spyOn(keeper, 'getContainer').mockReturnValue(kitchen as never);
+    now(1_000);
+    const c = ctx({});
+    await tidies.act(c);
+    now(1_600);
+    await tidies.act(c);
+    expect(c.go).toHaveBeenCalledWith('west');
   });
 
   it('an empty holder it has nothing for is a supply WANTED at the store', async () => {

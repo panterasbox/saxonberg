@@ -62,6 +62,7 @@ export const DIRTY_REASON =
 declareFile({
   file: 'controllers-are-io.dirty.wire.test.ts',
   packs: [
+    'cuisine',
     'trade-farming',
     'test-fixtures',
     'panterasbox-lounge',
@@ -417,7 +418,7 @@ suite('1–5. `source::verb`', () => {
         interiorMaterial: '/stuff/idea/material/bulk/potting-soil',
         interiorAmount: 0.5,
       });
-      const seed = await hand(s, '/trade/farming/thing/seed/turnip');
+      const seed = await hand(s, '/goods/cuisine/thing/seed/turnip');
       expectOk(await s.cmd(`plant #${seed} in #${pot}`));
       expectOk(await s.cmd(`drop #${pot}`));
       await s.drainProse();
@@ -470,7 +471,7 @@ suite('6. `pour` is one act, unscoped', () => {
 
   it('6b. an ingredient at a build', async () => {
     const s = await stager(uniqueHandle('caio-pourer'), BAR);
-    const gin = await hand(s, '/trade/distilling/thing/spirit-bottle/gin');
+    const gin = await hand(s, '/goods/cuisine/thing/drink/spirit-bottle/gin');
     const shaker = await ev<string>(
       s,
       `self.getContainer().getContents().find(c => /hospitality\\/thing\\/shaker/.test(c.getTemplatePath())).stuffId`,
@@ -647,7 +648,7 @@ suite('10. plant a seed in a bed, grow it (staged), harvest', () => {
       interiorMaterial: '/stuff/idea/material/bulk/potting-soil',
       interiorAmount: 0.5,
     });
-    seed = await hand(s, '/trade/farming/thing/seed/turnip');
+    seed = await hand(s, '/goods/cuisine/thing/seed/turnip');
   }, 300_000);
 
   const plantIn = (): string =>
@@ -713,7 +714,7 @@ suite('11. put into a container, onto a surface, into a slot, into a feeder', ()
     }
     id.rag = await hand(s, '/stuff/thing/rag');
     id.stone = await hand(s, '/trade/farming/thing/field-stone');
-    id.mint = await hand(s, '/trade/farming/thing/plant/mint');
+    id.mint = await hand(s, '/goods/cuisine/thing/plant/mint');
     id.rations = await hand(s, '/world/terminus/city/general-store/thing/rations');
     await s.drainProse();
   }, 300_000);
@@ -1080,7 +1081,7 @@ suite('16. an alternate `harvest` controller: same world, other words', () => {
       interiorMaterial: '/stuff/idea/material/bulk/potting-soil',
       interiorAmount: 0.5,
     });
-    const seed = await hand(s, '/trade/farming/thing/seed/turnip');
+    const seed = await hand(s, '/goods/cuisine/thing/seed/turnip');
     expectOk((await act(s, `plant #${seed} in #${pot}`)).r);
     const plantIn = `${byId(pot)}.getContents().find(c => c.getGrowthStage)`;
     const early = await act(s, `harvest #${pot}`);
@@ -1107,7 +1108,7 @@ suite('19. `do martini`', () => {
   afterAll(parkAll);
   it('19. a script you wrote runs its steps over their real time; `make martini` is no such command', async () => {
     const s = await stager(uniqueHandle('caio-keep'), BAR);
-    await hand(s, '/trade/distilling/thing/spirit-bottle/gin');
+    await hand(s, '/goods/cuisine/thing/drink/spirit-bottle/gin');
     await hand(s, '/trade/distilling/thing/spirit-bottle/empty-spirit-bottle', {
       interiorMaterial: '/trade/winemaking/idea/material/dry-vermouth',
       interiorAmount: 0.7,
@@ -1299,7 +1300,7 @@ suite('24. a script has nobody to ask; `--async` frees the line', () => {
     // `wait` would not tell the two apart, since a wait detaches of its own accord
     // (B2 found this checkpoint blind).
     const s = await stager(uniqueHandle('caio-scripter'), BAR);
-    await hand(s, '/trade/distilling/thing/spirit-bottle/gin');
+    await hand(s, '/goods/cuisine/thing/drink/spirit-bottle/gin');
     const t0 = Date.now();
     const line = await s.cmd('--async pour gin into shaker; pour gin into shaker; say done now');
     expectOk(line);

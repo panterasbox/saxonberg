@@ -47,7 +47,7 @@ import { StuffApi } from "../../src/mud/api/stuff";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SPECIES_ROOT = join(
-  here, "..", "..", "..", "content", "species-and-names",
+  here, "..", "..", "..", "content", "species",
   "content", "stuff", "idea", "species",
 );
 const HOMO = join(

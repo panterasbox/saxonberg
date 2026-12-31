@@ -1,0 +1,10 @@
+# A lard crock — bigger than the tallow's, because a pig gives more. Lard is soft
+# enough to scoop cold.
+extends: /trade/cooking/thing/tallow-crock
+data:
+  shortDescription: lard crock
+  keywords: [crock, lard-crock, lard]
+  longDescription: A tall glazed crock with a saucer for a lid, white inside to the height of a hand, with the marks of a spoon in it.
+  category: lard-crock
+  interiorCapacity: 3
+  mass: 2

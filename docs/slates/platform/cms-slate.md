@@ -235,6 +235,9 @@ Content is built in **groups — a zone at a time** — and the WIP is
 content has a **third state** beyond the access slate's live + history:
 
 - **Live** (`domain`) — what the *game* reads.
+> ⚖ **Dropped 2026-12-31:** a draft is a branch of its pack, tried at another root
+> ([publication-slate](./publication-slate.md) §§ 7–9). The overlay below is not to be built.
+
 - **Draft** — a *pending overlay* (a **changeset**), what the *author/team*
   sees, superseding live.
 - **History** (`domain_history`) — the past (access slate).

@@ -2,24 +2,12 @@ id: trade-farming
 version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
 root: /trade/farming
 description: >-
-  The farming trade — growing, end to end. A trade is a PROCESS, and
-  produce is one of farming's OUTPUTS, not a trade of its own; this pack
-  therefore owns both halves, the way trade-distilling owns the still and
-  the bottle. Production: the pots, the garden bed, the seeds, and the
-  plants they become — the growing apparatus the smallholding substrate
-  (husbandry + smallholding) drives. Output: ten food materials tagged
-  by category (lime, lemon, orange, grapefruit, mint, cherry, olive,
-  cranberry, grape, juniper — the last two shipping ahead of their
-  consumer, D8), each a graded, marked Provision grown on the fruit
-  cycle — and the SPECIES rows of every agricultural domesticate the
-  trade grows (the eleven crops, shipped into the commons taxonomy at
-  /stuff/idea/species, the corpo-pack precedent: the rows travel with
-  the trade that domesticates them; the wild taxonomy and the
-  ornamental houseplants stay in species-and-names), the crate and basket presets
-  over the platform Crate, a crate of each standing at target in the
-  farm's stock, and the farm outfit whose hand consigns them onto the
-  cash-and-carry. Horticulture is farming too: the ornamental house
-  plants (peace lily, snake plant) are grown here, not filed under food.
+  The farming trade — growing. The ground worked for a crop (the tract, the
+  field, the bed, the pots, the marl), the tools that work it, the crate and
+  basket, the farm hands, and the crops nobody eats: flax, hemp, madder,
+  woad, weld, kermes, clover and hay, and the house plants, for horticulture
+  is farming too. What is grown to be eaten or drunk, seed to harvest to
+  crate, is the `cuisine` pack's; every species is species'.
 requires:
   # The trade is placeless (economic bootstrap D6/D7): its mechanism is
   # held by the Ministry of Trade — a seat, never a committee. Its

@@ -26,7 +26,6 @@ import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
 import { PerceptionApi } from '../../api/perception';
-import { Seeded } from '../Seeded';
 import { TemplatePaths } from '../paths';
 import { Scent, type ScentNote, type Smell } from './Smell';
 import type { VisionModality } from '../../platform/idea/modalities/VisionModality';
@@ -42,8 +41,8 @@ const BAND = 30;
 const ADAPT_MAX = 2;
 /** Game-seconds per band of adaptation, up or down. */
 const ADAPT_STEP_S = 600;
-/** The widest a body's born sensitivity moves a word, in bands. */
-const BORN_SPREAD = 0.2;
+/** How far a body's born sensitivity moves a word, in bands: one standard deviation. */
+const BORN_DEVIATION = 0.115;
 /** How many smells each band can pull apart. */
 const SEPARATION: Record<CompetenceBandName, number> = {
   untrained: 1,
@@ -114,12 +113,8 @@ export function OlfactoryMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
 
     public bornSensitivity(aroma: string): number {
       const self = this as unknown as Stuff;
-      const seed = Seeded.ofString(MixinApi.isOrganism(self) ? self.bornKey() : (self.getIdentityPath() ?? ''));
-      const draw = Seeded.unit(seed, Seeded.ofString(`nose:${aroma}`));
-      // Parents and a species' spread are the palate's to know.
-      const center = MixinApi.isPalate(self) ? (self.heritage()?.offsets[`nose:${aroma}`] ?? 0) : 0;
-      const spread = MixinApi.isPalate(self) ? self.palateSpread() : 1;
-      return center + (draw * 2 - 1) * BORN_SPREAD * spread;
+      // What a body is born making of a note is its palate's; a nose alone is an ordinary one.
+      return MixinApi.isPalate(self) ? self.bornOffset(`nose:${aroma}`, BORN_DEVIATION) : 0;
     }
 
     public nose(signal: Smell, opts: NoseOptions = {}): Scent {

@@ -16,11 +16,13 @@ import Corpse from '@saxonberg/server/mud/platform/thing/Corpse';
 import Cut from '@saxonberg/server/mud/platform/thing/Cut';
 import Muscle from '@saxonberg/server/mud/platform/idea/material/Muscle';
 import Species from '@saxonberg/server/mud/lib/species/Species';
+import Animal from '@saxonberg/server/mud/platform/idea/species/Animal';
 import BodyPlan from '@saxonberg/server/mud/platform/idea/species/BodyPlan';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
+import { Mml } from '@saxonberg/server/mud/api/mml';
 import { SpeciesApi } from '@saxonberg/server/mud/api/species';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -38,6 +40,11 @@ import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { ContainerMixin } from '@saxonberg/server/mud/lib/spatial/Container';
 import { ConstructedMixin } from '@saxonberg/server/mud/lib/material/Constructed';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
+import Flesh from '@saxonberg/server/mud/platform/idea/material/Flesh';
+import Receptacle from '@saxonberg/server/mud/platform/thing/Receptacle';
+import UnboundedReceptacle from '@saxonberg/server/mud/platform/thing/UnboundedReceptacle';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
+import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import { NamedMixin } from '@saxonberg/server/mud/lib/description/Named';
 import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
@@ -116,7 +123,8 @@ function world(): Species {
       comesOffAs: [{ tissue: SHOULDER_M, cut: SHOULDER_ROW }],
     },
   ]);
-  const sp = makeStuffAtPath(() => new Species(), SPECIES);
+  const sp = makeStuffAtPath(() => new Animal(), SPECIES);
+  sp.setBleeds('/stuff/idea/material/food/meat/blood');
   sp._bodyPlanPath = PLAN;
   // W5: what comes off derives from the body's carcass map (above).
   return sp;
@@ -330,5 +338,99 @@ describe('⭐⭐⭐ the hand decides JOINT or TRIM', () => {
         .filter((c) => MixinApi.isCut(c))
         .map((c) => (c as unknown as Cut).getTissues()[0]),
     ).toContain(LOIN_M);
+  });
+});
+
+describe('⭐⭐ the first cut bleeds it', () => {
+  const BLOOD = '/stuff/idea/material/food/meat/blood';
+  const NOW = 1_000_000;
+
+  function vessel(capacityL: number): Receptacle {
+    const v = makeStuff(() => new Receptacle());
+    v.interiorBulk = true;
+    v.setInteriorCapacity(Quantity.of(capacityL, 'L'));
+    return v;
+  }
+
+  /** The world, a carcass dead this long, and the source a pour comes from. */
+  function dead(agoS: number): Corpse {
+    makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
+    makeStuffAtPath(() => new Flesh(), BLOOD).setTags(['food', 'blood', 'liquid']);
+    const sp = world();
+    installCloneStub();
+    const cuts = StuffApi.clone;
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string, ...rest: unknown[]) => {
+      if (path !== '/platform/thing/UnboundedReceptacle') return (cuts as (...a: unknown[]) => unknown)(path, ...rest);
+      const src = makeStuff(() => new UnboundedReceptacle());
+      src.interiorBulk = true;
+      return src;
+    }) as unknown as typeof StuffApi.clone);
+    const body = corpse(sp);
+    body.markDeceasedAt(WorldClockApi.getNow().rawValue() - agoS);
+    return body;
+  }
+
+  /** What the butcher is told first: where the blood went, or that the body is open. */
+  let told: string[] = [];
+  async function butcher(body: Corpse, vessels: Stuff[]): Promise<void> {
+    const chain: Record<string, unknown> = {};
+    Object.assign(chain, { topic: () => chain, toPeers: () => chain, send: () => undefined, toSelf: (m: unknown) => (told.push(Mml.flatten(String(m)).split('\n')[0]!), chain) });
+    vi.spyOn(MessageApi, 'scene').mockReturnValue(chain as never);
+    const ctrl = makeStuff(() => new ButcherController());
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute(model(body, { vessel: { stuff: vessels } as unknown as MqlManyResult }), ctx$)))(ctx());
+  }
+
+  const held = (v: Receptacle): [string | null, number] => [
+    v.getBulk('interior').getMaterialPath() || null,
+    Number(v.getBulk('interior').getAmount().rawValue().toFixed(2)),
+  ];
+
+  beforeEach(() => {
+    told = [];
+    WorldClockApi._setNowProviderForTesting(() => NOW);
+  });
+
+  it('into the roomiest vessel, all of it, and there is none the second time', async () => {
+    const body = dead(60);
+    const had = body.getVitalSign('bloodVolume').rawValue();
+    expect(had).toBeGreaterThan(1);
+    const [cup, pail] = [vessel(0.3), vessel(10)];
+    pail.setShortDescription('tin pail');
+    pail.setKeywords(['pail']);
+    await butcher(body, [cup, pail]);
+    expect(held(pail)).toEqual([BLOOD, Number(had.toFixed(2))]);
+    expect(held(cup)[1]).toBe(0);
+    expect(body.getVitalSign('bloodVolume').rawValue()).toBe(0);
+    const second = vessel(10);
+    await butcher(body, [second]);
+    // ⭐ Said once, at the first cut, by the vessel's own word.
+    expect(told.filter((l) => l.startsWith('The blood'))).toEqual(['The blood runs into the pail.']);
+    expect(held(second)[1]).toBe(0);
+  });
+
+  it('⚠ with nothing to catch it in it is lost, and a small cup catches a cup', async () => {
+    const lost = dead(60);
+    await butcher(lost, []);
+    expect(told[0]).toBe('The blood runs out on the ground: you had nothing to catch it in.');
+    expect(lost.getVitalSign('bloodVolume').rawValue()).toBe(0);
+    StuffApi.clearAll();
+    room = makeStuff(() => new TestRoom());
+    giver = makeStuff(() => new TestGiver());
+    ContainmentApi.move(giver, room);
+    knife = makeStuff(() => new TestKnife());
+    knife.setConstructionForm('bladed');
+    const body = dead(60);
+    const cup = vessel(0.3);
+    await butcher(body, [cup]);
+    expect(held(cup)).toEqual([BLOOD, 0.3]);
+  });
+
+  it('⭐ after the first hour it has set, and nothing runs', async () => {
+    const body = dead(2 * 3600);
+    const pail = vessel(10);
+    await butcher(body, [pail]);
+    expect(told.join()).not.toContain('blood');
+    expect(held(pail)[1]).toBe(0);
+    expect(body.getVitalSign('bloodVolume').rawValue()).toBeGreaterThan(1);
   });
 });

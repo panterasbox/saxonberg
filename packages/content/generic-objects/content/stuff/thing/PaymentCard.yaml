@@ -1,6 +1,7 @@
-# PaymentCard — the carryable payment credential template, cloned per issue
-# (a bearer instrument, 1:1 with one account). Capped + linked at issue
-# time by BankingApi.issueCard; the reissue path after a report-lost freeze.
+# PaymentCard — a payment card, made out to one person: it pays for whoever owns
+# the account it is on, or buys for the house that does.
+# Issued at a bank it is linked and capped by BankingApi.issueCard, the reissue path
+# after a report-lost freeze; listed in an NPC's `props:` it is made out to that NPC.
 class: /platform/thing/PaymentCard
 data:
   shortDescription: payment card

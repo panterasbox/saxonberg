@@ -1,0 +1,24 @@
+# Oregano: a spreading hillside perennial that is strongest where the ground
+# is worst.
+extends: /goods/cuisine/thing/plant/kind/garden-crop
+data:
+  shortDescription: oregano plant
+  keywords: [oregano, marjoram, herb, crop, plant]
+  longDescription: |
+    A sprawl of square stems with a soft down on them, rooting wherever it touches the ground and thinking of touching more.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/origanum/vulgare
+  seedTemplatePath: /goods/cuisine/thing/seed/garden-seed/oregano
+  harvestTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/oregano
+  nutrientDraw: 4
+  profile:
+    moistureHappyAt: 0.18
+    moistureWiltAt: 0.03
+    litresPerGameDay: 0.05
+    luxHappyAt: 180
+    luxDarkAt: 20
+    coldStopK: 274
+    warmHappyK: 293
+    rootDemand: { seedling: 0.05, young: 0.2, established: 0.6, mature: 1.3 }
+    daysToStage: { young: 14, established: 45, mature: 90 }
+    fruitSetCount: 12
+    fruitFillDays: 8

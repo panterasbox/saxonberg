@@ -4,19 +4,31 @@
 # fizzy); the `ale` tag keeps every ale recipe serving it.
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 307000
+  castTemplate: /stuff/thing/items/frozen-food
+  # As any beer's: nearly all of its water is free.
+  waterActivity: 0.985
   smells: [{ aroma: /base-library/aromas/food/alcohol/beer, strength: 300 }]
   tastes: [{ type: sweet, amount: 10 }, { type: sour, amount: 0.8 }, { type: bitter, amount: 0.1 }]
+  # Carbon dioxide, g/kg: a cask holds barely more than one volume.
+  sensations: [{ type: /base-library/sensations/fizz, amount: 2.2 }]
   name: cask ale
   keywords: [ale, "cask ale", beer, cask]
   appearance: "a soft-glowing amber ale with a live, fine bead"
   density: 1010
-  # One serving, kg (the unit of its label and its dose): a pint, near enough — 500 ml at 1010 kg/m³.
+  # One serving, kg (the unit of its dose): a pint, near enough — 500 ml at 1010 kg/m³.
   servingKg: 0.505
   thermalConductivity: 0.5
   specificHeat: 3900
   nutrients: ["water"]
+  nutrientAmounts: { water: 920000, carb: 13000 }
   toxicity:
     - { type: alcohol, amount: 4 }
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 4.2
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "beer", "ale", "carbonated"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  # By its share of water; `boilingPoint` is what says whether it boils.
+  latentHeatOfVaporization: 2100000

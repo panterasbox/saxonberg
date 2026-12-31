@@ -1638,6 +1638,14 @@ export const AppSettingKeys = {
   /** Spoilage — the water activity (a_w) below which nothing grows at all:
    * why salt, sugar, honey and spirits keep, with no shelf-stable flag. */
   freshnessAwFloor: "freshness.awFloor",
+  /** Spoilage — ⭐ acid: at or below this pH nothing that sickens anybody grows,
+   * and only molds and yeasts ({@link freshnessMoldShare}) go on. */
+  freshnessPhFloor: "freshness.phFloor",
+  /** Spoilage — the pH at and above which acid slows nothing. */
+  freshnessPhFull: "freshness.phFull",
+  /** Spoilage — the share of the rate the molds and yeasts keep however sour
+   * the food is: why a lemon goes off in weeks, and does. */
+  freshnessMoldShare: "freshness.moldShare",
   /** Spoilage — the a_w assumed for a perishable Material that tabulates none. */
   freshnessAwDefault: "freshness.awDefault",
   /** Spoilage — the seed population (fraction of carrying capacity) a
@@ -2528,9 +2536,27 @@ export const AppSettingKeys = {
   craftingProportionMinScale: "crafting.proportion.minScale",
   /** Nutrition — litres of a material that make one serving when its row
    * authors no `servingKg` (at the material's density). The unit every
-   * per-serving label amount and toxin dose is per (ceramics re-plan
-   * R1-D1); read through `Material.servingKgOf`. */
+   * toxin dose is per (ceramics re-plan R1-D1); read through
+   * `Material.servingKgOf`. */
   nutritionServingLitres: "nutrition.servingLitres",
+  /** Eating — the most one `eat` takes off a solid food, kg. */
+  eatingPortionKg: "eating.portionKg",
+  /** Eating — what `taste` takes of anything, kg. */
+  eatingTasteKg: "eating.tasteKg",
+  /** Eating — the temperature (K) at which food is scalding, and burns the
+   * tongue of somebody who hurries it. */
+  eatingScaldingK: "eating.scaldingK",
+  /** Eating — the temperature (K) under which a dish meant to be hot is stone
+   * cold. */
+  eatingStoneColdK: "eating.stoneColdK",
+  /** Eating — how long a burnt tongue stays sore, game seconds. */
+  eatingSoreTongueS: "eating.soreTongueS",
+  /** The points of its salt a liter of sweat costs a person. */
+  bodySweatSaltPerL: "body.sweatSaltPerL",
+  /** Eating — the shortest and the longest a full helping takes somebody who
+   * sits down to it, game seconds. */
+  eatingMealMinS: "eating.mealMinS",
+  eatingMealMaxS: "eating.mealMaxS",
 
   /*
    * Wiki — the render budget (docs/subsystems/wiki.md).
@@ -2851,6 +2877,8 @@ export const AppSettingKeys = {
   sleepNightBloodFrac: "sleep.nightBloodFrac",
   /** Sleep — the rest read at or above which the night was a good one ("You slept well."). */
   sleepGoodNight: "sleep.goodNight",
+  /** Sleep — the rest read at or above which a night short of a good one was a fair one ("You slept all right."). */
+  sleepFairNight: "sleep.fairNight",
   /** Sleep — sweat load a sleeper deposits per game hour on its innermost layer at the trunk (8 h marks a clean shirt). */
   sleepSweatLoadPerH: "sleep.sweatLoadPerH",
   /** Sleep — the share of the night's sweat that lands on the bed, when it keeps dirt (about four nights soil it). */
@@ -3533,6 +3561,9 @@ export const AppSettingTiers: Readonly<
   freshnessKillRatePerHour: "B",
   freshnessKillActivationEnergy: "B",
   freshnessAwFloor: "B",
+  freshnessPhFloor: "B",
+  freshnessPhFull: "B",
+  freshnessMoldShare: "B",
   freshnessAwDefault: "B",
   freshnessInoculum: "B",
   freshnessAmbientK: "B",
@@ -3780,6 +3811,14 @@ export const AppSettingTiers: Readonly<
   craftingProportionTolerance: "B",
   craftingProportionMinScale: "B",
   nutritionServingLitres: "B",
+  eatingPortionKg: "B",
+  eatingTasteKg: "B",
+  eatingScaldingK: "B",
+  eatingStoneColdK: "B",
+  eatingSoreTongueS: "B",
+  bodySweatSaltPerL: "B",
+  eatingMealMinS: "B",
+  eatingMealMaxS: "B",
   wikiRenderSnippetDepth: "B",
   wikiRenderMaxSnippets: "B",
   wikiRenderMaxComponents: "B",
@@ -3865,6 +3904,7 @@ export const AppSettingTiers: Readonly<
   sleepNightFloorPct: "B",
   sleepNightBloodFrac: "B",
   sleepGoodNight: "B",
+  sleepFairNight: "B",
   sleepSweatLoadPerH: "B",
   sleepBedShare: "B",
   sleepRigidComfort: "B",

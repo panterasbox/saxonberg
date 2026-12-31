@@ -1,0 +1,15 @@
+# ⭐ The DYESTUFF kind — a dye plant dried for the vat: weld, woad, madder.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/Herb
+data:
+  # Dry plant, broken small: it snaps, crumbles and hardly grows with warmth.
+  toughness: 1
+  elasticity: 1.5
+  cleavability: 0.25
+  thermalExpansion: 5.0e-5
+  specificHeat: 1400
+  electricalConductivity: 1.0e-9

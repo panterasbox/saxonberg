@@ -1,0 +1,7 @@
+# Aperitivo still on the peel.
+extends: /trade/distilling/idea/material/spirit/aperitivo
+data:
+  name: steeping red spirit
+  keywords: [infusion, "steeping red spirit"]
+  appearance: thin sweet spirit going scarlet from the bottom up
+  tags: [liquid, alcoholic, spirit, infusing-aperitivo]

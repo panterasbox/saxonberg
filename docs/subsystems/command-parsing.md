@@ -282,6 +282,19 @@ beehive"`, `put frame in "first hive"`. Words left over refuse with the
 quote hint (*too many words — quote a name with a space in it*). See
 [command-spec.md § Names with a space in them](./command-spec.md).
 
+## A comma is an ordinary character here
+
+The tokenizer gives a comma no meaning: `ham,` is one word and so is `a,b`. Two
+readers do, after it:
+
+- **a list slot** (`type: object-list`), in the binder: a comma starts the next name,
+  with a space after it or without. It reads each token's `raw`, so a comma in quotes, in brackets or
+  behind a backslash is part of the name;
+- **MQL**, in whatever one word it is handed: a comma is a union.
+
+So `cook pizza with olives,ham` is two queries, `cook pizza with "olives,ham"` is one, and
+in a one-thing slot (`get olives,ham`) the comma is MQL's still. See [command-spec.md § A list slot](./command-spec.md).
+
 ## Cross-references
 
 - [command-routing.md](./command-routing.md) — what happens after

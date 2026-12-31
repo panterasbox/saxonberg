@@ -1,0 +1,10 @@
+# A sack of dried beans.
+class: /platform/thing/SeedCrop
+data:
+  shortDescription: sack of dried beans
+  keywords: [beans, bean, "dried beans", "kidney beans", crop, sack]
+  longDescription: |
+    Dark red beans, polished by nothing but each other. A hand pushed down into the sack comes to the cool about a wrist deep.
+  _materialPath: /goods/cuisine/idea/material/pulse/common-bean
+  mass: 25
+  growsIntoPath: /goods/cuisine/thing/plant/field-crop/common-bean

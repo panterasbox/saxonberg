@@ -22,6 +22,10 @@ data:
   meltingPoint: 1220
   latentHeatOfFusion: 200000
   thermalExpansion: 1.8e-05
+  # How far it gives before it stays bent, %.
+  elasticity: 0.13
+  boilingPoint: 2840
+  latentHeatOfVaporization: 4500000
   tags: ["alloy", "metal", "copper", "tin"]
   # ⭐ 88/12 copper–tin, and the fractions SUM TO ONE. It used to name
   # copper alone and leave 12% as nothing, which made every read that

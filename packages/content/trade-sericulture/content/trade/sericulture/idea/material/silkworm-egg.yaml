@@ -11,7 +11,7 @@ data:
   density: 1100
   thermalConductivity: 0.3
   specificHeat: 3000
-  tags: ["organic", "animal", "egg", "once-living"]
+  tags: ["organic", "animal", "once-living"]
   biologicalSource:
     speciesPath: /stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori
     tissueType: egg

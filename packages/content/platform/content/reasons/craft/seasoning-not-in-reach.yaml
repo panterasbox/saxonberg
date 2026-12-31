@@ -1,0 +1,6 @@
+# The seasoning named is not to hand, or is a shop's to sell.
+# 
+facts:
+  what: text
+says: "There's no {{ what }} in reach."
+topic: act.deed

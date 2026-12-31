@@ -1,0 +1,71 @@
+# The grocery end of the counter: what a cook buys to eat, where
+# the main counter sells what a grower buys to plant. ⭐ The spices themselves, not only
+# their seed: a jar of curry powder starts here. Its own Stock, so a packet of cumin
+# seed and a twist of cumin never answer the same `buy cumin`.
+class: /trade/shopkeeping/thing/Stock
+data:
+  shortDescription: grocery shelf
+  keywords: [grocery, groceries, "grocery shelf", spices]
+  register: definite
+  longDescription: |
+    The end of the counter that smells best. Small drawers with brass pulls run up the wall behind it, each lettered in white paint with a spice, and the wet goods stand below them in tubs and flat baskets. A cat has been asked not to sleep on the rice.
+  businessPath: /world/terminus/city/general-store/business
+  mass: 45
+  stockLines:
+    - { itemTemplatePath: /goods/cuisine/thing/produce/spice/cumin, par: 6 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/spice/chili, par: 12 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/spice/black-pepper, par: 6 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/spice/mustard, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/spice/cinnamon, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crop/ginger, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crop/garlic, par: 6 }
+    - { itemTemplatePath: /goods/cuisine/thing/crop/onion, par: 6 }
+    - { itemTemplatePath: /goods/cuisine/thing/crop/cabbage, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/tomato, par: 12 }
+    - { itemTemplatePath: /goods/cuisine/thing/crop/potato, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/cucumber, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crop/lettuce, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/sweet-pepper, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/apple, par: 8 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/parsley, par: 2 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/mushroom, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/olive, par: 24 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/lemon, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/produce/kitchen-herb/basil, par: 4 }
+    - { itemTemplatePath: /goods/cuisine/thing/crop/rice, par: 1 }
+    - { itemTemplatePath: /goods/cuisine/thing/crop/lentil, par: 1 }
+    - { itemTemplatePath: /trade/cooking/thing/cut/cut-breast, par: 2 }
+    - { itemTemplatePath: /trade/cooking/thing/cut/pork/shoulder, par: 1 }
+    - { itemTemplatePath: /trade/cooking/thing/cut/pork/loin, par: 1 }
+    - { itemTemplatePath: /trade/cooking/thing/preserve-jar, par: 3 }
+    - { itemTemplatePath: /trade/cooking/thing/spice-jar, par: 3 }
+    - { itemTemplatePath: /world/terminus/city/general-store/thing/packed-lunch, par: 2 }
+  prices:
+    /goods/cuisine/thing/produce/spice/cumin: 2
+    /goods/cuisine/thing/produce/spice/chili: 1
+    /goods/cuisine/thing/produce/spice/black-pepper: 4
+    /goods/cuisine/thing/produce/spice/mustard: 1
+    /goods/cuisine/thing/produce/spice/cinnamon: 4
+    /goods/cuisine/thing/crop/ginger: 1
+    /goods/cuisine/thing/crop/garlic: 1
+    /goods/cuisine/thing/crop/onion: 1
+    /goods/cuisine/thing/crop/cabbage: 1
+    /goods/cuisine/thing/produce/tomato: 1
+    /goods/cuisine/thing/crop/potato: 1
+    /goods/cuisine/thing/produce/cucumber: 1
+    /goods/cuisine/thing/crop/lettuce: 1
+    /goods/cuisine/thing/produce/sweet-pepper: 1
+    /goods/cuisine/thing/produce/apple: 1
+    /goods/cuisine/thing/produce/kitchen-herb/parsley: 1
+    /goods/cuisine/thing/produce/mushroom: 1
+    /goods/cuisine/thing/produce/olive: 1
+    /goods/cuisine/thing/produce/lemon: 1
+    /goods/cuisine/thing/produce/kitchen-herb/basil: 1
+    /goods/cuisine/thing/crop/rice: 20
+    /goods/cuisine/thing/crop/lentil: 22
+    /trade/cooking/thing/cut/cut-breast: 5
+    /trade/cooking/thing/cut/pork/shoulder: 7
+    /trade/cooking/thing/cut/pork/loin: 8
+    /trade/cooking/thing/preserve-jar: 1
+    /trade/cooking/thing/spice-jar: 1
+    /world/terminus/city/general-store/thing/packed-lunch: 5

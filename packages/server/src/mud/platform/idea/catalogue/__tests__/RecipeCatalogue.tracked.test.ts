@@ -11,7 +11,9 @@ import { CraftingApi } from '../../../../api/crafting';
 import { DocumentApi } from '../../../../api/document';
 import { StuffApi } from '../../../../api/stuff';
 import { recountTracked } from '../../../../api/__tests__/tracked-recount';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import Good from '../../../thing/Good';
+import Material from '../../../../lib/material/Material';
 import RecipeCatalogue from '../RecipeCatalogue';
 
 const PATH = '/platform/idea/catalogue/RecipeCatalogue';
@@ -29,6 +31,16 @@ const recipe = (id: string, tool: string, takes: string[]): { path: string; data
     outputApplication: 'tangible',
   },
 });
+/** A piece of something, with these tags. */
+function thingOf(...tags: string[]): Good {
+  const good = makeStuff(() => new Good());
+  good.setMaterial(makeStuffAtPath(() => {
+    const m = new Material();
+    m.setTags(tags);
+    return m;
+  }, `/test/material/${tags.join('-')}`));
+  return good;
+}
 const ids = (list: readonly { getRecipeId(): string }[]): string[] => list.map((r) => r.getRecipeId());
 
 async function recount(): Promise<void> {
@@ -96,8 +108,27 @@ describe('the recipes by what they ask for', () => {
     expect(catalogue.recipeNamed('bone').kind).toBe('none');
   });
 
+  it('⭐ a part that is one of several is asked for by each of them, and a made thing by its recipe', async () => {
+    rows.push({
+      path: '/test/recipes/pudding',
+      data: {
+        ...recipe('pudding', 'pot', []).data,
+        inputSlots: [
+          { slot: 'fat', oneOf: ['fat', 'suet'], kind: 'item', minGrade: '' },
+          { slot: 'sauce', category: 'recipe:custard', minGrade: '', measureL: 0.1 },
+          { slot: 'topping', category: 'nut', upTo: 3, kind: 'item', minGrade: '' },
+        ],
+      },
+    });
+    await catalogue.forget([]);
+    for (const asked of ['fat', 'suet', 'recipe:custard', 'nut']) {
+      expect(ids(catalogue.recipesTaking([asked]))).toEqual(['pudding']);
+    }
+    await recount();
+  });
+
   it('the stones take what a recipe row says they take, and no other', async () => {
-    expect((await CraftingApi.recipeTaking('millstone', ['hard', 'bone']))?.recipeId).toBe('bone-meal');
-    expect(await CraftingApi.recipeTaking('millstone', ['wood'])).toBeNull();
+    expect((await CraftingApi.recipeTaking('millstone', thingOf('hard', 'bone')))?.recipeId).toBe('bone-meal');
+    expect(await CraftingApi.recipeTaking('millstone', thingOf('wood'))).toBeNull();
   });
 });

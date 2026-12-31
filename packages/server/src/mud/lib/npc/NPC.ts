@@ -20,7 +20,7 @@
 
 import { Character } from '../character/Character';
 import { CostumedMixin } from '../stuff/Costumed';
-import { PropsMixin } from '../stuff/Props';
+import { PropsMixin, type PropSpec } from '../stuff/Props';
 import { BehavedMixin } from '../behavior/Behaved';
 import type { FieldMeta } from '../mixin';
 import { Presence, type PresenceData } from './Presence';
@@ -34,6 +34,10 @@ import { Quantity } from '../quantity';
 import type { OffShiftPlacement } from '../employment/Employed';
 import type { LentBehavior } from '../behavior/brain';
 import type { Stuff } from '../stuff/Stuff';
+import type { MealEnd } from '../metabolism/MealEngagement';
+import type { OfferAnswer } from '../metabolism/Dining';
+import type { TasteModality } from '../../platform/idea/modalities/TasteModality';
+import { PerceptionApi } from '../../api/perception';
 import type { Organization } from '../employment/Organization';
 import type { Position } from '../employment/Position';
 import { StuffApi } from '../../api/stuff';
@@ -47,6 +51,7 @@ import { Postures } from '../slot/Postured';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { BrainMoves } from '../behavior/BrainMoves';
 import { DialogueEffectRegistry } from './DialogueEffects';
+import { PatronMixin } from './Patron';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../employment/VenueEffects';
@@ -64,9 +69,12 @@ import type { BusinessStuff } from '../../api/employment';
 // (the ice crew's saws, a hewer's pick). Undeclared until the
 // storage-and-ice sweep, so a `Cast` row's `props:` were dropped in
 // silence; the troupe half (`cast:`) stays a PLACE's (`StagedMixin`).
+// ⭐ `PatronMixin` — it buys its own supper and its own round.
 const NPCBase = PropsMixin(
-  CostumedMixin(
-    BehavedMixin(Character),
+  PatronMixin(
+    CostumedMixin(
+      BehavedMixin(Character),
+    ),
   ),
 );
 
@@ -101,9 +109,6 @@ const DAY_S = 86_400;
 
 /** How much warmer than here a place must be to be worth going to for warmth, K. */
 const WARMER_BY_K = 3;
-
-/** The share of its purse a hand will spend on a meal (the `eats` brain's rule, folded in). */
-const SPEND_FRACTION = 0.25;
 
 /** A word the verbs will find this thing by — its first keyword. */
 function keywordOf(thing: Stuff): string | null {
@@ -237,8 +242,8 @@ export class NPC extends NPCBase {
   public refreshBody(): void {
     const self = this as unknown as Stuff;
     if (MixinApi.isReserved(self)) {
-      // ⭐ Rested too (organism-sleep D20): a fresh body has slept.
-      for (const key of ['satiation', 'hydration', 'sleep']) {
+      // ⭐ Rested too (organism-sleep D20): a fresh body has slept. Its salt is full, or it would keep less of what it drinks.
+      for (const key of ['satiation', 'hydration', 'salt', 'sleep']) {
         const r = self.getReserve(key);
         if (r) self.adjustReserve(key, Quantity.of(r.capacity.rawValue() - r.current.rawValue(), "%"));
       }
@@ -489,6 +494,8 @@ export class NPC extends NPCBase {
       if (self.isShivering()) return new Urgency('wanted', 'shivers, and looks about for somewhere warm');
       return new Urgency('idle');
     }
+    // Eating is what it is doing about it; the reserve comes up behind the plate.
+    if (kind === 'hunger' && this.currentMeal() !== null) return new Urgency('idle');
     if (!MixinApi.isReserved(self)) return new Urgency('idle');
     const key = kind === 'thirst' ? 'hydration' : 'satiation';
     const level = self.reserves[key]?.currentValue ?? 100;
@@ -576,20 +583,15 @@ export class NPC extends NPCBase {
     // for standing made a parched porter wait a whole unwatched beat).
     await this.riseFromBed();
     if (kind === 'cold' && (await this.dress())) return true;
+    if (kind === 'hunger' && (await this.eatWhatItHas())) return true;
     const target = await this.answerFor(kind);
     if (!target) return false;
     if (!this.goToAnswer(target)) return false;
     if (kind === 'cold') return true;
+    if (kind === 'hunger') return this.eatFrom(target);
     const word = keywordOf(target);
     if (!word) return false;
-    if (kind === 'thirst') {
-      await self.forceCommand(`drink from ${word} --amount 500ml`);
-      return true;
-    }
-    const loaf = await this.chooseFood(target);
-    if (!loaf) return false;
-    await self.forceCommand(`buy ${loaf}`);
-    await self.forceCommand(`eat ${loaf}`);
+    await self.forceCommand(`drink from ${word} --amount 500ml`);
     return true;
   }
 
@@ -982,7 +984,8 @@ export class NPC extends NPCBase {
   /**
    * ⭐ **What answers a discomfort, for this hand** (D11, D13) — found in
    * the places it may use, by what the fixtures already are: water from
-   * anything water is drawn from, food from a priced offer it can afford,
+   * anything water is drawn from, food from what a board sells that it can
+   * afford and would like best (`Patron.boardToEatAt`),
    * warmth from the warmest of its places, if it is warmer than here by a
    * few degrees. In a town's commons only what the town lists is public.
    */
@@ -1011,8 +1014,16 @@ export class NPC extends NPCBase {
       }
       return best;
     }
+    const setOut = kind === 'hunger' ? await this.setOutAtWork() : null;
+    if (setOut !== null) return setOut;
     for (const place of ordered) {
       if (!MixinApi.isContainer(place)) continue;
+      // Every board of a place at once: the shelf and the menu are one choice.
+      if (kind === 'hunger') {
+        const board = await this.boardToEatAt(place.getContents().filter((x) => usable(place, x)));
+        if (board) return board;
+        continue;
+      }
       for (const thing of place.getContents()) {
         if (!usable(place, thing)) continue;
         // ⭐ Water from what HOLDS water now, by the source's own answer
@@ -1020,7 +1031,6 @@ export class NPC extends NPCBase {
         // not a drink — choosing it by kind sent a thirsty hand back to the
         // same empty bag every beat (48 % of one soak world's dispatches).
         if (kind === 'thirst' && MixinApi.isWaterDrawable(thing) && (await thing.drawWaterFor(self)).ok) return thing;
-        if (kind === 'hunger' && MixinApi.isPricedOffer(thing) && (await this.chooseFood(thing))) return thing;
         // A bed (D14): something it can lie on, free, that rests better than
         // the ground — and a slot this body may take (found by the drive:
         // a free slot it could not occupy sent a town to queue at one tub).
@@ -1060,30 +1070,36 @@ export class NPC extends NPCBase {
     return null;
   }
 
-  /** The dearest loaf on `counter` the purse can carry (a quarter of it), as a word (eats' rule). */
-  private async chooseFood(counter: Stuff): Promise<string | null> {
-    if (!MixinApi.isContainer(counter)) return null;
+  /**
+   * @hook ⭐ A card among its belongings is made out to it as they are first stood up, never after.
+   *
+   * ⭐ And taking them up is not when its life starts. Each asks what the body can
+   * carry, which reads the body, and a body's hunger and sleep run from their first
+   * read. Left so, somebody with a card in a pocket and nobody by was exhausted at
+   * their first beat, went to bed, and was billed there for every day since they stood up.
+   */
+  public override async applyProps(specs: PropSpec[]): Promise<void> {
+    const first = !this._propsStaged;
+    const unlived = this.metabolicClockStamp === 0 && this.sleepStampS === 0;
+    await super.applyProps(specs);
+    if (first) await this.takeUpCards();
+    if (unlived) this.metabolicClockStamp = this.sleepStampS = 0;
+  }
+
+  /** ⭐ The plate goes down when the meal is done, and never before. */
+  public override async onMealOver(food: Stuff, how: MealEnd): Promise<void> {
+    await super.onMealOver(food, how);
+    await this.clearAway(food);
+  }
+
+  /** ⭐ It has what it is offered when it is hungry, or thinks it will like it. */
+  public override async wouldTake(food: Stuff, _from: Stuff, _named: string): Promise<OfferAnswer> {
     const self = this as unknown as Stuff;
-    let balance = 0;
-    try {
-      const accountId = await BankingApi.primaryAccountIdOf(self.getIdentityPath() ?? "");
-      if (accountId) balance = BankingApi.balanceOf(accountId).minor;
-    } catch {
-      // @quiet no account (a hand never paid): it can afford nothing
-      balance = 0;
-    }
-    const ceiling = balance * SPEND_FRACTION;
-    let best: { word: string; price: number } | null = null;
-    for (const item of counter.getContents()) {
-      const path = item.getTemplatePath() ?? '';
-      const price = MixinApi.isPricedOffer(counter) ? counter.priceFor(path) : null;
-      const word = keywordOf(item);
-      if (price === null || !word || price > ceiling) continue;
-      const m = MixinApi.isTangible(item) ? item.getMaterial() : null;
-      if (!m || !(m.hasTag('bread') || m.hasTag('food'))) continue;
-      if (!best || price > best.price) best = { word, price };
-    }
-    return best?.word ?? null;
+    if (this.discomfort('hunger').band !== 'idle') return 'taken';
+    if (!MixinApi.isPalate(self)) return 'refused';
+    await self.settleMouthful(food);
+    const taste = PerceptionApi.modalityByName('taste') as TasteModality;
+    return self.expectedLiking(self.dishOf(food), taste.flavorOf(food)) > 0 ? 'taken' : 'refused';
   }
 
   /** A reconcile that could not finish, on this person's own diagnostics channel. */

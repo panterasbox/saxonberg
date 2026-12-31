@@ -18,6 +18,8 @@ data:
   # back-bar — that is what `house stock` reports, what the restocks beat
   # shelves onto, and what the room's own prose means by "the rail is
   # stocked by BUYING". `taps` is the thing you pull.
+  # A long slab: a finished glass is set down on it.
+  dimensions: { width: 3.4, depth: 0.6, height: 1.1 }
   staffingPolicy: self-service
   serverPositionKeys: [bartender]
   businessPath: /world/lounge/idea/business

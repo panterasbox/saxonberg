@@ -1,0 +1,9 @@
+# ⭐ The GENUS kind — a Clade of that rank, one rung of the living tree.
+# A member states its name and the rung above it.
+#
+# ABSTRACT: a kind, not a clade — every member row extends it and nothing
+# stands it up.
+abstract: true
+class: /platform/idea/species/Clade
+data:
+  rank: genus

@@ -38,6 +38,18 @@ articles:
           on the way out. Checking is not required to pass.
         enforcement: wall
         deliberation: [the lounge check rack — CheckRack accepts arms only; no gate refuses entry]
+      - id: "1.4"
+        text: >-
+          A table in the lounge is laid for sharing: one platter in the middle.
+        enforcement: norm
+        norm: { setting: shared, at: /world/lounge/place/lounge }
+        deliberation: [where Stew sets the pie]
+      - id: "1.5"
+        text: >-
+          So is a table in one of its side rooms.
+        enforcement: norm
+        norm: { setting: shared, at: /world/lounge/place/side-room }
+        deliberation: [a side room is a row of its own (lounge-slate § Kinds of room)]
   - id: "2"
     title: Dave's Bar
     provisions:

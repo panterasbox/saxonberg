@@ -1,0 +1,24 @@
+# Lacto — a vegetable packed in salt, under its own brine, makes its own acid:
+# sauerkraut, kimchi, a barrel of pickles.
+#
+# ⭐⭐ One row for all of them. What is in the crock is the crock's own record, so
+# kimchi goes on tasting of chili and cabbage; what this adds is lactic acid,
+# made out of the vegetable's own sugar, one part in a hundred by the end. The
+# taste turns sharp by the second day and sour by the fifth, the pH falls from
+# about 6 to near 3.4, and the acid keeps it after that. No product is named:
+# it is what it was, soured.
+#
+# Its own flora comes in on the leaves, so it needs no starter and no lag.
+inputCategory: brined-vegetable
+mechanism: microbial
+strain: ''
+wildStrain: lactic
+stallBelowK: 277
+happyK: 293
+# Warmer than this it goes soft and slack.
+damageAboveK: 299
+killK: 318
+ratePerDay: 0.2
+makes: { material: /stuff/idea/material/food/lactic-acid, fraction: 0.01 }
+# A crock breathes a little, where a vat of beer fills a cellar.
+offGas: { material: /stuff/idea/material/gas/carbon-dioxide, litresPerDay: 4 }
