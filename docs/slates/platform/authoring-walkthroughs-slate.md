@@ -24,6 +24,28 @@ The shops have been importing swords *from Hartwell*, a name with nothing behind
 | 10 | the first visitor | the play is noted; the draw at the week's close (Saturday) pays Make (Standing Act A.2, 10 per account-bucket, split by what was touched; own play earns nothing) | `sharesOf(path)` | `affect()`; the four tellings of a fault |
 | 11 | the shops stop importing | — | — | **nothing makes a shop prefer a local maker** (markets-slate's bids) |
 
+### The same walk under the rules made since (2026-12-31)
+
+| # | what they do | what happens now | who says yes |
+|---|---|---|---|
+| 1 | write a room at home, no git | it works in their sandbox, and the page says it is kept nowhere else | nobody |
+| 2 | link GitLab, make a repo | the home is a clone of it; the game's account is let into that one repo | they do |
+| 3 | write the village with their Claude | its token reads, and writes where they allow; what strangers wrote comes marked as theirs | they do |
+| 4 | script the smith | a class of ours extended, in the box; under any license, readable by all | nobody |
+| 5 | ask for a valley with iron | the inbox of whoever grants ground, with what is in the ground as a term | Minister of Trade |
+| 6 | want a road from the city, and water | two requests, to whoever holds each. The village installs without them; the road does not open yet | each holder |
+| 7 | publish | names a commit. They say the work is theirs and what they borrowed. The top of the page says what it adds to the world | **the ground's holder, and for the alpha the owner** |
+| 8 | it goes live | one parcel stands up; the game does not stop. The game keeps its own copy of that version | — |
+| 9 | the smith is paid | from the village's own purse, which starts with what was put in by hand | the owner |
+| 10 | a stranger fixes a typo | a suggestion from their home; credited to them | the holder |
+| 11 | visitors come | Play to them, by what they gave up to be there; Make to the village, split by its committee | the committee |
+| 12 | they change a line next week | as 7 | ⚠ **see below** |
+
+⚠ **What the walk turned up.** Row 12. *Everything passes in front of the owner* and *on your own land, you decide* cannot both
+hold for every comma. *Proposed:* the summary at the top decides. A change whose summary is **empty** (words, looks, how
+somebody behaves) is the holder's alone. One that adds goods, money, a way in, a key, or code goes to the owner as well, for
+the alpha. The **first** publish of a place always does.
+
 ## B. A big update: *The Feud*, six months later, by the author and a co-writer
 
 | # | what they do | today | gap |

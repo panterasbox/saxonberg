@@ -442,8 +442,10 @@ I have a good way to make sure those changes save back to the main repo."*
 ⚠ **Today they do not.** A content edit on the box lives in its database alone. The row then reads as *edited live*, and the
 next merge that touches it opens a conflict for somebody to settle. (Code has `git publish`.)
 
-- **A live edit is always a commit [PROPOSED]**, so there is nothing to remember. The file is written first and the row
-  installed from it, as in a home (§ 8), and the box pushes the commit to the repo the file belongs to.
+- **A live edit is always a file [PROPOSED].** The file is written first and the row installed from it, as in a home (§ 8).
+  Then content is protected as code already is: a deploy that would touch an uncommitted file waits and names it (live-ops § *A
+  live edit is never overwritten*). Committing it is on whoever made it, as everywhere (§ *When it commits*). *(This said "always
+  a commit" until the owner ruled that the game commits for nobody.)*
 - **Content** is live at once. **The engine** is not: it goes as a merge request, through the tests, to `live` (§ 7).
 - Big builds stay as they are.
 
