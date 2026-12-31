@@ -53,6 +53,12 @@ They pay for the start once. A browser starts one process, warms it, and copies 
 snapshot instead of replaying history. ⭐ The same idea is worth trying on the other wait: **a world stood up once and copied
 for each drive**, where today every drive boots its own. *Not measured yet.*
 
+**Measured since** *(build-3, 2026-12-31, one run of one ordinary drive on an empty database, load 5 to 9)*: **235 seconds before the
+first step, for 24 seconds of steps.** Loading code 8 · database and reading packs 21 · installing packs 36 · catalogues 21 · the
+map 11 · ⭐ **standing up the 67 boot entries 108**, of which the log says almost nothing · opening the world 14 · the harness's
+clock jump and sign-ins 15. So the pre-built file is for tests and not for drives, and the 108 seconds are what to look into. The
+live game stands up the same entries. **Build-3 looks into it next [the owner, 2026-12-31].**
+
 ## 6. Next, if wanted
 
 1. The table that keeps file names, tried against the escape tests: if those cannot be kept honest, stop.

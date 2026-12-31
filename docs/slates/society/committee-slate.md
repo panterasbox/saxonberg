@@ -294,7 +294,7 @@ may choose somebody else. *Proposed, with it:*
 - **What they made is still theirs.** Leaving a place of *mine* takes your name off the door and not off your work, or its
   license ([pipeline-edge-cases](../platform/pipeline-edge-cases-slate.md) § *When an author leaves*).
 
-**Members with no seat [PROPOSED].** They may change words, looks and how somebody behaves, live, as the chair may: the change that
+**Members with no seat [DECIDED — the owner, 2026-12-31: "yeah to both"].** They may change words, looks and how somebody behaves, live, as the chair may: the change that
 adds nothing to the world. What adds something needs the chair or a seat that says yes, and then the jury
 ([content-authority](../platform/content-authority-slate.md) § *Review juries*). Everything is on the record and one step from
 being undone. A chair who wants it tighter says so.
