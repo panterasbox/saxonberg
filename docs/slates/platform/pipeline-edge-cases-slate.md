@@ -199,10 +199,28 @@ Nothing about selling it, or using it anywhere else.
 | 5.1 | a loop, a memory hog | tried: cut off, and the box lives | — | rule |
 | 5.2 | thousands of short calls | ⛔ a limit on one call is none on a script | a budget of time for each place, by the minute. Past it that place's scripts wait, and nobody else's | rule |
 | 5.3 | an NPC asks for a password | anything may be said | the game never asks for one in the game, and says so once, plainly. Its own prompts look like nothing a script can make | rule |
-| 5.4 | **a place that writes down what is said in it** | a script hears what the room hears | it can send it nowhere, but its author can read what it kept. A place that keeps words says so at the door | law owed |
+| 5.4 | **a place that writes down what is said in it** | a script hears what the room hears | *What a place may remember*, below | rule; law owed |
 | 5.5 | goods from nothing | open | content-authority-slate §§ 6 and 7 | — |
 | 5.6 | an effect with no end | designed | it lasts while something feeds it | rule |
 | 5.7 | a script that breaks only for one person | — | the author sees who met it; so does whoever hears the case | case |
+
+### What a place may remember **[PROPOSED 2026-12-31]**
+
+A character in the room hears what a person standing there would hear, and nothing else: no private message, no whisper to
+somebody else, and no language it does not know. What it may do with that is three different things.
+
+| | | |
+|---|---|---|
+| **act on it** | Tolla answers, laughs, throws you out | free. It is what a character is for |
+| **remember it** | she knows you drink rye and that your brother left | free, and short: a thing about you and not your words. **You can read what any place remembers of you, and have it forgotten** |
+| **keep your words** | a transcript its author can read later | only where a sign says so before you go in, and only while the sign is up. A courtroom, a stage, an open mic |
+
+- **The box makes it a rule and not a promise.** A script can only do what a door lets it, so the words come out by one door,
+  and that door asks whether the sign is up.
+- **An author's error log never holds what people said.** It is the easy way round, and the likely accident.
+- **The author is a person too.** Standing in their own bar they hear what anybody hears.
+- ⚠ **The privacy policy says none of this yet.** What a character says in public is game data there, which covers the
+  engine's own record and does not tell anybody that a stranger's place may keep it.
 
 ## 6. Going wrong
 
