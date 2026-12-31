@@ -3360,4 +3360,24 @@ before/after for the 26 bar lines, and the soak drive's name for the lane (`food
   Inferred, not seen: a pressing need comes before any other want, and the need for the restroom is the one a hand never says. The steps fed, watered and rested their hand and never saw to that; they do now, and log what presses
   if a beat is ever silent again.
 - **23, the script's too.** Its loop ended when anybody drank: Dave, from the tap. Seen in the run after 21 and 22, where Tolla had just been served.
-- ⚠ **The three steps as they now stand have not been run**: the live run is made once, after the audit's fixes.
+- They were run as they then stood after the audit's fixes (below).
+
+### After the audit's fixes (2026-12-30; [each finding](./food-and-drink/audit-fixes.md))
+
+| run | commit | start | result | what the red was |
+|---|---|---|---|---|
+| the food drive, whole, from `reset:db` | `341f8c75b8` | 17:56, 64 min with the boot | **35 green, 3 red**, D67's skipped | 13, *beside 32*, 36: the scripts', below |
+| those three again, on that world (36 restarts it) | scripts of `2c086f344c` | 19:03, 8 min | **3 of 3** | 32, caught by the same pattern, was red the second time: no pie set down in the first room (inferred: the one from the run before still stood there). It was green in the whole run |
+| `sweep-2.dirty` 24 and 28, the two moved paths | the same | 19:12, 1 min | 2 of 2 | |
+| rubber 12 (the seed) and 23 | the same | 19:13, 1 min | 2 of 2 | |
+| `circle.dirty`, whole; its season, taste and arrange had never run | the same | 19:14, 1 min | **7 of 7** | |
+| the browser walk, a fresh world | the same | 19:16, 8 min with the boot | **6 of 6 tests**, seven stations | |
+
+- **13**: its new read of the salt asked the mouth's own sense, which may not read a dish in a player's hands from an `eval`. It reads the dish's record now: 7.8 g of salt to the kilogram.
+- **beside 32**: the bartender had fainted. Seen: hungry, on shift, *unconscious*, for twelve beats. Inferred: of thirst, over days of jumped clock (three others of the bar's stood at nothing for food and water an hour later). Fed first now. When fed he still said
+  nothing for seven beats, with a pizza just baked in front of him: read in the code, he waits for one that would scald him (`wouldScald`), and that is the likely cause of the silence of 13:37 too.
+- **36**: `wallet use house` puts the house's account on Tolla's own card as well, which the new check did not allow for. Every card, account and balance was the same after the restart.
+- **23** was not silent: Wren had the glass of red at 3 z, and paid it, and left the manhattan marked dear.
+- **29** (the offer) and **35** (signing in again) read as they did before the inbox.
+
+Slowest: 24 (302 s), 34 (283), 26 (270) eat real meals; 32 (271) waits for two pies; 23 (249) sets out evenings until somebody can pay; 21 (204) and 31 (183) eat and jump the clock.

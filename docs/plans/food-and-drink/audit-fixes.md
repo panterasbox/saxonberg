@@ -39,3 +39,20 @@ back; at the next tick the house has another account first, the buyer has no car
 nothing. Bev had her own card and one of the house's, and not the third. So a restart doubles nothing, and what the drive saw then is what should be there.
 
 ⚠ **Master has it**: `ensureVenueAccountImpl` and `issueHouseCardImpl` are the same there. The world on the box may hold such houses already; only a content reset, or somebody moving the money, mends one that has them.
+
+## Gates left red, each for the owner
+
+| gate | file | allowed | now |
+|---|---|---|---|
+| `host-branches` | `ManualBuild` · `Thermal` | 11 · 10 | 12 · 11 |
+| `mixin-clusters` | `RecipeSlot` · `MealEngagement` · `Midden` | 1 each | 2 each |
+| `kernel-content` | `Patron` (*raw*, *feed*) · `paths` (salt) | 0 · 12 | 2 · 13 |
+| `ceiling-rises` | the same six commits as before | | |
+
+Green now that were red: `Bulkable`, `Pinch`, `Helping`, `Kinetics`, `Butcherable`, `Portioned`, two of `Patron`'s four. `mixin-clusters` learned that a field declared in a constructor's parameters ties the groups that read it. Counted as an
+ordinary member it would have raised over twenty other classes, so it joins groups and never makes one: eight other lines fell, none rose. No ceiling was raised; `material-classes` 6090 → 6087, `api-gates` 1513 → 1512.
+
+## Checks
+
+Server, wire and client tsc: 0 errors. `test:near` against `7cdb839a67`: 1,020 server files and eight packs, none red. The other 121 kernel files that read shipped rows (1,418 tests) and ten touched packs, whole: none red. 61 gates by name: red as above. On the fresh world of the walk no owner has two accounts (115 accounts, read from the database).
+Live: the plan's Drive record, *After the audit's fixes*. **Not run**: the full suite, `lint:family`, the soak drives, rubber's other steps, the drive's *must fail* run (`FOOD_B2`).
