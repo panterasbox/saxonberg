@@ -242,7 +242,7 @@ const idOf = async (s: Session): Promise<string> => String((await s.queryOne('me
 const beatOf = (id: string, duty: string): Promise<unknown> => ev(`${byId(id)}.fireBeat('/lib/behavior/${duty}')`);
 
 /** One beat of a duty of Stew's, now. (`testharness beat` names players only, and refuses him.) */
-const beatStew = (duty: 'caters' | 'tidies'): Promise<unknown> => ev(`${at('/world/lounge/agent/stew')}.fireBeat('/lib/behavior/${duty}')`);
+const beatStew = (duty: 'caters'): Promise<unknown> => ev(`${at('/world/lounge/agent/stew')}.fireBeat('/lib/behavior/${duty}')`);
 
 const presses = (id: string): Promise<unknown> =>
   ev(`((b) => ({ at: b.getContainer()?.getTemplatePath() ?? null, worst: b.worstDiscomfort(), shift: b.shiftState(), conscious: b.getConsciousness(), busy: b.getEngagements().map((e) => e.type) }))(${byId(id)})`);
@@ -1757,24 +1757,10 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
 
   it('step 32 [staged] · two lounge rooms with somebody in them and one with nobody: a pie to each of the two, not the same pie; and none without flour', async () => {
     await clearPies();
-    // Somebody misses the toilet first, until it is more than a floor wears in a day, and Stew goes round after them.
+    // ⚠ Left to his own beats from here: one of them at a time is how he lives, and a second forced on him mid-errand
+    // left him standing. (That the restroom comes first is `caters.test`'s and the sanitation drive's to show.)
     const floorIs = (): Promise<string> => ev<string>(`${at(RESTROOM)}.getFloor().soilBand()`);
-    const guest = await person('pie-guest', RESTROOM);
-    for (let i = 0; i < 4 && /^(clean|marked)$/.test(await floorIs()); i++) {
-      await stage(`#${await idOf(guest)}`, 'setBladderL', 0.3);
-      expectOk((await say(guest, 'relieve here')).r);
-    }
-    expect(await floorIs(), 'nothing on the restroom floor to see to').not.toMatch(/^(clean|marked)$/);
-    let round = '';
-    for (let i = 0; i < 24 && !/mops the restroom floor/.test(round); i++) {
-      await beatStew('tidies');
-      round += ` ${await hears(guest, 2_500)}`;
-      if (i % 2 === 1) await jump('11 minutes');
-    }
-    expect(round).toMatch(/mops the restroom floor/);
-    const mopped = await floorIs();
-    expect(mopped).toMatch(/^(clean|marked)$/);
-    await leaves(guest);
+    const before = await floorIs();
     await rooms({ budThreshold: 1, mergeWatermark: 0, reapGraceMs: 3_600_000 });
     const [a, b, gone] = [await person('pie-a', WARREN), await person('pie-b', WARREN), await person('pie-gone', WARREN)];
     const roomOf = async (s: Session): Promise<string> => ev<string>(`${byId(await idOf(s))}.getContainer().stuffId`);
@@ -1787,17 +1773,18 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const bakes = async (done: () => Promise<boolean>, tries: number): Promise<boolean> => {
       for (let i = 0; i < tries; i++) {
         if (await done()) return true;
-        await beatStew('caters');
         await founder.listen(8_000).catch(() => '');
       }
       return done();
     };
     // The red one wants basil and tomatoes, and neither keeps: a kitchen a week old has none, and he passes that pie over.
-    // ⚠ Nobody's, stood there from the bar: of somebody's tomatoes he bakes somebody's pie.
-    await founderAt(BAR);
+    // ⚠ Set out for anybody: of somebody's tomatoes he bakes somebody's pie.
+    await say(founder, `goto ${KITCHEN}`);
     for (const fresh of ['kitchen-herb/basil', 'kitchen-herb/basil', ...Array<string>(8).fill('tomato')]) {
-      const stood = await ev<string>(`StuffApi.clone('/goods/cuisine/thing/produce/${fresh}').then((t) => (ContainmentApi.move(t, ${at(KITCHEN)}), t.stuffId))`);
-      expect(await ev<boolean>(`${byId(stood)}.stampedOwner() === null`), `${fresh} is somebody's`).toBe(true);
+      const id = await hand(founder, `/goods/cuisine/thing/produce/${fresh}`);
+      expectOk((await say(founder, `drop #${id}`)).r);
+      await ev(`${byId(id)}.setOutBy(self)`);
+      expect(await ev<boolean>(`${byId(id)}.stampedOwner() === null`), `${fresh} is somebody's`).toBe(true);
     }
     await founderAt(BAR);
     expect(await bakes(async () => (await piesIn(roomA)).length > 0 && (await piesIn(roomB)).length > 0, 60), 'a pie in each room').toBe(true);
@@ -1833,7 +1820,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     expect((await say(a, 'look table')).text).toMatch(/On it: [^.]*pizza/);
     expect(await carried(a)).toContain(slice.id);
     // The restroom has not waited for it.
-    check(await floorIs()).toBe(B2 ? 'never' : mopped);
+    check(await floorIs()).toBe(B2 ? 'never' : before);
     // Out of flour: nothing comes, and nobody says a word.
     // ⚠ An `eval` line takes no pipe, so no regex of alternatives and no `or`.
     const FLOUR = `(t) => ['flour', 'dough'].some((w) => ((t.getTemplatePath() ?? '') + (MixinApi.isBulkable(t) && t.hasInteriorBulk() ? t.getBulkMaterialPath('interior') ?? '' : '')).includes(w)) && !(t.getTemplatePath() ?? '').includes('trough')`;
