@@ -118,9 +118,23 @@ documents we already write: *requirements* (legislature) · *plan and build* (ex
 - **The lenses are not law**, as the owner says. They are how a law is argued for. A bill may be asked how it fares under them;
   nobody is judged by them.
 
-⚠ **Two ways it goes wrong.** *Everything cites the pen*: so the machine checks the distance, and a change that touches one
-thing past your ground may not rest on it. *Law nobody reads*: 1,176 provisions is already more than a person holds in mind,
-so a citation shows the sentence itself, beside what it is said to cover, and a new law is one sentence where one will do.
+⭐⭐ **The law is read by agents, for people [the owner, 2026-12-31].** *"a lot of this relies on agents being able to read the
+legal code for the developer and making sure their changes conform. like I said it's a new age and we're really on the
+frontier here. there's a reason the tagline is Gamified Government for Digital Communities that's the promise we're making and
+each word is operative."* So how long the code is does not matter much: 1,176 provisions is nothing to an agent, and no
+developer is asked to know them. Their agent does this at three moments, and the court's does it again:
+
+- **Before**: *what does the law say about what I am about to do?*
+- **While**: *this would break the House Rules Act; here is the sentence.*
+- **At the end**: the citations, one to each thing changed, and what it found no law for.
+
+**What still has to be short is what a person is judged by.** Nobody is held to a rule they could not have asked about, so the
+sentence itself is always shown, beside what it covers, and *what does the law say about this?* is a question anybody may ask,
+playing or building.
+
+⚠ **An agent will find a citation for anything.** A wrong one is worse than none, because it reads like permission. So the
+court's agent is asked the other way round, *what in this change does the cited sentence not cover?*, and *everything cites the
+pen* is caught by the machine: a change that touches one thing past your ground may not rest on it.
 
 ## 6. Who pays for the reading
 
