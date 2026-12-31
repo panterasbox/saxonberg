@@ -81,24 +81,30 @@ node by a published formula; the extent splits it by a model from a menu). New t
 - ⚠ **The code does otherwise today**: the week's close pays authors directly, by surviving lines (Standing Act A.2;
   `ProvenanceApi.sharesOf`), and asks no committee.
 
+## How a hole gets shut **[the owner: "yeah write that down"]**
+
+**If a rule can shut it without hurting honest people, it is a rule. If it only looks bad when you know the story, it is made
+public, and somebody brings a case.** A column below says which.
+
 ## 1. Pay for content (Make)
 
-| # | the case | status | |
-|---|---|---|---|
-| 1.1 | an author plays their own place | holds | their share is dropped, never passed on (influence.md) |
-| 1.2 | **an agent plays it**, by an access token | ⛔ hole | `LaborLogic.played` asks for an account and a connection, and never whether an agent is acting. A token's `run` is a connection. Nothing in standing asks but the authorship record |
-| 1.3 | a second account of the same person | ⛔ hole | each account is a player. An account is a sign-in |
-| 1.4 | two authors play each other's all day | ⛔ hole | lawful, and indistinguishable from friends |
-| 1.5 | an author pays people zorkmids to stand there | open | money buying a chamber, by one step |
-| 1.6 | a thing everybody handles (a free hat) collects from everywhere | open | the path an act touched is credited wherever the act was |
-| 1.7 | padding a shared file with lines, or comments | ⛔ hole | shares are surviving lines, unweighted; blame ignores whitespace only |
-| 1.8 | rewriting somebody's file to take their share | ⛔ hole | same rule |
-| 1.9 | copying a whole pack and publishing it | open | the license allows the copy. Blame sees moves within one repo, not between two, so the copier is the author of every line |
-| 1.10 | **content in a repo of its own** | ⛔ hole | `gen-authorship` blames `packages/content/<pack>/content/**` in the engine's repo alone. A home's pack has no shares, and falls to the author of record |
-| 1.11 | extending somebody's thing | open | the credited path is the one touched; a parent earns nothing |
-| 1.12 | a boxed script, or engine work under content | open | code earns only where law binds it |
-| 1.13 | a script's own commands | holds | they carry no connection, and only a connection's command counts (scripting.md; `CommandGiver`) |
-| 1.14 | home and studio work | holds | credits nobody until published |
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 1.1 | an author plays their own place | holds: their share is dropped | — | rule |
+| 1.2 | **an agent plays it**, by an access token | ⛔ `LaborLogic.played` never asks whether an agent is acting | an act by a token counts for nobody: not the author, not the player, no trope. The mark is on the act already (`getActingAgent`). ⚠ An agent driving an ordinary browser cannot be told from a person | rule; case |
+| 1.3 | a second account of the same person | ⛔ each account is a player | fading makes each need hours of its own; nothing shuts it | case |
+| 1.4 | two authors play each other's all day | ⛔ lawful | a person's hours on one holder's ground fade | rule |
+| 1.5 | an author pays people to stand there | open | whoever is on the place's payroll is staff there, not a visitor. Rewards for playing are not wages, and drain the place | rule; case |
+| 1.6 | a thing handled everywhere (a hat) | the path is credited wherever the act was | right: it is a good, and being used is what it is for. It must be what the act is about; wearing it is no act | rule |
+| 1.7 · 1.8 | padding or rewriting a file | ⛔ shares are surviving lines | lines pay nobody; the committee splits | committee |
+| 1.9 | copying a whole pack and publishing it | blame sees moves within one repo, not between two | at a publish the game compares it with what is live. A copy says what it was made from, as its license asks; what is still the first author's stays theirs in the draft. One that hides it breaks its license | rule; case |
+| 1.10 | content in a repo of its own | ⛔ `gen-authorship` reads the engine's repo alone | the draft reads the game's record of who wrote and who accepted, whatever repo it came from | rule |
+| 1.11 | building on somebody's thing | a parent earns nothing | the draft gives what was built on a part. The same rule pays whoever made the platform's part | committee |
+| 1.12 | scripts, and engine work under content | code earns only where law binds it | in the draft: which scripts ran, and what of the platform they used | committee |
+| 1.13 | a script's own commands | holds: they carry no connection | — | rule |
+| 1.14 | home and studio work | holds: credits nobody until published | — | rule |
+| 1.15 | **cutting a place into pieces**, so nothing fades | would beat the fading above | fade by person and by holder, over all the holder's ground; then hand it down to the rooms they were in. Any cut gives the same total | rule |
+| 1.16 | the pieces are held by friends | open | it looks like friends who each built a place. Who holds, who divided and who visits are public | case |
 
 ## 2. Pay for playing (Play)
 
@@ -117,8 +123,8 @@ node by a published formula; the extent splits it by a model from a menu). New t
 | # | the case | status | |
 |---|---|---|---|
 | 3.1 | somebody links an account that is not theirs | holds | GitLab signs them in |
-| 3.2 | a commit under another's email | ⛔ hole | the author is what git says. Blame credits a verified email to its account, whoever pushed |
-| 3.3 | a commit that claims `<somebody>@saxonberg.local` | ⛔ hole | read as an in-game commit, and so as that player. Anybody can type it |
+| 3.2 | a commit under another's email | ⛔ hole | the author is what git says, and blame credits a verified email's account whoever pushed. *Shut by:* a commit counts as its author's only when their linked account, or the game for them, pushed it; else it is the pusher's, and says so |
+| 3.3 | a commit that claims `<somebody>@saxonberg.local` | ⛔ hole | read as that player's in-game commit. *Shut by:* the same, and that address counts only from the game's own account |
 | 3.4 | the game's account is let into a repo, then taken over | open | it can reach what let it in, and no more |
 | 3.5 | a repo is deleted, made private or renamed | open | the live clone still has the commit it runs |
 | 3.6 | history rewritten after a publish | open | the live commit must be kept, whatever the repo now says |
