@@ -359,9 +359,17 @@ stops mattering: only the last word of it counts.
 |---|---|---|---|
 | 17.1 | ⭐⛔ **anybody's recipe works for everybody** | `RecipeCatalogue.warm` gathers every `recipe` document there is, homes included. Anybody may save one in their own home from the browser, with no pack and no review, and it is live at once | a recipe in a home or a studio works in its writer's sandbox and nowhere else. `TropeCatalogue` already leaves homes out this way |
 | 17.2 | ⭐⛔ **a recipe says what comes out** | it may name any output, and `outputMaterial` overrides what went in: a kilogram of iron may come out a kilogram of gold. Nothing compares the two sides. The weight is kept; the substance is not | the limit is where a thing enters the world, and this is a way in. A recipe gives back only what went in. Changing one substance into another is the substance's own business, in its row, under its owner's pen |
-| 17.3 | ⛔ **a second recipe of the same name replaces the first** | the list is keyed by the last word of the path and recipes need not be unique, so a stranger's `martini` can become the bar's | a recipe is known by its whole path. A place uses its own first, and two that tie are asked about |
+| 17.3 | ⛔ **a second recipe of the same name replaces the first** | the list is keyed by the last word of the path, so a stranger's `martini` can become the bar's | **[DECIDED — the owner, 2026-12-31: "recipes should be path addressed right?"]** a recipe is known by its whole path. *Proposed:* a typed word finds the place's recipes first, then your own, then the trade's; two that tie are asked about |
 | 17.4 | ⛔ **a word taken is taken from everybody** | eight kinds must be unique (emote, trope, beat, topic, reason, language, archetype, illustration pen), and so must the name of a kind. A home may hold one. Our next pack that ships the same word then fails to install | what is in a home or a studio holds no word. Between published packs, first come first served, and a clash is told to both and never stops an install |
 | 17.5 | ⛔ **a pack may add to the book of tropes** | the book leaves out homes and studios, and takes a trope from any pack on any ground | the owner ruled the book is one book, tightly kept: a trope or a beat enters it only from its own ground. Anybody may put one forward |
+
+**What is made in a sandbox stays there [DECIDED — the owner, 2026-12-31: *"the bigger problem is that if you turn iron into
+gold in a sandbox and let it escape. it shouldn't matter whether it's gold or iron it's still breaking out where it shouldn't
+go"*].** Things already do: whatever is made inside is marked with the sandbox it was made in, and goes when it does
+(sandbox.md). ⛔ **What is written there does not.** The `documents` collection passes straight through, on purpose, because
+a saved draft is what the sandbox is for; but nothing then treats it as a draft. So the gold stays inside and the recipe
+walks out, and makes gold in the live game. A document that has not been published is a sandbox thing wherever it is read
+from: it works inside, and in the live game it is only a file.
 
 **The rule:** *a list everybody uses has a holder, and only what the holder has let in is on it.* What you keep at home is
 yours and does nothing to anybody else.
