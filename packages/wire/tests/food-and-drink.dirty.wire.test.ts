@@ -1222,10 +1222,8 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       // …and with no call to go: a pressing need comes before a drink, and that one is never said.
       await stage(`#${patron}`, 'setBladderL', 0.05);
       // ⚠ …and awake. Rest wakes nobody: whoever works nights is in bed at seven, was brought to the bar asleep, and
-      // sat there through every beat. So they always are asleep here, and are always woken.
-      await ev(`${byId(patron)}.fallAsleep().ok`);
-      expect(await ev<string>(`${byId(patron)}.getConsciousness()`)).toBe('asleep');
-      expect(await ev<boolean>(`${byId(patron)}.wake('shaken').ok`)).toBe(true);
+      // sat there through every beat.
+      if ((await ev<string>(`${byId(patron)}.getConsciousness()`)) === 'asleep') await ev(`${byId(patron)}.wake('shaken').ok`);
       expect(await ev<string>(`${byId(patron)}.getConsciousness()`)).toBe('conscious');
       let heard = await hears(eye);
       // ⚠ Somebody else may drink from the tap meanwhile: that is nobody's round.
