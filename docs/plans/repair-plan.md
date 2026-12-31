@@ -24,8 +24,8 @@
 >    revised** to that shipped shape — a `Tinker` class in the terminus
 >    pack, no kernel claim on every NPC; the split leaves as a seam.
 > 3. **The `lint:bills` arm-8 census was wrong**: 17 bill-part templates
->    have no recipe today (not 5), and the plough's share is
->    `/trade/smithing/thing/plough-share`, which HAS one. D7 opens the
+>    have no recipe today (not 5), and the plow's share is
+>    `/trade/smithing/thing/plow-share`, which HAS one. D7 opens the
 >    ceiling at 17 and drives it to 15. D7 also gains **arm 7d** — the
 >    owner's rule made checkable (*a recipe output's class that wears
 >    composes Assembled*), which is what caught `CookPot`: a cast pot with
@@ -168,7 +168,7 @@ below is the current tree's (paths under `packages/`).
   null), `CraftingLogic:2304,2314,2365,3088,3245,3411,3757,3812,3881`,
   `ConditionLogic:1201,1260`, `Assembled.ts:312`,
   `trade-coopering/src/idea/reading/CapacityReading.ts:99`,
-  `trade-farming/src/idea/cmd/farming/PloughController.ts:88`. `fit`
+  `trade-farming/src/idea/cmd/farming/PlowController.ts:88`. `fit`
   on an empty record refuses `no-line`. (Recounted 2026-10-17: the same
   seventeen sites; dairy added none.)
 
@@ -221,7 +221,7 @@ below is the current tree's (paths under `packages/`).
 
 ### The narrow twins and their rows (direct `class:` counts)
 
-`AssembledTool` 7 (drawknife, froe, croze, inshave, plough, felling-axe,
+`AssembledTool` 7 (drawknife, froe, croze, inshave, plow, felling-axe,
 pick) · `AssembledChair` 2 (armchair, bed) · `Cask` 5 (cask, dry-cask,
 brewing/cask, distilling/cask, charred-cask) · `Lantern` 1 ·
 `AssembledWeapon` 4 (flail, mace, spear, warhammer) · `AssembledLauncher`
@@ -267,7 +267,7 @@ these files changed in dairy.
 - **Bill-part templates: 51 distinct, 34 with a recipe that makes
   them** (recomputed 2026-10-17 from every `{ part: …, template: … }`
   bill line against every `recipes/*.yaml` `outputTemplate`). ⚠ The
-  plough's share is `/trade/smithing/thing/plough-share` and HAS a
+  plow's share is `/trade/smithing/thing/plow-share` and HAS a
   recipe (`forgeable×3 fair @1250`). **Without one (17):**
   `/stuff/thing/arms/nock`, `/trade/apiculture/thing/bellows`,
   `/trade/carpentry/thing/board`, `/trade/chandlery/thing/wick`,
@@ -293,7 +293,7 @@ these files changed in dairy.
   spear-head; `1:poor@` 700 fire-poker · 800 cook-pot · 1050 rivet ·
   1150 hoop · 1200 shield-boss; `2:fair@` 1150 warhammer-head · 1200
   axe-head · 1400 mace-head · **1450 sword**; `2:poor@` 700 barbell ·
-  1250 flail-head; `3:fair@` 1100 mail-hauberk · 1250 plough-share;
+  1250 flail-head; `3:fair@` 1100 mail-hauberk · 1250 plow-share;
   `4:fair@1350` breastplate; plus the `wood` two-slot ones (shovel,
   sledge, assay-kit, miners-dial). Dairy added no anvil recipe. The
   sword recipe (`trade-smithing/content/recipes/sword.yaml`)
@@ -811,7 +811,7 @@ answers *is a mold a family?* mechanically the day a recipe makes one.
 Arm 8 (new): every bill
 part `template` is the `outputTemplate` of some shipped recipe; the
 census opens at **17** (the list in § Grounding — recomputed 2026-10-17;
-the plan's earlier *5* missed twelve and mis-named the plough's share)
+the plan's earlier *5* missed twelve and mis-named the plow's share)
 and the build drives it to **15** (sole and boot-upper gain recipes);
 the fifteen stay named in the script with a reason each (a pane and a
 board are made by a verb that is not a recipe; the compass's three, the

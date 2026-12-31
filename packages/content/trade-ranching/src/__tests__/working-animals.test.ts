@@ -5,7 +5,7 @@
  * the draft animals' own doc already said it: carry capacity derives from body
  * mass in the encumbrance substrate, *"the pony is better at hauling
  * because it is heavier, which is the actual reason, and the engine
- * already knew it."* Ploughing asks the same question of the same
+ * already knew it."* Plowing asks the same question of the same
  * number, and the ox/person ratio is **nowhere authored** — it is what
  * the two animals weigh.
  */
@@ -61,16 +61,16 @@ describe('⭐⭐ draught power is body mass, and nothing else', () => {
 
   it('⭐ the ox is livestock AND a working animal, and keeps `slaughter`', () => {
     // ⚠⚠ The roles OVERLAP, which is why they are not a taxonomy: the ox
-    // ploughs all its life and is beef at the end. If livestock / working
+    // plows all its life and is beef at the end. If livestock / working
     // animal / pet were exclusive classes, this row would need a fourth
     // one. It does not — it is a `Livestock` that happens to weigh 700 kg,
-    // and `plough` reads the mass rather than the class.
+    // and `plow` reads the mass rather than the class.
     const raw = readFileSync(fileURLToPath(new URL('agent/ox.yaml', CONTENT)), 'utf8');
     expect(raw).toContain('class: /trade/ranching/agent/Livestock');
     // ⭐ `slaughter`, not `butcher`, since the carcass chain: killing and
     // dressing are two acts and the corpse is the join. The stockyard
     // kills; the kitchen's `butcher` takes the body apart with a blade,
-    // wherever and however it died. The ox still ploughs all its life and
+    // wherever and however it died. The ox still plows all its life and
     // is beef at the end, which is the unsentimental fact this test is
     // actually about.
     const verbs = CommandApi.collectContributions(Livestock, 'peers')

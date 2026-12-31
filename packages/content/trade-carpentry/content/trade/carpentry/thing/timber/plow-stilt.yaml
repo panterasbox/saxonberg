@@ -1,10 +1,10 @@
-# A plough stilt — one of the two handles a ploughman steers by. Long,
-# because a plough is steered with the whole body leaning on them, and
+# A plow stilt — one of the two handles a plowman steers by. Long,
+# because a plow is steered with the whole body leaning on them, and
 # pegged through the beam so a broken one is drifted out and replaced.
 extends: /stuff/thing/kind/riven-timber
 data:
-  keywords: [stilt, stilts, plough-stilt, "plough handle", plough-handle]
-  shortDescription: plough stilt
+  keywords: [stilt, stilts, plow-stilt, "plow handle", plow-handle]
+  shortDescription: plow stilt
   longDescription: >-
     A long wooden handle with a gentle bend at the top where the hand
     goes, a tenon cut at the foot and a peg hole through it.

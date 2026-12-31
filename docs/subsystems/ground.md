@@ -9,7 +9,7 @@ answered the question a player asks by standing somewhere:
 | | owned by | answered |
 |---|---|---|
 | the **column** — strata, the orebody | `trade-mining`'s `Deposit` | only where a mine was cut |
-| the **surface character** — texture, drainage, pH | `trade-farming`'s `GroundCharacter` | only where a field was ploughed |
+| the **surface character** — texture, drainage, pH | `trade-farming`'s `GroundCharacter` | only where a field was plowed |
 | the **floor** — the thing you sit on | a `Floor` row 27 rooms authored | almost nowhere |
 
 ⭐ And the third was not merely sparse: `sit`, `lie` and `kneel` were
@@ -417,10 +417,10 @@ the mixin and answers nothing is *visibly* broken instead of silently free.
 a kernel controller may know neither, which is what the other two hooks are
 for.
 
-⚠ **`plough` nearly went silent in the move.** It was listed in
-`ImprovableMixin`'s contributions, and ploughing is not improvement, so it
+⚠ **`plow` nearly went silent in the move.** It was listed in
+`ImprovableMixin`'s contributions, and plowing is not improvement, so it
 could not travel with them. The tract (`Tract`) now declares its own
-`commandContributions` naming `plow.yaml` (the view was `plough` until
+`commandContributions` naming `plow.yaml` (the view was `plow` until
 controllers-are-io's one view, one word) — mixins **union** with a class's
 own static, so it sits beside the mixin's three platform views. **Every
 controller test would still have passed.**

@@ -2,8 +2,8 @@
  * A field holds a crop (cover build W1): the seedbed, the crop's share of
  * the ground, the grub that ends it, and `look`'s words for all of it.
  *
- *   - ploughing turns the sward under: the grass goes, the organic matter
- *     rises, and the field is ploughed for the season;
+ *   - plowing turns the sward under: the grass goes, the organic matter
+ *     rises, and the field is plowed for the season;
  *   - the field answers `sow` from that stamp;
  *   - a crop standing takes its ground out of the sward;
  *   - grubbing ends a crop, and a crop leaving leaves stubble;
@@ -97,7 +97,7 @@ describe('a field holds a crop', () => {
     vi.restoreAllMocks();
   });
 
-  it('⭐ ploughing turns the sward under and readies the seedbed', () => {
+  it('⭐ plowing turns the sward under and readies the seedbed', () => {
     const f = field();
     const om = f.organicMatterFraction()!;
     expect(f.standingDryMatterKg()).toBeGreaterThan(0);
@@ -170,10 +170,10 @@ describe('a field holds a crop', () => {
       expect(lines).not.toMatch(/\d/);
     });
 
-    it('a ploughed, unsown field reads ploughed for the season', () => {
+    it('a plowed, unsown field reads plowed for the season', () => {
       const f = field();
       f.turnUnder();
-      expect(f.getTract()!.tractLines().join(' ')).toMatch(/ploughed for the season/);
+      expect(f.getTract()!.tractLines().join(' ')).toMatch(/plowed for the season/);
     });
 
     it('a cut field reads stubble', () => {

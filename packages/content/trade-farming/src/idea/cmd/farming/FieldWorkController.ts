@@ -7,7 +7,7 @@
  * the extraction build promoted `ImprovableMixin` and the three acts to
  * `platform/idea/cmd/ground/`, where a turbary reaches them with no
  * farming dependency at all. What stays here is exactly what is *not*
- * about improvement: ploughing and mowing want a **field** — a host that
+ * about improvement: plowing and mowing want a **field** — a host that
  * answers `getGroundSpot` and carries a sward — and they want its resolved
  * ground SAMPLE rather than only its bill.
  *
@@ -73,7 +73,7 @@ export abstract class FieldWorkController<
    *
    * ⚠ Distinct from the kernel's `groundOf`, and both are needed: that one
    * answers *ground that can be improved, and its bill*; this one answers
-   * *a field, and its SAMPLE* — because the plough reads the texture and
+   * *a field, and its SAMPLE* — because the plow reads the texture and
    * the scythe reads the sward, neither of which is a bill.
    */
   protected async fieldOf(giver: Stuff): Promise<FieldReading | null> {

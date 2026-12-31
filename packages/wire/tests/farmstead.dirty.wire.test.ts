@@ -28,19 +28,19 @@ import {
  * ⭐⭐ **Why this file cannot run twice — and the original spec says it
  * plainly, which is what makes it a finding rather than a nuisance:**
  *
- *   *"The yard holds ONE spade, ONE scythe, ONE kit and ONE plough, they
+ *   *"The yard holds ONE spade, ONE scythe, ONE kit and ONE plow, they
  *   are takeable, and nothing puts them back — so a second character
  *   arriving after the first has an empty yard and cannot farm at all.
  *   That is a real fact about the shipped farm."*
  *
  * The tailor's shop has the identical problem, and there the port could
- * put the tools back because the shop is one room. Here the plough is
+ * put the tools back because the shop is one room. Here the plow is
  * fetched from a different building, so this file states the reason
  * instead. **A teaching farm that can outfit exactly one student is the
  * finding**; it belongs to whoever owns the campus.
  */
 export const DIRTY_REASON =
-  'takes the yard’s only spade, scythe, soil kit and plough, and nothing ' +
+  'takes the yard’s only spade, scythe, soil kit and plow, and nothing ' +
   'puts them back — the next character finds an empty yard';
 
 declareFile({
@@ -165,18 +165,18 @@ suite('the ley and the furrow', () => {
     const mown = await p.prose('mow at the "far side"');
     expect(mown).toMatch(/nothing on it worth a scythe|first swathe/i);
     // ⚠ (soak repair 2026-11-17) A mow that STARTS holds the hands until it
-    // ends, and the plough after it was refused "Your hands are busy with
+    // ends, and the plow after it was refused "Your hands are busy with
     // something else." The point here is the draw, not the hay: put it down.
     if (/first swathe/i.test(mown)) await p.cmd('cancel');
   }, 60_000);
 
   it('⭐ a man-drawn share goes in about half as far as a beast’s', async () => {
-    // ⭐ The plough lives at the field's headland (cover build): a beam
+    // ⭐ The plow lives at the field's headland (cover build): a beam
     // and a share are heavier than a body carries, so it is used where it
     // lies — and it used to be fetched from the yard, which no fresh
     // character could lift, so this checkpoint matched the refusal.
     expect(await p.prose('plow at the "far side"')).toMatch(
-      /traces over your shoulders|ploughed for the season|already ploughed/i
+      /traces over your shoulders|plowed for the season|already plowed/i
     );
   }, 120_000);
 });

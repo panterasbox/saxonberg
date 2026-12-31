@@ -16,7 +16,7 @@
  * `eval`, and a player's verbs check everything around it.
  *
  * ⚠ The calendar: the world boots at midnight on 1 Arienle, midwinter, and
- * no crop verb waits on the season — the home field is ploughed and sown
+ * no crop verb waits on the season — the home field is plowed and sown
  * the first morning. Every look is taken in daylight: a dark field binds
  * the wrong thing and reads as nothing.
  *
@@ -43,13 +43,13 @@ import {
 
 /**
  * ⚠ Why this file cannot run twice: it hires itself onto the campus
- * farm's laborer seat, ploughs and sows the university's home field and
+ * farm's laborer seat, plows and sows the university's home field and
  * cuts it to stubble, cuts a swath of the Delight's wheat, moves the
  * college herd, grubs out and replants a Waponi cane piece, and eats into
  * the dairy's rick. None of that is regenerated.
  */
 export const DIRTY_REASON =
-  'takes a campus laborer seat, ploughs, sows and cuts the home field, ' +
+  'takes a campus laborer seat, plows, sows and cuts the home field, ' +
   'cuts the Delight bench, moves the college herd, grubs and replants a ' +
   'Waponi smallholding, and draws down the dairy rick';
 
@@ -268,7 +268,7 @@ async function swardTo(where: string, parcel: string, fraction: number): Promise
   return founderEval(
     where,
     parcel,
-    // ⚠ Of the sward's CEILING, not the reserve's capacity: ploughing and
+    // ⚠ Of the sward's CEILING, not the reserve's capacity: plowing and
     // sowing shrink the grass's area, and 0.53 of the capacity read
     // "ready" (blocking run 2) — a quarter-hour's mowing.
     // ⭐ Every field's grass — the sward is the fields' (tracts build D24).
@@ -391,29 +391,29 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     await doing(p, 'job apply for laborer');
   }, 600_000);
 
-  it('3. on shift, the herd goes to the paddock and the field is ploughed for the season — once', async () => {
+  it('3. on shift, the herd goes to the paddock and the field is plowed for the season — once', async () => {
     await daylight();
     spring3 = await collegeHead(3);
     await goTo(HOME_FIELD);
     await act(p, 'clock on');
-    // 13. On shift, the herd moves — the home field is wanted for the plough.
+    // 13. On shift, the herd moves — the home field is wanted for the plow.
     await doing(p, 'move college herd to back paddock');
     await doing(p, 'go east');
     expect(await read(p, 'look')).toMatch(/six head of the college herd are grazing it/i);
     await doing(p, 'go west');
     // ⭐ The seedbed is a FIELD's (tracts build D24): each field the drive
-    // sows is ploughed by name.
+    // sows is plowed by name.
     for (const field of ['the gate end', 'the middle']) {
       let said = '';
-      for (let i = 0; i < 5 && !/ploughed for the season/i.test(said); i++) {
+      for (let i = 0; i < 5 && !/plowed for the season/i.test(said); i++) {
         said = (await work(p, `plow at "${field}"`)).said + ' ' + (await read(p, `look at "${field}"`));
       }
-      expect(said, field).toMatch(/ploughed for the season/i);
+      expect(said, field).toMatch(/plowed for the season/i);
     }
     // ⚠ `look at <field>` pins the focus on the field; a bare `look` would
     // then read the field, not the tract. Back to the room.
     await read(p, 'look here');
-    await refused(p, 'plow at the "gate end"', 'already-ploughed');
+    await refused(p, 'plow at the "gate end"', 'already-plowed');
   }, 1_200_000);
 
   it('4. sowing takes an area per act and spends the seed in proportion — drilled, on half of it: about two-thirds sown', async () => {
@@ -478,7 +478,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     await goTo(YARD);
     await act(p, 'get scythe');
     await goTo(HOME_FIELD);
-    // ⚠ Through `work`: after the ploughing and sowing the body is too
+    // ⚠ Through `work`: after the plowing and sowing the body is too
     // tired to mow (fresh-world run, 2026-11-18) — rest, and go again.
     mown = /cut it down to the residual/i.test((await work(p, 'mow at the "far side"')).said);
     expect(mown, 'the long grass was mown for hay').toBe(true);
@@ -588,7 +588,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     note(`day ${await dayOfYear()}: ${looked.slice(0, 200)}`);
   }, 600_000);
 
-  it('12. ratoon decline: tired stools are grubbed out, ploughed and replanted from cut cane', async () => {
+  it('12. ratoon decline: tired stools are grubbed out, plowed and replanted from cut cane', async () => {
     // Several ratoons on, by the record: the drive cannot cut a piece five
     // times over, so the smallholding's crop is set five cycles in.
     await founderEval(
@@ -599,12 +599,12 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     await daylight();
     await goTo(SMALLHOLDING);
     expect(await read(p, 'look')).toMatch(/stools are tired/i);
-    // The holder's work: grub, plough, replant from cut cane.
+    // The holder's work: grub, plow, replant from cut cane.
     // The Okafors' piece is Waponi Woo's: the founder works it seated on
     // that committee (wizard-axis D13).
     const gov = await Session.open('founder', { startLocation: SMALLHOLDING, committees: ['/world/terminus/country/waponi-woo'] });
     try {
-      // The Okafors' spade and plough are at the piece. A bundle off the
+      // The Okafors' spade and plow are at the piece. A bundle off the
       // old stools first, by hand — what the new planting is laid from.
       // ⭐ Empty-handed (size and carrying): a 30 kg bundle takes both hands,
       // so with the spade already in one every bundle was set down in the
@@ -621,12 +621,12 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
       expect(refusedFor(grubbed.r)).toBeNull();
       expect(await read(gov, 'look')).not.toMatch(/stand of sugar cane grows/i);
       await doing(gov, 'drop spade');
-      let ploughed = '';
-      for (let i = 0; i < 4 && !/ploughed for the season/i.test(ploughed); i++) {
+      let plowed = '';
+      for (let i = 0; i < 4 && !/plowed for the season/i.test(plowed); i++) {
         await work(gov, 'plow');
-        ploughed = await read(gov, 'look');
+        plowed = await read(gov, 'look');
       }
-      expect(ploughed).toMatch(/ploughed for the season/i);
+      expect(plowed).toMatch(/plowed for the season/i);
       await doing(gov, 'get 1 bundle');
       await doing(gov, 'plant cane');
       expect(await read(gov, 'look')).toMatch(/stand of sugar cane grows over a strip of it, just emerging/i);

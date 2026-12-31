@@ -368,7 +368,7 @@ describe('libations annexes — the serving recipes and the zone', () => {
       // ⭐ Asked what it IS, not named: a recipe that names the substance it
       // makes is production (a mash, a must, crushed ice, a pressed juice); a
       // serve pours a blend with none. And a thing raised from parts
-      // (farming's plough), or a dish, is no pour.
+      // (farming's plow), or a dish, is no pour.
       return !raw.outputMaterial && !['tangible', 'edible'].includes(String(raw.outputApplication));
     };
     const inTrades = [...ANNEXES, 'trade-distilling', 'trade-hospitality'].flatMap((p) =>

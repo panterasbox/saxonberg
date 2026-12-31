@@ -41,7 +41,7 @@ while she is in milk; ask too soon and she will tell you so.
 A young male can be cut for castration with a knife, by someone who knows
 some medicine: `operate <animal> for castration with <knife>`. A bull calf
 cut young grows into a steer and then an ox — heavier than a bull, and
-steadier in hand, which is why oxen pull the plough. A boar cut young is a
+steadier in hand, which is why oxen pull the plow. A boar cut young is a
 barrow; a cockerel, a capon. A male cut young does not serve.
 
 ## Coats and the cold {#coats}

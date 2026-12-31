@@ -55,14 +55,14 @@ import {
 
 /**
  * ⚠ Why this file cannot run twice: it takes a campus laborer seat,
- * ploughs, sows and cuts the university's home field, pulls stems off the
+ * plows, sows and cuts the university's home field, pulls stems off the
  * Delight's bench, ties a label to a plant in the home field, takes a pail
  * from the Delight byre and a can from the rubber works, and spends the
  * farm's water and a sack of compost — and the founder dries and starves
  * the home field's fields by `eval`. None of that is regenerated.
  */
 export const DIRTY_REASON =
-  'takes a campus laborer seat, ploughs, sows and cuts the home field, ' +
+  'takes a campus laborer seat, plows, sows and cuts the home field, ' +
   'pulls stems off the Delight bench, labels a plant, takes a byre pail ' +
   'and a rubber-works can, spends the farm water and compost, and dries ' +
   "and starves the home field tract's fields by founder eval";
@@ -440,9 +440,9 @@ function expectOkish(r: CommandResult): void {
 /* ═══════════════════════ Stage A — spring ═══════════════════════ */
 
 suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => {
-  it('6a. hired on, the home field is ploughed and sown field by field', async () => {
+  it('6a. hired on, the home field is plowed and sown field by field', async () => {
     await toDay(SOW_DAY);
-    // Hired first, hands still free: the home field is wanted for the plough
+    // Hired first, hands still free: the home field is wanted for the plow
     // (the cover drive's step 13), so the herd goes to the back paddock.
     // ⚠ (soak lane, 12-22) `move` belongs to the herdbook (or to a drafted
     // animal beside you), and it reaches only the fields next to where you
@@ -475,13 +475,13 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     // The store was a fresh login, which ended the shift: back on it.
     await act(p, 'clock on');
     // ⭐ The seedbed is a FIELD's (tracts build D24): each field the drive
-    // sows is ploughed by name.
+    // sows is plowed by name.
     for (const field of ['the gate end', 'the middle', 'the far side']) {
       let said = '';
-      for (let i = 0; i < 5 && !/ploughed for the season/i.test(said); i++) {
+      for (let i = 0; i < 5 && !/plowed for the season/i.test(said); i++) {
         said = (await work(p, `plow at "${field}"`)).said + ' ' + (await read(p, `look at "${field}"`));
       }
-      expect(said, field).toMatch(/ploughed for the season/i);
+      expect(said, field).toMatch(/plowed for the season/i);
     }
     // ⚠ `look at <field>` pins the focus on the field; a bare `look` would
     // then read the field, not the tract. Back to the room.
@@ -512,7 +512,7 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
       expect(refusedFor(r), s).toBeNull();
     }
     expect(await read(p, 'inventory')).not.toMatch(/seed wheat/i);
-    // ⚠ A hectare ploughed and sown runs past dark (final pass 4: every
+    // ⚠ A hectare plowed and sown runs past dark (final pass 4: every
     // look after it read "pitch dark", and the hand, cold and winded, could
     // not lift a watering can in Stage B). A night's rest indoors, then
     // back out in daylight.

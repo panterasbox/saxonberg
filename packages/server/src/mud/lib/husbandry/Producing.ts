@@ -303,7 +303,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
      * The list moved off the `Livestock` CLASS onto this mixin because
      * `Livestock` promised `milk`, `shear` and `gather` on every animal
      * in the trade whether or not it gave anything: a sheepdog offered
-     * `shear` and a plough ox offered `milk`, and each controller had to
+     * `shear` and a plow ox offered `milk`, and each controller had to
      * un-promise it at execute time. **A guard that re-narrows the host
      * set is the tell that the affordance is on the wrong host.**
      *

@@ -82,9 +82,9 @@ data:
   # — on the teaching farm, the student forks the hay.
   props:
     - /world/terminus/eternal/campus-farm/thing/field-trough
-    # ⭐ The plough lives at the headland (cover build): too heavy to carry,
+    # ⭐ The plow lives at the headland (cover build): too heavy to carry,
     # it is used where it lies.
-    - /trade/farming/thing/plough
+    - /trade/farming/thing/plow
     # ⭐ So does the seed drill (field population): `plant` finds it within
     # reach and lays the crop in rows on half the seed.
     - /trade/farming/thing/seed-drill

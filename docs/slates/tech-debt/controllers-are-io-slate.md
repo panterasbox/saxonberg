@@ -500,7 +500,7 @@ a wall sconce are equally common), `butcher vessel` (kept), `close`/`open`
 (kept), `shoot`/`throw target` (room — you never aim at your own pack), the
 posture verbs (`sit`/`stand`/… on `["$focus", "reachable"]`, kept: a chair
 is standing, but a tie with a carried thing named `chair` does not arise).
-`scrape`, `groove`, `hew`, `mow`, `plough` were on the plan's seed list, but
+`scrape`, `groove`, `hew`, `mow`, `plow` were on the plan's seed list, but
 their TARGET is a string (the patch, the face) — their only object arg is
 the tool, which keeps `reachable`.
 
@@ -555,7 +555,7 @@ the tool, which keeps `reachable`.
 | `dyeing/dye.yaml` |  | `bath` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `energy/sever.yaml` |  | `line` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `farming/mow.yaml` |  | `part` | `[reachable]` | **room-first** | world act — underfoot or standing |
-| `farming/plough.yaml` |  | `part` | `[reachable]` | **room-first** | world act — underfoot or standing |
+| `farming/plow.yaml` |  | `part` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `farming/unmark.yaml` |  | `field` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `fishing/fish.yaml` |  | `shore` | `[reachable]` | **room-first** | world act — underfoot or standing |
 | `fishing/lay.yaml` |  | `shore` | `[reachable]` | **room-first** | world act — underfoot or standing |
@@ -711,7 +711,7 @@ the tool, which keeps `reachable`.
 | `employment/appoint.yaml` |  | `target` | `[reachable,online]` | keep | a person or animal — never carried |
 | `employment/dismiss.yaml` |  | `target` | `[reachable,online]` | keep | a person or animal — never carried |
 | `farming/mow.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
-| `farming/plough.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
+| `farming/plow.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |
 | `forestry/fell.yaml` |  | `axe` | `[reachable]` | keep | instrument in hand |
 | `forestry/rive.yaml` |  | `froe` | `[reachable]` | keep | instrument in hand |
 | `forestry/tap.yaml` |  | `tool` | `[reachable]` | keep | instrument in hand |

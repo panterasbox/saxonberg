@@ -323,7 +323,7 @@ describe("general-store content integrity", () => {
     // ⭐ The homebrew kit's small press — a screw press, which every press
     // a recipe asks for is now (thing-rows D18): a Good underneath.
     "/platform/thing/ScrewPress",
-    // ⭐ A spare part — the plough share, a sole, a bowstring, a whorl — is a
+    // ⭐ A spare part — the plow share, a sole, a bowstring, a whorl — is a
     // `Part` (thing-rows D11): made, worn, fitted, and no tool on its own.
     "/platform/thing/Part",
     "/platform/thing/equipment/Weapon",

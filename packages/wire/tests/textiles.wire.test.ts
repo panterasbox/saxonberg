@@ -131,7 +131,7 @@ beforeAll(async () => {
  * Leaving the room as you found it is what makes this file repeatable
  * without a reset. ⓘ That it is NECESSARY is the finding: the tailor's
  * shop cannot outfit a second tailor, and the campus farm's yard has the
- * identical problem with its spade, scythe, kit and plough.
+ * identical problem with its spade, scythe, kit and plow.
  */
 afterAll(async () => {
   if (p) {

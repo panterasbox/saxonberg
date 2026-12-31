@@ -653,7 +653,7 @@ export interface Soil {
    * @hook Why this ground refuses a SOWING right now, in words, or
    * `null` when it may be sown (cover build D4). Default `null` — a pot
    * or a bed is never refused by its ground. A field answers *not
-   * ploughed for the season* or *a different crop stands in it*: the
+   * plowed for the season* or *a different crop stands in it*: the
    * seedbed is the ground's state, so the verb asks the ground.
    */
   sowingRefusal(): string | null;
@@ -812,7 +812,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
     /**
      * ⭐ How water is let onto this ground (water-supply D15): a gate (a
      * turnout's path, or a cistern's), the METHOD — `flood` (the whole
-     * field, 0.5 kept), `furrow` (down ploughed furrows, 0.65), `basin`
+     * field, 0.5 kept), `furrow` (down plowed furrows, 0.65), `basin`
      * (banked basins, 0.8), `overhead` (sprinkled, 0.75) — the inlet's
      * capacity in L/s, and the water's salt.
      */
@@ -1150,7 +1150,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       const growsInto = seed.getGrowsIntoPath();
       if (!growsInto) return { ok: false, reason: "seed-names-no-plant", facts: { seed } };
       // Whose ground it is outranks what state it is in: a stranger is told
-      // it is not theirs, never that it wants ploughing or that another
+      // it is not theirs, never that it wants plowing or that another
       // crop stands on it.
       const zoned = await this.cultivationZoningAt(ground);
       if (zoned) {

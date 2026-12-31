@@ -453,7 +453,7 @@ data:
     # ⭐⭐⭐ The WEAR-PART line (assembly AC 13) — and the reason each is
     # here is the same as the haft's: the whole outlives a dozen of them,
     # so the part is what people come back for. A pane for the lantern on
-    # this shelf (crack it and the room goes dim); a share for the plough
+    # this shelf (crack it and the room goes dim); a share for the plow
     # (the ground eats one a season); a string and a pair of nocks for the
     # bow; soles for the boots; a shaft and a whorl for the spindle; a
     # bellows for the smoker; a cushion for the armchair. ⚠ A general
@@ -461,7 +461,7 @@ data:
     # smith, the stringmaker, the horner, the tanner — and this comment is
     # the record that it is one: somebody hauled them here.
     - { itemTemplatePath: /trade/glass/thing/pane, par: 3 }
-    - { itemTemplatePath: /trade/smithing/thing/part/plough-share, par: 2 }
+    - { itemTemplatePath: /trade/smithing/thing/part/plow-share, par: 2 }
     - { itemTemplatePath: /trade/textiles/thing/bowstring, par: 4 }
     - { itemTemplatePath: /stuff/thing/arms/nock, par: 4 }
     - { itemTemplatePath: /trade/tanning/thing/sole, par: 4 }
@@ -736,7 +736,7 @@ data:
     # The wear parts, each a fraction of the whole it keeps going — which
     # is the arithmetic that makes mending cheaper than replacing (AC 9).
     /trade/glass/thing/pane: 3
-    /trade/smithing/thing/part/plough-share: 6
+    /trade/smithing/thing/part/plow-share: 6
     /trade/textiles/thing/bowstring: 2
     /stuff/thing/arms/nock: 1
     /trade/tanning/thing/sole: 2

@@ -226,7 +226,7 @@ exactly what the drive has to prove rather than the suite.
 
 - **Engagements** ([activity.md](../../subsystems/activity.md)) — a quern
   that holds your `hands` for the whole grind, hauling, hewing, the
-  plough. An engagement with a duration and a labor term IS an
+  plow. An engagement with a duration and a labor term IS an
   exertion; the producers emit it at completion.
 - **Locomotion** — a `run` pace over ground, a climb, a swim. The
   traverse ripple already knows the distance and the mode.

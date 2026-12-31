@@ -268,7 +268,7 @@ collapse onto these seams, and the drive proves the list empty:
 7. **The airway is never consulted** — `eat`, `drink`, `sip`, `dose`,
    `smell`, `taste`, `blow`.
 8. **No drag** — combat, ranged, every swung tool (`hew`, `fell`, `rive`,
-   `plough`).
+   `plow`).
 9. **Posture and floor** — `sit`, `kneel`, `dig`, `plant`, `ditch` work in
    mid-water; § 3's floorless bands fix most.
 10. **Sight has no attenuation or color filter** — `look`, `search`,

@@ -21,7 +21,7 @@
  * until you are good enough, make a barrel instead, then a cask; let it
  * dry out and drive its hoops back down for nothing; spend it and have it
  * re-fired; have the gauger measure it; take it apart; raise a chair round
- * a frame and a cushion; re-shoe a plough twice; re-string a bow; pull a
+ * a frame and a cushion; re-shoe a plow twice; re-string a bow; pull a
  * spindle apart; and restart the world and find what you made.*
  *
  * ⚠ Every checkpoint asserts a STATE CHANGE read back off the world (a
@@ -103,7 +103,7 @@ const T = {
   peg: '/trade/carpentry/thing/timber/peg',
   brewCask: '/trade/brewing/thing/cask',
   frame: '/trade/carpentry/thing/frame',
-  plough: '/trade/farming/thing/plough',
+  plow: '/trade/farming/thing/plow',
   hideFace: '/trade/tanning/thing/hide-face',
   boss: '/trade/smithing/thing/part/shield-boss',
   rivet: '/trade/smithing/thing/part/rivet',
@@ -569,7 +569,7 @@ suite('⭐ the exemplar span (drive 13, 20, 21; AC 5, 13)', () => {
     await toDaylight();
     const j = await newPlayer('joiner', STORE);
     await buy(j, 'cushion', 2);
-    await buy(j, 'plough share', 2);
+    await buy(j, 'plow share', 2);
     await buy(j, 'bowstring');
     await buy(j, 'spindle shaft');
     await buy(j, 'whorl');
@@ -592,14 +592,14 @@ suite('⭐ the exemplar span (drive 13, 20, 21; AC 5, 13)', () => {
     expect(swapped).toMatch(/take the old one back/i);
   }, 300_000);
 
-  it('⭐⭐⭐ drive 20 — the plough’s share is replaced alone, twice; a bow is re-strung', async () => {
-    await cloneHere(SMITHY, T.plough);
+  it('⭐⭐⭐ drive 20 — the plow’s share is replaced alone, twice; a bow is re-strung', async () => {
+    await cloneHere(SMITHY, T.plow);
     for (let season = 0; season < 2; season++) {
-      const fitted = await say(joiner, 'fit share to plough');
+      const fitted = await say(joiner, 'fit share to plow');
       expect(fitted, `season ${season} share: ${fitted}`).toMatch(/fit a new share/i);
     }
-    const plough = await examine(joiner, 'plough');
-    expect(plough, `plough: ${plough}`).toMatch(/beam/i);
+    const plow = await examine(joiner, 'plow');
+    expect(plow, `plow: ${plow}`).toMatch(/beam/i);
     const strung = await say(joiner, 'fit bowstring to bow');
     expect(strung, `restring: ${strung}`).toMatch(/fit a new bowstring/i);
   }, 300_000);

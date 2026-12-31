@@ -394,7 +394,7 @@ vocabulary for one act: the player learns a word `help` never teaches, a
 script works with one and an alias table with the other, and every collision
 check has twice the surface. Which word: the plain English a player says;
 where the file's word was the rarer one, the file moves (`light`, not
-`ignite`; `plow`, not `plough` — American English).
+`ignite`; `plow`, not `plow` — American English).
 
 ⚠ When a word used to choose a behavior (`shake` vs `stir`, `dive` vs `swim`),
 the behavior moves to what it is ABOUT: the vessel names its own working (the
@@ -597,7 +597,7 @@ would have made one view carry both grammars (`as <share>` and `with
 boundary on held ground* is the primitive other content extends (pens,
 plots, claims), and scoring ice is one trade's gesture with a plain word
 of its own. Ice yielded — not to `score`, which the platform already
-claims (`social/score`), but to **`groove`**, what an ice plough did.
+claims (`social/score`), but to **`groove`**, what an ice plow did.
 `cut marked` keeps its word: "marked" is the ice's state.
 
 ### `async:` — detach the controller from the giver's input chain
@@ -2690,7 +2690,7 @@ Every view now declares ONE verb (`lint:one-word`), a `category:`
 (`lint:command-views`) and, at most, a removable `defaultAliases:` list;
 77 extra words on 65 views were deleted or minted as the five default
 aliases (`l`, `i`, `h`, `?`, `'`) — W6, `831bff42b^..3f6a71578`. Where the
-rarer word held the file it moved (`ignite` → `light`, `plough` → `plow`);
+rarer word held the file it moved (`ignite` → `light`, `plow` → `plow`);
 `make` became the shell's `do`; silk's `reel` became `unwind`; mining's
 `drive` became `drift`. Institution transactions became subcommands of
 their noun (`house appoint`, `job apply`, `shelf consign`, `rack check`,

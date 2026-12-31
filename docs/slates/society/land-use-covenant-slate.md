@@ -159,7 +159,7 @@ has merged them: a refusal message with no diegetic cause.
 The reason this extends across every RGO *without per-trade code* is a
 seam the grain chain just built (`lint:instrument-args`, on
 `design/grain-chain`, at zero): **an instrument is an ARGUMENT, not a
-search.** Every RGO act — `fell`, `hew`, `mill`, `net`, `plough`,
+search.** Every RGO act — `fell`, `hew`, `mill`, `net`, `plow`,
 `char` — declares the thing it acts *with* as a named view argument
 resolved by the binder, and the controller reads it off the model.
 
@@ -188,7 +188,7 @@ building once three do.**
 |---|---|---|
 | forestry | *handsaws only in this wood* · *coppice only — no standard felled* (an act covenant) | axe / billhook / handsaw / chainsaw; the felling act's `kind` |
 | mining | *no powder within the claim's fringe* · *hand-got coal only* | pick / drill / blasting powder |
-| farming | *no plough on the bench* (the Amish / no-till shape) · *no engine on the water meadow* | ard / plough / tractor |
+| farming | *no plow on the bench* (the Amish / no-till shape) · *no engine on the water meadow* | ard / plow / tractor |
 | fishing | *rod and line only* · *no nets on this reach* | rod / trap / net / spear |
 | hunting | *no firearms in the chase* · **the close season** (a covenant on time) | bow / gun; the calendar |
 | logistics | *no wheels on the pilgrim road* · *no engines on the lake* | cart / wagon / engine — a vehicle is an instrument |
@@ -442,7 +442,7 @@ forever. Changing it is **rezoning**, and should be a fight.
    honest read of the holding. ⭐ Small and large are not modes; they
    are what you are doing (lens 1, derivable).
 2. **The holder VALUES.** Whether to intensify is the player's call,
-   made through costs, never a setting. A plough team, a cart, bulk
+   made through costs, never a setting. A plow team, a cart, bulk
    storage and hired hands each lower the cost per unit and each needs
    capital and labor. ⭐ **Economy of scale is CONTENT** — the gaps the
    cover build named (grain as bulk, threshing, uncut losses, field

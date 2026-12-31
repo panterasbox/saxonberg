@@ -18,7 +18,7 @@ First consumers: the miner's **pick** (the shipped `pick` recipe,
 unedited — its `head` and `haft` slots are already two parts), then the
 **wood column** (`trade-forestry` rives, the new `trade-carpentry` saws
 and carves, the new `trade-coopering` raises casks) and an exemplar span
-chosen for the joint vocabulary: armchair and bed, lantern, plough, bow,
+chosen for the joint vocabulary: armchair and bed, lantern, plow, bow,
 spear/mace/warhammer/flail, shield, boots, the surveyor's compass, the
 drop spindle, the hive frame, the smoker.
 
@@ -185,7 +185,7 @@ edge and name and mends are the host's own fields, `fit x to it` refuses
 
 | class | composition | parts or one piece |
 |---|---|---|
-| `platform/thing/Tool` | `AssembledMixin(NamedMixin(KeenMixin(CraftedMixin(ToolMixin(DurableMixin(ConstructedMixin(Good)))))))` | pick, felling axe, froe, drawknife, croze, inshave, plough · every other tool one piece |
+| `platform/thing/Tool` | `AssembledMixin(NamedMixin(KeenMixin(CraftedMixin(ToolMixin(DurableMixin(ConstructedMixin(Good)))))))` | pick, felling axe, froe, drawknife, croze, inshave, plow · every other tool one piece |
 | `platform/thing/Part` | `Tool`'s stack less `ToolMixin`: `AssembledMixin(NamedMixin(KeenMixin(CraftedMixin(DurableMixin(ConstructedMixin(Good))))))` | ⭐ a made piece of something larger that is not itself a tool — an axe head, a blade, a whorl, a length of pipe, a boot upper (thing-rows; these rows were `Tool`s stating `capabilities: []`). A loose head fells nothing; fitted, the whole is the tool and keeps the head's edge and name (the line state below). Every part row is one piece today |
 | `equipment/Weapon` (→ `Launcher`) | `Wieldable(Slottable(Keen(Assembled(Named(Crafted(Durable(Constructed(Good))))))))` — Keen OUTSIDE (it reads outward to edged lines) | spear/mace/warhammer/flail, hunting bow · dagger, sword-as-shipped one piece |
 | `equipment/Garment` | `Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good)))))))` | leather boots · every other garment |
@@ -309,7 +309,7 @@ Everything downstream reads those and nothing else:
 | `Lamp` | `getEmittedFlux()` × `lamp.crackedGlassFlux` (0.35) per failed `facing` pane — the room is darker; the ONE funnel for what a pane does to the light |
 | `Furniture` | `getRestQuality()` scales by structural condition; a failed cushion leaves you on the bare frame (`chair.bareFrameRest`, 0.5) |
 | an instrument | `Reading.ceilingOf` already reads `getCondition()` — a damaged compass reads coarser for free |
-| the plough | the bout wears the share; ploughing refuses naming a failed part |
+| the plow | the bout wears the share; plowing refuses naming a failed part |
 
 ### ⭐ Green work warps; flat-sawn work cups
 

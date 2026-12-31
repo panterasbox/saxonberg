@@ -179,23 +179,23 @@ const PLOW_FELT_COST = 14;
 /** Labor one bout banks per unit of draught (`improvementBill` units). */
 const PLOW_LABOR_PER_ACT = 1;
 /**
- * Condition one bout takes off the plough — which lands on its share.
+ * Condition one bout takes off the plow — which lands on its share.
  * Twenty-five bouts to a share: about one field turned.
  */
 const SHARE_WEAR_PER_BOUT = 0.04;
 
-/** Why a bout of ploughing is refused — closed; `plow` words each. */
+/** Why a bout of plowing is refused — closed; `plow` words each. */
 export type PlowRefusalReason =
   | 'part-failed'
   | 'crop-stands'
   | 'no-field-marked'
-  | 'already-ploughed';
+  | 'already-plowed';
 
-export type PlowRefusal = ActRefusal<PlowRefusalReason, { plough: Stuff; part: string }>;
+export type PlowRefusal = ActRefusal<PlowRefusalReason, { plow: Stuff; part: string }>;
 
 /** What the begin words need. */
 export interface PlowBegin {
-  plough: Stuff;
+  plow: Stuff;
   /** A beast in the traces (draught > 1.5). */
   beast: boolean;
 }
@@ -249,10 +249,10 @@ export default class Tract extends TractBase {
    * gone silent without this block.**
    *
    * The improvement acts moved to the platform with `ImprovableMixin`, and
-   * `plow` went with them in the same list — but ploughing is not
+   * `plow` went with them in the same list — but plowing is not
    * improvement, it is farming's own act on a tract, so it did not belong
    * in a kernel mixin's contributions. A verb nothing affords parses as
-   * *"I don't understand 'plough'"*, and **every controller test would
+   * *"I don't understand 'plow'"*, and **every controller test would
    * still have passed**: the affordance is a static on a class and nothing
    * type-checks its absence. Two builds in this repo shipped exactly that
    * failure and only found it by driving the world.
@@ -566,7 +566,7 @@ export default class Tract extends TractBase {
   /**
    * ⭐ The tract answers `sow` only for its unmarked ground (tracts build
    * D25): nothing is planted until a field is marked. Once one is, the
-   * FIELD the act lands on answers (ploughed this season, or not).
+   * FIELD the act lands on answers (plowed this season, or not).
    */
   public override sowingRefusal(): string | null {
     if (this.getFields().length > 0) return null;
@@ -850,11 +850,11 @@ export default class Tract extends TractBase {
 
   /**
    * ⭐ Whether the tract's clearing is done, standing crops aside — what a
-   * PLOUGH asks (tracts build): {@link progressOn} reads a crop as scrub so
+   * PLOW asks (tracts build): {@link progressOn} reads a crop as scrub so
    * the kernel's `grub` can take it, and on a tract of several fields a
-   * plough on the empty one must not be sent to grub its neighbor's wheat.
+   * plow on the empty one must not be sent to grub its neighbor's wheat.
    */
-  public isClearedForPlough(cost: ImprovementCost): boolean {
+  public isClearedForPlow(cost: ImprovementCost): boolean {
     return super.progressOn('clearing', cost) >= IMPROVEMENT_DONE_AT;
   }
 
@@ -878,28 +878,28 @@ export default class Tract extends TractBase {
    * one-time improvement); cleared → it turns one FIELD's sward under for
    * a seedbed (cover build D4), refused under a standing crop and twice in
    * one season. ⭐ The pace and the cost are the DRAUGHT — every live body
-   * big enough to pull standing with the ploughman, by mass (D40) — and
+   * big enough to pull standing with the plowman, by mass (D40) — and
    * the ground's stoniness slows both. ⭐⭐ The ground wears the share
    * (assembly D7); a share worn through is a sledge.
    */
   public async plowPlanFor(
     actor: Stuff,
-    plough: Stuff,
+    plow: Stuff,
     named: (Stuff & Soil) | null,
   ): Promise<PlowAnswer> {
     const refuse = (reason: PlowRefusalReason, part = ''): PlowRefusal => ({
       ok: false,
       reason,
-      facts: { plough, part },
+      facts: { plow, part },
     });
-    if (MixinApi.isAssembled(plough)) {
-      const failed = plough.failedLines()[0];
+    if (MixinApi.isAssembled(plow)) {
+      const failed = plow.failedLines()[0];
       if (failed) return refuse('part-failed', failed.part);
     }
     const { sample, bill } = await this.readGround();
     // ⚠ The crop first: while one stands the tract reads its clearing as
-    // unfinished, and a plough must never be the thing that grubs it.
-    const clearing = !this.isClearedForPlough(bill);
+    // unfinished, and a plow must never be the thing that grubs it.
+    const clearing = !this.isClearedForPlow(bill);
     if (clearing && this.getCrop()) return refuse('crop-stands');
     let field: (Stuff & Field) | null = null;
     if (!clearing) {
@@ -908,26 +908,26 @@ export default class Tract extends TractBase {
       if (resolved.ok !== true) return resolved;
       field = (resolved.part ?? this.getFields()[0]!) as unknown as Stuff & Field;
       if (field.cropsOn().length > 0) return refuse('crop-stands');
-      if (field.isSeedbedFresh()) return refuse('already-ploughed');
+      if (field.isSeedbedFresh()) return refuse('already-plowed');
     }
     const draught = Tract.draughtFor(actor);
     const beast = draught > 1.5;
     const durationMs = Math.round((PLOW_BASE_MS * (1 + sample.stoniness)) / Math.max(0.5, draught));
-    // ⚠ And so is the cost: a man dragging a plough spends himself.
+    // ⚠ And so is the cost: a man dragging a plow spends himself.
     const cost = Math.round(PLOW_FELT_COST / Math.max(1, draught));
     return {
       ok: true,
       durationMs,
       effortW: MixinApi.isExerting(actor) ? actor.wattsForFeltCost(cost, durationMs / 1000) : 0,
-      facts: { plough, beast },
+      facts: { plow, beast },
       onComplete: async (): Promise<ActDone<PlowDone, PlowRefusal>> => {
-        if (MixinApi.isDurable(plough) && !plough.isDestroyed()) plough.wear(SHARE_WEAR_PER_BOUT);
+        if (MixinApi.isDurable(plow) && !plow.isDestroyed()) plow.wear(SHARE_WEAR_PER_BOUT);
         if (field) {
           field.turnUnder();
           try {
             await PersistableApi.captureHostOf(this as unknown as Stuff);
           } catch (err) {
-            console.warn('Tract: capture after ploughing failed:', err);
+            console.warn('Tract: capture after plowing failed:', err);
           }
           await this.creditAgriculture(actor, 1);
           return { ok: true, facts: { kind: 'seedbed', beast } };
@@ -990,7 +990,7 @@ export default class Tract extends TractBase {
    * standing crop keep the scrub down, so clearing does not revert while a
    * herd grazes it or a crop stands on it. Without this a kept clover ley
    * grazed all winter "had scrub on it yet" by spring and took two
-   * clearing ploughs before a seedbed (found walking it in the browser).
+   * clearing plows before a seedbed (found walking it in the browser).
    */
   public override improvementReversion(job: ImprovementJob): number {
     if (
@@ -1489,7 +1489,7 @@ export default class Tract extends TractBase {
     await this.ensureFields(model, seed, sample);
     this.installTractReserves(sample);
     // ⭐ And it is KEPT ground (B37). Without this, a Waponi piece grubbed
-    // of tired cane took ploughing after ploughing for "scrub" that was
+    // of tired cane took plowing after plowing for "scrub" that was
     // never there (browser walk). A holding's copy has no area yet at
     // registration; its holding sizes it and keeps it at wake.
     await this.keepClearing();

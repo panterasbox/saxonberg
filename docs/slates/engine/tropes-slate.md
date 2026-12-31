@@ -132,7 +132,7 @@ list:
 
 | kind | examples | touches | durable record today | written about the actor today |
 |---|---|---|---|---|
-| **A. working matter alone** | smelt, forge, fell, hew, sink, bore, sew, tan, spin, cook, brew, glaze, print, plough, dig, the readings | nobody (sometimes a place) | almost nothing — the object's state | Discipline credit: ~half from rows, ~100 sites hard-coded; success only, nearly everywhere |
+| **A. working matter alone** | smelt, forge, fell, hew, sink, bore, sew, tan, spin, cook, brew, glaze, print, plow, dig, the readings | nobody (sometimes a place) | almost nothing — the object's state | Discipline credit: ~half from rows, ~100 sites hard-coded; success only, nearly everywhere |
 | **B. taking from living things** | rob a hive, milk, shear, tap, fish, release, slaughter, butcher, harvest | an animal, a colony, a stand, a water | the herd book, the waters registry; a chronicle deed for releasing an apex fish | Discipline only; robbing a colony to starvation leaves no trace |
 | **C. caring for a body** | suture, set, operate, transfuse, tend, treat, dose, feed, water, pet; nurse NPCs | another person or animal | the patient's body state only | the carer's Discipline; nothing about care |
 | **D. harm** | attack, shoot, throw at, a trap, poisoned food, a spell, severing a line, a fox's raid | person, animal, a line's customers | the accountability ledger (7 producers): consent and blame, no witnesses | combat's −20/+2 regard; nothing about the actor's character |

@@ -1,6 +1,6 @@
 /**
  * GrooveController — `groove [<patch>]`: cut a grid of grooves across the
- * ice, to be sawn into blocks (an ice plough GROOVED the ice). It was
+ * ice, to be sawn into blocks (an ice plow GROOVED the ice). It was
  * `mark` until the tracts build gave that word to marking a field: rung 2
  * of the collision ladder — drawing a boundary on held ground is the
  * primitive other content extends, grooving ice is one trade's gesture
@@ -29,7 +29,7 @@ export default class GrooveController extends IceActController<'groove'> {
       case 'not-on-ice':
         return 'You cannot work the ice from the water.';
       case 'no-horse':
-        return 'An ice plough wants a horse in the traces, and there is none out here.';
+        return 'An ice plow wants a horse in the traces, and there is none out here.';
       case 'no-clear-ice':
         return 'There is no clear ice there to mark.';
       case 'open':

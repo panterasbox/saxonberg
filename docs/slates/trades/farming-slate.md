@@ -809,9 +809,9 @@ the platform's reason for being, and farming is a clean first vehicle.
 > *Compacted 2026-09-19 — shipped, in three stages and a different shape.*
 > The houseplant pre-v1 → [husbandry.md](../../subsystems/husbandry.md); the bed on ground you
 > own, `feed`, the weakest-link harvest → [smallholding.md](../../subsystems/smallholding.md); the
-> field, `plot`/`grub`/`ditch`/`lime`/`plough`/`mow`, four soil reserves,
+> field, `plot`/`grub`/`ditch`/`lime`/`plow`/`mow`, four soil reserves,
 > the survey ladder → [soil.md](../../subsystems/soil.md). `till` did not ship (clearing is
-> `grub`/`plough`); `sow` is an alias of `plant`; the "hard prerequisite"
+> `grub`/`plow`); `sow` is an alias of `plant`; the "hard prerequisite"
 > sun→ambient light driver was NOT needed — rooms author `ambientIntensity`
 > and the field reads photoperiod for its sward — and it is still open
 > (see *Substrate mapping*).

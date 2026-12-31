@@ -48,7 +48,7 @@ describe('felt cost — the five debits, preserved by construction', () => {
     expect(debit(425, 120)).toBeCloseTo(10, 6);
   });
 
-  it('the field: lime 4 / ditch 5 / grub 6 / mow 8 / plough 14 through wattsForFeltCost', () => {
+  it('the field: lime 4 / ditch 5 / grub 6 / mow 8 / plow 14 through wattsForFeltCost', () => {
     const c = fresh();
     for (const [cost, durationS] of [
       [4, 4],
@@ -59,7 +59,7 @@ describe('felt cost — the five debits, preserved by construction', () => {
     ] as const) {
       expect(debit(c.wattsForFeltCost(cost, durationS), durationS)).toBeCloseTo(cost, 6);
     }
-    // …and the draught still divides the plough: 14 / 2 behind an ox.
+    // …and the draught still divides the plow: 14 / 2 behind an ox.
     expect(debit(c.wattsForFeltCost(7, 7), 7)).toBeCloseTo(7, 6);
   });
 

@@ -250,7 +250,7 @@ not.
 | archetype | the ground | cycle | state |
 |---|---|---|---|
 | **orchard** | perennial trees | years to bear | ⭐ Stage A's fruit cycle ships |
-| **row crop / field** | annual, ploughed | one season | ⚠ needs the field-room (unbuilt) |
+| **row crop / field** | annual, plowed | one season | ⚠ needs the field-room (unbuilt) |
 | **vineyard** | perennial vines | years + vintage | grape ships; `winery` covers the *making* half |
 | **market garden** | intensive, mixed, small | continuous | ⭐ the rung-2 bridge from Hinkley's bed |
 | **pasture** | grows feed; the animal is the product | continuous | ⚠ ranching — and ⭐ *pasture is a field* (§ 8) |

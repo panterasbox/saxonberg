@@ -4,7 +4,7 @@
  *  1. `scrape` and `groove` hand the act to the sheet underfoot; a body the
  *     sheet is not holding up is refused (you do not work ice from the
  *     water), and a room with no sheet is refused.
- *  2. The plough's horse rung: refused with no draft animal on the ice.
+ *  2. The plow's horse rung: refused with no draft animal on the ice.
  *  3. The tool rows: every capability the acts ask for is offered by a row.
  *  4. The boss's go-ahead: he marks the first patch only when the ice bears
  *     the margin.
@@ -152,10 +152,10 @@ describe('scrape and groove hand the act to the sheet', () => {
     expect(sheet.getLog()).toHaveLength(1);
   });
 
-  it('the ice plough wants a horse out on the ice', async () => {
+  it('the ice plow wants a horse out on the ice', async () => {
     const w = walker();
     sheet.occupy(w as never, 'ground:1');
-    const plough = makeStuff(() => {
+    const plow = makeStuff(() => {
       const m = new IceMarker();
       m.setCapabilities(['marking']);
       m.draught = 'horse';
@@ -163,7 +163,7 @@ describe('scrape and groove hand the act to the sheet', () => {
       return m;
     });
     const ctx = ctxFor(w as unknown as Stuff, 'groove');
-    await TestHarnessApi.actAs(ctx.commandGiver, () => makeStuff(() => new GrooveController()).execute({ tool: { stuff: [plough], raw: '' } } as never, ctx));
+    await TestHarnessApi.actAs(ctx.commandGiver, () => makeStuff(() => new GrooveController()).execute({ tool: { stuff: [plow], raw: '' } } as never, ctx));
     expect(rejected(ctx)).toBe('no-horse');
   });
 });
@@ -180,7 +180,7 @@ describe('the rows', () => {
     const r = rows();
     const offered = new Set(Object.values(r).flatMap((x) => (x.data?.capabilities as string[] | undefined) ?? []));
     for (const kind of ['ice-sawing', 'spudding', 'scraping', 'marking']) expect(offered.has(kind)).toBe(true);
-    expect(r['ice-plough']!.data!.draught).toBe('horse');
+    expect(r['ice-plow']!.data!.draught).toBe('horse');
     expect(r['hand-marker']!.data!.gridM).toBe(0.3);
   });
 });

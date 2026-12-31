@@ -2,7 +2,7 @@
  * IceMarker — the marker that scores a grid across the ice so it can be
  * cut into blocks of one size (storage-and-ice D19). ⭐ ONE class, two
  * rungs, both rows: a hand marker (a 30 cm grid, a person pushing it) and
- * an ice plough (a 56 cm grid, a horse in the traces — refused unless a
+ * an ice plow (a 56 cm grid, a horse in the traces — refused unless a
  * draft animal is out on the ice with you). Affords `groove`.
  */
 

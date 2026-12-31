@@ -1,11 +1,11 @@
-# A plough share — ⭐⭐⭐ THE wear part. It cuts the furrow, it is worn
+# A plow share — ⭐⭐⭐ THE wear part. It cuts the furrow, it is worn
 # away by the ground, and it is replaced every season while the beam,
 # the moldboard and the handles go on. A smith who makes shares has a
 # customer for life.
 class: /platform/thing/Part
 data:
-  keywords: [share, plough-share, "plough share", ploughshare, plowshare]
-  shortDescription: plough share
+  keywords: [share, plow-share, "plow share", plowshare, plowshare]
+  shortDescription: plow share
   longDescription: >-
     A pointed iron blade the shape of a spade turned on its side, worn bright along the cutting edge.
   mass: 4.5

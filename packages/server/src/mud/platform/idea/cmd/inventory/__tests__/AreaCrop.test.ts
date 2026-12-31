@@ -682,7 +682,7 @@ describe('the area crop', () => {
 
     it('⭐ the ground may refuse, in its own words', async () => {
       const { giver, ground } = scene();
-      ground.refusal = 'The ground has not been ploughed for the season.';
+      ground.refusal = 'The ground has not been plowed for the season.';
       const seed = makeSeed(3);
       ContainmentApi.move(seed, giver);
       const ctx = makeContext(giver, ground, 'sow');

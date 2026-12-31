@@ -76,7 +76,7 @@ describe('the campus farm', () => {
       readFileSync(`${FARM_DIRS[0]}/place/yard.yaml`, 'utf8'),
     ) as { data: { props: string[] } };
     // ⭐ The farmstead is the yard AND the home field its business works:
-    // the plough lives at the field's headland (cover build), where it is
+    // the plow lives at the field's headland (cover build), where it is
     // used, so traction is answered there.
     const field = parse(
       readFileSync(`${FARM_DIRS[1]}/place/home-field.yaml`, 'utf8'),
@@ -87,7 +87,7 @@ describe('the campus farm', () => {
       expect(props).toContain(bound);
     }
     // farm: storage, water, traction, groundwork, market
-    for (const bound of ['hay-barn', 'trough', 'plough', 'spade', 'handcart']) {
+    for (const bound of ['hay-barn', 'trough', 'plow', 'spade', 'handcart']) {
       expect(props).toContain(bound);
     }
   });

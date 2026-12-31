@@ -502,7 +502,7 @@ distinct point on the real-life attention scale:
 
 **Draught power is body mass; there is no new mechanism.** A person is
 ~70 kg and an ox is 700, so an ox is worth about ten of you and **that
-ratio is authored nowhere**. By hand ploughing is punishing; with an ox
+ratio is authored nowhere**. By hand plowing is punishing; with an ox
 it is work — which makes the ox a genuine capital investment. ⚠ And an ox
 eats whether or not it works.
 

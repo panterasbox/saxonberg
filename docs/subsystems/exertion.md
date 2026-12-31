@@ -82,7 +82,7 @@ census of every step verb (28 `engageStep` sites + cast 300 W, study
 150 W, the mill 620 W, the smelt 425 W, hew 967 / drive 750 / shore
 900). The farming acts keep their authored felt cost and convert
 through `wattsForFeltCost(cost, durationS)` — body-independent, so the
-plough still costs `14 / draught` and a conditioned body feels it as
+plow still costs `14 / draught` and a conditioned body feels it as
 less.
 
 Inside `exert`, in order:

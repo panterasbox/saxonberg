@@ -23,7 +23,7 @@
 | kind | what it leaves | verbs (shipped) | substrate |
 |---|---|---|---|
 | **extraction** | material in your hands: clay, stone, marl, turves, worms, spoil | `dig`, `split` | the ground's worked-act protocol: *the ground decides what comes up* |
-| **improvement** | a changed state of the ground, banked and reverting: drained, cleared, limed, ploughed | `ditch`, `grub`, `lime`, `plough` | kernel ground improvement |
+| **improvement** | a changed state of the ground, banked and reverting: drained, cleared, limed, plowed | `ditch`, `grub`, `lime`, `plow` | kernel ground improvement |
 | **a hole** | a void at a POINT, with a depth | `bore` (drilling), `dig a well` (water-supply) | `HoleMixin` (water-supply); drilling's wellhead |
 | **a place** | a space you walk into | `drive`, `sink`, `raise`, `hew`, `shore` | mining's warren mints rooms |
 

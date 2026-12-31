@@ -2,7 +2,7 @@
 # as graphite (ceramics S12, chill casting): run into a cold iron mold, the
 # carbon stays locked up as iron carbide, and the iron sets WHITE where it
 # breaks, glass-hard and far more brittle than gray. A chilled roll face, a
-# plough share's wearing edge: hard is what it is for. The same pig, poured
+# plow share's wearing edge: hard is what it is for. The same pig, poured
 # into sand, sets gray (`cast-iron`'s `chillsTo`).
 extends: /stuff/idea/material/kind/cast-iron
 data:

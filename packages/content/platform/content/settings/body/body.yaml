@@ -7,7 +7,7 @@
 # the session clock (wind) and the years clock (vitamin C), plus what one
 # exertion costs. Every key is read per use, so `config body.windHalfLifeDays 1`
 # turns a season up inside one session and `config` turns it back. The
-# rates are playtest; the felt-cost figures (what a hew, a plough and a
+# rates are playtest; the felt-cost figures (what a hew, a plow and a
 # smelt cost) are pinned by test against `exertion.*` and must hold.
 # See docs/subsystems/exertion.md.
 settings:
