@@ -37,6 +37,18 @@ like players to be doing real jobs for zorkmids and maybe even standing up their
 - *Proposed:* ground without a purse of its own uses the one around it.
 - *Follows:* an outside author's ground comes with an empty purse. What it hands out was put in or earned.
 
+⭐⭐ **The newcomer's money [DECIDED — the owner, 2026-12-31]:** *"the newcomers 20 is going to become possibly a lot more when we
+change chargen, because you start with a zorkmid budget you use for rerolls and whatever you don't spend you keep (plus maybe
+some floor). so for your worry about people rolling chars to farm zorkmids, let's make it so you have to bankroll new
+characters. your first character is the compact character by default and it comes for free, with the zorkmid stipend. after
+that for non-compact characters you have to bankroll the char which you can do at whatever level you want but it's all
+logged."*
+- *Follows:* the stipend is once for an account, for good, whatever becomes of that character · every other character starts
+  with what its person moves to it, nothing included.
+- *Proposed:* it is the Compact's purse that pays, filled by hand, since making a character is the platform's; what is spent
+  on rerolls goes back there.
+- ⚠ Today `issueNote` pays every character, and the Compact character is chosen, not the first by default.
+
 **What it undoes below:** 1.1 and 1.2 go (no money by formula) · 2.2 goes (nobody is advanced anything) · § 4 cannot happen ·
 § 5's piles are gone, and what stands there now is only what players hold.
 **What it asks of the law:** Money Act 1.4 (*an account belongs to a person, or to a house*) and 3.1 (the perpetual) ·
@@ -113,10 +125,22 @@ the payer's act. None is automatic but the tax.
 ## 7. To rule on
 
 1. ~~What a member is worth to the treasury~~ and ~~how the bar is kept open~~: § 0.
-2. The newcomer's 20: once a person, and out of whose purse?
+2. ~~The newcomer's 20~~: § 0. What is left is how much, and how much of it is safe from rerolls.
 3. How much goes into the bar's purse to begin with, put there by hand and with a reason.
 4. Who on a committee may take money out, when it has more than one member. What went in and out is there for all of them
    to read.
 
-**Not yet read:** the Exchange's prices, ferries, assay and hire fees, property lots, escheat's clocks, and the five banks'
-fees.
+## 8. The rest, read 2026-12-31
+
+| what | in the alpha's places | where it goes |
+|---|---|---|
+| ferries, pilots, assays, hired boats, property lots | none stand there | — |
+| a ride by the travel network | a fee of 1 at Market Street's consoles | the console's house: a purse |
+| the bank's fees | as Goodkin's counter posts them | the bank's house: a purse |
+| an app | the Exchange's price | its maker, less the Exchange's cut. Each is somebody's own |
+| tip jars at the Post and the studio | what people put in | who empties the jar; no player works there yet |
+| Tolla's own purse | empty: no coin is ever written into a page | — |
+| a share, a transfer of title | what two people agree | the seller |
+| a member gone 30 days, then 180 | their account is frozen, then passes on | whom they named; the ground around it; the treasury. Automatic, by the Estate Act |
+
+Each of these moves money that already exists.
