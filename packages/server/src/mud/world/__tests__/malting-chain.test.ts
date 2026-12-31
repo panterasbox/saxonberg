@@ -194,6 +194,22 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
     );
   });
 
+  it('⭐ roasted malt is another substance than the malt it is roasted from, and tastes of it', () => {
+    const roast = recipeOf(MALTING, 'roast-malt');
+    const made = 'content/trade/malting/idea/material/roasted-malt.yaml';
+    expect(roast.getOutputMaterial()).toBe('/trade/malting/idea/material/roasted-malt');
+    // Its own words and its own bitterness: topping up the sack it came out of renamed the pale corn in it.
+    const [black, brown] = [row(MALTING, made), row(BASE, 'content/stuff/idea/material/food/malt.yaml')];
+    const taste = (m: Record<string, unknown>, type: string): number =>
+      (m.tastes as { type: string; amount: number }[]).find((t) => t.type === type)?.amount ?? 0;
+    expect([taste(black, 'bitter') > taste(brown, 'bitter'), taste(black, 'sweet') < taste(brown, 'sweet')]).toEqual([true, true]);
+    // …and no miller, kiln or oven takes it for malt.
+    expect(black.tags).not.toContain('malt');
+    // The one mash that wants it asks for it by the roasting.
+    const brakk = row(join(PACKS, 'cultures'), 'content/ninefold-hold/recipes/brakk-mash.yaml');
+    expect((brakk.inputSlots as { category: string }[]).map((s) => s.category)).toContain('recipe:roast-malt');
+  });
+
   it('the malting chain feeds the mash the distiller already ships', () => {
     // malt -> (mill) -> grist -> wash-mash. The mill is trade-milling's
     // and shipped; what matters here is that the malt we make is the malt

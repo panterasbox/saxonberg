@@ -13,5 +13,4 @@ maxHeatK: 500
 holdS: 7200
 outputApplication: bulk
 outputTemplate: /trade/malting/thing/malt-sack
-outputMaterial: /stuff/idea/material/food/malt
-outputAppearance: malt roasted nearly black
+outputMaterial: /trade/malting/idea/material/roasted-malt
