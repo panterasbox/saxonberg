@@ -62,3 +62,15 @@ back the version before.
 - ⭐ **Friends may come in and look**, before anything is published. They are asked by name, come and go as they like, and carry
   nothing out either.
 - The wardrobe and its like stay as they are.
+
+### What trying it found, and this build must mend *(build-2's hut, 2026-12-31)*
+
+The hut went into a running game and outlived a restart, so the road is there. These stand between that and the test:
+
+1. **Nobody else pauses.** Today the game stops for 4 to 6 seconds at each publish.
+2. **An author can do it**, from their own home, and do it again. Today only the executive may, and the second time is refused.
+3. **What was published is what is there.** A lamp added to a standing room is in the room.
+4. **An update leaves play alone.** What people lit, moved, opened or left stays as they left it.
+5. **Nobody is stranded.** A place that closes or goes says so to those inside and lets them out, and a door to it says that it is closed.
+6. **The door is seen by whoever is standing there**, when it appears.
+7. **Taking a place away takes all of it**: its ground, its group, its record.
