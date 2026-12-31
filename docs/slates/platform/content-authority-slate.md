@@ -227,3 +227,29 @@ kinds of the platform's, dressed as content.** *(An earlier draft read them as p
 build. It is the opposite.)*
 
 *Proposed test:* one place wants it, a script; three places want it, the platform.
+
+### How a script answers **[PROPOSED 2026-12-31, but for what is quoted]**
+
+The engine's own habit, handed to authors: it asks `can…` before a thing is done and says `on…` after (`canOpen`,
+`canTraverse`, `onEntered`, `onStruck`).
+
+- **`canTake`**: say nothing and it goes ahead; return words and it does not happen, and those words are why.
+- **`onTake`**: it happened, and this is what comes of it.
+- **A verb still means what it means.** A script may refuse it or answer it, never make it into another act.
+- **Who may answer, nearest first:** the thing · the people who saw it, through what they notice (npc-behavior-slate) · the
+  place. The first refusal wins.
+- **Echoes are cut short**: things that set each other off are stopped after a few rounds, and the author is told.
+
+⭐⭐ **Whose pen is it? [the owner: "power flows from the pen. that's always the first dynamic you should be looking at"]** A
+script has the pen its author has, and nobody else's:
+
+| | whose | so |
+|---|---|---|
+| refusing what people do in a place | the holder's | anything they like |
+| leaving the game | the platform's | never stopped |
+| somebody's own things | theirs | refused or answered, never changed |
+| their record, balance and messages | theirs | unseen, unless shown; a script sees what anybody in the room would |
+| the ground next door | its holder's | out of reach |
+| other scripts of the same pack | the same author's | shared freely |
+| reading a script | open source | everybody |
+
