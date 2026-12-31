@@ -141,3 +141,19 @@ them as imports in a shop is a really easy way"* to make zorkmids. This settles 
   it stops being one. The owner had asked why not *"just simulate the entire crafting supply chain"*; this lets it fill in
   where the demand is.
 - *Proposed:* the import price is the Minister of Trade's. An author who sets their own has the hole back.
+
+## 8. A place keeps its own books **[the owner's, 2026-12-30/31; the reading PROPOSED]**
+
+*"we can live on grants for a while to try and stimulate a new economy but eventually any given extent has to manage its own
+money sinks and faucets such that they're pulling money back out of the player into their accounts and keeping it
+circulating."*
+
+- **A place cannot give out more than it takes in, and what it is granted, lent or given.** So treasure and rewards come
+  out of the account its visitors pay into, and nobody balances a dungeon from outside.
+- ⭐ **Surplus finds deficit through banks and between authors [the owner]**: *"different content authors can lend to each
+  other if their content is in surplus or deficit and none of that necessarily goes through the compact."* The mechanics are
+  [capital-allocation-slate](../society/capital-allocation-slate.md).
+- *Proposed:* a place pays rent for its ground and for the machine it uses, and that rent funds grants · a grant shrinks as
+  a place finds its feet · a place that runs dry stays open at a guaranteed minimum: rewards stop, hired help goes home.
+- ⚠ **The machine is unmeasured.** The live server has 2 GB for everybody, and `ParcelRecord.allowance` is an empty field.
+  *Proposed:* a place over its budget is slow for the people in it and nobody else.
