@@ -21,8 +21,6 @@ const UNIT_WORDS: Record<string, "L" | "kg" | "count"> = {
   l: "L",
   liter: "L",
   liters: "L",
-  liter: "L",
-  liters: "L",
   kg: "kg",
   kilo: "kg",
   kilos: "kg",

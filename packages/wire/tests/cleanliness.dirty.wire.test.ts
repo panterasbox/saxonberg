@@ -541,7 +541,7 @@ suite('⭐ drive 11 — sulfur burnt in a shut room sours the air (AC 11)', () =
     await say(s, 'light brazier');
     await advance('30 minutes');
     const air = await say(s, 'analyze atmosphere');
-    expect(air, `the cellar air: ${air}`).toMatch(/sulfur|sulfur|dioxide|acrid/i);
+    expect(air, `the cellar air: ${air}`).toMatch(/sulfur|dioxide|acrid/i);
     s.close();
   }, 300_000);
 });

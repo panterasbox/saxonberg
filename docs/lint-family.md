@@ -3067,3 +3067,10 @@ capability the site counts again by itself.
   In its review (W10, every Api's `static needs` stood at boot) seven
   hosts stopped readying an Api's dictionary in `onCreate`:
   `ON_CREATE_CEILING` 78 → 71, `ON_CREATE_LOADING_CEILING` 32 → 25.
+
+## `lint:american-spelling` — the repository is written in American English (2026-12-31)
+
+Reads every tracked text file and path for the British words in `tools/american-spelling/words.txt` and names the
+American form. The rule was in `CLAUDE.md` for months and about 17,000 British spellings were in the tree anyway: a
+rule nobody checks is not kept. The list is shared with `rename.py`, which fixes a branch in one run. What is left out
+on purpose (`catalogue`, `programme`, `draught`, `storey`, and the spellings Americans use too) is in the gate's header.

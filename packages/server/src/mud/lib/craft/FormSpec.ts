@@ -124,7 +124,7 @@ const PROPORTIONS: readonly FormProportion[] = ['tall', 'squat', 'wide', 'narrow
 
 /** Liters per unit, the old measures a potter is asked for in. */
 const UNITS: Readonly<Record<string, number>> = {
-  l: 1, liter: 1, liters: 1, liter: 1, liters: 1,
+  l: 1, liter: 1, liters: 1,
   ml: 0.001,
   pint: 0.568, pints: 0.568, pt: 0.568,
   quart: 1.136, quarts: 1.136,
