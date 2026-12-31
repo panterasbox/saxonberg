@@ -273,6 +273,76 @@ packages/                          on the live box
 - **Moving from a home to a studio** changes the path, and must not change who anybody is
   ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § B).
 
+### ⭐⭐ Three trees, one folder of files (2026-12-31) **[asked by the owner; PROPOSED]**
+
+The owner: *"home dirs are actually three different directories in three different trees … the document tree which the game
+saves back to for persistence a lot in places but the player may also just write to like their logon script. and any of these
+doc tree changes may want actual real git commits in a content pack somewhere."*
+
+**What people write goes in git; what happened stays in the database** and its nightly archive. A document's kind already
+says which it is (document-store.md: `shipped`, `filed`). Counted 2026-12-31 over 100 kinds:
+
+| | kinds | such as | in git |
+|---|---|---|---|
+| shipped | 56 | scripts, recipes, laws, emotes, tropes | yes |
+| filed by the game | 35 | votes, calendars, maps, court cases | never |
+| both | 6 | edition · illustration · local-law · program · release · ship | the ones somebody wrote |
+| neither | 3 | log · subject · venue-eighty-six | no |
+
+- **On disk a home is one clone holding what is written for all three trees**: content rows, code, and shipped documents
+  (`login.msh.yaml`). The game installs the rows and the documents from it. Beside them in Mongo, with no file behind
+  them, are the filed ones. `ls` shows one home.
+- **Writing a shipped kind writes the file, installs it and commits.** Filing one touches no file.
+- **Something that happened can be kept with a pack on purpose.** A picture commissioned in the game is a record; *keep it
+  with the bar* writes it into the pack, so it goes wherever the pack goes.
+- ⚠ **A law the floor passes must commit itself.** Enactment writes the law's document in the database and nowhere else
+  (`DocumentApi.enactLaw`), while the law's pack holds the old text in git; the next merge that touches it finds two laws.
+  The vote is its reviewer.
+
+### ⭐⭐ A pack says plainly what is what (2026-12-31)
+
+The owner: *"I don't think I want our entire content pack structure based on naming conventions. we should be explicit about
+what gets filed where. Looking at this I would have no idea what's what."*
+
+**Today** the installer sorts by folder name: `src/` is code; a folder named for a document kind (`recipes/`, `msh/`, `law/`)
+holds documents; anything else under `content/` is a row. A document in the wrong folder silently becomes a row. Rows carry
+their whole path (`content/world/lounge/agent/tolla.yaml`) and documents do not (`content/msh/last-call.msh`). Counted
+2026-12-31: 3,617 of 3,844 rows say what they are (`class:` or `extends:`); **18 of 3,265 documents say their kind**.
+
+```
+daves-bar/
+  pack.yaml                          who, what it needs, its root
+  content/agent/tolla.yaml           the content tree
+  documents/martini.recipe.yaml      the document tree
+  documents/last-call.msh.yaml
+  source/agent/tolla.ts              the source tree
+```
+
+- **Three folders, one for each tree [PROPOSED]**, with the names the game uses. Every path in them is relative to the
+  pack's root.
+- ⭐⭐ **A document's kind is in its file name, and every document is YAML [the owner]:** *"I dunno if I want msh scripts having a
+  different convention than any other doc. I think we want something like last-call.msh.yaml and there's always a packet of
+  data around the script for whatever. the same would work with any document 'kind'."* The script goes in `source:`, as the
+  store already keeps it, and may then say what it is for.
+- **The kind is said once**, there and not inside. Folders under `documents/` are for people.
+- *Follows:* a wiki page is `<slug>.wiki.yaml`, with no exception for long prose.
+- ⚠ An error in a script counts lines from the script, not from the file.
+- Mechanical, and of a piece with relative paths and the pack reorganization.
+
+### When it commits **[DECIDED — the owner, 2026-12-31: "commit when I stop"]**
+
+- **Every save is written to disk**, so nothing is lost. **A commit is made when the author stops**: at a publish, at sign-out,
+  or when the work has been left alone a while. The message is written from what changed. An author may commit at any time
+  with a better one.
+- **Your own files, outside any pack** (`documents/login.msh.yaml`), are in your repo and ship to nobody. A folder with a
+  `pack.yaml` is a pack.
+
+**Working in two places [PROPOSED].** The same repo is cloned on the author's machine and in their home on the server.
+- When their repo moves and nothing is unsaved in the game, the home follows.
+- When both have moved, nothing is merged for them. The game's work goes to a branch of its own, they are told, and they
+  settle it as they like.
+- A publish names a commit, so what is live is never in doubt.
+
 ### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
 *"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.
 but I want it to ship in the same pack as the lounge, which is run by the lounge committee."*
@@ -288,7 +358,7 @@ but I want it to ship in the same pack as the lounge, which is run by the lounge
 | | author | committer | pushed by |
 |---|---|---|---|
 | from your own machine | your email | you | you |
-| in the game | `<playerId>@saxonberg.local` | Saxonberg | the box's token |
+| in the game | `<playerId>@saxonberg.local` | Saxonberg | the game's account, which they let into that repo |
 
 Both lead to a character: the id directly, an email through the linked GitLab account (provenance.md). Whoever accepts a
 change is its reviewer, never its author. ⚠ Anybody can type anybody's email into git, and lines are votes, so an author is

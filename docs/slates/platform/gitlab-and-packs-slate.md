@@ -203,6 +203,77 @@ current milestone and its progress, open merge requests and their pipelines, jus
 in-game report closing on stream. See [broadcast-ready](./broadcast-ready-slate.md) § the
 lower third.
 
+## 7a. ⭐⭐ Who needs what on GitLab (2026-12-31) **[asked by the owner; PROPOSED except where marked]**
+
+The owner: *"figure out exactly how we're using gitlab and what we expect of all different types of users … it's a big trust
+boundary and I wanna know exactly the ramifications of including new people in the org."* The repos and clones are
+[publication-slate](./publication-slate.md) § 8.
+
+**Nobody needs a seat to contribute.** The project is public: people fork it and send a merge request.
+
+| seat | what it gives | when |
+|---|---|---|
+| none | fork, send changes, report | everybody |
+| Planner | sort and label issues | the first person who offers |
+| Developer | branches in our repo | somebody worked with every week |
+| Maintainer | merging, settings, **and the CI variables: the deploy key and the AWS login** | almost never |
+
+| who | account | where the work goes |
+|---|---|---|
+| a player | none | reports from inside the game (§ 4) |
+| somebody with a home | linked | their own repo; the game's account pushes, they are the author |
+| somebody changing the engine | linked | a fork, then a merge request |
+| the box | its own | pushes live fixes to a branch |
+
+**Changed on GitLab, 2026-12-31 [DONE — the owner: "do it"]:** `master` takes pushes and merges from **Maintainers** only. It
+had taken them from Developers too, so a Developer seat would have changed the live game. `DOCS_MIRROR_REMOTE`, a login
+that pushes, is now given to protected branches only; it had been open to every pipeline.
+
+⚠ **The free plan's limits** (read from GitLab's docs that day): no cap on members of a public group · naming people on a
+protected branch, required approvals and Code Owners are paid · project access tokens are paid, so the box needs an ordinary
+account or a deploy key of its own · the open-source programme gives the top plan free, but asks that the group not seek
+profit and that every project carry an OSI license, and the packs' Creative Commons may not pass. *The game knows who
+holds each path, so it can ask for the holder's yes itself.*
+
+⭐⭐ **The game writes to nobody's repo but by its own account, let in one repo at a time [DECIDED — the owner, 2026-12-31]:**
+*"let people add our bot, one repo at a time."* The game holds no key that writes as a person.
+- **Linking an account says who somebody is**, and nothing else.
+- **To author from inside the game**, they add the game's account to their repo. The commit's author is still them; the
+  account only pushes. They may put it out again whenever they like.
+- *Follows:* the seat they give it is their choice. As a Developer it pushes a branch they merge; as a Maintainer, straight
+  in.
+- *Follows:* each server has an account of its own, so letting ours in lets in nobody else's.
+- Somebody who only works on their own machine need not add it at all: the game reads a public repo without it.
+- ⚠ The free plan has no project token, so ours is an ordinary account. It wants a strong login of its own, and no seat it
+  does not need.
+
+**What a commit carries.** A plain sentence first; then trailers: the pack, who reviewed it, whether an agent wrote it. The
+author stays git's own author field.
+
+**The game's own record stays small.** `authoring_events` says who, which path, when, and by which token; git holds the
+change. *Wanted:* the commit's id on the row, so each leads to the other.
+
+**The file is the truth and the database is installed from it**, in that order, always.
+
+**Drafts:** cms-slate's changeset overlay was never built, and is dropped. A draft is a branch.
+
+### Where review and bugs end up **[the direction is the owner's, 2026-12-31; the rest PROPOSED]**
+
+*"if the game is successful over a long enough timeline we'll want bugtracking and code review inside our own engine running
+in our client. but between now and then I'm up for whatever makes that transition the easiest later … there's a lot of claims
+and deeds being recorded throughout all our processes and I dunno how well gitlab is built to capture any of it."*
+
+- ⭐ **GitLab is never the only place that knows something.** It holds the code and runs the tests. The game keeps the record
+  from the first day: who (the character, and by what right), what they claimed (*I read this and it is honest*), and what
+  came of it (stood, struck, paid, taken back). GitLab knows an account, a seat and *merged*.
+- **So an approval is an act in the game**, which then tells GitLab to merge, and the facts that matter ride in the commit's
+  trailers too.
+- **It moves over by pieces:** big changes read on GitLab and recorded in the game · small ones read and taken in the game ·
+  in the end, all. By then only the screen changes.
+- **The parts exist:** a bug is a thread with a status (forums), a review is a thread on a change, *I'll take this one* is
+  the job board, a fix is a deed (chronicle).
+- **Other tools were not compared, and need not be:** what is asked of the host is git, tests and a way out.
+
 ## 8. Open
 
 1. **The words** — pack · mod · DLC, the owner's to settle; then the rename sweep.
