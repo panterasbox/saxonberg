@@ -329,11 +329,13 @@ daves-bar/
 - ⚠ An error in a script counts lines from the script, not from the file.
 - Mechanical, and of a piece with relative paths and the pack reorganization.
 
-### When it commits **[DECIDED — the owner, 2026-12-31: "commit when I stop"]**
+### When it commits: when you commit it **[DECIDED — the owner, 2026-12-31]**
 
-- **Every save is written to disk**, so nothing is lost. **A commit is made when the author stops**: at a publish, at sign-out,
-  or when the work has been left alone a while. The message is written from what changed. An author may commit at any time
-  with a better one.
+*"I think people just need to be diligent about committing I dont think we need to do it for them … it sounds like a lot of
+machinery just to get people to commit their code."* (This replaces "commit when I stop", from earlier the same day.)
+
+- **Every save is written to disk.** That is all a save does. Nothing in the game commits for anybody, and nothing prompts.
+- The files show what is not committed, as any editor does. A publish names a commit, so there has to be one.
 - **Your own files, outside any pack** (`documents/login.msh.yaml`), are in your repo and ship to nobody. A folder with a
   `pack.yaml` is a pack.
 
@@ -342,6 +344,20 @@ daves-bar/
 - When both have moved, nothing is merged for them. The game's work goes to a branch of its own, they are told, and they
   settle it as they like.
 - A publish names a commit, so what is live is never in doubt.
+
+### A home without git is not kept **[DECIDED — the owner, 2026-12-31]**
+
+*"I would also wanna make sure that people understand a homedir without git is ephemeral until you clone an actual repo. we
+make no guarantees about what we keep on disk."*
+
+- Everybody has a home and may write in it. Until a repo is cloned there, it is a scratchpad: it may be gone tomorrow, and
+  nobody owes it back.
+- **It is said where the work is, not in a page of terms** *(proposed)*: beside the files, *Not saved anywhere else. Link
+  GitLab to keep this*; once, in plain words, the first time somebody writes there; and again before anything is published,
+  since a place needs a repo behind it.
+- Linking later takes what is there and commits it. Nothing is lost by having started without.
+- **With git too, the disk is only a working copy.** What is committed and pushed is kept, by GitLab. What was written since
+  the last commit is not, so committing is on the author, as it is everywhere else.
 
 ### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
 *"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.
@@ -426,8 +442,10 @@ I have a good way to make sure those changes save back to the main repo."*
 ⚠ **Today they do not.** A content edit on the box lives in its database alone. The row then reads as *edited live*, and the
 next merge that touches it opens a conflict for somebody to settle. (Code has `git publish`.)
 
-- **A live edit is always a commit [PROPOSED]**, so there is nothing to remember. The file is written first and the row
-  installed from it, as in a home (§ 8), and the box pushes the commit to the repo the file belongs to.
+- **A live edit is always a file [PROPOSED].** The file is written first and the row installed from it, as in a home (§ 8).
+  Then content is protected as code already is: a deploy that would touch an uncommitted file waits and names it (live-ops § *A
+  live edit is never overwritten*). Committing it is on whoever made it, as everywhere (§ *When it commits*). *(This said "always
+  a commit" until the owner ruled that the game commits for nobody.)*
 - **Content** is live at once. **The engine** is not: it goes as a merge request, through the tests, to `live` (§ 7).
 - Big builds stay as they are.
 

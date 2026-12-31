@@ -79,6 +79,46 @@ trust is the operator's — what the [distribution slate](./distribution-and-hos
 managed hosting sells, under a published privacy policy (data kept, how long, who reads
 it). Players' freedom to leave for another host is what keeps an operator honest.
 
+## 5b. ⭐⭐⭐ Private is a policy: everything we call private, with its five answers (2026-12-31) **[the principle DECIDED — the owner; the table's last three columns PROPOSED where not marked *law*]**
+
+The owner: *"I don't mind some privacy in the game it makes things interesting, but every thing we mark as 'private' we have
+to actually interrogate what the real policy should be, because the PM sits at the top of all of it and needs to be able to
+dole out access to things."* So: who may open it, for what cause, for how long, is the person told, where is it written.
+
+| private | who today | who else, with cause | told? | written |
+|---|---|---|---|---|
+| your **home** | you, and whom you name *(law)* | the Constabulary, a day, contestable (`mod inspect`) *(law)* | at once *(law)* | the moderation record *(law)* |
+| a **direct message** | the two of you | one line, when either of you reports it *(decided)*. More than that: a **warrant**, for one conversation and a span of days *(decided)* | when the warrant ends, at the latest | the court |
+| **what you were shown** (your lines) | you alone, *"no wizard or office included"* *(law)* | a warrant, the same way. ⚠ the law must then say so | the same | the court |
+| your **notifications and inbox** | you | nobody. It holds nothing the rows above do not | — | — |
+| your **contacts**, whom you ignore | you *(law)* | nobody. No cause needs it | — | — |
+| your **deeds, standing, competence** | as you set *(law)* | a jury, for a case about them | in the case | the case |
+| what a **place** remembers of you | you; its staff as their job uses it | the Constabulary, a day | at once | the moderation record |
+| a **stall, a room, a house** | whoever is in it, or holds it | the house; a constable on a call; a warrant | at the door | the call (moderation-slate § The welfare call) |
+| a **secret ballot** | nobody, *the voter included* *(law, Votes Act)* | **nobody, ever.** A vote somebody can look up is a vote somebody can buy | — | — |
+| your **email**, your address on the network | the operator | the law of the land. Never an office of the game | as that law says | outside the game |
+| errors that carry your commands | the Prime Minister *(law)* | — | no ⚠ | nowhere ⚠ it should be |
+
+**A warrant opens a conversation [DECIDED — the owner, 2026-12-31: "allow the warrant"].** The court's, in writing: these two
+people, these days, this cause. *Proposed, with it:*
+
+- **It is said before it is used.** The privacy policy says today that only you can read your messages. It changes first, and
+  a warrant reaches only what was sent after it did. The line: *"Your messages are private. A court of the game may order one
+  conversation opened, for a stated reason and a stated span of days, and both of you are told."*
+- **Both are told**, the one who did nothing too.
+- **It finds what is kept**: a message read is gone after thirty days. The court may order a conversation kept while it
+  decides, without anybody reading it.
+- **What it turns up about anything else is not a case.** A warrant for harassment does not become a search.
+- The Record Act (0.2) and the Court Act each need the sentence.
+
+**What the Prime Minister may do** is decide which seats hold which of the middle column, and take it back. **What they may
+not do** is look without leaving the same record as anybody else, or open the ballot. The operator's own reach (§ 5) is a
+different thing and is not a power of the office: the person who runs the server can read the database, and says so.
+
+⭐ **The box closes most of § 1.** *"Any wizard can write a shadow that snoops on someone's entire session"* was true because
+an author's code ran beside the engine's. In the box a script has only the doors it is given, and none of them opens the
+privacy surface (§ 2). So prevention, impossible in October, is possible for every author but the few who write the platform.
+
 ## 5a. ⭐⭐⭐ PII — the human, not the character **[DECIDED 2026-10-20]**
 
 The owner: *"you need to also think of another type of anonymity which is any and all PII

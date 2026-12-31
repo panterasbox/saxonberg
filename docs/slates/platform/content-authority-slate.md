@@ -62,6 +62,8 @@ signs, conditions, toxin burdens, reserves and equanimity carry no gate, so any 
 
 **What a place may do to a person [DECIDED — the owner, 2026-12-31: "that covers it"]:**
 - **In your place, nearly anything.**
+- **It never writes on their record.** A skill lent lasts as any effect does; what a place says of somebody is a claim in its
+  own name ([pipeline-edge-cases-slate](./pipeline-edge-cases-slate.md) §§ 7–8).
 - **It follows them out only while something keeps it going** (§ 5). A curse wears off; a leg heals at the speed legs heal.
 - **Never:** their money, home or votes, and never speaking or acting as them.
 - ⭐ **They can always find out what hit them**, and where it came from: *Tolla's look. You'll shake it off in an hour or so.*
@@ -113,6 +115,138 @@ nowhere, a purse that prints standing) shows in the records, afterwards. Engine 
 - **Nobody reviews their own**, and the reviewer is paid when it has held up
   ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § *Who gets paid*).
 - The rubber stamp is the owner's for the owner's own fixes, not a rule about small ones.
+
+### ⭐⭐⭐ Review juries (2026-12-31) **[the need and the rule are the owner's; the workings PROPOSED]**
+
+*"if people are writing code they also need to be reviewing code. we can't have one without the other and I can't do all of
+it. now some people are gonna be more interested in review than dev and vice versa so we want to use people where they're best
+used but we're gonna need to actually assemble small juries to review things if we're going to be publishing stuff."*
+
+**Three people, drawn, who do not hold the place.** Two of three say yes and it goes live. A small job gets one.
+
+| what the change does (worked out by the machine, § *Reading a stranger's change*) | who reviews |
+|---|---|
+| words, looks, how somebody behaves | nobody before. The holder decides, and reports after |
+| code in the box; goods, money, a door, a key | **a jury of three** |
+| a place's first opening | a jury of three |
+| the engine | a jury of three who can read it, **and** the Prime Minister |
+
+- **What they are asked** is short and the same every time: does it do what it says; does it make something from nothing; does
+  it reach past its own ground; is it somebody else's work. **Not whether it is good.** Taste is the holder's and the
+  visitors'. A no names which question and where.
+- **Who is in the pool:** below. Drawn by lot, later, from those free, leaving out the holder, whoever wrote it, whoever shares a committee
+  with them, and whoever they reviewed last week.
+- ⭐ **Writing owes reviewing, and the debt is the place's and not the person's.** A place that asks for three reviews owes
+  three. Anybody on its committee may pay them, so the one who likes to read does the reading and the one who likes to write
+  goes on writing. Somebody alone pays their own, or finds a partner who would sooner read, which is how a committee starts.
+  Somebody who reviews more than they owe is paid for it (Make), so a person may live by reviewing alone.
+- **The first one is free.** Nobody can review before they have seen one.
+- **Behind in what it owes**, a place's next change waits longer in line. It is never refused, and a mending of something
+  broken is never held.
+- **No answer in two days** and the draw is made again; the one who did not answer is not paid, and is asked less.
+- **A juror answers for it.** Their names are on the version. If it is struck, the jurors who said yes earn nothing for it, and
+  a seat's count of struck yeses is public, as the constables' reversals are.
+- **Two friends trading yeses** is the obvious cheat. The lot makes it hard, and who says yes to whom is public.
+- **An agent may read for a juror and never be one.** Three people whose agents all say yes are one reviewer.
+
+**Drawn by lot from the first day, however small the pool [DECIDED — the owner, 2026-12-31: *"just let the pool start at me and
+grow naturally"*, and *"we can have the random draw I just don't care if the pool is small"*].** A draw from one is the owner,
+and nothing has to change when it is a draw from thirty. A change needs as many yeses as the pool can give, up to two.
+
+### ⭐⭐⭐ What a reviewer is good at, and how to keep up **[the problem is the owner's, 2026-12-31; the answer PROPOSED]**
+
+*"I really have no idea who can review code yet. the job isn't what it used to be … I have several different patterns I scan
+for in MR and then talk through them with an agent to figure out where the planner went off course … most of my time is spent
+in reviewing for smells … making sure the game remains balanced is a different question than whether the architecture is right
+or mechanics are grounded. but the fact is no one is going to write code anymore it's all going to be agents. agents can crank
+out a lot of code very quickly so the court's biggest problem I think is going to be that of volume. but hopefully the court can
+use LLMs to review it too. we'll have to find a way to pay for all that but people are paying for the dev agents so the money
+is there."*
+
+**So nobody is asked whether they can read code.** A review is several questions, and people are good at different ones:
+
+| the question | who tends to be good at it |
+|---|---|
+| **fair dealing**: does it make something from nothing, does it cheat | anybody suspicious |
+| **balance**: is it worth too much, does it make something else pointless | people who play a lot, and run shops |
+| **grounding**: is it true of the thing it is about | people who know the thing: a cook, a nurse, a farmer |
+| **shape**: is it built the way things here are built | people who have built here |
+
+A change is sent to the questions it raises and no others: a bread recipe never meets *shape*. A juror turns on the ones they
+want. Who is good at which is not decided beforehand. It shows: how often their yes held up, and how often their no was right.
+
+**The agent reads and the person judges.** An agent goes through all of it first, against a list the court keeps, and brings
+back a page: what this does, what smells, where to look. The juror talks it through with the agent and answers. That is how the
+owner reviews today. **The list is the court's own memory**: it starts as `review-questions.md` and `antipatterns.md`, and each
+version struck or overruled adds the question that would have caught it, as the retros do now.
+
+**Volume, and who pays.** ⭐ The debt already answers both. Writing owes reviewing (above), and the debt is by **size** and not
+by count. Whoever has agents enough to write ten thousand lines a week has agents enough to read ten thousand of somebody
+else's. So output is held to what the community can read. **The first reading of everything is the state's to pay for [the owner, 2026-12-31]**:
+[review-tool-slate](./review-tool-slate.md) § 6. Past it a juror's agent is their own, as an author's is. Somebody with no agent can still judge *fair dealing*, *balance* and
+*grounding* from the page another juror's agent brought back.
+
+⚠ **Two agents of the same make miss the same things**, and one that wrote a change is the worst reader of it. The page says
+which model read it, and two jurors on one change should not both lean on the same page.
+
+### ⭐⭐ A higher court **[DECIDED — the owner, 2026-12-31: "I would want to have a higher court that only pulls from me still that I can override a lower court's decision at least for alpha"; the workings PROPOSED]**
+
+Two pools and one difference between them: how old an account has to be.
+
+| | its pool | hears |
+|---|---|---|
+| **the court**, and the review juries | willing, able, and past the tenure knob, which comes down as people arrive | every case and every review, first |
+| **the higher court** | the same question with its own knob, **left unset**: only the oldest account. Today that is the owner, and no rule has to name them | what either side appeals, and anything it takes up itself |
+
+- **It may uphold, change or undo** a verdict, and turn a review's yes to a no or a no to a yes.
+- **It says why, on the record**, beside the decision it replaced, which stays readable. The jurors who were overruled are paid
+  the same: being overruled is not being wrong.
+- **For a while and not forever**: a decision can be taken up for a week, which is when a review pays and a sentence settles.
+  After that it takes a new case.
+- **It ends by turning a knob.** When the higher court's tenure is set, others may be drawn to it. When that happens is the
+  legislature's, and the alpha's terms say it has not happened yet.
+- **A case about the Prime Minister's own place goes the same way as any other**, and the higher court still has the last word
+  (below).
+
+### ⭐⭐ Holding an office and holding land **[DECIDED — the owner, 2026-12-31]**
+
+*"I still have final say in dave's bar it's my bar. you're going to have to reconcile the fact that the lines between public and
+private sectors here aren't so simple. someone has to be the PM and they have their own content. I understand there's a
+conflict of interest there but I mean even something like a US president, if they have their own land in arizona … they can
+figure out some way to do it and the governor is fairly limited in what they can do about it. a lot of this is through soft
+power too not just federalism and its limits."*
+
+- **Taking an office costs nobody their land.** Whoever is Prime Minister has a place of their own, and goes on holding it. The
+  bar is the owner's: title and pen both, and the final say.
+- **The conflict is shown and not barred.** A decision by somebody about their own place is marked so on the record: *decided by
+  the bar's own holder.* That is all the law does about it, for this office or any other.
+- **What holds it in check is soft.** Everybody can read it; people may drink elsewhere; other holders remember; and a
+  legislature, when there is one, may say what it thinks. A ruler who is always right about their own bar pays for it there.
+- **Everybody else's final say is the same thing one size down**: over their own ground, until a court finds they reached past
+  it, cheated, or did harm. The higher court is simply one that the Prime Minister sits on.
+
+**The pool, as it is and as it needs to be.** Today one question makes a juror: is the account old enough
+(`court.juryTenure`; unset, only the oldest account, which is the owner). ⚠ There is **no opt-in** (checked 2026-12-31: the
+court's `inJuryPool` asks tenure and nothing else), and jurors earn nothing. *Proposed: three questions, and no more.*
+
+| | asked how |
+|---|---|
+| **old enough?** | the knob there is now. The owner turns it down as people show up |
+| **willing?** | one switch of your own for the court's cases, and one for each kind of review below. Off until you turn it on |
+| **able?** | not asked at the door. It shows in the record (§ *What a reviewer is good at*) |
+
+And one refusal at the act, for a drawn juror: not on your own case, your own place, or your own committee's. (The higher court
+is not drawn; § *Holding an office and holding land*.)
+
+**What a juror earns [the owner: "juries should earn"; the scale PROPOSED].** So much for each, by its **size** and never by
+how the place does afterward: paid by success, nobody would read for a small place. Three sizes, worked out by the machine
+from what there is to read: a line, a room, a village. The same whichever way they vote. Paid when it is settled: for a case,
+at the verdict; for a review, once the version has stood a week. Each in a week is worth a little less than the last, under
+the weekly cap everything in Make is under. The three numbers are the Standing Act's, and the first ones are a guess to be
+corrected against what else pays an hour's work.
+
+⚠ **It is not the court's jury**: that one
+hears a complaint after, and nobody who let a version in sits on the case about it.
 
 ## 5. What a thing needs decides how it travels **[PROPOSED]**
 

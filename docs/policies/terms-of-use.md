@@ -17,6 +17,8 @@ own terms.
 
 - The service is unfinished. Things break, change and disappear, and while it is in alpha **game data may be reset** —
   characters, items, money and standing included. Your sign-in account is not cleared by a reset.
+- **Standing may be set to zero in alpha, for everybody at once.** It is never lowered for one person alone, except where the
+  court takes back what was earned by cheating.
 - Nothing in alpha is promised to carry over to beta.
 - Zorkmids and everything else in the game have **no real-world value**. They cannot be bought or sold for money through
   the service, and nothing you hold in the game is property.
