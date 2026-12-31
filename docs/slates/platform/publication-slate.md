@@ -420,6 +420,28 @@ an emergency · a receiver taking over · a version struck by the court.
 
 **Things people own change with the version**, better or worse ([content-authority-slate](./content-authority-slate.md) § 9).
 
+### ⭐⭐⭐ The test **[DECIDED — the owner, 2026-12-31: "yeah that's the test, write it down"]**
+
+> **A stranger opens their first place, and nobody else in the game notices anything except a new door.**
+
+**How far off it is** *(read in the code 2026-12-31, not tried)*. Nearer than it looked, for a place with no code of its own:
+
+| a new place needs | today |
+|---|---|
+| to be found | ⛔ packs are found among the server's installed packages, so a new one means an install and a restart. ✅ But `PackApi.sync` already takes a **folder** to read a pack from, and then asks nothing of the installed ones. No command offers it |
+| its ground, groups and titles | ✅ granted first, by the same sync |
+| its rooms, people and things | ✅ written, and loaded when somebody first reaches for them. Content is not meant to start with the world at all |
+| its commands, recipes and other lists | ✅ the sync tells each list what changed |
+| its scripts | the box: text, handed over |
+| **a way in** | the neighbor's yes (pipeline-edge-cases § 19) |
+| to be there after the next restart | ⛔ the start-up looks only at installed packages; it has to read the homes and studios too, from the versions said yes to |
+
+So: publishing a first place is a sync from the author's folder at the version that was approved, and a list of such folders that
+the start-up reads. **Try it first with a hut**: one room, one lamp, one person, one door, put into a running game with somebody
+standing next door. What breaks is the work.
+
+⚠ A pack that ships TypeScript for the platform's side is not this. It is engine code and goes the engine's way.
+
 ## 10. Asking for ground **[PROPOSED 2026-12-30, in conversation]**
 
 A pack that runs in a home still needs somewhere to stand. Today title comes from a holder who divides what they have
