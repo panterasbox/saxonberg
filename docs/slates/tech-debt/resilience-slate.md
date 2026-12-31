@@ -57,6 +57,8 @@ with a time limit · a box cannot compose our mixins · ComponentizeJS calls its
 imports are synchronous only · `isolated-vm` is in maintenance mode · Node's own docs say `vm` and `wasi` are not for
 untrusted code. A first trial: one brain.
 
+**A script reacts to what is done; it never adds a verb** ([content-authority-slate](../platform/content-authority-slate.md) § 11).
+
 **Four doors, not one per mixin.** **Do** (a command, with the checks it already makes) · **look** (what this NPC can
 perceive, filtered as a client's view is) · **remember** · **wake me**. A boxed NPC can do whatever a player in its place
 could, and nothing else. The author never writes our side. The work is in *look*: each fact (*this cake has almonds*) must be

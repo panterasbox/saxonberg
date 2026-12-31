@@ -194,17 +194,36 @@ circulating."*
 - **`eval` is everybody's**, in their own home, in a box *(follows)*.
 - **Law owed when it is built:** Access Act 3.1 to 3.5 are written around the flag.
 
-**What content has wanted code for.** The retired Terminus had 28 files of its own, about 1,600 lines, none of them a brain:
+## 11. ⭐⭐⭐ The platform has the verbs; content has the reactions (2026-12-31) **[DECIDED — the owner: "yeah that's the picture"]**
 
-| | files |
-|---|---|
-| ⭐ a command of its own (`blow`, `lease`, `tally`, `stall`), or a class whose only job was to carry one | 18 |
-| rooms that come and go | 6 |
-| a business run its own way | 2 |
-| the rest | 2 |
+*"we've kept verb affordances out of the content for a reason. right now you never have to reason about a whistle or you
+shouldn't have to. putting the verb on the whistle is a bit of an antipattern … that's how classic MUDs worked for
+everything. every little thing provides its own little actions everywhere with their own parsers. I'm trying to avoid that
+nonsense. the idea was you learn classes of things and through that the verb/interface."*
 
-- ⚠ **So a command is the first door to build**, and it was on no list here. A command's view is a row already; its
-  controller becomes a boxed script.
-- ⚠ *What gives you a verb* is a static on a class, so five people who were otherwise only rows needed a class each. It
-  should be a line on the row.
-- *Proposed test:* one place wants it, a script; three places want it, the platform.
+| | says | whose |
+|---|---|---|
+| **mixin** | what the verb is and how it works | platform |
+| **class** | which mixins go together | platform |
+| **row** | what this one is like | content |
+| **script** | what is odd about this one | content, in the box |
+
+- ⛔ **Content never defines a word.** So no place can take `look` or `quit`, and a command stays the player's own act, run by
+  the engine.
+- ⛔ **Mixins are never composed in a row.** *"mixins have to be composed on the class not in the content."* A combination the
+  platform lacks is a new class, asked for or sent in.
+- **So a whistle is a row** of a class any blown thing is a row of (*"it's just a subclass of Thing that we can make whistles
+  and other blowables out of"*).
+- **A person never needs a class to carry a verb.** The verb is the seat's: what a job may do is data on the job already
+  ([employment.md](../../subsystems/employment.md)).
+- **A script reacts**: whatever may be done to a thing, the thing may answer. A new platform verb can be answered the day it
+  ships.
+
+**The retired Terminus is the evidence.** It had 28 files of its own, about 1,600 lines, and none was a brain. Ten were
+command code, and none needed a new word: `blow` is anything blown · `tally` is making a mark · `lease`, `unlease`,
+`provision`, `unprovision` and `stall` are renting · `remodel` is decorating what you rent. Eight more were classes that
+mostly carried a verb. Six were rooms that come and go, two a business run its own way, two the rest. ⚠ **They were missing
+kinds of the platform's, dressed as content.** *(An earlier draft read them as proof that a command is the first door to
+build. It is the opposite.)*
+
+*Proposed test:* one place wants it, a script; three places want it, the platform.
