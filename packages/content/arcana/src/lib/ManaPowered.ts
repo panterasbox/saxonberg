@@ -328,19 +328,18 @@ export function ManaPoweredMixin<
     /**
      * **Which supply is on the other end** — resolved here and nowhere
      * else, in precedence order: the cell in the bay, then the mains,
-     * then a person in contact.
+     * then a person in contact. ⭐ A spent cell is passed over for a line
+     * that answers, and is what the device has only when there is none.
      *
      * `actor` is supplied only when a draw is short AND somebody is
      * present, which is why contact is last: it is the supply that
      * needs a volunteer.
      */
     public resolveSupply(actor?: Stuff | null): ManaSupply | null {
-      const cell = this.host.getOccupant(BATTERY_SLOT);
-      if (cell && MixinApi.isCharged(cell)) {
-        return ManaPoweredMixin.chargedSupply(cell as unknown as Stuff & Charged, 'a cell');
-      }
-      const main = this.resolveMain();
+      const cell = this.cellInBay();
+      const main = cell && cell.getStoredTau() > 0 ? null : this.resolveMain();
       if (main) return main;
+      if (cell) return ManaPoweredMixin.chargedSupply(cell, 'a cell');
       if (actor && MixinApi.isCaster(actor) && MixinApi.isReserved(actor)) {
         return ManaPoweredMixin.contactSupply(actor);
       }
@@ -348,9 +347,16 @@ export function ManaPoweredMixin<
     }
 
     public getSupplyMode(): SupplyMode {
+      const cell = this.cellInBay();
+      if (cell && cell.getStoredTau() > 0) return 'cell';
+      if (this.resolveMain()) return 'main';
+      return cell ? 'cell' : 'none';
+    }
+
+    /** The cell in the bay, spent or not. */
+    private cellInBay(): (Stuff & Charged) | null {
       const cell = this.host.getOccupant(BATTERY_SLOT);
-      if (cell && MixinApi.isCharged(cell)) return 'cell';
-      return this.resolveMain() ? 'main' : 'none';
+      return cell && MixinApi.isCharged(cell) ? (cell as unknown as Stuff & Charged) : null;
     }
 
     /** The linked mains, when it resolves and is neither cut nor off. */

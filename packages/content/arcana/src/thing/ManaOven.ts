@@ -48,6 +48,13 @@ export default class ManaOven extends ManaOvenBase {
     ]);
   }
 
+  /** Keeping hot is what costs: put out, it owes nothing, and a read that may not change the world bills nothing. */
+  public override reconcileStandby(): void {
+    if (ExecutionContextApi.worldHeldStill) return;
+    if (this.lit) super.reconcileStandby();
+    else this.standbyClockStamp = 0;
+  }
+
   /** ⭐ Has it something to run on now? A cell in the bay answers for itself, whatever the line is doing. */
   private isSupplied(): boolean {
     if (this.getSupplyMode() !== 'cell') {

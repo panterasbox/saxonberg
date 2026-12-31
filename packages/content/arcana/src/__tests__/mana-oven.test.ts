@@ -5,11 +5,13 @@
  */
 
 import '@saxonberg/server/test-bootstrap';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { BiomeApi } from '@saxonberg/server/mud/api/biome';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
+import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
+import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import Location from '@saxonberg/server/mud/lib/place/Location';
 import CartesianZone from '@saxonberg/server/mud/platform/idea/zone/CartesianZone';
@@ -48,6 +50,7 @@ beforeEach(() => {
   ContainmentApi.move(oven as never, room as never);
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   WorldClockApi._resetForTesting();
   StuffApi.clearAll();
 });
@@ -88,6 +91,54 @@ describe('the mana oven', () => {
     expect(oven.isLit()).toBe(true);
     cell.spendCharge(cell.getStoredTau());
     expect(oven.isLit()).toBe(false);
+  });
+
+  it('⭐ a spent cell left in the bay does not stand between it and a live line', () => {
+    const cell = makeStuff(() => new ManaCell());
+    cell.setCapacityTau(50);
+    cell.installChargeReserve();
+    oven.occupy(cell as never, 'battery');
+    expect(oven.getSupplyMode()).toBe('cell');
+    cell.spendCharge(cell.getStoredTau());
+    expect(oven.getSupplyMode()).toBe('main');
+    expect(oven.isLit()).toBe(true);
+    // …and with the line down too, it is a spent cell and says so.
+    main.setClosed(true);
+    oven.spendCharge(oven.getStoredTau());
+    expect(oven.getSupplyMode()).toBe('cell');
+    expect(oven.isLit()).toBe(false);
+  });
+
+  it('⭐ keeping hot costs; put out it owes nothing, and a read inside a held world bills nothing', () => {
+    let now = 1000;
+    vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
+    vi.spyOn(WorldClockApi, 'toRealSeconds').mockImplementation((s) => s);
+    main.setClosed(true);
+    oven.receiveCharge(200);
+    oven.standbyWatts = 1500;
+    oven.reconcileStandby();
+    const full = oven.getStoredTau();
+    now += 600;
+    const release = ExecutionContextApi.holdWorldStill('a test walk');
+    try {
+      oven.isLit();
+      oven.fireLook();
+      expect(oven.getStoredTau()).toBe(full);
+    } finally {
+      release();
+    }
+    oven.reconcileStandby();
+    const left = oven.getStoredTau();
+    expect(left).toBeLessThan(full);
+    oven.lit = false;
+    oven.reconcileStandby();
+    now += 600;
+    oven.reconcileStandby();
+    expect(oven.getStoredTau()).toBe(left);
+    // Lit again, the time it stood cold is not on the bill.
+    oven.lit = true;
+    oven.reconcileStandby();
+    expect(oven.getStoredTau()).toBe(left);
   });
 
   it('no smoke, no bad air, no fuel to put in, and no flame for a gas to find', () => {
