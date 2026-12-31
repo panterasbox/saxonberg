@@ -1594,6 +1594,20 @@ only by reading the ORDER of `packages/wire/.wire/server.log` — never guess:
   the result is garbage. Probe a kept world instead (`WIRE_KEEP_WORLD=1`, then
   `WIRE_REUSE=1` with a throwaway test file) — seconds, not a re-drive.
 
+### A staging command that was refused fails the step
+
+Every command a drive sends to set something up is checked: `expectOk(await founder.cmd(…))`, or the state it was to leave
+is read back. Never `.catch(() => undefined)` on one, and never an unread status. A timeout that may be ignored is caught
+by itself, not with the refusals.
+
+- *Evidence:* food and drink !936. `testharness beat stew caters` names **players** only and was refused every time, for
+  days, under a `.catch`. Steps 23 and 32 passed whenever a natural beat happened to come, and were written down as flakes
+  when one did not. The refusal was found by printing the command's own answer, once.
+- **To nudge an NPC**, call its own `fireBeat` from `eval`, for one duty, and wait for that errand to end. Forced on top of its
+  natural beats it does two errands at once, which nothing in the game does, and one of them can hang (#475). Where the
+  step can wait, let its own beats come.
+- **A step edited after its green run has not been run.** Run it again before the record says so.
+
 ## Open: test seams a drive would want
 
 - ~~**A runtime weather pin for drives**~~ — shipped by the soak-harness build:
