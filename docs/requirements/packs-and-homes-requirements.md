@@ -47,3 +47,18 @@ back the version before.
 - Nothing commits by itself, and nothing asks you to.
 - If the game's account has not been let into the repo, the refusal says how, with a link, and typing it again goes on.
 - A home with no repo says, beside the files, that it is saved nowhere else.
+
+### Starting a pack, and trying it **[DECIDED — the owner, 2026-12-31]**
+
+| typed | what happens |
+|---|---|
+| `pack new <name>` | makes a small place that already works, in your home: a room, a lamp, somebody who says hello, and the file that says what the pack is. Asks one thing, the license, with Creative Commons already picked |
+| `pack try <name>` | takes you into your sandbox and stands you in it, from wherever you are |
+| `pack leave` | puts you back where you were |
+
+- What you change while standing in it changes at once.
+- What is broken is said as you go: a door to nowhere, a recipe wanting what does not exist.
+- Nothing made inside can leave.
+- ⭐ **Friends may come in and look**, before anything is published. They are asked by name, come and go as they like, and carry
+  nothing out either.
+- The wardrobe and its like stay as they are.
