@@ -136,8 +136,8 @@ the payer's act. None is automatic but the tax.
 |---|---|---|
 | ferries, pilots, assays, hired boats, property lots | none stand there | — |
 | a ride by the travel network | a fee of 1 at Market Street's consoles | the console's house: a purse |
-| the bank's fees | as Goodkin's counter posts them | the bank's house: a purse |
-| an app | the Exchange's price | its maker, less the Exchange's cut. Each is somebody's own |
+| the bank's fees | nothing, but 2 to pay somebody who banks with another corporation. ⚠ Its loan rate is posted, and lending is shut | the bank's house: a purse |
+| an app | every one is free; the only two with a price are the test bed's | — |
 | tip jars at the Post and the studio | what people put in | who empties the jar; no player works there yet |
 | Tolla's own purse | empty: no coin is ever written into a page | — |
 | a share, a transfer of title | what two people agree | the seller |
