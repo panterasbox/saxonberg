@@ -28,7 +28,8 @@ Therefore what is genuinely new here is: ways that wait, and the gate.
 
 ## Goals
 
-1. Making a place makes that place and what is inside it, and no other place.
+1. Making a place makes that place, what is inside it, and its zones: its own and every one above it, up to the root. It makes no
+   other place.
 2. Nobody playing can tell, except that the game starts sooner.
 3. A start where nothing changed does not redo the work of installing.
 4. Stock is not made, destroyed and made again.
@@ -58,7 +59,9 @@ river, moderators' reach, travel consoles, and doors shared by two rooms. The pl
 
 ## The surface
 
-**The rule:** nothing loads until somebody's act needs it, and then only that.
+**The rule:** nothing loads until somebody's act needs it, and then only that. ⭐ **The one thing that comes eagerly is a place's
+zones** (the owner, 2026-12-31): its own zone, that zone's parent, and so on up to the root, so the whole chain stands before the place
+does. Each of them may load content of its own.
 
 | you | what comes into memory |
 |---|---|
@@ -72,7 +75,7 @@ river, moderators' reach, travel consoles, and doors shared by two rooms. The pl
 
 **When a scene needs more than that, its zone says so.** The owner, 2026-12-31: *"let the Ideas speak for the entire mise-en-scène as
 one thing"*, and *"I don't want to turn zones into an excuse to not lazy load … when you need to orchestrate that's where to do it."* A
-zone brings nothing by default. This build adds no way to ask it to, because nothing in the build needs one. What a zone loads
+zone brings nothing of its own accord unless its author made it so. This build adds no way to ask it to, because nothing in the build needs one. What a zone loads
 with a room today (the house that runs it, its building, its horizon) stays as it is. Places, people and things do not load one
 another to set a scene.
 
@@ -83,7 +86,8 @@ another to set a scene.
 - **Names:** none.
 - **Defaults and settings:** none.
 - **Costs and who may:** none.
-- **What happens on its own:** nothing new. The first person into a place waits while that one place is made.
+- **What happens on its own:** the first person into a place waits while it and any zone above it that is not yet standing are made.
+  The first place of a start pays for the root; every place after it finds the root standing. If a start is ever heavy, that is where.
 - **Who carries it:** every place, in every pack.
 - **The tropes it plays:** none, machinery.
 - **The law's notes:** none.
@@ -107,8 +111,10 @@ another to set a scene.
 2. **Sound and smell fetch nothing.** *Decided by the ruling of 2026-10-14: a place not in memory does not exist to you until
    something you do forces it to load.*
 3. **Orchestration belongs to the zone,** never to a room, a clerk or a door. *Decided by the owner.*
-4. **A start with nothing changed** means the same packs and the same build of the game. If either differs, class names are checked.
-5. **The storage library and the TypeScript compiler** load when something is stored or compiled, not at the start.
+4. **Zones load upward, never sideways or down.** A place brings its chain to the root. A zone does not bring its other places or its
+   sister zones by being loaded.
+5. **A start with nothing changed** means the same packs and the same build of the game. If either differs, class names are checked.
+6. **The storage library and the TypeScript compiler** load when something is stored or compiled, not at the start.
 
 ## ⚠ Open: the staff's workplaces
 
@@ -132,7 +138,7 @@ orders on the front page would not appear until somebody walked in. Changing tha
 
 ### Blocking drive
 
-1. `instant · staged` Make one place with four ways out: no other place was made. Again for a place with a shared door, and
+1. `instant · staged` Make one place with four ways out, three zones deep: its zones stand up to the root, and no other place was made. Again for a place with a shared door, and
    for a travel console.
 2. `instant · player` `look` there: the ways out read word for word as before, the locked door as locked.
 3. `instant · player` A room with no lamp, lit from its street: by day it is bright.
@@ -162,6 +168,7 @@ orders on the front page would not appear until somebody walked in. Changing tha
 - After a restart no step a player takes in the launch world waits more than one second.
 - Nothing in the transcript list above reads differently.
 - The full server tests run both ways with the same count and the same results.
+- The zones a place needs are counted and timed on their own, so a heavy root shows.
 - One place that makes another fails the gate, and so does a person or a thing that loads a place to set a scene.
 
 ## Cross-references

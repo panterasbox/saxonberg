@@ -20,13 +20,18 @@ making one place makes everything it connects to. Measured in `spike/test-load`,
 | an exit to a row that does not exist | `_installUnbuiltExit` + `DiagnosticApi` | reuse; the trigger becomes a row check, not a failed make |
 | does the row exist, without making it | the resident `content` cache (a miss is an answer) | reuse |
 | the zone speaking for a room as it loads | `LocationZoneMixin.addLocation` → `standUpAttached`, `lookOutFrom` (kicked, not awaited) | keep as it is; no new hook, nothing needs one yet (owner) |
-| who is around a zone | the `Zone` ancestor walk (`lookupField`) | not needed in this build |
+| who is around a zone | `ZoneApi.getEnclosingZone`, which loads the parent only when a field is looked up | generalize: the chain to the root stands with the place |
 | which neighbors stand | `getObviousNeighbours` skips one that is not loaded | keep; only a light read may fetch, and it must be awaited before the sync walk |
 | how far a sense reaches | `MAX_HOPS` in `lib/perception/Modality` | reuse as the one bound |
 | the world's shape without loading it | `location_graph`, `Traversal` | reuse for the map, routes and edge truth |
 | do not fill what will be restored | `clearSeededContents` (fills, then destroys) | replace |
 | has a pack changed | `pack_installs`, the `sourcePack` stamps | generalize |
 | waiting for places at start | `StuffApi.settled`, `AppBootstrap.placesStood` | reuse |
+
+**The zone chain today.** `resolveZoneForPath` loads a place's own zone with it; the parent loads only when `lookupField` walks up. In a
+live-style restart `/world/eternal-city`, `/world/lounge` and `/world/saxonberg` each took 2 to 3 ms, and there is no `/world` row above
+them. ⚠ A zone that loads content of its own on the way up must not wait on the place being made: `addLocation` starts its stand-ups
+without waiting because waiting deadlocked a ship on her sea.
 
 ## Where the census starts
 
