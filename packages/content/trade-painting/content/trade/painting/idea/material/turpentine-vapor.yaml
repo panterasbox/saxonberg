@@ -3,6 +3,7 @@
 # door clears it (the room's air changes).
 # ⭐ `toxicity` reads as burden per breath at unit fraction (the smoke row's
 # convention): a room a hundredth full of it poisons at a hundredth.
+extends: /stuff/idea/material/kind/vapor
 class: /platform/idea/material/FuelGas
 data:
   smells: [{ aroma: /base-library/aromas/living/wood/resin/turpentine, strength: 3000 }]
@@ -19,4 +20,3 @@ data:
   toxicity:
     - type: turpentine
       amount: 40
-  tags: [gas, vapor]

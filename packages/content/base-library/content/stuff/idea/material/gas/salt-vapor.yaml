@@ -12,7 +12,7 @@
 # slate's, not this row's: there is no `toxicity` here yet.
 #
 # `density`: sodium chloride's 58.4 g a mole over 22.4 L.
-class: /platform/idea/material/Gas
+extends: /stuff/idea/material/kind/vapor
 data:
   smells: [{ aroma: /base-library/aromas/works/salt-fume, strength: 400 }]
   name: salt vapor
@@ -26,4 +26,3 @@ data:
   latentHeatOfVaporization: 2930000
   thermalConductivity: 0.02
   electricalConductivity: 1.0e-14
-  tags: [gas, vapor]
