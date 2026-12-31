@@ -71,6 +71,26 @@ Fixed for the gate's reason (second commit):
 | `kernel-content` | `Portioned` · `Butcherable` · `paths` | 0 · 2 · 12 | 1 · 3 · 13 | a portion's row, a butcher's blood, salt |
 | `ceiling-rises` | six commits already on this branch | | | approved rises made beside other work, before the gate existed. Only rewriting history would mend it; they fall away once they are master's |
 
+## The food drive on it (2026-12-30, 13:37, `9d7ea55a5b`)
+
+34 green, 3 red (13, 23, *beside 32*), D67's skipped. The three are judged in the plan's Drive record; all passed on a fresh world, and their scripts are fixed since. ⚠ As they now stand they have not been run.
+
+## The second merge: the inbox (!946), `ea2f35dec3`
+
+Master at `fcbaa41ccb` (`b4038b4d13` and a docs merge). One conflict, `check-subcommand-words.ts`: 78, measured; this branch adds none. Read by eye in the files both sides changed: every line of either side is there
+(`AppBootstrap`, `mixin.ts`, `CommandLogic`, `EmploymentLogic`, `RecognitionLogic`, `Player`, `CommandBar`). None of the names it took away is in this branch's code, no `forkSlice_*` is ours, and we send no structured data with a line, so
+nothing of ours rides the frame it now copies.
+
+| check | result | wall |
+|---|---|---|
+| server · wire · client tsc | 0 errors each | 202 · 9 · 28 s |
+| 29 gates by name | red: the same four as before it, with the same lines | 191 s |
+| `test:near` against the branch before it | 915 files, 10,459 tests, none red | 1,139 s |
+| client: the command bar and the phone, which both sides touched | 4 files, 53 tests, none red | |
+
+**Live steps it goes through, not run:** 29 (the offer asks on the person's own connection, `PlayerMixin` and `Interactive`), 35 and 36 (signing in again, and after a restart: `Player.enter`), 23 and the one beside it (`EmploymentLogic`, who is on shift),
+and the walk (`CommandBar`, the sign-in screen). `circle.dirty` too, which gained steps of ours here and has not been run with them: a line crossing a circle's edge is copied now.
+
 ## Left
 
-The live part: the food drive whole, rubber 12 and 23, the walk.
+The audit's fixes, then one live run: the food drive, rubber 12 (first half) and 23, the walk, `circle.dirty`.
