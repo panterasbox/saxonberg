@@ -67,6 +67,7 @@ export interface HelpingFacts {
 export class Helping {
   private litresDown = 0;
   private begun = false;
+  private served: HelpingFacts;
 
   /**
    * `pieces`: three olives are one helping of three, eaten one after another, and
@@ -74,9 +75,16 @@ export class Helping {
    * the helping is done.
    */
   constructor(
-    public readonly facts: HelpingFacts,
+    facts: HelpingFacts,
     private readonly pieces: readonly Helping[] = [],
-  ) {}
+  ) {
+    this.served = facts;
+  }
+
+  /** ⚠ `food` is the one off the heap from its first bite on ({@link offSolid}). */
+  public get facts(): HelpingFacts {
+    return this.served;
+  }
 
   /** How many bites somebody sitting down takes over it. */
   public bites(): number {
@@ -168,9 +176,17 @@ export class Helping {
     const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
     eater.ingest(material, Quantity.of(taken / perLitre, 'L'), 'solid', payload, hostKg, Math.min(1, taken / kg));
     if (MixinApi.isStackable(food) && food.getQuantity() > 1) {
-      // ⭐ One off the stack as its first bite goes, whatever weight one of them is.
-      if (!this.begun) food.setQuantity(food.getQuantity() - 1);
-      this.begun = true;
+      if (taken >= there) {
+        food.setQuantity(food.getQuantity() - 1);
+        return;
+      }
+      // ⭐ One off the heap as its first bite goes, and it is a thing of its own from
+      // then on: whoever stops there leaves a bitten one, not nothing.
+      const one = await food.split(1);
+      if (!MixinApi.isTangible(one)) return;
+      one.setMass(Quantity.of(there, 'kg'));
+      this.served = { ...this.facts, food: one, all: kg >= there };
+      await one.takeBite(taken);
       return;
     }
     if (ofWhole && share < 1 && MixinApi.isPortioned(food)) {

@@ -28,7 +28,7 @@ import { TestHarnessApi } from '../../../api/test-harness';
 import type { Mml } from '../../../api/mml';
 import type { BeatOccurrence } from '../../narrative/Beat';
 import '../../../platform/idea/registry/WorldClockRegistry';
-import { makeStuff, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, stampTemplatePathForTest, withRootContext } from '../../security/__tests__/test-setup';
 import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
 import { Stuff as StuffBase } from '../../stuff/Stuff';
@@ -36,8 +36,11 @@ import { AppLogic } from '../../../platform/idea/api/AppLogic';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { METABOLIC_DEFAULTS } from '../Metabolic';
 import { MEAL_TYPE } from '../MealEngagement';
+import { StackableMixin } from '../../stuff/Stackable';
+import Good from '../../stuff/Good';
 
 class Diner extends Character {}
+class Heap extends StackableMixin(Good) {}
 
 let seq = 0;
 let room: Location;
@@ -205,6 +208,33 @@ describe('a meal', () => {
     expect(pie.getPortionsLeft()).toBe(7);
     expect(pie.getMass().rawValue()).toBeCloseTo(0.7, 9);
     expect(pie.getBites()).toBe(0);
+  });
+
+  it('⭐ one off a heap: left after a bite it is still there, bitten, and the heap is one fewer', async () => {
+    const d = diner();
+    const material = matter();
+    const made = (): Heap => {
+      const h = makeStuff(() => new Heap());
+      h.setShortDescription('rusk');
+      h.setMaterial(material);
+      h.setMass(Quantity.of(0.4, 'kg'));
+      return h;
+    };
+    const heap = made();
+    stampTemplatePathForTest(heap, '/test/meal/thing/rusk');
+    heap.setQuantity(3);
+    ContainmentApi.move(heap as never, room as never);
+    vi.spyOn(StuffApi, 'clone').mockImplementation(async () => made() as never);
+    const heaps = (): number[][] =>
+      room.getContents().filter((t): t is Heap => t instanceof Heap).map((h) => [h.getQuantity(), Number(h.getMass().rawValue().toFixed(6))]);
+    await as(d, () => d.eat(heap));
+    await passes(1);
+    await as(d, async () => SchedulerApi.cancelByType(d, 'eating'));
+    expect(heaps()).toEqual([[2, 0.4], [1, 0.36]]);
+    // Eaten to the end there is nothing left of one.
+    await as(d, () => d.eat(heap));
+    await passes(1201);
+    expect(heaps()).toEqual([[1, 0.4], [1, 0.36]]);
   });
 
   it('what is bigger than a sitting is left, and says so', async () => {
