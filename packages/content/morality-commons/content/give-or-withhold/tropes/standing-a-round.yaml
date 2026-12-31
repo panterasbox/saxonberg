@@ -1,0 +1,17 @@
+name: Standing a Round
+happens: Somebody buys for the whole room, and now everybody owes everybody.
+acts:
+  - give or withhold
+  - welcome or scorn
+involved:
+  - a room full of people
+  - one of them short of money
+heard:
+  - every bar
+  - 'Marcel Mauss, The Gift: a present asks to be answered'
+choice: Drink your own, or start something.
+endings:
+  - name: It goes all the way round.
+  - name: Somebody drinks and slips out before their turn.
+  - name: Somebody cannot pay, and gives what they have.
+  - name: It turns into showing off.

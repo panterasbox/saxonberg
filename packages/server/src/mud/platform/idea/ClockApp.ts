@@ -37,8 +37,7 @@ export default class ClockApp extends ClockAppBase {
 
   /** The person whose line it is on, and nobody else. */
   override mayBeSetBy(actor: Stuff): boolean {
-    const person = this.getHost();
-    return person?.stuffId === actor.stuffId && person.hostsApp(this);
+    return this.isHostedBy(actor);
   }
 
   /** An alarm says its hour, and what it is for; a timer what it is for, or how long it was. */

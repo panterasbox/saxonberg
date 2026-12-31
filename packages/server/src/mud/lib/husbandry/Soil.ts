@@ -750,7 +750,7 @@ export interface Soil {
 
 /**
  * Requires a base that already composes `Reserved` — composed at the CALL
- * SITE, the `FixtureMixin(… Containable)` precedent, because nesting it
+ * SITE, the `LoungeMixin(… Container & WarrenMember)` precedent, because nesting it
  * inside this factory would collapse TypeScript's inference through the
  * returned class and strip the `Stuff` baseline from every consumer.
  */

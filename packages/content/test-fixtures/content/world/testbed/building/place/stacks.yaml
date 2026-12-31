@@ -1,0 +1,16 @@
+# The stacks — the unlit room under the library, behind a shut door: somewhere
+# to carry a book and not be able to read it. Nothing in it is lit, and the
+# door passes no light while it is shut. ⚠ TEST-ONLY.
+extends: /world/testbed/building/place/premises
+data:
+  shortDescription: testbed stacks
+  keywords: [stacks, testbed]
+  register: definite
+  longDescription: |
+    A low room of empty racks, waiting for books. A door leads up into the library.
+  coords: { x: -1, y: 1, z: -1 }
+  exits:
+    up:
+      destination: /world/testbed/building/place/library
+      door: /world/testbed/thing/door/stacks-door
+      media: [ground]

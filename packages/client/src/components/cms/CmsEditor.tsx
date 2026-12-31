@@ -27,9 +27,11 @@ import { hoverDoc } from "../doc/docs";
 const Card = styled.div`
   display: flex;
   flex-direction: column;
+  /* ⚠ No height of its own: stretched by its row, which is what gives the
+     editor below a height to fill. 100% of a card sized by its content is
+     nothing, and the editor was one line tall. */
   flex: 1;
   min-width: 0;
-  height: 100%;
   background: ${tokens.color.surfaceSunken};
 `;
 

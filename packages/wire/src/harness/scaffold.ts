@@ -14,6 +14,8 @@
  *
  * The map (all on the testbed zone, `cellSize` 4 m; z = 0 unless noted):
  *
+ *   LIBRARY (-1,1), over the unlit STACKS (-1,1,-1), is north of the BANK.
+ *
  *            LOT (annex)        HALL (0,1)
  *                 \               | doors (open)
  *   BANK (-1,0) — PLAZA (0,0) — SHOP (1,0) ─cellar→ CELLAR (1,0,-1) — PASSAGE (2,0,-1)
@@ -65,6 +67,10 @@ export const LOT = "/world/testbed/annex/place/lot";
 export const BUILDING = "/world/testbed/building/structure";
 /** Lit bank with the teller counter. */
 export const BANK = "/world/testbed/building/place/bank";
+/** Lit reading room: a kept shelf of printed books that stay, a table with a pamphlet and a notebook that do not. */
+export const LIBRARY = "/world/testbed/building/place/library";
+/** UNLIT room under the library, behind a shut door nothing locks. */
+export const STACKS = "/world/testbed/building/place/stacks";
 /** Lit venue hall: a shelf of three notebooks, a tablet, three chairs. */
 export const HALL = "/world/testbed/building/place/hall";
 /** Lit shopfront: the stock counter, a consignment shelf, a hearth. */
@@ -85,7 +91,9 @@ export const EXITS = {
   yard: { approach: "west", shop: "north", shaftHead: "east" },
   hut: { approach: "east", plaza: "northeast" },
   works: { approach: "north" },
-  bank: { plaza: "east" },
+  bank: { plaza: "east", library: "north" },
+  library: { bank: "south", stacks: "down" },
+  stacks: { library: "up" },
   hall: { plaza: "south" },
   shop: { plaza: "west", yard: "south", cellar: "down" },
   cellar: { shop: "up", passage: "east" },
@@ -109,6 +117,8 @@ export const SHELF = "/world/testbed/thing/shelf";
 export const HEARTH = "/world/testbed/thing/hearth";
 /** The cellar door: locked, keyway `testbed-cellar`, free from the cellar. */
 export const CELLAR_DOOR = "/world/testbed/thing/door/cellar-door";
+/** The door between the library and the stacks: shut, never locked. */
+export const STACKS_DOOR = "/world/testbed/thing/door/stacks-door";
 /** The yard gate: locked, keyway `testbed-gate`, no key anywhere. */
 export const GATE = "/world/testbed/thing/door/gate";
 /** The hall's double doors, standing open. */

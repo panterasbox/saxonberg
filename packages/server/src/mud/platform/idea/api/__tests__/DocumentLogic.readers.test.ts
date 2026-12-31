@@ -118,6 +118,47 @@ describe('read and pagesOf', () => {
   });
 });
 
+describe('⭐ a catalogued kind whose declaration says `readers: path`', () => {
+  const DRAFT = '/home/ana/texts/draft';
+
+  /** The four gated reads of one document, as `who` — what each answers. */
+  async function fourReads(who: Stuff | null, path: string, kind: string, key: string, eq: string): Promise<Record<string, boolean>> {
+    const has = (found: Array<{ getPath(): string }>): boolean => found.some((d) => d.getPath() === path);
+    return {
+      read: await as(who, () => DocumentApi.read(path)).then((d) => d !== null, () => false),
+      list: has(await as(who, () => DocumentApi.list('/home'))),
+      listOfKind: has(await as(who, () => DocumentApi.listOfKind(kind))),
+      findByKey: has(await as(who, () => DocumentApi.findByKey(kind, key, { eq }))),
+    };
+  }
+  const all = (yes: boolean): Record<string, boolean> => ({ read: yes, list: yes, listOfKind: yes, findByKey: yes });
+
+  beforeEach(() => {
+    docs.push({ _id: 'draft', path: DRAFT, kind: 'text', owner: '', data: { title: 'Draft', lines: ['a secret'] }, keys: { word: 'draft' } });
+  });
+
+  it('a private draft is its writer\'s through all four reads, and nobody else\'s', async () => {
+    expect(await fourReads(ana, DRAFT, 'text', 'word', 'draft')).toEqual(all(true));
+    expect(await fourReads(ben, DRAFT, 'text', 'word', 'draft')).toEqual(all(false));
+    expect(await fourReads(null, DRAFT, 'text', 'word', 'draft')).toEqual(all(false));
+    await refusedWith(as(ben, () => DocumentApi.read(DRAFT)), DRAFT);
+    await refusedWith(as(ben, () => DocumentApi.pagesOf(DRAFT)), DRAFT);
+  });
+
+  it('⭐ every other catalogued kind the packs ship is served whoever reads, as it was', async () => {
+    const served = DocumentApi.kinds().declared().filter((k) => k.servedBy() !== null && k.getName() !== 'text');
+    expect(served.length).toBeGreaterThan(20);
+    const secret = served.filter((k) => k.isSecret()).map((k) => k.getName());
+    for (const k of served) {
+      const name = k.getName();
+      const path = `/home/ana/kept/${name}/one`;
+      docs.push({ _id: path, path, kind: name, owner: '', data: {}, keys: { word: 'one' } });
+      const want = secret.includes(name) ? { read: true, list: false, listOfKind: false, findByKey: false } : all(true);
+      expect({ kind: name, ...(await fourReads(ben, path, name, 'word', 'one')) }).toEqual({ kind: name, ...want });
+    }
+  });
+});
+
 describe('list, listOfKind, findByKey, foldersUnder', () => {
   it('list refuses a private prefix; over a public one it omits what the reader may not read', async () => {
     await refusedWith(as(ben, () => DocumentApi.list('/home/ana')), '/home/ana');

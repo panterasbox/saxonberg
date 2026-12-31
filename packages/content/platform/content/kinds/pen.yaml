@@ -23,6 +23,7 @@ fields:
   unlocks: { type: string, required: true }
   kept: { type: string, required: true }
   checks: { type: string }
-  # Who the pen's own roll names, by public handle, when the pen is a roll
-  # (the repository's maintainers — paths G7).
+  # Whose people the pen's own roll is, when the pen is a roll (the
+  # repository's maintainers — paths G7): an organization or an office, by
+  # path, never a person.
   roll: { type: list }

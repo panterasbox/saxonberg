@@ -324,7 +324,7 @@ const rows: Row[] = [];
  * places people and fixtures, so it is how this gate resolves "here".
  */
 const roomOf = new Map<string, string>();
-/** Every row's `seatIn:` self-placement, by its path. */
+/** Every TPA console's `seatIn:`, by the console's path. */
 const containerOf = new Map<string, string>();
 /**
  * ⭐ The two classes that make a room a place somebody can BUY at. Both

@@ -101,6 +101,23 @@ describe('the write funnel', () => {
     expect(rows).toHaveLength(0);
   });
 
+  it('⭐ a text that points at no language, or at a document its mapping does not read, is refused by name', async () => {
+    const save = (data: Record<string, unknown>): Promise<unknown> => runAs(() => DocumentApi.save('/studio/texts/t', 'text', { title: 'T', ...data }));
+    rows.push({ _id: 'src', path: '/studio/src', kind: 'text', owner: '', data: { title: 'S', lines: ['a'] } });
+    const why = async (data: Record<string, unknown>): Promise<string> => String((await refusalOf(save(data))).facts.why);
+    expect(await why({ lines: ['a'], language: '/nope' })).toMatch(/language '\/nope' is no language/);
+    expect(await why({ lines: ['a'], language: '/studio/src' })).toMatch(/is no language/);
+    const mapping = { parts: 'articles', id: 'id', title: 'title', lines: 'lines', lineId: 'id', lineText: 'text' };
+    expect(await why({ presents: { path: '/studio/none', ...mapping } })).toMatch(/presents '\/studio\/none', which is not there to be read/);
+    expect(await why({ presents: { path: '/studio/src', ...mapping } })).toMatch(/lists no 'articles'/);
+    expect(await why({ presents: { path: '/home/bob/diary', ...mapping } })).toMatch(/not there to be read/);
+    expect(rows).toHaveLength(1);
+    await save({ presents: { path: '/studio/src', ...mapping, parts: 'chapters' } }).catch(() => undefined);
+    rows[0]!.data = { title: 'S', articles: [{ id: 'I', lines: [{ id: 'I.1', text: 'a' }] }] };
+    await save({ presents: { path: '/studio/src', ...mapping } });
+    expect(rows).toHaveLength(2);
+  });
+
   it('writes the card from the declaration', async () => {
     await runAs(() => DocumentApi.save('/home/ann/concepts/tides', 'help-concept', { title: 'The Tides' }));
     expect(rows[0]).toMatchObject({ kind: 'help-concept', keys: { word: ['tides', 'the tides'] } });

@@ -23,7 +23,7 @@ import {
   makeStuff,
   makeStuffAtPath
 } from '../../../lib/security/__tests__/test-setup';
-import { installStore, loungeDocs } from './lounge-fixtures';
+import { installStore, loungeDocs, LOUNGE } from './lounge-fixtures';
 
 describe('startLocation spawn instruction + recover-and-warn', () => {
   beforeEach(() => {
@@ -72,8 +72,8 @@ describe('startLocation spawn instruction + recover-and-warn', () => {
   it('singletonOrClone clones a fresh instance for a non-singleton target', async () => {
     installStore(loungeDocs());
     // Lounge is non-singleton → a fresh clone each call.
-    const first = await StuffApi.singletonOrClone(LoungeWarren.LOUNGE_TEMPLATE);
-    const second = await StuffApi.singletonOrClone(LoungeWarren.LOUNGE_TEMPLATE);
+    const first = await StuffApi.singletonOrClone(LOUNGE);
+    const second = await StuffApi.singletonOrClone(LOUNGE);
     expect(first).toBeInstanceOf(Lounge);
     expect(second).toBeInstanceOf(Lounge);
     expect(first).not.toBe(second);
@@ -83,7 +83,7 @@ describe('startLocation spawn instruction + recover-and-warn', () => {
     installStore(loungeDocs());
     // Clone a lounge room directly (no Warren landing yet). It self-
     // registers via applyWarren, creating the Warren singleton if absent.
-    const stray = await StuffApi.clone<Lounge>(LoungeWarren.LOUNGE_TEMPLATE);
+    const stray = await StuffApi.clone<Lounge>(LOUNGE);
     const warren = await StuffApi.singleton<LoungeWarren>(
       LoungeWarren.WARREN_PATH,
     );

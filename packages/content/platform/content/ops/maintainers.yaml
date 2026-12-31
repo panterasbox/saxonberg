@@ -7,4 +7,5 @@
 what: "The platform repository's maintainer roll and its branch protection."
 unlocks: "merging into the platform's code outside the game: the backend, the client, the types, the tools and CI."
 kept: "at the repository's host, in its member settings — never here."
-roll: [Bobalu_Smallberries]
+# The organization whose people the roll at the host is; who they are is kept there.
+roll: [/compact/executive/organization/engineering]

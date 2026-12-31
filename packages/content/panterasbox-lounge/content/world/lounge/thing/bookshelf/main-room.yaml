@@ -1,0 +1,14 @@
+# The lounge's bookshelf (lounge-slate § Kinds of room): one, small, a prop of the
+# room it stands in, whose description says it is there. Its books are read here and
+# leave with nobody, and each lies open where its last reader left it.
+class: /platform/thing/Bookshelf
+data:
+  shortDescription: small bookshelf
+  keywords: [bookshelf, shelf]
+  longDescription: >-
+    A narrow bookshelf, too small for most of what people carry. It leans, because
+    one of its feet is gone. The books on it are for reading here.
+  mass: 12
+  props:
+    - /world/lounge/thing/book/constitution
+    - /religion/jeruelism/thing/jeruel

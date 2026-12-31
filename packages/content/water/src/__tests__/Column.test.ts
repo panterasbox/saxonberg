@@ -148,8 +148,16 @@ function lump(densityKgM3: number): Lump {
   return l;
 }
 
-async function settle(): Promise<void> {
-  for (let i = 0; i < 20; i++) await new Promise<void>((r) => setTimeout(r, 0));
+/**
+ * Until `it` has come to rest in what `where` answers. The bed is made on demand,
+ * which reads files: a busy machine takes longer over it than any count of turns.
+ */
+async function rests(it: Good, where: () => unknown): Promise<void> {
+  await vi.waitFor(() => {
+    const at = where();
+    expect(at).not.toBeNull();
+    expect(it.getContainer()).toBe(at);
+  }, { timeout: 20_000, interval: 10 });
 }
 
 async function column(): Promise<ColumnWarren> {
@@ -291,20 +299,17 @@ describe('the column (underwater A2)', () => {
     const cork = lump(240);
     ContainmentApi.move(iron as never, lit as never);
     ContainmentApi.move(cork as never, dark as never);
-    await settle();
-    expect(iron.getContainer()).toBe(warren.bandAt(SURFACE, 'bed'));
-    expect(cork.getContainer()).toBe(p);
-  });
+    await rests(iron, () => warren.bandAt(SURFACE, 'bed'));
+    await rests(cork, () => p);
+  }, 30_000);
 
   it('⭐ dropped into the surface\'s open water, iron goes all the way to the bed', async () => {
     const p = await surface();
     const iron = lump(7800);
     ContainmentApi.move(iron as never, p as never);
-    await settle();
-    const bed = (await column()).bandAt(SURFACE, 'bed');
-    expect(bed).not.toBeNull();
-    expect(iron.getContainer()).toBe(bed);
-  });
+    const warren = await column();
+    await rests(iron, () => warren.bandAt(SURFACE, 'bed'));
+  }, 30_000);
 
   it('⭐ under ice the only way up is the hole', async () => {
     const p = await surface();

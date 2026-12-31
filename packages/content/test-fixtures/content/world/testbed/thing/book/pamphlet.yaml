@@ -1,0 +1,11 @@
+# A pamphlet: two pages with nothing to list. Anyone may carry it off.
+# ⚠ TEST-ONLY.
+extends: /platform/thing/book
+data:
+  shortDescription: pamphlet
+  keywords: [pamphlet]
+  longDescription: >-
+    Two leaves of cheap paper, folded and stitched. BEFORE YOU DRINK IT is
+    printed across the front in letters meant to be seen from the road.
+  mass: 0.03
+  text: /world/terminus/texts/boiling-water

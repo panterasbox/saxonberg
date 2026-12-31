@@ -1533,6 +1533,7 @@ export class TestHarnessLogic extends ApiLogic {
     doc.keys = declared ? declared.cardOf(path, data) : {};
     await doc.save();
     DocumentApi.catalogueFor(kind)?.forget([path]);
+    TrackedApi.kindWritten(kind);
     // ⚠ Recipes are read through a warmed dictionary with no per-path
     // forget: re-warm it, as a recipe go-live would.
     if (kind === 'recipe') await CraftingApi.recipes().warm();

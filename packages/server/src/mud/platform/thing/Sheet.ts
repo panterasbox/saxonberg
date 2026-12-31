@@ -224,6 +224,8 @@ export default class Sheet extends SheetBase {
     const pages = await DocumentApi.pagesOf(this.boundTo);
     if (pages === null) return;
     this.setMarkText(pages.pages[this.page] ?? '');
+    // The words come with the tongue they are in: `readFor` asks it of the reader.
+    await this.setMarkLanguage(pages.language ?? '');
   }
 
   /** @hook A printed recipe teaches *known-of* — never `make` (the ladder). */
@@ -402,6 +404,7 @@ export default class Sheet extends SheetBase {
     other.passages = right.passages;
     piece.setMarkText(left.text);
     other.setMarkText(right.text);
+    await other.setMarkLanguage(piece.getMarkLanguage());
     other.sized = piece.sized;
     if (MixinApi.isTangible(self) && MixinApi.isTangible(other)) {
       const half = self.getMass().rawValue() / 2;

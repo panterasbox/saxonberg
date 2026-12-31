@@ -1,9 +1,11 @@
 /**
- * GrepController — search for `<pattern>` in the template (default)
+ * GrepController — search for `<pattern>` in the content (default)
  * or code tree.
  *
- * Templates: regex-match each leaf template's stringified `data`
- * payload, line-by-line. Code tree: walk the directory under the
+ * Content: regex-match each row's and each document's stringified `data`
+ * payload, line-by-line. ⭐ Both are read through the reader's own door, so a
+ * document somebody may not read is not searched, and what they may not read
+ * at all says so. Code tree: walk the directory under the
  * resolved path and match each file's contents line-by-line.
  *
  * `-r` recurses; `-i` makes the pattern case-insensitive. Output:
@@ -20,9 +22,10 @@ import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
 import { SourceTreeApi, SourceTreeSandboxError } from '../../../../api/source-tree';
 import { TemplateApi } from '../../../../api/template';
+import { DocumentApi } from '../../../../api/document';
 
 /** The content-tree grep's match cap (the code tree's is `SourceTreeApi.search`'s). */
-const TEMPLATE_MATCH_CAP = 200;
+const CONTENT_MATCH_CAP = 200;
 
 interface GrepModel extends CommandModel {
   pattern?: string;
@@ -64,7 +67,7 @@ export default class GrepController extends CommandController<GrepModel> {
       const base = model.path
         ? SourceTreeApi.joinLogical(cwd, model.path, { home })
         : cwd;
-      truncated = await this.grepTemplates(compiled.regex, base, !!model.recursive, lines);
+      truncated = await this.grepContent(compiled.regex, base, !!model.recursive, lines);
     } else {
       let abs: string;
       try {
@@ -105,25 +108,24 @@ export default class GrepController extends CommandController<GrepModel> {
     return;
   }
 
-  private async grepTemplates(
+  private async grepContent(
     regex: RegExp,
     basePath: string,
     recursive: boolean,
     lines: string[],
   ): Promise<'matches' | null> {
     // Through the reader's door: an access token's read bounds hold (cms D8).
-    const all = await TemplateApi.rowsUnder(basePath);
+    const rows = (await TemplateApi.rowsUnder(basePath)).map((row) => ({ path: row.path, data: row.data ?? {} }));
+    const documents = (await DocumentApi.list(basePath)).map((doc) => ({ path: doc.getPath(), data: doc.getData() }));
     const baseSegments = basePath === '/' ? 0 : basePath.split('/').length;
-    for (const tpl of all) {
-      const tplSegments = tpl.path.split('/').length;
-      if (!recursive && tplSegments !== baseSegments + 1) continue;
-      const text = this._stringifyData(tpl.data ?? {});
-      const tplLines = text.split('\n');
-      for (let i = 0; i < tplLines.length; i++) {
-        const ln = tplLines[i]!;
+    for (const { path, data } of [...rows, ...documents]) {
+      if (!recursive && path.split('/').length !== baseSegments + 1) continue;
+      const said = this._stringifyData(data).split('\n');
+      for (let i = 0; i < said.length; i++) {
+        const ln = said[i]!;
         if (regex.test(ln)) {
-          if (lines.length >= TEMPLATE_MATCH_CAP) return 'matches';
-          lines.push(`${tpl.path}:${i + 1}: ${ln}`);
+          if (lines.length >= CONTENT_MATCH_CAP) return 'matches';
+          lines.push(`${path}:${i + 1}: ${ln}`);
         }
       }
     }
@@ -133,7 +135,7 @@ export default class GrepController extends CommandController<GrepModel> {
   private tell(context: CommandContext, text: string): void {
     MessageApi.scene(context.commandGiver)
       .topic('shell.result')
-      .toSelf(Mml.fromMarkup(text))
+      .toSelf(Mml.text(text))
       .send();
   }
 

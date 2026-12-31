@@ -1,0 +1,35 @@
+name: The Slight
+happens: Somebody you think does not matter is standing in front of you.
+acts:
+  - welcome or scorn
+  - harm or spare
+involved:
+  - somebody who looks unimportant
+  - somebody who has decided so
+heard:
+  - the rich man and Lazarus (Luke 16:19–31)
+  - Odysseus come home as a beggar
+  - the dying monastery told that one of its monks is holy, and not which
+choice: Nobody important is watching.
+endings:
+  - name: You are unkind to them.
+    key: the-slight
+    title: The Slight
+    reference: ours
+    # Treating someone as beneath you.
+    cast:
+      speaker: {}
+      listener: {}
+    plot:
+      - beat: slight
+        roles: { speaker: speaker, listener: listener }
+    writes:
+      - { to: listener, regard: -3, of: speaker }
+    telling:
+      text: "{{ speaker }} was unkind to {{ listener }}."
+      keep: once-per-other
+  - name: You never think of it again.
+  - name: They were somebody.
+  - name: They were nobody, and it still mattered.
+  - name: It is done to you.
+  - name: They never noticed, and you did.

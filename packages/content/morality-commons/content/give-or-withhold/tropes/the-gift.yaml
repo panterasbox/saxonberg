@@ -1,0 +1,88 @@
+name: The Gift
+happens: You give somebody something, and then you find out what you wanted for it.
+acts:
+  - give or withhold
+  - hold on or let go
+involved:
+  - somebody who gives
+  - somebody who needed it
+heard:
+  - the widow's two coins (Mark 12:41–44)
+  - not letting your left hand know what your right is doing (Matthew 6:3)
+choice: What you do after you have already done the good thing.
+endings:
+  - name: You give it, and ask nothing.
+    key: the-gift
+    title: The Gift
+    reference: ours
+    # A person gives another person something of theirs — a good, or money —
+    # and gets nothing back.
+    cast:
+      giver: { is: person }
+      receiver: { is: person }
+    plot:
+      - beat: give
+        roles: { giver: giver, receiver: receiver }
+        where: { what: goods|money }
+    writes:
+      - { to: giver, trait: generosity, valence: 1 }
+      - { to: receiver, regard: 2, of: giver }
+    telling:
+      text: "{{ giver }} gave {{ receiver }} something, and asked nothing back."
+    repeat: { window: 2592000, falloff: 0.5, per: receiver }
+  - name: You give your own blood.
+    key: the-gift-blood
+    title: The Gift of Blood
+    reference: ours
+    # A person gives their own blood to the bank. (Was the blood build's routine gift.)
+    cast:
+      giver: { is: person }
+      receiver: {}
+    plot:
+      - beat: give
+        roles: { giver: giver, receiver: receiver }
+        where: { what: blood }
+    writes:
+      - { to: giver, trait: generosity, valence: 2 }
+      - { to: giver, renown: applaud, from: receiver }
+    telling:
+      text: "{{ giver }} gave blood, and asked nothing for it."
+    repeat: { window: 31536000, falloff: 0.85 }
+  - name: You give when it is short.
+    key: answering-the-call
+    title: Answering the Call
+    reference: ours
+    # Blood given when the bank was SHORT of it — a gift that answered a need.
+    cast:
+      giver: { is: person }
+      receiver: {}
+    plot:
+      - beat: give
+        roles: { giver: giver, receiver: receiver }
+        where: { what: blood, receiverNeed: short }
+    writes:
+      - { to: giver, trait: compassion, valence: 2 }
+    telling:
+      text: "{{ giver }} gave blood when it was needed."
+    repeat: { window: 31536000, falloff: 0.85 }
+  - name: You feed somebody who needed it.
+    key: the-host
+    title: The Host
+    reference: ours
+    # Somebody who could not have fed themselves was fed, by hand or from a dish
+    # made or bought for them. A little, and less each time.
+    cast:
+      host: { is: person }
+      guest: { is: person }
+    plot:
+      - beat: provide
+        roles: { provider: host, provided: guest }
+        where: { kind: food, needy: true, sickened: false }
+    writes:
+      - { to: host, trait: generosity, valence: 1 }
+      - { to: guest, regard: 4, of: host }
+    repeat: { window: 2592000, falloff: 0.6, per: guest }
+  - name: You want to be thanked.
+  - name: You want a say in what they do with it.
+  - name: It comes back.
+  - name: It goes on to somebody else.

@@ -1860,7 +1860,7 @@ function recordQueueKey(scope: string, owner: string): string {
   return `${scope}\u0000${owner}`;
 }
 
-async function materializeImpl(host: Stuff, key?: string): Promise<void> {
+async function materializeImpl(host: Stuff, key?: string, placedByCaller = false): Promise<void> {
   if (optedOutOfPersistence(host)) return; // guest / opted-out host
   const scope = host.getIdentityPath();
   if (!scope) return;
@@ -1879,7 +1879,7 @@ async function materializeImpl(host: Stuff, key?: string): Promise<void> {
     PersistedRecord.findByScopeAndOwner(scope, owner),
   );
   if (record) {
-    await restoreRecord(host, record);
+    await restoreRecord(host, record, placedByCaller ? null : record.getPlace());
     // The cast is transient (capture's third skip), so a restored room
     // comes back without its troupe — re-seed any `cast:` entry that has
     // no live instance. Walks the retained `_bornWithCast`, so it is a
@@ -1899,7 +1899,7 @@ function placeIdOf(host: Stuff): string {
   return host.getDurableHandle() ?? host.getIdentityPath() ?? "";
 }
 
-async function restoreRecord(host: Stuff, record: PersistedRecord): Promise<void> {
+async function restoreRecord(host: Stuff, record: PersistedRecord, place: HostPlacement | null): Promise<void> {
   // ⭐ The latch (money-sweep D8): an instance is restored ONCE. A second
   // restore onto a live instance clones the record's contents on top of what
   // it already holds — coin included — so it throws, as `assertUniqueKey`
@@ -1908,13 +1908,13 @@ async function restoreRecord(host: Stuff, record: PersistedRecord): Promise<void
   restoresBegun += 1;
   restoring.add(host);
   try {
-    await restoreRecordOnce(host, record);
+    await restoreRecordOnce(host, record, place);
   } finally {
     restoring.delete(host);
   }
 }
 
-async function restoreRecordOnce(host: Stuff, record: PersistedRecord): Promise<void> {
+async function restoreRecordOnce(host: Stuff, record: PersistedRecord, place: HostPlacement | null): Promise<void> {
   const principal = principalFor(record.getOwner(), host);
   // Run the restore AS the owning principal: a pushed frame whose acting
   // author is the principal, so `getActingAuthor` and any principal-based
@@ -1933,7 +1933,7 @@ async function restoreRecordOnce(host: Stuff, record: PersistedRecord): Promise<
       await restoreRiders(host, riders, principal);
       // A Containable top-level host re-places itself at its captured
       // location (overriding the clone-time template spawn).
-      await restorePlacement(host, record.getPlace());
+      await restorePlacement(host, place);
     },
   );
   // ...and last, put a resting body back on the thing it was resting on.
@@ -2028,6 +2028,11 @@ async function captureHostOfImpl(stuff: Stuff): Promise<void> {
  * The scope is the host's own `templatePath`, exactly as `capture` and
  * `materialize` derive it — so a caller supplies only the key.
  *
+ * ⭐ Whoever keys a host PLACES it, so the place its record remembers is not
+ * asked. A kept prop is laid down inside the room being stood up, and going to
+ * look for that room waits on itself: the lounge's shelf hung the first landing
+ * after a restart (its record says *the lounge's main room*).
+ *
  * Returns `true` when an existing record was restored, `false` when the
  * host was seeded fresh. Callers that want to know whether this is a
  * first provision (to wire exits, announce, bill) read that.
@@ -2047,7 +2052,7 @@ async function restoreOrSeedImpl(host: Stuff, key: string): Promise<boolean> {
   }
   host.setPersistenceKey(key);
   if (await hasRecordImpl(scope, key)) {
-    await materializeImpl(host, key);
+    await materializeImpl(host, key, true);
     return true;
   }
   // No record: lay the declared `props:` fixtures down ONCE, then

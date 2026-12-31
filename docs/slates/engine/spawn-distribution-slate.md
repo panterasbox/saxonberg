@@ -86,6 +86,14 @@ tables · encounter tables · world fauna & populace · (later) wandering-monste
 ticks. Broad enough that this is world-infrastructure, not a magic-items detail —
 which is why it's spun out.
 
+## TPA consoles come through here (2026-12-29) **[DIRECTION — the owner]**
+
+The owner: *"TPA consoles need work differently, their whole point is that they know where they should be staged not the other way
+around. … eventually it would just fit into our general purpose 'spawn these things in place' orchestration for foraging and
+hunting and any other procedurally generated content. TPA isnn't procgen but it can inject itself into the game the same
+way."* So this orchestration takes a declaration from outside a place (*put this there*), and is not only a table a place draws
+from. A console's `seatIn` and `booth` (`TpaTerminal`) are the placeholder, and go when it is built.
+
 ## Open questions
 
 - **Tuning** — the "how common / how potent at each depth" the BUC walk bracketed

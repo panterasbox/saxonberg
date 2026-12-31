@@ -65,7 +65,7 @@ export function LocationZoneMixin<TBase extends MixinConstructor<SpatialZone>>(
     /**
      * ⭐⭐ **What belongs with a room loads with the room** (the scan sweep,
      * 2026-10-14): the house that operates it, the structure it is part
-     * of, the institution over its extent, the fixtures that seat in it —
+     * of, the institution over its extent, the travel stops that stand in it —
      * read off the location graph's record, where each is DERIVED from a
      * reference the content already authors pointing at the place. Nothing
      * is booted, nothing is searched, and nothing is written twice.

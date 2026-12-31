@@ -45,7 +45,6 @@
  */
 
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
-import { FixtureMixin } from '@saxonberg/server/mud/lib/stuff/Fixture';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
@@ -64,8 +63,6 @@ import HerdRegistry, {
   DEFAULT_FOUNDING_MEAN_AGE_DAYS,
 } from '../idea/HerdRegistry';
 
-const HerdbookBase = FixtureMixin(Thing);
-
 /**
  * ⭐ `look herdbook` says where the herd is grazing — or that it is on no
  * field, eating nothing (cover build D12). Sync: it reads the book's own
@@ -82,7 +79,7 @@ function grazingAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
 /** The registry singleton's identity path. */
 const HERD_REGISTRY_PATH = '/trade/ranching/idea/HerdRegistry';
 
-export default class Herdbook extends HerdbookBase implements RoomHeatExchanging {
+export default class Herdbook extends Thing implements RoomHeatExchanging {
   // Filed at the farm, never carried (thing-rows D10).
   public override fixedInPlace = true;
 

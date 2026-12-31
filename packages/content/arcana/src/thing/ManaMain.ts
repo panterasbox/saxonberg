@@ -25,16 +25,13 @@
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
 import { ReservedMixin } from '@saxonberg/server/mud/lib/reserve/Reserved';
 import { ChargedMixin } from '@saxonberg/server/mud/lib/magic/Charged';
-import { FixtureMixin } from '@saxonberg/server/mud/lib/stuff/Fixture';
 import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { SupplyState } from '@saxonberg/server/mud/lib/supply/SupplyState';
 
 const ManaMainBase = SingletonMixin(
   ReservedMixin(
-    FixtureMixin(
-      ChargedMixin(Thing),
-    ),
+    ChargedMixin(Thing),
   ),
 );
 
@@ -88,7 +85,6 @@ export default class ManaMain extends ManaMainBase {
   }
 
   public override async onCreate(_context?: unknown): Promise<void> {
-    await this.seatSelf();
     this.installChargeReserve();
   }
 

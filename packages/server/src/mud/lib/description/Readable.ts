@@ -20,6 +20,21 @@ import type { Stuff } from '../stuff/Stuff';
 import type { MixinConstructor } from '../mixin';
 import type { ActOutcome, ActRefusal } from '../craft/ActPlan';
 import type { Mml } from '../../api/mml';
+import type { TextContentsEntry, TextCopy, TextPage, TextFindings, TextPlaceRefusal, TextStanding } from '../document/Text';
+
+/**
+ * What a read asks for beyond the thing itself, as typed: the thing works out
+ * what the words mean. One of these at a time; `place` is any place the text
+ * answers to (`page 3` · `kings 14:3` · `II.4`), and `stands` is where a copy of the
+ * same text, or a translation of it, is open.
+ */
+export interface ReadAsk {
+  place?: string;
+  turn?: 'next' | 'back';
+  stands?: TextStanding;
+  contents?: true;
+  find?: string;
+}
 
 /** What was read. */
 export type Reading =
@@ -35,18 +50,37 @@ export type Reading =
    * writers; `''` = blank), whose mark it bears, and what reading it taught
    * the reader (a chart's places, a printed recipe's known-of), if anything.
    */
-  | { kind: 'marks'; text: string; device: string | null; taught: string | null };
+  | { kind: 'marks'; text: string; device: string | null; taught: string | null }
+  /**
+   * ⭐ One page of a book, as this reader reads it. `stands` is where that is in
+   * the text it is a copy of (null for one of no text), to open a translation at.
+   */
+  | { kind: 'page'; page: TextPage; stands: TextStanding | null; device: string | null; taught: string | null }
+  /**
+   * Every place some words are, in the copy that can look for them; `contents`
+   * says whether its parts can be listed.
+   */
+  | { kind: 'places'; words: string; title: string; pages: number; contents: boolean; found: TextFindings }
+  /** What is in a book, in order, and the part of it the reader has open (its place). */
+  | { kind: 'contents'; title: string; pages: number; here: string; copy: TextCopy; entries: TextContentsEntry[] };
 
 /**
  * ⭐ Every reason a read is refused — `read` words each.
- * `not-a-book`: a page was named of a thing with none; `no-such-page`;
- * `too-dark-to-read` (inked marks need light) · `no-channel-for-marks` (no
+ * `not-a-book`: a place was asked of a thing with none; a place the text does
+ * not have (its {@link TextPlaceRefusal}); a turn past either end; a search of
+ * paper, which has none; a kept text nobody publishes any more; a language
+ * nobody has put it into; `too-dark-to-read` (inked marks need light) · `no-channel-for-marks` (no
  * sense of the reader's reaches them); a {@link ScriptRefusal} (the marks
  * are in a script the reader does not read).
  */
 export type ReadRefusal =
   | ActRefusal<'not-a-book'>
-  | ActRefusal<'no-such-page', { pages: number }>
+  | TextPlaceRefusal
+  | ActRefusal<'first-page'>
+  | ActRefusal<'last-page'>
+  | ActRefusal<'paper-has-no-search'>
+  | ActRefusal<'text-gone', { title: string }>
+  | ActRefusal<'no-translation', { title: string; language: string }>
   | ActRefusal<'too-dark-to-read'>
   | ActRefusal<'no-channel-for-marks'>
   | ScriptRefusal;
@@ -59,7 +93,9 @@ export type ReadRefusal =
  */
 export type ScriptRefusal =
   | ActRefusal<'script-named', { it: Stuff; described: string }>
-  | ActRefusal<'script-unknown', { it: Stuff; script: string }>;
+  | ActRefusal<'script-unknown', { it: Stuff; script: string }>
+  /** The letters are ones they read, and the language is not. */
+  | ActRefusal<'language-closed', { language: string }>;
 
 /** A read done: what was read. */
 export type ReadDone = ActOutcome<Reading>;
@@ -67,9 +103,9 @@ export type ReadDone = ActOutcome<Reading>;
 /** A thing you can read. */
 export interface Readable {
   /**
-   * Read it, as `viewer` — at `page` when one is named (a book opens there).
+   * Read it, as `viewer` — where `ask` says, of a thing with places in it.
    */
-  readFor(viewer: Stuff, page?: number): Promise<ReadDone | ReadRefusal>;
+  readFor(viewer: Stuff, ask?: ReadAsk): Promise<ReadDone | ReadRefusal>;
 }
 
 /**
@@ -85,8 +121,8 @@ export function ReadableMixin<TBase extends MixinConstructor>(Base: TBase) {
     static _mixinKind = 'protocol' as const;
 
     /** @hook What reading this gives `viewer`; the default is blank. */
-    public async readFor(_viewer: Stuff, page?: number): Promise<ReadDone | ReadRefusal> {
-      if (page !== undefined) return { ok: false, reason: 'not-a-book' };
+    public async readFor(_viewer: Stuff, ask?: ReadAsk): Promise<ReadDone | ReadRefusal> {
+      if (ask !== undefined) return { ok: false, reason: 'not-a-book' };
       return { ok: true, facts: { kind: 'marks', text: '', device: null, taught: null } };
     }
   };

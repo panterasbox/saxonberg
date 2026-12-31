@@ -48,7 +48,8 @@ import { PerceptionApi } from '../../api/perception';
 import type { MarkupAugmenter } from '../../api/mml';
 import { RecipeKnowledge } from '../craft/RecipeKnowledge';
 import type { EditionTeaching } from '../document/Edition';
-import { ReadableMixin, type Readable, type ReadDone, type ReadRefusal, type ScriptRefusal } from './Readable';
+import type { TextHand } from '../document/Text';
+import { ReadableMixin, type Readable, type ReadAsk, type ReadDone, type ReadRefusal, type ScriptRefusal } from './Readable';
 import { CultureApi } from '../../api/culture';
 
 /** Litres of ink a written character takes (a dip pen's charge writes ~100). */
@@ -125,10 +126,14 @@ export interface Marked extends Readable {
    * letters.
    */
   setMarkScript(path: string): Promise<void>;
+  /** The `language` row the words are in, by path; `''` = the common tongue. */
+  getMarkLanguage(): string;
+  /** Say what language the words are in, and load its row (as {@link setMarkScript}). */
+  setMarkLanguage(path: string): Promise<void>;
   /**
-   * ⭐ Decode: can `reader` read the script these marks are in? `null` when
-   * they can (the common letters, a script a language they know names);
-   * else the refusal that words it. `read` and `recite` both ask it.
+   * ⭐ Decode: can `reader` read the script these marks are in, and the
+   * language the words are? `null` when they can; else the refusal that words
+   * it. `read` and `recite` both ask it.
    */
   scriptRefusalFor(reader: Stuff): Promise<ScriptRefusal | null>;
   /**
@@ -210,6 +215,7 @@ export interface Marked extends Readable {
   markText: string;
   markForm: string;
   markScript: string;
+  markLanguage: string;
   writingRoom: number;
   markDevice: string;
 }
@@ -277,6 +283,7 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
       markText: { persistent: true, authorable: true, stackIdentity: true },
       markForm: { persistent: true, authorable: true },
       markScript: { persistent: true, authorable: true },
+      markLanguage: { persistent: true, authorable: true, stackIdentity: true },
       writingRoom: { persistent: true, authorable: true },
     };
 
@@ -288,6 +295,9 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** The common letters are the ordinary case, so they are the default (`''`). */
     public markScript: string = '';
+
+    /** The common tongue is the ordinary case, so it is the default (`''`). */
+    public markLanguage: string = '';
 
     /** Characters this surface still takes; 0 takes no writing (the default). */
     public writingRoom: number = 0;
@@ -341,10 +351,10 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * asked whether they read the script. Withheld, never mangled.
      * Then what reading writes into the reader (`teach`), after the text.
      *
-     * A page is a book's; a sheet has none (`Book` overrides).
+     * A place is a book's; a sheet has none (`Book` overrides).
      */
-    public async readFor(viewer: Stuff, page?: number): Promise<ReadDone | ReadRefusal> {
-      if (page !== undefined) return { ok: false, reason: 'not-a-book' };
+    public async readFor(viewer: Stuff, ask?: ReadAsk): Promise<ReadDone | ReadRefusal> {
+      if (ask !== undefined) return { ok: false, reason: 'not-a-book' };
       const self = this as unknown as Stuff & Marked;
       // Marks derived from a record are read now, so the text is a sync read.
       await this.refreshMarks(viewer);
@@ -378,11 +388,19 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return name ? `${name}'s hand` : 'a hand you do not know';
     }
 
-    /** Passages in words, each run of one hand named as this viewer knows it. */
+    /** Passages by the hand that wrote them, in order, each run of one hand named as this viewer knows it. */
+    protected handsIn(viewer: Stuff, passages: readonly Passage[]): TextHand[] {
+      const runs: Array<{ whose: string; passages: string[] }> = [];
+      passages.forEach((p, i) => {
+        if (passages[i - 1]?.hand === p.hand) runs.at(-1)!.passages.push(p.text);
+        else runs.push({ whose: this.handFor(viewer, p.hand), passages: [p.text] });
+      });
+      return runs;
+    }
+
+    /** The same in one line of words. */
     protected passagesFor(viewer: Stuff, passages: readonly Passage[]): string {
-      return passages
-        .map((p, i) => (passages[i - 1]?.hand === p.hand ? p.text : `(in ${this.handFor(viewer, p.hand)}) ${p.text}`))
-        .join(' / ');
+      return this.handsIn(viewer, passages).map((h) => `(in ${h.whose}) ${h.passages.join(' / ')}`).join(' / ');
     }
 
     /**
@@ -579,14 +597,43 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return CultureApi.scripts().ensure(this.markScript).then(() => undefined);
     }
 
+    public getMarkLanguage(): string {
+      return this.markLanguage;
+    }
+
+    public setMarkLanguage(path: string): Promise<void> {
+      this.markLanguage = typeof path === 'string' ? path.trim() : '';
+      if (this.markLanguage === '') return Promise.resolve();
+      return CultureApi.languages().ensure(this.markLanguage).then(() => undefined);
+    }
+
     /**
      * Why `reader` cannot decode these marks, or `null` when they can.
      *
      * @nothing the reader can read the script (the common letters, a common
-     * script, or a script a language they know names): no refusal, the read
-     * proceeds.
+     * script, or a script a language they know names) and knows the language:
+     * no refusal, the read proceeds.
      */
     public async scriptRefusalFor(reader: Stuff): Promise<ScriptRefusal | null> {
+      return (await this.lettersClosedTo(reader)) ?? (await this.wordsClosedTo(reader));
+    }
+
+    /**
+     * The language's refusal, when the reader does not know it.
+     *
+     * @nothing the reader knows the language, or the words are in the common tongue.
+     */
+    private async wordsClosedTo(reader: Stuff): Promise<ScriptRefusal | null> {
+      const language = await CultureApi.languages().closedTo(reader, this.getMarkLanguage());
+      return language === null ? null : { ok: false, reason: 'language-closed', facts: { language: language.inWords() } };
+    }
+
+    /**
+     * The script's refusal, when the reader does not read it.
+     *
+     * @nothing the reader reads these letters.
+     */
+    private async lettersClosedTo(reader: Stuff): Promise<ScriptRefusal | null> {
       const path = this.getMarkScript();
       if (path === '') return null;
       // Resident by construction (the setter returned the load); awaited

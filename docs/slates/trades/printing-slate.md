@@ -7,7 +7,7 @@
 > Gazette's shop. It was never designed as printing. The owner: *"I don't
 > feel like we really had a design discussion on most of printing."* This
 > slate is that discussion's start; its build replaces the placeholder.
-> **Left:** printing's labor in time (the fixed-vs-marginal curve made felt)
+> **Left:** margin notes in a book, and selling and binding one ([texts.md](../../subsystems/texts.md) § Deferred seams) · printing's labor in time (the fixed-vs-marginal curve made felt)
 > · what a printed page LOOKS like in a game made of text · images (woodcut,
 > engraving, the poster) · type founding · the jobbing printer's trade ·
 > who may print what (licensing, the clandestine press) · print-and-bind

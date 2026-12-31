@@ -177,7 +177,6 @@ server/src/mud/lib/slot/Wearable.ts	seamAllowance	WearableMixin	THING-NATURE		Cl
 server/src/mud/lib/slot/Wearable.ts	slotClaims	WearableMixin	THING-NATURE		Per-body-plan slot claims of the wearable.
 server/src/mud/lib/status/Status.ts	authoredStatus	StatusMixin	EXPRESSION		Authored default activity-status line for the NPC.
 server/src/mud/lib/structure/Building.ts	position	Building	PLACE-FACT		Where the building stands on the chart.
-server/src/mud/lib/stuff/Fixture.ts	seatIn	FixtureMixin	LINK		Target the fixture seats itself into.
 server/src/mud/lib/stuff/Props.ts	props	PropsMixin	LINK	AMBIGUOUS: born-with things are template refs; for a tenant-authored room they are the author's set dressing (expression/chattel), for a holder's room the place's fixtures.	Things the host is born with.
 server/src/mud/lib/stuff/Stackable.ts	quantity	StackableMixin	THING-NATURE		Stack size (initial quantity).
 server/src/mud/lib/stuff/Staged.ts	cast	StagedMixin	INSTITUTION-POLICY	AMBIGUOUS: the cast is often a business's staff (institution) but authored on the place's row as its population; a tenant's NPCs vs the holder's.	NPCs the host is born with.

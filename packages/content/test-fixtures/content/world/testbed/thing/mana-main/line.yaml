@@ -2,7 +2,6 @@
 # it. ⚠ TEST-ONLY.
 extends: /system/arcana/thing/mana-main
 data:
-  seatIn: /world/testbed/place/plaza
   shortDescription: testbed mana line
   keywords: [line, main, mains, mana]
   register: definite

@@ -1,9 +1,11 @@
 /**
- * LoungeWarren — the concrete, singleton Warren over the one `Lounge`
- * room template. Supplies the lounge *policy* on top of the base Warren
- * mechanism: least-full routing, a star hub topology, the tunable
- * bud/merge band, the population reconcile loop, and the one host-only
- * fixture (Dave's Bar).
+ * LoungeWarren — the concrete, singleton Warren over the lounge's rooms.
+ * Supplies the lounge *policy* on top of the base Warren mechanism:
+ * least-full routing, a star hub topology, the tunable bud/merge band, the
+ * population reconcile loop, and what the main room alone has.
+ *
+ * ⭐ Its row says what the lounge is made of: `roomKinds`, the kinds of room it
+ * opens, and `props`, what it stands in whichever room is the main one now.
  *
  * Singleton (`SingletonMixin`): there is exactly one lounge Warren,
  * resolved/created lazily by `StuffApi.singleton(LoungeWarren.WARREN_PATH)`.
@@ -25,6 +27,7 @@ import { type Attachment } from '../../../lib/place/Warren';
 // member. `Warren` makes that choice explicit, not defaulted.
 import { RoomWarren } from '../../../lib/place/RoomWarren';
 import { SingletonMixin } from '../../../lib/stuff/Singleton';
+import type { FieldMeta } from '../../../lib/mixin';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
@@ -44,8 +47,6 @@ type ExitableContainer = Stuff & Container & Exitable;
 export default class LoungeWarren extends SingletonMixin(RoomWarren) {
   /** Seeded Warren-definition path; the `startLocation` spawn reference. */
   static readonly WARREN_PATH = '/world/lounge/idea/warren';
-  /** The one lounge-room template every instance clones from. */
-  static readonly LOUNGE_TEMPLATE = '/world/lounge/place/lounge';
   /** Dave's Bar — the singleton external-neighbor shell. */
   static readonly BAR_PATH = '/world/lounge/place/bar';
   /** The venue's grid. ⚠ A `CartesianZone` since the coords sweep — it
@@ -81,6 +82,45 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
     'southeast',
     'southwest',
   ];
+
+  /**
+   * ⭐ The kinds of room the lounge has, as rows, in the order they open: the
+   * first into an empty lounge, where it is the main room, and the next for a
+   * side room. Nothing deals them out yet, so a side room is always the last.
+   */
+  public roomKinds: string[] = [];
+
+  /**
+   * ⭐ What stands in the main room, whichever that is: rows, one of each. The
+   * warren puts them there when a room becomes the main one. What belongs to a
+   * KIND of room is that room's own `props:`.
+   */
+  public props: string[] = [];
+
+  static fieldMeta: FieldMeta = {
+    roomKinds: { persistent: true, authorable: true, authorPicker: 'Template' },
+    props: { persistent: true, authorable: true, authorPicker: 'Template' },
+  };
+
+  public getRoomKinds(): readonly string[] {
+    return this.roomKinds;
+  }
+  public setRoomKinds(rows: string[]): void {
+    this.roomKinds = LoungeWarren.rowsOf(rows, 'roomKinds');
+  }
+  public getProps(): readonly string[] {
+    return this.props;
+  }
+  public setProps(rows: string[]): void {
+    this.props = LoungeWarren.rowsOf(rows, 'props');
+  }
+
+  private static rowsOf(rows: unknown, field: string): string[] {
+    if (!Array.isArray(rows) || rows.some((r) => typeof r !== 'string')) {
+      throw new TypeError(`LoungeWarren.${field} is a list of rows; got ${JSON.stringify(rows)}`);
+    }
+    return [...(rows as string[])];
+  }
 
   private budThreshold = LoungeWarren.DEFAULT_BUD_THRESHOLD;
   private mergeWatermark = LoungeWarren.DEFAULT_MERGE_WATERMARK;
@@ -126,13 +166,15 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
   // ───────────────────────── policy hooks ─────────────────────────
 
   /**
-   * Bud = clone the one lounge-room template (it self-registers via its
-   * `warren` instruction field). Instances share the template path; their
+   * Bud = clone the next kind of room (it self-registers via its `warren`
+   * instruction field). Rooms of a kind share the template path; their
    * hub exits use live refs (`keepLiveDestination`), so there is no need
    * to re-key per-instance paths.
    */
   protected async createMember(): Promise<MemberStuff> {
-    return StuffApi.clone<MemberStuff>(LoungeWarren.LOUNGE_TEMPLATE);
+    const kind = this.roomKinds[Math.min(this.getMembers().length, this.roomKinds.length - 1)];
+    if (kind === undefined) throw new Error(`LoungeWarren: '${this.getTemplatePath() ?? '?'}' lists no roomKinds`);
+    return StuffApi.clone<MemberStuff>(kind);
   }
 
   /**
@@ -270,8 +312,8 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
   }
 
   /**
-   * Wire the host-only fixtures: a north exit to Dave's Bar and the stairs
-   * down to the restroom. The host is a non-singleton clone (a shared
+   * Wire the host-only fixtures: a north exit to Dave's Bar, the stairs
+   * down to the restroom, and what the row stands in the main room (`props`). The host is a non-singleton clone (a shared
    * template path), so each back-exit holds a live ref. Satellites reach
    * both by walking to the host.
    */
@@ -316,11 +358,27 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
       opposite: LoungeWarren.RESTROOM_OPPOSITE,
       keepLiveDestination: true,
     });
-    // The lounge's TPA terminal seats ITSELF into the host: it declares
-    // `seatIn: <this warren>` and registers with the base Warren on
-    // `onCreate`, which re-seats it on host migration. See FixtureMixin
-    // / Warren.registerFixture. (Dave's Bar stays here — it's an exit, not a
-    // contained fixture.)
+    this.furnishHost();
+  }
+
+  /**
+   * ⭐ Stand what the row lists in the main room. Each is the one of its row: live
+   * already, it is moved; lost with the last main room, it is stood up again, on
+   * its record when it keeps one (the rack).
+   *
+   * ⚠ Kicked, never awaited, as what is attached to a place is
+   * (`LocationZone.standUpAttached`): the terminal, stood up by a route, waits for
+   * the host this is part of making.
+   */
+  private furnishHost(): void {
+    for (const row of this.props) {
+      StuffApi.singleton<Stuff & Containable>(row)
+        .then((thing) => {
+          const host = this.getCurrentHost();
+          if (host !== null) ContainmentApi.move(thing, host);
+        })
+        .catch((err: unknown) => console.warn(`LoungeWarren: '${row}' does not stand in the main room:`, err));
+    }
   }
 
   /**

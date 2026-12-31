@@ -1,0 +1,41 @@
+# A small faith's book (testbed): the keepers of a toll bridge, who believe
+# somebody is counting. One chapter of it tells *The Promise*, and says so.
+title: The Book of the Bridge
+short: The Bridge
+author: the keepers of the Old Toll
+genre: scripture
+keywords: [bridge]
+subjects: [bridges, debts]
+complete: false
+divisions: [book, chapter, verse]
+tells: [the-promise]
+parts:
+  - id: the-stones
+    title: The Stones
+    parts:
+      - id: 1
+        lines:
+          - "There was a river before there was a bridge, and people crossed it badly."
+          - "The first keeper laid one stone, and stood on it, and was no nearer the other side."
+          - "She said that it was a start."
+      - id: 2
+        described:
+          pages: 4
+          through: 9
+          text: >-
+            Where each stone was cut, who carried it, and what they were paid. Two of
+            the carriers are down twice, and somebody has written "same man" beside it.
+  - id: the-tolls
+    title: The Tolls
+    parts:
+      - id: 1
+        lines:
+          - "One coin to cross, and one to come back."
+          - "A keeper may let anybody by for nothing, and pays the coin herself."
+      - id: 2
+        tells: the-promise
+        lines:
+          - "A carter named Obed had no coin, and gave his word to bring it on Thursday."
+          - "On Thursday it rained, and the far side had better work for him."
+          - "The keeper left the gate lamp lit until it had burned out."
+          - "He came on Saturday with the coin and a long story. She took the coin."

@@ -1,0 +1,8 @@
+# A number past the last there is, of a book's chapters or a chapter's verses.
+# It says how many there are.
+facts:
+  part: text
+  count: number
+  noun: text
+topic: sense.survey
+says: "{{ part }} has {{ count }} {{ noun }}."

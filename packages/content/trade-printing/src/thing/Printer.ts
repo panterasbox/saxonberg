@@ -38,7 +38,7 @@ export default class Printer extends PrintingMixin(ToolMixin(ContainerMixin(Good
   public async printDocument(path: string, title: string, copies: number, by: Stuff): Promise<RunOutcome> {
     const pages = await DocumentApi.pagesOf(path);
     if (pages === null) return { ok: false, reason: 'not-a-page', line: 'That is not something that reads as a page.' };
-    return this.runOff({ source: path, title, pages: pages.pages, ...(pages.teaches ? { teaches: pages.teaches } : {}), copies, by });
+    return this.runOff({ source: path, title, pages: pages.pages, ...(pages.teaches ? { teaches: pages.teaches } : {}), ...(pages.language ? { language: pages.language } : {}), copies, by });
   }
 
   /** Print a page of words — a ledger's extract — frozen under `source`. */

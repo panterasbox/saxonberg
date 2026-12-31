@@ -1,0 +1,5 @@
+# Words no published text answers to.
+facts:
+  word: text
+topic: shell.result
+says: 'Nothing published is called "{{ word }}".'

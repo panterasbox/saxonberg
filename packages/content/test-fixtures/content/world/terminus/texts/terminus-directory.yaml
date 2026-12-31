@@ -1,0 +1,60 @@
+# The Terminus Directory (testbed) — the city's residents, trades and offices,
+# an entry to each, A to Z: a text looked things up in, not read through. The
+# Gazette prints it, and the copy on its counter says what the city was the day
+# it was set.
+#
+# ⚠ Authored, not compiled: the residence and address data do not yet say who
+# lives at which door, and a directory compiled from a player's home wants that
+# player's consent (the unlisted number).
+title: The Terminus Directory
+author: The Terminus Gazette
+genre: directory
+keywords: [directory, "city directory"]
+subjects: [terminus, addresses]
+divisions: [entry]
+parts:
+  - id: cassady
+    title: Cassady, Miren
+    lines: [Registrar at the Infirmary.]
+  - id: crole
+    title: Crole, Mabley
+    lines: [Nurse at the Infirmary.]
+  - id: gazette
+    title: Gazette, The Terminus
+    lines: ["Printers and publishers, Mayfield Row. Hesper Quill, editor."]
+  - id: general-store
+    title: General Store, The
+    lines: ["Groceries and sundries. Odell Marrow, keeper."]
+  - id: halloran
+    title: Halloran
+    lines: [Officer at the Counting Houses.]
+  - id: harbor-office
+    title: Harbor Office, The
+    lines: ["Berths and dues. Ruth Harrow, harbormaster."]
+  - id: harrow
+    title: Harrow, Ruth
+    lines: [Harbormaster at the Harbor Office.]
+  - id: marrow
+    title: Marrow, Odell
+    lines: [Keeper of the General Store.]
+  - id: ortane
+    title: Ortane, Pell
+    lines: [Runner at the Infirmary.]
+  - id: pemby
+    title: Pemby
+    lines: [Clerk at the General Store.]
+  - id: pruitt
+    title: Pruitt, Mr
+    lines: [Doorman at the Counting Houses.]
+  - id: quill
+    title: Quill, Hesper
+    lines: ["Editor of the Terminus Gazette, Mayfield Row."]
+  - id: verrow
+    title: Verrow, Aldis
+    lines: [Physician at the Infirmary.]
+  - id: walter
+    title: Walter
+    lines: [Mayfield Row.]
+  - id: wenna
+    title: Wenna
+    lines: [Teller at the Counting Houses.]

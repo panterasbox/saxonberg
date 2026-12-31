@@ -12,6 +12,7 @@ import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import {
+  asModule,
   makeStuff,
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
@@ -67,13 +68,38 @@ describe('AetherHostMixin hosting relation', () => {
     expect(h.hostsApp(u)).toBe(false);
   });
 
-  it('the host collection is the source of truth — a stray setHost cannot forge membership', () => {
+  it('⭐ an app has one host for life: nobody else hosts it, while it is hosted or after', () => {
     const h = host();
+    const other = host();
     const u = makeStuff(() => new TestUpdate());
-    // Forge the back-ref without going through the chokepoint.
-    u.setHost(h as unknown as Stuff & AetherHost);
-    expect(h.hostsApp(u)).toBe(false);
-    expect(h.getHostedApps()).not.toContain(u);
+    h.hostApp(u);
+    expect(() => other.hostApp(u)).toThrow(/one host/);
+    expect(u.getHost()).toBe(h);
+    expect(other.getHostedApps()).toEqual([]);
+    h.unhostApp(u);
+    expect(() => other.hostApp(u)).toThrow(/one host/);
+    expect(other.getHostedApps()).toEqual([]);
+  });
+
+  it('⛔ only the host it is given to may say so: no other code sets, hosts, unhosts or drops', () => {
+    const h = host();
+    const other = host();
+    const u = makeStuff(() => new TestUpdate());
+    h.hostApp(u);
+    const eval_ = <T>(fn: () => T): T => asModule('/platform/idea/EvalScript', fn);
+    expect(() => eval_(() => u.setHost(other))).toThrow(/denied/i);
+    expect(() => eval_(() => u.setHost(null))).toThrow(/denied/i);
+    expect(() => eval_(() => other.hostApp(u))).toThrow(/denied/i);
+    expect(() => eval_(() => h.unhostApp(u))).toThrow(/denied/i);
+    eval_(() => h._dropHostedApp(u));
+    expect(h.hostsApp(u)).toBe(true);
+    // Written over, the fields say nothing: who hosts it is no field.
+    const anyU = u as unknown as Record<string, unknown>;
+    anyU._host = other;
+    (other as unknown as { _hostedApps: unknown[] })._hostedApps.push(u);
+    expect(u.getHost()).toBe(h);
+    expect(u.isHostedBy(h)).toBe(true);
+    expect(u.isHostedBy(other)).toBe(false);
   });
 
   it('destructing the host destructs its apps', () => {

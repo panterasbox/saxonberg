@@ -1031,7 +1031,8 @@ export default class WikiRenderer extends Idea {
           ? children
           : [{ kind: 'tag', tag: node.tag, attrs: node.attrs, children }];
       if (needsTag) {
-        out.push(spoilerWrap(effective, kept));
+        // ⭐ An author's label is what the fold shows while it is shut.
+        out.push(spoilerWrap(effective, kept, node.tag === 'spoiler' ? node.attrs.label : undefined));
       } else {
         out.push(...kept);
       }
@@ -1230,11 +1231,11 @@ function redlink(ref: string, label: string): MmlNode {
 }
 
 /** Build the per-reader display wrapper. */
-function spoilerWrap(level: SpoilerLevel, children: MmlNode[]): MmlNode {
+function spoilerWrap(level: SpoilerLevel, children: MmlNode[], label?: string): MmlNode {
   return {
     kind: 'tag',
     tag: 'spoiler',
-    attrs: { level: String(level) },
+    attrs: { level: String(level), ...(label === undefined ? {} : { label }) },
     children,
   };
 }

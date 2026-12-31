@@ -1,0 +1,7 @@
+# Words that name no place in a text: no part of it answers to them, by number
+# or by title. `title` is the text's as it stands mid-sentence.
+facts:
+  typed: text
+  title: text
+topic: sense.survey
+says: "There is no {{ typed | cap }} in {{ title }}."

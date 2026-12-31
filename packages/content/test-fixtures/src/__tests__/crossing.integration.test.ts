@@ -173,6 +173,7 @@ function docs(): Doc[] {
     // The registry annex off the arrival gate's east frontage (civics).
     stub("/world/terminus/city/registry/office"),
     stub("/world/terminus/city/terminal/thing/departure-terminal-c", "/platform/thing/Thing"),
+    stub("/world/terminus/city/terminal/thing/mana-main", "/platform/thing/Thing"),
   ];
   return [...real, ...stubs];
 }

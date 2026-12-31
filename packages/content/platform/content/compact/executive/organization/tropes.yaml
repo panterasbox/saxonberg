@@ -1,0 +1,21 @@
+# The keepers of the kit of tropes: whoever writes the readings of
+# what people do, under `/morality`. The roster pack that ships there claims its
+# land for this organization; without one it holds nothing.
+#
+# ⭐ An organization of its own, and not the Office of the Prime Minister: an
+# organization's title lets everybody on its staff write, and the Communications
+# Director is not whom anybody chose to say what a deed means.
+#
+# The Prime Minister writes as its authority, and hands the kit to somebody else
+# by putting them in its one seat: `house appoint <who> to keeper at
+# /compact/executive/organization/tropes`, and `house dismiss <who>` to take it
+# back. ⚠ It is here and not under `/morality`, where a keeper could rewrite who
+# appoints them.
+extends: /platform/idea/kind/office-led
+data:
+  positions:
+    - key: keeper
+      noun: keeper
+      label: keeping the kit of tropes
+      wageRate: 0
+  name: "the kit of tropes"

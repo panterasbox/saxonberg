@@ -1,28 +1,27 @@
 # ⭐ Pantera's Box Studios (hiring W5; moderation-slate § 25a′ item 5,
-# § 25a″ item 2; alpha-places D23) — the owner's company, which broadcasts
+# § 25a″ item 2; alpha-places D23) — the company that broadcasts
 # the show. It holds NO moderation seats: the stream is moderated by
 # ordinary constables, whose realm-wide reach already covers the office's
 # stream channel and the relayed Twitch and YouTube chat (the show-moderator
 # seats were deleted by the standing build, D42).
 #
-# - It is headed by its owner, Bobalu Smallberries (owner, 2026-12-06,
-#   archive D52): a private company, not a Compact office, so its
-#   appointing authority is a PERSON — the Compact character of the account
-#   his Twitch login links (any login he signs in with finds the same
-#   account). Named by the public handle only, never an email.
+# - It is a private company, not a Compact office, and a COMMITTEE heads it:
+#   the group that holds title to this row (the pack's claims). Whoever is on
+#   that group's roll is on it; no person is named here (the owner,
+#   2026-12-29: "bound to offices and committees never usernames").
 # - ⭐ It operates its premises on B Street (saxonberg-city-slate § 8k
 #   item 6): the set and the green room, which it holds by title. So the
 #   green room's crew jar has a house (the jar's tips settle here).
 #
 # ⚠ The path keys employment records and the company's bank account — the
-# move from the commons (once *Bobalu Smallberries Productions*) was a
+# move from the commons was a
 # content reset, and its account starts empty here.
 class: /platform/idea/Business
 data:
   name: Pantera's Box Studios
   appointingAuthority:
-    kind: account
-    twitch: Bobalu_Smallberries
+    kind: committee
+    parcel: /world/saxonberg/studio/idea/panteras-box-studios
   operatingLocations:
     - /world/saxonberg/studio/place/set
     - /world/saxonberg/studio/place/green-room

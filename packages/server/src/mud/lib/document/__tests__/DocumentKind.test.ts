@@ -55,6 +55,41 @@ describe('DocumentKind — parsing', () => {
     expect(kind('plain', {}).getTitle()).toBe('plain');
   });
 
+  it('⭐ a new document is made only in the folder of a kind that says a person may make one', () => {
+    for (const folder of ['dir', 'in-tree']) {
+      const text = kind('text', { traits: { shipped: { [folder]: 'texts', authored: true } } });
+      for (const at of ['/home/a/texts/b', '/home/a/texts/b/1/2', '/guild/x/north/texts/b']) expect(text.madeAt(at), at).toBe(true);
+      for (const at of ['/home/a/texts', '/texts', '/home/a/mytexts/b', '/home/a/b']) expect(text.madeAt(at), at).toBe(false);
+    }
+    expect(kind('law', { traits: { shipped: { dir: 'law' } } }).madeAt('/home/a/law/b')).toBe(false);
+    for (const shipped of [{ dir: 'x', at: 'path' }, { dir: 'x', ext: 'msh' }]) {
+      expect(() => kind('x', { traits: { shipped: { ...shipped, authored: true } } })).toThrow(/authored/);
+    }
+  });
+
+  it('⭐ a field of words is on the card in lowercase, whole and word by word, and asked so; any other as it is written', () => {
+    const text = kind('text', {
+      fields: { author: { type: 'string', index: 'author', words: true }, subjects: { type: 'list', index: 'subject', words: true }, from: { type: 'string', index: 'from' } },
+    });
+    expect(text.cardOf('/x/texts/a', { author: 'Edda Marsh, O.', subjects: ['Boiling Water'], from: '/platform/Avatar/X' })).toEqual({
+      author: ['edda marsh, o.', 'edda', 'marsh', 'o'], subject: ['boiling water', 'boiling', 'water'], from: '/platform/Avatar/X',
+    });
+    expect(text.asked('author', ' Edda MARSH ')).toBe('edda marsh');
+    expect(text.asked('word', 'Jeruel')).toBe('jeruel');
+    expect(text.asked('from', '/platform/Avatar/X')).toBe('/platform/Avatar/X');
+    expect(text.asked('n', 3)).toBe(3);
+    expect(() => kind('x', { fields: { a: { type: 'string', words: true } } })).toThrow(/words/);
+    expect(() => kind('x', { fields: { a: { type: 'number', index: 'a', words: true } } })).toThrow(/words/);
+  });
+
+  it('⭐ a catalogued kind is served to everyone, unless it says its path is asked', () => {
+    const by = '/x/idea/C';
+    expect(kind('joint', { traits: { catalogued: { by } } }).servedToAll()).toBe(true);
+    expect(kind('text', { traits: { catalogued: { by, readers: 'path' } } }).servedToAll()).toBe(false);
+    expect(kind('law', { traits: { shipped: { dir: 'law' } } }).servedToAll()).toBe(false);
+    expect(() => kind('x', { traits: { catalogued: { by, readers: 'all' } } })).toThrow(/readers 'all' \(path\)/);
+  });
+
   it('refuses an unknown trait, an unknown parameter, a bad transport and a bad name', () => {
     expect(() => kind('x', { traits: { bogus: {} } })).toThrow(/unknown trait 'bogus'/);
     expect(() => kind('x', { traits: { shipped: { dir: 'x', where: 1 } } })).toThrow(/unknown parameter 'where'/);

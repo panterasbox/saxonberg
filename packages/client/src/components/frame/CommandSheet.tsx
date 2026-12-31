@@ -23,6 +23,11 @@
  * judges obvious is a rule nobody can predict, which is worse than
  * either uniform answer.
  *
+ * ⭐ **One exception, the owner's (2026-12-30): turning the page of a book.**
+ * It is not a case the client judges: it is one act, made again and again in
+ * a sitting, that changes nothing but where the book lies open. Its contents
+ * and its search still name their command here.
+ *
  * ⚠⚠ **It does not read `ghostPreview`.** Its state is its own slice.
  * The one-preview-surface guard passes unmodified, and a second test
  * asserts this module never touches that slice — not because the guard

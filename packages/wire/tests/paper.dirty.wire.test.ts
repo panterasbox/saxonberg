@@ -30,6 +30,8 @@ import {
   Session,
   declareFile,
   uniqueHandle,
+  hand,
+  NOTEBOOK,
   plain,
   expectOk,
   nourish,
@@ -40,7 +42,7 @@ import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   "tears a bought garment into rags, sells them at the paper mill, beats the mill's trough, " +
-  "prints from the Gazette's case and ream, tears page 3 out of the Gazette's city directory, and leaves " +
+  "prints from the Gazette's case and ream, tears a page out of the Gazette's city directory, and leaves " +
   "goods at the depot — none of it produced again";
 
 declareFile({
@@ -60,6 +62,10 @@ const COLORMAN = '/world/terminus/city/wharfside/colorman/place/shop';
 const VAT_HOUSE = '/world/terminus/country/hearts-delight/paper-mill/place/vat-house';
 const LOFT = '/world/terminus/country/hearts-delight/paper-mill/place/loft';
 const GAZETTE = '/world/terminus/city/gazette/office';
+/** A pot of ink, handed to a writer. */
+const INK_POT = '/trade/printing/thing/ink-pot';
+/** A pen, for the depot to keep: the one the mill sold is set down in 17. */
+const PEN = '/trade/printing/thing/pen';
 const DEPOT = '/world/terminus/coast/estuary/lower-towpath';
 
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
@@ -202,7 +208,7 @@ suite('paper — the blocking drive', () => {
     const m = await say(s, 'buy "paper mould"');
     expect(m, m).toMatch(/You buy/i);
     // Stationery is sold where paper is made.
-    for (const line of ['buy "ink pot"', 'buy pen', 'buy notebook', 'buy envelope', 'buy sheet of paper', 'buy sheet of paper', 'buy sheet of paper']) {
+    for (const line of ['buy "ink pot"', 'buy pen', 'buy notebook', 'buy envelope', 'buy "sheet of paper"', 'buy "sheet of paper"', 'buy "sheet of paper"']) {
       const b = await say(s, line);
       expect(b, b).toMatch(/You buy/i);
     }
@@ -302,12 +308,16 @@ suite('paper — the blocking drive', () => {
   }, 300_000);
 
   it('17. a notebook: words on page 3, lent; the borrower reads them and writes in it too, in their own hand', async () => {
-    // The borrower brings their own ink (a dropped pot breaks on the floor).
-    const shop = await session(reader, VAT_HOUSE);
-    const ink = await say(shop, 'buy "ink pot"');
-    expect(ink, ink).toMatch(/You buy/i);
     const s = await session(maker, BANK_HALL);
     const r = await session(reader, BANK_HALL);
+    // Two hands hold two things: what the mill sold them is set down, and each
+    // is handed what this step needs (a dropped ink pot breaks, so each has a new one).
+    for (const who of [s, r]) {
+      for (const held of ['gambeson', 'mould', 'pen', 'sheet', '"ink pot"']) await say(who, `drop ${held}`);
+      await say(who, 'i');
+      await hand(who, INK_POT);
+    }
+    await hand(s, NOTEBOOK);
     const w = await say(s, 'write bristle — a knot of hog hair, tied and split on me:i:notebook page 3');
     expect(w, w).toMatch(/You write .* page 3/i);
     await say(s, 'drop notebook');
@@ -347,21 +357,21 @@ suite('paper — the blocking drive', () => {
     // The maker tears it: they hold no other torn-out page (the reader has
     // the notebook's, from 18 — two such pages are told apart by order).
     const s = await session(maker, GAZETTE);
-    const rd = await say(s, 'read directory page 3');
-    expect(rd, rd).toMatch(/QUILL, Hesper/);
-    const t = await say(s, 'tear directory page 3');
-    expect(t, t).toMatch(/You tear page 3 out of the city directory/i);
+    const rd = await say(s, 'read directory quill');
+    expect(rd, rd).toMatch(/Quill, Hesper · page 12 of 15 Editor of the Terminus Gazette/);
+    const t = await say(s, 'tear directory page 12');
+    expect(t, t).toMatch(/You tear page 12 out of the city directory/i);
     // The page is in the hand that tore it, with the same printed words —
     // and says what it is. A name ending in "page" binds whole.
-    const mine = await say(s, 'read torn-out page');
-    expect(mine, mine).toMatch(/QUILL, Hesper/);
-    const look = await say(s, 'look torn-out page');
+    const mine = await say(s, 'read "torn-out page"');
+    expect(mine, mine).toMatch(/Editor of the Terminus Gazette/);
+    const look = await say(s, 'look "torn-out page"');
     expect(look, look).toMatch(/page torn from the city directory; one edge is ragged/i);
     // The directory has lost it.
-    const gone = await say(s, 'read directory page 3');
+    const gone = await say(s, 'read directory page 12');
     expect(gone, gone).toMatch(/torn out/i);
     const book = await say(s, 'look directory');
-    expect(book, book).toMatch(/Page 3 has been torn out of it/i);
+    expect(book, book).toMatch(/Page 12 has been torn out of it/i);
   }, 300_000);
 
   it('23. compose: a short case refuses naming the glyph; a full one sets it', async () => {
@@ -415,6 +425,7 @@ suite('paper — the blocking drive', () => {
   it('31–32. bearer paper at the depot: handed over, it draws the goods; the depositor without it, refused', async () => {
     const s = await session(maker, DEPOT);
     const r = await session(reader, DEPOT);
+    await hand(s, PEN);
     const dep = await say(s, 'store deposit pen');
     if (/Nobody is keeping the book/i.test(dep)) {
       // eslint-disable-next-line no-console -- the drive's own record

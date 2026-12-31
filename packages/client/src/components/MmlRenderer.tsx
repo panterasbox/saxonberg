@@ -633,6 +633,16 @@ const ARTICLE_BLOCKS: ReadonlySet<string> = new Set([
   'list', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'table', 'image', 'law', 'help', 'poll', 'quote',
 ]);
 
+/** Whether a fold holds paragraphs or blocks, rather than some words of a sentence. */
+function isBlockSpoiler(node: MmlNode): boolean {
+  return (
+    node.kind === 'tag' &&
+    node.tag === 'spoiler' &&
+    (node.attrs.label !== undefined ||
+      node.children.some((c) => (c.kind === 'tag' ? ARTICLE_BLOCKS.has(c.tag) : /\n[ \t]*\n/.test(c.text))))
+  );
+}
+
 /** A run of nodes without the blank lines at its two ends. */
 function trimEdges(nodes: readonly MmlNode[]): MmlNode[] {
   const out = [...nodes];
@@ -657,7 +667,7 @@ function articleBlocks(nodes: readonly MmlNode[]): Array<{ block: MmlNode } | { 
     para = [];
   };
   for (const node of nodes) {
-    if (node.kind === 'tag' && ARTICLE_BLOCKS.has(node.tag)) {
+    if (node.kind === 'tag' && (ARTICLE_BLOCKS.has(node.tag) || isBlockSpoiler(node))) {
       flush();
       out.push({ block: node });
       continue;
@@ -770,6 +780,44 @@ const SpoilerSpan = styled.span<{ $revealed: boolean }>`
   &:hover {
     background: ${(p) => (p.$revealed ? 'transparent' : tokens.color.actionBgHover)};
   }
+  /* ⛔ A link has a color of its own, and would show through the cover — the word, and somewhere to click. */
+  ${(p) =>
+    p.$revealed
+      ? ''
+      : `& * {
+    color: transparent !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    text-decoration-color: transparent !important;
+    pointer-events: none;
+  }`}
+`;
+
+/** A fold of whole paragraphs, in an article: a block of its own, its insides spaced as the article's are. */
+const SpoilerBlockBox = styled.div`
+  & > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  & > * + * {
+    margin-top: 0.75em;
+  }
+`;
+
+/** What an author calls the fold, while it is shut; its contents stand as a block once it is open. */
+const SpoilerLabel = styled.button`
+  all: unset;
+  display: block;
+  cursor: pointer;
+  font-style: italic;
+  color: ${tokens.color.fgDim};
+  margin: ${tokens.space.xs} 0;
+  &:hover {
+    color: ${tokens.color.accent};
+  }
+  &:focus-visible {
+    outline: 1px solid ${tokens.color.accent};
+  }
 `;
 
 /**
@@ -779,15 +827,32 @@ const SpoilerSpan = styled.span<{ $revealed: boolean }>`
  */
 function Spoiler({
   level,
+  label,
+  block,
   children,
 }: {
   level: string | undefined;
+  /** It holds whole paragraphs, in an article. */
+  block: boolean;
+  /** What its author calls it (*how it can end*); without one it is a covered bar. */
+  label: string | undefined;
   children: React.ReactNode;
 }): React.ReactElement {
   // ⭐ The level is honored now (tooltips W5): a spoiler at or under the
   // reader's appetite arrives open — the same rule as every other spoiler.
   const n = Number(level ?? '1');
   const [revealed, reveal] = useSpoilerOpen(Number.isFinite(n) ? n : 1);
+  if (label !== undefined) {
+    return revealed ? (
+      <SpoilerBlockBox data-spoiler-level={level ?? '1'} data-open="true">
+        {children}
+      </SpoilerBlockBox>
+    ) : (
+      <SpoilerLabel type="button" data-spoiler-level={level ?? '1'} data-open="false" aria-expanded={false} onClick={reveal}>
+        ▸ Spoiler: {label}
+      </SpoilerLabel>
+    );
+  }
   return (
     <SpoilerSpan
       $revealed={revealed}
@@ -795,6 +860,7 @@ function Spoiler({
       data-open={revealed ? 'true' : 'false'}
       aria-label={revealed ? undefined : 'hidden — click to reveal'}
       onClick={reveal}
+      {...(block ? { as: SpoilerBlockBox } : {})}
     >
       {children}
     </SpoilerSpan>
@@ -1042,12 +1108,14 @@ function renderNode(
       return <TableHeaderCell key={key}>{children}</TableHeaderCell>;
     case 'td':
       return <TableCell key={key}>{children}</TableCell>;
-    case 'spoiler':
+    case 'spoiler': {
+      const block = ctx.article === true && isBlockSpoiler(node);
       return (
-        <Spoiler key={key} level={node.attrs.level}>
-          {children}
+        <Spoiler key={key} level={node.attrs.level} label={node.attrs.label} block={block}>
+          {block ? renderArticleBlocks(node.children, ctx) : children}
         </Spoiler>
       );
+    }
     case 'li':
       // Should only render here if a stray `<li>` appears outside a
       // `<list>` — fall back to a dashed line.

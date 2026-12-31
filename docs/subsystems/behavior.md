@@ -888,7 +888,7 @@ the house find it by `Patron.setOutAtWork`. While one there is good he bakes no 
   more. ⚠ The sheet counts what has turned as stock, so a fetch brings that off the shelf first, and it goes in the bin. With a bare shelf it does nothing, says nothing, and looks again after `retryS`.
 - **`tidies` finds its own way back**: standing somewhere none of its round leads out of (the kitchen, a room off the
   lounge), it leaves by the way there is.
-- ⭐ **It walks by its own steps, not `goTo`**: a warren's rooms are clones of one row, so a route over the map
+- ⭐ **It walks by its own steps, not `goTo`**: a warren's side rooms are clones of one row, so a route over the map
   cannot tell them apart. Every step is a `go`.
 
 ⭐ **The bar's juice is `restocks`' too** (R22): a seat lent it with `presses: [{ juice, by, keepL }]` puts one fruit a

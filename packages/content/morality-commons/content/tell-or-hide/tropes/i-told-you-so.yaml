@@ -1,0 +1,18 @@
+name: I Told You So
+happens: You were right, and it did nobody any good.
+acts:
+  - tell or hide
+  - stand firm or yield
+involved:
+  - somebody who can see it coming
+  - everybody who has stopped listening
+heard:
+  - Cassandra, whom nobody believed
+  - Jeremiah, on broken cisterns (Jeremiah 2:13)
+choice: Say it so that they can use it, or say it so that you were right.
+endings:
+  - name: They listen.
+  - name: They stop hearing the words, and hear only a voice.
+  - name: It happens, and you say so.
+  - name: It happens, and you tell them the way out.
+  - name: You were selling the cheese.

@@ -1,0 +1,5 @@
+# `books keep` of a text already there. `title` stands mid-sentence.
+facts:
+  title: text
+topic: shell.result
+says: "You already have {{ title }}."

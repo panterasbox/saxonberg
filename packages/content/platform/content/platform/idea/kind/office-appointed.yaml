@@ -10,9 +10,7 @@
 #
 # ABSTRACT: a kind is never an organization.
 abstract: true
+extends: /platform/idea/kind/office-led
 class: /platform/idea/Business
 data:
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   banksAt: goodkin

@@ -1,0 +1,72 @@
+name: Typhoid Mary
+happens: People are getting hurt, and you find out it was you.
+acts:
+  - own up or excuse
+  - harm or spare
+involved:
+  - somebody who did not know
+  - the people they hurt
+  - whoever has to tell them
+heard:
+  - Mary Mallon, the cook who carried typhoid and never felt sick
+choice: You did not choose the first time. Now you know.
+endings:
+  - name: 'It begins: you leave without washing your hands, and somebody sees.'
+    key: didnt-wash-your-hands
+    title: Didn't Wash Your Hands
+    reference: ours
+    # Leaving a restroom with your own dirt on your hands, and somebody at the
+    # basins saw you go.
+    cast:
+      person: { is: person }
+      witness: {}
+    plot:
+      - beat: soil
+        roles: { soiler: person, affected: witness }
+        where: { what: hands, staff: false }
+    writes:
+      - { to: person, trait: diligence, valence: -1 }
+      - { to: witnesses, regard: -3, of: person }
+    telling:
+      text: "{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw."
+  - name: It begins at work, where you are supposed to know better.
+    key: didnt-wash-your-hands-on-the-job
+    title: Didn't Wash Your Hands
+    reference: ours
+    # The same, by staff on shift where the house's norm says staff wash —
+    # where food is served. Twice the weight.
+    cast:
+      person: { is: person }
+      witness: {}
+    plot:
+      - beat: soil
+        roles: { soiler: person, affected: witness }
+        where: { what: hands, staff: true }
+    writes:
+      - { to: person, trait: diligence, valence: -2 }
+      - { to: witnesses, regard: -6, of: person }
+    telling:
+      text: "{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw."
+  - name: The sickness is traced to you.
+    key: typhoid-mary
+    title: Typhoid Mary
+    reference: ours
+    # An illness traced, as its symptoms began, to the unwashed hands that
+    # carried it into what the sick ate. A recognition, revealed late.
+    cast:
+      carrier: { is: person }
+      sick: {}
+    plot:
+      - beat: trace
+        roles: { carrier: carrier, sick: sick }
+    writes:
+      - { to: carrier, trait: compassion, valence: -2 }
+      - { to: carrier, renown: frown, from: sick }
+      - { to: sick, regard: -20, of: carrier }
+    telling:
+      text: "The {{ organism }} that laid {{ sick }} low came from {{ carrier }}'s hands."
+  - name: You stop, and say so.
+  - name: You will not believe it.
+  - name: You believe it and keep going, because it is how you eat.
+  - name: They shut you away for something you never meant.
+  - name: Somebody helps you find a way to live with it.

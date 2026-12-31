@@ -14,7 +14,6 @@ import RackReclaimController from "../RackReclaimController";
 import { Vessel } from "../../../../../lib/stuff/Vessel";
 import { DetailedMixin } from "../../../../../lib/description/Detailed";
 import { PersistableMixin } from "../../../../../lib/persistence/Persistable";
-import { FixtureMixin } from "../../../../../lib/stuff/Fixture";
 import { HeldGoodsMixin, type HoldRefusal } from "../../../../../lib/retail/HeldGoods";
 import Locker from "../../../../thing/Locker";
 import Ticket from "../../../../thing/Ticket";
@@ -56,12 +55,8 @@ import { TestHarnessApi } from "../../../../../api/test-harness";
 // ships in `/trade/hospitality`. The composition line IS the fixture, and
 // `accepts` is the pack class's (a check rack holds discrete weapons).
 class CheckRack extends PersistableMixin(
-  HeldGoodsMixin(FixtureMixin(DetailedMixin(Vessel))),
+  HeldGoodsMixin(DetailedMixin(Vessel)),
 ) {
-  async onCreate(): Promise<void> {
-    await super.onCreate();
-    await this.seatSelf();
-  }
   accepts(item: Stuff): HoldRefusal | null {
     if (!MixinApi.isWieldable(item) || !item.isWeapon()) {
       return { ok: false, reason: "not-a-weapon" };

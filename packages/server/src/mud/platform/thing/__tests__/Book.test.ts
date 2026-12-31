@@ -58,8 +58,10 @@ beforeEach(() => {
     m.setTags(['ink']);
     return m;
   }, INK);
-  vi.spyOn(DocumentApi, 'pagesOf').mockImplementation(async (path) =>
-    path === '/editions/primer' ? { title: 'A Primer', pages: ['A is for anvil.', 'B is for bellows.'] } : null,
+  const primer = { title: 'A Primer', pages: ['A is for anvil.', 'B is for bellows.'] };
+  vi.spyOn(DocumentApi, 'pagesOf').mockImplementation(async (path) => (path === '/editions/primer' ? primer : null));
+  vi.spyOn(DocumentApi, 'read').mockImplementation(async (path) =>
+    (path === '/editions/primer' ? { getData: () => primer } : null) as never,
   );
 });
 
@@ -69,11 +71,12 @@ afterEach(() => {
 });
 
 describe('⭐ a notebook', () => {
-  it('opens only at a page it has', () => {
+  it('opens only at a page it has', async () => {
     const b = notebook();
-    expect(b.openTo(3).ok).toBe(true);
+    const ann = person('ann');
+    expect((await b.openTo(3, ann)).ok).toBe(true);
     expect(b.getOpenPage()).toBe(3);
-    expect(b.openTo(5)).toMatchObject({ ok: false, reason: 'no-such-page' });
+    expect(await b.openTo(5, ann)).toMatchObject({ ok: false, reason: 'no-such-page' });
   });
 
   it('⭐ writing goes on the leaf, in the writer\'s hand; no document is made', async () => {
@@ -85,7 +88,7 @@ describe('⭐ a notebook', () => {
     const out = await b.writePage(ann, 'galls, copperas, gum', 3);
     expect(out.ok).toBe(true);
     expect(save).not.toHaveBeenCalled();
-    expect(b.getLeaf(3)!.passages).toEqual([{ text: 'galls, copperas, gum', hand: '/platform/agent/Avatar/ann' }]);
+    expect(b.getPassages(3)).toEqual([{ text: 'galls, copperas, gum', hand: '/platform/agent/Avatar/ann' }]);
     await b.refreshMarks(ann);
     expect(b.getMarkText()).toBe('Page 3 of 4: galls, copperas, gum');
     expect(b.textFor(ann)).toBe('Page 3 of 4: (in your hand) galls, copperas, gum');
@@ -165,17 +168,19 @@ describe('⭐ a printed book', () => {
     const b = notebook();
     await b.seedEdition('/editions/primer');
     expect(b.getPageCount()).toBe(2);
-    expect(b.getLeaf(2)).toMatchObject({ boundTo: '/editions/primer', page: 1 });
+    expect(b.getBoundEdition()).toBe('/editions/primer');
+    // ⭐ No record of a clean leaf: there is nothing about it to keep.
+    expect(b.leaves).toEqual({});
     await expect(notebook().seedEdition('/editions/nothing')).rejects.toThrow(/no pages to bind/);
   });
 
   it('each leaf reads its edition page; it takes no writing; a torn leaf stays printed', async () => {
     const ann = person('ann');
     const b = notebook();
-    b.bindEdition('/editions/primer', 2);
+    await b.seedEdition('/editions/primer');
     ContainmentApi.move(b, ann);
     ContainmentApi.move(inkPot(), ann);
-    b.openTo(2);
+    await b.openTo(2, ann);
     await b.refreshMarks(ann);
     expect(b.getMarkText()).toBe('Page 2 of 2: B is for bellows.');
     expect(await b.writePage(ann, 'notes', 1)).toMatchObject({ ok: false, reason: 'printed' });
@@ -188,7 +193,8 @@ describe('⭐ a printed book', () => {
     // ⭐ Marty's page: the same printed words, carried away; the book has lost them.
     expect(page.getMarkText()).toMatch(/A is for anvil/);
     expect(page.paperWords()).toMatch(/a page torn from/);
-    b.openTo(1);
+    await b.openTo(1, ann);
+    expect(b.leaves).toEqual({ 1: { torn: true } });
     await b.refreshMarks(ann);
     expect(b.getMarkText()).toMatch(/torn out/);
   });

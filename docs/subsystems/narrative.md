@@ -3,8 +3,9 @@
 The kernel's descriptive half of plot, and the one door characterization
 goes through. Every act records **who chose it, what it follows from, the
 people it touched and who saw it**. A small, versioned vocabulary of
-**beats** reads those records. **Tropes** — rows a roster pack ships — turn
-beats into trait, regard and renown writes, and are told in the chronicle.
+**beats** reads those records. **Tropes** — rows a roster pack ships — are
+the stories people find themselves in; an **ending** the game can see turns
+beats into trait, regard and renown writes, and is told in the chronicle.
 
 ⭐⭐ **The kernel holds no moral opinion.** Everything up to and including
 the beat is descriptive. The trope is the first prescriptive unit, and
@@ -112,19 +113,49 @@ in the lounge and nothing in a dive bar.
 
 ## Tropes
 
-A `trope` document: a `cast` (roles, optionally `is: person | animal |
-institution`, `strangerTo: <role>`), a `plot` of steps (the last non-`never`
-step closes it; `where:` with `+` — *this or above* — and `|` alternatives;
-`same:` / `within:` link steps from either side), `writes` (a trait to one
-role; regard to a role or `witnesses`, `of` another; renown `from` a role),
-a `telling` (Liquid over role names and the beat's string params — `{{ place }}`,
-`{{ organism }}`, the incident's own words, never a row's noun — never a number; `keep: every | once |
-once-per-other`) and `repeat` (diminishing by the trope's own trait rows).
-`TropeCatalogue.parse` refuses an earlier step on a beat no ledger keeps.
-A trope's word (its leaf) is NOT unique at install (paths W4): two packs may
-each ship a `rescue`, named apart by the shortest unique suffix of their
-paths. Nothing reads a trope by its word today (the matcher reads by closing
-beat); the ledgers cite the authored `key:`, which every shipped trope states.
+⭐⭐ **A trope is the story, and how it came out is an ending.** *The Promise* is a trope; *You keep it.* and *You break it.* are endings
+of it. The owner: *"we've only ever talked about plot beats, character, setting, tropes, arcs, and quests"*, and *"one trope, several
+endings"* (2026-12-29). There is no third thing beside them.
+
+One `trope` document holds both (`Trope`, `lib/narrative/`):
+
+- **The story**: `name`, `happens`, the two `acts` it pulls between (*keep or break*, *stand by or desert*), who is `involved`,
+  where it was `heard` before, the `choice`, and its `endings`.
+- **An ending** has a `name`, the sentence that says what happened, and perhaps a `mark`. ⭐ One the game can see
+  (`DetectedEnding`, `lib/narrative/Ending.ts`) also has a `key` and what the matcher reads:
+  a `title`, a `cast` (roles, optionally `is: person | animal |
+  institution`, `strangerTo: <role>`), a `plot` of steps (the last non-`never`
+  step closes it; `where:` with `+` — *this or above* — and `|` alternatives;
+  `same:` / `within:` link steps from either side), `writes` (a trait to one
+  role; regard to a role or `witnesses`, `of` another; renown `from` a role),
+  a `telling` (Liquid over role names and the beat's string params — `{{ place }}`,
+  `{{ organism }}`, the incident's own words, never a row's noun — never a number; `keep: every | once |
+  once-per-other`) and `repeat` (diminishing by the ending's own trait rows). An earlier step on a beat no ledger keeps is refused.
+- **An ending the game cannot see is only its name.** It can still be told, so it is written down all the same, and a trope with
+  nothing but those is whole: *Somebody Will Have Gone* is one. When a build teaches the game to see an ending, the author adds a key and a plot to it.
+- **`manners: true`** is something the game notices with nothing at stake: a courtesy, petting a dog. There is no choice in it, so it
+  has a name and one ending, which the game sees, and says none of the rest. It is matched and paid as any other is.
+
+⭐ **An ending is cited by its `key`**: by the law's schedule (`trope: { key, roster, version }`), by every ledger's `trope` column, and by a
+deed's tag (`trope:<key>`). A key is one ending's alone. So a trope can be filed under another act, or an ending moved to another
+trope, and what was written still names it. **Its version is its digest**: cast, plot and repetition, never the telling, the writes or the
+trope around it. ⭐ A paid ending that is edited pays nothing until the law adopts its new digest (`ScheduleEntry.adopts`); its page
+then stops showing the law's line.
+
+- **Filed** at `/morality/<act>/tropes/<trope>`, one file to a trope and one folder to an act, so an act is one extent. A trope names both its
+  acts and is filed under one; `grep` finds it from either. Manners are under no act, in `/morality/tropes/`. The kit is nineteen
+  tropes and twelve manners, with thirty-six endings the game can see.
+- **Named by its word**, the leaf of its path, which is one trope's across the install (`unique`): a text says which it tells by it
+  (`tells: the-promise`).
+- **Served** by `TropeCatalogue`: `closingOn(beat)` gives the matcher a flat list of endings, each knowing its `trope`; `byWord` and `roster`
+  give the tropes. ⛔⛔ One in a home or a studio is served to nobody, by any of them: a document there speaks for whoever
+  holds the place, and the readings are the community's. (Nothing in the game files one there: the CMS makes a new document
+  in a home a script, or a text, and an `eval` over a home is refused the save.)
+- **Read** by a kept book's chronicle references ([chronicle.md](./chronicle.md)) and by the wiki's `<trope>` component,
+  which puts every fact of the kit on a page, live and behind level-1 folds ([wiki.md](./wiki.md)). Nothing in play announces one.
+- **The pen** over `/morality` is an organization of its own, `/compact/executive/organization/tropes`, with one seat,
+  `keeper`: the Prime Minister writes as its authority, and hands the whole kit on with `house appoint … to keeper at …`. ⚠ Not
+  the Office's own organization, whose title every one of its staff would write with. Handing on one act alone is not built.
 
 The matcher (`NarrativeLogic`): closing step → bind → **look back by
 asking the ledgers** (nothing cached; a restart loses nothing) → cast →
@@ -143,7 +174,9 @@ two named regard residuals — the lounge's dialogue effect and the hand-fed
 bond; the non-durable seats), `lint:discipline-by-name` (the legacy
 credit-by-name count only falls; no Exercise names its Discipline in code),
 `lint:tropes` (every row parses; every assert names a shipped beat; nothing
-depends on the roster; every Schedule C pin is its trope's current digest). See [lint-family.md](../lint-family.md).
+depends on the roster; every Schedule C pin is its ending's current digest;
+a key is one ending's; every trope has endings, is filed under one of its acts and has its wiki page, or says it is manners;
+every `tells:` in a shipped text names one). See [lint-family.md](../lint-family.md).
 
 ## History
 
@@ -156,3 +189,6 @@ vocabulary v2 (`resolve`), the moderation record as the sixth `BeatSource`,
 the trope digest and Schedule C's pins, and the matcher's fourth write
 (`StandingApi.tropeMatched`) — the law, not the kernel, decides what a trope
 pays.
+
+**Religion** (`build/religion`, 2026-12): one document per trope with its endings in it, the kit filed by act,
+`manners`, the kit's pen, and the wiki's page for every trope. *The Slight* gained a telling.

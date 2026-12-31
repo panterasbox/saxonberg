@@ -1,14 +1,16 @@
-key: the-bad-meal
-title: The Bad Meal
-reference: ours
 # Somebody fed, animal or person, something that made them ill. They
 # remember; nothing is said about the feeder's character.
-cast:
-  provider: {}
-  provided: {}
-plot:
-  - beat: provide
-    roles: { provider: provider, provided: provided }
-    where: { kind: food, sickened: true }
-writes:
-  - { to: provided, regard: -25, of: provider }
+name: The Bad Meal
+manners: true
+endings:
+  - key: the-bad-meal
+    reference: ours
+    cast:
+      provider: {}
+      provided: {}
+    plot:
+      - beat: provide
+        roles: { provider: provider, provided: provided }
+        where: { kind: food, sickened: true }
+    writes:
+      - { to: provided, regard: -25, of: provider }

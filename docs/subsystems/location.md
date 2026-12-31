@@ -381,13 +381,12 @@ universal login landing) over it.
 **The lounge is the social commons — combat-free by mechanism** (the
 bar-fight build): its member class `LoungeMixin` implements
 `CombatSanctuary.combatSanctuaryRefusal`, so no fight can open in the
-lounge or any of its satellites (all clones of the one `Lounge`
-template) — the one place a hard combat ban is legitimate. **Dave's Bar,
+lounge or any of its satellites (whatever kind of room each is) — the one place a hard combat ban is legitimate. **Dave's Bar,
 one exit north, is the anti-lounge** — a different class, no sanctuary,
 peace kept only by norms and Dave (see [combat.md](./combat.md) sanctuary
 gate, [behavior.md](./behavior.md) the `enforces` brain). The weapons-check
-rack (retail.md) rides `FixtureMixin` `seatIn` into the Warren host, so it
-stands on the lounge side of the doorway: you check your steel in the
+rack (retail.md) is the warren's to stand in the main room, so it
+is on the lounge side of the doorway: you check your steel in the
 combat-free room before you go next door.
 
 Promoted from `docs/slates/engine/multilocation-slate.md` +
@@ -422,7 +421,7 @@ mirrors it):**
 
 | File | Role |
 |---|---|
-| `place/Lounge.ts` | The one room template every lounge instance clones from. It reads *"The <game.name> Lounge"* (*The Pantera's Box Lounge* here — [app-settings.md](./app-settings.md)'s `game.name`); unset, the row's own *"The Lounge"*. |
+| `place/Lounge.ts` | The class of every lounge room; which KIND of room is its row's to say (below). It reads *"The <game.name> Lounge"* (*The Pantera's Box Lounge* here — [app-settings.md](./app-settings.md)'s `game.name`); unset, the row's own *"The Lounge"*. |
 | `place/Bar.ts` | Singleton external-neighbor shell (Dave's Bar); self-stocks crafting content via `props:` (the hospitality trade's back-bar + stations by reference, the venue's bottles `onto` it, plus the menu) and its troupe via `cast:` (Dave and the lounge cast). |
 | *(no class)* `thing/terminal.yaml` | The TPA node — a row extending the tpa pack's `/system/tpa/thing/kind/city-gate`; its board label is the literal *"The Lounge"*. |
 | `idea/LoungeWarren.ts` | Concrete singleton **`RoomWarren`** — the lounge *policy* (its members are rooms). The elastic *two-tier* consumers (`DormWarren`, `BuildingWarren`, `PlatWarren`) are `CirculationWarren`s whose members are themselves warrens — see [holding.md](./holding.md). |
@@ -437,8 +436,8 @@ The composition-only classes the lounge used to carry (`Menu`,
 mirroring its template namespace. The generic Warren substrate stays in
 `/lib/`.
 
-Content rows: `panterasbox-lounge/content/world/lounge/{idea/warren,place/lounge,place/bar}.yaml`
-(templates at `/world/lounge/{idea/warren,place/lounge,place/bar}`,
+Content rows: `panterasbox-lounge/content/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}.yaml`
+(templates at `/world/lounge/{idea/warren,place/lounge,place/side-room,place/bar}`,
 leaves under the `/world/lounge` FolderZone the same pack ships), plus
 the venue's stock the `Bar` self-stocks via `props:` (the four
 bottles, `bar-menu`, `dave` — venue rows; `back-bar`, `shaker`,
@@ -462,8 +461,8 @@ templates, populated by reference). See [crafting.md](./crafting.md).
   NOT a container and adds NO tier above `Location`. ("Warren as a
   containment tier" is an explicitly deferred, game-wide evolution.)
 - **Host is a runtime role.** Every live lounge room — the current
-  commons *and* every satellite — is a clone of the one `Lounge`
-  template. The Warren designates exactly one live instance as **host**
+  commons *and* every satellite — is a clone of a row on the one `Lounge`
+  class. The Warren designates exactly one live instance as **host**
   (`getHost()` / `isCurrentHost`), migrating the role on forced host
   destruction. No `Commons` class, no host flag.
 - **The membership discriminator — does the room's existence and
@@ -496,8 +495,9 @@ concurrency guards.
 Dave's — and excludes vertical; the lounge expands horizontally), the
 tunable bud/merge band (`getBudThreshold` / `getMergeWatermark` /
 `getReapGraceMs`, `setThresholds`), the population `reconcile` loop,
-`createMember` (clone the room), and `wireHostFixtures` /
-`unwireHostFixtures` (the one Dave's Bar fixture, north of the host).
+`createMember` (clone the next of its `roomKinds`), and `wireHostFixtures` /
+`unwireHostFixtures` (the ways to Dave's Bar and the restroom, and what the
+row stands in the main room).
 There is **no** campus/placeholder exit — the way out of the lounge is
 fast-travel (TPA), built later.
 
@@ -509,8 +509,8 @@ base never imports the lounge.
 
 ### Where the terminal stands, and why
 
-The TPA terminal seats itself into the live host (`seatIn:
-/world/lounge/idea/warren` on `FixtureMixin`; its `getArrivalRoom()` is
+The TPA terminal stands in the live host (it names the warren, `seatIn:
+/world/lounge/idea/warren`, and the warren lists it; its `getArrivalRoom()` is
 `getContainer()`), so *where arrivals land* is the Warren's own
 load-balancing decision made physical — no relocation bookkeeping, and a
 returning traveller gets the same seating a login does. Two placement
@@ -524,6 +524,25 @@ routing traffic through it would make it a corridor and promote the
 sidekick by accident. The lounge's map stays knowable at a glance — the
 commons, the elastic rooms, one door north — and anything that needs a
 place of its own goes to the bar or the city, not here.
+
+### ⭐⭐ What stands in the main room
+
+The lounge is made of what its warren's row lists, `/world/lounge/idea/warren`:
+
+- **`roomKinds:`** — the kinds of room, in the order they open. The first opens into an empty lounge and so is the main room,
+  the one with the bookshelf (`place/lounge`); the next is every side room (`place/side-room`). A kind is a row on
+  `place/kind/lounge-room`, which holds what every room of the lounge shares (its light, its name, its warren), and says only
+  what is in it and a few words of description. Dealing out more of them comes with the screens
+  ([lounge-slate](../slates/world/lounge-slate.md) § *Kinds of room*).
+- **`props:`** — what stands in the main room WHICHEVER kind it is: the terminal, the weapons rack, the mana main. The warren
+  puts them there when a room becomes the main one (`LoungeWarren.furnishHost`), and each is the one of its row: live, it is moved;
+  lost with the last main room, it is stood up again, on its record when it keeps one. ⚠ Kicked, never awaited: a terminal a
+  route is standing up waits for the very room this is part of making.
+
+What belongs to a KIND of room is an ordinary prop of its row, so the bookshelf's room says it is there in its own description.
+⚠ It goes with its room: unmake the main room while a side room stands, and that side room is the main one, with no shelf, until the
+lounge empties. The shelf's record is keyed to the room's row, so the next one of that kind has it as it was **last saved**: a
+restart saves it, and a room unmade by hand loses what was read since.
 
 ## Landing: the `startLocation` spawn instruction
 

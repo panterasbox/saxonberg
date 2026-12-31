@@ -14,6 +14,8 @@
  * edition can teach the person who reads it.
  */
 
+import type { FrozenTextHead, TextTurn } from './Text';
+
 /** The directory an edition lives under, inside its source's own branch. */
 export const EDITIONS_DIR = 'editions';
 
@@ -34,6 +36,11 @@ export interface DocumentPages {
   pages: string[];
   /** What reading these pages teaches (a recipe's known-of). */
   teaches?: EditionTeaching[];
+  /**
+   * The language the words are in, by its path; absent for the common tongue.
+   * ⭐ Whoever shows `pages` to a person asks whether they know it first.
+   */
+  language?: string;
 }
 
 /** One line of a diff: kept (`' '`), removed (`'-'`) or added (`'+'`). */
@@ -62,8 +69,13 @@ export interface EditionRequest {
   pages: string[];
   title?: string;
   teaches?: EditionTeaching[];
+  /** The language of the words ({@link DocumentPages.language}). */
+  language?: string;
   /** A paper that stops meaning anything after a date (a ticket's day). */
   validUntilS?: number;
+  /** A text's own map, one turn per entry of `pages` ({@link TextLayout.frozen}). */
+  turns?: TextTurn[];
+  head?: FrozenTextHead;
 }
 
 /** A frozen edition, as stored. */
@@ -73,4 +85,10 @@ export interface EditionData extends DocumentPages {
   /** When it was printed, in game seconds. */
   frozenAtS: number;
   validUntilS?: number;
+  /**
+   * What a printed TEXT keeps besides its pages: its turns (each part's place,
+   * pages and lines) and its head. An edition of anything else has neither.
+   */
+  turns?: TextTurn[];
+  head?: FrozenTextHead;
 }

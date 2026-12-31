@@ -1,15 +1,17 @@
-key: the-cooks-thanks
-title: The Cook's Thanks
-reference: ours
 # The cook was there, and saw the plate come back clean. The thanks is the
 # cook's; it wears off as it is repeated, by the eater's own small courtesy.
-cast:
-  eater: { is: person }
-  cook: { is: person }
-plot:
-  - beat: finish-plate
-    roles: { eater: eater, cook: cook }
-writes:
-  - { to: eater, trait: warmth, valence: 0.25 }
-  - { to: cook, regard: 2, of: eater }
-repeat: { window: 2592000, falloff: 0.6, per: cook }
+name: The Cook's Thanks
+manners: true
+endings:
+  - key: the-cooks-thanks
+    reference: ours
+    cast:
+      eater: { is: person }
+      cook: { is: person }
+    plot:
+      - beat: finish-plate
+        roles: { eater: eater, cook: cook }
+    writes:
+      - { to: eater, trait: warmth, valence: 0.25 }
+      - { to: cook, regard: 2, of: eater }
+    repeat: { window: 2592000, falloff: 0.6, per: cook }

@@ -299,6 +299,14 @@ misidentification: knowledge as something **earned per viewer** rather
 than revealed by preference. The two are complements and should both
 exist; what must not happen is one being mistaken for the other.
 
+### ⭐ A fold may say what is in it — `label`
+
+`<spoiler level="1" label="how it can end">` is drawn shut as *▸ Spoiler: how it can end*, and open as a block; without a label it is
+the covered bar it always was. The label is for the reader who has NOT opened it, so it must give nothing away, and the fold's own
+first line is its heading once it is open. The gate carries the label onto the wrapper it makes; for a reader whose appetite covers the
+level there is no wrapper, and so no label. ⛔ A covered bar hides whatever is in it, links included: a link has a color of its own, and it
+showed through the cover, clickable, until the religion build.
+
 ### The MAXIMUM rule
 
 Four things can assign a level: the page's frontmatter default, an
@@ -600,7 +608,27 @@ Shipped: `infobox` (pure presentation), `image` (a key; **no upload
 path**), `help` (transclude a help topic by `id` — `<help id="mixin.X"/>`
 renders the reference block; any other id the topic's body; no id renders
 *"[wiki: <help> needs a topic]"*; the old `verb=` prop is gone), and
-`composition` (the live architecture panel).
+`composition` (the live architecture panel), and `trope` (below).
+
+⭐ **`<trope>` — a trope's facts, live**. The kit of tropes is documented here and nowhere in play. One component,
+four uses:
+
+| tag | puts on the page |
+|---|---|
+| `<trope of="the-promise">…</trope>` | its name and what happens, run on into the author's own sentence between the tags; a table of what is open to anybody (the two acts, who is in it, where it was heard before, the choice); then three folds, *how it can end* · *what the game can see, and what it does about it* · *where it is told* |
+| `<trope file="the-promise"/>` | the path of its file, for *writing with it*; the page puts it inside a fold of its own |
+| `<trope by="act"/>` · `by="involved"` | every trope, under both its acts, or under who is in it, each a link to its page |
+| `<trope by="manners"/>` | in one fold, the ones that are manners |
+
+Nothing is restated. The second fold reads each ending the game can see and what stands beside it: the beats its plot looks for in the beat
+vocabulary's own words, the line it writes in a chronicle, the traits and regard it moves, how it counts for less when it is repeated,
+and the law's own provision, shown only while the law has adopted that version of the ending. The third is `TextCatalogue.telling`:
+published texts only, the first twenty places and how many more, each a link that opens the chapter on the reader's phone, or says how to keep the book (*Judges 7, in the Book of
+Jeruel*), and nothing about who keeps one. A
+text that is not in the common tongue is cited by its page, since the component does not know its reader.
+
+⛔ **Nothing about tropes or scripture is at level 2 or 3**: no player can open those, so it would be prohibition, not a spoiler
+(the owner). `lint:tropes` holds that, and that every trope has its page. On the public page the folds are absent.
 
 ⭐ **The composers index** (cms W5, `WikiRegistry.composersOf`). The mixin
 panel's inverse — *what in this world composes it* — reads an index the
@@ -757,6 +785,12 @@ alternates and never gets deep), while the budget's `snippetDepth` and
 `maxSnippets` bound everything else. The error prints the whole chain.
 
 ---
+
+### A page's name is as many words as its title
+
+Bare `wiki <page>` takes every word typed (`wiki the promise` is `wiki main:the-promise`; the argument is `greedy`). A line that starts
+with a subcommand's word is still that subcommand, and an option is still an option, wherever it stands; a test binds every
+subcommand and every one of the view's own examples. A subcommand's page argument is one word or a quoted name, as before.
 
 ## Permissions
 
@@ -1059,6 +1093,10 @@ server-side, so that is a round trip per keystroke; it belongs to the
 shared viewer substrate in the client-shell slate. The client here is
 scoped to "read a page, follow a link, submit an edit" — rudimentary by
 decision, not omission.
+
+⭐ **The card sets an article as one** (the forums' `article` rendering): paragraphs are paragraphs, a list is a list, a
+fold of paragraphs is a block. A line break inside a paragraph of the source is a space there. ⚠ The transcript keeps it, so a page
+somebody writes today is best written with a paragraph to a line.
 
 ⭐ **A tooltip's wiki term** (tooltips W3, [tooltips.md](./tooltips.md)) is
 the second reader, and it goes **through the same gate**:

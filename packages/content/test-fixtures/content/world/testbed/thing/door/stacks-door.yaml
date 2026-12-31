@@ -1,0 +1,9 @@
+# The door between the library and the stacks under it — shut, never locked.
+# ⚠ TEST-ONLY.
+extends: /platform/thing/boundaries/door
+data:
+  shortDescription: stacks door
+  keywords: [door, "stacks door", trapdoor]
+  longDescription: >
+    A plank door set flush in the floor, with an iron ring to lift it by.
+  mass: 30

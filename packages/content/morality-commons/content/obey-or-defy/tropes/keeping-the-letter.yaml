@@ -1,0 +1,16 @@
+name: Keeping the Letter
+happens: Somebody does exactly what the rule says so they can get out of what it means.
+acts:
+  - obey or defy
+  - own up or excuse
+involved:
+  - somebody who made a rule
+  - somebody who read it closely
+heard:
+  - every genie
+  - Shylock's pound of flesh, turned back on him
+choice: What you owe when nobody could prove it.
+endings:
+  - name: They make more rules.
+  - name: You get away with it.
+  - name: Somebody finally asks you why.

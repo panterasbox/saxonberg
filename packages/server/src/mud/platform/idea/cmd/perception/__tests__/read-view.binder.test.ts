@@ -1,0 +1,101 @@
+/**
+ * `read`'s argument shape, through the REAL binder: one object
+ * slot (the written thing), then ONE greedy `place` the text itself reads, and
+ * six options. Every written thing in the world shares this verb, so the
+ * matrix is every form on the religion requirements' command sheet plus the
+ * forms signs, sheets and pages already answer to.
+ */
+
+import '../../../../../../test-bootstrap';
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { CommandApi } from '../../../../../api/command';
+import { CommandLineApi } from '../../../../../api/command-line';
+import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
+import type { Stuff } from '../../../../../lib/stuff/Stuff';
+import type Place from '../../../../../lib/stuff/Place';
+import type { CommandGiver } from '../../../../../lib/command/CommandGiver';
+
+const READ = join(
+  __dirname,
+  '..', '..', '..', '..', '..', '..', '..', '..',
+  'content', 'platform', 'content', 'platform', 'cmd', 'perception', 'read.yaml',
+);
+
+function readView(): CommandDefinition {
+  return CommandDefinition.fromYaml(readFileSync(READ, 'utf8'), 'read.yaml');
+}
+
+const ctx = { commandGiver: {} as Stuff & CommandGiver, location: {} as Place };
+
+/** The bound model without its empty slots. */
+function bind(line: string): Record<string, unknown> {
+  const parsed = CommandLineApi.parsePipeline(line).commands[0]!;
+  const r = CommandApi.assemble(parsed, readView(), ctx);
+  if (!('model' in r)) throw new Error(`"${line}" did not bind: ${JSON.stringify(r)}`);
+  return Object.fromEntries(Object.entries(r.model).filter(([, v]) => v !== undefined));
+}
+
+describe('⭐ read: one written thing, then a place the text reads', () => {
+  const sheet: Array<[string, Record<string, unknown>]> = [
+    ['read jeruel', { target: 'jeruel' }],
+    ['read jeruel kings 14', { target: 'jeruel', place: 'kings 14' }],
+    ['read jeruel kings 14:3', { target: 'jeruel', place: 'kings 14:3' }],
+    ['read jeruel leviticus', { target: 'jeruel', place: 'leviticus' }],
+    ['read constitution II.4', { target: 'constitution', place: 'II.4' }],
+    ['read jeruel page 2000', { target: 'jeruel', place: 'page 2000' }],
+    ['read jeruel --next', { target: 'jeruel', next: true }],
+    ['read jeruel --back', { target: 'jeruel', back: true }],
+    ['read jeruel --contents', { target: 'jeruel', contents: true }],
+    ['read jeruel --find coat', { target: 'jeruel', words: 'coat' }],
+    ['read jeruel --find "wyvern hide"', { target: 'jeruel', words: 'wyvern hide' }],
+    // ⭐ An option takes one word or a quoted phrase, wherever in the line it is.
+    ['read --find "wyvern hide" jeruel', { target: 'jeruel', words: 'wyvern hide' }],
+    ['read jeruel --find "wyvern hide" --phone', { target: 'jeruel', words: 'wyvern hide', phone: true }],
+    ['read --phone --find coat jeruel', { target: 'jeruel', words: 'coat', phone: true }],
+    // Nobody quoted it: the second word is a place, and the text says it has none.
+    ['read jeruel --find wyvern hide', { target: 'jeruel', place: 'hide', words: 'wyvern' }],
+    ['read jeruel --phone', { target: 'jeruel', phone: true }],
+    ['read jeruel kings 14 --phone', { target: 'jeruel', place: 'kings 14', phone: true }],
+    // As the reading page's search field sends it: the words are the reader's own.
+    ["read jeruel --phone --find can't", { target: 'jeruel', words: "can't", phone: true }],
+    ['read jeruel --phone --find "a \\"thin\\" one"', { target: 'jeruel', words: 'a "thin" one', phone: true }],
+    ['read count --in trade', { target: 'count', language: 'trade' }],
+    ['read count 3 --in trade --phone', { target: 'count', place: '3', language: 'trade', phone: true }],
+    // An option before the words binds the same model.
+    ['read --phone jeruel kings 14', { target: 'jeruel', place: 'kings 14', phone: true }],
+  ];
+  for (const [line, model] of sheet) it(line, () => expect(bind(line)).toEqual(model));
+});
+
+describe('the forms every written thing already answers to', () => {
+  const shipped: Array<[string, Record<string, unknown>]> = [
+    ['read sign', { target: 'sign' }],
+    ['read the sign', { target: 'sign' }],
+    ['read it', { target: 'it' }],
+    ['read notebook page 3', { target: 'notebook', place: 'page 3' }],
+    ['read "city directory" page 3', { target: 'city directory', place: 'page 3' }],
+    ['read "city directory"', { target: 'city directory' }],
+    ['read "torn-out page"', { target: 'torn-out page' }],
+    ['read 2nd notebook page 3', { target: '2nd notebook', place: 'page 3' }],
+    // A sign is given the ask and says it has no pages (`not-a-book`): the
+    // binder hands the words on, and the thing answers.
+    ['read sign extra', { target: 'sign', place: 'extra' }],
+  ];
+  for (const [line, model] of shipped) it(line, () => expect(bind(line)).toEqual(model));
+});
+
+describe('what the shape does with words nobody quoted', () => {
+  it('⚠ an unquoted name of two words is a name and a place, never a lost word', () => {
+    expect(bind('read city directory')).toEqual({ target: 'city', place: 'directory' });
+  });
+
+  it('`--find` with nothing to look for says so', () => {
+    expect(() => bind('read jeruel --find')).toThrow(/requires a value/);
+  });
+
+  it('a bare `read` names no thing and does not bind', () => {
+    expect(() => bind('read')).toThrow(/did not bind/);
+  });
+});

@@ -52,6 +52,8 @@ import { join, dirname, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { packSources,
+  packManifests,
+  shippedDocuments,
   inTreeDirNames,
   nonTemplateDirs,
   shippedDirNames,
@@ -160,6 +162,9 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // find. Read here rather than added to `UNREAD_PATH_FIELDS`,
     // because that list only ever shrinks.
     'mainsRef', 'bornWithCell',
+    // ⭐ The booth a TPA console stands in: a rowless one is a console that
+    // fails to stand up, and takes its stop off the network.
+    'booth',
     // ⭐ What a garment is cut to: the body plan, and the people whose sizes
     // it is in — a rowless one is a piece that fits nobody and has no size.
     'cutToBodyPlan', 'cutForSpecies',
@@ -436,6 +441,11 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   if (typeof data.shod === 'string') push('shod', data.shod);
   if (Array.isArray(data.costume)) {
     for (const g of data.costume as unknown[]) push('costume', g);
+  }
+  // The kinds of room an elastic warren opens (`LoungeWarren`): a rowless one is
+  // a room nobody can be let into.
+  if (Array.isArray(data.roomKinds)) {
+    for (const r of data.roomKinds as unknown[]) push('roomKinds', r);
   }
 
   // ⭐ A host's `chambers:` (assembly D15) — the compartments it mints at
@@ -1180,6 +1190,9 @@ function checkFieldRefs(rows: Map<string, string>): number {
 const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', 'constructionForm']);
 
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
+  // The text a printed book is a copy of (`/world/lounge/texts/constitution`):
+  // a `text` document, printed as the book is made.
+  text: 'texts',
   // A menu's offered recipes (`/goods/cuisine/recipes/cocktail/martini`).
   offeredRecipes: 'recipes',
   // ⭐ A person's favorites: dishes by recipe. One named by
@@ -1217,28 +1230,18 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   descriptorClass: 'descriptor-banks',
 };
 
-/** Every document path a pack ships under `contentDir`: its root + the dir + the file. */
-function documentPaths(contentDir: string): Set<string> {
-  const out = new Set<string>();
-  if (!existsSync(CONTENT)) return out;
-  for (const pack of readdirSync(CONTENT)) {
-    const content = join(CONTENT, pack, 'content');
-    if (!existsSync(content)) continue;
-    let root = `/${pack}`;
-    const manifest = join(CONTENT, pack, 'pack.yaml');
-    if (existsSync(manifest)) {
-      const m = (YAML.parse(readFileSync(manifest, 'utf8')) ?? {}) as { id?: unknown; root?: unknown };
-      root = typeof m.root === 'string' ? m.root : `/${typeof m.id === 'string' ? m.id : pack}`;
-    }
-    // The root's dir, and one folder down (a culture's own recipes).
-    for (const d of kindDocumentFiles(content)) if (d.dir === contentDir && d.file.endsWith('.yaml')) out.add(`${root}/${d.rel}`);
+/** Every document path the packs ship, by the kind's folder it is in. */
+function documentPaths(): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const m of packManifests(CONTENT)) {
+    for (const d of shippedDocuments(m)) out.set(d.dir, (out.get(d.dir) ?? new Set()).add(d.path));
   }
   return out;
 }
 
 function checkDocumentRefs(rows: Map<string, string>): number {
   let checked = 0;
-  const shipped = new Map<string, Set<string>>();
+  const shipped = documentPaths();
   for (const [, file] of rows) {
     let parsed: Record<string, unknown> | null;
     try { parsed = YAML.parse(readFileSync(file, 'utf8')) as Record<string, unknown> | null; }
@@ -1248,8 +1251,7 @@ function checkDocumentRefs(rows: Map<string, string>): number {
     for (const [field, contentDir] of Object.entries(DOCUMENT_PATH_FIELDS)) {
       const value = data[field];
       if (value === undefined) continue;
-      let docs = shipped.get(contentDir);
-      if (!docs) shipped.set(contentDir, (docs = documentPaths(contentDir)));
+      const docs = shipped.get(contentDir) ?? new Set<string>();
       for (const entry of Array.isArray(value) ? value : [value]) {
         // ⭐ A named placement region (size and carrying D26) is an object
         // `{ member, name, … }` — its document path is the `member`.

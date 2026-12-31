@@ -39,6 +39,7 @@ import { NavCard } from "../nav/NavCard";
 import { SettingsPanel } from "../settings/SettingsPanel";
 import { StreamControls } from "./StreamControls";
 import { WhichBody } from "./WhichBody";
+import { TextPageBody } from "./TextPageBody";
 import { NotificationsBody } from "./NotificationsBody";
 import { LogBody } from "./LogBody";
 import { IllustrationBody } from "./IllustrationBody";
@@ -1027,6 +1028,8 @@ function WornList({
 export interface CardBodyProps {
   card: CardState;
   onSendCommand: (text: string) => void;
+  /** How a book's page is turned, when that is not {@link onSendCommand} (a phone's). */
+  onTurnPage?: (text: string) => void;
   onCommandPreview?: (command: string | null) => void;
   /** The card is cut to fit — the inspection card collapses its image first. */
   cut?: boolean;
@@ -1340,6 +1343,8 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
       return <SurveyBody survey={payload.survey} />;
     case 'receipt':
       return <ReceiptBody receipt={payload.receipt} />;
+    case 'textPage':
+      return <TextPageBody page={payload.page} onSendCommand={onSendCommand} {...(props.onTurnPage ? { onTurnPage: props.onTurnPage } : {})} {...(onCommandPreview ? { onCommandPreview } : {})} />;
     case 'cmsTarget':
       // Only the `cms` card carries a target, and its client body reads it.
       return <ClientBody card={card} />;
@@ -2019,14 +2024,28 @@ function WikiPageBody({
           })}
         </>
       )}
-      <MmlRenderer
-        text={page.body}
-        onCommandClick={onSendCommand}
-        onCommandPreview={onCommandPreview ?? (() => undefined)}
-      />
+      <WikiArticle>
+        <MmlRenderer
+          text={page.body}
+          onCommandClick={onSendCommand}
+          onCommandPreview={onCommandPreview ?? (() => undefined)}
+          article
+        />
+      </WikiArticle>
     </div>
   );
 }
+
+/** A page's source is wrapped where its author's editor wrapped it: a line break inside a paragraph is a space. */
+const WikiArticle = styled.div`
+  && [data-article] p {
+    white-space: normal;
+  }
+  /* A column of labels is as wide as its longest word; what stands beside them may break anywhere. */
+  && th {
+    overflow-wrap: break-word;
+  }
+`;
 
 /**
  * ⚠ The topic body is **already valid, gated MML** — the catalogue

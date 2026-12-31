@@ -1,0 +1,69 @@
+verbs: [books]
+category: device
+controller: /platform/idea/cmd/device/books/BooksListController
+description: "The books on your phone, and your place in each"
+help: |
+  Bare `books` says what is on your phone and where you are in each.
+
+  `books find <words>` searches every published text by its title, its author
+  and what it is about. `books keep <title>` puts one on your phone, free, and
+  `books drop <title>` takes it off and forgets your place. Read one with
+  `read`: with nothing here that answers to its name, it is your phone's copy.
+
+  A copy on your phone is always the text as it is now, so it changes when its
+  author changes it, and your place stays with the chapter. If they take it
+  back, it is gone from your phone too.
+
+  A book you keep that tells a story your own chronicle tells is pointed to
+  there, on your screen and nobody else's. `books quiet <title>` stops one from
+  doing it, and `books quiet <title> --off` starts it again.
+
+  Nobody can see what you keep, or ask.
+examples:
+  - cmd: books find bees
+    note: Search the published books
+  - cmd: books keep jeruel
+    note: Put one on your phone
+  - cmd: books quiet jeruel --off
+    note: Let it point from your chronicle again
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
+# Bare `books` lists.
+subcommands:
+  find:
+    controller: /platform/idea/cmd/device/books/BooksFindController
+    description: "Search every published text by title, author and subject"
+    args:
+      - name: words
+        type: string
+        required: true
+        greedy: true
+  keep:
+    controller: /platform/idea/cmd/device/books/BooksKeepController
+    description: "Put a text on your phone"
+    args:
+      - name: title
+        type: string
+        required: true
+        greedy: true
+  drop:
+    controller: /platform/idea/cmd/device/books/BooksDropController
+    description: "Take a text off your phone"
+    args:
+      - name: title
+        type: string
+        required: true
+        greedy: true
+  quiet:
+    controller: /platform/idea/cmd/device/books/BooksQuietController
+    description: "Keep a text, but stop its references in your chronicle"
+    args:
+      - name: title
+        type: string
+        required: true
+        greedy: true
+    options:
+      "off":
+        type: boolean
+        description: "Let it point from your chronicle again"

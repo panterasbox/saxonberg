@@ -458,7 +458,7 @@ async function walkTo(ctx: BrainContext, cook: Cook, to: Room): Promise<boolean>
 }
 
 /**
- * ⭐ The way out of `here` toward `to`. The rooms are clones of one row, wired to
+ * ⭐ The way out of `here` toward `to`. The side rooms are clones of one row, wired to
  * each other as they open, so no route over the map tells them apart: each hangs
  * off the first room, and the first room off the bar.
  */

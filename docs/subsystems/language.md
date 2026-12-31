@@ -190,8 +190,18 @@ by row. Perceiving the marks is unchanged and comes first: an embossed
 board (the bar's **tally board**, `world/lounge/thing/tally-board.yaml`)
 is felt in the dark, so a non-reader gets the same line in light and dark,
 and a staged knower reads *The tally board reads: The count is true.* See
-[perception.md](./perception.md). A script serving two languages is a
-deferred seam (`markLanguage` beside `markScript`).
+[perception.md](./perception.md).
+
+### ⭐ What a thing is written IN — `markLanguage`
+
+Beside its script, a marked thing may say what language its words are in: `markLanguage`, a language row's path, `''` for the
+common tongue. `scriptRefusalFor` asks both, so a sheet, its halves, a hand's copy and a scroll read aloud all answer alike:
+*This is written in the hold tongue, which you can't read.* (`language-closed`). The question itself is one method,
+**`LanguageCatalogue.closedTo(reader, path)`**, asked by a sheet, a book, a screen and the Books app; an animal, and anything that
+is no Linguist, does not know one. ⭐ An edition carries its language, so what a press prints of it stays closed. Closed, the words
+are never in the frame, the card or `recall`, and neither is a part's title, which is a word of the text
+([texts.md](./texts.md) § *A language you do not read*). `read <book> --in <language>` opens a published translation at the same
+place.
 
 ## Help
 
@@ -221,7 +231,6 @@ concept resolves to its leaf ([help.md](./help.md)).
 | deferred | attach point |
 |---|---|
 | learning a language; translation as work | `LinguistMixin.addLanguage`; a shadow on `knowsLanguage` |
-| a script serving two languages | a `markLanguage` field beside `markScript` |
 | secrets only some can follow | language-slate § What languages are for, 5 |
 
 ## History

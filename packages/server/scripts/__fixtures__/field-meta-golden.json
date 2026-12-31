@@ -2959,17 +2959,6 @@
     "stackIdentityFields": []
   },
   {
-    "file": "packages/server/src/mud/lib/stuff/Fixture.ts",
-    "index": 0,
-    "className": "FixtureMixin",
-    "persistentFields": [
-      "seatIn"
-    ],
-    "fieldMarshallers": {},
-    "instructionFields": [],
-    "stackIdentityFields": []
-  },
-  {
     "file": "packages/server/src/mud/lib/stuff/Stackable.ts",
     "index": 0,
     "className": "StackableMixin",

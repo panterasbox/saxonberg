@@ -75,6 +75,7 @@ function makeApp(): Express {
 function fakeAvatar(playerId: string): Avatar {
   return {
     getPlayerId: () => playerId,
+    getIdentityPath: () => `/platform/agent/Avatar/${playerId}`,
     getCircleScope: () => null,
   } as unknown as Avatar;
 }

@@ -1,0 +1,6 @@
+# `books quiet <title> --off`.
+facts:
+  title: text
+  named: text
+topic: shell.result
+says: "Your chronicle points to {{ named }} again."

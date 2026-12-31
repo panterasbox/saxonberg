@@ -10,6 +10,7 @@ import { withSaveMany } from '../../../lib/persistence/__tests__/pm-fake';
 import { KERNEL_CONTENT_ROWS } from '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
 import LoungeWarren from '../idea/LoungeWarren';
+import { LOUNGE, SIDE_ROOM } from './lounge-fixtures';
 import Lounge from '../place/Lounge';
 import { ContainableMixin } from '../../../lib/spatial/Containable';
 import { HasInteractiveMixin } from '../../../lib/connection/HasInteractive';
@@ -47,9 +48,14 @@ function installLoungeStore(): Doc[] {
     // ⭐ Every exit is a clone of a kind row now.
     ...(KERNEL_CONTENT_ROWS as unknown as Doc[]),
     { path: PH, class: PH, data: {} },
-    { path: LoungeWarren.WARREN_PATH, class: '/world/lounge/idea/LoungeWarren', data: {} },
+    { path: LoungeWarren.WARREN_PATH, class: '/world/lounge/idea/LoungeWarren', data: { roomKinds: [LOUNGE, SIDE_ROOM] } },
     {
-      path: LoungeWarren.LOUNGE_TEMPLATE,
+      path: SIDE_ROOM,
+      class: '/world/lounge/place/Lounge',
+      data: { warren: LoungeWarren.WARREN_PATH, shortDescription: 'the lounge' },
+    },
+    {
+      path: LOUNGE,
       class: '/world/lounge/place/Lounge',
       data: { warren: LoungeWarren.WARREN_PATH, shortDescription: 'the lounge' },
     },
@@ -218,6 +224,8 @@ describe('LoungeWarren policy', () => {
     const members = warren.getMembers();
     expect(members).toHaveLength(2);
     const sat = members.find((m) => m !== host)!;
+    // The first kind of room opened first; a side room is the plain one.
+    expect([host, sat].map((m) => m.getTemplatePath())).toEqual([LOUNGE, SIDE_ROOM]);
     // Newcomer re-seated to the budded satellite; host back to N.
     expect((sat as unknown as Container).getContents()).toContain(c);
     expect((host as unknown as Container).getContents()).toEqual(

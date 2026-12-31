@@ -2,15 +2,15 @@
  * Fast-travel cascade + lounge seating — integration over the in-memory
  * lounge domain store. Proves: resolving the eager root terminal (the
  * boot-manifest sim) stands the lounge host up and self-seats the node into
- * it (FixtureMixin → `seatIn` → the lounge Warren); and its `onCreate`
+ * it (its `seatIn` names the lounge Warren); and its `onCreate`
  * cascade brings the rest of the network live from that one seed — with no
  * registry and no manual loading.
  *
  * ⭐ **This is also P6's proof** (TPA reform). The lounge used to carry a
  * `LoungeTerminal` subclass whose only job was two overrides: a board
  * label, and a `getArrivalRoom()` that returned the Warren host. The
- * second was already redundant — `seatIn` makes `FixtureMixin.seatSelf`
- * move the terminal INTO the live host, so the generic
+ * second was already redundant — `seatIn` puts
+ * the terminal INTO the live host, so the generic
  * `getContainer()` returns the same object — and the row now names the
  * generic `/system/tpa/thing/TpaTerminal` with an authored `boardLabel`.
  * The arrival-room test below is what says so, and it was written
@@ -131,7 +131,8 @@ describe("fast-travel cascade + lounge seating", () => {
   beforeEach(async () => {
     StuffApi.clearAll();
     ModuleApi.registerPackSource(TPA_SRC, "/system/tpa");
-    installStore(loungeDocs(fastTravelDocs));
+    // The warren's row lists what stands in its main room.
+    installStore(loungeDocs(fastTravelDocs, { props: [LoungePaths.terminal] }));
     // Warm an (empty) AppSettings cache so a host destruct's content-
     // evacuation lookup (`evacuationFallback`) resolves rather than throwing
     // — the migration test force-destroys a host that holds the terminal.
@@ -184,6 +185,31 @@ describe("fast-travel cascade + lounge seating", () => {
     // address, so the covering-Locality walk cannot produce "The
     // Lounge" — `boardLabel` says it instead.
     expect(await node.getDestinationLabel()).toBe("The Lounge");
+  });
+
+  it("⭐ the room and its terminal, stood up at once by two people, are one of each", async () => {
+    // A route loading the terminal waits for the room; the room, being made
+    // for somebody signing in, puts the terminal out. In either order.
+    const stood: Array<[() => Promise<unknown>, () => Promise<unknown>]> = [[bootNetwork, land], [land, bootNetwork]];
+    for (const [one, other] of stood) {
+      StuffApi.clearAll();
+      await Promise.all([one(), other()]);
+      await bootNetwork();
+      await flush();
+      const warren = await StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH);
+      const [node, ...more] = StuffApi.findAllByTemplatePath(LoungePaths.terminal) as (Stuff & FastTravel)[];
+      expect(more, one.name).toEqual([]);
+      expect(warren.getMembers(), one.name).toHaveLength(1);
+      expect(await node!.getArrivalRoom(), one.name).toBe(await warren.getHost());
+    }
+  });
+
+  it("⭐ nobody travels, and the terminal stands in the main room all the same", async () => {
+    const host = hostOf(await land());
+    // The room is not waited on for it, so wait here until it is all up.
+    const node = await bootNetwork();
+    await flush();
+    expect(host.getContents().filter((s) => s.getTemplatePath() === LoungePaths.terminal)).toEqual([node]);
   });
 
   it("re-seats the lounge node into the new host after host migration", async () => {

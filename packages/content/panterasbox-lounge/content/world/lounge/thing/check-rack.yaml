@@ -5,14 +5,12 @@
 # the checked arsenal inside the combat-free room means nobody can fight
 # over the rack itself.
 #
-# `seatIn` names the lounge Warren (the terminal precedent): the rack seats
-# ITSELF into the elastic host on onCreate and re-seats on host
-# migration (FixtureMixin), so it always stands in whichever room currently
-# holds the north exit to the bar. PersistableMixin keeps checked weapons
+# The lounge's warren stands it in the main room (its `props:`), so it is
+# always in whichever room currently holds the north exit to the bar.
+# PersistableMixin keeps checked weapons
 # (and their owner-stamps) across a relog / server bounce.
 class: /trade/hospitality/thing/CheckRack
 data:
-  seatIn: /world/lounge/idea/warren
   shortDescription: weapons-check rack
   keywords: [weapons-check, rack, "check rack", coat-check]
   longDescription: >-

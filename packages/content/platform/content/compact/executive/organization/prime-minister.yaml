@@ -17,11 +17,8 @@
 # meant for members only says `--visibility members`, and the anonymous
 # reads never carry it. Being on the front page is still a separate switch
 # (`press.frontPage`): placement is not permission.
-class: /platform/idea/Organization
+extends: /platform/idea/kind/office-led
 data:
-  appointingAuthority:
-    kind: office
-    office: prime-minister
   positions:
     - key: communications-director
       noun: communications-director

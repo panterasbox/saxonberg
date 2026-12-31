@@ -1,0 +1,8 @@
+# The library's table — what may be carried off is on it. ⚠ TEST-ONLY.
+class: /platform/thing/Furniture
+data:
+  shortDescription: reading table
+  primaryKeyword: table
+  keywords: [table, "reading table"]
+  longDescription: A long table with a green leather top, worn pale where people lean.
+  mass: 30

@@ -2,7 +2,7 @@
  * The shipped house rules parse with their norms (sanitation R1, D143) —
  * tested beside the content (moved out of the kernel's norm suite at the
  * finalize audit, `lint:test-content`): the Sump's one norm, and the
- * lounge's three this pack's reference world sits beside.
+ * lounge's four this pack's reference world sits beside.
  */
 
 import '@saxonberg/server/test-bootstrap';
@@ -26,15 +26,16 @@ function shipped(file: string): Record<string, unknown> {
 describe('the shipped house rules (D143)', () => {
   const cat = (): LawCatalogue => makeStuff(() => new LawCatalogue());
 
-  it("⭐ the lounge's house rules parse with three norms, the Sump's with one", () => {
+  it("⭐ the lounge's house rules parse with four norms, the Sump's with one", () => {
     const lounge = cat().parse(shipped('panterasbox-lounge/content/law/house-rules.yaml'), '/world/lounge/law/house-rules');
     expect(lounge.getNorms().map((n) => [n.getCitation(), n.getAt(), n.getStated('upkeep'), n.getStated('staffWash'), n.getStated('setting')])).toEqual([
       ['house-rules/1.4', '/world/lounge/place/lounge', undefined, undefined, 'shared'],
+      ['house-rules/1.5', '/world/lounge/place/side-room', undefined, undefined, 'shared'],
       ['house-rules/2.4', '/world/lounge/place/bar', undefined, true, undefined],
       ['house-rules/3.1', '/world/lounge/place/restroom', 'clean', undefined, undefined],
     ]);
-    expect(lounge.getNorms()[1]?.getRef().text).toBe('Staff wash their hands before they serve.');
-    expect(lounge.getNorms()[2]?.getRef().text).toBe('Leave the restroom as clean as you found it.');
+    expect(lounge.getNorms()[2]?.getRef().text).toBe('Staff wash their hands before they serve.');
+    expect(lounge.getNorms()[3]?.getRef().text).toBe('Leave the restroom as clean as you found it.');
     const sump = cat().parse(shipped('test-fixtures/content/law/sump-house-rules.yaml'), '/world/terminus/law/sump-house-rules');
     expect(sump.getTitle()).toBe('House Rules of the Sump');
     expect(sump.getNorms().map((n) => [n.getAt(), n.getStated('upkeep')])).toEqual([['/world/terminus/city/market/dive-bar', 'soiled']]);
@@ -49,7 +50,7 @@ describe('the shipped house rules (D143)', () => {
     expect([rule?.getSubjects(), rule?.getStated('footwear'), rule?.getAt()]).toEqual([['footwear'], 'off', '/world/terminus/city/wharfside/cottage']);
   });
 
-  it('⭐ the lounge lays its tables shared (article 1.4), and the bar next to it says nothing of tables', async () => {
+  it('⭐ the lounge lays its tables shared (articles 1.4 and 1.5), and the bar next to it says nothing of tables', async () => {
     const settings = CraftingApi.placeSettings();
     const path = '/base-library/place-settings/shared';
     settings.remember(path, settings.parse(shipped('base-library/content/place-settings/shared.yaml'), path));
@@ -58,6 +59,7 @@ describe('the shipped house rules (D143)', () => {
     vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockReturnValue({ getExtent: () => '/world/lounge', getParentParcel: () => null } as never);
     const rules = cat();
     expect(await rules.normAt(TABLE_SETTING, ['/world/lounge/place/lounge'])).toBe('shared');
+    expect(await rules.normAt(TABLE_SETTING, ['/world/lounge/place/side-room'])).toBe('shared');
     expect(await rules.normAt(TABLE_SETTING, ['/world/lounge/place/bar'])).toBeNull();
     vi.restoreAllMocks();
   });

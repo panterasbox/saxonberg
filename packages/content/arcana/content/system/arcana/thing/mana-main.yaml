@@ -7,8 +7,8 @@
 # generation economy would be a subsystem invented to answer a question
 # nobody in the fiction is asking.
 #
-# This is the GENERIC row — a locality that wants a line seats its own
-# copy with its own `seatIn`. `severed` and `closed` are the two of the
+# This is the GENERIC row — a locality that wants a line extends it and
+# lists its own among its place's `props:`. `severed` and `closed` are the two of the
 # six supply words a line can be in: `cut` and `off`.
 class: /system/arcana/thing/ManaMain
 data:

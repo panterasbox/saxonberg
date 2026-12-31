@@ -57,3 +57,5 @@ data:
       keywords: [avenue, street, gate, university, campus, tower, clock]
       description: |
         Through the north doorway: University Avenue, and across it the shut university gate — a low wall, tall railings, the campus rising in pale terraces beyond. High on this frontage a civic clock tower keeps the station's true time. The last mile onto campus is on foot, when the gate is open at all.
+  props:
+    - /world/terminus/city/terminal/thing/mana-main

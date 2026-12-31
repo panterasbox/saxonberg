@@ -35,7 +35,6 @@ import type { Stuff } from '../lib/stuff/Stuff';
 import type { Container } from '../lib/spatial/Container';
 import type { Containable } from '../lib/spatial/Containable';
 import type { Placing } from '../lib/spatial/Placing';
-import type { Warren } from '../lib/place/Warren';
 import type { ActPlan } from '../lib/craft/ActPlan';
 import { StuffApi } from './stuff';
 import { MixinApi } from './mixin';
@@ -490,13 +489,9 @@ export class ContainmentApi {
    * (`StuffApi.singletonOrClone`). A room an elastic warren mints (the
    * lounge), named by its row, is the warren's: it lands in the host (#325).
    *
-   * Returns the resolved container plus the Warren when the ref named one,
-   * so a caller that must follow host migration — a self-seating fixture —
-   * can register with it; `warren` is null for a plain location.
-   *
    * This is the warren-aware landing resolution shared by avatar spawn
-   * (game entry, `Avatar.applyStartLocation`) and self-seating fixtures
-   * (`FixtureMixin.seatSelf`). `StuffApi.singletonOrClone` stays the
+   * (game entry, `Avatar.applyStartLocation`) and a TPA console taking its
+   * place (`seatIn`). `StuffApi.singletonOrClone` stays the
    * generic, domain-free primitive; this is its Warren-aware sibling. The
    * `Warren` value is loaded dynamically so the static import graph stays
    * acyclic (`Warren` imports `ContainmentApi`).
@@ -504,7 +499,7 @@ export class ContainmentApi {
 
   public static async resolveLanding(
     ref: string
-  ): Promise<{ container: Stuff & Container; warren: Warren | null }> {
+  ): Promise<{ container: Stuff & Container }> {
     return logic().resolveLanding(ref);
   }
 }

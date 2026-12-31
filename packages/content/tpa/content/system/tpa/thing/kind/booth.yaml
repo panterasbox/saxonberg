@@ -1,8 +1,8 @@
 # ⭐ The TPA BOOTH kind (fast-travel-slate § The TPA console, item 3 and
 # item 5; eternal-city D4 – D7). ABSTRACT. A booth is an optional
 # ENCLOSURE a place puts around its console — the console in it is the
-# same console (`kind/console`), seated by its own `seatIn: <the booth>`.
-# A street's booth row states only where it sits (`seatIn`).
+# same console (`kind/console`), which names the booth it stands in (`booth:`).
+# The street lists its booth (`props:`), as it lists a lamppost.
 #
 # One at a time, and an arrival who stays is chimed at and then shown out
 # (`arrivalWaitS`, `showOutWaitS` — game seconds, G2): the booth's house

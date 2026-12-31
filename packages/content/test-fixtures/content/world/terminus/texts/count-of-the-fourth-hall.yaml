@@ -1,0 +1,51 @@
+# The Count of the Fourth Hall (testbed): a text in a language most people do
+# not know, its lines numbered and nothing else divided. Every word of it is in
+# the hold tongue's lexicon. Its translation is `count-in-trade`, line for line:
+# `lint:texts` holds the numbers equal.
+title: The Count of the Fourth Hall
+short: the Count
+language: /culture/ninefold-hold/languages/hold-tongue
+keywords: [count, "fourth hall"]
+subjects: [halls, lamps, counting]
+divisions: [line]
+lines:
+  - "Tho brik ik akar bi ul kar, ra ka brik ul kat."
+  - "Ul grommak ud ul kat akar utrik ul lumar."
+  - "Utra brik bund. Ul grommak kald ul utra."
+  - "In lum bi ul dorn, dor lumar bi ul trod."
+  - "Thri lumar bi ul bolm, kat lumar bi ul drang."
+  - "Tuk lumar. Ul utra brik dakk, ra ul akar brik lomm."
+  - "Ik taggar dun ul hottar kald: ul utra brik nund."
+  - "Ul grommak nakald."
+  - "Ul taggar kald: mi hondik ul durr bi ul dimm, ra lo brik na lum."
+  - "Ul uthar ud ul akar kald: kor brik ul lug?"
+  - "Ul grommak kald: na lug. In lum brik nalum."
+  - "Ul uthar kald: ik nalum lum, brik ka ik lum?"
+  - "Ra ul akar brik lomm, ra ul lomm brik dunn."
+  - "Ul taggar kald: mi tagg il kurn. Ik nalum lum brik na bol."
+  - "Ul tobbi ud ul grommak kald: mi hondik ul lum."
+  - "Ul luth brik kold, ba ul tolg brik grad."
+  - "Ka brik ik lum. Ka brik na brin."
+  - "Ul uthar kald: ka brik hott."
+  - "Mir utra kun brik tarnik, na kun brik lumik."
+  - "Ul taggar kald: ra kun brik ul tubar?"
+  - "Ul uthar kald: in brin, dun ti tu ul akar."
+  - "Ra ul taggar brik bomm, ra lumik ul lum."
+  - "Ul brin brik lit, ra ul dimm brik mo."
+  - "Ba ul lumar brik tuk, ra tuk brik lumik."
+  - "Ul grommak kald: lo brik brod, ra lo brik brakk. Dribb."
+  - "Ul taggar kald: kun brik ul bol?"
+  - "Ul grommak kald: brod brik na bol bi ul kat akar."
+  - "Ul taggar kald: ti brik na taggar."
+  - "Ul grommak kald: mi tarn. Tarnan brik na taggan."
+  - "Ul thrimm brik bi ul kar, ra ul hulm brik bi ul dorn."
+  - "Ra ul taggar brik utran, bi ul dimm, hondal."
+  - "In bi ul dorn, dor bi ul trod, thri bi ul bolm, kat bi ul drang."
+  - "Ra ul taggar kald: ul utra brik dakk. Mi brik ul lugar."
+  - "Ul uthar kald: na lugar. Ti kald kun ti hondik."
+  - "Ik lugar hondik ul lum, ra kald: lo brik na lum."
+  - "Utra hondal. Kald hott. Tarn ul lum."
+  - "Ra ul nalum lum brik bi ul utra."
+  - "Ul grommak brik ik aldor, ra ul tobbi brik ik uthar."
+  - "Ra ul lumar ud ul kat akar brik tuk."
+  - "Ka brik ul rit ud ul kat akar: ul utra brik dakk."

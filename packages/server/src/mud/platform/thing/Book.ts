@@ -1,14 +1,14 @@
 /**
  * Book — leaves between boards, joined at a spine: a notebook somebody writes in, a printed book —
- * a town directory on a counter.
+ * a town directory on a counter, a scripture on a shelf.
  *
  * ⭐⭐ **A book is its leaves, and a leaf is a sheet still bound.** It is an
  * assembly (`Assembled`): the assembly record carries the physical SET — the
- * leaves' paper, its grade and wear, the boards, the spine joint — and the
- * book keeps **one record per leaf** for what that leaf carries: passages of
- * handwriting, each with the hand that wrote it, or the edition page it was
- * printed with. A loose `Sheet` carries exactly the same two things, so a
- * page torn out is that leaf, whole.
+ * leaves' paper, its grade and wear, the boards, the spine joint. What the
+ * leaves SAY is either handwriting — passages, each with the hand that wrote
+ * it — or the one edition the whole book was printed from. ⭐ So the book
+ * keeps a record only of the leaves that differ from a clean one: written on,
+ * or torn out. A thousand-page book with one page gone keeps one record.
  *
  * - **Writing in a book is writing on a leaf** — the same ink, size and room
  *   rules as a sheet. ⭐ Anyone holding it can write (lend someone your
@@ -16,16 +16,20 @@
  *   an owner, and **every passage records whose hand wrote it** — evidence
  *   a reader sees as they know the writer (*your hand*, *Hester's hand*,
  *   *a hand you do not know*), the device mark's rule.
- * - **A printed leaf** points at an edition page and reads it with no title
- *   check (whoever holds the book reads it). A row authors a printed
- *   book by naming its edition (`edition:`, seeded at mint).
+ * - **A printed book** reads its edition with no title check (whoever
+ *   holds the book reads it). A row authors one by naming a `text:`, which is
+ *   printed as it stands when the book is made, or an `edition:` already
+ *   frozen. Either way the book never changes after.
  * - **Tearing a page out** takes that leaf out whole: a loose `Sheet` with
  *   the same passages and hands (or the same edition page), which says it
  *   was torn from this book — and which is still the book's OWNER's paper
  *   (made from the book), whoever tore it. A stub is left at the spine, and
- *   a look at the book says which pages are gone.
- * - **Reading** shows the page the book lies open at; `read <book> page <n>`
- *   opens it there.
+ *   a look at the book says which pages are gone. ⭐ A book somebody keeps on
+ *   a shelf for its readers does not lose pages to them.
+ * - **Reading** opens it where a place is named, by the printed text's own
+ *   parts or by page. ⭐ The copy lies open where anybody last turned to, and
+ *   a look says where; each reader keeps the page THEY opened, so nobody's
+ *   turning moves anybody else's.
  *
  * (A LEDGER — a live book of a business's own papers — is `RegisterBook`,
  * fixed in place; it holds no leaves of its own.)
@@ -37,7 +41,10 @@
 
 import Good from '../../lib/stuff/Good';
 import { MarkedMixin, type Passage } from '../../lib/description/Marked';
-import type { ReadDone, ReadRefusal } from '../../lib/description/Readable';
+import type { ReadAsk, ReadDone, ReadRefusal } from '../../lib/description/Readable';
+import { Text, TextLayout, type TextCopy, type TextOpenAt, type TextMove, type TextPage, type TextTurn } from '../../lib/document/Text';
+import type { EditionData } from '../../lib/document/Edition';
+import Place from '../../lib/stuff/Place';
 import { AssembledMixin } from '../../lib/craft/Assembled';
 import { CraftedMixin } from '../../lib/craft/Crafted';
 import { DurableMixin } from '../../lib/material/Durable';
@@ -47,11 +54,12 @@ import { CombustibleMixin } from '../../lib/fire/Combustible';
 import { TearableMixin, type TearOutcome } from '../../lib/material/Tearable';
 import type { FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import type { MarkupAugmenter } from '../../api/mml';
+import { Mml, type MarkupAugmenter } from '../../api/mml';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { ContainmentApi } from '../../api/containment';
 import { DocumentApi } from '../../api/document';
+import { CultureApi } from '../../api/culture';
 import Sheet from './Sheet';
 
 /** Where a loose leaf comes from when a page is torn out. */
@@ -62,25 +70,39 @@ export type PageOutcome = { ok: true; line: string } | { ok: false; reason: stri
 
 export type { Passage } from '../../lib/description/Marked';
 
-/** ⭐ One leaf of a book — what it carries. A plain record; persists with the book. */
+/** ⭐ A leaf that is not a clean one: written on, or torn out. Persists with the book. */
 export interface Leaf {
-  passages: Passage[];
-  /** The edition this leaf was printed with; `''` = blank or handwritten. */
-  boundTo: string;
-  /** The edition page (0-based) when printed. */
-  page: number;
+  passages?: Passage[];
   /** Torn out — a stub at the spine. */
-  torn: boolean;
+  torn?: true;
 }
 
-/** A look at a book says which pages are gone. */
+/** What it was printed from, read once: an edition never changes. */
+interface Printed {
+  layout: TextLayout;
+  /** Each turn as plain writing. */
+  pages: readonly string[];
+  language: string;
+  /** The text it is a copy of, by its path; empty for an edition of anything else. */
+  source: string;
+  teaches: NonNullable<EditionData['teaches']>;
+  /** When it was printed, in game seconds. */
+  atS: number;
+}
+
+/** A look at a book says where it lies open, and which pages are gone. */
 const bookAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   if (opts?.filter || !(host instanceof Book)) return text;
+  const lines: string[] = [];
+  const open = host.getOpenPlace();
+  if (open !== '') lines.push(`It lies open at ${Mml.escape(open)}.`);
   const gone = host.getMissing();
-  if (gone.length === 0) return text;
-  const pages = gone.length === 1 ? `Page ${gone[0]} has` : `Pages ${listOf(gone)} have`;
-  const line = `${pages} been torn out of it; ${gone.length === 1 ? 'a stub is' : 'stubs are'} left at the spine.`;
-  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+  if (gone.length > 0) {
+    const pages = gone.length === 1 ? `Page ${gone[0]} has` : `Pages ${listOf(gone)} have`;
+    lines.push(`${pages} been torn out of it; ${gone.length === 1 ? 'a stub is' : 'stubs are'} left at the spine.`);
+  }
+  if (lines.length === 0) return text;
+  return [...(text && text.length > 0 ? [text] : []), lines.join(' ')].join('\n\n');
 };
 
 /** `3`, `3 and 37`, `3, 9 and 37`. */
@@ -103,9 +125,14 @@ export default class Book extends BookBase {
     pageCount: { persistent: true, authorable: true },
     roomPerPage: { persistent: true, authorable: true },
     sizedLeaves: { persistent: true, authorable: true },
-    leaves: { persistent: true },
-    openPage: { persistent: true },
-    // ⭐ A printed book on a row: the edition its leaves carry, laid down at mint.
+    // Authorable: a row may ship a book with pages already gone.
+    leaves: { persistent: true, authorable: true },
+    boundEdition: { persistent: true },
+    // A place in the book, never a time.
+    openAt: { persistent: true, clock: false },
+    // ⭐ A printed book on a row: the text it is a copy of, printed at mint —
+    // or an edition frozen already, of a thing that is no text (a forme's).
+    text: { authorable: true, seed: true },
     edition: { authorable: true, seed: true },
   };
 
@@ -117,128 +144,260 @@ export default class Book extends BookBase {
   public roomPerPage = 600;
   /** Whether its leaves were sized (an unsized leaf drinks the ink). */
   public sizedLeaves = true;
-  /** ⭐ One record per leaf, in order. Grown to `pageCount` on first use. */
-  public leaves: Leaf[] = [];
-  /** The page it lies open at (1-based). */
-  public openPage = 1;
-  /** The edition a row names (the seed's value; the leaves are the record). */
+  /** ⭐ The leaves that differ from a clean one, by page (1-based). */
+  public leaves: Record<number, Leaf> = {};
+  /** The edition it was printed from; `''` = a notebook. */
+  public boundEdition = '';
+  /** Where the copy lies open, and how a look says so; null until somebody opens it. */
+  public openAt: (TextOpenAt & { said: string }) | null = null;
+  /** The text a row names (the seed's value; `boundEdition` is the record). */
+  public text = '';
+  /** The edition a row names (likewise). */
   public edition = '';
 
-  private ensureLeaves(): Leaf[] {
-    const n = Math.max(1, Math.floor(this.pageCount || 1));
-    if (this.leaves.length < n) {
-      const more: Leaf[] = [];
-      for (let i = this.leaves.length; i < n; i++) more.push({ passages: [], boundTo: '', page: 0, torn: false });
-      this.leaves = [...this.leaves, ...more];
-    }
-    return this.leaves;
-  }
+  /** Where each reader has THIS copy open. A restart forgets it, and they find it where it lies. */
+  private _openFor = new Map<string, TextOpenAt>();
+  private _printed: { edition: string; read: Printed } | null = null;
 
   public getPageCount(): number {
-    return this.ensureLeaves().length;
+    return Math.max(1, Math.floor(this.pageCount || 1));
   }
 
   public getOpenPage(): number {
-    return this.openPage;
+    return this.openAt?.page ?? 1;
+  }
+
+  /** Where it lies open, in words (*The Judges 7*); empty when nobody has opened it. */
+  public getOpenPlace(): string {
+    return this.openAt?.said ?? '';
+  }
+
+  /** The edition it was printed from; `''` for a notebook. */
+  public getBoundEdition(): string {
+    return this.boundEdition;
   }
 
   /** Pages torn out (1-based). */
   public getMissing(): number[] {
-    return this.ensureLeaves().flatMap((l, i) => (l.torn ? [i + 1] : []));
+    return Object.keys(this.leaves).map(Number).filter((n) => this.leaves[n]!.torn === true).sort((a, b) => a - b);
   }
 
-  /** A copy of one leaf's record (1-based), or null past the last page. */
-  public getLeaf(page: number): Leaf | null {
-    const leaf = this.ensureLeaves()[page - 1];
-    return leaf ? { ...leaf, passages: leaf.passages.map((p) => ({ ...p })) } : null;
+  /** The handwriting on a page, a copy. */
+  public getPassages(page: number): Passage[] {
+    return (this.leaves[page]?.passages ?? []).map((p) => ({ ...p }));
   }
 
-  /** Bind a printed book: every leaf carries one page of the edition. */
-  public bindEdition(editionPath: string, pages: number): void {
-    const n = Math.max(1, Math.floor(pages));
-    this.pageCount = n;
-    this.leaves = Array.from({ length: n }, (_, i) => ({ passages: [], boundTo: editionPath, page: i, torn: false }));
+  private isTorn(page: number): boolean {
+    return this.leaves[page]?.torn === true;
+  }
+
+  /** Bind it to the edition it is a copy of, `pages` long. */
+  private bindTo(edition: string, pages: number): void {
+    this.boundEdition = edition;
+    this.pageCount = Math.max(1, Math.floor(pages));
   }
 
   /**
-   * ⭐ Seed (mint only): a row that names an edition is a printed book — its
-   * leaves bound to the edition's pages. A row naming an edition that does
-   * not exist is an authoring error, said loudly.
+   * ⭐ Seed (mint only): a row that names a text is a copy of it, printed as
+   * the text stands now, of what everybody who may read it may read
+   * ({@link DocumentApi.printText}): the copy is the same whoever's coming in made
+   * it. A row naming one that is not there is an authoring error, said loudly.
    */
+  public async seedText(value: unknown): Promise<void> {
+    if (typeof value !== 'string' || value === '') return;
+    const edition = await DocumentApi.printText(value, this as unknown as Stuff);
+    if (edition === null) {
+      throw new Error(`Book ${(this as unknown as Stuff).getTemplatePath()}: there is no text '${value}' to print`);
+    }
+    this.text = value;
+    this.bindTo(edition, (await this.readEdition(edition)).layout.total);
+  }
+
+  /** ⭐ Seed (mint only): a row that names an edition is a copy of that. */
   public async seedEdition(value: unknown): Promise<void> {
     if (typeof value !== 'string' || value === '') return;
-    const pages = await DocumentApi.pagesOf(value);
-    if (pages === null || pages.pages.length === 0) {
-      throw new Error(`Book ${(this as unknown as Stuff).getTemplatePath()}: edition '${value}' has no pages to bind`);
-    }
     this.edition = value;
-    this.bindEdition(value, pages.pages.length);
+    this.bindTo(value, (await this.readEdition(value)).layout.total);
+  }
+
+  /** What it was printed from, or null for a notebook. */
+  private async printed(): Promise<Printed | null> {
+    if (this.boundEdition === '') return null;
+    if (this._printed?.edition !== this.boundEdition) {
+      this._printed = { edition: this.boundEdition, read: await this.readEdition(this.boundEdition) };
+    }
+    return this._printed.read;
+  }
+
+  private async readEdition(path: string): Promise<Printed> {
+    const doc = await DocumentApi.read(path);
+    const data = doc === null ? null : (doc.getData() as unknown as EditionData);
+    if (data === null || !Array.isArray(data.pages) || data.pages.length === 0) {
+      throw new Error(`Book ${(this as unknown as Stuff).getTemplatePath()}: edition '${path}' has no pages to bind`);
+    }
+    // An edition of anything but a text has no map: its pages are its turns.
+    const turns = data.turns ?? data.pages.map((text, i): TextTurn => ({
+      at: '', label: '', page: i + 1, span: 1, state: 'written', numbered: false, lines: [{ id: String(i + 1), text }],
+    }));
+    return {
+      layout: new TextLayout(new Text(data.head ?? { title: data.title }, path), turns),
+      pages: data.pages,
+      language: data.language ?? '',
+      source: data.head === undefined ? '' : data.source,
+      teaches: data.teaches ?? [],
+      atS: data.frozenAtS,
+    };
+  }
+
+  // ---------- where it is open ----------
+
+  /** Where `reader` has this copy open: the page they opened, else where it lies. */
+  private openFor(reader: Stuff): TextOpenAt {
+    const own = this._openFor.get(this.readerKey(reader)) ?? this.openAt;
+    return own === null ? { turn: 0, page: 1 } : { turn: own.turn, page: own.page };
+  }
+
+  private readerKey(reader: Stuff): string {
+    return reader.getIdentityPath() || reader.stuffId;
+  }
+
+  /** `reader` turns the copy to `at`: it is their place, and where the copy lies. */
+  private layOpen(reader: Stuff, at: TextOpenAt, printed: Printed | null): void {
+    this._openFor.set(this.readerKey(reader), at);
+    this.openAt = { ...at, said: printed === null ? `page ${at.page}` : printed.layout.placeSaid(at, printed.language !== '') };
   }
 
   /** Open it at a page, or say why not. */
-  public openTo(page: number): PageOutcome {
-    const self = this as unknown as Stuff;
+  public async openTo(page: number, by: Stuff): Promise<PageOutcome> {
+    const printed = await this.printed();
     const n = Math.floor(page);
-    if (!Number.isFinite(n) || n < 1 || n > this.getPageCount()) {
-      return { ok: false, reason: 'no-such-page', line: `${self.getPresentation()} has ${this.getPageCount()} pages.` };
+    const turn = printed === null ? (n >= 1 && n <= this.getPageCount() ? n - 1 : null) : printed.layout.turnAtPage(n);
+    if (turn === null) {
+      const line = `${(this as unknown as Stuff).getPresentation()} has ${this.getPageCount().toLocaleString('en-US')} pages.`;
+      return { ok: false, reason: 'no-such-page', line };
     }
-    this.openPage = n;
+    this.layOpen(by, { turn, page: n }, printed);
     return { ok: true, line: '' };
   }
 
-  /** @hook The open page's words, read off its leaf (the hands are `readFor`'s). */
-  public override async refreshMarks(_viewer: Stuff): Promise<void> {
-    const n = this.openPage;
-    const total = this.getPageCount();
-    const leaf = this.ensureLeaves()[n - 1];
-    if (leaf === undefined) return this.setMarkText('');
-    if (leaf.torn) {
-      return this.setMarkText(`Page ${n} of ${total} has been torn out; a stub of it is left at the spine.`);
-    }
-    if (leaf.boundTo !== '') {
-      const pages = await DocumentApi.pagesOf(leaf.boundTo);
-      const text = pages?.pages[leaf.page] ?? '';
-      return this.setMarkText(text.trim() === '' ? '' : `Page ${n} of ${total}: ${text}`);
-    }
-    if (leaf.passages.length === 0) return this.setMarkText('');
-    this.setMarkText(`Page ${n} of ${total}: ${leaf.passages.map((p) => p.text).join(' / ')}`);
+  /** Where `ask` sends `reader`, from where they are — or why it names no place here. */
+  private placeAsked(reader: Stuff, ask: ReadAsk, printed: Printed | null, closed: boolean): TextMove {
+    // A notebook has pages and nothing else to call them by.
+    const layout = printed?.layout ?? new TextLayout(
+      new Text({ title: this.titleWords() }, '/notebook'),
+      Array.from({ length: this.getPageCount() }, (_, i): TextTurn => ({ at: '', label: '', page: i + 1, span: 1, state: 'written' })),
+    );
+    return layout.moved(this.openFor(reader), ask, closed);
   }
 
-  /**
-   * @hook ⭐ A book is read at the page it lies open at; naming a page opens
-   * it there first (the open page is the book's state — it stays open).
-   */
-  public override async readFor(viewer: Stuff, page?: number): Promise<ReadDone | ReadRefusal> {
-    if (page !== undefined) {
-      const opened = this.openTo(page);
-      if (!opened.ok) return { ok: false, reason: 'no-such-page', facts: { pages: this.getPageCount() } };
+  /** A notebook, as a page's heading calls it (*A notebook*). */
+  private titleWords(): string {
+    const words = (this as unknown as Stuff).presentationPhrase().indefinite();
+    return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+  }
+
+  // ---------- reading ----------
+
+  /** @hook The words `viewer` has it open at, plain (the hands are `readFor`'s). */
+  public override async refreshMarks(viewer: Stuff): Promise<void> {
+    const printed = await this.printed();
+    await this.setMarkLanguage(printed?.language ?? '');
+    const { turn, page } = this.openFor(viewer);
+    const total = this.getPageCount();
+    if (this.isTorn(page) && printed?.layout.turns[turn]?.state !== 'missing') {
+      return this.setMarkText(`Page ${page} of ${total} has been torn out; a stub of it is left at the spine.`);
     }
-    return super.readFor(viewer);
+    const words = printed === null
+      ? this.getPassages(page).map((p) => p.text).join(' / ')
+      : (printed.pages[turn] ?? '');
+    this.setMarkText(words.trim() === '' ? '' : `Page ${page} of ${total}: ${words}`);
   }
 
   /** @hook The open page as this reader reads it: each hand named as they know its writer. */
   public override textFor(viewer: Stuff): string {
     const shown = this.getMarkText();
-    const leaf = this.ensureLeaves()[this.openPage - 1];
-    if (shown !== this.markText || leaf === undefined || leaf.torn || leaf.boundTo !== '' || leaf.passages.length === 0) {
-      return shown;
-    }
-    return `Page ${this.openPage} of ${this.getPageCount()}: ${this.passagesFor(viewer, leaf.passages)}`;
+    const { page } = this.openFor(viewer);
+    const passages = this.getPassages(page);
+    if (shown !== this.markText || passages.length === 0) return shown;
+    return `Page ${page} of ${this.getPageCount()}: ${this.passagesFor(viewer, passages)}`;
   }
 
   /**
-   * @hook A PRINTED leaf tells the reader of what its edition names
+   * @hook ⭐ A book is read a page at a time, at the place asked for: a place by
+   * its words, the next turn or the one before, or where this reader has it
+   * open. A read refused (the dark, an unknown script) turns nothing.
+   *
+   * ⭐ In a language the reader does not know, the title and the pages answer
+   * and the words do not.
+   */
+  public override async readFor(viewer: Stuff, ask: ReadAsk = {}): Promise<ReadDone | ReadRefusal> {
+    if (ask.find !== undefined) return { ok: false, reason: 'paper-has-no-search' };
+    const printed = await this.printed();
+    const closed = await CultureApi.languages().closedTo(viewer, printed?.language ?? '');
+    const asked = this.placeAsked(viewer, ask, printed, closed !== null);
+    if (!asked.ok) return asked;
+    const { at } = asked;
+
+    // The perceiving, and what the page teaches, are of the page asked for.
+    const key = this.readerKey(viewer);
+    const before = this._openFor.get(key);
+    this._openFor.set(key, at);
+    const read = await super.readFor(viewer);
+    const made = read.ok ? read.facts : null;
+    if ((!read.ok && read.reason !== 'language-closed') || made?.kind === 'device') {
+      if (before === undefined) this._openFor.delete(key);
+      else this._openFor.set(key, before);
+      return read;
+    }
+    const turned = ask.place !== undefined || ask.turn !== undefined || ask.stands !== undefined;
+    if (turned || (this.openAt === null && ask.contents !== true)) this.layOpen(viewer, at, printed);
+    // The ink ran, or it burnt: what the reading fails at, it fails at whole.
+    if (made?.kind === 'marks' && this.getMarkText() !== this.markText) return read;
+
+    const copy: TextCopy = printed === null ? 'handwritten' : { printedAtS: printed.atS };
+    if (ask.contents === true && closed === null) {
+      const entries = printed?.layout.contents() ?? [];
+      const title = printed?.layout.text.title ?? this.titleWords();
+      return { ok: true, facts: { kind: 'contents', title, pages: this.getPageCount(), here: printed?.layout.turns[at.turn]?.at ?? '', copy, entries } };
+    }
+    const page = printed === null
+      ? this.writtenPage(viewer, at.page)
+      : printed.layout.pageAt(at.turn, {
+          copy,
+          page: at.page,
+          line: asked.line,
+          torn: printed.layout.turns[at.turn]!.state !== 'missing' && this.isTorn(at.page),
+          closed: closed?.inWords() ?? null,
+        });
+    const { device, taught } = made?.kind === 'marks' ? made : { device: null, taught: null };
+    const stands = printed === null || printed.source === '' ? null : printed.layout.standing(printed.source, at, asked.line);
+    return { ok: true, facts: { kind: 'page', page, stands, device, taught } };
+  }
+
+  /** A notebook's page as this reader reads it: each hand named as they know its writer. */
+  private writtenPage(viewer: Stuff, page: number): TextPage {
+    const passages = this.getPassages(page);
+    const pages = this.getPageCount();
+    return {
+      title: this.titleWords(), label: '', heading: [], called: null, page, pages, line: null, copy: 'handwritten',
+      offers: { back: page > 1, next: page < pages, contents: false, find: false },
+      body: this.isTorn(page)
+        ? { kind: 'torn' }
+        : passages.length === 0 ? { kind: 'blank' } : { kind: 'hands', hands: this.handsIn(viewer, passages) },
+    };
+  }
+
+  /**
+   * @hook A PRINTED page tells the reader of what its edition names
    * (*known-of* — recognition, the recipes slate § 4). A handwritten page
    * teaches nothing by being read: what a notebook holds as a recipe is the
    * recipes build's (a cook's own recipe, consulted when they craft it), never
    * a guess at the words on the page.
    */
   public override async teach(reader: Stuff): Promise<string | null> {
-    const leaf = this.ensureLeaves()[this.openPage - 1];
-    if (leaf === undefined || leaf.torn || leaf.boundTo === '') return null;
-    const pages = await DocumentApi.pagesOf(leaf.boundTo);
-    if (!pages?.teaches || pages.teaches.length === 0) return null;
-    return this.teachRecipes(reader, pages.teaches);
+    const printed = await this.printed();
+    if (printed === null || this.isTorn(this.openFor(reader).page)) return null;
+    return this.teachRecipes(reader, printed.teaches);
   }
 
   /** Nothing is written on a book's cover — write on a page. */
@@ -250,29 +409,28 @@ export default class Book extends BookBase {
     return { ok: false, reason: 'which-page', line: 'Write on a page of it: `write <words> on <book> page <n>`.' };
   }
 
-  /**
-   * ⭐ Write on a page: whoever holds the book writes on the leaf, in
-   * their own hand. A printed or torn leaf takes no writing.
-   */
   /** @hook ⭐ A book is written on a page — the one named, else the open one. */
   public override async inscribe(
     by: Stuff,
     words: string,
     opts?: { page?: number; medium?: Stuff },
   ): Promise<PageOutcome> {
-    return this.writePage(by, words, opts?.page ?? this.getOpenPage(), opts?.medium);
+    return this.writePage(by, words, opts?.page ?? this.openFor(by).page, opts?.medium);
   }
 
+  /**
+   * ⭐ Write on a page: whoever holds the book writes on the leaf, in
+   * their own hand. A printed or torn leaf takes no writing.
+   */
   public async writePage(by: Stuff, words: string, page: number, medium?: Stuff): Promise<PageOutcome> {
     const self = this as unknown as Stuff;
     const text = words.trim();
     if (text === '') return { ok: false, reason: 'nothing-to-write', line: 'Write what?' };
-    const opened = this.openTo(page);
+    const opened = await this.openTo(page, by);
     if (!opened.ok) return opened;
-    const at = this.openPage;
-    const leaf = this.ensureLeaves()[at - 1]!;
-    if (leaf.torn) return { ok: false, reason: 'torn-out', line: `Page ${at} has been torn out of ${self.getPresentation()}.` };
-    if (leaf.boundTo !== '') return { ok: false, reason: 'printed', line: `Page ${at} is printed; there is no room on it to write.` };
+    const at = Math.floor(page);
+    if (this.isTorn(at)) return { ok: false, reason: 'torn-out', line: `Page ${at} has been torn out of ${self.getPresentation()}.` };
+    if (this.boundEdition !== '') return { ok: false, reason: 'printed', line: `Page ${at} is printed; there is no room on it to write.` };
     if (!(MixinApi.isContainable(self) && self.getContainer() === by)) {
       return { ok: false, reason: 'not-holding', line: `You need ${self.getPresentation()} in your hand to write in it.` };
     }
@@ -281,13 +439,12 @@ export default class Book extends BookBase {
     if (!this.sizedLeaves) {
       return { ok: false, reason: 'bleeds', line: `The ink runs into the page in a feathered blot — the leaves of ${self.getPresentation()} are unsized.` };
     }
-    const used = leaf.passages.reduce((n, p) => n + p.text.length + 3, 0);
+    const passages = this.getPassages(at);
+    const used = passages.reduce((n, p) => n + p.text.length + 3, 0);
     if (used + text.length > this.roomPerPage) {
       return { ok: false, reason: 'full', line: `There is no room left on page ${at} for that.` };
     }
-    const next = [...this.leaves];
-    next[at - 1] = { ...leaf, passages: [...leaf.passages, { text, hand: by.getIdentityPath() ?? '' }] };
-    this.leaves = next;
+    this.leaves = { ...this.leaves, [at]: { passages: [...passages, { text, hand: by.getIdentityPath() ?? '' }] } };
     this.spendInk(ink, text.length);
     return { ok: true, line: `You write "${text}" on page ${at} of ${self.getPresentation()}.` };
   }
@@ -302,25 +459,30 @@ export default class Book extends BookBase {
     if (page === undefined) {
       return { ok: false, reason: 'which-page', line: `Tear which page out of ${self.getPresentation()}? (\`tear <book> page <n>\`)` };
     }
-    const opened = this.openTo(page);
+    const keeper = await this.keptFrom(by);
+    if (keeper !== null) return { ok: false, reason: 'kept-copy', facts: { place: keeper } };
+    const opened = await this.openTo(page, by);
     if (!opened.ok) return opened;
-    const at = this.openPage;
-    const leaf = this.ensureLeaves()[at - 1]!;
-    if (leaf.torn) return { ok: false, reason: 'torn-out', line: `Page ${at} is already gone.` };
+    const at = Math.floor(page);
+    if (this.isTorn(at)) return { ok: false, reason: 'torn-out', line: `Page ${at} is already gone.` };
     const from = self.getPresentation();
     // ⭐ Made FROM the book: the page is whoever's the book is, not the tearer's.
     const loose = await StuffApi.clone<Sheet>(LEAF_TEMPLATE, undefined, { madeFrom: self });
     loose.setTornFrom(from);
     loose.sized = this.sizedLeaves;
-    if (leaf.boundTo !== '') {
-      loose.bindTo(leaf.boundTo, leaf.page);
+    const printed = await this.printed();
+    if (printed !== null) {
+      const { turn } = this.openFor(by);
+      // An edition's blank pages are not among those a sheet reads it by, and
+      // a blank page torn out is a blank sheet.
+      const sheets = printed.pages.slice(0, turn).filter((p) => p.trim() !== '').length;
+      if ((printed.pages[turn] ?? '').trim() !== '') loose.bindTo(this.boundEdition, sheets);
     } else {
-      const used = leaf.passages.reduce((n, p) => n + p.text.length + 3, 0);
-      loose.takePassages(leaf.passages, this.roomPerPage - used);
+      const passages = this.getPassages(at);
+      const used = passages.reduce((n, p) => n + p.text.length + 3, 0);
+      loose.takePassages(passages, this.roomPerPage - used);
     }
-    const next = [...this.leaves];
-    next[at - 1] = { passages: [], boundTo: '', page: 0, torn: true };
-    this.leaves = next;
+    this.leaves = { ...this.leaves, [at]: { torn: true } };
     // ⭐ A page torn out is in the hand that tore it (a book chained to a
     // counter included); with no hand to take it, it falls where the book is.
     const where = MixinApi.isContainer(by) ? by : MixinApi.isContainable(self) ? self.getContainer() : null;
@@ -328,5 +490,31 @@ export default class Book extends BookBase {
       ContainmentApi.move(loose, where);
     }
     return { ok: true, line: `You tear page ${at} out of ${from}.`, made: [loose as unknown as Stuff] };
+  }
+
+  /**
+   * The place that keeps this copy from `by`, in words — or null when they may
+   * tear it. ⭐ Kept: it stands in something that keeps what is put in it (a
+   * bookshelf, a chest), neither it nor what it stands in is carried by them,
+   * and the book is not theirs. A book lying in a room, or chained to a
+   * counter, is kept by nothing, and tears. The place is called by its own word
+   * (*the lounge*), whatever its sign says.
+   */
+  private async keptFrom(by: Stuff): Promise<string | null> {
+    const self = this as unknown as Stuff;
+    const holder = MixinApi.isContainable(self) ? self.getContainer() : null;
+    if (holder === null || holder instanceof Place || holder.isAgent() || !MixinApi.isContainer(holder) || !holder.isKept()) {
+      return null;
+    }
+    let where: Stuff | null = holder;
+    while (where !== null && !(where instanceof Place)) {
+      if (where === by) return null;
+      where = MixinApi.isContainable(where) ? where.getContainer() : null;
+    }
+    const owner = await this.chattelOwner();
+    if (owner?.kind === 'player' && owner.templatePath === by.getIdentityPath()) return null;
+    const place = where ?? holder;
+    const word = MixinApi.isPerceptible(place) ? place.getPrimaryKeyword() : undefined;
+    return word === undefined ? place.presentationPhrase().definite() : `the ${word}`;
   }
 }

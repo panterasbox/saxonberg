@@ -341,7 +341,7 @@ export class ContainmentLogic extends ApiLogic {
   @CallSecurity(ContainmentApiCallers)
   public async resolveLanding(
     ref: string
-  ): Promise<{ container: Stuff & Container; warren: Warren | null }> {
+  ): Promise<{ container: Stuff & Container }> {
     const { Warren } = await import('../../../lib/place/Warren');
     const cls = await StuffApi.classForRef(ref);
     let warrenRef: string | null = (cls.prototype as object) instanceof Warren ? ref : null;
@@ -355,12 +355,9 @@ export class ContainmentLogic extends ApiLogic {
     }
     if (warrenRef !== null) {
       const warren = await StuffApi.singleton<Warren>(warrenRef);
-      return { container: await warren.getHost(), warren };
+      return { container: await warren.getHost() };
     }
-    return {
-      container: await StuffApi.singletonOrClone<Stuff & Container>(ref),
-      warren: null,
-    };
+    return { container: await StuffApi.singletonOrClone<Stuff & Container>(ref) };
   }
 }
 

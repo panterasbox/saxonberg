@@ -44,8 +44,8 @@ An unknown trait or parameter is an error, never ignored:
 
 | trait | says |
 |---|---|
-| `shipped` | packs ship it: `{ dir, ext?, vanish? }`, or `{ in-tree: <dir> }` — any directory of that name, landing at its content-relative path (`cmd` for command views, `ops` for pens). A kind with no `shipped` is runtime-only and reserves no pack dir |
-| `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot }` — its `parse` checks a document's meaning, its `forget` is how an edit goes live |
+| `shipped` | packs ship it: `{ dir, ext?, vanish?, authored? }` (`authored: true` — a person may make one too, below), or `{ in-tree: <dir> }` — any directory of that name, landing at its content-relative path (`cmd` for command views, `ops` for pens). A kind with no `shipped` is runtime-only and reserves no pack dir |
+| `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot, readers?: path }` — its `parse` checks a document's meaning, its `forget` is how an edit goes live. ⭐ `readers: path`: the kind is read by its path's readers all the same (§ *The read gate*) |
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `topic`, `archetype`, `kind`); a kind that is not unique is named by the shortest unique suffix of its path (`pathNamed`, paths W4) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
@@ -54,6 +54,16 @@ An unknown trait or parameter is an error, never ignored:
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
 | `secret` | never listed, never paper, never in the CMS tree; read by exact path only — and `findByKey` / `listOfKind` return nothing for a secret kind (the MCP build, W0.3), so no command can enumerate one; its own logic reads it through the private implementation |
+
+⭐ **Making one by saving it: `authored: true`**. A new document saved in the CMS is a script,
+whatever folder it is in — unless the folder's name is the one a kind ships in (`dir` or `in-tree`) and it says `authored: true`, and then it is one of
+that kind (`DocumentKindCatalogue.madeAt`). ⛔ It is an opt-in and only `text` says it (a test names the list): the bare rule
+would let anybody make a `kind`, a `law` or a `trope` in their own home, most of them served to the whole game from wherever
+they lie.
+
+⭐ **A field found by its words: `{ index: <key>, words: true }`** writes the value to the card in lowercase, whole and word by
+word, and `findByKey` asks it so. A text's title, author and subjects are. ⚠ Not every indexed string is prose: a path's
+capitals matter.
 
 ⚠ **No trait is a class a document becomes.** The only code a declaration
 names is a service (`catalogued.by`, resolved with the class-file rule at
@@ -556,7 +566,9 @@ enters when something names it. Each kind names its service in its
 declaration (`catalogued.by`), which is how the go-live finds it —
 `DocumentApi.catalogueFor(kind)` — and how a document's meaning is checked
 (the service's `parse`, read off its class when the service is not
-resident).
+resident) and, where a kind cannot be read without it, what it points at
+(`checkPointers`: a text's language, and what it presents). At install that
+looks among the packs being installed together before the store.
 
 ⚠ Why not statics on the value classes (W5d, at review): that is where the
 build first put these lookups — tagged `@internal` to get under
@@ -1024,7 +1036,9 @@ call's context, never a parameter ([access.md § Readers](./access.md)).
   extent does not govern it ([access.md § `/ops`](./access.md)).
 - **Read regardless of mode**, both earlier rulings: a **catalogued** kind
   (its service serves it to the game; a reader-dependent load would poison
-  a global cache) and an **edition** by its exact path (paper is read by
+  a global cache) — ⭐ but not one whose declaration says `readers: path`: `text` is written in private by ordinary people, so
+  the four gated reads and the CMS ask its readers, and its catalogue keeps nothing in the family's shared memory
+  ([texts.md](./texts.md)) — and an **edition** by its exact path (paper is read by
   possession). The transports keep their own doors (`readMaps`, `callUp`,
   every `save*`).
 - **Refuse · skip:** `read` and `pagesOf` refuse `document-read-denied`
@@ -1070,7 +1084,8 @@ or saves a `StoredDocument`. In order:
 3. the data fits the kind's `fields:` — else **`invalid-document { path,
    why }`**;
 4. the meaning check — the service's `parse`, when the kind is
-   `catalogued` (the same check the installer runs);
+   `catalogued`, and its `checkPointers` when it has one (the same check the
+   installer runs);
 5. the ledger — `ledgerFailures` against the stored row: an immutable kind
    is written once, a growing field keeps every earlier entry, else
    **`ledger-altered`**;
@@ -1293,3 +1308,8 @@ down, D13). See [culture.md](./culture.md) and
 [language.md](./language.md). ⚠ The `msh` kind's title became *Msh
 script*, because kind titles are unique words and `script` is the people
 kind's.
+
+### Texts and tropes (religion, 2026-12)
+
+`text` (`kinds/paper/text.yaml`) is the first catalogued kind that is private until its path is opened, and the first a person
+makes by saving it. `trope` is one document to a trope, its endings in it, and its word is unique ([narrative.md](./narrative.md)). `grep` reads documents now as well as rows, each as the text it says.
