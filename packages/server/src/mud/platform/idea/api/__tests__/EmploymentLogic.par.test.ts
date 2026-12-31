@@ -15,6 +15,7 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { EmploymentApi } from '../../../../api/employment';
+import { CategoryMeasure } from '../../../../lib/employment/CategoryMeasure';
 import { BankingApi } from '../../../../api/banking';
 import { ContainmentApi } from '../../../../api/containment';
 import { StuffApi } from '../../../../api/stuff';
@@ -184,5 +185,88 @@ describe('the par manifest (D7)', () => {
     chest.setOpen(true);
     const again = biz.stockSheetFor(tolla);
     expect(again.find((s) => s.line.category === 'gin')?.onHand).toBe(2.25);
+  });
+
+  it('⭐ a mixed shelf reads as line by line, item by item, and each good is read once', () => {
+    let materials = 0;
+    let amounts = 0;
+    class Counted extends Bottle {
+      override getBulkMaterial(a: 'interior' | 'surface'): Material | null {
+        materials += 1;
+        return super.getBulkMaterial(a);
+      }
+      override getBulkAmount(a: 'interior' | 'surface'): Quantity<'L'> {
+        amounts += 1;
+        return super.getBulkAmount(a);
+      }
+      getCategory(): string {
+        return 'bottle';
+      }
+    }
+    const biz = seedBusiness();
+    const LINES: [string, number, 'L' | 'kg' | 'count'][] = [
+      ['spirit', 9, 'L'], ['ice', 4, 'kg'], ['gin', 2, 'kg'], ['lime', 6, 'count'],
+      ['fruit', 1, 'count'], ['coupe', 2, 'count'], ['bottle', 3, 'count'], ['rum', 2, 'L'], ['nothing', 5, 'count'],
+    ];
+    for (const [category, level, unit] of LINES) biz.setParLine({ category, level, unit });
+    const gin = material('/stuff/test/material/gin', ['spirit', 'gin'], 940);
+    const rum = material('/stuff/test/material/rum', ['spirit', 'rum'], 950);
+    const ice = material('/stuff/test/material/ice', ['ice'], 917);
+    const limeFlesh = material('/stuff/test/material/lime', ['fruit', 'lime']);
+    const loc = makeStuff(() => new Place());
+    const tolla = makeStuffAtPath(() => new Keeper(), '/platform/agent/Avatar/tolla');
+    const goods: Stuff[] = [];
+    const stand = (thing: unknown, where: unknown = loc): void => {
+      ContainmentApi.move(thing as never, where as never);
+      goods.push(thing as Stuff);
+    };
+    ContainmentApi.move(tolla as never, loc as never);
+    const poured = (m: Material, litres: number): Counted => {
+      const b = makeStuff(() => new Counted());
+      b.setName('bottle');
+      b.interiorBulk = true;
+      b.setInteriorCapacity(Quantity.of(1, 'L'));
+      b.setBulkMaterial('interior', m);
+      b.setBulkAmount('interior', Quantity.of(litres, 'L'));
+      return b;
+    };
+    // Whole, opened, a third left, the dregs, in hand, and a bin of ice.
+    for (const litres of [1, 0.7, 0.333, 0.0004]) stand(poured(gin, litres));
+    stand(poured(rum, 0.1));
+    stand(poured(gin, 0.2), tolla);
+    stand(poured(ice, 0.9));
+    const dry = makeStuff(() => new Counted());
+    dry.setName('bottle');
+    dry.interiorBulk = true;
+    stand(dry);
+    const lime = makeStuff(() => new Lime());
+    lime.setName('lime');
+    lime.setMaterial(limeFlesh);
+    stand(lime);
+    stand(makeStuff(() => new Coupe()));
+    const vessels = goods.filter((g) => g instanceof Counted).length;
+
+    // The sheet as it was read before: every good, afresh, for every line. The
+    // room is walked from her hands outward, so hers count first.
+    const inOrder = [...goods.filter((g) => g === goods[5]), ...goods.filter((g) => g !== goods[5])];
+    const before = biz.getParLines().map((line) => {
+      let onHand = 0;
+      for (const g of inOrder) onHand += CategoryMeasure.contribution(g, line.category, line.unit);
+      onHand = Math.round(onHand * 1000) / 1000;
+      return { line, onHand, shortfall: Math.max(0, line.level - onHand) };
+    });
+    const [readsBefore, amountsBefore] = [materials, amounts];
+    materials = 0;
+    amounts = 0;
+    const sheet = biz.stockSheetFor(tolla);
+    expect(sheet).toEqual(before);
+    expect(sheet.map((l) => l.onHand)).toEqual(biz.getParLines().map((l) => ({
+      gin: 2.099, spirit: 2.333, ice: 0.825, lime: 1, fruit: 1, coupe: 1, bottle: 8, rum: 0.1, nothing: 0,
+    })[l.category]));
+    const bulkLines = biz.getParLines().filter((l) => l.unit !== 'count').length;
+    expect(readsBefore).toBe(vessels * bulkLines);
+    expect(materials).toBe(vessels);
+    expect(amounts).toBeLessThan(amountsBefore);
+    expect(amounts).toBeLessThanOrEqual(vessels);
   });
 });

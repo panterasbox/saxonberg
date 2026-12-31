@@ -2001,11 +2001,11 @@ function stockSheetForImpl(
   viewer: Stuff,
   business: BusinessStuff,
 ): StockSheetLine[] {
-  const goods = perceivedGoods(viewer);
+  const goods = perceivedGoods(viewer).map((item) => new CategoryMeasure(item));
   const sheet: StockSheetLine[] = business.getParLines().map((line) => {
     let onHand = 0;
     for (const item of goods) {
-      onHand += CategoryMeasure.contribution(item, line.category, line.unit);
+      onHand += item.towards(line.category, line.unit);
     }
     onHand = Math.round(onHand * 1000) / 1000;
     return { line, onHand, shortfall: Math.max(0, line.level - onHand) };
