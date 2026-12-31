@@ -153,6 +153,42 @@ used but we're gonna need to actually assemble small juries to review things if 
 grow naturally"*, and *"we can have the random draw I just don't care if the pool is small"*].** A draw from one is the owner,
 and nothing has to change when it is a draw from thirty. A change needs as many yeses as the pool can give, up to two.
 
+### ⭐⭐⭐ What a reviewer is good at, and how to keep up **[the problem is the owner's, 2026-12-31; the answer PROPOSED]**
+
+*"I really have no idea who can review code yet. the job isn't what it used to be … I have several different patterns I scan
+for in MR and then talk through them with an agent to figure out where the planner went off course … most of my time is spent
+in reviewing for smells … making sure the game remains balanced is a different question than whether the architecture is right
+or mechanics are grounded. but the fact is no one is going to write code anymore it's all going to be agents. agents can crank
+out a lot of code very quickly so the court's biggest problem I think is going to be that of volume. but hopefully the court can
+use LLMs to review it too. we'll have to find a way to pay for all that but people are paying for the dev agents so the money
+is there."*
+
+**So nobody is asked whether they can read code.** A review is several questions, and people are good at different ones:
+
+| the question | who tends to be good at it |
+|---|---|
+| **fair dealing**: does it make something from nothing, does it cheat | anybody suspicious |
+| **balance**: is it worth too much, does it make something else pointless | people who play a lot, and run shops |
+| **grounding**: is it true of the thing it is about | people who know the thing: a cook, a nurse, a farmer |
+| **shape**: is it built the way things here are built | people who have built here |
+
+A change is sent to the questions it raises and no others: a bread recipe never meets *shape*. A juror turns on the ones they
+want. Who is good at which is not decided beforehand. It shows: how often their yes held up, and how often their no was right.
+
+**The agent reads and the person judges.** An agent goes through all of it first, against a list the court keeps, and brings
+back a page: what this does, what smells, where to look. The juror talks it through with the agent and answers. That is how the
+owner reviews today. **The list is the court's own memory**: it starts as `review-questions.md` and `antipatterns.md`, and each
+version struck or overruled adds the question that would have caught it, as the retros do now.
+
+**Volume, and who pays.** ⭐ The debt already answers both. Writing owes reviewing (above), and the debt is by **size** and not
+by count. Whoever has agents enough to write ten thousand lines a week has agents enough to read ten thousand of somebody
+else's. So output is held to what the community can read, no money changes hands, and the Compact pays for nobody's tokens.
+A juror's agent is their own, as an author's is. Somebody with no agent can still judge *fair dealing*, *balance* and
+*grounding* from the page another juror's agent brought back.
+
+⚠ **Two agents of the same make miss the same things**, and one that wrote a change is the worst reader of it. The page says
+which model read it, and two jurors on one change should not both lean on the same page.
+
 ### ⭐⭐ A higher court **[DECIDED — the owner, 2026-12-31: "I would want to have a higher court that only pulls from me still that I can override a lower court's decision at least for alpha"; the workings PROPOSED]**
 
 Two pools and one difference between them: how old an account has to be.
@@ -196,8 +232,8 @@ court's `inJuryPool` asks tenure and nothing else), and jurors earn nothing. *Pr
 | | asked how |
 |---|---|
 | **old enough?** | the knob there is now. The owner turns it down as people show up |
-| **willing?** | one switch of your own, for each of three kinds: *conduct* (the court's cases) · *places* · *code*. Off until you turn it on |
-| **able?** | conduct and places: anybody. Code: you have had code go live here and stand, or somebody already in the code pool vouched for you, by name |
+| **willing?** | one switch of your own for the court's cases, and one for each kind of review below. Off until you turn it on |
+| **able?** | not asked at the door. It shows in the record (§ *What a reviewer is good at*) |
 
 And one refusal at the act, for a drawn juror: not on your own case, your own place, or your own committee's. (The higher court
 is not drawn; § *Holding an office and holding land*.)
