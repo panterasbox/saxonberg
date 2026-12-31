@@ -16,6 +16,8 @@ packages/server/docs/api/
 packages/server/.generated/
 # The clause tests' scratch record (pnpm gen:laws; standing W8).
 packages/server/.law/
+# What every food tastes of, written to be compared (`flavor-census`).
+packages/server/.flavor-census/
 .env
 .env.local
 *.log

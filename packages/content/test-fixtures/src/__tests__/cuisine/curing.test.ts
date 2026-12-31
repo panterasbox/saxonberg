@@ -104,7 +104,6 @@ describe('wet cocoa', () => {
 });
 
 describe('tea and coffee', () => {
-  const FARM = '/trade/farming/idea/material';
   beforeEach(() => {
     StuffApi.clearAll();
     WorldClockApi._resetForTesting();

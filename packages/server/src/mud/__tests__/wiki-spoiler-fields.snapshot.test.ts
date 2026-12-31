@@ -235,7 +235,7 @@
  *     curve you find by firing, and the requirements rule there is no
  *     knowledge gate; a published curve is inquiry-slate's.
  *
- * **Food and drink (through W9).**
+ * **Food and drink.**
  *   - `EdibilityMixin.pinch` and `Recipe.pinch` — level 0: how much of it a hand
  *     takes is what your own hand does the first time you `season` anything.
  *   - `EdibilityMixin.sensations` — `spoiler: 1, spoilerName: 0`, the tag

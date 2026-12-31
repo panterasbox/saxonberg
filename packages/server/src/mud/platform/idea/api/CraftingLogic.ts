@@ -202,7 +202,7 @@ interface BottleCandidate {
 interface MatchedInput {
   slot: BulkSlot;
   measureL: number;
-  /** The litres of it that go back where they came from ({@link pourBack}). */
+  /** The liters of it that go back where they came from ({@link pourBack}). */
   returnsL: number;
   /** The drawn substance (feeds the derived blend payload). */
   material: Material | null;
@@ -1032,7 +1032,7 @@ function drawable<C extends { stuff: Stuff; offers: Ingredient | null }>(
  * ({@link drawable}): enough un-claimed reachable volume. Honors a resolved `with <brand>`
  * preference (matched on the bottle's mark, never on the liquid's name),
  * then highest grade. `claimed` tracks per-bottle draw so two slots of the
- * same category don't double-claim the same litres.
+ * same category don't double-claim the same liters.
  */
 function pickCandidate(
   need: number,
@@ -1630,7 +1630,7 @@ function fireImpartsFor(maker: Stuff, recipe: Recipe | null, named?: Stuff): Aro
 }
 
 /**
- * The litres an item-fed bulk output gets from its items: the recipe's
+ * The liters an item-fed bulk output gets from its items: the recipe's
  * authored portion, or — when it states a `massYield` — that share of what
  * the items weigh. A crust of salt is whatever its pan set and a block of ice
  * whatever the saw cut, so a fixed portion would lose most of a big one and

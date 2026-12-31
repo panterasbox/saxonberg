@@ -1,9 +1,8 @@
 # The Grocer's register — the shop's one self-service counter
 # (eternal-city-slate § 6o item 6, § 6d, § 6i). A machine with nobody
 # behind it, trade only: a person on their own money is refused with
-# the card in its window; a house's buyer is rung up. What a
-# person may buy hangs on the rail by the door. The reset sweep
-# keeps it to par. Ice is the grocer's (owner ruling G4).
+# the card in its window; a house's buyer is rung up. The reset
+# sweep keeps it to par. Ice is the grocer's (owner ruling G4).
 extends: /world/eternal-city/thing/kind/trade-counter
 data:
   shortDescription: brass register

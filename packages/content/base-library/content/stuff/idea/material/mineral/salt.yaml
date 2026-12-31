@@ -23,8 +23,7 @@ data:
   # through the taster's own palate. See docs/subsystems/crafting.md.
   # ⭐ The ur-taste, and the one every cook reaches for first.
   tastes: [{ type: salty, amount: 1000 }]
-  # ⭐ One pour of it: a level teaspoon, which is what a hand gives (food-and-
-  # drink R14). A loaf wants about two.
+  # ⭐ One pour of it: a level teaspoon, which is what a hand gives. A loaf wants about two.
   servingKg: 0.006
   # What `season` takes: a cook's pinch, three fingers of it.
   pinch: { word: pinch, grams: 2 }

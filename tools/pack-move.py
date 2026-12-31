@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The cuisine pack move (docs/plans/food-and-drink/food-pack-move.md).
+"""Moves content rows into a pack of their own and rewrites every mention of them: it made `cuisine`.
+For the next pack: set NEW and NEW_ROOT, replace the RULES, MERGED and FIXES with that pack's, dry-run, read, apply.
 
-  python3 food_pack_move.py                    # dry run: changes nothing but mapping.tsv
-  python3 food_pack_move.py --census           # the two proposed gates, counted over the tree
-  python3 food_pack_move.py --apply --root DIR # git mv + rewrite, in DIR (a clean checkout)
-  python3 food_pack_move.py --dangling --root DIR # after an apply: what still names an old path
+  python3 tools/pack-move.py                    # dry run: changes nothing but its mapping (in the temp folder)
+  python3 tools/pack-move.py --census           # the two proposed gates, counted over the tree
+  python3 tools/pack-move.py --apply --root DIR # git mv + rewrite, in DIR (a clean checkout)
+  python3 tools/pack-move.py --dangling --root DIR # after an apply: what still names an old path
 
-The RULES below decide where each row goes; mapping.tsv is written from them, so a row that
+The RULES below decide where each row goes; the mapping is written from them, so a row that
 arrived since the last run is picked up. A row a DEFAULT rule caught is printed by name: read
 those after every master merge.
 
@@ -23,7 +24,7 @@ first. FIXES are single edits in files a person has read (a path built from piec
 is skipped, and said so, when its text is no longer there. An apply on a tree that has the pack already
 stops and changes nothing.
 """
-import argparse, collections, json, os, re, subprocess, sys
+import argparse, collections, json, os, re, subprocess, sys, tempfile
 import yaml
 
 NEW = "cuisine"
@@ -918,7 +919,7 @@ def census(tree):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--root", default=os.path.abspath(os.path.join(HERE, "../../../..")))
+    a.add_argument("--root", default=os.path.abspath(os.path.join(HERE, "..")))
     a.add_argument("--dry-run", action="store_true", help="the default")
     a.add_argument("--apply", action="store_true")
     a.add_argument("--census", action="store_true")
@@ -926,7 +927,7 @@ def main():
     a.add_argument("--verbose", action="store_true")
     o = a.parse_args()
     tree = Tree(o.root)
-    mapping = os.path.join(HERE, "mapping.tsv")
+    mapping = os.path.join(tempfile.gettempdir(), "pack-move-mapping.tsv")
     if o.dangling:
         return dangling(tree, mapping)
     if o.census:
@@ -936,7 +937,7 @@ def main():
         return
     moves = decide(tree)
     with open(mapping, "w", encoding="utf-8") as h:
-        h.write("# old path\tnew path\tfrom pack\tto pack\tgroup — written by food_pack_move.py; change the rules, not this\n")
+        h.write("# old path\tnew path\tfrom pack\tto pack\tgroup — written by pack-move.py; change the rules, not this\n")
         for p, (new, pack, g, _) in sorted(moves.items()):
             h.write(f"{p}\t{new}\t{tree.rows[p]['pack']}\t{pack}\t{g}\n")
         for a, b in sorted(MERGED.items()):

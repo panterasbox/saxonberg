@@ -131,7 +131,7 @@ export class Helping {
     if (ofWhole && !food.isDestroyed() && MixinApi.isTangible(food)) await food.takeBite(0);
   }
 
-  /** So many litres off each in turn; one somebody else has had since is passed over. */
+  /** So many liters off each in turn; one somebody else has had since is passed over. */
   private async oneByOne(eater: Stuff & Metabolic, share: number, last: boolean): Promise<void> {
     let wanted = this.facts.litres * share;
     for (const piece of this.pieces) {

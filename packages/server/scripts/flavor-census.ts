@@ -1,12 +1,12 @@
 /**
  * flavor-census — what every shipped food tastes and smells of, how one
  * person likes it, and what it feeds, written down so that two builds can be
- * compared by reading (food-and-drink plan, D9). A tool, not a gate: nothing
+ * compared by reading. A tool, not a gate: nothing
  * passes or fails.
  *
  * It mints every shipped food MATERIAL and the one-shot output of every food
  * and drink RECIPE from reference inputs, headless, out of the shipped rows,
- * and writes `docs/plans/food-and-drink/flavor-census-<stage>.md`:
+ * and writes `packages/server/.flavor-census/<stage>.md` (ignored by git):
  *
  *     FLAVOR_CENSUS=before pnpm -C packages/server flavor-census
  *
@@ -90,7 +90,7 @@ import Oven from '../src/mud/platform/thing/Oven';
 /** Make `request` with `maker` as its author — the runner's, since only a test or the framework may name one. */
 export type CraftAs = (maker: Stuff, request: CraftRequest) => Promise<CraftOutcome>;
 
-const OUT_DIR = join(CONTENT, '..', '..', 'docs', 'plans', 'food-and-drink');
+const OUT_DIR = join(CONTENT, '..', 'server', '.flavor-census');
 
 /** Dave's Bar's menu, in the order a reader looks for it. */
 const BAR_MENU = [
@@ -778,7 +778,7 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
     '',
   ].join('\n');
   mkdirSync(OUT_DIR, { recursive: true });
-  const file = join(OUT_DIR, `flavor-census-${stage}.md`);
+  const file = join(OUT_DIR, `${stage}.md`);
   writeFileSync(file, page);
   return file;
 }

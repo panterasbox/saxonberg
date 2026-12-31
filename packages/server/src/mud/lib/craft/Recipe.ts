@@ -1467,7 +1467,7 @@ export class Recipe {
     }
 
     // The bulk categories, in recipe order: what the recipe asks of each
-    // (litres) and what the build banked into each (litres + kg).
+    // (liters) and what the build banked into each (liters + kg).
     const poured = order.filter((s) => !s.isItem());
     const wanted = new Map<string, { slots: RecipeSlot[]; targetL: number; L: number; kg: number; n: number }>();
     for (const slot of poured) {
@@ -1506,7 +1506,7 @@ export class Recipe {
       }
       if (w.targetL <= EPS) continue; // presence-only
       // The slot's density is what was banked into it — a recipe authored in
-      // litres is matched in litres, effectively, and recorded by mass.
+      // liters is matched in liters, effectively, and recorded by mass.
       const rho = w.L > EPS ? (w.kg * 1000) / w.L : 1000;
       const tKg = (w.targetL * rho) / 1000;
       if (!plain) {

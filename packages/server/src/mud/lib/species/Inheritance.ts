@@ -90,7 +90,7 @@ export class KindMeasures extends Said {
   }
 }
 
-/** Two parents, each by their own measures (a body's in metres). */
+/** Two parents, each by their own measures (a body's in meters). */
 export interface Heritage<L extends string = BodyLocus> {
   readonly parents: readonly [Readonly<Record<L, number>>, Readonly<Record<L, number>>];
 }
@@ -130,7 +130,7 @@ export class Inheritance<L extends string = BodyLocus> {
     private readonly goesWith: GoesWith<L> | null = null,
   ) {}
 
-  /** This body's measure: metres for a size, its own units for an offset. */
+  /** This body's measure: meters for a size, its own units for an offset. */
   public value(): number {
     if (this.spec.deviation !== undefined) return this.spec.deviation * this.score();
     return this.spec.mean * (1 + this.spec.spread * this.score());

@@ -1,5 +1,5 @@
 /**
- * What the lounge says of itself :
+ * What the lounge says of itself:
  * the owner's words, in the rows every lounge room is a clone of.
  */
 

@@ -34,7 +34,7 @@ export interface RecipeInputSlot {
   minGrade: string;
   /** Poured (`bulk`, the default) or carried (`item`). */
   kind?: 'bulk' | 'item';
-  /** Consumed volume in litres — bulk slots only. */
+  /** Consumed volume in liters — bulk slots only. */
   measureL?: number;
   /** Units consumed — item slots only (default 1). */
   count?: number;
@@ -85,10 +85,10 @@ export class RecipeSlot {
       fail('minGrade', `'${String(slot.minGrade)}' is not a grade band (${GRADE_BANDS.join(', ')})`);
     }
     // ⭐ An amount in the other shape's key: `count: 1` on a slot with no
-    // `kind:` is a bulk slot that wants zero litres of a thing nobody holds as
+    // `kind:` is a bulk slot that wants zero liters of a thing nobody holds as
     // bulk, which is how `steep-barley` shipped a chain that could never start.
     if (slot.kind === 'item' && slot.measureL !== undefined) {
-      fail('measureL', 'measures litres on an item slot — give a `count`');
+      fail('measureL', 'measures liters on an item slot — give a `count`');
     }
     if (slot.kind !== 'item' && slot.count !== undefined) {
       fail('count', 'counts things on a bulk slot — say `kind: item`, or give a `measureL`');

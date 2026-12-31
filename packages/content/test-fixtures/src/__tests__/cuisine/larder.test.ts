@@ -123,7 +123,6 @@ describe('⭐⭐ the onion itself: ten minutes and an hour are two foods', () =>
 });
 
 describe('⭐ herbs and spices: when it goes in the pot', () => {
-  const FARM = '/trade/farming/idea/material';
   const smells = (path: string): string => (data(path).smells as { aroma: string }[])[0]!.aroma;
   const kept = (path: string, minutes: number): number =>
     held(path, 373, minutes).smell(smells(path)) / held(path, 293, minutes).smell(smells(path));
@@ -150,7 +149,6 @@ describe('⭐ herbs and spices: when it goes in the pot', () => {
 });
 
 describe('⭐⭐ cocoa and vanilla are made, not picked', () => {
-  const FARM = '/trade/farming/idea/material';
   const extent = (path: string, kelvin: number, days: number): number => {
     const kinetics = new Kinetics(data(path).kinetics as KineticSpec[]);
     const change = kinetics.changes()[0]!;
@@ -178,7 +176,6 @@ describe('⭐⭐ cocoa and vanilla are made, not picked', () => {
 });
 
 describe('⭐⭐ what is drunk: the fire makes it, or the clock does', () => {
-  const FARM = '/trade/farming/idea/material';
   const BEAN = `/goods/cuisine/idea/material/coffee-bean`;
   const COFFEE = '/base-library/aromas/food/coffee';
 

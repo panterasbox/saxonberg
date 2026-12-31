@@ -46,7 +46,7 @@ export interface TasteTag {
  * Detection thresholds, g/kg: order-of-magnitude literature figures. They are
  * why a little bitter cuts through a lot of sugar. Physiology, closed with the
  * list they extend. ⭐ `burnt` is the one word a tongue has that no substance
- * may author: only heat puts it there (a `charring` change's gain, D15).
+ * may author: only heat puts it there (a `charring` change's gain).
  */
 export const TASTE_THRESHOLDS: Readonly<Record<string, number>> = {
   sweet: 5,

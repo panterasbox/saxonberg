@@ -238,6 +238,8 @@ data:
     - { template: /world/eternal-city/grocer/thing/syrup, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/vinegar, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/ice, count: 3, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/restaurant-supply/thing/serving-vessel/taster, count: 8, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/restaurant-supply/thing/flight-board, count: 2, on: /trade/hospitality/thing/back-bar }
     # What the kitchen bakes with. Stew takes it through as
     # he runs short, and the par sheet sees it gone.
     - { template: /world/eternal-city/grocer/thing/flour, count: 2, on: /trade/hospitality/thing/back-bar }
@@ -252,8 +254,6 @@ data:
     # The restroom's supplies (sanitation's par lines, D25): three rolls of
     # paper (600 sheets) and four bars of soap, so the opening rail is short
     # of nothing but the three opening orders.
-    - { template: /world/eternal-city/restaurant-supply/thing/serving-vessel/taster, count: 8, on: /trade/hospitality/thing/back-bar }
-    - { template: /world/eternal-city/restaurant-supply/thing/flight-board, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/restaurant-supply/thing/toilet-paper, count: 3, on: /trade/hospitality/thing/back-bar }
     - { template: /trade/chandlery/thing/soap-bar, count: 4, on: /trade/hospitality/thing/back-bar }
   cast:
@@ -268,6 +268,5 @@ data:
     # out front for an hour of an evening and parks him out back the rest
     # of the time ("Dave keeps to the back these days").
     - /world/lounge/agent/dave
-    # Stew keeps the restroom on his round (sanitation D27) and cooks
-    #.
+    # Stew keeps the restroom on his round (sanitation D27) and cooks.
     - /world/lounge/agent/stew

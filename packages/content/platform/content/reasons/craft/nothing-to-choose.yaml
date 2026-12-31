@@ -1,5 +1,4 @@
-# `cook custard with cherries`: the recipe leaves nothing to the cook
-#.
+# `cook custard with cherries`: the recipe leaves nothing to the cook.
 facts:
   dish: text
 says: "There's nothing to choose in {{ dish }}."

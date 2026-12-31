@@ -2,7 +2,7 @@
  * What a mouth feels, over the SHIPPED sensation rows: the
  * ladder and the curve of each, the two worked out from alcohol and fat, a
  * dish's own temperature, a mouth that grows used to chili, and a tongue too
- * sore to read any of it. Chili ships in W10; here it is a fixture.
+ * sore to read any of it. The chili here is a fixture.
  */
 
 import '../../../../test-bootstrap';

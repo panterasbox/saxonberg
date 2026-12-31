@@ -500,9 +500,8 @@ data:
     - { category: flute, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/flute }
     - { category: mug, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/mug }
     - { category: copper-mug, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/copper-mug }
-    # ⭐ The restroom's supplies (sanitation D25): paper counted by the sheet
-    # (three rolls), soap by the bar. Bought on Market Street like the glass,
-    # and the runner brings them back; `put` restocks a holder or a dish.
+    - { category: taster, unit: count, level: 8, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/taster }
+    - { category: flight-board, unit: count, level: 2, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/flight-board }
     # ⭐ The kitchen's: what a pie is made of. Olives are the
     # bar's line above. Kept on the back-bar like the rest, where the par sheet is
     # read; Stew takes it through to the kitchen a bag at a time. The flour is a
@@ -516,7 +515,8 @@ data:
     - { category: basil, unit: count, level: 4, supplier: /world/eternal-city/greengrocer/idea/greengrocer, exemplar: /world/eternal-city/greengrocer/thing/produce-bag/basil }
     - { category: garlic, unit: count, level: 3, supplier: /world/eternal-city/greengrocer/idea/greengrocer, exemplar: /world/eternal-city/greengrocer/thing/produce-bag/garlic }
     - { category: oregano, unit: count, level: 4, supplier: /world/eternal-city/greengrocer/idea/greengrocer, exemplar: /world/eternal-city/greengrocer/thing/produce-bag/oregano }
-    - { category: taster, unit: count, level: 8, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/taster }
-    - { category: flight-board, unit: count, level: 2, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/flight-board }
+    # ⭐ The restroom's supplies (sanitation D25): paper counted by the sheet
+    # (three rolls), soap by the bar. Bought on Market Street like the glass,
+    # and the runner brings them back; `put` restocks a holder or a dish.
     - { category: toilet-paper, unit: count, level: 600, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/toilet-paper }
     - { category: soap, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /trade/chandlery/thing/soap-bar }
