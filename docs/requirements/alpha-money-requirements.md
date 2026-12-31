@@ -1,6 +1,6 @@
 # The alpha's money — requirements
 
-> **Status: DRAFT 2026-12-31, for the owner to read. Not agreed.** **Kind:** feature · **Leads from:** kernel (first consumer: Dave's Bar)
+> **Status: AGREED — the owner, 2026-12-31.** **Kind:** feature · **Leads from:** kernel (first consumer: Dave's Bar)
 > Every ruling it rests on is the owner's, of 2026-12-31, in [alpha-money-review-slate](../slates/society/alpha-money-review-slate.md). Needed before the
 > game opens. Starts after the rename and the three-folder move.
 

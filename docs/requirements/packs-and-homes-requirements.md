@@ -1,6 +1,6 @@
 # Packs and homes, part one: one person publishes a place — requirements
 
-> **Status: COMPLETE DRAFT, 2026-12-31, for the owner to read. Not yet agreed; nothing may be planned from it.**
+> **Status: AGREED — the owner, 2026-12-31.** Starts after the rename (!957) and the three-folder move.
 > **Kind:** feature · **Leads from:** kernel (first consumer: the hut, a stranger's one-room place)
 > **Seeded by:** [publication-slate](../slates/platform/publication-slate.md) §§ 7–11 ·
 > [gitlab-and-packs-slate](../slates/platform/gitlab-and-packs-slate.md) ·
