@@ -79,6 +79,25 @@ JavaScript with one door, `look`). It works end to end:
 and take scripts as data · 4 MB each is too much for a box per NPC on a 2 GB machine, so NPCs of a pack share one · doors
 are synchronous. A second trial should try a small interpreter (QuickJS) as the box.
 
+**Second trial, 2026-12-31: one engine, scripts handed in as text.** `quickjs-emscripten` 0.32.0 (a small JavaScript engine
+compiled to WASM, about 700 KB), Node 22.14, the same brain in TypeScript with its types stripped by Node itself.
+
+| | packed per script (above) | handed in |
+|---|---|---|
+| save to running | about 25 s | 43 ms the first time |
+| each box | 13 ms, 4 MB | 0.65 ms, 0.13 MB |
+| one call | 0.11 ms | 0.036 ms |
+| an endless loop | killed from another thread | cut off at its 50 ms limit in the same thread; the box kept its memory |
+| a crash | — | the author's own file, line and column |
+
+Inside, `process`, `require`, `fetch`, `Buffer`, timers and `WebAssembly` are all absent; the one name beyond the language is
+the door handed in. ⚠ The memory limit was set and not proved: the time limit tripped first. ⭐ **This is the shape to
+prefer.** It does not use WIT: a door is a function we pass in, so WIT would only be a way of writing the list down.
+
+**Runtime.** The engine has no event loop of its own. A script runs only when the game calls it, inside that one call, and
+returns; so it cannot hold a timer or wait. What takes time is done by the command it returns, and it is called again
+when that ends. A slow script holds the game for its time limit at worst.
+
 **The worked example, a nut allergy:** the reaction is a condition row, as poisons are · *this one body reacts* cannot be
 said today and is one engine change · how he acts about it is the boxed script.
 
