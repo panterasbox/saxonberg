@@ -25,7 +25,7 @@ like players to be doing real jobs for zorkmids and maybe even standing up their
 | kind of account | whose | |
 |---|---|---|
 | a person's | theirs | ships |
-| **a purse** (the word is a stand-in) | a piece of ground's, run by whoever holds it | new |
+| **coffers** (called *a purse* below; named 2026-12-31, and kept at the Compact's Land Bank unless the holder moves them) | a piece of ground's, run by whoever holds it | new |
 | a business's | a company somebody founds | ships; not what the alpha needs |
 
 - **The owner's hand on the bar's purse** is as chair and sole member of the bar's committee, a seat and not a person. It is
