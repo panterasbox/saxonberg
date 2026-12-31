@@ -123,7 +123,7 @@ export type OperableRefusal = {
     | 'not-lying'
     | 'unskilled'
     | 'wrong-kit'
-    | 'needs-anaesthesia';
+    | 'needs-anesthesia';
   facts: Record<string, unknown>;
 };
 
@@ -1220,7 +1220,7 @@ export interface Vitals {
    * operation, else the most urgent the body's wounds call for; the part an
    * operation takes, matched ⛔ only when NAMED (a bare `operate` never
    * castrates); then the posture, the hand's band, its kit and the
-   * anaesthesia, in that order.
+   * anesthesia, in that order.
    */
   operable(named: string | null, ops: readonly OperationDescriptor[], hand: OperatingHand): OperableAnswer;
   /**
@@ -1327,7 +1327,7 @@ export interface Vitals {
     expander?: boolean;
     by?: Stuff | null;
   }): { accepted: number; reaction: 0 | 1 | 2 };
-  /** Is the body under anaesthesia (an active `sedation` effect)? (D10) */
+  /** Is the body under anesthesia (an active `sedation` effect)? (D10) */
   isSedated(): boolean;
   /** Active pain relief `[0,1]` from analgesia (D10) — the strongest in
    * force; an entry with `atStage` counts only at/above that stage. */
@@ -2378,9 +2378,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return { accepted: next - cur, reaction: mismatch };
     }
 
-    // ---------- anaesthesia / analgesia reads (D10) ----------
+    // ---------- anesthesia / analgesia reads (D10) ----------
 
-    /** ⭐ Is the body under anaesthesia? True iff an active affliction
+    /** ⭐ Is the body under anesthesia? True iff an active affliction
      * declares `sedation` at/above its current stage. */
     public isSedated(): boolean {
       for (const c of this.conditions) {
@@ -3033,7 +3033,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // right up to the moment it dies. Placed before those reads so the
       // cause makes no difference to the answer.
       if (this.hasDyingRecord()) return 'unconscious';
-      // ⭐ Anaesthesia (D10): an active affliction declaring `sedation` at
+      // ⭐ Anesthesia (D10): an active affliction declaring `sedation` at
       // or above its stage takes the body under. After dying (which
       // dominates), before the blood read — a sedated patient reads
       // `unconscious`, so `operate` can proceed and `say` is refused.
@@ -3503,7 +3503,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
      * **Systolic holds, then falls.** Nothing moves until
      * `SHOCK_COMPENSATED_LOSS` (15 %) is gone; past that it falls on
      * `SHOCK_BP_SLOPE`. That plateau is ATLS class II, and it is the single
-     * most important fact about haemorrhage: *a patient can be seriously
+     * most important fact about hemorrhage: *a patient can be seriously
      * bled with a normal blood pressure right up until they are not.* A
      * model that slid the pressure down smoothly would teach the opposite,
      * and the opposite is what gets people killed.
@@ -3876,7 +3876,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⭐ The knife wakes a sleeper (sleep D2): asleep counts as conscious.
       const state = this.getConsciousness();
       const conscious = state === 'conscious' || state === 'asleep';
-      if (op.anaesthesia === 'required' && conscious) return no('needs-anaesthesia');
+      if (op.anesthesia === 'required' && conscious) return no('needs-anesthesia');
       // ⭐ Pain D12 — the body decides what its state costs the table.
       const D = HARM_DEFAULTS;
       const keep = conscious ? 1 - this.analgesiaRelief() : 0;

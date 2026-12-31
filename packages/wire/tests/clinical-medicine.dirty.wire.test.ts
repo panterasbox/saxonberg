@@ -4,7 +4,7 @@
  * Tests build state; this USES it. It proves the blood loop (test → bleed
  * → transfuse, matched / saline / incompatible), the foreign body sprung
  * from CONTENT (the delve step-dart), the prescribe → administer → operate
- * flow with anaesthesia, suturing + the calendar, and the nurse/doctor
+ * flow with anesthesia, suturing + the calendar, and the nurse/doctor
  * boundary — all typeable over the wire against a booted world.
  *
  * ⚠ `.dirty.`: it springs the delve corridor-1 step-dart (a one-shot),
@@ -169,8 +169,8 @@ suite('the foreign body — sprung from CONTENT', () => {
 });
 
 suite('the prescribe → administer → operate flow', () => {
-  it('⭐⭐ a doctor prescribes an anaesthetic; a nurse administers it; the patient goes under', async () => {
-    const rx = (await (await doctor.cmd('prescribe patient anaesthesia')).said()).toLowerCase();
+  it('⭐⭐ a doctor prescribes an anesthetic; a nurse administers it; the patient goes under', async () => {
+    const rx = (await (await doctor.cmd('prescribe patient anesthesia')).said()).toLowerCase();
     expect(afforded(rx), `prescribe: ${rx}`).toBe(true);
     // The nurse administers from the ward's gray-draught vial.
     const adm = (await (await nurse.cmd('dose patient with vial')).said()).toLowerCase();

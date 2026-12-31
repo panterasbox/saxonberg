@@ -16,7 +16,7 @@ competence:
   band: novice
 bloodCostL: 0.05
 baseDurationS: 60
-anaesthesia: none
+anesthesia: none
 posture: any
 resolution: severance
 difficulty: moderate

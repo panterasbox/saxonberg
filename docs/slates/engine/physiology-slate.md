@@ -812,7 +812,7 @@ it out… some basic comms need to be present all the time or the player is
 just stranded."* An earlier pass here had messages merely QUEUE while you
 slept — receive-only. That is the design being corrected.)**
 
-**Anaesthesia is unconsciousness. Sleep is not.** The sleeping brain is
+**Anesthesia is unconsciousness. Sleep is not.** The sleeping brain is
 highly active and **filtering, not off**: you wake to your own name at
 conversational volume and sleep through louder noise that means nothing.
 It processes sound, forms memories, runs experiences all night.
@@ -1258,7 +1258,7 @@ alcohol plus anything is a bad idea) — and it arrives **the moment the
 liver exists.**
 
 > ⭐⭐ **THE LIVER IS WHAT MAKES SUBSTANCES INTERACT.** One organ, and the
-> pharmacopoeia stops being a list and becomes a system.
+> pharmacopeia stops being a list and becomes a system.
 
 **The strongest argument yet for the roster entry** (§ Part 3): it is not
 just clearance, it is **the coupling between everything you have taken.**

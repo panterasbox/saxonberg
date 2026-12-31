@@ -105,7 +105,7 @@ Census helper agreed with all three sets.
   long *"A small stoppered vial of faintly luminous blue liquid. Whatever it is, it doesn't say."*,
   `identifiedName: a potion of healing`. **No `descriptorClass`**, no material, no mass, no illustration.
 - gray-draught: short `stoppered vial of gray-draught`, long *"A small stoppered vial of cloudy gray infusion, labeled GRAY-DRAUGHT."*,
-  interior 0.25 L of `/trade/medicine/idea/material/gray-draught` (material `appearance: a cloudy gray infusion`, toxicity anaesthesia 4). No vessel material/mass.
+  interior 0.25 L of `/trade/medicine/idea/material/gray-draught` (material `appearance: a cloudy gray infusion`, toxicity anesthesia 4). No vessel material/mass.
 - potion-of-mana: short `stoppered glass flask`, long *"A squat glass flask with a waxed stopper. Whatever is in it is thick, and clings to the glass when tilted."*,
   interior 0.25 L `mana-draught` (`descriptorClass: potion`, `identifiedName: a mana draught`, `selfIdentifying: false`).
   Bank `content/arcana/content/descriptor-banks/potion.yaml`: color × clarity (azure, crimson, viridian… × limpid, turbid, effervescent…),

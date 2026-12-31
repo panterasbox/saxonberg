@@ -519,7 +519,7 @@ also exists.
 What makes it unusual is that it is **scheduled**: everyone knows the
 fight is in six weeks, the arithmetic is public, nobody is surprised.
 Most events are ambushes; this one is an appointment, which buys
-anticipation, manoeuvring and ritual that a surprise cannot have.
+anticipation, maneuvering and ritual that a surprise cannot have.
 
 **Somebody turns your water off, in person.** Curtailment is not a system
 message, it is a **ditch rider** — a job with a route, who closes

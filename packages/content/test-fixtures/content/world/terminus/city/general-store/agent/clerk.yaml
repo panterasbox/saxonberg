@@ -1,6 +1,6 @@
 # Pemby — the general-store clerk. The on-shift server on the counter's roster
 # (position `clerk`); with the counter self-service + instant, he's flavor and
-# a paid pair of hands rather than a gate. Cheerful, encyclopaedic about which
+# a paid pair of hands rather than a gate. Cheerful, encyclopedic about which
 # torch burns longer. No employment block on the NPC — the Business roster is
 # the single source of truth (the tick lazy-materializes the record).
 class: /platform/agent/Cast

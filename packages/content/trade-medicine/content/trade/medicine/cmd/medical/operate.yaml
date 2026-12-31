@@ -18,7 +18,7 @@ help: |
   A conscious patient flinches: the work takes longer and lands less well.
   A painkiller eases that — the more relief they have, the nearer it comes
   to operating on someone who is under. Some operations refuse a conscious
-  patient outright and want anaesthesia.
+  patient outright and want anesthesia.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious

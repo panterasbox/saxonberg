@@ -84,7 +84,7 @@ data:
     # ⭐ The clinical-medicine kit (blood + operations + drugs): the
     # syringe backs bleed/transfuse/test, the suture kit backs suture, the
     # pad backs prescribe, the bags hold blood + saline, and a vial of
-    # gray-draught is the clinic's anaesthetic stock.
+    # gray-draught is the clinic's anesthetic stock.
     # ⚠ An instrument affords its verb to whoever CARRIES it (the
     # `environment` bucket flows up the containment chain), so the ward
     # keeps two of the shared ones — the doctor and the nurse each take a

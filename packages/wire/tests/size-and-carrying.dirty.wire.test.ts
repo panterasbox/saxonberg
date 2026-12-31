@@ -112,7 +112,7 @@ const T = {
 } as const;
 
 const SPECIES = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
-const ANAESTHESIA = '/platform/idea/Condition/metabolism/anaesthesia';
+const ANESTHESIA = '/platform/idea/Condition/metabolism/anesthesia';
 
 /** A letter: a sheet of paper that answers to `letter` (the commons has no letter row). */
 const LETTER = { shortDescription: 'letter', keywords: ['letter', 'paper', 'sheet'] };
@@ -794,7 +794,7 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the blocking drive', ()
     const s = await person('scsearch', `${STEADING}/lookout`);
     const OTHER = await idOf(v);
     expectDone(await say(s, `attack ${OTHER}`));
-    const out = await say(s, `testharness afflict ${v.handle} ${ANAESTHESIA}`);
+    const out = await say(s, `testharness afflict ${v.handle} ${ANESTHESIA}`);
     expectDone(out, /unconscious/);
     const here = squash(await s.prose('look here'));
     expect(here, 'the sword fell to the floor').toMatch(/arming sword/i);

@@ -8,7 +8,7 @@ competence:
   band: proficient
 bloodCostL: 0.5
 baseDurationS: 360
-anaesthesia: required
+anesthesia: required
 resolution: severance
 difficulty: formidable
 # ⭐ An operation relieves another's harm: care, `aid` (tropes D11).

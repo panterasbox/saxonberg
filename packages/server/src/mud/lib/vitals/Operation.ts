@@ -5,7 +5,7 @@
  * Pure authored data under a pack's `content/operations/`
  * (`/trade/medicine/operations/amputation`). What an operation IS — which
  * wound it addresses, what it costs in blood and time, whether it needs
- * anaesthesia, how it resolves — is data; what it DOES to a body
+ * anesthesia, how it resolves — is data; what it DOES to a body
  * (`applyTreatment` / `severPart`) is kernel biology, so a second trade's
  * operation is a file. Its WORD (`operate … for amputation`) is its path's
  * leaf — a typed word, unique at install.
@@ -15,7 +15,7 @@ import type { CompetenceBandName } from "../advancement/CompetenceBand";
 import type { ExerciseSource } from "../advancement/Exercise";
 
 /** Whether an operation needs the patient under. */
-export type AnaesthesiaNeed = "required" | "advised" | "none";
+export type AnesthesiaNeed = "required" | "advised" | "none";
 
 /** How the operation resolves the wound it addresses. */
 export const OPERATION_RESOLUTIONS = [
@@ -64,7 +64,7 @@ export interface OperationDescriptor {
   competence: { discipline: string; band: CompetenceBandName };
   bloodCostL: number;
   baseDurationS: number;
-  anaesthesia: AnaesthesiaNeed;
+  anesthesia: AnesthesiaNeed;
   resolution: OperationResolution;
   /** `lying` (the default) or `any` (D8). */
   posture: OperationPosture;

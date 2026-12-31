@@ -340,7 +340,7 @@ and the shape of the curve is the teaching:
 
 - **Systolic holds, then falls.** Nothing moves until
   `SHOCK_COMPENSATED_LOSS` (15 %) is gone. That plateau is ATLS class II,
-  and it is the single most important fact about haemorrhage: *a patient
+  and it is the single most important fact about hemorrhage: *a patient
   can be seriously bled with a normal blood pressure right up until they
   are not.*
 - **Diastolic rises first.** Vasoconstriction pushes it up while the
@@ -666,10 +666,10 @@ dressing and instrument. A graded outcome mints an
 `VitalsMixin.operable(named, ops, hand)` is the ONE place an operation is
 matched and refused: the named operation, else the most urgent the
 body's wounds call for (the old controller's sort); then posture, the
-hand's medicine band, its kit's capability and the anaesthesia — in that
+hand's medicine band, its kit's capability and the anesthesia — in that
 order, each a reason row (`no-such-op` · `nothing-to-operate` ·
 `no-such-part` · `not-lying` · `unskilled` · `wrong-kit` ·
-`needs-anaesthesia`, platform rows because the body speaks them).
+`needs-anesthesia`, platform rows because the body speaks them).
 `OperateController` passes the answer on and words nothing.
 
 - An operation document may name a healthy PART (`addresses.part`) —
@@ -814,7 +814,7 @@ quietly edited.
 ⭐⭐ **`operate` is now the craft.** It is a **durative, blood-costing,
 interruptible** act over a **data catalogue of `operation` documents**
 (5 today, `trade-medicine`'s `content/operations/`), gated on **posture ·
-competence · kit · anaesthesia**, with the biology in `applyTreatment` /
+competence · kit · anesthesia**, with the biology in `applyTreatment` /
 `severPart`. ⭐ Each is a document named by its path
 (`/trade/medicine/operations/amputation`, value class
 `lib/vitals/Operation.ts`); a surgeon names it by its word — the path's
@@ -827,14 +827,14 @@ documents path identity build, 2026-11-09.)
 
 What is still deferred is the **richness**, not the mechanism →
 [surgery-specialty-slate](../slates/trades/surgery-specialty-slate.md):
-the theater as a room that matters, the surgical team (anaesthetist +
+the theater as a room that matters, the surgical team (anesthetist +
 assistant), asepsis as a system, instrument grade (the
 `gradeConditionScale(kit)` hook left at 1.0), complications, and elective
 vs unsalvageable amputation.
 
 ⭐ **And the catalogue's first non-therapeutic consumer is the
 post-mortem examination** — the same machinery with its danger
-parameters zeroed (no anaesthesia to give, no blood to lose), where what
+parameters zeroed (no anesthesia to give, no blood to lose), where what
 is at stake is the **evidence** rather than the patient. See
 [autopsy-slate](../slates/trades/autopsy-slate.md).
 

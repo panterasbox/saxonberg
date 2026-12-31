@@ -1,4 +1,4 @@
-# Anaesthesia — the surgical sleep (clinical-medicine D10). A prescribed,
+# Anesthesia — the surgical sleep (clinical-medicine D10). A prescribed,
 # administered active that takes a patient UNDER so a surgeon can operate
 # without them thrashing. Injected past digestion by `dose`;
 # the burden reads as a stage against the bands, and at stage 2 the
@@ -9,14 +9,14 @@
 # they can reason about. Controlled: a doctor prescribes, a nurse gives.
 extends: /platform/idea/Condition/kind/toxin
 data:
-  name: anaesthesia
+  name: anesthesia
   signature:
     - { kind: sedation, atStage: 2 }
     - { kind: expression, bands: 2 }
   observableSigns: [drowsy, slack, unrousable]
   prescriptionOnly: true
   toxinBehavior:
-    toxinType: anaesthesia
+    toxinType: anesthesia
     absorptionRate: 20
     clearanceRate: 3
     potency: 1

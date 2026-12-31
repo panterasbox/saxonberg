@@ -89,12 +89,12 @@
 - **Coupled recovery** — energy balance — metabolism
 - **Widmark BAC** — Widmark; zero-order elimination — metabolism
 - **The dose makes the poison** — Paracelsus — metabolism
-- **Drinking restores plasma, not red cells** — dilutional anaemia — metabolism
+- **Drinking restores plasma, not red cells** — dilutional anemia — metabolism
 - **Detraining** — detraining — metabolism
 - **Aerobic threshold** — aerobic threshold — exertion
 - **Work makes heat** — muscle efficiency — exertion
 - **Overload training** — progressive overload — exertion
-- **Haemorrhagic shock** — ATLS classes — harm
+- **Hemorrhagic shock** — ATLS classes — harm
 - **Breath is an oxygen store** — O₂ consumption — respiration
 - **The urge can lie** — shallow-water blackout — respiration
 - **Cold shock** — cold shock response — respiration

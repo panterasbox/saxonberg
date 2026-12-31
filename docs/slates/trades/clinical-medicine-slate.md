@@ -44,7 +44,7 @@ Found by the pain drive, left for this trade:
   injects the row's amount straight to the burden) works; drinking the same
   tea does nothing. One `toxicity.amount` field means two things — per dose
   for `dose`, per kg for a drink.
-- **`antibiosis` (1/min) and `anaesthesia` (3/min) clear in game MINUTES**,
+- **`antibiosis` (1/min) and `anesthesia` (3/min) clear in game MINUTES**,
   as analgesia did (1.5/min — fixed to 0.008/min by the pain build, so a dose
   holds about two game hours). Check each against how long the remedy should
   last.
@@ -66,7 +66,7 @@ Three claims that make this one build, not three:
 2. **Surgery is a *catalogue of operations*, not a theater.** We are
    **not** building the abstract operating-theater/team meta as a system
    (user direction, 2026-09-24). We are building concrete operations, each a
-   gameplay loop with real inputs and a real during-state. Anaesthesia,
+   gameplay loop with real inputs and a real during-state. Anesthesia,
    asepsis and instrument grade enter as **per-operation inputs**, not as a
    designed subsystem.
 3. **Nursing is its own Discipline.** Recovery already shipped the seam:
@@ -166,7 +166,7 @@ of operations**, each a row, not a new engine per operation.
 *the wound/condition it addresses · the instrument · the competence gate
 (which Discipline, which band) · the blood it costs · the during-clock /
 duration · the failure mode (interrupted, under-skilled, dirty field) · the
-anaesthesia input (conscious vs not — pain and thrash if not).*
+anesthesia input (conscious vs not — pain and thrash if not).*
 
 **The starting catalogue** (combat-adjacent; refine at requirements):
 | operation | addresses | seam |
@@ -177,10 +177,10 @@ anaesthesia input (conscious vs not — pain and thrash if not).*
 | **rupture repair** | the internal bleed `operate` shipped for | deepen the shipped verb into row #1 |
 | **compound-fracture setting** | a break that broke the skin | beyond a `splint`; the surgical version |
 
-**Out (deferred):** the abstract theater/team/anaesthesia *meta as a
-system*. Anaesthesia is a per-operation input here, not a designed subsystem;
+**Out (deferred):** the abstract theater/team/anesthesia *meta as a
+system*. Anesthesia is a per-operation input here, not a designed subsystem;
 the surgical *team* (an assistant passing instruments, a dedicated
-anaesthetist) is a richness a later build can add on top of the catalogue.
+anesthetist) is a richness a later build can add on top of the catalogue.
 ⭐ This is the deliberate re-pitch of the earlier surgery draft: operations
 that game out, not surgery as a concept.
 
@@ -247,7 +247,7 @@ pack; the pack only holds the acts and the instruments.
    blood as a cost borne for another.
 5. **Technology & magic (epochs)** — blood transfusion and asepsis are
    modern markers; the arcane fork already exists (the `mend` spell). The
-   dials (type known/unknown, anaesthesia available or not) sit per-operation,
+   dials (type known/unknown, anesthesia available or not) sit per-operation,
    so one engine spans battlefield-crude to modern.
 6. **Economy & governance** — blood as a produced/consumed resource
    (donation → store → transfuse); the surgeon and nurse as two scarce
@@ -296,7 +296,7 @@ pack; the pack only holds the acts and the instruments.
    (both?).
 5. **The during-clock's floor** — how deep before it becomes a dexterity
    minigame? Hold the line: a situation the sim resolves from honest inputs
-   (skill, blood, field, anaesthesia, severity), never a twitch/QTE
+   (skill, blood, field, anesthesia, severity), never a twitch/QTE
    ([uncertainty.md](../../uncertainty.md)).
 
 ---

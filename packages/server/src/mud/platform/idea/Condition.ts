@@ -652,7 +652,7 @@ export const HARM_DEFAULTS = {
 
   /* ── circulation: what losing blood does to the pressure ─────────────
    * ⭐⭐ **The compensated plateau is the single most important fact about
-   * haemorrhage, and it is modeled on purpose.** A patient can be
+   * hemorrhage, and it is modeled on purpose.** A patient can be
    * seriously bled and still have a normal blood pressure, right up until
    * they are not — ATLS class II holds, class III drops. A model where
    * pressure slides smoothly down with blood lost would teach the
@@ -967,7 +967,7 @@ export type VitalEffect =
        * ⭐ **Sedation** (clinical-medicine D10) — READ, never integrated.
        * While an active affliction declares this at/above its stage,
        * `getConsciousness` returns `unconscious` (read after the dying
-       * check, before the blood read). This is how anaesthesia takes a
+       * check, before the blood read). This is how anesthesia takes a
        * patient under so a surgeon can `operate` without them thrashing.
        */
       kind: 'sedation';
@@ -1948,7 +1948,7 @@ export default class Condition extends SingletonMixin(
    * When `true`, `dose`'s active branch refuses to administer this
    * condition's active unless the giver is a licensed doctor OR holds a
    * matching `Prescription`. Authorable on any row; default `false`. Set
-   * on anaesthesia and antibiosis in v1; folk analgesia is not controlled.
+   * on anesthesia and antibiosis in v1; folk analgesia is not controlled.
    */
   protected prescriptionOnly: boolean = false;
 

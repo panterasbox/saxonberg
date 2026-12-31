@@ -3,17 +3,17 @@
 > **Status: UNBUILT** — the clinical-medicine build shipped the surgical
 > TRUNK: `operate` as a durative, blood-costing, interruptible act over a
 > data `Operation` catalogue (5 rows), gated on posture/competence/kit/
-> anaesthesia, with the biology in `applyTreatment`/`severPart`. A second
+> anesthesia, with the biology in `applyTreatment`/`severPart`. A second
 > operation is a ROW, so the extensible spine is done. This slate is the
 > RICHNESS the trunk was deliberately kept thin of.
 > **Left:** ⚠ **`operate` writes no accountability event** (a go-live item, § 3 below) · the operations-demand audit (which ops, and is there demand) ·
 > the harm-profile / violent-engagement gap check · the theater (a room
-> that matters) · the surgical team (anaesthetist + assistant) · asepsis
+> that matters) · the surgical team (anesthetist + assistant) · asepsis
 > as a system · instrument grade (the `gradeConditionScale(kit)` hook left
 > at 1.0) · complications (an op that CAUSES a new problem) · elective vs
 > only-when-unsalvageable amputation. · ⭐ **One non-therapeutic consumer
 > worth knowing about**: the post-mortem examination is an `Operation` row
-> with the danger parameters zeroed (no anaesthesia, no blood cost) whose
+> with the danger parameters zeroed (no anesthesia, no blood cost) whose
 > stake is the **evidence** rather than the patient — so *instrument grade*
 > and *complications*, the two items above that decide how badly an op can
 > go, are the hooks it reads → [autopsy-slate](./autopsy-slate.md).
@@ -74,8 +74,8 @@ build:
 - **The theater** — a `theater` capability on a Location that buys
   duration / efficacy / asepsis. Today an op is as good in a ditch as in a
   ward; the room should matter. (The catalogue row's `instrument` +
-  `anaesthesia` fields are the dials; a room bonus is the new axis.)
-- **The team** — a dedicated anaesthetist (so the surgeon is not also
+  `anesthesia` fields are the dials; a room bonus is the new axis.)
+- **The team** — a dedicated anesthetist (so the surgeon is not also
   managing the drug and the patient's consciousness) and an
   instrument-passing assistant. The two-role clinical scene shipped; a
   three-role operating scene is the extension.

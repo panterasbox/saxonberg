@@ -71,7 +71,7 @@ After the slices, `reconcileCascade()` runs once over the final state.
 ### Drinking restores plasma volume, not red cells
 
 A body that has lost a lot of blood and taken on water has its volume
-back and its oxygen-carrying capacity still gone — dilutional anaemia. So
+back and its oxygen-carrying capacity still gone — dilutional anemia. So
 hydration's plasma restore (`Metabolic.restorePlasma`,
 `PLASMA_RESTORE_HYDRATION_PCT` / `PLASMA_RESTORE_L_PER_HOUR`) climbs only
 to a **fraction** of the species baseline, never baseline. ⚠ That the

@@ -388,7 +388,7 @@ declared**:
   content decides the exact list, the engine only carries it).
 - **Curated deficiency `Reserve`s**, few, driven by the metabolism
   reconcile: **scurvy** the canonical (no vitamin C → a progressing
-  condition, resolved by fruit), anaemia the second if iron ships. A
+  condition, resolved by fruit), anemia the second if iron ships. A
   deficiency is a reserve that fills from intake and drains on the
   in-session clock at an expedition timescale — the 2026-06 dial.
 - **Legibility, not a scold.** The `NutritionLabel` render is the
@@ -466,7 +466,7 @@ makes it not premature: the producers exist and are running.
   measurably differently; a long haul on bread alone ends in scurvy, and
   an orange ends the scurvy.
 - **Deferred seams:** the device adapter + the `Journey` binding (its
-  own slate, after the seam has been driven in-game); anaemia and the
+  own slate, after the seam has been driven in-game); anemia and the
   rest of the deficiency roster (content against the shipped kind
   vocabulary); the gym as a *place* (a locality archetype whose fixtures
   afford exertion for its own sake — ⚠ combat's "gym" is the balance

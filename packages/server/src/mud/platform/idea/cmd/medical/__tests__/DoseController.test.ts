@@ -224,23 +224,23 @@ describe('DoseController — the active branch', () => {
   });
 
   it('refuses a controlled active with no license and no slip', async () => {
-    seedCondition('anaesthesia', true);
+    seedCondition('anesthesia', true);
     const room = makeStuff(() => new Place());
     const me = carrier();
     ContainmentApi.move(me, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/gray-draught', 'anaesthesia', 4),
+      activeVial('/stuff/idea/material/_test/gray-draught', 'anesthesia', 4),
       me,
     );
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new DoseController()).execute({ with: firstOf(reachable(me)), prescription: reachable(me) }, ctx$)))(ctxFor(me));
     expect(note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: 'not-licensed' }),
     );
-    expect(me.toxinBurdens.anaesthesia ?? 0).toBe(0);
+    expect(me.toxinBurdens.anesthesia ?? 0).toBe(0);
   });
 
   it('a matching prescription authorizes it and a dose is spent', async () => {
-    seedCondition('anaesthesia', true);
+    seedCondition('anesthesia', true);
     const room = makeStuff(() => new Place());
     const nurse = carrier();
     const patient = carrier();
@@ -248,13 +248,13 @@ describe('DoseController — the active branch', () => {
     ContainmentApi.move(nurse, room);
     ContainmentApi.move(patient, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/gray-draught-2', 'anaesthesia', 4),
+      activeVial('/stuff/idea/material/_test/gray-draught-2', 'anesthesia', 4),
       nurse,
     );
     const slip = makeStuff(() => new Prescription());
     slip.stampPrescription({
       patientIdentityPath: patient.getIdentityPath()!,
-      active: 'anaesthesia',
+      active: 'anesthesia',
       doses: 1,
       prescriberIdentityPath: '/platform/agent/Avatar/doc',
       writtenAtS: 0,
@@ -266,12 +266,12 @@ describe('DoseController — the active branch', () => {
         with: firstOf(reachable(nurse)),
         prescription: reachable(nurse),
       }, ctx$)))(ctxFor(nurse));
-    expect(patient.toxinBurdens.anaesthesia ?? 0).toBeGreaterThan(0);
+    expect(patient.toxinBurdens.anesthesia ?? 0).toBeGreaterThan(0);
     expect(slip.getDosesLeft()).toBe(0);
   });
 
   it('a prescription for a DIFFERENT patient is refused, naming why', async () => {
-    seedCondition('anaesthesia', true);
+    seedCondition('anesthesia', true);
     const room = makeStuff(() => new Place());
     const nurse = carrier();
     const patient = carrier();
@@ -279,13 +279,13 @@ describe('DoseController — the active branch', () => {
     ContainmentApi.move(nurse, room);
     ContainmentApi.move(patient, room);
     ContainmentApi.move(
-      activeVial('/stuff/idea/material/_test/gray-draught-3', 'anaesthesia', 4),
+      activeVial('/stuff/idea/material/_test/gray-draught-3', 'anesthesia', 4),
       nurse,
     );
     const slip = makeStuff(() => new Prescription());
     slip.stampPrescription({
       patientIdentityPath: '/platform/agent/Avatar/someone-else',
-      active: 'anaesthesia',
+      active: 'anesthesia',
       doses: 1,
       prescriberIdentityPath: '/platform/agent/Avatar/doc',
       writtenAtS: 0,

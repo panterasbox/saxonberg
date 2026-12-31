@@ -814,7 +814,7 @@ export class TestHarnessLogic extends ApiLogic {
 
   /**
    * See {@link TestHarnessApi.afflict}. A condition with a toxin behind it
-   * (anaesthesia) is DOSED — its stage is a live read of the burden, so an
+   * (anesthesia) is DOSED — its stage is a live read of the burden, so an
    * affliction record alone would be read back to nothing — to its top
    * band; any other is afflicted at `stage`. The body is then read once, so
    * whatever going under does (its hands let go, D13) happens now.

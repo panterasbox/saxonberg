@@ -4,7 +4,7 @@
  * `dose [<patient>] with <vial>`: one act (controller-liquidity W7c). The
  * body asks the SUBSTANCE (`Metabolic.dosePlanFor`): a vial whose matter
  * carries an `antidote:<toxin>` tag crashes each matching burden; one
- * tagged `active` (a prescribed anaesthetic, a folk analgesic) is
+ * tagged `active` (a prescribed anesthetic, a folk analgesic) is
  * administered as a burden, a controlled one only by a licensed giver or
  * against a matching `Prescription`. What a remedy does is a fact about the
  * substance, not this verb — an author writes a vial of antivenin and it

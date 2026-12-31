@@ -94,7 +94,7 @@ const OPS: OperationDescriptor[] = [
     competence: { discipline: 'medicine', band: 'competent' },
     bloodCostL: 0.3,
     baseDurationS: 300,
-    anaesthesia: 'required',
+    anesthesia: 'required',
     resolution: 'surgery',
     posture: 'lying',
     difficulty: 'formidable', act: 'operate', exercises: {},
@@ -158,7 +158,7 @@ describe('set — a splint', () => {
 
 describe('operate — a surgeon\'s kit', () => {
   // ⭐ A successful durative operation is the DRIVE's job (it needs the
-  // catalogue warmed from rows, the scheduler, and anaesthesia). These
+  // catalogue warmed from rows, the scheduler, and anesthesia). These
   // cover the synchronous refusal GATES, each of which fires before any
   // engagement starts.
   it('⚠ refuses when nothing matches an operation', async () => {
@@ -200,7 +200,7 @@ describe('operate — a surgeon\'s kit', () => {
     );
   });
 
-  it('⚠ a required-anaesthesia op refuses a CONSCIOUS patient', async () => {
+  it('⚠ a required-anesthesia op refuses a CONSCIOUS patient', async () => {
     warmCatalogue();
     const surgeon = makeStuff(() => new Medic());
     const patient = makeStuff(() => new Creature());
@@ -209,7 +209,7 @@ describe('operate — a surgeon\'s kit', () => {
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new OperateController()).execute({ patient: { stuff: patient, raw: 'them' } as unknown as MqlOneResult, kit: kit() }, ctx$)))(ctxFor(surgeon));
     // ⭐ The body refuses, and the reason row words it (organism-biology W7).
     expect(refuse).toHaveBeenCalledWith(
-      expect.objectContaining({ ok: false, reason: 'needs-anaesthesia' }),
+      expect.objectContaining({ ok: false, reason: 'needs-anesthesia' }),
     );
   });
 });

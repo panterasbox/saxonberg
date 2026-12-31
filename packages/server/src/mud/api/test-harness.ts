@@ -282,7 +282,7 @@ export class TestHarnessApi {
 
   /**
    * ⭐ Put a resident character under a condition — a toxin-backed one
-   * (anaesthesia) dosed to its top band, any other afflicted at `stage` —
+   * (anesthesia) dosed to its top band, any other afflicted at `stage` —
    * and read the body once, so going under happens now (its hands let go).
    */
   /**

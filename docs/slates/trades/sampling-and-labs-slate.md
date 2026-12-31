@@ -304,7 +304,7 @@ builds:
   clinical build shipped a bespoke `test` verb that names a blood type
   over a drawn unit (the epistemic `labeled` flag). That is the narrow
   door; the general one is a **diagnostic lab** that runs panels
-  (chemistry, haematology), **cultures** (the `Contaminable` silent
+  (chemistry, hematology), **cultures** (the `Contaminable` silent
   population — grow it to name it, the honest counterpart to the spoilage
   build's invisible load), **pathology** (read a tissue sample), and later
   **imaging**. Blood typing is the first, simplest assay in that room.

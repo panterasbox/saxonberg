@@ -1,10 +1,10 @@
-# A stoppered vial of gray-draught — the clinic's anaesthetic stock (D10).
+# A stoppered vial of gray-draught — the clinic's anesthetic stock (D10).
 # `dose` reads the `active` matter; a controlled active, so a nurse
 # needs a prescription (or a doctor's license).
 class: /platform/thing/Receptacle
 data:
   shortDescription: stoppered vial of gray-draught
-  keywords: [vial, gray-draught, anaesthetic, stoppered]
+  keywords: [vial, gray-draught, anesthetic, stoppered]
   longDescription: |
     A small stoppered vial of cloudy gray infusion, labeled GRAY-DRAUGHT.
   interiorCapacity: 0.25

@@ -40,7 +40,7 @@ const CASTRATION: OperationDescriptor = {
   competence: { discipline: 'medicine', band: 'novice' },
   bloodCostL: 0.05,
   baseDurationS: 60,
-  anaesthesia: 'none',
+  anesthesia: 'none',
   posture: 'any',
   resolution: 'severance',
   difficulty: 'standard', act: 'operate', exercises: {},
@@ -53,7 +53,7 @@ const BLEED_CONTROL: OperationDescriptor = {
   competence: { discipline: 'medicine', band: 'novice' },
   bloodCostL: 0.1,
   baseDurationS: 120,
-  anaesthesia: 'none',
+  anesthesia: 'none',
   posture: 'any',
   resolution: 'surgery',
   difficulty: 'standard', act: 'operate', exercises: {},
@@ -134,7 +134,7 @@ describe('operable — the body decides the operation', () => {
     expect(bull.operable(null, OPS, HAND)).toMatchObject({ ok: false, reason: 'nothing-to-operate' });
   });
 
-  it('the gates, in order: posture, the band, the kit, the anaesthesia', () => {
+  it('the gates, in order: posture, the band, the kit, the anesthesia', () => {
     const bull = beast(cattle(), 'male', 900);
     bull.setPosture(Postures.Stand);
     const lying = { ...CASTRATION, posture: 'lying' as const };
@@ -142,8 +142,8 @@ describe('operable — the body decides the operation', () => {
     const skilled = { ...CASTRATION, competence: { discipline: 'medicine', band: 'expert' as const } };
     expect(bull.operable('castration', [skilled], HAND)).toMatchObject({ reason: 'unskilled' });
     expect(bull.operable('castration', OPS, { ...HAND, capabilities: [] })).toMatchObject({ reason: 'wrong-kit' });
-    const under = { ...CASTRATION, anaesthesia: 'required' as const };
-    expect(bull.operable('castration', [under], HAND)).toMatchObject({ reason: 'needs-anaesthesia' });
+    const under = { ...CASTRATION, anesthesia: 'required' as const };
+    expect(bull.operable('castration', [under], HAND)).toMatchObject({ reason: 'needs-anesthesia' });
     expect(bull.operable('trepanning', OPS, HAND)).toMatchObject({ reason: 'no-such-op', facts: { word: 'trepanning' } });
   });
 });

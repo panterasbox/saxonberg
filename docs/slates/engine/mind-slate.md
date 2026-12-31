@@ -1138,7 +1138,7 @@ Every row is one the plan must account for: reuse, generalize, or say why it is 
 | company | `Morale.onlookers` (combat only, `lib/combat/Morale.ts:149`); speech and emotes in a room | ⚠ genuinely new: a "with someone" read |
 | liking | `Palate.liking()` (`lib/metabolism/Palate.ts:94`) | reuse |
 | alcohol | `Metabolic.getBAC()`; the `intoxicated` condition; `alcohol-tolerance` stock (unread); sleep's rest quality | reuse: relief by BAC, scaled by tolerance; rest quality halved |
-| the break | `consciousnessRead()` (`lib/vitals/Vitals.ts:2812`) + a condition with the `sedation` effect (`Condition/metabolism/anaesthesia.yaml`) | reuse: a short faint condition row |
+| the break | `consciousnessRead()` (`lib/vitals/Vitals.ts:2812`) + a condition with the `sedation` effect (`Condition/metabolism/anesthesia.yaml`) | reuse: a short faint condition row |
 | has a mind | `Species.sleeps` (the organism-sleep precedent for a declaration apart from the band); idea-rows' kind rows | new field, on idea-rows' kinds |
 | one meter per person | identity-keyed state (`getIdentityPath()` shared by all three bodies); `ForkableMixin` slices for the circle | the shade shares; the circle forks a copy not on the merge allowlist |
 | absence | `Character.sleepThroughAbsence(gapS)` | reuse |

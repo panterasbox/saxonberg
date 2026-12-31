@@ -330,7 +330,7 @@ is accurate: the tag mechanism ships (`Material.toxicity`,
 ### Kept (UNBUILT)
 - the status block (re-stamped) · the *Captured 2026-08-02* framing + the five-star epigraph · *Related* (every link resolves; `farming-slate` is at `tails/` as linked)
 - `## ⭐⭐⭐ It does not merely cross-cut systems — it creates demand for INSTITUTIONS` → `### ⭐⭐ Brands get their best use case` (`BrandedMixin` ships and is thin — `corpo.md`) · `### ⭐⭐ Batches make RECALLS possible` (`authoring_events` ships; no batch identity)
-- `## The supply chain` → `### ⭐⭐⭐⭐ The closed-Material problem, resolved by the shipped architecture` (the mechanism is shipped and documented in `metabolism.md` / `race.md`; the section's content — *a new drug is a Condition seed plus a tag* — is the pharmacopoeia's authoring rule, unbuilt content) · `### ⭐⭐⭐⭐⭐ The central drama: WILD → CULTIVATED` (no quota, no wild herb, no forage) · `### Spoilage caps scale` (spoilage ships — `spoilage.md`; the pharma freight case does not)
+- `## The supply chain` → `### ⭐⭐⭐⭐ The closed-Material problem, resolved by the shipped architecture` (the mechanism is shipped and documented in `metabolism.md` / `race.md`; the section's content — *a new drug is a Condition seed plus a tag* — is the pharmacopeia's authoring rule, unbuilt content) · `### ⭐⭐⭐⭐⭐ The central drama: WILD → CULTIVATED` (no quota, no wild herb, no forage) · `### Spoilage caps scale` (spoilage ships — `spoilage.md`; the pharma freight case does not)
 - `## ⭐⭐ The illicit branch degrades itself` · `## Disposal closes the loop` · `## The vocations, and one that is new` · `### ⭐⭐ The assayer's instrument` · `## ⭐ The second variant: SCALE`
 - `## What we would need that does not exist` — every row re-checked and still true (cultivation: farming Stage A shipped, `husbandry.md` / `smallholding.md`)
 - `## ⭐⭐ The right substance for the wound — neutralizedBy` — the injury build's handoff, verified against `RinseController.ts`; the whole section is the build spec
@@ -349,7 +349,7 @@ is accurate: the tag mechanism ships (`Material.toxicity`,
 - none
 
 ### Status block
-- Left: *the actives/pharmacopoeia content · extraction as a process · glass vessels · the assay instrument · the apothecary + assayer vocations · the illicit branch · disposal · the batch/recall record* → the same eight + *`neutralizedBy` + `rinse [with <substance>]` (the first row of the pharmacopoeia) · the wild→cultivated quota (the first commons) · the manufactory variant · in-world statistics over the record (Q5)* (the body wins: the 2026-09-17 handoff section, the commons, the scale variant and Q5's query surface were unrepresented)
+- Left: *the actives/pharmacopeia content · extraction as a process · glass vessels · the assay instrument · the apothecary + assayer vocations · the illicit branch · disposal · the batch/recall record* → the same eight + *`neutralizedBy` + `rinse [with <substance>]` (the first row of the pharmacopeia) · the wild→cultivated quota (the first commons) · the manufactory variant · in-world statistics over the record (Q5)* (the body wins: the 2026-09-17 handoff section, the commons, the scale variant and Q5's query surface were unrepresented)
 - Size: a build → a build
 
 ---

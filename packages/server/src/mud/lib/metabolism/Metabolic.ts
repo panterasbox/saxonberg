@@ -269,7 +269,7 @@ export const METABOLIC_DEFAULTS = {
    *
    * Drinking restores plasma VOLUME, not red cells. A body that has lost
    * a lot of blood and taken on water has its volume back and its
-   * oxygen-carrying capacity still gone — dilutional anaemia, which is
+   * oxygen-carrying capacity still gone — dilutional anemia, which is
    * precisely why transfusion exists.
    *
    * ⚠⚠ `PLASMA_RESTORE_CEILING_FRAC` being **below 1.0 is a shape
@@ -1424,7 +1424,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      * one that preserves the other build. Drinking restores **plasma
      * volume, not red cells**: a body that has lost a lot of blood and
      * taken on water has its volume back and its oxygen-carrying capacity
-     * still gone — dilutional anaemia, which is precisely *why*
+     * still gone — dilutional anemia, which is precisely *why*
      * transfusion exists. So volume climbs, on hydration, to a
      * **fraction** of baseline and no further. Enough to walk a body back
      * out of immediate danger; never enough to make it whole.

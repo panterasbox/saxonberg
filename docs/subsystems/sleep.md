@@ -31,7 +31,7 @@ The audit of every reader (D2). Four sites changed from *not conscious* to
 | site | asleep |
 |---|---|
 | `Vitals.painNow` | **feels pain** (the row still speaks) |
-| `Vitals.operable`, `OperateController` | **counts as awake**: the knife wakes, anaesthesia is still needed |
+| `Vitals.operable`, `OperateController` | **counts as awake**: the knife wakes, anesthesia is still needed |
 | `Vitals.noticeGripLost` | **keeps its grip** |
 | `requiresConscious` | refused, worded *"You are asleep."* |
 | locomotion landing, blood draw, `searchRefusal`, ears clearing, `isManned`, `HaulOut.isHelpless`, the phone's `canReadAScreen` | not conscious, as shipped |

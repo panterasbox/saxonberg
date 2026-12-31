@@ -35,7 +35,7 @@ import { SchedulerApi } from '../../api/scheduler';
 declare module '@saxonberg/types' {
   interface AbortReasonRegistry {
     /** The operation was interrupted — the patient crashed, the surgeon
-     * was pulled away, the anaesthesia lapsed. The wound is left open. */
+     * was pulled away, the anesthesia lapsed. The wound is left open. */
     'operation-interrupted': true;
   }
 }
