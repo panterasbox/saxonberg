@@ -9,7 +9,7 @@
 ## What it is
 
 **Ground has money of its own.** Today only a person or a company can hold an account, so a place's money has to pretend to be Dave's or a business's.
-After this a piece of ground may have **coffers** *(a stand-in word, see the end)*: one pot, filled by hand, that everything on that ground is paid from and pays into,
+After this a piece of ground may have **coffers**: one pot, filled by hand, that everything on that ground is paid from and pays into,
 run by whoever holds the ground.
 
 **And nothing makes money by itself.**
@@ -145,8 +145,6 @@ Act (ground may have coffers, and they pass with it).
 | 13 | the Minister of Finance tries to spend what the Land Bank holds; a player tries to open an account there | both refused: the first names the law, the second names the banks that would have them |
 | 14 | after every step | the three add up |
 
-## To settle
+## Names **[DECIDED — the owner, 2026-12-31: "yeah Land Bank and coffers work"]**
 
-**Its name and its head's title.** Used here: *the Land Bank*, headed by *the Comptroller*.
-
-**The word.** The owner called *purse* and *business account* both wrong, and *purse* is already a thing people carry. Used here: **coffers**.
+**The Land Bank**, and a place's **coffers**. Its head is *the Comptroller* until somebody has a better word.
