@@ -15,9 +15,13 @@
  *     apart from the stream's `program`;
  *   - spellings Americans use too: aether, marshaller, cancelled, ochre,
  *     omelette, burnt, towards, backwards;
- *   - `draught` and `storey`, which one swap cannot settle: a potion is a
- *     draught, moving air is a draft, a fire's control is its damper, and a
- *     building has levels.
+ *   - `draught`, which one swap cannot settle: a potion is a draught, moving
+ *     air is a draft and a fire's control is its damper. (`storey` is refused,
+ *     but `rename.py` leaves it to a person: `level` in code, "two-story" in
+ *     prose.)
+ *
+ * The title of somebody else's work keeps its own spelling: the quoted lines
+ * at the foot of the list.
  *
  * ⚠ What it cannot see: a British spelling nobody listed. Add the pair to
  * the list; that is the whole fix.
@@ -52,10 +56,20 @@ export class Spelling {
     return pairs;
   }
 
+  /** The titles of other people's works, one quoted line each. */
+  static titlesIn(text: string): string[] {
+    return [...text.matchAll(/^"(.+)"$/gm)].map((m) => m[1]!);
+  }
+
   /** The listed words in a line, as written, each with its American form. */
-  static britishIn(line: string, pairs: ReadonlyMap<string, string>): Array<{ word: string; say: string }> {
+  static britishIn(
+    line: string,
+    pairs: ReadonlyMap<string, string>,
+    titles: readonly string[] = [],
+  ): Array<{ word: string; say: string }> {
     const found: Array<{ word: string; say: string }> = [];
-    for (const [word] of line.matchAll(WORD)) {
+    const ours = titles.reduce((rest, title) => rest.replaceAll(title, ' '), line);
+    for (const [word] of ours.matchAll(WORD)) {
       const say = pairs.get(word.toLowerCase());
       if (say !== undefined && !PROPER.has(word)) found.push({ word, say });
     }
@@ -78,7 +92,9 @@ function git(args: string[], input?: string): string {
 }
 
 function main(): void {
-  const pairs = Spelling.pairsIn(readFileSync(join(REPO_ROOT, LIST), 'utf8'));
+  const list = readFileSync(join(REPO_ROOT, LIST), 'utf8');
+  const pairs = Spelling.pairsIn(list);
+  const titles = Spelling.titlesIn(list);
   const paths = git(['ls-files']).split('\n').filter(Boolean);
   if (pairs.size === 0 || paths.length === 0) {
     console.error(`check-american-spelling: read ${pairs.size} pair(s) and ${paths.length} path(s) — a gate that reads nothing fails`);
@@ -90,10 +106,15 @@ function main(): void {
   }
   // git finds the lines; the word rule decides.
   const hits = git(['grep', '-nIiF', '-f', '-'], [...pairs.keys()].join('\n') + '\n');
+  // The list itself always matches, so no hit at all means nothing was read.
+  if (hits === '') {
+    console.error('check-american-spelling: git grep read nothing — a gate that reads nothing fails');
+    process.exit(1);
+  }
   for (const hit of hits.split('\n')) {
     const m = /^(.+?):(\d+):(.*)$/.exec(hit);
     if (!m || !Spelling.ours(m[1]!)) continue;
-    for (const { word, say } of Spelling.britishIn(m[3]!, pairs)) problems.push(`${m[1]}:${m[2]}: '${word}' — ${say}`);
+    for (const { word, say } of Spelling.britishIn(m[3]!, pairs, titles)) problems.push(`${m[1]}:${m[2]}: '${word}' — ${say}`);
   }
   if (problems.length === 0) {
     console.log(`check-american-spelling: ${paths.length} files, none of ${pairs.size} British spellings ✔`);

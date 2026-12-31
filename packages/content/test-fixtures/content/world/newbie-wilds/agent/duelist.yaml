@@ -58,7 +58,7 @@ data:
   # a reboot cannot mint a second history.
   # ⚠ A best-guess pass, explicitly provisional — the considered version
   # is a content pass of its own before go-live.
-  archetype: duellist
+  archetype: duelist
   prologue:
     - "Has done this many times, and expects to do it many more."
   competence:

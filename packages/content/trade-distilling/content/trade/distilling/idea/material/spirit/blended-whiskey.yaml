@@ -10,7 +10,7 @@
 # ⭐ Nothing here says what it tastes of or how old it is. Both are on
 # the INSTANCE — the smoke and the wood are concentrations the vatting
 # folded by volume, and the age is the minimum of what went in. Two
-# bottles of this material can be entirely different whiskies, which is
+# bottles of this material can be entirely different whiskeys, which is
 # the whole point of the styles build.
 extends: /trade/distilling/idea/material/kind/spirit
 data:

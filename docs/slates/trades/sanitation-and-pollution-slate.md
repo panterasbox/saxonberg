@@ -286,7 +286,7 @@ somebody."* Three real answers, each a polity's choice and each a lesson:
 
 ## 6. The sanitary institution **[DECIDED — lens 7]**
 
-Chadwick's *Report on the Sanitary Condition of the Laboring Population* (1842) led to the
+Chadwick's *Report on the Sanitary Condition of the Labouring Population* (1842) led to the
 **Public Health Act (1848)** — the **medical officer of health** and the **sanitary
 inspector**: the three-layer measurement pattern (the engine measures, an institution
 certifies, a polity imposes) applied to public health. Beside it, the Alkali Act (1863),

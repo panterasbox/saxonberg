@@ -171,7 +171,7 @@ const SECONDS_PER_GAME_DAY = 86_400;
  * Body mass, in kilograms, that one unit of draft represents — a person
  * is about 70 kg and an ox about 700 (D40).
  */
-const KG_PER_DRAUGHT = 70;
+const KG_PER_DRAFT = 70;
 /** A bout by hand, ms, before stoniness and draft. */
 const PLOW_BASE_MS = 14_000;
 /** Felt cost of a bout by hand, percentage points; divided by the draft. */
@@ -877,7 +877,7 @@ export default class Tract extends TractBase {
    * decides.** Clearing owed → the bout banks clearing on the TRACT (the
    * one-time improvement); cleared → it turns one FIELD's sward under for
    * a seedbed (cover build D4), refused under a standing crop and twice in
-   * one season. ⭐ The pace and the cost are the DRAUGHT — every live body
+   * one season. ⭐ The pace and the cost are the DRAFT — every live body
    * big enough to pull standing with the plowman, by mass (D40) — and
    * the ground's stoniness slows both. ⭐⭐ The ground wears the share
    * (assembly D7); a share worn through is a sledge.
@@ -966,10 +966,10 @@ export default class Tract extends TractBase {
         if (!MixinApi.isOrganism(occupant) || !occupant.isAlive()) continue;
         // ⚠ Only something big enough to pull — a hen is not draft.
         const mass = massOf(occupant);
-        if (mass >= KG_PER_DRAUGHT * 2) kg += mass;
+        if (mass >= KG_PER_DRAFT * 2) kg += mass;
       }
     }
-    return kg / KG_PER_DRAUGHT;
+    return kg / KG_PER_DRAFT;
   }
 
   /**

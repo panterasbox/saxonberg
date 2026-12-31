@@ -3073,4 +3073,4 @@ capability the site counts again by itself.
 Reads every tracked text file and path for the British words in `tools/american-spelling/words.txt` and names the
 American form. The rule was in `CLAUDE.md` for months and about 17,000 British spellings were in the tree anyway: a
 rule nobody checks is not kept. The list is shared with `rename.py`, which fixes a branch in one run. What is left out
-on purpose (`catalogue`, `programme`, `draught`, `storey`, and the spellings Americans use too) is in the gate's header.
+on purpose (`catalogue`, `programme`, `draught`, and the spellings Americans use too) is in the gate's header.

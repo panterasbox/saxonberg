@@ -4,10 +4,10 @@
 > `Material` numbers, the `heat` channel, `Combustible`/`Burning`,
 > phase change, the furnace family
 > → [fire.md](../../subsystems/fire.md)
-> ⭐⭐ **And the refuellable, fuel-aware burner shipped (the fire build,
+> ⭐⭐ **And the refuelable, fuel-aware burner shipped (the fire build,
 > 2026-10):** fuel is a BED (kilograms, by material) that `stoke` fills,
 > heat / duration / light / exhaust all derive from it, and `damper` is
-> one dial moving heat, soot and light together — so *"a REFUELLABLE
+> one dial moving heat, soot and light together — so *"a REFUELABLE
 > burner, and a burner that knows WHAT it is burning"* is struck from
 > **Left**. → [fire.md](../../subsystems/fire.md)
 > **Left:** the fire service (§ below) — the fire brigade

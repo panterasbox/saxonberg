@@ -100,7 +100,7 @@ describe('SleepHabit — what wakes a sleeper (D9)', () => {
   it('its own name, aloud', () => {
     expect(wolf.wakesTo({ db: 60, text: 'Here, Gray!' }, 'Gray', W)).toBe('name');
     expect(wolf.wakesTo({ db: 30, text: 'gray' }, 'Gray', W)).toBeNull();
-    expect(wolf.wakesTo({ db: 60, text: 'greyhound' }, 'Gray', W)).toBeNull();
+    expect(wolf.wakesTo({ db: 60, text: 'grayling' }, 'Gray', W)).toBeNull();
   });
   it('a shout disturbs any sleeper', () => {
     expect(person.wakesTo({ db: 90, text: 'hey' }, null, W)).toBe('disturbed');

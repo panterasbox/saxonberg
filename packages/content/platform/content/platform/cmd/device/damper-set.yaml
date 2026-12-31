@@ -1,5 +1,5 @@
 # `damper <setting> [at <fire>]` — set a fire's air (controller-liquidity
-# W7b; one of draft's three shapes — see damper.yaml). The setting
+# W7b; one of damper's three shapes — see damper.yaml). The setting
 # comes first, so the fire needs its preposition.
 verbs: [damper]
 category: device

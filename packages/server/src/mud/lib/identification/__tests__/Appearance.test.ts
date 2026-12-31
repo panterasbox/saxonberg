@@ -48,7 +48,7 @@ import {
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 class Viewer extends BeliefStoreMixin(PerceptionMixin(SensorMixin(Idea))) {}
-/** A stackable, labellable, identifiable consumable — the potion shape. */
+/** A stackable, labelable, identifiable consumable — the potion shape. */
 class Flask extends LabeledMixin(
   IdentifiableMixin(StackableMixin(VisibleMixin(ContainableMixin(Idea)))),
 ) {}

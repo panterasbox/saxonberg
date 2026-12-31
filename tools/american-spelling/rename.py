@@ -11,6 +11,12 @@ and `Greywater` does not. Files are moved with `git mv`, and what
 changed is staged by name. Nothing is committed.
 A branch that was open when the sweep merged runs this, commits, and then
 merges master.
+
+Two words are yours to settle, because one swap cannot. `storey` is a `level`
+in code and rows and "two-story" in prose (reported here, refused by the lint).
+`draught` is a potion still, a `draft` when it is moving air or an animal's
+pull, and `damper` when it is a fire's control: the command, the field, the
+setting. Nothing checks that one, so grep for it.
 """
 import os
 import re
@@ -25,6 +31,7 @@ SKIP = re.compile(
 )
 # Proper nouns that share a spelling with a listed word.
 PROPER = {"Tyre", "Louvre"}
+TITLES, BY_HAND = [], []
 WORD = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
 
 
@@ -35,8 +42,12 @@ def words(groups):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            if line.startswith("["):
+            if line.startswith('"'):
+                TITLES.append(line.strip('"'))
+            elif line.startswith("["):
                 group = line[1:-1]
+            elif group == "by-hand":
+                BY_HAND.append(line.split()[0])
             elif not groups or group in groups:
                 old, new = line.split()
                 pairs[old] = new
@@ -71,7 +82,8 @@ def main():
         if path in holds:
             with open(path, encoding="utf-8", newline="") as f:
                 text = f.read()
-            new = WORD.sub(swap, text)
+            kept = re.split("(" + "|".join(map(re.escape, TITLES)) + ")", text) if TITLES else [text]
+            new = "".join(p if p in TITLES else WORD.sub(swap, p) for p in kept)
             if new != text:
                 changed += 1
                 touched.append(path)
@@ -92,6 +104,12 @@ def main():
         moved = dict(m for m in moves if m[1] not in clash)
         stage = "\0".join(moved.get(t, t) for t in touched)
         subprocess.run(["git", "add", "--pathspec-from-file=-", "--pathspec-file-nul"], input=stage, text=True, check=True)
+    left = subprocess.run(
+        ["git", "grep", "-lIE", "|".join(f"[{w[0]}{w[0].upper()}]{w[1:]}|{w.upper()}" for w in BY_HAND), "--", ".", ":!tools/american-spelling", ":!*american-spelling*"],
+        capture_output=True, text=True,
+    ).stdout.split()
+    for path in left:
+        print(f"BY HAND  {path} still says one of: {', '.join(BY_HAND)}")
     print(f"{changed} files changed, {len(moves) - len(clash)} moved, {len(clash)} clashes")
 
 

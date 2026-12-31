@@ -17,7 +17,7 @@
  * takes no employment argument and consults none: paying someone with no
  * employment record is identical to paying an employee off-book, which is
  * what makes paying under the table an emergent act rather than an
- * unmodellable one. Do not couple them.
+ * unmodelable one. Do not couple them.
  *
  * Thin forwarding shell: the logic lives in the hot-reloadable
  * {@link EmploymentLogic} singleton at `/platform/idea/api/employment`, reached

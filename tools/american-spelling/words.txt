@@ -128,6 +128,8 @@ distil distill
 distils distills
 dowelled doweled
 duelling dueling
+duellist duelist
+duellists duelists
 enamelled enameled
 enrol enroll
 enroled enrolled
@@ -145,6 +147,7 @@ gravelled graveled
 instalments installments
 jewelled jeweled
 jeweller jeweler
+labellable labelable
 labelled labeled
 labeller labeler
 labelling labeling
@@ -152,6 +155,7 @@ labellings labelings
 levelled leveled
 levelling leveling
 mislabelled mislabeled
+modellable modelable
 modelled modeled
 modelling modeling
 overchannelling overchanneling
@@ -159,6 +163,7 @@ panelled paneled
 panelling paneling
 parcelled parceled
 pencilled penciled
+refuellable refuelable
 refuelled refueled
 refuelling refueling
 relabelled relabeled
@@ -178,6 +183,7 @@ travellers travelers
 travelling traveling
 unfuelled unfueled
 unlabelled unlabeled
+unmodellable unmodelable
 unmodelled unmodeled
 unparcelled unparceled
 unravelling unraveling
@@ -539,7 +545,19 @@ tyre tire
 tyres tires
 waggon wagon
 whilst while
+whiskies whiskeys
 whisky whiskey
 woollen woolen
 woollens woolens
 yoghurt yogurt
+
+# Refused by the lint and left alone by rename.py: a building's floor is a
+# `level` in code and rows, and a "two-story" house in prose.
+[by-hand]
+storey level
+storeyed story
+storeys levels
+
+# Titles of other people's works, which keep their own spelling.
+"Whisky Galore"
+"Sanitary Condition of the Labouring Population"

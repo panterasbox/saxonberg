@@ -421,10 +421,10 @@ const BANKED_LOOK_THRESHOLD = 0.1;
  * ⭐ The draft ladder's words, and what each is worth — ONE vocabulary on
  * the host (controller-liquidity W8), read by `damper` and by `fire
  * --damper`. The words are the ones a person says; the fuel trade's `char
- * <n>` is where a FIGURE is worth having. ⚠ The `draft` view's words
+ * <n>` is where a FIGURE is worth having. ⚠ The `damper` view's words
  * mirror these keys: a word here the view does not offer is unreachable.
  */
-const DRAUGHT_WORDS: Readonly<Record<string, number>> = {
+const DAMPER_WORDS: Readonly<Record<string, number>> = {
   wide: 1,
   open: 1,
   half: 0.5,
@@ -1383,7 +1383,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
     }
 
     public damperFor(word: string): number | null {
-      return DRAUGHT_WORDS[word.trim().toLowerCase()] ?? null;
+      return DAMPER_WORDS[word.trim().toLowerCase()] ?? null;
     }
 
     public bank(): BankRefusal | ActOutcome<undefined> {

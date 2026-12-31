@@ -9,7 +9,7 @@
  *      char coat inside, else the oak body — gives its material's
  *      `imparts` toward full over `faces.wallGiveDays` of contact, spent a
  *      third a fill after the first. Two casks of the same wood holding the
- *      same spirit still yield two different whiskies: one has a coat.
+ *      same spirit still yield two different whiskeys: one has a coat.
  *      Here the give days are pinned to the test profile's ten-day length,
  *      as the shipped dial is to the whiskey profile's ninety.
  *   2. **`productAtFraction` makes *when to bottle* a decision.** There
@@ -264,7 +264,7 @@ describe('⭐⭐ the wall gives — the cask writes its character (D11)', () => 
     expect(aromaOf(v, OAK)).toBeCloseTo(settled, 9);
   });
 
-  it('⭐⭐ two casks of the SAME WOOD make two different whiskies', () => {
+  it('⭐⭐ two casks of the SAME WOOD make two different whiskeys', () => {
     // Both bodies are the same oak; the charred one has a char coat
     // inside, and the coat is the giving layer.
     profile();

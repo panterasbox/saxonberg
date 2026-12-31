@@ -97,7 +97,7 @@ export function LabeledMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * `label` is universal-by-capability: anything that can be labeled
      * affords it wherever you can reach it. It keys on nothing hidden
-     * (D34) — every labellable thing affords it identically, labeled or
+     * (D34) — every labelable thing affords it identically, labeled or
      * not, so the list never tells you whether a thing is annotated.
      */
     static commandContributions: CommandContributions = {

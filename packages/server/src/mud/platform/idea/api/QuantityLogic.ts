@@ -59,13 +59,9 @@ const DEFAULT_SCHEMA_PATH = join(
 const UNIT_TOKENS: ReadonlyMap<string, Unit> = new Map<string, Unit>([
   ['l', 'L'],
   ['liter', 'L'],
-  ['liter', 'L'],
-  ['liters', 'L'],
   ['liters', 'L'],
   ['ml', 'mL'],
   ['milliliter', 'mL'],
-  ['milliliter', 'mL'],
-  ['milliliters', 'mL'],
   ['milliliters', 'mL'],
   ['cup', 'cup'],
   ['cups', 'cup'],

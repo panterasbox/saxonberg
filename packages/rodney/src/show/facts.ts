@@ -59,7 +59,7 @@ export const FACTS: Fact[] = [
   { trade: "Curing", text: "Salt stops the rot but kills nothing — a cured ham from dirty meat is still poison next winter.", strong: false, source: "spoilage.md § Curing preserves the contamination", verbs: ["cure"] },
   { trade: "Butchery", text: "A hard-working shoulder wants a slow braise and a loin a fast sear — swap them and it costs you.", strong: false, source: "butchery.md § The cooking law", verbs: ["butcher", "cook"] },
   { trade: "Distilling", text: "The first drops off the still are poison — you decide by smell where to start and stop keeping.", strong: false, source: "fractionation.md § The read", verbs: ["distill"] },
-  { trade: "Whiskey", text: "The same spirit in a plain cask and in a charred cask becomes two different whiskies.", strong: false, source: "maturation.md § imparts", verbs: [] },
+  { trade: "Whiskey", text: "The same spirit in a plain cask and in a charred cask becomes two different whiskeys.", strong: false, source: "maturation.md § imparts", verbs: [] },
   { trade: "Mead", text: "A crock left open catches wild yeast from the air; one sealed from the start never ferments.", strong: false, source: "maturation.md § Two spontaneous profiles", verbs: [] },
   { trade: "Dyeing", text: "Yellow weld over blue woad makes green — dyes mix like real dyes, not like screen pixels.", strong: true, source: "textiles.md § The color is subtractive", verbs: ["dye"] },
   { trade: "Tailoring", text: "Gain or lose weight and your clothes stop fitting — they let out only as far as the seams allow.", strong: false, source: "trade-tailoring README", verbs: ["tailor", "fit"] },

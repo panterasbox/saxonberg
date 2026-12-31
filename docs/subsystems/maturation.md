@@ -148,7 +148,7 @@ and the figures are the wall MATERIAL's `imparts` (`ExtractionMixin`). Oak's
 row gives oak 25 and vanilla 3 mg/L at full give; a charred cask is the same
 oak cask with a set coat of `charred-oak` on its inside face, whose own
 `imparts` are vanilla 40, char 120, oak 15. Two casks of one wood still make
-two whiskies — one has a coat — and a third is a row.
+two whiskeys — one has a coat — and a third is a row.
 
 What changed for maturation:
 

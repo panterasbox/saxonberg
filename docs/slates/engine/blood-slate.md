@@ -593,7 +593,7 @@ this slate to honor when it builds the sector:
   that holds a typed stock, positions that draw/screen/dispense, a
   founder-default holder — sited at the infirmary and, later, a dedicated
   center. There is no new "recruiter" primitive; whoever holds the seat
-  is who asks. This keeps the blood sector modellable with the same
+  is who asks. This keeps the blood sector modelable with the same
   economy substrate every other trade uses (it is **separate from
   medical** — not scoped in the clinical-medicine build).
 - ⭐ **The no-badgering constraint is a design rule, not a flavor note.**

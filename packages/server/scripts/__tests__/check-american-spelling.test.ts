@@ -20,6 +20,13 @@ describe('check-american-spelling', () => {
     expect(words('a flat tyre')).toEqual(['tyre']);
   });
 
+  it("leaves the title of somebody else's work, and only the title", () => {
+    const list = 'mould mold\n"The Mould Book"\n';
+    const say = (line: string) =>
+      Spelling.britishIn(line, Spelling.pairsIn(list), Spelling.titlesIn(list)).map((f) => f.word);
+    expect(say('see *The Mould Book* for a mould')).toEqual(['mould']);
+  });
+
   it('does not read the files that hold the list, a lockfile or a license', () => {
     expect(['tools/american-spelling/words.txt', 'pnpm-lock.yaml', 'LICENSE'].filter((p) => Spelling.ours(p))).toEqual([]);
     expect(Spelling.ours('packages/server/src/mud/lib/mold/Mold.ts')).toBe(true);

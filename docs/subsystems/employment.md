@@ -479,7 +479,7 @@ is the same defect as the broken `office assign`.
 argument**; nothing in it consults employment. Paying someone with no
 employment record must remain *identical* to paying an employee off-book —
 that is what makes paying under the table an emergent act rather than an
-unmodellable one. **Do not couple them.**
+unmodelable one. **Do not couple them.**
 
 ## The gated Api/Logic pair
 

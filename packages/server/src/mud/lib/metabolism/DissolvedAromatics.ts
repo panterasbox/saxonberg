@@ -7,7 +7,7 @@
  *
  * Peat is what this is for: a kiln fired with turf puts phenols into the green
  * malt, they survive the mash and come over the still late, and they blend by
- * volume when whiskies are vatted. So a choice at the malting changes where the
+ * volume when whiskeys are vatted. So a choice at the malting changes where the
  * right answer lies at the cut. A cask does the same from the other direction
  * through `MaturingMixin`'s `imparts`.
  *
