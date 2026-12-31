@@ -149,10 +149,28 @@ used but we're gonna need to actually assemble small juries to review things if 
 - **Two friends trading yeses** is the obvious cheat. The lot makes it hard, and who says yes to whom is public.
 - **An agent may read for a juror and never be one.** Three people whose agents all say yes are one reviewer.
 
-**To begin with there is no lot [DECIDED — the owner, 2026-12-31: *"I don't really care about the randomness in the beginning.
-just let the pool start at me and grow naturally"*].** Whoever is in the pool and free takes it from a list, and a change
-needs as many yeses as the pool can give, up to two. The drawing, the rotating and the two days wait until there are enough
-people for them to mean something.
+**Drawn by lot from the first day, however small the pool [DECIDED — the owner, 2026-12-31: *"just let the pool start at me and
+grow naturally"*, and *"we can have the random draw I just don't care if the pool is small"*].** A draw from one is the owner,
+and nothing has to change when it is a draw from thirty. A change needs as many yeses as the pool can give, up to two.
+
+### ⭐⭐ A higher court **[DECIDED — the owner, 2026-12-31: "I would want to have a higher court that only pulls from me still that I can override a lower court's decision at least for alpha"; the workings PROPOSED]**
+
+Two pools and one difference between them: how old an account has to be.
+
+| | its pool | hears |
+|---|---|---|
+| **the court**, and the review juries | willing, able, and past the tenure knob, which comes down as people arrive | every case and every review, first |
+| **the higher court** | the same question with its own knob, **left unset**: only the oldest account. Today that is the owner, and no rule has to name them | what either side appeals, and anything it takes up itself |
+
+- **It may uphold, change or undo** a verdict, and turn a review's yes to a no or a no to a yes.
+- **It says why, on the record**, beside the decision it replaced, which stays readable. The jurors who were overruled are paid
+  the same: being overruled is not being wrong.
+- **For a while and not forever**: a decision can be taken up for a week, which is when a review pays and a sentence settles.
+  After that it takes a new case.
+- **It ends by turning a knob.** When the higher court's tenure is set, others may be drawn to it. When that happens is the
+  legislature's, and the alpha's terms say it has not happened yet.
+- ⚠ **Its one weak place** is a case about the bar. Nobody judges their own, so there the court's verdict is the last word.
+  Until the lower pool holds somebody else there is nobody to give one.
 
 **The pool, as it is and as it needs to be.** Today one question makes a juror: is the account old enough
 (`court.juryTenure`; unset, only the oldest account, which is the owner). ⚠ There is **no opt-in** (checked 2026-12-31: the
