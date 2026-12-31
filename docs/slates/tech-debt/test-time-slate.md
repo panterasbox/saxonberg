@@ -69,6 +69,12 @@ live game stands up the same entries. **Build-3 looks into it next [the owner, 2
 The 108 seconds are **one** of the 67 entries; the other 66 take about 6 s together. Slowest first, all of it our own code on one thread and not
 the database:
 
+⛔ **The first of these is a defect and not a trade-off [the owner, 2026-12-31: "hasn't the whole point from the very beginning to
+lazy load objects?"].** It has. On 2026-05-05 a way out was built to load its far side only when somebody goes through it. On 05-22 the
+exits an author writes in a row got a loader of their own, which fetches the far side as the room is made. Its comment says *lazily*, and it
+is not. The load-on-use rule was made on 10-14 and its two gates watch what starts with the world and what searches the rows; neither watches
+this. So: mend it, and add the gate that would have caught it (*making one place makes no other*).
+
 1. ⭐ **A place loads the far side of every way out of it, and waits.** One shop in Terminus pulls in most of the city: 8,981 of 9,662
    objects. The live game has the same chain through its travel consoles, about 30 s. *Mend: load the far side when somebody goes or looks. Danger:
    people who work while nobody watches need their places standing.* ⚠ With strangers' places joined to ours it only grows.
