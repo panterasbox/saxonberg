@@ -531,7 +531,7 @@ The lounge is made of what its warren's row lists, `/world/lounge/idea/warren`:
 
 - **`roomKinds:`** — the kinds of room, in the order they open. The first opens into an empty lounge and so is the main room,
   the one with the bookshelf (`place/lounge`); the next is every side room (`place/side-room`). A kind is a row on
-  `place/kind/lounge-room`, which holds what every room of the lounge shares (its light, its name, its warren), and says only
+  `place/kind/lounge-room`, which holds what every room of the lounge shares (its light, its cushioned floor, its brass table, its name, its warren), and says only
   what is in it and a few words of description. Dealing out more of them comes with the screens
   ([lounge-slate](../slates/world/lounge-slate.md) § *Kinds of room*).
 - **`props:`** — what stands in the main room WHICHEVER kind it is: the terminal, the weapons rack, the mana main. The warren

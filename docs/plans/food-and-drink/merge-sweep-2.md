@@ -91,6 +91,50 @@ nothing of ours rides the frame it now copies.
 **Live steps it goes through, not run:** 29 (the offer asks on the person's own connection, `PlayerMixin` and `Interactive`), 35 and 36 (signing in again, and after a restart: `Player.enter`), 23 and the one beside it (`EmploymentLogic`, who is on shift),
 and the walk (`CommandBar`, the sign-in screen). `circle.dirty` too, which gained steps of ours here and has not been run with them: a line crossing a circle's edge is copied now.
 
+## The third merge: religion (!945), `216ec71df6`
+
+Master at `0d0ca567db`. Twelve conflicts, the twelve expected.
+
+| file | how it was settled |
+|---|---|
+| `check-boundary-roles` · `folders` · `reason-rows` · `silent-catch` · `subcommand-words` · `row-repeats` (thing) | 66 · 263 · 951 · 950 · 80 · 837. Each is what the merged tree measures **and** what the two sides' approved numbers add up to; both sides' reasons kept |
+| `check-row-repeats.test.ts` | 837 |
+| `check-template-census.ts` | master's reader of shipped documents (it reads a culture's own recipes too), with this branch's `favorites` |
+| `the-bad-meal.yaml` | this branch's place, comment and cast, in master's shape |
+| `place/lounge.yaml` | master's row and shelf, with the approved description; the floor and the table went to the kind |
+| `CLAUDE.md` · `content-packs.md` | both sides' lines |
+
+Read by eye where both sides changed a file: every line of either is there (`mixin.ts`, `grammar.ts`, `ContainmentLogic`, `EmploymentLogic`, `TestHarnessLogic`, `LoungeWarren` and its test, `pack-roots.ts`). Of what master took away
+(`FixtureMixin`, the `account` authority, greedy options) nothing was in this branch's code, rows or tests, and no app of ours is hosted or an edition stated.
+
+**The tropes**, as [trope-book-slate](../../slates/society/trope-book-slate.md) said: *The Host* is an ending of The Gift, the other four are manners in `tropes/table/`. The kit is 19 tropes, 12 manners, 36 endings.
+**Seen live, all five** (a throwaway probe): warmth +1 and regard 3 each way for two strangers at one meal; generosity +1 and regard 4 for somebody hungry with nothing; warmth 0.25 and regard 2 for the cook; constancy +1 for the
+empty chair; regard −25 for a bad meal. ⚠ The empty chair cannot happen at a table laid for sharing, which has one platter and no places: it is a `plain` table's.
+
+**The rooms.** The floor and the table are on `place/kind/lounge-room`, once; both rooms state the approved description. ⚠ Rule 1.4 of the house rules (*a table in the lounge is laid for sharing*) named the one row every room was a clone
+of, so it stopped reaching a side room: 1.5 says it of `place/side-room`.
+**The light**, over the shipped rows (`lounge-light.integration.test.ts`): the main room **75 lux** (25 its own, 40 the bar's, 10 the kitchen's, which is this branch's lamp), a side room **90**. Print wants 60. The floor and the table give none.
+**Stew** serves both: he finds them through the warren, and was seen setting a pie down in the main room and then in a budded one.
+
+### Step 32, red when repeated
+
+Not a pie left over. On a world of its own it is green, and green again at once on the same world, with two pies standing from the run before: `clearPies` takes them. What it is: **the drive threw away what its first reader had heard.** With a
+pie ready (*beside 32* leaves the oven hot and the turn made) Stew brings the first room its pie while the other two are signing in, and the step then drained every line before it began to listen. The pie is there; the line about it is gone.
+Reproduced by having him bring one in that window: the same `[null, "white pizza"]`, the same *Stew walks north* as the first thing heard. The drain is gone from the step.
+
+### Checks
+
+| check | result | wall |
+|---|---|---|
+| server · wire · client tsc | 0 errors each | 135 · — · 28 s |
+| `test:near` against `b1ffca8960` | 1,000 server files, 11,350 tests, and five packs: none red | 991 s |
+| the other kernel files that read shipped rows | 123 files, 1,511 tests, none red | 165 s |
+| the 33 packs either side touched that have tests, whole | 319 files, 2,668 tests, none red | 776 s |
+| 33 gates by name, then 12 again after the owner's six limits and `Patron`'s fix | none red | |
+| after those: server tsc · `lib/npc`, `mud/__tests__`, the lounge's, `platform/agent` | 0 errors · 105 and 226 tests, none red | |
+
+Live: the plan's Drive record, *After religion came in*. **Not run**: the full suite, `lint:family`, the food drive's other steps. `ceiling-rises` is red for the same six old commits and no new one.
+
 ## Left
 
-The audit's fixes, then one live run: the food drive, rubber 12 (first half) and 23, the walk, `circle.dirty`.
+The owner's recheck ([recheck.md](./recheck.md)), then `/finalize`, which the owner starts.

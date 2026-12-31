@@ -3381,3 +3381,27 @@ before/after for the 26 bar lines, and the soak drive's name for the lane (`food
 - **29** (the offer) and **35** (signing in again) read as they did before the inbox.
 
 Slowest: 24 (302 s), 34 (283), 26 (270) eat real meals; 32 (271) waits for two pies; 23 (249) sets out evenings until somebody can pay; 21 (204) and 31 (183) eat and jump the clock.
+
+### After religion came in (2026-12-30, `216ec71df6` on; port 2013)
+
+Only what that merge touches: what stands in the lounge or its kitchen, what tells a trope, `offer`, `arrange`, the cushions, the restart.
+
+| run | commit | start | result | what the red was |
+|---|---|---|---|---|
+| step 32, on a fresh world of its own | `90da86dba2` | 21:09, 10 min with the boot | green | |
+| the same at once on the same world | the same | 21:21, 6 min | green | so no pie left over was ever the matter |
+| the same, Stew made to bring one while the others sign in | the same | 21:27 | red, with yesterday's words | what it was: [merge-sweep-2.md](./food-and-drink/merge-sweep-2.md) § *Step 32, red when repeated*. The step no longer throws away what was heard |
+| the five tropes, a throwaway probe, that world | `7650261246` | 21:37 | **all five fire** | |
+| religion's drive: the shelf's ten steps (the restart among them), and 22 and 23, which read the kit. A fresh world | `7650261246` | 21:45, 7 min with the boot | **12 of 12** | |
+| the browser walk, that world | the same | 21:52, 3.5 min | **6 of 6 tests** | |
+| the food drive: 20, 21, 24, 27, 28, 29, 33, 34, *beside 32*, 32, 35, 36, that world | the same | 21:55, 27 min | 10 green, 2 red | 32 and 35: the walk's three people were still standing in the main room, below |
+| 32, *beside 32* and 35 again, that world after 36's restart | the same | 22:25, 5 min | 35 green, the other two red | a pie from before the restart, below |
+| 34, *beside 32*, 32 and 35 on a fresh world | the same | 22:35, about 15 min with the boot | **4 of 4** | |
+| 19, 23, the one beside it, *beside 32*, 32, 36 on a fresh world, after `Patron` and the fresh body's salt changed | `13fea6a81f` | 23:07, 17 min with the boot | **6 of 6** | |
+
+- **Read by the lounge's own light**: Jeruel and the Constitution off the shelf (religion 2 and 9), and a page in both rooms at nine at night and seven in the morning (34). A side room's table lays four places on one platter.
+- **32 and 35 after the walk**: a closed browser leaves its people standing where they were, and three of them kept the main room from being anybody's first. Everybody in 32 was put in a side room, and with seven bodies in it the main room was *too warm*
+  to sleep in. Seen: the six and seven people in the room's own look. The drive wants a world the walk has not been on.
+- ⛔ **A pie given away is Stew's again after a restart** (this branch's, not the merge's; not fixed). Seen: a white pizza on the kitchen counter, nobody's, and after a restart titled to him. Read in the code: what comes back untitled is titled like a thing
+  just made, to its maker (`ChattelLogic.derivedTitle`). So the house's pie is not there for the staff until it goes stale, and a player who eats it eats Stew's. *Beside 32* is red on such a world, and 32 with it.
+

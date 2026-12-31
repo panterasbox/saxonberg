@@ -40,14 +40,16 @@ nothing. Bev had her own card and one of the house's, and not the third. So a re
 
 ⚠ **Master has it**: `ensureVenueAccountImpl` and `issueHouseCardImpl` are the same there. The world on the box may hold such houses already; only a content reset, or somebody moving the money, mends one that has them.
 
-## Gates left red, each for the owner
+## Gates left red
 
-| gate | file | allowed | now |
+None but `ceiling-rises`, for the same six old commits. The owner, 2026-12-30: *"yes raise those six limits and fix Patron"*.
+
+| gate | file | was allowed | now |
 |---|---|---|---|
-| `host-branches` | `ManualBuild` · `Thermal` | 11 · 10 | 12 · 11 |
-| `mixin-clusters` | `RecipeSlot` · `MealEngagement` · `Midden` | 1 each | 2 each |
-| `kernel-content` | `Patron` (*raw*, *feed*) · `paths` (salt) | 0 · 12 | 2 · 13 |
-| `ceiling-rises` | the same six commits as before | | |
+| `host-branches` | `ManualBuild` · `Thermal` | 11 · 10 | 12 · 11, raised in `8d4b19a2cf` |
+| `mixin-clusters` | `RecipeSlot` · `MealEngagement` · `Midden` | 1 each | 2 each, raised there |
+| `kernel-content` | `paths` (salt) | 12 | 13, raised there |
+| `kernel-content` | `Patron` (*raw*, *feed*) | 0 | **0**, fixed: which foods are a last resort is the person's own row to say (`lastResort`, on `/stuff/agent/person`) |
 
 Green now that were red: `Bulkable`, `Pinch`, `Helping`, `Kinetics`, `Butcherable`, `Portioned`, two of `Patron`'s four. `mixin-clusters` learned that a field declared in a constructor's parameters ties the groups that read it. Counted as an
 ordinary member it would have raised over twenty other classes, so it joins groups and never makes one: eight other lines fell, none rose. No ceiling was raised; `material-classes` 6090 → 6087, `api-gates` 1513 → 1512.

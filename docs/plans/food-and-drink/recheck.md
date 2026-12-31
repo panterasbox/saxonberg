@@ -53,6 +53,10 @@ Every file edited by hand. What each check said: [merge-sweep-2.md](./merge-swee
 | `packages/server/scripts/check-template-census.ts` | master's reader of shipped documents, and this branch's `favorites` |
 | tests: `roster`, `lounge-room`, `check-row-repeats`, `house-rules` (test-fixtures) | the new shapes and counts |
 | `lounge-light.integration.test.ts` | new: the light in both rooms, over the shipped rows |
-| `packages/wire/tests/food-and-drink.dirty.wire.test.ts` | step 34 lays a side room's table too, and reads a page in both rooms |
-| `CLAUDE.md`, `docs/subsystems/{content-packs,narrative,behavior}.md` | both sides' lines; the kit's counts; one comment as in `caters` |
+| `packages/wire/tests/food-and-drink.dirty.wire.test.ts` | step 34 lays a side room's table too, and reads a page in both rooms; step 32 keeps all it hears |
+| `CLAUDE.md`, `docs/subsystems/{content-packs,narrative,behavior,location}.md` | both sides' lines; the kit's counts; one comment as in `caters`; what the lounge's kind of room holds |
 | `docs/slates/society/trope-book-slate.md`, `docs/slates/world/lounge-slate.md` | what each said to do is done |
+| `packages/server/scripts/{host-branches,cohesion,kernel-content}-baseline.txt` | the six limits you approved, one each, in a commit of their own (`8d4b19a2cf`) |
+| `packages/server/src/mud/lib/npc/Patron.ts`, `packages/content/generic-objects/content/stuff/agent/person.yaml` | the engine no longer names *raw* and *feed*. A person's row says what they have only when there is nothing else (`lastResort`); every NPC person has those two from the kind they extend, so nobody chooses differently |
+| `packages/server/src/mud/lib/npc/NPC.ts` | a role's fresh body has its salt back too |
+| tests: `NPC.meal`, `NPC.freshBody` (new), the wiki's field snapshot | those two, over the shipped rows. ⚠ The snapshot had been red on this branch since `0036b12554` (`bleeds`), in a folder no run had taken in |
