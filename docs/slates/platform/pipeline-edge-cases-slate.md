@@ -223,6 +223,7 @@ somebody else, and no language it does not know. What it may do with that is thr
   long**, whether the person is **told**, and **where it is written down**. `mod inspect` already answers all five for a home
   (moderation.md § Homes) and is the pattern. The Prime Minister decides which seats may open what; opening it leaves the
   same record whoever does it, the Prime Minister included.
+- Every private thing, with its answers: [privacy-slate](./privacy-slate.md) § 5b.
 - *For what a place remembers of you:* you, always; the place's own staff, as far as their job uses it; the Constabulary with
   a cause, for a day, and you are told.
 - **An author's error log never holds what people said.** It is the easy way round, and the likely accident.
