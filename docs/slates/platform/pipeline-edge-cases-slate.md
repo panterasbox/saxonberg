@@ -322,8 +322,11 @@ came with the beta.
 | what somebody made | theirs, in their repo | theirs still |
 | the ground it stands on | lent, and says so | everybody's goes back at once |
 | that they were here | on their record | stays |
-| standing | real, and votes | **open**. Money given in the alpha keeps a weight of its own (its era, standing-ledger.md); work might do the same |
+| standing | real, and votes | ⭐ it survives for now, and may be zeroed, for everybody or nobody **[DECIDED — the owner]** |
 
+- ⭐ *"standing survives for now but … we need written into the alpha terms we can zero it out. but it'll be all or nothing we
+  won't ever fuck with one person."* In the terms of use now, with one exception stated: what a court takes back from a
+  cheat (§ 6).
 - **Throttled three ways:** one place each until it has been looked after · so many new places a week · names drawn when there
   is a line, never first come.
 - **What the alpha tests is the pay.** Each week the draft says what everybody earned, and the owner knows whether it is true.
