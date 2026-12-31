@@ -60,3 +60,9 @@ Every file edited by hand. What each check said: [merge-sweep-2.md](./merge-swee
 | `packages/server/src/mud/lib/npc/Patron.ts`, `packages/content/generic-objects/content/stuff/agent/person.yaml` | the engine no longer names *raw* and *feed*. A person's row says what they have only when there is nothing else (`lastResort`); every NPC person has those two from the kind they extend, so nobody chooses differently |
 | `packages/server/src/mud/lib/npc/NPC.ts` | a role's fresh body has its salt back too |
 | tests: `NPC.meal`, `NPC.freshBody` (new), the wiki's field snapshot | those two, over the shipped rows. ⚠ The snapshot had been red on this branch since `0036b12554` (`bleeds`), in a folder no run had taken in |
+
+## 5. After that
+| file | why |
+|---|---|
+| `lib/npc/NPC.ts` (`applyProps`), `NPC.sleep.test.ts`, `docs/subsystems/metabolism.md` | being handed a card started a person's hunger at birth (`8b28299fc0`) |
+| `lib/npc/__tests__/NPC.meal.test.ts` | reads the shared person row, not Wren's |

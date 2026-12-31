@@ -285,7 +285,7 @@ describe('⭐⭐ what they would have', () => {
   /** Somebody who has what every person's row states. */
   function person(): NPC {
     const p = patron();
-    p.setLastResort(shipped('/world/lounge/agent/wren').lastResort as string[]);
+    p.setLastResort(shipped('/stuff/agent/person').lastResort as string[]);
     return p;
   }
 
