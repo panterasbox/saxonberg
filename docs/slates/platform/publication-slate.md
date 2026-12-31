@@ -290,7 +290,7 @@ says which it is (document-store.md: `shipped`, `filed`). Counted 2026-12-31 ove
 | neither | 3 | log · subject · venue-eighty-six | no |
 
 - **On disk a home is one clone holding what is written for all three trees**: content rows, code, and shipped documents
-  (`scripts/login.msh`). The game installs the rows and the documents from it. Beside them in Mongo, with no file behind
+  (`login.msh.yaml`). The game installs the rows and the documents from it. Beside them in Mongo, with no file behind
   them, are the filed ones. `ls` shows one home.
 - **Writing a shipped kind writes the file, installs it and commits.** Filing one touches no file.
 - **Something that happened can be kept with a pack on purpose.** A picture commissioned in the game is a record; *keep it
@@ -298,6 +298,36 @@ says which it is (document-store.md: `shipped`, `filed`). Counted 2026-12-31 ove
 - ⚠ **A law the floor passes must commit itself.** Enactment writes the law's document in the database and nowhere else
   (`DocumentApi.enactLaw`), while the law's pack holds the old text in git; the next merge that touches it finds two laws.
   The vote is its reviewer.
+
+### ⭐⭐ A pack says plainly what is what (2026-12-31)
+
+The owner: *"I don't think I want our entire content pack structure based on naming conventions. we should be explicit about
+what gets filed where. Looking at this I would have no idea what's what."*
+
+**Today** the installer sorts by folder name: `src/` is code; a folder named for a document kind (`recipes/`, `msh/`, `law/`)
+holds documents; anything else under `content/` is a row. A document in the wrong folder silently becomes a row. Rows carry
+their whole path (`content/world/lounge/agent/tolla.yaml`) and documents do not (`content/msh/last-call.msh`). Counted
+2026-12-31: 3,617 of 3,844 rows say what they are (`class:` or `extends:`); **18 of 3,265 documents say their kind**.
+
+```
+daves-bar/
+  pack.yaml                          who, what it needs, its root
+  content/agent/tolla.yaml           the content tree
+  documents/martini.recipe.yaml      the document tree
+  documents/last-call.msh.yaml
+  source/agent/tolla.ts              the source tree
+```
+
+- **Three folders, one for each tree [PROPOSED]**, with the names the game uses. Every path in them is relative to the
+  pack's root.
+- ⭐⭐ **A document's kind is in its file name, and every document is YAML [the owner]:** *"I dunno if I want msh scripts having a
+  different convention than any other doc. I think we want something like last-call.msh.yaml and there's always a packet of
+  data around the script for whatever. the same would work with any document 'kind'."* The script goes in `source:`, as the
+  store already keeps it, and may then say what it is for.
+- **The kind is said once**, there and not inside. Folders under `documents/` are for people.
+- *Follows:* a wiki page is `<slug>.wiki.yaml`, with no exception for long prose.
+- ⚠ An error in a script counts lines from the script, not from the file.
+- Mechanical, and of a piece with relative paths and the pack reorganization.
 
 ### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
 *"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.
