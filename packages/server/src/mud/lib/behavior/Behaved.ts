@@ -74,12 +74,16 @@ import {
 } from './brain';
 import { BehaviorBeat, BEHAVIOR_BEAT_TYPE } from './BehaviorBeat';
 import { BrainMoves } from './BrainMoves';
+import type { ScriptBox as ScriptBoxClass } from '../../api/script-box'; // SPIKE
 import { Urgency, URGENCY_BANDS, type TaskKind } from './Urgency';
 
 /** Code defaults for the beat dials — identity when app-settings is unwarmed. */
 const DEFAULT_BEAT_MS = 20_000;
 const DEFAULT_BEAT_NIGHTLY_MS = 120_000;
 const DEFAULT_BEAT_MIN_GAP_MS = 3_000;
+
+/** SPIKE: loaded on first use, or it would import NPC while NPC is still importing this. */
+let scriptBox: typeof ScriptBoxClass | null = null;
 
 /** ± jitter applied to every cadence interval (anti-lockstep). */
 const JITTER_FRACTION = 0.25;
@@ -272,7 +276,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     ): Promise<DialogueOpenResult | { ok: false; reason: 'not-conversational' }> {
       for (const spec of this.getBehaviors()) {
         if (spec.trigger !== 'engage') continue;
-        const brain = StuffApi.resolveExportSync(spec.brain, BRAIN_EXPORT) as BrainStatics | null;
+        const brain = this._resolveBrain(spec.brain);
         const open = brain?.open;
         if (!open) continue;
         const npc = this as unknown as Stuff;
@@ -470,6 +474,8 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     // ───────── wiring ─────────
 
     private async _wireBehaviors(): Promise<void> {
+      scriptBox ??= (await import('../../api/script-box')).ScriptBox; // SPIKE
+      await scriptBox.warm(this as unknown as Stuff);
       this._behaviorsLive = true;
       // Seed the movement baseline so spawning doesn't "greet" everyone
       // already present.
@@ -1094,6 +1100,8 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     private _resolveBrain(path: string): BrainStatics | null {
+      const boxed = scriptBox?.brainFor(this as unknown as Stuff, path); // SPIKE
+      if (boxed) return boxed;
       const exp = StuffApi.resolveExportSync(path, BRAIN_EXPORT);
       return (exp as BrainStatics | null) ?? null;
     }

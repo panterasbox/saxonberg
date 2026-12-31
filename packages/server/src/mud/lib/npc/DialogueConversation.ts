@@ -127,15 +127,15 @@ export class DialogueConversation implements SustainedEngagement {
   readonly interruptibleBy: ReadonlySet<AbortReason> = new Set<AbortReason>();
   readonly cancelable = true;
 
-  private readonly npc: Stuff & Engaged;
-  private readonly player: Stuff & Engaged;
-  private readonly interactive: Interactive;
+  protected readonly npc: Stuff & Engaged;
+  protected readonly player: Stuff & Engaged;
+  protected readonly interactive: Interactive;
   private readonly tree: DialogueTree;
   /** Ephemeral per-conversation scratch (never persisted). */
   private readonly scratch: Record<string, string | number | boolean> = {};
   private currentNodeId = "";
   private partner: SustainedEngagement | null = null;
-  private active = true;
+  protected active = true;
 
   constructor(
     npc: Stuff & Engaged,
@@ -223,7 +223,7 @@ export class DialogueConversation implements SustainedEngagement {
 
   /* ───────────────── the loop ───────────────── */
 
-  private async drive(): Promise<void> {
+  protected async drive(): Promise<void> {
     try {
       while (this.active) {
         const node = this.tree.nodes[this.currentNodeId];
@@ -294,7 +294,7 @@ export class DialogueConversation implements SustainedEngagement {
   /* ───────────────── flow control ───────────────── */
 
   /** Cancel the NPC-side engagement (drives onAbort → full teardown). */
-  private end(): void {
+  protected end(): void {
     if (!this.active) {
       // Already torn down by onAbort; nothing to cancel.
       return;
@@ -302,7 +302,7 @@ export class DialogueConversation implements SustainedEngagement {
     SchedulerApi.cancel(this, "cancelled");
   }
 
-  private coPresent(): boolean {
+  protected coPresent(): boolean {
     if (!MixinApi.isContainable(this.npc)) return false;
     if (!MixinApi.isContainable(this.player)) return false;
     const a = (this.npc as Stuff & Containable).getContainer();
@@ -310,7 +310,7 @@ export class DialogueConversation implements SustainedEngagement {
     return a !== null && a === b;
   }
 
-  private speak(speaker: Stuff, text: string, target: Stuff): void {
+  protected speak(speaker: Stuff, text: string, target: Stuff): void {
     if (MixinApi.isVocal(speaker)) speaker.say(text, target);
   }
 
