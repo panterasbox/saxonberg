@@ -36,3 +36,23 @@ About 200 more files changed only in comments or test titles: plan numbers taken
 
 ## 3. The merges themselves: `git show b0a284808a` (sweep-2) · `git show ea2f35dec3` (inbox)
 Settled by hand: `CraftingLogic`, `MaterialLogic`, `RecipeCatalogue`, `Freshness`, `ThermalDose`, `Material`, `BlendLabel`, `Recipe`, `api/{crafting,material}.ts`; the rest is renamed calls. The inbox had one conflict, a counted limit. [merge-sweep-2.md](./merge-sweep-2.md) has each.
+
+## 4. The merge of religion (!945): `git show 216ec71df6`, and the drive's commit after it
+Every file edited by hand. What each check said: [merge-sweep-2.md](./merge-sweep-2.md) § *The third merge*.
+
+| file | why it changed |
+|---|---|
+| `packages/content/morality-commons/content/give-or-withhold/tropes/the-gift.yaml` | *The Host* is an ending of The Gift now; `tropes/table/the-host.yaml` is gone |
+| the same pack's `tropes/table/{breaking-bread,the-cooks-thanks,the-empty-chair,the-bad-meal}.yaml` | manners, in the shape every trope has now; the words are the same |
+| `packages/content/panterasbox-lounge/content/world/lounge/place/kind/lounge-room.yaml` | the cushioned floor and the brass table, once, for every kind of room; the comment says where the light comes from |
+| `.../place/lounge.yaml`, `.../place/side-room.yaml` | the approved description in both; the main room keeps the shelf and its line |
+| `.../content/law/house-rules.yaml` | ⚠ **a new clause, 1.5**: *So is a table in one of its side rooms.* A side room has a path of its own now, so rule 1.4 no longer reached it |
+| `packages/content/panterasbox-lounge/README.md` | which row has the floor and the table |
+| `packages/server/src/mud/lib/behavior/caters.ts` | a comment: the side rooms are clones of one row, not every room |
+| `packages/server/scripts/check-{boundary-roles,folders,reason-rows,row-repeats,silent-catch,subcommand-words}.ts` | the counts, measured, with both sides' reasons kept |
+| `packages/server/scripts/check-template-census.ts` | master's reader of shipped documents, and this branch's `favorites` |
+| tests: `roster`, `lounge-room`, `check-row-repeats`, `house-rules` (test-fixtures) | the new shapes and counts |
+| `lounge-light.integration.test.ts` | new: the light in both rooms, over the shipped rows |
+| `packages/wire/tests/food-and-drink.dirty.wire.test.ts` | step 34 lays a side room's table too, and reads a page in both rooms |
+| `CLAUDE.md`, `docs/subsystems/{content-packs,narrative,behavior}.md` | both sides' lines; the kit's counts; one comment as in `caters` |
+| `docs/slates/society/trope-book-slate.md`, `docs/slates/world/lounge-slate.md` | what each said to do is done |

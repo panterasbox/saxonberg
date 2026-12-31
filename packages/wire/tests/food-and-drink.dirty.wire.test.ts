@@ -1741,7 +1741,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await leaves(gone);
     await rooms({ budThreshold: 10 });
     const piesIn = (room: string): Promise<string[]> => ev<string[]>(`${byId(room)}?.getContents().map((t) => t.getTemplatePath() ?? '').filter((p) => /-pizza$/.test(p)) ?? []`);
-    for (const s of [a, b]) await s.drainProse();
+    // ⚠ Nothing they have heard is let go: with a pie ready he brings the first of them one while the others sign in.
     const bakes = async (done: () => Promise<boolean>, tries: number): Promise<boolean> => {
       for (let i = 0; i < tries; i++) {
         if (await done()) return true;
