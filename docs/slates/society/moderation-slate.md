@@ -1628,5 +1628,45 @@ turns into that changes kind out loud: the person is told it has.
 **Whose power it is.** The Prime Minister's, seat by seat, as the seat's grants already are. A seat may have care without
 discipline: a lounge host who may open a stall and may not ban.
 
+### ⭐⭐⭐ The house first, and the constable a guest **[DECIDED — the owner, 2026-12-31; the examples and the grounds PROPOSED]**
+
+*"the local authority should have the right of first refusal on all law enforcement incidents. and the constables even
+though they work for the state need to respect local laws unless I dunno maybe they get a warrant or writ or something from
+the court. I'd have to see examples."*
+
+So a call goes to whoever holds the place before it goes to a constable. They take it, hand it on, or let it lapse; then a
+constable may come. On somebody's ground a constable keeps the house's rules like anybody else, unless a court says
+otherwise in writing.
+
+**The local authority** is the nearest one that answers: the house, then the government over it (the city), then the
+Constabulary.
+
+| | what happened | who acts | the constable needs |
+|---|---|---|---|
+| 1 | somebody will not leave Dave's bathroom | Dave's staff. If nobody is on, or they ask, a constable | the house's leave |
+| 2 | somebody breaks a rule of Dave's: hats off at the bar | Dave's, only ever | *nothing: it is not theirs.* It is no crime (House Rules Act 1.4) |
+| 3 | Dave's has told them to go and they stay | now it is trespass, which is public law. Dave's may still handle it, or call | the house's asking |
+| 4 | somebody is being hurt, or a child is in danger, right now | whoever is nearest | nothing. They act, and answer for it after |
+| 5 | somebody is harassing a player across three places | no one place can. The Constabulary | its own seat, for its own acts. Inside a house, still a guest |
+| 6 | the staff room is locked and a report says something is wrong in it | the house is asked first | leave, or a **warrant** |
+| 7 | ⭐ the report is about **Dave** | the house may not judge itself | a warrant, and Dave is told when it is served |
+| 8 | the city forbids gambling and Dave's has a card game | the city, then the court | a warrant to go past the public room |
+
+**A warrant** is the court's word in writing, with five answers (§ private, pipeline-edge-cases 5.4): what may be opened,
+why, until when, who is told and when, where it is kept. Narrow: this room, this week, this reason. It is shown at the door,
+and the house may contest it after and not before.
+
+**Two times nobody waits for a house or a court:** somebody is being harmed now, and what is said or shown breaks the
+Conduct Code, which is the floor under every house's rules. Acting on the first is reviewed every time, whether or not
+anybody complains, since "it was an emergency" is what every abuse of this power says.
+
+**A house cannot use this to hide.** First refusal is a chance to act and not a veto. A house that lets calls lapse loses its
+turn sooner, and one that keeps doing it is a question of neglect for the court.
+
+⚠ **The Constabulary's charter says otherwise today:** *its reach is the whole realm* (1.2) and *a constable may take every
+act … with the reach of the whole realm* (0.1). The reach may stay; going first may not. ⚠ **While the community is small**
+the court and the head of the constables are the same person, so a warrant is worth little until a second person can grant
+one.
+
 **Open:** whether it is a verb of its own or `mod`'s; what a disconnected body is owed (absent-body-slate); whether a venue
 may ask for its own staff to take calls before a constable does.
