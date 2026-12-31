@@ -1629,7 +1629,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await leaves(s);
   }, 900_000);
 
-  it('step 34 [player] · the lounge, by night and by day, in the first room and one opened later: its floor, its table, a slice sitting on the cushions', async () => {
+  it('step 34 [player] · the lounge, by night and by day, in the first room and one opened later: its floor, its table, a page read there, a slice sitting on the cushions', async () => {
     await rooms({ budThreshold: 1, mergeWatermark: 0, reapGraceMs: 3_600_000 });
     try {
       for (const hour of [21, 7]) {
@@ -1645,7 +1645,13 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
           if (i === 0) says(look, "A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the restroom.");
           says((await say(s, 'look cushions')).text, 'Fans, chevrons and sunbursts, no two from the same place. They are deep enough to sleep on.');
           says((await say(s, 'look table')).text, 'Brass, knee-high and wide enough for a pizza.');
-          if (hour === 21 && i === 0) {
+          // Dim, and a page can be read in it, whichever room it is.
+          const page = await hand(s, '/world/lounge/thing/book/constitution');
+          const read = (await say(s, `read #${page}`)).text;
+          check(read).toMatch(B2 ? /never/ : /The Constitution of the Compact · .*page \d+ of \d+/);
+          never(read, /cannot make out a word/, 'There is writing on the book, but you cannot make out a word of it in this light.');
+          await say(s, `drop #${page}`);
+          if (hour === 21) {
             // Laid as its house rules say, for sharing: one platter, and nobody is short of a fork.
             const platter = await put(s, `${W}platter`);
             const laid = (await say(s, 'arrange table for 4')).text;

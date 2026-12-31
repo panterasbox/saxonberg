@@ -1,6 +1,6 @@
 # The book of tropes — entry by entry
 
-> **Status: PARTIAL** — the kit is filed, 19 tropes and 9 manners with 32 endings the game can see, each a page in the wiki →
+> **Status: PARTIAL** — the kit is filed, 19 tropes and 12 manners with 36 endings the game can see, each a page in the wiki →
 > [narrative.md](../../subsystems/narrative.md); their words were approved 2026-12-30. Begun with the owner 2026-12-27. The one book of
 > [faith-slate](./faith-slate.md) § 8a: tightly held, finite and *"probably quite large"*, its tropes discovered and
 > never invented. The matcher and the shipped rows are [narrative.md](../../subsystems/narrative.md); the test and the
