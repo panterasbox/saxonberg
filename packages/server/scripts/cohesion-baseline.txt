@@ -68,6 +68,8 @@ packages/server/src/mud/lib/command/Reason.ts#Reason 2
 packages/server/src/mud/lib/commerce/PricedOffer.ts#PricedOfferMixin 2
 packages/server/src/mud/lib/connection/SaxonbergClient.ts#SaxonbergClientMixin 3
 packages/server/src/mud/lib/craft/ManualBuildStep.ts#ManualBuildStep 2
+# RecipeSlot 1 to 2 (owner, 2026-12-30: "yes raise those six limits and fix Patron"): a row's independent fields
+packages/server/src/mud/lib/craft/RecipeSlot.ts#RecipeSlot 2
 packages/server/src/mud/lib/craft/Tool.ts#ToolMixin 2
 packages/server/src/mud/lib/creature/Creature.ts#Creature 4
 packages/server/src/mud/lib/culture/Holiday.ts#Holiday 2
@@ -105,6 +107,8 @@ packages/server/src/mud/lib/material/Material.ts#Material 4
 packages/server/src/mud/lib/material/Solution.ts#SolutionMixin 3
 packages/server/src/mud/lib/maturation/MaturationProfile.ts#MaturationProfile 5
 packages/server/src/mud/lib/message/Sensor.ts#SensorMixin 2
+# MealEngagement 1 to 2 (owner, 2026-12-30: "yes raise those six limits and fix Patron"): the engagement's own members beside the meal
+packages/server/src/mud/lib/metabolism/MealEngagement.ts#MealEngagement 2
 packages/server/src/mud/lib/moderation/Sanction.ts#Sanction 2
 packages/server/src/mud/lib/mould/Mould.ts#MouldMixin 2
 packages/server/src/mud/lib/npc/Cast.ts#CastMixin 4
@@ -199,6 +203,8 @@ packages/server/src/mud/platform/thing/BilgeWell.ts#BilgeWell 2
 packages/server/src/mud/platform/thing/CharterBook.ts#CharterBook 2
 packages/server/src/mud/platform/thing/Corpse.ts#Corpse 2
 packages/server/src/mud/platform/thing/Door.ts#Door 2
+# Midden 1 to 2 (owner, 2026-12-30: "yes raise those six limits and fix Patron"): the heap beside the protocol a sink answers
+packages/server/src/mud/platform/thing/Midden.ts#Midden 2
 packages/server/src/mud/platform/thing/equipment/Garment.ts#Garment 2
 packages/server/src/mud/platform/thing/IceBlock.ts#IceBlock 2
 packages/server/src/mud/platform/thing/JobBoard.ts#JobBoard 2

@@ -28,7 +28,8 @@ packages/server/src/mud/lib/concealment/Concealable.ts 1
 packages/server/src/mud/lib/connection/SaxonbergClient.ts 1
 packages/server/src/mud/lib/craft/Assembled.ts 2
 packages/server/src/mud/lib/craft/Butcherable.ts 1
-packages/server/src/mud/lib/craft/ManualBuild.ts 11
+# ManualBuild.ts 11 to 12 (owner, 2026-12-30: "yes raise those six limits and fix Patron"): the liquid already in the pot counts, and some builds are not vessels
+packages/server/src/mud/lib/craft/ManualBuild.ts 12
 packages/server/src/mud/lib/craft/Tool.ts 1
 packages/server/src/mud/lib/creature/Attended.ts 1
 packages/server/src/mud/lib/description/Detailed.ts 1
@@ -104,7 +105,8 @@ packages/server/src/mud/lib/storage/Store.ts 3
 packages/server/src/mud/lib/stuff/Stackable.ts 5
 packages/server/src/mud/lib/supply/Supplied.ts 4
 packages/server/src/mud/lib/thermal/SelfHeating.ts 1
-packages/server/src/mud/lib/thermal/Thermal.ts 10
+# Thermal.ts 10 to 11 (owner, 2026-12-30: "yes raise those six limits and fix Patron"): what is in a hot vessel goes on cooking, and some hot things hold no pool
+packages/server/src/mud/lib/thermal/Thermal.ts 11
 packages/server/src/mud/lib/trait/Dispositioned.ts 1
 packages/server/src/mud/lib/vitals/Vitals.ts 37
 packages/server/src/mud/lib/wetness/Wet.ts 5
