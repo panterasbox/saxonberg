@@ -136,10 +136,15 @@ public, and somebody brings a case.** A column below says which.
 | 3.1 | somebody links an account that is not theirs | holds | GitLab signs them in |
 | 3.2 | a commit under another's email | ⛔ hole | the author is what git says, and blame credits a verified email's account whoever pushed. *Shut by:* a commit counts as its author's only when their linked account, or the game for them, pushed it; else it is the pusher's, and says so |
 | 3.3 | a commit that claims `<somebody>@saxonberg.local` | ⛔ hole | read as that player's in-game commit. *Shut by:* the same, and that address counts only from the game's own account |
-| 3.4 | the game's account is let into a repo, then taken over | open | it can reach what let it in, and no more |
-| 3.5 | a repo is deleted, made private or renamed | open | the live clone still has the commit it runs |
-| 3.6 | history rewritten after a publish | open | the live commit must be kept, whatever the repo now says |
-| 3.7 | a linked account is closed or banned on GitLab | open | |
+| 3.4 | the game's own account is stolen | *shut by* | the thief can write in every repo that let it in, and can put nothing live: what goes live is said yes to in the game, by whoever holds the ground. Every repo's owner is told, and the copies (3.5) show what was changed |
+| 3.5 | a repo is deleted, made private or renamed | *shut by* | **the game keeps a copy of every version it publishes**, in a repo of its own that nobody writes by hand. The live game never needs the author's repo again to go on running, or to go back a version |
+| 3.6 | history rewritten after a publish | *shut by* | the same copy. A publish names one exact version, and the copy has it. The author is told their repo no longer holds what is live |
+| 3.7 | a linked account is closed or banned on GitLab | *shut by* | they keep their ground and may still edit in the game. They link another account or another repo, and the copy fills it. GitLab's ban is GitLab's, not ours |
+| 3.8 | an author's GitLab account is stolen | *shut by* | the thief can change the repo and ask to publish. The yes is asked of the person in the game, who signs in with a different account. ⚠ An author who also approves their own changes by reflex has only one lock, so the yes shows what changed (§ 17) |
+| 3.9 | the owner's GitLab account is stolen | holds, by one lock | the live box runs whatever lands on `master`, so for the platform itself GitLab **is** the yes. Read 2026-12-31: one member, `master` is maintainers only, no force pushes, two-factor is on and the group requires it. A second maintainer, one day, is a second way in |
+
+**The rule:** *GitLab is where work is kept; the game is where it is said yes to.* Nothing done on GitLab alone changes a
+place in the live game. The platform is the one exception, and it has one keeper.
 
 ## 4. Publishing
 
