@@ -1660,6 +1660,10 @@ and the house may contest it after and not before.
 Conduct Code, which is the floor under every house's rules. Acting on the first is reviewed every time, whether or not
 anybody complains, since "it was an emergency" is what every abuse of this power says.
 
+**What the house is told when it is asked [DECIDED — the owner, 2026-12-31: "yeah that works"].** That there is a report, and
+what kind. Never who made it. When the report is about the house itself it is not asked at all: the constable goes to the
+court.
+
 **A house cannot use this to hide.** First refusal is a chance to act and not a veto. A house that lets calls lapse loses its
 turn sooner, and one that keeps doing it is a question of neglect for the court.
 
