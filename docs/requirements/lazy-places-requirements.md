@@ -79,13 +79,9 @@ player needs it like anything else. it depends on the story you're telling."* An
 whenever I am*. A zone that says nothing brings nothing. ⛔ It is never a default, and never a way around loading on use. Places,
 people and things do not load one another to set a scene, and a business does not bring its rooms by being read.
 
-**The launch world, case by case:**
-
-| zone | what it keeps | why |
-|---|---|---|
-| **the lounge** | Dave's Bar, its business and the staff on shift, from the start of the game | its orders are on the front page before anybody is in |
-| **Market Street** | nothing | a shop stands when somebody comes in. One house has a shift, the carriers at the trade court, and it waits too |
-| **Saxonberg** (the Post, the studio) | nothing | nothing is waiting on them; the Post stands when somebody needs it |
+⭐ **There is no universal rule about what a zone pulls in** (the owner): not for workplaces, not for staff, not for anybody. The zone
+coordinates, and each author decides. What the launch zones say on the first day is content, changed on the row whenever the story wants
+it: the lounge keeps Dave's Bar, because its orders are on the front page before anybody is in. The others start out saying nothing.
 
 What a zone loads with a room today (the house that runs it, its building, its horizon) stays as it is.
 
