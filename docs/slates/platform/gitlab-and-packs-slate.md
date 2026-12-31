@@ -257,7 +257,22 @@ change. *Wanted:* the commit's id on the row, so each leads to the other.
 
 **Drafts:** cms-slate's changeset overlay was never built, and is dropped. A draft is a branch.
 
-**Other tools** for review and issues have not been compared. GitLab stays meanwhile (§ 4).
+### Where review and bugs end up **[the direction is the owner's, 2026-12-31; the rest PROPOSED]**
+
+*"if the game is successful over a long enough timeline we'll want bugtracking and code review inside our own engine running
+in our client. but between now and then I'm up for whatever makes that transition the easiest later … there's a lot of claims
+and deeds being recorded throughout all our processes and I dunno how well gitlab is built to capture any of it."*
+
+- ⭐ **GitLab is never the only place that knows something.** It holds the code and runs the tests. The game keeps the record
+  from the first day: who (the character, and by what right), what they claimed (*I read this and it is honest*), and what
+  came of it (stood, struck, paid, taken back). GitLab knows an account, a seat and *merged*.
+- **So an approval is an act in the game**, which then tells GitLab to merge, and the facts that matter ride in the commit's
+  trailers too.
+- **It moves over by pieces:** big changes read on GitLab and recorded in the game · small ones read and taken in the game ·
+  in the end, all. By then only the screen changes.
+- **The parts exist:** a bug is a thread with a status (forums), a review is a thread on a change, *I'll take this one* is
+  the job board, a fix is a deed (chronicle).
+- **Other tools were not compared, and need not be:** what is asked of the host is git, tests and a way out.
 
 ## 8. Open
 
