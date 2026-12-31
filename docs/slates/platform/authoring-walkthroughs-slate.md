@@ -66,7 +66,11 @@ and nobody is told *permission denied*.
   names whoever is acting, so taking a suggestion has to carry its author. Taken *with changes*, both wrote it.
 - **What was looked at is what goes in.** A yes names one exact version. Change it after they looked and the yes is void.
 - **It went stale.** They changed the same words since. It is shown against what is there now, and never forced.
-- **Who may send one.** Anybody with a character; a fixed typo should not need a GitLab account. A holder may ask for a linked
+- **It happens in your home, like everything you write [the owner, 2026-12-31: *"I just hesitate to make anything happen
+  outside of a homedir"*].** A suggestion is a file in your home that points at what it would change. The holder's inbox
+  points at your file; nothing of yours is written on their ground until they take it. When they do, it goes into their
+  place and their repo, and is theirs to keep. If your home is gone before that, so is the suggestion.
+- **Who may send one.** Anybody with a home, and everybody has one, with git or without. A holder may ask for a linked
   account, or close the door, for their own place. A few may wait on one holder at a time from one person, more once some have
   been taken.
 - **Code** is suggested the same way, and shows that it is code.

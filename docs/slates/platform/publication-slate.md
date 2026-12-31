@@ -343,6 +343,20 @@ daves-bar/
   settle it as they like.
 - A publish names a commit, so what is live is never in doubt.
 
+### A home without git is not kept **[DECIDED — the owner, 2026-12-31]**
+
+*"I would also wanna make sure that people understand a homedir without git is ephemeral until you clone an actual repo. we
+make no guarantees about what we keep on disk."*
+
+- Everybody has a home and may write in it. Until a repo is cloned there, it is a scratchpad: it may be gone tomorrow, and
+  nobody owes it back.
+- **It is said where the work is, not in a page of terms** *(proposed)*: beside the files, *Not saved anywhere else. Link
+  GitLab to keep this*; once, in plain words, the first time somebody writes there; and again before anything is published,
+  since a place needs a repo behind it.
+- Linking later takes what is there and commits it. Nothing is lost by having started without.
+- **With git too, the disk is only a working copy.** What is committed and pushed is kept, by GitLab. What was written since
+  the last commit is not, which is why the game commits when you stop.
+
 ### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
 *"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.
 but I want it to ship in the same pack as the lounge, which is run by the lounge committee."*
