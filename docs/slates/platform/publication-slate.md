@@ -329,7 +329,13 @@ daves-bar/
 - ⚠ An error in a script counts lines from the script, not from the file.
 - Mechanical, and of a piece with relative paths and the pack reorganization.
 
-### When it commits **[DECIDED — the owner, 2026-12-31: "commit when I stop"]**
+### When it commits **[REOPENED — the owner, 2026-12-31]**
+
+⚠ The owner said *"commit when I stop"* earlier the same day, and then: *"I'm not sure about this autocommit business I don't
+remember saying yes to that."* The first bullet below is the earlier answer and is **not settled**. *Proposed instead:* the game
+never commits by itself. Saves go to disk, the files say what is not committed yet, and signing out with something uncommitted
+says so once. You commit, with your own message, and a publish asks for one.
+
 
 - **Every save is written to disk**, so nothing is lost. **A commit is made when the author stops**: at a publish, at sign-out,
   or when the work has been left alone a while. The message is written from what changed. An author may commit at any time
@@ -355,7 +361,7 @@ make no guarantees about what we keep on disk."*
   since a place needs a repo behind it.
 - Linking later takes what is there and commits it. Nothing is lost by having started without.
 - **With git too, the disk is only a working copy.** What is committed and pushed is kept, by GitLab. What was written since
-  the last commit is not, which is why the game commits when you stop.
+  the last commit is not, so the files always say what is not committed yet (when it commits is reopened, above).
 
 ### Dave's Bar **[DECIDED — the owner, 2026-12-30]**
 *"I want to approve all changes to my own bar area, that's the point of making it mine and not something built by committee.

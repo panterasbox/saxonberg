@@ -85,6 +85,13 @@ and nobody is told *permission denied*.
 ⚠ **The trap** is a hundred good typos and then one that is not. So what a change does to money, goods, doors, keys and other
 people's things is at the top, every time, whoever sent it, and is never folded away because they have been right before.
 
+### Closing a place in an emergency **[DECIDED — the owner, 2026-12-31: "yeah that fits"]**
+
+The holder is asleep and the place is paying out money. The house is asked first, as always (moderation-slate § The house
+first). If nobody answers and it cannot wait, a constable may close it on the spot, with the reason in writing. The holder is
+told at once. It opens again by itself after a day unless a court says otherwise, or sooner if the holder has mended it.
+Closing is all a constable may do: they may not edit it.
+
 ## D. An engine change: allergies
 
 Merge request → a wizard's review → tests → `live` → a new fact for everybody's scripts. It works today, without the `live`
@@ -213,6 +220,6 @@ included. ⚠ With a pool of one, a complaint about the bar then has no judge.
 4. Asking an office for land, with what is in the ground as a term (A)
 5. The box and `affect()` (A)
 6. Pay for keeping: patches, reviews, upkeep, engine work (D)
-7. Closing a place in an emergency; reporting a place; striking a version (C, E)
+7. ~~Closing a place in an emergency~~ *(designed, C)*; reporting a place; striking a version (C, E)
 8. Showing authors what is imported; shops that prefer local (A)
 9. Adopting what was abandoned (F)
