@@ -21,7 +21,7 @@
  * dialogue-authoring time, for one consumer. The vocabulary is the same
  * one; this gate applies it to the **seeding** path, at build time,
  * across every shipped pack, and covers the dialogue guards too so a
- * misspelt guard fact fails the build rather than one tree.
+ * misspelled guard fact fails the build rather than one tree.
  *
  * ## Rules
  *

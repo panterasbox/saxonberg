@@ -6,7 +6,7 @@
  *
  * A mixin is composed onto many hosts, and its header sentence says what
  * every one of them is. A branch inside it on what THIS host is —
- * `if (MixinApi.isMould(this))`, `this.fuelSource().kind === 'worked'`,
+ * `if (MixinApi.isMold(this))`, `this.fuelSource().kind === 'worked'`,
  * `this instanceof Ship` — is the mixin answering for one host kind with
  * code the others carry and never run. The host decides: an override on
  * the host (or a hook the host's own mixin answers), never a rolodex of
@@ -62,7 +62,7 @@
  * A predicate the script cannot resolve, or a mixin with no composition it
  * can find, is counted (closed, never open).
  *
- * ⚠ A branch on ANOTHER object (`MixinApi.isMould(target)`) is not this
+ * ⚠ A branch on ANOTHER object (`MixinApi.isMold(target)`) is not this
  * rule's: that is P11 (the destination decides inside the primitive), and
  * no gate reads it yet.
  *
@@ -247,7 +247,7 @@ export function scanFile(file: string, text: string): BranchSite[] {
     if (nb && ts.isNamedImports(nb)) for (const el of nb.elements) if (!el.isTypeOnly) platformNames.add(el.name.text);
   }
 
-  // `const { isMould } = MixinApi`, `const isMould = MixinApi.isMould`: the predicate under a local name.
+  // `const { isMold } = MixinApi`, `const isMold = MixinApi.isMold`: the predicate under a local name.
   const localPredicates = new Map<string, string>();
   const collect = (n: ts.Node): void => {
     if (ts.isVariableDeclaration(n) && n.initializer) {

@@ -7,7 +7,7 @@
  * anything*. The cause turned out to be structural rather than a missing
  * feature: the `Condition` Idea has shipped `signature`, `resolution` and
  * `contagion` since it was written — persistent, authorable,
- * spoiler-levelled, with public accessors and a place in every row's
+ * spoiler-leveled, with public accessors and a place in every row's
  * YAML — and **no code anywhere reads any of them.** Twenty-three rows
  * author `signature: []` because there is nothing else to author.
  *

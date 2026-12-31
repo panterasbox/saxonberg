@@ -139,7 +139,7 @@ export const AUTHORED_TEMPERATURES: ReadonlyArray<{
     path: "/world/terminus/city/goods-yards/brewing/place/floor",
     reason:
       "288 K — a brewery floor, held cool for the ferment. Its " +
-      "temperature is a fact about the trade practised in it.",
+      "temperature is a fact about the trade practiced in it.",
   },
   {
     path: "/world/terminus/city/goods-yards/vintner/place/floor",
@@ -271,7 +271,7 @@ function layersOf(
 const STRUCTURE_CLASSES = new Set(["/platform/idea/Structure", "/platform/idea/Building", "/platform/idea/Ship", "/platform/idea/Steamer"]);
 
 function isStructureRow(row: Row): boolean {
-  return STRUCTURE_CLASSES.has(row.class) || row.data.storeys !== undefined;
+  return STRUCTURE_CLASSES.has(row.class) || row.data.levels !== undefined;
 }
 
 function report(): void {
@@ -422,7 +422,7 @@ function lint(): void {
   }
 
   // ⭐⭐ ONE PLACE OR A SET: a structure is never made of anything. Walls
-  // and roofs are each place's own, and (f) a structure's storeys are
+  // and roofs are each place's own, and (f) a structure's levels are
   // relations only — keys, what stands on what, extents inside its own.
   for (const row of rows.values()) {
     if (!isStructureRow(row)) continue;
@@ -435,34 +435,34 @@ function lint(): void {
           `member place's own row: a place decides what bounds it alone.`,
       );
     }
-    const storeys = row.data.storeys;
-    if (storeys === undefined) continue;
-    if (!Array.isArray(storeys)) {
-      failures.push(`${row.file}: \`storeys\` must be a list of { key, extent, on? }.`);
+    const levels = row.data.levels;
+    if (levels === undefined) continue;
+    if (!Array.isArray(levels)) {
+      failures.push(`${row.file}: \`levels\` must be a list of { key, extent, on? }.`);
       continue;
     }
     const extent = String(row.data.extent ?? "").replace(/\/+$/, "");
     const byKey = new Map<string, Record<string, unknown>>();
-    for (const st of storeys as Array<Record<string, unknown>>) {
+    for (const st of levels as Array<Record<string, unknown>>) {
       const key = st?.key;
       for (const k of Object.keys(st ?? {})) {
         if (k === "key" || k === "extent" || k === "on") continue;
         failures.push(
-          `${row.file}: storey \`${String(key)}\` authors \`${k}\`. A storey ` +
+          `${row.file}: level \`${String(key)}\` authors \`${k}\`. A level ` +
             `is a relation (key, extent, on) and nothing else — whether it is ` +
             `enclosed is read off its member places' own walls and roof.`,
         );
       }
       if (typeof key !== "string" || key === "") {
-        failures.push(`${row.file}: a storey with no \`key\`.`);
+        failures.push(`${row.file}: a level with no \`key\`.`);
         continue;
       }
-      if (byKey.has(key)) failures.push(`${row.file}: storey \`${key}\` declared twice.`);
+      if (byKey.has(key)) failures.push(`${row.file}: level \`${key}\` declared twice.`);
       byKey.set(key, st);
       const sx = String(st.extent ?? "").replace(/\/+$/, "");
       if (extent === "" || (sx !== extent && !sx.startsWith(`${extent}/`))) {
         failures.push(
-          `${row.file}: storey \`${key}\`'s extent '${sx}' lies outside the ` +
+          `${row.file}: level \`${key}\`'s extent '${sx}' lies outside the ` +
             `structure's extent '${extent}'.`,
         );
       }
@@ -472,11 +472,11 @@ function lint(): void {
       let on = st.on;
       while (typeof on === "string") {
         if (!byKey.has(on)) {
-          failures.push(`${row.file}: storey \`${key}\` stands on \`${on}\`, which is no storey.`);
+          failures.push(`${row.file}: level \`${key}\` stands on \`${on}\`, which is no level.`);
           break;
         }
         if (seen.has(on)) {
-          failures.push(`${row.file}: storey \`${key}\` stands on itself through \`${on}\` — a cycle.`);
+          failures.push(`${row.file}: level \`${key}\` stands on itself through \`${on}\` — a cycle.`);
           break;
         }
         seen.add(on);

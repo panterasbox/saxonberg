@@ -509,7 +509,7 @@ const FAUCETS: Record<string, string> = {
   sweepsInto: "what a floor's sweep heaps up — cloned when the broom takes it (cleanliness D15)",
   soddenTemplate: "what a soaked-through good of a weak-wet material leaves — cloned when it gives way",
   receiptPaper: "the sheet a bearer store writes its receipt on — cloned at each deposit",
-  sheetTemplate: "the wet sheet a pulp vat lifts onto a mould — cloned at each dip (paper W2)",
+  sheetTemplate: "the wet sheet a pulp vat lifts onto a mold — cloned at each dip (paper W2)",
   seedPath: "a stand's seed — cloned at a felling",
   wins: "what winning a band mints",
   vessel: "the sack a grind fills",
@@ -535,7 +535,7 @@ const FAUCETS: Record<string, string> = {
   block: "a shape mints a block of this row (formTemplates)",
   cone: "a shape mints a cone of this row (formTemplates)",
   brokenTemplate: "a brittle body breaks into it (ceramics W2)",
-  breaksTo: "what a consumed mould leaves when broken off its cast (ceramics W7)",
+  breaksTo: "what a consumed mold leaves when broken off its cast (ceramics W7)",
   strikes: "what a blank struck on a die becomes (ceramics W7)",
   barkPath: "a felled standard's bark",
   charcoalTemplate: "what a char mints",
@@ -550,7 +550,7 @@ const FAUCETS: Record<string, string> = {
  * row. A faucet only proves the row it names is reachable; it never proved
  * the row EXISTS, and `/trade/distilling/thing/kind/spirit-bottle` shipped in
  * two recipes naming a row nobody wrote (the authored one is
- * `empty-spirit-bottle`) — a whisky that could never be minted, in a gate
+ * `empty-spirit-bottle`) — a whiskey that could never be minted, in a gate
  * that counted it as a faucet. The assembly build made the check.
  */
 const MINTS = new Set(["outputTemplate", "outputResidue"]);
@@ -623,7 +623,7 @@ const CITATIONS: Record<string, string> = {
   kiln: "as `furnace` — the potter's kiln (`pots`), propped by her shop (ceramics W6)",
   clamp: "as `furnace` — the setter's clamp (`sets`), propped by the clamp ground (ceramics W6)",
   fire: "as `furnace` — the fire a `stokes` hand keeps going, propped by its room (the potter's drying stove, ceramics browser walk)",
-  temper: "as `shelf` — the moulders' temper pit (`moulds`), propped by its yard (ceramics W6)",
+  temper: "as `shelf` — the molders' temper pit (`molds`), propped by its yard (ceramics W6)",
   board: "as `shelf`",
   boards: "as `shelf`",
   bench: "as `shelf`",

@@ -35,7 +35,7 @@
  * Scans the kernel mudlib and every capability pack's `src/`.
  * Standalone script, not an ESLint rule, for the same reason as
  * `check-gate-strings` (ESLint 8 legacy config cannot load a local rule
- * without `--rulesdir`). CI-gating; self-enrols, because `lint:family`
+ * without `--rulesdir`). CI-gating; self-enrolls, because `lint:family`
  * derives its roster from `package.json`.
  */
 

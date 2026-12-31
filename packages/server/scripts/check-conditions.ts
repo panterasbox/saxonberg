@@ -57,7 +57,7 @@ const EFFECT_KINDS = [
   "function",
   "expression",
   "convalescence",
-  // Clinical-medicine D10 read kinds (anaesthesia / analgesia / antibiotic).
+  // Clinical-medicine D10 read kinds (anesthesia / analgesia / antibiotic).
   "sedation",
   "analgesia",
   "clearance",
