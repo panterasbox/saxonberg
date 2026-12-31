@@ -63,6 +63,29 @@ back the version before.
   nothing out either.
 - The wardrobe and its like stay as they are.
 
+### Publishing **[DECIDED — the owner, 2026-12-31]**
+
+| typed | what happens |
+|---|---|
+| `pack publish <name>` | reads the commit, shows what it adds to the world, asks whether it is all yours to share, and sends it for a yes. Uncommitted work stops it, and it says so |
+| *(the yes)* | in the inbox of whoever says it: the same summary on top, the changes under it. Yes, or no with a reason |
+| `title open` | ⭐ **the author chooses when it opens.** The yes makes it ready and shows nobody anything |
+| `title close` | shuts it: says so to those inside, sees them out, and its doors say closed |
+| `pack back <name>` | the version before, with everything people did there since left as it is |
+
+- *`title open` and `title close` are today's `title publish` and `title offline` under plainer names: the act is the ground's, and
+  "publish" now means one thing.*
+- **The summary** lists places, people, goods, money, ways in, code, problems and the license. Each line that is not *none* says how
+  many and which.
+- **A problem stops it** and names the file. A name that leads nowhere is said and does not stop it.
+- **After the first**: words, looks and behavior go live when the author publishes them. Anything that adds to the world is asked
+  about again. An update to an open place shows at once, unless the author says to wait.
+
+### Ground
+
+The author asks; the Prime Minister carves it and hands it over with the commands there are. The pack then sits on it and reaches
+no further. Handing it over is said in the author's inbox, with where it is.
+
 ### What trying it found, and this build must mend *(build-2's hut, 2026-12-31)*
 
 The hut went into a running game and outlived a restart, so the road is there. These stand between that and the test:
@@ -74,3 +97,51 @@ The hut went into a running game and outlived a restart, so the road is there. T
 5. **Nobody is stranded.** A place that closes or goes says so to those inside and lets them out, and a door to it says that it is closed.
 6. **The door is seen by whoever is standing there**, when it appears.
 7. **Taking a place away takes all of it**: its ground, its group, its record.
+
+## The drive
+
+Two people and the Prime Minister. **Ana** has never made anything. **Ben** is next door, talking to somebody, for the whole of it.
+
+### Blocking drive
+
+| # | who | does | sees | pace | how |
+|---|---|---|---|---|---|
+| 1 | Ana | links GitLab in settings; `git clone` of an empty repo | told to let the game's account in, with a link; does; it goes through | instant | player, against a stand-in GitLab |
+| 2 | Ana | `pack new hartwell` | asked the license, once; the files it made | instant | player |
+| 3 | Ana | `pack try hartwell`, `look` | a lit room, a lamp, somebody who says hello | instant | player |
+| 4 | Ana | changes the lamp's words standing there; `look` | the new words | instant | player |
+| 5 | Ana | asks a friend in; the friend picks up the lamp and leaves | the friend is out, and has no lamp | instant | player |
+| 6 | Ana | points a door at nowhere | told which file and what | instant | player |
+| 7 | Ana | `pack publish hartwell` with nothing committed | stopped, and told why | instant | player |
+| 8 | Ana | `git commit "Hartwell"`; `pack publish hartwell` | the summary; she says it is hers; it is sent | instant | player |
+| 9 | PM | carves the ground, hands it over; reads the summary; says yes | Ana's inbox has both | instant | player |
+| 10 | Ben | looks | nothing new | instant | player |
+| 11 | neighbor | puts a way in on their own ground | — | instant | player |
+| 12 | Ben | tries the door | it says it is closed | instant | player |
+| 13 | Ana | `title open` | Ben, still talking, sees the door open and **nothing else**; the game does not pause | instant | player; the pause measured |
+| 14 | Ben | walks in, puts out the lamp, sets down a cup, stays | — | instant | player |
+| 15 | Ana | changes what the person says, adds a stool; commits; publishes | asked about the stool and not the words; after the yes both are there, the lamp is still out, the cup is where Ben put it | instant | player |
+| 16 | Ana | publishes a pack whose file lies on somebody else's ground | refused, naming the ground | instant | player |
+| 17 | PM | restarts the world | Hartwell, the stool, the cup, the dark lamp, Ben inside | short | staged |
+| 18 | Ana | `pack back hartwell` | no stool; the cup and the lamp as they were | instant | player |
+| 19 | Ana | `title close` | Ben is told, and is outside; the door says closed | instant | player |
+| 20 | Ana | takes Hartwell away | nothing of it is left, and the neighbor's door does no harm | instant | player |
+| 21 | Ben | looks at Hartwell in its own light, by day and by night, before 19 | it can be seen | short | player |
+
+### Soak drive
+
+A place published, updated weekly and left alone for a season of game time: still whole, still hers, and nothing piling up.
+
+## Acceptance
+
+1. The test at the top, with Ben's screen as the evidence: from 8 to 15 he sees the door and nothing else.
+2. The longest pause anybody feels at a publish is one nobody would remark on. *(The number is the plan's to propose and the owner's
+   to accept; the hut's was 4 to 6 seconds.)*
+3. Everything in *What trying it found* is gone.
+4. Somebody who has never seen the project gets from an empty home to a place their friend can stand in, reading only what the
+   game tells them.
+5. Every pack we ship says its license.
+
+## Still to write
+
+The lens pass · collisions · what each refusal says · help topics · what the browser editor shows for a home, a pack and a publish.
