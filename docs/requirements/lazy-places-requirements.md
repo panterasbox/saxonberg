@@ -84,7 +84,7 @@ people and things do not load one another to set a scene, and a business does no
 | zone | what it keeps | why |
 |---|---|---|
 | **the lounge** | Dave's Bar, its business and the staff on shift, from the start of the game | its orders are on the front page before anybody is in |
-| **Market Street** | nothing | nobody works there on a shift; a shop stands when somebody comes in |
+| **Market Street** | nothing | a shop stands when somebody comes in. One house has a shift, the carriers at the trade court, and it waits too |
 | **Saxonberg** (the Post, the studio) | nothing | nothing is waiting on them; the Post stands when somebody needs it |
 
 What a zone loads with a room today (the house that runs it, its building, its horizon) stays as it is.
