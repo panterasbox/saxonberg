@@ -10,6 +10,40 @@
 **The two rules it is held to [the owner]:** whoever has the pen funds their own content · nothing new enters the economy
 without passing in front of the owner.
 
+## 0. ⭐⭐⭐ Ground has a purse **[DECIDED — the owner, 2026-12-31]**
+
+*"for the bar, there's an account to fund the business that as the maintainer of the bar I can put money in and out of. dave
+pays people out of that, but the npcs just deposit it right back into the same account until we give them a reason to spend
+it … I'm worried 'business account' is the wrong framing. it's more like a zone-level or parcel-level account. for funding
+any enterprises in that jurisdiction … we're gonna get rid of all that 10000 zorkmids, like I only want zorkmids in the game
+for alpha that are actually moving. or alternatively they could pile up in *player* accounts for them to use later … most of
+the money just circulates back into the same account(s) for whatever the content needs right now except for the money that
+goes back to players … those shops that take zorkmids from dave also just put the money right back in the same account dave
+draws from. at any point we can go inside this loop and add new buyers and sellers, players or NPCs. very gradually I would
+like players to be doing real jobs for zorkmids and maybe even standing up their own businesses in the alpha."*
+
+| kind of account | whose | |
+|---|---|---|
+| a person's | theirs | ships |
+| **a purse** (the word is a stand-in) | a piece of ground's, run by whoever holds it | new |
+| a business's | a company somebody founds | ships; not what the alpha needs |
+
+- **The owner's hand on the bar's purse** is as chair and sole member of the bar's committee, a seat and not a person. It is
+  not Dave's money, nor any of the staff's.
+- **Paying somebody who is not a player goes out and straight back.** So the loop costs nothing, wages and gin alike, and is
+  on the record all the same. A purse moves only when a player is at one end.
+- ⭐ **Every zorkmid is in a purse, with a player, or held for a posted job**, and the three add up to what was put in.
+- **Any step of the loop can be handed to a player**, and then it costs what it says.
+- *Proposed:* ground without a purse of its own uses the one around it.
+- *Follows:* an outside author's ground comes with an empty purse. What it hands out was put in or earned.
+
+**What it undoes below:** 1.1 and 1.2 go (no money by formula) · 2.2 goes (nobody is advanced anything) · § 4 cannot happen ·
+§ 5's piles are gone, and what stands there now is only what players hold.
+**What it asks of the law:** Money Act 1.4 (*an account belongs to a person, or to a house*) and 3.1 (the perpetual) ·
+Treasury Credit Act 3.2 (the opening advance).
+**With imports** (ruled 12-30: the price leaves the shop): inside one purse there is nothing to leave. Between two holders it
+stands.
+
 ## 1. New zorkmids
 
 | # | what | how much | who says yes | ruled? |
@@ -78,12 +112,11 @@ the payer's act. None is automatic but the tax.
 
 ## 7. To rule on
 
-1. What a member is worth to the treasury (1.2), and whether that happens by itself at all.
-2. The newcomer's 20: once a person?
-3. How Dave's Bar is kept open (4). The residuals were written for this (bar-cast-slate): *an envelope that arrives each
-   month*, from an account that is really somebody's.
-4. Whether staff should ever quit a house whose money the owner has not looked at.
-5. What becomes of money that has stopped (5).
+1. ~~What a member is worth to the treasury~~ and ~~how the bar is kept open~~: § 0.
+2. The newcomer's 20: once a person, and out of whose purse?
+3. How much goes into the bar's purse to begin with, put there by hand and with a reason.
+4. Who on a committee may take money out, when it has more than one member. What went in and out is there for all of them
+   to read.
 
 **Not yet read:** the Exchange's prices, ferries, assay and hire fees, property lots, escheat's clocks, and the five banks'
 fees.
