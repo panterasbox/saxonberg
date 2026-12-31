@@ -252,6 +252,32 @@ in trouble.
 | 12.8 | somebody banned comes back as somebody new | conduct 6: it extends the ban | — | holds |
 | 12.9 | an author's account closes or is banned | the Estate Act for absence | their places go to a receiver, not down with them | designed |
 
+## 13. The author's own desk
+
+⭐⭐ **What cannot be taken back asks the person, not the agent [DECIDED — the owner, 2026-12-31: "yeah that's fine"].** An agent
+reads what other players wrote, on signs and in dialogue, while it holds its person's token. So words in the world may be
+aimed at it. ⚠ Today *grave acts get no server-side confirmation; the agent's client prompts* (access-tokens.md).
+
+- **The short list:** giving away or dividing ground · paying or transferring money · publishing · giving or taking a seat ·
+  letting somebody into a group · issuing a token. The agent may ask. The question is put to the person, in the game or on
+  their phone, in the game's words, and the agent never sees where to answer it.
+- **A token for making does only that**, on the ground it names.
+- **What other people wrote reaches an agent marked as theirs.** This helps, and nothing rests on it.
+- The point of the first is that it holds when the agent has been wholly fooled.
+
+| # | the case | how it is shut *(proposed)* | by |
+|---|---|---|---|
+| 13.1 | a sign, a book, a name or a whisper that gives an agent orders | above | rule |
+| 13.2 | **somebody's repo carries files that act on your own tools** (agent instructions, tool settings, hooks) | cloning a pack to read it must be safe. The game never needs them, says so when it sees them in a pack, and leaves them out of what it installs. On the author's own machine it is for them and their tools | rule |
+| 13.3 | a pack's file that points outside itself (`../`, a link) | refused: a path is read inside the pack or not at all | rule |
+| 13.4 | a pack that pulls in another repo, or a library | refused: content has neither | rule |
+| 13.5 | a file made to choke whoever reads it: huge, or folded in on itself | limits on size, depth and count, before it is read | rule |
+| 13.6 | a password or a key committed by mistake | looked for before the game pushes; told at once, since a public repo is already read | rule |
+| 13.7 | two names that differ only by case, or look alike | refused within a pack; two packs are told apart by who made them | rule |
+| 13.8 | the author's machine and the game disagree about whether it works | the same box, bases and checks come as a package, by version; a publish checks again and is the one that counts | rule |
+| 13.9 | the platform changes and a good pack breaks | it is tried against the next version before that goes live, and the author is told what will break. If nobody mends it, it runs as well as it can (content-authority-slate § 2) | rule |
+| 13.10 | a token is stolen | it does what it was cut for, on that ground, until taken back; everything it did carries its name | rule |
+
 ## The rules so far
 
 Most of the above is a handful, said again:
