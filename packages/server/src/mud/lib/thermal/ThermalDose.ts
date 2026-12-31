@@ -128,8 +128,8 @@ const SCORCHED_PHRASE = 'The outside is scorched black.';
 const RUINED_BAND = 'poor';
 
 /**
- * ⭐ What being burnt through does to the parts of a food (food-and-drink
- * D15): a minute at a black heat. One fact, so a thing that reads *burnt
+ * ⭐ What being burnt through does to the parts of a food:
+ * a minute at a black heat. One fact, so a thing that reads *burnt
  * through, black and bitter* tastes it, and goes on tasting it when it is
  * scraped into the next pot. The mint applies it to a working that scorched
  * (`Batch`), the gauge to a thing left on too long.
@@ -292,7 +292,7 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
       const own = MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined;
       return MaterialApi.makeupOf(material, own).some((e) => {
         const part = MaterialApi.materials().peek(e.materialPath);
-        return part !== null && MixinApi.hasKinetic(part) && part.getKinetics()?.isUncooked(e.changes) === true;
+        return part !== null && MixinApi.hasKinetic(part) && part.getKinetics()?.parts().isUncooked(e.changes) === true;
       });
     }
 

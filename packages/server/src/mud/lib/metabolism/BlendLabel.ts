@@ -24,7 +24,7 @@
  * argument applies to the other four, and they were stored anyway.
  *
  * ⭐⭐ **Who speaks: the parts, and the substance for the share they leave**
- * ({@link BlendLabel.parts}, food-and-drink D5). An authored substance made of
+ * ({@link BlendLabel.parts}). An authored substance made of
  * several things (dough, bread, a syrup) supplies its physics and says
  * nothing else: what it tastes of, smells of, feeds and poisons with is what
  * went in. Its own figures are read at the share the makeup does not cover,
@@ -129,7 +129,7 @@ export class BlendLabel {
   ) {}
 
   /**
-   * ⭐⭐ **The one list every sense and every label reads** (D5): what went in,
+   * ⭐⭐ **The one list every sense and every label reads**: what went in,
    * at its share of the mass, then the substance itself at the share nothing
    * covers. The two generic bases (`blend`, `cooked`) name no substance, so a
    * drink thinned by its ice is weaker and never a little more "blend".
@@ -166,13 +166,13 @@ export class BlendLabel {
         sensations: this.feltIn(material),
       };
       const kinetics = MixinApi.hasKinetic(material) ? material.getKinetics() : null;
-      return { fraction, ...(kinetics?.flavorOf(raw, changes) ?? raw) };
+      return { fraction, ...(kinetics?.parts().flavorOf(raw, changes) ?? raw) };
     });
   }
 
   /**
-   * ⭐⭐ **What heat does to a food's flavor is one rule** (food-and-drink
-   * D12, D13): each part it records changes at its own material's rates
+   * ⭐⭐ **What heat does to a food's flavor is one rule**:
+   * each part it records changes at its own material's rates
    * (`Kinetics`, a change with a `flavor:`) over `trajectory`, and the same list
    * comes back when nothing in it did. The craft asks once for the working; a
    * body asks for every hot stretch after. `ceilingK` is the most the parts can
@@ -186,7 +186,7 @@ export class BlendLabel {
     const next = entries.map((e) => {
       const m = MaterialApi.materials().peek(e.materialPath);
       const kinetics = m !== null && MixinApi.hasKinetic(m) ? m.getKinetics() : null;
-      const changes = kinetics?.advancePart(e.changes, trajectory, ceilingK) ?? e.changes;
+      const changes = kinetics?.parts().advancePart(e.changes, trajectory, ceilingK) ?? e.changes;
       if (changes === e.changes) return e;
       moved = true;
       return { ...e, changes };
@@ -211,7 +211,7 @@ export class BlendLabel {
   }
 
   /**
-   * ⭐⭐ **How acid it is** (food-and-drink D34): the pH the making or the source
+   * ⭐⭐ **How acid it is**: the pH the making or the source
    * stated, else the parts' own, each counted by its share of the mass and by
    * how strongly it HOLDS its pH. ⚠ Not the plain hydrogen-ion mean: that is
    * right of acid in water and false of food, whose flesh takes acid up. By it a

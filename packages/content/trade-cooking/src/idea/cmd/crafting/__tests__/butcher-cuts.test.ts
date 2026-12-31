@@ -16,6 +16,7 @@ import Corpse from '@saxonberg/server/mud/platform/thing/Corpse';
 import Cut from '@saxonberg/server/mud/platform/thing/Cut';
 import Muscle from '@saxonberg/server/mud/platform/idea/material/Muscle';
 import Species from '@saxonberg/server/mud/lib/species/Species';
+import Animal from '@saxonberg/server/mud/platform/idea/species/Animal';
 import BodyPlan from '@saxonberg/server/mud/platform/idea/species/BodyPlan';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -122,7 +123,8 @@ function world(): Species {
       comesOffAs: [{ tissue: SHOULDER_M, cut: SHOULDER_ROW }],
     },
   ]);
-  const sp = makeStuffAtPath(() => new Species(), SPECIES);
+  const sp = makeStuffAtPath(() => new Animal(), SPECIES);
+  sp.setBleeds('/stuff/idea/material/food/meat/blood');
   sp._bodyPlanPath = PLAN;
   // W5: what comes off derives from the body's carcass map (above).
   return sp;
@@ -339,7 +341,7 @@ describe('⭐⭐⭐ the hand decides JOINT or TRIM', () => {
   });
 });
 
-describe('⭐⭐ the first cut bleeds it (food-and-drink W11)', () => {
+describe('⭐⭐ the first cut bleeds it', () => {
   const BLOOD = '/stuff/idea/material/food/meat/blood';
   const NOW = 1_000_000;
 

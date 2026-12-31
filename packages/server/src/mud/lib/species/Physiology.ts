@@ -59,6 +59,9 @@ export interface Physiology {
   setVitalProfile(value: VitalProfile | null): void;
   getBloodGroups(): { alleles: Record<string, number>; system?: string } | null;
   setBloodGroups(value: { alleles: Record<string, number>; system?: string } | null): void;
+  /** The substance a carcass of it bleeds, for whoever has a vessel ready; `''` for nothing worth catching. */
+  getBleeds(): string;
+  setBleeds(value: string): void;
   /** How a member's born measures vary and are inherited. */
   getBodyLoci(): BodyLoci;
   setBodyLoci(value: BodyLociSpec | null): void;
@@ -106,6 +109,7 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
       // ── What you learn by meeting it ──
       vitalProfile: { persistent: true, spoiler: 1, spoilerName: 0 },
       bloodGroups: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },
+      bleeds: { persistent: true, authorable: true, ref: 'identity:relation' },
       bodyLoci: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },
     };
 
@@ -126,6 +130,9 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
      * one. `0` = it does not moult.
      */
     protected moultEveryDays: number = 0;
+
+    /** What a carcass of it bleeds: a food, and never a living body's typed unit. */
+    protected bleeds: string = '';
 
     /** What a living body of this kind smells of (OU of one kilogram). */
     protected smells: OdorTag[] = [];
@@ -222,6 +229,13 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
     public getMoultEveryDays(): number { return this.moultEveryDays; }
     public setMoultEveryDays(value: number): void {
       this.moultEveryDays = Number.isFinite(value) && value > 0 ? value : 0;
+    }
+
+    public getBleeds(): string {
+      return this.bleeds;
+    }
+    public setBleeds(value: string): void {
+      this.bleeds = typeof value === 'string' ? value : '';
     }
 
     public getSmells(): readonly OdorTag[] {

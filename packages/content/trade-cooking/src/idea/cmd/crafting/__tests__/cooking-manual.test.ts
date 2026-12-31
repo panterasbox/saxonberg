@@ -17,6 +17,7 @@ import PlateController from '../PlateController';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
+import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
 import { BulkableApi } from '@saxonberg/server/mud/api/bulk';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
@@ -74,6 +75,8 @@ function makeDish(): CraftVessel {
 }
 
 async function addIngredient(item: Stuff, amount?: string): Promise<void> {
+  // To hand, as whatever a line can name is.
+  if (MixinApi.isContainable(item) && item.getContainer() === null) ContainmentApi.move(item, room);
   await executeAs(actor, () =>
     ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PourController()).execute({ source: ref(item, 'x'), target: ref(pot, 'pot'), ...(amount ? { amount } : {}) } as never, ctx$)))(makeContext(actor, room, `add ${item.getPresentation()}`)),
   );
@@ -246,7 +249,7 @@ describe('the by-hand cooking path', () => {
   }
   const PLATED = { outputTemplate: '/stuff/thing/items/plated-dish', outputApplication: 'edible', outputPortionL: 0.4 };
 
-  it('⭐⭐ toppings tipped in by hand are the dish with its toppings, not leftovers (D22)', async () => {
+  it('⭐⭐ toppings tipped in by hand are the dish with its toppings, not leftovers', async () => {
     registerMaterial('/stuff/idea/material/food/olive', 'olive', ['food', 'topping'], { edible: true });
     await recipe({
       recipeId: 'dressed-cut', name: 'Dressed Cut', keywords: ['dressed-cut'],
@@ -274,7 +277,7 @@ describe('the by-hand cooking path', () => {
     expect((await plate())!.getPayload()).toMatchObject({ recipeId: 'dressed-cut', appearance: 'a dressed cut' });
   });
 
-  it('⭐⭐ two stretches at the fire, with something added between them, is a staged dish (D25)', async () => {
+  it('⭐⭐ two stretches at the fire, with something added between them, is a staged dish', async () => {
     await recipe({
       recipeId: 'two-fires', name: 'Two Fires', keywords: ['two-fires'],
       inputSlots: [

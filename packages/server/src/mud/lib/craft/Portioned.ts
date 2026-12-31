@@ -1,6 +1,6 @@
 /**
- * PortionedMixin — ⭐ **a whole food made to be divided** (food-and-drink
- * D28, D29, D69): a pizza, a loaf, a pie, a roast, a wheel of cheese.
+ * PortionedMixin — ⭐ **a whole food made to be divided**:
+ * a pizza, a loaf, a pie, a roast, a wheel of cheese.
  *
  * Portions are counted in place. `cut` divides the whole where it lies and it
  * stays one thing until somebody takes from it: an eater eats a portion off
@@ -17,7 +17,7 @@
  * ⭐ Food needs no tool. A knife leaves the portions neat; without one the
  * food is pulled apart: ragged, a band poorer, and crumbs fall. Pulling a
  * portion off an uncut whole does the same to it. A knife helps and never
- * gates (R8).
+ * gates.
  *
  * IS: a whole somebody would divide. IS NOT: `Provision` (an egg or a lime
  * would answer *cannot be cut* forever), nor a stack you count off.
@@ -47,7 +47,7 @@ import { ScheduleApi } from '../../api/schedule';
 import { StuffApi } from '../../api/stuff';
 
 /** The row a portion taken away is cloned from; its record is the whole's. */
-const PORTION_ROW = '/stuff/thing/items/portion';
+const PORTION_ROW = '/platform/thing/portion';
 /** What a word must look like to be a portion's name. */
 const NOUN_SHAPE = /^[a-z][a-z-]*$/;
 /** A remainder under this share of a portion goes with the one before it. */

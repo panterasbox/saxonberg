@@ -33,6 +33,20 @@ describe("the heuristic", () => {
     expect(clusters(bridged)).toHaveLength(1);
   });
 
+  it("⭐ a field declared in the constructor ties the groups that read it, and makes none by itself", () => {
+    const given = (kg: string) => `export class Pinch {
+      constructor(private readonly brings: X, private readonly ${kg}: number) {}
+      maker() { return this.brings.maker; }
+      steeped() { return this.maker() + this.kg; }
+      recordIn() { return this.kg; }
+      stirInto() { return this.recordIn(); }
+    }`;
+    expect(clusters(given("kg"))).toHaveLength(1);
+    // Nothing declares what both read: two ideas still.
+    expect(clusters(given("grams"))).toHaveLength(2);
+    expect(clusters("export class Tag { constructor(public readonly word: string) {} getSaid() { return this.word; } }")).toHaveLength(0);
+  });
+
   it("⚠ a field and its accessors are ONE node — two plain properties are not a split", () => {
     const props = `export function PMixin<T>(Base: T) {
       return class extends Base {

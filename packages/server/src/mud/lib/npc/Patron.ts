@@ -1,11 +1,11 @@
 /**
- * PatronMixin — ⭐ **somebody who buys their own food and drink** (food-and-drink
- * D59, D60): what they would have of what is sold, having it, and putting the glass
+ * PatronMixin — ⭐ **somebody who buys their own food and drink**:
+ * what they would have of what is sold, having it, and putting the glass
  * down after. What they would like best is the palate's answer (`Palate.likesBest`);
  * this brings the offers and the purse, and does it all by the verbs a player uses.
  *
  * `frequents` asks it for a round, and a hungry `NPC` for a meal (`fends`). ⚠ They pay
- * as anybody does, with their own card or coin (R28). A card is theirs by their row: a
+ * as anybody does, with their own card or coin. A card is theirs by their row: a
  * `/stuff/thing/PaymentCard` in `props:`. One who is paid and has neither is refused,
  * and the author is told (`errors`); no code deals them one.
  * Nobody is told why it was that one they had.
@@ -60,7 +60,7 @@ type PatronHost = Stuff & Container & Dining & Employed & Palate & Posed;
 
 export interface Patron {
   /**
-   * ⭐ One round (D60): what they would like best of what the boards here sell,
+   * ⭐ One round: what they would like best of what the boards here sell,
    * ordered as anybody orders it. Answers what came, for {@link haveServing}.
    */
   orderRound(): Promise<Serving | null>;
@@ -106,7 +106,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
       return !MixinApi.isFresh(thing) || thing.getFreshnessBand() === 'fresh';
     }
 
-    /** ⭐ A whole food standing about where its house works, the kitchen as much as the bar (R25): it costs nothing. */
+    /** ⭐ A whole food standing about where its house works, the kitchen as much as the bar: it costs nothing. */
     protected async setOutAtWork(): Promise<Stuff | null> {
       for (const e of this.patron.getActiveEmployments()) {
         const house = theOne(e.organizationPath);
@@ -126,9 +126,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
       const self = this as unknown as Stuff;
       if (!MixinApi.isContainer(self)) return null;
       for (const item of self.getCarriedContents()) {
-        const m = MixinApi.isTangible(item) ? item.getMaterial() : null;
-        if (!m || !MixinApi.hasEdibility(m) || !(m.hasTag('bread') || m.hasTag('food'))) continue;
-        if (!MixinApi.isChattel(item)) continue;
+        if (!MixinApi.isTangible(item) || !item.isEdible() || !MixinApi.isChattel(item)) continue;
         const owner = item.stampedOwner();
         if (owner?.kind !== 'player' || owner.templatePath !== self.getIdentityPath()) continue;
         if (MixinApi.isFresh(item) && item.getFreshnessBand() !== 'fresh') continue;
@@ -138,7 +136,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     }
 
     /**
-     * ⭐⭐ **What this person would have** (food-and-drink D59): of everything the
+     * ⭐⭐ **What this person would have**: of everything the
      * boards sell that costs no more than a quarter of what they have,
      * what their palate would like best, and the cheaper of two it likes alike.
      * `eaten` leaves out what is only drunk. Nothing for a made body, which runs on
@@ -220,7 +218,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     }
 
     /**
-     * ⭐ The cards among what they were born holding are made out to them (R28), on
+     * ⭐ The cards among what they were born holding are made out to them, on
      * their own account: the one they have, or one opened as payroll opens it, with
      * nothing in it. ⛔ Asked once, as their belongings are first stood up, and only
      * of a card nobody's name is on, so never of one that came to them later.
@@ -296,7 +294,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
     }
 
     /**
-     * ⭐ One round (D60): what they would like best of what the boards here sell,
+     * ⭐ One round: what they would like best of what the boards here sell,
      * ordered as anybody orders it. Answers what came, for {@link haveServing}.
      */
     public async orderRound(): Promise<Serving | null> {
@@ -344,7 +342,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
         return true;
       }
       this._tooHot = null;
-      // A loaf is several meals (food-and-drink D8): the rest of the one it
+      // A loaf is several meals: the rest of the one it
       // bought comes before buying another.
       const kept = this.keptMeal();
       if (kept === null || !MixinApi.isCommandGiver(self)) return false;
@@ -373,7 +371,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
       return true;
     }
 
-    /** ⭐ Put down what it was served in, if it is holding it, by the verbs anybody uses: on the counter it is served at, else where it stands (R29). */
+    /** ⭐ Put down what it was served in, if it is holding it, by the verbs anybody uses: on the counter it is served at, else where it stands. */
     protected async clearAway(thing: Stuff): Promise<void> {
       const self = this as unknown as Stuff;
       if (!MixinApi.isCommandGiver(self)) return;

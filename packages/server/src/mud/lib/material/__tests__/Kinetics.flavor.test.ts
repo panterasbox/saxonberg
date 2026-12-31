@@ -1,5 +1,5 @@
 /**
- * What heat does to a food's flavor (food-and-drink W4, D10–D13), over the
+ * What heat does to a food's flavor, over the
  * SHIPPED kinds: the numbers a cook feels are on those rows, so they are what
  * is proved. ⭐ The headline is the one nobody wrote a rule for: a cut in
  * boiling water never browns, however long it is left.
@@ -44,7 +44,7 @@ describe('⭐⭐ meat: the kind says it once', () => {
 
   it('a boiled cut never browns, at any hold', () => {
     for (const hold of [20 * MINUTE, 2 * HOUR, 24 * HOUR, 365 * 24 * HOUR]) {
-      const changes = meat.advancePart(undefined, held(373, hold))!;
+      const changes = meat.parts().advancePart(undefined, held(373, hold))!;
       expect(changes.browning).toBeUndefined();
       expect(changes.charring).toBeUndefined();
       expect(changes.cooking).toBeGreaterThan(0.9);
@@ -52,10 +52,10 @@ describe('⭐⭐ meat: the kind says it once', () => {
   });
 
   it('⭐ ten seconds on hot iron browns the outside and leaves the middle raw', () => {
-    const seared = meat.advancePart(undefined, held(500, 10))!;
+    const seared = meat.parts().advancePart(undefined, held(500, 10))!;
     expect(seared.browning).toBeGreaterThan(0.4);
     expect(seared.cooking).toBeLessThan(0.1);
-    const roast = meat.advancePart(undefined, held(450, 20 * MINUTE))!;
+    const roast = meat.parts().advancePart(undefined, held(450, 20 * MINUTE))!;
     expect(roast.browning).toBeGreaterThan(0.6);
     expect(roast.cooking).toBeGreaterThan(0.9);
   });
@@ -63,7 +63,7 @@ describe('⭐⭐ meat: the kind says it once', () => {
   it('⭐ an oven at its ordinary heat does not char what it bakes; an afternoon in it does', () => {
     const tasted = (hold: number): number =>
       meat
-        .flavorOf({ tastes: [{ type: 'umami', amount: 2 }], smells: [], sensations: [] }, meat.advancePart(undefined, held(500, hold)))
+        .parts().flavorOf({ tastes: [{ type: 'umami', amount: 2 }], smells: [], sensations: [] }, meat.parts().advancePart(undefined, held(500, hold)))
         .tastes.find((t) => t.type === 'burnt')?.amount ?? 0;
     expect(tasted(30 * MINUTE)).toBe(0);
     expect(tasted(4 * HOUR)).toBeGreaterThan(20);
@@ -71,21 +71,21 @@ describe('⭐⭐ meat: the kind says it once', () => {
 
   it('cold does nothing, and hands back the record it was given', () => {
     const extents = { browning: 0.3 };
-    expect(meat.advancePart(extents, held(293, 365 * 24 * HOUR))).toBe(extents);
-    expect(meat.advancePart(undefined, held(293, HOUR))).toBeUndefined();
+    expect(meat.parts().advancePart(extents, held(293, 365 * 24 * HOUR))).toBe(extents);
+    expect(meat.parts().advancePart(undefined, held(293, HOUR))).toBeUndefined();
   });
 
   it('⭐ the raw smell goes and the cooked one comes, by the extent', () => {
     const RAW = '/base-library/aromas/food/flesh/raw-meat';
     const COOKED = '/base-library/aromas/food/flesh/cooked-meat';
     const raw = { tastes: [{ type: 'umami', amount: 2 }], smells: [{ aroma: RAW, strength: 60 }], sensations: [] };
-    const half = meat.flavorOf(raw, { cooking: 0.5 });
+    const half = meat.parts().flavorOf(raw, { cooking: 0.5 });
     expect(half.smells).toEqual([
       { aroma: RAW, strength: 30 },
       { aroma: COOKED, strength: 175 },
     ]);
     expect(half.tastes).toEqual([{ type: 'umami', amount: 3.5 }]);
-    expect(meat.flavorOf(raw, undefined)).toBe(raw);
+    expect(meat.parts().flavorOf(raw, undefined)).toBe(raw);
   });
 
   it('a change may take a sensation away and bring one', () => {
@@ -94,7 +94,7 @@ describe('⭐⭐ meat: the kind says it once', () => {
     const spec = (flavor: KineticSpec['flavor']): KineticSpec => ({ key: 'k', rate: [[300, 0], [400, 1]], order: 1, flavor });
     const mellowing = new Kinetics([spec({ fades: [HEAT], gains: [{ sensation: DRY, amount: 2 }] })]);
     const raw = { tastes: [], smells: [], sensations: [{ type: HEAT, amount: 4 }] };
-    expect(mellowing.flavorOf(raw, { k: 0.25 }).sensations).toEqual([
+    expect(mellowing.parts().flavorOf(raw, { k: 0.25 }).sensations).toEqual([
       { type: HEAT, amount: 3 },
       { type: DRY, amount: 0.5 },
     ]);
@@ -116,7 +116,7 @@ describe('⭐⭐ onions: ten minutes and an hour are two foods', () => {
     smells: [{ aroma: '/base-library/aromas/food/spice', strength: 800 }],
     sensations: [],
   };
-  const after = (minutes: number) => allium.flavorOf(RAW, allium.advancePart(undefined, held(385, minutes * MINUTE)));
+  const after = (minutes: number) => allium.parts().flavorOf(RAW, allium.parts().advancePart(undefined, held(385, minutes * MINUTE)));
   const sweet = (minutes: number): number => after(minutes).tastes.find((t) => t.type === 'sweet')!.amount;
   const sharp = (minutes: number): number => after(minutes).smells.find((s) => s.aroma === RAW.smells[0]!.aroma)?.strength ?? 0;
 
@@ -127,7 +127,7 @@ describe('⭐⭐ onions: ten minutes and an hour are two foods', () => {
   });
 
   it('⭐ a hot pan browns it before it can sweeten', () => {
-    const fast = allium.advancePart(undefined, held(470, 5 * MINUTE))!;
+    const fast = allium.parts().advancePart(undefined, held(470, 5 * MINUTE))!;
     expect(fast.sweetening ?? 0).toBeLessThan(0.05);
     expect(fast.browning).toBeGreaterThan(0.5);
   });

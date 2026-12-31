@@ -35,7 +35,7 @@
  *    as *egg*). Counted per material, whether or not a real food fits too. The recipe's own medium is exempt: sand carries
  *    the heat and is shaken off;
  *  - **N** — a food material lists `nutrients` and gives no amount for one, so
- *    eating it is a guess (D7): the body takes it for a plain food's worth;
+ *    eating it is a guess: the body takes it for a plain food's worth;
  *  - **C** — a seed nobody sells and no plant drops, so the crop can never be
  *    sown. ⚠ Here a counter does count: a seed merchant is where a first seed
  *    comes from.
@@ -324,8 +324,8 @@ const MATERIAL_TURNS: Readonly<Record<string, Shape | "same">> = {
 
 /**
  * ⚠ Acts whose charge AND yield are written in TypeScript, so no row field
- * says them. Each names the module that does it, and {@link readWorld} throws
- * when that module no longer names the material: a line here is a process the
+ * says them. Each names the module that does it (or the row it reads the material
+ * off), and {@link readWorld} throws when that no longer names the material: a line here is a process the
  * gate can check, with what it consumes, never a way to excuse a slot.
  */
 const CODE_ACTS: readonly { by: string; source: string; needs: readonly Need[]; makes: readonly string[]; shape: Shape }[] = [
@@ -338,7 +338,7 @@ const CODE_ACTS: readonly { by: string; source: string; needs: readonly Need[]; 
   },
   {
     by: "the first cut of a carcass",
-    source: "../server/src/mud/lib/craft/Butcherable.ts",
+    source: "species/content/stuff/idea/species/kind/animal.yaml",
     needs: [],
     makes: ["/stuff/idea/material/food/meat/blood"],
     shape: "bulk",

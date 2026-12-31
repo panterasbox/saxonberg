@@ -15,3 +15,6 @@ data:
   # the body, is the `Animal` class's own: the six states every animal's
   # equanimity minds. Filth is a person's discomfort — the hominid kind.)
   senses: { vision: {}, hearing: {}, smell: {}, touch: {}, taste: {} }
+  # What runs at the first cut into a fresh carcass: the kitchen's blood, never a living
+  # body's typed unit.
+  bleeds: /stuff/idea/material/food/meat/blood

@@ -220,7 +220,7 @@ build ago.
 - ⚠⚠ The sausage deliberately does **not** take `offal`, so the bakery's
   dog loaf keeps its cheapest line. The two goods want different things
   off the same animal.
-- ⭐⭐ **The first cut bleeds it** (food-and-drink W11). What blood is still in the
+- ⭐⭐ **The first cut bleeds it**, into what its species `bleeds` (the animal kind's row). What blood is still in the
   carcass, its own `bloodVolume`, runs into the vessel the butcher carries (or the
   one named, `butcher pig into pail`): the roomiest that is empty or already holds
   blood. What it will not hold, and all of it with no vessel, is lost. ⚠ Only in the

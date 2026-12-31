@@ -54,7 +54,6 @@ import { Quantity } from '../quantity';
 import { QuantityMarshaller } from '../../platform/idea/persistence/QuantityMarshaller';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
-import { PerceptionApi } from '../../api/perception';
 import { ExecutionContextApi } from '../../api/execution-context';
 import type { Difficulty } from '../advancement/ActSignature';
 import { PourTargetMixin, type PourAnswer, type PourDone, type PourNote, type PourRequest } from './PourTarget';
@@ -581,8 +580,9 @@ export interface Bulkable {
   holdsFood(): boolean;
   /**
    * @hook With no pour in it, does `viewer` find something else there, so that it is
-   * not empty: the block its milk froze to. A vessel with contents of a kind of
-   * its own answers for them (a pot being filled).
+   * not empty? Nothing, for a vessel that holds only what is poured in it. One
+   * that is a container too answers for its contents (the block its milk froze to),
+   * and one being filled for those (a pot).
    */
   holdsMoreThanPour(viewer: Stuff): boolean;
   debitBulk(affordance: BulkAffordance, litres: number): void;
@@ -1767,9 +1767,8 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       );
     }
 
-    public holdsMoreThanPour(viewer: Stuff): boolean {
-      const self = this as unknown as Stuff;
-      return MixinApi.isContainer(self) && PerceptionApi.perceived(viewer, self.getContents()).length > 0;
+    public holdsMoreThanPour(_viewer: Stuff): boolean {
+      return false;
     }
 
     public isBulkEmpty(affordance: BulkAffordance): boolean {

@@ -1,5 +1,5 @@
 /**
- * The larder's plants (food-and-drink W10): every kitchen-garden and field crop
+ * The larder's plants: every kitchen-garden and field crop
  * closes its own circle, a packet to a plant to a good made of its own matter;
  * and ⭐ the shipped onion does what the allium kind promises, off its own row.
  */
@@ -23,9 +23,9 @@ function held(path: string, kelvin: number, minutes: number): Note {
   };
   const kinetics = new Kinetics(row.kinetics);
   const heat = new Piecewise([{ fromS: 0, toS: minutes * 60, startValue: kelvin, target: kelvin, tau: 0 }]);
-  const f = kinetics.flavorOf(
+  const f = kinetics.parts().flavorOf(
     { tastes: row.tastes, smells: row.smells, sensations: row.sensations ?? [] },
-    kinetics.advancePart(undefined, heat),
+    kinetics.parts().advancePart(undefined, heat),
   );
   return {
     taste: (t) => f.tastes.find((x) => x.type === t)?.amount ?? 0,

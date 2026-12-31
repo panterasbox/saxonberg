@@ -19,7 +19,7 @@
  * a body that carries no record still breaks down once, whole. `Corpse`
  * overrides it with its tissue record.
  *
- * ⭐⭐ **The first cut bleeds it** (food-and-drink W11). What blood is still in the
+ * ⭐⭐ **The first cut bleeds it**. What blood is still in the
  * body (its own vital, so one that bled out in a fight has little) runs into the
  * vessel the butcher has ready, and is lost with none; after the first hour it has
  * set, and nothing runs. The vital IS the ledger: bled once, there is none left.
@@ -121,9 +121,6 @@ const BUTCHER_SOILS: readonly SoilSpec[] = [
   { kind: '/platform/dirt/grease', amount: 0.1, where: 'apron' },
   { kind: '/platform/dirt/blood', amount: 0.1, where: 'floor' },
 ];
-
-/** What a butcher catches: the kitchen's blood, never a person's typed unit. */
-const BLOOD = '/stuff/idea/material/food/meat/blood';
 
 /**
  * What a carcass carries into the meat when the gut is opened badly — and
@@ -486,7 +483,10 @@ async function catchBlood(body: Stuff, vessels: readonly Stuff[]): Promise<Butch
   const litres = body.getVitalSign('bloodVolume').rawValue();
   if (!(litres > 0)) return undefined;
   body.loseBlood(litres, { site: 'body.torso', severity: 1, external: false });
-  const blood = await MaterialApi.materials().ensure(BLOOD);
+  const species = MixinApi.isOrganism(body) ? body.getSpecies() : null;
+  const bleeds = species !== null && MixinApi.hasPhysiology(species) ? species.getBleeds() : '';
+  if (bleeds === '') return undefined;
+  const blood = await MaterialApi.materials().ensure(bleeds);
   const into = vessels
     .filter((v) => !MixinApi.isSealable(v) || v.isOpen())
     .flatMap((v) => BulkableApi.slotFor(v, undefined) ?? [])

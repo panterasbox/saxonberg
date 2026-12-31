@@ -53,6 +53,7 @@ import { SoilableMixin } from '../../lib/cleanliness/Soilable';
 import type { WashOutcome, WashSpec } from '../../lib/cleanliness/Soilable';
 import { Freshness } from '../../lib/material/Freshness';
 import { MixinApi } from '../../api/mixin';
+import { PerceptionApi } from '../../api/perception';
 import type { MarkupAugmenter } from '../../api/mml';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
@@ -198,6 +199,11 @@ export default class CraftVessel extends CraftVesselBase {
   private _iceReconciling = false;
   /** Reentry guard: a block's own reconcile reads the vessel it stands in. */
   private _thawing = false;
+
+  /** @hook What lies in it, though no pour stands there. */
+  public override holdsMoreThanPour(viewer: Stuff): boolean {
+    return PerceptionApi.perceived(viewer, this.getContents()).length > 0;
+  }
   /** Reentry guard: a read of the amount reconciles, and a reconcile reads the amount. */
   private _amountReconciling = false;
 
