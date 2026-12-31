@@ -417,6 +417,11 @@ from at their price, a place an NPC walks to by the public way, a job given to s
 | ⛔ **their books**: `registerPrefix`, `books`, `feedPath` | writes in their records | the plain save asks title; the registers set their own |
 | ⛔ **their ground**: a rule's `at`, an award's `at`, `places`, `extents`, `operatingLocations`, `parentParcel` | makes a rule or a claim about their place, or says it is part of their parcel | nobody is asked; `parentParcel` too is checked only for being a path |
 
+**A person is one person [DECIDED — the owner, 2026-12-31: "yeah that matches"].** Using a named character in your own story
+needs their holder's yes: Tolla cannot be behind the bar and in your quest at once. A character *like* her, with a name and a
+face of its own, is free to copy as far as you want. The line is the one identity.md already draws: a `Cast` is somebody,
+an `Extra` is a role.
+
 **How a yes is given.** The change that names the thing asks for it, in the inbox of whoever holds it: *the Lemonade Stand
 wants a door into the lounge.* It is one line in their own files (`allows:`), so it can be read, dated and taken back. A
 public place may say yes once to everybody: the lounge's front door, a town square, a dock.
