@@ -95,7 +95,7 @@ dole out access to things."* So: who may open it, for what cause, for how long, 
 | your **deeds, standing, competence** | as you set *(law)* | a jury, for a case about them | in the case | the case |
 | what a **place** remembers of you | you; its staff as their job uses it | the Constabulary, a day | at once | the moderation record |
 | a **stall, a room, a house** | whoever is in it, or holds it | the house; a constable on a call; a warrant | at the door | the call (moderation-slate § The welfare call) |
-| your **ballot** | you | **nobody, ever.** A vote somebody can look up is a vote somebody can buy | — | — |
+| a **secret ballot** | nobody, *the voter included* *(law, Votes Act)* | **nobody, ever.** A vote somebody can look up is a vote somebody can buy | — | — |
 | your **email**, your address on the network | the operator | the law of the land. Never an office of the game | as that law says | outside the game |
 | errors that carry your commands | the Prime Minister *(law)* | — | no ⚠ | nowhere ⚠ it should be |
 
