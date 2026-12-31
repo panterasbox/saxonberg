@@ -182,8 +182,8 @@ version struck or overruled adds the question that would have caught it, as the 
 
 **Volume, and who pays.** ⭐ The debt already answers both. Writing owes reviewing (above), and the debt is by **size** and not
 by count. Whoever has agents enough to write ten thousand lines a week has agents enough to read ten thousand of somebody
-else's. So output is held to what the community can read, no money changes hands, and the Compact pays for nobody's tokens.
-A juror's agent is their own, as an author's is. Somebody with no agent can still judge *fair dealing*, *balance* and
+else's. So output is held to what the community can read. **The first reading of everything is the state's to pay for [the owner, 2026-12-31]**:
+[review-tool-slate](./review-tool-slate.md) § 6. Past it a juror's agent is their own, as an author's is. Somebody with no agent can still judge *fair dealing*, *balance* and
 *grounding* from the page another juror's agent brought back.
 
 ⚠ **Two agents of the same make miss the same things**, and one that wrote a change is the worst reader of it. The page says
