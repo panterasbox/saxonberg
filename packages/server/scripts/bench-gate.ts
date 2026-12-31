@@ -120,7 +120,7 @@ function bench(variants: Variant[]): Map<string, number> {
  * shares eight cores with a vitest fork measures the contention, not the
  * change. Caught here concretely — a gate change measured 4.5 us on a
  * quiet box and 8.7 us while the suite ran beside it, which read as a
- * 2x REGRESSION from an optimisation. `--force` runs anyway and says so.
+ * 2x REGRESSION from an optimization. `--force` runs anyway and says so.
  */
 function assertQuiet(): void {
   // +1 core for this process's own tsx compile: the guard reads load
@@ -160,7 +160,7 @@ function main(): void {
   };
 
   // Policy stub: the real resolve walks the prototype chain twice per
-  // call; memoise on (constructor, method), which is what the resolve
+  // call; memoize on (constructor, method), which is what the resolve
   // is a pure function of.
   const realResolve = SecurityApi.resolveCallPolicy;
   const stubPolicy = (): (() => void) => {
