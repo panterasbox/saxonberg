@@ -28,6 +28,8 @@ import { NarrativeApi } from '../../../api/narrative';
 import { SpeciesApi } from '../../../api/species';
 import { TestHarnessApi } from '../../../api/test-harness';
 import { PromptCancelledError } from '../../../api/prompt';
+import { ScheduleApi } from '../../../api/schedule';
+import type { Contacts } from '../../social/Contacts';
 import type { Mml } from '../../../api/mml';
 import type { BeatOccurrence } from '../../narrative/Beat';
 import { CarriedLoads } from '../../cleanliness/CarriedLoads';
@@ -166,6 +168,26 @@ describe('food held out to a person', () => {
     expect(self[1]).toMatch(/ doesn't take it\.$/);
     expect(food.getMass().rawValue()).toBe(0.4);
     expect(beats).toEqual([]);
+  });
+
+  it('⛔ from somebody they block they are never asked, and it goes unanswered no sooner than any other', async () => {
+    const [from, food] = [person(), loaf()];
+    const { p, asked } = answering(async () => true);
+    vi.spyOn(p as unknown as Contacts, 'blocks').mockImplementation((who) => who === from);
+    let lapse = (): void => undefined;
+    const waits = vi.spyOn(ScheduleApi, 'schedule').mockImplementation((_ms, fn) => ((lapse = fn), {} as never));
+    const offered = offer(from, food, p);
+    await vi.waitFor(() => expect(waits).toHaveBeenCalledWith(30_000, expect.any(Function)));
+    // Held out, and so far nothing: what anybody sees who is not answered.
+    expect(self).toHaveLength(1);
+    lapse();
+    await offered;
+    expect(self[1]).toMatch(/ doesn't take it\.$/);
+    expect(asked).not.toHaveBeenCalled();
+    expect(food.getMass().rawValue()).toBe(0.4);
+    waits.mockRestore();
+    await offer(person(), food, p);
+    expect(asked).toHaveBeenCalledOnce();
   });
 
   it('⭐ whoever took their time finds it gone, or you gone: no mouthful', async () => {
