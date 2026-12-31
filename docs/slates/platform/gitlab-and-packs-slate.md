@@ -221,7 +221,7 @@ boundary and I wanna know exactly the ramifications of including new people in t
 | who | account | where the work goes |
 |---|---|---|
 | a player | none | reports from inside the game (§ 4) |
-| somebody with a home | linked | their own repo; the game commits as them |
+| somebody with a home | linked | their own repo; the game's account pushes, they are the author |
 | somebody changing the engine | linked | a fork, then a merge request |
 | the box | its own | pushes live fixes to a branch |
 
@@ -234,6 +234,18 @@ protected branch, required approvals and Code Owners are paid · project access 
 account or a deploy key of its own · the open-source programme gives the top plan free, but asks that the group not seek
 profit and that every project carry an OSI license, and the packs' Creative Commons may not pass. *The game knows who
 holds each path, so it can ask for the holder's yes itself.*
+
+⭐⭐ **The game writes to nobody's repo but by its own account, let in one repo at a time [DECIDED — the owner, 2026-12-31]:**
+*"let people add our bot, one repo at a time."* The game holds no key that writes as a person.
+- **Linking an account says who somebody is**, and nothing else.
+- **To author from inside the game**, they add the game's account to their repo. The commit's author is still them; the
+  account only pushes. They may put it out again whenever they like.
+- *Follows:* the seat they give it is their choice. As a Developer it pushes a branch they merge; as a Maintainer, straight
+  in.
+- *Follows:* each server has an account of its own, so letting ours in lets in nobody else's.
+- Somebody who only works on their own machine need not add it at all: the game reads a public repo without it.
+- ⚠ The free plan has no project token, so ours is an ordinary account. It wants a strong login of its own, and no seat it
+  does not need.
 
 **What a commit carries.** A plain sentence first; then trailers: the pack, who reviewed it, whether an agent wrote it. The
 author stays git's own author field.

@@ -288,7 +288,7 @@ but I want it to ship in the same pack as the lounge, which is run by the lounge
 | | author | committer | pushed by |
 |---|---|---|---|
 | from your own machine | your email | you | you |
-| in the game | `<playerId>@saxonberg.local` | Saxonberg | the box's token |
+| in the game | `<playerId>@saxonberg.local` | Saxonberg | the game's account, which they let into that repo |
 
 Both lead to a character: the id directly, an email through the linked GitLab account (provenance.md). Whoever accepts a
 change is its reviewer, never its author. ⚠ Anybody can type anybody's email into git, and lines are votes, so an author is
