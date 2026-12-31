@@ -18,9 +18,14 @@ lounge gave a pie every day and clean glasses every evening. Fixed on the way: `
 other steps since `4ff7d07e2d`.
 ⭐ **!937 merged** (`9f979e0e5c`): item 2 STARTED 2026-12-30 12:10, in build-2 itself. Merge log: [merge-sweep-2.md](./merge-sweep-2.md).
 **All of tonight's orders are done, 2026-12-30 19:30, at `b287a2d964`**: sweep-2 merged (`b0a284808a`), the inbox merged (`ea2f35dec3`), a fresh audit, its findings fixed ([audit-fixes.md](./audit-fixes.md)), and the food drive, the walk and rubber's two steps run after them.
-⭐ **The owner rechecks before `/finalize`**: [recheck.md](./recheck.md) is the list. ⚠ **Religion (!945) lands before this build** (owner's order, by way of build-3): one more merge, then re-run only what it touches.
-⭐ **Religion merged 2026-12-30, 21:00, `216ec71df6`**, and what it touches run again: [merge-sweep-2.md](./merge-sweep-2.md) § *The third merge*. What to recheck of it: recheck.md § 4.
-Waiting for the owner: the limits still over (audit-fixes.md § *Gates left red*).
+⭐ **Religion (!945) is merged in too** (`216ec71df6`; code last changed at `13fea6a81f`), with the owner's six limits (`8d4b19a2cf`: *"yes raise those six limits and fix Patron"*), Patron and the salt refill. Nothing else lands before this build.
+⭐ **The owner rechecks before `/finalize`**: [recheck.md](./recheck.md) is the list.
+
+**Waiting:**
+- ⛔ **Thirst deaths** (soak, on `b1ffca8960`): 105 in the three-month wearables drive against 47 and 46 on master. The salt rule (`Metabolic.waterKept`) was the suspect; a sixteen-day pair with it on and off says 12 and 14. Two full runs overnight decide it (`body.sweatSaltPerL` 0, and 12 again). No `/finalize` before the answer.
+- **The pizza's title** (ours to see, master's rule): `followCustodyOnce` takes a restored good for a fresh mint, so `derivedTitle` rung 4 gives a good that was nobody's to its maker at every restart. Stew's given-away pizza is his again, the staff won't eat it, and he bakes no other until it goes stale. Recommended: a good read back from a record is not a mint and keeps the title it was saved with, none included.
+- **For the owner:** house rule 1.5 (side rooms' tables) · *no furniture to speak of* beside a bookshelf · `protein` and `vitamin-c` in a fresh body · the bar's money before the month-long soak · the card's words at the shelf and the ferry · the stale scripts.
+
 5. **The note for the owner**: what changed since they last looked (they last saw: `diet` agreed out, the species rename agreed), questions with a recommendation each.
 
 ## The owner's review
