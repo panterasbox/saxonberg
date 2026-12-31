@@ -306,6 +306,30 @@ monopolies the way real states treat them so they compete on the same terms as e
 going through that door is a choice, perhaps the first). It should be written into the law as the one exception and say why,
 before somebody asks.
 
+## 15. Being early, and the reset
+
+⭐⭐ **People hold a pen in the alpha [the owner, 2026-12-31]:** *"this is originally why I wanted a long alpha before beta where
+people start making contributions. so when we're ready to start granting land to people for their creations there's built up
+demand instead of one or two people that gobble up the whole map … we can try and throttle things … but [a friend] convinced me
+that I need to give people the pen now, in alpha. we can reset everything for beta but it's important to understand how the
+labor side works now."* ⚖ It moves the line in [go-live-slate](./go-live-slate.md) § *The phases*, by which outside authors
+came with the beta.
+
+*Proposed:*
+
+| | in the alpha | at the reset |
+|---|---|---|
+| what somebody made | theirs, in their repo | theirs still |
+| the ground it stands on | lent, and says so | everybody's goes back at once |
+| that they were here | on their record | stays |
+| standing | real, and votes | **open**. Money given in the alpha keeps a weight of its own (its era, standing-ledger.md); work might do the same |
+
+- **Throttled three ways:** one place each until it has been looked after · so many new places a week · names drawn when there
+  is a line, never first come.
+- **What the alpha tests is the pay.** Each week the draft says what everybody earned, and the owner knows whether it is true.
+- **What has already been settled against an old guard:** standing fades (Standing Act 3.1), and ground that nobody keeps
+  moves on. *For the beta, unruled:* being near what everybody uses might be rented, to the treasury, and not owned.
+
 ## The rules so far
 
 Most of the above is a handful, said again:
