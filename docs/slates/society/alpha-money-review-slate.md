@@ -126,7 +126,8 @@ the payer's act. None is automatic but the tax.
 
 1. ~~What a member is worth to the treasury~~ and ~~how the bar is kept open~~: § 0.
 2. ~~The newcomer's 20~~: § 0. What is left is how much, and how much of it is safe from rerolls.
-3. How much goes into the bar's purse to begin with, put there by hand and with a reason.
+3. ~~How much goes into the bar's purse to begin with~~: **1,000 zorkmids, put in by hand with the reason on the record [DECIDED — the
+   owner, 2026-12-31]**. Nearly five days of wages if none of it came back.
 4. Who on a committee may take money out, when it has more than one member. What went in and out is there for all of them
    to read.
 
