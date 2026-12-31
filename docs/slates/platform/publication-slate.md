@@ -324,3 +324,17 @@ an emergency · a receiver taking over · a version struck by the court.
 
 **Open:** may an author make a thing somebody already owns worse? A fix reaching every sword is right for a bug, and is a
 stranger dulling yours when it is not.
+
+## 10. Asking for ground **[PROPOSED 2026-12-30, in conversation]**
+
+A pack that runs in a home still needs somewhere to stand. Today title comes from a holder who divides what they have
+(`title subdivide`, `title transfer`), or from the world by an act of the legislature each time (Title Act 0.2, Access Act
+3.5). ⚠ Title Act 0.4: nobody may look up who holds a parcel but their own, so nobody can find out whom to ask.
+
+- **The floor votes an office a budget of ground to hand out**, once (*the hill country, up to forty villages*). What would
+  change everybody's world still goes to the floor. The owner wanted room for both. Which office: the Minister of Trade is
+  the lean, since what is in the ground is theirs; not ruled.
+- **The request comes with the place.** It already runs, so whoever decides goes and walks around in it: *go look · yes ·
+  yes, but smaller · no, because …*
+- **A no gives its reason**, and the court may have it looked at again.
+- **Law owed:** who holds a parcel may be read · the budget of ground.

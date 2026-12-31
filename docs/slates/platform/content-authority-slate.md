@@ -72,6 +72,19 @@ open: vital signs, conditions, toxin burdens, reserves and equanimity carry no g
   own rooms, choose where its doors lead, speak to the room) · a thing (change itself, answer being used) · a business
   (prices, hours, its own till).
 
+### ⛔ TypeScript is the wizard's **[DECIDED — the owner, 2026-12-30]**
+*"any typescript needs a wizard until we do that WIT thing and even then most platform is still privileged."*
+
+| | today | once the box exists |
+|---|---|---|
+| rows, trees, `msh` scripts | title | title |
+| a script in the box, on ground you hold | a wizard | title |
+| a pack's `src/`, wherever the pack lives | a wizard | a wizard |
+| trades, systems, the engine | a wizard | a wizard |
+
+So the law stands as written (Access Act 3.1, 3.4: *publishing code is a wizard's act*), and is amended for boxed scripts
+only when there is a box, never before. Anybody may still write TypeScript and send it: a wizard publishes it.
+
 ## 4. Reviews **[PROPOSED]**
 
 Code review (does it work, is it safe) is the executive's, before, for engine code. Judicial review (does it follow the
