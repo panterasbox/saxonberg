@@ -1,6 +1,6 @@
 # Packs and homes, part one: one person publishes a place — requirements
 
-> **Status: DRAFT, being written with the owner since 2026-12-31. Not agreed. Nothing may be planned from it yet.**
+> **Status: COMPLETE DRAFT, 2026-12-31, for the owner to read. Not yet agreed; nothing may be planned from it.**
 > **Kind:** feature · **Leads from:** kernel (first consumer: the hut, a stranger's one-room place)
 > **Seeded by:** [publication-slate](../slates/platform/publication-slate.md) §§ 7–11 ·
 > [gitlab-and-packs-slate](../slates/platform/gitlab-and-packs-slate.md) ·
@@ -176,6 +176,138 @@ A place published, updated weekly and left alone for a season of game time: stil
    game tells them.
 5. Every pack we ship says its license.
 
-## Still to write
+## The rest of the surface
 
-The lens pass · collisions · what each refusal says · help topics · what the browser editor shows for a home, a pack and a publish.
+**The rule every question of *who may* is answered by [the owner, 2026-12-31: "that's the power of the pen right? if you trace it all
+back to who controls what code you should be able to answer this yourself"]:** whoever holds the pen on it, and nobody by holding
+the ground around it. A city may shut its streets and not Ana's shop.
+
+**How a person gets the words.** Every player character has `git`, `pack`, `shutdown`, `startup` and `reboot`, beside the authoring commands
+they have now, everywhere. What they may do it *to* is asked at the act. A guest has none of them, and is told to sign in.
+
+**An agent with a token** may do all of it but two: say *yes, this is mine to share*, and say yes to somebody's publish. Those are
+asked of the person.
+
+### What is said, word for word
+
+```
+> git clone https://gitlab.com/ana/home
+Your home is now a copy of ana/home. 3 files you wrote before are kept, and not committed.
+
+> git clone https://gitlab.com/ana/home          (the game's account not let in)
+I can read that repo but not write to it. Add saxonberg-game to it as a Maintainer, then type this again:
+https://gitlab.com/ana/home/-/project_members
+
+> git status                                     (nothing changed)
+Everything here is committed.
+
+> git commit "Hartwell"
+Committed and pushed: Hartwell (7 files).
+
+> git commit "again"                             (the repo moved on)
+Not committed. There is newer work in your repo. `git pull` first.
+
+> git status                                     (no repo)
+This home is not saved anywhere else. `git clone <address>` to connect it to a repo.
+
+> pack new hartwell
+License? 1. Creative Commons BY-SA (what ours use)  2. Creative Commons BY  3. My own terms
+> 1
+Made hartwell: a room, a lamp, and Odo, who says hello. `pack try hartwell` to go and stand in it.
+
+> pack try hartwell
+You are in your own copy of Hartwell. Nothing you make here can leave. `pack leave` to go back.
+
+> pack invite Mara
+Mara has been asked in.
+
+> pack publish hartwell                          (uncommitted work)
+2 files are not committed. Commit them and publish again.
+
+> pack publish hartwell                          (no ground)
+Hartwell has no ground yet. Ask the Prime Minister for some: `dm`, or their inbox.
+
+> pack publish hartwell                          (reaches past its ground)
+Not published. smithy/door.yaml is on ground held by the City of Terminus.
+
+> pack publish hartwell
+(the summary)
+Is all of this yours to share? Name anything you borrowed, or say yes.
+> yes
+Sent. You will hear in your inbox.
+
+> startup hartwell
+Hartwell is open.
+
+> shutdown hartwell in 10m --reason "stocktaking"
+Hartwell shuts at 9:40 p.m. Pacific: stocktaking. Two people are inside and have been told.
+
+> shutdown hartwell now --reason "the till is paying out"
+Hartwell is shut. Two people were seen out.
+
+> shutdown                                       (on ground you do not hold)
+This ground is the City of Terminus's. You can shut down what you hold.
+
+> pack back hartwell
+Hartwell is as it was at "Hartwell", before "a stool". The stool is gone. What people did there since is kept.
+
+> pack remove hartwell
+Take Hartwell out of the world for good? One thing somebody left there goes back to them.  yes / no
+```
+
+**What others see.** Inside, the countdown: *Hartwell shuts in ten minutes: stocktaking.* and at the end *Hartwell is shut. You are outside.* At its
+door: *Closed.* or *Closed until 10 p.m.: stocktaking.* Next door: the door opening when it opens, and nothing at any other time. Whoever left
+something: *Hartwell has closed for good. Your cup is in the lost and found, at the bar.*
+
+**What happens on its own.** Nothing commits, publishes or opens by itself. A shutdown with a time happens at its time. A constable's
+ends after a day and the place comes back as it was. A place that fails while starting says so to its holder and stays shut.
+
+**Defaults.** The license is Creative Commons BY-SA. An update shows at once if it can, and offers a reboot of that place if not. `shutdown` with
+no time is `in 10m`; `now` has to be typed.
+
+**Tropes:** none. Making and closing a place is not a moral act of itself; what was promised there still is, and a shutdown breaks
+nobody's promise for them.
+
+**The law owes:** Title Act: that holding ground includes stopping what is on it, and not what is on ground handed on · Offices Act: the
+reboot is the Prime Minister's *for the realm* · Moderation: the constable's one day · Record Act: what others left is theirs. Each goes in with the
+build.
+
+**Launch content it changes:** none. The drive's Hartwell is test content.
+
+**The screen.** The browser editor shows a home as a tree of files with a mark on what is not committed and, over it, one line saying what it is
+connected to or that it is not. A pack's page has its versions, who said yes to each, what each added, and whether it is up. A
+publish is the summary with the changes under it, as it is in the inbox.
+
+## Collisions
+
+- **`title publish` and `title offline`** go; what they did is `startup` and `shutdown`.
+- **`reboot`** with nothing named stays the whole game and the Prime Minister's. ⚠ So `shutdown` alone means *here* and `reboot` alone means
+  *everything*. `reboot` alone therefore asks, for anybody: *The whole game?*
+- **`git`** today is for the engine's own code, and goes on doing that when you stand there; in a home it is the home's.
+- **The 75 packs we ship** have no license line, and each needs one (#466).
+- **The lounge** is where people are seen out to. Shutting it is shutting the game, and says so.
+- **The move to `content/ documents/ source/`** lands before this and is not part of it.
+- **The money build** gives each ground a purse. Until it lands, a new place has none and pays nobody.
+
+## Lens pass
+
+1. **Pedagogy.** Making a place exercises writing and the trades its things belong to; publishing teaches what version control is
+   for, with the real words. *Dominant: the author's own trade.* What a place adds to the world is shown as a sum before it is added, which is how
+   somebody learns that goods come from somewhere. *(grain)*
+2. **Expression.** The ordinary case is words in files and no code. The bespoke case waits for the box. *(invariant: a stranger's place is made
+   of the same parts as ours)*
+3a. **Immersion.** A closed place is a closed door with a reason on it, and never an error. ⚠ *An item that stops working in the hand* needs a
+   line that belongs to the world; ours says *out of order*, which a sword is not. **A gap: each kind of thing may say its own.** *(title)*
+3b. **Participation.** Passes the test plainly: strangers can put things in the world that we did not want.
+4. **Values.** When to stop something people are enjoying, and whether to say why. Undecidable, and always on the record with a
+   name. *(grain)*
+5. **Continuity.** The same act for a city, a shop and a sword, in any epoch. *(invariant)*
+6. **Economy.** It makes nothing and lets everything be made. What enters is listed first; who pays is the money build's. ⚠ Until then, the
+   Prime Minister's yes is the only thing between a stranger and free goods.
+7. **Governance.** The pen, everywhere. Where somebody else acts on your ground (a constable), it is named, dated, reasoned and
+   ends. *(invariant)*
+
+## Scope
+
+Kernel-led. One mechanism is shared by everything that stands on ground (stopping and starting), so its other users are
+driven too: the whole-game reboot is one of the drive's steps. Twenty-three blocking steps. The plan decides the waves.
