@@ -105,7 +105,7 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
     let reader = kept(await Session.open(handle, { startLocation: BANK }));
     expect(await say(reader, 'bank open')).toMatch(/account/i);
     expect(await say(reader, 'books keep longroad')).toBe('The Long Road is on your phone.');
-    expect(await say(reader, 'read longroad 7 --phone')).toMatch(/^The Long Road · chapter 7 · page \d+ of \d+ 1 The seventh day it rained/);
+    expect(await say(reader, 'read longroad 7 --phone')).toMatch(/^The Long Road · chapter 7 · page \d+ of \d+ The seventh day it rained/);
     expect(await say(reader, 'books')).toContain('the Long Road, at chapter 7');
     const boss = uniqueHandle('rels-boss');
     await fundedAccount(boss, 200, 'religion soak: the runs');
@@ -119,7 +119,7 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
       reader = kept(await Session.open(handle, { startLocation: PLAZA }));
       const page = await say(reader, 'read longroad --phone');
       log(`S1: edit ${edit} → ${page.slice(0, 60)}`);
-      expect(page, `edit ${edit}`).toMatch(/^The Long Road · chapter 7 · page \d+ of \d+ 1 The seventh day it rained, and we walked anyway\. 2 Nobody said a word until the bridge\.$/);
+      expect(page, `edit ${edit}`).toMatch(/^The Long Road · chapter 7 · page \d+ of \d+ The seventh day it rained, and we walked anyway\. Nobody said a word until the bridge\.$/);
       pages.add(/page (\d+ of \d+)/.exec(page)![1]!);
 
       if (edit % 3 !== 1) continue;
@@ -137,7 +137,9 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
       }
       await poster.signOut();
       await reader.listen(1_500).catch(() => '');
-      const matches = /the Word Kept \+\d+ Schedule C\.3 · (\d+) match/.exec(await say(reader, 'standing --ledger --chamber play'));
+      // A second word to the same poster in a week pays less than the first, so the sum is not whole (+5.1).
+      const lines = await say(reader, 'standing --ledger --chamber play');
+      const matches = /the Word Kept \+[\d.]+ Schedule C\.3 · (\d+) match/.exec(lines);
       paid.push(Number(matches?.[1] ?? 0));
       log(`S2: after ${paid.length} kept word(s), the ledger counts ${paid.at(-1)}`);
     }
@@ -148,6 +150,9 @@ suite.skipIf(!isOwnedTestWorld())('religion · span', () => {
     for (const n of paid) expect(n, paid.join(' ')).toBeGreaterThan(0);
     const ledger = await say(reader, 'standing --ledger --chamber play');
     expect(ledger).not.toMatch(/read|book|Long Road/i);
+    // Out of the winter before S3 moves the clock: a body left on the plaza freezes, and its death stops the jump.
+    await reader.signOut();
+    await author.signOut();
   }, 7_200_000);
 
   it('S3 · the lounge\'s main room changes twenty times: one shelf, two books, and nothing doubled', async () => {
