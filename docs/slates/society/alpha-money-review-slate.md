@@ -144,3 +144,8 @@ the payer's act. None is automatic but the tax.
 | a member gone 30 days, then 180 | their account is frozen, then passes on | whom they named; the ground around it; the treasury. Automatic, by the Estate Act |
 
 Each of these moves money that already exists.
+
+⭐ **The clocks on an absent member are off for the alpha [DECIDED — the owner, 2026-12-31]:** nobody's account is frozen and
+nothing passes on, so that no money moves without somebody choosing it. ⚠ *How, for whoever builds it:* not by raising
+`estate.dormantAfterDays` alone. `activeMemberCount` counts by the same number, so while the perpetual still stands (§ 1.2) a
+long clock would mint 10,000 for every character ever made. The same clock closes a house and vacates seats.
