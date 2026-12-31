@@ -17,6 +17,9 @@ changed since I last looked, and any questions with your recommendation."*
 lounge gave a pie every day and clean glasses every evening. Fixed on the way: `4ff7d07e2d` (orders posted twice), `eda7e87e79` (`smell`), `57b9c0398b` (the last glass of a bottle). **Not run:** the full suite, `lint:family`, S4, and the drive's
 other steps since `4ff7d07e2d`.
 ⭐ **!937 merged** (`9f979e0e5c`): item 2 STARTED 2026-12-30 12:10, in build-2 itself. Merge log: [merge-sweep-2.md](./merge-sweep-2.md).
+**All of tonight's orders are done, 2026-12-30 19:30, at `b287a2d964`**: sweep-2 merged (`b0a284808a`), the inbox merged (`ea2f35dec3`), a fresh audit, its findings fixed ([audit-fixes.md](./audit-fixes.md)), and the food drive, the walk and rubber's two steps run after them.
+⭐ **The owner rechecks before `/finalize`**: [recheck.md](./recheck.md) is the list. ⚠ **Religion (!945) lands before this build** (owner's order, by way of build-3): one more merge, then re-run only what it touches.
+Waiting for the owner: the limits still over (audit-fixes.md § *Gates left red*).
 5. **The note for the owner**: what changed since they last looked (they last saw: `diet` agreed out, the species rename agreed), questions with a recommendation each.
 
 ## The owner's review
