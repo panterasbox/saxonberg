@@ -1,7 +1,7 @@
 # Food and drink slate — what a dish is, who likes it, and the act of a meal
 
 > **Status: MOSTLY BUILT** — designed 2026-12-25 with the owner; shipped in !936, 2026-12-31 → [food.md](../../subsystems/food.md)
-> **Left:** the recipe book · foraging, and other peoples' foods as each culture is built · a kitchen with its own storage ·
+> **Left:** foraging, and other peoples' foods as each culture is built · a kitchen with its own storage ·
 > a line on screen for a timed act and how to stop it · lists and *my* for every command · a nutrition label a person can
 > read · the soak's month and season, never yet run · Part 11 holds them
 > **Size:** a small build, joined to others
