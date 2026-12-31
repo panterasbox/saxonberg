@@ -243,12 +243,12 @@ function pacedMs(vessel: Stuff, baseMs: number, kinds: readonly string[] = BUILD
 /**
  * Whether a pour that took its time still has both ends of it: what is poured and
  * what it goes into, neither gone nor in somebody else's hands. The place one stands
- * in (a river) is always to hand.
+ * in, or its boat is on (a river), is always to hand.
  */
 function stillToHand({ by, source }: PourRequest, target: Stuff): boolean {
   if (by.isDestroyed()) return false;
-  const place = MixinApi.isContainable(by) ? by.getContainer() : null;
-  return [source, target].every((s) => !s.isDestroyed() && (s === place || PerceptionApi.canReach(by, s)));
+  const about: (Stuff | null)[] = MixinApi.isContainable(by) ? [by.getContainer(), by.getEnclosingPlace()] : [];
+  return [source, target].every((s) => !s.isDestroyed() && (about.includes(s) || PerceptionApi.canReach(by, s)));
 }
 
 /** ⭐ The working a vessel names — its finishing technique, else stirring (D16). */

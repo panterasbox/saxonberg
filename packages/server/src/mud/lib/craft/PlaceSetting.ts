@@ -1,7 +1,7 @@
 /**
  * PlaceSetting — ⭐ **a pattern of pieces on a surface**: what makes a place at
- * a table, and what goes in the middle of it. A `place-setting` document
- *, so a tea table, a shop window or an altar is a row.
+ * a table, and what goes in the middle of it. A `place-setting`
+ * document, so a tea table, a shop window or an altar is a row.
  *
  * ⭐ It is a recipe that uses nothing up: pieces wanted, what will do for each,
  * what is about matched to them, and what it is short of.

@@ -1,6 +1,5 @@
 /**
- * FlightBoard — a paddle of wood that several small glasses are brought on
- *.
+ * FlightBoard — a paddle of wood that several small glasses are brought on.
  *
  * It is the one tool a flight's recipe names, and what the made glasses are set
  * down on. They stand on it as things stand on a shelf, so each is still its own

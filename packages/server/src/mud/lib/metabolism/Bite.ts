@@ -1,6 +1,6 @@
 /**
- * Bite — ⭐ **how much of a food one mouthful, or one sitting's portion, is**
- *: its mass, and the room it takes in the stomach.
+ * Bite — ⭐ **how much of a food one mouthful, or one sitting's portion, is**:
+ * its mass, and the room it takes in the stomach.
  *
  * One arithmetic for every mouth: `eat` (`EatingMixin`), a fed animal
  * (`BondedMixin`) and `taste` (`PalateMixin`) all ask here, so a farm dog and

@@ -302,8 +302,8 @@ interface Pressed {
 }
 
 /**
- * ⭐ A juice behind the bar that has run low while there is fruit for it (food
- * and drink, R22): the first of the seat's `presses`. The recipe says which
+ * ⭐ A juice behind the bar that has run low while there is fruit for it:
+ * the first of the seat's `presses`. The recipe says which
  * fruit; with none on the shelf there is nothing to do about it.
  */
 function juiceToPress(ctx: BrainContext, home: Stuff & Container): Pressed | null {

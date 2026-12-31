@@ -43,7 +43,7 @@ articles:
           A table in the lounge is laid for sharing: one platter in the middle.
         enforcement: norm
         norm: { setting: shared, at: /world/lounge/place/lounge }
-        deliberation: [food-and-drink D62 — where Stew sets the pie]
+        deliberation: [where Stew sets the pie]
       - id: "1.5"
         text: >-
           So is a table in one of its side rooms.

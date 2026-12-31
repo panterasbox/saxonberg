@@ -506,10 +506,12 @@ function notePlay(context: CommandContext, model: CommandModel, command: Command
   const place = context.location;
   if (place) ExecutionContextApi.notePresence('place', place.getTemplatePath() ?? '');
   for (const name of command.getObjectFieldNames(model.subcommand)) {
-    // An object slot binds the thing itself, or the binder's result (`stuff`: one, or the list) — the view's own type says so.
-    const value = model[name] as Stuff | MqlOneResult | MqlManyResult | undefined;
+    // An object slot binds the thing itself, or the binder's result (`stuff`: one, or the list), and a list of names a result for each — the view's own type says so.
+    const value = model[name] as Stuff | MqlOneResult | MqlManyResult | MqlManyResult[] | undefined;
     if (value === undefined) continue;
-    const bound = value instanceof Stuff ? [value] : Array.isArray(value.stuff) ? value.stuff : [value.stuff];
+    const bound = (Array.isArray(value) ? value : [value]).flatMap((v): readonly (Stuff | null)[] =>
+      v instanceof Stuff ? [v] : Array.isArray(v.stuff) ? v.stuff : [v.stuff],
+    );
     for (const v of bound) {
       if (v instanceof Stuff) ExecutionContextApi.notePresence('thing', v.getTemplatePath() ?? '');
     }

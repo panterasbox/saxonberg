@@ -524,8 +524,6 @@ export const Mixins = {
   // What breaks it down in its surroundings — rust, rot, mold, fade, frost (decomposition).
   Degradation: 'DegradationMixin',
   Edibility: 'EdibilityMixin',
-  // It is felt in the mouth: a fizz, a dryness, a cool, a heat.
-  // It is added by the pinch: a seasoning.
   Toxicity: 'ToxicityMixin',
   // What a wall of it gives what it holds — a leach, an aroma (matter-model-overlaps D11).
   Extraction: 'ExtractionMixin',

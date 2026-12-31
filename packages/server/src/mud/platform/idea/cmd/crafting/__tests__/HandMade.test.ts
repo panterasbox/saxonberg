@@ -254,7 +254,7 @@ describe('⭐⭐ barley, steeped', () => {
       const floor = holding(makeStuff(() => new Vat()), 'water', 20);
       const { crop } = await steep(floor, meanwhile(floor));
       expect(floor.getBulkMaterial('interior')?.getTemplatePath()).toBe(`${F}/water`);
-      expect(refused).toHaveBeenLastCalledWith(expect.objectContaining({ reason: 'none-in-reach' }), expect.anything());
+      expect(refused).toHaveBeenLastCalledWith(expect.objectContaining({ reason: 'none-in-reach' }));
       if (!crop.isDestroyed()) await StuffApi.destruct(crop);
     }
     refused.mockClear();

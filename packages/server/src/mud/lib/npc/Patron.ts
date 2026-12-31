@@ -15,6 +15,7 @@ import type { FieldMeta, MixinConstructor } from '../mixin';
 import type { Posed } from '../character/Posed';
 import type { Fare, PricedOffer } from '../commerce/PricedOffer';
 import type { Flavor } from '../perception/Flavor';
+import type Material from '../material/Material';
 import type { Dining } from '../metabolism/Dining';
 import type { Employed } from '../employment/Employed';
 import type { Palate } from '../metabolism/Palate';
@@ -146,18 +147,30 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
       return null;
     }
 
-    /** Food of its own that it is carrying and that has not turned, or null. */
+    /**
+     * Food of its own that it is carrying and that has not turned, or null: no
+     * seasoning, and what it has only as a {@link lastResort} after any other.
+     */
     private keptMeal(): Stuff | null {
       const self = this as unknown as Stuff;
       if (!MixinApi.isContainer(self)) return null;
+      let last: Stuff | null = null;
       for (const item of self.getCarriedContents()) {
         if (!MixinApi.isTangible(item) || !item.isEdible() || !MixinApi.isChattel(item)) continue;
         const owner = item.stampedOwner();
         if (owner?.kind !== 'player' || owner.templatePath !== self.getIdentityPath()) continue;
         if (MixinApi.isFresh(item) && item.getFreshnessBand() !== 'fresh') continue;
-        return item;
+        const material = item.getMaterial();
+        if (!material || (MixinApi.hasEdibility(material) && material.getPinch() !== null)) continue;
+        if (this.isMeal(material)) return item;
+        last ??= item;
       }
-      return null;
+      return last;
+    }
+
+    /** Is it anything this person would call a meal, and not only a last resort? */
+    private isMeal(material: Material): boolean {
+      return !this.lastResort.some((tag) => material.hasTag(tag));
     }
 
     /**
@@ -195,7 +208,7 @@ export function PatronMixin<TBase extends MixinConstructor<PatronHost>>(Base: TB
       const material = MixinApi.isTangible(good) ? good.getMaterial() : null;
       if (!material || (MixinApi.hasEdibility(material) && material.getPinch() !== null)) return null;
       await self.settleMouthful(good);
-      return { board, fare, dish: self.dishOf(good), flavor: tasteOf().flavorOf(good), meal: !this.lastResort.some((tag) => material.hasTag(tag)) };
+      return { board, fare, dish: self.dishOf(good), flavor: tasteOf().flavorOf(good), meal: this.isMeal(material) };
     }
 
     /** Boards that served nothing when asked, and when (transient). */

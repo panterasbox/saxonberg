@@ -73,7 +73,7 @@ export const TURNS: Readonly<Record<string, string>> = {
   "packages/server/src/mud/platform/idea/api/ConnectionLogic.ts#orderedLanes": "a socket's frames, in the order they came",
   "packages/server/src/mud/platform/idea/api/ConnectionLogic.ts#outOfBandLanes": "a socket's frames that wait on no command, in the order they came",
   "packages/server/src/mud/platform/idea/api/ContractLogic.ts#courierRuns": "a house's courier run: held from an order's flip across the pay of the run beside it, over several contract rows",
-  "packages/server/src/mud/platform/idea/api/ContractLogic.ts#lentOnce": "one Arrival Note a member and one opening advance a house: there is no row until it is lent, so no row's turn to take",
+  "packages/server/src/mud/platform/idea/api/ContractLogic.ts#arrivalNotes": "one Arrival Note a member: there is no row until the coin is in hand, so no row's turn to take",
   "packages/server/src/mud/platform/idea/api/NarrativeLogic.ts#matching": "a chooser's beats read against the ledgers and told: many rows, none of them changed",
   "packages/server/src/mud/platform/idea/api/StreamLogic.ts#arrivalsTelling": "an account's arrival being told on the air",
   "packages/server/src/mud/platform/idea/cmd/author/EvalController.ts#landTurns": "one eval at a time on one land: the next one destroys this one's scratch",

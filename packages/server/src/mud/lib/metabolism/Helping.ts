@@ -1,6 +1,6 @@
 /**
- * Helping — ⭐ **one sitting's share of a food, whichever carries it**
- *: a portion off a solid, or a portion out of a
+ * Helping — ⭐ **one sitting's share of a food, whichever carries it**:
+ * a portion off a solid, or a portion out of a
  * served dish; how much it is, what a sentence calls it, and how it goes down.
  *
  * ⭐⭐ Eaten at once or a bite at a time, it is the same helping. The bites of a

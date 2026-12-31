@@ -3570,7 +3570,8 @@ function bindWithSource(
   giver: Stuff & CommandGiver,
 ): ReturnType<typeof bindPositionalsImpl> {
   const idx = args.findIndex((a) => {
-    if (!namesThings(a.type)) return false;
+    // (A source is one thing, and never a list of names.)
+    if (a.type !== 'object' && a.type !== 'objects') return false;
     const terms = (a as { _requirementTerms?: RequirementTerm[] })._requirementTerms ?? [];
     return admitsAll(terms)(source);
   });
@@ -4053,6 +4054,9 @@ const FOLDED_ARTICLES: ReadonlySet<string> = new Set([...GrammarApi.ARTICLES, 's
 /** A word typed bare: no quotes and no escapes in it. */
 const isBare = (t: WordToken | undefined): t is WordToken => t !== undefined && t.raw === t.value;
 
+/** A bare word that may be part of a thing's name, and no query of its own (`#id`, `me:i:olives[1]`, `~last`). */
+const isPlainWord = (t: WordToken | undefined): t is WordToken => isBare(t) && !/[#:~@[\](){}/,]/.test(t.value);
+
 /**
  * ⭐ The ONE name at `pi`: how many words it takes, and what MQL is asked. It is
  * a word, or a determiner MQL reads and the word it counts: `<n> <unit>
@@ -4162,9 +4166,9 @@ function listAt(
     const span = words.slice(i, until < 0 ? undefined : until + 1);
     const folds = span.length > 1 && isWord(span[0], (w) => FOLDED_ARTICLES.has(w)) ? 1 : 0;
     const { width, text } = nameAt(span, folds, laterPreps);
-    if (run !== null && folds === 0 && width === 1 && isBare(span[0])) run.push(text);
+    if (run !== null && folds === 0 && width === 1 && isPlainWord(span[0])) run.push(text);
     else if (text !== '') names.push((run = [text]));
-    if (!isBare(span[folds + width - 1])) run = null;
+    if (!isPlainWord(span[folds + width - 1])) run = null;
     i += folds + width;
     if (ends[i - 1]) run = null;
     else if (!isAnd(i)) break;
@@ -4319,6 +4323,10 @@ function quoteHintFor(
           if (!span.every(isWord) || !span.slice(0, -1).every(goesOn)) continue;
           // A count or an ordinal stays outside the quotes: `get 1 "mooring line"`.
           if (isBare(span[0]) && isDeterminer(span[0].value.toLowerCase())) continue;
+          // *3 pinches of salt* is no name after its count, whatever is quoted.
+          const before = positionals[start - 1];
+          const counted = isBare(before) && isDeterminer(before.value.toLowerCase());
+          if (hasList && counted && span.some((t) => isBare(t) && t.value.toLowerCase() === 'of')) continue;
           const merged = quote(span);
           const tried = [...positionals.slice(0, start), merged, ...positionals.slice(end)];
           const r = bindPositionalsImpl(tried, args, parsed, expand, expandDefault, false);

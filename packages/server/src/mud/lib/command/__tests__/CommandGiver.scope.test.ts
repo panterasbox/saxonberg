@@ -158,6 +158,28 @@ describe('source::verb at the dispatcher', () => {
     expect(targetOf(runs[0]!)).toBe(world.rose);
   });
 
+  it('⭐ a source is one thing and never a name in a list: `daisy::cookish stew`', async () => {
+    const cook = await view(`
+verbs: [cookish]
+controller: NoopController
+description: a list fixture
+args:
+  - name: dish
+    type: string
+    required: true
+  - name: ingredient
+    type: object-list
+    scope: [reachable]
+    prepositions: [with]
+    prepositionRequired: true
+    required: false
+    requires: any
+`);
+    await dispatch('daisy::cookish stew', [offer(world.daisy, cook)]);
+    expect(runs[0]!.source).toBe(world.daisy);
+    expect(runs[0]!.model.ingredient).toBeUndefined();
+  });
+
   it('a view with no slot binds as unscoped: `me::sayish hello`', async () => {
     const say = await view(SAY);
     await dispatch('me::sayish hello there', [offer(world.giver, say, 'self')]);

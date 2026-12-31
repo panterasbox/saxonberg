@@ -166,7 +166,7 @@ export class TasteModality extends Modality {
   }
 
   /**
-   * ⭐ What `look` says of a food's heat (food and drink, § The screen): at the line
+   * ⭐ What `look` says of a food's heat: at the line
    * where it burns a tongue, and at the one where a hot dish is stone cold; `''`
    * between, and `''` for a drink, which nobody eats. What is meant to be
    * eaten cold has never gone cold.

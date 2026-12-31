@@ -64,8 +64,8 @@
  * VESSEL runs a profile on its contents on purpose; here the substance
  * changes on its own.
  *
- * ⭐⭐ **A change with a `flavor:` runs on a PART, not on the good**
- *. Cooking, browning, caramelizing and charring are
+ * ⭐⭐ **A change with a `flavor:` runs on a PART, not on the good**.
+ * Cooking, browning, caramelizing and charring are
  * things heat does to the onion in the stew, not to the stew: so their extents
  * live on the makeup entry (`CompositionEntry.changes`), and {@link
  * PartChanges} moves them and says what the matter tastes and smells of by then. The good's own record never sees

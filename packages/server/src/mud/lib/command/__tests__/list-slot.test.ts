@@ -142,6 +142,10 @@ describe('⭐⭐ what the binder makes of a list', () => {
     ['"salt, pepper", ham', ['salt, pepper', 'ham']],
     ['"bread and butter"', ['bread and butter']],
     ['me:i:[a,b], ham', ['me:i:[a,b]', 'ham']],
+    // A query of its own is no part of a longer name.
+    ['#abc and #def', ['#abc', '#def']],
+    ['me:i:olives[1] and ham', ['me:i:olives[1]', 'ham']],
+    ['ham and ~last and basil', ['ham', '~last', 'basil']],
     ['me:i:ham', ['me:i:ham']],
     ['ham\\,', ['ham\\,']],
   ])('with %s', (list, bound) => {
@@ -156,7 +160,10 @@ describe('⭐⭐ what the binder makes of a list', () => {
     const list = (words: string): unknown => bind(`season stew with ${words}`, SEASON).model?.seasoning;
     expect(list('3 salt and 2 "wine vinegar"')).toEqual(['3 salt', '2 wine vinegar']);
     expect(list('5 g of salt, pepper')).toEqual(['5 g salt', 'pepper']);
-    expect(bind('season stew with 3 pinches of salt', SEASON)).toMatchObject({ error: 'shape' });
+    const wordy = bind('season stew with 3 pinches of salt', SEASON);
+    expect(wordy).toMatchObject({ error: 'shape' });
+    // …and no line is offered back that would look for "pinches of salt".
+    expect(wordy.quoteLine).toBeUndefined();
   });
 
   it.each([

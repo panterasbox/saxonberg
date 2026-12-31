@@ -153,12 +153,12 @@ describe('⭐⭐ what they would have', () => {
     return () => told.mock.calls.map(([d]) => d).filter((d) => d.message.includes('/stuff/thing/PaymentCard'));
   }
 
-  function plate(): Provision {
+  function plate(of = 'supper'): Provision {
     const food = makeStuffAtPath(() => {
       const m = new SolidFood();
       m.setTags(['food']);
       return m;
-    }, '/test/npc-fare/idea/material/supper') as unknown as Material;
+    }, `/test/npc-fare/idea/material/${of}`) as unknown as Material;
     const p = makeStuff(() => new Provision());
     p.setMass(Quantity.of(0.3, 'kg'));
     p.setMaterial(food);
@@ -277,8 +277,8 @@ describe('⭐⭐ what they would have', () => {
   /** What the row at `path` states, read as the game reads it. */
   const shipped = (path: string): Record<string, unknown> => effectiveRow(path, SHIPPED.rows, SHIPPED.rules).data;
   /** A good made of what ships at `path`. */
-  function goodOf(path: string): Provision {
-    const good = plate();
+  function goodOf(path: string, of?: string): Provision {
+    const good = plate(of);
     good.getMaterial()!.setTags(shipped(path).tags as string[]);
     return good;
   }
@@ -307,6 +307,20 @@ describe('⭐⭐ what they would have', () => {
     menu.selling = [{ kind: 'good', good, price: 1 }];
     await p.orderRound();
     expect(lines).toHaveLength(1);
+  });
+
+  it('of its own food it has a meal first, a last resort after, and never the salt', () => {
+    const p = person();
+    const [raw, bread, salt] = [goodOf('/stuff/idea/material/food/meat/fish-flesh', 'raw'), goodOf('/stuff/idea/material/food/bread', 'bread'), plate('salt')];
+    vi.spyOn(salt.getMaterial() as unknown as { getPinch(): unknown }, 'getPinch').mockReturnValue({ word: 'pinch', grams: 2 });
+    const carrying = (...food: Provision[]): Stuff | null => {
+      for (const f of food) vi.spyOn(f, 'stampedOwner').mockReturnValue({ kind: 'player', templatePath: p.getIdentityPath()! });
+      vi.spyOn(p, 'getCarriedContents').mockReturnValue(food as never);
+      return (p as unknown as { keptMeal(): Stuff | null }).keptMeal();
+    };
+    expect(carrying(salt, raw, bread)).toBe(bread);
+    expect(carrying(salt, raw)).toBe(raw);
+    expect(carrying(salt)).toBeNull();
   });
 
   it('somebody whose row says otherwise has it as they like it', async () => {

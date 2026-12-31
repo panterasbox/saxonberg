@@ -101,9 +101,7 @@ export default class SteepController extends CommandController<SteepModel> {
       const gone = things.find(({ thing }) => thing.isDestroyed() || !PerceptionApi.canReach(giver, thing));
       if (gone) {
         const are = /[^s]s$/i.test(gone.word) ? "are" : "is";
-        CommandApi.reportFailure(new Refusal("none-in-reach", { what: gone.word, are }), context).catch((err: unknown) =>
-          console.error("SteepController: what was missing went unsaid", err),
-        );
+        SteepController.tell(context, new Refusal("none-in-reach", { what: gone.word, are }));
         return;
       }
       if (!SteepController.isSolvent(slot)) {
@@ -111,9 +109,7 @@ export default class SteepController extends CommandController<SteepModel> {
         return;
       }
       if (soaks !== null) {
-        void SteepController.soak(giver, solute, vessel, makerPath).catch((err: unknown) =>
-          CommandApi.reportFailure(err, context),
-        );
+        SteepController.soak(giver, solute, vessel, makerPath).catch((err: unknown) => SteepController.tell(context, err));
         return;
       }
       const extract = MaterialApi.materials().peek(steepsInto);
@@ -172,6 +168,17 @@ export default class SteepController extends CommandController<SteepModel> {
       slot.getMaterial()?.hasTag(SOLVENT_TAG) === true &&
       slot.getAmount().rawValue() >= MIN_SOLVENT_L
     );
+  }
+
+  /**
+   * ⚠ Said a minute after the command's own answer went, so it is told by itself
+   * (`CommandController.engagePlan`): on the context for a script, which stops on it
+   * and says it once, and to a player who typed it now.
+   */
+  private static tell(context: CommandContext, err: unknown): void {
+    if (err instanceof Refusal) context.refuse(err);
+    if (err instanceof Refusal && context.scriptLine !== undefined) return;
+    CommandApi.reportFailure(err).catch((why: unknown) => console.error("SteepController: a failure went unsaid", why));
   }
 
   /**
