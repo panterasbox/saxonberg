@@ -1,6 +1,6 @@
 /**
  * check-producers — ⭐⭐ **everything a recipe asks for can be made from the
- * ground** (food and drink D38, D39).
+ * ground**.
  *
  * ## The failure this exists for, which shipped
  *
@@ -36,9 +36,10 @@
  *    the heat and is shaken off;
  *  - **N** — a food material lists `nutrients` and gives no amount for one, so
  *    eating it is a guess: the body takes it for a plain food's worth;
- *  - **C** — a seed nobody sells and no plant drops, so the crop can never be
- *    sown. ⚠ Here a counter does count: a seed merchant is where a first seed
- *    comes from.
+ *  - **C** — a seed nobody sells and no plant standing in the world drops, so
+ *    the crop can never be sown: a plant that is only ever grown from its own
+ *    seed gives nobody the first one. ⚠ Here a counter does count: a seed
+ *    merchant is where a first seed comes from.
  *
  * ⭐ Every arm is at zero and any finding fails: no ceiling, no list of known
  * gaps, no opt-out key. It landed as a census (80 findings, after the first two were fixed), and the food build
@@ -121,7 +122,7 @@ export interface World {
   materials: ReadonlyMap<string, MaterialFacts>;
   processes: readonly Process[];
   recipes: readonly RecipeFacts[];
-  /** Every seed row, and whether somebody sells it or a plant drops it. */
+  /** Every seed row, and whether somebody sells it or a standing plant drops it. */
   seeds: readonly { path: string; had: boolean }[];
 }
 
@@ -253,7 +254,7 @@ export function checkProducers(world: World): Finding[] {
   }
   for (const s of world.seeds) {
     if (!s.had) {
-      out.push({ arm: "C", recipe: s.path, slot: "seed", tag: "-", shape: "-", why: "nobody sells it and no plant drops it" });
+      out.push({ arm: "C", recipe: s.path, slot: "seed", tag: "-", shape: "-", why: "nobody sells it and no plant standing in the world drops it" });
     }
   }
   return out;
@@ -599,13 +600,7 @@ export function readWorld(contentDir: string = CONTENT): World {
     });
   }
 
-  // Arm C: what a seed line sells, and what a plant drops.
-  const had = new Set<string>();
-  for (const r of rows.values()) {
-    for (const s of strings(r.data)) {
-      if (/^(itemTemplatePath|seedTemplatePath|seedPath)$/.test(s.key)) had.add(s.value);
-    }
-  }
+  const had = seedsHad([...rows.values()]);
   const seeds = [...rows.values()]
     .filter((r) => r.path.includes("/thing/") && /\/Seed$/.test(r.class ?? ""))
     .map((r) => ({ path: r.path, had: had.has(r.path) }));
@@ -613,12 +608,32 @@ export function readWorld(contentDir: string = CONTENT): World {
   return { materials, processes, recipes, seeds };
 }
 
+/**
+ * Arm C: what a stock line sells or a place puts out, and what a plant that
+ * stands somewhere drops. A plant stands where any row but its own seed's names
+ * it, and one that only its seed grows into waits on the seed.
+ */
+export function seedsHad(rows: readonly { path: string; data: Data }[]): Set<string> {
+  const had = new Set<string>();
+  const drops = new Map<string, string>();
+  const named = new Set<string>();
+  for (const r of rows) {
+    for (const s of strings(r.data)) {
+      if (s.key === "seedTemplatePath") drops.set(r.path, s.value);
+      else if (/^(itemTemplatePath|seedPath)$/.test(s.key)) had.add(s.value);
+      if (s.key !== "growsIntoPath" && s.value !== r.path) named.add(s.value);
+    }
+  }
+  for (const [plant, seed] of drops) if (named.has(plant)) had.add(seed);
+  return had;
+}
+
 const LABELS: Record<Arm, string> = {
   A: "slots nothing makes",
   S: "slots made only in the other shape",
   T: "food slots a non-food fills",
   N: "foods with a nutrient and no amount",
-  C: "seeds nobody sells and no plant drops",
+  C: "seeds nobody sells and no standing plant drops",
 };
 
 function main(): void {

@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { checkProducers, readWorld, type MaterialFacts, type Process, type RecipeFacts, type World } from '../check-producers';
+import { checkProducers, readWorld, seedsHad, type MaterialFacts, type Process, type RecipeFacts, type World } from '../check-producers';
 
 const mat = (tags: string[], over: Partial<MaterialFacts> = {}): MaterialFacts => ({
   tags, food: true, nutrients: [], nutrientAmounts: {}, ...over,
@@ -103,8 +103,18 @@ describe('check-producers', () => {
 
   it('C — a seed nobody sells and no plant drops', () => {
     expect(lines(world({ seeds: [{ path: '/s/leek', had: false }, { path: '/s/oat', had: true }] }))).toEqual([
-      'C /s/leek/seed: nobody sells it and no plant drops it',
+      'C /s/leek/seed: nobody sells it and no plant standing in the world drops it',
     ]);
+  });
+
+  it('C — a seed only its own plant drops is had by nobody, until the plant stands somewhere or the seed is sold', () => {
+    const crop = [
+      { path: '/t/plant', data: { seedTemplatePath: '/t/seed' } },
+      { path: '/t/seed', data: { growsIntoPath: '/t/plant' } },
+    ];
+    expect([...seedsHad(crop)]).toEqual([]);
+    expect([...seedsHad([...crop, { path: '/t/field', data: { props: [{ template: '/t/plant' }] } }])]).toEqual(['/t/seed']);
+    expect([...seedsHad([...crop, { path: '/t/shop', data: { stockLines: [{ itemTemplatePath: '/t/seed' }] } }])]).toEqual(['/t/seed']);
   });
 
   describe('on the shipped rows', () => {

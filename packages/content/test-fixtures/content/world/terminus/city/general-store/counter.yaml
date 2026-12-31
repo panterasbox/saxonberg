@@ -255,6 +255,9 @@ data:
     - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/agave, par: 2 }
     - { itemTemplatePath: /goods/cuisine/thing/seed/garden-seed/gentian, par: 2 }
     - { itemTemplatePath: /trade/forestry/thing/seed/hazel-cob, par: 2 }
+    # Saffron and clover: no plant of either stands anywhere, so a first seed is bought.
+    - { itemTemplatePath: /goods/cuisine/thing/seed/saffron, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/clover, par: 2 }
     # The homebrew line (fermentation D15/P13): the whole kit on the
     # stipend — carboy, small press, small mash tun, culture jar, and
     # the small pot still, sold openly (D11's fire is the deterrent;
@@ -651,6 +654,8 @@ data:
     /goods/cuisine/thing/seed/garden-seed/agave: 8
     /goods/cuisine/thing/seed/garden-seed/gentian: 5
     /trade/forestry/thing/seed/hazel-cob: 3
+    /goods/cuisine/thing/seed/saffron: 12
+    /trade/farming/thing/seed/clover: 3
     /goods/cuisine/thing/seed/lime: 6
     /goods/cuisine/thing/seed/lemon: 6
     /goods/cuisine/thing/seed/orange: 6
