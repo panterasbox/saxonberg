@@ -364,3 +364,32 @@ alone; a slow one slows nobody. What the game still does is read the log, and sa
 - **Restoring reads the same way**, a row at a time. The tool's `restore` and `drill` hold everything in memory too.
 
 ⚠ **A copy nobody has opened is a hope.** The drill is the only proof, and the new format wants one before the old is retired.
+
+## One thread: what we know, and the recorder we lack (2026-12-31) **[PROPOSED]**
+
+The owner asked what we have never considered. The whole game runs on one thread. Is that the wall?
+
+**Not on the numbers there are.** The last load test that finished was on the live box on 2026-12-12: 30 players in the lounge for
+45 minutes. Half of all commands answered within 0.1 to 0.2 s and nearly all within about a second. It put the limit at **about 61
+players**, and the largest cost was waiting on the database, about 129 ms a trip and not the thread.
+
+**What the thread does do is stop.** The longest stop in that test was **8.4 seconds**, for everybody, and nobody knows why: the
+server measures that it stopped (`/stats`, the loop histogram) and not what it was doing. Seen since: the nightly copy (3 to 30 s,
+#442), a one-day clock jump (#406), a place that spins (#379).
+
+⚠ **We have been without the test since.** The weekly load test failed on 2026-12-20 and 2026-12-27, both at the same line: its
+market players try `teleport terminus`, and Terminus left the launch world. So nothing says what paths, wearables, forums, culture,
+religion or food cost with thirty people in a room.
+
+**So: do not split the game across threads.** People gather in one room, which is the point of it and the one thing that cannot
+be split; and every rule we have leans on one thing happening at a time.
+
+⭐ **A recorder for stops.** As an aircraft has one. The game already knows what it is doing at every moment (the execution context
+names the command, the character, the timer). It writes that name in a few bytes of memory that a second, tiny thread can read. The
+second thread does one thing: when the game has not moved for a quarter of a second, it writes down the name, how long, and where
+in the code. Then every stop has a cause beside it, on the live box, for nearly nothing, and *what should come off this
+thread* is read from a list and not argued.
+
+**Off the thread, when the list says so:** work that needs no living object and can answer late, as the copy does.
+
+**In order:** mend the load test · run it on what is on master now · the recorder · then the worst name on the list.
