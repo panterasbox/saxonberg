@@ -60,8 +60,10 @@ export class Ingredient implements SlotMatter {
 
   /**
    * `slot` is where a poured thing is drawn from; `null` for one you carry.
-   * `making` is the recipes its substance is the making of, whoever made this
-   * one (`RecipeCatalogue.wordsMaking`).
+   * `making` is the recipes its substance is the making of
+   * (`RecipeCatalogue.wordsMaking`), for a thing that keeps no record of its own
+   * making. ⚠ One that does is what that record says: a lean loaf and a
+   * flatbread are both bread, and neither is the other.
    */
   public constructor(
     public readonly stuff: Stuff,
@@ -76,7 +78,7 @@ export class Ingredient implements SlotMatter {
       slot !== null && (path === TemplatePaths.genericBlend || path === TemplatePaths.genericCooked);
     this.tags = this.blended ? [] : material.getTags();
     const own = slot ? payload?.recipeId : MixinApi.isCrafted(stuff) ? stuff.getRecipe() : '';
-    this.madeBy = [...(own ? [own] : []), ...making];
+    this.madeBy = own ? [own] : making;
     this.grade = Grade.of(
       (slot ? payload?.grade : MixinApi.isGraded(stuff) ? stuff.getGradeBand() : undefined) ?? 'fair',
     );
@@ -98,14 +100,20 @@ export class Ingredient implements SlotMatter {
     return !MixinApi.isFresh(this.stuff) || this.stuff.getImparted().startedOn !== true || this.belongsTo(cook);
   }
 
-  /** Its title's owner, else whoever made it, else nobody's and so anybody's. */
+  /**
+   * Its title's owner, else whoever made it, else nobody's and so anybody's. ⭐ What
+   * is poured and has no owner of its own is the person's whose jar it stands in: a
+   * sauce you bought is yours, whoever cooked it. A HOUSE's bowl says nothing of whose
+   * supper is in it, so there the cook who made it answers.
+   */
   private belongsTo(cook: Stuff): boolean {
     const payload = this.slot?.getPayload() ?? null;
-    const owner: ChattelOwner | null | undefined = this.slot
-      ? payload?.contentsOwner
-      : MixinApi.isChattel(this.stuff)
-        ? this.stuff.stampedOwner() ?? undefined
-        : undefined;
+    const titled = MixinApi.isChattel(this.stuff) ? this.stuff.stampedOwner() ?? undefined : undefined;
+    const owner: ChattelOwner | null | undefined = !this.slot
+      ? titled
+      : payload?.contentsOwner !== undefined
+        ? payload.contentsOwner
+        : titled?.kind === 'player' ? titled : undefined;
     if (owner === null) return false;
     const whose =
       owner === undefined

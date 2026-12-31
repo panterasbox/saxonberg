@@ -111,6 +111,8 @@ export class Batch {
   private spoilage: SpoilageOutcome | null = null;
   /** What the matter already carries: the concentrations, or a topped-up bottle's payload. */
   private base: BulkPayload = {};
+  /** Whether this working's heat and its smoke are in {@link makeup} and {@link base} already. */
+  private worked = false;
 
   public constructor(private readonly making: Making) {
     this.grade = making.grade;
@@ -267,9 +269,15 @@ export class Batch {
   /**
    * ⭐ Topping up a vessel that already holds this material ADDS to it, and the
    * record has to agree with the volume: everything folds with what is there.
+   * ⚠ The new part is cooked and smoked FIRST. What stood in the bottle was never
+   * over this fire, and cooked again at every topping it was charcoal by the tenth.
    */
   public topUp(slot: BulkSlot, madeL: number): void {
     const held = slot.getPayload() ?? {};
+    this.makeup = this.cooked();
+    const aromas = this.aromas();
+    if (aromas.length > 0) this.base = { ...this.base, dissolvedAromatics: this.added(this.base.dissolvedAromatics, aromas) };
+    this.worked = true;
     const heldL = slot.getAmount().rawValue();
     if (this.spoilage) {
       this.spoilage = {
@@ -551,6 +559,7 @@ export class Batch {
    * the fire's is what the FUEL adds (authored per material).
    */
   private aromas(): AromaTag[] {
+    if (this.worked) return [];
     return [...(this.making.recipe?.getImparts() ?? []), ...this.making.fireImparts];
   }
 
@@ -733,7 +742,7 @@ export class Batch {
   private cooked(): readonly CompositionEntry[] {
     const { recipe, fireK = 0 } = this.making;
     const { makeup } = this;
-    if (makeup.length === 0) return makeup;
+    if (this.worked || makeup.length === 0) return makeup;
     if (recipe === null) {
       const boils = makeup
         .map((e) => MaterialApi.materials().peek(e.materialPath)?.heatCeilingK() ?? 0)

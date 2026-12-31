@@ -11,6 +11,7 @@ import { CraftingApi } from '../../../../api/crafting';
 import type { CraftOutcome, CraftRequest } from '../../../../api/crafting';
 import { StuffApi } from '../../../../api/stuff';
 import { ContainmentApi } from '../../../../api/containment';
+import { MixinApi } from '../../../../api/mixin';
 import { BiomeApi } from '../../../../api/biome';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { WorldClockApi } from '../../../../api/worldclock';
@@ -220,6 +221,21 @@ const RECIPES: Record<string, unknown>[] = [
     ...plated, requiresHeatK: 360,
   },
   {
+    recipeId: 'flatbread', name: 'Flatbread', keywords: ['flatbread'],
+    inputSlots: [item('dough', { category: 'proofed' })],
+    outputTemplate: PIE, outputMaterial: `${M}bread`, outputApplication: 'tangible', requiresHeatK: 480,
+  },
+  {
+    recipeId: 'flat-platter', name: 'Platter', keywords: ['flat-platter'],
+    inputSlots: [item('bread', { category: 'recipe:flatbread' }), item('egg', { category: 'egg' })], ...plated,
+  },
+  {
+    recipeId: 'gravy', name: 'Gravy', keywords: ['gravy'],
+    inputSlots: [item('meat', { category: 'meat' }), pour('oil', 0.1, { category: 'oil' })],
+    outputTemplate: BOWL, outputMaterial: `${M}gravy`, outputApplication: 'bulk', outputPortionL: 0.2,
+    requiresHeatK: 440, imparts: [{ type: '/test/aromas/smoke', amount: 30 }],
+  },
+  {
     recipeId: 'fry-up', name: 'Fry-up', keywords: ['fry-up'],
     inputSlots: [item('egg', { category: 'egg' }), pour('oil', 1, { category: 'oil', returns: 0.9 })],
     ...plated, requiresHeatK: 440, medium: 'oil',
@@ -315,6 +331,7 @@ beforeEach(async () => {
     m.setSmokePoint(Quantity.of(463, 'K'));
     return m;
   }, `${M}oil`);
+  material(`${M}gravy`, 'gravy', ['gravy']);
   material(BLEND, 'blend', ['blend']);
   material(COOKED, 'cooked fare', ['cooked']);
   const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
@@ -558,6 +575,22 @@ describe('⭐⭐ a dish as an ingredient', () => {
     expect(litres(pot)).toBeCloseTo(0.2, 9);
   });
 
+  it('⛔ a thing its own maker names is that and no other: two breads are not one another', async () => {
+    const loaf = food('loaf', `${M}bread`);
+    const { Grade } = await import('../../../../lib/craft/Grade');
+    const making = ['flatbread', 'lean-loaf'];
+    const madeBy = (): readonly string[] => new Ingredient(loaf, mat(`${M}bread`), null, making).madeBy;
+    // Nobody's record: whatever makes that substance.
+    expect(madeBy()).toEqual(making);
+    loaf.stamp({ maker: '/test/ch-cook', grade: Grade.of('fair'), recipe: 'lean-loaf', craftedAt: 1 });
+    expect(madeBy()).toEqual(['lean-loaf']);
+    // By hand the same: a lean loaf laid on the platter makes no `flat-platter`, and a flatbread does.
+    const egg = (): BuildContribution => put(food('egg', `${M}egg`));
+    expect((await byHand([put(loaf), egg()], [])).recipeId).toBe('');
+    loaf.stamp({ maker: '/test/ch-cook', grade: Grade.of('fair'), recipe: 'flatbread', craftedAt: 1 });
+    expect((await byHand([put(loaf), egg()], [])).recipeId).toBe('flat-platter');
+  });
+
   it('⛔ a supper somebody has begun stays out, though this cook made it', async () => {
     const supper = await sauce();
     held(supper);
@@ -578,6 +611,47 @@ describe('⭐⭐ a dish as an ingredient', () => {
     expect(await refusal('sauced-egg', {})).toEqual(['insufficient-input', 'sauce']);
     ContainmentApi.move(theirs as never, cook as never);
     expect((await make('sauced-egg')).ok).toBe(true);
+  });
+
+  it('⭐ a jar of it you bought is yours to cook with, whoever made it, and no longer theirs', async () => {
+    const jar = await sauce();
+    if (!MixinApi.isChattel(jar)) throw new Error('not chattel');
+    const slot = BulkableApi.slotFor(jar, undefined)!;
+    slot.setPayload({ ...held(jar), maker: '/test/ch-guest' });
+    const title = vi.spyOn(jar, 'stampedOwner');
+    food('egg', `${M}egg`);
+    bowl();
+    title.mockReturnValue({ kind: 'player', templatePath: '/test/ch-cook' });
+    expect((await make('sauced-egg')).ok).toBe(true);
+    title.mockReturnValue({ kind: 'player', templatePath: '/test/ch-guest' });
+    slot.setPayload({ ...held(jar), maker: '/test/ch-cook' });
+    food('egg', `${M}egg`);
+    bowl();
+    expect(await refusal('sauced-egg', {})).toEqual(['insufficient-input', 'sauce']);
+    // The house's own bowl: the cook's supper in it is the cook's.
+    title.mockReturnValue({ kind: 'organization', templatePath: '/test/house' });
+    expect((await make('sauced-egg')).ok).toBe(true);
+  });
+
+  it('⭐ topping up a bottle cooks what is new and never what stood in it', async () => {
+    const jar = bowl();
+    bottle(`${M}oil`, 1);
+    const more = async (): Promise<{ browned: number; smoke: number; litres: number }> => {
+      food('cut of beef', `${M}meat`);
+      expect(await made('gravy')).toBe(jar);
+      const { makeup, dissolvedAromatics } = held(jar);
+      return {
+        browned: makeup!.find((e) => e.materialPath === `${M}meat`)!.changes!.browning!,
+        smoke: dissolvedAromatics![0]!.amount,
+        litres: litres(jar),
+      };
+    };
+    const once = await more();
+    expect(once.browned).toBeGreaterThan(0);
+    const thrice = [await more(), await more()][1]!;
+    expect(thrice.litres).toBeCloseTo(once.litres * 3, 6);
+    expect(thrice.browned).toBeCloseTo(once.browned, 6);
+    expect(thrice.smoke).toBeCloseTo(once.smoke, 6);
   });
 
   it('⛔ a stew is not water, and a finished drink is no base for the next one', async () => {

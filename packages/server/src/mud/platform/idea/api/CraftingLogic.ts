@@ -2117,8 +2117,9 @@ interface BuildBench {
 /**
  * ⭐ Of two recipes the same build answers equally well, the one that asked for
  * what went in more exactly: proofed dough is a lean loaf's *proofed dough* before
- * it is a flatbread's *dough*. A tag few materials carry says more than one
- * many do. When both asked alike, the one the bench is laid for: the vessel it
+ * it is a flatbread's *dough*. Read off the two words the recipes wrote and
+ * the thing itself ({@link asksCloser}), never off how many materials there are: what a
+ * build comes to does not change because a pack was installed. When both asked alike, the one the bench is laid for: the vessel it
  * goes into is that recipe's kind (a wash bucket makes a wash of the grist a
  * wort bucket makes a wort of), or a tool only it asks for is there (honey spun,
  * not crushed). Then the one whose time at the heat is nearer to what a
@@ -2130,17 +2131,15 @@ async function narrower(
   contributions: readonly BuildContribution[],
   bench: BuildBench,
 ): Promise<boolean> {
-  const breadth = async (m: BuildMatch): Promise<number> => {
-    let n = 0;
-    for (const [i, c] of contributions.entries()) {
-      const tags = c.category ? [c.category, ...(c.tags ?? [])] : c.tags ?? [];
-      const asked = m.slots[i]?.asks.find((t) => tags.includes(t));
-      if (asked !== undefined) n += (await MaterialApi.findByTag(asked)).length;
-    }
-    return n;
-  };
-  const [wideA, wideB] = [await breadth(a), await breadth(b)];
-  if (wideA !== wideB) return wideA < wideB;
+  const closer = (m: BuildMatch, than: BuildMatch): number =>
+    contributions.filter((c, i) => {
+      const answers = asksAnsweredBy(c);
+      const word = m.slots[i]?.asks.find((t) => answers.includes(t));
+      const other = than.slots[i]?.asks.find((t) => answers.includes(t));
+      return word !== undefined && other !== undefined && asksCloser(word, other, c);
+    }).length;
+  const [closerA, closerB] = [closer(a, b), closer(b, a)];
+  if (closerA !== closerB) return closerA > closerB;
   const kind = bench.vessel !== null && MixinApi.isVesselKind(bench.vessel) ? bench.vessel.getCategory() : '';
   const laid = async (m: BuildMatch): Promise<number> =>
     (kind !== '' && (await outputVesselKind(m.recipe)) === kind ? 100 : 0) +
@@ -2150,6 +2149,16 @@ async function narrower(
   const off = (m: BuildMatch): number =>
     Math.abs(m.worked.reduce((s, w) => s + w.stage.holdS, 0) - defaultHoldS() * m.worked.length);
   return off(a) < off(b);
+}
+
+/**
+ * Does `word` ask for `c` more exactly than `other` does? It names the recipe that made
+ * it, or the substance itself (`brakk`, of a beer), or it is the other word with
+ * something said about it (`proofed-dough`, of `dough`).
+ */
+function asksCloser(word: string, other: string, c: BuildContribution): boolean {
+  if (word === other) return false;
+  return word.startsWith(RECIPE_PREFIX) || word === c.materialPath?.split('/').pop() || word.endsWith(`-${other}`);
 }
 
 /**
@@ -2579,11 +2588,9 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
   let match: BuildMatch | null = null;
   if (named === null) {
     const catalogue = await requireCatalogue();
-    // What each is the making of, by its substance as well as by its own record.
-    contributions = banked.map((c) => ({
-      ...c,
-      madeBy: [...(c.madeBy ?? []), ...catalogue.wordsMaking(c.materialPath ?? '')],
-    }));
+    // What each is the making of: its own record, else what its substance is.
+    contributions = banked.map((c) =>
+      c.madeBy?.length ? c : { ...c, madeBy: catalogue.wordsMaking(c.materialPath ?? '') });
     const heats = req.heats?.length ? req.heats : [{ heatK: req.heatedToK ?? 0, after: contributions.length }];
     const recipes: Recipe[] = [];
     for (const recipe of catalogue.recipesTaking(contributions.flatMap(asksAnsweredBy))) {
