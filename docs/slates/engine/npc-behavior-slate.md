@@ -1136,6 +1136,31 @@ NPCs just say because it's what we need them to say to tell the story we want to
 ⚠ **The habit to watch, caught 2026-12-27:** drafts of Tolla and Dave both came out clipped and wise. That is the writer's
 voice, not theirs.
 
+### ⭐⭐⭐ Weighing one thing against another: steps, not sums (2026-12-31) **[the ladder PROPOSED; the exception DECIDED — the owner]**
+
+This answers *how the caring adds up*. The shipped `Urgency` bands (idle · wanted · pressing · critical) are the scale, and
+nothing is summed.
+
+- **A trait does two things:** it moves a notice **one step** up or down, and it picks which *way* of answering is taken. A
+  purse left behind in a rush is *wanted*. A very fair person goes after its owner mid-pour (a step up); a lazy one lets it
+  lie (a step down); a greedy one is just as quick, and it goes in a pocket.
+- **One step is the limit**, so what somebody does can be guessed from who they are and what is happening. Nothing ordinary
+  passes *critical*, which is the body's.
+- ⭐⭐ **A trait that defines somebody may go all the way, past their own survival [the owner: "yeah Dave should be able to run
+  in for Stew"].** *Proposed:* those are the one or two ends an author turned far up (the recipe's *two that argue*). Dave
+  would go in for anybody.
+- *Proposed:* **so may what somebody is to them.** Tolla trusts few, and would go in for those few. The first is the trait,
+  the second the regard.
+- **The danger is real**, and so is the hurt.
+
+**Talk rides the same ladder**, which is the owner's first complaint about the bar (*spark conversations and fill the void,
+but step back if players are already interacting*). *Say something* is a notice: down to idle while players talk to each
+other · down a step when another of the staff just spoke · up a step after a quiet spell · up a step for somebody sitting
+alone · up a step when two people who would get along are both alone. It replaces chatter on a timer.
+
+What a brain does is a command, or `affect()`
+([content-authority-slate](../platform/content-authority-slate.md) § 3).
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
