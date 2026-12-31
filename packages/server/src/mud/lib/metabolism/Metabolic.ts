@@ -108,6 +108,11 @@ export interface ToxinTag {
    * the cook's (food-and-drink D6). Absent ⇒ the food's own maker answers.
    */
   maker?: string;
+  /**
+   * ⭐ A population nobody can see made it (`Contamination.formedToxins`), so
+   * nothing that describes the food says so: the body finds out.
+   */
+  silent?: true;
 }
 
 /** One severity rung of a toxin's banded condition. */

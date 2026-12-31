@@ -497,7 +497,7 @@ export class Contamination {
       if (clamp01(load) < behavior.infectiousDose) continue;
       const amount = toxin.scaleMg * clamp01(load);
       if (amount <= 0) continue;
-      const tag: ToxinTag = { type: toxin.type, amount };
+      const tag: ToxinTag = { type: toxin.type, amount, silent: true };
       if (toxin.labileAtK !== undefined) tag.labileAtK = toxin.labileAtK;
       out.push(tag);
     }

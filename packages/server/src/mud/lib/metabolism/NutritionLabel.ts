@@ -24,6 +24,7 @@ import type { Stuff } from "../stuff/Stuff";
 import type { MarkupAugmenter } from "../../api/mml";
 import { MixinApi } from "../../api/mixin";
 import { BlendLabel } from './BlendLabel';
+import type { ToxinTag } from './Metabolic';
 import { MaterialApi } from '../../api/material';
 import { StuffApi } from '../../api/stuff';
 import { TemplatePathPrefixes } from '../paths';
@@ -37,7 +38,7 @@ import type Condition from '../../platform/idea/Condition';
 function renderNutritionLines(
   edible: boolean,
   amounts: Record<string, number>,
-  toxicity: readonly { type: string; amount: number }[],
+  toxicity: readonly ToxinTag[],
 ): string | null {
   if (!edible) return null;
   const lines: string[] = [];
@@ -48,7 +49,7 @@ function renderNutritionLines(
         nutrientKeys.map((k) => `${k} ${mg(amounts[k] ?? 0)}mg`).join(", "),
     );
   }
-  const warned = toxicity.filter((t) => t.amount >= harmlessUnder(t.type));
+  const warned = toxicity.filter((t) => t.silent !== true && t.amount >= harmlessUnder(t.type));
   if (warned.length > 0) {
     lines.push(
       "Contains: " + warned.map((t) => `${t.type} ${mg(t.amount)}mg`).join(", "),
@@ -97,7 +98,7 @@ function nutritionLabelAugmenter(
 interface LabelFace {
   edible: boolean;
   nutrientAmounts: Record<string, number>;
-  toxicity: readonly { type: string; amount: number }[];
+  toxicity: readonly ToxinTag[];
 }
 
 /**

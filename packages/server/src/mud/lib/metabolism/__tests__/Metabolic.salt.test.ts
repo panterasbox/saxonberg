@@ -13,6 +13,7 @@ import SolidFood from '../../../platform/idea/material/SolidFood';
 import Good from '../../stuff/Good';
 import type Material from '../../material/Material';
 import type { Stuff } from '../../stuff/Stuff';
+import { Contamination } from '../../material/Contaminable';
 import { Quantity } from '../../quantity';
 import { MaterialApi } from '../../../api/material';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -132,5 +133,24 @@ describe('salt', () => {
     expect(plate('salt-poisoning', 13.9)).not.toContain('Contains:');
     expect(plate('salt-poisoning', 35)).toContain('Contains: salt-poisoning 35mg');
     expect(plate('ptomaine', 1)).toContain('Contains: ptomaine 1mg');
+  });
+
+  it('⛔⛔ and never of a poison a germ made: no sense reports it, and the dose at the mouth is the same', () => {
+    vi.spyOn(Contamination, 'behaviorOf').mockReturnValue({
+      reach: 'intoxicate', infectiousDose: 0.1, toxin: { type: 'staph-toxin', scaleMg: 600 },
+    } as unknown as ReturnType<typeof Contamination.behaviorOf>);
+    const viewer = makeStuff(() => new Good()) as unknown as Stuff;
+    const dish = makeStuff(() => new Dish());
+    (dish as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    dish.setInteriorCapacity(Quantity.of(1, 'L'));
+    (dish as unknown as { interiorMaterial: string }).interiorMaterial = matter('stew', 500_000, 10, false).getTemplatePath()!;
+    const slot = dish.getBulk('interior');
+    slot.setAmount(Quantity.of(0.4, 'L'));
+    slot.setPayload({ formedToxins: [...Contamination.formedToxins({ staph: 0.8 }), { type: 'ptomaine', amount: 40 }] });
+    const label = dish.getMarkupLong(viewer);
+    expect(label).toContain('ptomaine');
+    expect(label).not.toContain('staph');
+    const swallowed = MaterialApi.blendToxicity(slot.getPayload(), slot.getMaterial(), slot.getMassKg());
+    expect(swallowed.find((t) => t.type === 'staph-toxin')?.amount).toBeGreaterThan(0);
   });
 });
