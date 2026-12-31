@@ -62,6 +62,8 @@ signs, conditions, toxin burdens, reserves and equanimity carry no gate, so any 
 
 **What a place may do to a person [DECIDED — the owner, 2026-12-31: "that covers it"]:**
 - **In your place, nearly anything.**
+- **It never writes on their record.** A skill lent lasts as any effect does; what a place says of somebody is a claim in its
+  own name ([pipeline-edge-cases-slate](./pipeline-edge-cases-slate.md) §§ 7–8).
 - **It follows them out only while something keeps it going** (§ 5). A curse wears off; a leg heals at the speed legs heal.
 - **Never:** their money, home or votes, and never speaking or acting as them.
 - ⭐ **They can always find out what hit them**, and where it came from: *Tolla's look. You'll shake it off in an hour or so.*

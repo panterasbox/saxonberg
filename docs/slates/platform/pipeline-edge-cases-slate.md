@@ -176,3 +176,67 @@ public, and somebody brings a case.** A column below says which.
 | 6.3 | what innocent visitors earned there | — | they keep it, unless they were in on it. They did the deed | case |
 | 6.4 | the author has gone | designed | Estate Act; receivership | — |
 | 6.5 | the judge is the accused | ⛔ the pool is one person | a second person in the pool before anybody else holds a pen | — |
+
+## 7. Skill
+
+What is known: a skill is evidence. A **deed** is what somebody did, written by the act; a **claim** is what somebody says
+they studied (advancement.md). Hard things teach and easy ones do not, so the way in is to make an easy thing count as hard.
+
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 7.1 | **an easy thing marked hard**: *stir water, formidable* | ⛔ advancement.md says difficulty is measured and never a tag, and a recipe row states it as one (`difficulty: hard`). Every such row is a trade's today; a recipe may soon ship in anybody's pack | difficulty comes from what the thing asks (heat, time, parts, steps) wherever it can be worked out. Where it cannot, a row outside the trades counts as ordinary at most, until whoever keeps the trade says otherwise | rule; office |
+| 7.2 | a script that writes skill onto somebody | ⛔ the transcript's writers carry no gate, on purpose, for the engine's own acts | a script never writes a transcript. A person practices by the platform's own verbs, in anybody's place | rule |
+| 7.3 | **a place that says you are an expert** | — | it may say so, and it is a **claim** with the place's name on it. The university's word is one too. What a claim is worth is what people think of who made it | rule |
+| 7.4 | a drink that makes you a master smith | — | in the place, and while something feeds it (the borrowed skill leaves no evidence behind it) | rule |
+| 7.5 | grinding | holds: the arithmetic gives next to nothing for easy repeats | — | rule |
+| 7.6 | an agent practices while its person sleeps | ⛔ as 1.2 | an act by a token is no evidence of its person's skill | rule |
+| 7.7 | a school that passes everybody who pays | — | its claims, and who holds them, are public. It becomes worthless in the open | case |
+
+⚠ content-authority-slate § 3 let an effect carry *skills* out of the door. 7.2 to 7.4 replace that.
+
+## 8. Being known
+
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 8.1 | **a crowd of my own NPCs who adore you**, or loathe you | ⛔ looks open: a signal keeps who sent it, an NPC by its own row, and no rule was found that weighs one less *(read, not run)* | what a place's own people think stays in that place. Fame beyond it comes from players | rule |
+| 8.2 | second accounts that applaud | ⛔ as 1.3 | one admirer counts once, however often | rule; case |
+| 8.3 | a place that writes your story: *She saved the city* | ⛔ the chronicle's writers are open by design, and packs write deeds as well as claims | a place writes a **claim**, in its own name: *Hartwell says she saved it.* A deed is written by what happened | rule |
+| 8.4 | it writes a lie that hurts | — | somebody can answer it on their own record, and take it to court | case |
+
+Renown pays no standing since 2026-12-12, so what is at stake is a name.
+
+## 9. Being liked
+
+An NPC's opinion is its author's to write, and moves only what its author holds: his prices, his doors, his talk. **Holds.**
+
+## 10. Seats and titles
+
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 10.1 | a place gives a friend a seat | the seat is the holder's to give, and carries what the place itself holds | — | holds |
+| 10.2 | **a place invents a Prime Minister** | — | call anybody anything in a story. What is shown as an office of the Compact comes from the office's own record, and nothing a pack writes can look the same | rule |
+| 10.3 | a seat that pays standing (B.1), handed about | the law names the bodies that may pay it | — | holds |
+| 10.4 | an officer publishes to their own office's ground | — | it is on the record under both names, and the court may ask why | case |
+
+## 11. Money
+
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 11.1 | printing it | holds: the ledger conserves | — | rule |
+| 11.2 | goods sold as imports | designed: the money leaves | — | rule |
+| 11.3 | money buys Play: paying people to do good deeds with you | — | a deed done for pay is work, and worth what it cost you, which is nothing | rule |
+| 11.4 | selling zorkmids for dollars | open | nothing in the game can see it. It is against the law, and shows as gifts that make no sense | case |
+| 11.5 | a loan to a voter, forgiven after the count | — | loans and gifts between members are on the ledger; a jury may read it | case |
+
+## The rules so far
+
+Most of the above is a handful, said again:
+
+1. **What happened is written by what happened.** What a place says of you is a claim, with its name on it.
+2. **It is worth what was given up for it.**
+3. **It fades on one holder's ground.**
+4. **A place's own things stay the place's**: its people's opinions, its borrowed skills, its titles.
+5. **An agent's act is nobody's.**
+6. **Every line names what caused it**, so what a cheat paid can all be taken back.
+7. **What only a story can explain goes to a jury**, and so must be public.
+
