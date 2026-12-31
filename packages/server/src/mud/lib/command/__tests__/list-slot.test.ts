@@ -1,5 +1,5 @@
 /**
- * ⭐ A list slot (`multiple: true`): the command line splits it, on its own words
+ * ⭐ An `object-list` slot: the command line splits it, on its own words
  * and never on its text, and each name is a value of its own. Through the shipped
  * views and the real binder. *and* between two names is a comma, and inside one
  * it is part of the name, which only the world can say.

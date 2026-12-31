@@ -815,6 +815,7 @@ Three load-time invariants enforced by `CommandDefinition.validate`:
 | `boolean` | `true` / `false` | usually used on options, not positionals |
 | `object` | an `MqlOneResult` wrapper around a single Stuff | runs `MqlApi.resolveOne` |
 | `objects` | an `MqlManyResult` wrapper around a Stuff list | runs `MqlApi.resolveMany` |
+| `object-list` | an array of `MqlManyResult`, one for each name typed | runs `MqlApi.resolveMany` once a name; positionals only |
 | `struct` | a plain object (`Record<string, unknown>`) | structured-input only — text input is rejected |
 
 For `object` / `objects` the controller reads `model.field.stuff`
@@ -824,20 +825,25 @@ or `[]` (plural) when MQL produced no match — that's a normal
 outcome, not a shape error. The controller decides what no-match
 means in its domain (see the example controllers).
 
-#### ⭐ A list slot — `multiple: true`
+`multiple: true` is for non-MQL fields where repeated occurrences
+should accumulate. Don't combine it with `type: objects` — the
+plurality is the type.
 
-`multiple: true` binds an **array of ordinary values**: an option's repeated
-occurrences, or an arg's **list of names**. A list is not prose, so it is never
-`greedy`, and it is not MQL's to split: the command line does that, on its own
-words (food-and-drink review, 2026-12-28).
+#### ⭐ `type: object-list` — several names, each looked up by itself
 
 ```yaml
 - name: ingredient          # cook pizza with olives, "black mushrooms" and ham
-  type: objects
-  multiple: true
+  type: object-list
   prepositions: [with]
   prepositionRequired: true
 ```
+
+Use it when the act needs to know **what answered to each name**: which one is
+missing, how many of each, or that two jars of olives are one ingredient. MQL's own
+comma (`olives,ham` in an `objects` slot) is one question with one flat answer: a
+name nothing answers to is simply not there, and no name in it takes a count. A
+list is not prose, so it is never `greedy`, and it is not MQL's to split: the
+command line does that, on its own words, and MQL is asked for one name at a time.
 
 - **What starts the next name**: a comma, with a space after it or without
   (`olives,mushrooms`), outside quotes, not escaped and with no bracket left open; or an unquoted *and* between two names.
@@ -847,15 +853,13 @@ words (food-and-drink review, 2026-12-28).
   name (`salt`: a sack and a crust) any will do, so that is one value.
 - **A name with a space in it is quoted**, as on every other slot; forgotten, the
   quote hint offers the line, each name in its own quotes.
-- **`type: objects`**: `model.ingredient` is `MqlManyResult[]`, one for each name in
+- **What the controller gets**: `model.ingredient` is `MqlManyResult[]`, one for each name in
   the order typed: its `raw`, its `stuff` (empty when nothing answered, so the act can
   say which) and its `quantity`. `CommandController.namesListed` reads them as plain
   `{ word, stuff, asked? }`, the word without its count.
-- **`type: string`**: `string[]`, each a plain word.
 - ⭐ ***and* inside a name wins it back** (`bread and butter`): bare words joined by
   one are asked for together first, by the ordinary query, and the longest run some
-  thing answers to by its whole name is one name. Plain words have no world to ask, so
-  there an *and* is always a comma and such a name is quoted.
+  thing answers to by its whole name is one name.
 - **Each name has its own count** (`2 onions and 3 olives`), which is MQL's.
 
 ### ⭐ `type: duration` — one reading, game seconds (naming overhaul D-C6)

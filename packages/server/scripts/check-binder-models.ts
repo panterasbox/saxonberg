@@ -136,7 +136,7 @@ export function boundArgsByController(): Map<string, Set<string>> {
         if (!Array.isArray(args)) return;
         for (const a of args as ArgSpec[]) {
           if (!a?.name) continue;
-          if (a.type !== "object" && a.type !== "objects") continue;
+          if (a.type !== "object" && a.type !== "objects" && a.type !== "object-list") continue;
           // The two shapes the binder always fills.
           if (a.required === true || a.default !== undefined) always.add(a.name);
         }

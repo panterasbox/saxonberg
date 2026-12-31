@@ -54,8 +54,7 @@ args:
     prepositions: [as]
   # A LIST of names. `requires: any`: the setting says what it has a use for.
   - name: pieces
-    type: objects
-    multiple: true
+    type: object-list
     required: false
     prepositionRequired: true
     prepositions: [with]

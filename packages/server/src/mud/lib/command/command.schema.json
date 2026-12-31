@@ -271,9 +271,10 @@
             "boolean",
             "object",
             "objects",
+            "object-list",
             "struct"
           ],
-          "description": "Field value type. `enum` is a closed word list: it REQUIRES `values:`, and `values:` is refused on every other type (controller-liquidity D1, owner 2026-11-10). `number` and `duration` are coerced at bind (a duration's written forms \u2014 `90s`, `15m`, `2h`, `1h30m`, `3d`, `90 seconds`, `2 hours` \u2014 bind as MILLISECONDS) and refused by the view when they do not read. `object` runs `MqlApi.resolveOne` (single-cardinality MQL); `objects` runs `MqlApi.resolveMany` (plural-cardinality MQL); `struct` is a structured-input-only blob (Record<string, unknown>) \u2014 text input cannot bind it."
+          "description": "Field value type. `enum` is a closed word list: it REQUIRES `values:`, and `values:` is refused on every other type (controller-liquidity D1, owner 2026-11-10). `number` and `duration` are coerced at bind (a duration's written forms \u2014 `90s`, `15m`, `2h`, `1h30m`, `3d`, `90 seconds`, `2 hours` \u2014 bind as MILLISECONDS) and refused by the view when they do not read. `object` runs `MqlApi.resolveOne` (single-cardinality MQL); `objects` runs `MqlApi.resolveMany` (plural-cardinality MQL); `object-list` takes several names in a row (`with olives, 3 mushrooms and ham`), split by the command line at a comma or an `and`, and asks MQL for each by itself, with an answer for each; `struct` is a structured-input-only blob (Record<string, unknown>) \u2014 text input cannot bind it."
         },
         "schema": {
           "type": "object",
@@ -288,7 +289,7 @@
         },
         "multiple": {
           "type": "boolean",
-          "description": "A LIST of names, bound as an array (`with olives, mushrooms and basil`): a comma ending a word, or an `and` between two names, starts the next; a name with a space in it is quoted. On `type: objects` each is an MQL query of its own; on `type: string` each is a plain word."
+          "description": "Accumulate multiple values into an array. Used for non-MQL fields; for MQL plural use `type: objects` instead."
         },
         "validators": {
           "type": "array",

@@ -71,3 +71,4 @@ Every file edited by hand. What each check said: [merge-sweep-2.md](./merge-swee
 | `lib/behavior/restocks.ts`, `restocks.presses.test.ts` (new) | speed: one look round the bar for both juices (`c34081f09f`) |
 | `lib/employment/CategoryMeasure.ts`, `platform/idea/api/EmploymentLogic.ts`, `EmploymentLogic.par.test.ts` | speed: the stock sheet reads each good once, not once a line (`12402ed5aa`) |
 | `api/command.ts`, `command.schema.json`, `CommandLogic.ts`, `check-view-keys.ts`, `season.yaml` | `measures:` is gone from command definitions (owner, 2026-12-31): `season stew with 3 salt` is three pinches |
+| the same files, four gates that read a slot's type, and the views of `cook`, `bake`, `season`, `arrange` | a list of names is its own type, `object-list`; `multiple` means a repeated option again, as on master (owner, 2026-12-31) |

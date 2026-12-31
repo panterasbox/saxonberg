@@ -36,8 +36,7 @@ args:
   # ⭐ A LIST of names, each resolved on its own. `requires: any`: the recipe
   # says what it takes, so a cobblestone binds and is refused in its words.
   - name: ingredient
-    type: objects
-    multiple: true
+    type: object-list
     required: false
     prepositions: [with]
     prepositionRequired: true
@@ -55,8 +54,7 @@ args:
   # ⭐ WHICH COOKWARE. `requires: any`, as the ingredients: the recipe says what
   # it wants, so a ladle binds and is refused in its words.
   - name: cookware
-    type: objects
-    multiple: true
+    type: object-list
     required: false
     prepositions: [using]
     prepositionRequired: true

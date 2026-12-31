@@ -906,6 +906,7 @@ export type FieldType =
   | 'boolean'
   | 'object'
   | 'objects'
+  | 'object-list'
   | 'struct';
 
 export interface FieldDefinition {
@@ -923,9 +924,13 @@ export interface FieldDefinition {
    *   `MqlApi.resolveMany` (otherwise — full list needed for
    *   counting / prompting). Implicit cardinality `{ exactly: 1 }`.
    * - `objects` — plural MQL field; the dispatcher resolves via
-   *   `MqlApi.resolveMany`; the cardinality is the type plus the
-   *   optional `cardinality` knob. With `multiple: true` it is a LIST:
-   *   an array of those results, one for each name typed.
+   *   `MqlApi.resolveMany`. `multiple: true` is NOT used for MQL
+   *   fields — the cardinality is the type plus the optional
+   *   `cardinality` knob.
+   * - `object-list` — several names in a row (`with olives, 3 mushrooms and
+   *   ham`), each asked of MQL by itself: an array of the results an `objects`
+   *   slot has, one for each name, in the order typed and empty where nothing
+   *   answered. The command line splits it, on its own words. Positionals only.
    * - `struct` — structured-input-only blob (`Record<string, unknown>`).
    *   Cannot be bound from text — `msh` returns a clear error if a
    *   verb's positional or option of this type appears in tokenised
@@ -997,12 +1002,6 @@ export interface FieldDefinition {
    * literal). Must be the last positional in its block.
    */
   greedy?: boolean;
-  /**
-   * ⭐ An array of values. On an arg, a LIST of names (`with olives, mushrooms
-   * and basil`): the command line splits it, on its own words — a comma ending
-   * one, or an *and* between two — and each is a value of the slot's type, an
-   * `objects` one resolved by a query of its own.
-   */
   multiple?: boolean;
   validators?: string[];
   /**

@@ -1819,14 +1819,14 @@ export class CommandLogic extends ApiLogic {
     // focus-update); the option resolve loop below iterates it as
     // its own spec map.
     const optionDefs = collectActiveOptionDefs(subcommand, command);
-    // Resolve positional `type: object` / `type: objects` fields.
+    // Resolve positional `object`, `objects` and `object-list` fields.
     // Options of the same types are resolved in a parallel loop
     // below — they share the resolution shape but live in a
     // separate spec map.
     for (const [fname, def] of Object.entries(fieldDefs)) {
       const typedRaw = resolved[fname];
-      if (def.type !== 'object' && def.type !== 'objects') continue;
-      const list = def.type === 'objects' && def.multiple ? listTyped(typedRaw) : null;
+      if (!namesThings(def.type)) continue;
+      const list = def.type === 'object-list' ? listTyped(typedRaw) : null;
       if (list === null && (typeof typedRaw !== 'string' || typedRaw.length === 0)) continue;
       // ⭐ The player's query aliases respell the head word (`here` →
       // `~here`, `it` → `~it` — naming overhaul D-B7); an authored
@@ -1883,11 +1883,11 @@ export class CommandLogic extends ApiLogic {
         return near.length > 0 ? { pool: near, near: true } : { pool, near: false };
       };
 
-      if (def.type === 'objects') {
+      if (def.type !== 'object') {
         let r: MqlMany;
         try {
-          // ⭐ A list: each name is a question of its own, with an ordinary
-          // answer of its own.
+          // ⭐ Each name of an `object-list` is a question of its own, with an
+          // ordinary answer of its own.
           if (list !== null) {
             const found = await resolveList(list, async (name) => {
               const query = ShellApi.expandQueryAliases(name, giver);
@@ -2476,7 +2476,10 @@ const AFFORDANCE_PROBE_ID = 'affordance-probe';
  * The object-shaped field types. A verb can take our target as an
  * argument only if it declares one of these somewhere.
  */
-const OBJECT_FIELD_TYPES = new Set(['object', 'objects']);
+const OBJECT_FIELD_TYPES: ReadonlySet<string | undefined> = new Set(['object', 'objects', 'object-list']);
+
+/** Is what a slot of this type takes a thing's name, for MQL to find? */
+const namesThings = (type: string | undefined): boolean => OBJECT_FIELD_TYPES.has(type);
 
 /**
  * Every object-shaped **positional** a definition declares, in slot
@@ -3406,6 +3409,7 @@ function coerceOptionValue(
       return coerceValues(def.values ?? [], raw);
     case 'object':
     case 'objects':
+    case 'object-list':
       // object/objects keep the raw text — the matcher's
       // resolveAndValidate runs MQL on it. Plural-cardinality for
       // options (`type: objects`) comes from the resolution, not
@@ -3566,7 +3570,7 @@ function bindWithSource(
   giver: Stuff & CommandGiver,
 ): ReturnType<typeof bindPositionalsImpl> {
   const idx = args.findIndex((a) => {
-    if (a.type !== 'object' && a.type !== 'objects') return false;
+    if (!namesThings(a.type)) return false;
     const terms = (a as { _requirementTerms?: RequirementTerm[] })._requirementTerms ?? [];
     return admitsAll(terms)(source);
   });
@@ -3909,9 +3913,7 @@ function bindPositionalsImpl(
     // a string slot with others after it keeps its shape.
     const namesLast = (def.type === 'string' || def.type === undefined) && def === args.at(-1);
     const isObject = def.type === 'object' || def.type === 'objects' || namesLast || namesAnOfferedGood(args, args.indexOf(def));
-    // ⭐ A LIST slot reads its own words, name by name ({@link listAt}).
-    const isList = def.multiple === true && takesAName(def);
-    if (isObject && !isList && pi + 1 < positionals.length) {
+    if (isObject && pi + 1 < positionals.length) {
       const head = positionals[pi]!;
       if (head.raw === head.value && FOLDED_ARTICLES.has(head.value.toLowerCase())) pi++;
     }
@@ -3922,7 +3924,7 @@ function bindPositionalsImpl(
     // greedy slot used to hand MQL the whole phrase; the one-word slot
     // keeps the determiner with the word it counts, so a brain's `get 1
     // coupe` and a player's `look first hive` read as they always did.
-    if ((def.type === 'object' || def.type === 'objects') && !isList && pi + 1 < positionals.length) {
+    if ((def.type === 'object' || def.type === 'objects') && pi + 1 < positionals.length) {
       const { width, text } = nameAt(positionals, pi, collectLaterPrepositions(slots, ai));
       if (width > 1) {
         const span = positionals.slice(pi, pi + width);
@@ -3943,8 +3945,9 @@ function bindPositionalsImpl(
       pi < positionals.length &&
       laterPreps.has(positionals[pi]!.value.toLowerCase());
 
-    if (isList && pi < positionals.length && !nextBelongsToLater) {
-      const { names, width } = listAt(positionals, pi, laterPreps, def);
+    // ⭐ An `object-list` slot reads its own words, name by name ({@link listAt}).
+    if (def.type === 'object-list' && pi < positionals.length && !nextBelongsToLater) {
+      const { names, width } = listAt(positionals, pi, laterPreps);
       bound[name] = names.map((n) => (typeof n === 'string' ? expand(n) : n.map(expand)));
       pi += width;
       continue;
@@ -4124,20 +4127,18 @@ function cutAtCommas(token: WordToken): WordToken[] {
 }
 
 /**
- * ⭐⭐ **A list slot's names** (`multiple: true`), read off the TOKENS and never
+ * ⭐⭐ **The names of an `object-list` slot**, read off the TOKENS and never
  * off the text: a comma, with a space after it or without, or an *and* between names,
  * starts the next. Each is one name ({@link nameAt}), so one with a space in it is quoted.
  *
  * ⚠ Whether an *and* is part of a name (`bread and butter`) only the world can
  * say. Bare words joined by one are handed on as a run of their own, for
- * {@link resolveList} to ask about; a slot of plain words has nobody to ask, and
- * there it is always a comma.
+ * {@link resolveList} to ask about.
  */
 function listAt(
   positionals: readonly WordToken[],
   pi: number,
   laterPreps: ReadonlySet<string>,
-  def: PositionalDefinition,
 ): { names: (string | string[])[]; width: number } {
   const typed = positionals.slice(pi).map(cutAtCommas);
   const rest = typed.flat();
@@ -4150,7 +4151,6 @@ function listAt(
   });
   const isWord = (t: WordToken | undefined, among: (w: string) => boolean): boolean => isBare(t) && among(t.value.toLowerCase());
   const isAnd = (i: number): boolean => i + 1 < words.length && isWord(words[i], (w) => w === 'and');
-  const counts = def.type === 'objects';
 
   const names: (string | string[])[] = [];
   let run: string[] | null = null;
@@ -4161,8 +4161,8 @@ function listAt(
     const until = ends.indexOf(true, i);
     const span = words.slice(i, until < 0 ? undefined : until + 1);
     const folds = span.length > 1 && isWord(span[0], (w) => FOLDED_ARTICLES.has(w)) ? 1 : 0;
-    const { width, text } = counts ? nameAt(span, folds, laterPreps) : { width: 1, text: span[folds]!.value };
-    if (counts && run !== null && folds === 0 && width === 1 && isBare(span[0])) run.push(text);
+    const { width, text } = nameAt(span, folds, laterPreps);
+    if (run !== null && folds === 0 && width === 1 && isBare(span[0])) run.push(text);
     else if (text !== '') names.push((run = [text]));
     if (!isBare(span[folds + width - 1])) run = null;
     i += folds + width;
@@ -4173,7 +4173,7 @@ function listAt(
   return { names: said.length > 0 ? said : [rest[0]!.value], width: wordOf[i] ?? typed.length };
 }
 
-/** A list slot's value as {@link listAt} or a structured client left it; `null` for anything else. */
+/** An `object-list` slot's value as {@link listAt} or a structured client left it; `null` for anything else. */
 function listTyped(value: FieldValue | undefined): (string | string[])[] | null {
   if (typeof value === 'string') return value.length > 0 ? [value] : null;
   if (!Array.isArray(value)) return null;
@@ -4240,13 +4240,13 @@ function isDeterminer(lower: string): boolean {
 
 /**
  * ⭐ Does the slot at `ai` take a NAME — one word, or a quoted phrase?
- * An `object` / `objects` slot always does; so does a non-greedy `string`
+ * A slot that names things always does; so does a non-greedy `string`
  * slot (a key, a good's name, a variable) — never an `enum`, whose words are closed.
  * The quote hint joins words into exactly these (controller-liquidity D3).
  */
 function takesAName(def: PositionalDefinition): boolean {
   if (def.greedy) return false;
-  if (def.type === 'object' || def.type === 'objects') return true;
+  if (namesThings(def.type)) return true;
   return (def.type ?? 'string') === 'string';
 }
 
@@ -4261,10 +4261,10 @@ function takesAName(def: PositionalDefinition): boolean {
  */
 function namesAnOfferedGood(args: PositionalDefinition[], ai: number): boolean {
   const def = args[ai]!;
-  if (!takesAName(def) || def.type === 'object' || def.type === 'objects') return false;
+  if (!takesAName(def) || namesThings(def.type)) return false;
   return args
     .slice(ai + 1)
-    .some((a) => (a.type === 'object' || a.type === 'objects') && (a.prepositions?.length ?? 0) > 0);
+    .some((a) => namesThings(a.type) && (a.prepositions?.length ?? 0) > 0);
 }
 
 /**
@@ -4283,7 +4283,7 @@ function quoteHintFor(
   expandDefault: (text: string) => string,
 ): string | undefined {
   if (!args.some(takesAName)) return undefined;
-  const hasList = args.some((a) => a.multiple === true && takesAName(a));
+  const hasList = args.some((a) => a.type === 'object-list');
   const positionals = hasList ? typed.flatMap(cutAtCommas) : typed;
   const n = positionals.length;
   // A word that opens a slot (`with`, `from`, `at`) or an article is never
@@ -4294,7 +4294,7 @@ function quoteHintFor(
   // Shortest join first, leftmost first: the fewest words quoted that make
   // the line fit — and a join an OBJECT slot takes before one a string slot
   // takes (`analyze pump "deep well"`, not `analyze "pump deep" well`).
-  const objectSlot = (a: PositionalDefinition): boolean => a.type === 'object' || a.type === 'objects';
+  const objectSlot = (a: PositionalDefinition): boolean => namesThings(a.type);
   // ⭐ In a list a comma ends a name and an *and* stands between two, so neither
   // is inside the words to quote: `with ham, black olives and feta cheese` wants
   // two pairs. Failing that the *and* may be a name's own (`"bread and butter"`).

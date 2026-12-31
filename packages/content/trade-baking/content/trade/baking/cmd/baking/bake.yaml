@@ -72,8 +72,7 @@ args:
     requires: [BurnerMixin]
   # ⭐ WHICH KIT, when they say (`cook`'s `using`): the recipe says what it wants.
   - name: cookware
-    type: objects
-    multiple: true
+    type: object-list
     required: false
     prepositionRequired: true
     prepositions: [using]

@@ -53,8 +53,7 @@ args:
     validators:
       - /lib/command/validators/canReach
   - name: seasoning
-    type: objects
-    multiple: true
+    type: object-list
     required: false
     prepositionRequired: true
     prepositions: [with]

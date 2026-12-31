@@ -525,13 +525,13 @@ export class CommandDefinition {
   }
 
   /**
-   * The model fields this view binds to OBJECTS (`object` / `objects`
-   * slots) under `subcommand` — positionals, options in scope and payload
+   * The model fields this view binds to OBJECTS (`object`, `objects`
+   * and `object-list` slots) under `subcommand` — positionals, options in scope and payload
    * — by field name: what a bound command touched (standing plan D7).
    */
   getObjectFieldNames(subcommand?: string): string[] {
     const out: string[] = [];
-    const objectTyped = (type: string | undefined): boolean => type === 'object' || type === 'objects';
+    const objectTyped = (type: string | undefined): boolean => type === 'object' || type === 'objects' || type === 'object-list';
     const args = subcommand !== undefined ? [...this.args, ...(this.subcommands[subcommand]?.args ?? [])] : this.args;
     for (const a of args) if (objectTyped(a.type)) out.push(a.name);
     for (const opts of [subcommand !== undefined ? this.getOptions(subcommand) : this.verbOptions, this.payload]) {
@@ -913,7 +913,7 @@ function renderArgs(args: PositionalDefinition[] | undefined): string {
       // A `prepositionRequired` slot shows its preposition bare, as part
       // of the shape: `to <person>`, or `[to <person>]` when optional.
       if (def.prepositionRequired && def.prepositions && def.prepositions.length > 0) {
-        const named = def.greedy ? `<${def.name}...>` : def.multiple ? `<${def.name}>, <${def.name}>…` : `<${def.name}>`;
+        const named = def.greedy ? `<${def.name}...>` : def.type === 'object-list' ? `<${def.name}>, <${def.name}>…` : `<${def.name}>`;
         const phrase = `${def.prepositions.join('|')} ${named}`;
         const required = def.required === true || (def.greedy === true && def.required !== false);
         return required ? phrase : `[${phrase}]`;
@@ -923,7 +923,7 @@ function renderArgs(args: PositionalDefinition[] | undefined): string {
       const core = def.greedy
         ? `<${label}...>`
         : def.required
-          ? def.multiple ? `<${label}>, <${label}>…` : `<${label}>`
+          ? def.type === 'object-list' ? `<${label}>, <${label}>…` : `<${label}>`
           : `[${label}]`;
       const preps =
         def.prepositions && def.prepositions.length > 0

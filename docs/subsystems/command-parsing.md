@@ -287,7 +287,7 @@ quote hint (*too many words — quote a name with a space in it*). See
 The tokenizer gives a comma no meaning: `ham,` is one word and so is `a,b`. Two
 readers do, after it:
 
-- **a list slot** (`multiple: true`), in the binder: a comma starts the next name,
+- **a list slot** (`type: object-list`), in the binder: a comma starts the next name,
   with a space after it or without. It reads each token's `raw`, so a comma in quotes, in brackets or
   behind a backslash is part of the name;
 - **MQL**, in whatever one word it is handed: a comma is a union.
