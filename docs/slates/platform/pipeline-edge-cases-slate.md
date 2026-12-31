@@ -47,9 +47,39 @@ them.
 much standing they earned, it's a leaderboard for the viewers to fight over right from the get go."* *Proposed:* tonight's
 earnings, never totals, so a newcomer can win · with what they did, in words · the early hours of a night worth most ·
 attendance puts you on it and doing decides it.
-- ⚠ The Act keeps a member's Play lines to themselves (4.2). *Proposed:* on the board by default, told so at the first
-  sign-in, with a switch to stay off.
+- **Standing may be public [the owner]**, *"or at least us saying 'in the next 2 hours standing is public' for the purposes
+  of our broadcast."* The Act (4.2) keeps a member's Play lines to themselves and is owed the change.
 - ⛔ 1.2 comes first, or a script wins the first night.
+
+## ⭐⭐⭐ Who gets it: the place's committee decides (2026-12-31) **[DECIDED — the owner]**
+
+*"I dunno if I want to try to do some line-based analysis of who did what … this is a choice about compensation that should be
+made by the org not by the engine. … we have some amount of standing that gets allocated at some node(s) in the
+path-addressed space and then there's a committee that sits that node and allocates standing to individual members of the
+group that maintains the extent. we still want to give them enough tools that do enough static analysis to basically give
+them a recommended breakdown … the chairman or whoever is assigned to do compensation basically just tweaks and then rubber
+stamps … and if they compensate their members unfairly those members may leave and maybe stand up their content elsewhere
+under another pen."*
+
+This is the **standing cascade** ([standing-mint-slate](../society/standing-mint-slate.md) Part 11: the Compact mints into a
+node by a published formula; the extent splits it by a model from a menu). New today: **the recommendation**.
+
+*Proposed, for a week's close:*
+1. The formula says what the place earned.
+2. The game drafts the split, with its reasons in words. It reads what the work says of itself: who wrote and who accepted,
+   what visitors touched, which scripts ran, which laws run through the code, faults mended, suggestions answered, reviews.
+3. Whoever the committee names changes what is wrong and signs. A change says why.
+4. The group sees all of it: the draft, the changes, the reasons.
+5. Unsigned after a few days, the draft stands, so nobody's pay waits on one person.
+
+- **Lines pay nobody.** Padding a file (1.7, 1.8) buys a bad suggestion, and somebody strikes it out.
+- ⛔ **Never to somebody with no work on the record there**, or a chair could sell votes. A chair's own share is called out
+  first on the page.
+- One person alone needs no committee.
+- **The maintainer's and reviewer's pay** (authoring-walkthroughs-slate § *Who gets paid*) are lines of the draft, not
+  separate faucets, but for what the Compact pays its own.
+- ⚠ **The code does otherwise today**: the week's close pays authors directly, by surviving lines (Standing Act A.2;
+  `ProvenanceApi.sharesOf`), and asks no committee.
 
 ## 1. Pay for content (Make)
 
