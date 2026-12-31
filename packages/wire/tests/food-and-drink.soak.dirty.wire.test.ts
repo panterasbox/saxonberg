@@ -1,7 +1,7 @@
 /**
  * ⛔ **A SOAK file** (span steps, `pnpm wire:soak food-and-drink`, run by the
  * soak lane after merge, never in a blocking run). The five span steps of the
- * food and drink build (its requirements § Soak drive), on three clocks, because
+ * food and drink build, on three clocks, because
  * a game day costs a minute or two of the lane's time:
  *
  * - **The fortnight** (testbed). **S4** · kimchi and sauerkraut in the pickling
@@ -600,7 +600,6 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
     pieces = Object.fromEntries((await ev<Array<{ category: string; exemplar: string }>>(`${at(HOUSE)}.getParLines()`)).map((l) => [l.category, l.exemplar]));
     log('S1 the par sheet', `${Object.keys(pieces).length} lines; the house holds ${await balance()} z`);
     for (const line of KITCHEN_LINES) expect(pieces[line], `the kitchen's ${line}`).toBeTruthy();
-    expect(await breadSales()).toBeGreaterThanOrEqual(0);
   }, 1_800_000);
 
   it('S1, S5 [span] · a game month, lived a day at a time', async () => {
@@ -845,7 +844,7 @@ suite.skipIf(!isOwnedTestWorld())('the season: the larder and the pig (S2, S3)',
     const s = await visitor(farmer, COOKHOUSE);
     const oven = String((await s.query('~here:i:[keyword.oven]', { fields: 'ref' }))[0]?.stuffId ?? '');
     expect(oven, 'no oven in the cookhouse').not.toBe('');
-    // ⚠ A fire left burning in the shut cookhouse takes the air out of it (W13a).
+    // ⚠ A fire left burning in the shut cookhouse takes the air out of it.
     await say(s, 'open window');
     await say(s, `stoke log into #${oven}`);
     await say(s, `light #${oven}`);

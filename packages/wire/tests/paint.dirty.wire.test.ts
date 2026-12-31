@@ -319,7 +319,7 @@ suite('paint — the blocking drive', () => {
     expect(caught, caught).toMatch(/6 rags: false/);
   }, 600_000);
 
-  // 15 (grinding white lead) went with the recipe (food-and-drink W11): nothing in
+  // 15 (grinding white lead) went with the recipe: nothing in
   // the world makes a cake of it until the corrosion jar does (paint-slate).
 
   it('19. letter a sign board in paint, and anyone reads it', async () => {

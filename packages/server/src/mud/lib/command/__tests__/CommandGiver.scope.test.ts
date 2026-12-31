@@ -20,8 +20,10 @@ import { ContainmentApi } from '../../../api/containment';
 import { CommandApi, type CommandContext, type CommandModel } from '../../../api/command';
 import { CommandLineApi } from '../../../api/command-line';
 import { MqlApi } from '../../../api/mql';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { StuffApi } from '../../../api/stuff';
 import { CommandDefinition } from '../CommandDefinition';
-import { makeStuff } from '../../security/__tests__/test-setup';
+import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { makeWorld, type MqlWorld } from '../../../api/__tests__/fixtures/mql-world';
 import { Idea } from '../../stuff/Idea';
 import { ContainableMixin } from '../../spatial/Containable';
@@ -178,6 +180,27 @@ args:
     await dispatch('daisy::cookish stew', [offer(world.daisy, cook)]);
     expect(runs[0]!.source).toBe(world.daisy);
     expect(runs[0]!.model.ingredient).toBeUndefined();
+  });
+
+  it('⭐ what a list named is noted as touched, each of them', async () => {
+    const noted = vi.spyOn(ExecutionContextApi, 'notePresence');
+    vi.spyOn(StuffApi, 'clone').mockResolvedValue({ execute: async () => undefined, releaseAfterDispatch: () => undefined } as never);
+    vi.mocked(giver()._executeOne).mockRestore();
+    stampTemplatePathForTest(world.rose, '/t/rose');
+    stampTemplatePathForTest(world.daisy, '/t/daisy');
+    const gather = await view(`
+verbs: [gatherish]
+controller: NoopController
+description: a list fixture
+args:
+  - name: what
+    type: object-list
+    scope: [reachable]
+    required: true
+    requires: any
+`);
+    await dispatch('gatherish rose, daisy', [offer(world.giver, gather, 'self')]);
+    expect(noted.mock.calls.filter(([kind]) => kind === 'thing').map(([, path]) => path)).toEqual(['/t/rose', '/t/daisy']);
   });
 
   it('a view with no slot binds as unscoped: `me::sayish hello`', async () => {

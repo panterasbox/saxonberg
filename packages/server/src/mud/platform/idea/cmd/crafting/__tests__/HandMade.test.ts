@@ -20,6 +20,9 @@ import { WorldClockApi } from '../../../../../api/worldclock';
 import { BulkableMixin } from '../../../../../lib/bulk/Bulkable';
 import { ManualBuildMixin } from '../../../../../lib/craft/ManualBuild';
 import type Material from '../../../../../lib/material/Material';
+import Location from '../../../../../lib/place/Location';
+import { ContainerMixin } from '../../../../../lib/spatial/Container';
+import { PerceptionApi } from '../../../../../api/perception';
 import { Quantity } from '../../../../../lib/quantity';
 import Good from '../../../../../lib/stuff/Good';
 import { StackableMixin } from '../../../../../lib/stuff/Stackable';
@@ -46,6 +49,14 @@ class Holder extends BulkableMixin(Good) {
 class Sheet extends ManualBuildMixin(BulkableMixin(Good)) {
   static _mixinName = 'HandMadeSheet';
   public override interiorBulk = true;
+}
+/** A river one floats on: a place that holds what it is made of. */
+class Water extends BulkableMixin(Location) {
+  static _mixinName = 'HandMadeWater';
+  public override interiorBulk = true;
+}
+class Boat extends ContainerMixin(Good) {
+  static _mixinName = 'HandMadeBoat';
 }
 class Olives extends StackableMixin(Good) {
   static _mixinName = 'HandMadeOlives';
@@ -120,6 +131,29 @@ afterEach(() => {
   SchedulerApi._clearAllForTesting();
   WorldClockApi._resetForTesting();
   vi.restoreAllMocks();
+});
+
+describe('a pour that takes its time', () => {
+  it('⭐ the water a boat is on is to hand at its end, as it was at its beginning', async () => {
+    const river = makeStuff(() => new Water());
+    river.setInteriorCapacity(Quantity.of(40, 'L'));
+    river.setBulkMaterial('interior', StuffApi.findByTemplatePath<Material>(`${F}/water`)!);
+    river.setBulkAmount('interior', Quantity.of(30, 'L'));
+    const boat = makeStuff(() => new Boat());
+    ContainmentApi.move(boat, river);
+    ContainmentApi.move(actor, boat);
+    const pot = makeStuff(() => new Sheet());
+    pot.setInteriorCapacity(Quantity.of(2, 'L'));
+    pot.addContribution({ kind: 'item', category: 'barley', gradeBand: 'fair', materialPath: `${F}/barley`, measureL: 0, massKg: 0.1 });
+    ContainmentApi.move(pot, boat);
+    // Not a thing in reach: it is the place.
+    expect(PerceptionApi.canReach(actor, river)).toBe(false);
+    await pour(river, pot, '1L');
+    // …and gone ashore before it was done, it comes to nothing.
+    const answer = await pot.receivePour({ by: actor, source: river, amount: '1L' });
+    ContainmentApi.move(actor, room);
+    expect(answer.ok && (await answer.onComplete()).ok).toBe(false);
+  });
 });
 
 describe('⭐ so much off a heap', () => {

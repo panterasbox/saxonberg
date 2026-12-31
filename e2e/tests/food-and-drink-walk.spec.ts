@@ -16,7 +16,7 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  *      with fingers; one refusal of each kind
  *   e  a table laid, read across the room
  *   f  the card of a pizza, a stew and a loaf half eaten
- *   g  out by the account menu and in again, on the lounge's cushions
+ *   g  out by the account menu, and in again to the lounge
  *
  * Staged, as the drive stages it: the hour, coin in hand, what is handed over, the
  * cook's skill, and Stew's next round of the kitchen. Everything read is read off
@@ -113,7 +113,7 @@ async function person(browser: Browser, called: string, startLocation: string): 
   opened.push(context);
   // The first line after entering can be dropped while the socket settles: re-send.
   await expect(async () => {
-    await type(page, 'testharness light bright', /light/i, 5_000);
+    await type(page, 'testharness light bright', /is held bright/, 5_000);
   }).toPass({ timeout: 60_000 });
   return { name, handle, page, context };
 }
@@ -143,7 +143,7 @@ const mark = async (p: Person): Promise<number> => (await transcript(p.page)).le
 /** Handed over, and set down in reach. */
 async function put(p: Person, template: string, data?: Record<string, unknown>): Promise<string> {
   const { id } = await stage<{ id: string }>('test-hand', { handle: p.name, template, ...(data ? { data } : {}) });
-  await type(p.page, `drop #${id}`, /drop|set|put|down/i);
+  await type(p.page, `drop #${id}`, /You (?:drop|set|put) /);
   return id;
 }
 
@@ -196,8 +196,8 @@ test.describe('food and drink — walked', () => {
     const wren = await person(browser, 'Wren', LOUNGE);
     const iffy = await person(browser, 'Iffy', LOUNGE);
     const founder = await person(browser, 'founder', BAR);
-    await type(iffy.page, 'introduce', /introduce/i);
-    await type(wren.page, 'introduce', /introduce/i);
+    await type(iffy.page, 'introduce', /You introduce yourself/);
+    await type(wren.page, 'introduce', /You introduce yourself/);
     await type(wren.page, 'look', 'floor cushions stitched with fans');
     await shot(wren.page, 'b1-lounge');
     await type(wren.page, 'look cushions', 'Fans, chevrons and sunbursts, no two from the same place. They are deep enough to sleep on.');
@@ -206,7 +206,7 @@ test.describe('food and drink — walked', () => {
     if (/On it: [^.]*pizza/.test(await type(iffy.page, 'look table', /Brass, knee-high/))) {
       await type(iffy.page, 'get pizza from table', /You (?:get|take|pick)/);
       await type(iffy.page, 'north', "Dave's Bar");
-      await type(iffy.page, 'put pizza on bar', /pizza/);
+      await type(iffy.page, 'put pizza on bar', /You (?:put|set|place) /);
       await type(iffy.page, 'south', /Lounge/);
     }
 
@@ -220,7 +220,7 @@ test.describe('food and drink — walked', () => {
     await reads(iffy.page, SET_DOWN, waiting[1]);
     await shot(wren.page, 'b2-stew-brings-it');
     await type(wren.page, 'look table', /On it: [^.]*pizza/);
-    await type(wren.page, 'look pizza', /pizza/);
+    await type(wren.page, 'look pizza', /(?:cheese|dough|rim|crust)/i);
     await shot(wren.page, 'b3-pizza-card');
 
     await put(wren, '/trade/cooking/thing/kitchen-knife');
@@ -231,7 +231,7 @@ test.describe('food and drink — walked', () => {
     from = await mark(iffy);
     await type(wren.page, 'eat pizza', /You settle in with a slice of [a-z ]*pizza[a-z ]*\./);
     await reads(iffy.page, /sits down to a slice of [a-z ]*pizza/, from);
-    await type(wren.page, 'say It wants more salt.', 'It wants more salt.');
+    await type(wren.page, 'say It wants more salt.', 'You say, "It wants more salt."');
     await wren.page.waitForTimeout(20_000);
     await shot(wren.page, 'b4-eating');
     await type(iffy.page, `look ${wren.name}`, /is eating a slice of [a-z ]*pizza/);
@@ -265,7 +265,7 @@ test.describe('food and drink — walked', () => {
     }
 
     from = await mark(iffy);
-    await type(wren.page, 'stand', /stand/i);
+    await type(wren.page, 'stand', /You stand up/);
     await type(wren.page, 'get slice from pizza', /You take a slice of [a-z ]*pizza[a-z ]*\./);
     await reads(iffy.page, /takes a slice of [a-z ]*pizza/, from);
     await type(wren.page, 'north', /Dave's Bar/);
@@ -276,15 +276,15 @@ test.describe('food and drink — walked', () => {
   test('d · the cookhouse: a stew by hand and in one go, salted, and eaten with fingers', async ({ browser }) => {
     const cook = await person(browser, 'Marrin', COOKHOUSE);
     const founder = await person(browser, 'founder', COOKHOUSE);
-    await type(founder.page, `testharness competence ${cook.name} cooking proficient`, /proficient|competence/i);
+    await type(founder.page, `testharness competence ${cook.name} cooking proficient`, /staged to proficient/);
     const { page } = cook;
     await runCommand(page, 'open window');
     for (let i = 0; i < 2; i++) {
       const { id } = await stage<{ id: string }>('test-hand', { handle: cook.name, template: `${ITEMS}dry-log` });
-      await type(page, `stoke #${id} into oven`, /log|no room/i);
+      await type(page, `stoke #${id} into oven`, /You lay |no room/i);
     }
-    await type(page, 'light oven', /alight|lit|burn|going/i);
-    await type(page, 'draught wide at oven', /draught|wide|air/i);
+    await type(page, 'light oven', /alight|already|burning/i);
+    await type(page, 'draught wide at oven', /You open the vents|already/i);
     const wine = await put(cook, '/world/eternal-city/merchant/thing/wine-bottle/red-wine');
     const lots: { roots: string[]; meat: string; bowl: string }[] = [];
     for (let i = 0; i < 2; i++) {
@@ -300,7 +300,7 @@ test.describe('food and drink — walked', () => {
     await type(page, `pour #${wine} into pot --amount 0.1L`, /You (?:add|pour) .*wine/);
     await type(page, 'look pot', /It holds [^.]*water[^.]*\./);
     await shot(page, 'd1-pot-being-filled');
-    await type(page, 'heat pot', /pot/, 120_000);
+    await type(page, 'heat pot', /You bring a [a-z ]*pot to the fire/, 120_000);
     await page.waitForTimeout(8_000);
     await type(page, `plate pot into #${mine!.bowl}`, /You've worked out how to cook Hearty Stew/);
     await type(page, 'cook hearty-stew with wine on oven using pot', 'You cook a hearty stew with red wine.', 120_000);
@@ -368,7 +368,7 @@ test.describe('food and drink — walked', () => {
     await shot(wren.page, 'f3-loaf');
   });
 
-  test('g · out by the account menu, and in again on the cushions', async ({ browser }) => {
+  test('g · out by the account menu, and in again to the lounge', async ({ browser }) => {
     const wren = await person(browser, 'Perrin', LOUNGE);
     await type(wren.page, 'sit', 'You sit down on the cushions.');
     await wren.page.locator('button', { hasText: wren.name }).first().click();
@@ -381,7 +381,7 @@ test.describe('food and drink — walked', () => {
     opened.push(context);
     await page.waitForTimeout(3_000);
     await shot(page, 'g2-back');
-    await reads(page, /./, 0);
+    await reads(page, /Welcome back/, 0);
     await type(page, 'look here', 'floor cushions stitched with fans');
   });
 });
