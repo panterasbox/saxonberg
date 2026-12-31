@@ -238,6 +238,12 @@ const founderAt = async (place: string): Promise<unknown> => say(founder, `goto 
 const idOf = async (s: Session): Promise<string> => String((await s.queryOne('me', 'ref'))?.stuffId);
 
 /** What presses one of the cast, and where they stand with it: why somebody asked for a beat did nothing. */
+/** One beat of somebody's duty, now, by what they are and never by name. */
+const beatOf = (id: string, duty: string): Promise<unknown> => ev(`${byId(id)}.fireBeat('/lib/behavior/${duty}')`);
+
+/** One beat of a duty of Stew's, now. (`testharness beat` names players only, and refuses him.) */
+const beatStew = (duty: 'caters' | 'tidies'): Promise<unknown> => ev(`${at('/world/lounge/agent/stew')}.fireBeat('/lib/behavior/${duty}')`);
+
 const presses = (id: string): Promise<unknown> =>
   ev(`((b) => ({ at: b.getContainer()?.getTemplatePath() ?? null, worst: b.worstDiscomfort(), shift: b.shiftState(), conscious: b.getConsciousness(), busy: b.getEngagements().map((e) => e.type) }))(${byId(id)})`);
 
@@ -1215,11 +1221,17 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
       const patron = await ev<string>(`${at(them)}.stuffId`);
       // …and with no call to go: a pressing need comes before a drink, and that one is never said.
       await stage(`#${patron}`, 'setBladderL', 0.05);
+      // ⚠ …and awake. Rest wakes nobody: whoever works nights is in bed at seven, was brought to the bar asleep, and
+      // sat there through every beat. So they always are asleep here, and are always woken.
+      await ev(`${byId(patron)}.fallAsleep().ok`);
+      expect(await ev<string>(`${byId(patron)}.getConsciousness()`)).toBe('asleep');
+      expect(await ev<boolean>(`${byId(patron)}.wake('shaken').ok`)).toBe(true);
+      expect(await ev<string>(`${byId(patron)}.getConsciousness()`)).toBe('conscious');
       let heard = await hears(eye);
       // ⚠ Somebody else may drink from the tap meanwhile: that is nobody's round.
       const DRANK = /drinks from (?!a water tap)/;
       for (let i = 0; i < 8 && !(/is served/.test(heard) && DRANK.test(heard)); i++) {
-        await founder.cmd(`testharness beat #${patron} frequents`);
+        await beatOf(patron, 'frequents');
         const more = await hears(eye, 6_000);
         if (!more) log('23 what presses', JSON.stringify(await presses(patron)));
         heard += ` ${more}`;
@@ -1700,7 +1712,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     let made = await pies();
     for (let i = 0; i < 40 && made.length === 0; i++) {
       if (i > 0 && i % 6 === 0) await jump('6 hours');
-      await founder.cmd('testharness beat stew caters', { timeoutMs: 120_000 }).catch(() => undefined);
+      await beatStew('caters');
       await founder.listen(8_000).catch(() => '');
       made = await pies();
     }
@@ -1709,7 +1721,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const [pie] = made;
     // A second is not baked beside a good one.
     for (let i = 0; i < 4; i++) {
-      await founder.cmd('testharness beat stew caters', { timeoutMs: 120_000 }).catch(() => undefined);
+      await beatStew('caters');
       await founder.listen(3_000).catch(() => '');
     }
     expect((await pies()).map((p) => p.id)).toEqual(made.map((p) => p.id));
@@ -1731,7 +1743,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     await eye.drainProse();
     let heard = '';
     for (let i = 0; i < 12 && !/eats? /.test(heard); i++) {
-      await founder.cmd(`testharness beat #${hand} fends`, { timeoutMs: 120_000 }).catch(() => undefined);
+      await beatOf(hand, 'fends');
       const more = await hears(eye, 6_000);
       if (!more) log('beside 32 what presses', JSON.stringify(await presses(hand)));
       heard += ` ${more}`;
@@ -1745,18 +1757,24 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
 
   it('step 32 [staged] · two lounge rooms with somebody in them and one with nobody: a pie to each of the two, not the same pie; and none without flour', async () => {
     await clearPies();
-    // Somebody misses the toilet first, and Stew goes round after them.
+    // Somebody misses the toilet first, until it is more than a floor wears in a day, and Stew goes round after them.
     const floorIs = (): Promise<string> => ev<string>(`${at(RESTROOM)}.getFloor().soilBand()`);
     const guest = await person('pie-guest', RESTROOM);
-    await stage(`#${await idOf(guest)}`, 'setBladderL', 0.3);
-    expectOk((await say(guest, 'relieve here')).r);
-    await leaves(guest);
-    expect(await floorIs(), 'nothing on the restroom floor to see to').not.toBe('clean');
-    await founderAt(BAR);
-    for (let i = 0; i < 24 && (await floorIs()) !== 'clean'; i++) {
-      await founder.cmd('testharness beat stew tidies', { timeoutMs: 120_000 }).catch(() => undefined);
-      await jump('11 minutes');
+    for (let i = 0; i < 4 && /^(clean|marked)$/.test(await floorIs()); i++) {
+      await stage(`#${await idOf(guest)}`, 'setBladderL', 0.3);
+      expectOk((await say(guest, 'relieve here')).r);
     }
+    expect(await floorIs(), 'nothing on the restroom floor to see to').not.toMatch(/^(clean|marked)$/);
+    let round = '';
+    for (let i = 0; i < 24 && !/mops the restroom floor/.test(round); i++) {
+      await beatStew('tidies');
+      round += ` ${await hears(guest, 2_500)}`;
+      if (i % 2 === 1) await jump('11 minutes');
+    }
+    expect(round).toMatch(/mops the restroom floor/);
+    const mopped = await floorIs();
+    expect(mopped).toMatch(/^(clean|marked)$/);
+    await leaves(guest);
     await rooms({ budThreshold: 1, mergeWatermark: 0, reapGraceMs: 3_600_000 });
     const [a, b, gone] = [await person('pie-a', WARREN), await person('pie-b', WARREN), await person('pie-gone', WARREN)];
     const roomOf = async (s: Session): Promise<string> => ev<string>(`${byId(await idOf(s))}.getContainer().stuffId`);
@@ -1769,11 +1787,18 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     const bakes = async (done: () => Promise<boolean>, tries: number): Promise<boolean> => {
       for (let i = 0; i < tries; i++) {
         if (await done()) return true;
-        await founder.cmd('testharness beat stew caters', { timeoutMs: 120_000 }).catch(() => undefined);
+        await beatStew('caters');
         await founder.listen(8_000).catch(() => '');
       }
       return done();
     };
+    // The red one wants basil and tomatoes, and neither keeps: a kitchen a week old has none, and he passes that pie over.
+    // ⚠ Nobody's, stood there from the bar: of somebody's tomatoes he bakes somebody's pie.
+    await founderAt(BAR);
+    for (const fresh of ['kitchen-herb/basil', 'kitchen-herb/basil', ...Array<string>(8).fill('tomato')]) {
+      const stood = await ev<string>(`StuffApi.clone('/goods/cuisine/thing/produce/${fresh}').then((t) => (ContainmentApi.move(t, ${at(KITCHEN)}), t.stuffId))`);
+      expect(await ev<boolean>(`${byId(stood)}.stampedOwner() === null`), `${fresh} is somebody's`).toBe(true);
+    }
     await founderAt(BAR);
     expect(await bakes(async () => (await piesIn(roomA)).length > 0 && (await piesIn(roomB)).length > 0, 60), 'a pie in each room').toBe(true);
     const [heardA, heardB] = [await hears(a), await hears(b)];
@@ -1808,7 +1833,7 @@ suite.skipIf(!isOwnedTestWorld())('food and drink: the blocking drive', () => {
     expect((await say(a, 'look table')).text).toMatch(/On it: [^.]*pizza/);
     expect(await carried(a)).toContain(slice.id);
     // The restroom has not waited for it.
-    check(await floorIs()).toBe(B2 ? 'never' : 'clean');
+    check(await floorIs()).toBe(B2 ? 'never' : mopped);
     // Out of flour: nothing comes, and nobody says a word.
     // ⚠ An `eval` line takes no pipe, so no regex of alternatives and no `or`.
     const FLOUR = `(t) => ['flour', 'dough'].some((w) => ((t.getTemplatePath() ?? '') + (MixinApi.isBulkable(t) && t.hasInteriorBulk() ? t.getBulkMaterialPath('interior') ?? '' : '')).includes(w)) && !(t.getTemplatePath() ?? '').includes('trough')`;
