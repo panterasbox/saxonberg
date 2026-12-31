@@ -116,6 +116,44 @@ nowhere, a purse that prints standing) shows in the records, afterwards. Engine 
   ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § *Who gets paid*).
 - The rubber stamp is the owner's for the owner's own fixes, not a rule about small ones.
 
+### ⭐⭐⭐ Review juries (2026-12-31) **[the need and the rule are the owner's; the workings PROPOSED]**
+
+*"if people are writing code they also need to be reviewing code. we can't have one without the other and I can't do all of
+it. now some people are gonna be more interested in review than dev and vice versa so we want to use people where they're best
+used but we're gonna need to actually assemble small juries to review things if we're going to be publishing stuff."*
+
+**Three people, drawn, who do not hold the place.** Two of three say yes and it goes live. A small job gets one.
+
+| what the change does (worked out by the machine, § *Reading a stranger's change*) | who reviews |
+|---|---|
+| words, looks, how somebody behaves | nobody before. The holder decides, and reports after |
+| code in the box; goods, money, a door, a key | **a jury of three** |
+| a place's first opening | a jury of three |
+| the engine | a jury of three who can read it, **and** the Prime Minister |
+
+- **What they are asked** is short and the same every time: does it do what it says; does it make something from nothing; does
+  it reach past its own ground; is it somebody else's work. **Not whether it is good.** Taste is the holder's and the
+  visitors'. A no names which question and where.
+- **Who is in the pool.** Whoever has published or reviewed before, and has said yes to being asked. For code, people who have
+  shown they can read it. Drawn by lot from those free, leaving out the holder, whoever wrote it, whoever shares a committee
+  with them, and whoever they reviewed last week.
+- ⭐ **Writing owes reviewing, and the debt is the place's and not the person's.** A place that asks for three reviews owes
+  three. Anybody on its committee may pay them, so the one who likes to read does the reading and the one who likes to write
+  goes on writing. Somebody alone pays their own, or finds a partner who would sooner read, which is how a committee starts.
+  Somebody who reviews more than they owe is paid for it (Make), so a person may live by reviewing alone.
+- **The first one is free.** Nobody can review before they have seen one.
+- **Behind in what it owes**, a place's next change waits longer in line. It is never refused, and a mending of something
+  broken is never held.
+- **No answer in two days** and the draw is made again; the one who did not answer is not paid, and is asked less.
+- **A juror answers for it.** Their names are on the version. If it is struck, the jurors who said yes earn nothing for it, and
+  a seat's count of struck yeses is public, as the constables' reversals are.
+- **Two friends trading yeses** is the obvious cheat. The lot makes it hard, and who says yes to whom is public.
+- **An agent may read for a juror and never be one.** Three people whose agents all say yes are one reviewer.
+
+⚠ **It needs about eight people before it is a jury and not a rota.** Until then the owner sits on every one, beside whoever
+else there is, and the first job for a new author who asks how to help is a review. ⚠ **It is not the court's jury**: that one
+hears a complaint after, and nobody who let a version in sits on the case about it.
+
 ## 5. What a thing needs decides how it travels **[PROPOSED]**
 
 The owner: *"we're not a fantasy game, we're not a sci fi game … we're all of it, somehow woven into a common model."* A

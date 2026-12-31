@@ -43,8 +43,9 @@ The shops have been importing swords *from Hartwell*, a name with nothing behind
 
 ⚠ **What the walk turned up.** Row 12. *Everything passes in front of the owner* and *on your own land, you decide* cannot both
 hold for every comma. *Proposed:* the summary at the top decides. A change whose summary is **empty** (words, looks, how
-somebody behaves) is the holder's alone. One that adds goods, money, a way in, a key, or code goes to the owner as well, for
-the alpha. The **first** publish of a place always does.
+somebody behaves) is the holder's alone. One that adds goods, money, a way in, a key, or code goes to a review jury
+([content-authority-slate](./content-authority-slate.md) § *Review juries*), and so does the **first** publish of a place. While there
+are too few people for a jury, the owner sits on every one.
 
 ## B. A big update: *The Feud*, six months later, by the author and a co-writer
 
