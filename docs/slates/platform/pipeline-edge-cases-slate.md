@@ -241,7 +241,7 @@ somebody else, and no language it does not know. What it may do with that is thr
 | 6.4 | the author has gone | designed | Estate Act; receivership | — |
 | 6.5 | the judge is the accused | ⛔ the pool is one person | a second person in the pool before anybody else holds a pen | — |
 
-### Striking a version: what comes back, and from whom **[PROPOSED 2026-12-31]**
+### Striking a version: what comes back, and from whom **[DECIDED — the owner, 2026-12-31: "yeah that matches"]**
 
 A court finds that a version of a place paid out what it should not have. Everything it made names it (6.1), so it can all be
 found. Not all of it should be taken.
