@@ -325,8 +325,7 @@ game never stops."*
 ⭐ **One routine, five uses:** publishing · trying a pack in a sandbox (the same stand-up at another root) · a place closed in
 an emergency · a receiver taking over · a version struck by the court.
 
-**Open:** may an author make a thing somebody already owns worse? A fix reaching every sword is right for a bug, and is a
-stranger dulling yours when it is not.
+**Things people own change with the version**, better or worse ([content-authority-slate](./content-authority-slate.md) § 9).
 
 ## 10. Asking for ground **[PROPOSED 2026-12-30, in conversation]**
 

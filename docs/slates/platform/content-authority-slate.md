@@ -56,15 +56,15 @@ missing content and dangling pointers. it should all be very visible, at least t
 ⛔ **Rejected: "an author can only run commands."** The owner: *"if I want my NPC to emit a line of prose or execute an emote
 that has actual consequences for the player there's no way I can ever do any of that … are you really happy with that?"*
 
-**Proposed: one door that reaches people**, `affect(who, what, how long, because)`. Authors invent their own effects. It is
-the owner's idea of metering at the call site, with one door in place of hundreds of setters. ⚠ Today those setters are
-open: vital signs, conditions, toxin burdens, reserves and equanimity carry no gate, so any TypeScript may call them.
+**One door that reaches people**, `affect(who, what, how long, because)`. Authors invent their own effects. It is the owner's
+idea of metering at the call site, with one door in place of hundreds of setters. ⚠ Today those setters are open: vital
+signs, conditions, toxin burdens, reserves and equanimity carry no gate, so any TypeScript may call them.
 
-| how far it follows them | |
-|---|---|
-| while they are in your place | nearly anything |
-| what they carry out | allowed, on the record with the pack's name, and undoable |
-| never without their yes | money, home, votes, speaking or acting as them |
+**What a place may do to a person [DECIDED — the owner, 2026-12-31: "that covers it"]:**
+- **In your place, nearly anything.**
+- **It follows them out only while something keeps it going** (§ 5). A curse wears off; a leg heals at the speed legs heal.
+- **Never:** their money, home or votes, and never speaking or acting as them.
+- ⭐ **They can always find out what hit them**, and where it came from: *Tolla's look. You'll shake it off in an hour or so.*
 
 - **Traits, tropes and standing stay the engine's to write**, from what really happened (narrative.md). An NPC's own mind is
   its author's.
@@ -157,3 +157,14 @@ circulating."*
   a place finds its feet · a place that runs dry stays open at a guaranteed minimum: rewards stop, hired help goes home.
 - ⚠ **The machine is unmeasured.** The live server has 2 GB for everybody, and `ParcelRecord.allowance` is an empty field.
   *Proposed:* a place over its budget is slow for the people in it and nobody else.
+
+## 9. Settled by rulings already made **[the owner, 2026-12-31]**
+
+- **Nothing is promised to stay as it was.** *"if you're expecting shit to behave statically after a weekly shutdown you're
+  kidding yourself. no one should have that expectation."* A new version reaches what people own, as it does today, better
+  or worse. ⛔ Rejected: asking each owner first. Undo is the version before, and people deal with it.
+- **Secrets in a public repo:** spoilers are owned and tagged, and looking is the player's choice.
+- **A studio:** whoever runs it says yes; credit is whose lines survive.
+- **A flood of generated villages:** each still needs ground and money, like anybody's.
+- **A place that breaks the rules:** the conduct code covers what you build as it covers what you say. ⚠ A place cannot be
+  reported yet.
