@@ -82,12 +82,12 @@ One ordinary drive (`boundary.wire.test.ts`, 5 steps), its database dropped firs
 | installing the packs into the empty database | 36 s |
 | conditions, commands and other catalogues | 21 s |
 | the map | 11 s |
-| **standing the rest of the 67 boot entries** (the log names only two moments in it) | **108 s** |
+| **standing the rest of the 67 boot entries** (one shop: see *What the 108 seconds are*, below) | **108 s** |
 | opening the world | 14 s |
 | the harness: the clock moved 12 game hours, first logins | 15 s |
 
 Loading code is 8 s of it, so the pack would barely help a drive. A world stood up once and copied would. A drive on a
-database that already holds the packs was not timed. No profile was taken of the 108 s.
+database that already holds the packs was not timed.
 
 ## What the real build would involve
 
@@ -96,3 +96,59 @@ database that already holds the packs was not timed. No profile was taken of the
 3. The attack file kept as a real test, run both ways.
 4. A switch back to the ordinary way, and a scheduled ordinary full run to catch drift.
 5. The capability packs' and the client's own test configs: not looked at.
+
+---
+
+# What the 108 seconds are
+
+> **Measured 2026-12-31 on build-3, load 4 to 7, other builds running. Nothing fixed.** The clock marks are added to the server's
+> code in memory as it loads (`packages/server/spike/boot-trace/`). Time to ready moved a lot between like runs (66 to 94 s), so trust
+> the order and the shares, not the seconds.
+
+**One boot entry: the cash-and-carry in Terminus.** A place loads the far side of each of its exits and waits for it
+(`Exitable.applyExits` → `StuffApi.singleton(destination)`), so one shop loads the street, the crossing, the terminal, and on through
+the city: 8,981 of the 9,662 objects made in the whole start. The other 66 entries took about 6 s together.
+
+⭐ **The live game does not pay it.** Terminus ships in `test-fixtures`, which is test-only. The live game's 30 entries take 0.2 s.
+
+| | empty database | restart, nothing changed |
+|---|---|---|
+| **test world** | 211 s (untraced), 323 s (traced) | 182 s; 191 s with the profiler |
+| **set up like the live game** | 130 s | 66, 83 and 83 s traced; 94 s untraced |
+
+"Set up like the live game" means no test flag and no test packs, on this machine. The live box itself was not measured. A restart
+after a pack has changed was not measured either.
+
+| restart, nothing changed: seconds (busy) | test world | live-style |
+|---|---|---|
+| process and code | 9 (7) | 6 (5) |
+| installing packs that have not changed | 35 (25) | 21 (15) |
+| settings, hooks, commands | 11 (7) | 5 (3) |
+| the boot entries | **102 (90)** | 0.2 |
+| after them: the places stood up, doors open | 16 (11) | **33 (25)** |
+
+**August's finding has not come back.** A database trip is about 1 ms here (30 then), and the database accounts for 12 of the 96 s in
+the cash-and-carry and under 4 of 66 s in the live-style restart. The rest is our own code on one thread, so running entries side by side
+would gain little: the thread is already busy about 90% of that entry. The time comes down by doing less, or by doing it cheaper.
+
+## Slowest first, and what would mend it
+
+1. **A place loads everything it connects to.** 96 s in the test world. The live world has the same chain: the Post in Saxonberg →
+   the square → its travel console → the lounge's → Market Street's, about 30 s, and the doors wait for it. *Mend:* load the far side when
+   somebody goes or looks, as `DeferredDestinationExit` already does for some ways. Not free: people who work while nobody is there
+   need their places standing, and some reads expect a neighbor to be loaded. **Helps the live game.**
+2. **An unchanged install still loads every class any row names**, one after another: 1,894 code files, spread over nearly all of its
+   21 to 28 s live-style (35 s test). It is how a bad class name is caught. *Mend:* skip packs whose files have not changed, or check that the
+   class exists without loading it. Some of those files are needed later anyway, so not all of it comes back. **Helps the live game.**
+3. **Stock is made twice.** On a restart each jar and bag is filled from its row, then `clearSeededContents` destroys that and the saved
+   contents are made. Live-style: 2,024 pieces of produce made, about half of them thrown away; the count is the same every restart, so
+   nothing piles up. *Mend:* do not fill a thing that is about to be restored. **Helps the live game.**
+4. **Every olive is an object.** 432 olives, 336 cherries, 336 cranberries: produce is 2,024 of the 3,526 objects in a live-style restart,
+   and each is made, moved and saved on its own. *Mend:* one stack with a count. A content and design question. **Helps the live game.**
+5. **What one object costs:** about 10 ms each across the slow entry. In its profile the proxy and the security checks are the
+   largest single group, then moving a thing into its place (size, heat, commands). No single line stands out. **Helps both.**
+
+## The harness's own time
+
+About 15 s from ready to the first step: the 12-hour clock jump about 7 s, then the first characters signing in, 2 to 3 s each.
+That is apart from everything above.
