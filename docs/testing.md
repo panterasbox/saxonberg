@@ -907,6 +907,23 @@ silently reduces it to `expect([]).toEqual([])`.
 > scratch copy to reach panels behind a step. Reading the source is a
 > supplement, never the audit (graduated from the client slate, 2026-09).
 
+## ⭐⭐ Wait for the outcome, never for a time or a count of turns
+
+A test that lets something finish by waiting a fixed while passes on a quiet machine and fails on a loaded one, and the
+failure reads as an ordinary assertion about the game. Four were found finalizing one build (religion !945), all on a
+machine running two or three worlds:
+
+| the wait | what outlasted it |
+|---|---|
+| twenty turns of the timer queue (`water`, two tests) | a place made on demand, which reads files |
+| a 50 ms cap meant for one test and given to all (`mcp`) | nothing but load |
+| the harness's quiet period after a walk (a wire drive) | a line sent once an award is saved |
+
+- **Unit:** `vi.waitFor(() => expect(…), { timeout })` on the thing that should become true, with the test's own limit above that timeout.
+- **Wire:** listen until the line you expect has come, then send the next command. A quiet socket does not mean the world has finished speaking.
+- **A short cap belongs to the one test that is about the cap.**
+- ⭐ **Prove the cause before fixing it:** shorten the wait on purpose. If the same tests fail with the same messages, it was the wait. If they do not, keep looking.
+
 ## ⚠ A 5s budget on an integration standup reads as assertion failures
 
 Measured 2026-09-30 during the apiculture sweep. `terminus`'s
