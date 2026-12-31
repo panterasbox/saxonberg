@@ -1175,6 +1175,23 @@ then the barkeep will let me talk."*
 What a brain does is a command, or `affect()`
 ([content-authority-slate](../platform/content-authority-slate.md) § 3).
 
+### ⭐⭐ A bad night, and who gets it (2026-12-31) **[the observation is the owner's; the reading PROPOSED]**
+
+The owner, on finding out something is going on with a bartender: *"any/all of the above. depends on my relationship with the
+bartender. some of them may not say anything but they make it known they're not there for it for the night. others might put
+on a face and soldier on. and some customers will get it or won't. this is just human stuff. I'm pretty tuned into my
+bartender I can meet them where they're at most times. but I also went to bars like 3 or 4 nights a week for over a decade."*
+
+- ⛔ **The game never says so.** No mark, no *she seems upset*. It happens in front of you, and some get it.
+- **How it comes out is who they are:** checked out (the drink comes, nothing with it) · a face put on (all perfect, a little
+  loud) · told, to somebody close, when it is slow · told for them by somebody else on shift.
+- ⭐ **What gives it away is a difference from their usual.** Tolla counts everything; tonight she does not. A newcomer sees a
+  quiet dwarf. So an ordinary night must be steady enough for a strange one to show, and a regular earns the reading by
+  turning up.
+- **Meeting them where they are** is an act, never a menu: leave the first be, be ordinary with the second, listen to the
+  third. They remember who did.
+- **On the ladder** it is nothing new: a bad night moves things a step, chat down and temper up, for as long as it lasts.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
