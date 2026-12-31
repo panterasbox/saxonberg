@@ -98,6 +98,7 @@ vocabulary: `requirements` · `plan` · `build` · `suite` · `review` · `final
      is a question put to the owner now**, with the share of hosts that answers
      yes — the build does not start on an unanswered one
      ([review-questions.md](../../../docs/review-questions.md) P2; broadcast !791).
+     ⛔ **So is every shipped thing the plan found doing the job and turned down** (P1; inbox !946).
    - ⭐ **The new substrate, listed** — every new mixin, Api, class,
      hook, registry and document kind the plan introduces, one line each
      with its ledger row or *genuinely new*. This is the review's
