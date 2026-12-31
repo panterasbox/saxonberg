@@ -47,8 +47,8 @@ that were renamed. The tool has to follow a thing through its moves.
 ## 4. The first screen
 
 1. **What it says it is**, and beside it what it touches, worked out by the machine. The two disagreeing is the first thing read.
-2. ⭐ **Things that were quiet and moved.** By the *thing* (Mobile, Mudlog, MQL), not the file. Beside each, one line from
-   whoever wrote the change: **why this, why now**. No line, and it does not come to review. The reader's answers are one key:
+2. ⭐ **Things that were quiet and moved.** By the *thing* (Mobile, Mudlog, MQL), not the file. Beside each, **the law it is
+   changed under** (§ 5a). None, and it does not come to review. The reader's answers are one key:
    *fine · ask · no*.
 3. **What it adds to the world**: goods, money, doors, keys (pipeline-edge-cases § 17).
 4. **What changed about the rules**, from the marks we put in the code: who may call it, what law it enforces, what is saved,
@@ -74,6 +74,53 @@ is a new row for the screen. This is the retro, kept by the court.
 
 A review is a small case. It has a claim (*this does X and nothing else*), evidence the machine gathers, a finding, and
 somebody who answers for it. That is why the court's parts fit it.
+
+## 5a. ⭐⭐⭐ A change cites its law **[the owner's, 2026-12-31; the workings PROPOSED]**
+
+*"what the author needs to write is law. because most requirements should come from some law either natural or common or
+statutory or whatever. even if the author is minting their own local laws to support their code, at least it's bound in law and
+we can migrate laws around jurisdictions as we need to. a bugfix may just cite like 'this bill supports fixes like this one to
+content I have the pen over' … if power comes from the pen then the pen must be bound by law and that's what the review process
+is confirming. the law can say a lot about our standards technical and otherwise. we could even make our 7 lenses law though I
+don't really think that's what they're for."*
+
+So the author does not explain themselves. They say **by what right**, and a reviewer reads the law and the change and asks
+whether the one covers the other. An agent may find the citation; the author answers for it.
+
+**Tried on changes we have made** (1,176 provisions stand in the law today; six places in the code cite one):
+
+| the change | its law | covers it? |
+|---|---|---|
+| a typo in Dave's Bar | Access Act 2.1: the pen is the holder's | ✅ all of it |
+| milk goes sour in a warm room | nature: *microbial spoilage* | ✅ |
+| a smith who never sells to a thief | none yet. The author writes it: a house rule at `<their ground>/law/`, which the House Rules Act already allows | ✅ once written |
+| the inbox | the Record Act says what is kept and who may read it, and not that there should be one | ⚠ partly |
+| **Mudlog, changed by the inbox build** | nothing | ⛔ which is the question the owner stopped the review to ask |
+
+**Three kinds of right, and each reaches a certain distance:**
+
+1. **The pen.** *It is mine.* Enough for anything that stays on your own ground, and never past it.
+2. **A law that asks for it**: of nature, of the realm, of the place. Enough for what it describes, wherever that is.
+3. **A new law.** When nothing covers a change, that is what is really being proposed. On your own ground you write it. For
+   the platform it is a **bill**.
+
+⭐⭐ **So a requirements doc is a bill.** It says what must be true, and not how. Once passed it is not thrown away, as ours are
+today: its lines go into the law, and the code cites them for as long as it stands. Then the three branches are the three
+documents we already write: *requirements* (legislature) · *plan and build* (executive) · *review* (court).
+
+- **A house rule and what the place does must agree**: the House Rules Act has said so since it was written (0.3: *the difference
+  is a defect for the holder to mend*). With citations, a reviewer can see it.
+- **Laws move with the thing.** A rule written for one smithy goes in its pack. If the city wants it, the city adopts it; the
+  code still cites the same words, held one level up.
+- **Technical standards are law's work too, but not statutes.** We rewrite those weekly. A short act gives the Ministry of
+  Engineering the keeping of a book of standards; `antipatterns.md` and `review-questions.md` are that book. The kernel's own
+  promises are there already as laws of nature: *derive, don't track* · *a preview is the outcome*.
+- **The lenses are not law**, as the owner says. They are how a law is argued for. A bill may be asked how it fares under them;
+  nobody is judged by them.
+
+⚠ **Two ways it goes wrong.** *Everything cites the pen*: so the machine checks the distance, and a change that touches one
+thing past your ground may not rest on it. *Law nobody reads*: 1,176 provisions is already more than a person holds in mind,
+so a citation shows the sentence itself, beside what it is said to cover, and a new law is one sentence where one will do.
 
 ## 6. Who pays for the reading
 
