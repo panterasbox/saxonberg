@@ -261,7 +261,7 @@ spends.
 - **The stand's parameters come from each Wood's `mix:`**, per clearing, not
   per species, and an authored `mix:` is inert once a snapshot exists; its
   growth factor is moisture alone.
-- **Ratoon and coppice age are not modelled**: cane is a plain polycarp
+- **Ratoon and coppice age are not modeled**: cane is a plain polycarp
   (`fruitSetCount 1`, `fruitFillDays 5`).
 - **Wheat and barley exist as bed `Plant` rows** in trade-farming.
 - **The plant's parameters are on its `Plant` row**, not `Species`

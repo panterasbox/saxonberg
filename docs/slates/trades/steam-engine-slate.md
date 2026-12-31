@@ -85,7 +85,7 @@ hotter fire, which is the whole reason high-pressure steam was worth the
 danger.
 
 ⚠ **Check before building, the way the pump build should have.** The
-pump slate asserted that atmospheric pressure was modelled nowhere and it
+pump slate asserted that atmospheric pressure was modeled nowhere and it
 had six consumers. Before this build designs a temperature, read
 [thermal.md](../../subsystems/thermal.md) and
 [fire.md](../../subsystems/fire.md) and find out what already resolves.
@@ -257,7 +257,7 @@ the machine, and so does the man.**
    the precedent and it cuts both ways: a hand pump is a bodily act and
    got the verb, a powered conduit is machinery that runs and got none.
    An engine is machinery — so lean **no new verb**: it is switched,
-   fuelled, and read. `stoke` and `switch` both ship.
+   fueled, and read. `stoke` and `switch` both ship.
 
 ---
 

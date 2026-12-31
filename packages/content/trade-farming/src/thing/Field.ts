@@ -803,7 +803,7 @@ export default class Field extends FieldBase {
     }
     lines.push(...this.groundStateLines(), ...this.grazerLines());
     for (const plant of this.plantsOn()) {
-      if (plant.isAreaCrop() || !MixinApi.isLabelled(plant)) continue;
+      if (plant.isAreaCrop() || !MixinApi.isLabeled(plant)) continue;
       const label = plant.getLabel();
       if (label) lines.push(`${capitalize(label)} stands here, labeled.`);
     }

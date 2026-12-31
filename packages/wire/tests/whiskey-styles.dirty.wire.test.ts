@@ -85,7 +85,7 @@ import {
  */
 export const DIRTY_REASON =
   'kilns the still-house’s barley over its turf stack, grinds and ' +
-  'ferments and distils charges that nothing puts back within a run, ' +
+  'ferments and distills charges that nothing puts back within a run, ' +
   'and fills both casks';
 
 declareFile({

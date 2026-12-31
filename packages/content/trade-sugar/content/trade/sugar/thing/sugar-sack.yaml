@@ -6,7 +6,7 @@ data:
   censusKey: sugar:loose
   shortDescription: "sack of sugar"
   keywords: [sugar, sack, "sack of sugar"]
-  longDescription: "A ten-kilo hessian sack of sugar, stencilled."
+  longDescription: "A ten-kilo hessian sack of sugar, stenciled."
   interiorCapacity: 20
   interiorMaterial: /trade/sugar/idea/material/sugar
   interiorAmount: 6.25

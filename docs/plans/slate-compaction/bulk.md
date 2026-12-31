@@ -37,7 +37,7 @@ Four things a reviewer should know first:
 4. **The aluminium-can slate is a stress test, mostly doctrine.** Only
    § 4 (the rows) and § 6's ✅ paragraphs were cuttable; § 1's ledger
    table is kept whole (one paragraph, rows mixed) with its stale rows
-   named under *Uncertain*, and § 7 is kept and labelled *Doctrine* with
+   named under *Uncertain*, and § 7 is kept and labeled *Doctrine* with
    a suggested home for the coordinator.
 
 ---
@@ -101,7 +101,7 @@ floors.
 - `## Authoring guidance — discrete Thing vs bulk` paras 1–2 (Doctrine) + para 3 (see Uncertain)
 - `## Open questions` Q1 (wiring), Q4 (capacity↔collision), Q5 (atmosphere), Q6 (amount-aware), Q7 (mixing — see Uncertain), Q8 (displacement), Q9 (gas pressure), Q10 (concurrent activities)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Material fidelity — demand-driven, not aspirational` + `### Influences (the design DNA)` (539–600) — the *model at the granularity its interactions read* rule, the three-layer stack (substrate · the game's legible rule layer · the education dial), the MUD/NetHack/Larian lineage. bulk.md § Material identity carries only the parenthesis *"fidelity is demand-driven"*. Suggested home: a *Why* on bulk.md, or `docs/design-philosophy.md`
 - `## Authoring guidance — discrete Thing vs bulk` paras 1–2 (739–749) — content-author guidance (the linguistic tell *three Xs* vs *some X*). Suggested home: bulk.md, next to the model
 
@@ -159,7 +159,7 @@ So the backlog is real and the cuts are the two shipped stretches.
 - `## 6.` → the ⚠ granular-gap paragraph (Left item 1), the ⚠ crate follow-up paragraph (see Uncertain), the *Later, in order* paragraph (the backlog, verbatim)
 - `## 7.` — Doctrine (below)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## 0. The object, in the real economy` (22–59) — the real loop, primary and secondary, and what differs outside the US. Not a mechanism; it is the source text the table row *the wiki* says should BE the `can` article. Suggested home: stays with the slate until `wiki-starter` takes it
 - `## 3. The content-pack organising principle, tested by the can` (110–128) — *trade = process* applied (bottling fills, it does not make cans or smelt; the deposit is the polity's content, never a trade pack's; the scavenger is an emergent, not a row); *corpo = capital*; *the standard is the exemplar row + README, not inheritance*. The first two are decided doctrine (content-packs.md, corpo.md); the third restates ref-shapes' *template inheritance does not exist* for pack authors. Suggested home: content-packs.md's authoring guidance, if the coordinator wants it out of the slate
 - `## 7. The can as civic curriculum` — 7.1 (a collective-action problem you can hold; *choosing what to simulate at fidelity is choosing which moral intuitions you can recruit for free*), 7.2 (price / mandate / norm, and the fourth move — Keep America Beautiful, discoverable through shipped press + `authoring_events`), 7.3 (the Pfand collector — vocations.md's demand test passed only by law), 7.4 (⚠⚠ the keystone: the empty must be an ambient, collective burden), 7.5 (⭐⭐⭐⭐⭐ the can and the blood — price works / price backfires; Titmuss; Gneezy & Rustichini), 7.6 (model the mechanism, never the verdict — the five counter-lessons), 7.7 (why this medium). Nothing here is a mechanism; 7.5 is the concrete argument for measurement.md's *engine measures · subject values · polity imposes* layering and for the standing-mint slate. Suggested home: 7.4 + 7.5 → measurement.md § Why (or `docs/design-philosophy.md`); the rest stays with the slate as the curriculum design
@@ -197,7 +197,7 @@ bulk.md (`### Container + Bulkable`, `### getContentsDescriptionFor`,
 the ⭐ *Plugged in* paragraph at § The ingest seam, the four-verbs
 paragraph at § Verbs — 62 lines net, plus two deferred-tail bullets
 corrected because the code proves them false) · 5 superseded · 0 absorbed
-· 1 handoff (textiles.md, two lines) · 3 doctrine blocks labelled.
+· 1 handoff (textiles.md, two lines) · 3 doctrine blocks labeled.
 
 `bulk.md` grew 484 → 547. No file outside `docs/slates/tails/{bulkable,
 aluminium-can}-slate.md`, `docs/subsystems/bulk.md` and this ledger was

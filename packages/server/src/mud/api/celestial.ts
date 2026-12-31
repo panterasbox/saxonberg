@@ -303,7 +303,7 @@ export class CelestialApi {
    * ⭐ And it is arithmetic on two calls this Api already had: the
    * declination comes from real orbital geometry, the hour angle at
    * altitude 0 falls out of it, and daylength is `2·H0/360` of a
-   * rotation. Nothing new is modelled; the number was derivable all
+   * rotation. Nothing new is modeled; the number was derivable all
    * along and nobody had ever asked for it.
    */
   public static async daylightAt(

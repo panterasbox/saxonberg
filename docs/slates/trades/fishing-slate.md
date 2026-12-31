@@ -176,7 +176,7 @@ A water body has **layers** — the surface, the volume below, the bed —
 and an author decides **per layer** whether it is abstract (prose and the
 record) or concrete (rooms). Every combination is legitimate: an abstract
 river with one concrete grotto beneath it; a concrete canal you pole with
-nothing modelled below; Atlantis — concrete below, an abstract sea above.
+nothing modeled below; Atlantis — concrete below, an abstract sea above.
 
 The rule that makes them interface: **every concrete water room cites its
 reach** (`_reach`, exactly as a room cites `_biomePath` or `_address`),

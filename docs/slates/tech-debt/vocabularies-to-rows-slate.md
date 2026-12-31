@@ -216,7 +216,7 @@ for.**
 ---
 ## Absorbed from non-visual-senses — ⭐⭐ Grounding — VERIFIED by opening files, 2026-10-06
 
-### The three senses are modelled three different ways, and nobody decided that
+### The three senses are modeled three different ways, and nobody decided that
 
 | sense | how it works today | where |
 |---|---|---|
@@ -227,7 +227,7 @@ for.**
 | **hearing** | `Audible` push, no substance-level model at all | `perception.md`, `messaging.md` |
 
 ⚠ **Before this build, the only `smell`-channel augmenter in the entire
-game was the still's `fractionAugmenter`.** Smell was not under-modelled;
+game was the still's `fractionAugmenter`.** Smell was not under-modeled;
 it was absent, and the first trade that needed it got to define it.
 
 ### What the codebase already decided, and is worth not re-deciding
@@ -376,7 +376,7 @@ smell did.
 
 ⛔ **A `SmellProfile` / `TasteProfile` class.** The noun is a process row
 in this codebase and senses are not processes — see the recommendation
-above. ⛔ **Retrofitting vision.** It is the one sense that is modelled
+above. ⛔ **Retrofitting vision.** It is the one sense that is modeled
 properly; the others should move toward it, not it toward them.
 
 ---
@@ -402,7 +402,7 @@ properly; the others should move toward it, not it toward them.
 - `docs/subsystems/instrumentation.md` — ⭐ the row-per-channel shape that
   should replace it, and the competence/instrument ladder
 - `docs/subsystems/senses.md` · `perception.md` — the channel vocabulary
-- `docs/subsystems/light.md` — what a properly modelled sense looks like
+- `docs/subsystems/light.md` — what a properly modeled sense looks like
 - `docs/lint-family.md` § `lint:closed-vocabularies` — the opposing force
   holding this question open
 - [metabolism.md § Aroma — the second closed vocabulary](../../subsystems/metabolism.md)

@@ -62,7 +62,7 @@ const HEARTH = {
 // ⭐ A hob that warms the ROOM — `SpaceHeating` composed OUTSIDE
 // the chain, which is exactly the difference between a hearth and a
 // forge: a lit forge heats what you put in it, a lit hearth heats the
-// air. The difference is composed, not dialled.
+// air. The difference is composed, not dialed.
 // ⭐ And the hob's FLUE (cleanliness D18): a hearth indoors soots its
 // chimney, and a foul one catches under a roaring fire. A brazier is the
 // flueless one.

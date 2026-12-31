@@ -14,7 +14,7 @@ help: |
   into the treasury's account, and never redeems). A member can read the
   Schedule and predict the reserve's next act.
 
-  Bare `reserve` is the dashboard: per currency, never totalled — money
+  Bare `reserve` is the dashboard: per currency, never totaled — money
   per active member, the two lanes outstanding, overrides on the record,
   the default rate on window paper, the price index. `reserve supply`
   reads the money supply and the conservation audit. `reserve set <row>

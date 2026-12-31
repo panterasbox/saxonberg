@@ -339,7 +339,7 @@ only: **closeness, the record, and who knows.**
 ## 7. ⭐⭐ Sincerity — the audience is the check **[DECIDED — the owner]**
 
 The owner: *"performing for a crowd, there's a word for that and it's called virtue
-signalling and people hate it. Hopefully the audience would be able to read between the
+signaling and people hate it. Hopefully the audience would be able to read between the
 lines and then they in turn can react and emote back how they feel about the person's
 authenticity; that in itself is another thing to read."*
 

@@ -14,7 +14,7 @@ Read when writing a mixin, a Stuff class or a value class under `lib/` or `platf
 A keyword exists so a player can type `get coupe` and the binder can find
 the coupe. That is its whole job. The moment engine logic asks *"is this
 water?"* by looking at a keyword — or at a display name, or a substring
-of one — it has stopped modelling the world and started parsing English.
+of one — it has stopped modeling the world and started parsing English.
 
 **Identity for matter lives on the `Material`:** its **tags** (the
 semantic vocabulary recipes already match on — a `kind: item` slot with
@@ -47,7 +47,7 @@ match — and it fails in both directions: a "waterfall" prop or a
 typed the word does not.
 
 **If several materials legitimately answer to one idea** (fresh water,
-rain water, brine), that is a modelling question — a shared tag, or a
+rain water, brine), that is a modeling question — a shared tag, or a
 `composition` that names the base — **not** a wider net of words.
 
 ### The one legitimate use
@@ -821,7 +821,7 @@ A third, narrower: **glob identity**. `stackIdentity` is declared in
 identity keys on must be a field.
 
 The upshot: a "data-only" mixin is usually still a mixin.
-`LabelledMixin` is three accessors and no logic, yet it carries a
+`LabeledMixin` is three accessors and no logic, yet it carries a
 setter invariant the Hydrator routes through, contributes the `label`
 verb, is narrowed on by the recognition face, vetoes stack merges, and is
 authorable. **A mixin is a TYPE; a prop is a VALUE.**
@@ -1369,7 +1369,7 @@ Each way's verdict carried `flee: true` — *"leaving by this way is fleeing
 a fight."* But a fight is a fact about the VIEWER: if you are fighting,
 every way out of the room said `flee`, and if you are not, none did. The
 marker never varied by way. *"Why is this a property of the exit? I just
-don't understand what state is being modelled here."*
+don't understand what state is being modeled here."*
 
 ### BAD (a viewer fact copied onto every way)
 
@@ -1656,7 +1656,7 @@ subclasses** — `Template`, `StoredDocument`, `ChattelRecord`,
 `DescriptorBank` — covering **523 caller files**.
 
 They are not the antipattern. `TemplateApi`'s own docstring already
-records the split as deliberate: *"Templates themselves are modelled as
+records the split as deliberate: *"Templates themselves are modeled as
 `Template extends Document` — the standard CRUD surface lives there,
 alongside the `findByPath` and `findDescendants` helpers. This Api class
 layers on…"*. And `Template.findByPath` exists **precisely because**

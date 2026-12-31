@@ -139,7 +139,7 @@ test('the suburb is reachable and the lane describes the empty lots', async ({
     await sendAndSee(
       page,
       'look at lots',
-      page.getByText(/stencilled on stakes|hundred families/i).first()
+      page.getByText(/stenciled on stakes|hundred families/i).first()
     );
   } finally {
     await close();
@@ -150,7 +150,7 @@ test('the TPA carries a route to the suburb, priced as a commute', async ({
   browser,
 }) => {
   // The suburb has to be REACHABLE, and the departure gate is how. What
-  // this pins is that the route is WIRED: an unregistered traveller is
+  // this pins is that the route is WIRED: an unregistered traveler is
   // turned back by the shipped registration gate ("that stop isn't on
   // your pass yet") and NOT by "no route here goes to 'hinkley'",
   // which is what a missing route says. Those two refusals look alike in

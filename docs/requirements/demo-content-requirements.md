@@ -682,7 +682,7 @@ felt beat, free.
 
 **Prose draft:**
 
-> A tall, narrow hall, wood-panelled and warmer than anything
+> A tall, narrow hall, wood-paneled and warmer than anything
 > outside — the light in here comes from ordinary lamps and
 > behaves the way light should. A long oak counter crosses the
 > room, worn pale along its public edge. Behind it stand ranked
@@ -694,7 +694,7 @@ felt beat, free.
 
 **Details:** `pigeonholes` (ranked, mostly empty, a few sealed
 letters nobody has collected — the Duncan-lobby rhyme), `lamps`
-(the honest light, noted dryly), `panelling` (old wood, real
+(the honest light, noted dryly), `paneling` (old wood, real
 wood — `analyze` friendly), `card` (ENQUIRIES, nothing else).
 
 ### Unit 10 — the registrar (requirements-level scope) ✓

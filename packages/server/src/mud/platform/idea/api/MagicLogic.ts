@@ -163,7 +163,7 @@ export interface PrepareOutcome {
  * Whose mass moves, and between which two places — the request shape
  * `MagicApi.relocationCost` takes.
  *
- * ⭐ A request object rather than `(traveller, to)`, deliberately.
+ * ⭐ A request object rather than `(traveler, to)`, deliberately.
  * `MagicApi` is on `check-object-verbs`' `EXEMPT_APIS`, so a
  * subject-first static would pass the gate — and leaning on an
  * exemption to add NEW surface is exactly the drift the gate exists to
@@ -173,8 +173,8 @@ export interface PrepareOutcome {
  */
 export interface RelocationSpec {
   /** Whose mass moves — self only; the caster is always one endpoint. */
-  readonly traveller: Stuff;
-  /** Where from; defaults to the traveller's current scene. */
+  readonly traveler: Stuff;
+  /** Where from; defaults to the traveler's current scene. */
   readonly from?: Stuff | null;
   /** Where to. */
   readonly to: Stuff;
@@ -567,8 +567,8 @@ function placeOf(s: Stuff): (Stuff & Container) | null {
  *
  * ⚠ Distinct from {@link placeOf}, and the distinction is a real trap:
  * a Creature composes `ContainerMixin` (it has an inventory), so
- * `placeOf(traveller)` answers *the traveller* and every Δh comes out
- * zero. A traveller's endpoint is where they ARE; a destination's is
+ * `placeOf(traveler)` answers *the traveler* and every Δh comes out
+ * zero. A traveler's endpoint is where they ARE; a destination's is
  * what it DENOTES.
  */
 function standsIn(s: Stuff): (Stuff & Container) | null {
@@ -592,7 +592,7 @@ function standsIn(s: Stuff): (Stuff & Container) | null {
  *   container. An unzoned endpoint contributes **0** — documented as
  *   "level", not as an error: a place nobody gave an elevation is not a
  *   place that is expensive to reach.
- * - `m` is the traveller's own mass plus what they are carrying, the
+ * - `m` is the traveler's own mass plus what they are carrying, the
  *   two halves of the encumbrance gauge. You pay to lift your pack.
  * - `g` is the destination biome's real gravity, not a constant.
  * - **Downhill is free, never a refund** — the `max(0, …)`. Energy you
@@ -601,10 +601,10 @@ function standsIn(s: Stuff): (Stuff & Container) | null {
  * Returns τ (`1 τ ≡ 1 kJ`, so joules ÷ 1000).
  */
 async function relocationCostImpl(spec: RelocationSpec): Promise<number> {
-  // ⚠ The traveller's endpoint is where they STAND (a body is its own
-  // Container, so `placeOf` would answer "the traveller"); a named
+  // ⚠ The traveler's endpoint is where they STAND (a body is its own
+  // Container, so `placeOf` would answer "the traveler"); a named
   // `from` is a destination-shaped mark and denotes itself.
-  const fromScene = spec.from ? placeOf(spec.from) : standsIn(spec.traveller);
+  const fromScene = spec.from ? placeOf(spec.from) : standsIn(spec.traveler);
   const toScene = placeOf(spec.to);
   if (!fromScene || !toScene) return 0;
 
@@ -619,7 +619,7 @@ async function relocationCostImpl(spec: RelocationSpec): Promise<number> {
   const deltaH = h1 === null || h2 === null ? 0 : h2 - h1;
   if (deltaH <= 0) return 0;
 
-  const t = spec.traveller;
+  const t = spec.traveler;
   let massKg = MixinApi.isTangible(t) ? t.getMass().rawValue() : 0;
   if (MixinApi.isLoadBearing(t)) massKg += t.getBorneBurden().rawValue();
   if (!Number.isFinite(massKg) || massKg <= 0) return 0;
@@ -649,7 +649,7 @@ async function relocationCostImpl(spec: RelocationSpec): Promise<number> {
  * teleport costs more for the same reason a hazy firebolt does.
  */
 async function costOf(
-  traveller: Stuff,
+  traveler: Stuff,
   spell: SpellDescriptor,
   target?: Stuff,
 ): Promise<number> {
@@ -666,7 +666,7 @@ async function costOf(
   if (spell.costModel?.kind !== 'potential') return flat;
   const to = await relocationDestination(spell, target);
   if (!to) return flat;
-  return flat + (await relocationCostImpl({ traveller, to }));
+  return flat + (await relocationCostImpl({ traveler, to }));
 }
 
 /**
@@ -879,7 +879,7 @@ async function resolveCastImpl(
 /**
  * **The item trigger** — the second door onto the same executors.
  *
- * Three things it deliberately does NOT do, each of them a modelled
+ * Three things it deliberately does NOT do, each of them a modeled
  * omission rather than an oversight:
  *
  * 1. **No band gate and no cast time.** Those are the
@@ -981,7 +981,7 @@ async function dischargeImpl(
   // ⚠ Through `costOf`, not `spell.cost`. Under `costModel: potential`
   // the authored number is only the FLOOR — the survey component — so a
   // flat read here would UNDERCHARGE every use of a teleport-bearing
-  // item. The traveller is `actor` (the wielder, never the shell), and
+  // item. The traveler is `actor` (the wielder, never the shell), and
   // the destination is the item's own survey.
   const committedTau =
     (await costOf(actor, spell, target)) *
@@ -1366,7 +1366,7 @@ async function executeOne(
  * Move the ACTOR to the working's destination — the item's authored
  * survey (`to`) when it has one, else the mark you named.
  *
- * The traveller is `ctx.actor` and nothing else can make it otherwise.
+ * The traveler is `ctx.actor` and nothing else can make it otherwise.
  * Arrival is the shipped `Mobile.teleport` — the polished path, with its
  * announcements and auto-look — because relocation is a new TRIGGER for
  * movement, never a new mechanism for it.
@@ -1376,8 +1376,8 @@ async function execRelocate(
   landsOn: Stuff | null | undefined,
   effect: RelocateEffect,
 ): Promise<string> {
-  const traveller = ctx.actor;
-  if (!MixinApi.isMobile(traveller) || !MixinApi.isContainable(traveller)) {
+  const traveler = ctx.actor;
+  if (!MixinApi.isMobile(traveler) || !MixinApi.isContainable(traveler)) {
     return 'Nothing here can be moved that way.';
   }
   const mark = await relocationDestination(
@@ -1388,11 +1388,11 @@ async function execRelocate(
   if (!dest) {
     return 'The place will not hold still enough to arrive in.';
   }
-  if (dest === standsIn(traveller)) {
+  if (dest === standsIn(traveler)) {
     return 'You are already there.';
   }
   try {
-    traveller.teleport(dest);
+    traveler.teleport(dest);
   } catch (err) {
     if (
       err instanceof Error &&

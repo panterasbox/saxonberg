@@ -119,7 +119,7 @@ export class MagicApi {
   }
 
   /**
-   * **What moving `spec.traveller` from one place to another costs, in
+   * **What moving `spec.traveler` from one place to another costs, in
    * τ** — `m·g·Δh`, and nothing else.
    *
    * A subjectless physics service folding two zones and one body: it

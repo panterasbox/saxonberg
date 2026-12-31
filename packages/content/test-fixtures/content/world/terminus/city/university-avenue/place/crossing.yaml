@@ -26,7 +26,7 @@ class: /platform/place/Crossing
 data:
   # ⭐⭐ The town lights this street (envelope W5) — a PROPERTY of the
   # street, not objects on it. NOTHING IS MINTED: nobody binds a street
-  # lamp, and one identical fuelled object per street would be forty-one
+  # lamp, and one identical fueled object per street would be forty-one
   # fuel reserves reconciling to produce the same number. Whether the
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.
@@ -48,7 +48,7 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/baseline
   _address: terminus/city/university-avenue/crossing
   longDescription: |
-    A broad city crossing where University Avenue meets the mouth of the Terminus station. The street is loud with strangers — travellers spilling out of the terminal to the south, checking the sky, hurrying on — and empty of anyone who lives here; the locals keep to the districts downtown, and the avenue running east and west is a place people pass through, never stop. Across the way to the north, past a low wall and a set of tall shut gates, the pale terraces of Eternal University rise behind their railings. On the corner an old storefront keeps a booth in its front window, HALLETT'S lettered across the glass. Underfoot the stone is swept but worn in a diagonal track, the way a hundred thousand arrivals have already crossed it. In all the churn, one thing holds still: the crossing guard at his post, watching a road that no cart ever comes down.
+    A broad city crossing where University Avenue meets the mouth of the Terminus station. The street is loud with strangers — travelers spilling out of the terminal to the south, checking the sky, hurrying on — and empty of anyone who lives here; the locals keep to the districts downtown, and the avenue running east and west is a place people pass through, never stop. Across the way to the north, past a low wall and a set of tall shut gates, the pale terraces of Eternal University rise behind their railings. On the corner an old storefront keeps a booth in its front window, HALLETT'S lettered across the glass. Underfoot the stone is swept but worn in a diagonal track, the way a hundred thousand arrivals have already crossed it. In all the churn, one thing holds still: the crossing guard at his post, watching a road that no cart ever comes down.
   coords:
     x: 0
     y: 0

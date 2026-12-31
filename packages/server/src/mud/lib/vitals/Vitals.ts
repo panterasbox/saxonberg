@@ -220,7 +220,7 @@ export type VitalSign = (typeof VITAL_SIGNS)[number];
  *
  * **These slices are fork-only, and that is a load-bearing asymmetry.**
  * `ForkableMixin.applyForkedState` applies a slice by calling
- * `mergeSlice_<Name>` ON THE TARGET — so if material state travelled that
+ * `mergeSlice_<Name>` ON THE TARGET — so if material state traveled that
  * way, every `VitalsMixin` host would need a `mergeSlice_Vitals`, corpse
  * and living body alike, and that method would be exactly the "trusted
  * mixin escape" the design forbids: one call and a corpse walks again.
@@ -2246,7 +2246,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         speciesPath: this.speciesPathOf(),
         system: this.bloodSystemOf(),
         type: (this.bloodType() ?? 'O') as BloodTypeLabel,
-        labelled: this.isBloodTyped(),
+        labeled: this.isBloodTyped(),
         donorIdentityPath:
           self.getIdentityPath() ?? self.getTemplatePath() ?? '',
       };

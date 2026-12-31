@@ -266,7 +266,7 @@ would care about, and a fish needs no tool beyond a knife.
 changing an outcome somebody cares about.** A bullet sites on a muscle —
 cheap, since the wound seam already reads tissues — and the consequence
 aggregates to the **limb** through `serves`'s mean. One limp, no menu of
-limps. Nothing prohibits modelling more; nobody would care which limp they
+limps. Nothing prohibits modeling more; nobody would care which limp they
 have, and getting them to care about a limp at all is a different
 exercise (→ `recovery-slate`).
 
@@ -377,5 +377,5 @@ share is ambiguous.
 than this (the **vell**, a calf's fourth stomach, the source of rennet:
 `maxAgeDays: 60` on the cow, 30 on the ewe and goat). `dressOut({…,
 ageDays})` skips it past that age; ⭐ an age the caller does not know keeps
-the line (unmodelled is open). The butcher passes the body's
+the line (unmodeled is open). The butcher passes the body's
 `getAgeDays()` (frozen at death), and `0` — no birthday — is unknown.

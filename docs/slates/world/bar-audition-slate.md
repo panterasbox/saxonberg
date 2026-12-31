@@ -478,7 +478,7 @@ spirit and costs more.
   corpos and each other there, by grade and price. The well is not a market.
 
 **⛔ The works board leaves the bar.** It was hung in the bar by the logistics switchover so the
-keeper could get goods moved without travelling, because the lounge is off the map: a cargo
+keeper could get goods moved without traveling, because the lounge is off the map: a cargo
 workaround, not a bar. No bar posts its inventory. (On the industrial floors it is a carriage job
 board on connected ground; that is a separate call.) **The receiving bench stays**: deliveries come
 through the back and land somewhere that is not the shelf, because an order aimed at a shelf that

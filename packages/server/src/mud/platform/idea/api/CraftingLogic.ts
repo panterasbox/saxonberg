@@ -4053,7 +4053,7 @@ async function diagnoseImpl(req: DiagnoseRequest): Promise<DiagnoseOutcome> {
 
 /**
  * ⭐ The hand that does a paid service's work (repair D12, P1): someone on
- * shift in the room whose seat fulfils the work (any work, when the offer
+ * shift in the room whose seat fulfills the work (any work, when the offer
  * names no discipline) — but only for the house the OFFER's money goes to,
  * so a shared room (the lavoir, the bathhouse) never sends another house's
  * hand. The house's own call rule picks among several. `null` when there

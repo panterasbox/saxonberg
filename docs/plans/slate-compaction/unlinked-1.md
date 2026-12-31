@@ -62,7 +62,7 @@ Three cuts.
 - `## Open questions` 1–22 — all still open. Q17 is marked ✅ but is resolved by the slate's own § *Controls*, not by code or a doc, so it stays (nothing to point at)
 - `## What this slate does NOT cover` · `## Cross-references` (every linked slate exists at the linked path)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## ⭐⭐ The story char-gen tells: your majority day` — the fiction char-gen should tell; not a backlog item
 - `## ⭐ The four kinds of value` — the *endowed* category and *endow what creates a relationship, never a ranking*; consumed by blood-slate too
 - `#### ⭐⭐⭐ Where the game states its opinion on nature vs nurture` — *nature fixes what you ARE, nurture sets where you START, everything that decides what you DO is earned*; the slate itself says the mechanics *already fully implement* the position, which is a claim about shipped design, not a build item. A candidate for `docs/design-philosophy.md` or `race.md § Why`
@@ -131,7 +131,7 @@ seven lines because `Left` grew.
 - `## The innkeeper — CONDITIONAL` — all seven subsections except the cut blockquote; the bed-as-logout-location table (nothing at `logoutLocation`; `presence-hollowing-slate` exists), the liability / weather / posting-inn / guest-register products, the rungs
 - `## The veterinarian` — all six subsections · `## The ostler` — all six · `## The almanac-maker` — all six (the `CelestialApi ships` clause is accurate; nothing publishes an almanac)
 
-### Doctrine — kept, labelled (⚠ every one already has a home in `vocations.md`)
+### Doctrine — kept, labeled (⚠ every one already has a home in `vocations.md`)
 - `## ⭐⭐⭐⭐⭐ The rule the whole register has been circling` — *if both sides know the same things build a MENU; if one side knows more build a VOCATION* → already at `vocations.md:454`
 - `### ⭐⭐⭐⭐⭐ Which is the general anti-corruption mechanism in this economy` — *the record does not prevent misconduct, it makes it DISCOVERABLE* (three subsystems, one mechanism)
 - `### ⭐⭐⭐⭐⭐ Audit has the IDENTICAL disease to ratings — which generalizes` — *any assessment paid for by the assessed has ONE conflict and TWO remedies* → already at `vocations.md:481-484`
@@ -218,7 +218,7 @@ method (`:145`), `lint:binder-models` (`package.json:69`,
 - `### 3 · Misclassified` — `GroundCharacter.resolve` still open (the other three were handled in §A)
 - `### ⚠ What was deliberately NOT deduplicated` — the rule (*duplication matters when the definition could change*) + the three open items: `readInt` → `AppApi.settingInt`, the `linearToDb` rename, `scoreEvents`
 
-### Doctrine — kept, labelled (⚠ `antipatterns.md:4941` says *"See the slate for the ladder"* — these are what it points at)
+### Doctrine — kept, labeled (⚠ `antipatterns.md:4941` says *"See the slate for the ladder"* — these are what it points at)
 - `# ⭐⭐⭐ The disposition ladder` intro + `## The ladder, first match wins` (the table, *statics are INHERITED so call sites use the SUBCLASS name*, rung 0 + the reflective set `fieldMeta · subscribableFields · markupAugmenters · cleanupOnDestruct · captureSlice · restoreSlice · settings`)
 - `## What the ladder actually yielded` → *"Only tests call it" is not "internal"* + *an unused factory is not an unwanted one — run the ladder in order*
 - `# Rung 4` intro + `## The three irreducible shapes` (type-predicate narrowing · framework-reflective contract · polymorphic `this`) + `## And a fourth: a record class's finders belong to the record class`
@@ -336,7 +336,7 @@ remoteness, the almanac or a tail knob exists.
 - **Part 2**: `## The function IS the design` (see Doctrine) · the pharma paragraph · `## Variance as an equity mechanism` (Doctrine) · `## Astrology` + both subsections (no lunar inflow anywhere; `CelestialApi` ships the moon, nothing reads it for stock)
 - **Part 3**: `# Where they converge: ONE EQUATION` · `## And it is DERIVE-ON-READ` (see Uncertain) · `## What the deposition rate is based on` + `### Remoteness replaces dungeon depth` (no traffic measure anywhere) · `## The hard constraint` (Doctrine) · `## Astrology needs no special case` · `## Identification converges too` (identification shipped — `magic-items.md § Identification`; the communal PUBLISH / register does not exist) · `## Authored vs measured` + `### Authors write the TABLE` + `### Three layers` + `### The authoring unit: BIOME` + `### THE TABLE IS THE DESCRIPTION` + `### The almanac: OBSERVABLE` + `#### The readability ladder` (the foraging answer, unbuilt; see Uncertain for the consumable contradiction) · `#### Creatures are ONE container` · `#### The creature as a container` · `#### Which fixes the inflow problem` · `#### hunting calendar` · `#### Three almanac products` · `## The knobs` intro · the property table · `### The author's dial is the TAIL` · `### Which splits the knobs by owner` (see Uncertain) · `### Two costs: ACCESS and CONCEALMENT` (the sweep does not conceal what it places — no `conceal` in `ResidencyLogic.ts`) · `#### Which refines the continuity answer` · `### Author vs world — ONE rule` (see Uncertain) · `### Which dissolves the continuity worry` · `## How far it extends` · `## Open questions` 1–11 (see Uncertain for the three the code answered for consumables)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## ⭐⭐⭐⭐ The function IS the design` — *items are how magic reaches people who did not spend the hours; competence gates what you can DO, an item gates nothing*. `magic-items.md` carries *stored labor* but not the access / egalitarian thesis → a candidate for its *Why*
 - `## Variance as an equity mechanism` — *randomness is the only thing that produces UPSETS*; the wealth-gate guard
 - `## ⭐⭐⭐⭐ The hard constraint` — *the distribution reads the WORLD, never the PLAYER*; the shipped sweep obeys it (nothing reads a player), no doc states it
@@ -378,7 +378,7 @@ grew.
 ### Kept (UNBUILT)
 - everything else, verbatim: `## The hard rule` · `## Three tiers` · `## The structural problem` + the avatar-has-no-mind dissolution · `## What already exists` (see Uncertain) · Mechanisms 1–4 and every subsection · `## Discovery: state is a RELATIONSHIP` · `## The channel` + the chronicle + the guard · `## The build: stress's five consumers` · the three worked examples (bipolar I · ADHD · autism, with its decision NOT to model) · `## The company we are in` · `## What to refuse` · `## Open questions`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The hard rule` and `## ⚠ What to refuse` — the accuracy and refusal constraints; not backlog items, and they must travel with the requirements verbatim
 - `### ⭐⭐⭐⭐ The strongest result: THE ENVIRONMENT DETERMINES THE DISABILITY` · `### ⭐⭐⭐⭐⭐ So: BUILD THE DIALS, NOT THE DIAGNOSIS` · `### ⭐⭐ The general line this revealed` — the design philosophy of the subsystem
 
@@ -419,7 +419,7 @@ lines because `Left` grew.
 ### Kept (UNBUILT)
 - everything, verbatim: both framing blockquotes · *See also* · `## The error this slate exists to correct` · `## The split: Law vs Tenet` · `## The mechanic: attention order` · `## Null laws` + *no truth table to datamine* · `## The experience, beat by beat` · `## Objects and interactions` (new / reused / no collections / no Apis) · `# Worked examples` (`Tradition.ts`, the three `Law` rows, the three `Tradition` rows, the notebook mid-experiment, the Transcript row) · `## The one genuinely open structural question` · `## Atheism as a first-class Tradition` · `# Failure analysis` 1–3 · `## Open questions / where it dies` 1–7
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The split: Law vs Tenet` — *positive is adjudicated by the sim, normative by nothing, ever*; the same line `compact-political-science.md` grades on
 - `### ⭐⭐⭐⭐ And this is why there is no truth table to datamine` — *the evaluator is the only oracle*
 - `# ⚠⚠ Failure analysis — where this does not reach` — the reason for the rename and the demotion of religion to one consumer; a record of a design being wrong, kept as the slate's own guard
@@ -456,7 +456,7 @@ bind, not build. `combat.md`'s *gym* is still the balance bench
 (`test:gym`). The one thing that shipped is Part 5's second field site in
 a different shape: the campus farm is a **working production unit on
 campus** (D103, farmstead build), and its row comment is verbatim the
-slate's provenance (*"Modelled on Davis and Cal Poly, which teach
+slate's provenance (*"Modeled on Davis and Cal Poly, which teach
 agriculture with an actual production unit on campus"*) plus the build's
 own test (AC 62: *zero pack code*). No subsystem doc mentions the campus
 farm — only `docs/requirements/return-leg-requirements.md` — so it is
@@ -470,7 +470,7 @@ because the status block grew.
 - the status block (re-stamped) · the capture paragraph + the three-layers framing · *Provenance* · *Sits on / amends*
 - `## Part 0` · `## Part 1` (all four tiers — the Practicum *bind* row is a shipped fact, not a build item) · `## Part 2` (see Uncertain) · `## Part 3` + retention + the ecosystem · `## Part 4` + both resolutions · `## Part 5` (see Uncertain — the horticulture row) · `## Part 6` + the mechanic + spellbooks + the guild question + grid homes + the spellbook principle · `## Part 7` + derivation + what they can be · `## Part 8` + the room roster + the demo sequence + the three curriculum findings · `## Part 9` + the finding + the second chain + room and board + congregation + cheap · `## Part 10` · `## Open questions` 1–17 · `## What this slate does NOT cover`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### ⭐⭐⭐ The ecosystem: the University monopolizes TRAINING, not MEASUREMENT` — *free but obligating vs paid but unobligated, neither strictly better*
 - `## Part 2 — The university owns them, and that is a content decision` — *code is shared, CONTENT IS COPIED*; labs are content, not trade archetypes
 - `### ⭐ The finding: every trade shipped production, none shipped consumption` — a finding about the trades (the bar is the exception because it collapses both into one room)
@@ -488,7 +488,7 @@ because the status block grew.
 
   > The campus farm — ⭐⭐⭐ **small, real, and working** (D103).
   >
-  > Modelled on Davis and Cal Poly, which teach agriculture with an actual
+  > Modeled on Davis and Cal Poly, which teach agriculture with an actual
   > production unit on campus: small enough to walk, real enough to sell.
   > Students do the work; the unit is a teaching facility and a business at
   > once.

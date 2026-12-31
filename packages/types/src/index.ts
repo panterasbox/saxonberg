@@ -1362,7 +1362,7 @@ export const CARD_IDS: readonly CardId[] = [
  * Hatched-ness is a property of the client's wiring, not of the
  * server's capability: the server cannot know that the client declined
  * to paint `COIN`, only the client knows which of the fields it
- * receives it actually renders. Modelling that here would be a second
+ * receives it actually renders. Modeling that here would be a second
  * source of truth for something only one side observes.
  *
  * ⚠⚠ **`trait` is not in this union, and must never be added.** It is

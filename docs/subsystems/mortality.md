@@ -309,7 +309,7 @@ it. One protocol (`ForkableMixin`), complementary slice families:
 ### Un-reanimatable by protocol, not policy
 
 `ForkableMixin.applyForkedState` applies a slice by calling
-`mergeSlice_<Name>` **on the target**. So if material body-state travelled
+`mergeSlice_<Name>` **on the target**. So if material body-state traveled
 that route, every `VitalsMixin` host would need a `mergeSlice_Vitals` —
 corpse and living body alike — and that method would be exactly the
 "trusted mixin escape" the design forbids. One call, and a corpse walks
@@ -1218,7 +1218,7 @@ lifecycle state*.
 anything added to `MATERIAL_FORK_SLICES` — to any host.
 
 **Why.** `ForkableMixin.applyForkedState` applies a slice by calling
-`mergeSlice_<Name>` **on the target**. Material body-state travelling that
+`mergeSlice_<Name>` **on the target**. Material body-state traveling that
 route would need such a method on every `VitalsMixin` host, corpse and
 living body alike — and that method is the "trusted mixin escape" the fork
 protocol explicitly forbids. One call and a corpse walks again.

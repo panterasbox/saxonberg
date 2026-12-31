@@ -2304,7 +2304,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * The held temperature (K) of a lit, fuelled `Burner` that is
+     * The held temperature (K) of a lit, fueled `Burner` that is
      * heating this body — the furnace **holding** it (a loaf in an
      * oven) or the furnace it **rests on** (a pot on a campfire) — or
      * `null` when nothing does. Read only by {@link restamp}: the
@@ -2319,7 +2319,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * ⭐ The lit, fuelled furnace heating this body — the one it is IN (a
+     * ⭐ The lit, fueled furnace heating this body — the one it is IN (a
      * loaf in an oven) or ON (a pot on a campfire) — or `null`. The fire
      * itself, so a reader can ask its power as well as its temperature
      * (sugar D2). Distinct from {@link reachableHeatSource}, which is
@@ -2840,7 +2840,7 @@ function reconcilePhaseImpl(stuff: Stuff, clock: PhaseClock): void {
  */
 function reconcileMelt(m: Stuff & Meltable & Thermal, clock: PhaseClock): void {
   const mp = m.getMeltingPointK();
-  if (mp <= 0) return; // does not melt in the modelled range
+  if (mp <= 0) return; // does not melt in the modeled range
   const temp = m.getTemperature().rawValue();
   if (temp < mp) return; // below the melting point — no transition yet
 

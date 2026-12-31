@@ -99,7 +99,7 @@ restart was for. Recoverable from git; the reasoning is in
 § Q1.
 
 ⭐ **Write `46` · `55` · `91` together even though they are three
-files** — they are one argument seen three ways, and the levelling
+files** — they are one argument seen three ways, and the leveling
 conversation is what they are for. Same for `25` + `37`, and `31` +
 `79`, which share one answer.
 

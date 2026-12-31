@@ -7,7 +7,7 @@ data:
   appointingAuthority:
     kind: committee
     parcel: /world/terminus
-  # Whoever is on: the refiner fulfils, and nobody else is seated to.
+  # Whoever is on: the refiner fulfills, and nobody else is seated to.
   call: rota
   positions:
     - key: refiner

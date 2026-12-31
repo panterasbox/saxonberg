@@ -82,12 +82,12 @@ const VISION_PATH = `${MODALITY_PREFIX}vision`;
  *
  * So absence here is not evidence of absence, and treating it as such
  * would have made every embossed text unreadable by everyone the moment
- * the perceive gate became symmetric. Organ-modelled channels are the
+ * the perceive gate became symmetric. Organ-modeled channels are the
  * ones the sensorium may legitimately deny.
  *
  * ⚠ This is a placeholder for a real touch model, not a claim that one
  * exists. A numbed, gloved or burned character *should* fail to read
- * raised lettering, and that mechanic needs the integument modelled —
+ * raised lettering, and that mechanic needs the integument modeled —
  * at which point this list shrinks to empty and the gate stops needing
  * an exception.
  */

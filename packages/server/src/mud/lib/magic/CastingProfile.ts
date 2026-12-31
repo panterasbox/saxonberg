@@ -15,7 +15,7 @@
  *
  * A wand therefore **ignores the profile** rather than silently ignoring
  * two fields that happened not to apply — the difference between a
- * modelled omission and an accident. See requirements D3.
+ * modeled omission and an accident. See requirements D3.
  *
  * Pure immutable value + validation (the `Faculty.validateProfile`
  * shape). Persisted inside a Spell template's `data.castingProfile`

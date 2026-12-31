@@ -287,7 +287,7 @@ describe('⭐⭐ ONE insulation number — the fold reads the garment\u2019s rea
   });
 
   it('⚠ an under-authored garment (clo 0) falls back to the SLAB, not to transparent', () => {
-    // A Wearable with no mass or density derives 0 clo — "unmodelled".
+    // A Wearable with no mass or density derives 0 clo — "unmodeled".
     // The honest fold reads that as "assume a typical slab of the
     // material", so a test garment of leather still turns a burn and a
     // test garment of steel still does not. The alternative — treating

@@ -45,7 +45,7 @@ export function VolatilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     /**
      * Boiling point (`K`) — the liquid↔gas transition temperature (water
      * 373, iron ≈ 3134). the host's `reconcilePhase` boils a liquid past it
-     * to a gas emission (steam). `0` = does not boil in the modelled range.
+     * to a gas emission (steam). `0` = does not boil in the modeled range.
      */
     private _boilingPoint: Quantity<'K'> = Quantity.of(0, 'K');
 

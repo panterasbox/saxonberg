@@ -652,7 +652,7 @@ export const HARM_DEFAULTS = {
 
   /* ── circulation: what losing blood does to the pressure ─────────────
    * ⭐⭐ **The compensated plateau is the single most important fact about
-   * haemorrhage, and it is modelled on purpose.** A patient can be
+   * haemorrhage, and it is modeled on purpose.** A patient can be
    * seriously bled and still have a normal blood pressure, right up until
    * they are not — ATLS class II holds, class III drops. A model where
    * pressure slides smoothly down with blood lost would teach the
@@ -877,7 +877,7 @@ export type ActiveCondition =
  * ⭐⭐ **What a condition DOES to a body — the effect channel.**
  *
  * `signature` shipped as `{sign, delta}[]`, persistent, authorable and
- * spoiler-levelled, on an Idea with a public accessor — and **nothing
+ * spoiler-leveled, on an Idea with a public accessor — and **nothing
  * anywhere read it**. All twenty-three shipped rows author `signature: []`
  * because there was nothing else to author. The one effect any affliction
  * had on a body was a hydration drain hard-coded inside

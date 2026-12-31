@@ -266,7 +266,7 @@ export default class Tariff extends TariffBase {
    */
   public serviceDisciplines: Record<string, string> = {};
 
-  /** The discipline a service's hand must fulfil, or undefined for any. */
+  /** The discipline a service's hand must fulfill, or undefined for any. */
   public disciplineFor(key: string): string | undefined {
     return this.serviceDisciplines[key] || undefined;
   }

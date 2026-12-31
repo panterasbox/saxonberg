@@ -58,7 +58,7 @@ that shapes every slate.
 > fluid leg (full closure over the crest, nothing at the rim, so *the
 > place the ground tells you about is not the place to dig*), a bore as
 > a POINT rather than a place, and `separation: cuts | fractions` —
-> *you cannot distil crude and choose not to make the light ends.* See
+> *you cannot distill crude and choose not to make the light ends.* See
 > [drilling.md](./subsystems/drilling.md).
 > ⚠ Its review round moved `hire`/`dismiss` OUT of the trade and into
 > the kernel's employment verbs, where every house in the realm can
@@ -149,7 +149,7 @@ same bad answer: **a number somebody typed.**
 - **Fire is answerable for what it consumes** — a lantern you light goes
   out, and a hearth you stop feeding stops warming. ✅ **And it can be
   FED** (the fire build, 2026-10): fuel is a bed somebody stokes, so a
-  forge no longer arrives pre-fuelled and unfeedable, and what is in the
+  forge no longer arrives pre-fueled and unfeedable, and what is in the
   bed decides the heat, the light, the smoke and what the smoke tastes
   of. → [fire.md](./subsystems/fire.md)
 - **Cold is a cost, not a death sentence** — the body's cold branch was

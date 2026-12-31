@@ -50,7 +50,7 @@ describe('⭐⭐ draught power is body mass, and nothing else', () => {
 
   it('⭐ and the ox is an ANIMAL, so it eats whether or not it works', () => {
     // The depreciating-asset-that-consumes insight, applied to a tool —
-    // and it falls out of the class rather than being modelled.
+    // and it falls out of the class rather than being modeled.
     expect(row('agent/ox.yaml').class ?? '').toBe('');
     const raw = readFileSync(
       fileURLToPath(new URL('agent/ox.yaml', CONTENT)),
@@ -85,7 +85,7 @@ describe('⭐⭐ draught power is body mass, and nothing else', () => {
 });
 
 /**
- * ⚠⚠ **The collie was modelled as `Livestock` and it is not livestock.**
+ * ⚠⚠ **The collie was modeled as `Livestock` and it is not livestock.**
  *
  * The tell was already in the code: five of the seven verbs `Livestock`
  * afforded re-narrowed their target at execute time, because the class

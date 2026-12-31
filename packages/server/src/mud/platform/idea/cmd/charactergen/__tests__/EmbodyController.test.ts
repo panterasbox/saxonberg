@@ -219,7 +219,7 @@ describe('EmbodyController step model', () => {
     await run('');
     expect(field('species').options!.map((o) => o.value)).toContain('human');
     // No species yet → sex is not applicable. ⭐ The field is still
-    // EMITTED, carrying `applicable: false`, rather than being signalled
+    // EMITTED, carrying `applicable: false`, rather than being signaled
     // by an empty option array — the client needs to tell "no sexes for
     // this species" from "sexes not authored yet".
     expect(field('sex').applicable).toBe(false);

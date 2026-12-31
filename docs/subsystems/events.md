@@ -622,7 +622,7 @@ composed mixin layers are part of the shadow's *type contract* but
 NOT its *intercept set*. A shadow that composes `Containable` to
 satisfy the type interface but only declares its own `onMoved`
 intercepts only `onMoved`; the inherited `setContainer` from
-ContainableMixin doesn't enrol.
+ContainableMixin doesn't enroll.
 
 This was a behavior change from an earlier rule that walked the
 prototype chain for mixin marker layers and added every method on

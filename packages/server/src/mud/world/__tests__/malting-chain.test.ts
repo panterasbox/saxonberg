@@ -244,7 +244,7 @@ describe('⭐ the kiln can hold the band the kilning asks for', () => {
     // failure. The fire build made fuel a BED somebody puts matter in, so
     // the row authors a CAPACITY and a POWER and no fuel — and the
     // refusal a player meets is `no-fuel`, which names the act that lifts
-    // it. ⭐ A row that ships pre-fuelled is now the odd one out (the
+    // it. ⭐ A row that ships pre-fueled is now the odd one out (the
     // campfire, the practicum brazier), not the norm.
     expect(kilnRow.reserves).toBeUndefined();
     expect(kilnRow.fuelCapacityKg).toBeGreaterThan(0);
@@ -502,10 +502,10 @@ describe('⭐⭐ the peated kiln — one choice, and the whole product changes',
     );
     const seats = outfit.positions as { key: string; fulfills?: string[] }[];
     const hand = seats.find((s) => s.key === 'hand');
-    expect(hand?.fulfills, 'no seat fulfils malting').toContain('malting');
+    expect(hand?.fulfills, 'no seat fulfills malting').toContain('malting');
 
     // ⚠ And the band, not just the trade: both kiln lines are STANDARD,
-    // and only `proficient` licenses standard work. A seat that fulfils
+    // and only `proficient` licenses standard work. A seat that fulfills
     // the trade at `competent` refuses with the seat reading as staffed.
     const hands = row(
       join(PACKS, 'test-fixtures'),

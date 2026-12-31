@@ -69,7 +69,7 @@ rewrite. A fused pot-and-plant object would have been thrown away.
 ```ts
 // platform/thing/Plant.ts — NOT a host since persistence-model (D3): it
 // rides its pot's, bed's or place's record
-SampledMixin(LabelledMixin(SlottableMixin(GrowingMixin(
+SampledMixin(LabeledMixin(SlottableMixin(GrowingMixin(
   ReservedMixin(OrganismMixin(ThermalMixin(Good)))))))
 
 // obj/PlantPot.ts — the Slotted host + the soil holder. NOT a host.
@@ -269,7 +269,7 @@ satRoot = clamp(potSoilVolume / profile.rootDemand[stage], husbandry.rootFloor, 
 
 **Unpotted reads `satRoot = 1`.** Not being in a pot is not a *root*
 constraint; an unpotted plant is already in trouble via **water**, since
-nothing holds moisture for it, and modelling it twice would double-punish.
+nothing holds moisture for it, and modeling it twice would double-punish.
 The mixin gets the volume through one protected host seam,
 `rootRoom(): number | null`, defaulting to `null` — `GrowingMixin` never
 learns what a pot is.
@@ -654,7 +654,7 @@ Two properties make this a practice rather than an odometer:
 - **The easy end cannot be farmed, by the estimator's own maths.** A trivial
   success is *unsurprising* and barely moves the BKT estimate, and the
   transit rate is an inverted-U peaking at `hard`. So spamming waterings is a
-  levelling-mill the model already forbids; there is no bespoke guard here
+  leveling-mill the model already forbids; there is no bespoke guard here
   because none is needed.
 
 > ⚠ **One tension worth naming.** Because difficulty tracks how far gone the
@@ -926,7 +926,7 @@ row names it).
 
 ⭐ Both acts are the PLANT's since controller-liquidity W7c —
 `Plant.samplePiece` (the `Sampleable` protocol) and `Plant.labelBy` (the
-`Labelled` act), over one `standAt` read; the controllers bind and word.
+`Labeled` act), over one `standAt` read; the controllers bind and word.
 ⚠ `at` on a label names only a part of a field now: a label with "at" in
 it is quoted (`label vial "meet at noon"`).
 

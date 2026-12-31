@@ -1,12 +1,12 @@
 /**
- * LabelledMixin — a player-written name on a thing.
+ * LabeledMixin — a player-written name on a thing.
  *
  * ## Why this exists at all
  *
  * Derived appearance (magic-items D26) buys a great deal by storing
  * nothing, and it costs one thing: **a player's out-of-character memory
  * outruns their character's.** A flask you *know* is healing comes back
- * unlabelled after a rotation. That is a normal roguelike situation, and
+ * unlabeled after a rotation. That is a normal roguelike situation, and
  * this is the fix — a careful player's stash survives a rotation with
  * their own names intact.
  *
@@ -22,7 +22,7 @@
  *
  * ## Two consequences the identification build depends on
  *
- * - **A labelled item does not auto-merge** (AC 22). The label is
+ * - **A labeled item does not auto-merge** (AC 22). The label is
  *   per-instance and a player put it there on purpose; folding it
  *   silently into a stack would destroy information they created.
  * - **A label survives a generation change** (AC 19), because it is
@@ -68,14 +68,14 @@ export type LabelRefusal =
 /** What `labelBy` answers. */
 export type LabelAnswer = ActOutcome<LabelFacts> | LabelRefusal | PartChoices;
 
-export interface Labelled {
+export interface Labeled {
   /**
    * ⭐ The `label` act (controller-liquidity W7c): write `req.text` on this
    * (or clear it), or — a crop standing in a field (`Plant` overrides) —
    * mark one plant of it out under the label. The thing decides which.
    */
   labelBy(actor: Stuff, req: LabelRequest): Promise<LabelAnswer>;
-  /** The player's own name for this thing. `''` = unlabelled. */
+  /** The player's own name for this thing. `''` = unlabeled. */
   getLabel(): string;
   /**
    * Set (or, with `''`, clear) the label. Trimmed and length-capped —
@@ -84,20 +84,20 @@ export interface Labelled {
    */
   setLabel(value: string): void;
   /** Does this carry a player-written label? */
-  isLabelled(): boolean;
+  isLabeled(): boolean;
 
   // ---------- storage (public for the applier) ----------
   label: string;
 }
 
-export function LabelledMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class LabelledMixin extends Base implements Labelled {
-    static _mixinName = 'LabelledMixin';
+export function LabeledMixin<TBase extends MixinConstructor>(Base: TBase) {
+  return class LabeledMixin extends Base implements Labeled {
+    static _mixinName = 'LabeledMixin';
 
     /**
-     * `label` is universal-by-capability: anything that can be labelled
+     * `label` is universal-by-capability: anything that can be labeled
      * affords it wherever you can reach it. It keys on nothing hidden
-     * (D34) — every labellable thing affords it identically, labelled or
+     * (D34) — every labellable thing affords it identically, labeled or
      * not, so the list never tells you whether a thing is annotated.
      */
     static commandContributions: CommandContributions = {
@@ -108,10 +108,10 @@ export function LabelledMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     static fieldMeta: FieldMeta = {
       // Persistent, and NOT a stack-identity field: identity keys on
-      // class + BUC-bucket, and a labelled item is kept out of merges by
+      // class + BUC-bucket, and a labeled item is kept out of merges by
       // the `canMergeWith` veto instead. Putting it in identity would
-      // let two identically-labelled stacks merge, which is fine, but
-      // would also mean an UNLABELLED item and a labelled one differ by
+      // let two identically-labeled stacks merge, which is fine, but
+      // would also mean an UNLABELED item and a labeled one differ by
       // an identity field rather than by an explicit refusal — and the
       // explicit refusal is what carries the intent.
       label: { persistent: true, authorable: true },
@@ -129,7 +129,7 @@ export function LabelledMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.label = text.slice(0, MAX_LABEL_LENGTH);
     }
 
-    public isLabelled(): boolean {
+    public isLabeled(): boolean {
       return this.label.length > 0;
     }
 
@@ -138,7 +138,7 @@ export function LabelledMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (req.part !== null) return { ok: false, reason: 'part-not-ground' };
       const text = req.text.trim();
       if (text.length === 0) {
-        const had = this.isLabelled();
+        const had = this.isLabeled();
         this.setLabel('');
         return { ok: true, facts: { kind: 'cleared', had } };
       }

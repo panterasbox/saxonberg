@@ -72,7 +72,7 @@ of 77 live snapshots were carrying the broken shape.
 migration**: `restoreState`'s drift guard admits only *declared*
 persistent fields, so a stored `details` is now ignored and the row
 supplies the Map on every clone and every boot. A field that should
-never have travelled through persistence self-heals the moment it
+never have traveled through persistence self-heals the moment it
 stops.
 
 ⚠ The second cost was quieter and is the one to remember: while the
@@ -204,7 +204,7 @@ loop.
 path → row — and answers a bare `find(content, { path })` from it.
 
 **Why it is allowed to hold the whole thing.** `content` is the authored
-world: on the shipped packs, 991 rows totalling under 600 KB. It is
+world: on the shipped packs, 991 rows totaling under 600 KB. It is
 read-mostly and read *by path*, thousands of times a boot — the clone
 pipeline's template load, and the zone walk's one read per ancestor path
 — and each of those was a serialized ~30 ms round trip.

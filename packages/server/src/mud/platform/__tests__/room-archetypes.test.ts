@@ -9,7 +9,7 @@
  *
  * Read as a set they are four *different kinds of answer* — function
  * (bedroom), bundle (kitchen), presence (bathroom), audience (living) —
- * which is what justified modelling all four instead of shipping one room
+ * which is what justified modeling all four instead of shipping one room
  * class with four prose strings.
  */
 
@@ -211,7 +211,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
       "/stuff/thing/cutlery/table-knife",
       // ⭐⭐ **Firewood, and the fire build is why it has to be here.** A
       // burner's fuel is a BED somebody fills now — before it, a `%`
-      // Reserve the row authored once meant a range arrived pre-fuelled
+      // Reserve the row authored once meant a range arrived pre-fueled
       // and could never be fed again. So every room with a fire somebody
       // is expected to light needs fuel they can pick up, and nine rooms
       // did not. ⚠ LAST in the list: order matters here (the counter is

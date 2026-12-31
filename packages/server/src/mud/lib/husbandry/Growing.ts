@@ -1142,7 +1142,7 @@ function growingPickPlan(
       // at once, so there is nothing to pro-rate under ripe-only picking.
       const draw = plant.getNutrientDraw();
       if (bed && draw > 0) bed.drawNutrient(draw);
-      // A routine pick must never grade `hard` — that would be a levelling
+      // A routine pick must never grade `hard` — that would be a leveling
       // mill riding the fruit cycle. The annual keeps the root-disturbance
       // scale (ending a mature plant is real work).
       const difficulty = polycarp ? 'easy' : plant.transplantDifficulty();
@@ -1634,7 +1634,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
       // stand is meant; a labeled one may have been named by its label
       // (`harvest trial`), and which was meant is the player's words — the
       // controller's to read, so the plant answers the two as a choice.
-      if (!req.chosen && !named.isAreaCrop() && part && MixinApi.isLabelled(named)) {
+      if (!req.chosen && !named.isAreaCrop() && part && MixinApi.isLabeled(named)) {
         const here = MixinApi.isContainable(req.by) ? req.by.getContainer() : null;
         const ground = here && MixinApi.isSoil(here) ? here : part;
         const there = ground.rootedAreaCrop(part);
@@ -2392,7 +2392,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
         return;
       }
       // Ground that has never resolved how cold it is keeps asking. The
-      // read path never awaits; until it lands, warmth is unmodelled.
+      // read path never awaits; until it lands, warmth is unmodeled.
       if (this._lastAmbientK < 0) void this.restampWarmth();
 
       const elapsed = nowS - this.growthClockStamp;
@@ -2627,7 +2627,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
      * Warmth satisfaction — ⭐ **the whole of winter, on the plant side.**
      *
      * `1` when the profile declares no cold response, and `1` while the
-     * ambient is unresolved: **unmodelled is not zero**, which is the
+     * ambient is unresolved: **unmodeled is not zero**, which is the
      * same rule the nutrient seam already keeps (a pot authors no
      * nitrogen and is therefore never nutrient-limited).
      */
@@ -2994,7 +2994,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
      * The evaporative multiplier on this plant's own drink at game-second
      * `atS` — the soil's warmth shape (`1 + (K − ref) × factor`, floored at
      * 0.1) read off the ambient THEN, so a walked window follows the
-     * season. `1` while the ambient is unresolved: unmodelled is not cold.
+     * season. `1` while the ambient is unresolved: unmodeled is not cold.
      * Read by a host that keeps water of its own (a labeled plant's root
      * zone, field population D6).
      */

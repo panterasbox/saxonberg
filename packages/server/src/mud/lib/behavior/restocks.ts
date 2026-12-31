@@ -18,7 +18,7 @@
  * — `wallet use house`, `job post`, `get`, `put … on`, `pour … into`,
  * `wash` — gated exactly as a typed line is.
  *
- * ## ⭐⭐ The keeper stopped TRAVELLING (logistics D11)
+ * ## ⭐⭐ The keeper stopped TRAVELING (logistics D11)
  *
  * She used to `teleport` to the supplier's counter, buy the shortfall,
  * and `teleport` back. **Distance was free** — the same magic as the

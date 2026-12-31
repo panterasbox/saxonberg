@@ -264,7 +264,7 @@ the one appearance axis that could be *acted on*. It must still never be
 Came out of the nutrition & fitness planning: *"surprised we've come all
 this way and never really talked about beauty as an abstractable
 concept."* The reason is in [lineage](../society/lineage-slate.md): **appearance
-is not modelled anywhere** — there was nothing to be beautiful. This
+is not modeled anywhere** — there was nothing to be beautiful. This
 section decides the abstraction before the `Looks` cell lands, so the
 cell is built for it. Two forks were put to the user and both are
 closed: **consequences, yes; a face, no.**
@@ -350,7 +350,7 @@ an archetype or a name bank is).
 A sim that describes beauty and pretends it moves nobody is a lie; the
 GTA property wants regard to *follow* from looking. So the canon seeds a
 **viewer-side regard delta on first impression** — a brain's, or a
-player's default — and that is *pretty privilege* modelled as what it is:
+player's default — and that is *pretty privilege* modeled as what it is:
 a bias, on the viewer, visible in the mirror, contestable, never
 confirmed as a law. The delta is one input to a regard that a hundred
 other things also move; it is not a stat and it is not destiny.

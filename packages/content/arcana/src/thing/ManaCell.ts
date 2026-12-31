@@ -12,7 +12,7 @@
  * it, and it has a recipe — **where a charged cell comes from is
  * deliberately a recipe and a price, not an economy.** The mana economy
  * behind it is somebody else's build; what this build needs is that a
- * traveller at a frontier post can buy one.
+ * traveler at a frontier post can buy one.
  *
  * `fitsSlot` narrows to the `battery` bay. That matters because the
  * kernel's `SlotSpec.accepts` may only name a value from the KERNEL's

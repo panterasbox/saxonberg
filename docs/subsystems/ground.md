@@ -252,7 +252,7 @@ at or below freezing (the sync air, `BiomeApi.airFor`) — and `look` says
 *"A skin of ice lies on the standing water."* The floor is not
 `Thermal` and does not become one for this.
 
-Seams: shovelled or trodden snow (a stored `snowRemovedMm` subtracting
+Seams: shoveled or trodden snow (a stored `snowRemovedMm` subtracting
 from the derivation → the locomotion-on-snow slate); meltwater into the
 room's soil (soil still discards `frozen` → field-substrate-slate).
 ⭐ The **per-area** form of the cleared-snow seam shipped on ONE floor —
@@ -431,7 +431,7 @@ A `Deposit` holds `fluids: FluidBody[]` beside its lode — and the two
 share no field, which is the point. A lode is a **plane you cut**; a
 fluid body is a **volume you tap**.
 
-Modelling a reservoir as a flat-lying lode was considered and refused on
+Modeling a reservoir as a flat-lying lode was considered and refused on
 the geometry alone: `surfaceReadingAt` returns `null` for a flat plane (a
 horizontal lode has no horizontal normal, so there is no surface trace to
 stand beside), so a `dip: 0` slab would have had **no surface read at

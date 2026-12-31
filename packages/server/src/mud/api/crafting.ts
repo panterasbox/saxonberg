@@ -766,7 +766,7 @@ export class CraftingApi {
 
   /**
    * ⭐ Who does a paid service's work (repair D12): someone on shift in the
-   * room whose seat fulfils `discipline` (any, when absent — a Tariff row
+   * room whose seat fulfills `discipline` (any, when absent — a Tariff row
    * may name one per service), working for the house `offer`'s money goes
    * to, chosen by that house's own call rule. `null` when nobody is — the
    * service is refused in words (`NOBODY_TO_WORK`), never done free.

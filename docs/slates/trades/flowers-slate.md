@@ -21,7 +21,7 @@
 > flowers was deliberately left out of that build and lives here.
 >
 > **This slate is not really about flowers.** Flowers are the cleanest
-> exemplar of a category the game has never modelled: **goods whose entire
+> exemplar of a category the game has never modeled: **goods whose entire
 > value is what they mean.** Jewellery, heirlooms, trophies, medals and
 > relics are the same shape. Design it once, on the case where it is most
 > obviously true.
@@ -246,7 +246,7 @@ build; a bubble that inflates the money supply is not a lesson, it is a bug.
 - **No shipped meanings table** (above). The engine records the act.
 - **No `+regard` for giving a flower.** A costly signal works because it is
   voluntary and unrewarded by the system; paying you for it converts a gesture
-  into a transaction and kills the thing being modelled.
+  into a transaction and kills the thing being modeled.
 - **No stat effect, no buff, no consumable.** Uselessness is the feature.
 - **Nothing may *require* a flower.** No gated quest, no recipe that needs
   one. The moment a flower is instrumentally necessary it stops being a

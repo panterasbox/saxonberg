@@ -185,7 +185,7 @@ the sawmill already makes). ⭐ The continuity test: **it answers
 The assembly substrate makes this mostly rows:
 
 - **Joint rows** a joiner makes: mortise-and-tenon, dovetail, lap,
-  dowelled, nailed — each with a competence band, an instrument (chisel,
+  doweled, nailed — each with a competence band, an instrument (chisel,
   saw) and a reversibility. Pegged and glued ship already.
 - **Furniture** as bills: the table, the stool, the chest, the
   wardrobe — the assembly plan deferred them because a `Fitting` claim
@@ -230,7 +230,7 @@ is still undesigned:
 
 ### I. Wood movement beyond cupping — deliberately small
 
-Twist, bow and checking are real and **not worth modelling** beyond what
+Twist, bow and checking are real and **not worth modeling** beyond what
 ships (seasoning already checks wood dried too hot). Expression is
 inelastic: a player can act on *green vs seasoned*, *riven vs sawn*,
 *flat vs cupped*. A fourth axis they cannot see or remedy is

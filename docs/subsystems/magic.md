@@ -46,7 +46,7 @@ a row naming a model nobody implements is DROPPED rather than silently
 priced flat. A second model is a design conversation, not a list edit
 (the `SupplyState` rule, one level over).
 
-`MagicLogic.costOf(traveller, spell, target)` is the one place cost is
+`MagicLogic.costOf(traveler, spell, target)` is the one place cost is
 computed, and both doors go through it:
 
 - **the cast door** — `resolveCastImpl`'s inline expression became this

@@ -46,7 +46,7 @@ already has exact vocabulary for each boundary.
 | **land** | the parcel's ground area | `parcel.area` — **declared** |
 | **footprint** | ground a structure stands on | ground-floor zone's cells × `cellSize²` |
 | **gross floor** | all storeys | Σ over floor zones |
-| **modelled rooms** | space you can walk in | the cells themselves |
+| **modeled rooms** | space you can walk in | the cells themselves |
 
 | ratio | meaning |
 |---|---|
@@ -136,9 +136,9 @@ it in this game.
 
 ## The hermit test — no burden on authors who don't care
 
-> The hermit test itself — a shack and a garden in an unparcelled forest,
+> The hermit test itself — a shack and a garden in an unparceled forest,
 > working with zero numbers — shipped and is documented twice already:
-> `smallholding.md § Unparcelled ground is NOT policed` and
+> `smallholding.md § Unparceled ground is NOT policed` and
 > `furnishing.md`'s "Unmeasured land is not policed" line. What's still
 > open is the tooling half, below.
 

@@ -6,7 +6,7 @@
  * the seat its house authored marks **`fulfills`**, and the actor is
  * standing somewhere that house **operates**. That third leg is what
  * *employer-bounded* actually means — an on-shift bartender who walks
- * into the smithy does not fulfil smithy orders.
+ * into the smithy does not fulfill smithy orders.
  *
  * ⚠ What this replaced (trades-and-labor D17): a Position's
  * `confers: ['MakerMixin']` list, folded into the AUGMENT walk by a
@@ -138,7 +138,7 @@ describe('⭐ isFulfilling — on shift, in a fulfilling seat, where the house o
     );
     ContainmentApi.move(counter as never, bar as never);
     const biz = StuffApi.findByTemplatePath<BusinessEntity>(BUSINESS)!;
-    // A house that names only its counter still fulfils in the room the
+    // A house that names only its counter still fulfills in the room the
     // counter stands in — the `resolveHouse` walk, not a room-path match.
     biz.operatingLocations = ['/world/lounge/thing/counter'];
     const w = makeStuff(() => new Worker());

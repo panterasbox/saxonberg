@@ -3,7 +3,7 @@
  * (blood build D5; made durative in the clinical-medicine review). Reads
  * the vessel: blood → the unit; salt-water → a saline expander; else
  * refused. A spoiled unit is refused. ⭐ The judgement: a competent giver
- * who can SEE a mismatch (patient typed AND unit labelled AND
+ * who can SEE a mismatch (patient typed AND unit labeled AND
  * incompatible) refuses to give it — competence buys JUDGEMENT, never a
  * better transfusion. Credits `nursing standard`.
  *
@@ -108,7 +108,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
       : CompetenceBand.FLOOR;
     const patientTyped = patient.isBloodTyped();
     if (
-      unit.labelled &&
+      unit.labeled &&
       patientTyped &&
       CompetenceBand.atOrAbove(giverBand, 'competent')
     ) {

@@ -1,11 +1,11 @@
-# Signalling — a hail is the act, not a target
+# Signaling — a hail is the act, not a target
 
 > **Status: UNBUILT** — opened 2026-11-20 (owner, in the listing-resolution
 > conversation: *"why isn't the act just the act"*).
 > **Left:** everything — the visible emission at range (the horizon run
-> backwards) · signalling instruments as goods · `hail` rebuilt as an
+> backwards) · signaling instruments as goods · `hail` rebuilt as an
 > emission · receivers that decide (the harbor office's watch, a crew,
-> the sea's passers-by) · ashore signalling · the family (lighthouse, fog
+> the sea's passers-by) · ashore signaling · the family (lighthouse, fog
 > horn, a bell rung for a wreck, a gun) · the open questions below.
 > **Size:** a build.
 
@@ -23,7 +23,7 @@ and hands it the message. It should be the same move.
 
 ⭐ The general lesson is recorded in the
 [mql-anchors-slate](./mql-anchors-slate.md): *an MQL expression nobody
-can resolve may be hiding content nobody modelled.*
+can resolve may be hiding content nobody modeled.*
 
 ## What `hail` does today
 
@@ -102,7 +102,7 @@ salute, a distress signal, a harbor's noon gun), a **beacon fire**.
 
 - **A code.** Real flags spell in a code (one flag a letter, hoists a
   phrase). Is the signal's content plain words, or a learnable code a
-  `signalling` Discipline reads (lens 1 — a sailor who knows the code
+  `signaling` Discipline reads (lens 1 — a sailor who knows the code
   reads more, faster; one who does not sees *"a hoist of flags"*)?
 - **Weather.** Flags are seen, so fog and rain should cut them (today a
   signal is "unaffected"); a horn is heard through fog — which is why fog

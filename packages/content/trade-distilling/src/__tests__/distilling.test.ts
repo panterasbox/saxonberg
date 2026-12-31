@@ -316,7 +316,7 @@ describe('trade-distilling — the floor rows', () => {
     const floor = floorRows();
     // ⭐ The roster, by producer: Veshko makes the six unbranded rail
     // pours AND Volk (same still, same liquid, one carries a mark);
-    // Hollis puts its own mark on Veshko's whiskey and rum and distils
+    // Hollis puts its own mark on Veshko's whiskey and rum and distills
     // nothing; Crowsfoot is the small house — its gin plus the four
     // botanical specialties the menu cannot do without.
     expect(floor.length).toBe(7 + 2 + 5);

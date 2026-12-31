@@ -511,7 +511,7 @@ export interface Soil {
   }): { ok: true; stand: Stuff & Growing } | HarvestRefusal | PartChoices;
   /**
    * ⭐ The parcel's verdict on cultivating at `site`, or null: a site on a
-   * use that admits no cultivation. ⚠ UNPARCELLED GROUND IS NOT POLICED —
+   * use that admits no cultivation. ⚠ UNPARCELED GROUND IS NOT POLICED —
    * `landUseOf` is total and answers `wild` for ground nobody has claimed,
    * but "nobody has zoned this" is not "this is zoned against you".
    */
@@ -539,9 +539,9 @@ export interface Soil {
   feedSoil(fraction: number): number;
   /** Draw nutrient out — what a harvested crop exports. */
   drawNutrient(fraction: number): number;
-  /** Organic matter as a fraction `[0, 1]`, or `null` when unmodelled. */
+  /** Organic matter as a fraction `[0, 1]`, or `null` when unmodeled. */
   organicMatterFraction(): number | null;
-  /** Structure as a fraction `[0, 1]`, or `null` when unmodelled. */
+  /** Structure as a fraction `[0, 1]`, or `null` when unmodeled. */
   structureFraction(): number | null;
   /**
    * Work organic matter in — muck, compost, residues, green manure.
@@ -691,7 +691,7 @@ export interface Soil {
    */
   soilPartKey(): string;
   /**
-   * @hook Topsoil depth in meters, or `null` when unmodelled (a pot has
+   * @hook Topsoil depth in meters, or `null` when unmodeled (a pot has
    * a volume, not a depth). The roots read it.
    */
   soilDepthM(): number | null;
@@ -1259,7 +1259,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       return "";
     }
 
-    /** See {@link Soil.soilDepthM}. Default: unmodelled. */
+    /** See {@link Soil.soilDepthM}. Default: unmodeled. */
     public soilDepthM(): number | null {
       return null;
     }

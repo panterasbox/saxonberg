@@ -8,7 +8,7 @@
  * by the same one cost function through the same one spell row.
  *
  * ⚠ And the anchored hop REFUSES a short pool rather than
- * overchannelling into it. Overchannelling is a fair price for a
+ * overchanneling into it. Overchanneling is a fair price for a
  * firebolt you chose to force; paying it to travel would make strain the
  * ordinary cost of getting anywhere.
  */
@@ -181,7 +181,7 @@ describe('the anchored front door — off the network entirely', () => {
     expect(before - c.getMana()!.current.rawValue()).toBeCloseTo(40, 6);
   });
 
-  it('AC18 — a SHORT pool refuses, rather than overchannelling into strain', async () => {
+  it('AC18 — a SHORT pool refuses, rather than overchanneling into strain', async () => {
     const c = caster();
     const here = room(0);
     const summit = room(2000);

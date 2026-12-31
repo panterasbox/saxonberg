@@ -21,7 +21,7 @@
 > **Size:** a build
 
 > Scope: the **academic apparatus** — what a course is, how assessment
-> works, how enrollment and teaching are modelled, and what a classroom
+> works, how enrollment and teaching are modeled, and what a classroom
 > is as a place. It is deliberately *not* the campus (that's the
 > Eternal University slate — topology, buildings, the dorm) and *not*
 > the discovery loop (that's the inquiry slate — how sim-native
@@ -460,7 +460,7 @@ The classroom is where we deliver it, and every piece already exists:
 a **cohort** enrolled together, a **lab partner**, a **study group**, a
 **TA**, **office hours**, and a professor who knows your name — which
 here is mechanically real, because the belief substrate models
-recognition per-viewer. *Being known is a modelled state, not a
+recognition per-viewer. *Being known is a modeled state, not a
 metaphor.*
 
 **Synchronicity resolution.** Their model is self-paced; ours wants
@@ -725,7 +725,7 @@ should know:
 ## Open questions / forks
 
 - **⚑ Their schema.** Course/chapter/lesson field list, lesson types,
-  objective tagging, prerequisite modelling, item schema, rubric
+  objective tagging, prerequisite modeling, item schema, rubric
   format. Blocks the catalogue shape and the generator's output
   format.
 - **⚑ What ACE/NCCRS require as assessment evidence.** Determines

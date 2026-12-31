@@ -850,5 +850,5 @@ Rejection's is **pay Friday**, or setting day. Hinkley's is the District's
 - **Does a locality set its own zoning, and who decides?** The answer
   should be *the polity*, which makes it civics rather than authoring —
   and makes Hinkley's never-used District the obvious first test.
-- **What is a business worth?** Unmodelled; `appraisal` is a shipped
+- **What is a business worth?** Unmodeled; `appraisal` is a shipped
   Discipline with nothing to appraise.

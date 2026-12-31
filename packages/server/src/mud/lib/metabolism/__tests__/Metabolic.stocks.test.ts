@@ -6,7 +6,7 @@
  * ⭐ What this file proves: the routing table widened (protein has a
  * home, vitamin C lands on its store); each slice step is a no-op on a
  * body lacking its reserve; lean relaxes toward its seed and never below
- * it; wind halves at its half-life; vitamin C empties over the dialled
+ * it; wind halves at its half-life; vitamin C empties over the dialed
  * days and the SHIPPED cascade afflicts `scurvy` off the floor, and one
  * orange-sized ingest clears it; a `config` change is seen on the next
  * slice; and — the rule every stock inherits for free — absence
@@ -156,7 +156,7 @@ describe('the slow stocks — five more reserves on the metabolism clock', () =>
     expect(c.hasReserve('wind')).toBe(false);
   });
 
-  it('⭐⭐ lean relaxes toward its seed with the dialled time constant — and never below it', () => {
+  it('⭐⭐ lean relaxes toward its seed with the dialed time constant — and never below it', () => {
     const trained = body();
     set(trained, 'lean', 90);
     const fresh = body();
@@ -193,7 +193,7 @@ describe('the slow stocks — five more reserves on the metabolism clock', () =>
     expect(raw(c, 'alcohol-tolerance')).toBeCloseTo(20, 0);
   });
 
-  it('⭐⭐ bread alone for the dialled month → SCURVY off the shipped cascade; an orange clears it', () => {
+  it('⭐⭐ bread alone for the dialed month → SCURVY off the shipped cascade; an orange clears it', () => {
     const c = body();
     advance(31);
     c.reconcileMetabolism();

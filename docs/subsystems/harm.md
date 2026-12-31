@@ -454,7 +454,7 @@ Part 4); tolerance and local numbing (pharma-slate); NPCs acting on pain
 ## ⭐⭐ The effect channel — what a condition DOES
 
 `Condition.signature` shipped as `{sign, delta}[]`, persistent,
-authorable, spoiler-levelled, with a public accessor — **and nothing
+authorable, spoiler-leveled, with a public accessor — **and nothing
 anywhere read it.** All twenty-three shipped rows author `signature: []`
 because there was nothing else to author. The one effect any affliction
 had on a body was a hydration drain **hard-coded inside**
@@ -964,7 +964,7 @@ table and by seventeen condition rows, `Vitals.feltPain()` / `painSign()`,
 the BODY row's fourth word and its cue, the alarm's 5-minute re-read, and
 `operable().strain` replacing `operate`'s binary analgesia rule. Its drive
 found five defects that predated it and fixed them here: the compound-fracture
-line equalled the blunt break line (no splint ever set a blunt break —
+line equaled the blunt break line (no splint ever set a blunt break —
 `COMPOUND_FRACTURE_SEVERITY` 1.5 → 2.5); `warm` bound only a burning thing,
 never a lit hearth; `introduceToxin` was cleared by the stale clock it landed
 on and derived no condition (so `dose` did nothing); analgesia cleared in a

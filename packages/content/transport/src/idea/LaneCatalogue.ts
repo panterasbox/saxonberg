@@ -85,7 +85,7 @@ export interface CompiledLane {
   nodes: string[];
   /** `from` → the nodes reachable from it in one leg, on this lane. */
   adjacency: Map<string, string[]>;
-  /** Where a traveller may board or alight; empty ⇒ every node. */
+  /** Where a traveler may board or alight; empty ⇒ every node. */
   stops: string[];
   /** True for a lane whose edges were authored rather than induced. */
   authored: boolean;
@@ -473,7 +473,7 @@ export default class LaneCatalogue extends WayIndexMixin(Idea) {
  * A numeric AppSetting, or the code-side floor.
  *
  * ⚠ The read is guarded because `AppApi.setting` THROWS on an unwarmed
- * cache, and a road that cannot be travelled because the settings
+ * cache, and a road that cannot be traveled because the settings
  * document has not loaded yet would be a boot-order bug that surfaces as
  * a mysteriously dead journey. The floor equals the shipped value, so a
  * *wrong* authored value still reads through — this cannot mask a
@@ -685,7 +685,7 @@ async function induce(
   problems: string[],
 ): Promise<void> {
   // ⚠⚠ Load the MODE before the walk — not for `allowsMode` any more,
-  // but because the traveller profile needs the mode's MEDIUM and
+  // but because the traveler profile needs the mode's MEDIUM and
   // `LocomotionApi.modeOf` answers only for a singleton that is
   // already live. Compiled at boot before anyone had walked, every
   // lane used to come out as its seed alone with "names mode 'walk',

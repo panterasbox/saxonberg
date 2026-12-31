@@ -15,7 +15,7 @@ data:
     holding a jar up to the window before he sells it.
   archetype: proprietor
   prologue:
-    - "Has ground his own colors behind this counter since before the towpath was gravelled."
+    - "Has ground his own colors behind this counter since before the towpath was graveled."
   competence:
     - { discipline: painting, asserting: proficient }
     - { discipline: chemistry, asserting: competent }

@@ -91,7 +91,7 @@ money, and the existing geography leaves one answer:
   warehousing, the abattoir. Effluent flows *away* from the sacred
   Confluence and out to sea.
 - **West bank** — and **Wharfside is already proto-industrial**:
-  dockers, fish market, river-trade broker, labelled *labor +
+  dockers, fish market, river-trade broker, labeled *labor +
   logistics* in the existing design.
 - **Up-valley** stays extraction and agriculture, already off-map on
   purpose.

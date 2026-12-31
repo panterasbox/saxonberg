@@ -100,7 +100,7 @@ case against HP is that it's a contest model wearing a health costume,
 and putting the contest costume on *everything* is the same flattening
 in better clothes; (2) adversarial is a special case, not the general
 one — the weather isn't trying to beat you, rot isn't an opponent, and
-modelling an indifferent world as an antagonist is a lie; (3) it
+modeling an indifferent world as an antagonist is a lie; (3) it
 smuggles back a unidimensional counter — one universal contest metric
 *is* that counter, and bands instead of numbers only hide it better.
 Every branch keeps its own **incommensurable** metric instead (combat
@@ -837,7 +837,7 @@ state (poise / flags / armed / condition). Bands, never numbers.
 crossroads bounty the board already names): `/world/newbie-wilds/agent/
 duelist` — a human whose standing terms are lethal, waiting in the
 **fog hollow** (`/world/newbie-wilds/crossroads/hollow`, one step west of
-the treeline). He takes up a knife from the duelling-stone via the new
+the treeline). He takes up a knife from the dueling-stone via the new
 `arms` brain (`lib/behavior/arms.ts` — wield the nearest reachable weapon;
 no NPC-arming engine change). `attack the gentleman --lethal` → the terms
 agree silently (a consented duel) → win the poise fight → he is **defeated,

@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 // A person who carries (Container) and has a line (HasLine — apps and credentials on the body).
-class Traveller extends HasLineMixin(
+class Traveler extends HasLineMixin(
   AetherHostMixin(
     CredentialWalletMixin(CommandGiverMixin(AetherMixin(ContainerMixin(ContainableMixin(Idea))))),
   ),
@@ -128,7 +128,7 @@ describe("CredentialWalletMixin holder", () => {
 
 describe("either-base resolution (one scan finds the holder)", () => {
   it("the person's own wallet presents while a carrier shows it (no card)", async () => {
-    const actor = makeStuff(() => new Traveller());
+    const actor = makeStuff(() => new Traveler());
     await actor.openLine();
     expect(actor.presentCredential("travel", null)).toBeUndefined();
     ContainmentApi.move(makeStuff(() => new TestCarrier()), actor as never);
@@ -145,7 +145,7 @@ describe("either-base resolution (one scan finds the holder)", () => {
   });
 
   it("resolves a carried travel card (no update)", () => {
-    const actor = makeStuff(() => new Traveller());
+    const actor = makeStuff(() => new Traveler());
     const card = makeStuff(() => new TestTravelCard());
     card.ensureCredential("travel");
     ContainmentApi.move(card, actor as never);
@@ -160,7 +160,7 @@ describe("either-base resolution (one scan finds the holder)", () => {
   });
 
   it("narrows the holders: the person is a wallet and an AetherHost, cards are carryable", () => {
-    const wallet = makeStuff(() => new Traveller());
+    const wallet = makeStuff(() => new Traveler());
     const payCard = makeStuff(() => new PaymentCard());
     expect(MixinApi.isCredentialWallet(wallet)).toBe(true);
     expect(MixinApi.isAetherHost(wallet)).toBe(true);

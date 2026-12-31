@@ -285,7 +285,7 @@ export function DetailedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * content. (A `Marshaller` would also have worked; the doc on
      * `lib/persistence/Marshaller.ts` names variable-key maps as its
      * case. It is the wrong fix here because the field should not have
-     * been travelling through persistence at all.)
+     * been traveling through persistence at all.)
      *
      * ⚠ If a runtime detail mutator ever gains a real caller, this
      * decision reverses — and then it needs a `Marshaller`, not a bare

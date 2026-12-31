@@ -869,7 +869,7 @@ only `__tests__/test-helpers.ts` remains under `lib/perception/modalities/`.
   senses route through specific code paths.
 - **Field / contact / network family physics.** No propagation
   walks, no attenuation/masking, no field/contact/network family
-  modelling. Smell is contact-only (no cross-room diffusion, no
+  modeling. Smell is contact-only (no cross-room diffusion, no
   gradient, no falloff). Same for the other senses.
 - **ESP-as-channel registration.** ESP channels (verbal, emotive)
   don't appear in `<sense>` MML wrappers in state authoring —

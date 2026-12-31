@@ -31,7 +31,7 @@ export function OpticsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
      * 1811, wax ≈ 330, water 273). the host's `reconcilePhase` holds
      * temperature at this plateau while `latentHeatOfFusion` is absorbed,
      * then flows the mass to a `Bulkable` liquid. `0` = does not melt in the
-     * modelled range.
+     * modeled range.
      */
     // ⭐ Light through matter (rubber build): Beer–Lambert's α in 1/m. A
     // layer of thickness t passes e^(−α·t). ABSENT means opaque — the honest

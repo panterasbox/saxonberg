@@ -1046,7 +1046,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `BulkableApi.transfer` reads the source's MATERIAL first and stamps
      * the destination with it; the batch only advanced when a later seam
      * (`getBulkAvailable`) asked. So a vat nobody had looked at since its
-     * curd set poured its WHEY into a pail labelled *milk*. Reconciling here
+     * curd set poured its WHEY into a pail labeled *milk*. Reconciling here
      * makes the first read the true one. Guarded: the reconcile reads this
      * same field.
      */

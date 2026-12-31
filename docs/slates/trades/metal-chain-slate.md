@@ -148,7 +148,7 @@ was load-bearing: it claimed cassiterite "almost never occurs with
 copper," and therefore that bronze cannot be made locally anywhere. Too
 strong. The accurate version: the Bronze Age *civilizations* —
 Mesopotamia, Egypt, Anatolia, the Aegean — had copper and essentially no
-tin, so tin travelled thousands of kilometers (the Uluburun wreck carried
+tin, so tin traveled thousands of kilometers (the Uluburun wreck carried
 ~1 ton of tin to ~10 tons of copper, which is bronze's ratio). **But
 Cornwall had both**, zoned around its granite, and that is exactly why it
 spent two thousand years as the exporter. So the lesson is not "nobody
@@ -457,7 +457,7 @@ Hinkley teaches the grant, Rejection teaches the claim, and **split
 estate is the real distinction between them**, not a contrivance to
 justify a second property venue.
 
-Build-3 already laid the track: ***"Unincorporated is modelled by
+Build-3 already laid the track: ***"Unincorporated is modeled by
 absence"*** — Heart's Delight ships no `Government` row — and decisively,
 ***"title works without government (property is Compact-level)."*** A
 claim can exist with no polity at all.
@@ -580,7 +580,7 @@ the claim field, and tutwork keeps the ore → mining.md § *Whose ore it is*.)*
 
 The bible resolved the physical fact independently: ***"vertical transit
 = a called lift"*** — capacity-limited, time-scaling with depth,
-signalled, **"the only way up for people."** Bulk ore is decoupled
+signaled, **"the only way up for people."** Bulk ore is decoupled
 (ore-pass → skip → surface tipple), which is why the cage is about
 *people and control*, not throughput.
 
@@ -758,7 +758,7 @@ the drive's `DIRTY_REASON` names *"burns the limekiln's fuel"* as something the
 world does not regenerate. A furnace is a consumer with no supplier.
 
 ⭐ The fuel chain is this slate's (`trade-fuel` ships `char`), so the question
-lands here: is refuelling an **act** somebody performs, a **par line** a venue
+lands here: is refueling an **act** somebody performs, a **par line** a venue
 stocks, or a brain's beat? It was the extraction plan's own risk 7 and it stayed
 unpriced through the whole build — deliberately, and recorded rather than
 pretended at.

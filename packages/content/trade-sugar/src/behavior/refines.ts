@@ -117,7 +117,7 @@ interface Floor {
   copper: SugarCopper | null;
   onFire: boolean;
   fireLit: boolean;
-  fireFuelled: boolean;
+  fireFueled: boolean;
   liquor: 'empty' | 'water' | 'liquor' | 'struck' | 'spoilt';
   limed: number;
   skimmed: boolean;
@@ -316,7 +316,7 @@ export const brain = class {
       // …but she keeps the fire up while she watches: a starved bed crawls,
       // and the strike never came (the live walk: six game hours over a
       // thick pan on a dying fire). Stoke and test in the one beat.
-      const stoke = !f.fireFuelled && f.fuel
+      const stoke = !f.fireFueled && f.fuel
         ? Array.from({ length: Math.max(1, f.stokes ?? 1) }, () => `stoke ${f.fuel} into ${w.fire}`)
         : [];
       // ⭐ And she readies the cooler BEFORE the strike: an empty mold on
@@ -328,7 +328,7 @@ export const brain = class {
         : [];
       return [...ready, ...stoke, `analyze boil ${w.kettle}`].join('\n');
     }
-    if (!f.fireFuelled) {
+    if (!f.fireFueled) {
       if (!f.fuel) return null;
       return Array.from({ length: Math.max(1, f.stokes ?? 1) }, () => `stoke ${f.fuel} into ${w.fire}`).join('\n');
     }
@@ -460,7 +460,7 @@ export const brain = class {
       copper,
       onFire: !!copper && fire !== null && placedOn(copper) === fire,
       fireLit: !!fire && MixinApi.isBurner(fire) && fire.isLit(),
-      fireFuelled:
+      fireFueled:
         !!fire &&
         MixinApi.isBurner(fire) &&
         (w.charge ? fire.fuelRemaining() >= w.charge : fire.fuelRemaining() > 0),

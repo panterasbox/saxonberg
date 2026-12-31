@@ -456,7 +456,7 @@ function resolveWeatherPin(
  * never rains at all. Both pin modes force the type; `alive` only
  * animates a magnitude the integral does not read.
  *
- * ⚠ A **scope-tier** pin (one room in an otherwise-modelled locality) is
+ * ⚠ A **scope-tier** pin (one room in an otherwise-modeled locality) is
  * NOT visible here: this walk is keyed by locality, and a per-scope pin
  * would need a per-scope walk. That is a deliberate boundary, not an
  * oversight — see `docs/subsystems/watershed.md`.
@@ -508,7 +508,7 @@ function precipitationRateOf(type: WeatherType): number {
  * never rains at all. Both pin modes force the type; `alive` only
  * animates a magnitude the integral does not read.
  *
- * ⚠ A **scope-tier** pin (one room in an otherwise-modelled locality) is
+ * ⚠ A **scope-tier** pin (one room in an otherwise-modeled locality) is
  * NOT visible here: this walk is keyed by locality, and a per-scope pin
  * would need a per-scope walk. That is a deliberate boundary, not an
  * oversight — see `docs/subsystems/watershed.md`.
@@ -867,7 +867,7 @@ function cloudFormFor(
 
 /**
  * A derived sky reading for `look up` / `analyze weather` (Phase H). The
- * cloud form is presage-aware **only for a genuinely modelled sky** (procgen
+ * cloud form is presage-aware **only for a genuinely modeled sky** (procgen
  * / climate-leaned): an authored pin or the biome baseline reports its base
  * form with no procgen presage. Reads the near-term forecast trend over the
  * `weather.skyForecastSegments` window (forecasting is free from
@@ -880,11 +880,11 @@ function computeSkyRead(
   site: ClimateSite | null = null,
   lean: ClimateLean | null = leanOf(locality),
 ): SkyRead {
-  const modelled =
+  const modeled =
     resolved.provenance === 'procgen' ||
     resolved.provenance === 'climate-leaned';
   const currentType = resolved.sample.type;
-  if (!modelled) {
+  if (!modeled) {
     return {
       currentType,
       cloudForm: resolved.cloudForm,

@@ -605,7 +605,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage A, the Terminus sugar 
     }
   }, 1_200_000);
 
-  it('11. ⭐ Veshko distils: the rum line comes off the yard still, not an import', async () => {
+  it('11. ⭐ Veshko distills: the rum line comes off the yard still, not an import', async () => {
     const watcher = await goTo(boilerHandle, DISTILLERY);
     try {
       expect(await examine(watcher, 'still'), 'no still at Veshko').toMatch(/still/i);

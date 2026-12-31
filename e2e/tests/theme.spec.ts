@@ -111,7 +111,7 @@ test('high-contrast: no chrome control is unreadable against its own field', asy
   // all. Only a real cascade over real DOM can see an inherited default.
   //
   // Scoped to high-contrast because that is the theme with a stated
-  // legibility contract, and to short-labelled controls because chrome
+  // legibility contract, and to short-labeled controls because chrome
   // is what this build owns — world prose carries author color.
   const { page, close } = await openWorldAs(browser, 'theme-contrast');
   try {

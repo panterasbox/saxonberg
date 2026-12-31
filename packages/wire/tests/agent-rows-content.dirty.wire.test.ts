@@ -221,7 +221,7 @@ const leftHarms = (): number => storedRows('accountability_events').filter((r) =
 suite('⭐ wearables 17 — the lounge trips nobody', () => {
   it('the lounge: run into at night, drunk, in boots a size too big — nothing there to trip on', async () => {
     await advanceToHour(23);
-    const s = await Session.open(uniqueHandle('ar-reveller'), { startLocation: BAR });
+    const s = await Session.open(uniqueHandle('ar-reveler'), { startLocation: BAR });
     await measure(s, 'me', 1.75, 0.266);
     await dressing(s, 'remove me:i:shoes:worn');
     expectOk(await s.cmd('drop shoes'));

@@ -197,7 +197,7 @@ before, and each time by declining to model the many as agents. **This
 bounds the substrate permanently** — the addressable population is the
 carved cast, never the crowd:
 
-| the many | how it is modelled | the doctrine |
+| the many | how it is modeled | the doctrine |
 |---|---|---|
 | a herd | a **record** | *"There is no herd-object to `look` at, and there never will be."* The individual animal is the base case |
 | a school of fish | a **derived number** on a river reach | nothing is minted until one is landed |
@@ -372,7 +372,7 @@ and its NPCs become routable with **no kernel list edit and no row
 change**.
 
 Two things come free: `requiresFree` already answers *is this member
-busy*, so first-free needs nothing new; and `busy` is already a modelled
+busy*, so first-free needs nothing new; and `busy` is already a modeled
 refusal reason, so *nobody is available* is already sayable.
 
 ⚠ **But of 24 kernel brains and 11 pack brains, none declares it can
@@ -610,7 +610,7 @@ nobody in Terminus says "prop."
 So **Troupe** would be right for a company an author assembles, and **Crew**
 would be right for the group as the fiction sees it — and this design needs
 **neither**, because the redesign decided the set **derives** from the
-roster and is not modelled as a thing. What a house authors is a **rule**.
+roster and is not modeled as a thing. What a house authors is a **rule**.
 ⚠ Which means this slate is named after an object it decided not to build;
 the nouns actually shipped are a *policy*, a *resolver*, a *candidate* and
 an *arbiter*.

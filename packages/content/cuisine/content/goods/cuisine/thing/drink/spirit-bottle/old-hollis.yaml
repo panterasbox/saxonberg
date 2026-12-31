@@ -4,7 +4,7 @@ data:
   censusKey: spirit:old-hollis
   shortDescription: "bottle of Old Hollis"
   keywords: [old-hollis, hollis, whiskey, bottle, spirit, old, "bottle of old hollis"]
-  longDescription: "A red-labelled bottle of Old Hollis whiskey \u2014 cheap, cheerful, proud of it. The fine print says the liquid is Veshko's."
+  longDescription: "A red-labeled bottle of Old Hollis whiskey \u2014 cheap, cheerful, proud of it. The fine print says the liquid is Veshko's."
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/spirit/whiskey
   interiorAmount: 0.75

@@ -70,7 +70,7 @@ export type CrackDone = { kind: "piece"; product: Stuff } | { kind: "lost" };
 export type ReheatRefusal = ActRefusal<"no-furnace" | "gone">;
 
 /** The Detailed/Visible label surface, for naming the minted cullet. */
-interface Labelled {
+interface Labeled {
   setShortDescription(s: string): void;
   setKeywords(k: string[]): void;
 }
@@ -282,8 +282,8 @@ export default class Gather extends GatherBase implements Formable {
         if (mat) moil.setMaterial(mat);
         moil.setMass(Quantity.of(massKg * moilFrac, "kg"));
       }
-      (moil as unknown as Labelled).setShortDescription("scrap of cullet");
-      (moil as unknown as Labelled).setKeywords(["cullet", "moil", "glass"]);
+      (moil as unknown as Labeled).setShortDescription("scrap of cullet");
+      (moil as unknown as Labeled).setKeywords(["cullet", "moil", "glass"]);
       if (MixinApi.isComposition(moil) && alloying.length > 0) moil.setMakeup(alloying);
       if (where && MixinApi.isContainable(moil)) {
         ContainmentApi.move(moil as Stuff & Containable, where);
@@ -303,7 +303,7 @@ export default class Gather extends GatherBase implements Formable {
    * ⭐ **Back into the glory hole** (the `reheat` verb's act): a short step
    * whose completion brings the gather up to the furnace's held heat (to a
    * ceiling) — the one move that buys more time, at the cost of fuel and a
-   * trip to the furnace. Wants a lit, fuelled furnace among `furnaces`.
+   * trip to the furnace. Wants a lit, fueled furnace among `furnaces`.
    */
   public reheatPlanAt(furnaces: readonly Stuff[]): ActPlan<{ furnace: Stuff }, undefined, ReheatRefusal> | ReheatRefusal {
     const furnace = furnaces.find((f) => MixinApi.isBurner(f) && f.isLit() && f.getHeldTemperatureK() > 0) ?? null;
@@ -344,8 +344,8 @@ export default class Gather extends GatherBase implements Formable {
         if (material) cullet.setMaterial(material);
         cullet.setMass(Quantity.of(massKg, "kg"));
       }
-      (cullet as unknown as Labelled).setShortDescription("lump of cullet");
-      (cullet as unknown as Labelled).setKeywords(["cullet", "lump", "glass"]);
+      (cullet as unknown as Labeled).setShortDescription("lump of cullet");
+      (cullet as unknown as Labeled).setKeywords(["cullet", "lump", "glass"]);
       if (MixinApi.isComposition(cullet) && alloying.length > 0) cullet.setMakeup(alloying);
       const dest =
         where && MixinApi.isContainer(where)

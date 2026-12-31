@@ -249,7 +249,7 @@ The honest version sits on systems that are not built:
 
 ⚠ **And one fix that is NOT this slate's, found here:** an NPC whose wage
 goes unpaid **keeps working forever** — arrears are recorded with the worker
-as creditor, and nothing makes them stop. That is the engine modelling forced
+as creditor, and nothing makes them stop. That is the engine modeling forced
 labor by accident, the one outcome nobody chose. **An unpaid hand walks
 off** belongs to employment and can ship before this slate (the sugar
 build's estate is the first place it bites).

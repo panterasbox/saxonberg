@@ -24,7 +24,7 @@
 
 > **User: "so you get burned? so what? is it just a counter to 0 like
 > hitpoints or is there something more dynamic at work… basically we have
-> a really cool simulation modelled now we have to make an actual game
+> a really cool simulation modeled now we have to make an actual game
 > out of it. and players have some very specific expectations for gameplay
 > on a multiplayer RPG. we have to either meet them or explicitly defy
 > them, but as far as I know, we've never even had the conversation."**

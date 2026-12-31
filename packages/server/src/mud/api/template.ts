@@ -2,7 +2,7 @@
  * TemplateApi — typed convenience wrapper + folder/leaf validation
  * utilities for the `content` collection.
  *
- * Templates themselves are modelled as `Template extends Document`
+ * Templates themselves are modeled as `Template extends Document`
  * (`lib/stuff/Template`) — the standard CRUD surface
  * (`save`/`findById`/`find`/`delete`) lives there, alongside the
  * `findByPath` and `findDescendants` helpers. This Api class layers on:

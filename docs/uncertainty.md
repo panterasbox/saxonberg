@@ -122,7 +122,7 @@ pool must additionally be **depletable by the act of drawing from it**,
 or players will correctly perceive it as a slot machine with a bookkeeping
 story.
 
-⚠ **And the tell that you have one and have modelled the other: you
+⚠ **And the tell that you have one and have modeled the other: you
 needed a depletion multiplier.**
 
 ### ⭐ The worked case — a `Deposit` is an allocation implemented as a field
@@ -530,7 +530,7 @@ Generalized past markets:
 | Abstraction | Who pays the activity cost | Verdict |
 |---|---|---|
 | **The almanac** | the publisher — who may read the world *only as a player can, one place at a time, by going there*, and whose survey **goes stale** | ✅ **the model case** |
-| **A player stall** | the owner stocked, priced and placed it; the buyer travelled | ✅ |
+| **A player stall** | the owner stocked, priced and placed it; the buyer traveled | ✅ |
 | **Cross-stall search-and-sort** | nobody | ❌ |
 | **A Luck stat** | nobody | ❌ |
 | **The astrologer who kept records** | the astrologer | ✅ |

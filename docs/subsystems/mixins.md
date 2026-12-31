@@ -1035,7 +1035,7 @@ in a deliberately specific way. The rule has two halves.
 **Composition gives the shadow type-shape, not intercept surface.**
 A shadow that does `class FooShadow extends NamedMixin(Shadow) {}` is
 type-compatible with `Named` — it has `name`, `surname`, `fullName`
-on its own state. But composition alone does NOT enrol any of those
+on its own state. But composition alone does NOT enroll any of those
 methods into the shadow's intercept set on the host.
 `ShadowApi.attach` looks at the shadow's *own class body* — own
 properties of `shadow.constructor.prototype` minus `constructor`,
@@ -1391,7 +1391,7 @@ contribute or whether one wins.
 - [events.md § Witness pattern](./events.md#witness-pattern) — optional
   `canX` / `onX` hooks declared on existing mixin interfaces; the
   rationale for why composing-a-mixin-on-a-shadow no longer
-  auto-enrols every method.
+  auto-enrolls every method.
 
 ## History
 

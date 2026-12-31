@@ -713,7 +713,7 @@ both sources can be wrong and the defect would be a plan that did not
 say so. A map assumption cites the planner's own evidence (`channel` +
 `lastSeen`); ⛔ nothing in it comes from the index.
 
-⭐⭐ **Cost is quoted in the currency the traveller will pay.** The plan
+⭐⭐ **Cost is quoted in the currency the traveler will pay.** The plan
 measures every axis and the **renderer selects**: a walker is answered
 in legs and what is in the way, a conveyance in minutes. That is
 pedagogy, not presentation — `logistics.md` keeps ordinary movement
@@ -732,7 +732,7 @@ with three corridors.
 
 ⭐⭐ **The mode break.** When the mode-admitted search finds no way, the
 same search admitting every medium says whether a way exists at all. If
-it does, the first leg the traveller refuses becomes `breakAt`, and the
+it does, the first leg the traveler refuses becomes `breakAt`, and the
 refusal reads *the way stops at the quay; north needs water* rather
 than *there is no way to the island*. Only one of those tells you to
 buy a boat. The second pass's plan is discarded — a plan built with the
@@ -789,7 +789,7 @@ recorded what you were driving is designed and deferred to
 
 ### `costMatrix` — the matrix, and deliberately no optimiser
 
-All-pairs cost between named places: the input a travelling-salesman
+All-pairs cost between named places: the input a traveling-salesman
 solver needs. ⭐⭐ Shipping it **without** the solver is the decision
 rather than the omission — the engine computes what the roads cost and
 the player decides which stop to make first, and taking that away would

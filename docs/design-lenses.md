@@ -39,7 +39,7 @@ economic question**, because it was not an economics defect.
 ### ⭐⭐⭐ Every answer has an altitude — invariant · grain · title
 
 *Graduated from [lenses/](./lenses/README.md) 2026-09-29, where it was
-found by writing entries that kept mis-levelling.*
+found by writing entries that kept mis-leveling.*
 
 This is a **platform**, and a platform makes most people reach for
 neutrality. Do not. Each of the seven can be answered at three heights,
@@ -124,7 +124,7 @@ same way, there was never a fork.
 *How academically rich is it, and what does it teach about the world?*
 
 **Skill is the unit, and [Discipline](./subsystems/advancement.md) is
-how skill is modelled.** Most pedagogy implies a skill; a skill that no
+how skill is modeled.** Most pedagogy implies a skill; a skill that no
 Discipline names is a fact sheet, not a curriculum. So the first
 question of any design is not *"is this educational?"* but *"which
 Disciplines does doing this exercise, and what does getting better at
@@ -664,7 +664,7 @@ trades.
 **Failing looks like:** ⭐ **a verb that only makes sense in one epoch
 appearing on the common interface** — that is the tell. Structurally, a
 mechanic that would have to be *rewritten* rather than
-*re-parameterized* for another epoch, usually a sign it was modelled at
+*re-parameterized* for another epoch, usually a sign it was modeled at
 the level of the technology instead of the level of the physics. This is
 also the discipline behind *trades ship medieval and advance by
 exercised disciplines*: the ladder is a parameter, not a different

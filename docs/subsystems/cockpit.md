@@ -131,7 +131,7 @@ is **client-side**, because hatched-ness is a property of the client's
 wiring rather than of the server's capability. The server cannot know
 which of the fields it sends the client actually paints; a verb printing
 a guess would be exactly the confident wrong answer the honest-chrome
-build exists to eliminate. Modelling it server-side would mean the
+build exists to eliminate. Modeling it server-side would mean the
 server holding a second source of truth for something only one side
 observes.
 
@@ -739,7 +739,7 @@ it survives in the phone's account menu) enumerates `COCKPIT_MODES × COCKPIT_AR
 rather than the five legacy layout names. It was already *sending*
 `cockpit mode` commands — it was building them from the wrong list, so a
 mode with two arrangements could only ever be offered once. An entry the
-client cannot render yet is labelled `╌╌ not built` rather than hidden:
+client cannot render yet is labeled `╌╌ not built` rather than hidden:
 the command works, it just lands on the floor, and hiding it would make
 the cockpit's vocabulary look smaller than it is.
 

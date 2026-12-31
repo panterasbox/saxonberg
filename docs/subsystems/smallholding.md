@@ -190,13 +190,13 @@ On an editable zone template a content author could rezone their own land
 — the precise forgery the retired `data.ownerGroupName` stamps were
 removed to close.
 
-### ⚠ Unparcelled ground is NOT policed — the hermit test
+### ⚠ Unparceled ground is NOT policed — the hermit test
 
 `landUseOf` is total and answers `wild` for ground nobody claims, but the
 gate asks whether a parcel **covers** the ground before it asks what that
 parcel permits.
 
-> *A hermit in a forest. A shack, maybe a garden. Nothing parcelled.*
+> *A hermit in a forest. A shack, maybe a garden. Nothing parceled.*
 > **That works, with zero numbers.**
 
 "Nobody has zoned this" is not the same statement as "this is zoned
@@ -429,7 +429,7 @@ materializes no yards until somebody walks in.
 **Direction is the plat's GATE RING** — *which side of the road your
 house is on*. `go north`, and `south` brings you back out.
 
-It used to be the lot's leaf (`lot-1`, what is stencilled on the stake),
+It used to be the lot's leaf (`lot-1`, what is stenciled on the stake),
 on the reasoning that `north` collides the moment a second lot sells. It
 does — but only if you think a reach has one usable compass point. It
 has six: **a road runs along ONE axis and leaves the other six planar

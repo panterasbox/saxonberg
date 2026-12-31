@@ -461,7 +461,7 @@ Two things it does on purpose:
 - **It refuses to run on a busy machine.** A dev server or a second
   vitest holding the same cores makes the number meaningless. `--force`
   records anyway but stamps the row `quiet: false`, so a contaminated
-  number stays labelled rather than being quietly quoted later.
+  number stays labeled rather than being quietly quoted later.
 - **Every row carries its test count.** A lever that makes the suite
   faster by running *less* shows up in the same table as the win. This
   is not theoretical — see *The 49 missing tests* below.

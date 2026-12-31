@@ -71,7 +71,7 @@ and otherwise tagged `source:'subject'`. Buckets (S/api/command.ts 300–333): `
 `peers` → room-mates, `inventory` → things inside it, `self` → itself only.
 Relevant contributors found: Tangible `throw` (env+peers); Bulkable `fill pour spill drink sip` (env+peers); Assembled
 `fit repair salvage name` (env+peers); Wearable `wear remove equip unequip` (env + inventory, **not peers**); Wieldable
-`wield unwield equip unequip` (env + inventory); Labelled `label` (env+peers); Vitals `treat undress dose tend` (**self
+`wield unwield equip unequip` (env + inventory); Labeled `label` (env+peers); Vitals `treat undress dose tend` (**self
 only**); Container `inventory get drop put give` (**self only**). No other mixin on these five classes declares
 `commandContributions`. `analyze`/`measure` are Avatar self verbs (Avatar.ts 314–315); `butcher` comes from a ButcherBlock's
 peers bucket (trade-cooking ButcherBlock.ts 52) → `actor`-sourced.
@@ -104,7 +104,7 @@ Census helper agreed with all three sets.
 - blue-vial: `shortDescription: blue potion`, `register: indefinite`, `keywords: [potion, blue]`,
   long *"A small stoppered vial of faintly luminous blue liquid. Whatever it is, it doesn't say."*,
   `identifiedName: a potion of healing`. **No `descriptorClass`**, no material, no mass, no illustration.
-- grey-draught: short `stoppered vial of grey-draught`, long *"A small stoppered vial of cloudy grey infusion, labelled GREY-DRAUGHT."*,
+- grey-draught: short `stoppered vial of grey-draught`, long *"A small stoppered vial of cloudy grey infusion, labeled GREY-DRAUGHT."*,
   interior 0.25 L of `/trade/medicine/idea/material/grey-draught` (material `appearance: a cloudy grey infusion`, toxicity anaesthesia 4). No vessel material/mass.
 - potion-of-mana: short `stoppered glass flask`, long *"A squat glass flask with a waxed stopper. Whatever is in it is thick, and clings to the glass when tilted."*,
   interior 0.25 L `mana-draught` (`descriptorClass: potion`, `identifiedName: a mana draught`, `selfIdentifying: false`).
@@ -127,7 +127,7 @@ A small stoppered vial of faintly luminous blue liquid. Whatever it is, it doesn
   class's identityPath, MagicLogic.ts ~2030): header **`a potion of healing`** (the `identifiedName` verbatim — it carries
   its own article); **long unchanged** (identical either way). Misidentified (cursed scroll, `execMisidentify`): header shows
   the believed decoy name (first other Identifiable's `identifiedName`), long stays the authored one.
-- If the item carried a player `label` — n/a: IdentifiableThing does not compose Labelled.
+- If the item carried a player `label` — n/a: IdentifiableThing does not compose Labeled.
 
 **potion-of-mana** (flask not identifiable; contents are):
 ```
@@ -150,7 +150,7 @@ It is one piece.
 - The potion bank's `unidentifiedLong` ("{A} {descriptor} draught, filling its vessel to about the shoulder…") is **never
   shown** for a flask: `getLongFor` only overrides on an Identifiable *host*, and the host is the flask.
 
-**grey-draught**: same shape → `…labelled GREY-DRAUGHT.` + `It holds a cloudy grey infusion.` + `It is one piece.`
+**grey-draught**: same shape → `…labeled GREY-DRAUGHT.` + `It holds a cloudy grey infusion.` + `It is one piece.`
 
 ### 1d. Other senses
 - blue-vial (not Thermal): `smell/listen/taste/feel blue` all print header + the full authored long (nothing is sense-tagged).
@@ -278,9 +278,9 @@ Raw-mg nutrition dump with no basis; touch-sensed staling unreachable; taste bli
 ## 3. Plain linen shirt — `content/trade-tailoring/content/trade/tailoring/thing/shirt.yaml`
 
 ### 3a. Chain & mixins
-`/platform/thing/equipment/Garment` = `Labelled(Soilable(Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good)))))))))`
+`/platform/thing/equipment/Garment` = `Labeled(Soilable(Wearable(Slottable(Assembled(Crafted(Durable(Constructed(Dyed(Good)))))))))`
 (S/platform/thing/equipment/Garment.ts). Fold order: Detailed\* → Visible\* → Wet\* → Chattel\* → **Dyed\*** → **Constructed\*** → **Durable\*** → Graded/Crafted →
-**Assembled\*** → Slottable → Wearable → **Soilable\*** (Garment overrides `soilLookLine`, 326–331) → Labelled. Census agrees.
+**Assembled\*** → Slottable → Wearable → **Soilable\*** (Garment overrides `soilLookLine`, 326–331) → Labeled. Census agrees.
 Subscribable: base set only.
 
 ### 3b. Authored
@@ -344,7 +344,7 @@ Protection pip line on a shirt; "It is one piece." on every garment; "It is worn
 Fold: Detailed\* → Visible\* → Wet\* → Chattel\* → **Constructed\*** → **Durable\*** → Graded/Crafted → Named → **Assembled\*** → Keen → Slottable → Wieldable → **Weapon\***. Subscribable: base set (+Named? Named.ts declares subscribableFields — name-driven displayName). Keen has **no** augmenter.
 
 ### 4b. Authored
-short `belt knife`, long *"A plain single-edged working knife, full-tang, its grip wrapped in cord. The sort of blade a smith makes early and a traveller carries forever."*,
+short `belt knife`, long *"A plain single-edged working knife, full-tang, its grip wrapped in cord. The sort of blade a smith makes early and a traveler carries forever."*,
 keywords `[knife, belt-knife, blade, belt]`, `constructionForm: bladed`, `gradeBand: fair`, `mass: 0.2`, `length: 0.2`, `slotClaims biped: [hand:right]`, `exercises: [blades]`. **No material** — the forge flows the ingot's material and *consumed mass* onto the clone (`CraftingLogic.applyTangibleOutput`, 1833+).
 
 ### 4c. `look knife`

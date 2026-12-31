@@ -1,6 +1,6 @@
 /**
  * TPA identity-binding — the headline security regression. Travel
- * **authorization** (the registered-node set) lives on the traveller's LINE
+ * **authorization** (the registered-node set) lives on the traveler's LINE
  * — the character's own credentials (the Exchange build) — never on a carried, transferable
  * `TravelCard`. The card is a carrier: it shows its BEARER's line to a
  * terminal and holds nothing, so a card handed to another player rides on
@@ -54,16 +54,16 @@ const DEPART = "/world/test/depart"; // operational departure gate
 const OFF_GATE = "/world/test/depart-off"; // out-of-service departure gate
 const ARRIVE = "/world/test/arrive"; // restricted destination (arrival-capable)
 
-// A traveller with a line, who carries inventory, moves, gives + receives
+// A traveler with a line, who carries inventory, moves, gives + receives
 // commands.
-class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
+class Traveler extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   MobileMixin(
     SensorMixin(
       CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
     ),
   ),
 )))) {
-  static _mixinName = "Traveller";
+  static _mixinName = "Traveler";
 }
 
 const docs: Doc[] = [
@@ -161,10 +161,10 @@ async function rideFrom(
   }
 }
 
-/** A traveller with a line (their own credentials) — and no carrier yet. */
-async function makeTraveller(name: string): Promise<Traveller> {
+/** A traveler with a line (their own credentials) — and no carrier yet. */
+async function makeTraveler(name: string): Promise<Traveler> {
   const t = makeStuff(() => {
-    const a = new Traveller();
+    const a = new Traveler();
     a.setName(name);
     return a;
   });
@@ -173,7 +173,7 @@ async function makeTraveller(name: string): Promise<Traveller> {
 }
 
 /** A travel card, carried by `t`. */
-function giveCard(t: Traveller): TravelCard {
+function giveCard(t: Traveler): TravelCard {
   const card = makeStuff(() => new TravelCard());
   card.setManifestsAs("none");
   ContainmentApi.move(card, t);
@@ -181,7 +181,7 @@ function giveCard(t: Traveller): TravelCard {
 }
 
 /** The travel credential on `t`'s line. */
-function lineTravel(t: Traveller) {
+function lineTravel(t: Traveler) {
   return t.getCredential("travel")!;
 }
 
@@ -197,9 +197,9 @@ describe("TPA identity binding (integration)", () => {
     await AppSettings.warm();
     // Force the unprivileged TPA fork: with no AccessRegistry stood up,
     // AccessLogic fail-opens isWizard→true (bootstrap safety), which would
-    // otherwise divert these plain travellers to the self-powered fork.
+    // otherwise divert these plain travelers to the self-powered fork.
     vi.spyOn(AccessApi, "isWizard").mockResolvedValue(false);
-    // Plain travellers hold nothing: no self-powered hop, the TPA it is.
+    // Plain travelers hold nothing: no self-powered hop, the TPA it is.
     vi.spyOn(AccessApi, "heldExtents").mockResolvedValue([]);
   });
   afterEach(() => {
@@ -208,7 +208,7 @@ describe("TPA identity binding (integration)", () => {
   });
 
   it("tpa register writes the line, and the carried card holds nothing", async () => {
-    const a = await makeTraveller("alice");
+    const a = await makeTraveler("alice");
     const card = giveCard(a);
 
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
@@ -220,8 +220,8 @@ describe("TPA identity binding (integration)", () => {
   });
 
   it("a card handed to another player rides on THEIR clearance (headline)", async () => {
-    const a = await makeTraveller("alice");
-    const b = await makeTraveller("bob");
+    const a = await makeTraveler("alice");
+    const b = await makeTraveler("bob");
 
     // A registers the restricted destination on their line — shown by A's
     // card (a pass is the line shown by something carried; first-hour D11).
@@ -257,8 +257,8 @@ describe("TPA identity binding (integration)", () => {
   });
 
   it("a card or an implant each shows the line to the terminal", async () => {
-    const cardOnly = await makeTraveller("carol");
-    const implantOnly = await makeTraveller("dave");
+    const cardOnly = await makeTraveler("carol");
+    const implantOnly = await makeTraveler("dave");
     giveCard(cardOnly);
     ContainmentApi.move(makeStuff(() => new AetherImplant()), implantOnly);
 
@@ -278,7 +278,7 @@ describe("TPA identity binding (integration)", () => {
   });
 
   it("an out-of-service departure gate refuses the ride", async () => {
-    const a = await makeTraveller("erin");
+    const a = await makeTraveler("erin");
     giveCard(a);
     // Register R so clearance is not the reason for refusal.
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
@@ -298,11 +298,11 @@ describe("TPA identity binding (integration)", () => {
   // ⭐ The departures board is the PROSE arm of a display, and prose off
   // a screen is read per reader — never pushed. It shipped as a `card`
   // projected to everyone who could see the terminal, which meant the
-  // whole room got the board annotated against whichever traveller last
+  // whole room got the board annotated against whichever traveler last
   // touched it: wrong for everyone else, and nobody else's business.
   it("the board reads per reader, and driving it puts nothing on the screen", async () => {
-    const registered = await makeTraveller("gina");
-    const stranger = await makeTraveller("hank");
+    const registered = await makeTraveler("gina");
+    const stranger = await makeTraveler("hank");
     giveCard(registered);
     giveCard(stranger);
 

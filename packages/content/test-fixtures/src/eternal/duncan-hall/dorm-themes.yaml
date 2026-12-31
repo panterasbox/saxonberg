@@ -121,7 +121,7 @@ themes:
       shortDescription: medic's dorm room
       longDescription: >-
         Clean-lined and orderly, everything wiped and squared. An anatomical
-        chart on the wall, a row of labelled specimen jars, and a faint
+        chart on the wall, a row of labeled specimen jars, and a faint
         antiseptic sharpness that never quite leaves the air.
     bed:
       shortDescription: crisp, cornered bed
@@ -160,7 +160,7 @@ themes:
     footlocker:
       shortDescription: regulation footlocker
       longDescription: >-
-        A regulation footlocker, latched and stencilled, everything within
+        A regulation footlocker, latched and stenciled, everything within
         folded to the same crease.
 
   scholar:
@@ -184,5 +184,5 @@ themes:
     footlocker:
       shortDescription: file-stacked footlocker
       longDescription: >-
-        A footlocker topped with neat towers of labelled folders and a
+        A footlocker topped with neat towers of labeled folders and a
         lockbox of finished work.

@@ -457,7 +457,7 @@ the thing it documents, where the wiki is the community's.
 
 `help <topic>` opens a card carrying the `HelpTopic` the read already
 resolved as its `payload`. ⭐ Since the cms build (W5) that card is **the
-reading card** — the `wiki` singleton, labelled *the wiki*, which carries
+reading card** — the `wiki` singleton, labeled *the wiki*, which carries
 both a wiki page and a help topic (`alsoCarries`); the `help` card row is
 gone. A `mixin.<Name>` topic opens that mixin's wiki page (one registry
 read, `WikiRegistry.readingOf`), so `help mixin.Container` and `wiki

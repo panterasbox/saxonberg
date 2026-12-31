@@ -161,7 +161,7 @@ by their producers:
 
 ⚠ Note `harm.nonconsented` is **already computable** — the
 `accountability_events` ledger records consent on every harm fact. This
-is a producer emitting a tag it already knows, not new modelling.
+is a producer emitting a tag it already knows, not new modeling.
 
 ---
 

@@ -121,7 +121,7 @@ on `emotePrefixed`), `lib/command/parsers/msh.ts:35` (`detectEmotePrefix`),
 - `## What this slate does NOT cover` — the remaining eight bullets (⚠ the *RPG capability system* bullet links `capability-magic-slate.md`; not verified, not my cut)
 - `## Once shaped into formal requirements` — the echo, moderation-primitives, Layer 2, Layer 3 and tests bullets + the closing paragraph (⚠ which still says the reactions machine and comms substrate "wait for their own work" — one sentence, kept)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Principle` → the three numbered claims (*natural language is the medium; an emote is a diegetic act; emoji is a presentation layer chosen by the recipient*) — the subsystem's thesis; claims 1–2 are realized by the shipped shape, claim 3's recipient-side half is the unbuilt Layer 2. Candidate home: `emotes.md`'s intro / § What emotes are (which already states the first two in its own words), or the slate
 
 ### Uncertain — kept

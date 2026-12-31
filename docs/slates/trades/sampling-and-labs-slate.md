@@ -92,7 +92,7 @@ material already has the property.
 
 Unsplit, you stand at a rock face and a number appears — a UI, not a
 world. Split gives an **assayer you know by name** with a queue and a
-reputation; a **satchel of labelled samples** that makes a prospector
+reputation; a **satchel of labeled samples** that makes a prospector
 *read* as a prospector (the legibility the parent slate already values);
 and **salting** — a real, historical, commitable fraud, with the
 certified assayer existing precisely to catch it.
@@ -302,7 +302,7 @@ builds:
 
 - **Blood typing is ONE lab function, not the whole of `test`.** The
   clinical build shipped a bespoke `test` verb that names a blood type
-  over a drawn unit (the epistemic `labelled` flag). That is the narrow
+  over a drawn unit (the epistemic `labeled` flag). That is the narrow
   door; the general one is a **diagnostic lab** that runs panels
   (chemistry, haematology), **cultures** (the `Contaminable` silent
   population — grow it to name it, the honest counterpart to the spoilage
@@ -320,7 +320,7 @@ builds:
 - **The sample object is shared.** A blood tube, a swab, a biopsy are the
   same `Sample`-with-provenance this slate's open question 3 is deciding —
   the medical vertical is a second consumer of that decision, and
-  chain-of-custody matters more here (a mislabelled tube is a real harm).
+  chain-of-custody matters more here (a mislabeled tube is a real harm).
 - **First consumers:** the infirmary (the `bloodBank`'s typed stock wants
   a typed sample), the [blood-slate](../engine/blood-slate.md) sector (screening a
   donation), and diagnosis-before-treatment in the recovery loop.
@@ -337,7 +337,7 @@ placeholder the lab build replaces.
   this slate constrains its shape (Part 7) without doing it.
 - **The mining game itself** — [mining-slate](./mining-slate.md) owns
   prospecting, depth, push-your-luck; only its `assay` tier is touched.
-- **The university as an institution** — campus governance, enrolment,
+- **The university as an institution** — campus governance, enrollment,
   lab access policy live in
   [eternal-university-slate](../world/eternal-university-slate.md) /
   [college-slate](../society/college-slate.md). This slate only says the lab is a

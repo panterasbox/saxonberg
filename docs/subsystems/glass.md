@@ -123,7 +123,7 @@ glassblower's does. The kernel `salvage` branch for meltable non-metals
 clear ware: one green piece in the pot tints the lot.
 
 ⚠ The *pot's own* pickup — a campaign adding a little iron so even a
-clean piece comes back a step greener — is not modelled since the remelt
+clean piece comes back a step greener — is not modeled since the remelt
 recipe retired (the melt row's authored iron was that step, and the
 `glass.pot.ironPickup` dial was never read). Recorded seam: the pot
 imparting into what melts in it, on the heat-work rung.

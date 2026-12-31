@@ -92,7 +92,7 @@ built.
 
 ## 3. The boil, the strike and the grades — built
 
-Built (MR !439) and remodelled by matter-model-overlaps (MR !644): temper
+Built (MR !439) and remodeled by matter-model-overlaps (MR !644): temper
 and skim raise the liquor's purity, the strike crystallizes by solubility
 once seeded or stirred, and each re-strike's purity falls by the mass
 balance until it will not grain (blackstrap) →

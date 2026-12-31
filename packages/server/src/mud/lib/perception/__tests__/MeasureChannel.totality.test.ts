@@ -175,7 +175,7 @@ describe('measurement readings — no bare numerics', () => {
     for (const { name, src } of controllerSources()) {
       // Each call's argument list, up to the closing paren. Channels
       // always ride an inline object literal, so a call with no
-      // `channel:` in it is un-channelled.
+      // `channel:` in it is un-channeled.
       for (const m of src.matchAll(/\.formatMml\(([^;]*?)\)\s*\}/g)) {
         if (!/channel:/.test(m[1]!)) offenders.push(`${name}: ${m[0]}`);
       }

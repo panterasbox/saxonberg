@@ -404,7 +404,7 @@ inside its parent's map. Each map is one zone's grid or chart.
 | | navigator (about you) | Zone card (about the zone) |
 |---|---|---|
 | map | a window **centered on you** | the whole **known** zone |
-| position | known, in a grid; on an expanse, **your plot** — a reckoning with an uncertainty ring that grows as you sail and collapses on a fix, labelled as a reckoning; never the true position (*nothing fixes you by being seen*, expanse.md) | — |
+| position | known, in a grid; on an expanse, **your plot** — a reckoning with an uncertainty ring that grows as you sail and collapses on a fix, labeled as a reckoning; never the true position (*nothing fixes you by being seen*, expanse.md) | — |
 | horizon | your last `query horizon`, with its time — a button, never pushed | — |
 | compass, a `route` in progress | ✓ | — |
 | zone chain, coordinates line | ✓ | ✓ |
@@ -579,7 +579,7 @@ notable; everything else is one deliberate step away.**
   survive as their **chip in the composition strip**.
 - ⭐⭐ **The composition strip is the table of contents.** Each mixin chip
   is clickable and sends `sense <subject> --mixin <name>`. The full depth
-  is always one click away, labelled with the architecture itself — the
+  is always one click away, labeled with the architecture itself — the
   card reinforces the mixin model in the player's mind without dumping
   it at them.
 - **One method per mixin feeds both features** — its perceivable face,

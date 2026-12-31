@@ -263,7 +263,7 @@ export interface Organism {
    * a capability. Also `null` for a species with no authored curve.
    */
   getLifeStage(): LifeStage | null;
-  /** Has it reached breeding age? `false` when unmodelled or played. */
+  /** Has it reached breeding age? `false` when unmodeled or played. */
   isMature(): boolean;
   /** Kill it if it is past its span — animals only, never a person. */
   reconcileSenescence(): void;

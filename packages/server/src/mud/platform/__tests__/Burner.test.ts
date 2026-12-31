@@ -1,5 +1,5 @@
 /**
- * The furnace family — a Combustible-fuelled sustained heat source holding a
+ * The furnace family — a Combustible-fueled sustained heat source holding a
  * fuel-and-air-driven temperature: charcoal hotter than wood, a bellows hotter
  * still, smelting heat (iron's melting point) only with the bellows. A lit
  * forge heats the Meltables in its scope (`heatContents`) — the metal-melting
@@ -64,7 +64,7 @@ describe('the furnace family — held temperature', () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  it('a lit, fuelled furnace pins its held temperature', () => {
+  it('a lit, fueled furnace pins its held temperature', () => {
     const f = forge(1300);
     expect(MixinApi.isBurner(f)).toBe(true);
     expect(f.isLit()).toBe(true); // constructed lit by default (the Campfire seed)
@@ -112,7 +112,7 @@ describe('the furnace family — a burnt-out fire casts no light', () => {
    * `LightSourceMixin`, so the gate belongs there and fixes all of them
    * at once.
    */
-  it('a lit, fuelled furnace emits; doused, it is dark', () => {
+  it('a lit, fueled furnace emits; doused, it is dark', () => {
     const f = forge(1300);
     f.setEmittedFlux(120);
     // ⭐⭐ The authored flux is a CEILING, not the reading. Luminosity is

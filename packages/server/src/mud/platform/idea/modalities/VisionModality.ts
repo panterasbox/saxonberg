@@ -260,7 +260,7 @@ export class VisionModality extends Modality {
    * and outdoors at night the sky over a place and its neighbors fills them
    * (the ceramics drive A, run 32). The sky and a street's public lighting
    * are not things giving light, so a dark place with no fire near reads
-   * none. A burner gives light only while lit and fuelled. `heatK` is a
+   * none. A burner gives light only while lit and fueled. `heatK` is a
    * lit burner's own temperature (its glow's color), `null` for a light
    * with no hot body to read.
    */

@@ -6,7 +6,7 @@
 > [ground.md](../../subsystems/ground.md) ·
 > [logistics.md](../../subsystems/logistics.md)
 > **Left:** the movement economy on snow · snowshoes and skis ·
-> trail-breaking · trodden and shovelled snow · wind-drift · the avalanche
+> trail-breaking · trodden and shoveled snow · wind-drift · the avalanche
 > **Size:** a wave
 
 The climate build's requirements put this out of scope by name: *"No
@@ -30,7 +30,7 @@ is where that sentence lands.
 
 ## Open design
 
-- **Trodden and shovelled snow.** The plan's shape: `getSnowDepthM()`
+- **Trodden and shoveled snow.** The plan's shape: `getSnowDepthM()`
   minus a persisted `snowRemovedMm` with a stamp (the snow keeps falling
   on top). A trail is a place's state, so it wants the document tree, not
   a collection.

@@ -18,7 +18,7 @@
 # against HIM — the alternative was to invent an institution that fields
 # an outlaw, which is a contradiction.
 # Brain-driven in combat by the session's default combatant brain; his
-# `arms` brain takes the knife off the duelling-stone and wields it.
+# `arms` brain takes the knife off the dueling-stone and wields it.
 class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
@@ -69,7 +69,7 @@ data:
     - { disposition: honesty, valence: 60 }
     - { disposition: warmth, valence: -20 }
   behaviors:
-    # Take up the knife on the duelling-stone and keep it in hand.
+    # Take up the knife on the dueling-stone and keep it in hand.
     - brain: /lib/behavior/arms
       trigger: candidate
     # Ambient menace between bouts.

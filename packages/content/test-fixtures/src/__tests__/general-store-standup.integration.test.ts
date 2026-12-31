@@ -503,7 +503,7 @@ describe("general-store standup (real seeds)", () => {
   it("the goods are real — the torch lights, the skin holds fluid, the knife is a weapon", async () => {
     const counter = await StuffApi.singleton<Stock>(COUNTER);
 
-    // ⭐ The torch is a real FUELLED light: dark off the shelf, lights
+    // ⭐ The torch is a real FUELED light: dark off the shelf, lights
     // when you light it, dark again when doused (VisionModality reads
     // this flux live). Since the envelope build it is a `Lamp` — a
     // small furnace with a light on it — rather than a `Switchable`,

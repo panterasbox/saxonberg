@@ -591,7 +591,7 @@ export const AppSettingKeys = {
    * gate's mana came from, because the operator resells its own supply
    * at its cost basis. A line-fed gate is cheap; a frontier post
    * running on bought cells is dear (`tpa.manaRate.cell`), and the
-   * traveller can see which is which by looking at the terminal.
+   * traveler can see which is which by looking at the terminal.
    * *Calibrate at launch.*
    */
   tpaManaRateMains: "tpa.manaRate.mains",
@@ -1614,7 +1614,7 @@ export const AppSettingKeys = {
    * read over game-time with NO far-past guard (food rots over the whole
    * absence) and no linkdead freeze. The rate is
    * `μ_max · f_T(T) · f_aw(a_w)`; the per-material half (activation energy,
-   * water activity) is tabulated on the `Material`, never dialled here.
+   * water activity) is tabulated on the `Material`, never dialed here.
    * See docs/subsystems/spoilage.md.
    */
   /** Spoilage — the maximum specific growth rate (per game-hour) at the
@@ -2601,7 +2601,7 @@ export const AppSettingKeys = {
   waterSnowRateMmPerHour: "water.rate.snow",
 
   /** Water — fraction of precipitation that reaches a channel rather
-   * than evaporating or soaking away. The rest is not modelled: this
+   * than evaporating or soaking away. The rest is not modeled: this
    * build's non-goal is mass conservation at watershed scale — the sky
    * supplies and the sea absorbs. */
   waterRunoffCoefficient: "water.runoffCoefficient",

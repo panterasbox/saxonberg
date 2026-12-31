@@ -68,7 +68,7 @@ describe('a stated media list is matched on the MEDIUM, not the mode', () => {
     expect(barge.admits(ford)).toBe(true);
   });
 
-  it('refuses a traveller whose medium the caller could not resolve', () => {
+  it('refuses a traveler whose medium the caller could not resolve', () => {
     // ⚠ `null` medium is a resolve FAILURE, and failing closed is the
     // only honest answer: a mode nobody could load might be anything.
     const unknown = new TravelProfile({ mode: 'glide', medium: null });

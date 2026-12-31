@@ -81,7 +81,7 @@ rests on every ambient change firing one:
 ### ⭐⭐ The furnace couple — a heat source that HOLDS you outranks the biome
 
 `restamp()` asks `heatSourceK()` before it walks the biome chain: if the
-host's container is a lit, fuelled `Furnace`, or the host **rests on**
+host's container is a lit, fueled `Furnace`, or the host **rests on**
 one, that furnace's `getHeldTemperatureK()` **is** the ambient.
 
 The couple is read here, on the body being heated, rather than added as
@@ -1095,7 +1095,7 @@ icebox has a clock at all.
 ### ⭐⭐ The active twin — ClimateControl (Thing ≡ Location)
 
 The cold-storage build (2026-10-01) added the **active** cooler/heater.
-Where a furnace pins a *body* at a fuelled temperature,
+Where a furnace pins a *body* at a fueled temperature,
 **`ClimateControlMixin`** (`lib/thermal/ClimateControl.ts`) drives an
 **air** — the `Atmospheric` envelope — toward a `setpointK` while its
 supply is live, and lets it drift when cut. Because it drives the envelope

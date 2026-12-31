@@ -71,7 +71,7 @@ loaded at the read. `lint:census` walks `nodes[].stocks[].species`.
 bound — a toxin is a `max` with a margin, there is no second shape), the
 season is `0/1`, and **the fit is the minimum**, with the parameter at
 the minimum returned as `limiting`. An unauthored parameter is factor
-`1` (soil's *unmodelled is not zero*); a `null` habitat is fit `0`.
+`1` (soil's *unmodeled is not zero*); a `null` habitat is fit `0`.
 Interactions live in the derivation of the **state** (warm water holds
 less oxygen), never in the combining rule.
 
@@ -366,7 +366,7 @@ It found three things wire could not:
    `scrollTop: 0`). The build's centerpiece read is one silent scroll
    away. The card surface's, not fishing's — recorded on
    [card-surface.md](./card-surface.md).
-3. ⚠ **`look cane` prompts with two buttons both labelled *a cane rod***
+3. ⚠ **`look cane` prompts with two buttons both labeled *a cane rod***
    (the shelf's `par: 2`) — a choice that cannot be made. The
    `distinguishing` form exists for exactly this
    ([presentation.md](./presentation.md)); the prompt does not use it.

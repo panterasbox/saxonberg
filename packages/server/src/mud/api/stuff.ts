@@ -1469,7 +1469,7 @@ export class StuffApi {
    * {@link HydrationSource} and runs each one now, inside the
    * constructor frame, after the content step and before `onCreate`.
    *
-   * ⭐⭐ **There is no lazy option, and that is a modelling decision
+   * ⭐⭐ **There is no lazy option, and that is a modeling decision
    * rather than a missing feature.** Hydration is an INITIALIZATION step
    * with a terminus: it runs once, before the object is observable, and
    * then it is done — which is why freshness is not one of its

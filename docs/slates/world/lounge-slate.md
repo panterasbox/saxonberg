@@ -1167,7 +1167,7 @@ So the corrected principle is **not** *"remove the treasure"* but:
 |---|---|
 | **volume** (flip constantly) | **log saturation** on reception (`ln(1 + Σ)`) — volume does not pay |
 | **collusion** (friends never revert) | **dilutes with room size** (you need a room, not a friend) and **it is visible** |
-| **revert-griefing** | reverting is **free and unsignalled for the reverter**, but **attributed** — a serial reverter is visible as one |
+| **revert-griefing** | reverting is **free and unsignaled for the reverter**, but **attributed** — a serial reverter is visible as one |
 
 **Magnitude: small.** One tap among several, capped by existing
 saturation. **A remote-hog must never out-earn a beloved host.** The
@@ -2310,7 +2310,7 @@ You show Rhea the ace of spades.
 
 **Social information leakage as a first-class action** — free in the
 perception model, and something a card website **structurally cannot
-do.** The seed of every table dynamic worth having: signalling,
+do.** The seed of every table dynamic worth having: signaling,
 needling, the deliberate half-reveal.
 
 ### ⭐⭐⭐⭐ Cheating is the STEALTH SUBSYSTEM applied to a table

@@ -234,7 +234,7 @@ export interface SnowCover {
   /**
    * No melt-out within the walk-back bound: the pack is reported at the
    * cap (`climate.snow.perennialMaxMm`) — firn and glaciers are not
-   * modelled, and a reading says *perennial* rather than a number.
+   * modeled, and a reading says *perennial* rather than a number.
    */
   perennial: boolean;
   /** The melt window's length, s. */
@@ -538,7 +538,7 @@ export type WeatherPinMode = 'frozen' | 'alive';
  * this weather." One declarative `{ type, mode }` field, authored on both
  * the `Locality` tier (covers its address subtree) and the scope tier
  * (`AtmosphericMixin`, a single room overriding within an otherwise-
- * modelled Locality), resolved by one shared upward walk. Higher-precedence
+ * modeled Locality), resolved by one shared upward walk. Higher-precedence
  * than the {@link ClimateLean}; the model never overrides it (D).
  */
 export interface WeatherPin {
@@ -632,7 +632,7 @@ export type WeatherProvenance =
  * The single resolved atmospheric state every Wave-2 consumer reads
  * (wetness / thermal / electricity / light / `analyze`), folding
  * **authored pin → procgen (climate-lean-shaped) → biome** in precedence.
- * Indifferent to whether the weather is authored or modelled — an authored
+ * Indifferent to whether the weather is authored or modeled — an authored
  * always-rainy room and a procgen storm produce the same `precipitationHere`
  * downstream (the spine invariant). Nobody calls `weatherAt`/`deviationFor`
  * directly except the resolver and the biome fold.

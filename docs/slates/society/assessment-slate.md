@@ -187,7 +187,7 @@ From the player's seat that **is** *take a test, unlock an ability*.
 them the magic grid, a few coarse fields, prerequisite edges nearly empty. *"'Mining' isn't just
 'mining' anymore."* The pass anchors depth on external taxonomies rather than inventing it —
 **ESCO** (the EU skills/occupations classification), **O\*NET** (US occupational task
-statements), **ISCED-F**, **Wikidata/Wikipedia** — and marks each proposed node **modelled**
+statements), **ISCED-F**, **Wikidata/Wikipedia** — and marks each proposed node **modeled**
 (a mechanic exercises it), **seam** (a slated build will) or **out** (real, not this game's).
 Lockcraft is the pilot cluster; a pilot draft of its subtree exists (2026-11-02, unreviewed, kept out of the tree). Output, when run: `discipline-tree-slate.md` (a slate; migrating
 transcript rows onto finer nodes is its own build).

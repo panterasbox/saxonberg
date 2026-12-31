@@ -1,7 +1,7 @@
 # Fast travel (the Teleport Authority)
 
 > ⭐ **Since the Exchange build (MR !742):** clearance lives on the
-> traveller's LINE at the Exchange. `tpa register` writes it there, and since
+> traveler's LINE at the Exchange. `tpa register` writes it there, and since
 > the first-hour build (D11) it too needs a carrier showing the line to the
 > terminal, as `teleport` on a pass does — a
 > phone, an implant, or the travel card, which is now a carrier
@@ -43,7 +43,7 @@ and structurally the kernel's. Three things moved:
    physics prices the lift. See [magic.md](./magic.md) and
    [arcane-science.md](../arcane-science.md).
 2. **The network is a UTILITY selling a capability its customers do not
-   have.** It runs on mana, from a cell or a city line or a traveller's
+   have.** It runs on mana, from a cell or a city line or a traveler's
    own reserve, and it resells that mana at its cost basis — so a
    frontier post on bought cells quotes a dearer ride than a city gate on
    the line, and nobody tuned that number.
@@ -102,7 +102,7 @@ in; the mechanism belongs to the system.**
 nodes. It owns a **directionality** (`arrival` / `departure` / `both`),
 a directed set of **routes**, a **selected destination** (state), an
 advance policy, an inert `status` seam, and `getArrivalRoom()` (where
-travellers land — the node's own container).
+travelers land — the node's own container).
 
 The concrete `TpaTerminal` (`/system/tpa/thing/TpaTerminal`) renders this
 directionality as a **diegetic status light** — the *color of the
@@ -143,7 +143,7 @@ model (see [augmentation.md](./augmentation.md)):
 ## Identity-bound clearance (the card is an instrument, not a passport)
 
 Travel **authorization** — the registered-node set — is a structural
-property of the *traveller's identity*: it is read from and written to the
+property of the *traveler's identity*: it is read from and written to the
 actor's own **aether-hosted wallet** only, never a carried, transferable
 card. The split is deliberate:
 
@@ -215,7 +215,7 @@ wallet.
   from 2026-08-01: the board was unreachable from a bare `teleport` for
   its whole life, for two independent reasons. An extent-holder
   self-powered past the TPA fork before it ran, and an unregistered
-  traveller was refused by the registration gate before it rendered — so
+  traveler was refused by the registration gate before it rendered — so
   the only people who could see the routes were the ones who already had
   them. The TPA reform fixed it by deciding on "was a keyword typed"; the
   first-hour build gave the board its own verb under the Authority's
@@ -312,12 +312,12 @@ the stop recorded, if it rode on a ticket.
 
 ⚠ The **one** refusal the kernel falls through on is
 `route-not-found` — the network not going somewhere is not a refusal of
-the traveller. Every other refusal is final, and is rendered in the
+the traveler. Every other refusal is final, and is rendered in the
 node's own words.
 
 ⭐⭐ **The ride issues no `prepareCast` and no `resolveCast`.** It quotes
 `MagicApi.relocationCost`, draws that many τ off the gate, settles the
-money, and moves the traveller. That is D10's *"the TPA is a utility
+money, and moves the traveler. That is D10's *"the TPA is a utility
 selling a capability its customers do not have"* expressed structurally:
 a ride through the cast pipeline would inherit the band gate, and **the
 network's entire customer base would be locked out of the network.** The
@@ -356,8 +356,8 @@ whole difficulty. The view carries `onExcess: error` so no other path can
 silently pick a winner, and the specification is checked BEFORE the
 faculty gate: a vague name is a failure about the place, not about you.
 
-The anchored hop **refuses a short pool** rather than overchannelling
-into strain. Overchannelling is a fair price for a firebolt you chose to
+The anchored hop **refuses a short pool** rather than overchanneling
+into strain. Overchanneling is a fair price for a firebolt you chose to
 force; paying it to travel would make strain the ordinary cost of getting
 anywhere.
 
@@ -389,7 +389,7 @@ You reach a node **by other means first** (walk, story), `tpa register`
 your pass at it to add it to your allowed set, *then* you can fast-TP to
 it. Explicit, diegetic — not auto-unlock. The one other way in is a
 **ticket**: arriving on one records the stop (below). `quoteRide` checks
-`isRegistered(ref)` before travelling and, with no ticket for the trip,
+`isRegistered(ref)` before traveling and, with no ticket for the trip,
 refuses with *that stop isn't on your pass yet — reach it once on foot and
 `tpa register`, or ride there on a ticket*.
 
@@ -424,13 +424,13 @@ the gate would actually do, and money can buy the first visit.
 
 ### One price, one decision (D9)
 
-- **`priceRide(traveller, ref, powered)`** is the arithmetic and nothing
+- **`priceRide(traveler, ref, powered)`** is the arithmetic and nothing
   else: the departing gate's share of the route fee, the network fee, the
-  arrival surcharge, and mana at the gate's rate (zero when the traveller
+  arrival surcharge, and mana at the gate's rate (zero when the traveler
   powers the hop) — `{ gate, network, arrival, mana, total, costTau }`.
-- **`quoteRide(traveller, route, spec)`** is the gate's whole decision,
+- **`quoteRide(traveler, route, spec)`** is the gate's whole decision,
   read without acting: departures · status · armed (the three
-  whole-terminal reasons) · **how this traveller goes** — by pass if the
+  whole-terminal reasons) · **how this traveler goes** — by pass if the
   stop is on it, else by a ticket they present for this gate and this
   stop, else blocked (a ticket for another gate, no pass, not on the
   pass) · mobile · the hop against the gate (`stateForDraw`, never
@@ -466,7 +466,7 @@ diagnostic, never allowed to erase the board.
 
 ### A pass is one predicate (D11)
 
-`traveller.presentCredential('travel', node) !== undefined` — the line,
+`traveler.presentCredential('travel', node) !== undefined` — the line,
 shown to this terminal by something carried. The board's no-pass line,
 `tpa register`'s refusal and a pass ride all ask it. A ticket ride does
 not.
@@ -658,7 +658,7 @@ Read the composition bottom-up and every layer is forced:
 
 | layer | why it is there |
 |---|---|
-| **`ConduitMixin`** | ⭐ the most load-bearing find in the reform. `MagicLogic.bestConduitFor` scans the actor's ENVIRONMENT for a conduit and refuses a transfer without one — *"bare hands are a poor road for that much energy."* A terminal that composes it **is its own coupling**, so a traveller pours their pool in with no rod, no bench, and zero kernel change. Already true in the fiction: the terminal is a brass pillar, and brass conducts. |
+| **`ConduitMixin`** | ⭐ the most load-bearing find in the reform. `MagicLogic.bestConduitFor` scans the actor's ENVIRONMENT for a conduit and refuses a transfer without one — *"bare hands are a poor road for that much energy."* A terminal that composes it **is its own coupling**, so a traveler pours their pool in with no rod, no bench, and zero kernel change. Already true in the fiction: the terminal is a brass pillar, and brass conducts. |
 | **`ChargedMixin`** | an impulse device *draws per use off a stored charge*. The reservoir IS the impulse shape — it is what makes `dry` mean something, what `chargeFrom` needs a shell for, and what makes three supplies three ways of filling ONE thing rather than three parallel draw paths. |
 | **`SlottedMixin`** | the `battery` bay. `accepts` may only name a KERNEL `Mixins` value, so the bay takes any charged shell and `ManaCell.fitsSlot` narrows candidate-side. |
 | **`ContainerMixin`** | a part that goes into a machine has to physically BE somewhere. The slot is occupancy; containment is location — the `plant`-into-a-pot order. |
@@ -740,12 +740,12 @@ unioning the chain. If that ever changes, the fix is `zap.yaml` growing
 
 A route carries an author-set **`fee`** (`TravelRoute.fee`, minor units;
 `0` = free — the lounge↔terminus hops stay free). A paid ride **settles the
-fare before travelling** (the node's own `settleFare`, by `settle`'s `any`
+fare before traveling** (the node's own `settleFare`, by `settle`'s `any`
 kind — the leg is chosen inside the primitive, so a card that throws after
 posting is never followed by a cash charge; the quote already said it
 would clear); insufficient funds **refuses the ride** in the
 `insufficient-coin` row's words (*"That's ⊙2.00 — you have ⊙1.00."*) — no
-partial charge, no τ kept, traveller not moved. A cash fare with no
+partial charge, no τ kept, traveler not moved. A cash fare with no
 local till takes the coin whole or not at all (a failed posting puts it
 back). The
 fare **splits the operating budgets** over banking's remittance-split seam
@@ -834,12 +834,12 @@ buys in bulk.
 
 The consequence is legible without a gauge and is what AC13 asserts: two
 otherwise-identical gates quote **different prices for the same ride**,
-and the traveller can see WHY by looking at what is feeding each one. On
+and the traveler can see WHY by looking at what is feeding each one. On
 a **level** hop both rates round to a single credit and the mana is a
 rounding error on the fare; on a real **climb** the `mgh` term dominates
 and they visibly diverge.
 
-⚠ A traveller who **channels their own** pays a mana charge of **zero**
+⚠ A traveler who **channels their own** pays a mana charge of **zero**
 (AC11) — you cannot be charged for mana the operator did not buy. That
 is the same ride at two prices, and the difference is a physical fact
 about who supplied the energy.
@@ -850,7 +850,7 @@ operator, the one that bought the mana.
 **Arrival surcharge (destination-imposed).** On top of the route's `fee`, a
 **destination node** can impose its own **`surcharge`** (`FastTravel.surcharge`,
 minor units, optional like the fee) — a charge just for *using that terminal as
-a destination*. The traveller pays `total = fee + surcharge` (plus the mana
+a destination*. The traveler pays `total = fee + surcharge` (plus the mana
 leg); the board shows that whole price and, under the rows, its parts
 (`priceRide`'s gate · network · arrival · mana). The surcharge is
 collected by the Business operating the **destination terminal**

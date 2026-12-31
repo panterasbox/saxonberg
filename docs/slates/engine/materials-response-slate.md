@@ -229,7 +229,7 @@ conductivity · electrical conductivity · water absorption · hardness ·
 toughness. **There is no elasticity and no impermeability-under-deformation**
 — which is rubber's entire distinguishing property, with nowhere to live.
 
-⚠ **And containment under pressure is essentially unmodelled.** `bulk.md` and
+⚠ **And containment under pressure is essentially unmodeled.** `bulk.md` and
 `thermal.md` mention pressure **zero times**; `SealableMixin` is a binary
 open/closed latch for doors and windows. **A gasket only matters where
 containment can FAIL**, so the property axis without the failure mode buys
@@ -279,7 +279,7 @@ case — the one `electricity.md` teaches counterplay with — is served **today
 
 > ⭐ **So the gap is narrower and sharper than "an elasticity axis": it is the
 > CONTAINMENT FAILURE MODE.** A gasket only matters where containment can fail,
-> and pressure is still unmodelled (`bulk.md` and `thermal.md` mention it zero
+> and pressure is still unmodeled (`bulk.md` and `thermal.md` mention it zero
 > times; `SealableMixin` is a binary door latch). A number for springiness buys
 > nothing until something can leak.
 

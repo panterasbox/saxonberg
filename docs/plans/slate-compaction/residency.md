@@ -146,7 +146,7 @@ shipped shape, in the consolidated block).
   `presence-hollowing-slate.md`, not verified to exist but out of this
   batch's scope).
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Static sibling — and what's new` — explains the
   static-`populates:-onto` vs dynamic-runtime-draw relationship. Not
   itself a shipped/unshipped claim; still the framing the surviving

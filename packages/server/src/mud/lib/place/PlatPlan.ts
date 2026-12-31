@@ -79,7 +79,7 @@ const PLANAR = ['north', 'south', 'east', 'west'] as const;
  * This is the answer to *why is a gate not just `north`?* A reach of
  * lane carries several frontages, so one compass point cannot serve them
  * all; the gate used to be directioned by the lot LEAF (`lot-7`, what is
- * stencilled on the stake), which a grid refuses inside its own zone —
+ * stenciled on the stake), which a grid refuses inside its own zone —
  * which is why the lots zone had to exist.
  *
  * But a road runs along ONE axis, which leaves the other six planar

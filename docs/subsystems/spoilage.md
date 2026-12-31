@@ -459,7 +459,7 @@ kill reads `workingHeatK`; the ceiling reads `deliveredHeatK`.
 
 `lib/thermal/ThermalDose.ts` (the gauge) over `CraftingApi.doseOver` /
 `scorchOver` / `donenessBandFor` (the arithmetic). Spoilage models the *microbial* consequence
-of heat; nothing modelled the *culinary* one. A loaf was done because
+of heat; nothing modeled the *culinary* one. A loaf was done because
 `bake` said so, and then stayed done forever inside a 500 K oven.
 
 Doneness is a **dose**, accumulated while the food is hot and — this is
@@ -955,7 +955,7 @@ twice would have passed a build whose renderer said nothing at all.
 All in `AppSettingKeys` with seeded-literal fallbacks, seeded by the
 platform pack. ⚠ The per-material half of the law (activation energy,
 water activity) is tabulated on the `Material` and is deliberately NOT
-dialled here — a global "meat spoils faster" knob would erase the point.
+dialed here — a global "meat spoils faster" knob would erase the point.
 
 | key | default | what it is |
 |---|---|---|
@@ -1076,7 +1076,7 @@ test, not a driven act.
 - **Wetness does not feed water activity.** A rain-soaked biscuit really
   does spoil faster, and the conversion from `WetMixin` saturation to an
   effective a_w is a follow-on. v1 reads the authored value only.
-- **Alcohol and acidity are not modelled as preservatives.** Spirits,
+- **Alcohol and acidity are not modeled as preservatives.** Spirits,
   vinegar and bitters are inert by authoring no activation energy, with
   the reason recorded here rather than pretended at in the rate law.
   Staling by oxidation (coffee, oil going rancid) is not a microbial

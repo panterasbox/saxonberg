@@ -39,7 +39,7 @@ import type { SampleAnswer, SampleRequest } from "../../lib/instrument/Sampleabl
 import { Quantity } from "../../lib/quantity";
 import { GrowingMixin, type GrowthStage, type Growing } from "../../lib/husbandry/Growing";
 import { SlottableMixin } from "../../lib/slot/Slottable";
-import type { LabelAnswer, LabelRequest } from "../../lib/description/Labelled";
+import type { LabelAnswer, LabelRequest } from "../../lib/description/Labeled";
 import { SampledMixin } from "../../lib/instrument/Sampled";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
@@ -188,7 +188,7 @@ export default class Plant extends PlantBase {
    * anything at all when the soil had headroom, so a routine top-up is
    * genuinely the easy end rather than a grind — and the estimator makes a
    * trivial success barely move the estimate, which is what stops the easy
-   * end from being a levelling-mill.
+   * end from being a leveling-mill.
    */
   public override careDifficulty(): Difficulty {
     switch (this.getConditionBand()) {
@@ -216,7 +216,7 @@ export default class Plant extends PlantBase {
    *
    * `null` when unrooted: not being in a pot is not a *root* constraint
    * (an unrooted plant is already in trouble via water, since nothing can
-   * hold moisture for it, and modelling it twice would double-punish).
+   * hold moisture for it, and modeling it twice would double-punish).
    */
   protected override rootRoom(): number | null {
     // ⭐ Only a pot or a bed has a root CEILING. Ground the plant stands
@@ -320,7 +320,7 @@ export default class Plant extends PlantBase {
    * ⭐ **Label a crop in a field: mark ONE plant out** (field population D6):
    * one living individual of the stand's kind, left standing where it was
    * (`takeSpecimen(0, { cut: false })`), named by the label (else the
-   * labeller's name), with a root zone of its own — so water and feed aimed
+   * labeler's name), with a root zone of its own — so water and feed aimed
    * at it reach it alone. Anything else is the default label.
    */
   public override async labelBy(actor: Stuff, req: LabelRequest): Promise<LabelAnswer> {
@@ -341,8 +341,8 @@ export default class Plant extends PlantBase {
     const text = req.text.trim();
     // ⭐ With no text, YOUR name goes on it — the verb's own meaning.
     const label = text.length > 0 ? text : actor.getPresentation();
-    if (MixinApi.isLabelled(individual)) individual.setLabel(label);
-    const written = MixinApi.isLabelled(individual) ? individual.getLabel() : label;
+    if (MixinApi.isLabeled(individual)) individual.setLabel(label);
+    const written = MixinApi.isLabeled(individual) ? individual.getLabel() : label;
     if (MixinApi.isVisible(individual)) {
       const base = noun || individual.getShortDescription();
       individual.setShortDescription(`${base} labeled "${written}"`);

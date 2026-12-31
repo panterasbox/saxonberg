@@ -11,7 +11,7 @@
  *
  * The first cut incremented the tally the instant you typed the verb,
  * while telling you *"it will be 145 days"* — so gestation was announced
- * and not modelled, the offspring were born adult, and the herd was an
+ * and not modeled, the offspring were born adult, and the herd was an
  * unbounded faucet for the length of a season. It also claimed the
  * offspring's character was *"seeded from its parentage… which gives
  * selection real traction"*, and that was simply false: the new head was

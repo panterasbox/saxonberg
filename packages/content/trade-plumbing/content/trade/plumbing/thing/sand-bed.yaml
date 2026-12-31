@@ -1,4 +1,4 @@
-# The sand bed (water-supply W5) — a long table of damp, levelled sand: pour
+# The sand bed (water-supply W5) — a long table of damp, leveled sand: pour
 # molten lead along it and it sets as a sheet.
 class: /platform/thing/Mold
 data:

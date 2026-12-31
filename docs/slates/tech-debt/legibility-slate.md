@@ -235,7 +235,7 @@ the path you are writing to.
 
 ### The pain, measured
 
-83 rows carry `props:`, totalling 433 entries, of which **168 (39%) are
+83 rows carry `props:`, totaling 433 entries, of which **168 (39%) are
 pure repeats of a line already in the same list.** Six identical stools
 in the bar. Twelve identical coupes in the glass rack. Twelve identical
 limes in every one of thirteen crate rows.
@@ -368,7 +368,7 @@ normal case — you would split on nearly every interaction and re-merge
 on every put-back, and a stack of six stools could not have one of them
 broken, dyed or sat on without forking.
 
-⭐ **That is modelling a presentation problem as a state problem: the sim
+⭐ **That is modeling a presentation problem as a state problem: the sim
 gets less honest so the text gets shorter.** Leave `Stackable` alone.
 
 ### Decided: the server groups, the client expands

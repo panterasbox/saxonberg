@@ -10,7 +10,7 @@
  * (not a mixin on a place) adding an account, a bank, and its operating
  * locations. An actor's `EmployedMixin` holds the `Employment` records the
  * roster materializes; on-shift confers the Position's duties via the
- * augment substrate (so an on-shift bartender fulfils `order` and an
+ * augment substrate (so an on-shift bartender fulfills `order` and an
  * off-shift one does not).
  *
  * ⚠ **Employment is independent of money movement.** `postTransaction`

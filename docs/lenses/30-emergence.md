@@ -202,7 +202,7 @@ Tip 5 answers it:
 > fishery's `drawn` against its recharge, spoilage clocks, `exert`'s five
 > slow stocks, the ledger, chain of title, participation decay, induced
 > lanes — every one of those is a **constraint change**, which is why each
-> earns its complexity and an individually-modelled raindrop would not.
+> earns its complexity and an individually-modeled raindrop would not.
 
 ⭐ **And the RGO law is tip 5 in its purest form** — *a reservoir with a
 recharge law, drawn by an act* is literally *"every move changes the very

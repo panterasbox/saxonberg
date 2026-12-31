@@ -467,7 +467,7 @@ poisoner's vocation, mechanically.**
 > ⛔ **The standing donor CARD was built and then CUT (2026-10-05).** The
 > blood-economy build shipped `PersonaMixin.donorCard` + a `transfusionConsent`
 > ladder + a `donor` verb, and we cut the whole apparatus before merge: it
-> modelled a decision that is not one. Registration was free and
+> modeled a decision that is not one. Registration was free and
 > non-binding (so being "a donor" was not a weighable choice), and a
 > standing `wont` directive against life-saving blood is a near-universally
 > irrational pre-commitment — lens 4 wants a gauge that turns an
@@ -480,7 +480,7 @@ poisoner's vocation, mechanically.**
 > ⭐ **Where a standing directive DOES belong — a future slate.** The
 > original ask was **post-mortem body/organ donorship**, and *that* has a
 > real matrix: death, re-embodiment, and the corpse (a forensic Creature)
-> are all modelled, so "what happens to my body when I die" is a genuine,
+> are all modeled, so "what happens to my body when I die" is a genuine,
 > consequential pre-commitment a person cannot make in the moment. Design
 > it against `mortality.md`'s corpse + `reembody`, not against transfusion.
 

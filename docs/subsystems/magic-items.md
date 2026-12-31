@@ -941,7 +941,7 @@ blue*.
 
 A collision is a **parser ambiguity bug**, not a stylistic wobble — if
 *amber* is both a wand descriptor and a material keyword, `look at amber`
-has two answers. And it is a modelling lie besides: material is a closed
+has two answers. And it is a modeling lie besides: material is a closed
 curated set with real physical consequences.
 
 ⚠ **The lint runs in both directions.** Adding *amber* as a gemstone
@@ -1069,7 +1069,7 @@ revealed), never the true band. Two unknown items merge regardless of
 their true state, so **merge behavior leaks nothing** — a stack that
 silently refused to merge would be a free curse detector.
 
-A **labelled** item does not auto-merge: a player wrote on that one on
+A **labeled** item does not auto-merge: a player wrote on that one on
 purpose.
 
 ---
@@ -1296,7 +1296,7 @@ dark, with no sense of touch, and the "a sightless reader is not
 excluded" payoff came from a gate being **skipped** rather than from a
 model.
 
-> ⚠ **Touch is not organ-modelled.** `sensoryPorts` describes organs
+> ⚠ **Touch is not organ-modeled.** `sensoryPorts` describes organs
 > (count, position — eyes, ears, a nose), so **no shipped body plan
 > declares touch**; it is the integument and the schema cannot say it.
 > A gate that required it in the sensorium made every embossed text
@@ -1354,7 +1354,7 @@ the **arcane library**: `packages/content/arcane-library/src/thing/{GlowlightMot
 `ring-of-veil.yaml` · `amulet-of-glowlight.yaml` (the worn exemplars)
 
 **Identification** — `lib/identification/Appearance.ts` ·
-`DescriptorBank.ts` · `Identifiable.ts` · `lib/description/Labelled.ts` ·
+`DescriptorBank.ts` · `Identifiable.ts` · `lib/description/Labeled.ts` ·
 `Marked.ts` · `platform/idea/catalogue/DescriptorBankCatalogue.ts` ·
 `content/kinds/craft/descriptor-bank.yaml` (platform) ·
 `packages/content/arcana/content/descriptor-banks/` ·

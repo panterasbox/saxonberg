@@ -1,6 +1,6 @@
 /**
  * Blood.blend — pouring one unit into another (blood build D4). Equal
- * labelled type is kept; anything else becomes `mixed`, which is
+ * labeled type is kept; anything else becomes `mixed`, which is
  * compatible with nobody (the anti-laundering rule).
  */
 
@@ -11,34 +11,34 @@ import type { BloodUnit } from '../Blood';
 const S = '/stuff/idea/species/test/human';
 const unit = (
   type: BloodUnit['type'],
-  labelled = true,
+  labeled = true,
   speciesPath = S,
   system?: string,
 ): BloodUnit => ({
   speciesPath,
   system,
   type,
-  labelled,
+  labeled,
   donorIdentityPath: '/who/' + type,
 });
 
 describe('Blood.blend', () => {
-  it('same type + both labelled → kept, labelled', () => {
+  it('same type + both labeled → kept, labeled', () => {
     const out = new Blood(unit('A')).blend(unit('A'));
     expect(out.type).toBe('A');
-    expect(out.labelled).toBe(true);
+    expect(out.labeled).toBe(true);
   });
 
-  it('same type but one unlabelled → kept type, unlabelled', () => {
+  it('same type but one unlabeled → kept type, unlabeled', () => {
     const out = new Blood(unit('A', true)).blend(unit('A', false));
     expect(out.type).toBe('A');
-    expect(out.labelled).toBe(false);
+    expect(out.labeled).toBe(false);
   });
 
-  it('different ABO → mixed, unlabelled', () => {
+  it('different ABO → mixed, unlabeled', () => {
     const out = new Blood(unit('A')).blend(unit('B'));
     expect(out.type).toBe('mixed');
-    expect(out.labelled).toBe(false);
+    expect(out.labeled).toBe(false);
   });
 
   it('different species with no declared system → mixed (own-path fallback)', () => {
@@ -51,7 +51,7 @@ describe('Blood.blend', () => {
     const dwarf = unit('O', true, '/x/dwarf', 'hominid');
     const out = new Blood(human).blend(dwarf);
     expect(out.type).toBe('O');
-    expect(out.labelled).toBe(true);
+    expect(out.labeled).toBe(true);
   });
 
   it('different systems → mixed even when ABO matches', () => {

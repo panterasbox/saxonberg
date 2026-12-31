@@ -583,7 +583,7 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
      * ⭐⭐ The cocoon is spun from the worm's own gland (D10): its share of
      * the fifth-age body against the shipped reference — 1 for the shipped
      * larva, more for a breed with a bigger gland. The species not resident
-     * reads 1 (unmodelled is the ordinary case).
+     * reads 1 (unmodeled is the ordinary case).
      */
     private glandFactor(): number {
       const species = StuffApi.findByTemplatePath<Species>(BOMBYX);

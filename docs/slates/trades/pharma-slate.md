@@ -368,7 +368,7 @@ machinery; a `Condition` seed with a `toxinBehavior`, like every active.
 worth waiting for: the nutrition build's two body stocks make weight
 loss *without exertion* draw down **both** fat and lean — which is the
 lean-mass loss the real-world data shows — and stopping the drug
-returns absorption to baseline while the appetite it never modelled
+returns absorption to baseline while the appetite it never modeled
 returns with it, so the **rebound** falls out of the months clock. The
 model would say the true things unprompted.
 

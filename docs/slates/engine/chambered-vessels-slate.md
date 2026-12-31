@@ -213,7 +213,7 @@ remaining work is that the host's own description must speak its declared parts:
 
 > A squat refrigerator hums against the wall, its freezer door shut.
 
-> `look refrigerator` → Enamelled steel, rounded at the corners. Two
+> `look refrigerator` → Enameled steel, rounded at the corners. Two
 > compartments: the fresh box, standing open, and the freezer, shut.
 
 ⚠ **The gap:** the precedent for slot occupants surfacing through a host is

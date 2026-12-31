@@ -1028,7 +1028,7 @@ broken row's costume. `MAKE` made it concrete: it went live with the
 account roll-up, and a live row carries no reason line, so it sat under
 a bare `—` reading as **more** broken than the hatched rows around it,
 every one of which at least explained itself. Every item here is a
-button that does something — labelling one with the vocabulary of
+button that does something — labeling one with the vocabulary of
 absence describes the *figure* where the column describes the
 *affordance*. The phone's shelf screen always named its actions (`pin`
 / `to bar` / `remove`); this was the desktop half catching up.

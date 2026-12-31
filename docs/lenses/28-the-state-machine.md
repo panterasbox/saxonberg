@@ -312,7 +312,7 @@ never fewer states. It was fewer numbers.**
 
 ⚠ That does not make theta secret — B3 stands, and
 `advancement.md` says theta *"has a referent and may be read."* The claim
-is narrower and survives the amendment: **the band is the modelled state
+is narrower and survives the amendment: **the band is the modeled state
 and theta is a computation over evidence**, so presenting the band first
 is honesty about the model rather than a restriction on the reader.
 

@@ -48,7 +48,7 @@ const SQUARE = '/world/terminus/city/market/square';
 
 let p: Session;
 
-/** Where the traveller is standing, structurally. */
+/** Where the traveler is standing, structurally. */
 async function whereAmI(): Promise<string> {
   const here = await p.queryOne('~here', ['displayName']);
   return String((here as { displayName?: string })?.displayName ?? '');

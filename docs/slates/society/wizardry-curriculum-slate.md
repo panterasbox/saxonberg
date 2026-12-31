@@ -49,7 +49,7 @@ semester, and it is the judgment a new author gets wrong.
 > ⚠⚠ The corpus has the monument to getting it wrong: **the Africa cabal
 > does not exist.** Its only surviving record is a planning package in
 > somebody else's sewer directory — a surface city map with sixteen
-> labelled institutions, a 21-room sewer plan *"for aligning purposes"*,
+> labeled institutions, a 21-room sewer plan *"for aligning purposes"*,
 > and **one room built.**
 
 ## 2. The seven kinds, with what it actually costs
@@ -299,7 +299,7 @@ Wizardry is a program and W101 is one course in it. ⭐⭐⭐ **Order the rest b
 grade it** — 101 fully machine-graded, the middle mixed, the top pure
 crit, the capstone graded by reception over time. That is not tidiness:
 **it is the cost curve.** Thousands take 101 for free; only the few who
-reach the top consume human or model judgment, and the enrolment funnel
+reach the top consume human or model judgment, and the enrollment funnel
 and the spend curve are the same shape.
 
 Above the place course: **systems** (the second column we have no doctrine
@@ -381,7 +381,7 @@ exotic extra, it is the main event.
   [automata-slate](../engine/automata-slate.md) already has modes as slotted
   `Slottable` Ideas, and mode cartridges are already named as an
   intermediate good in the wizard supply chain. The university ships a
-  tutor cartridge, issued on enrolment. ⚠ And it attaches to **the
+  tutor cartridge, issued on enrollment. ⚠ And it attaches to **the
   student** — an automaton sees exactly what its own player sees, so a
   general-purpose TA looking over other students' shoulders is not the
   shape; attaching it to the student makes the asymmetry problem vanish.

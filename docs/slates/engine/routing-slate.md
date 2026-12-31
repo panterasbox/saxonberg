@@ -31,7 +31,7 @@ this file holds only what was deliberately not built.
   index; `lint:graph-walks`' second check holds it with no ceiling. A
   map planner that *could* reach the index would eventually consult
   it, not maliciously but because it was convenient once.
-- ⭐⭐ **Cost is quoted in the currency the traveller pays.** Legs on
+- ⭐⭐ **Cost is quoted in the currency the traveler pays.** Legs on
   foot, minutes under a conveyance. Ordinary movement is instantaneous
   and free by design, so quoting a pedestrian a duration teaches a
   figure the world declines to collect.

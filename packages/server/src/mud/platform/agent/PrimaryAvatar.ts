@@ -300,7 +300,7 @@ export default class PrimaryAvatar extends Avatar {
    * hand.
    *
    * SKIP WITH A DIAGNOSTIC (P3), as `wearGarments` does: an entry that
-   * cannot be minted costs that entry, never the enrolment.
+   * cannot be minted costs that entry, never the enrollment.
    */
   public async receiveStartingKit(kit: readonly StartingKitEntry[]): Promise<void> {
     for (const entry of kit) {

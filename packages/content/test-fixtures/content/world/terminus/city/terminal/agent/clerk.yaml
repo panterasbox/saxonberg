@@ -6,7 +6,7 @@
 # hundred thousand people arrive somewhere they weren't sure they wanted to
 # be. Brisk, dry, unshockable, and — under the bureaucratic armour — genuinely
 # on your side. She procures a replacement card for anyone who's lost theirs,
-# free, because a stranded traveller is a problem and Tootie does not care for
+# free, because a stranded traveler is a problem and Tootie does not care for
 # problems. Human (canon).
 class: /world/terminus/city/terminal/agent/TicketClerk
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
@@ -81,7 +81,7 @@ data:
           - node: neutral
         nodes:
           warm:
-            beat: "Ah — you again. Good. Half these travellers can't tell an arrival gate from a hole in the wall. What do you need?"
+            beat: "Ah — you again. Good. Half these travelers can't tell an arrival gate from a hole in the wall. What do you need?"
             choices:
               - { line: "Lost my card. Can you sort me out?", to: card }
               - { line: "Which gates actually run?", to: gates }
@@ -97,7 +97,7 @@ data:
           card:
             beat: >-
               Happens more than you'd think. Step to the window and `procure
-              card` — it's free, don't argue, a stranded traveller is more
+              card` — it's free, don't argue, a stranded traveler is more
               paperwork than a new card. Mind you it's an instrument, not a
               passport: it lets you use the network, it doesn't remember where
               you've been. That's you.

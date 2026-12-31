@@ -1116,7 +1116,7 @@ function thermalBlockFraction(
 
 /**
  * A layer's insulation when nothing derived it: a slab of its material at
- * the reference thickness. `0` for no material — an unmodelled covering
+ * the reference thickness. `0` for no material — an unmodeled covering
  * insulates nothing, which is honest rather than a guess.
  */
 function slabClo(material: Material | null): number {

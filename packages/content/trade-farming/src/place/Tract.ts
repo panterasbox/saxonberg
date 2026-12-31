@@ -700,7 +700,7 @@ export default class Tract extends TractBase {
   /**
    * Who may mark here and whether the ground takes fields at all (D29):
    * whoever may sow it — the holder, or a hand on shift for the business
-   * that works it — and only on ground zoned for fields. Unparcelled
+   * that works it — and only on ground zoned for fields. Unparceled
    * ground is not policed (the sowing gate's rule); an unmeasured tract
    * cannot be divided.
    */

@@ -90,7 +90,7 @@ written (2026-08-11). *Mana is not energy* — it exchanges with energy
 at a fixed one-way rate, exactly as charge does through a potential,
 and a student who understands that structure has learned something
 true about charge and chemical potential too. **Anything that appears
-to need a fourth invented item is a modelling error.**
+to need a fourth invented item is a modeling error.**
 
 ---
 
@@ -157,7 +157,7 @@ who pushes gets pushed. Chemistry, materials, biology, and every
 downstream consequence are untouched.
 
 The discipline to hold here: *every* time magic appears to need a
-second exemption, that is a modelling error, not a discovery. The
+second exemption, that is a modeling error, not a discovery. The
 postulate breaks locality. It has never needed to break anything
 else, and the moment it seems to, the model is wrong.
 
@@ -193,7 +193,7 @@ noticed by anyone with an instrument tuned for them.
 **Magic never creates matter.** One liter of water is 9 × 10¹⁶ J by
 E = mc². The postulate relocates; it does not manufacture mass. Every
 "conjuration" in the roster is therefore a **collection**, and has to
-be modelled as one.
+be modeled as one.
 
 ⚠ **Do not over-read this into a ban on moving matter** — it is an
 *affordability* argument about **creation**, and it is silent on
@@ -224,7 +224,7 @@ crane.
 > twice. A **teleport** accelerates nothing: no kinetic term, no
 > momentum transfer, no recoil. Its only energetic cost is the change
 > in potential energy, `mgh` — which is why arriving uphill costs more
-> than arriving downhill, why a loaded traveller costs more than an
+> than arriving downhill, why a loaded traveler costs more than an
 > empty one, and why **distance costs nothing at all**, locality being
 > the thing that broke. What teleportation *is* expensive in is
 > **specification**; see *The specification problem*.
@@ -272,7 +272,7 @@ backwards produces a mage who can drain a vault from the street.
 > Coordinated Metaversal Time. Nothing else may.**
 
 The first postulate is magic's, and its discipline stands: *every time magic seems to need a second
-exemption, that is a modelling error.* The aether is not magic, and it **is** a second break in
+exemption, that is a modeling error.* The aether is not magic, and it **is** a second break in
 locality — an instantaneous field. So it is written down here as what it is, **declared once and
 bounded**, rather than passed off as no exception. (Decided with the owner when other worlds made
 the question unavoidable → [worlds-slate](./slates/world/worlds-slate.md).)
@@ -988,9 +988,9 @@ their head: arriving inside a wall is not a near miss.
 > ⭐⭐ **Which is why the Teleport Authority is a fixed graph of
 > registered terminals rather than a go-anywhere spell.** A terminal is
 > a **surveyed destination** — the specification is paid once, built
-> into the infrastructure, and amortised across every traveller. You
+> into the infrastructure, and amortised across every traveler. You
 > cannot teleport to an arbitrary point because nobody has paid the
-> survey for it, and `register` is the traveller being specified into
+> survey for it, and `register` is the traveler being specified into
 > the system.
 
 The fare structure falls straight out and is worth putting in front of
@@ -999,7 +999,7 @@ students precisely because the intuitive answer is wrong:
 | Factor | Cost |
 |---|---|
 | **Altitude** | real — `mgh`; arriving uphill costs more |
-| **Mass** | real — `mgh` again; a loaded traveller costs more |
+| **Mass** | real — `mgh` again; a loaded traveler costs more |
 | ⚠ **Distance** | **none.** Locality is the thing that broke |
 
 A hop to the next district and a hop across the realm cost the same.
@@ -1007,7 +1007,7 @@ Fares vary with **how high and how heavy**, never with how far — and a
 student who can say *why* has understood what the postulate actually
 breaks.
 
-> ⭐ And the fare a traveller is quoted now has a **second** term with
+> ⭐ And the fare a traveler is quoted now has a **second** term with
 > the same property: the network runs on mana it had to BUY, and it
 > resells that mana at its cost basis. A gate on the city line quotes
 > less than a frontier post running on bought cells, for the same ride —

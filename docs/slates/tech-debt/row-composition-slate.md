@@ -18,7 +18,7 @@
 > inheriting **one field** (`costume`), on **47 children of one parent**,
 > and the repetition it was built to kill — `hydratorClass` on 1,528 rows
 > — is **engine boilerplate the hydration build deletes at the source**.
-> **Left:** ⭐⭐ fix `/stuff/agent/costume/student`, a modelling error that
+> **Left:** ⭐⭐ fix `/stuff/agent/costume/student`, a modeling error that
 > is cheap now and entrenches with every child (a wave, not gated on
 > anything) · decide whether a row may be **abstract** (owed since
 > 2026-09-24, deferred to a build that has since shipped) · ⏸ **a
@@ -189,7 +189,7 @@ person because a person was the only noun available.
 > garments are not a kind of person; they are a thing with a name that
 > several people reference. That is `has-a`, and rows only speak `is-a`.
 
-This is the real reason the modelling went wrong, and it is why fixing
+This is the real reason the modeling went wrong, and it is why fixing
 the row and designing the primitive are **related but separable**: the
 row can be fixed with the class system we have, and the primitive should
 wait for volume.

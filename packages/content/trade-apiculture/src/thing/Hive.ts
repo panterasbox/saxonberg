@@ -719,7 +719,7 @@ export default class Hive extends HiveBase implements Splittable {
    *
    * A bounded breadth-first walk **over exits**, not containers: bees fly
    * out of a hive and across the ground, so the walk is the one a
-   * traveller makes, priced in minutes, stopping at about an hour's
+   * traveler makes, priced in minutes, stopping at about an hour's
    * flight. Every read on it is sync — this runs inside
    * `reconcileColony`, which must never await.
    *

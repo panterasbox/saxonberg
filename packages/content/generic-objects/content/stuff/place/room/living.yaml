@@ -21,8 +21,8 @@
 # No television, either — `watch` names a streamer and fills the cockpit
 # embed from anywhere, so a TV object would model nothing. That completes
 # the LOD ladder from the far end: the toilet is prose because its function
-# is not worth modelling, the television because its function is ALREADY
-# modelled. One rule — a fixture becomes an object only when something
+# is not worth modeling, the television because its function is ALREADY
+# modeled. One rule — a fixture becomes an object only when something
 # reads it.
 class: /platform/place/PersistentRoom
 data:

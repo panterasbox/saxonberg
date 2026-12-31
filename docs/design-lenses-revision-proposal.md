@@ -593,7 +593,7 @@ Progress*), and its real question is *"What progress is visible, and
 what progress is hidden? Can I find a way to reveal what is hidden?"*
 **We do not refuse it — the mirror is our answer to it.** So
 `measurement.md` does not ban visible progress; it bans **ambient**
-progress. Push vs. pull. That distinction is the whole levelling
+progress. Push vs. pull. That distinction is the whole leveling
 conversation in one line.
 
 ⚠ And #92's warning applies to us, not just to Schell: *do not get used
@@ -677,7 +677,7 @@ frames may carry each other rather than fight.
 7. **R2** — read `the-world.md` against #84 before anything else is
    built on it.
 8. **R3** — new entries, in the order the builds summon them. #25 and
-   #46 are the two the levelling conversation will want first.
+   #46 are the two the leveling conversation will want first.
 
 Part 5 is **not** work; it is a list of things to decide in conversation
 before they get decided by default.

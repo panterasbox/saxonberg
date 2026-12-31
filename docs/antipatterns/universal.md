@@ -1130,7 +1130,7 @@ functions. Two call shapes is not one lookup written twice.
 > **Rule:** Don't use isWizard as authority for an act — model and gate on the seat (title, office, position); wizard is authoring TS only.
 
 ```ts
-// WRONG — the credential to hand, because no seat was modelled
+// WRONG — the credential to hand, because no seat was modeled
 if (!(await AccessApi.isWizard(giver))) return refuse('operators only');
 
 // RIGHT — the seat the act belongs to, refused in its own words

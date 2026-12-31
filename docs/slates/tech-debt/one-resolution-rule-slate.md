@@ -12,7 +12,7 @@
 > the recognition tokens on the slow path, `[keyword.x]` and a mid-chain literal (§ 5 row 4) · § 7's
 > unfinished families: Ideas named by word through `PerceptibleMixin` keywords · Brand, Locality and
 > Organization composing `NamedMixin` · organizations reached by relation with no global name
-> search · a published directory for collection records · `hail`'s matchers (signalling-slate's).
+> search · a published directory for collection records · `hail`'s matchers (signaling-slate's).
 > **Size:** a build — the `look` half waits for a look design conversation after the client work,
 > with [carded-prose](../client/carded-prose-slate.md); the § 7 remainders are a tail.
 
@@ -48,7 +48,7 @@ deck."* — `BerthExit.description`, authored on the `exits/berth` row).
 ([command-spec.md](../../subsystems/command-spec.md) § `default:`); rows 4–10's eleven matchers name
 through `GrammarApi.nameAmong` ([presentation.md](../../subsystems/presentation.md),
 `lint:hand-matchers` at zero) — except `hail`'s, exempted by name until
-[signalling-slate](../engine/signalling-slate.md); row 11 is the `type: duration` slot. The
+[signaling-slate](../engine/signaling-slate.md); row 11 is the `type: duration` slot. The
 **listing protocol + `listed` MQL scope** proposed here was superseded by § 7: MQL finds runtime
 Stuff only.*
 
@@ -180,7 +180,7 @@ a bound result DOES carry `defaulted`. Still open:*
   offered apps, a contact list's people) → a `~name` relation on the
   holder (`:members` retires into it) ([mql-anchors-slate](../engine/mql-anchors-slate.md));
   **`call` and `hail`** are acts, not targets — whatever perceives them
-  decides ([signalling-slate](../engine/signalling-slate.md)); their
+  decides ([signaling-slate](../engine/signaling-slate.md)); their
   matchers retire with that redesign, not this cleanup.
 - **Ideas a player names by word** → `PerceptibleMixin` keywords, held
   live by their catalogue (the Material pattern): Spell (its catalogue

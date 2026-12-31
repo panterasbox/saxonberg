@@ -286,7 +286,7 @@ because of exactly that term; syrup is not.
 
 ⭐ Two producers of one root that are **not substitutes**, distinguished
 by arithmetic that already runs. ⚠ **Hand this to the apiculture design
-before honey is modelled as generic sugar** — it is much harder to
+before honey is modeled as generic sugar** — it is much harder to
 retrofit a distinction than to author one.
 
 ---
@@ -339,7 +339,7 @@ table anywhere.
    second mechanism. *(Lenses: pedagogy + creative expression both choose
    this limb — silviculture is stand management, but a spile goes in a
    tree.)*
-2. **Over-tapping is REFUSED at a cap, not modelled as injury.** Girth
+2. **Over-tapping is REFUSED at a cap, not modeled as injury.** Girth
    decides how many spiles a stem takes; exceeding it refuses and names
    the girth. *Expression is inelastic* — a slow-injury model buys nothing
    a player can act on, and the refusal is the progression UI.

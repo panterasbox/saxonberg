@@ -440,7 +440,7 @@ export class PersistenceManager {
    * reverse index a write needs to find the entry it is replacing.
    *
    * ⭐ **The whole collection lives here.** `content` is the authored
-   * world: ~1 000 rows totalling well under a megabyte, read-mostly,
+   * world: ~1 000 rows totaling well under a megabyte, read-mostly,
    * and read by path thousands of times a boot (the clone pipeline's
    * template load, and the zone walk's one read per ancestor). Every
    * one of those was a serialized ~30 ms round trip against a

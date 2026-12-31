@@ -1013,7 +1013,7 @@ Their decomposition, which is the one to keep:
 |---|---|---|
 | **operator announcements** | ops, out of fiction; *"the medium doesn't really matter"* | the ops seat above. **No committee, no lineup, no editorial anything** |
 | **"she's live"** | a **product feature** | a notification default, **opt-out**. ⭐ No authority near it |
-| **everything else** | *"an industry publishing and broadcasting, modelled in fiction, staffed by committee"* | the editorial apparatus — **and it is CONTENT** |
+| **everything else** | *"an industry publishing and broadcasting, modeled in fiction, staffed by committee"* | the editorial apparatus — **and it is CONTENT** |
 
 ### ⭐⭐ The third case is a trade pack, not platform architecture
 

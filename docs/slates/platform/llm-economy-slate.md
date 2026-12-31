@@ -44,7 +44,7 @@ design decision, not an optimisation).
   better, so allocation hits a **per-character ceiling and spills over.**
   That is how money at the high end buys **breadth instead of depth.**
 
-## 2. ⭐⭐⭐ Narration is PARCELLED — a correction
+## 2. ⭐⭐⭐ Narration is PARCELED — a correction
 
 An earlier pass argued ambient narration is non-excludable and should be
 commons-funded as a separate line. **Wrong**, and
@@ -66,7 +66,7 @@ Three things the correction buys:
 3. ⭐⭐⭐ **It makes the declaration a creative decision with a budget
    behind it: the author chooses the mix.** A sparse wilderness declares
    a slow narrator and no NPCs; a tavern declares two NPCs and no
-   narrator. **That only exists because narration is parcelled**, and it
+   narrator. **That only exists because narration is parceled**, and it
    is lens 2 with teeth.
 
 ⭐ **And narration-for-the-player is a different product**: the automata

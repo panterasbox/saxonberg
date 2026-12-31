@@ -128,7 +128,7 @@ shipped substrate:
 | carrier | example | notes |
 |---|---|---|
 | a wielded tool | magnifying lens, probe | occupies `hands` — competes with `search` itself holding `hands` ⚠ |
-| a worn item | goggles, jeweller's loupe, a ring | rides the covering stack textiles is building |
+| a worn item | goggles, jeweler's loupe, a ring | rides the covering stack textiles is building |
 | an augment | ocular implant | `@RequiresActive`, the three-base capability model |
 | a magic item | a ring of seeing | the effect substrate; charge economy applies |
 | a consumable | an infusion | metabolism; a *window*, not a permanent gain |

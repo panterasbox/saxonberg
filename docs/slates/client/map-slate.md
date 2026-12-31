@@ -477,7 +477,7 @@ surface."*
 > adding a check.**
 
 ⚠ **What the state vocabulary needs added:** the destination (so an arm can
-be labelled), `blocked` / locked / covenant-refused as distinct from
+be labeled), `blocked` / locked / covenant-refused as distinct from
 *absent*, and whether an exit **crosses a zone** (so it routes to the list
 rather than the rose). All of it reads off the index.
 

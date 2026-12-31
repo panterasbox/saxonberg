@@ -120,7 +120,7 @@ Q-matrix's per-decision sub-checks (advancement.md:96-101, `recordSignature`
 | **Triage under a clock** | multiple wounds/patients → the player *prioritises*; the **honest deterioration clocks** (the dying window mortality.md:36-59, bleed rate harm.md) make mis-prioritisation *consequential* — treat the wrong problem first and the right one worsens. | mortality dying clocks + harm bleed |
 | **Decision → consequence grade** | the intervention's effect **is the sim's honest response**; grade the *decision* by whether the body improved, **never a roll**. | harm/vitals reconcile-on-read |
 | **Clinical-judgment competence** | a Discipline (or a channel on `medicine`, harm.md:225-227) banded from the decision sub-checks — the "recognise / prioritise / intervene / evaluate" Q-matrix, not the outcome. | advancement Competence + `ActSignature` |
-| **The unfolding case** | a patient NPC whose modelled state **deteriorates on a timeline** (the NGN 0815→0930 shape) — recognise→prioritise→act→**evaluate** over time, as a lab quest / live scenario. | classroom lab quest (college-slate) + behavior/NPC |
+| **The unfolding case** | a patient NPC whose modeled state **deteriorates on a timeline** (the NGN 0815→0930 shape) — recognise→prioritise→act→**evaluate** over time, as a lab quest / live scenario. | classroom lab quest (college-slate) + behavior/NPC |
 | **SBAR handoff (multi-player)** | communicate the patient's state to the incoming shift / provider; **they act on what you told them** — miscommunication → wrong downstream call. The real nursing competency a solo quiz can't touch. | comms / npc-dialogue + party |
 
 ## The honesty rails (and the design tension it resolves)

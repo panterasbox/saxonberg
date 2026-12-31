@@ -12,7 +12,7 @@
  * is magic's. A cursed *mundane* blade, if ever wanted, is a different
  * mechanic (a curse condition on an item), not this.
  *
- * Modelled as a direct copy of {@link Grade}: an ascending band tuple, a
+ * Modeled as a direct copy of {@link Grade}: an ascending band tuple, a
  * private ordinal, `of()` / `isBand()`, persisted as the band word. Not
  * a coincidence — quality and blessing are the same *shape* of fact (an
  * ordinal verdict, never a slider), and reusing the shape means the two

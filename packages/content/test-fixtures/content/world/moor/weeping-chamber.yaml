@@ -4,7 +4,7 @@
 # _weatherPin`) declares a frozen rain, and an authored humidity override sets
 # the sodden air directly. The consequence layer is source-indifferent — this
 # authored indoor rain accrues wetness and fills a Floor puddle exactly as the
-# heath's modelled storm does (the spine invariant).
+# heath's modeled storm does (the spine invariant).
 #
 # The field deviations stay SkyExposed-gated (an indoor scope gets no storm
 # wind-chill); the precipitation read is NOT sky-gated (the pin rains). No

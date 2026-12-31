@@ -97,9 +97,9 @@ terminal · university-avenue · valley-road · wharfside).
 - **Part III — the policy hook**, whole: the intro (253–258; the charter claim is still literally true) · `## Three tiers` (260–273) · `## The mechanism: resolve-on-read, never push` (275–289) · `## The policy vocabulary` (291–309) · `## The loop` (311–326; no policy-version field on `AccountabilityEvent`) · `## Failure modes to build for` (328–338)
 - **Part IV**: `## The dynamics that fall out` (344–356) · `## Rails (standing)` (384–396) · `## Open questions (for requirements)` 1–10 (398–427) — none answered by code. Overlaps for the cluster pass: Q2 (charter schema) ↔ `civics.md § Deferred` *the charter as a readable StoredDocument* + `enforcement-slate` Q4 (mode declaration shape); Q3 (prosecutorial discretion) ↔ `courts-slate` Part 3 (a complainant with *standing* files; there is no prosecutor — the two slates answer the same question differently and neither is built); Q7 (charter petition) ↔ `guild-slate`; Q10 (restraint and arrest) ↔ `prison-slate § PrisonMixin` *intake is a custody transfer with an accountability ledger entry*
 - **Part V — The Gray**, whole (431–593): the BUILD DECIDED 2026-09-03 block (lending gate · exclusion as one system · warehouses shrink the Gray) · the district premise · `## What the gang sells` · `## Roster, and the periphery` (see Uncertain) · `## Predator *and* instrument` · `## Enforcement dynamics` · `## Five ways to play it` · naming. Overlaps: `settlement-model.md § 9` (the exclusion decision, doc-only), `credit-slate` (lending), `freight-slate` (the warehouse receipt as collateral), `venue-and-supply-slate § 6c`
-- **Part VI**: `## A guild is chartered; a gang is not` (599–611; ↔ `guild-slate`) · `## Policing is a Discipline; crime is not` (613–645 — see Uncertain) · `## The levelling mechanic` (647–667; the whistle push is shipped substrate, the constable response to it is not) · `## The kit — denial, not damage` (669–701 — see Uncertain) · `## Aesthetics — multi-genre without incoherence` (703–734)
+- **Part VI**: `## A guild is chartered; a gang is not` (599–611; ↔ `guild-slate`) · `## Policing is a Discipline; crime is not` (613–645 — see Uncertain) · `## The leveling mechanic` (647–667; the whistle push is shipped substrate, the constable response to it is not) · `## The kit — denial, not damage` (669–701 — see Uncertain) · `## Aesthetics — multi-genre without incoherence` (703–734)
 
-### Doctrine — kept, labelled (for the coordinator's one-pass home decision)
+### Doctrine — kept, labeled (for the coordinator's one-pass home decision)
 - `## Organized vs. ordinary: the difference is governance, not violence` (34–67) — *organized crime is unlicensed governance*; gang strength indexes state failure; a gang is a Business that commits crimes (the Business Idea is shipped substrate the thesis rides, not a claim about it)
 - `## The insulation structure — mechanically true here` (69–94) — ⚠ also in Uncertain: its central mechanical claim is now contradicted
 - `## Corpos and white-collar crime` (96–137) — *you cannot forge the record, but you can enter lies into it*; *the worst corpo behavior is usually legal*; the detection asymmetry (police catch what someone saw, journalists what is in the books)
@@ -113,7 +113,7 @@ terminal · university-avenue · valley-road · wharfside).
 - `## Policing is a Discipline; crime is not` (613–645) — the dual-use table marks only `stealth` shipped; **`forensics`** (`Discipline/forensics.yaml`, read through the `analyze` body stanza, `cmd/perception/analyze.yaml:135`) and **`appraisal`** (`Discipline/appraisal.yaml`) have since shipped, `lockcraft` has not. And a **`guarding`** Discipline shipped at ISCED-F 1032 (*"protection of persons and property"* — `guarding.yaml`, `advancement.md:469`), authored for the watchpost sentry *"in the same pass as the watch"*. Whether "Policing" is a second Discipline beside `guarding` or `guarding` grown is undecided; the section's `study.com` test names criminal justice, which is broader than keeping a post. Kept whole (one table, one argument)
 - `## The kit — denial, not damage` (669–701) — the *restraints → the arrest mechanic — custody, not damage* row has a shipped precursor: `fight subdue` (*"lock them up"*, `fight.yaml:18`; the subdued foe can then be thrown through an exit — `fight.yaml:75`; `combat.md:425,564`) and the `enforces` brain already uses it to eject; `vanguard` is a shipped preset. No restraint **item**, no custody state, no whistle-summons. Kept; the arrest mechanic should be specified as *subdue → restrain → custody* rather than from scratch
 - `## The aesthetic target` (236–247) — *"plus the `sentry` use-of-force ladder from the ranged slate"*: no `sentry` brain exists (`ranged-slate.md:601` still lists it); the four named brains do. One paragraph, kept
-- `## The levelling mechanic` (647–667) — *"now with the distance-honest falloff from the ranged slate"*: the push walk has a `PER_HOP_TAU` distance falloff (`perception.md § Audible`, `AudienceGather.gather`), but nothing in `ranged.md` mentions audible falloff — the attribution is to the wrong build, the fact is true. Kept
+- `## The leveling mechanic` (647–667) — *"now with the distance-honest falloff from the ranged slate"*: the push walk has a `PER_HOP_TAU` distance falloff (`perception.md § Audible`, `AudienceGather.gather`), but nothing in `ranged.md` mentions audible falloff — the attribution is to the wrong build, the fact is true. Kept
 - Overlap with the two read-only siblings: `enforcement-slate` owns the **mode vocabulary, the evidence firewall, testimony-as-claims and the intrinsic/social split** — policing-slate's Part III policy hook cites *"posted law is a hard requirement per the enforcement slate"* and Part IV's pedagogy leans on the firewall, but neither restates them (no duplication to note beyond the pointers). `prison-slate` owns **custody, the three enforcement tiers (meta · locality · Compact) and the guardrail** — ⚠ the OLD `Left` item *"the three enforcement tiers"* was prison-slate's vocabulary pasted here; this slate's tiers are **kernel / law / policy** (Part III) and the re-stamped `Left` names them that way
 
 ### Handoff (belongs in a doc outside my list)
@@ -169,7 +169,7 @@ lines: the `Left` list is the only edit.**
 - `# Open questions` 1–5 (275–291) — none answered by code
 - `# The drive` (293–319) — the build's exit scene; spine
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - none beyond the *settled* section above, which is design premise for a named `Left` item rather than free-standing doctrine — listed under Kept
 
 ### Uncertain — kept
@@ -197,7 +197,7 @@ lines: the `Left` list is the only edit.**
 | graduated | 0 | 0 |
 | superseded | 0 | 0 |
 | uncertain | 6 (3 real contradictions) | 0 |
-| doctrine labelled | 5 | 0 |
+| doctrine labeled | 5 | 0 |
 | inserts into `accountability.md` | 0 | 0 |
 
 Hardest calls:

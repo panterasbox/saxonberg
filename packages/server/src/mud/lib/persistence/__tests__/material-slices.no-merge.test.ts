@@ -3,7 +3,7 @@
  *
  * The design turns on one asymmetry. `ForkableMixin.applyForkedState`
  * applies a slice by calling `mergeSlice_<Name>` ON THE TARGET. So if
- * material body-state travelled the ordinary Forkable route, every
+ * material body-state traveled the ordinary Forkable route, every
  * `VitalsMixin` host would need a `mergeSlice_Vitals` — corpse and living
  * body alike — and that method would be precisely the "trusted mixin
  * escape" the design forbids. One call, and a corpse walks again.

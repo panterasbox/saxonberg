@@ -271,7 +271,7 @@ automaton pulling a cart does not die at the reins.
 ⭐⭐ **`VehicularMixin` is what makes them one kind.** A wagon, a barge
 and a coach are three unrelated compositions — `Haulable` and
 deliberately not `Mobile`; a `Drivable` vessel that steers itself; a
-sealed carriage — and identical to a traveller: something you take
+sealed carriage — and identical to a traveler: something you take
 somewhere. The pack's own mixin (`/system/transport/lib/Vehicular`)
 carries the `journey` affordance, the residency veto, and the marker
 `MixinApi.isActive` narrows on.
@@ -382,7 +382,7 @@ sewer the same tree inverted — so direction is intrinsic and the shape
 is a tree. Freight has **no source**: every node is both origin and
 destination, every edge is bidirectional, and the whole is a full
 origin-destination matrix — a multi-commodity flow, not a single-source
-one, so it must not be modelled as hub-and-spoke. It *organizes itself*
+one, so it must not be modeled as hub-and-spoke. It *organizes itself*
 into hub-and-spoke for an economic reason, never a topological one: N
 origins and N destinations need N² direct routes or 2N through a hub,
 and the hub costs a detour and buys load factor. ⭐ The switch is

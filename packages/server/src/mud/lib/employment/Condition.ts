@@ -66,7 +66,7 @@ import { AppSettingKeys } from "../config/AppSettings";
  * ⭐ What makes it checkable is **giving up on intent entirely**. The
  * engine cannot verify that you *protected* anything: whether a theft was
  * deterred is counterfactual, and whether you were "attentive" is not a
- * modelled fact. What it CAN verify is that you were **present, for N
+ * modeled fact. What it CAN verify is that you were **present, for N
  * hours, with your hands free** — and that turns out to be what a guard
  * actually sells. Somebody standing in the door is the product; the
  * absence of trouble is the hoped-for consequence, not the deliverable.
@@ -86,7 +86,7 @@ import { AppSettingKeys } from "../config/AppSettings";
  * a completer at the moment one of that house's open goods orders settles
  * to them with pieces that are kinds the order's supplier sells on its
  * counter — the goods came from the supplier, which is what a run is.
- * Engine-verifiable over modelled state (the order's own settle, the
+ * Engine-verifiable over modeled state (the order's own settle, the
  * delivered pieces' kinds, the supplier's posted prices); never at a
  * bench on its own, so {@link CONDITION_TEMPLATES}' other predicates never
  * hold for it.

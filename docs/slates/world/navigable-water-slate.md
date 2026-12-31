@@ -285,7 +285,7 @@ participates in?"*
 
 ⛔ **Geometrically yes; practically almost never — and we must not pretend
 otherwise.** On land the binding term is **obstruction**, and we have no
-line-of-sight model and no terrain heightfield. **Modelling curvature
+line-of-sight model and no terrain heightfield. **Modeling curvature
 while ignoring obstruction produces a lie:** you would see a town twelve
 miles off *through a mountain.* Confidently wrong nearly everywhere it
 fired is worse than absent.
@@ -640,7 +640,7 @@ corrected above), which is the whole value of having run it.
   decided that **medium is derived from `level − elevation`**, so depth is
   a property of where you are **in the medium**, orthogonal to position
   **on** the expanse. No third graph dimension, no neighbors, nothing
-  re-modelled. ⭐ And the consequence is right: **the sub and the ship
+  re-modeled. ⭐ And the consequence is right: **the sub and the ship
   above it are at the same node.** They are in the same place and cannot
   find each other.
 - ✅ **Crush depth is already derivable** — `response = f(mechanism,

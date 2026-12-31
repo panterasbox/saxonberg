@@ -637,7 +637,7 @@ export class NavigationLogic extends ApiLogic {
       return { reached: [], edges: [], expanded: 0, exhausted: false };
     }
     const graph = await reg.graphView(knowledge.extent);
-    const traveller = new TravelProfile(profile);
+    const traveler = new TravelProfile(profile);
     const seeds = starts.filter((s) => graph.has(s));
     if (seeds.length === 0) {
       return { reached: [], edges: [], expanded: 0, exhausted: false };
@@ -652,7 +652,7 @@ export class NavigationLogic extends ApiLogic {
       order: 'breadth-first',
       keyOf: (id) => id,
       neighbors: (id) => {
-        const legs = this.legsOf(graph, id, traveller);
+        const legs = this.legsOf(graph, id, traveler);
         for (const leg of legs) {
           edges.push({ from: id, to: leg.node, dir: leg.dir ?? '' });
         }
@@ -729,7 +729,7 @@ export class NavigationLogic extends ApiLogic {
   /* ── the engine ───────────────────────────────────────────────────── */
 
   /**
-   * The legs out of one place that this traveller may take.
+   * The legs out of one place that this traveler may take.
    *
    * ⚠ Three refusals, and they are three DIFFERENT kinds of fact:
    * `admits` is physics (a wagon on water), `published` is knowledge
@@ -741,7 +741,7 @@ export class NavigationLogic extends ApiLogic {
   private legsOf(
     graph: KnowledgeGraph,
     identity: string,
-    traveller: TravelProfile,
+    traveler: TravelProfile,
   ): Array<Leg<string>> {
     const place = graph.at(identity);
     if (!place) return [];
@@ -750,7 +750,7 @@ export class NavigationLogic extends ApiLogic {
       if (way.to === null) continue;
       const far = graph.at(way.to);
       if (!far || !far.published) continue;
-      if (!traveller.admits(way)) continue;
+      if (!traveler.admits(way)) continue;
       out.push({
         node: way.to,
         dir: way.dir,
@@ -794,7 +794,7 @@ export class NavigationLogic extends ApiLogic {
     // ⚠ `admits` is re-derived from the SPEC here, so an omnivorous
     // caller must be re-made as one rather than round-tripped through
     // `toSpec()` — a spec has no way to say *everything*.
-    const traveller = omnivorous
+    const traveler = omnivorous
       ? new OmnivorousTravelProfile()
       : new TravelProfile(profile);
 
@@ -851,7 +851,7 @@ export class NavigationLogic extends ApiLogic {
       const walk = new Traversal<string, void, StepCarry>({
         order: 'cheapest-first',
         keyOf: (id) => id,
-        neighbors: (id) => this.legsOf(graph, id, traveller),
+        neighbors: (id) => this.legsOf(graph, id, traveler),
         bound: { nodes: budget },
         cost: (leg) => cost(leg.edge as KnownWay),
         descend: (carry, leg) => ({
@@ -880,13 +880,13 @@ export class NavigationLogic extends ApiLogic {
 
     if (plans.length > 0) return { ok: true, plans, expanded };
     if (exhausted) return { ok: false, reason: 'budget', expanded };
-    return this.modeBreak(graph, from, to, traveller, budget, expanded);
+    return this.modeBreak(graph, from, to, traveler, budget, expanded);
   }
 
   /**
    * ⭐⭐ **The mode break.** When the mode-admitted search finds no
    * way, run it again admitting every medium. If THAT finds a way, the
-   * first leg this traveller does not admit is the answer — *the way
+   * first leg this traveler does not admit is the answer — *the way
    * stops at the quay; north needs water* — and one of those two
    * sentences tells you to buy a boat. Otherwise there genuinely is no
    * way.
@@ -900,7 +900,7 @@ export class NavigationLogic extends ApiLogic {
     graph: KnowledgeGraph,
     from: string,
     to: string,
-    traveller: TravelProfile,
+    traveler: TravelProfile,
     budget: number,
     spent: number,
   ): RouteOutcome {
@@ -929,7 +929,7 @@ export class NavigationLogic extends ApiLogic {
         ? { ok: false, reason: 'budget', expanded }
         : { ok: false, reason: 'no-way', expanded };
     }
-    // Walk the chain back and name the FIRST leg the traveller refuses.
+    // Walk the chain back and name the FIRST leg the traveler refuses.
     const chain: Array<{ from: string; way: KnownWay }> = [];
     let cursor = to;
     const guard = new Set<string>();
@@ -941,7 +941,7 @@ export class NavigationLogic extends ApiLogic {
       cursor = step.from;
     }
     for (const step of chain) {
-      if (traveller.admits(step.way)) continue;
+      if (traveler.admits(step.way)) continue;
       return {
         ok: false,
         reason: 'no-way',

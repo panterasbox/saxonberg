@@ -66,7 +66,7 @@ defects that shipped as gates, and stale censuses.
 - `## a row must be able to SUPPRESS` — role suppression (`Left`), subsumed by deviations
 - `# The balance question: axes, not count` (design rules for the unbuilt rows)
 - `# ⭐⭐⭐ Char-gen already built this` (all subsections) — `Login.ts:302` and `EnrollController.ts:742` still both loop `aspiration.outfit`; the expander is still duplicated (`Left`); `pickRandom(cfg.aspirations)` at `Login.ts:245` still the drawn selector; kit still unreachable from a row
-- `# ⭐⭐⭐ Deviations` → the model, `## Why it is worth modelling`, `## An authored deviation and an earned drift are the same quantity` — no `deviations:` in content or code; nothing reads the drift delta
+- `# ⭐⭐⭐ Deviations` → the model, `## Why it is worth modeling`, `## An authored deviation and an earned drift are the same quantity` — no `deviations:` in content or code; nothing reads the drift delta
 - `# Settled in conversation` · `# Open questions` (all eight still open) · `# What this slate does NOT cover` (spine)
 
 ### Doctrine — kept, for the coordinator to home

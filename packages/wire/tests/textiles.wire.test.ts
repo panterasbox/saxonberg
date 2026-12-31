@@ -280,28 +280,28 @@ suite('the dyer’s floor is reachable from the mill road', () => {
      * it belongs downwind and downstream of the market — which is where
      * these two corners are.
      */
-    const traveller = await Session.open('wire-textiles-walker', {
+    const traveler = await Session.open('wire-textiles-walker', {
       startLocation: '/world/terminus/city/wharfside/bank',
     });
     try {
-      const southeast = await traveller.cmd('southeast');
+      const southeast = await traveler.cmd('southeast');
       expectOk(southeast);
       expectNoNote(southeast, 'locomotion-gate-failed');
-      const atMill = await traveller.queryOne('~here', ['displayName']);
+      const atMill = await traveler.queryOne('~here', ['displayName']);
       expect(String((atMill as { displayName?: string })?.displayName)).toMatch(
         /mill/i
       );
       // ⚠ The mill goes back NORTH, not northwest — the bank reaches it
       // southeast, and the return leg is not the mirror.
-      expectOk(await traveller.cmd('north'));
-      const southwest = await traveller.cmd('southwest');
+      expectOk(await traveler.cmd('north'));
+      const southwest = await traveler.cmd('southwest');
       expectOk(southwest);
-      const atDye = await traveller.queryOne('~here', ['displayName']);
+      const atDye = await traveler.queryOne('~here', ['displayName']);
       expect(String((atDye as { displayName?: string })?.displayName)).toMatch(
         /dye/i
       );
     } finally {
-      traveller.close();
+      traveler.close();
     }
   }, 120_000);
 });

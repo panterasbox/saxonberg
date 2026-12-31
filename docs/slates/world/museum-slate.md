@@ -10,7 +10,7 @@
 > displays reading live data ([display.md](../../subsystems/display.md)), the location graph's public
 > layer ([location-graph.md](../../subsystems/location-graph.md)).
 > **Left:** ⭐ the foundation (§ 0 — a museum is the world's knowledge given a floor plan) · ⭐ the exhibit
-> document, exhibit kinds, the shell with warren galleries, travelling exhibitions (§ 0a) · generated room
+> document, exhibit kinds, the shell with warren galleries, traveling exhibitions (§ 0a) · generated room
 > prose · the curator's seat and its pen · ⭐ the sketch of museums and their homes (§ 3a) — campus, a Terminus
 > museum district, Saxonberg's monuments, the lounge, guild halls · the technology museum · the
 > realm museum · re-reading every gathered museum (§ 1) against § 0
@@ -170,14 +170,14 @@ closed list ([document-store.md](../../subsystems/document-store.md)).
 
 The owner: *"Is a museum a bunch of singleton places hand-crafted and statically arranged? Or is it a warren
 pulling its layout from some other more abstract document? Both have pros and cons. The warren makes it easy
-to have travelling exhibits between museums."*
+to have traveling exhibits between museums."*
 
 | | singleton places | a warren built from a plan document |
 |---|---|---|
 | **feel** | bespoke rooms, rich prose, character | rooms composed from their exhibits; prose generated |
 | **curating** | rearranging means authoring places | rearranging means **editing a document** |
 | **generated halls** | awkward | trivial — a generator writes the plan |
-| **travelling exhibitions** | needs moving fixtures between places | natural — an exhibition is a document mounted anywhere |
+| **traveling exhibitions** | needs moving fixtures between places | natural — an exhibition is a document mounted anywhere |
 | **addresses and the map** | stable | ⚠ re-minted rooms can confuse the map |
 
 **Real museums are both** — a fixed building and permanent collection, and galleries that take rotating
@@ -192,7 +192,7 @@ exhibitions. So:
 - ⭐ **Gallery slots keep stable addresses; their contents change** **[DECIDED — lens 5]** — the player's map
   knows *the east gallery* without promising what is in it, as people know real museums.
 
-### ⭐⭐ Travelling exhibitions — documents, exclusive only by license **[DECIDED in shape]**
+### ⭐⭐ Traveling exhibitions — documents, exclusive only by license **[DECIDED in shape]**
 
 - **An exhibition is a document**: exhibits (each keyed to its subject by stable id), its own gallery plan,
   its labels, and what it needs (space, fixtures).
@@ -216,7 +216,7 @@ exhibitions. So:
 
 ### Lens pass
 
-1. **Pedagogy** — exhibit kinds derivable; the plan is the argument, readable; travelling exhibitions teach
+1. **Pedagogy** — exhibit kinds derivable; the plan is the argument, readable; traveling exhibitions teach
    information economics; **lens 1 chose a default exhibit kind per kind of knowledge**.
 2. **Expression** — curators edit plans, no code; generated halls need nobody; the shell and reconstructions
    are the bespoke case; **lens 2 chose the shell-and-galleries split and one exhibit document kind**.
@@ -324,7 +324,7 @@ story, on the record, and **authoring them is the polity's, never ours** — Sax
 | **the hall of founding documents** | the manifesto, the constitution, the received law, the first enactments | in or beside the Archive; the US National Archives' rotunda (the Charters of Freedom) as the reference; every document verifiable against the record |
 | **the museum of the Compact** | the polity's own political history — its bills, its fights, its rulings | ⚠ the history wars live here: labels are the polity's, contested on the argument map, every version kept |
 | **the TPA museum** | the network's story | in the TPA headquarters ([saxonberg-city-slate](./saxonberg-city-slate.md) § 8a) — an institution's, not the polity's |
-| ⭐ **the embassies' galleries** | other realms' exhibitions | embassy row: **travelling exhibitions between servers** — the federation's cultural exchange, mounted in each embassy's gallery slot (§ 0a) |
+| ⭐ **the embassies' galleries** | other realms' exhibitions | embassy row: **traveling exhibitions between servers** — the federation's cultural exchange, mounted in each embassy's gallery slot (§ 0a) |
 
 ### Elsewhere
 

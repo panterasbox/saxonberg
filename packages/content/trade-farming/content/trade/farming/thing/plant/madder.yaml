@@ -1,9 +1,9 @@
 # Madder — the RED, and the slowest thing in any garden.
 #
-# ⚠ Three years to a usable root, modelled honestly as the longest
+# ⚠ Three years to a usable root, modeled honestly as the longest
 # `daysToStage` of any shipped plant. That is not a difficulty knob: it
 # is why madder was a landholder's crop and not a smallholder's, and why
-# a red coat signalled what it signalled.
+# a red coat signaled what it signaled.
 extends: /trade/farming/thing/plant/kind/plant
 data:
   shortDescription: bed of madder

@@ -48,7 +48,7 @@ function room(elevation: number | null): Stuff & Container {
 }
 
 /** A real body: mass from its body plan, and a burden gauge. */
-function traveller(massKg: number): Stuff & Container {
+function traveler(massKg: number): Stuff & Container {
   return bearerCreature(massKg) as unknown as Stuff & Container;
 }
 
@@ -75,15 +75,15 @@ describe('MagicApi.relocationCost — m·g·Δh, and nothing else', () => {
   // ─────────────────────────── AC3 ───────────────────────────
 
   it('AC3 — distance costs NOTHING: two hops of different length, same price', async () => {
-    const t = traveller(70);
+    const t = traveler(70);
     const here = room(100);
     ContainmentApi.move(t as never, here as never);
     const nextDoor = room(300);
     const acrossTheWorld = room(300);
 
-    const near = await MagicApi.relocationCost({ traveller: t, to: nextDoor });
+    const near = await MagicApi.relocationCost({ traveler: t, to: nextDoor });
     const far = await MagicApi.relocationCost({
-      traveller: t,
+      traveler: t,
       to: acrossTheWorld,
     });
 
@@ -94,12 +94,12 @@ describe('MagicApi.relocationCost — m·g·Δh, and nothing else', () => {
   // ─────────────────────────── AC4 ───────────────────────────
 
   it('AC4 — altitude is real: arriving higher costs more', async () => {
-    const t = traveller(70);
+    const t = traveler(70);
     const here = room(0);
     ContainmentApi.move(t as never, here as never);
 
-    const low = await MagicApi.relocationCost({ traveller: t, to: room(100) });
-    const high = await MagicApi.relocationCost({ traveller: t, to: room(1000) });
+    const low = await MagicApi.relocationCost({ traveler: t, to: room(100) });
+    const high = await MagicApi.relocationCost({ traveler: t, to: room(1000) });
 
     // 70 kg × 9.81 × 100 m = 68 670 J = 68.67 τ
     expect(low).toBeCloseTo(68.67, 2);
@@ -107,18 +107,18 @@ describe('MagicApi.relocationCost — m·g·Δh, and nothing else', () => {
     expect(high).toBeGreaterThan(low);
   });
 
-  it('AC4 — mass is real: a loaded traveller costs more', async () => {
+  it('AC4 — mass is real: a loaded traveler costs more', async () => {
     const here = room(0);
     const up = room(100);
 
-    const light = traveller(70);
+    const light = traveler(70);
     ContainmentApi.move(light as never, here as never);
-    const bare = await MagicApi.relocationCost({ traveller: light, to: up });
+    const bare = await MagicApi.relocationCost({ traveler: light, to: up });
 
-    const heavy = traveller(70);
+    const heavy = traveler(70);
     ContainmentApi.move(heavy as never, here as never);
     carry(heavy, massThing(30));
-    const loaded = await MagicApi.relocationCost({ traveller: heavy, to: up });
+    const loaded = await MagicApi.relocationCost({ traveler: heavy, to: up });
 
     // You pay to lift the pack too. The exact multiplier is the
     // encumbrance gauge's business — a loose-carried 30 kg costs more
@@ -135,7 +135,7 @@ describe('MagicApi.relocationCost — m·g·Δh, and nothing else', () => {
   });
 
   it('⭐ a stair is a climb: the storey adds to the zone ground (geography D13)', async () => {
-    const t = traveller(70);
+    const t = traveler(70);
     const lobby = room(50);
     ContainmentApi.move(t as never, lobby as never);
     const loft = room(50);
@@ -145,35 +145,35 @@ describe('MagicApi.relocationCost — m·g·Δh, and nothing else', () => {
       return this === loft ? 9 : 0;
     });
     // 70 kg × 9.81 × 9 m = 6180.3 J
-    expect(await MagicApi.relocationCost({ traveller: t, to: loft })).toBeCloseTo(6.1803, 3);
+    expect(await MagicApi.relocationCost({ traveler: t, to: loft })).toBeCloseTo(6.1803, 3);
   });
 
   // ─────────────────────── the two floors ───────────────────────
 
   it('downhill is FREE, and never a refund', async () => {
-    const t = traveller(70);
+    const t = traveler(70);
     ContainmentApi.move(t as never, room(1000) as never);
-    expect(await MagicApi.relocationCost({ traveller: t, to: room(0) })).toBe(0);
+    expect(await MagicApi.relocationCost({ traveler: t, to: room(0) })).toBe(0);
   });
 
   it('an unzoned endpoint reads as LEVEL, not as an error', async () => {
-    const t = traveller(70);
+    const t = traveler(70);
     ContainmentApi.move(t as never, room(0) as never);
     // A place nobody gave an elevation is not a place that is expensive
     // to reach — it is a place the model has nothing to say about.
-    expect(await MagicApi.relocationCost({ traveller: t, to: room(null) })).toBe(
+    expect(await MagicApi.relocationCost({ traveler: t, to: room(null) })).toBe(
       0,
     );
   });
 
-  it('an explicit `from` overrides the traveller`s current scene', async () => {
-    const t = traveller(70);
+  it('an explicit `from` overrides the traveler`s current scene', async () => {
+    const t = traveler(70);
     ContainmentApi.move(t as never, room(900) as never);
     const low = room(0);
     const high = room(100);
     // Standing high, but priced from the low room: it is still a lift.
     const cost = await MagicApi.relocationCost({
-      traveller: t,
+      traveler: t,
       from: low,
       to: high,
     });

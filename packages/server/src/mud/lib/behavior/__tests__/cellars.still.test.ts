@@ -165,7 +165,7 @@ function handAt(band: string, seq: number): TestHand {
 }
 
 /**
- * ⭐ Run the leg's DECISION LOOP exactly as `cellars.distilAndConsign`
+ * ⭐ Run the leg's DECISION LOOP exactly as `cellars.distillAndConsign`
  * does — read, classify, pour, stop when the hearts end.
  *
  * ⚠ The brain's own method is private and the beat around it wants a

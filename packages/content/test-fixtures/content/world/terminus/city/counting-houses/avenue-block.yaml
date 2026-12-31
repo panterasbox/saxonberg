@@ -17,7 +17,7 @@ class: /platform/place/Street
 data:
   # ⭐⭐ The town lights this street (envelope W5) — a PROPERTY of the
   # street, not objects on it. NOTHING IS MINTED: nobody binds a street
-  # lamp, and one identical fuelled object per street would be forty-one
+  # lamp, and one identical fueled object per street would be forty-one
   # fuel reserves reconciling to produce the same number. Whether the
   # lamps are burning right now is DERIVED — the service is funded, it is
   # after dusk, therefore they burn.

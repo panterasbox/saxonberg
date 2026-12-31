@@ -357,7 +357,7 @@ make them, and the majority gets no named improvement loop.
 ⭐ **There is one, and it is the best kind — it just needs stating.**
 Knowing that wet linen is a heat sink and oiled wool is not is **player
 knowledge, not a character stat.** It cannot be granted, bought, or
-power-levelled; you learn it by being cold. The design already supports
+power-leveled; you learn it by being cold. The design already supports
 it completely. Naming it as a goal is what makes it get *tuned* for —
 which means the consequences of dressing wrong must be legible enough to
 learn from and forgiving enough to survive.
@@ -411,7 +411,7 @@ genuinely bad, collapses the whole question back to a solved one.
    rows → textiles.md § The covering vocabulary.*
 10. ⭐ **What is a pattern?** A recipe, an authored document, or
     player-designable content that can be named, sold and inherited? The
-    largest creative-expression surface in the build, currently unmodelled.
+    largest creative-expression surface in the build, currently unmodeled.
 11. ⚠ **When does the apron actually light up?** Textiles ships the
     deposit *routing* and the pre-registered event; the gauge is the
     room-condition build's. So the apron is designed, seamed and inert

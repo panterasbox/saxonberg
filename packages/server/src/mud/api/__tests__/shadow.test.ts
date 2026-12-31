@@ -36,8 +36,8 @@ class DescribeHost extends Idea {
 }
 
 // Shadow whose own-class body declares `describe()` — the canonical
-// own-prototype path that enrols a method into the intercept set.
-// Composition alone wouldn't enrol; the override here does.
+// own-prototype path that enrolls a method into the intercept set.
+// Composition alone wouldn't enroll; the override here does.
 class PassthroughShadow extends Shadow {
   describe(): string {
     return this.callDown<string>();

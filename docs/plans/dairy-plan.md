@@ -363,7 +363,7 @@ Every fact verified by opening the file on `reqs/dairy` at `2c0a6c139`
 - `HeatController.ts` (88 lines) — `isBuildVessel` gate, `reachableHeatK()`
   on the giver, `build.noteHeat(finalK)` at completion. The physical path is
   thermal.md § The furnace couple: `restamp()` asks `heatSourceK()` first
-  — *if the host's container is a lit, fuelled Furnace, or the host rests
+  — *if the host's container is a lit, fueled Furnace, or the host rests
   on one, that furnace's held temperature is the ambient*; `Oven` and
   `Hearth` compose `PlacingMixin` (`Hearth = SpaceHeatingMixin(PlacingMixin(Firebox))`;
   rows `generic-objects/.../stove.yaml`, `brazier.yaml`, `Hearth.yaml`,
@@ -1199,7 +1199,7 @@ and changes nothing shipped: every default is today's behavior.
 - `packages/server/src/mud/platform/idea/species/Species.ts` — `TapSpec.sex?`,
   `TapSpec.restDays?`, `ButcheryYield.maxAgeDays?`; `dressOut({…,
   ageDays?})` skips a line whose `maxAgeDays` the body exceeds (absent
-  age ⇒ the line is kept — unmodelled is open, the tri-state rule).
+  age ⇒ the line is kept — unmodeled is open, the tri-state rule).
 - `packages/server/src/mud/lib/husbandry/Producing.ts` — `planTap`'s
   `wrong-sex` refusal (after `no-such-tap`, before the window: *is this
   the animal that gives it* precedes *is it the season*); `productionRead`
@@ -1496,7 +1496,7 @@ the pump W1 precedent).
   ''` on both ripening rows.
 - `lint:census` learned `transforms[].becomes` and `drainSetting.becomes`
   (`refsOf`), the gate's own instruction for a new path-valued field.
-- ⭐ **Found by the W2 tests: a vat poured its whey labelled MILK.**
+- ⭐ **Found by the W2 tests: a vat poured its whey labeled MILK.**
   `BulkableApi.transfer` reads the source's material before anything
   advances the batch, so a vat nobody had looked at since its curd set
   still answered *milk*. `Maturing.getBulkMaterialPath` now reconciles
@@ -1551,7 +1551,7 @@ green.
 - ⚠ The ferrous LIQUID branch (a cast-iron run) loses the carbon fraction
   `setFractionOf` used to stamp on a pig: bulk carries no alloy state. The
   MATERIAL (cast iron — brittle, not forgeable) is the consequence that
-  matters and is kept; recorded, not modelled.
+  matters and is kept; recorded, not modeled.
 - ⭐ **The freeze driver was narrowed** (a W0 decision, corrected here):
   tallow (320 K), pitch, paraffin and asphalt sit in crocks and barrels as
   `liquid`-tagged bulk below their own melting points, so a freeze on
@@ -1842,7 +1842,7 @@ Nothing is unmapped.
 Clean attach points, each with the slate it leaves to.
 
 - **Staffing the hourly tap / the hired hand** → `ranching-slate` (the
-  cadence). The dairy business ships a seat that fulfils nothing.
+  cadence). The dairy business ships a seat that fulfills nothing.
 - **NPCs buying cheese and butter** → `nutrition-and-fitness-slate` (the
   `eats` basket).
 - **Whey to pigs; feeding anything** → `ranching-slate` (the feed loop).

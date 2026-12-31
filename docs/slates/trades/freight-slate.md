@@ -188,7 +188,7 @@ system — is freight the same?"*)** No, and being precise about why
 changes what gets built.
 
 > The argument — utilities are trees from a source; freight is a
-> source-less origin-destination matrix and must not be modelled as
+> source-less origin-destination matrix and must not be modeled as
 > hub-and-spoke; the hub is an emergent economic optimization (N² vs 2N)
 > whose switch is CAPACITY; three networks, three costs of distance —
 > graduated to [logistics.md § The depot](../../subsystems/logistics.md)
@@ -400,7 +400,7 @@ industry that **everyone depends on and everyone resents**, whose owner
 can **set rates**, is the best available first real political fight —
 one that generates **genuine politics instead of costumed politics**.
 
-The arc writes itself and every piece of it is already modelled:
+The arc writes itself and every piece of it is already modeled:
 
 1. a freight corpo consolidates routes (a **mark** + approval);
 2. **rate discrimination** — charging the small rancher more than the
@@ -794,7 +794,7 @@ line, with a rung for each.
 
 - **Congestion pricing has a natural home** (raise the toll to manage
   demand at capacity) — but leave it a lever a legislature *can* reach
-  rather than modelling it up front.
+  rather than modeling it up front.
 - ~~Check whether a road corridor fits the closed land-use vocabulary~~ —
   answered: no seventh entry; a corridor is its own parcel under `civic` /
   `wild` → [logistics.md § Land use](../../subsystems/logistics.md).

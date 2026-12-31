@@ -680,7 +680,7 @@ export class BulkableLogic extends ApiLogic {
       }
 
       // ⭐ Blood units blend by IDENTITY, not by mass (blood build D4):
-      // two units of the same labelled type stay that type; anything else
+      // two units of the same labeled type stay that type; anything else
       // becomes `mixed` — compatible with nobody. That is what stops the
       // decant-to-launder trick (pour a wrong-type unit into a good bag
       // and read the bag's label). Only the non-empty case: an empty

@@ -102,7 +102,7 @@ warms reading a default forever while hand-built tests stayed green.
 | **organicMatter** | manure, residues, roots | slow mineralization | the long game |
 | **structure** | rest, roots | compaction, poaching | why you don't graze wet clay |
 
-⚠ **Unmodelled is not zero.** Ground authoring no structure reads `null`
+⚠ **Unmodeled is not zero.** Ground authoring no structure reads `null`
 and is not structureless, exactly as a pot authoring no nitrogen is not
 starved.
 
@@ -294,7 +294,7 @@ word for a part of a soil stays *part* (`soilParts`, `groundPart`,
   shift for the business that works it); zoned below `field` (*"… is
   zoned residential — dwelling, companions and small cultivation — and
   takes beds, not fields."*); never measured; more than is left; a line
-  through a standing crop. Unparcelled ground is not policed.
+  through a standing crop. Unparceled ground is not policed.
 - **The tract keeps soil of its own for its unmarked ground** — the
   REMAINDER — and the kernel counts it as one more area-weighted part
   (`Soil.soilRemainderAreaM2`), so `analyze soil` reads the whole

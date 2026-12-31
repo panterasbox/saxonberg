@@ -178,7 +178,7 @@ the Hydrator; per-field invariants ride accessor pairs.
   (`Crafted.renderVerdict`, the vessel's line; `help pour`: *the vessel
   keeps its own making*).
 - ⚠ **`MakerMixin` (`Maker.ts`) is GONE** — retired by the
-  trades-and-labor build. *Who fulfils an order here* is the SEAT's
+  trades-and-labor build. *Who fulfills an order here* is the SEAT's
   (`Position.fulfills`, read off the shift), never a mixin. It was never
   used to gate `serve`/`mix` (those are general agent verbs; maker = the
   giver), and that is unchanged.
@@ -1534,7 +1534,7 @@ recipes no verb reaches at all, is
 The 20 cocktails author `discipline: mixology` (the four presses and the
 coffee stay `bartending` — a squeezed lime is not mixology). That only works
 because `Employed.isFulfilling` **walks `specializes`**: a `bartending` seat
-fulfils every specialization of bartending. ⚠⚠ Without the walk, moving the
+fulfills every specialization of bartending. ⚠⚠ Without the walk, moving the
 rows would have made every bartender seat in the realm stop fulfilling every
 cocktail — `order` answering *"There's no one on hand to make that"* in a
 bar with four barkeeps in it. See [employment.md](./employment.md).

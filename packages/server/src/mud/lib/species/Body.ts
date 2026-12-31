@@ -298,8 +298,8 @@ export class Body {
    * respire. The apparatus named is the organ that gives the best intake.
    */
   public breathing(present: (partKey: string) => boolean = () => true): BreathingSpec[] {
-    // An UNMODELLED body (no parts at all — a plan with no modules) breathes
-    // as a person does: unmodelled reads as the ordinary case, never as a
+    // An UNMODELED body (no parts at all — a plan with no modules) breathes
+    // as a person does: unmodeled reads as the ordinary case, never as a
     // body that cannot breathe anywhere.
     if (this.parts.length === 0) return [{ medium: 'air', apparatus: 'lungs', intake: 1 }];
     const best = new Map<string, BreathingSpec>();

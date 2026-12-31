@@ -9,7 +9,7 @@
  * Three columns on a wide viewport, stacking to one when narrow:
  *
  *   1. **The form** — every field the payload carries, in server order,
- *      each as a labelled group of compact chips (closed choices) or
+ *      each as a labeled group of compact chips (closed choices) or
  *      text inputs. Inapplicable fields render dimmed with the server's
  *      own reason rather than vanishing.
  *   2. **The plate** — the species illustration and dossier, plus the
@@ -948,7 +948,7 @@ export function CharGenStage({
             <ArticlesPanel>
               <ArticlesTitle>
                 <Seal size={26} id="sx-seal-intake" />
-                <span>Articles of Enrolment</span>
+                <span>Articles of Enrollment</span>
               </ArticlesTitle>
               {accountName ? (
                 <RecordLine data-testid="chargen-record-line">

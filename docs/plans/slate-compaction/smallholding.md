@@ -64,9 +64,9 @@ Slates: `docs/slates/society/zoning-slate.md`,
   hard, refuse placement beyond available land) has **not** been applied
   — this directly contradicts smallholding.md's shipped/documented
   behavior and is logged as Uncertain, not silently resolved either way.
-- The hermit test ("a shack and a garden in an unparcelled forest, zero
+- The hermit test ("a shack and a garden in an unparceled forest, zero
   numbers") shipped and is documented **twice already** —
-  smallholding.md § Unparcelled ground is NOT policed, and
+  smallholding.md § Unparceled ground is NOT policed, and
   furnishing.md's "Unmeasured land is not policed" line — matching
   development-slate's "hermit test" section close to verbatim.
 
@@ -162,7 +162,7 @@ needed inserting.
   lines, minus a 5-line pointer; the `### The CMS should propose the
   numbers` subsection is kept) — code: `ParcelApi.ownerOf` (total, falls
   back to state), `ParcelRegistry` acreage check degrading on `area ===
-  0`; doc: `smallholding.md § Unparcelled ground is NOT policed` and
+  0`; doc: `smallholding.md § Unparceled ground is NOT policed` and
   `furnishing.md`'s "Unmeasured land is not policed" line — both state
   the identical "hermit in a forest, zero numbers" test.
 - `## Land's job is to make production scarce` intro + `### The draw

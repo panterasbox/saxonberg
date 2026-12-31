@@ -241,13 +241,13 @@ describe('⭐⭐ the tool is the constraint, and the GROUND names it', () => {
     expect(say(out)).toMatch(/your hands/i);
   });
 
-  it('⚠ bare-handed at ROCK does not say "not shovelling" either', async () => {
+  it('⚠ bare-handed at ROCK does not say "not shoveling" either', async () => {
     // The mirror of the case above, on the other limb of the same branch.
     const pit = working({ floorDepthM: 2.5 });
     const out = (await pit.planWork(actor, null, 'granite')) as DigRefusal;
     expect(out.reason).toBe('no-pick');
     expect(say(out)).toMatch(/would want a pick/i);
-    expect(say(out)).not.toMatch(/shovelling/i);
+    expect(say(out)).not.toMatch(/shoveling/i);
   });
 
   it('a PICK will not shift drift', async () => {

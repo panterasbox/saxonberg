@@ -111,7 +111,7 @@ viewer (`acquainted` added by the species build, 2026-12).
      choices with `getPresentation()` — which is what a thing calls
      ITSELF, so it was neither viewer-aware nor distinguishing: the
      fishing build's live drive typed `look cane` in front of a shelf
-     holding two cane rods and got two buttons both labelled *a cane
+     holding two cane rods and got two buttons both labeled *a cane
      rod*, a choice a player cannot make. `PromptLogic`'s
      `projectMatches` now renders every candidate in the
      `distinguishing` form and, where that STILL ties (two objects with

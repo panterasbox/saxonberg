@@ -381,7 +381,7 @@ export class WeatherApi {
    * A derived sky reading for `look up` / `analyze weather` (Phase H) — the
    * resolved type, its visible cloud form, and whether that form presages a
    * front (a hedged, deterministic forecast tell). Presage-aware only for a
-   * genuinely modelled sky (procgen / climate-leaned); a pin / biome reports
+   * genuinely modeled sky (procgen / climate-leaned); a pin / biome reports
    * its base form. **Presentation only** — no consequence reads the form.
    */
   public static skyReadFor(scope: Stuff & Container): Promise<SkyRead> {

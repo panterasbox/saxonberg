@@ -441,7 +441,7 @@ function computeMissing(
  * `embody-projection.test.ts` asserts.
  *
  * ⚠ Inapplicable fields are still emitted, carrying `applicable: false`.
- * The predecessor signalled inapplicability by sending an EMPTY option
+ * The predecessor signaled inapplicability by sending an EMPTY option
  * array, which conflated *this species has no sexes* with *this species
  * has no sexes authored yet* — a distinction the client needs and could
  * not make. Emitting the field lets the client say why it is absent.

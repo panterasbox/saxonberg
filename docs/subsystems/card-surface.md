@@ -383,7 +383,7 @@ whole "strict taxonomy" claim real. The client names it on the wire as
 
 ### ⭐ One reading card — the wiki and `help` share it (the cms build)
 
-The `help` row is **deleted**: `wiki` is a singleton labelled *the wiki*
+The `help` row is **deleted**: `wiki` is a singleton labeled *the wiki*
 whose payload source names one producer (`wikiPage`) and **also carries**
 `helpTopic` (`alsoCarries` — one card, two payload kinds; the producer
 stays single, so the subscription path is unchanged). `wiki <page>`, `help
@@ -984,7 +984,7 @@ meant to be indistinguishable, and the phone pays for it.
 
 ⚠⚠ **Selecting a view closes any other view's editor.** Without that,
 switching away left the previous view's editor open beneath the new
-selection: an unlabelled panel of kind toggles plus `rename` and
+selection: an unlabeled panel of kind toggles plus `rename` and
 `delete`, acting on a view the strip was no longer highlighting. It is
 the same failure as two cards sharing one pin command — *a control that
 does not act on the thing it appears to be on* — and worse, because one

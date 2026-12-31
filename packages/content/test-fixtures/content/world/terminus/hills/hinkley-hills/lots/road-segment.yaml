@@ -16,4 +16,4 @@ data:
     stakes:
       keywords: [stakes, string, survey, grass]
       description: |
-        Survey stakes with the lot numbers stencilled on, string run between them and sagging. The grass inside the lines is the same as the grass outside them.
+        Survey stakes with the lot numbers stenciled on, string run between them and sagging. The grass inside the lines is the same as the grass outside them.

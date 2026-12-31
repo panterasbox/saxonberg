@@ -192,7 +192,7 @@ const SERVED_SHAPE = /^[a-z][^\s]*(?: [^\s]+)*(?<![.!?])$/;
  * A residue output beside the main one (fermentation P11/D12):
  * conservation makes byproducts exist — a crush cannot output only
  * must — and the economy consumes them (pomace and spent grain are
- * feed; pomace distils to grappa). Cloned at resolve and landed in
+ * feed; pomace distills to grappa). Cloned at resolve and landed in
  * the maker's location; unsold residue stands where it was left (the
  * ambient-burden rule, never a silent vanish).
  */

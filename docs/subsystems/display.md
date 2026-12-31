@@ -51,7 +51,7 @@ not read shows the existing *"…: withdrawn; there is nothing to show."*
 
 ### ⭐ The three arms — `DisplayKind`
 
-The first cut of this mixin modelled *the screen*, *who drives it* and
+The first cut of this mixin modeled *the screen*, *who drives it* and
 *what is showing*, and did **not** model **how the client renders it**.
 So there were two hardcoded manifestation paths and no third, and
 `sourcePolicy: 'any' | 'cards' | 'streams'` straddled the gap — a
@@ -203,7 +203,7 @@ embed leaves with you. A personal watch (no `display` marker) is untouched.
   controls and feedback; it shipped as a card because card was the only
   non-video arm) **and a real defect**: `renderDepartures(viewer)`
   annotates each route against the READER's own travel credential ("— not
-  yet registered"), so the whole room got one traveller's registration
+  yet registered"), so the whole room got one traveler's registration
   state — wrong for all of them, and nobody else's business. The board is
   now `TpaTerminal.readScreen(viewer)`, which also makes
   **`look <terminal>` the way you read the board**.

@@ -250,7 +250,7 @@ than by name. **No new mechanism.**
 > a hoop on a pitching deck. Nobody can press a bearing out there. **The
 > portability of the JOIN decides the portability of the TRADE.**
 
-⭐ It generalizes: what a travelling tinker can practise, what needs a
+⭐ It generalizes: what a traveling tinker can practise, what needs a
 town, what needs a city — which the settlement model and the logistics
 cost surface would both read. ⚠ And note it is `comms.md`'s portability
 ladder (*a place you go to → an object you carry → a device you operate →

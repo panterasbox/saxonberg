@@ -16,7 +16,7 @@
  * body (own properties of `shadow.constructor.prototype` minus
  * `constructor`) plus any `@Shadowing`-decorated methods. Methods
  * inherited through composed mixin layers give the shadow type/state
- * but do NOT auto-enrol — composition alone is not enough.
+ * but do NOT auto-enroll — composition alone is not enough.
  *
  * ```ts
  * // EMPTY surface — composes NamedMixin but declares nothing of its
@@ -43,7 +43,7 @@
  * ```
  *
  * The "explicit declaration only" rule is deliberate: under the older
- * auto-enrol model, a shadow that composed `Containable` purely to
+ * auto-enroll model, a shadow that composed `Containable` purely to
  * react to an `onMoved` Witness hook would have silently intercepted
  * `setContainer` / `getContainer` with mixin defaults, masking
  * the host's real behavior. Forcing explicit declaration sidesteps

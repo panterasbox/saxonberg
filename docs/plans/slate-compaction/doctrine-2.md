@@ -12,7 +12,7 @@
 
 ### unlinked-2 · `docs/slates/society/guild-slate.md`
 
-- unlinked-2 · guild-slate · `## What a guild is` — **STAYS** — argues for the `Guild` Idea + mysteries/calls/marks, none of which exists (`grep -rl Guild packages/server/src/mud packages/content/*/src` → two unrelated test fixtures only); the wish-fulfilment thesis is the case requirements will need.
+- unlinked-2 · guild-slate · `## What a guild is` — **STAYS** — argues for the `Guild` Idea + mysteries/calls/marks, none of which exists (`grep -rl Guild packages/server/src/mud packages/content/*/src` → two unrelated test fixtures only); the wish-fulfillment thesis is the case requirements will need.
 - unlinked-2 · guild-slate · `### What fell out of the audit` (finding 1, *trust-work is engine-work; labor-work is player-work*) — **STAYS** — the finding argues for the UNBUILT launch roster (Factors automated out, Advocates survive) and cannot be cut below the paragraph without losing that consequence; its realm-level premise is already owned by `vocations.md § the disposal technique: DECOMPOSE` (the notary as the first honest NO) + § *"Automate what the record already knows; make a vocation of what it does not"* — substance present, the guild one-liner is a restatement, so nothing to hand off. ⚠ note for requirements: the finding says the conserved ledger *kills the auditor*; `vocations.md`'s register still lists the auditor as *designed* (independence + competence) — reconcile there, not here.
 
 ### unlinked-2 · `docs/slates/tech-debt/api-normalization-slate.md`
@@ -128,4 +128,4 @@ Source: `docs/slates/engine/instrumentation-slate.md § ⚠ The aether line — 
   `instrumentation-slate § The aether line` → a pointer.
 - The species-doctrine reconciliation (race.md's *difference that RANKS*
   vs the user's *capability spreads are fine* ruling) is for the
-  intrinsic-roster requirements; both texts now stand, labelled.
+  intrinsic-roster requirements; both texts now stand, labeled.

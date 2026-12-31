@@ -77,7 +77,7 @@ two trades.** And then:
 | customer | can it self-serve? |
 |---|---|
 | **Crowsfoot (distillery)** | ⛔ **completely** — floor + kiln + quern + the seat, all shipped by the whiskey build |
-| **the brewery** | ⛔ **not at all** — mash tun, standpipe, board, two vats, barm. No floor, no kiln, **no mill**; its seat fulfils `fermenting` only |
+| **the brewery** | ⛔ **not at all** — mash tun, standpipe, board, two vats, barm. No floor, no kiln, **no mill**; its seat fulfills `fermenting` only |
 
 So **the brewery is a captive customer with no supplier**, served entirely
 by `/trade/distribution/thing/malt-sack` on a par sweep. ⭐ That row's own
@@ -99,7 +99,7 @@ own gate; recorded here, not proposed.
 
 `amylase` appears in exactly two prose comments
 (`MaturationProfile.ts`, `malting.yaml`) and nowhere in any mechanism.
-⚠ And the whiskey build **modelled the consequence and skipped the
+⚠ And the whiskey build **modeled the consequence and skipped the
 cause**: `grain-wash-mash` takes *"a little malt grist for the enzymes"*
 as an authored slot with nothing behind it.
 
@@ -170,7 +170,7 @@ alcohol-only chain is the bigger betrayal: a malthouse that cannot make a
 malted milk is not a malthouse.
 
 **3b participation.** ⛔ **Weakest.** There is no seat anywhere but the
-distillery's hand, which fulfils three trades — *every NPC doing two jobs
+distillery's hand, which fulfills three trades — *every NPC doing two jobs
 is a vacancy we deleted.* The maltster is named in `vocations.md` and
 nothing stands there.
 

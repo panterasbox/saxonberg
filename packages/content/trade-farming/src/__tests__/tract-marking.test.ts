@@ -7,7 +7,7 @@
  *     ground's soil with it; the remainder shrinks to what is left;
  *   - more than is left is refused naming what is left;
  *   - a line does not move, and a field does not come up, through a crop;
- *   - zoning: a house plot's ground takes beds, not fields; unparcelled
+ *   - zoning: a house plot's ground takes beds, not fields; unparceled
  *     ground is not policed; a stranger may not divide it;
  *   - unmeasured ground cannot be divided;
  *   - unmarking folds the field's soil back in and deletes its record.
@@ -192,7 +192,7 @@ describe('marking fields on a tract', () => {
     }
   });
 
-  it('unparcelled ground is not policed; a stranger may not divide titled ground', async () => {
+  it('unparceled ground is not policed; a stranger may not divide titled ground', async () => {
     covered = false;
     expect((await asOne(holder, (who) => bench().markField(who, 'barley field', 1 / 3))).ok).toBe(true);
     covered = true;

@@ -8,11 +8,11 @@
  * it could not run: a pot still is a pot with a fire under it, and this
  * class held no pot.
  *
- * ⛔ **And it had never run.** The `distil` / `brandy` / `grappa` recipes
+ * ⛔ **And it had never run.** The `distill` / `brandy` / `grappa` recipes
  * named its capability, but the rows authored no `reserves.fuel`, so
  * `FireLogic` refused to ignite the burner (`not-flammable`),
- * `reachableHeatForImpl` counts only burners that are lit AND fuelled, and
- * every `order distil` had declined `insufficient-heat` for the whole life
+ * `reachableHeatForImpl` counts only burners that are lit AND fueled, and
+ * every `order distill` had declined `insufficient-heat` for the whole life
  * of the pack. Nothing observable depended on any of it — the counter's
  * gin came off the faucet rows — which is exactly why it went unnoticed.
  * The whiskey build retired those three recipes for four

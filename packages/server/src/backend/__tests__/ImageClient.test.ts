@@ -97,7 +97,7 @@ describe('⭐ real or placeholder, decided once (D7)', () => {
     expect((await client.generate({ ...REQ, prompt: 'A plate.' })).ok).toBe(true);
   });
 
-  it('renders a labelled stand-in, escaped', () => {
+  it('renders a labeled stand-in, escaped', () => {
     const svg = ImageClient.configure({}).placeholderSvg('school of <Art> Deco · placeholder', 'wide');
     expect(svg).toContain('width="1536"');
     expect(svg).toContain('school of &lt;Art&gt; Deco · placeholder');

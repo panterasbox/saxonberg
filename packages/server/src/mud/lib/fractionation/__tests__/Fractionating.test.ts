@@ -47,7 +47,7 @@ import { forgetProfiles, rememberSchedule } from '../../maturation/__tests__/pro
  * The generic host. Nothing about it is a still.
  *
  * ⚠ `reachableHeatK()` is overridden to a settable field rather than
- * stubbed: in production it walks the environment for a lit, fuelled
+ * stubbed: in production it walks the environment for a lit, fueled
  * burner, and standing a fire up in a unit test would be testing
  * `lib/fire`. The gate under test is *does the run start at the heat the
  * schedule asks for*, and the heat's provenance is the pack wave's.

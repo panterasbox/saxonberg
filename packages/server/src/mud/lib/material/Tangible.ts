@@ -498,7 +498,7 @@ export function TangibleMixin<TBase extends MixinConstructor>(Base: TBase) {
      * ```
      *
      * ⚠⚠ **Organisms are excluded, deliberately.** A body's water is
-     * metabolism's business — it is already modelled as hydration — and
+     * metabolism's business — it is already modeled as hydration — and
      * flesh authors a 25% absorption capacity, so without this carve-out
      * a rained-on character would gain a quarter of their body mass and
      * move carry capacity, thermal mass, basal drain and the mass-scaled

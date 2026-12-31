@@ -40,7 +40,7 @@ pedagogical mechanism here, not a cosmetic one.
 | answer | altitude |
 |---|---|
 | the number is the truth; the word is a rendering, and rendering may not fork the type | **invariant** |
-| a real unit is a **falsifiable precision claim** — don't denominate in liters what you modelled in vibes | **invariant** |
+| a real unit is a **falsifiable precision claim** — don't denominate in liters what you modeled in vibes | **invariant** |
 | the article agrees with the identity rung | **invariant** — `lint:identity` rule 2 |
 | which form serves which venue | ⭐⭐ **the grain** — the mapping is this substrate's opinion and an author may route differently |
 | how many dimensions to overload before a player loses the thread | **this title's** |
@@ -163,7 +163,7 @@ reader meeting them a day apart will conflate them.
 
 `design-philosophy.md` Principle 2 says *"what we do model uses real units
 and real math… **no fudge anywhere. Lying about the physics anywhere
-weakens the pedagogical claim everywhere**"* — which is a *modelling*
+weakens the pedagogical claim everywhere**"* — which is a *modeling*
 rule. Read as a dimension decision it is sharper and it cuts the other
 way too:
 
@@ -189,7 +189,7 @@ in two different docs, and neither names the other.
 instruments and `analyze` verbs reveal canonical units. Same engine,
 different rendering paths."* Three dimensions on one channel, selected by
 reader and instrument — **Schell's question, answered, and filed under
-modelling.**
+modeling.**
 
 ## The verdict
 
@@ -234,7 +234,7 @@ to fix in code without churn.
 
 1. ⭐⭐⭐ **Write the precision-claim rule down where units are minted** —
    `quantities.md`, beside the `Unit` catalog. *A real unit is a
-   falsifiable claim; do not denominate in liters what you modelled in
+   falsifiable claim; do not denominate in liters what you modeled in
    vibes.* It is the complement `measurement.md`'s no-gauge rule has been
    missing.
 2. ⭐⭐⭐ **Ship the `<quantity>` client renderer.** It is the only

@@ -242,7 +242,7 @@ collision slate. **v1 tracks discrete and bulk capacity independently.**
 
 ## Material fidelity — demand-driven, not aspirational
 
-> **Graduated** to [bulk.md § Why a Material is modelled at the granularity its interactions read](../../subsystems/bulk.md#why-a-material-is-modelled-at-the-granularity-its-interactions-read)
+> **Graduated** to [bulk.md § Why a Material is modeled at the granularity its interactions read](../../subsystems/bulk.md#why-a-material-is-modeled-at-the-granularity-its-interactions-read)
 > (the rule, substance-vs-phase, capacity ≠ mandate, the three-layer stack, the design DNA).
 
 ---

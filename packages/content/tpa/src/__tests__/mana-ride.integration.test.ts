@@ -4,7 +4,7 @@
  *
  * ⭐⭐ **The ride is not a cast.** No `prepareCast`, no `resolveCast`, no
  * band gate: the gate quotes `MagicApi.relocationCost`, draws that many
- * τ, settles the money, and moves the traveller. That is D10's *"the TPA
+ * τ, settles the money, and moves the traveler. That is D10's *"the TPA
  * is a utility selling a capability its customers do not have"*
  * expressed structurally — a ride through the cast pipeline would
  * inherit the band gate and lock out the network's entire customer base.
@@ -56,7 +56,7 @@ const DEPART = "/world/test/mana/depart";
 const ARRIVE = "/world/test/mana/arrive";
 const MAIN = "/world/test/mana/main";
 
-class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
+class Traveler extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   EnvironmentMixin(
     MobileMixin(
       SensorMixin(
@@ -65,7 +65,7 @@ class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(Aethe
     ),
   ),
 )))) {
-  static _mixinName = "Traveller";
+  static _mixinName = "Traveler";
 }
 
 let notes: Array<Record<string, unknown>> = [];
@@ -93,7 +93,7 @@ function ctx(giver: Stuff, location: Stuff): CommandContext {
  * the same as when a controller produced them.
  */
 async function ride(
-  t: Traveller,
+  t: Traveler,
   node: TpaTerminal,
   spec: { channel?: boolean } = {},
 ): Promise<void> {
@@ -118,13 +118,13 @@ function rejectedFor(reason: string): boolean {
 }
 
 /**
- * A traveller with a line (the Exchange build: their own credentials) cleared for
+ * A traveler with a line (the Exchange build: their own credentials) cleared for
  * ARRIVE, carrying a travel card — the carrier that shows the line to the
  * terminal.
  */
-async function traveller(name: string): Promise<Traveller> {
+async function traveler(name: string): Promise<Traveler> {
   const t = makeStuff(() => {
-    const a = new Traveller();
+    const a = new Traveler();
     a.setName(name);
     return a;
   });
@@ -211,7 +211,7 @@ describe("the gate runs on mana", () => {
 
   it("AC9 — an exhausted gate reports `dry`, shows grey, and refuses", async () => {
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 0, floor: 200 });
-    const t = await traveller("alice");
+    const t = await traveler("alice");
     ContainmentApi.move(t as never, dRoom as never);
 
     // The condition comes from `ManaPoweredMixin`, in the shipped
@@ -232,7 +232,7 @@ describe("the gate runs on mana", () => {
 
   it("AC13a — below the ARMING FLOOR it refuses even a BYO ride", async () => {
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 50, floor: 200 });
-    const t = await traveller("bob");
+    const t = await traveler("bob");
     ContainmentApi.move(t as never, dRoom as never);
 
     // ⚠ Offering your own mana is not the fix. Below the floor the gate
@@ -244,7 +244,7 @@ describe("the gate runs on mana", () => {
 
   it("AC13b — `overdrawn` is a RELATIONSHIP: the same gate runs a cheaper hop", async () => {
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 300, floor: 200 });
-    const t = await traveller("carol");
+    const t = await traveler("carol");
     ContainmentApi.move(t as never, dRoom as never);
 
     // Armed and running — the STOCK question says nothing is wrong…
@@ -309,7 +309,7 @@ describe("the gate runs on mana", () => {
     // A gate that is armed but SHORT for this ride, so the BYO path is
     // actually exercised (a full gate needs nobody's help).
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 50, mains: false });
-    const t = await traveller("dave");
+    const t = await traveler("dave");
     ContainmentApi.move(t as never, dRoom as never);
     // ⭐ `installArcaneReserve` returns early for a non-caster, so a
     // non-caster holds NO reserve at all — `chargeFrom` refuses on that
@@ -327,14 +327,14 @@ describe("the gate runs on mana", () => {
       stored: 4000,
       floor: 200,
     });
-    const t = await traveller("erin");
+    const t = await traveler("erin");
     ContainmentApi.move(t as never, dRoom as never);
 
     const before = depart.getStoredTau();
     await ride(t, depart);
     expect(notes.filter((n) => n.kind === "controller-rejected")).toHaveLength(0);
     expect(depart.getStoredTau()).toBeCloseTo(before - 100, 6);
-    // …and the traveller arrived where the destination gate stands.
+    // …and the traveler arrived where the destination gate stands.
     expect((t as unknown as { getContainer(): unknown }).getContainer()).toBe(
       (arrive as unknown as { getContainer(): unknown }).getContainer(),
     );
@@ -342,7 +342,7 @@ describe("the gate runs on mana", () => {
 
   it("⭐ #278: a fare that does not clear gives the drawn τ back — the gate keeps nothing it was not paid for", async () => {
     const { dRoom, depart } = seedNetwork({ capacity: 4000, stored: 4000, floor: 200 });
-    const t = await traveller("fay");
+    const t = await traveler("fay");
     ContainmentApi.move(t as never, dRoom as never);
     // A priced ride whose fare is refused at the till.
     const gate = depart as unknown as { owedOn: () => number; settleFare: () => Promise<unknown> };
@@ -364,7 +364,7 @@ describe("the gate runs on mana", () => {
       floor: 0,
       cell: 600,
     });
-    const t = await traveller("frank");
+    const t = await traveler("frank");
     ContainmentApi.move(t as never, dRoom as never);
 
     await ride(t, depart);

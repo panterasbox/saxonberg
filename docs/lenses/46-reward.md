@@ -189,7 +189,7 @@ and it is the one an engagement problem would come for first.
 
 1. ⭐⭐ **Stop saying we refuse variable reward.** We refuse
    *resolutional* variance and take the rest from an honest world. The
-   levelling conversation should open with *our randomness is reducible
+   leveling conversation should open with *our randomness is reducible
    by skill and his is not*, not with an apology.
 2. ⭐⭐ **Run "can the player trace it?" as a gate on every derived
    reward.** It is no longer a lens preference; B3 makes an untraceable
@@ -201,7 +201,7 @@ and it is the one an engagement problem would come for first.
    for** rather than as a neutral fact or a private preference. ⚠ With
    the opt-out visible, because another game on the same substrate will
    want the opposite and should be able to have it.
-4. ⭐⭐ **The levelling question is not "what number goes up."** It is
+4. ⭐⭐ **The leveling question is not "what number goes up."** It is
    *what arrives unbidden, and is it honest?* Framing it the first way
    guarantees a gauge; framing it the second way is the actual problem
    — and routine quantitative reading is now a legitimate answer for

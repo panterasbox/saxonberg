@@ -111,7 +111,7 @@ export class DescriptorBank {
    * ⚠ **It must claim no material.** The lint proves the descriptor
    * *axes* disjoint from the materials vocabulary for parser reasons;
    * this prose is never parsed, so it escapes that check — but the
-   * modelling reason still binds. A wand *is* brass or ash, truly and
+   * modeling reason still binds. A wand *is* brass or ash, truly and
    * per instance, and class-level prose that says "of pale ash" is
    * simply false on the brass one. Describe shape and workmanship;
    * material stays orthogonal and stays honest.

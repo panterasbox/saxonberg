@@ -246,7 +246,7 @@ dynamics, not mechanics.
 ⭐ **Which is exactly the bridge to oil and plastics: synthetic rubber is
 the same LAW with a different feedstock.** So lens 5 is doing real work
 here rather than rubber-stamping — it is the evidence that the epoch
-on-ramp is modelled at the right altitude, because one `Law` covers both
+on-ramp is modeled at the right altitude, because one `Law` covers both
 the natural and the synthetic material.
 
 ### 6 · Economy & governance

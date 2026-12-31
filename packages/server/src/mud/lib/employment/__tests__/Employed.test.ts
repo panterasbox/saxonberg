@@ -64,7 +64,7 @@ describe('EmployedMixin', () => {
     expect(a.getActiveEmployment()).toBeUndefined();
   });
 
-  it('fulfils only while on shift', () => {
+  it('fulfills only while on shift', () => {
     // A live Business the on-shift employment resolves its seat off, with
     // the host standing somewhere it operates. (The full three-condition
     // truth table, employer-bounding included, is `conferral.test.ts`.)

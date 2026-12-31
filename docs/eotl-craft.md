@@ -384,18 +384,18 @@ armory 67% · general 67% · market 62%        ← the checklist
 smith 48% · jail 48% · bar 43%                ← the shelf
 --------------------------------------------------------
 library 29% · magic 19% · tailor 19% · healer 14% ·
-stable 14% · bakery 14% · pawn 10% · jeweller 10% ·
+stable 14% · bakery 14% · pawn 10% · jeweler 10% ·
 food 5% · casino 5%                           ← the tail
 ```
 
 Mean pairwise overlap **0.39**. Two cities in the entire game have a pawn
-shop. Two have a jeweller. **One has a casino.** The agreement is almost
+shop. Two have a jeweler. **One has a casino.** The agreement is almost
 entirely the top seven; the differentiation lives in a tail nearly
 nobody built. These authors derived their building list **by looking at
 each other.**
 
 ⭐⭐⭐ **And this is measurably why Gnomelands does not blend in.** Its
-institutions are `bakery bank bar inn jeweller library` — **no temple, no
+institutions are `bakery bank bar inn jeweler library` — **no temple, no
 weapons shop, no armory, no general store, no market**, and three of the
 four rarest institutions in the corpus.
 
@@ -552,7 +552,7 @@ credits thank eight people *"for letting me put exits in their areas."*
 
 ⚠⚠ And the starkest case: **the Africa cabal does not exist.** Its only
 surviving record is a planning package inside the Underworld's sewer
-directory — a surface city map with sixteen labelled institutions
+directory — a surface city map with sixteen labeled institutions
 (including **`CHR = Church for Weddings`**), a 21-room sewer plan aligned
 to it *"for aligning purposes"*, and one room built.
 
@@ -725,7 +725,7 @@ cadence to what the place is.
 
 ⭐⭐ The wave line is the best ambient sentence in the corpus. It gives
 the beach its slow pulse, **implies you left tracks** — which the game
-never modelled and never needed to — and then **takes something away.**
+never modeled and never needed to — and then **takes something away.**
 An ambient message whose content is a deletion: refrain-plus-absence
 (technique 2) in one sentence, on the slowest clock in the area.
 
@@ -1024,7 +1024,7 @@ seam is audible.
 ### ⭐⭐⭐ Hannah's seven moves, stripped of the mechanic
 
 Almost every player in the game has a memory of this area, and most never
-returned after levelling. Its creative mandate *was* being the premiere
+returned after leveling. Its creative mandate *was* being the premiere
 content, and it is expressed in every choice. What ports:
 
 1. **Put the player's own values under load in the first ninety

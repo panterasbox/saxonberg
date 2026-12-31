@@ -193,7 +193,7 @@ describe('PostmortemMixin — the corpse clock', () => {
  * indistinguishable to a player: the same keywords (the carcass chain's
  * keyword union gave them the dead thing's name keywords too), nothing in
  * the `distinguishing` form but a worn item, and then a bare ordinal —
- * the exact *two buttons both labelled "a cane rod"* failure the fishing
+ * the exact *two buttons both labeled "a cane rod"* failure the fishing
  * drive caught.
  *
  * ⭐ It had to land on the PRESENTATION path rather than in a key, because

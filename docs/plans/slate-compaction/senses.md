@@ -142,7 +142,7 @@ so) — dropped from `Left`.
 - `## What this stresses` → *access / command affordances — skills gate revelation + afford perception verbs* — the affordance substrate shipped (command-routing.md § Affordance attribution) and `assess` exists, but the `requires*` validators gate on the **sensorium**, not on a skill/Discipline, and I found no perception verb contributed by a skill object. Unsure whether "a skill contributes the revealing verb" is unbuilt or superseded by the advancement model (advancement.md); left for the cluster pass with advancement
 - Overlaps for the cluster pass: the dark-room / untagged-prose rule ↔ `legibility-slate` Part D; scent trails + NPC tracking ↔ `stealth.md § wary brain` and the husbandry/ranching animal work; the ESP field walk / eavesdropping ↔ comms.md § Deferred; masking + `hearingProfile` ↔ the instrumentation slate (memory: check before any measure/analyze design); `tactileProfile` texture ↔ textiles.md (`clo`, hand-feel)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### What it's like to be a bat (the worked example)` → the closing paragraph (*"Same room, radically different percept … Nagel's bat-experience, delivered. Text can do this better than graphics"*) and `### Sensorium-relative stealth` → *"The chain: … Body-type determines the experienced world."* — the pedagogy-lens thesis of the subsystem. Not in `Left`; coordinator's call on home (senses.md *Why*, or the slate)
 
 ### Handoff (belongs in a doc outside my list)

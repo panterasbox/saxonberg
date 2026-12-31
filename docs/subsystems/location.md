@@ -513,7 +513,7 @@ The TPA terminal stands in the live host (it names the warren, `seatIn:
 /world/lounge/idea/warren`, and the warren lists it; its `getArrivalRoom()` is
 `getContainer()`), so *where arrivals land* is the Warren's own
 load-balancing decision made physical — no relocation bookkeeping, and a
-returning traveller gets the same seating a login does. Two placement
+returning traveler gets the same seating a login does. Two placement
 decisions are deliberate (lounge-slate, 2026-08-01). The terminal is a
 **visible object in the commons**, never in the bar: arrivals are then
 witnessed, and a departure is an invitation — someone stepping up to the

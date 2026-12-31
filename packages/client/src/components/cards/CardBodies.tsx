@@ -386,12 +386,12 @@ export function chipLabel(mixin: string): string {
 export function orderComposition(
   composition: readonly CompositionEntry[],
 ): string[] {
-  const labelled = composition
+  const labeled = composition
     .filter((c) => c.kind !== "protocol")
     .map((c) => chipLabel(c.name));
   return [
-    ...labelled.filter((m) => !PLUMBING.has(m)),
-    ...labelled.filter((m) => PLUMBING.has(m)),
+    ...labeled.filter((m) => !PLUMBING.has(m)),
+    ...labeled.filter((m) => PLUMBING.has(m)),
   ];
 }
 
@@ -648,9 +648,9 @@ function Composition({ stuffId }: { stuffId?: string }): React.ReactElement | nu
   return (
     <>
       {/*
-        ⚠ Labelled, and in the same rhythm as every other section. It
+        ⚠ Labeled, and in the same rhythm as every other section. It
         used to be a bare row of chips with its own margin, which read
-        as indented next to the labelled blocks around it — the label
+        as indented next to the labeled blocks around it — the label
         was the missing thing, not the alignment.
       */}
       <Label>Interfaces</Label>
@@ -2053,7 +2053,7 @@ const WikiArticle = styled.div`
  * the card and the scrollback the same rendering.
  */
 /**
- * ⭐⭐ **A help topic is not one blob — it is labelled sections,
+ * ⭐⭐ **A help topic is not one blob — it is labeled sections,
  * indented blocks and prose, and they want three different treatments.**
  *
  * Rendered as a single preformatted run it is readable but ugly: the
@@ -2080,13 +2080,13 @@ function helpBlocks(body: string): { kind: 'label' | 'pre' | 'prose'; text: stri
   for (const raw of body.split(/\n\s*\n/)) {
     const block = raw.replace(/\s+$/, '');
     if (!block.trim()) continue;
-    for (const run of splitLabelledRuns(block)) out.push(run);
+    for (const run of splitLabeledRuns(block)) out.push(run);
   }
   return out;
 }
 
 /** One block may hold a `Label:` line and then an indented run under it. */
-function splitLabelledRuns(
+function splitLabeledRuns(
   block: string,
 ): { kind: 'label' | 'pre' | 'prose'; text: string }[] {
   const out: { kind: 'label' | 'pre' | 'prose'; text: string }[] = [];

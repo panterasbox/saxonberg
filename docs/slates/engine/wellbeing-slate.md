@@ -48,7 +48,7 @@ a gauge, the move the measurement doctrine warns against.
 
 *"People don't opt into tastes, they're born with some of them — babies refuse
 certain foods and it's not the same which — some of our tastes change over
-time. But everyone has them and they're modelled nowhere."*
+time. But everyone has them and they're modeled nowhere."*
 
 A **taste profile** on every body, from the real science:
 
@@ -77,7 +77,7 @@ the dish's **derived tastes and aromas** (the palate already derives them;
 - ⭐ **alliesthesia** (Cabanac, 1971) — pleasure depends on **internal
   state**: food is delicious when hungry and cloying when full, cold water
   wonderful when overheated, a hot drink when cold. *Hunger is the best sauce*,
-  literally — **pleasure is the body signalling usefulness**, derivable from
+  literally — **pleasure is the body signaling usefulness**, derivable from
   metabolism and thermal state;
 - ⭐ **sensory-specific satiety** — the fifth slice of the same cake is less
   pleasant while a *different* food still tastes good: **the real reason people

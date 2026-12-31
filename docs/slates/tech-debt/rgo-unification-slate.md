@@ -392,7 +392,7 @@ up until it is not. Promoted to
 
 ### ⭐⭐ The through-line: an industrial RGO exists to LIFT a medieval limit
 
-| family | the limit it lifts | is the limit modelled today? |
+| family | the limit it lifts | is the limit modeled today? |
 |---|---|---|
 | nitrates · phosphate · guano | soil nitrogen | ✅ soil.md's four reserves + muck → midden → field |
 | oil · gas | draft animals and muscle | ⏳ `design/energy` in flight |
@@ -526,7 +526,7 @@ electrical conductivity · water absorption · hardness · toughness. **There is
 no elasticity and no impermeability-under-deformation** — which is rubber's
 entire distinguishing property, with nowhere to live.
 
-And ⚠ **containment under pressure is essentially unmodelled**: `bulk.md` and
+And ⚠ **containment under pressure is essentially unmodeled**: `bulk.md` and
 `thermal.md` mention pressure **zero times**, and `SealableMixin` is a binary
 open/closed latch for doors and windows. A gasket only matters where
 containment can *fail*.

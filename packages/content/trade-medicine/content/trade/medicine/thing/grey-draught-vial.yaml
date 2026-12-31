@@ -6,7 +6,7 @@ data:
   shortDescription: stoppered vial of grey-draught
   keywords: [vial, grey-draught, anaesthetic, stoppered]
   longDescription: |
-    A small stoppered vial of cloudy grey infusion, labelled GREY-DRAUGHT.
+    A small stoppered vial of cloudy grey infusion, labeled GREY-DRAUGHT.
   interiorCapacity: 0.25
   interiorMaterial: /trade/medicine/idea/material/grey-draught
   interiorAmount: 0.25

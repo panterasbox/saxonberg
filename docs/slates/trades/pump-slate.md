@@ -83,7 +83,7 @@ depth — it is a **measurable number**, and understanding it unlocks **a
 different machine** rather than a recipe. The world announces a law *by
 refusing, with a number*: not *"you lack the Law of Vulcanization"* but
 *"the water stops coming at thirty feet and nobody knows why."*
-⚠ **Not free: atmospheric pressure is modelled NOWHERE** — one constant
+⚠ **Not free: atmospheric pressure is modeled NOWHERE** — one constant
 has to be introduced. Cheap, honest physics, but not zero.
 
 ## ⚠⚠ The bailer is the rung below — so this does NOT block drilling

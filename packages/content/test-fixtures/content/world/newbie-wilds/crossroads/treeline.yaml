@@ -1,6 +1,6 @@
 # The treeline — the quiet wood just past the crossroads, where the hub's
 # "something huffs" comes due. The combat demonstrator arena: a single
-# wolfshead waits here, and a dagger lies where the last traveller dropped
+# wolfshead waits here, and a dagger lies where the last traveler dropped
 # it. Reached by the char-gen spawn override (the demo spawns you here) and
 # by walking south back to the crossroads; deliberately no inbound exit
 # wired from the hub (keeps content-area standup clean). Carries the

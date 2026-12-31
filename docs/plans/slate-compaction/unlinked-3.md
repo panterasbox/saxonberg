@@ -37,7 +37,7 @@ Batch-wide findings first:
 - **Doctrine is heavy in this batch** — quest-modeling's MDA thesis,
   sanitation's competition-policy arc and the lemons problem, resilience's
   five posture sections, pharma's credence-good thesis, faith's prior-art
-  table and reading rules. All kept, all labelled, none in `Left`.
+  table and reading rules. All kept, all labeled, none in `Left`.
 
 ---
 
@@ -67,7 +67,7 @@ flag in the tree (onboarding's *instance #1* is itself still in
 - `## 8. Validation against the Eternal University arc` · `## 9. Refinements the real content forced` (the party deduction board is a new scope nothing implements)
 - `## Open questions / forks` 1–6 — all still open · `## What this slate does NOT cover` · `## Once shaped into formal requirements`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## 3. Serving all three player modes (MDA)` — *everyone optimizes; the modes are different objective functions over one sim*; *legibility is a per-layer tuning knob*; the plot-lens as the mode-coexistence mechanism. A thesis about what the goal-set is *for*, not a backlog item. Candidate for `docs/design-lenses.md` (lens 3) or the slate
 
 ### Uncertain — kept
@@ -117,7 +117,7 @@ salvage`. Three cuts.
 - `## The second-hand market` → `#### ⭐ Every real-world solution is already a substrate` · `### ⭐⭐ Two axes of asymmetry` · `### ⚠ The gradient is the whole market` (keenness vs condition are two axes in `crafting.md`; the market on top of them is not) · `### ⭐⭐ Buy broken, repair, resell` (`repair` ships; the arbitrage venue does not) · `### ⭐⭐ Pawn is the credit face` · `### Venues`
 - `## Open questions` 1–4, 6 — still open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## ⚠ The rule that applies first` — *do not give compute a diegetic face; build sanitation because cities have sanitation* — the metaresource line applied; already the standing correction in memory / `docs/uncertainty.md`'s neighborhood, not a backlog item
 - `### ⭐⭐ Three businesses, three monopoly shapes — the arc completes` + `### ⭐⭐ The capstone: this market structurally resists monopoly` — competition-policy pedagogy (geography / network effect / vertical integration / none); candidate for `docs/compact-political-science.md` or `docs/design-lenses.md` (lens 1)
 - `### ⭐⭐⭐ The marquee is the LEMONS PROBLEM` — *the lemons problem is REAL here, not simulated; it needs naming, not machinery*; a thesis about honest asymmetry, consumed by the instrumentation and perception designs too
@@ -183,7 +183,7 @@ registrar` are still the stems (`hearthworks/.../agent/cook.yaml:13`,
 - `# Part 4 — Two victims, not one` · `# Part 5` → the *Never silently resolve* + *Reuse the salient-feature mechanism* bullets · `# The never list` · `# The residual, stated plainly` · `# Deferred` (all three still deferred: no contested-name process, no player nicknames — `belief.md` still defers them, no surname act)
 - `# ⭐ Tails from the presentation build (2026-09-11)` — all six bullets verified live (above)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `# The never list` — seven *nevers*; the slate's own constitution, three of which restate `measurement.md` Part 9. Listed here so the coordinator can decide whether it belongs in `identity.md § Why` once the invariant lands
 - `# The residual, stated plainly` → *a rename does not launder a reputation — leaving the people who know you does*
 
@@ -255,7 +255,7 @@ roster. Three cuts.
 - `## 5. The backlog` → Tier 1 items 1, 2, 4 · Tier 2 (both Apis undecorated; the four copies) · Tier 3 (the table; the eval timeout) · Tier 4 items 6–9 · Tier 5 items 10–12
 - `## 6. Static analysis at the load boundary` and all four subsections · `## 7. Lock down what we can — the process layer` (`deploy/prod/` now has a compose file + Caddyfile; `deployment.md § Two instances` still says *live authoring: no* for prod — the point stands) · `## Open` 1–7, all open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## 1` → *there is no in-process containment of trusted code; the posture is friction plus daylight* · `## 2. Four layers, and only one of them is defeated by root` · `## 3. The performance law` (*prefer build-time > boundary > per-operation; charge the budget at the pipeline*) · `### ⭐ Detect evasion, not malice` · `## 8. The thesis` (*make the dangerous act cheap to perform and impossible to perform quietly*). The whole slate is the intended `docs/resilience.md`; these five are its spine and the coordinator may want them graduated as a doc even before a control ships
 
 ### Uncertain — kept
@@ -296,7 +296,7 @@ context axes' subsystems, `twitch_profiles` / `kick_profiles`. One cut.
 - `## Knowledge asymmetry` · `## Funding: sponsorship, not player budgets` · `## Cost shape` · `## The first experiment` (Dave's Bar + the libations chain are built — `daves-bar-slate`, `crafting.md`; the NPC brain is not)
 - `## Open questions` 1–7 — Q2 and Q6 are marked ✅ but are answered by the slate's own sections, not by code or a doc, so they stay · `## What this slate does NOT cover`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### The line that cannot be crossed` — *it generates, it never resolves*; the LLM as a sampler under `uncertainty.md`'s resolutional ban + A6/A10. Candidate for `docs/uncertainty.md` (a fifth provenance note) once any LLM surface ships
 
 ### Uncertain — kept
@@ -336,7 +336,7 @@ is accurate: the tag mechanism ships (`Material.toxicity`,
 - `## ⭐⭐ The right substance for the wound — neutralizedBy` — the injury build's handoff, verified against `RinseController.ts`; the whole section is the build spec
 - `## Open questions` 1–5 — all open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The thesis` (+ `### And in this sim it is STRUCTURAL` · `### Which makes pharma where the game teaches STATISTICS`) — *you cannot tell whether the medicine worked; snake oil is a business the physics permits; one patient tells you nothing, a hundred tells you everything*. The credence-good thesis; candidate for `docs/design-lenses.md` (lens 1) or `vocations.md § the information vocations`
 - `## ⭐⭐⭐ It creates demand for INSTITUTIONS` intro + table — *every institutional mechanism has a natural first customer here*
 - `## The vocations` → *this game keeps generating information vocations because it has real hidden state* — already the theme of `vocations.md`
@@ -367,7 +367,7 @@ applied-by line all ship as the status line says. One status block (the
 ### Kept (UNBUILT)
 - everything: the status block · the framing · *See also* (every link resolves, incl. `docs/compact/governance/draft-constitution.md` and `economic-bootstrap-requirements.md`) · `## The mapping` · `## ⚠⚠ The gap, in one fact` · Parts 1–7 · `# Open questions` 1–4 · `# Build cut`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The mapping — Art. V already describes the workflow` → *the branch is not missing; it has power without legibility* · `# Part 7 — The fiat phase, made legible` → *this slate is publication*. Both are the slate's thesis rather than backlog; `Left` already carries their build items (the log; the fiat-phase handover record)
 
 ### Uncertain — kept
@@ -405,7 +405,7 @@ title, belief/perception, the trait arithmetic). One cut.
 - `## Objects and interactions` (New / Reused unchanged / New collections: none) · `## ⚠⚠ Dangers` 1–4
 - `## Open questions` — Q1 is struck as *Resolved 2026-08-12 → deed-tags-slate* but the resolution is a DESIGN in another UNBUILT slate, not code or a doc, so it stays verbatim (its three consequences, `since` above all, are the build's trap list); Q2–Q5 open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## What prior art got right, in one table` — the genre survey + the NetHack / Graveyard-Keeper bans (*faith as a numeric currency is the Bubsy failure in vestments*); a design philosophy, not a backlog item
 - `## The derivation` → *the fidelity value is never readable, by anyone, ever* — `measurement.md` Part 6 applied; the *readable: what you did · not readable: what you are* line is the slate's constitution
 - `## ⚠⚠ Dangers` 1–2 — *a congregation is a club, not a jurisdiction*; *measure fidelity to a declared standard and stay silent on whether the standard is good*

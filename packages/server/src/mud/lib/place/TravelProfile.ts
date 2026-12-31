@@ -1,5 +1,5 @@
 /**
- * TravelProfile — who is travelling, as plain data, and the one place
+ * TravelProfile — who is traveling, as plain data, and the one place
  * the admission rule is written.
  *
  * ⭐⭐ **Why this exists as data rather than as a method on a mover.**
@@ -10,7 +10,7 @@
  * search, which reasons over a projection of authored rows and must
  * not resolve a thousand live exits to answer *which way is there*.
  *
- * So the search asks a smaller question — *may a traveller of this
+ * So the search asks a smaller question — *may a traveler of this
  * kind use a way of this kind* — of plain data on both sides. The
  * answer mirrors `Exit.allowsMode` + `isWheelPassable` exactly, and
  * ⚠ the mirroring is the hazard: this is a second copy of a rule, and
@@ -21,7 +21,7 @@
  *
  * ⛔ **`blocked` is not admission.** A blocked authored edge is
  * projected as NO EDGE at all (`LocationGraphRegistry.edgesOf`): a way
- * that is not there, rather than a way the traveller is refused.
+ * that is not there, rather than a way the traveler is refused.
  * ⛔ And `published` is not admission either — it is a **knowledge**
  * fact about the far node, so the search declines to enter an
  * unpublished place rather than declining the edge.
@@ -50,7 +50,7 @@ export interface AdmissibleWay {
 const GROUND_PACES: readonly string[] = ['walk', 'sneak', 'run', 'stoop', 'crawl'];
 
 /**
- * A declared traveller. ⚠ `medium` is resolved by the CALLER (through
+ * A declared traveler. ⚠ `medium` is resolved by the CALLER (through
  * `LocomotionApi`) and passed in, because the mode roster is a live
  * registry and this is a value object that must stay reachable from a
  * context with no world — including, eventually, a client holding a
@@ -62,7 +62,7 @@ export interface TravelProfileSpec {
   /** The mode's medium, or `null` when the caller could not resolve one. */
   medium: string | null;
   /**
-   * Does this traveller roll? ⭐ The one residue `media` cannot
+   * Does this traveler roll? ⭐ The one residue `media` cannot
    * express: a stair, a stile and a turnstile are all `media:
    * ['ground']` and all refuse wheels.
    */
@@ -81,12 +81,12 @@ export class TravelProfile {
   }
 
   /**
-   * May this traveller use this way?
+   * May this traveler use this way?
    *
    * Mirrors `Exit.allowsMode`: an **empty or absent** `media` list
    * admits the ground pace family and nothing else (that is what an
-   * unauthored corridor means), otherwise the traveller's medium must
-   * be in the list. Then the wheel residue: a wheeled traveller is
+   * unauthored corridor means), otherwise the traveler's medium must
+   * be in the list. Then the wheel residue: a wheeled traveler is
    * refused by `wheelPassable: false`.
    */
   public admits(edge: AdmissibleWay): boolean {
@@ -113,7 +113,7 @@ export class TravelProfile {
  * whether the honest answer is *there is no way* or *the way stops at
  * the quay; north needs water*.
  *
- * ⚠⚠ It admits ways no real traveller could use, so it must NEVER be
+ * ⚠⚠ It admits ways no real traveler could use, so it must NEVER be
  * handed to anything that walks a route: a plan built with it would
  * send a wagon into a river. Its one legitimate caller is the second
  * pass, which throws the plan away and keeps only the first refused

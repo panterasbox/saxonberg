@@ -117,7 +117,7 @@ records whose impression a thing is; it decides nothing.
 | **smelting / founding** | ingot ✅, sand-cast pots and pans, a **bell**, cast iron firebacks | freeze | the founder and the pattern-maker; molding sand; risers |
 | **pewterer** | plates, tankards, spoons | freeze | low melting point → reusable metal (bronze) molds |
 | **ranged** | **shot and bullets** | freeze | the bullet mold is the first mold a player owns |
-| **printing** | **type** cast from a matrix in a hand mold | freeze | ⚠ printing is not modelled; the historical first interchangeable part |
+| **printing** | **type** cast from a matrix in a hand mold | freeze | ⚠ printing is not modeled; the historical first interchangeable part |
 | **mint** | coin | press (struck) / freeze (cast) | § 8 |
 | **dairying** | cheese ✅, **butter prints** (the dairy's mark in the butter — a brand) | drain / press | |
 | **sugar** | **sugar loaves** (the refinery's cone molds) | crystallize + drain, clayed, then dry | [sugar-slate](./sugar-slate.md) § 4 |

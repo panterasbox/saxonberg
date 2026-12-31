@@ -117,7 +117,7 @@ hand-readying): `bandsForImpl`, `conferredVerbsImpl`, `competenceBandFor`,
 `refreshConferrals`, the sync digest (`competenceDigestCached`) and
 `withConditioning` all read a dictionary resident from boot. A cold read —
 `DisciplineCatalogue.ensureCache`, the mixin's `catalogue()`,
-`Employed.fulfils` — throws `DocumentNotResidentError`; there is no cold
+`Employed.fulfills` — throws `DocumentNotResidentError`; there is no cold
 digest. `refreshConferrals` skips a host with no command stack
 explicitly.
 
@@ -239,7 +239,7 @@ value-object**: `Competence.derive(evidence)` folds a Discipline's
 > derived then the state space this design actually declares is the band
 > vocabulary and `theta` is how you decide which band you are in.
 > ⚠ None of this makes `theta` secret — B3 stands and it may be read (see
-> below). It settles which one is **the modelled state.**
+> below). It settles which one is **the modeled state.**
 
 Transcript rows (in `when` order) into `{theta, band}`. **Nothing is
 stored** — unlike renown's materialized `RenownStanding`, there is no

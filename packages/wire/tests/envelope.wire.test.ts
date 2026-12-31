@@ -363,7 +363,7 @@ suite('⭐⭐ the room holds a state different from outside, at a cost', () => {
 
   afterAll(async () => {
     // Leave the shop's hearth out for the next drive (it was staged out
-    // and fuelled at the start; this run lit it).
+    // and fueled at the start; this run lit it).
     await cook?.cmd('douse hearth');
   });
 

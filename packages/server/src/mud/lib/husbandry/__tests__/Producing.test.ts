@@ -414,9 +414,9 @@ describe('the window — when a tap is open at all', () => {
     expect(withTaps(spec(200, 400)).tapWindow('sap').open).toBe(true);
   });
 
-  it('⚠⚠ the TRI-STATE rule: an UNMODELLED term reads OPEN, never closed', () => {
+  it('⚠⚠ the TRI-STATE rule: an UNMODELED term reads OPEN, never closed', () => {
     // A host that answers no temperature leaves the weather opener's
-    // thermal term unmodelled, and the daylength band does the work
+    // thermal term unmodeled, and the daylength band does the work
     // alone. A term this world does not model yet may not silently kill
     // a tap — that is the fails-closed-and-silent class the whole
     // reachability discipline exists against.
@@ -429,7 +429,7 @@ describe('the window — when a tap is open at all', () => {
         return undefined as never;
       }
     }
-    const path = `${SPECIES_2}-unmodelled`;
+    const path = `${SPECIES_2}-unmodeled`;
     makeStuffAtPath(() => {
       const sp = new Species();
       setFlatTaps(sp, [

@@ -63,7 +63,7 @@ characteristic failure:
 | `provisioning` | making a venue actually function | the archetype | ⚠⚠ **the checklist city** — mean pairwise institution overlap 0.39, derived by looking at each other |
 | `characterization` | a person who behaves | dispositions, brains, dialogue | **2,290 talk, 214 can be asked** — speech without anything behind it |
 | `taxonomy` | naming a kind so others can find it | the signature, the catalogue | synonymy sprawl, and the name nobody reused |
-| `scoping` | knowing what a thing will cost before building it | the declaration | ⚠⚠ **the Africa cabal** — sixteen labelled institutions, one room built |
+| `scoping` | knowing what a thing will cost before building it | the declaration | ⚠⚠ **the Africa cabal** — sixteen labeled institutions, one room built |
 
 ⚑ **ISCED-F anchors are open.** The field has real homes (media
 production, fine arts, software development, earth sciences) but I will
@@ -291,7 +291,7 @@ Lens 7 requires three things of anything that judges a person:
 | `prose-craft` | **hard** — fourteen nouns promised inside an established valley voice | ⚠ **fail** | four answered, nine unanswered (§ 2) |
 | `siting` | **formidable** — the fall, the grain, the lamp rota, a reciprocal exit | ⭐ **pass** | `ρ·g·Δh·Q·η`, and the second siting error avoided for a different reason |
 | `provisioning` | **hard** — a Business, a seat, real hours, a toll that is the actual income | **pass** | and the `[0, 24]` roster was corrected to `[5, 19]`, which is the failure being fixed |
-| `characterization` | **hard** — species, dispositions, two brains, an idle pool keyed to her economics | **pass** | the toll bin levelled *in full view* |
+| `characterization` | **hard** — species, dispositions, two brains, an idle pool keyed to her economics | **pass** | the toll bin leveled *in full view* |
 | `composition` | **trivial** | **pass** | ⭐ she named existing classes and authored no new kind |
 
 ⭐⭐⭐ **Read the last row carefully, because it is the rubric defending

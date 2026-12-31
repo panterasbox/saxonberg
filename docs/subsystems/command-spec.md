@@ -37,7 +37,7 @@ taxonomy. The ten categories: `perception`, `social`, `movement`,
 `charactergen`. (Later builds added more — see CLAUDE.md's category
 roster; the magic build added `magic` for `cast`/`spells`, the casting
 core's verb surface, and the work-contracts build added `work` for the
-labor market — the board-afforded `job` + the travelling `job fulfill`, see
+labor market — the board-afforded `job` + the traveling `job fulfill`, see
 [contract.md](./contract.md).) The category prefix is **load-bearing and uniform** — it
 appears in the YAML `controller:` field (`perception/LookController`),
 the seed `class:` path (`/platform/idea/cmd/perception/LookController`), and
@@ -1756,7 +1756,7 @@ subcommands:
 act under a verb whose bare reading is public). `office assign`/`vacate`
 was the first, until the archive build moved who-may-seat into the
 Compact and deleted `requiresFoundingAuthority`. A failing
-subcommand validator emits a `validator-failed` note labelled
+subcommand validator emits a `validator-failed` note labeled
 `subcommand:<name>` and the controller is never cloned.
 
 `mustBeVisible` was removed from the look/inspection verbs — see

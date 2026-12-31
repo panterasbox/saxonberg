@@ -188,7 +188,7 @@ socket for the ore in their pack.
 ⭐⭐⭐ **And the concept already exists, on the wrong host.** Decision 6:
 *mana moves by contact and **conduction**, like charge*, adding **mana
 conductivity as a material field.* **A caster is a conductor whose conductance
-is unmodelled.** So the proposal is not a new concept — it is an existing,
+is unmodeled.** So the proposal is not a new concept — it is an existing,
 already-decided material field reaching the one host that lacks it:
 
 > ⭐⭐⭐ **A fourth faculty band: conductance — how much mana you can pass per
@@ -726,7 +726,7 @@ the mana runs out). The science → [arcane-science.md](../../arcane-science.md)
 creates matter* survives as an affordability argument about creation),
 § Control·Body and the terminal network (teleport is Control·Body, no
 fourteenth noun; the cost is SPECIFICATION — a terminal is a pre-specified,
-surveyed destination and `register` is the traveller being specified into
+surveyed destination and `register` is the traveler being specified into
 the system; the fare table: altitude · mass · **no distance**; *you can only
 teleport yourself*). Code: `MagicLogic.relocationCostImpl` (mass + borne
 burden × g × Δh, no distance term), `arcane-library/.../Spell/teleport.yaml`
@@ -1146,7 +1146,7 @@ Still open outside `arcane-science.md`:
 ## Part 9 — ⚠ Dangers
 
 **1. The second exemption, relocated.** The old model's discipline — *"every
-time magic appears to need a second exemption, that is a modelling error"* —
+time magic appears to need a second exemption, that is a modeling error"* —
 must survive the change. **The postulate now breaks locality AND adds one
 quantity. That is the whole budget.** A third exemption is still a bug.
 

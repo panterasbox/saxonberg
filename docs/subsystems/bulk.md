@@ -547,7 +547,7 @@ Demo Materials (`coffee`, `water`) are **flat** — appearance + keywords
 only, no composition / chemistry depth (fidelity is demand-driven;
 nothing in this slice reads past appearance + keywords).
 
-#### Why a Material is modelled at the granularity its interactions read
+#### Why a Material is modeled at the granularity its interactions read
 
 `Material` carries real chemistry (formula, molar mass, `composition`
 weight-fractions, edibility/toxicity — [race.md](./race.md)); that depth

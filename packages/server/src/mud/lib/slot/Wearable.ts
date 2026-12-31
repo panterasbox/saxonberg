@@ -915,7 +915,7 @@ export function WearableMixin<
     /**
      * Derive this garment's insulation from physics — see the interface
      * docstring for the arithmetic. Returns `0 clo` whenever a term is
-     * missing (no material, no mass, no density): an unmodelled garment
+     * missing (no material, no mass, no density): an unmodeled garment
      * insulates nothing, which is honest rather than a guess.
      */
     public getClo(): Quantity<'clo'> {

@@ -100,7 +100,7 @@ non-comment-only) of `<X>Logic.ts` + `api/<x>/**` + the facade.
 
 ## Part 2 — ⛔ The merge tail: 19% of the files, 5% of the code
 
-18 Apis totalling **2,425 LOC**.
+18 Apis totaling **2,425 LOC**.
 
 | api | members | LOC |
 |---|--:|--:|

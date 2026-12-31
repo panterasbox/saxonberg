@@ -26,7 +26,7 @@ where he gets them.
 > secret? **The secret is: don't look to other jugglers for inspiration —
 > look everywhere else.**"*
 >
-> A looping pattern, arms spiralling, occasional pirouettes — *"I learned
+> A looping pattern, arms spiraling, occasional pirouettes — *"I learned
 > that one watching **a ballet** in New York."* Balls popping up and down
 > under fluttering hands — *"I learned that from **a flock of geese** I saw
 > take off from a lake up in Maine."* A weird mechanical movement where the
@@ -247,7 +247,7 @@ question:
 That is the half of this lens the salvaged line left out, and it is the
 half with teeth. **Subject matter arrives for free and feels like
 inspiration.** A design that mistakes the two produces content that is
-accurate, well-modelled, pedagogically sound, and dead — the
+accurate, well-modeled, pedagogically sound, and dead — the
 textbook-shaped failure, which is precisely the thing the vertical pitch
 exists to avoid.
 
@@ -275,7 +275,7 @@ temple 81% · bank 76% · inn 71% · weapons 71% ·
 armory 67% · general 67% · market 62%          ← the checklist
                                                    derived by authors
 library 29% · magic 19% · … pawn 10% ·             LOOKING AT EACH OTHER
-jeweller 10% · casino 5%                        ← where the distinctiveness
+jeweler 10% · casino 5%                        ← where the distinctiveness
                                                    was, and nobody went
 ```
 
@@ -289,7 +289,7 @@ jeweller 10% · casino 5%                        ← where the distinctiveness
 
 ⭐⭐ And the control case is the one area the owner remembered three
 decades later, unprompted, by its author's name: **no temple, no armory,
-no weapons shop, no general store, no market** — a bakery, a jeweller and
+no weapons shop, no general store, no market** — a bakery, a jeweler and
 a library, three of the four rarest institutions in 45,000 files.
 **You cannot buy armour there.** Its density is why it is *good*; **its
 missing checklist is why it is itself.**

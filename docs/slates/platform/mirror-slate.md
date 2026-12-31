@@ -59,7 +59,7 @@ competence is the shape of a transcript rather than a number someone set.
 The mirror asks whether the **kernel's witness can extend past the client**.
 If a real kitchen reports that a meal was cooked, and the game already models
 cooking in real units — ingredients, heat, time, a `Grade`, a `horticulture`
-or cooking Discipline that accrues from the act — then there is no modelling
+or cooking Discipline that accrues from the act — then there is no modeling
 gap to bridge. The game does not need a new "real life mode." It needs an
 inbound event with the same shape as the ones it already trusts.
 

@@ -382,7 +382,7 @@ who has learned `on` use `from` with no explanation.
 that offers one or more **placements**. `ContainableMixin` carries the
 item side: the host it sits on and the member it sits under.
 
-⚠ This was called `SurfacedMixin` until 2026-09-28 and modelled only
+⚠ This was called `SurfacedMixin` until 2026-09-28 and modeled only
 the `on` case (`restingOn` + `canRest`). The rename is not cosmetic —
 the model had one instance of a general relation and no word for the
 relation, so the second instance could not be expressed at all. See

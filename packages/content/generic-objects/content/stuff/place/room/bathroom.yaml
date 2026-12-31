@@ -3,7 +3,7 @@
 # every player will look for it, so it exists.
 #
 # Its fixtures sit at different rungs of the LOD ladder — a fixture is
-# modelled to the depth at which the world actually reads it, and no
+# modeled to the depth at which the world actually reads it, and no
 # deeper:
 #
 #   toilet   -> a water closet    (sanitation: it flushes to the drain its

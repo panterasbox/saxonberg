@@ -706,8 +706,8 @@ know by sight — one `natural-history` exercise (the mark's band when read by
 skill, `trivial` otherwise), at most once a game day per kind
 ([advancement.md](./advancement.md)). Telling is `point <creature>` (a
 `told` record with `believedKind`); see [belief.md](./belief.md). Marking
-is `label`: `LabelledMixin` composes on every Thing (it was garments, plants
-and five arcana classes), and **a label replaces the name** — a labelled
+is `label`: `LabeledMixin` composes on every Thing (it was garments, plants
+and five arcana classes), and **a label replaces the name** — a labeled
 bush reads *rose* (G9).
 
 The projection carries the read to the client: a body with no illustration of

@@ -370,7 +370,7 @@ food, cleanliness to items and bodies — none of them to the room.
 
 ### The LOD ladder
 
-A fixture is modelled to the depth at which the world actually reads it,
+A fixture is modeled to the depth at which the world actually reads it,
 and no deeper. The bathroom carried all three rungs at once — toilet
 (prose), basin (real water), tub (a real affordance) — until the sanitation
 build read the toilet: a body that needs to go reads it, so it became a

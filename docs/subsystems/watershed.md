@@ -152,7 +152,7 @@ to saturate, so it costs no observable water.
 ### What it does not see
 
 A **scope-tier** weather pin (one room overriding within an otherwise
-modelled locality) is invisible to the integral, which is keyed by
+modeled locality) is invisible to the integral, which is keyed by
 locality. A **locality**-tier pin is honored — every segment in the
 walk is the pinned type, so a weeping valley rains through the year and
 a pinned drought never rains at all. This is a deliberate boundary: a
@@ -649,7 +649,7 @@ question terrain asks of every place, with three answers:
 The last two are the same object; which one you have is the sign of
 `headM`, and nobody declares it.
 
-⛔ **Nothing inside the delivered extent is modelled** — no pipe
+⛔ **Nothing inside the delivered extent is modeled** — no pipe
 segments, no street network, no `Street.ts`. *Coverage is legal,
 connection is physical.* A conduit has two ends, and the review test for
 anything proposed here is **does this add a node between an intake and a
@@ -1358,7 +1358,7 @@ installed is a dial that fails silently.
 - **Pipe segments and within-district networks.** *A conduit has two
   ends.* The review test for anything proposed here: **does this add a
   node between an intake and a delivery?** If yes, it is out of scope.
-- **Treatment as a modelled process.** It is an attribute of a conduit,
+- **Treatment as a modeled process.** It is an attribute of a conduit,
   not a plant with stages.
 - **Boats, swimming, on-water rooms.** Navigation is a *claim*; the
   vessel is fishing's and freight's. When that wave lands it will read a

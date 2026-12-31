@@ -23,7 +23,7 @@ build's review-log entry kept, `pnpm install` for the lock,
   `CraftingApi.fulfillingHand(giver, venue, discipline?)` with the
   discipline read off the Tariff row (`serviceDisciplines: {wash:
   textiles}`), `Tariff.quoteFor(lines)`, `collectMinor`, one collector,
-  one durative helper, one refusal constant; Soilable/Labelled composed
+  one durative helper, one refusal constant; Soilable/Labeled composed
   OUTERMOST on your recomposed `Chair`/`Garment`; `seasonPhrase()` added
   to your `Timber` chain; bleach rot and vitriol burns call
   `wear(dose, 'corrosion')`; the dead Flued `wear()` deleted; the survey

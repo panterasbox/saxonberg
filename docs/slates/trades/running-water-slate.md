@@ -9,7 +9,7 @@
 > contamination by kind; Terminus's works (the city intake, the Cold Fell aqueduct,
 > the aqueduct house, the intake pump, the outfall, **one standpipe in the market**);
 > Hinkley's District tank. ⚠ And the line: *"Nothing inside the delivered extent is
-> modelled … a conduit has two ends. **Coverage is legal, connection is physical.**"*
+> modeled … a conduit has two ends. **Coverage is legal, connection is physical.**"*
 > Domestic metering was deliberately left out.
 > **Left:** the service connection · fixtures (tap, sink, bath, water closet, the
 > boiler, the roof cistern) and their mode (runs or opens) · the plumber and lead ·

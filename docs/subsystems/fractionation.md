@@ -310,11 +310,11 @@ names a person and a band.
 ## ⛔ And it had never run
 
 Worth recording, because the failure was invisible for the whole life of
-the `trade-distilling` pack. The `distil` / `brandy` / `grappa` recipes
+the `trade-distilling` pack. The `distill` / `brandy` / `grappa` recipes
 named the still's capability and asked for 351 K — and **no still row
 authored a fuel reserve**, so `FireLogic` refused to ignite the burner
 (`not-flammable`), `reachableHeatForImpl` counted no heat, and every
-`order distil` declined `insufficient-heat`. Nothing observable depended
+`order distill` declined `insufficient-heat`. Nothing observable depended
 on any of it: the counter's gin and spirit came off Veshko's faucet rows,
 not off a run. All three recipes retired for schedule rows, and both still
 rows author fuel now.
@@ -343,11 +343,11 @@ code, as the proof that a different product is rows.
 
 ## Deferred seams
 
-- **`drawTemperatureK` on a schedule** — the condenser is not modelled, so
+- **`drawTemperatureK` on a schedule** — the condenser is not modeled, so
   a draw lands at the pot's working heat (~358 K) and cools. Autoignition
   is far away; a bottle of hot spirit next to a hearth is the only odd
   case.
-- **Burner refuelling** — no refuel verb exists for *any* burner in the
+- **Burner refueling** — no refuel verb exists for *any* burner in the
   game. A still burns its authored reserve down once, which at its
   authored rate is a long working day. → the fire/energy slate.
 - **The transfer participant hook** — `BulkableApi.transfer` is at
@@ -411,7 +411,7 @@ distinction is not a matter of degree.
   column will not hand you two substances in one cask. You draw until
   the character changes and you change casks.
 
-⭐ That clamp is the mechanism behind *you cannot distil crude and choose
+⭐ That clamp is the mechanism behind *you cannot distill crude and choose
 not to make the light ends* — joint production, and the honest reason a
 player ends up holding something nobody will buy.
 

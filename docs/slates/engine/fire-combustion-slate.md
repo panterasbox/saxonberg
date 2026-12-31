@@ -38,7 +38,7 @@ one house takes the block (London 1666, Chicago 1871).
 
 So the design question is **not** *"how much damage does fire do to your
 building"* but ***"does it reach your neighbor."*** Which puts fire
-somewhere already modelled:
+somewhere already modeled:
 
 > **Fire is [the emission model](../society/zoning-slate.md)'s catastrophic
 > case** — a spillover that crosses parcel boundaries.
@@ -143,11 +143,11 @@ Two findings from the two whiskey wire drives, which are both `.dirty.`
 *because of this*. Neither is a defect of those builds; both are the
 combustion substrate's.
 
-**1. No burner in the game can be refuelled.** `BurnerMixin`'s fuel is a
+**1. No burner in the game can be refueled.** `BurnerMixin`'s fuel is a
 `%` `Reserve`, a furnace burns its authored fuel once, and **there is no
 verb anywhere that puts more in.** So the still at Crowsfoot is a
 one-shot object: a drive lights it, runs a charge, and the floor can
-never distil again. ⚠ It is the single reason
+never distill again. ⚠ It is the single reason
 `whiskey.dirty.wire.test.ts` and `whiskey-styles.dirty.wire.test.ts`
 cannot run twice, and it is named in both of their `DIRTY_REASON`s.
 

@@ -172,7 +172,7 @@ it is a precedent rather than a new pattern.
 his Kick/YouTube stream for video, then `tune` **both** dgg *and* the
 platform chat — `tune` is already **cardinality N** with per-line
 provenance, so the hardcore rump and the masses interleave in one card,
-labelled by service.
+labeled by service.
 
 ⭐ dgg is not a separate mode; it is one more `tune` target in an
 aggregation that already works without it. **That is the argument for

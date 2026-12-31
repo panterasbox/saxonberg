@@ -12,7 +12,7 @@
  * Sized by the hall's cell, like every Location. It holds the floor's
  * `DormDoor`s and the `down` (to the floor below) + `up` (a `FloorStairExit`)
  * stairs. No persistence — floors reconstitute from the durable slot set.
- * No `Named` — a generic labelled room.
+ * No `Named` — a generic labeled room.
  *
  *   Location (Staged → Exitable → CartesianCoordinates → Place)
  */

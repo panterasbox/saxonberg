@@ -215,7 +215,7 @@ function boardReference(s: Subject, label: string): Reference {
 /**
  * A bill of the Compact's legislature by its number, when `bill <n>` shows
  * it to the writer (the docket is public — every reader may open it); null
- * otherwise. Labelled by its title.
+ * otherwise. Labeled by its title.
  */
 async function billReference(n: string, label: string | null): Promise<Reference | null> {
   if (!/^\d+$/.test(n)) return null;
@@ -227,7 +227,7 @@ async function billReference(n: string, label: string | null): Promise<Reference
 /**
  * ⭐ A thread (a root) or a post (any entry) by its id — only when it stands
  * on a board the writer reads AND everyone reads: the stamped body goes to
- * readers the writer does not choose. Labelled, when its author gave no
+ * readers the writer does not choose. Labeled, when its author gave no
  * label, by its THREAD's title — never by a post's own words, which its
  * author may later retract while the label, frozen here, would keep them.
  * Null otherwise — a sealed entry is no reference.

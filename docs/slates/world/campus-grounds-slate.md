@@ -4,7 +4,7 @@
 > exists in the `eternal-university` pack (its content is Duncan Hall,
 > the campus farm and the home field). ⭐ The campus FARM shipped with the
 > farmstead build as a working teaching unit on campus, zero pack code
-> (`content/world/eternal/campus-farm.yaml`, D103 / AC 62 — *modelled on*
+> (`content/world/eternal/campus-farm.yaml`, D103 / AC 62 — *modeled on*
 > *Davis and Cal Poly*), which is Part 5's horticulture site in a
 > different shape; the adit, the greenhouse and the reserve are not built.
 > Everything else below is unbuilt. *(Compacted 2026-09-19; ledger:
@@ -112,7 +112,7 @@ An earlier framing put lab archetypes in **trade packs**
 
 The `bar` archetype ships with hospitality because libations shipped a
 *trade pack with capability* — verbs and classes — and the archetype
-travelled with it. **The labs ship no trade. They ship a place that
+traveled with it. **The labs ship no trade. They ship a place that
 teaches**, and the University is a coherent unit of content: one
 locality, one owner, one zone, one staff, one access policy. Splitting
 that across four trade packs is worse content design even where it
@@ -473,7 +473,7 @@ slate derived independently.
 | chapters | room | assessed by |
 |---|---|---|
 | **1–5** — the one impossible thing · energy accounting · the price list · heat & phase change · momentum & recoil | **lecture hall** | lesson quizzes |
-| **6 — Measurement & modelling** | ⭐ **the lab** (Part 1) | the *Reeve-line Practical* |
+| **6 — Measurement & modeling** | ⭐ **the lab** (Part 1) | the *Reeve-line Practical* |
 | **7 — Reading the literature** | ⭐ **the archive** (Part 6) | essay / oral viva on a shelf paper |
 | **8 — Ethics of a measured intercept** | **a seminar room** — discussion-shaped, not practical | essay |
 

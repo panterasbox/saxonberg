@@ -542,7 +542,7 @@ async function reconcileWatchesImpl(): Promise<number> {
  * Is the claimant, right now, at the post with their hands free?
  *
  * ⚠ Deliberately three cheap facts and no fourth. Whether they were
- * *watching* is not a modelled thing and must never be guessed at.
+ * *watching* is not a modeled thing and must never be guessed at.
  */
 function standingThePost(
   record: ContractRecord,

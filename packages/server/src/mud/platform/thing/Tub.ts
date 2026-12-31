@@ -2,7 +2,7 @@
  * Tub — ⭐ **a seat you lie in that holds water** (cleanliness D28):
  * `BulkableMixin(ThermalMixin(Furniture))`. The bathroom's tub was a Furniture
  * whose warmth was an authored constant — *"if hot water is ever
- * modelled, this is one field."* It is now: the tub's interior is real
+ * modeled, this is one field."* It is now: the tub's interior is real
  * water at a real temperature (filled from the bathhouse copper, or by a
  * pail), and `bathe` reads both. Soilable arrives through `Furniture` and is
  * not composed twice — a tub has a ring, and wants scrubbing.

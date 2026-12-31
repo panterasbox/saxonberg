@@ -100,7 +100,7 @@ describe('⭐⭐ all three sources end in the SAME salt', () => {
 
   it('the face — the halite band `wins:` the material, as BULK', () => {
     // ⭐ A material path rather than a row path, which is what says *bulk into
-    // a vessel*: rock salt is shovelled into something you carry, exactly as
+    // a vessel*: rock salt is shoveled into something you carry, exactly as
     // pan salt ends up in the pan. One shape, so `cure` never learns which
     // source its salt came from.
     const column = data(

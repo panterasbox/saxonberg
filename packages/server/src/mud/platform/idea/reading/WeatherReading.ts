@@ -70,8 +70,8 @@ function describeDeviation(dev: WeatherDeviation, field: WeatherField): string {
 const PROVENANCE_LABELS: Record<WeatherProvenance, string> = {
   'pin-frozen': 'authored — a frozen pin (never changes here)',
   'pin-alive': 'authored — a living pin (type forced, intensity animated)',
-  'climate-leaned': 'modelled — procedural, climate-leaned',
-  procgen: 'modelled — procedural',
+  'climate-leaned': 'modeled — procedural, climate-leaned',
+  procgen: 'modeled — procedural',
   biome: 'biome baseline (no active sky weather here)',
 };
 

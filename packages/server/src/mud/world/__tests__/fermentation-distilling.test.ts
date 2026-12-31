@@ -167,7 +167,7 @@ describe('the wash (real rows)', () => {
 });
 
 describe('the still recipes (real rows)', () => {
-  // ⛔ `distil`, `brandy` and `grappa` are RETIRED. They asked for 351 K
+  // ⛔ `distill`, `brandy` and `grappa` are RETIRED. They asked for 351 K
   // and named the still's capability, and no still in the world authored
   // a fuel reserve — so `FireLogic` refused to ignite the burner,
   // `reachableHeatForImpl` counted no heat, and all three declined

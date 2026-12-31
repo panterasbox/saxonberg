@@ -11,7 +11,7 @@ data:
   keywords: [mill, "edge runner", "edge-runner", wheel, stone]
   register: definite
   longDescription: |
-    A great stone wheel on its edge, rolled round a circular stone bed by a sweep-pole, the bed channelled so the juice runs off to a spout over a tub.
+    A great stone wheel on its edge, rolled round a circular stone bed by a sweep-pole, the bed channeled so the juice runs off to a spout over a tub.
   mass: 900
   capabilities: [millstone]
   throughputKgPerMin: 2

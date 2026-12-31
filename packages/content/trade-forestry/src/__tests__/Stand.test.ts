@@ -74,7 +74,7 @@ function ash(over: Partial<StandSpecies> = {}): StandSpecies {
 class TestClearing extends StandMixin(SoilMixin(ReservedMixin(Idea))) {
   static _mixinName = 'TestClearing';
 }
-/** A stand with NO soil — the unmodelled case reads as 1. */
+/** A stand with NO soil — the unmodeled case reads as 1. */
 class BareStand extends StandMixin(ReservedMixin(Idea)) {
   static _mixinName = 'BareStand';
 }
@@ -160,7 +160,7 @@ describe('the stand', () => {
     expect(dry.standGrowthFactor()).toBeCloseTo(0.5, 5);
   });
 
-  it('no soil composed means UNMODELLED, which is 1 — never zero', () => {
+  it('no soil composed means UNMODELED, which is 1 — never zero', () => {
     const b = makeStuff(() => new BareStand());
     b.setMix([oak()]);
     expect(b.standGrowthFactor()).toBe(1);

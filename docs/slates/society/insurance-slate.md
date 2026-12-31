@@ -1130,7 +1130,7 @@ products rather than its excuse:
   requiring a register is how states track movement. A real
   civil-liberties object on the **camera-vs-witness** axis: a locality
   requiring registers catches more fugitives and **repels more
-  travellers**.
+  travelers**.
 
 ### Rungs, and where the skill is
 

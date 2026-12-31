@@ -29,7 +29,7 @@ be the anchor, not an adjacency), and the deviation model —
 > **User: "one thing I think we might want to model is not just
 > archetypes, but then also like deviations from that archetype. so
 > everything can participate in the archetype game but then deviations
-> get modelled explicitly on top of that."**
+> get modeled explicitly on top of that."**
 
 Related: [behavior.md](../../subsystems/behavior.md) (**the shipped
 substrate — read it first**: `behaviors:`, brains, `_seedDispositions`),
@@ -684,7 +684,7 @@ build than "replace intake."
 # ⭐⭐⭐ Deviations — everything participates, and the delta is the character
 
 Archetypes alone make everyone a type. The second half of the model is
-that **deviation from the archetype is modelled explicitly**, so
+that **deviation from the archetype is modeled explicitly**, so
 everything can play the archetype game while still being someone.
 
 ```yaml
@@ -698,7 +698,7 @@ A deviation is a **declared delta with a reason**. It is not an override
 that happens to differ — it is the thing that says *this one is not like
 the others, and here is how.*
 
-## Why it is worth modelling rather than leaving implicit
+## Why it is worth modeling rather than leaving implicit
 
 - **It is how people describe characters.** "A barkeep, but terrified of
   the dark." The deviation is the hook; the archetype is the setup.

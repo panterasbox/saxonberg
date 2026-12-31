@@ -562,7 +562,7 @@ verb as rows. But two of these afford **nothing**, and that is the finding:
 ⚠ `trade-cooking` ships `content/trade/cooking/cmd/crafting/smoke.yaml` —
 smoking food is a preservation act — and **a second view claiming a shipped
 verb SHADOWS the first silently** (the consequence build paid for that once).
-That hazard **disappears** once the smoker is modelled as what it actually is:
+That hazard **disappears** once the smoker is modeled as what it actually is:
 
 > **A held instrument that mitigates, exactly as worn covering does.** Two
 > mitigations, one shape, **no new verb**, and nothing to shadow.
@@ -775,7 +775,7 @@ frenzy, which is true), and a weak colony beside a strong one dies.
 
 ⭐ **And it is the disease vector.** Robbing moves contaminated honey between
 hives — so robbing and foulbrood compose into an outbreak **without either
-mechanism knowing about the other.** That is what you get from modelling two
+mechanism knowing about the other.** That is what you get from modeling two
 things honestly instead of wiring a third.
 
 ### Absconding — the colony's exit option
@@ -899,7 +899,7 @@ with it. What it changed:
 
 ⚠ **Re-run 2026-09-30 against the reviewed rubric** (seven lenses; lens 3 split
 into immersion and participation; economy and governance carved apart). ⭐ Each
-answer is **levelled** — `invariant` binds every game built here, `grain` binds
+answer is **leveled** — `invariant` binds every game built here, `grain` binds
 nothing but is what the substrate is *for*, `title` binds only this one —
 because the rubric holds that a pass omitting the grain is worse than one that
 mis-levels.
@@ -1003,11 +1003,11 @@ From the 2026-09-30 re-run:
 - ⭐⭐⭐ **the bee-board is gone** — lens 3b and the chain walk condemned it
   independently for deleting the vacancy the build creates. The kit is Terminus's
   general store's, where importing is a shop's job; the valley has no supplier,
-  and one labelled line (a nucleus, par 1, in a shop) is the only place life is
+  and one labeled line (a nucleus, par 1, in a shop) is the only place life is
   minted from nothing;
 - **the forage read declares its provenance**, and the false docstring is deleted
   rather than computed on;
-- **every answer is levelled**, and two that read as doctrine turn out to be
+- **every answer is leveled**, and two that read as doctrine turn out to be
   `grain`: the no-numbers rule, and forage having no title.
 
 ## ⚠ Open tail — the one observation the browser never got, and the route for it

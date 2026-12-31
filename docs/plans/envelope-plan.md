@@ -778,7 +778,7 @@ are warned, never gated (authorial control); (e) a row declaring
 object anywhere); (f) no row authors `celestialProfile` (D1's guard at
 build time); (g) a row on `Lamp`/`Hearth` authors `lit:`. A stale list
 entry (a path that no longer authors the exception) fails, so paying the
-debt is what deletes the line. Self-enrols via `lint:family`.
+debt is what deletes the line. Self-enrolls via `lint:family`.
 
 **D15 — The heat census mirrors it: `lint:envelope`
 (`scripts/check-envelope.ts`).** Today the light half has a gate and the
@@ -847,7 +847,7 @@ tests pin the winter numbers. Recorded in Risks.
 | `SpaceHeatingMixin` (`heatOutputW`, `spaceHeatOutputW()`) | `Hearth` (new), `Campfire` | *This fire exists to warm where you stand.* Never on `BurnerMixin` (that would claim it of the forge and reintroduce the "is it a forge" guard), never on `Forge`/`Kiln`/`Oven`. Composed outermost so it reads the furnace face; the envelope narrows contents with `MixinApi.isSpaceHeating`. |
 | `Hearth` class | `platform/thing/Hearth.ts` (instanceable), rows at `/stuff/thing/Hearth` in generic-objects | A commons object: a second inn's fireplace is a row. |
 | `Lamp` class (rewritten) | `platform/thing/Lamp.ts` | *A light that burns fuel.* The lantern and the torch; not the glowcap (stays `PortableLight`), not the mana lamp (arcana's, on `ChargedMixin`), not the sconce (generic-objects', switchable — a candidate to move onto `Lamp` in the content pass if its fiction is oil). |
-| `getEmittedFlux()` lit-gate | `BurnerMixin` | *A fuelled appliance casts light only while lit.* True of all five composers (Campfire, Forge, Oven, Kiln, Lamp, Hearth); chains `super` only if the base emits. Fixes the shipped campfire defect. |
+| `getEmittedFlux()` lit-gate | `BurnerMixin` | *A fueled appliance casts light only while lit.* True of all five composers (Campfire, Forge, Oven, Kiln, Lamp, Hearth); chains `super` only if the base emits. Fixes the shipped campfire defect. |
 | `PublicLightingMixin` (`publicLighting`, `isPubliclyLitNow`, the `getDetail` line) | ⚠ **`platform/place/Street`** — corrected at review, 2026-09-24 | It shipped on `Location`, reasoned as *"any cartesian cell may be lit by a funded public service."* ⚠⚠ **That is a rationalization for a catch-all bucket** and the review caught it: the base under very nearly every room in the game, so a sealed cellar, a smithy, a mine heading and a ploughed field all carried a lighting field and a `postRegister` hook to answer for. ⭐ The tell was already in the code — `if (this.publicLighting === null) return;` at the top of that hook is a mixin **re-narrowing its own host set**, which is the documented signal for the wrong host. **Five rows in the realm declare the service.** They get a class; nothing else pays. |
 | `_publicLighting` (fuel rate + supplier) + `_lightingNight` + `_lightingLitStreets` + `settleStreetLighting()` | `Locality` | *An extent may fund a service and keep the record of what it lit.* The same tier that carries `_weatherPin`, `_governmentKey`, `_reach`. The verb is on the object; `AddressApi.settleStreetLighting()` only iterates. |
 | `wears: string[]` | `NPC` (`lib/npc/NPC.ts` → `Cast`, `Extra`) | *Any non-player person can be authored dressed.* Honest of both rungs. Not on `Agent`/`Creature` (an animal is not dressed by a row) and not on `Avatar` (players dress at enroll). |
@@ -1160,7 +1160,7 @@ does not have. It took the field refs from 1736 to 1896.
 
 **Goal.** A lantern you light goes out.
 **Decisions.** D6.
-**Files.** `platform/thing/Lamp.ts` (the fuelled light);
+**Files.** `platform/thing/Lamp.ts` (the fueled light);
 `platform/thing/equipment/PortableLight.ts` (header only);
 `general-store/thing/{lantern,torch}.yaml` (class, `lit: false`, `reserves.fuel`,
 `burnTemperatureK`, prose); `lib/mixin.ts` (no new mixin — `Lamp`
@@ -1894,7 +1894,7 @@ Each leaves as a slate line, not a plan section.
 - **Thermal windows** — a Window as a thermal opening (no Window rows
   exist); with the covering ladder → `field-substrate-slate` (coverings
   as insulation).
-- **A fuelled generalization of the reserve drain** — Furnace, Combustible,
+- **A fueled generalization of the reserve drain** — Furnace, Combustible,
   MechanicalMovement and now Lamp each carry a reconcile-on-read drain
   over a `Reserve`; a `Reserve.drainPerGameMin` would fold four copies
   into one. Kernel, later (`thermal-slate` or a new `reserve` line).
@@ -1935,7 +1935,7 @@ Each leaves as a slate line, not a plan section.
 
   ⚠ Deliberately NOT half-built here. A lamp-oil good with one producer
   and no chain behind it is a worse fiction than an honest placeholder,
-  and the placeholder is now labelled as one at
+  and the placeholder is now labeled as one at
   `PublicLightingFunding.supplier`.
 - **Who decides which streets go dark first** — seniority on the row
   today; the extent's committee tomorrow (`institutions-slate`).

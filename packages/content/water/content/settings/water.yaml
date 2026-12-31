@@ -38,7 +38,7 @@ settings:
 
   # ── flow ──────────────────────────────────────────────────────────
   # The fraction of precipitation that reaches a channel rather than
-  # evaporating or soaking away. The remainder is simply not modelled —
+  # evaporating or soaking away. The remainder is simply not modeled —
   # mass conservation at watershed scale is an explicit non-goal: the sky
   # supplies and the sea absorbs, and conservation applies to water in a
   # VESSEL, which is where a player can actually count it.

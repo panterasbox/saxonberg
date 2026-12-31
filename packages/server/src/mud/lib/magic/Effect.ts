@@ -221,7 +221,7 @@ export interface EmitFieldEffect {
 }
 
 /**
- * **Relocation** — backing: `Mobile.teleport`. The traveller is
+ * **Relocation** — backing: `Mobile.teleport`. The traveler is
  * `ctx.actor`, ALWAYS, and there is no `self` flag to turn that off:
  * the arcane postulate says the caster is one endpoint of any working,
  * and teleportation is the case where that is load-bearing rather than

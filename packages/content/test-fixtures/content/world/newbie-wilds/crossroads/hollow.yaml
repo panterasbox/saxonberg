@@ -5,7 +5,7 @@
 # to the death BY AGREEMENT — so killing him is a lawful duel, not the
 # crime that the same stroke would be against an unwilling townsperson.
 # Reached by walking west from the treeline (the spawn-override still
-# lands you at the treeline); a duelling-stone holds a knife he takes up.
+# lands you at the treeline); a dueling-stone holds a knife he takes up.
 # Carries the Last-Counted-Mile locality address like its siblings.
 class: /platform/place/Locale
 data:
@@ -26,9 +26,9 @@ data:
     East, the fog thins and the land climbs back toward the treeline.
   details:
     stone:
-      keywords: [stone, duelling-stone, slab, rock]
+      keywords: [stone, dueling-stone, slab, rock]
       description: |
-        A flat slab worn smooth and pale on top — a duelling-stone, the kind two people stand across when they have agreed on how the standing ends. A pair of matched knives rest on it, kept — one for each hand.
+        A flat slab worn smooth and pale on top — a dueling-stone, the kind two people stand across when they have agreed on how the standing ends. A pair of matched knives rest on it, kept — one for each hand.
     rack:
       keywords: [rack, arms, weapons, pine, whip]
       description: |

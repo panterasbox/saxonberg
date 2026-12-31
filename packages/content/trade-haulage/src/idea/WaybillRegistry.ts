@@ -89,7 +89,7 @@ export interface BillOfLading {
   /** AT WHAT DECLARED VALUE — minor units. Zero = undeclared. */
   declaredValueMinor: number;
   /**
-   * ⭐ The consecutive node pairs the carriage actually travelled, as
+   * ⭐ The consecutive node pairs the carriage actually traveled, as
    * `"<from>|<to>"`. **Edge traffic is a count over these**, and there
    * is no traffic counter stored anywhere in the realm (D18/AC16a):
    * the road and the reporting are one system read two ways.

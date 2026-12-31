@@ -483,7 +483,7 @@ function verbosityOf(viewer: Stuff): Verbosity {
 
 /**
  * The density level after verbosity modulation: `minimal` shifts one tier
- * more aggressive, `verbose` disables collapse entirely (signalled by a
+ * more aggressive, `verbose` disables collapse entirely (signaled by a
  * `-1` level — every non-hidden occupant renders individually).
  */
 function effectiveLevel(roomSize: number, verbosity: Verbosity): number {

@@ -36,8 +36,8 @@ worktree list`; read each branch's requirements and plan). Product-level
 conclusions go in *What already exists*; the ledger itself, which may name
 mixins and classes, goes in the **slate** (a requirements doc may not name
 code). It ends with the short list of what is genuinely new.
-*Evidence:* ceramics !437 (*"the review kept finding this MR re-modelling
-something the engine already modelled"* — 20 overlaps in one survey), paint
+*Evidence:* ceramics !437 (*"the review kept finding this MR re-modeling
+something the engine already modeled"* — 20 overlaps in one survey), paint
 !513 (*"no new mixins"*), cleanliness !380, scan-sweep !362, climate !360,
 location-graph !335; paper found harbors' register book and water supply's
 rights on the flats only because the owner asked.

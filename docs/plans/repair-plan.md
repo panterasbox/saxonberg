@@ -1185,7 +1185,7 @@ sentence) → the instrument: the bound `kit` must
 tool (*"Thatch wants a leggett, not a putty knife."*) — every laying
 tool carries `upkeep`, so the view's ONE declared default still binds
 it and `maintain with leggett` names it → the materials: stacks in the
-actor's hands of the layer's material totalling ≥ `owedKg ×
+actor's hands of the layer's material totaling ≥ `owedKg ×
 stock(band)`, refused naming the good and the count in words →
 `CraftingApi.mendTerms(hand, discipline)` → `MendTerms {band, ceiling,
 gradeLoss, stock}` (a read-only static over `MEND_BY_BAND` — the pack's
@@ -2277,7 +2277,7 @@ generated file.
 2. **Accepted.** `Tariff.quoteFor(lines)` takes priced lines; the Diagnosis → lines mapping stays in repair's arm.
 3. **Accepted.** `PricedOfferMixin` exposes `houseAccount()` and `canSettle(amount)`; repair's arm calls `canSettle(quote.total)` **before** mending (no mend that cannot be paid for — today's *on the house* failure is not a free repair), which is also its reader.
 4. **Accepted in part.** One `doService` shape: every arm returns `{ok, detail, charge?}` and `doService` settles `charge` (or the row's price) once. ⚠ The **durative helper** (transfusion, later bath) is NOT extracted here: in repair's branch it would have one consumer (transfusion); whoever adds the second durative arm (cleanliness's `bath`) extracts it from transfusion's shape (*a hook needs more than one implementer*).
-5. **Accepted, conditional.** If cleanliness lands first, repair's W1 fold-back carries `Soilable` (+ `Labelled` on Garment) onto the recomposed `Chair`/`Garment`/`Lamp` and keeps the soot-dims-the-glass factor (facing share only) inside `Lamp.getEmittedFlux`.
+5. **Accepted, conditional.** If cleanliness lands first, repair's W1 fold-back carries `Soilable` (+ `Labeled` on Garment) onto the recomposed `Chair`/`Garment`/`Lamp` and keeps the soot-dims-the-glass factor (facing share only) inside `Lamp.getEmittedFlux`.
 6. **Accepted.** `SurveyController`: the holding line, then repair's `fabricReport` lines, then cleanliness's room line.
 7. **Accepted.** The wiki-spoiler review log: one paragraph per build, so both entries merge.
 8. **Accepted (a correction).** Hinkley `lots/yard` is outdoors — excluded from W7's `enclosure:`/`roof:` (D27).
@@ -2288,7 +2288,7 @@ generated file.
 | the paid service (repair W3 ↔ cleanliness W6) | repair W3 exposes **`CraftingApi.fulfillingHand(giver, venue, discipline?)`** — public, the wrapper over `presentFulfillers` → `houseOf` → `callHouse`, which `diagnose` itself uses; the **optional discipline comes from the Tariff row** (`serviceDisciplines: {wash: textiles}`), never hard-coded; repair passes none. |
 | the quote | repair W3 makes **`Tariff.quoteFor(lines: {key, label, qty}[]) → Quote`** generic; the Diagnosis → lines mapping lives in the repair arm; the `tighten/reforge/refire` derivation applies to repair keys only; an unknown key with no price is unpriced (null), never derived from `repair`. *"There's nobody here to do the work."* is one shared constant. |
 | `SERVICE_KINDS` | repair adds none; cleanliness adds `wash`, `bath`. |
-| `Chair.ts`, `Garment.ts`, `Tool.ts`, `Vat.ts`, `Receptacle.ts`, `Timber.ts` | repair W1 recomposes them first (merge order); cleanliness re-grounds its W0 on repair's W1 and adds `Soilable`/`Labelled` to the new chains; `Timber.ts`: keep repair's chain, add cleanliness's `seasonPhrase` override, pin it with the byte-identity test. |
+| `Chair.ts`, `Garment.ts`, `Tool.ts`, `Vat.ts`, `Receptacle.ts`, `Timber.ts` | repair W1 recomposes them first (merge order); cleanliness re-grounds its W0 on repair's W1 and adds `Soilable`/`Labeled` to the new chains; `Timber.ts`: keep repair's chain, add cleanliness's `seasonPhrase` override, pin it with the byte-identity test. |
 | wear from non-use sources | cleanliness's bleach rot / burns call `Durable.wear()` (mendable; the condition word shows them); repair's `MendRecord` is written only by a mend, never by wash damage. |
 | the doorman | cleanliness may add an optional `wornBelow` clause reading Durable condition (its call). |
 | repair's new venues (cobbler shop, tinker yard) | plain `Locale`; if cleanliness wants their floors' soil to survive a restart it re-classes them (its call). |

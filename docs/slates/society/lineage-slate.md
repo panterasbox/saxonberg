@@ -1309,7 +1309,7 @@ content until a playtest says otherwise.
   is never blocked on.
 - **A profile models no state, so no gear.** *"I dont really want gear even shown until you log in
   and find out what you're carrying … gear is state. dont turn a profile into something that's
-  modelling state."* The phone brand from your family (§ *The gallery*) is not in the demo.
+  modeling state."* The phone brand from your family (§ *The gallery*) is not in the demo.
 - **Birth vs raising, and parents of any sex** — wanted eventually (*"something people are going to
   want"*), not in the demo nor in phase 1 of the real thing; when is the Compact's priority or the
   owner's own time. Storing the two roles separately stays cheap insurance.
@@ -1375,7 +1375,7 @@ content until a playtest says otherwise.
   rows. `Species.bloodGroups` is already one such locus and generalizes into the model.
 - **One allele from each parent per locus**; a parent's own genotype is drawn from the species'
   frequencies. The phenotype derives and is never stored.
-- The owner's frame: *"a handful of modelled genotypes with some genetics, and we dont really have
+- The owner's frame: *"a handful of modeled genotypes with some genetics, and we dont really have
   phenotypes"* — the looks are words on a card until appearance renders in the world.
 
 ### ⭐⭐ The headline — traits
@@ -1609,7 +1609,7 @@ Two surfaces, and only two:
 Nothing else needs restricting. A getter, a stored value, a description
 phrase are all fine.
 
-⭐ And the cheapness is the feature: modelling an axis the engine
+⭐ And the cheapness is the feature: modeling an axis the engine
 **structurally cannot act on** makes phase 1 the first shipped instance
 of *nature contributes nothing to capability* — stated before anything
 is at stake.

@@ -1051,7 +1051,7 @@ load-bearing**: your map's claim about the ford is what your router
    Options: route against *now* and re-plan on arrival, route against a
    departure window, or refuse to route through scheduled edges and let the
    player read the board. ⭐ The last one is cheapest and arguably the most
-   honest — **it is what a traveller actually does.**
+   honest — **it is what a traveler actually does.**
 8. ⛔⛔ **Confirm the `getDiscoveryKey()` collision against a running
    world** (§16). Found by reading, not executed. If it holds it is a live
    bug independent of this build and should be fixed on its own.

@@ -5,7 +5,7 @@
  * that is sky-gated for procgen but ungated for an authored pin. Covers the
  * acceptance criteria: frozen never varies; alive forces the type but
  * animates intensity; a Locality pin covers its subtree; a scope pin
- * overrides within a modelled Locality; a climate lean shifts the procgen
+ * overrides within a modeled Locality; a climate lean shifts the procgen
  * distribution without a pin; author always wins.
  */
 

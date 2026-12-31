@@ -3,7 +3,7 @@
  *
  * ⭐ A lamp is a small furnace with a light on it, and composing it that
  * way is the whole design. `BurnerMixin` already owns everything a
- * fuelled light needs and owns it once: the fuel that drains against
+ * fueled light needs and owns it once: the fuel that drains against
  * game time, reconcile-on-read so an unattended lamp burns down
  * correctly with nobody watching, the burnout edge that sets `lit=false`
  * and restamps, `light`/`douse` through `FireApi`, and the gate that
@@ -21,7 +21,7 @@
  * A lantern is filled, not stoked. `BurnerMixin.fuelSlot()` is a
  * protected hook that answers `null` by default — matter goes on a grate
  * — and this class answers with its own bulk interior, so `fill lantern
- * from cask` is the whole fuelling act and `stoke lantern` is refused as
+ * from cask` is the whole fueling act and `stoke lantern` is refused as
  * `no-bed`.
  *
  * ⚠ It is a HOOK and not an `isBulkable` test at the call site, because
@@ -42,7 +42,7 @@
  * which no content row anywhere named and nothing could reach. The
  * envelope build retired it: a town's lamps are a **property of the
  * street** (`PublicLightingMixin`) and prose beside it, because nobody
- * binds a street lamp and minting one identical fuelled object per
+ * binds a street lamp and minting one identical fueled object per
  * street would be forty-one fuel reserves reconciling to produce the
  * same number. This class is the other half of that split — the light
  * somebody actually picks up, fills and runs out of.

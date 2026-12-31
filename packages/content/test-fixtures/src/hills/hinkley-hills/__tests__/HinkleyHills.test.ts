@@ -484,8 +484,8 @@ describe('Hinkley Hills — the land-use gate', () => {
     expect(pot.isFixedGround()).toBe(false);
   });
 
-  it('⭐ THE HERMIT TEST: unparcelled ground is not policed', async () => {
-    // A hermit in a forest. A shack, maybe a garden. Nothing parcelled.
+  it('⭐ THE HERMIT TEST: unparceled ground is not policed', async () => {
+    // A hermit in a forest. A shack, maybe a garden. Nothing parceled.
     // That has to work with zero numbers — "nobody has zoned this" is not
     // the same statement as "this is zoned against you", and a gate that
     // conflates them turns every unclaimed acre in the world into red

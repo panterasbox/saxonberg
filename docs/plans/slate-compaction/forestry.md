@@ -153,7 +153,7 @@ Subsystem doc writable by this pass: `docs/subsystems/forestry.md` only.
   `Species.sexDeterminationSystem`, the nursery ladder, form as a stamp.
   All named in `forestry.md § Deferred seams` as words only.
 - `### Gaps the plan carries knowingly` — minus the bole bullet: no age
-  structure in the record, shade asserted not modelled, browse, hauling
+  structure in the record, shade asserted not modeled, browse, hauling
   the bole.
 
 ### Uncertain — kept

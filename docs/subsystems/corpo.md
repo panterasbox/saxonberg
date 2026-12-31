@@ -30,7 +30,7 @@ also makes other people's, the **capital** is Costco's.
 
 | axis | what it is | in the model |
 |---|---|---|
-| **a trade** | a **process** — grow, ferment, distil, cook, bottle | a pack (*pack = a trade*) |
+| **a trade** | a **process** — grow, ferment, distill, cook, bottle | a pack (*pack = a trade*) |
 | **a brand** | a **mark** — a label with an `owner` | a `Brand` row; content-only; anyone's |
 | **a corpo** | **capital** — it owns businesses | an organization; a corpo distillery is a `Business` with `parentOrganization` |
 

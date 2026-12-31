@@ -117,7 +117,7 @@ interface DialogueGuard { fact: GuardFact; op: GuardOp; value: string|number|boo
   (`lib/npc/DialogueEffects.ts`, `{validate?, apply}`), and both
   `validate`/`job apply` here delegate to it — so the generic dialogue substrate
   never imports the domain (consumer → substrate). Banking's **`bank-circle`**
-  (enrol the interlocutor into a corpo's Circle) is the first, registered from
+  (enroll the interlocutor into a corpo's Circle) is the first, registered from
   `lib/banking/BankDialogueEffect.ts` at boot. The house's two
   (`lib/employment/VenueEffects.ts`, registered by `NPC.onCreate`):
   **`venue-list`** `{path}` adds the interlocutor to the house's list (the

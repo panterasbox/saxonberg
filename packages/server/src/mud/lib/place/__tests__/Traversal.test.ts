@@ -246,7 +246,7 @@ describe('descend: the carry, and refusing a leg', () => {
     const t = new Traversal<string, string[], void>({
       order: 'depth-first',
       keyOf: (n) => n,
-      // Refuse a→b (a mode the traveller does not admit); c is still
+      // Refuse a→b (a mode the traveler does not admit); c is still
       // reachable directly, and ALSO would have been through b.
       neighbors: legsOf(g),
       bound: {},

@@ -988,7 +988,7 @@ export class BankingApi {
   }
 
   /**
-   * Enrol an owner's account at a `corpoKey`-affiliated bank into the Circle
+   * Enroll an owner's account at a `corpoKey`-affiliated bank into the Circle
    * (the Goodkin enrollment write) — the recognized-standing perk (raised
    * quota). Returns false when the owner has no such account yet (the officer
    * nudges instead of enrolling). The `bank-circle` dialogue effect.

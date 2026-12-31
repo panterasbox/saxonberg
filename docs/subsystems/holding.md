@@ -340,7 +340,7 @@ behind whoever passed. A holding's interior keyed doors are the same
 
 An edge off a road into a holding needs a *direction*, and the obvious
 one is wrong. Naming it for the holding (`lot-7`, `unit-3` — what is
-stencilled on the stake or screwed to the door) is not a direction at
+stenciled on the stake or screwed to the door) is not a direction at
 all: `Location.addExit` refuses a non-cardinal direction between
 two rooms of the same zone, so every such edge had to be pushed across a
 zone boundary before it was legal, and it never had an inverse.
@@ -496,8 +496,8 @@ edit:
 
 The term says who *owes* the upkeep. It does **not** say who *may*
 perform it — `maintain` refuses nobody, because a neighbor who paints
-your window frames has painted them, and modelling permission there
-would be modelling permission where the world models work.
+your window frames has painted them, and modeling permission there
+would be modeling permission where the world models work.
 
 ### The acts
 
@@ -666,7 +666,7 @@ Avenue in `eternal-university` because it shared the `/world/terminus/eternal`
 path root with Duncan Hall — a fact about the filesystem, not about the
 world. The avenue is a **Terminus** street: it runs from the terminal
 mouth past the campus wall down to the Counting-Houses, its own prose is
-full of travellers off the Terminus trains, and the campus Locality row
+full of travelers off the Terminus trains, and the campus Locality row
 has said `_address: terminus/city/campus` all along — the campus is a
 district *inside* the city, and the gate is the boundary. It now ships
 in `terminus` at `/world/terminus/city/university-avenue`. When homing

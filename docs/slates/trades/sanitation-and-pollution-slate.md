@@ -188,7 +188,7 @@ law pack's nitrogen-cycle row).
 **The sewer half-ships** ([watershed.md](../../subsystems/watershed.md) § *A sewer is the same object reversed*): a
 `Conduit` carries water between an **extent** and a **reach**; **disposal is supply reversed** — from the extent, outfalling
 into the river — and the outfall is real: **contamination by kind** downstream (organic decays with distance, nutrient
-accumulates; *an outfall above an intake* is a fact about terrain nobody wrote). Nothing inside an extent is modelled —
+accumulates; *an outfall above an intake* is a fact about terrain nobody wrote). Nothing inside an extent is modeled —
 *coverage is legal, connection is physical* — and a tap already knows whether it is on the main
 ([water-supply.md](../../subsystems/water-supply.md), `PlumbedMixin`).
 
@@ -207,7 +207,7 @@ accumulates; *an outfall above an intake* is a fact about terrain nobody wrote).
    itself — Snow's lesson, kept by laying it out right. **The prison is on the city's sewer.** Content only: a watercourse
    row with a couple of reaches, the intake and the outfall as named conduits, and **an embankment room** on the west
    edge — a stone quay above the water ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8n).
-4. **Market Street — unmodelled for now** (the owner: *"leave market street unmodeled for now"*): it is in Eternal City, a
+4. **Market Street — unmodeled for now** (the owner: *"leave market street unmodeled for now"*): it is in Eternal City, a
    different world, so it cannot drain to the Tidewater; its toilets drain out of the world until Eternal City has a river
    of its own.
 

@@ -33,7 +33,7 @@ narrates), [chattel.md](../../subsystems/chattel.md),
 ## ⚠ The rule that applies first
 
 **Do not give compute a diegetic face.** The standing correction:
-compute is a metaresource, honestly labelled, *never* dressed in
+compute is a metaresource, honestly labeled, *never* dressed in
 fiction — no "ley-lines of Terminus."
 
 **But none of that is needed here**, because:

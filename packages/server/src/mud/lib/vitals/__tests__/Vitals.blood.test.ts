@@ -136,7 +136,7 @@ describe('VitalsMixin — draw', () => {
       3,
     );
     expect(unit.type).toBe('A');
-    expect(unit.labelled).toBe(true);
+    expect(unit.labeled).toBe(true);
     expect(unit.donorIdentityPath).toBe(c.getIdentityPath());
   });
 
@@ -147,11 +147,11 @@ describe('VitalsMixin — draw', () => {
     expect(bv(c)).toBe(before);
   });
 
-  it('an untested donor stamps an unlabelled (but true-typed) unit', () => {
+  it('an untested donor stamps an unlabeled (but true-typed) unit', () => {
     const c = body({ genotype: 'BO' });
     const unit = draw(c);
     expect(unit.type).toBe('B'); // the TRUE type is always stored
-    expect(unit.labelled).toBe(false); // nobody tested it
+    expect(unit.labeled).toBe(false); // nobody tested it
   });
 });
 

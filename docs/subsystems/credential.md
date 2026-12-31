@@ -78,7 +78,7 @@ reflection). It knows its `kind` and serializes itself to a plain
   and a kernel with no teleport pack has an empty floor and is correct); `fromData` unions saved entries on top of the floor, never
   clearing it. **Presentation-vs-clearance down-payment:** the record
   satisfies the `teleport`/`tpa register` *instrument* gate wherever it is held,
-  but travel **clearance** is bound to the traveller's **identity** — read
+  but travel **clearance** is bound to the traveler's **identity** — read
   from and written to their aether-hosted wallet only, never a carried
   `TravelCard` (see [fasttravel.md](./fasttravel.md) § Identity-bound
   clearance). A card is a bearer *instrument/presentation*, never an

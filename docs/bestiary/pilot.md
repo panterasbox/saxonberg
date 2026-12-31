@@ -2091,9 +2091,9 @@ designed in a slate but unbuilt) · ❌ GAP (nowhere to land).
 - **The encounter** — they size you up the way a predator does, but by economics: **cargo value
   × chance it is yielded** against **resistance** (armed people, an escort, armor, dogs) and
   **response time** (the distance to help, witnesses). Your ordinary acts matter: an escort,
-  visible weapons, travelling in company, a fast mount, and a whistle that summons a watch all
+  visible weapons, traveling in company, a fast mount, and a whistle that summons a watch all
   push a gang to wait for another wagon. A barricade across the lane is the ambush (freight: the
-  cargo is the target, not the passengers). Real safety advice for travellers was always:
+  cargo is the target, not the passengers). Real safety advice for travelers was always:
   travel in company, by day, and don't show your money.
 - **If it fights** — **gear derives from economy**: cudgels, knives, spears, bows, a few swords,
   firearms if the epoch has them, all cheap and sold or stolen. Armor is light, if any. Training

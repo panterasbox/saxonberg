@@ -21,7 +21,7 @@
 > **Size:** a build
 
 **Captured 2026-10-17.** The founder asked what else a stream should do,
-modelled on mid-to-large political *just chatting* streams — the docket,
+modeled on mid-to-large political *just chatting* streams — the docket,
 react content, call-ins and debates, highlighted questions, polls —
 with software and game development as the topic. The answer turned out
 to be one idea: **the stream is a place in the world**, and every staple

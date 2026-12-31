@@ -110,7 +110,7 @@ what you have already thought about.
 Start from **"what does a player need that no vocation provides?"**
 This is what surfaced the **appraiser**.
 
-⭐ **Demand is now MODELLED, for one good.** The grain chain's `eats`
+⭐ **Demand is now MODELED, for one good.** The grain chain's `eats`
 brain (`lib/behavior/eats.ts`) is the first NPC customer: two named
 people buy bread every morning and their purse chooses the loaf — a
 demand curve you can watch. What it leaves for this register: **the
@@ -165,7 +165,7 @@ Per entry: **what gates it**, **who pays**, **which subsystem it rides**.
 | **salvager** | designed | **assay** + yard | materials buyers |
 | **smelter** | **shipped** ([mining](./subsystems/mining.md)) | premises (industrial zoning) + charcoal | ingot buyers — ⭐ *buys its ore out of REVENUE, which is what removed the deferred CB-lending dependency* |
 | **miller** | **shipped** ([crafting](./subsystems/crafting.md) · `trade-milling`) | premises + a FALL of water | trade — ⭐⭐ *the capital ladder that buys back your TIME rather than a rate: a quern holds your `hands` for the whole grind and a water mill holds nothing of yours. Paid in KIND (the multure), which is how a mill pays for premises with no coin changing hands* |
-| **baker** | **shipped** ([crafting](./subsystems/crafting.md) · `trade-baking`) | premises + an oven + a leaven | ⭐ *the first shopfront to come off the general store — and the first trade with a modelled CUSTOMER: the `eats` brain buys bread every morning and its purse chooses which loaf* |
+| **baker** | **shipped** ([crafting](./subsystems/crafting.md) · `trade-baking`) | premises + an oven + a leaven | ⭐ *the first shopfront to come off the general store — and the first trade with a modeled CUSTOMER: the `eats` brain buys bread every morning and its purse chooses which loaf* |
 | tanner | **shipped** ([butchery](./subsystems/butchery.md) · `trade-tanning`) | premises (industrial zoning) + `leatherwork` | trade — ⭐⭐ *one verb, and it is a JUDGEMENT rather than a transform: the decision is when to pull the hide out, too early and it is thin, too late and the bark has eaten the grain. The pit tells you in words, never a number* |
 
 ### Tertiary — move, store, sell
@@ -199,15 +199,15 @@ Per entry: **what gates it**, **who pays**, **which subsystem it rides**.
 | medic | **next build** (mortality) | Discipline | patients |
 | journalist | designed ([press](./slates/society/journalism-slate.md)) | credibility | readers / patrons |
 | **appraiser** | **GAP** | **certified instrument** | fee per assay |
-| navigator / cartographer | designed | maps + competence | travellers |
+| navigator / cartographer | designed | maps + competence | travelers |
 | guard / escort | designed | combat | caravans |
 | advocate | designed ([cooperative](./slates/society/cooperative-slate.md)) | competence | clients / the state |
 | **teacher** | **GAP — see below** | competence in the subject | students / institution |
 | **veterinarian** | **designed** ([insurance § the vet](./slates/society/insurance-slate.md)) | Discipline + **observation without self-report** | stock owners / companions — ⭐ *the only vocation that can shut the freight network* |
 | **meat inspector** | designed | certified competence | the locality — *condemnation is a `directive`* |
 | **farrier** | **shipped** (wearables, 2026-12 — the testbed's: `forge horseshoe`, `fit horseshoe to <body>`, `order shoeing for <body>`, [footing](./subsystems/footing.md) § *Hooves*) | ⚠ **a crafting branch, not medicine** | horse owners, and anybody who stands on hooves; no shipped working horse needs it yet |
-| **innkeeper** | **designed** — *condition met 2026-07-31* ([npc-behavior § schedules](./slates/engine/npc-behavior-slate.md)) | capital + reputation (**not craft**) | travellers |
-| **ostler** (master, posting stable) | **designed** ([insurance § the ostler](./slates/society/insurance-slate.md)) | **husbandry** + fleet judgment | travellers — ⭐ *road capacity is stable capacity* |
+| **innkeeper** | **designed** — *condition met 2026-07-31* ([npc-behavior § schedules](./slates/engine/npc-behavior-slate.md)) | capital + reputation (**not craft**) | travelers |
+| **ostler** (master, posting stable) | **designed** ([insurance § the ostler](./slates/society/insurance-slate.md)) | **husbandry** + fleet judgment | travelers — ⭐ *road capacity is stable capacity* |
 | *stable-hand* | — | *wage* | ⚠ **texture, not a vocation** — the bottom rung of the ostler's ladder |
 | ~~notary~~ | ⭐ **REJECTED 2026-07-31** | — | **the substrate already attests** — the register's first honest NO ([insurance § the notary](./slates/society/insurance-slate.md)) |
 | **scrivener** | designed | **drafting judgment** | parties to an instrument — *a badly drafted clause executes exactly as written* |
@@ -246,7 +246,7 @@ clerk, public teacher — is paid **from the treasury**, which requires
 > **The fiscal cycle is not one of four government gaps. It is the gap
 > that unlocks an entire class of work.**
 
-Until it exists, public service can only be modelled as **offices held**
+Until it exists, public service can only be modeled as **offices held**
 (appointed by the Prime Minister, unpaid) rather than **posts worked**.
 
 ### ⭐ Office vs. post — the distinction the substrate already makes

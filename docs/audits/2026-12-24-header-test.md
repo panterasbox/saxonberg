@@ -166,7 +166,7 @@ Patterns: P1 (urge and sleep cues ride onMetabolismReconciled → noteBodyState,
 ### Stackable.ts (490, mixin)
 1. Header: fungible stacks: one Stuff, N units, split/merge by stack identity.
 2. Hosts: 19
-3. Misfits: per-mixin merge vetoes in `canMergeWith` (~270–345): fired (Thermal), coats (Faced), flaws (Integrity), green state (Greenware, ceramics), Labelled, Identifiable. With the signature helpers `firedSignature/flawSignature/greenSignature/coatSignature` (~418–455) that is ~110 lines. canMergeWith has 14 callers. Home: a `stackSignature()` hook that each owning mixin overrides.
+3. Misfits: per-mixin merge vetoes in `canMergeWith` (~270–345): fired (Thermal), coats (Faced), flaws (Integrity), green state (Greenware, ceramics), Labeled, Identifiable. With the signature helpers `firedSignature/flawSignature/greenSignature/coatSignature` (~418–455) that is ~110 lines. canMergeWith has 14 callers. Home: a `stackSignature()` hook that each owning mixin overrides.
 4. Branches: 6. Worst Stackable.ts:292 (isGreenware decides merging in the kernel stack).
 5. Verdict: SPLIT — ~110 / 22%
 Patterns: P2, P3

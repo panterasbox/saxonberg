@@ -289,7 +289,7 @@ is the log's stored `window` (`stream.markBackMs` 60 s back,
 `stream.markForwardMs` 15 s forward) around its instant, on both clocks,
 clamped at zero. `rodney mark` / `rodney cut` are legal while the log is
 open and the phase is not offline (Starting, Live, Away, Ending), and
-refuse `not-on-air` otherwise. A labelled mark's line names the label; `,
+refuse `not-on-air` otherwise. A labeled mark's line names the label; `,
 in "…"` names the `rodney segment` topic when one is set.
 
 ⭐ **OBS is reported, never asked** (D3). OBS runs on the streamer's
@@ -589,7 +589,7 @@ the featured program's coming occurrences as *Coming up* rows, which the
 front route merges with the publishers' — the sign-in panel's *Next broadcast* and
 its *Coming up* row are one derived instant, formatted by one client
 function. In-game `program about` prints the entry in the host's zone and
-the next show in UTC, labelled.
+the next show in UTC, labeled.
 
 ## The front page's show
 

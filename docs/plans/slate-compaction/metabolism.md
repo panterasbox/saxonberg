@@ -105,7 +105,7 @@ Grepped for: `scurvy`, `nutrientAmounts`, `hangover`, `USDA`, `restQuality`
 ### Uncertain — kept
 - `## Presence, sleep, and the in-session clock`'s "Voluntary logout = sleep" bullet — looked for `sleep`, `restQuality` + logout, `integratesLongAbsence` in `Metabolic.ts`; found the **opposite** shipped: `MAX_REASONABLE_GAP_SEC` far-past guard drops any gap for a body nobody owns, and `metabolism.md` states outright "there is no sleeping player body and no away-recovery." This is exactly the three-way disagreement the task flagged (furnishing.md vs `Metabolic.reconcileMetabolism` vs metabolism.md l.~177), tracked in `docs/plans/slate-compaction/physiology.md`. Kept per the "kept-but-contradicted goes in Uncertain, always" calibration rule; not resolved here.
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Physics vs. game design` — a methodology thesis (structure=physics vs rates=dials, plus the one deliberate fairness-over-physics override) rather than a backlog item or a fresh shipped decision; largely restates already-cut content in argument form. Coordinator to decide its home (a subsystem doc's *Why*, `docs/design-philosophy.md`, or leave in slate).
 
 ### Handoff (belongs in a doc outside my list)

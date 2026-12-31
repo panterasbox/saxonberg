@@ -1699,7 +1699,7 @@ export class CommandApi {
    * `commandContributions` static: that static is a *static*, so on a
    * class composing two capability mixins the outermost declaration
    * SHADOWS the inner ones on the class object — while dispatch walks
-   * the chain and unions. A scroll composing `Marked` and `Labelled`
+   * the chain and unions. A scroll composing `Marked` and `Labeled`
    * affords both `read` and `label`; reading the static would see only
    * one of them and be wrong about the other.
    */

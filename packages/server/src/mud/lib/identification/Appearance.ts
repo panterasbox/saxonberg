@@ -12,7 +12,7 @@
  *
  * The accepted cost is an incongruity — a player's out-of-character
  * memory outruns their character's, so a flask they *know* is healing
- * comes back unlabelled after a rotation. That is a normal roguelike
+ * comes back unlabeled after a rotation. That is a normal roguelike
  * situation, and D28's labels give the player a fix.
  *
  * A consequence worth stating: **all current-generation items of a class

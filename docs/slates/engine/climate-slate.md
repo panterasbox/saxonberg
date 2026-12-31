@@ -55,7 +55,7 @@ changes. That is the first consumer, and it is the test that
 ## ⭐⭐⭐ The realm has TWO climates, and they disagree by nine Kelvin
 
 The decisive finding of the 2026-10-08 pass. Climate is not greenfield.
-It has been modelled twice, by two builds that never compared numbers.
+It has been modeled twice, by two builds that never compared numbers.
 
 **Copy one — the biome/weather field.** A 295 K universe baseline plus a
 global solar term. Winter night bottoms near 281 K. Nothing freezes.
@@ -247,7 +247,7 @@ seen a number below 276.
 | **metabolism** | ⚠⚠ the naked-Cast-starves finding gets worse: an unfed body in a 265 K night is a dead body, and the dials are already ~10× off |
 | **exertion** | wind chill, and a reason to own a coat |
 | **textiles** | ⭐ the `clo` ladder and the covering model finally have a load case. Wool's `insulating` tag starts paying |
-| **watershed** | snowpack and the melt freshet are modelled and have never run |
+| **watershed** | snowpack and the melt freshet are modeled and have never run |
 | **taps** | maple's freeze–thaw opener — this slate's first consumer |
 
 ---
@@ -265,7 +265,7 @@ because each orphan looked like one build's loose end.
 | `Coolbox` | nothing is cold |
 | `stallBelowK: 273` on three drying profiles | nothing is cold |
 | `reconcilePhase` freeze | no ambient driver |
-| snowpack + the melt freshet | modelled, never run |
+| snowpack + the melt freshet | modeled, never run |
 | husbandry's `cold` limiting factor | theoretical |
 | textiles' `clo` ladder, wool's `insulating` | no load case |
 | **`vitamin-c`** (a metabolism slow stock that *empties on a dial*) | nothing makes citrus scarce |

@@ -7,7 +7,7 @@
  * AND the media store (`MEDIA_BUCKET_URL` and the three `MEDIA_AWS_*`
  * credentials) are all set — the prod box. Every other box (every dev box,
  * every test world) draws **placeholder drafts**: no provider call, no
- * spend, no bytes — `GET /media/local/<id>.svg` renders a labelled stand-in
+ * spend, no bytes — `GET /media/local/<id>.svg` renders a labeled stand-in
  * ({@link placeholderSvg}) — and keeps its images to itself.
  *
  * ⚠⚠ The key is kept in a `#` slot and **deleted from `process.env`** at

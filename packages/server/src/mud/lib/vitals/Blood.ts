@@ -4,17 +4,17 @@
  *
  * A drawn unit is a perishable Material (`/stuff/idea/material/tissue/
  * blood`) in any bulk holder; what cannot derive from the Material — the
- * donor's species, the true ABO type, whether anyone has labelled it, and
+ * donor's species, the true ABO type, whether anyone has labeled it, and
  * whose it was — rides here on `BulkPayload.blood`, the per-module
  * declaration-merge pattern (`Freshness` declares `freshness`,
  * `Contaminable` declares `pathogens`; this declares `blood`).
  *
- * ⚠ **The stored `type` is the TRUE phenotype, always** — an unlabelled
+ * ⚠ **The stored `type` is the TRUE phenotype, always** — an unlabeled
  * unit still reacts if it truly mismatches, so the gamble is honest.
- * `labelled` is the epistemic half: whether anyone has tested it, which is
+ * `labeled` is the epistemic half: whether anyone has tested it, which is
  * the only thing that lets a competent transfuser SEE a mismatch before
  * they make it (D5). This refines the plan's `type: string | null` sketch
- * (a null type would have thrown away the mechanical truth an unlabelled
+ * (a null type would have thrown away the mechanical truth an unlabeled
  * unit needs to react on).
  *
  * ⚠ **Instance methods only** (`lint:lib-statics` is at ceiling): the
@@ -35,11 +35,11 @@ export interface BloodUnit {
    * the interface for units stamped before the system existed; a reader
    * falls back to `speciesPath`. */
   system?: string;
-  /** The TRUE ABO phenotype (or `mixed`). Present whether or not labelled. */
+  /** The TRUE ABO phenotype (or `mixed`). Present whether or not labeled. */
   type: BloodTypeLabel;
-  /** Has anyone tested/labelled this unit? Only a labelled unit lets a
+  /** Has anyone tested/labeled this unit? Only a labeled unit lets a
    * transfuser read a mismatch before making it. */
-  labelled: boolean;
+  labeled: boolean;
   /** Whose blood it was — a durable person key (the donor may be absent). */
   donorIdentityPath: string;
 }
@@ -88,8 +88,8 @@ export const BLOOD_DEFAULTS = {
 
 /**
  * A blood unit, wrapped so it can fold another into itself on a pour.
- * Equal type → kept (both must be labelled for the result to be labelled);
- * anything else → `mixed`, unlabelled — a mixed unit is compatible with
+ * Equal type → kept (both must be labeled for the result to be labeled);
+ * anything else → `mixed`, unlabeled — a mixed unit is compatible with
  * nobody, which is what stops decant-to-launder tricks.
  */
 export class Blood {
@@ -97,7 +97,7 @@ export class Blood {
 
   /** Fold `other` into this unit on a transfer into a non-empty slot.
    * Same blood SYSTEM (D3) and same ABO type → kept; anything else → `mixed`
-   * and unlabelled — a mixed unit matches nobody, which is what stops
+   * and unlabeled — a mixed unit matches nobody, which is what stops
    * decant-to-launder tricks. */
   public blend(other: BloodUnit): BloodUnit {
     const mySystem = this.unit.system ?? this.unit.speciesPath;
@@ -111,7 +111,7 @@ export class Blood {
         speciesPath: this.unit.speciesPath,
         system: this.unit.system,
         type: this.unit.type,
-        labelled: this.unit.labelled && other.labelled,
+        labeled: this.unit.labeled && other.labeled,
         donorIdentityPath: this.unit.donorIdentityPath,
       };
     }
@@ -119,7 +119,7 @@ export class Blood {
       speciesPath: this.unit.speciesPath,
       system: this.unit.system,
       type: "mixed",
-      labelled: false,
+      labeled: false,
       donorIdentityPath: this.unit.donorIdentityPath,
     };
   }

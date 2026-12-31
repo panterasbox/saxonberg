@@ -76,8 +76,8 @@ mints the instances.
 > **Rule:** Don't let two objects in a room claim one keyword (substring match) — one word, one owner; object owns doing, detail owns looking.
 
 `look rail` at Dave's Bar returned the bar STOOLS. `look tap` returned
-the neon signs. In both cases the room card's own button — labelled "the
-back-bar", labelled "a beer tap" — sent the command that produced
+the neon signs. In both cases the room card's own button — labeled "the
+back-bar", labeled "a beer tap" — sent the command that produced
 something else.
 
 ⭐ **Keywords are human-usable tokens for a command-line interpreter, and
@@ -238,7 +238,7 @@ the kernel has to name your pack to keep working, the cut is wrong.
 // lib/travel/TravelNode.ts — the kernel declares what it will talk to
 export interface TravelNode {
   renderDepartures(viewer: Stuff & Sensor): Promise<string>;
-  ride(traveller: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
+  ride(traveler: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
 }
 ```
 

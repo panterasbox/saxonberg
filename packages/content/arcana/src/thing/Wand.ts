@@ -39,7 +39,7 @@ import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
 // `ChargedMixin` stores its energy in a `Reserve` rather than a bare
 // number — the same substrate mana, endurance and fuel use — so
 // `ReservedMixin` is its prerequisite and is composed with it.
-// `Identifiable` + `Labelled`: a wand is an unidentified item on the
+// `Identifiable` + `Labeled`: a wand is an unidentified item on the
 // same axis as a potion (there is a `wand` descriptor bank), and a
 // player can name their own. Without these the bank had no consumer.
 //

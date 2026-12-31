@@ -650,7 +650,7 @@ somewhere that house **operates** (`getOperatingLocations()` against the
 room's path and its contents' identity paths — the `resolveHouse` walk).
 
 ⭐ **Employer-bounded is the point of the third leg.** An on-shift
-bartender who walks into the smithy does not fulfil smithy orders.
+bartender who walks into the smithy does not fulfill smithy orders.
 
 ⭐ **The discipline list is the point of the second.** A venue can run
 two trades off one business — the Hearthworks runs a smith and a cook

@@ -195,7 +195,7 @@ export class Impression {
 
   /**
    * The phrasing for one clause, or `null` when the facet has no bank
-   * for that band (an unmodelled band contributes nothing rather than
+   * for that band (an unmodeled band contributes nothing rather than
    * throwing — the fold's totality rule).
    */
   private static phrasingFor(

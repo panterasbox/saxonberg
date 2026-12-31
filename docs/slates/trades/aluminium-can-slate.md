@@ -84,7 +84,7 @@ shipped and incorrect.
 | **the body** | drink it: sugar, caffeine, the cold | **half** — `cola` has `nutrients: [water, sugar]`, no caffeine, no `chemistry` | `chemistry:` on the mixers (caffeine on cola; metabolism.md's toxins model carries it) | the meal-chemistry model has a hole exactly where a 12-year-old expects one |
 | **the empty** | it persists, it's litter, it's a returnable | **built** by accident — `Bottle` stays when drained, `Circulating` counts it · **wrong** — counts as product (above) | the census fix; `look` on an empty says "an empty can" (state augmenter, not the description) | an object whose value is what it carried — the game's first *waste* object, and waste is where every economy's honesty is tested |
 | **collection** | kerbside, a deposit return, the scavenger | **gap** | a **deposit** is a `contract.md` escrow leg attached to a sale by *law* (the polity: legal-code slate, measurement.md layer 3); the return is the inverse sale at any counter; the scavenger is a vocation that exists **iff the deposit does** (vocations.md's demand test, passed only by law) | the cleanest lesson in the whole game: *a vocation appears when the polity prices an externality* — no deposit, no can collector; Pfand made a livelihood out of the Berlin park |
-| **remelt** | empties → ingot | **substrate** — furnaces exist, `meltingPoint: 933` is authored, phase change is modelled | a `remelt` recipe (any furnace ≥ 933 K, N cans → 1 ingot of aluminium at ~5 % the smelt's energy) | the loop closes in-game the way it does in life; the census can tell primary from recycled if the ingot row says so |
+| **remelt** | empties → ingot | **substrate** — furnaces exist, `meltingPoint: 933` is authored, phase change is modeled | a `remelt` recipe (any furnace ≥ 933 K, N cans → 1 ingot of aluminium at ~5 % the smelt's energy) | the loop closes in-game the way it does in life; the census can tell primary from recycled if the ingot row says so |
 | **the polity** | the deposit law, the tethered-tab rule, the size standard | **substrate** — offices, governments, the legal-code design | law as content: a locality's `bottle-bill` clause that attaches the deposit leg | measurement.md layer 3: *the polity imposes*; the can is what it imposes on |
 | **the wiki** | the can's page, the material's page, the loop | **built** (the encyclopedia) · nothing authored | a `can` article in `wiki-starter` that *is* section 0 of this slate, revealed by capability like everything else | the first screen is the syllabus |
 
@@ -142,7 +142,7 @@ repaired more often than replaced; pooled by rental corpos (CHEP's blue
 pallets are *never sold*, only leased — a capital model with no
 equivalent in our economy yet). It is what a `Crate` sits on, what a
 truck carries, what a forklift lifts, and the single object freight
-cannot be modelled without. It belongs to the freight slate; it is
+cannot be modeled without. It belongs to the freight slate; it is
 named here because the can and the pallet are the two objects whose
 *entire* value is the loop they travel, and the game has neither loop.
 
@@ -160,7 +160,7 @@ sugar draw. The lie is recorded in the rows rather than hidden; when the
 granular phase lands, every sack becomes `closure: open` and nothing else
 changes. **This is the third gap the can found that is really a
 missing-phase problem** (the others: carbonation never goes flat; ice is
-modelled but no other solid is).
+modeled but no other solid is).
 
 ⚠ **One follow-up the crate found, recorded so it is not lost:** the
 vessel kind (`category`) lives on `BulkableMixin`, so a `Crate` — a

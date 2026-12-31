@@ -140,7 +140,7 @@ fire.md's deferred list and an unwatched fire freezes, so:
   integral soil and rivers use; the first heavy rains decide what remains.
 - ⭐ **Where the leached potash goes**: into **the soil**, which needs a
   **potassium reserve** it does not have (soil's four are moisture, nitrogen,
-  organic matter, structure — *unmodelled is not zero*; a burn really does
+  organic matter, structure — *unmodeled is not zero*; a burn really does
   fertilize, which is why swidden works), and into **the water** — a burnt
   catchment's runoff is alkaline and turbid, and post-fire fish kills are
   real.

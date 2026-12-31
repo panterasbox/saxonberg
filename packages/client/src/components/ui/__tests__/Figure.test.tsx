@@ -174,7 +174,7 @@ describe('accessibility — the honesty reaches a screen reader', () => {
     expect(label).toContain(LABEL);
   });
 
-  it('is a labelled group, so the label and value are read together', () => {
+  it('is a labeled group, so the label and value are read together', () => {
     const { container } = renderFigure({ state: 'live', value: '74' });
     expect(container.firstElementChild!.getAttribute('role')).toBe('group');
   });

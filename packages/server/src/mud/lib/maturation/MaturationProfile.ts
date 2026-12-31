@@ -288,7 +288,7 @@ export default class MaturationProfile {
    * oxygen oxidising the residual color bodies. `textiles.md` argues
    * exactly that when it refuses a glowlight — *"bleaching is
    * photochemistry; a glowlight is illumination"* — while the data
-   * modelled it as a ferment. On a platform that teaches, a data model
+   * modeled it as a ferment. On a platform that teaches, a data model
    * asserting a false mechanism is the defect, not the wording.
    *
    * ⭐ Same move `Dyestuff.chemistry` already makes: one substrate, two
@@ -316,7 +316,7 @@ export default class MaturationProfile {
    * Above this (K) the yeast dies — a hot pitch kills and nothing
    * starts; a batch run this hot goes sterile again (stuck ferment).
    * For a culture profile: viability drops to zero. `null` = no kill
-   * modelled.
+   * modeled.
    */
   public killK: number | null = null;
   /**
@@ -347,7 +347,7 @@ export default class MaturationProfile {
   /**
    * ⭐ The scald mark (dairy D6): a batch whose peak temperature since the
    * fill exceeded this sets badly — its band is capped at `poor`. `null` =
-   * no scald modelled (every shipped profile).
+   * no scald modeled (every shipped profile).
    */
   public scaldAboveK: number | null = null;
   /**

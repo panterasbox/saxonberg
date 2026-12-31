@@ -125,7 +125,7 @@ export interface FractionSpec {
    *    of it, and recombining them is legitimate.
    *  - A **refinery column** separates one substance into DIFFERENT
    *    SUBSTANCES. Gasoline is not a grade of kerosene and no amount of
-   *    blending makes it one; you cannot distil crude and choose not to
+   *    blending makes it one; you cannot distill crude and choose not to
    *    make the light ends, and you cannot pour the light ends back in
    *    and have crude again.
    *
@@ -431,7 +431,7 @@ export default class FractionSchedule {
    * They are ONE claim and a row that gets it half right is the
    * dangerous case — a `'fractions'` row missing one `material` would
    * hand that span out as `productMaterial`, which in a refinery means a
-   * cask labelled kerosene full of gasoline, at the completion of a
+   * cask labeled kerosene full of gasoline, at the completion of a
    * pour, with nobody watching.
    *
    * It lives in **`pnpm lint:fraction-schedules`**, and it got there by

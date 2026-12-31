@@ -109,7 +109,7 @@ One cut (the second status block). The file grew by five lines because
 - `## Part 0 — The finding` · `## Part 1 — The client audio player` · `## Part 2 — Why the jukebox as pictured is not buildable` (platform facts, dated) · `## Part 3 — The zorkmid point` · `## Part 4 — The embed` + both subsections · `## Part 5 — Open questions (the substrate)` 1–5 · `## Open questions (the Spotify tier)` 6–8 · `## Part 6 — The alternative` · `## What this slate does NOT cover`
 - all open questions are open; none is answered by code or a doc
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - none (Part 0's *two features, one Spotify problem* is the slate's own framing, not a thesis about the game)
 
 ### Uncertain — kept
@@ -150,7 +150,7 @@ what the code shows: UNBUILT. The ledgers it would read exist
 - the status block (re-stamped) · *See also* (every link resolves)
 - `## What it is` · `## Milestones` · `## Nearly free — a readout over ledgers we already keep` · `## Subject-scoping` (see Uncertain) · `## Personal vs. social framing` · `## Settled decisions` 1–7 · `## Open questions` 1–5 (all open) · `## What this slate does NOT cover` · `## Once shaped into formal requirements` + the tests-gating paragraph
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - the load-inert rule blockquote (31–40) — *no system's felt-progression story may DEPEND on the odometer*; a standing review question for every build. Cited by `launch-worklist.md:141` and honored in code by the haulage trade, but stated in no subsystem doc. Candidate home: `advancement.md § Why` or `docs/design-philosophy.md`
 - `## Principle — XP fuses two things; the lie is the fusion` — the split (journey tally vs capability input); `advancement.md` carries derive-don't-track but not this framing
 - `## The bright line — downstream-inert` + `## Why this dissolves the balance problem` + `## Why a powerless counter is engaging` — the three arguments for a tally with no power. The first is the rule the haulage code cites as *the odometer failure*; it belongs beside advancement's *competence is derived, bands-only*
@@ -271,7 +271,7 @@ grew by eight lines because `Left` grew.
 ### Kept (UNBUILT)
 - the status block (re-stamped) · `## The generic quest spine` · `## The forensic type` + `### Anti-spoiler` + `### The §11 hole` · `## Scope — instance the authored case` · `## The synthesis` table + the one-line model · `## Text-native first` (the eight-verb sketch + legibility) · `## One command language, two surfaces` · `## Ties to existing substrates` · `## Open questions / dials` 1–5 (Q2 is marked RESOLVED by the slate's own *Scope* section, not by code or a doc, so it stays — the lineage-slate Q17 precedent) · `## Cross-references`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - the *Scope discipline* blockquote (16–20) — *do not build one grand quest engine; a thin generic spine, types bring their own mechanics*
 - the *Hard line — not forums* blockquote (22–26) — *truth is shown, not argued or voted; forums is for the civic aftermath*. `forums.md` is the boundary it cites; whether `forums.md` states the boundary from its side was not checked (outside the batch)
 - `## One command language, two surfaces` → the *differentiator* paragraph (166–170) — *the collaborative deduction game was never built because graphics make a shared corkboard a nightmare; in text it is trivial*
@@ -316,7 +316,7 @@ still memory-only (cited in `company-and-capital.md:446,517`,
 - the status block (re-stamped) · the *Why it is not absurd* blockquote · *See also* (its *"unwritten, below"* qualifiers on enforcement and the practicum are now half-stale — see Uncertain) · the *Practicum* bullet
 - `## The thesis` (claims 1–3) · `## The cheating problem, and the answer` · `## The bedroom, as the exemplar` · `## What the platform already has` (every bullet names a shipped substrate; kept because the section is the slate's *ties*, not a claim of the mirror having shipped) · `## Open questions` — all eight open · `## What this slate does NOT cover`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The cheating problem, and the answer` → *density, not verification*; *at sufficient density, to game it is to actually live the thing you are gaming*. The slate's one original idea; it belongs with `measurement.md`'s Mara/Aletheia property (*the mirror shows you*) if the mirror is ever built, and nowhere yet
 - `## Open questions` → *Sensor silence* → *absence is neutral, and the mirror only ever adds; the game must remain whole for a player with no instrumentation* — the slate calls it *close to a first principle*
 
@@ -358,7 +358,7 @@ file grew by five lines because the status line grew.
 - the status block (re-stamped) · *Captured* + the two framing paragraphs + the *Related* list
 - `## Start with the uncomfortable part` · `## The guarantee decomposes into three` · `## ⭐ Fabrication has a defense we already built` (the roll is unbuilt too — `legal-code-slate.md`; the *third consumer* argument stands) · `## Scope: governance only` + `### positions is the odd one out` (still true — the upsert) · `## Anchoring` · `## Then ship the verifier` · `## Sealed records fall out free` · `## Draws need an external beacon` · `## The honest limits` · `## Two implementation hazards` · `## Build order` 1–7 · `## Open questions` 1–6, all open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - *"We don't rewrite history" and "you can prove we didn't" are different products* (22–23) · *A hash chain the operator can recompute is theater* (40) · *If the verification runs on our box, it isn't verification* (128) · *an integrity branch that must be trusted has failed* (138–140) · *Tamper-evidence guarantees the record, never the law* (174–176) — five one-line theses embedded in unbuilt sections; the constitution's Art. VII and the manifesto chapter are their published home, per the slate's own framing. Not cut; flagged for the coordinator's one pass
 
 ### Uncertain — kept
@@ -405,7 +405,7 @@ The file grew by nine lines because the status line and `Left` grew.
 - the status block (re-stamped) · *Captured* · the user quote · *Related*
 - `# ⭐⭐⭐ The constraint that decides the shape` (still exactly true — `getActingAuthor`'s docstring: *NEVER taken from a caller-supplied value*) · `# ⭐⭐⭐⭐⭐ The rule: authority flows from the principal, attribution stays with the agent` · `# Scope` · `# ⚠ Guards` · `# ⭐ What it unblocks` · `## ⚠ Checked: employment is NOT agency` + `### Which tells us what agency is actually FOR` + `### There IS one hand-rolled narrow agency` (see Uncertain — there are now two) · `## ⚠⚠ Delegation is NOT agency` · `# Open questions` 1–5, all open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - *Agency is a property of the EXECUTION CONTEXT, not an argument to a function* (42–43) and *authority flows from the principal, attribution stays with the agent* (50) — the two theses; `call-security.md` carries the constraint they derive from (the principal is context-derived) but not the agency consequence, which describes an unbuilt thing
 - *Code-trust NEVER flows through agency — the one axis nothing may launder* (98) — the standing wizard-axis rule applied; already doctrine in `access.md`'s code-trust lockdown and `balance-slate`
 - *Place-derivation for the counter; agency for the road* (156) · *Delegation STEERS. Agency ACTS.* (180) — boundary statements between this and two other designs

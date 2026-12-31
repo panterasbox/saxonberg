@@ -6,7 +6,7 @@
  * **routes** to other nodes (each a destination node's singleton path plus an
  * optional per-route world-clock **timetable**), a **currently-selected
  * destination** (state), the advance policy (manual / scheduled / cycle), a
- * future-`status` seam, and `getArrivalRoom()` (where travellers land).
+ * future-`status` seam, and `getArrivalRoom()` (where travelers land).
  *
  * Every read of a destination is off the **live destination node**
  * (`StuffApi.singleton(route.ref)`), never off template data — the node is its
@@ -143,16 +143,16 @@ export interface FastTravel {
   setDirectionality(value: Directionality): void;
   isDeparture(): boolean;
   isArrival(): boolean;
-  /** Record this node on `traveller`'s travel pass (`tpa register`); the acting person only. */
-  registerFor(traveller: Stuff): Promise<ActOutcome<RegisterDone> | RegisterRefusal>;
-  /** ⭐ What a ride to `ref` costs `traveller`, part by part (first-hour D9) — arithmetic only. */
-  priceRide(traveller: Stuff, ref: string, powered: boolean): Promise<RidePrice>;
+  /** Record this node on `traveler`'s travel pass (`tpa register`); the acting person only. */
+  registerFor(traveler: Stuff): Promise<ActOutcome<RegisterDone> | RegisterRefusal>;
+  /** ⭐ What a ride to `ref` costs `traveler`, part by part (first-hour D9) — arithmetic only. */
+  priceRide(traveler: Stuff, ref: string, powered: boolean): Promise<RidePrice>;
   /**
    * ⭐ The gate's whole decision about a ride, read without acting (first-hour
-   * D9): how this traveller would go, what they would pay, and what stops
+   * D9): how this traveler would go, what they would pay, and what stops
    * them. The board asks it per route; `ride` asks it, then acts.
    */
-  quoteRide(traveller: Stuff, route: TravelRoute, spec: TravelRideSpec): Promise<RideQuote>;
+  quoteRide(traveler: Stuff, route: TravelRoute, spec: TravelRideSpec): Promise<RideQuote>;
   /**
    * ⭐ Sell `buyer` a ticket for one ride from this gate to `ref` (first-hour
    * D18): the meter's price — the same `priceRide` a ride pays — settled to
@@ -223,7 +223,7 @@ export interface FastTravel {
    * installed at all, and a network ship its own rules without a
    * kernel MR.
    */
-  ride(traveller: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
+  ride(traveler: Stuff, spec: TravelRideSpec): Promise<TravelRideOutcome>;
 
   armNetwork(): Promise<void>;
   armTimetable(): void;
@@ -243,7 +243,7 @@ export interface FastTravel {
   setPlateMaxKg(value: number | null): void;
 }
 
-/** Why a node will not record itself on a traveller's pass — each a reason row (first-hour D14). */
+/** Why a node will not record itself on a traveler's pass — each a reason row (first-hour D14). */
 export type RegisterRefusal = ActRefusal<
   "/system/tpa/reasons/only-sends" | "/system/tpa/reasons/no-pass"
 >;
@@ -256,7 +256,7 @@ export interface RegisterDone {
 /**
  * ⭐ A ride's price, part by part, in minor units (first-hour D9, R2): the
  * departing gate's own share of the route fee, the network's fee, the
- * destination's arrival surcharge, and the mana (zero when the traveller
+ * destination's arrival surcharge, and the mana (zero when the traveler
  * channels their own). `costTau` is the hop's mana in τ.
  */
 export interface RidePrice {
@@ -304,7 +304,7 @@ export interface RideBlock {
 /** ⭐ The gate's decision about a ride, read without acting (first-hour D9). */
 export interface RideQuote {
   price: RidePrice;
-  /** What the traveller would hand over — exact by credential, whole zorkmids in coin, zero on a ticket. */
+  /** What the traveler would hand over — exact by credential, whole zorkmids in coin, zero on a ticket. */
   pays: Money;
   by: "pass" | "ticket";
   powered: boolean;
@@ -457,19 +457,19 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /**
-     * ⭐ **Record this node on `traveller`'s travel pass** (`tpa register`,
-     * first-hour W2). Clearance lives on the traveller's LINE at the
+     * ⭐ **Record this node on `traveler`'s travel pass** (`tpa register`,
+     * first-hour W2). Clearance lives on the traveler's LINE at the
      * Exchange (the Exchange build, D4), and a pass is that line shown to
      * this terminal by something they carry (D11) — the predicate the
      * board's no-pass line and a ride's first gate ask. The acting person
      * only (it closes the door where any caller could register anyone). A
      * departures-only terminal has nothing to record.
      */
-    async registerFor(traveller: Stuff): Promise<ActOutcome<RegisterDone> | RegisterRefusal> {
-      AccessApi.requireActor(traveller);
+    async registerFor(traveler: Stuff): Promise<ActOutcome<RegisterDone> | RegisterRefusal> {
+      AccessApi.requireActor(traveler);
       if (!this.isArrival()) return { ok: false, reason: "/system/tpa/reasons/only-sends" };
       const node = this as unknown as Stuff;
-      const pass = MixinApi.isHasLine(traveller) ? traveller.presentCredential("travel", node) : undefined;
+      const pass = MixinApi.isHasLine(traveler) ? traveler.presentCredential("travel", node) : undefined;
       if (!pass) return { ok: false, reason: "/system/tpa/reasons/no-pass" };
       const ref = node.getTemplatePath();
       if (!ref) throw new ContentError(node.stuffId, null, "a TPA terminal with no template path has no network identity");
@@ -672,7 +672,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      * walked to.
      *
      * ⚠ Unlike the board, this names **no viewer and no clearance**.
-     * It is what the network has told the world, not what one traveller
+     * It is what the network has told the world, not what one traveler
      * may use — a station they are not registered for is still a
      * station they have heard of.
      *
@@ -803,16 +803,16 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      * What the rider carries is in their place and free. The gate draws
      * the TRUE lift (`costTau`): the physics stays in the mana.
      */
-    async priceRide(traveller: Stuff, ref: string, powered: boolean): Promise<RidePrice> {
+    async priceRide(traveler: Stuff, ref: string, powered: boolean): Promise<RidePrice> {
       const route = this._routes.get(ref);
       const dest = await StuffApi.singleton<Stuff & FastTravel>(ref);
       const gate = this.poweredGate();
-      const riderKg = this.bodyKg(traveller);
-      const cart = MixinApi.isHauling(traveller) ? traveller.getHauledCart() : null;
+      const riderKg = this.bodyKg(traveler);
+      const cart = MixinApi.isHauling(traveler) ? traveler.getHauledCart() : null;
       const cartKg = cart ? this.cartLoadKg(cart) : 0;
       // The true lift of the rider; the lift is linear in mass, so it also
       // gives the hop's lift per kg, which prices a nominal place and the cart.
-      const riderTau = gate ? await MagicApi.relocationCost({ traveller, to: await dest.getArrivalRoom() }) : 0;
+      const riderTau = gate ? await MagicApi.relocationCost({ traveler, to: await dest.getArrivalRoom() }) : 0;
       const perKgTau = riderKg > 0 ? riderTau / riderKg : 0;
       const costTau = riderTau + perKgTau * cartKg;
       // The route's fee and the arrival surcharge are posted in whole
@@ -846,11 +846,11 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       };
     }
 
-    async quoteRide(traveller: Stuff, route: TravelRoute, spec: TravelRideSpec): Promise<RideQuote> {
+    async quoteRide(traveler: Stuff, route: TravelRoute, spec: TravelRideSpec): Promise<RideQuote> {
       const node = this as unknown as Stuff;
       const gate = this.poweredGate();
-      const powered = await this.resolvePower(spec, traveller);
-      const price = await this.priceRide(traveller, route.ref, powered);
+      const powered = await this.resolvePower(spec, traveler);
+      const price = await this.priceRide(traveler, route.ref, powered);
       let by: RideQuote["by"] = "pass";
       let rideOn = powered;
       const quote = (blocked: RideBlock | null, pays = price.total): RideQuote => ({
@@ -880,12 +880,12 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         const words = "this gate is dark — there is not enough left in it to hold the working open at all";
         return block("gate-dry", words, `${cap(words)}.`, true);
       }
-      // How this traveller goes (D11, D20): by a pass that has the stop;
+      // How this traveler goes (D11, D20): by a pass that has the stop;
       // else by a ticket they present for this gate and this stop.
-      const pass = MixinApi.isHasLine(traveller) ? traveller.presentCredential("travel", node) : undefined;
+      const pass = MixinApi.isHasLine(traveler) ? traveler.presentCredential("travel", node) : undefined;
       if (!pass?.isRegistered(route.ref)) {
         const here = node.getTemplatePath() ?? "";
-        const tickets = this.ticketsOn(traveller);
+        const tickets = this.ticketsOn(traveler);
         if (tickets.some((t) => t.ridesFrom(here, route.ref))) {
           // A ticket ride is on the meter, whatever the flag or the setting
           // says, and was paid at the sale.
@@ -911,7 +911,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
           );
         }
       }
-      if (!MixinApi.isMobile(traveller) || !MixinApi.isContainable(traveller)) {
+      if (!MixinApi.isMobile(traveler) || !MixinApi.isContainable(traveler)) {
         return block("immobile", "you can't travel", "You can't travel.", true);
       }
       // ⭐ The plate will not arm over its load (#283) — before any draw or charge.
@@ -919,7 +919,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ A carried cart must fit where the ride puts it (a booth, a small
       // room) — refused here, before any draw or charge, in the tape
       // measure's own words.
-      const cart = MixinApi.isHauling(traveller) ? traveller.getHauledCart() : null;
+      const cart = MixinApi.isHauling(traveler) ? traveler.getHauledCart() : null;
       if (cart) {
         const room = await (await StuffApi.singleton<Stuff & FastTravel>(route.ref)).getArrivalRoom();
         const fit = room.fitRefusal(cart);
@@ -943,15 +943,15 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // A ticket is the rider's place; a cart's place is paid at boarding.
       const owed = this.owedOn(price, by);
       if (owed === 0) return quote(null, 0);
-      const settles = await BankingApi.quoteSettle(traveller, Money.of(owed, BankingApi.compactCurrency()), node);
+      const settles = await BankingApi.quoteSettle(traveler, Money.of(owed, BankingApi.compactCurrency()), node);
       if (settles === null) return block("fare-declined", "you can't cover the fare", "you can't cover it");
       return quote(null, settles.pays.minor);
     }
 
-    /** The Authority's tickets `traveller` presents — in hand, or one wrapper down. */
-    private ticketsOn(traveller: Stuff): TravelTicket[] {
-      if (!MixinApi.isCarrying(traveller)) return [];
-      return traveller.presented().filter((s): s is TravelTicket => s instanceof TravelTicket);
+    /** The Authority's tickets `traveler` presents — in hand, or one wrapper down. */
+    private ticketsOn(traveler: Stuff): TravelTicket[] {
+      if (!MixinApi.isCarrying(traveler)) return [];
+      return traveler.presented().filter((s): s is TravelTicket => s instanceof TravelTicket);
     }
 
     /** A gate's name as a ticket and its refusals say it — *Gate A*. */
@@ -1167,11 +1167,11 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      *
      * ⚠ The ONE reason the caller falls through on is
      * `route-not-found`: the network not going somewhere is not a
-     * refusal of the traveller, and a caster standing at a gate is not
+     * refusal of the traveler, and a caster standing at a gate is not
      * worse off than one standing in a field.
      */
     async ride(
-      traveller: Stuff,
+      traveler: Stuff,
       spec: TravelRideSpec,
     ): Promise<TravelRideOutcome> {
       const node = this as unknown as Stuff;
@@ -1192,13 +1192,13 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const ref = res.route.ref;
 
       // ⭐ One decision (first-hour D9): the board read the same quote.
-      const quote = await this.quoteRide(traveller, res.route, spec);
+      const quote = await this.quoteRide(traveler, res.route, spec);
       const gate = this.poweredGate();
       // The amber light is the RIDE's (a relationship, not a property): the
       // selected ride notes its cost on the gate, which the board never does.
       if (gate && gate.isArmed() && this.getStatus() === "operational") gate.noteRideCost(quote.price.costTau);
       if (quote.blocked) return nil(quote.blocked.gate, quote.blocked.reason);
-      if (!MixinApi.isMobile(traveller)) return nil("you can't travel", "immobile");
+      if (!MixinApi.isMobile(traveler)) return nil("you can't travel", "immobile");
 
       const destNode = await StuffApi.singleton<Stuff & FastTravel>(ref);
       const arrivalRoom = await destNode.getArrivalRoom();
@@ -1209,7 +1209,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
        * ⭐⭐ **The ride is not a cast.** It issues no `prepareCast` and no
        * `resolveCast`: it QUOTES `MagicApi.relocationCost`, draws that
        * many τ off the terminal, settles the money, and moves the
-       * traveller with `Mobile.teleport`. That is D10's *"the TPA is a
+       * traveler with `Mobile.teleport`. That is D10's *"the TPA is a
        * utility selling a capability its customers do not have"*
        * expressed structurally — a ride through the cast pipeline would
        * inherit the band gate, and the network's entire customer base
@@ -1224,7 +1224,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
           // `recharge`, which additionally requires knowing `transfer`.
           const deficit = Math.max(0, costTau - gate.getStoredTau());
           if (deficit > 0) {
-            const transfer = await gate.chargeFrom(traveller, deficit);
+            const transfer = await gate.chargeFrom(traveler, deficit);
             if (transfer.refusal) {
               return nil(transfer.refusal, "cannot-channel");
             }
@@ -1241,7 +1241,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         }
       }
 
-      // Paid routes settle the fare BEFORE travelling. A ticket was paid at
+      // Paid routes settle the fare BEFORE traveling. A ticket was paid at
       // the sale. ⭐ Every place that is not on a ticket pays here (#283).
       // ⭐⭐ The mana drawn above is the ride's CLAIM (money-sweep #278, D3):
       // a fare that does not clear gives the τ back to the gate before it
@@ -1270,7 +1270,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // pass, said the first time — the node tells its own rider (D12).
       if (quote.by === "ticket") {
         const here = node.getTemplatePath() ?? "";
-        const ticket = this.ticketsOn(traveller).find((t) => t.ridesFrom(here, ref));
+        const ticket = this.ticketsOn(traveler).find((t) => t.ridesFrom(here, ref));
         if (!ticket) return nil("you have no ticket for that ride", "no-ticket");
         const one = ticket.getQuantity() > 1 ? await ticket.split(1) : ticket;
         await StuffApi.destruct(one);
@@ -1288,8 +1288,8 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const fromBooth = this.housingOf(node);
       const toBooth = this.housingOf(destNode);
       if (toBooth) await toBooth.clearForArrival();
-      if (traveller instanceof Avatar) traveller.teachOnce("tpa.first-jump", Mml.text(FIRST_JUMP), { times: 1 });
-      traveller.teleport(arrivalRoom, {
+      if (traveler instanceof Avatar) traveler.teachOnce("tpa.first-jump", Mml.text(FIRST_JUMP), { times: 1 });
+      traveler.teleport(arrivalRoom, {
         hauling: "carry",
         cause: {
           ...(fromBooth ? {} : { out: LEVER_WORDS }),
@@ -1297,11 +1297,11 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         },
       });
       fromBooth?.chime();
-      toBooth?.noteArrival(traveller);
-      if (quote.by === "ticket" && MixinApi.isHasLine(traveller) && traveller.presentCredential("travel", node)) {
-        const recorded = await destNode.registerFor(traveller);
+      toBooth?.noteArrival(traveler);
+      if (quote.by === "ticket" && MixinApi.isHasLine(traveler) && traveler.presentCredential("travel", node)) {
+        const recorded = await destNode.registerFor(traveler);
         if (recorded.ok && !recorded.facts.already) {
-          MessageApi.scene(traveller).topic("act.deed").toSelf(Mml.escape(destNode.passLine(recorded.facts))).send();
+          MessageApi.scene(traveler).topic("act.deed").toSelf(Mml.escape(destNode.passLine(recorded.facts))).send();
         }
       }
       return { ok: true };
@@ -1316,16 +1316,16 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      * flag (--channel | --meter)  →  actor setting `tpa.power`  →  terminal
      * ```
      *
-     * Returns `true` when the TRAVELLER powers the hop.
+     * Returns `true` when the TRAVELER powers the hop.
      */
       private async resolvePower(
       spec: TravelRideSpec,
-      traveller: Stuff,
+      traveler: Stuff,
     ): Promise<boolean> {
       if (spec.channel) return true;
       if (spec.meter) return false;
-      const setting = MixinApi.isEnvironment(traveller)
-        ? traveller.getOwnSetting<string>("tpa.power")
+      const setting = MixinApi.isEnvironment(traveler)
+        ? traveler.getOwnSetting<string>("tpa.power")
         : undefined;
       return setting === "self";
       }
@@ -1350,7 +1350,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      * `fee > 0` with no departure operator, or a `surcharge > 0` with no
      * destination operator, is an authoring error → refuse. Tries
      * credential, then cash — both split identically (cash via the cash bridge,
-     * D12). Returns false (and refuses, without moving the traveller) on
+     * D12). Returns false (and refuses, without moving the traveler) on
      * no-operator / insufficient funds.
      */
     private async settleFare(

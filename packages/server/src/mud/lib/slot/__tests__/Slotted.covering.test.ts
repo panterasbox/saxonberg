@@ -237,7 +237,7 @@ describe('derived `clo` — physics, never an authored number', () => {
     expect(coat.getClo().rawValue()).toBeGreaterThan(0);
   });
 
-  it('an unmodelled garment insulates NOTHING rather than guessing', () => {
+  it('an unmodeled garment insulates NOTHING rather than guessing', () => {
     dressableBody();
     const bare = makeStuff(() => new TestGarment());
     expect(bare.getClo().rawValue()).toBe(0);

@@ -280,7 +280,7 @@ export interface TapSpec {
   takeMs?: number;
   /**
    * ⭐ Game-days a dried-off `expire` tap RESTS before it may come back
-   * (dairy D12) — a cow's dry period. Absent ⇒ no rest modelled.
+   * (dairy D12) — a cow's dry period. Absent ⇒ no rest modeled.
    */
   restDays?: number;
 }
@@ -1203,7 +1203,7 @@ export default class Species extends VisibleMixin(
 
   /**
    * The life stage an animal of `ageDays` has reached — ⭐ derived, and
-   * `null` for a species with no curve, which reads as *unmodelled* and
+   * `null` for a species with no curve, which reads as *unmodeled* and
    * never as *newborn*.
    */
   public lifeStageAt(ageDays: number): LifeStage | null {

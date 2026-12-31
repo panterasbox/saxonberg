@@ -194,7 +194,7 @@ the next author.
 
 That is the same judgement the fidelity ladder above asks for, stated
 from the author's side rather than the engine's: the question is never
-*how much could be modelled*, it is *how much of the alphabet this costs
+*how much could be modeled*, it is *how much of the alphabet this costs
 and who spends what is left*.
 
 ---

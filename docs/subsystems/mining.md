@@ -182,7 +182,7 @@ the geology, not a rule somebody wrote.
 ⭐ `Lode.halo` is the **disseminated margin**: ground that far outside the
 plane's thickness and extents still carries the band's mineral, at a
 grade tapering linearly to zero. The wall rock around a real orebody is
-weakly mineralized, and modelling that is what makes a heading that
+weakly mineralized, and modeling that is what makes a heading that
 misses come back **thin rather than empty** — thin tells you which way to
 turn. ⚠ Widening `thickness` instead would have made the miss free.
 

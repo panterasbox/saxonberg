@@ -115,7 +115,7 @@ in their place (every cut heading survives with a note, per the
 - `## ⭐ Stage B, salvaged` intro + `### Wave B1` (see Uncertain)
 - `## Checkpoint A` → the *drive-found seams* paragraph (see Uncertain)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The spine (non-negotiable)` — the eight principles. ⚠ Item 8 (*Magic is pharmacology. No magic engine word*) is now contradicted by `magic.md` / `docs/arcane-science.md` (an explicit Effect substrate, `CasterMixin`, the Arcane grid as Disciplines); item 2 names `PlantMixin` (shipped as `GrowingMixin`); item 3 shipped verbatim (`husbandry.md § The clock rule`). Kept whole as the slate's thesis; the coordinator decides its home
 - `### Orchards` → the tenure blockquote (*the orchard is the mechanic that makes land tenure emotionally real*) — an argument for property, not a mechanism
 - `## Numbers, instruments, competence` — five bullets of philosophy (*competence sharpens instruments, never multiplies yield*; the scientific-method loop; *what stops it becoming a wiki-lookup game*). Partly realized: the survey ladder reads with an error band the eye earns (`soil.md § D5`); nothing multiplies yield by competence; but **GDD did not ship** as an integral (bullet 5 says it *"falls out of shipped substrate"* — it does not; maturity accrues by good time and `cold` is a factor)

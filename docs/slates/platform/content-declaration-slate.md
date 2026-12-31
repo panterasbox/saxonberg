@@ -51,7 +51,7 @@ Four steps, and each belongs to a different actor:
 ⚠ **A declared standard is never a gauge** (`measurement.md` B4). You do
 not score points for declaring *medieval*.
 
-### ⭐⭐ A declaration field is a standing admission of a modelling gap
+### ⭐⭐ A declaration field is a standing admission of a modeling gap
 
 Much of what looks declarative is derivable with better models — an
 item's epoch follows from its materials, its recipe, and the laws that
@@ -211,7 +211,7 @@ it's just the names."*
   had *Mana* as the seventh band; that was wrong. ⚠ `Epoch.ts`'s docstring and design-lenses § 5
   said *"magic and future tech are one axis"* — corrected there, and in code at the build.
 - **The future rung is real tech, to be designed** from the known horizon and the prior art (GURPS
-  and Traveller tech levels, the Civilization / Alpha Centauri / Stellaris trees, the Kardashev
+  and Traveler tech levels, the Civilization / Alpha Centauri / Stellaris trees, the Kardashev
   scale). **[OPEN]**
 - **Names revised after testing** (§ 3.0a): *Mill* → **Wheel**, *Steam* → **Engine**, *Circuit* →
   **Signal** — the owner: *"yeah this is better."*
@@ -619,7 +619,7 @@ public, or costly. Then lens 64 and lens 3a agree instead of fighting.
 ## 5. ⭐⭐⭐ The aether-carrier ladder
 
 **Decided:** emotes are ESP in every case, local or not — so that modality
-need not be modelled per emote. The carrier may be an implant, an
+need not be modeled per emote. The carrier may be an implant, an
 intrinsic species trait, **or a portable device**, and **any carrier
 reaches any other** (not matched-kind).
 

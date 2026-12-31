@@ -485,7 +485,7 @@ cut back to honesty. This section is the design; the shipped surface is
 ### What shipped, and what it is allowed to claim
 
 *Shipped and documented — [ranching.md § What `breed` does: it writes SERVED](../../subsystems/ranching.md)
-carries the three traps of the first cut (gestation announced not modelled ·
+carries the three traps of the first cut (gestation announced not modeled ·
 heredity claimed and absent · offspring born adult) and the daylength refusal
 that the follow-on must not redesign.*
 

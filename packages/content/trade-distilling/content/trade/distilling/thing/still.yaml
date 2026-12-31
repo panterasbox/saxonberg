@@ -1,5 +1,5 @@
 # The pot still — the distiller's station, run daily since the
-# fermentation build (W6): the distil/compound recipes name its `still`
+# fermentation build (W6): the distill/compound recipes name its `still`
 # capability, and the Still class is its own furnace (ignite it and
 # 351 K is in reach).
 class: /trade/distilling/thing/Still
@@ -29,7 +29,7 @@ data:
   # ⭐⭐ **The fuel reserve, without which none of this exists.** `FireLogic`
   # refuses to ignite a burner whose `fuelRemaining()` is zero (reason
   # `not-flammable`), and `reachableHeatForImpl` counts only burners that
-  # are lit AND fuelled — so a still with no reserve could not be lit, and
+  # are lit AND fueled — so a still with no reserve could not be lit, and
   # 351 K was never in reach. Three recipes named this tool and declined
   # `insufficient-heat` for the whole life of the pack, invisibly, because
   # the counter's spirit came off the faucet rows instead.

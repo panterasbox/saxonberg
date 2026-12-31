@@ -18,7 +18,7 @@ import { ContainerMixin } from '../../../../lib/spatial/Container';
 import { NamedMixin } from '../../../../lib/description/Named';
 import { VisibleMixin } from '../../../../lib/description/Visible';
 import { PerceptibleMixin } from '../../../../lib/description/Perceptible';
-import { LabelledMixin } from '../../../../lib/description/Labelled';
+import { LabeledMixin } from '../../../../lib/description/Labeled';
 import { OrganismMixin } from '../../../../lib/species/Organism';
 import { AdvancementMixin } from '../../../../lib/advancement/Advancement';
 import { AcquaintanceMixin } from '../../../../lib/social/Acquaintance';
@@ -69,7 +69,7 @@ class Listening extends BeliefStoreMixin(PerceptionMixin(SensorMixin(OrganismMix
 class Creature extends PerceptibleMixin(VisibleMixin(OrganismMixin(NamedMixin(ContainableMixin(Agent))))) {}
 
 /** A plant standing in the room — a Thing, so it takes a label. */
-class Bush extends LabelledMixin(PerceptibleMixin(VisibleMixin(OrganismMixin(ContainableMixin(Agent))))) {}
+class Bush extends LabeledMixin(PerceptibleMixin(VisibleMixin(OrganismMixin(ContainableMixin(Agent))))) {}
 
 class Room extends ContainerMixin(Idea) {}
 
@@ -261,7 +261,7 @@ describe('telling a plant, and marking it (G8, G9)', () => {
 
   it('⭐ F2 — every Thing takes a label', () => {
     const wall = makeStuff(() => new Thing());
-    expect(MixinApi.isLabelled(wall)).toBe(true);
+    expect(MixinApi.isLabeled(wall)).toBe(true);
   });
 });
 

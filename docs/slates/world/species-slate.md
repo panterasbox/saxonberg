@@ -374,7 +374,7 @@ Ghoul and satyr are outside the kit and carry no seed; any author may add one.
 
 The owner: *"being able to recognize which species an organism is needs to be discipline bound. but we also need the species
 themselves to have some sort of recognizable property … at some rungs of the living tree species blend together. none of this
-variance is modelled, and we'll wanna let people get better or worse at identifying things by the species."* And the question
+variance is modeled, and we'll wanna let people get better or worse at identifying things by the species."* And the question
 that completed it: *"why is it easy to know a troll is a troll … in this fantasy world different species walk around and everyone
 knows who's a what, even if they can't tell a daisy from a rose or an owl from an eagle."*
 
@@ -585,7 +585,7 @@ Linnaean folder is empty, and cat, wolf and the fish sit at no folder at all).
 | what a viewer calls a thing | `Stuff.describeFor` → `RecognitionLogic` (`recognitionOf` → `renderForm`); `Stuff.presentationPhrase` rung 4 (the species) | **generalize** rung 4 to the viewer's rung; no second naming path |
 | the anonymous handle | `Stuff.handlePhrase()` (keyword → job → species → stem) | **cut** the species rung |
 | telling | `introduce` (`IntroduceController`, `SoulMixin.introduceSelf`, `BeliefStoreMixin.learnIdentityOf`), `social.autoIntroduce`, `Mobile.autoIntroduceOnArrival`, the `introduces` brain | **extend** to any living subject and to channels; one sink |
-| marking | `label` + `LabelledMixin` (Garment, `Plant`, arcana's items) | **widen** the host |
+| marking | `label` + `LabeledMixin` (Garment, `Plant`, arcana's items) | **widen** the host |
 | knowing creatures as a skill | Disciplines (`horticulture`, `stockmanship`), `AdvancementMixin`, derive-on-read bands | **reuse** — one new row, `natural-history` |
 | the reading that competence deepens | instrumentation's ladder (*competence resolves detail, never access*) | **reuse the rule**; identification is the eye rung of it |
 | an image's record | `MediaAsset` (`media_assets`: key, prompt, model, …), `tools/illustrate.ts` (`ILLUSTRATE_SKIP_IMAGE=1` backfill) | **extend** with `depicts`, a recipe and its parent |

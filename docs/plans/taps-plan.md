@@ -405,7 +405,7 @@ CAMPUS_LATITUDE, now)` (sync) and, for `rising`, its sign against one
 game day earlier — spring and autumn cross the same daylength band, and
 birch runs in spring; `weather` reads the host's own `getTemperature()`
 when `MixinApi.isThermal(host)` (else the temperature term is
-unmodelled = open, the tri-state rule); `biome` calls the hook
+unmodeled = open, the tri-state rule); `biome` calls the hook
 `biomeWindowOpen(spec): boolean` (default `true`; Hive overrides with
 `forageCensus().totalM2 > 0`); `event` reads `driedOff`. The reconcile
 multiplies accrual by `open ? 1 : 0` **sampled at the read** (the

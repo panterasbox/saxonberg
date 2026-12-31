@@ -120,7 +120,7 @@ Kernel: `lib/maturation/` (`Maturing.ts`, `MaturationProfile.ts` — a
 value class, no statics), `platform/thing/Vat` (the one concrete every
 trade's vessel rows name), `platform/idea/catalogue/MaturationProfileCatalogue`
 (a `DocumentCatalogue` reached as `BulkableApi.maturationProfiles()` — the
-profile lookups live there, never on the value class). Zero new verbs: crush/mash/distil are
+profile lookups live there, never on the value class). Zero new verbs: crush/mash/distill are
 recipes `order`ed off unpriced work boards (the kitchen-menu shape);
 rack = `pour`, seal = `close`, bottle = `fill`, pitch/feed = `pour`.
 
@@ -336,7 +336,7 @@ sugar-bearing must; dead is terminal and pitches nothing.
 Recipes carry `outputResidue` (template + count), cloned beside the
 maker at resolve — pomace at the press, spent grain at the tun; both
 are `compost`-tagged feed (the reverse B2B: the growers buy nitrogen
-back), pomace distils to grappa, and unsold residue stands where it
+back), pomace distills to grappa, and unsold residue stands where it
 was left (the ambient-burden rule). A CONVERTING batch drains its
 room's authored `air` reserve; an unventilated cellar flips to a
 `carbon-dioxide` atmosphere (a fourth row in every biome table —
@@ -375,7 +375,7 @@ The winemaking/brewing floor-product faucets are RETIRED — the vessel
 faucets (`wine-bottle`, `keg`, `spirit-bottle` empties at target)
 supply the glass, and every drop on the distribution counter is a
 batch a beat made. Bottling and farming faucets are untouched; malt
-is the honestly-labelled imported-input faucet (base-library material,
+is the honestly-labeled imported-input faucet (base-library material,
 the sack + par at the distribution counter). The homebrew kit rides
 the general store (carboy + culture jar in the commons, small
 press/tun/still with their trades, all stipend-priced): verbs ride the
@@ -590,7 +590,7 @@ gives about twice the cow's curd from one row.
 written once at a batch's first fill and kept across the lees split and a
 rekey; carried onto a set wheel so it can say what milk it was.
 
-⚠ **Found by the dairy tests: a vat poured its whey labelled MILK.**
+⚠ **Found by the dairy tests: a vat poured its whey labeled MILK.**
 `BulkableApi.transfer` reads the source's material before anything
 advances the batch, so a vat nobody had looked at since its curd set still
 answered *milk*. `getBulkMaterialPath` now reconciles first (re-entry

@@ -790,7 +790,7 @@ describe("which card bodies keep their line breaks", () => {
 /**
  * ⭐ **A help topic renders as sections, not as one run.**
  *
- * Labelled headings, indented syntax/example blocks, and prose that
+ * Labeled headings, indented syntax/example blocks, and prose that
  * reflows — three treatments, because the source uses its line endings
  * for three different jobs.
  */

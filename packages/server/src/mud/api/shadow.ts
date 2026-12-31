@@ -490,7 +490,7 @@ export class ShadowApi {
    *    Accessors are host-implementation tools (invariant maintenance,
    *    sync/async splits) and are not part of the inter-stuff
    *    contract; shadows extend behavior, which lives on methods.
-   *    Methods inherited from composed mixin layers also do NOT enrol
+   *    Methods inherited from composed mixin layers also do NOT enroll
    *    — only what the shadow's own class body declares.
    * 2. `@Shadowing(hostName)` decorations on the shadow's own class —
    *    declare an interception even when the local method name

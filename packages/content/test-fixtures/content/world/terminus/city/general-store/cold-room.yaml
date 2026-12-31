@@ -11,7 +11,7 @@ data:
   register: definite
   _address: terminus/city/counting-houses/general-store/cold-room
   longDescription: |
-    A cramped walk-in larder off the shop floor, its walls panelled thick
+    A cramped walk-in larder off the shop floor, its walls paneled thick
     and cork-lined, the air inside biting cold. Sides of meat and crates of
     roots keep here far longer than they would on the shelves outside.
   coords:

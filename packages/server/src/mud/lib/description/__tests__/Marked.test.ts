@@ -124,7 +124,7 @@ describe('the perceive gate is an INTERSECTION, both directions', () => {
     expect(PerceptionApi.canMakeOutMarks(reader, sign('embossed'))).toBe(true);
   });
 
-  it('⚠ touch is NOT organ-modelled, so its absence must not deny', () => {
+  it('⚠ touch is NOT organ-modeled, so its absence must not deny', () => {
     // The regression this nearly shipped as: `sensoryPorts` describes
     // ORGANS (count, position — eyes, ears, a nose), so no shipped body
     // plan declares touch. A gate that required touch in the sensorium

@@ -138,7 +138,7 @@ where a decimal claims more than it can), not on this one.
 > is derived, the state space the design declares *is* the band
 > vocabulary. ⚠ This does not make theta secret — B3 stands, and
 > `advancement.md` says theta may be read; the claim is that **the band is
-> the modelled state**, so showing it first is honesty about the model
+> the modeled state**, so showing it first is honesty about the model
 > rather than a restriction on the reader.
 
 ⚠ **Altitude:** the four delivery modes and the declared-standard

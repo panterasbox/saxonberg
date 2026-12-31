@@ -96,7 +96,7 @@ instead of landing on a part the body does not have.
 | what comes off | the module's `comesOffAs` | butchery (`Species.dressOut`) |
 | gaits | `gait` | locomotion |
 
-⚠ An **unmodelled** body (a plan with no parts) breathes air as a person
+⚠ An **unmodeled** body (a plan with no parts) breathes air as a person
 does; a body with parts breathes only from its organs.
 
 ## The integument and fill

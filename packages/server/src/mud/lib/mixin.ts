@@ -1013,8 +1013,8 @@ export const Mixins = {
   // ⭐⭐ Green ware (ceramics M4) — "I am unfired clay, and my water decides
   // whether I can be trimmed, fired, or ruined by the weather".
   Greenware: 'GreenwareMixin',
-  // Burner — a Combustible-fuelled sustained heat source (forge/kiln/oven/
-  // campfire): pinned hot while lit + fuelled, bellows-boosted, heats the
+  // Burner — a Combustible-fueled sustained heat source (forge/kiln/oven/
+  // campfire): pinned hot while lit + fueled, bellows-boosted, heats the
   // Meltables in its scope. Generalizes the Campfire pin.
   Burner: 'BurnerMixin',
   // ⭐⭐ SpaceHeating — "this fire exists to warm where you stand". The
@@ -1072,11 +1072,11 @@ export const Mixins = {
   // true band. Cursed sticks — and a cursed CHARGED item discharges into
   // whoever is wearing it. See D11.
   Blessable: 'BlessableMixin',
-  // Labelled — a player-written name on a thing. General annotation, not
+  // Labeled — a player-written name on a thing. General annotation, not
   // a potions feature: it serves storage, shops and gifts too. It is the
   // fix for derived appearance's one cost — descriptors rotate, labels
   // do not, so a careful stash survives a turnover. See D28.
-  Labelled: 'LabelledMixin',
+  Labeled: 'LabeledMixin',
   // Memorized — the specifications a mind is currently HOLDING. Claim
   // lives in the chronicle (append-only, right for "I read of this");
   // sharpness lives here, because it decays. Competence never fades;
@@ -1365,7 +1365,7 @@ export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<s
   ChargedMixin: "{} doesn't hold a charge",
   MarkedMixin: "{} doesn't carry a mark",
   ChartedMixin: "{} has nothing to tell you about the water",
-  LabelledMixin: "{} can't be labelled",
+  LabeledMixin: "{} can't be labeled",
 
   // Conveyance & haulage.
   MountableMixin: "you can't ride {}",

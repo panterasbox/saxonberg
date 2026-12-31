@@ -153,7 +153,7 @@ construction; it asserts no exit count, composes no `FastTravelMixin`,
 appears in no TPA manifest). A **`wary` sentry** (`alertness: 3` — a decent
 hide slips past, a poor one is hailed) keeps the ground; a dropped
 **`TrapKit`** waits in the bracken to `arm` on this public ground for the
-next traveller to spring.
+next traveler to spring.
 
 ## AppSettings dials
 

@@ -67,7 +67,7 @@ import {
 //   find in the whole reform. `MagicLogic.bestConduitFor(actor)` scans
 //   the actor's ENVIRONMENT for a `ConduitMixin` and refuses a transfer
 //   without one — *"bare hands are a poor road for that much energy."*
-//   A terminal that composes it **is its own coupling**, so a traveller
+//   A terminal that composes it **is its own coupling**, so a traveler
 //   standing at one can pour their pool in with no rod, no bench, and
 //   ZERO kernel change. It is also already true in the fiction: the
 //   terminal is a brass pillar, and brass conducts.
@@ -127,7 +127,7 @@ const AFFORDANCE_HINT =
   "`teleport <stop>` — to ride.";
 
 // Shown only on arrival-capable terminals — a departure-only node is one-way
-// out and has nothing to register. Tells a traveller who reached a new stop
+// out and has nothing to register. Tells a traveler who reached a new stop
 // how to add it to their network.
 const REGISTER_HINT =
   "New to this stop? `tpa register` adds it to your travel pass, so you can " +
@@ -355,7 +355,7 @@ export default class TpaTerminal extends TpaTerminalBase {
    * ⭐ The PROSE arm, and the reason it cannot be a pushed payload: the
    * board annotates every route against the READER's own travel
    * credential ("— not yet registered"). One shared payload would show
-   * the whole room whichever traveller last touched the terminal had
+   * the whole room whichever traveler last touched the terminal had
    * registered — wrong for everyone else, and nobody's business. So the
    * board resolves when you read the screen, per reader.
    *
@@ -433,7 +433,7 @@ export default class TpaTerminal extends TpaTerminalBase {
    *
    * That is the whole of D8a: the operator bought the mana and resells
    * it at its cost basis, so a gate on the city line is cheap and a
-   * frontier post running on bought cells is dear — and the traveller
+   * frontier post running on bought cells is dear — and the traveler
    * can *see* which is which by looking at the terminal. Two
    * otherwise-identical gates quote different prices for the same ride
    * (AC13), and neither price is a number somebody tuned.

@@ -336,7 +336,7 @@ function salientFeaturesImpl(
   // indistinguishable in the UX: the same keywords (the carcass chain's
   // keyword union gave them the dead thing's name keywords too), nothing
   // in this form but a worn item, and then a bare ordinal — the exact
-  // *two buttons both labelled "a cane rod"* failure the fishing drive
+  // *two buttons both labeled "a cane rod"* failure the fishing drive
   // caught.
   //
   // ⭐ It belongs HERE and not in a key, because this is the form the UX
@@ -554,7 +554,7 @@ function recognitionOf(viewer: Stuff | undefined, target: Stuff, baseline: strin
   // A player's own LABEL wins over both (D28) — it is the fix for the
   // one incongruity derived appearance creates, so it has to be visible
   // even once you know what the thing is.
-  const label = MixinApi.isLabelled(target) ? target.getLabel() : '';
+  const label = MixinApi.isLabeled(target) ? target.getLabel() : '';
   if (label.length > 0) {
     return { kind: 'thing', core: typeName ? `${label} (${typeName})` : label };
   }

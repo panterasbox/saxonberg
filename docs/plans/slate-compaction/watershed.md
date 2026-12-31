@@ -108,7 +108,7 @@ of location — no indoor/outdoor special case was ever needed).
   (`WashController.ts`: `wash` requires a reachable bulk water source,
   consumes nothing) — see Handoff — but the two things the section is
   actually arguing for are still open: **`bathe`/the bathroom's
-  modelled function** (no `bathe` verb exists anywhere in the tree) and
+  modeled function** (no `bathe` verb exists anywhere in the tree) and
   **"running water" as a residence-ladder rung feature** (no such
   concept in any subsystem doc). Kept verbatim because the frame and
   the two open bullets are one paragraph-group.
@@ -136,7 +136,7 @@ of location — no indoor/outdoor special case was ever needed).
 
 ### Status block
 - Left: *open question 2 · open question 3 · Part 1's declined-billing
-  record* → *the bathroom's modelled function (`bathe`) · "running
+  record* → *the bathroom's modeled function (`bathe`) · "running
   water" as a residence-ladder rung feature*
 - Size: a tail → a tail (unchanged; smaller remainder, same shape —
   both remaining items are waits on other packs, not new design here)
@@ -160,7 +160,7 @@ of location — no indoor/outdoor special case was ever needed).
   second speaker* — "Only the VOCABULARY is shared… `ManaPoweredMixin`
   deliberately does NOT implement `SupplyReporting`."
 - `## Part 2 — The five axes, and the three nobody models` (13 lines,
-  table + 2 lines) — every axis the table calls unmodelled now ships:
+  table + 2 lines) — every axis the table calls unmodeled now ships:
   **Depth** (finite-regenerating) → `StorageNode`, doc § *Storage and
   control (W6)*; **Gate** (switchable/seasonal/conditional) →
   `ControlStructure`'s `passFraction`/`divertsTo` + `SwitchableMixin`

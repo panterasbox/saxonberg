@@ -25,7 +25,7 @@ dir `money/orig/` for diffing. Code was verified in
 2. **`banking.md` and `holding.md` cite the economy slate as the HOME of
    Law 1 / Law 2** (`banking.md` l.29, l.81, l.432; `holding.md` l.305).
    The two-laws section therefore cannot leave the slate until a doc owns
-   it — a `docs/design-philosophy.md` candidate. Labelled Doctrine below.
+   it — a `docs/design-philosophy.md` candidate. Labeled Doctrine below.
 3. **`banking.md § Module layout` names `obj/Coin.ts` / `obj/CentralBank.ts`**;
    the files are at `platform/thing/Coin.ts` and `platform/idea/CentralBank.ts`
    (the obj→platform move). A stale path, not a false decision — left for
@@ -80,7 +80,7 @@ requirements doc's.
 - `### Wages as monetary policy — the dual mandate, and paying for roles` — see Uncertain
 - `## Open problems` → faucet/sink balance · standalone vs education-vertical anchoring · P2P at scale / the directory watch item · *Multiple currencies* (mixed — the refinement is `banking.md § The money model` + the currency slate; the **currency-reset event** lives ONLY here, nowhere in `currency-slate.md`) · *Capital markets — bonds before equity* (overlaps `auction-slate` § the debt market and `institutions-slate`; cluster pass)
 
-### Doctrine — kept and labelled
+### Doctrine — kept and labeled
 - `## The two laws` (Law 1 · Law 2 · `### The two scarcities`) — the house style `banking.md` and `holding.md` cite by name (finding 2). ⚠ Law 2's *no upkeep-or-it-decays* is contradicted by the shipped shell clock (finding 1)
 - `## The economy is a closed conservation loop` (stages 1–4) — stage 3's *bounded merchant* is `retail.md § Deferred` (S2); consignment shipped
 - `## Currency: hybrid (soft coin + barter)` — soft coin shipped; barter is the bespoke path, unbuilt
@@ -264,7 +264,7 @@ anywhere in code.
 - `# Scope recommendation` (the three-pass plan) — none of the three passes has run
 - Open Q1 (uncloneable Coin), Q2 (value-bearing marker), Q4 (unbalanced-reconcile response), Q5 (hostile wizard vs. mistakes-only boundary) — none decided or built; Q5's "leaning mistakes-only" view isn't contradicted by anything in `access.md` but isn't stated there either
 
-### Doctrine — kept and labelled
+### Doctrine — kept and labeled
 - Finding 3's retrospective paragraph (*"a term that looks like a missing reservoir may be a duplicate of one already counted elsewhere"*) — a general conservation-identity design lesson, not itself a backlog item; kept inside the Finding-3 subsection rather than pulled out, since it's short and load-bearing context for why the finding was withdrawn
 
 ### Handoff (belongs in a doc outside my list)

@@ -74,7 +74,7 @@ Batch-wide findings first:
 - `## Build order / waves` → the Wave 2 palette bullet (mixed — the level-3 source embed and page-card are the live remainder) · *Later* → the diegetic front · progress-gated reveals
 - `## What this slate does NOT cover` → diegetic expression · the shared viewer/search substrate pointer · the spoiler-substrate pointer · help-system internals · assessment integrity (resolved by the college slate, which is unbuilt — the resolution has no doc home yet, so the non-goal stays)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Principle` → item 2 *Function over form* (a reference surface, not diegetic content; a narrative front is a later consumer)
 - `### Content: MML-as-MDX` → *"Transclude, don't copy — and a page exists only if it's editorial"* (the editorial test for whether something is a wiki page at all; `wiki.md` carries the capability line — *only components reach live state* — but not the editorial test)
 
@@ -107,7 +107,7 @@ the slate's only framing paragraph and describes a state that still holds
 ### Kept (UNBUILT)
 - everything: `## The gap` · `## Principles` · `## ⭐ Not a second message bus` · `## The event` · `## The subscription` (`PathTrie` exists — `lib/collections/PathTrie.ts` — the subscription does not) · `## Delivery: derive on read` · `## Coalescing and digest` · `## ⚠ Notification is a spoiler surface at BOTH ends` · `## Relationship to NotifyPolicy` + its open question · `## Producers` · `## Open questions` 1–6 · `## What this slate does NOT cover` · `## Cross-references`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Principles` (the five) and `## ⭐ Not a second message bus` — the thesis of the substrate (absent-tense; substrate-owned prose; no free-text channel). Kept in the slate; not added to `Left` as doctrine, but the *templates* consequence is a build item and is in `Left`
 
 ### Uncertain — kept (kept-but-contradicted)
@@ -149,7 +149,7 @@ condition. So the body is UNBUILT with one answered question.
 - `## The model` → all four subsections (see Uncertain for what the wiki half already answers)
 - `## Assessment integrity — flagged, not solved here` · `## What this reveals / needs` · Q1 (self-confirmed doctrine), Q2, Q4, Q5 · `## Build order` (Wave 1's third clause, *the per-player choice-guard setting*, shipped for the wiki as a setting — the paragraph is mixed and kept whole) · `## What this slate does NOT cover` · `## Once shaped into formal requirements` (the build surface for an unbuilt build — unlike the wiki slate's, no requirements doc was ever written from it)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - *The load-bearing decisions* 1 + `## Principle` 1 — *best-effort, not security; open source is the limit* — and Q1's confirmation of it. `wiki.md` does not state this (its capability axis is a hard server-side delete, which is *stronger* than best-effort for the wiki); `design-philosophy.md` is the likelier home
 - `## Principle` (the four-line restatement of the decisions above)
 

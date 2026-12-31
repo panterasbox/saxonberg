@@ -400,10 +400,10 @@ hunt by heat and lantern-moths are light-lured, *what you light your
 working with is a predator decision as well as a work decision* — the
 "your work makes you findable" rule, applied to light.
 
-⚠ Burn-time is not modelled today: `PortableLight`'s own docstring says
+⚠ Burn-time is not modeled today: `PortableLight`'s own docstring says
 *"fuel / burn-time is the combustion build's concern; here a light is
 simply on or off."* `Candle` (`Combustible + Reserved(wax)`) is the shipped
-pattern for a fuelled light if a flame-lit mine ever wants one. **Rejection
+pattern for a fueled light if a flame-lit mine ever wants one. **Rejection
 needs neither** — a glowcap jar decays rather than burns.
 
 #### ⭐⭐ The fine/coarse split: why the assay shed is a room

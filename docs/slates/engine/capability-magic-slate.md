@@ -176,7 +176,7 @@ under § The thaumometer). Mana is one `Reserve` instance on the caster
 ([reserve.md](../../subsystems/reserve.md) § *"Reserve" is the engine word*
 carries the authored-pool seam; the plural-pool lean was overridden for the
 baseline, and arcane-science.md's one-conserved-quantity budget makes a
-second pool a modelling error).*
+second pool a modeling error).*
 
 ### Instruments (the seam, symmetric to vitals / sound / light)
 
@@ -453,7 +453,7 @@ Everything here is deferred, but one negative obligation binds the
    [reserve.md](../../subsystems/reserve.md) § *"Reserve" is the engine
    word* carries the authored-pool seam). [arcane-science.md § The hard
    rule](../../arcane-science.md) caps the invented budget at ONE conserved
-   quantity, so a second magical pool is a modelling error there.
+   quantity, so a second magical pool is a modeling error there.
 
 ---
 

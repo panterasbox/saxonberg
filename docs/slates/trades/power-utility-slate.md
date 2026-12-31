@@ -238,7 +238,7 @@ this build inherits a market to price rather than a number to invent.
 
 ⚠ Deliberately not half-built by the envelope build: a lamp-oil good with
 one producer and no chain behind it is a worse fiction than an honest
-placeholder, and the placeholder is labelled as one at
+placeholder, and the placeholder is labeled as one at
 `PublicLightingFunding.supplier` and in
 [civics.md](../../subsystems/civics.md).
 

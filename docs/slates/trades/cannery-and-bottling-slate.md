@@ -10,7 +10,7 @@
 > [towns-slate](../world/towns-slate.md) designs **Cannery Row** (Heart's Delight's
 > support half: the pack, the co-op, the packing house, Halloran). Spoilage ships
 > `botulinum` with its spore floor, and says *"alcohol and acidity are not
-> modelled as preservatives"* ([spoilage.md](../../subsystems/spoilage.md)).
+> modeled as preservatives"* ([spoilage.md](../../subsystems/spoilage.md)).
 > **Left:** acidity as a hurdle (the pH 4.6 line) · the seal as anaerobic · the
 > water bath and the pressure retort · the blown can and the leaker · the vessels
 > (jar, bottle, cork and crown, ⭐ the tinplate can) · ⭐ the metal-forming rung

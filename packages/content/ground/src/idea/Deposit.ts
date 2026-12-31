@@ -73,7 +73,7 @@ export interface StratumBand {
    * material path (a bulk good, recognised by the `/idea/material/` infix —
    * rock salt won into a vessel). One optional field on a band is the whole
    * of what the extraction build needed to add to the column: *a mine wins
-   * the lode; a quarry wins the host*, and the host was already modelled.
+   * the lode; a quarry wins the host*, and the host was already modeled.
    *
    * ⚠ It is authored on the BAND rather than derived from the material,
    * because the same limestone is a block in one pit and burnt lime's raw
@@ -153,7 +153,7 @@ export interface Lode {
    * shipped case — means the lode's edge is a knife edge, as it was.
    *
    * ⚠ This is not a wider lode. The wall rock around a real orebody is
-   * weakly mineralized, and modelling that is what makes prospecting
+   * weakly mineralized, and modeling that is what makes prospecting
    * forgiving in the honest way: a heading that misses by ten meters
    * comes back thin rather than empty, and thin tells you which way to
    * turn. Widening `thickness` instead would make the miss free.
@@ -166,7 +166,7 @@ export interface Lode {
  * whose answer was decided before anybody looked.**
  *
  * A lode is a PLANE you cut; a fluid body is a VOLUME you tap, and the
- * two share no field. Modelling it as a flat-lying lode was considered
+ * two share no field. Modeling it as a flat-lying lode was considered
  * and refused on the geometry alone: {@link Deposit.surfaceReadingAt}
  * returns `null` for a flat plane (a horizontal lode has no horizontal
  * normal, so there is no surface trace to stand beside) — so the slab

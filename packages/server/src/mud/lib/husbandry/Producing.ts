@@ -542,7 +542,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
           // ⭐ The temperature term reads the AIR at the host's place
           // (rubber build): a 290 kg stem's own body lags its house
           // by hours, and a tree's xylem follows the air — the reason
-          // `freeze-thaw` already reads it. Absent is unmodelled: open.
+          // `freeze-thaw` already reads it. Absent is unmodeled: open.
           const k = this.windowAirK();
           if (k !== null) {
             if (k < spec.minK) return { open: false, reason: 'cold' };
@@ -571,7 +571,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
             }
           }
           // The air's last game day at the tree's place. Weather inactive
-          // (no world, a unit test) is unmodelled, which is open.
+          // (no world, a unit test) is unmodeled, which is open.
           const now = nowSeconds();
           if (now === null || !WeatherApi.isActive()) return OPEN;
           const place = airPlaceOf(self);

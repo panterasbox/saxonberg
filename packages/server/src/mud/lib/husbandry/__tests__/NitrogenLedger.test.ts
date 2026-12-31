@@ -155,7 +155,7 @@ describe('the four reserves', () => {
   });
 
   it('⚠⚠ ground that models a reserve reads it; ground that does not reads NULL', () => {
-    // Unmodelled is not zero. A pot authors no nitrogen and is therefore
+    // Unmodeled is not zero. A pot authors no nitrogen and is therefore
     // never nutrient-limited, and the same rule has to hold for the two
     // reserves this wave added or every houseplant in the game would
     // suddenly be structureless.

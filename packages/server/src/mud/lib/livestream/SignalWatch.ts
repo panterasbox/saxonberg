@@ -41,7 +41,7 @@ export class SignalWatch {
   }
 
   /**
-   * Note `n` at `at` (a chat line, or an emote's rise, labelled by the
+   * Note `n` at `at` (a chat line, or an emote's rise, labeled by the
    * emote) and answer the signal it makes, or null.
    */
   public note(at: number, n = 1, label: string | null = null): SignalReading | null {

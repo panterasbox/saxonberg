@@ -5,7 +5,7 @@
  * A wagon, a barge and a coach are three unrelated compositions — one is
  * `Haulable` and deliberately not `Mobile`, one is a `Drivable` vessel
  * that steers itself, one is a sealed carriage — and yet all three are
- * the same thing to a traveller: something you take somewhere. That
+ * the same thing to a traveler: something you take somewhere. That
  * shared identity had no home, so it was being spelled out three times
  * and reconstructed a fourth:
  *

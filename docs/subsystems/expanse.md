@@ -181,7 +181,7 @@ from inside a ship's restore deadlocks.
 ## The plot — the other position
 
 `Plot` is the reckoning: the last fix carried along the courses steered,
-knowing nothing of the set. `course` at the helm reports THIS, labelled
+knowing nothing of the set. `course` at the helm reports THIS, labeled
 as a reckoning, with an uncertainty (`expanse.reckoningGrowthNmPerHour`)
 worded by the reader's `navigation` band — never refused. A fix
 collapses it, and every fix is an ACT: a bearing taken on a fixed thing
@@ -509,7 +509,7 @@ instead of a 9.81 literal.
   Zones name their structures (`structures:`), what a place can see loads
   with the place, the sea names its own ships and lights, a ship's voyage
   is reconciled when she loads (one watch at load), and `journey` asks
-  the seas the traveller can see instead of scanning every node row.
+  the seas the traveler can see instead of scanning every node row.
 - **Maritime live browser walk (2026-10-14, `3978f8935`…`a9528fc07`).**
   The derived position stops at the target's radius and the beat records
   it on the first watch; `course` to the node you are at is refused;

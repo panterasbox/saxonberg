@@ -30,7 +30,7 @@
  *    soot.
  *
  * **Composed OUTSIDE `ThermalMixin`**: it overrides `getTemperature()`
- * to pin the held temperature while lit and fuelled, and delegates to
+ * to pin the held temperature while lit and fueled, and delegates to
  * `super` (the passive embers) once out. The fuel drain is
  * reconcile-on-read over game-time.
  *
@@ -249,7 +249,7 @@ export interface Burner extends Pumpable {
    * hearth nobody rakes burns worse (cleanliness, the ash lens pass).
    */
   ashChoke(): number;
-  /** The temperature (K) the furnace holds while lit + fuelled. */
+  /** The temperature (K) the furnace holds while lit + fueled. */
   getHeldTemperatureK(): number;
   /** Is the bellows working (boosting the held temperature)? */
   isBellowsActive(): boolean;
@@ -1025,7 +1025,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      * its fuel is solid and goes on a grate.
      *
      * @hook Override on a vessel whose interior is its tank — a lantern,
-     *   whose only fuelling act is `fill lantern from cask`. ⚠ A
+     *   whose only fueling act is `fill lantern from cask`. ⚠ A
      *   `Still` does NOT override it: a still's interior is the WASH and
      *   its fire is a firebox you stoke. That distinction is exactly why
      *   this is a hook on the class rather than an `isBulkable` test at
@@ -1332,7 +1332,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      * Working the bellows, as a {@link Pumpable}: an INSTANT act
      * (`durationMs: 0`) that toggles. ⭐ The three refusals and both scenes
      * are the ones `PumpController` printed before the pump build, moved
-     * here verbatim — a bellows-less, cold or unfuelled furnace declines
+     * here verbatim — a bellows-less, cold or unfueled furnace declines
      * exactly as it always did (pump build AC 10).
      */
     public async planPump(_by: Stuff): Promise<PumpPrognosis> {
@@ -1497,7 +1497,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
         : burnerDial(AppSettingKeys.fireLightSootyFloor, 0.6);
     }
 
-    // Pinned hot while lit + fuelled; passive embers otherwise.
+    // Pinned hot while lit + fueled; passive embers otherwise.
     getTemperature(): Quantity<'K'> {
       this.reconcileBurnerFuel();
       if (this.lit && this.fuelRemaining() > 0) {

@@ -146,10 +146,10 @@ duplicated open design in either direction, so nothing moved in or out.
 
 ## Canonical — `preservation-slate.md` — 194 → 211 lines · Status PARTIAL → PARTIAL
 
-Insertions (verbatim from food-safety, under a labelled heading):
+Insertions (verbatim from food-safety, under a labeled heading):
 
 - `§ ⭐ Terms, not methods` → `#### Absorbed from food-safety-slate — the f_pH attach point` (after the two-consequences list, before *Completeness, concretely*) — 13 lines: a 7-line italic provenance note (naming `spoilage.md § ⚠⚠ Fermentation is the one collision to watch` and the `FermentProfile` → `MaturationProfile` rename) + the 3-line bullet verbatim
-- See-also → one labelled `food-safety` line (the slate did not link its own child) — 2 lines
+- See-also → one labeled `food-safety` line (the slate did not link its own child) — 2 lines
 
 No existing sentence edited or removed.
 
@@ -159,7 +159,7 @@ No existing sentence edited or removed.
 
 ## Canonical — `room-condition-design-pack.md` — 314 → 342 lines · Status UNBUILT → UNBUILT
 
-Insertions (verbatim from the secondaries, each under a labelled heading):
+Insertions (verbatim from the secondaries, each under a labeled heading):
 
 - `§ Part 1` → `### Absorbed from food-safety-slate — Hands` (after the pests paragraph, before `### Every deposit and every clear carries an ACTOR`) — 13 lines: a 6-line provenance note + the 4-line bullet verbatim
 - `§ Part 3` → `### Absorbed from hearth-and-larder-design-pack — restQuality gains room temperature` (directly after the *New / updated mixins* table) — 11 lines: a 5-line provenance note + the table row verbatim under its own header
@@ -183,7 +183,7 @@ No existing sentence edited or removed.
 ## Links re-pointed
 
 None needed — no file was deleted. The See-also additions above are new
-labelled lines, not re-points.
+labeled lines, not re-points.
 
 ## Uncertain / for the coordinator
 

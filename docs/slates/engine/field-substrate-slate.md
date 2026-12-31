@@ -24,7 +24,7 @@
 
 
 > **Captured 2026-08-31**, out of the metal-chain design session, when the
-> user noticed the mine was *"modelling content on negative space — the
+> user noticed the mine was *"modeling content on negative space — the
 > space in between rooms actually has properties, and those properties
 > reveal themselves when you carve new positive space."*
 >
@@ -605,7 +605,7 @@ pass then broke the fourth. Patched here.
 Every shipped RGO assumes the answer is **you**: one axe, one rod, one hoe,
 one hand in the hive. Drilling cannot be done alone (a derrick raised, a
 beam worked continuously, weeks of cut-and-bail before anybody knows
-anything), and modelling that as **collaboration** would gate the content
+anything), and modeling that as **collaboration** would gate the content
 on how many players are online.
 
 > ⭐⭐⭐ **The act's slot is not "who performs it" but "whose time is

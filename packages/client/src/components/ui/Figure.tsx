@@ -1,5 +1,5 @@
 /**
- * `Figure` — a labelled number that cannot lie about where it came from.
+ * `Figure` — a labeled number that cannot lie about where it came from.
  *
  * `CONVENTIONS.md` #1: **never render a figure the server did not send.**
  * The demo wipes nightly, which buys latitude on persistence and none on

@@ -854,7 +854,7 @@ function sunriseHourAngleDeg(
  * `2·H0/360` of a rotation, where `H0` is the hour-angle magnitude at
  * altitude 0 that `sunriseHourAngleDeg` already solves from the
  * declination this engine already computes from real orbital geometry.
- * Nothing new is modelled here; the number was derivable all along and
+ * Nothing new is modeled here; the number was derivable all along and
  * nobody had ever asked for it.
  *
  * ⚠ Polar day answers the whole rotation and polar night answers zero,

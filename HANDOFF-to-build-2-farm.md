@@ -63,12 +63,12 @@ use-it-or-lose-it) rather than a mechanic we pre-empt.
 
 ### 5. ⚠ The hermit test — DO NOT create red tape
 
-> *A hermit in a forest. A shack, maybe a garden. Nothing parcelled.*
+> *A hermit in a forest. A shack, maybe a garden. Nothing parceled.*
 
 **That must keep working with zero numbers**, and it does — no special case
 needed:
 
-- `ParcelApi.ownerOf` is **total**; unparcelled land already resolves.
+- `ParcelApi.ownerOf` is **total**; unparceled land already resolves.
 - **Unmeasured land is not policed** — a parcel with no declared `area`
   imposes no cap (this is how the shipped acreage check already degrades).
 - **Husbandry never needed parcels** — the shipped houseplant grows in a

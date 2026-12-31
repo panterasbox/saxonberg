@@ -1,6 +1,6 @@
 /**
  * TicketClerk — the Terminus ticket-office NPC. Tootie, reborn as a real
- * employee: she procures replacement TPA cards for travellers who've lost
+ * employee: she procures replacement TPA cards for travelers who've lost
  * theirs, and she is the city-budget Business's paid employee (the wage
  * recipient that closes the conserved city-budget loop).
  *

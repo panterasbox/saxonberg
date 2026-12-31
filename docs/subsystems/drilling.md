@@ -325,7 +325,7 @@ matter of degree.
   is legitimate.
 - A **refinery column** separates one substance into DIFFERENT
   SUBSTANCES. Gasoline is not a grade of kerosene and no amount of
-  blending makes it one. ⚠ **You cannot distil crude and choose not to
+  blending makes it one. ⚠ **You cannot distill crude and choose not to
   make the light ends** — joint production, and the honest reason a
   player ends up holding something nobody will buy.
 

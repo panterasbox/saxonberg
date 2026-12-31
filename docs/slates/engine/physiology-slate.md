@@ -150,7 +150,7 @@ Boundaries, stated rather than left as silence:
 | Absent | Why |
 |---|---|
 | **contagion / immunity** | deferred on purpose — **infection ships without it** |
-| **aging** | not modelled; may matter for NPCs and the chronicle, **never for players** |
+| **aging** | not modeled; may matter for NPCs and the chronicle, **never for players** |
 | **chronic illness** | everything designed is **acute-with-resolution** |
 | **mental conditions** | ⚠ **Now its own slate → [mind-slate](./mind-slate.md)** (2026-08-02). The mind's *chronic* case is where chronic belongs — that slate deliberately reopens the boundary below |
 | **sensory injury** | `sensoryPorts` still carry **no anatomy edge** |
@@ -817,7 +817,7 @@ highly active and **filtering, not off**: you wake to your own name at
 conversational volume and sleep through louder noise that means nothing.
 It processes sound, forms memories, runs experiences all night.
 
-So the state the earlier pass modelled **does not exist** — and once that
+So the state the earlier pass modeled **does not exist** — and once that
 is corrected, live comms need no justification at all.
 
 #### ⭐⭐⭐⭐ The Vocal/Aether split already does all the work
@@ -985,7 +985,7 @@ healing** is fine — it behaves like the **structure** axis (§ Part 4b):
 healed* pattern showing up in a shipped vital sign, for free.
 
 *(A fast-volume / slow-carriage split — fluids restore volume, red cells
-restore oxygen carriage — is more accurate still. **Over-modelling for
+restore oxygen carriage — is more accurate still. **Over-modeling for
 v1**; noted as a refinement.)*
 
 ### ⭐ The rest of this Part moved to blood-slate (2026-09-15)
@@ -1058,7 +1058,7 @@ moral question but a **line-drawing** question, on a real continuum with
 > **Drug scheduling is the purest "where do you draw the line" law
 > available.**
 
-And because the pharmacology is modelled, the debate **cites evidence
+And because the pharmacology is modeled, the debate **cites evidence
 rather than vibes**: a locality banning a painkiller gets **more suffering
 and fewer poisonings**, both visible in the record. Two localities with
 different rules = **a natural experiment somebody can go read** — the same

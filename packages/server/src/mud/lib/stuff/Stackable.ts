@@ -328,11 +328,11 @@ export function StackableMixin<TBase extends MixinConstructor<Stuff>>(
       // facts is a stored scalar: rendered appearance is DERIVED, and a
       // label's effect is a refusal rather than a difference.
 
-      // A player LABELLED this one on purpose. Folding it into a stack
+      // A player LABELED this one on purpose. Folding it into a stack
       // would throw away information they created.
       if (
-        (MixinApi.isLabelled(self) && self.isLabelled()) ||
-        (MixinApi.isLabelled(other) && other.isLabelled())
+        (MixinApi.isLabeled(self) && self.isLabeled()) ||
+        (MixinApi.isLabeled(other) && other.isLabeled())
       ) {
         return false;
       }

@@ -100,7 +100,7 @@ describe('vitals couplings — characterization', () => {
       c.setObservableSigns(['declared']);
       // What the author said: raise the heart rate, drop the blood
       // volume, hour after hour. `signature` is persistent, authorable
-      // and spoiler-levelled — every affordance of a live field.
+      // and spoiler-leveled — every affordance of a live field.
       c.setSignature([
         { kind: 'vital', sign: 'heartRate', perHour: 40 },
         { kind: 'vital', sign: 'bloodVolume', perHour: -1 },

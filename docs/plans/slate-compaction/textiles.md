@@ -108,7 +108,7 @@ found: `full`, `tan`, any leatherwork pack, `livery`, a pattern artifact,
 - `## Open questions` 1, 6, 7, 10, 11, 12, 15, 16, 17, 18, 19 — verbatim
 - `## Cross-references` — verbatim (every linked slate exists; no link points at a cut section)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### Which grid cells the trade actually touches` — the 5 × 13 footprint table; *`create·arcana` is magic-items' business* (Decision 11)
 - `### ⚠ The market: Fortnite's model is a MINT, and cannot be imported` (Decision 12) — the conserved-economy thesis and *a garment here can mean more than a skin*
 - `### ⚠⚠ Re-sort the build around the BUYER` (Decision 12) — *overwhelmingly buy, not make*; *dyeing is the customization market's core loop*. `DyeVat.ts:9-15` carries the *domestic trade* half of this (evenness is what the dyehouse sells; you recolor at home) — the doc does not; a candidate for `textiles.md § The three businesses`
@@ -166,7 +166,7 @@ them shipped.
 - `# ⚠ What this slate does NOT decide` — spine
 - `# Open questions` 5, 6, 7, 8 — verbatim
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `# ⭐⭐⭐ The load-bearing find: dye is not a cosmetics input` — the premise; now a shipped fact for cloth and the standing rule for hair and leather. Candidate home: `textiles.md § The chain, as it ships` (*dyeing is a customer of textiles first*) or `vocations.md`'s `barber / tailor` row
 - `## ⭐⭐⭐ Why this does not collide with *never selectable*` — *the rule protects what you did not CHOOSE, not what you PRESENT*; keep-it-descriptive. Candidate home: `identity.md` or `lineage-slate`'s *describable, never selectable* section
 

@@ -55,8 +55,8 @@ export default class DonateController extends CommandController<DonateModel> {
         Mml.fromMarkup(
           Mml.escape(
             gift.ownBlood
-              ? 'You give your blood to the window. It is taken, labelled, and set in the cold.'
-              : 'You hand the unit in at the window. It is taken, labelled, and set in the cold.',
+              ? 'You give your blood to the window. It is taken, labeled, and set in the cold.'
+              : 'You hand the unit in at the window. It is taken, labeled, and set in the cold.',
           ),
         ),
       )

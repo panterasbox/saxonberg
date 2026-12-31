@@ -181,7 +181,7 @@ we want and have signed a sentence saying so. What we decline is
 *scripting* it. **The essence is delivered by the model's integrity
 rather than by authored elements** — which is a third option his
 paragraph does not contain: the snowball fight where cold is cold
-because thermal transfer is modelled, and the gloves are a *consequence*
+because thermal transfer is modeled, and the gloves are a *consequence*
 rather than a device.
 
 ⚠ His route is cheaper. Ours is the only one that transfers.

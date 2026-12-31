@@ -1,5 +1,5 @@
 # Air — a flat bulk Material for the carried-air supply (the scuba tank).
-# Modelled only as deep as the bulk substrate + respiration tap read:
+# Modeled only as deep as the bulk substrate + respiration tap read:
 # the interior bulk of an air tank is this material, and the respiration
 # driver taps a worn tank whose interior material name is in the body's
 # breathable set (`air`). Not breathable-as-food; a gas.

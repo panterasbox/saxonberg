@@ -1,5 +1,5 @@
 /**
- * AttendanceEngagement — being attended at a service point, modelled as a
+ * AttendanceEngagement — being attended at a service point, modeled as a
  * `SustainedEngagement` occupying the **server's** `attention` slot.
  *
  * "One at a time" *falls out of the slot*: a server has one `attention` slot,

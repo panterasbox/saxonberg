@@ -87,7 +87,7 @@ trying to get people to log in — why bother if they can just watch the stream 
 | **left · What you're signing up for** | **01 Make** — *Build it with us — places, things, trades, code, and the institutions that run them. Real work, opt-in, and it earns you a say.* + **WANTED: Moderators for the Saxonberg Post** — *the first seats on the paper's staff, and the road to its editor's chair* — with a two-line chart: *Moderators · open · start here* / *Editor-in-Chief · open* — ⭐ **revised 2026-11-29**: a Post line headlining independence, and the Editor in Chief row in three states (*waiting — chosen by the Post's moderators from among themselves once there are five · now n* · *voting* · the name) — [journalism-slate](../society/journalism-slate.md) § *founding the Post for launch* | derived openings |
 | | **02 Fund** — *Pay for it. Real money keeps it running and earns a say in its own chamber, and buys nothing else.* ⚠ lawyer's read on this sentence + **FUNDING NOW** (only while a proposal is open) — the first open proposal in the Compact's books (*A bigger server — more people in the world at once, and faster answers when you type*), **with dollars**: its monthly cost, running costs, last month's support, and *covered* / *not yet covered*, computed — linking to the public books | **the books** (§ 6) |
 | | **03 Play** — *Live here. Show up and take part. Your say grows from what you actually do, never from what you pay.* + ⭐ **THE WORLD NEEDS** — *work and goods nobody is supplying yet*: three lines, each a kind (**Hiring** · **Buying** · **Gig**), what, and where (*Two hands for the ropewalk · Wharfside*; *Flour, by the sack · the bakery*; *Carry a crate of glass to Hearts Delight · the job board*) | the demand digest (§ 6) |
-| | **Latest** — three one-line items, each labelled with its publisher | `pressRoom` |
+| | **Latest** — three one-line items, each labeled with its publisher | `pressRoom` |
 | **right · Sign in** | the three providers (co-equal, seal red with white rims) · *Look around as a guest* · *A guest keeps nothing, and nobody can find them.* · the live count | shipped; count per § 6 |
 | **right · the show** | a 16:9 grid thumbnail: live = the stream's still, **LIVE** and viewers; offline = the glowing `@` on black and the next show · the founder's avatar (red ring when live), the show title, *Bobalu Smallberries*, *Acting Prime Minister* · *Sign in to watch it inside Saxonberg.* | the show block |
 | **below · Latest + Coming up** | one band: the feed's headlines (left; *All notices and news* links to the archive) and the calendar (right) — the full feed was dropped as a duplicate (§ 4d) | `pressRoom`; the calendar's sources (§ 4c) |
@@ -213,7 +213,7 @@ where?"*
     reached inside the game, or through a repost.
 - **One news block.** *Latest* (headlines) and *Notices and news* (the full items) read **the same
   feed** — `pressRoom()` over `press.frontPage`, newest first with pins on top (`press.maxPins`) — so
-  the page showed it twice. **The full feed is gone; *Latest* keeps the headlines, each labelled with
+  the page showed it twice. **The full feed is gone; *Latest* keeps the headlines, each labeled with
   its publisher, and links to *All notices and news*** (the press room's archive). What goes in is
   decided by the publishers and their pins, never by the page.
 - **The layout:** the above-the-fold band is **the chambers (left) beside sign-in and the show tile

@@ -218,7 +218,7 @@ describe('⭐⭐ the enclosure decides, and it is a CAUSE', () => {
 });
 
 describe('⭐⭐ a hearth warms its room; a forge does not', () => {
-  /** A fuelled fire, lit, standing in the room. */
+  /** A fueled fire, lit, standing in the room. */
   type Fire = Hearth | Firebox;
 
   function lightFireIn(r: Location, fire: Fire): Fire {

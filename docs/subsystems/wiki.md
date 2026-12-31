@@ -172,7 +172,7 @@ nothing authored:
 - **Install** validates a page's subject: an unknown kind, a missing ref,
   or a composition under two members is refused, naming the file.
 - **The reference block** (`<help id="mixin.X"/>`): the summary, the
-  conferred methods with signatures, then lines labelled with help's
+  conferred methods with signatures, then lines labeled with help's
   relation words — *requires · composes · consumed-by* — each a link
   ([help.md](./help.md)).
 
@@ -1048,7 +1048,7 @@ or a `# comment` in a shell sample acquires an anchor.
 ## The client — one card, everything a command
 
 ⭐ **One reading card** (cms W5): the wiki and `help` share it. The `wiki`
-card is a singleton labelled *the wiki* that also carries the help topic
+card is a singleton labeled *the wiki* that also carries the help topic
 payload (`alsoCarries: ['helpTopic']`); the `help` card row is gone.
 `help mixin.Container` and `wiki container` show the same page (the
 help→wiki hand-off is one registry read, `WikiRegistry.readingOf`). A link

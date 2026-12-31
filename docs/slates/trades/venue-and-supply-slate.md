@@ -89,7 +89,7 @@ follows.** No new mechanism.
 
 ⚠ **What is genuinely missing is a PRICE.** What a going concern is worth
 — premises + fixtures + stock + the earning power of the seat — is
-unmodelled, and there is an `appraisal` Discipline shipped with nothing to
+unmodeled, and there is an `appraisal` Discipline shipped with nothing to
 appraise. That is the one real gap in the contract.
 
 ### ⚠ The uniformity sweep
@@ -460,4 +460,4 @@ or extends the valley's.
   per-trade design question.
 - **Who owns the support kit in a new town?** A player who opens the first
   store in a settlement that has none is doing something valuable; whether
-  that earns anything beyond the business is unmodelled.
+  that earns anything beyond the business is unmodeled.

@@ -1716,7 +1716,7 @@ export const useStore = create<StoreState>((set, get) => ({
         // ⚠ Stamped here, not on the socket open: this is the frame
         // that says the connection is USABLE. A reconnect re-issues it,
         // so the clock restarts — which is why the popover's row is
-        // labelled "this connection" rather than "session".
+        // labeled "this connection" rather than "session".
         connectedAt: Date.now(),
         // ⭐ `roundTripMs` and `retryAt` are absent here by
         // CONSTRUCTION — this is a whole-object replacement, not a

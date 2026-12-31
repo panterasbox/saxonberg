@@ -1134,7 +1134,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       }
     }
 
-    /** Exponential decay of a stock by a dialled half-life (game-days). */
+    /** Exponential decay of a stock by a dialed half-life (game-days). */
     protected decayByHalfLife(
       key: string,
       dialKey: string,

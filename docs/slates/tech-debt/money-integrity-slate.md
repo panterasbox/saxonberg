@@ -98,7 +98,7 @@ as well double-counts it by exactly the float.
 
 The currency build "fixed" the non-bug, and the live audit immediately
 reported a bottom-up **exceeding** supply — which is how the error was
-caught. Vault float is now *reported* (labelled "backed on-ledger") and
+caught. Vault float is now *reported* (labeled "backed on-ledger") and
 excluded from the identity, which is what the original `continue` was
 doing all along.
 

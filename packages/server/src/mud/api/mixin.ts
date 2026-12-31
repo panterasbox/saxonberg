@@ -327,7 +327,7 @@ import type { Arcane } from '../lib/magic/Arcane';
 import type { Consumable } from '../lib/magic/Consumable';
 import type { Potable } from '../lib/magic/Potable';
 import type { Marked } from '../lib/description/Marked';
-import type { Labelled } from '../lib/description/Labelled';
+import type { Labeled } from '../lib/description/Labeled';
 import type { Memorized } from '../lib/magic/Memorized';
 import type { Circulating } from '../lib/residency/Circulating';
 import type { Conduit } from '../lib/magic/Conduit';
@@ -2737,8 +2737,8 @@ export class MixinApi {
    * annotation — it serves storage, shops and gifts as much as it serves
    * an unidentified flask.
    */
-  public static isLabelled(obj: Stuff): obj is Stuff & Labelled {
-    return this.hasMixin(obj, Mixins.Labelled);
+  public static isLabeled(obj: Stuff): obj is Stuff & Labeled {
+    return this.hasMixin(obj, Mixins.Labeled);
   }
 
   /** A mind currently holding spell specifications (D15). */

@@ -83,7 +83,7 @@ expected:
 > *"**permissions → members are appointed by whoever holds the owning
 > seat.**"*
 
-**The seat → membership relation is already modelled.** And
+**The seat → membership relation is already modeled.** And
 `OFFICE_APPARATUS`'s five authored seats include **three Speakers**
 (labor, capital and consumer houses), so *speaker* is established
 office vocabulary rather than a new concept.

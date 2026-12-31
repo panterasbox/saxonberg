@@ -36,7 +36,7 @@ answer that the board's design was previously unable to give.
 
 ⭐ **What made it checkable was giving up on intent entirely.** The engine
 cannot verify that you *protected* anything: whether a theft was deterred
-is counterfactual, and "attentive" is not a modelled fact. What it can
+is counterfactual, and "attentive" is not a modeled fact. What it can
 verify is that you were **present, for N hours, with your hands free** —
 and that turns out to be what a guard actually sells. Somebody standing in
 the door is the product; quiet is the hoped-for consequence, not the

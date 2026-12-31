@@ -483,7 +483,7 @@ organization is not up admits nobody (one diagnostic, fail closed).
 The soul committee's group (`soul`, holding `/expression`) is held by
 the **Minister of Culture's office** (`holder: { office:
 minister-of-culture }` in the platform manifest; it was the PM's until
-culture-language W7): the seat appoints its members; nobody self-enrols.
+culture-language W7): the seat appoints its members; nobody self-enrolls.
 With the seat vacant the Prime Minister acts. ⚠ A group-held path admits
 only members — the PM does not write `/expression` directly, but adds
 members (itself included) through the holder's pen.

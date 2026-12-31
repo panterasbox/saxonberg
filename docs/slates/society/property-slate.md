@@ -601,7 +601,7 @@ single-family home → unique **manor houses** once held by the gameworld's nobi
 sited across the game's **geography** (city, suburbs, districts). The **sandbox/holodeck**
 sits *adjacent* to the home (100%-authored, unpublished, meant-to-be-published), while the
 home itself is the *constrained, canonical* space — and **how those constraints are
-modelled is (part of) what confers prestige**. Way out of scope; captured here to record
+modeled is (part of) what confers prestige**. Way out of scope; captured here to record
 that the substrate **accommodates it** and to name the seams to preserve.
 
 **The mapping — it's the intended consumer, not a stretch:**

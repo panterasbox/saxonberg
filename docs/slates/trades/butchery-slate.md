@@ -190,7 +190,7 @@ that found it, applied to the sweep's own prose.
 ⚠⚠ **How the error was made, and it is the instructive part.** The
 original search was for `colony|swarm` and never for **`nuc`**. The
 beekeeper's word for a starter colony is a nucleus, the counter's own
-comment calls it *"ONE labelled faucet: the bees themselves"* and explains
+comment calls it *"ONE labeled faucet: the bees themselves"* and explains
 in four lines why it is one line at par 1 rather than a par on every
 product — and the search that produced *"beeswax has no supply"* could not
 see the word. An absence found by grep is only as good as the vocabulary
@@ -213,7 +213,7 @@ recipe, two fats* remains unit-proven in `CraftingLogic.dipped.test.ts`
 through the real resolve.
 
 ⭐⭐ **The lesson worth keeping from the whole episode** is not about bees.
-It is that *a premise stated once gets cited* — this one travelled from a
+It is that *a premise stated once gets cited* — this one traveled from a
 grep, into a test title, into a slate's status block, and was quoted back
 in planning for two builds before anybody checked the counter. Three
 documents agreeing is not evidence when all three descend from one

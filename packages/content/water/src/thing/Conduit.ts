@@ -27,7 +27,7 @@
  * The last two are the same object; which one you have is
  * {@link getHeadM}'s sign, and nobody declares it.
  *
- * ⛔ **Nothing inside the delivered extent is modelled.** No pipe
+ * ⛔ **Nothing inside the delivered extent is modeled.** No pipe
  * segments, no street network, no `Street.ts`. *Coverage is legal,
  * connection is physical* — a conduit has two ends, and the review test
  * for anything proposed here is **does this add a node between an
@@ -253,7 +253,7 @@ export default class Conduit
    * right: an outfall is the same object as an intake with its ends
    * swapped, so the thing that fouls a river and the thing that drinks
    * from it are one class. Zero for a supply main, and for a sewer
-   * discharging nothing worth modelling.
+   * discharging nothing worth modeling.
    */
   public dischargeLoadPerSecond = 0;
 

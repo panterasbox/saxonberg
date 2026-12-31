@@ -295,7 +295,7 @@ the branch's own yet. *The mirror shows you.*
 
 | report | cadence | reads | who prints it |
 |---|---|---|---|
-| **the reserve's three numbers** — money per active member · the default rate on window paper · the basket index | continuous; per currency; never totalled | the ledger, the roster, the NPC shops' asks | the reserve's dashboard; the Gazette prints the index |
+| **the reserve's three numbers** — money per active member · the default rate on window paper · the basket index | continuous; per currency; never totaled | the ledger, the roster, the NPC shops' asks | the reserve's dashboard; the Gazette prints the index |
 | ⭐ **the faucet/sink statement** — EVE's Monthly Economic Report: money created by source (the perpetual, the Note, opening capital) against money destroyed (fees, fines, drains, defaults), per currency | monthly (a game-year) | the ledger | the treasury; the Gazette |
 | **the census** | continuous | the residency census, the roster, the three player states | the executive; the Gazette prints the headline |
 | **the docket** | continuous | the courts | the clerk |
@@ -574,7 +574,7 @@ the filing institution, and of one it conflicts with, are excluded.
 - **An unlisted institution files under a front.** A Thieves' Guild cannot put its name in a public register, so the
   record is true and does not tell everything.
 - ⚠ At launch the pool is one juror and the Prime Minister does a vacant Clerk's work, so the founder is on both sides of
-  the door, labelled honestly, until the pool widens.
+  the door, labeled honestly, until the pool widens.
 - **Shipped today:** cases, the jury pool and the automatic clerk, for the moderation matter only. A charter is a new
   matter for the same `court`.
 

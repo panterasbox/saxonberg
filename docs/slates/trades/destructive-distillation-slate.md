@@ -298,7 +298,7 @@ argued.
    the chemistry of the era gives) and it is also the one whose
    *irreversibility* teaches something — you cannot re-melt it, which is
    a property with real economic consequences.
-4. **Whether pyroligneous acid is modelled at all**, or the retort yields
+4. **Whether pyroligneous acid is modeled at all**, or the retort yields
    tar and the rest is flavor. Lean: **tar only at v1** — methanol and
    acetone have no consumer, and the demand test refuses them.
 5. ⚠ **The disruption's pacing.** Undercutting the tapper and the dyer is

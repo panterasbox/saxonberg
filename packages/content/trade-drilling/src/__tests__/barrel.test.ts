@@ -1,5 +1,5 @@
 /**
- * ⭐⭐⭐ **The barrel — and the claim is that you cannot distil crude and
+ * ⭐⭐⭐ **The barrel — and the claim is that you cannot distill crude and
  * choose not to make the light ends.**
  *
  * The claims, in order of how load-bearing they are:
@@ -9,7 +9,7 @@
  *     TOGETHER — because a row that gets it half right is the dangerous
  *     case: one missing `material` would hand that span out as the
  *     schedule's `productMaterial`, which in a refinery means a cask
- *     labelled kerosene full of gasoline.
+ *     labeled kerosene full of gasoline.
  *  2. ⭐⭐ **Nobody will buy the gasoline.** No stock line anywhere in
  *     the realm names it, and there must not be one until there is an
  *     engine. That is acceptance criterion 9, asserted over every
@@ -67,7 +67,7 @@ describe('⭐⭐⭐ the column separates DIFFERENT SUBSTANCES', () => {
   it('⚠⚠ the half-right row is refused by a GATE, not at runtime', () => {
     // ⭐⭐ The dangerous case is a `'fractions'` row missing ONE
     // `material`: that span would be handed out as the schedule's
-    // `productMaterial`, which in a refinery means a cask labelled
+    // `productMaterial`, which in a refinery means a cask labeled
     // kerosene full of gasoline — at the completion of a pour, with
     // nobody watching.
     //
@@ -82,7 +82,7 @@ describe('⭐⭐⭐ the column separates DIFFERENT SUBSTANCES', () => {
     // be fixed by a player, it cannot vary at run time, and the person
     // who needs to hear about it is reading a YAML file right now.
     //
-    // Asserted on the gate's existence and its enrolment, because
+    // Asserted on the gate's existence and its enrollment, because
     // `lint:family` derives its roster from package.json — a gate
     // nobody runs is the failure this repo keeps paying for.
     const gate = readFileSync(

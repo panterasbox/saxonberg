@@ -4,7 +4,7 @@
 #
 # ⚠ It is a VAT and not a Location, and that is the shape decision worth
 # recording. A real malting floor IS a room — you walk on it, you turn the
-# bed with a shovel — and modelling it as one would have meant a
+# bed with a shovel — and modeling it as one would have meant a
 # `MaturingMixin` on a Location, a bed that is "in" the floor rather than
 # in a vessel, and a second answer to *where does bulk live*. The bed is
 # the thing that matures, the bed is measured in liters, and a vessel is

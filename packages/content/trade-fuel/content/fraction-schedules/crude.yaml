@@ -10,7 +10,7 @@
 #
 # A refinery column separates one substance into DIFFERENT SUBSTANCES.
 # Gasoline is not a grade of kerosene and no amount of blending makes it
-# one. ⚠⚠ **You cannot distil crude and choose not to make the light
+# one. ⚠⚠ **You cannot distill crude and choose not to make the light
 # ends** — that is joint production, and it is the honest reason a player
 # ends up holding something nobody will buy. So every span names its own
 # material, the schedule names none, and `getBulkAvailable` clamps at

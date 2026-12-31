@@ -2,7 +2,7 @@
  * ClimateControlMixin — ⭐⭐ **the active twin of the furnace, and the proof
  * that a Thing and a Location compose one mixin and get one behavior.**
  *
- * A furnace pins a *body* at a fuelled temperature; a climate control drives
+ * A furnace pins a *body* at a fueled temperature; a climate control drives
  * an *air* toward a setpoint while its supply is live, and lets it drift
  * when cut. Because it drives the {@link Atmospheric} envelope (not a lumped
  * body), the SAME mixin works on a Thing (a fridge, a freezer, an iced

@@ -11,7 +11,7 @@
 > node); the fluid leg is derived from the **arch**, so the spring sits
 > on the rim and the flat over the crest and *the place the ground tells
 > you about is not the place to dig*; the barrel is
-> `separation: fractions` — *you cannot distil crude and choose not to
+> `separation: fractions` — *you cannot distill crude and choose not to
 > make the light ends.* Drive 24/24.
 > **Left:** ⛔ **`cap`/`plug`** — an uncapped well leaks and there is no
 > act that stops it, not even a refusal (the liability the polity gets to
@@ -338,7 +338,7 @@ already has a home.
    (MR !292) and shipped it as **rows any pack writes** — a `Reading`
    channel at `<root>/idea/reading/<channel>`, competence resolving
    detail and never access, the instrument as a ceiling, and the seeded
-   bracket already modelling *"a number you cannot fully trust."*
+   bracket already modeling *"a number you cannot fully trust."*
    ⭐ So this is **this slate's** question now, and the mechanism for
    answering it is built: the deep field is a reading channel whose
    bracket widens with depth. No other build owes it anything.
@@ -622,7 +622,7 @@ warned about, run backwards. A fraction with no consumer is an
 Three consequences worth building on:
 
 - ⭐⭐ **Joint production is the lesson.** You cannot choose to make only
-  kerosene; distil crude and the light ends come out whether you want them
+  kerosene; distill crude and the light ends come out whether you want them
   or not. The cuts rung already models this — ordered spans over the volume
   drawn, **not a menu** — so the engine states the lesson by construction.
 - ⭐⭐⭐ **The refinery's margin is set by the ONE fraction it can sell,
@@ -722,7 +722,7 @@ rod, one hoe, one hand in the hive. Drilling needs a derrick raised, a
 beam worked continuously and a cut/bail cycle running for weeks **before
 anybody knows anything.**
 
-⛔ But modelled as **collaboration** that is dead content — gated on how
+⛔ But modeled as **collaboration** that is dead content — gated on how
 many players are online simultaneously, which on a small server means
 nobody ever drills. (The same hazard the inquiry slate names as its risk
 2.) So:

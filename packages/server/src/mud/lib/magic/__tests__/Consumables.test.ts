@@ -332,7 +332,7 @@ describe('Wave 2 — consumables', () => {
     const verbs = new Set(
       scrollContributions('environment').flatMap((d) => d.verbs),
     );
-    // `read` from MarkedMixin, `label` from LabelledMixin. Each written
+    // `read` from MarkedMixin, `label` from LabeledMixin. Each written
     // ONCE, on its capability — the scroll declares neither.
     expect(verbs.has('read')).toBe(true);
     expect(verbs.has('label')).toBe(true);

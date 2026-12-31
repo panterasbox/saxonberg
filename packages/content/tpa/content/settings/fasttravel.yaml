@@ -9,7 +9,7 @@
 # the VALUES stay authored here.
 #
 # ⚠ `fasttravel.bornWithNodes` is deliberately NOT here — which of a realm's
-# stops every traveller is born knowing is realm content, and lives in
+# stops every traveler is born knowing is realm content, and lives in
 # `panterasbox-lounge`'s settings.
 settings:
   # Fast-travel — the TPA network fee (a flat base + a percentage) levied on
@@ -38,7 +38,7 @@ settings:
   # terminal. The rate derives from where the gate's mana came from,
   # because the operator resells its own supply at its cost basis. A
   # line-fed city gate is cheap; a frontier post running on bought
-  # cells is dear, and the traveller can see which is which by looking
+  # cells is dear, and the traveler can see which is which by looking
   # at the terminal. Two otherwise-identical gates therefore quote
   # DIFFERENT prices for the same ride, and neither number was tuned.
   #
@@ -50,7 +50,7 @@ settings:
   # The consequence is legible without a gauge: on a LEVEL hop (the
   # 40 τ survey floor) both rates round to a single credit and the mana
   # is a rounding error on the fare. On a real CLIMB the `mgh` term
-  # dominates, the two gates visibly diverge, and the traveller can see
+  # dominates, the two gates visibly diverge, and the traveler can see
   # WHY by looking at what is feeding each one. Nobody tuned that.
   - key: tpa.manaRate.mains
     value: "0.002"
@@ -70,7 +70,7 @@ settings:
   - key: tpa.place.freightBandsKg
     value: "[300]"
 
-  # The traveller's standing preference for whose mana pays a ride —
+  # The traveler's standing preference for whose mana pays a ride —
   # `terminal` (the default: put it on the meter) or `self` (channel
   # your own). Overridden per ride by `--channel` / `--meter`.
   - key: tpa.power

@@ -157,14 +157,14 @@ export interface PositionData {
    * ⚠ Not derivable, which is why it is authored. `order` serves both a
    * customer at a bar and a production hand on a floor, and the outfits'
    * own rows are what say which hands do the work: the brewing,
-   * crowsfoot and vintner hands fulfil; bottling, hollis, veshko, farm
+   * crowsfoot and vintner hands fulfill; bottling, hollis, veshko, farm
    * and pantry's do not. No other field separates them —
    * `serverPositionKeys` is *who attends the counter*, a different
    * question, and `noun` / `wageRate` / `purchases` say nothing about it.
    *
    * ⭐ There is no "serves anything" form, and there does not need to
    * be: **every recipe in the realm authors a discipline** — 97 of 97,
-   * thirteen packs, ten disciplines. A seat that fulfils anything would
+   * thirteen packs, ten disciplines. A seat that fulfills anything would
    * be a seat with no trade, and nothing in the realm is that.
    *
    * Absent or empty = this seat serves no orders (what `confers: []`

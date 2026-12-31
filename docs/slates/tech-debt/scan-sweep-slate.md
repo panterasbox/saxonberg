@@ -113,14 +113,14 @@ Ordered by how often each runs; the first three are per command.
    going away updates it), so *no business here* is an answer, never a
    reason to rescan.
 2. ✅ **Fixed on `fix/maritime-lazy` (2026-10-14)** — it now asks the
-   seas the traveller's place can see (its `horizon`), each by its own
+   seas the traveler's place can see (its `horizon`), each by its own
    nodes. *Was:* **`journey` reads every expanse node in the world** to recognise a
    sea name: `JourneyController.seaNodeNamed`
    (`transport/src/idea/cmd/movement/JourneyController.ts:360`) calls
    `Template.findByClass('/platform/idea/ExpanseNode')` — every node row,
    plus every `extends` row (item 10) — per unrecognised destination.
    The sea already answers by name (`Expanse.nodeByKeyword`); the
-   traveller's place says which sea (`ExpanseApi`).
+   traveler's place says which sea (`ExpanseApi`).
 3. *(Open; sweep-5 on `set-scans-allowlist.txt`.)* **A mind-driven screen tries every display in the world.**
    `CommandController.resolveScreen` (`lib/command/CommandController.ts:90`),
    for an actor with an implant, takes `findByMixin('DisplayMixin')` and

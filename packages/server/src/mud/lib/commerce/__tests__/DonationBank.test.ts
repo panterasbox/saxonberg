@@ -72,7 +72,7 @@ function bag(type: BloodUnit['type'], liters = 0.45): Stuff & Containable {
       speciesPath: '',
       system: '',
       type,
-      labelled: true,
+      labeled: true,
       donorIdentityPath: `/who/${type}-${seq++}`,
     },
   });

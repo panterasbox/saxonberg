@@ -15,7 +15,7 @@
  * ⚠ **an ox eats whether or not it works** — the
  * depreciating-asset-that-consumes insight applied to a tool, which is
  * the honest economics of draught power and falls out of the animal
- * being an animal rather than being modelled here.
+ * being an animal rather than being modeled here.
  *
  * ## What ploughing IS, mechanically
  *

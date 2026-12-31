@@ -103,7 +103,7 @@ never vetoes a traverse — `patrols`, `wanders`, `wary`, and no blocker).
 - `## Open questions` 1–12 — none resolved in code (see Uncertain for 7)
 - `## Build order` · `## What this slate does NOT cover` · `## Once shaped into formal requirements` — the build surface
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### "Sleeping body in the doorway"` → the three bullets (*no sub-room positioning · walk past trivially · description can flavor*) restate `design-philosophy.md`'s bag-of-stuff default; a coordinator could point them there. Kept with the section
 
 ### Uncertain — kept
@@ -237,7 +237,7 @@ hook (rides `Mobile.traverse`), and two of three status blocks.
   shaped into formal requirements` (minus the three bullets) · the
   closing `cancel <type>` paragraph
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - none beyond the responsiveness argument, which graduated with the
   duration section
 

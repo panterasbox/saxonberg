@@ -199,8 +199,8 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   `Fitting`/`Station` resolved one wave earlier. Two consumers is not
   three, so a portable twin is declined until something forces it.
 - **The furnace family (D8).** `BurnerMixin` generalizes the Campfire pin — a
-  `Combustible`-fuelled appliance holding a `burnTemperatureK × bellows`
-  temperature while lit + fuelled, releasing to embers on burnout, and
+  `Combustible`-fueled appliance holding a `burnTemperatureK × bellows`
+  temperature while lit + fueled, releasing to embers on burnout, and
   **heating the Meltables in its scope** (`heatContents`) toward that
   temperature. **`Campfire` is refactored onto it byte-identically** (pin 800
   K, guarded by its own suite). `Firebox`/`Kiln`/`Oven` compose it with different
@@ -223,10 +223,10 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   fixture in the literal sense: **no content row ever named it**, in the
   whole life of the class, and nothing but its own test imported it. Its
   per-class `isBurning()` lit-gate is the thing `BurnerMixin` took over
-  (see *A fuelled appliance now casts light only while it burns*, below),
+  (see *A fueled appliance now casts light only while it burns*, below),
   which is what left it with nothing of its own.
   ⭐ **A candle is a `Lamp` row today** — `BurnerMixin(LightSource(
-  Reserved(Thermal(Good))))`, which is a fuelled thing that
+  Reserved(Thermal(Good))))`, which is a fueled thing that
   lights, burns its reserve and gates its flux on being lit. The general
   store's torch is already one. What no class offers is the wax pool, and
   that was deferred on the Candle too: the flame pins the whole body hot,
@@ -429,7 +429,7 @@ is gone — and the place stays dark until somebody refills and lights it
 (G2: no bigger tank, no stopgap). ⚠ The four-hour guard above means a soak
 run rarely sees one go out.
 
-### ⚠⚠ A fuelled appliance now casts light only while it burns
+### ⚠⚠ A fueled appliance now casts light only while it burns
 
 `LightSourceMixin` emits its authored flux unconditionally, and
 lit-gating was done per class — `isOn()` on `ColdLight`, and
@@ -596,7 +596,7 @@ build's risk 7, which had widened rather than closed. The cause was one
 field: a burner's fuel was a `'fuel'` `Reserve` carrying a **percentage
 of nothing**. ⛔ It could not say what the fire was burning, nothing could
 put more in, and a row authored it once — so **a forge arrived
-pre-fuelled and could never be fed again, and no fire in the game could
+pre-fueled and could never be fed again, and no fire in the game could
 run twice.**
 
 Fuel is a **BED** now: `fuelBed` is kilograms keyed by `Material` path,

@@ -1,6 +1,6 @@
 # Light Subsystem
 
-How the world's light is modelled, propagates, and is perceived.
+How the world's light is modeled, propagates, and is perceived.
 Saxonberg is a text MUD, not a renderer — light here is an abstract
 quantity that flows between rooms through `Boundary` substrate
 (windows, doors, future portals), gets attenuated by each way's
@@ -881,7 +881,7 @@ prop at **that** spot and every other place keeps the property.
 - ~~Time-of-day / world clock / outdoor ambient computation.~~ **Shipped
   in the envelope build** — see above.
 - ~~Fire mechanics — `Combustible`, `Lightable`, `Burning` all
-  deferred.~~ Shipped (the combustion build); a fuelled light is
+  deferred.~~ Shipped (the combustion build); a fueled light is
   `platform/thing/Lamp`, a `BurnerMixin` over a `LightSource`. ⭐ Since
   thing-rows W5 a `Lamp` can be HUNG (`Adornment`) and the ten places lit
   by a hung lantern (the `/stuff/thing/kind/lantern` kind: the warming huts and

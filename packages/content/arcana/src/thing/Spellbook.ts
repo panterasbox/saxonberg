@@ -42,7 +42,7 @@
  * ## Books are physical, and identified (D16/D29)
  *
  * They have mass, they can be shelved, and they are **identified items
- * on the same axis as potions** — an unlabelled book is *a dog-eared
+ * on the same axis as potions** — an unlabeled book is *a dog-eared
  * book*, and reading an unidentified one is a gamble against your own
  * comprehension floor, with the bad copy as the losing outcome,
  * unchosen. Which puts the library in the right place: **a library's

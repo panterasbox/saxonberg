@@ -895,7 +895,7 @@ are rows adapted to four conditions, and the adaptation is derivable:**
 ⭐ **A land instrument still works at sea, only worse** — its error bracket **widens with
 the ship's motion**, derived from the sea state: the shipped instrumentation model
 (*competence resolves detail, never access*; **the instrument sets a ceiling**) — a
-gimballed instrument's ceiling holds in a seaway, a lab instrument's collapses. Lens 1:
+gimbaled instrument's ceiling holds in a seaway, a lab instrument's collapses. Lens 1:
 *why every instrument on a ship looks the way it does* is the sea's physics.
 
 ## 23. Drill-down: the passenger's voyage, and the cruise ship (2026-10-19) **[DECIDED]**

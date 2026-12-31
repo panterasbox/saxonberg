@@ -402,7 +402,7 @@ locality"; it falls out of there being no carve-out beneath it. Which
 makes a constitutional move a *parcel operation*: ⭐ **an independent
 judiciary is `title subdivide` of `/world/terminus/law` + `title transfer`
 to the court.**
-Not modelled, declared or special-cased — two calls that already exist,
+Not modeled, declared or special-cased — two calls that already exist,
 and every downstream gate follows because they all read the same trie
 (graduated from the content-packs slate, 2026-09).
 

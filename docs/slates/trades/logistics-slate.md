@@ -278,7 +278,7 @@ been: not a wall, a funnel. You build the bridge, then you stand on it.
 > standing.**
 
 The cost of evasion is the detour, the terrain, and what you can carry on
-your back instead of in a wagon — all already modelled. And it makes the
+your back instead of in a wagon — all already modeled. And it makes the
 checkpoint's *siting* meaningful: a post on the only bridge is powerful,
 a post on an open moor is theater.
 
@@ -672,7 +672,7 @@ layer 1: **the record is a claim about the world, not the world.**
 ⚠ **Which is exactly why it cannot ship in the logistics build.** A
 record-versus-reality mechanic needs something to *cause* divergence, and
 in that build's scope spoilage is a non-goal, theft-at-scale is not
-modelled, and counting is not fallible. **A stocktake that always
+modeled, and counting is not fallible. **A stocktake that always
 balances is inert content.** The divergence and the gap ship together or
 not at all.
 

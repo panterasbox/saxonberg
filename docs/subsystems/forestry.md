@@ -125,7 +125,7 @@ no kernel list.
 
 ```
 standingNow = min(capacity, standing + incrementPerYear × growthFactor × yearsSinceStamp)
-growthFactor = clampUnit(soilMoistureFraction() / 0.35)   — null (unmodelled) = 1
+growthFactor = clampUnit(soilMoistureFraction() / 0.35)   — null (unmodeled) = 1
 ```
 
 The moisture factor is the Field's own drought curve for a sward. ⚠ It

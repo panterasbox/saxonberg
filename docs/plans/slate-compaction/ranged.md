@@ -95,7 +95,7 @@ Three things a reviewer should know first:
 - `## Condition and crafting` — whole (no fouling on any weapon; `DurableMixin` + `Keen` are the two shipped axes; no assembly, no pattern keys, no catastrophic failure, no ammunition craft chain)
 - `## Open questions` — Q1–3, Q6–17, Q20–27
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## Guns — the worked hard case` — the framing paragraph and point 4 (*the ceiling is the curriculum*; kernel neutrality) are the pedagogical thesis of the whole gun design
 - `## Gun policy — which layer holds what` → *What we encourage, and how* · *The design's own balance goals* (death consequential and uncommon; danger is geography) · *The worked case — the gun on campus* (*wall the checkpoint, don't camera the quad*)
 - `## Risk and the unskilled` → the user's stated cultural position · *The rail, in bold: risk must never come from dice* (also `uncertainty.md`'s resolutional ban) · *Why this is not a thumb on the scale*
@@ -157,7 +157,7 @@ questions banked from the magic build.
 - `## What this slate does NOT cover` → the per-character gambit-layer bullet
 - `### Magic interplay questions` — whole (see Uncertain): no range attenuation in `MagicLogic.deliverAt` (a band **gate** only, l.1371–1376); no interpose on a cast; cover does not exist; counterspell-vs-cover has no cover to contrast with
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - the provocation paragraph (*"not where games like this shine … coordinated, legible, social party strategy"*)
 - `## Principle` — the four principles (1, 3, 4 realised by `CombatGraph` and `CombatFormation`; 2 *codify emergent behavior* is the slate's thesis)
 - `### Why this is text/social/AI-native` + *"If a combat sentence ever goes in the README … it should be this, not arrows"* — the medium argument; the AI-tutor-as-master line is stated nowhere else
@@ -191,4 +191,4 @@ questions banked from the magic build.
 - Handoffs: 0
 - Slates deleted (ABSORBED): 0
 - Uncertain entries: 8 on ranged, 4 on combat-tactics
-- Hardest calls: (1) the aim-ladder bullet — kept whole for one undocumented clause (*aim decays on movement*) even though the ladder itself shipped; (2) Thesis 1 — cut as **superseded** rather than shipped, because what shipped is not what it designed (a binary lock vs a four-rung ladder; opt-in bands vs universal derived bands), and its one survivor contradicts a ruling; (3) the ranged slate's *Guns* and *Gun policy* sections — 150 lines with a few realised sentences inside unbuilt paragraphs, kept whole under the paragraph rule and labelled doctrine rather than trimmed; (4) the morale paragraph — superseded in shape (engine read, not brain doctrine), which also exposed the stale item in `ranged.md`'s own roadmap.
+- Hardest calls: (1) the aim-ladder bullet — kept whole for one undocumented clause (*aim decays on movement*) even though the ladder itself shipped; (2) Thesis 1 — cut as **superseded** rather than shipped, because what shipped is not what it designed (a binary lock vs a four-rung ladder; opt-in bands vs universal derived bands), and its one survivor contradicts a ruling; (3) the ranged slate's *Guns* and *Gun policy* sections — 150 lines with a few realised sentences inside unbuilt paragraphs, kept whole under the paragraph rule and labeled doctrine rather than trimmed; (4) the morale paragraph — superseded in shape (engine read, not brain doctrine), which also exposed the stale item in `ranged.md`'s own roadmap.

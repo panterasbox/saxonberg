@@ -516,7 +516,7 @@ outlet, no seeded demo release, no synthetic floor.
 
 Both seeded publishers are **institutional communications shops**, and
 their position labels are the tell: *"speaking for the Compact"*,
-*"speaking for the Prime Minister"*. A newsroom role is never labelled
+*"speaking for the Prime Minister"*. A newsroom role is never labeled
 with the name of its subject.
 
 So the roster here is `communications-director` (and, at the executive,

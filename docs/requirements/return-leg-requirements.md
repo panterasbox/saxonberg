@@ -76,7 +76,7 @@ and both apply.
 - **Disease from foul housing** → the [disease
   slate](../slates/engine/disease-slate.md), which owns *good husbandry is
   immunity* and is where dirty bedding earns consequences.
-- **Smell as a modelled sense channel** → the senses tail. A midden can be
+- **Smell as a modeled sense channel** → the senses tail. A midden can be
   described as reeking without the engine having an opinion.
 - **Enforcing the byre's muck slot.** ⚠ The archetype is **reported, never
   enforced**, and must stay that way — a byre with nowhere to put its muck
@@ -133,7 +133,7 @@ that is why a thin cow gives less milk.
 > ⭐⭐ **A starving animal still mucks.** Muck is a residue of what went
 > *in*, not a product of what was left over.
 
-Modelling it as a yield would say something false about the animal, and it
+Modeling it as a yield would say something false about the animal, and it
 would make muck stop exactly when a struggling farm most needs to
 understand where its fertility went.
 

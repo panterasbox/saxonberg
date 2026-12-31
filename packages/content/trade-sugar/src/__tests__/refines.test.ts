@@ -13,7 +13,7 @@ const base = {
   copper,
   onFire: false,
   fireLit: false,
-  fireFuelled: false,
+  fireFueled: false,
   liquor: 'empty' as const,
   limed: 0,
   skimmed: false,
@@ -43,7 +43,7 @@ describe('refines — one act per beat', () => {
       get: (x, line) => (/ on arch$/.test(line) ? { ...x, onFire: true } : { ...x, liquor: 'liquor' }),
       temper: (x) => ({ ...x, limed: 1 }),
       skim: (x) => ({ ...x, skimmed: true }),
-      stoke: (x) => ({ ...x, fireFuelled: true }),
+      stoke: (x) => ({ ...x, fireFueled: true }),
       light: (x) => ({ ...x, fireLit: true }),
     };
     for (let i = 0; i < 10; i++) {
@@ -98,7 +98,7 @@ describe('refines — one act per beat', () => {
   });
 
   it('⭐ finishes what it makes: loaf out, nipped, a piece milled, the sack to the counter', () => {
-    const idle = { ...base, liquor: 'liquor' as const, limed: 1, skimmed: true, fireFuelled: true, fireLit: true, onFire: true };
+    const idle = { ...base, liquor: 'liquor' as const, limed: 1, skimmed: true, fireFueled: true, fireLit: true, onFire: true };
     expect(brain.next({ ...idle, setLoaf: true })).toBe('get loaf from cone');
     expect(brain.next({ ...idle, loaf: true })).toBe('cut loaf with nips');
     expect(brain.next({ ...idle, piece: true })).toBe('mill piece');
@@ -140,7 +140,7 @@ describe('refines — one act per beat', () => {
     const island = { ...base, block: false, juice: true };
     expect(brain.next(island, w)).toBe('pour cistern into kettle --amount 40L');
     // Juice standing in the cistern does not reach a pan already working.
-    const boiling = { ...island, liquor: 'liquor' as const, limed: 1, skimmed: true, fireFuelled: true, fireLit: true, onFire: true };
+    const boiling = { ...island, liquor: 'liquor' as const, limed: 1, skimmed: true, fireFueled: true, fireLit: true, onFire: true };
     expect(brain.next(boiling, w)).toBeNull();
   });
 
@@ -162,14 +162,14 @@ describe('refines — one act per beat', () => {
     const w = brain.words({ kettle: 'kettle', fire: 'train', source: 'juice', finish: 'block', ladle: true });
     // A hogshead already readied on its pot (`coneReady`), so this is only
     // the watch and the fire.
-    const boiling = { ...base, block: false, liquor: 'liquor' as const, limed: 1, skimmed: true, fireFuelled: true, fireLit: true, onFire: true, coneReady: true };
+    const boiling = { ...base, block: false, liquor: 'liquor' as const, limed: 1, skimmed: true, fireFueled: true, fireLit: true, onFire: true, coneReady: true };
     expect(brain.next(boiling, w)).toBeNull();
     expect(brain.next({ ...boiling, thick: true }, w)).toBe('analyze boil kettle');
     expect(brain.watching({ ...boiling, thick: true })).toBe(true);
     // ⭐ A thick pan on a low bed is fed AND tested in one beat: stoking
     // instead of watching missed the strike; watching instead of stoking
     // starved the fire and the strike never came (both found live).
-    expect(brain.next({ ...boiling, thick: true, fireFuelled: false, fuel: 'log', stokes: 2 }, w)).toBe(
+    expect(brain.next({ ...boiling, thick: true, fireFueled: false, fuel: 'log', stokes: 2 }, w)).toBe(
       'stoke log into train\nstoke log into train\nanalyze boil kettle',
     );
     expect(brain.watching(boiling)).toBe(false);
@@ -179,7 +179,7 @@ describe('refines — one act per beat', () => {
     const w = brain.words({ kettle: 'kettle', fire: 'train', mold: 'hogshead', source: 'juice', finish: 'block', ladle: true });
     const thick = {
       ...base, block: false, liquor: 'liquor' as const, limed: 1, skimmed: true,
-      fireFuelled: true, fireLit: true, onFire: true, thick: true,
+      fireFueled: true, fireLit: true, onFire: true, thick: true,
       coneReady: false, coneAndPot: true, refs: { mold: '#h1', pot: '#p1' },
     };
     expect(brain.next(thick, w)).toBe('get #h1\nput #h1 on #p1\nanalyze boil kettle');

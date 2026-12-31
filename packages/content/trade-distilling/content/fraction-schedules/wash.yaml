@@ -30,10 +30,10 @@
 # ferment it again.
 inputCategory: wash
 discipline: distilling
-# The still's working heat. The same figure the retired `distil` recipe
+# The still's working heat. The same figure the retired `distill` recipe
 # asked for, which is why the row it replaces had never once run: no
 # still in the world authored a fuel reserve, so 351 K was never in
-# reach and `order distil` declined `insufficient-heat` every time.
+# reach and `order distill` declined `insufficient-heat` every time.
 requiresHeatK: 351
 productMaterial: /trade/distilling/idea/material/spirit/new-make
 residueMaterial: /trade/distilling/idea/material/stillage

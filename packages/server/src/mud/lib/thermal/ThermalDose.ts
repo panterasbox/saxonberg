@@ -3,7 +3,7 @@
  * time and temperature rather than a flag set by the verb that made it.
  *
  * ⭐⭐ The distinction this gauge exists for: `Batch` already
- * models the *microbial* consequence of heat, but nothing modelled the
+ * models the *microbial* consequence of heat, but nothing modeled the
  * *culinary* one. A loaf was done because `bake` said so, and then stayed
  * done forever inside a 500 K oven. Doneness is a **dose**: the food
  * accumulates it while it is hot and keeps accumulating after the working

@@ -10,7 +10,7 @@ the boundary acts, handling, the taps, and what happens at the end.
 ## Where it is proved — the campus farm
 
 `packages/content/eternal-university/content/world/eternal/campus-farm.yaml`
-(D103) is **small, real, and working**: modelled on Davis and Cal Poly,
+(D103) is **small, real, and working**: modeled on Davis and Cal Poly,
 which teach agriculture with an actual production unit on campus — small
 enough to walk, real enough to sell; students do the work; the unit is a
 teaching facility and a business at once. ⭐ It is the mechanism/expression
@@ -443,7 +443,7 @@ has gestated.
 
 > ⚠ The first cut incremented the tally the instant the verb was typed,
 > while telling the player *"it will be 145 days"* — so gestation was
-> **announced and not modelled**, the offspring were born adult (every
+> **announced and not modeled**, the offspring were born adult (every
 > head read as a flat 400 days old forever), and the herd was an
 > unbounded faucet for the length of a season. It also claimed the
 > offspring's character was *"seeded from its parentage, which gives

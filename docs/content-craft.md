@@ -457,7 +457,7 @@ EotL Dave's `set_chat_chance(80)` was wrong: a bartender is not a clock.
 
 ⚠ And the slowest line in that area is the best ambient sentence in the
 corpus — *"A wave thunders its way onto the beach, erasing your
-tracks."* It implies tracks the game never modelled, and then **takes
+tracks."* It implies tracks the game never modeled, and then **takes
 something away.**
 
 See [eotl-craft.md § Part 4](./eotl-craft.md) for the full table.
@@ -535,7 +535,7 @@ routine.**
 ## 5a. ⭐⭐⭐ First contact — the content everybody reads once
 
 Newbieland was the first RPG content most EotL players ever saw, and
-**almost none of them ever went back after levelling.** That is not a
+**almost none of them ever went back after leveling.** That is not a
 defect. ⭐⭐⭐ **Content whose whole value lives in the player who
 engaged once and carried the experience into everything else does not
 need repeat-engagement value at all.**
@@ -1060,12 +1060,12 @@ without being able to name it.
 
 ## 8c. ⭐⭐⭐ An honest model means you LOCATE conflict, not invent it
 
-> *Because the systems are modelled honestly, the stories we tell about
+> *Because the systems are modeled honestly, the stories we tell about
 > them can't help but be honest. At least that's the pitch.*
 
 That is [design-lenses](./design-lenses.md) lens 1 doing the job it was
 put there for. And the sharper form is: **you do not invent conflict, you
-locate it.** Every honestly modelled mechanism has a place where it costs
+locate it.** Every honestly modeled mechanism has a place where it costs
 somebody something, and that place is a story with nobody's thumb on it.
 
 ⚠ **The caveat, and it is the same one as § 8b: an honest model generates

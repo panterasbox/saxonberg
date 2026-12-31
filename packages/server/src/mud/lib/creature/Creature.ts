@@ -13,7 +13,7 @@
  * The split exists because **vitals are body-state, not agent-state**:
  * a corpse, an anesthetized patient, a simple animal, and a sessile
  * frog are all bodies with full vital/anatomy state and reduced or
- * zero agency. Modelling the body below the agent makes that fall out
+ * zero agency. Modeling the body below the agent makes that fall out
  * of the type hierarchy instead of being special-cased.
  *
  * Concrete on purpose — a bare `Creature` is a valid non-agent body
@@ -660,7 +660,7 @@ export class Creature extends CreatureBase {
     return this.getReserve('wind')!;
   }
 
-  /** The years clock — full to empty over a dialled month of active play
+  /** The years clock — full to empty over a dialed month of active play
    * on a diet with no citrus in it; its floor is scurvy. */
   public getVitaminC(): Reserve {
     return this.getReserve('vitamin-c')!;

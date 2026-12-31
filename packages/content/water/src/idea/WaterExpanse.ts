@@ -196,7 +196,7 @@ export default class WaterExpanse extends WaterSourceMixin(Expanse) {
       ref,
       atS: nowS,
       name,
-      // No sea ice is modelled; a frozen water is a reach's.
+      // No sea ice is modeled; a frozen water is a reach's.
       frozen: false,
       levelM: tide?.levelM ?? 0,
       ...(tide !== null ? { tide: tide.tide } : {}),

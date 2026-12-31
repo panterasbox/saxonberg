@@ -692,7 +692,7 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   root lies within some pack's `requires.title` claim. The title roots
   are **derived** from the claims themselves, so a new root needs no
   kernel edit. An unclaimed path is one nobody can ever edit.
-- **`lint:committees-are-players`** — ⭐ no group that holds title enrols
+- **`lint:committees-are-players`** — ⭐ no group that holds title enrolls
   an NPC (economic bootstrap, retrofit gate 1). A committee IS whoever
   holds title; committees are players only — a committee assignment is
   governance, a position is a job. Reads every manifest's
@@ -1047,7 +1047,7 @@ controller, the honest question is usually *what can the view not say
 yet* — a missing atom, or a plural — rather than *this one is special*.
 
 ⚠ A controller may still narrow on **state** after the binder resolves
-**identity**: `bake` checks lit + fuelled, `sharpen` checks unbroken,
+**identity**: `bake` checks lit + fueled, `sharpen` checks unbroken,
 `scry` checks reach. No predicate expresses those, and pretending one
 could would be the worse lie. The gate watches for the walk, not the
 check.
@@ -1870,7 +1870,7 @@ when it is blind to one. The first draft missed `SpellCatalogue`'s index
 were cut — **an index is BUILT by a write**, and a parse reads digits.
 
 **Exemptions are a reviewed table** in the script (file + symbol + why):
-hail's matchers (signalling-slate), `help search` and `who --country`
+hail's matchers (signaling-slate), `help search` and `who --country`
 (a search is not a name), the stream verbs' wall-clock parser. Never an
 `@internal`.
 
@@ -2779,7 +2779,7 @@ Walk each pack's `content/` subtree only.
 ### `lint:menu-staff` — can the house make what the house offers?
 
 ⭐⭐ A menu is a promise. For every offered recipe, is there somebody on this
-house's roster holding a seat that fulfils the recipe's Discipline (through
+house's roster holding a seat that fulfills the recipe's Discipline (through
 the `specializes` walk) whose **authored dossier** licenses work of that
 difficulty? The derivation runs `Competence.seedRunFor` for real — the same
 arithmetic the runtime gate applies — which is the only reason a promise
@@ -2866,7 +2866,7 @@ word itself.
 ⚠ What it is protecting is not a missing-everything row; those fail
 loudly. It is a `'fractions'` row missing **one** `material`: that span
 would be handed out as the schedule's `productMaterial` — in a refinery,
-**a cask labelled kerosene full of gasoline**, at the completion of a
+**a cask labeled kerosene full of gasoline**, at the completion of a
 pour, with nobody watching. And a `separation` typo, which is quieter
 still: nothing coerces a row's string, so a misspelling reads as `cuts`
 and a column silently becomes a pot still.

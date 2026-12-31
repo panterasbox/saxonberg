@@ -61,7 +61,7 @@ content/transport/src/idea/Lane.ts	mode	Lane	PLACE-FACT		Locomotion mode whose a
 content/transport/src/idea/Lane.ts	name	Lane	EXPRESSION		Display name of the lane.
 content/transport/src/idea/Lane.ts	operator	Lane	LINK		Who runs the lane (templatePath/GroupRef) or null for public highway.
 content/transport/src/idea/Lane.ts	seeds	Lane	LINK		Room paths where the lane's induced walk starts.
-content/transport/src/idea/Lane.ts	stops	Lane	INSTITUTION-POLICY	AMBIGUOUS: board/alight points are the operator's service choice but on a public highway (operator null) they are governance's.	Where travellers may board or alight; empty = every node.
+content/transport/src/idea/Lane.ts	stops	Lane	INSTITUTION-POLICY	AMBIGUOUS: board/alight points are the operator's service choice but on a public highway (operator null) they are governance's.	Where travelers may board or alight; empty = every node.
 content/transport/src/thing/Propulsion.ts	crewPowered	Propulsion	THING-NATURE		Whether the boat is crew-powered.
 content/transport/src/thing/Propulsion.ts	efficiency	Propulsion	THING-NATURE		Fraction of paddler effort that becomes way.
 content/transport/src/thing/Propulsion.ts	needs	Propulsion	THING-NATURE		What the propulsion pushes against.
@@ -723,7 +723,7 @@ content/trade-haulage/src/thing/Warehouse.ts	baileePath	Warehouse	LINK		ref to t
 content/trade-medicine/src/thing/BloodUnit.ts	bloodSystem	BloodUnit	THING-NATURE		blood system compatibility is judged on
 content/trade-medicine/src/thing/BloodUnit.ts	bloodType	BloodUnit	THING-NATURE		true ABO phenotype of the unit
 content/trade-medicine/src/thing/BloodUnit.ts	donorKey	BloodUnit	LINK	AMBIGUOUS	ref to the donor, but it gates player gift credit (standing = LEVER)
-content/trade-medicine/src/thing/BloodUnit.ts	labelled	BloodUnit	THING-NATURE		whether the unit is tested/labelled
+content/trade-medicine/src/thing/BloodUnit.ts	labeled	BloodUnit	THING-NATURE		whether the unit is tested/labeled
 content/trade-mining/src/thing/instrument/AssayBench.ts	fee	AssayBench	INSTITUTION-POLICY	AMBIGUOUS	the house's own price, but on an NPC assay house nobody participates in it is a LEVER
 content/trade-mining/src/thing/instrument/AssayBench.ts	perSampleS	AssayBench	THING-NATURE		process time per sample
 content/trade-mining/src/thing/instrument/AssayBench.ts	setupS	AssayBench	THING-NATURE		muffle heat-up time
@@ -796,7 +796,7 @@ server/src/mud/lib/biome/Atmospheric.ts	enclosure	AtmosphericMixin	PLACE-FACT		c
 server/src/mud/lib/biome/Atmospheric.ts	roof	AtmosphericMixin	PLACE-FACT		what is over the place
 server/src/mud/lib/craft/Forming.ts	formTemplates	FormingMixin	THING-NATURE		fallback products the instrument makes
 server/src/mud/lib/craft/Forming.ts	forms	FormingMixin	THING-NATURE		the forms this instrument makes
-server/src/mud/lib/description/Labelled.ts	label	LabelledMixin	EXPRESSION		the player's own name for the thing
+server/src/mud/lib/description/Labeled.ts	label	LabeledMixin	EXPRESSION		the player's own name for the thing
 server/src/mud/lib/description/Named.ts	alternateNames	NamedMixin	EXPRESSION		nicknames/titles
 server/src/mud/lib/description/Named.ts	honorific	NamedMixin	EXPRESSION		formal address prefix
 server/src/mud/lib/description/Named.ts	name	NamedMixin	EXPRESSION		proper name

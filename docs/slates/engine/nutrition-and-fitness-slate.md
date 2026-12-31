@@ -431,7 +431,7 @@ matters*; the packs land on their own chains.
 
 | lens | verdict |
 |---|---|
-| **1 · pedagogy** | Two stocks so BMI can teach the one thing it is famous for getting wrong; body density as a derived physical quantity with a real consumer; whole-vs-white derived off extraction rather than labelled; scurvy resolved by the fruit you provisioned. Disciplines: `wind` (conditioning), `sports` (existing), the physician's `assess`. |
+| **1 · pedagogy** | Two stocks so BMI can teach the one thing it is famous for getting wrong; body density as a derived physical quantity with a real consumer; whole-vs-white derived off extraction rather than labeled; scurvy resolved by the fruit you provisioned. Disciplines: `wind` (conditioning), `sports` (existing), the physician's `assess`. |
 | **2 · creative expression** | The ordinary case needs no code: a Cast row authors a stature and a starting condition; a gym is fixtures that afford exertion; which reach sits at which `wind` band is a line on the Discipline row. The bespoke case (a new device adapter, a new sport) is a producer or a Discipline row, never a kernel edit. |
 | **3 · immersion & roleplay** | The portrait is a `presence` line, not a stat; clothes stop fitting; the miner and the clerk diverge after a season with no one narrating it. The GTA property: RP emerges from a body that is honestly what its life made it. |
 | **4 · gamification & self-improvement** | ⭐ The lens this slate exists for. The choice forced: what you eat and what you do, over a season. What it tells you: the mirror. The reward: **reach**, spent on choices — never a number. Who confers standing: nobody for fitness; the polity for sport. The bridge is reward-only and opt-in; the game is complete without it. |

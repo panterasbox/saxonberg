@@ -14,7 +14,7 @@
 > **Size:** a build
 
 **Captured 2026-08-02**, out of the physiology slate's admission that
-**the mind is the one part of the experience that is not modelled.**
+**the mind is the one part of the experience that is not modeled.**
 **Reframed the same day** (below) from a single-condition design into a
 general one.
 
@@ -43,7 +43,7 @@ linkdead-freeze precedent).
 
 > **Honest or not at all.**
 
-Modelling this badly is worse than not modelling it. Every mechanic has to
+Modeling this badly is worse than not modeling it. Every mechanic has to
 survive: *"is this what it is like, or is this what it looks like from
 outside?"* Same bar as `arcane-science.md`'s *nothing may contradict real
 science*.
@@ -218,7 +218,7 @@ declaration.
 
 **Rate** (you emote less) · **range** (your repertoire narrows) ·
 **drift** (what you reach for changes). All three are **statistics over a
-log that already exists**, and none requires labelling a single emote with
+log that already exists**, and none requires labeling a single emote with
 a mood.
 
 **Robust in the right way**: you cannot game it by picking sad emotes,
@@ -392,7 +392,7 @@ fun but that's actually kind of a bad thing because in my case it led to
 full blown psychosis since I wasn't medicated."***)**
 
 If it plays well — more energy, bolder choices, everything working — and
-that is what walks you toward the crash, **the game has modelled the trap
+that is what walks you toward the crash, **the game has modeled the trap
 rather than a description of it.** The player *wants* it.
 
 > **The danger is not that mania is fun. It is that it is fun and you do
@@ -711,7 +711,7 @@ science.**
 
 A character who finds the crowded market exhausting, the routine job a
 relief, and transitions costly is **a character.** Players who see
-themselves in it will. **Nobody is labelled, the game asserts no category,
+themselves in it will. **Nobody is labeled, the game asserts no category,
 and the empathy payoff survives completely** — *you play someone like that
 and you understand something.* **No diagnosis is required to get there.**
 
@@ -734,7 +734,7 @@ politics.**
 
 ### ⭐⭐⭐ The text medium cuts both ways — and mostly the good one
 
-**(User: *"in some ways we're levelling the playing field there but in
+**(User: *"in some ways we're leveling the playing field there but in
 other ways it's a new challenge."*)** Both true, and the sharper form:
 
 > **Text does not remove social difficulty. It converts IMPLICIT rules
@@ -764,7 +764,7 @@ surface. **Leaving it unnamed keeps it a property.**
 
 > **Do NOT model autism in the game.**
 
-**Not because it is offensive — because modelling it is strictly worse on
+**Not because it is offensive — because modeling it is strictly worse on
 every axis we care about:**
 
 - **less accurate** — the traits are dimensional, not categorical;
@@ -797,7 +797,7 @@ it again in a year with none of this context.**
 | **the mentally ill NPC as spectacle** | the worse of the two vehicle failures |
 | **biasing a condition toward particular spell NOUNS** | astrology — it is **when and how consistently**, never **what** |
 | **composure vulnerability as a CONDITION marker** | it is **depletion** (tier 1, universal), not illness |
-| **modelling autism as a condition** | ⚠ **decided against** — see § *the decision*; **dials, not diagnosis** |
+| **modeling autism as a condition** | ⚠ **decided against** — see § *the decision*; **dials, not diagnosis** |
 | **naming the platform's accommodation** | **a good accommodation is invisible**; naming it creates the category |
 
 **Vehicles, for tier 3: BOTH, NPC FIRST** — the NPC version proves the

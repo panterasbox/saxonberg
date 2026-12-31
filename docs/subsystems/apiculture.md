@@ -117,7 +117,7 @@ physically true. `colony.test.ts` asserts the ORDERING, never a figure.
 
 `coupling` (0.35) is below 1 because a cluster is not the whole interior:
 the bees heat themselves, not the woodwork, and the entrance's leak is
-folded in here rather than modelled as an opening.
+folded in here rather than modeled as an opening.
 
 ⚠ **No far-past guard**, exactly as the taps have none. A kept colony's
 clock runs while its keeper is away, and what an absence costs is a
@@ -157,7 +157,7 @@ the growth model's shape and reconciles correctly across an absence.
 
 `Hive.forageCensus()` is a bounded breadth-first walk **over exits**, not
 containers: bees fly out of a hive and across the ground, so the walk is
-the one a traveller makes, priced in minutes, stopping at about an hour's
+the one a traveler makes, priced in minutes, stopping at about an hour's
 flight with a hard hop cap. Every read on it is sync, because it runs
 inside a reconcile.
 

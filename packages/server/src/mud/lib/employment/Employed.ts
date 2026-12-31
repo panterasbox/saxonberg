@@ -19,7 +19,7 @@
  * HERE?* It is what `order` routes on, and it is three conditions —
  * on shift, in a seat the house marked `fulfills`, standing somewhere
  * that house operates. Employer-bounded, which is the honest reading:
- * an on-shift bartender who walks into the smithy does not fulfil smithy
+ * an on-shift bartender who walks into the smithy does not fulfill smithy
  * orders.
  *
  * ⚠ Until the trades-and-labor build this was `getConferredMixinNames()`
@@ -94,7 +94,7 @@ import { WorldClockApi } from '../../api/worldclock';
 import { SOIL_BANDS, type SoilBand } from '../cleanliness/Soilable';
 import { Commons } from '../cleanliness/Commons';
 
-/** One game day in game seconds — the unit the unpaid stand is dialled in. */
+/** One game day in game seconds — the unit the unpaid stand is dialed in. */
 const ONE_GAME_DAY_S = 86_400;
 /** The stand when the dial is unseeded or unwarmed (sugar D10's grain). */
 const UNPAID_STAND_FLOOR_DAYS = 3;
@@ -109,7 +109,7 @@ type StoredEmployment = EmploymentData & { businessPath?: string };
 
 /** The counterparty key of a stored record, whichever name it was written under. */
 /**
- * ⭐⭐ Does a seat listing `serves` fulfil work in `discipline`?
+ * ⭐⭐ Does a seat listing `serves` fulfill work in `discipline`?
  *
  * ⚠⚠ This was an exact `serves.includes(discipline)`, and the requirements
  * doc asserted the opposite — *"mixology already specializes bartending, so
@@ -118,7 +118,7 @@ type StoredEmployment = EmploymentData & { businessPath?: string };
  * seat in the realm stopped fulfilling every cocktail**, because the seat
  * says `bartending` and the recipe said `mixology`.
  *
- * So the walk: a seat listing a discipline fulfils that discipline **and
+ * So the walk: a seat listing a discipline fulfills that discipline **and
  * every specialization of it**. A `bartending` seat covers mixology; ⭐ a
  * `mixology` seat does NOT cover bartending, because specialization runs
  * one way — the specialist is hired for the harder thing and the house
@@ -127,7 +127,7 @@ type StoredEmployment = EmploymentData & { businessPath?: string };
  * The catalogue is read duck-typed, the `Advancement.ts` pattern: `lib/`
  * does not import the platform class.
  */
-function fulfils(serves: readonly string[], discipline: string): boolean {
+function fulfills(serves: readonly string[], discipline: string): boolean {
   if (serves.includes(discipline)) return true;
   // Resident by construction: the one discipline-carrying caller (the
   // crafting maker/hand resolution, async) loads the dictionary first
@@ -741,9 +741,9 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
         if (!organization || !MixinApi.isOrganization(organization)) continue;
         const serves = organization.getPosition(e.positionKey)?.fulfills ?? [];
         if (serves.length === 0) continue;
-        if (discipline !== undefined && !fulfils(serves, discipline)) continue;
+        if (discipline !== undefined && !fulfills(serves, discipline)) continue;
         // ⚠ The "here" leg. A house with no operating locations at all
-        // fulfils nowhere — which is what an organization that keeps no
+        // fulfills nowhere — which is what an organization that keeps no
         // premises honestly means.
         if (!MixinApi.isBusiness(organization)) continue;
         for (const where of organization.getOperatingLocations()) {

@@ -5,7 +5,7 @@
  *
  * The world tests above it check that the rows *say* the right things.
  * This one checks that they *do* something, which is a different claim
- * and the one that kept being false: the `distil` recipe said 351 K and
+ * and the one that kept being false: the `distill` recipe said 351 K and
  * named the still's capability for the whole life of the pack, and no
  * still could be lit, so it had never run once.
  *
@@ -17,7 +17,7 @@
  *      drinker is ill and the ledger names the distiller.
  *
  * ⚠ `reachableHeatK` is the one stub, and the reason is the same as in
- * the unit tests: standing a lit, fuelled burner up in-process is
+ * the unit tests: standing a lit, fueled burner up in-process is
  * `lib/fire`'s test to write, and it has. What is under test here is the
  * schedule rows against the condition row.
  */

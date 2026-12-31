@@ -242,7 +242,7 @@ only `employment.md` (positions). The cheaper answer is positions.
 7. **What does a fight broken up resolve AS?** Not `victory`, not
    `yield`, not `draw`. ⭐ Possibly **`disengage`** — which the
    consequence build left declared and unconsumed after cutting parley,
-   and which is currently pencilled in for fleeing. Two claimants; the
+   and which is currently penciled in for fleeing. Two claimants; the
    build should settle it.
 
 ---

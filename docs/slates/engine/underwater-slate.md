@@ -635,7 +635,7 @@ me is tidepools, not tides, but it's all one thing."*
 
 **The mechanism is small**: a **level term on the moon clock** —
 semi-diurnal, springs at new and full moon, neaps at the quarters — with a
-**range per water** (a funnelling estuary huge, a sheltered sea small; lakes
+**range per water** (a funneling estuary huge, a sheltered sea small; lakes
 and rivers above the tidal reach none), feeding § 2's depth read.
 `CelestialLogic` has computed the moon for months and nothing asked it for a
 tide.
@@ -871,7 +871,7 @@ are folded in so its merge resolves to this text.
   is fixed never sinks) with `Pool.sink(thing)` on arrival in open water and
   at the thaw. The pool is the ONE seam, so § 3's bed band changes
   `Pool.sink` and the row and nothing else. Floaters stay in the place;
-  hollow things are not modelled.
+  hollow things are not modeled.
 - **The bed is LISTED** — `pool-bottom` is an ordinary prop, so the pool's
   `look` shows "the bottom of the pool" under HERE in summer and on 7 cm of
   black ice alike. Whether the bed is seen from the surface (clear water, a

@@ -33,7 +33,7 @@ export class Route {
     public readonly laneKey: string,
     /** Every node passed through, in order — including the ones not stopped at. */
     public readonly nodes: readonly string[],
-    /** Where a traveller may board or alight. A subset of `nodes`. */
+    /** Where a traveler may board or alight. A subset of `nodes`. */
     public readonly stops: readonly string[],
     /** See the class note: reportable, never a branch. */
     public readonly provenance: RouteProvenance,
@@ -71,7 +71,7 @@ export class Route {
     return this.nodes[this.nodes.length - 1] ?? null;
   }
 
-  /** How many legs remain to be travelled from `index`. */
+  /** How many legs remain to be traveled from `index`. */
   public legsFrom(index: number): number {
     return Math.max(0, this.nodes.length - 1 - index);
   }

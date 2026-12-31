@@ -1735,7 +1735,7 @@ otherwise — that would allow the two sides to drift out of sync.
 
 A Shadow's intercept set is whatever **methods** it explicitly declares
 in its own class body, plus any `@Shadowing`-decorated methods.
-Composition alone does NOT auto-enrol the composed mixin's methods —
+Composition alone does NOT auto-enroll the composed mixin's methods —
 they're part of the shadow's *type contract*, not its *intercept
 set*. **Accessor pairs (`get foo()` / `set foo()`) are also excluded**:
 accessors are host-internal implementation tools (invariant
@@ -1757,7 +1757,7 @@ class CountingShadow extends Shadow {
 // intercept set, ShadowApi.attach throws 'no surface'.
 class BareShadow extends NamedMixin(Shadow) {}
 
-// Only override is an accessor — accessors don't enrol, so the
+// Only override is an accessor — accessors don't enroll, so the
 // intercept set is empty and attach throws 'no surface'.
 class AccessorOnlyShadow extends NamedMixin(Shadow) {
   override get fullName(): string { return 'IGNORED'; }
@@ -1770,12 +1770,12 @@ a method in the class body, or use `@Shadowing('hostMethod')` to
 remap a differently-named local method onto a host method. Methods
 inherited through composition are reachable on the shadow (mixin
 defaults still run on the shadow's state when called) but they don't
-enrol into the intercept chain on the host. Accessors and field
-declarations don't enrol either.
+enroll into the intercept chain on the host. Accessors and field
+declarations don't enroll either.
 
 Two reasons for these rules:
 
-1. **Witness mixins make auto-enrolment unworkable.** A shadow that
+1. **Witness mixins make auto-enrollment unworkable.** A shadow that
    composes `Containable` to react to `onMoved` would otherwise
    auto-intercept `setContainer` / `getContainer` / etc. as
    no-op-defaults, masking the host's real behavior. Explicit

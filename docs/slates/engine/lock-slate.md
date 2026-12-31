@@ -403,7 +403,7 @@ luck rather than method. A lens pass at the slate would have found
 - [credential.md](../../subsystems/credential.md) — the wallet, the
   `KeyCredential` match, `removeKey`.
 - [policing-slate.md](../society/policing-slate.md) — `lockcraft`, the
-  guild, and the levelling mechanic (§ 3's owner).
+  guild, and the leveling mechanic (§ 3's owner).
 - [parcel.md](../../subsystems/parcel.md) +
   [access.md](../../subsystems/access.md) — ⚠ read before reaching for
   title as a landlord proxy (§ 1).

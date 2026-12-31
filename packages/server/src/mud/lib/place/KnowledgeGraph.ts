@@ -1,5 +1,5 @@
 /**
- * KnowledgeGraph — what a traveller knows of the world's shape, as
+ * KnowledgeGraph — what a traveler knows of the world's shape, as
  * something walkable.
  *
  * ⭐⭐⭐ **This is where the evidence firewall becomes structural.**
@@ -181,7 +181,7 @@ export class KnowledgeGraph {
    * authors no `media` at all, so planning a wheeled tram over the
    * index would refuse the only way the lane has.
    *
-   * ⚠⚠ Every edge here is ADMITTED for every traveller, deliberately.
+   * ⚠⚠ Every edge here is ADMITTED for every traveler, deliberately.
    * An authored edge is the author saying *this way is for this lane*;
    * there is nothing left to admit, and applying the medium rule to it
    * would mean a lane could declare a way its own vehicles cannot

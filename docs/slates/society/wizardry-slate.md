@@ -259,7 +259,7 @@ is where the two judges (craft vs polity, § 5) would start to merge.
 
 ## 9. The lens pass
 
-**⭐⭐⭐ 1 — pedagogy.** The strongest limb. It exercises modelling a
+**⭐⭐⭐ 1 — pedagogy.** The strongest limb. It exercises modeling a
 system, writing prose, composing from a vocabulary, estimating resource
 cost, reading a schema — **all genuinely teachable.**
 

@@ -530,7 +530,7 @@ describe('harvest <plant>', () => {
     expect(tree.isDestroyed()).toBe(false);
     expect(bed.occupiedSlotCount()).toBe(1); // it keeps its place
     expect(tree.isHarvestable()).toBe(false); // the window closed
-    // A routine pick is honest labor, never a levelling mill.
+    // A routine pick is honest labor, never a leveling mill.
     expect(deeds[0]!.difficulty).toBe('easy');
     expect(deeds[0]!.discipline).toBe('horticulture');
   });

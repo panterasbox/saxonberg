@@ -81,7 +81,7 @@ export interface TraversalSpec<N, R, C = void> {
   bound: Bound;
   /**
    * Transform the carry along a leg. Return `null` to **refuse the
-   * leg** — a cost cap, a mode the traveller does not admit, a
+   * leg** — a cost cap, a mode the traveler does not admit, a
    * boundary that does not conduct.
    */
   descend?(carry: C, leg: Leg<N>, depth: number): C | null;

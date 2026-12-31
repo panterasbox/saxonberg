@@ -135,7 +135,7 @@ pipeline, a deliberate documented choice in `maturation.md` itself).
   ledger; not re-litigated here since neither file is in this batch's
   write list.)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `# Part 4` (the Coase/transaction-cost table) — see Kept above (mixed:
   doctrine + two named open items).
 - `## Freight is the OPTIMIZATION, not the prerequisite` (Von Thünen) —

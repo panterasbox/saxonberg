@@ -66,7 +66,7 @@ by five lines because the status block grew.
 ### Kept (UNBUILT)
 - everything, verbatim: the capture paragraph · the user quote · *Related* · `# The primitive` · `## Why this shape and not a workflow` · `# How it generalizes across the 9th/10th line` · `# The gate already exists: save vs. go-live` · `# What an attestation carries` · `# Why this is worth building beyond the grid` · `# Open questions` 1–5 (all open)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `# ⭐⭐⭐⭐ The primitive` → *a PROCESS is just a POLICY OVER REQUIRED ATTESTATIONS* and `## Why this shape and not a workflow` (*the only shape that survives federalism*) — the thesis, not a backlog item
 - `# ⭐⭐ How it generalizes` → *a committee may REQUIRE review on its own ground; it may never RELAX the Compact's floor*
 
@@ -107,7 +107,7 @@ distinction). One cut.
 ### Kept (UNBUILT)
 - the status block (re-stamped) · the founder-quote framing · `## The finding` (the diagram's fourth entry is now `PersistableApi.captureAtShutdown()`; the three-deletions parallel is history the section leans on, kept whole) · `## Why it is against the philosophy specifically` · `## The one real design question — ordering` + the phase table · `## What it should look like` (all three bullets + the three questions; Q3's *provisionally answered — only subsystems* is answered by the slate's own correction, not by code, so it stays) · `## Scope` → *Not this MR* · `⭐ The distinction this build must respect` (design for the unbuilt seam — `antipatterns.md:3830-3834` states the same distinction as the rule, but this paragraph is the seam's scope constraint, so it stays) · `## Cross-references`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The finding` → *when a peripheral thing needs a central list edited, the list is in the wrong place* — the general rule; the three deletions it cites (`ToolCapability`, the `Technique` union, `GENERIC_*_MATERIAL`) are the libations build's and are recorded in their own docs
 
 ### Uncertain — kept
@@ -151,7 +151,7 @@ membership gate) now have a shipped precedent. Two cuts.
 - `## The seam already exists` — kept whole: paragraph 1 is a true substrate statement (`potencyFactor`, documented at `magic.md:139-140`) and paragraph 2 (*the band-lifting case wants a second read where the competence gate is checked*) is design that reads *That* off it; splitting would dangle the pronoun
 - `## Open questions` — all five open (see Uncertain for the two the conduit pre-answered) · `## Non-goals` · `## Cross-references`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `### Specialisation without a guild` → *an implement is specialisation by INVENTORY, not by membership* — stated for the conduit on `Conduit.ts:52-56` and nowhere in a subsystem doc as a rule for mage gear generally; a candidate for `magic-items.md`'s *Why*
 - `### ⭐ The grid is already the specialisation axis` — *no new vocabulary*; the argument for why the build is small
 
@@ -196,7 +196,7 @@ seven lines because the status block grew.
 ### Kept (UNBUILT)
 - everything, verbatim: the capture + provenance quotes · the *first answer was wrong* box · *Sits on* · `## The claim` · `## Three frameworks, none aware of the others` (the table's counts are the `868c35b46` figures; the re-run is in the status line, not the body) · `## So the gap is the DRIVER, not the framework` + the three answers · `## The census, and why it is the shape of the work` + the script + the finishing-vs-warming split · `## Open questions the build must answer` 1–4 · `## What is NOT in scope`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The claim` → *`postRegister` is for work that happens AFTER a thing is filled in; it is not where filling it in finishes* — the invariant; a candidate for `lifecycle.md` beside `postRegister` once the gate exists
 
 ### Uncertain — kept
@@ -245,7 +245,7 @@ status block grew.
 ### Kept (UNBUILT)
 - the status block (re-stamped) · `## The forcing case, in one room` (verified line by line) · `## What already exists to build on` → the two quotes · `## What it does NOT cover — the actual gap` 1–4 + the no-verb paragraph (see Uncertain) · `## The concrete follow-on: fungiculture` (see Uncertain for the `ramp` detail) · `## Open questions for the design pass` (all four open) · *Related*
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The forcing case` → *each one is a claim the code does not make true, and nothing anywhere said so* / *the two layers cannot see each other* — the finding that names the slate; memory `authored-vs-procedural-slate` carries the one-liner (*a `stocks:` entry matching no candidate is ABSENT not an error*)
 
 ### Uncertain — kept
@@ -288,7 +288,7 @@ One cut.
 ### Kept (UNBUILT)
 - the status block (re-stamped) · the capture paragraph · *Rides* · `## The finding` (the code shape, the `wiki create` case, the *twenty accidents* box — the count is still 20) · `## Why the inbound fix does not address it` (kept whole: paragraph 1 restates the shipped fix, but the section's job is to keep the two halves from being conflated, and *an interrupt is what a prompt is* is the shared premise the unbuilt guard builds on) · `## Three ways out, cheapest first` 1–3 + the recommendation · `## The adjacent question this exposes` (NPC brains dispatch through the same tail; nothing routes a prompt refusal to `DiagnosticApi`) · `## Not in scope`
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The finding` → *there is no policy — there are twenty accidents*; `## Not in scope` → *a prompt is a question to a person; the fix is refusing to ask, not inventing a listener* — the guard's design constraint
 
 ### Uncertain — kept
@@ -338,7 +338,7 @@ status block grew by ten.
 - the status block (re-stamped) · the *Captured* + *only NEW trade* paragraphs · *Substrate* / *Siblings*
 - `## 1. The evidence: a sink that ships with no source` (see Uncertain — the tallow bullet) · `## 2. The chain — one input, three outputs` · `## 3. And it is what gives the industrial land use teeth` (zoning unbuilt — `zoning-slate` is still a slate) · `## 4. The demand is honest` · `## 6. The cut: one pack or three?` · `## 7. What else the settlement pass implied` (see Uncertain — the miller row) · `## 8. Open` (all four open)
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## 3` → *until there is a trade that stinks, the industrial land use is a label* — the zoning thesis this pack tests; `## 4` → the `vocations.md` *NEVER INVENT A NEED* check applied three ways (already `vocations.md:32`'s rule; the application is this slate's)
 
 ### Uncertain — kept
@@ -381,7 +381,7 @@ only. The file grew by ten lines because the status block grew.
 ### Kept (UNBUILT)
 - everything, verbatim: the capture paragraph · *Related* · `## The three enforcement tiers — and the guardrail above all of them` · `## PrisonMixin — a locality you cannot leave` (the two invariants, the content-not-configuration list, the skin checklist, the experience rule) · `## The federal facility` · `## Timing — the split` · `## Open questions (for requirements)` 1–6, all open
 
-### Doctrine — kept, labelled
+### Doctrine — kept, labeled
 - `## The three enforcement tiers` → **the guardrail**: *real-conduct moderation never gets a diegetic costume* — the meta/fiction jargon rule applied to enforcement (memory `meta-vs-fiction-jargon`); *the first sentence of any future criminal-code conversation*. Not a backlog item; a candidate for `civics.md`'s jargon-standard section once any enforcement ships
 - `## PrisonMixin` → *the experience rule: a sentence must remain a PLACE*; *confinement as pure fun-removal should just be honest and be a ban*
 - `## Timing` → *an empty prison is a better statement than an arbitrary one* (Q3's instinct)

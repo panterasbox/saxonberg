@@ -46,7 +46,7 @@ Sibling docs:
 >
 > ⚠ `Quantity<U>` makes a real unit cheap to express, which is correct, and
 > therefore makes an **unearned** one cheap too. **Do not denominate in
-> liters what you modelled in vibes.** It is the complement to
+> liters what you modeled in vibes.** It is the complement to
 > `measurement.md`'s no-gauge rule — that one says *do not number the
 > undecidable*; this one says *if you do use a real unit, the unit obligates
 > you.*
