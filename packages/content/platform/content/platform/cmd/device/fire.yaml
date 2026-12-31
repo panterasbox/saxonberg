@@ -65,7 +65,7 @@ args:
 # kiln` and `fire in retort` bind exactly as before. The
 # in-burn adjustment stays the `damper` verb.
 options:
-  draft:
+  damper:
     type: string
     field: damper
     description: "The air to fire at: wide, open, half, low or banked"
