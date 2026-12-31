@@ -18,7 +18,7 @@
  *     liters.
  *   - the read: lagged by competence, never gated, and ⚠ **silent** — the
  *     scene text either side of a boundary must be identical, because a
- *     message would turn a judgement into a prompt.
+ *     message would turn a judgment into a prompt.
  */
 
 import '../../../../test-bootstrap';

@@ -6,7 +6,7 @@
 settings:
   # ⭐ Cutting is the skilled minute and sewing is the long hour, which
   # is why "cloth is the expensive part, sewing the cheap half" is true
-  # of the CLOTH and not of the time. A pattern takes judgement; a seam
+  # of the CLOTH and not of the time. A pattern takes judgment; a seam
   # takes patience.
   - key: tailoring.cut.baseMs
     value: "2400000"

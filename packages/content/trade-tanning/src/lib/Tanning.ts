@@ -179,7 +179,7 @@ export interface TanPit {
 
 export interface Tanning {
   /**
-   * ⭐⭐ **Lifted out of a pit** (controllers-are-io D10): the judgement half of
+   * ⭐⭐ **Lifted out of a pit** (controllers-are-io D10): the judgment half of
    * the trade, however the hand got there — `get hide from pit` is the whole
    * verb. Tanned through, it is leather, the pit pays for it in bark, and the
    * grade falls by whatever the pit cost it. Pulled early it is the same green

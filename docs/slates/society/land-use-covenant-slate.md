@@ -88,7 +88,7 @@ Every property of that law is the property we want:
 
 Cousins worth keeping in view because they are the same shape in other
 registers: an Amish *Ordnung* (a community's own covenant on its own
-means), a historic-district ordinance (no aluminium windows), "no
+means), a historic-district ordinance (no aluminum windows), "no
 engines on the lake", a fishery's gear rule (no nets, rod-and-line
 only), the mining law's ban on blasting near a boundary. ⭐ And the
 **close season**, which is a covenant on *when* rather than *with what*

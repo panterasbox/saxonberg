@@ -67,20 +67,20 @@ describe('refines — one act per beat', () => {
     expect(steps.some((s) => s.startsWith('boil'))).toBe(false);
   });
 
-  it('takes the copper off at the strike, and leaves a spoilt pan be', () => {
+  it('takes the copper off at the strike, and leaves a spoiled pan be', () => {
     expect(brain.next({ ...base, liquor: 'struck', onFire: true })).toBe('get copper');
     expect(brain.next({ ...base, liquor: 'struck', onFire: false })).toBe('get cone\nput cone on pot');
     expect(brain.next({ ...base, liquor: 'struck', coneReady: true })).toBe('pour copper into cone');
     expect(brain.next({ ...base, liquor: 'struck', coneAndPot: false })).toBeNull();
-    expect(brain.next({ ...base, liquor: 'spoilt', onFire: true })).toBeNull();
-    // ⭐ An estate spills a spoilt pan and starts again (config `spoilt: spill`).
-    const estate = brain.words({ kettle: 'kettle', spoilt: 'spill' });
-    expect(brain.next({ ...base, liquor: 'spoilt', onFire: true }, estate)).toBe('get kettle');
-    expect(brain.next({ ...base, liquor: 'spoilt', onFire: false }, estate)).toBe('spill kettle');
+    expect(brain.next({ ...base, liquor: 'spoiled', onFire: true })).toBeNull();
+    // ⭐ An estate spills a spoiled pan and starts again (config `spoiled: spill`).
+    const estate = brain.words({ kettle: 'kettle', spoiled: 'spill' });
+    expect(brain.next({ ...base, liquor: 'spoiled', onFire: true }, estate)).toBe('get kettle');
+    expect(brain.next({ ...base, liquor: 'spoiled', onFire: false }, estate)).toBe('spill kettle');
     // ⭐ A train kettle is LADLED where it stands — a full one won't budge.
-    const train = brain.words({ kettle: 'kettle', mold: 'hogshead', spoilt: 'spill', ladle: true });
+    const train = brain.words({ kettle: 'kettle', mold: 'hogshead', spoiled: 'spill', ladle: true });
     expect(brain.next({ ...base, liquor: 'struck', onFire: true, coneReady: true }, train)).toBe('pour kettle into hogshead');
-    expect(brain.next({ ...base, liquor: 'spoilt', onFire: true }, train)).toBe('spill kettle');
+    expect(brain.next({ ...base, liquor: 'spoiled', onFire: true }, train)).toBe('spill kettle');
   });
 
   it('⭐ seeds a strike in its mold — a piece of sugar taken up and put in, else a stir (D15)', () => {

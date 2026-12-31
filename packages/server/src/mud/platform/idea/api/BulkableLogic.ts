@@ -362,11 +362,11 @@ export class BulkableLogic extends ApiLogic {
           : 'holds';
       if (reception !== 'holds') {
         const floor = this.floorSurfaceNear(receiver);
-        const spilt =
+        const spilled =
           floor !== null
             ? this.transfer(from, floor, amount, via)
             : { applied: 0, notes: [] as BulkNote[] };
-        notes.push(...spilt.notes);
+        notes.push(...spilled.notes);
         notes.push({
           kind: 'target-declined',
           target: MessageApi.refOf(receiver),
@@ -374,7 +374,7 @@ export class BulkableLogic extends ApiLogic {
         });
         loseReceiver(receiver, reception);
         return {
-          applied: spilt.applied,
+          applied: spilled.applied,
           status: reception === 'melts' ? 'melted' : 'burned',
           notes,
         };

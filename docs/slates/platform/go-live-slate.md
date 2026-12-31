@@ -320,7 +320,7 @@ advisory jury, always public, reversal rates in the log).
 
 The owner: *"I wanna start minting capital standing right away to get the floor running and everything associated with
 it. it's the first standing award I can actually be confident about because its plain dollar for standing conversion
-there's no qualitative judgement to make. that said, I don't know if I can guarantee that the capital standing you earn
+there's no qualitative judgment to make. that said, I don't know if I can guarantee that the capital standing you earn
 now will retain its voting strength past the beta and into a real 1.0 go live with a ratified constitution. I suspect
 we'll want to purge everything when that happens but I can't say for sure. I definitely wouldn't want to rule it out.
 So you figure out the way we can mint capital standing under terms people will accept."*

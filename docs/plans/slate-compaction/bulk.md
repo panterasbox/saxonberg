@@ -18,7 +18,7 @@ Four things a reviewer should know first:
    a `Containable` in `contents`, the drink the interior slot, ice a bulk
    credit on the same slot) plus `Feeder`, `PlantPot`, `GardenBed`; and
    bulk.md's own *Deferred tails* still said *"documented, not built"*.
-   aluminium-can named *"a `category` home a `Crate` can reach"* — the
+   aluminum-can named *"a `category` home a `Crate` can reach"* — the
    home exists (`lib/bulk/VesselKind.ts`, bulk.md § ✅ RESOLVED); what
    remains is that `Crate` (`CirculatingMixin(StagedMixin(ContainerMixin(…)))`,
    `platform/thing/Crate.ts:20`) still does not compose it. Re-worded.
@@ -34,7 +34,7 @@ Four things a reviewer should know first:
    which did not exist; the slate's *Naming & presentation* decision
    (the short is authored, never composed; the long gets one per-viewer
    contents sentence) is SHIPPED · UNDOCUMENTED and now lives there.
-4. **The aluminium-can slate is a stress test, mostly doctrine.** Only
+4. **The aluminum-can slate is a stress test, mostly doctrine.** Only
    § 4 (the rows) and § 6's ✅ paragraphs were cuttable; § 1's ledger
    table is kept whole (one paragraph, rows mixed) with its stale rows
    named under *Uncertain*, and § 7 is kept and labeled *Doctrine* with
@@ -124,14 +124,14 @@ floors.
 
 ---
 
-## docs/slates/trades/aluminium-can-slate.md — 391 → 344 · Status PARTIAL → PARTIAL
+## docs/slates/trades/aluminum-can-slate.md — 391 → 344 · Status PARTIAL → PARTIAL
 
 A stress test, not a build list — the brief's *"largely doctrine; keep
 and label"* held. Grep for every Left item: `requiredClosureFor` returns
 `liquidTight` for all (`BulkableLogic.ts:88–92`); no `deposit`/`bottle-bill`
 under `lib/contract` or civics; trade-bottling's only recipe is
 `recipes/soft-drink.yaml` (a serving, not a canning `fill`); `remelt`
-appears only in a comment on `aluminium.yaml`; `Recipe.ts` has
+appears only in a comment on `aluminum.yaml`; `Recipe.ts` has
 `requiresHeatK` + `holdS` and no energy field; `carbonated` is read only
 as a prose tag (`CraftVessel.ts:306`, `BlendLabel.ts:124`) and never
 expires; `cola.yaml` has `nutrients: [water, sugar]` and no caffeine;
@@ -141,8 +141,8 @@ expires; `cola.yaml` has `nutrients: [water, sugar]` and no caffeine;
 So the backlog is real and the cuts are the two shipped stretches.
 
 ### Cut (SHIPPED · DOCUMENTED)
-- `## 4. The ideal can, as rows` body (132–156, 25) — code: `packages/content/trade-bottling/content/trade/bottling/thing/can.yaml` (`category: can`, `closure: sealed`, `open: true`, `interiorCapacity: 0.33`, `_materialPath: …/element/aluminium`) + `can-of-cola.yaml` (`open: false`, `interiorMaterial`/`interiorAmount`, `censusKey: mixer:cola-can`); doc: bulk.md § `category` (*the empty vessel row `/trade/bottling/thing/can` and the product row … the shared `category` string IS the relationship*). Heading + pointer left; the pointer names the two authoring differences (`_materialPath`; the empty authors no `censusKey`, the census derives `vessel:<category>`)
-- `## 6.` → the *✅ DONE in the libations MR* paragraph (172–182, 11) — code: the eight vessel rows, `Bottle.getCensusKey()` state-derive, `base-library/…/element/aluminium.yaml`, the bottling README; doc: bulk.md § `category` (census bullet), residency.md (the census). Replaced by one pointer line
+- `## 4. The ideal can, as rows` body (132–156, 25) — code: `packages/content/trade-bottling/content/trade/bottling/thing/can.yaml` (`category: can`, `closure: sealed`, `open: true`, `interiorCapacity: 0.33`, `_materialPath: …/element/aluminum`) + `can-of-cola.yaml` (`open: false`, `interiorMaterial`/`interiorAmount`, `censusKey: mixer:cola-can`); doc: bulk.md § `category` (*the empty vessel row `/trade/bottling/thing/can` and the product row … the shared `category` string IS the relationship*). Heading + pointer left; the pointer names the two authoring differences (`_materialPath`; the empty authors no `censusKey`, the census derives `vessel:<category>`)
+- `## 6.` → the *✅ DONE in the libations MR* paragraph (172–182, 11) — code: the eight vessel rows, `Bottle.getCensusKey()` state-derive, `base-library/…/element/aluminum.yaml`, the bottling README; doc: bulk.md § `category` (census bullet), residency.md (the census). Replaced by one pointer line
 - `## 6.` → the *✅ `jute` added to the fiber vocabulary* paragraph (197–198, 2) — code: `base-library/content/stuff/idea/material/textile/jute.yaml`, named by `trade-cooking`'s `salt-sack`/`coffee-sack` rows; a content row is its own record, but textiles.md never names the fiber → Handoff (one line)
 
 ### Graduated (SHIPPED · UNDOCUMENTED) — then cut
@@ -168,7 +168,7 @@ So the backlog is real and the cuts are the two shipped stretches.
 - `## 1.` table rows the code has since answered, kept because the table is one paragraph: **the vessel** (*wrong — narrates state, no material*) → fixed by the libations MR (`can.yaml`); **census** (*wrong — emptied can still counts*) → fixed (`Bottle.getCensusKey()` derives; bulk.md § `category`); **the empty** (*wrong — counts as product*) → fixed, and *"an empty can"* is the augmenter's *"The can is empty."*; **distribution** (*gap for the rest — the hand teleports*) → logistics shipped (logistics.md: induced lanes, the Route/Journey, the depot; `transport/src/thing/{Barge,HaulageRig}.ts`), though the pallet and a truck are still absent; **the product** → `can-of-cola` exists. The *to build* column of every other row still stands
 - `## 6.` → the ⚠ crate follow-up paragraph (212–221) — says *"the vessel kind lives on `BulkableMixin`, so a `Crate` … cannot carry it"* and points at *bulk.md § OPEN — `category` has no home a `Crate` can reach*. Both are stale: the kind is on `VesselKindMixin` (depends on nothing) and bulk.md's section is now headed *✅ RESOLVED — `category` now has a home a `Crate` can reach*. What is TRUE in it is the consequence — `Crate.ts:20` still composes `CirculatingMixin(StagedMixin(ContainerMixin(DetailedMixin(Thing))))`, no vessel kind, so an emptied crate still derives `vessel:<primaryKeyword>` and empties do not converge. Kept verbatim; Left re-worded to the remaining act (*`Crate` composes the vessel kind*). ⚠ bulk.md's own ✅ RESOLVED section is internally contradictory (it announces the mixin, then lists *"a small dedicated mixin"* among *the real candidates, for whoever picks this up*) — a doc defect outside a cut-only pass; flagged for the coordinator
 - `## 2.` → *Market-specific standards … the can is 330 mL because the shipped world is not America* — `interiorCapacity: 0.33` shipped; the *locality decides by law* half has no code (no legal-code substrate). Kept as doctrine-with-a-shipped-default
-- Overlaps for the cluster pass: the deposit ↔ `builds/legal-code-slate.md` (law as content) + `contract.md`'s escrow leg; the pallet/truck ↔ `logistics-slate` / `freight-slate`; primary production + `Recipe.energyKWh` ↔ `metal-chain-slate` / `mining-slate` (iron+steel shipped, aluminium's Bayer/Hall–Héroult has no owner); carbonation-goes-flat ↔ the spoilage/thermal reconcile-on-read pattern; 7.5 ↔ `builds/blood-slate.md` + `builds/standing-mint-slate.md` (the slate already points there)
+- Overlaps for the cluster pass: the deposit ↔ `builds/legal-code-slate.md` (law as content) + `contract.md`'s escrow leg; the pallet/truck ↔ `logistics-slate` / `freight-slate`; primary production + `Recipe.energyKWh` ↔ `metal-chain-slate` / `mining-slate` (iron+steel shipped, aluminum's Bayer/Hall–Héroult has no owner); carbonation-goes-flat ↔ the spoilage/thermal reconcile-on-read pattern; 7.5 ↔ `builds/blood-slate.md` + `builds/standing-mint-slate.md` (the slate already points there)
 
 ### Handoff (belongs in a doc outside my list)
 - → `textiles.md` (the fiber vocabulary / the `cellulose` tag passage, l.226–233), verbatim from the cut § 6 paragraph:
@@ -190,7 +190,7 @@ So the backlog is real and the cuts are the two shipped stretches.
 | slate | before | after | Status | Left | Size |
 |---|---|---|---|---|---|
 | `tails/bulkable-slate.md` | 900 | 409 | PARTIAL → PARTIAL | 6 → 10 | a wave → a wave |
-| `tails/aluminium-can-slate.md` | 391 | 344 | PARTIAL → PARTIAL | 7 → 10 | a wave → a wave |
+| `tails/aluminum-can-slate.md` | 391 | 344 | PARTIAL → PARTIAL | 7 → 10 | a wave → a wave |
 
 Classes across both: 18 cut SHIPPED · DOCUMENTED · 4 graduated into
 bulk.md (`### Container + Bulkable`, `### getContentsDescriptionFor`,
@@ -200,5 +200,5 @@ corrected because the code proves them false) · 5 superseded · 0 absorbed
 · 1 handoff (textiles.md, two lines) · 3 doctrine blocks labeled.
 
 `bulk.md` grew 484 → 547. No file outside `docs/slates/tails/{bulkable,
-aluminium-can}-slate.md`, `docs/subsystems/bulk.md` and this ledger was
+aluminum-can}-slate.md`, `docs/subsystems/bulk.md` and this ledger was
 touched. Nothing committed.

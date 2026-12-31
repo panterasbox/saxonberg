@@ -247,9 +247,9 @@ export default class MaturationProfile {
    * ⭐⭐ **The conversion at which the PRODUCT exists**, in `(0, 1]`.
    * Default `1` — the product appears only at full conversion, which is
    * what every profile did before this and what every shipped profile
-   * but the two whisky casks still does.
+   * but the two whiskey casks still does.
    *
-   * ⭐ Below 1 it makes *when to bottle* a decision. A whisky cask at
+   * ⭐ Below 1 it makes *when to bottle* a decision. A whiskey cask at
    * `0.25` holds drawable whiskey from a quarter of the way along —
    * young, pale, and graded by how far along it is
    * (`gradeBatch`'s maturity term), so the Lounge's sour

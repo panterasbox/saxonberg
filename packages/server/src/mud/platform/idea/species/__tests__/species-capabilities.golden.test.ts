@@ -231,11 +231,11 @@ function answers(sp: Species): Record<string, unknown> {
     // ── Habitat ──
     habitat: habitat?.getHabitat() ?? null,
     habitatByStage: habitat?.getHabitatByStage() ?? {},
-    // ── Physiology (vitals, blood, thermal strategy, moult, scent) ──
+    // ── Physiology (vitals, blood, thermal strategy, molt, scent) ──
     vitalProfile: phys?.getVitalProfile() ?? null,
     bloodGroups: phys?.getBloodGroups() ?? null,
     thermalStrategy: phys?.getThermalStrategy() ?? 'endotherm',
-    moultEveryDays: phys?.getMoultEveryDays() ?? 0,
+    moltEveryDays: phys?.getMoltEveryDays() ?? 0,
     smells: phys?.getSmells() ?? [],
     // ── Phenology ──
     phenology: phen?.getPhenology() ?? [],

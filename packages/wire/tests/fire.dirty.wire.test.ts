@@ -501,7 +501,7 @@ suite('⭐⭐⭐ 21–22. down the winze, and the damp the canary sings through'
   it('⭐⭐⭐ drive 22 — the CANARY is not what tells you', async () => {
     // The whole design of the third damp: firedamp is breathable at the
     // fractions that will kill you by burning, so the bird sings right
-    // through it and a miner who has learnt to trust the bird learns
+    // through it and a miner who has learned to trust the bird learns
     // that the bird is answering a different question. ⭐ What this can
     // see live is that the room is survivable — no respiration crisis —
     // while the gas is there to be measured.

@@ -22,7 +22,7 @@
 >
 > **This slate is not really about flowers.** Flowers are the cleanest
 > exemplar of a category the game has never modeled: **goods whose entire
-> value is what they mean.** Jewellery, heirlooms, trophies, medals and
+> value is what they mean.** Jewelry, heirlooms, trophies, medals and
 > relics are the same shape. Design it once, on the case where it is most
 > obviously true.
 
@@ -268,7 +268,7 @@ build; a bubble that inflates the money supply is not a lesson, it is a bug.
   [provenance](../../subsystems/provenance.md), or neither?
 - How does the futures leg respect money conservation? **Blocking.**
 - Do ornamentals wait on the genome or take parentage-seeding? *(Lean: seed.)*
-- Does this generalize now — jewellery, heirlooms, trophies — or after flowers
+- Does this generalize now — jewelry, heirlooms, trophies — or after flowers
   prove the shape? *(Lean: after. Two instances is where a pattern is named.)*
 
 ## Scope guardrails

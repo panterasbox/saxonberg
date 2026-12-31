@@ -345,7 +345,7 @@ a venue did not cost us its lesson — it returns as the dressing floor.
 **Where it lives is decided by whether it needs a furnace.** Mechanical
 dressing (sort · crush · wash) is **`trade-mining`** — a hammer and
 water, at the pithead. **Roasting** — heating ore in air to drive off
-sulphur or carbonate before reduction — is a furnace act and belongs to
+sulfur or carbonate before reduction — is a furnace act and belongs to
 **`trade-smelting`**. A principled line, and it matches where the work
 physically happened.
 

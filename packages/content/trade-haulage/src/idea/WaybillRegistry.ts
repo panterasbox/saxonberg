@@ -55,7 +55,7 @@ import type { BoundaryRole } from '@saxonberg/server/mud/lib/security/BoundaryRo
 
 /** The platform's document kind for a filed bill. */
 export const BILL_OF_LADING_KIND = 'bill-of-lading';
-/** The platform's document kind for a bailee's acknowledgement. */
+/** The platform's document kind for a bailee's acknowledgment. */
 export const WAREHOUSE_RECEIPT_KIND = 'warehouse-receipt';
 
 /** The branch under a business where its bills live. */
@@ -108,7 +108,7 @@ export interface BillOfLading {
  */
 export type CarriagePath = 'ship' | 'gig' | 'brain';
 
-/** A bailee's acknowledgement that it holds named goods for a depositor. */
+/** A bailee's acknowledgment that it holds named goods for a depositor. */
 export interface WarehouseReceipt {
   receiptId: string;
   /** What is held, and whose it is. */

@@ -28,7 +28,7 @@ fractions:
   # (0.72 of it) and carry 0.6 — so running a peated spirit through
   # here does not concentrate the smoke, it thins it. That is what
   # "neutral spirit" means, and it is why a gin house buys wash spirit
-  # and a whisky house does not rectify.
+  # and a whiskey house does not rectify.
   #
   # Mass balance: 0.01x1 + 0.04x1 + 0.67x0.6 + 0.08x1.5 = 0.572.
   - key: foreshots

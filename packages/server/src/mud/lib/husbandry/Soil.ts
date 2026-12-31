@@ -176,7 +176,7 @@ export const SOIL_ORGANIC_MATTER_RESERVE_KEY = "organicMatter";
  * Built by rest and roots; destroyed by hooves on wet ground. It is the
  * one interlock that runs ranching→farming as a HARM rather than a
  * benefit, which is what makes *"put the herd on the tired field"* a
- * judgement rather than a free move.
+ * judgment rather than a free move.
  */
 export const SOIL_STRUCTURE_RESERVE_KEY = "structure";
 
@@ -2224,7 +2224,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       this.reconcileSoil();
       // ⚠⚠ WETNESS is the multiplier, and it is the whole rule. Dry
       // ground takes hooves; saturated ground is destroyed by them —
-      // which is why *put the herd on the tired field* is a judgement
+      // which is why *put the herd on the tired field* is a judgment
       // about the WEATHER rather than about the field.
       const wetness = this.reserveFraction(SOIL_MOISTURE_RESERVE_KEY) ?? 0;
       const damage = intensity * poachingFactor * wetness * wetness;

@@ -69,7 +69,7 @@ function bearsWords(kg: number): string {
   return 'nothing heavier than a dog';
 }
 
-/** The ice line, banded: presence for anyone, judgement, then figures. */
+/** The ice line, banded: presence for anyone, judgment, then figures. */
 function iceLine(ice: IceRecord, band: CompetenceBandName): string {
   if (ice.thicknessM <= 0) {
     return ice.reason === 'running'
@@ -79,12 +79,12 @@ function iceLine(ice: IceRecord, band: CompetenceBandName): string {
   const lies = ice.perennial ? 'ice lies on the water, and has for years' : 'ice lies on the water';
   if (!CompetenceBand.atOrAbove(band, 'competent')) return lies;
   const bears = ice.bearsKg >= 80 && !ice.rotting;
-  const judgement = ice.rotting
+  const judgment = ice.rotting
     ? 'it is rotten — honeycombed and dark'
     : bears
       ? 'it looks solid enough to walk on'
       : 'it would not bear you';
-  if (!CompetenceBand.atOrAbove(band, 'proficient')) return `${lies}; ${judgement}`;
+  if (!CompetenceBand.atOrAbove(band, 'proficient')) return `${lies}; ${judgment}`;
   const kind = ice.quality === 'snow-ice' ? 'white snow-ice' : 'black ice';
   return (
     `${lies}: ${(ice.thicknessM * 100).toFixed(0)} cm of ${kind}` +

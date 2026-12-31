@@ -693,7 +693,7 @@ export class Recipe {
     // ⚠ A difficulty word outside the vocabulary used to be credited as
     // `easy` by `recordCraftEvidence`, silently — eighteen rows shipped
     // saying `moderate` or `simple` and were recorded as the easiest rung
-    // there is. A misspelt ladder placement fails the pack at READ now.
+    // there is. A misspelled ladder placement fails the pack at READ now.
     if (r.difficulty && !DIFFICULTIES.includes(r.difficulty as never)) {
       throw new Error(
         `Recipe '${r.recipeId}': 'difficulty' is ` +
@@ -884,7 +884,7 @@ export class Recipe {
       if (extra.length > 0) {
         throw new Error(
           `Recipe '${recipeId}': volatiles[${i}] has unknown key(s) ` +
-            `${extra.join(', ')} — a misspelt key is a retort that ` +
+            `${extra.join(', ')} — a misspelled key is a retort that ` +
             `quietly makes no tar`,
         );
       }

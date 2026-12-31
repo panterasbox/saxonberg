@@ -914,7 +914,7 @@ slate flags them as separate projects):
 - ~~**Mobile cockpit**~~ — **shipped**. The chrome half landed
   2026-08-12 (Build C, client-rebuild Wave 1); the **play surface**
   landed with waves 2.5 + 4: one card per thing you look at, stacking
-  and ageing, one strip of named views, the radial and the prompt
+  and aging, one strip of named views, the radial and the prompt
   strip, all at both form factors. See
   [card-surface.md](./subsystems/card-surface.md) and
   [client-shell.md](./subsystems/client-shell.md).

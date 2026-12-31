@@ -7,7 +7,7 @@
  * stinkdamp reeks, which is why smell and the canary are complementary
  * rather than redundant. Firedamp is neither — ⭐ **it is breathable at
  * the fractions that will kill you**, so the bird sings right through it
- * and a miner who has learnt to trust the bird learns that the bird is
+ * and a miner who has learned to trust the bird learns that the bird is
  * answering a different question.
  *
  * What it does is BURN. And every term in that is already true of

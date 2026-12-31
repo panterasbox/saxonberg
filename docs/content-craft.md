@@ -363,7 +363,7 @@ of the joke was discarded — hollowness operating at the scale of a gag.
   staff on the rail, the stage habits resurfacing, *"Mostly, it took."*
   Nobody needs anything to parse that.
 - the Moonlighting layer goes in a `details:` key or a prop — a framed
-  still, a residual cheque, a poster for a show nobody has heard of in
+  still, a residual check, a poster for a show nobody has heard of in
   the back office. A newcomer reads *"he used to be on TV."* An old
   EotLer reads *the* reference.
 - ⭐ and the gate already exists. The `real` node is guarded on

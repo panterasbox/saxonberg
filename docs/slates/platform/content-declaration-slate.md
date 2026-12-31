@@ -295,7 +295,7 @@ limit) is its natural first content.
   temperature, rather than more bands. **[OPEN — a second axis covenants can read, or description
   only?]**
 - **Made with needs four decisions before the build:** (1) bought-in goods with no production chain
-  (the aluminium can, the house tablet, the saline bag) need a declared station or a stamp; (2)
+  (the aluminum can, the house tablet, the saline bag) need a declared station or a stamp; (2)
   fungible bulk (flour, coal) carries where it came from per item, or takes the worst case; (3) how
   far back the chain is followed — the station, or through the fuel's own extraction; (4) a
   *knowledge* gate (*"no modern medicine"*, synthetic dye) cannot be a prime mover — it is § 3.4's

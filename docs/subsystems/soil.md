@@ -157,7 +157,7 @@ rock:**
   fine texture holds water. Six independent draws would produce
   free-draining clay on a flat bottom, which no field has ever been.
   Texture is a **smooth** field over a 5-cell lattice for the same
-  reason: ground has a light end and a heavy end, not a chequerboard.
+  reason: ground has a light end and a heavy end, not a checkerboard.
 
 ⚠ The thirty lines of hash-and-mix are **re-implemented, not imported**
 (D6) — the fourth instance, same ruling: shared shape, not shared code.

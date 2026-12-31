@@ -8,7 +8,7 @@ data:
   _address: market-street/corner
   coords: { x: 0, y: 0, z: 0 }
   longDescription: |
-    Market Street begins here, on a corner paved in great slabs of gray stone. Green iron lampposts with frosted globes stand along the kerb at even paces, and a green bench waits beneath the nearest of them. The shopfronts run unbroken down both sides of the street, glass and dark wood and gilt lettering, every one of them finished, as though the street had been ordered whole from a catalogue and delivered in a single night. Nobody is behind any of the counters. On the corner stands a small brass-and-green TPA booth, and across from it Goodkin's front glows warm.
+    Market Street begins here, on a corner paved in great slabs of gray stone. Green iron lampposts with frosted globes stand along the curb at even paces, and a green bench waits beneath the nearest of them. The shopfronts run unbroken down both sides of the street, glass and dark wood and gilt lettering, every one of them finished, as though the street had been ordered whole from a catalogue and delivered in a single night. Nobody is behind any of the counters. On the corner stands a small brass-and-green TPA booth, and across from it Goodkin's front glows warm.
 
     Goodkin's is to the north. The street runs on to the east.
   details:
@@ -21,7 +21,7 @@ data:
       description: |
         A green slatted bench on iron legs. Its paint is unscuffed, as if nobody has ever waited here for anything.
     pavement:
-      keywords: [pavement, slabs, stone, paving, kerb, ground]
+      keywords: [pavement, slabs, stone, paving, curb, ground]
       description: |
         Great slabs of gray stone, close-jointed and level, with no chewing gum in the cracks and no cracks to speak of.
     shopfronts:

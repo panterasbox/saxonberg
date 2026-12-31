@@ -6,7 +6,7 @@
 > [silk-slate.md](../slates/trades/silk-slate.md)
 
 A tray of silkworms eats cut mulberry leaf for about a month, ages by the
-warmth of the room it stands in, moults four times, wanders, and spins.
+warmth of the room it stands in, molts four times, wanders, and spins.
 The cocoons must then be **stifled** — held hot enough, long enough, to
 kill the pupa — within about ten days, or the moths break the thread on
 their way out and lay the next lot where they stood. That deadline is the
@@ -38,7 +38,7 @@ as a colony is the hive's ([apiculture.md](apiculture.md)). Nothing mints a
   leaf on the walk that day is the keeper's judgment, not the engine's.
 - **The clock is degree-days** off the tray's own temperature trajectory
   (base 10 °C): hatch at 150, five ages ending at 52 · 97 · 157 · 232 ·
-  352 after hatch, the last tenth of ages I–IV a moult (asleep, eating
+  352 after hatch, the last tenth of ages I–IV a molt (asleep, eating
   nothing). Reconcile-on-read, no far-past guard.
 - **Feeding is a soft limit.** Leaf is contents (`put leaf in tray`; the
   tag `silkworm-fodder`). Each window takes the age-weighted demand from
@@ -53,7 +53,7 @@ as a colony is the hive's ([apiculture.md](apiculture.md)). Nothing mints a
 - **A tray is named by what is on it** — *a tray of silkworms*, *of cocoons*, *of eggs*, *of wandering/spinning/sleeping/dead silkworms* (`RearingTray.getShortDescription`), so a room of trays can be told apart and `look silkworms` finds the working one.
 - **Reads are words.** `rearingLine()` via a markup augmenter: *eggs,
   waiting for warmth* · *in their third age, eating* · *restless, heads
-  raised* · *asleep for the moult* · *the sound of rain on leaves* ·
+  raised* · *asleep for the molt* · *the sound of rain on leaves* ·
   *wandering* · *spinning*. Never a number.
 
 ## ⭐⭐ One worm, three bodies (organism-biology D10)
@@ -72,7 +72,7 @@ an hour apart while the rearing lives) and the staging setter
 `setDegreeDays` (reached through `testharness stage`).
 
 - **The degree-day law is one** (`lib/LarvalClock.ts`): the tray and a
-  worm off it read the same ages and moults.
+  worm off it read the same ages and molts.
 - **Its stage is its clock's**: on a live tray, the tray's (a larva, or a
   pupa while spinning); off it, its own form — `larva`, `pupa`, `moth`.
   Larva → `newborn`, pupa → `juvenile`, moth → `adult`; the species'

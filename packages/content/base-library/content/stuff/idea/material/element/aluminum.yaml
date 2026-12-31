@@ -1,4 +1,4 @@
-# Aluminium — Al, atomic number 13. Light, soft, silvery; the beverage
+# Aluminum — Al, atomic number 13. Light, soft, silvery; the beverage
 # can, the foil, the aircraft skin. Passivates instantly in air (a
 # hairline oxide film — it does not rust the way iron does, which is why
 # an empty can on the roadside is still a can a decade later). Primary
@@ -8,13 +8,13 @@
 # hydro dams. Remelting scrap costs ~5 % of that, which is why the can
 # is the most-recycled beverage container on Earth: a used can is back
 # on a shelf as a new can in roughly sixty days. Both facts are the
-# point of this row — see the aluminium-can slate.
+# point of this row — see the aluminum-can slate.
 class: /platform/idea/material/ElementalMetal
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).
   degradation: { corrosion: { perYear: 0.002, product: white oxide } }
-  name: aluminium
-  keywords: [aluminium]
+  name: aluminum
+  keywords: [aluminum]
   density: 2700
   specificHeat: 897
   thermalConductivity: 237
@@ -23,7 +23,7 @@ data:
   # How far it gives before it stays bent, %.
   elasticity: 0.05
   # Electrical conductivity (S/m) — ~3.5×10⁷, ~60 % of copper by volume
-  # but twice copper per unit mass (overhead power lines are aluminium).
+  # but twice copper per unit mass (overhead power lines are aluminum).
   electricalConductivity: 3.5e7
   # Phase change (thermal): melts at 933 K (a kitchen-scale furnace
   # remelts it), boils at 2743 K; fusion 397 kJ/kg, vaporization 10.9 MJ/kg.

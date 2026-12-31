@@ -553,7 +553,7 @@ verb as rows. But two of these afford **nothing**, and that is the finding:
 |---|---|
 | ⭐ **smoker** | **not a verb** — a held instrument that changes the outcome of opening the hive |
 | **veil · gloves · suit** | **not a verb** — worn covering that changes the same outcome |
-| **hive tool** | prising apart boxes and frames propolised shut |
+| **hive tool** | prying apart boxes and frames propolised shut |
 | **frames · supers** | the room you give the colony; **supering is `place`** |
 | **extractor** | spinning honey out without destroying comb (the advance rung) |
 

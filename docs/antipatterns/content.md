@@ -163,7 +163,7 @@ indistinguishable from a deadlock, and it cost three drive runs and two
 (correct, unnecessary) reentry guards before a ten-second unit test
 said *the engine is fine, look at the content* (2026-09-24).
 
-⚠ A player hits it identically. It is not a test artefact.
+⚠ A player hits it identically. It is not a test artifact.
 
 **The diagnostic lesson, which generalizes past keywords:** a session
 that stops answering is not evidence of a deadlock — it is evidence that

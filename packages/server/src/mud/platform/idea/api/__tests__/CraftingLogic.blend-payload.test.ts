@@ -5,7 +5,7 @@
  * `applyBulkOutput`'s authored-material branch set the output's material,
  * its amount and the maker — and nothing else. So a recipe was the one
  * way matter could move in this game **without its concentrations moving
- * with it**: vatting two badly-cut bottles of whisky produced one bottle
+ * with it**: vatting two badly-cut bottles of whiskey produced one bottle
  * that read clean, and every pour-side anti-laundering guard
  * (`DissolvedToxins`, `Contamination`, `Freshness`) could be walked
  * straight around by anyone with a recipe.
@@ -68,9 +68,9 @@ class TestDistiller extends EmployedMixin(
   }
 }
 
-const MALT_MAT = '/test/material/malt-whisky';
-const GRAIN_MAT = '/test/material/grain-whisky';
-const BLEND_MAT = '/test/material/blended-whisky';
+const MALT_MAT = '/test/material/malt-whiskey';
+const GRAIN_MAT = '/test/material/grain-whiskey';
+const BLEND_MAT = '/test/material/blended-whiskey';
 const BOTTLE = '/test/thing/blend-bottle';
 
 let store: Record<string, Record<string, unknown>[]>;
@@ -157,23 +157,23 @@ beforeEach(async () => {
     return g as never;
   });
 
-  registerMaterial(MALT_MAT, 'malt whisky', ['liquid', 'malt-whisky']);
-  registerMaterial(GRAIN_MAT, 'grain whisky', ['liquid', 'grain-whisky']);
-  registerMaterial(BLEND_MAT, 'blended whisky', ['liquid', 'blended-whisky']);
+  registerMaterial(MALT_MAT, 'malt whiskey', ['liquid', 'malt-whiskey']);
+  registerMaterial(GRAIN_MAT, 'grain whiskey', ['liquid', 'grain-whiskey']);
+  registerMaterial(BLEND_MAT, 'blended whiskey', ['liquid', 'blended-whiskey']);
 
   store.recipes!.push({
-    recipeId: 'vat-whisky',
-    name: 'Blended Whisky',
-    keywords: ['vat-whisky'],
+    recipeId: 'vat-whiskey',
+    name: 'Blended Whiskey',
+    keywords: ['vat-whiskey'],
     inputSlots: [
-      { slot: 'malt', category: 'malt-whisky', minGrade: 'poor', measureL: 0.3 },
-      { slot: 'grain', category: 'grain-whisky', minGrade: 'poor', measureL: 0.45 },
+      { slot: 'malt', category: 'malt-whiskey', minGrade: 'poor', measureL: 0.3 },
+      { slot: 'grain', category: 'grain-whiskey', minGrade: 'poor', measureL: 0.45 },
     ],
     toolCapabilities: ['vat'],
     outputApplication: 'bulk',
     outputTemplate: BOTTLE,
     outputMaterial: BLEND_MAT,
-    outputAppearance: 'a deep amber blended whisky',
+    outputAppearance: 'a deep amber blended whiskey',
     baseGradeBand: '',
   });
   catalogue = makeStuffAtPath(
@@ -213,7 +213,7 @@ describe('a recipe carries its inputs concentrations', () => {
       dissolvedToxins: [{ type: 'methanol', amount: 40 }],
     });
 
-    const res = await craftAs(distiller, 'vat-whisky');
+    const res = await craftAs(distiller, 'vat-whiskey');
     expect(res.ok, JSON.stringify(res)).toBe(true);
 
     const out = outputOf(res);
@@ -232,7 +232,7 @@ describe('a recipe carries its inputs concentrations', () => {
     });
     await sourceBottle(GRAIN_MAT, 0.45, {});
 
-    const res = await craftAs(distiller, 'vat-whisky');
+    const res = await craftAs(distiller, 'vat-whiskey');
     expect(res.ok).toBe(true);
     const payload = BulkableApi.slotFor(outputOf(res), undefined)!.getPayload();
     expect(
@@ -249,7 +249,7 @@ describe('a recipe carries its inputs concentrations', () => {
     });
     await sourceBottle(GRAIN_MAT, 0.45, {});
 
-    const res = await craftAs(distiller, 'vat-whisky');
+    const res = await craftAs(distiller, 'vat-whiskey');
     expect(res.ok).toBe(true);
     const payload = BulkableApi.slotFor(outputOf(res), undefined)!.getPayload();
     expect(
@@ -262,7 +262,7 @@ describe('a recipe carries its inputs concentrations', () => {
     await sourceBottle(MALT_MAT, 0.3, {});
     await sourceBottle(GRAIN_MAT, 0.45, {});
 
-    const res = await craftAs(distiller, 'vat-whisky');
+    const res = await craftAs(distiller, 'vat-whiskey');
     expect(res.ok).toBe(true);
     const payload = BulkableApi.slotFor(outputOf(res), undefined)!.getPayload();
     expect(payload?.dissolvedToxins).toBeUndefined();
@@ -277,16 +277,16 @@ describe('a recipe carries its inputs concentrations', () => {
     await sourceBottle(MALT_MAT, 0.3, {});
     await sourceBottle(GRAIN_MAT, 0.45, {});
 
-    const res = await craftAs(distiller, 'vat-whisky');
+    const res = await craftAs(distiller, 'vat-whiskey');
     expect(res.ok).toBe(true);
     const payload = BulkableApi.slotFor(outputOf(res), undefined)!.getPayload();
-    expect(payload?.appearance).toBe('a deep amber blended whisky');
+    expect(payload?.appearance).toBe('a deep amber blended whiskey');
   });
 
   it('still names the maker — the identity stamp is not displaced', async () => {
     await sourceBottle(MALT_MAT, 0.3, {});
     await sourceBottle(GRAIN_MAT, 0.45, {});
-    const res = await craftAs(distiller, 'vat-whisky');
+    const res = await craftAs(distiller, 'vat-whiskey');
     expect(res.ok).toBe(true);
     const payload = BulkableApi.slotFor(outputOf(res), undefined)!.getPayload();
     expect(payload?.maker).toBeTruthy();
@@ -300,8 +300,8 @@ describe('Recipe.imparts — what the working itself adds', () => {
       name: 'Smoked Vatting',
       keywords: ['vat-smoked'],
       inputSlots: [
-        { slot: 'malt', category: 'malt-whisky', minGrade: 'poor', measureL: 0.3 },
-        { slot: 'grain', category: 'grain-whisky', minGrade: 'poor', measureL: 0.45 },
+        { slot: 'malt', category: 'malt-whiskey', minGrade: 'poor', measureL: 0.3 },
+        { slot: 'grain', category: 'grain-whiskey', minGrade: 'poor', measureL: 0.45 },
       ],
       toolCapabilities: ['vat'],
       outputApplication: 'bulk',

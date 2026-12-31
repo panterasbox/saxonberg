@@ -292,7 +292,7 @@ shipped rows:
 ⚠⚠ **Not a ratchet.** The sum is an invariant: there is no honest census
 of bodies that are 40 % nothing, so there is no ceiling to lower.
 
-`lint:census` reads a cut's `tissues` as identity refs — a misspelt muscle
+`lint:census` reads a cut's `tissues` as identity refs — a misspelled muscle
 would otherwise be **a cut with no texture and no weight**, minted happily
 with nothing saying a word.
 

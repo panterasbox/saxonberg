@@ -351,7 +351,7 @@ works.*
   story the polity can dramatize*, not a retcon. Departments: the
   **Registry** (⚠ shipped as a rented annex off the station frontage —
   §4.4 should *be* it), the **Watch**, **Works**, the **Almonry**
-  (welfare). Seats: Administrator, **Magistrate** (city law, the gaol,
+  (welfare). Seats: Administrator, **Magistrate** (city law, the jail,
   market disputes), **Treasurer** (the landing seat for the reserve lever
   the meta CB Governor holds today), Registrar, Captain of the Watch.
 - **The University** (thin): its own `Government`; Chancellor deferred.

@@ -192,7 +192,7 @@ outcome. Abstract the parts of a lifecycle that are meaningful to the
 player and that the platform can persist and compute; leave the rest to
 the next author.
 
-That is the same judgement the fidelity ladder above asks for, stated
+That is the same judgment the fidelity ladder above asks for, stated
 from the author's side rather than the engine's: the question is never
 *how much could be modeled*, it is *how much of the alphabet this costs
 and who spends what is left*.

@@ -19,7 +19,7 @@
  *
  * ⚠ What the dog actually does is quiet the stock around it — the same
  * `handle` an hour of somebody's time would have bought, delivered by
- * standing there. It cannot do the acts that need judgement about THIS
+ * standing there. It cannot do the acts that need judgment about THIS
  * animal (the draft, the cull, the paddock move); those are the
  * batchable test's other side and stay the player's.
  *

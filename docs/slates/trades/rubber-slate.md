@@ -6,7 +6,7 @@
 > corrections, the supply (Hevea under glass, dandelion, caprock sulfur),
 > the rubber works, and stretch → [construction.md](../../subsystems/construction.md)
 > · [rubber.md](../../subsystems/rubber.md)
-> **Left:** synthetic rubber and tyres
+> **Left:** synthetic rubber and tires
 > ([destructive-distillation-slate](./destructive-distillation-slate.md))
 > · compression molding, a pressed pan, consumed molds
 > ([molding-slate](./molding-slate.md)) · the stove house's
@@ -118,7 +118,7 @@ Better than magic, which is inquiry's own showcase, for four reasons:
   pump is the first object in this world that genuinely needs a seal.
 - **Tubing and hose** — brewing, the hearthworks, the medic vertical.
 - **Elastic** — textiles again (fit is two numbers and a stamp).
-- **Tyres** — logistics, where *a vehicle is a room that moves* and tyres
+- **Tires** — logistics, where *a vehicle is a room that moves* and tires
   are a term on the cost surface. Furthest out; do not scope it here.
 
 ---
@@ -320,7 +320,7 @@ instrument and your own measurements.
    costs one material row.
 4. **No new pack for the consumers.** Boots and gloves are `Garment`
    rows; gaskets belong to whoever builds the pump.
-5. ⛔ **Tyres, vehicles, oil, gas and plastics are NOT in scope.** They
+5. ⛔ **Tires, vehicles, oil, gas and plastics are NOT in scope.** They
    are the next epoch's argument and they inherit this one's mechanism.
 6. ⭐ **latex · rubber · ebonite are three `Material` rows**, not one
    parameterized material — the metal chain's precedent (the sulfur

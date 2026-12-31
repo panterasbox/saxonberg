@@ -172,7 +172,7 @@ give every part of the chain a reason), then **2**, then **4**.
 The sleep slate holds the owner's design — **logout is sleep**; one **wake
 reconcile** integrates the away time as a night spent where and how you lay
 down; rest quality from the surface, how kept, what you wore and the room's
-heat; pyjamas as consequences; absence never starves (needs plateau). This
+heat; pajamas as consequences; absence never starves (needs plateau). This
 adds **what a good night GIVES**, from **Borbély's two-process model**:
 
 - **sleep pressure** builds while awake and discharges in sleep (felt

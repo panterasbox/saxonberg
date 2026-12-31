@@ -87,7 +87,7 @@ one at the document (the catalogue's `parse` runs every authored field
 through its setter, at install and on first read): boundaries out of order, a band the grade vocabulary has
 never heard, an empty character, a last fraction that claims the whole
 charge (a pot that gives up everything it holds is not a still) — and
-⭐ **a character containing a digit**, because the cut is a judgement and
+⭐ **a character containing a digit**, because the cut is a judgment and
 not a gauge.
 
 ### The state machine
@@ -182,7 +182,7 @@ from their transcript.
 
 ⚠ **And nothing announces a boundary.** No note, no scene line, no push.
 The character changes on the next `smell` and that is the whole signal; a
-message would turn a judgement into a prompt. A test asserts the pour's
+message would turn a judgment into a prompt. A test asserts the pour's
 notes are byte-identical either side of a boundary.
 
 The augmenter is filter-gated (`smell` / `taste` only). `look` gets the
@@ -371,7 +371,7 @@ ceremony."* See the table above.
 ⭐ The grain line arrived the same day as rows only — a second schedule
 (`grain-wash`) keyed on a second wash material, with a shorter head and a
 longer, more neutral heart. **No code knew there were two kinds of
-whisky.** ⚠ Its `aromaticCarry` is flat at 1 deliberately: unpeated wheat
+whiskey.** ⚠ Its `aromaticCarry` is flat at 1 deliberately: unpeated wheat
 carries nothing to redistribute, and authoring a late carry there would
 assert a chemistry that is not in the charge.
 

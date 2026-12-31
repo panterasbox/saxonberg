@@ -601,7 +601,7 @@ describe('soil state — water lives in the ground now', () => {
     // the bed as it was read, whoever was looked at first would drink
     // first once the bed ran low.
     function runDryWindow(readFirst: 'a' | 'b'): [number, number] {
-      // Meagre WATER (0.5 L) but ample earth, so the only thing the two
+      // Meager WATER (0.5 L) but ample earth, so the only thing the two
       // plants can compete over is the reserve — which is the point.
       const bed = makeBed(12, 4, 0.5);
       place(bed);

@@ -134,8 +134,8 @@ itself (a kept animal) moved onto its own record
 
 ## ⭐ What identity means for a vessel — the row is provenance, the instance is the thing
 
-⚠ **Added 2026-08-29** (the aluminium-can review; slate
-`slates/trades/aluminium-can-slate.md`). A question worth settling
+⚠ **Added 2026-08-29** (the aluminum-can review; slate
+`slates/trades/aluminum-can-slate.md`). A question worth settling
 before the returns/deposit work: *drink the cola — what are you left
 with, and is it the same object?*
 

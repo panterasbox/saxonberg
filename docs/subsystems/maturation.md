@@ -173,7 +173,7 @@ What changed for maturation:
 `MaturationProfile.productAtFraction`, in `(0, 1]`, default **1**: the
 conversion at which the interior becomes the product. At 1 the product
 exists only at full conversion, which is what every profile did before
-and what every shipped profile but the two whisky casks still does.
+and what every shipped profile but the two whiskey casks still does.
 
 Below 1 it opens a window, and `gradeBatch` gains a **third weakest
 link** — a maturity term climbing from `poor` at `productAtFraction` to
@@ -191,7 +191,7 @@ maturity term is `masterful` and `min` leaves the other two untouched —
 so it cannot change behavior nothing opted into.
 
 ⚠ It never RAISES a band. A `fair` cut left in oak for a year is still
-fair whisky: time improves whiskey, it does not absolve a distiller.
+fair whiskey: time improves whiskey, it does not absolve a distiller.
 
 ## ⭐ The age statement
 

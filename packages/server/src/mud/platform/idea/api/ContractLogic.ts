@@ -509,7 +509,7 @@ const MAX_WATCH_SAMPLE_SEC = 900;
  * those minutes simply do not count. That is the same doctrine as the
  * guard who was robbed blind and still gets paid. **The engine measures
  * presence, not virtue**, and a bad guard is expressed by a short
- * paycheque instead of by a prohibition somebody had to write.
+ * paycheck instead of by a prohibition somebody had to write.
  */
 async function reconcileWatchesImpl(): Promise<number> {
   if (!active()) return 0;

@@ -280,9 +280,9 @@ suite('2. pump well, and carry water a machine raised', () => {
     note(`fill pail from well → ${refusedFor(fill) ?? 'ok'} · ${said.trim()}`);
     expect(refusedFor(fill), `fill was refused: ${JSON.stringify(fill.notes)}`).toBeNull();
     // ⭐ The witness is the pail's own state: it has something in it to spill.
-    const spilt = await read(k, 'spill pail');
-    note(`spill pail → ${spilt.trim()}`);
-    expect(spilt).toMatch(/you spill/i);
+    const spilled = await read(k, 'spill pail');
+    note(`spill pail → ${spilled.trim()}`);
+    expect(spilled).toMatch(/you spill/i);
   });
 });
 

@@ -325,7 +325,7 @@ describe('the ground works a shoe loose', () => {
     lose();
     expect(looks(h, by)).toMatch(/She has thrown a shoe\./);
     expect(toRoom.join(' '), 'the look is not told to a room').not.toMatch(THROWN);
-    // A shoe on it again, and then prised off by hand.
+    // A shoe on it again, and then pried off by hand.
     expect(nail(h, shoe())).toBeNull();
     expect(looks(h, by)).not.toMatch(THROWN);
     const on = shoes(h)[0]!;

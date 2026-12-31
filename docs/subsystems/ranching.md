@@ -513,7 +513,7 @@ bond an economic consequence **without giving any livestock a bond
 stat**. Three jobs: it herds, it guards (a dog in the yard is why the fox
 does not come), and it keeps deer off the crop.
 
-⚠ It cannot do the acts that need judgement about THIS animal — the
+⚠ It cannot do the acts that need judgment about THIS animal — the
 draft, the cull, the paddock move. That is the batchable test's other
 side.
 
@@ -615,7 +615,7 @@ rather than inside ranching.
 
 ⚠⚠ **D45 scopes all of it.** What accrues in your **absence** is a slope;
 what happens in your **presence** may be a cliff; **weather is neither**,
-because it is not a judgement on you.
+because it is not a judgment on you.
 
 - ⭐⭐ **The hay fire** — hay put up wet heats until the barn burns, weeks
   after a mistake that was invisible at the time. No roll anywhere in it:

@@ -369,7 +369,7 @@ describe('⭐⭐ the floor\'s clock runs on a mechanism that is TRUE', () => {
  * ⭐⭐⭐ The PEATED kiln — the same act over a different fire, and the
  * decision that makes whiskey a product rather than a chemistry demo.
  *
- * Everything that distinguishes a peated whisky from a clean one follows
+ * Everything that distinguishes a peated whiskey from a clean one follows
  * from choosing between two lines on one board. Nothing downstream is
  * authored twice: the smoke is a concentration, so it survives the mash,
  * the ferment, the grind and the pour by the same arithmetic that moves

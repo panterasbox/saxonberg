@@ -482,7 +482,7 @@ rule). It holds the PROCESS: the five vessel classes (`SettingPan`, `Churn`,
 verb**: the pack ships no `cmd/`), the intermediate and
 product materials (`skim-milk`, `cream`, `churned-cream`, `buttermilk`,
 `butter`, `whey`, `renneted-milk`, `scalded-milk`, `soft-curd`,
-`firm-curd`, `yoghurt`, `ricotta`, `soft-cheese`, `hard-cheese`, `rennet`),
+`firm-curd`, `yogurt`, `ricotta`, `soft-cheese`, `hard-cheese`, `rennet`),
 the profiles, the schedules, the recipes, the dairying Discipline, and the
 instrument rows. **The commons (`trade-ranching`'s content tree)** holds
 what is a fact about animals: the goat species, the ewe and goat milks, the
@@ -604,8 +604,8 @@ set in ~6 game-hours, `productMaterial: whey`, `leesMaterial: soft-curd`,
 firm-curd`, `leesShare × 1.6`); `whey-starter` (`kind: culture`, `strain:
 lactic`, `inputCategory: whey`, `killK 318`, `starveDays 6`) so a crock of
 whey is a living starter and a milk pour feeds it (lactose is `sugar` —
-the shipped `feed` branch); `yoghurt` on `scalded-milk` (happy 316 K,
-`productMaterial: yoghurt`, no lees). The renneting is the new seam:
+the shipped `feed` branch); `yogurt` on `scalded-milk` (happy 316 K,
+`productMaterial: yogurt`, no lees). The renneting is the new seam:
 `MaturationProfile.transforms: [{category, becomes}]` — a foreign pour
 whose material carries `category` **rekeys the batch in place** to
 `becomes` (`Maturing.rekeyBatch(path)`: interior material swapped, profile
@@ -614,9 +614,9 @@ re-matched, `batchStrain`/`batchDays`/`batchInputBand`/mark/peak
 `'transform'`, before the mismatch decline. `rennet` (a liquid material,
 tag `coagulant`) poured into a vat under `soft-curd` makes it a
 `firm-curd` batch whatever the order of starter and rennet. Pitching stays
-`pour crock into vat`; scalding for yoghurt is a `scald-milk` recipe (pot,
+`pour crock into vat`; scalding for yogurt is a `scald-milk` recipe (pot,
 358 K, `outputMaterial: scalded-milk`) because heat is not a pour and a
-yoghurt maker scalds first. Backslopping: the drained whey poured into the
+yogurt maker scalds first. Backslopping: the drained whey poured into the
 crock is next time's starter. ⚠ The one-day wild lag means raw milk left
 in a cheese vat sours into clabber by itself — true biology, and
 "milk turns" made literal; in a pail it only spoils. Reasoning: the
@@ -1003,7 +1003,7 @@ claim, and what it refuses.
 | `ice-lump` | commons row over `Casting` | water's own fallback shape; the pan's `ice-block` is the mold's. |
 | `wedge`, `vell`, `ricotta` (if discrete) | `/platform/thing/Provision` rows | food; no class. |
 | `starter-crock`, `rennet-jar`, `cheese-vat` | `/platform/thing/Vat` rows (prefilled) | the culture-jar shape. ⚠ A rennet jar is a `Vat` only so `pour` from it carries no strain and so the row can prefill; its material matches no profile and it idles. The build may prefer `GradedReceptacle` for the jar — either is a row. |
-| `skim-milk`, `cream`, `churned-cream`, `buttermilk`, `butter` (tags `fat`, `dairy`), `whey`, `renneted-milk`, `scalded-milk`, `soft-curd`, `firm-curd`, `yoghurt`, `ricotta`, `soft-cheese`, `hard-cheese`, `rennet` (tag `coagulant`) | `/trade/dairying/idea/material/*` rows | the trade's intermediates and products. Each perishable one authors `Ea` + `a_w`; `rennet` and `butter` author none (salted fat and a salt extract keep). |
+| `skim-milk`, `cream`, `churned-cream`, `buttermilk`, `butter` (tags `fat`, `dairy`), `whey`, `renneted-milk`, `scalded-milk`, `soft-curd`, `firm-curd`, `yogurt`, `ricotta`, `soft-cheese`, `hard-cheese`, `rennet` (tag `coagulant`) | `/trade/dairying/idea/material/*` rows | the trade's intermediates and products. Each perishable one authors `Ea` + `a_w`; `rennet` and `butter` author none (salted fat and a salt extract keep). |
 | `ewe-milk`, `goat-milk`, the cow milk's `Ea`/`a_w`/tags | commons (`trade-ranching/content/stuff/idea/material/food/`) | facts about mammals. |
 | `capra/hircus` | commons species tree | a species row. |
 | `churn` | `platform/cmd/crafting/stir.yaml` (a verb added to a shipped view) | the alias the requirements chose; `StirController` is the kernel's and the method string is open. |
@@ -1433,7 +1433,7 @@ line; `lint:kept-animals` passes the goat).
   liquid, whey, perishable]`; `cream` `[…, cream]`; `churned-cream`;
   `rennet` `[coagulant, liquid]`).
 - `content/trade/dairying/idea/maturation/{soft-curd, firm-curd,
-  whey-starter, yoghurt, soft-cheese, hard-cheese}.yaml` (D7, D9 — the
+  whey-starter, yogurt, soft-cheese, hard-cheese}.yaml` (D7, D9 — the
   two cheese profiles are the RIPENING rows: `inputCategory: soft-cheese`
   / `hard-cheese`, `mechanism: microbial`, `ratePerDay 0.14` /
   `0.0167`, `happyK 284`, `damageAboveK 291`, `killK 300`,

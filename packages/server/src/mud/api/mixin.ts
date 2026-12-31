@@ -1748,7 +1748,7 @@ export class MixinApi {
     return this.hasMixin(obj as Stuff, Mixins.Habitat);
   }
 
-  /** A kind whose living body runs — vitals, blood, temperature, moult, scent. */
+  /** A kind whose living body runs — vitals, blood, temperature, molt, scent. */
   public static hasPhysiology(obj: Stuff | null | undefined): obj is Species & Physiology {
     return this.hasMixin(obj as Stuff, Mixins.Physiology);
   }

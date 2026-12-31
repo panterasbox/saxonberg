@@ -172,7 +172,7 @@ list, flagged. ⚠ `boundary.md:59` still says minting lives on
 (`api/boundary.ts:123` → `BoundaryLogic.ts:71`; `Lock.mintKeyway` at
 `lib/lock/Lock.ts:56` is the `@internal` body) — stale, flagged.
 
-Artefacts verified: `lib/persistence/WarmedIndex.ts`, `lib/Seeded.ts`,
+Artifacts verified: `lib/persistence/WarmedIndex.ts`, `lib/Seeded.ts`,
 `lib/Decay.ts`, `lib/craft/CraftingDecline.ts` (the cross-controller
 helper, resolved as vocabulary), `AccessLogic.isAgentOf` (`:137`,
 deduped from `isBuildingAgent`/`isDormsAgent`), `BankingApi.compactCurrency`

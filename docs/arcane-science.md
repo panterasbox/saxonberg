@@ -648,7 +648,7 @@ glowlight for permanent light, furnace over firebolt for sustained
 heat. This is reason 2 of *why magic never industrialized*, above.
 
 ⭐ **It also tells an engineer which supply a device needs**, with no
-judgement required — an **impulse** device draws *per use* and runs off
+judgment required — an **impulse** device draws *per use* and runs off
 a stored charge, while a **binding** device draws *per second* and
 needs a standing supply. A teleport terminal is an impulse device; a
 ward is a binding one. Nothing else has to be decided.
@@ -1251,7 +1251,7 @@ the time:
 Turn the sensitivity down to catch nearly everything and **94% of your
 alarms are nothing.** There is no setting that gives you both, the
 trade is forced by the base rate rather than by the quality of the
-instrument, and choosing where to sit on it is a **value judgement**
+instrument, and choosing where to sit on it is a **value judgment**
 wearing a technical costume.
 
 This is signal detection and base rates — arguably the most

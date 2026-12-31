@@ -132,7 +132,7 @@ describe('⭐⭐⭐ the column separates DIFFERENT SUBSTANCES', () => {
     expect(Number(crude.requiresHeatK)).toBeLessThanOrEqual(gates[0]!);
   });
 
-  it('⚠ no `character` carries a digit — the cut is a judgement', () => {
+  it('⚠ no `character` carries a digit — the cut is a judgment', () => {
     for (const spec of fractions) {
       expect(spec.character, spec.key).not.toMatch(/\d/);
     }

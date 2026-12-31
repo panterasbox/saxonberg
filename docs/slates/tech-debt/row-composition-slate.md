@@ -498,7 +498,7 @@ The idea-rows build armed arm P for `idea` at **1,735** (4,283 at its census) �
 - **chalk stays a `Finish`**: paint's white reads a pigment off a coating material, and on `Stone` chalk would stop painting;
 - **bone meal stays `Soil`**: a trade-milling test pins its class as a soil amendment;
 - **the silkworm egg** stays a material (a living egg as a material → [sericulture.md](../../subsystems/sericulture.md));
-- **`cooked` is the one row left on `Food`** (cooked fare is neither solid, poured nor boiled down by any one rule); rennet, yoghurt, clover nectar and `blend` went to `LiquidFood` by the texture rule;
+- **`cooked` is the one row left on `Food`** (cooked fare is neither solid, poured nor boiled down by any one rule); rennet, yogurt, clover nectar and `blend` went to `LiquidFood` by the texture rule;
 - **nineteen soft rows keep hardness 1** — no sourced figure on the game's MPa scale: peat, loam, tidal mud, the flours, the doughs, saffron, woad, paper, sawdust, the retted fibers, black pudding, sausage, cane stalk, the kok-saghyz root, animal fat, leaf fat, organ, raw sugar. Each wants a measured indentation value. Sand stays 1 / 1 on purpose (its readers price the loose aggregate);
 - **the ship register `terminus-city`** and its four filed entries stay in the platform pack (a document cannot leave its pack's root; [content-packs.md](../../subsystems/content-packs.md)), with the reserve's Terminus counters, the constabulary's Terminus lines, `DEFAULT_STAGE_FLAG` and `Gus.ts`.
 

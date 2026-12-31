@@ -376,7 +376,7 @@ dissociation. Every ~10% cullet saves ~2.5–3% furnace energy, and real
 container furnaces run **50–90%** cullet.
 
 ⭐⭐ **Glass is the only common packaging material that recycles with no
-downgrade.** Aluminium drifts alloy (`aluminium-can-slate`'s own
+downgrade.** Aluminum drifts alloy (`aluminum-can-slate`'s own
 3004-body/5182-lid point); paper loses fiber length; plastic loses chain
 length. Glass does not degrade.
 
@@ -544,7 +544,7 @@ the haul worth it?"* falls out of shipped machinery.
 
 ⭐⭐⭐ Same verb, same loop, **opposite answer** — and a player who
 learns "recycling good" from the can and applies it to glass gets it
-wrong, which is the lesson `aluminium-can-slate` was already worried
+wrong, which is the lesson `aluminum-can-slate` was already worried
 about and could not demonstrate with only one material.
 
 ## 11. Two places, not one — and ⭐⭐ two settlement types
@@ -753,7 +753,7 @@ deferred); what stays open is this table.
 
 ---
 
-**See also:** [aluminium-can-slate](./aluminium-can-slate.md)
+**See also:** [aluminum-can-slate](./aluminum-can-slate.md)
 (the returnable/one-way axis; the inverted recycling lesson) ·
 [rgo-unification-slate](../tech-debt/rgo-unification-slate.md) (potash; the
 strategic-resource role) · [thermal-slate](../engine/thermal-slate.md)

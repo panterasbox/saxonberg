@@ -66,10 +66,10 @@ const OAK = '/base-library/aromas/living/oak';
 const VANILLA = '/base-library/aromas/food/vanilla';
 const CHAR = '/base-library/aromas/works/char';
 const SMOKE = '/base-library/aromas/works/smoke';
-const WHISKY_NOSE = '/base-library/aromas/testwhisky';
+const WHISKEY_NOSE = '/base-library/aromas/testwhiskey';
 
 const SPIRIT = '/stuff/idea/material/_test/cask-spirit';
-const WHISKY = '/stuff/idea/material/_test/cask-whisky';
+const WHISKEY = '/stuff/idea/material/_test/cask-whiskey';
 let clockS = 0;
 
 class Pail extends CraftedMixin(BulkableMixin(Good)) {
@@ -98,7 +98,7 @@ function profile(p = 1): void {
     // A tenth of the batch per game-day — ten days end to end, so a
     // single `age()` step lands on a known fraction.
     prof.setRatePerDay(0.1);
-    prof.setProductMaterial(WHISKY);
+    prof.setProductMaterial(WHISKEY);
     prof.productAtFraction = p;
     return prof;
   }, '/stuff/idea/maturation/_test/cask-test');
@@ -198,7 +198,7 @@ beforeEach(() => {
     [VANILLA, 0.1],
     [CHAR, 0.3],
     [SMOKE, 0.01],
-    [WHISKY_NOSE, 0.1],
+    [WHISKEY_NOSE, 0.1],
   ] as const) {
     PerceptionApi.aromas().remember(path, { threshold }, null);
   }
@@ -219,7 +219,7 @@ beforeEach(() => {
   clockS = 1_200;
   WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
   material(SPIRIT, ['liquid', 'spirit', 'cask-spirit']);
-  material(WHISKY, ['liquid', 'spirit', 'whiskey']);
+  material(WHISKEY, ['liquid', 'spirit', 'whiskey']);
 });
 
 afterEach(() => {
@@ -254,7 +254,7 @@ describe('⭐⭐ the wall gives — the cask writes its character (D11)', () => 
   it('⚠ is IDEMPOTENT across repeated reads — the reconcile-on-read trap', () => {
     // A give that compounded per read would climb every time anybody so
     // much as looked at the cask, and nothing would say so: a `look` would
-    // make the whisky woodier. The give is linear and capped.
+    // make the whiskey woodier. The give is linear and capped.
     profile();
     const v = cask([{ type: OAK, amount: 25 }]);
     fill(pail('fine', 25), v, 20);
@@ -327,7 +327,7 @@ describe('⭐⭐ productAtFraction — when to bottle is a decision', () => {
     age(v, 5);
     expect(slotOf(v).getMaterialPath()).toBe(SPIRIT);
     age(v, 6);
-    expect(slotOf(v).getMaterialPath()).toBe(WHISKY);
+    expect(slotOf(v).getMaterialPath()).toBe(WHISKEY);
   });
 
   it('holds drawable product from the authored fraction', () => {
@@ -336,8 +336,8 @@ describe('⭐⭐ productAtFraction — when to bottle is a decision', () => {
     fill(pail('fine', 25), v, 20);
     age(v, 1); // 10% — not yet
     expect(slotOf(v).getMaterialPath()).toBe(SPIRIT);
-    age(v, 2); // 30% — whisky, and young
-    expect(slotOf(v).getMaterialPath()).toBe(WHISKY);
+    age(v, 2); // 30% — whiskey, and young
+    expect(slotOf(v).getMaterialPath()).toBe(WHISKEY);
   });
 
   it('⭐⭐ grades it by how far along it is — impatience costs quality', () => {
@@ -355,7 +355,7 @@ describe('⭐⭐ productAtFraction — when to bottle is a decision', () => {
 
   it('⚠ never RAISES a band — the input cap still rules', () => {
     // Weakest-link all the way down: a `fair` cut left in oak for a
-    // year is still fair whisky. Time improves whiskey; it does not
+    // year is still fair whiskey. Time improves whiskey; it does not
     // absolve a distiller.
     profile(0.25);
     const v = cask();
@@ -403,7 +403,7 @@ describe('⭐⭐ the age statement', () => {
 
   it('⚠ an unaged parcel does not drag the statement to zero', () => {
     // Water, or new spirit, has nothing to SAY about age — it is not a
-    // zero-day whisky. Only two aged parcels can make a blend younger
+    // zero-day whiskey. Only two aged parcels can make a blend younger
     // than its older half.
     expect(
       BulkableApi.blendPayloads({ maturedDays: 90 }, 1, {}, 1).maturedDays,
@@ -501,7 +501,7 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
       w.setDensity(Quantity.of(1000, 'kg/m³'));
       return w;
     }, `/stuff/idea/material/_test/liquid-${seq}`);
-    if (nose > 0) await m.setSmells([{ aroma: WHISKY_NOSE, strength: nose }]);
+    if (nose > 0) await m.setSmells([{ aroma: WHISKEY_NOSE, strength: nose }]);
     return m;
   }
   /** Fill `v` empty with `liters` of `m`. */
@@ -518,7 +518,7 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
     BulkableApi.transfer(slotOf(v), slotOf(sink), { kind: 'all', mode: 'strict' } as never);
   }
   function kept(v: Vat): number {
-    return v.absorbedAromas('inside').find((a) => a.type === WHISKY_NOSE)?.amount ?? 0;
+    return v.absorbedAromas('inside').find((a) => a.type === WHISKEY_NOSE)?.amount ?? 0;
   }
   function memoryCask(): Vat {
     return cask([], { tags: ['wood', 'absorbent'] });
@@ -541,7 +541,7 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
     pour(v, water);
     age(v, 5);
     // The wall and the water meet halfway.
-    expect(aromaOf(v, WHISKY_NOSE)).toBeCloseTo(0.25, 3);
+    expect(aromaOf(v, WHISKEY_NOSE)).toBeCloseTo(0.25, 3);
     expect(kept(v)).toBeCloseTo(0.25, 3);
   });
 
@@ -555,7 +555,7 @@ describe('⭐⭐ an absorbent wall REMEMBERS — learn, give back, run out, wash
       empty(v);
       pour(v, water);
       age(v, 5);
-      got.push(aromaOf(v, WHISKY_NOSE));
+      got.push(aromaOf(v, WHISKEY_NOSE));
     }
     expect(got[0]).toBeCloseTo(0.25, 3);
     expect(got[1]).toBeCloseTo(0.125, 3);

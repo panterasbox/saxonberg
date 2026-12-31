@@ -119,7 +119,7 @@ cp docs/subsystems/*.md "$OUT/docs/subsystems/"
 SUB_COUNT=$(find "$OUT/docs/subsystems" -name '*.md' | wc -l | tr -d ' ')
 
 # Governance INSTRUMENTS. Publishing these is the repo's own call, not a
-# judgement of mine — docs/compact/governance/README.md draws exactly the line
+# judgment of mine — docs/compact/governance/README.md draws exactly the line
 # this whitelist runs on:
 #
 #   "Normative governance INSTRUMENTS for the Compact — the documents

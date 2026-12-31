@@ -671,7 +671,7 @@ left a fork, the lens that chose is named.
   alkali over the black salts' purity. Yield follows strength (AC 6, AC 3);
   time and fuel follow the WATER — **weakly on silk alone** (the boil-off
   per read is a fraction of the pot's capacity, so an unread pot of any
-  size dries in the same number of reads — silk's recorded artefact) and
+  size dries in the same number of reads — silk's recorded artifact) and
   **honestly once sugar's D2 lands** (`min(overshoot, P_in × Δt)`: liters
   per hour at the fire's power, so 60 L of weak lye is three times the
   hours and the wood of 20 L of strong). The drive compares EQUAL POTASH

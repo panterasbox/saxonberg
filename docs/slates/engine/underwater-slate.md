@@ -491,7 +491,7 @@ elasticity and toughness (rubber).
   beat, wash, bleach); cellulose and foam are later rows.
 - **Insulation in water** by epoch: grease (a coating on the body — channel
   swimmers' goose fat), **wool** (the shipped wet-clo carve-out; the hard-hat
-  diver's woollens), sealskin; the **drysuit** (an outer layer of
+  diver's woolens), sealskin; the **drysuit** (an outer layer of
   permeability 0 over wool); the **wetsuit** — ⭐ **fit decides flushing**
   (textiles' fit, so a loose wetsuit is cold) and ⭐ **foam compresses with
   depth** (Boyle again, so neoprene insulates less deep). ⚠ Neoprene is

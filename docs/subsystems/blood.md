@@ -82,10 +82,10 @@ The **`Syringe`** (`capability: phlebotomy`) affords all three:
 - **`transfuse <patient> from <vessel>`** — a **SHORT interruptible**
   engaged act (`TRANSFUSE_DURATION_S`) — the field-medic-under-fire tension;
   an abort gives nothing. blood → the unit, `salt-water`
-  → a saline expander, else refused; spoiled refused. ⭐ **The judgement:**
+  → a saline expander, else refused; spoiled refused. ⭐ **The judgment:**
   a `competent+` giver (in `max(nursing, medicine)`) who can SEE a
   labeled mismatch on a typed patient **refuses** — competence buys
-  judgement, never a better transfusion. `Vitals.receiveBlood`: compatible
+  judgment, never a better transfusion. `Vitals.receiveBlood`: compatible
   closes the gap to baseline; saline caps at the shipped `0.85` plasma
   ceiling; incompatible delivers only the plasma fraction and inflicts the
   graded, decaying **transfusion-reaction** Condition (×2 cross-species),

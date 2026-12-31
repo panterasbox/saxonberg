@@ -110,7 +110,7 @@ cuts; the status block was re-read against the body and stands.
 - Overlaps for the cluster pass: dye / scent ↔ `cosmetics-slate`; the
   `_flowering` latch + breeding ↔ `farming-slate`; the act-record-as-
   ledger question ↔ `chronicle.md` / `provenance.md` (Q4); the
-  jewellery / heirloom / trophy generalization ↔ `patina-design-pack`
+  jewelry / heirloom / trophy generalization ↔ `patina-design-pack`
   (this batch — provenance on a durable is the same *meaning is the
   value* shape, arriving from the wear side)
 
@@ -784,7 +784,7 @@ the spine's headings survive; one handoff.
   doc: `command-spec.md:753-767` (the count / kind table + *could not say
   "two matched and I discarded one"*). Pointer left
 - `## What `requires:` does today, exactly` (46–75, 30) — the two
-  artefacts (`_requirementTerms` + the synthesized validator) and the
+  artifacts (`_requirementTerms` + the synthesized validator) and the
   fall-through loop are the shipped `walkScopes` unchanged; doc:
   `command-spec.md § requires:` (`:700-735`, the synthesized validator +
   `MixinRefusals`), `§ onFiltered:` (`:783-790`, the chain's two jobs).

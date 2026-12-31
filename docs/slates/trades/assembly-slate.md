@@ -620,7 +620,7 @@ restart, read it again), ⛔ not from the `master` worktree.
   the engine prices both exactly and cannot say which, because the answer
   depends on whether the object's history is worth anything to you.
   ⭐ The charred cask sharpens it — **a rejuvenated cask is cheaper and
-  makes worse whisky.**
+  makes worse whiskey.**
 - **5 Continuity** — ⭐⭐⭐ § 2. And the test passes: **`fit` answers the
   same command whether the method is a hoop or a bolt.**
 - **6 Economy** — § 10, plus **interchangeability becomes an economic

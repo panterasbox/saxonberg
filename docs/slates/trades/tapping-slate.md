@@ -408,7 +408,7 @@ build:
 
 So rubber is a **demand-side vertical**, not an RGO gap. Opening it means
 building its consumers first — waterproofing, gaskets, elastic, insulation
-for the electricity subsystem, tyres and therefore vehicles — and
+for the electricity subsystem, tires and therefore vehicles — and
 pre-vulcanization latex is a curiosity, which collides with *trades ship
 medieval and advance by Discipline*.
 

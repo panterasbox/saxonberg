@@ -16,7 +16,7 @@
 > · driver-external vehicles + multi-actor crews · the runaway team +
 > `team-exhausted` (declared, never fired) · the linkdead driver · internal
 > tariffs / the free-movement module (customs proper is logistics-slate's) ·
-> scheduler churn on very long routes · shrinkage · NPC haulier density
+> scheduler churn on very long routes · shrinkage · NPC hauler density
 > **Size:** a build
 
 **Captured 2026-07-31**, out of the build-2 stewardship/farming thread.
@@ -819,7 +819,7 @@ line, with a rung for each.
    it (ice, a cell, a spell)?
 6. Q6 resolved: a published, superseding rate card on a board, and the gig
    board beside it → [logistics.md § The rate card](../../subsystems/logistics.md).
-7. **NPC haulier density** — how much background freight, and does it
+7. **NPC hauler density** — how much background freight, and does it
    respond to real price signals or run fixed circuits?
 
 ## From storage-and-ice (MR !378, 2026-10-18)

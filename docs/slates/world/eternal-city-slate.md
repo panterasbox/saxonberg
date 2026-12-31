@@ -509,7 +509,7 @@ never small unless smallness is the point; no prose that claims a changing state
    have left any mark today"*. Deliveries are never seen, only their evidence. **The freight terminal stands on the
    dock** (item 12).
 10. **Restaurant Supply** — **a catalog showroom**: one of every glass wired by the stem in glass cabinets, labeled in a
-    draughtsman's hand; you write an order slip, **send it down a pneumatic tube**, and it rolls out of a hatch on a
+    draftsman's hand; you write an order slip, **send it down a pneumatic tube**, and it rolls out of a hatch on a
     roller conveyor; bare shelves wait for bar tools (*glassware now, tools later*). **One self-service counter**
     described as the slip, the tube and the conveyor; the samples are fixtures, never stock. Lines: *The tube thumps.* ·
     *Something rattles down the rollers.*

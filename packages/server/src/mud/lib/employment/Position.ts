@@ -47,7 +47,7 @@ import { Question, type QuestionData } from './Question';
  * ⛔ **The closed vocabulary of what a seat may ask of an applicant, and
  * it is closed on purpose.**
  *
- * A hiring criterion is a judgement about a PERSON, so lens 6's
+ * A hiring criterion is a judgment about a PERSON, so lens 6's
  * governance limb applies: name the criterion, and name the appeal.
  * Each of these is something a player can go and DO — complete gigs,
  * practice a discipline, apply to join a guild (`member`, hiring D3) —

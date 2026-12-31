@@ -162,7 +162,7 @@ describe('⭐⭐ considerApplicant — every refusal names a number', () => {
     const alice = applicant(ALICE);
     hold(alice, 'hand');
     // ⚠ The holder is told they hold it — not that they are short of
-    // something. `already-held` is not a judgement about worth.
+    // something. `already-held` is not a judgment about worth.
     expect(await biz.considerApplicant(alice, 'hand')).toEqual({
       ok: false,
       kind: 'already-held',

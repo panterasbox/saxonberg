@@ -758,7 +758,7 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * ⭐ The best band across several Disciplines — the "better band of the
-     * two" read a judgement common to more than one profession takes
+     * two" read a judgment common to more than one profession takes
      * (clinical medicine's `max(nursing, medicine)`: either a nurse or a
      * doctor can read a wound or spot a cross-match, so the read takes
      * whichever is stronger). Empty list → FLOOR.

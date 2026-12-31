@@ -92,7 +92,7 @@ function seedBloodMaterial(): Material {
 }
 
 /** A blood bag holding one unit of `type` (unlabeled, so the competence
- * judgement gate never fires — this isolates the harm gate). A bare body is
+ * judgment gate never fires — this isolates the harm gate). A bare body is
  * O/system-''; a 'B' unit mismatches it (reaction 1), an 'O' unit matches
  * it (reaction 0). */
 function bloodBag(donor: Stuff, type: BloodUnit['type']): Stuff {

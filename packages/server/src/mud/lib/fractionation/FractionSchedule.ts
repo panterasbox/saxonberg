@@ -68,7 +68,7 @@ export interface FractionSpec {
    * ⭐ Authored prose — what a nose or a tongue reports while this is
    * what is coming off. ⚠ **No digit may appear in it** (the
    * requirements are explicit): the read is a character, not a gauge,
-   * and the moment it carries a number the cut stops being a judgement.
+   * and the moment it carries a number the cut stops being a judgment.
    */
   character: string;
   /** The grade band matter drawn over this span carries. */
@@ -411,7 +411,7 @@ export default class FractionSchedule {
       if (/\d/.test(spec.character)) {
         throw new RangeError(
           `FractionSchedule.setFractions: '${spec.key}' character carries a ` +
-            `digit; the cut is a judgement, not a gauge`,
+            `digit; the cut is a judgment, not a gauge`,
         );
       }
     }

@@ -410,7 +410,7 @@ discontinuity (voltage step-down + economic boundary + physics-model boundary
    USE, never connection** (Law 2); billing is a `payment`/`appropriate` leg
    in Compact currency (no scrip → no truck system); connect/disconnect judges
    a person → the **seniority quota** (recorded in advance) is the criterion,
-   and it is arithmetic not a judgement at the moment of refusal.
+   and it is arithmetic not a judgment at the moment of refusal.
 
 ## Per-phase highlights (full per-phase lens pass done in the scoping conversation)
 

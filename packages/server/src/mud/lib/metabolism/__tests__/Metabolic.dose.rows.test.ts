@@ -3,7 +3,7 @@
  * (`Metabolic` reads `toxicity[alcohol].amount` per serving; `getBAC` is
  * Widmark on grams), so it is derivable: serving volume × ABV × 789 g/L, the
  * volume being `servingKg / density`. Every shipped spirit and liqueur is
- * checked against its strength, so whisky can never again carry its percent
+ * checked against its strength, so whiskey can never again carry its percent
  * as grams (it carried 40 beside gin's 19).
  */
 import { describe, it, expect } from "vitest";
@@ -22,7 +22,7 @@ const DIR = fileURLToPath(
 /** Each spirit's strength (ABV, a volume fraction): the plan's F1 table. */
 const ABV: Readonly<Record<string, number>> = {
   gin: 0.4, vodka: 0.4, "rum-light": 0.4, "rum-dark": 0.4, tequila: 0.4,
-  whiskey: 0.4, "blended-whisky": 0.4, "grain-whisky": 0.4, brandy: 0.4,
+  whiskey: 0.4, "blended-whiskey": 0.4, "grain-whiskey": 0.4, brandy: 0.4,
   grappa: 0.42, "new-make": 0.635, "grain-new-make": 0.635,
   "neutral-spirit": 0.95, bitters: 0.44, "bitter-liqueur": 0.25,
   aperitivo: 0.11, "orange-liqueur": 0.4,

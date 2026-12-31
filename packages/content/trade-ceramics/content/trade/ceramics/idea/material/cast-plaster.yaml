@@ -17,6 +17,6 @@ data:
   waterAbsorptionCapacity: 40
   hardness: 8
   toughness: 1
-  tags: ["mineral", "sulphate", "plaster"]
+  tags: ["mineral", "sulfate", "plaster"]
   composition:
     - { materialPath: /stuff/idea/material/rock/gypsum, fraction: 1.0 }

@@ -55,7 +55,7 @@ population for a body, like the hive:
 |---|---|---|
 | what it is | **mulberry** — a tree cut for its leaf, on the shipped polycarp cycle (the hazel stool is the precedent: the "fruit" is what you cut) | **a rearing** — a tray of worms is ONE organism; the individual worm is below the resolution anything acts at (the bee precedent) |
 | what it eats | ground, water, light — the husbandry model unchanged | ⭐ **leaf you carry to it.** Unlike the hive it does not forage: the reservoir is yours, and the labor is the feeding |
-| the clock | a game year | ⭐ **warmth.** Five ages and four moults over roughly a month at ~25 °C, slower in a cold spring — degree-days off the realm's temperature, derived, never stored |
+| the clock | a game year | ⭐ **warmth.** Five ages and four molts over roughly a month at ~25 °C, slower in a cold spring — degree-days off the realm's temperature, derived, never stored |
 
 ⭐ The realm's default site is **42°** (`DEFAULT_CLIMATE_SITE`), which is
 about where sericulture historically thrived — Valencia, the Cévennes,
@@ -106,7 +106,7 @@ fiber and the richest lesson in the vertical. Fixed with this slate in
 
 ## 3. The rearing — what a player sees and decides
 
-- **Ages are words.** *"In their fourth age, asleep for the moult."* The
+- **Ages are words.** *"In their fourth age, asleep for the molt."* The
   card shows the derived state (#28); no counter, no bar.
 - **Hunger is soft.** Underfeeding is a limiting factor — the worms grow
   slower and spin lighter cocoons. ⛔ Never instant death: every limit
@@ -325,7 +325,7 @@ filature's mark, the cloth.
 
 1. **Pedagogy** — Disciplines: husbandry, the pathology of the worms,
    the reel, selection. ⭐ **Dominant: observation** — the hatch, the
-   moult, the deadline, the disease. What derives without a lookup: ages
+   molt, the deadline, the disease. What derives without a lookup: ages
    from warmth, the deadline from emergence, dye from protein, the line
    from R = h²S. Disease seeded, never rolled, or the dominant skill
    becomes luck.

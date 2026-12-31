@@ -110,7 +110,7 @@ describe('TemperatureReading', () => {
     // anywhere in [302, 318] — `warm` on some game days and `hot` on
     // others. 340 K sits in `scorching`, which is open-ended above 320, so
     // the whole bracket lands in one band whatever the seed draws. The
-    // assertion below is about the tag being a bare JUDGEMENT WORD; which
+    // assertion below is about the tag being a bare JUDGMENT WORD; which
     // word it is was never the point, and pinning it to a boundary-
     // straddling figure made a formatting claim time-dependent.
     room.setTemperature(Quantity.of(340, 'K'));
@@ -129,7 +129,7 @@ describe('TemperatureReading', () => {
     // an act with an honest error in it. `truth()` is the surface that
     // exists for exactly this: tests assert values, players never see it.
     expect(await reading.truth(room as unknown as never)).toBe(340);
-    // The tag is NOT bracketed: `scorching` is a judgement about the
+    // The tag is NOT bracketed: `scorching` is a judgment about the
     // reading, not a second measurement, and hedging a word would hedge
     // twice.
     expect(frame.body).toContain('(scorching)');

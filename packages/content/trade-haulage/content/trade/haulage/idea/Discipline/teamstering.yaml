@@ -8,7 +8,7 @@
 # It buys two things, and the split is the standing rule — *competence
 # buys information, not outcomes*:
 #
-#   - **information** — passage judgement (*will my rig make that turn*)
+#   - **information** — passage judgment (*will my rig make that turn*)
 #     and load-fit readouts, BEFORE you commit. The geology error-bar
 #     ladder: it never changes the outcome, only what you knew going in.
 #   - **capability** — BIGGER RIGS. A novice handles a single-horse cart;
@@ -36,7 +36,7 @@ data:
   label: Teamstering
   iscedf: "1041"  # ISCED-F 2013: transport services
   description: >-
-    Hitching, load balance, passage judgement, and handling a team.
+    Hitching, load balance, passage judgment, and handling a team.
     Knowing before you set off whether the rig will make the turn, and
     whether what you have put in it is going to ride or shift. Improves
     by hauling; it changes what you can judge and what size of team you

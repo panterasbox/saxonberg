@@ -231,7 +231,7 @@ use them in different measure."*
   (a preserve, a royal forest, wardens and poachers) · a collector, noble or museum (the trophy, the
   specimen) · a temple or order (destroy the abomination — or pay you *not* to kill the sacred beast) ·
   a grieving family (revenge, from savings) · a farmers' mutual fund (the seed of insurance) · a
-  caravan or haulier (protection through a range; passes are trade routes) · a rival (a private bounty,
+  caravan or hauler (protection through a range; passes are trade routes) · a rival (a private bounty,
   a race for one purse).
 - **In parts:** refiners and enchanters · the black market (a protected beast poached) · live capture
   (menagerie, arena, a mount, a kept beast) · farming a captured bound beast for its charge (an ethics

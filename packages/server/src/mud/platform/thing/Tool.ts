@@ -4,7 +4,7 @@
  * ⭐ **It was `ToolItem` until the base-class narrowing, and the `Item`
  * was doing nothing.** Every class in this directory is a thing; the
  * suffix distinguished it from `ToolMixin`, which is a different kind of
- * artefact that needs no disambiguation from a class. A name that exists
+ * artifact that needs no disambiguation from a class. A name that exists
  * to avoid a collision it does not have is a name with a hole in it, and
  * this repo has been here before — `platform/thing/Thing` was `Prop`
  * until somebody noticed nobody would defend a class called *generic

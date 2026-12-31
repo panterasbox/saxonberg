@@ -73,13 +73,13 @@ interface Words {
    */
   charge?: number;
   /**
-   * What a spoilt pan (caramel, burnt, blackstrap) gets: `leave` it be —
+   * What a spoiled pan (caramel, burnt, blackstrap) gets: `leave` it be —
    * the default, because in Terminus a player boils molasses to
    * blackstrap on purpose — or `spill` it and start again, which a
    * working estate must or its boiler stands idle for good after one
    * burnt batch (probed: a batch went to "burnt toffee" and stayed).
    */
-  spoilt?: 'leave' | 'spill';
+  spoiled?: 'leave' | 'spill';
   /**
    * ⭐ Ladle the strike out where the pan stands, never lift it: a full
    * train kettle "won't budge" (probed: twelve refused `get kettle` at the
@@ -118,7 +118,7 @@ interface Floor {
   onFire: boolean;
   fireLit: boolean;
   fireFueled: boolean;
-  liquor: 'empty' | 'water' | 'liquor' | 'struck' | 'spoilt';
+  liquor: 'empty' | 'water' | 'liquor' | 'struck' | 'spoiled';
   limed: number;
   skimmed: boolean;
   /** Raw sugar on the floor or in hand. */
@@ -282,10 +282,10 @@ export const brain = class {
       if (f.block) return errand('put block in counter');
       if (f.setBlock) return `get block from ${ref.set ?? w.mold}`;
     }
-    if (f.liquor === 'spoilt' && w.spoilt === 'spill') {
+    if (f.liquor === 'spoiled' && w.spoiled === 'spill') {
       return f.onFire && !w.ladle ? `get ${w.kettle}` : `spill ${w.kettle}`;
     }
-    if (f.liquor === 'struck' || f.liquor === 'spoilt') return null;
+    if (f.liquor === 'struck' || f.liquor === 'spoiled') return null;
     if (f.liquor === 'empty') {
       if (w.source === 'juice') {
         if (!f.juice) return null;
@@ -385,7 +385,7 @@ export const brain = class {
     // and that runs the phase pass (the plateau and its arrows). Reading
     // only the material and payload left the pan stale between beats, so
     // the next read that did settle it covered hours at once and jumped
-    // past syrup, strike and caramel together — every estate batch spoilt
+    // past syrup, strike and caramel together — every estate batch spoiled
     // and none was ever seen thick (drive 22's trace). The live walk passed
     // only because a watcher looked at the kettle every minute.
     if (copper && MixinApi.isThermal(copper)) copper.getTemperature();
@@ -399,7 +399,7 @@ export const brain = class {
       skimmed = payload.skimmed ?? false;
       if (!mat || !MixinApi.hasSolution(mat) || mat.getSolidsKgPerL() <= 0) liquor = 'water';
       else if (mat.hasTag('strike')) liquor = 'struck';
-      else if (mat.hasTag('caramel') || mat.hasTag('burnt') || mat.hasTag('blackstrap')) liquor = 'spoilt';
+      else if (mat.hasTag('caramel') || mat.hasTag('burnt') || mat.hasTag('blackstrap')) liquor = 'spoiled';
       else liquor = 'liquor';
     }
     const thick = liquor === 'liquor' && !!copper && (copper.getBulkMaterial('interior')?.hasTag('syrup') ?? false);

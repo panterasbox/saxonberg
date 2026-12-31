@@ -266,8 +266,8 @@ export interface BodyPart {
   fill?: BodyFill;
   /** ⭐ Its outside (D3) — set on EXTERIOR parts only: an organ has no skin. */
   integument?: Integument;
-  /** ⭐ It grows back (D7): `moult` — at the species' moult; a burned stump never does. */
-  regrows?: 'moult';
+  /** ⭐ It grows back (D7): `molt` — at the species' molt; a burned stump never does. */
+  regrows?: 'molt';
   /** ⭐⭐ What it senses (D11): an eye, an ear, a nose — the body's senses derive from these. */
   senses?: SenseOrgan[];
   /**

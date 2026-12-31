@@ -105,7 +105,7 @@ a hazard the fire model derives.
    worker, the button maker: the machines slate's Luddite thread again; the demand there
    first (insulation, § 4).
 7. **Governance** — waste law, deposits and bans (the
-   [aluminium-can slate](./aluminium-can-slate.md)'s deposit as law); fire codes
+   [aluminum-can slate](./aluminum-can-slate.md)'s deposit as law); fire codes
    for celluloid; the chemical works' pollution upstream.
 
 ## 7. ⭐ No gate **[DECIDED — lens 1]**

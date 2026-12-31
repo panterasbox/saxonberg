@@ -378,7 +378,7 @@ fog), renamed per viewer by belief/`describeFor` (a stranger vs a
 learned name), and annotated by concealment hints. So a client grouping
 by rendered string is wrong **in both directions**: it would merge two
 things the server deliberately named identically for that viewer, and
-fail to merge two it named differently. Grouping is a judgement about
+fail to merge two it named differently. Grouping is a judgment about
 object identity and the client does not hold the inputs.
 
 The shape:
@@ -401,7 +401,7 @@ Occupant collapse reads the **social graph** — `composeOccupants` is
 async because it resolves group membership, it boosts friends and
 collapses strangers, and it is tuned by the shipped `social.verbosity`
 dial (`minimal`/`standard`/`verbose`). Prop collapse reads **object
-state** — "are these two the same thing," a fungibility judgement.
+state** — "are these two the same thing," a fungibility judgment.
 Different implementations, one emitted structure so the client renders
 and expands both identically.
 

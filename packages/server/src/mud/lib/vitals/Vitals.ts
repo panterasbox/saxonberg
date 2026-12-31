@@ -355,7 +355,7 @@ export interface BodyPartDelta {
   missing?: boolean;
   /**
    * ⭐ The body's AGE, in game-days, when it was lost (organism-biology D7)
-   * — an age, not a clock time, so a staged age advance crosses a moult
+   * — an age, not a clock time, so a staged age advance crosses a molt
    * honestly. Absent = lost before the record began.
    */
   lostAtAgeDays?: number;
@@ -3690,26 +3690,26 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * ⭐⭐ **A part that regrows comes back at the moult** (organism-biology
+     * ⭐⭐ **A part that regrows comes back at the molt** (organism-biology
      * D7): a missing, unsealed subtree root whose part authors `regrows`,
-     * lost before the body's latest moult boundary
-     * (`floor(age / moultEveryDays) × moultEveryDays`), is restored with
+     * lost before the body's latest molt boundary
+     * (`floor(age / moltEveryDays) × moltEveryDays`), is restored with
      * its subtree. A crab's claw comes back; a burned stump never does.
      */
     private reconcileRegrowth(): void {
       const self = this as unknown as Stuff;
       if (!MixinApi.isOrganism(self)) return;
       const sp = self.getSpecies();
-      const every = MixinApi.hasPhysiology(sp) ? sp.getMoultEveryDays() : 0;
+      const every = MixinApi.hasPhysiology(sp) ? sp.getMoltEveryDays() : 0;
       if (!(every > 0)) return;
       const age = self.getAgeDays();
-      const lastMoult = Math.floor(age / every) * every;
+      const lastMolt = Math.floor(age / every) * every;
       const body = self.getBody();
       if (!body) return;
       for (const lost of this.getLostParts()) {
         if (lost.sealed) continue;
         if (!body.getPart(lost.part)?.regrows) continue;
-        if (!(lost.atAgeDays < lastMoult)) continue;
+        if (!(lost.atAgeDays < lastMolt)) continue;
         const subtree = new Set([lost.part]);
         let grew = true;
         while (grew) {

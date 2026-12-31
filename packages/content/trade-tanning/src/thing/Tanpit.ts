@@ -155,7 +155,7 @@ export default class Tanpit extends CraftVessel {
   }
 
   /**
-   * ⭐ A hide coming out is the judgement, whoever's hand it was and whatever
+   * ⭐ A hide coming out is the judgment, whoever's hand it was and whatever
    * verb moved it: the hide's own rule (`TanningMixin.onLiftedFrom`). A witness
    * hook runs inside the move and cannot be awaited, so a failure is said here.
    */

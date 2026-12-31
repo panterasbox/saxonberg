@@ -10,7 +10,7 @@
 > supplier · menu v2's line (dairy / egg / the blender) · the generic
 > drain's remaining direction (Part 7) · ⭐ **the whiskey tails** (§ below
 > — salvaged from the two whiskey plans at their sweep, 2026-10-06):
-> a sherry-seasoned cask · whisky color · `vat-malts` ·
+> a sherry-seasoned cask · whiskey color · `vat-malts` ·
 > cask-strength and dilution · the grappa/pomace schedule
 > **Size:** a tail
 
@@ -104,19 +104,19 @@ it; since matter-model-overlaps (MR !644) it is the WALL's give
 mechanism as coopering, one step further: what the cask held last changes
 what it gives next.
 
-**Whisky color** — appearance as a function of `imparts`. Today a dram's
-color is the material's and a 90-day charred-cask whisky looks exactly
+**Whiskey color** — appearance as a function of `imparts`. Today a dram's
+color is the material's and a 90-day charred-cask whiskey looks exactly
 like a 23-day plain-cask one, which the nose can tell apart and the eye
 cannot.
 
 **`vat-malts`** — a vatted malt (two malts, peated × unpeated). ⭐ The
-styles build shipped `vat-whisky` and deliberately did NOT ship this:
+styles build shipped `vat-whiskey` and deliberately did NOT ship this:
 *one recipe proves the mechanism, and the second is a row somebody adds
 when they want it.* It is one row.
 
 **Cask-strength and dilution** — ⚠ blocked on a real constraint:
 `BulkableApi.transfer` declines a cross-material pour, so **water cannot
-be poured into whisky**. Reducing to bottling strength therefore needs a
+be poured into whiskey**. Reducing to bottling strength therefore needs a
 recipe (the vatting shape) rather than a pour, exactly as blending did.
 
 **The grappa / pomace schedule** — cut from the whiskey build because

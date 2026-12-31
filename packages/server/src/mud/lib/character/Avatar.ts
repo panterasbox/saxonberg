@@ -374,7 +374,7 @@ export default abstract class Avatar extends AvatarBase {
       "platform/cmd/perception/measure.yaml",
       "platform/cmd/perception/readings.yaml",
       // ⭐ Taking a piece of something is an act anybody can do with
-      // their hands. What it costs is the carrying and the judgement of
+      // their hands. What it costs is the carrying and the judgment of
       // WHICH piece — never a permission and never a tool.
       "platform/cmd/inventory/sample.yaml",
       // The engine's own diagnostics, beside `affordances` and `errors`

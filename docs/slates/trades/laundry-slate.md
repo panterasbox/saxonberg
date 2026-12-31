@@ -170,7 +170,7 @@ Added 2026-10-17 from [stewardship-doctrine.md](../../stewardship-doctrine.md)
   there is real (the laundress-as-witness, aggregated), and doing your
   own washing among others is participation, not an errand.
 - ⭐⭐ **Work songs.** *Waulking songs*: Scottish Gaelic women sang in
-  rhythm while beating woollen cloth on a board to full it — soap or stale
+  rhythm while beating woolen cloth on a board to full it — soap or stale
   urine, a table and a song. Rhythm is the mechanical contribution made
   communal. It is **fulling**, which `shear` has just unblocked, and it is
   a group act (cooperative-effort).

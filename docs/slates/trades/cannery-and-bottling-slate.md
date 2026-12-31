@@ -5,7 +5,7 @@
 > `trade-bottling` ships as a stub that fills nothing (its README: *"it fills
 > vessels … the can-making and refining trades are both gaps"*); its seven
 > mixer materials (soda, tonic, cola…) are stocked with no source. The
-> [aluminium-can slate](./aluminium-can-slate.md) designs the `fill`
+> [aluminum-can slate](./aluminum-can-slate.md) designs the `fill`
 > recipe, carbonation going flat, the deposit and remelt.
 > [towns-slate](../world/towns-slate.md) designs **Cannery Row** (Heart's Delight's
 > support half: the pack, the co-op, the packing house, Halloran). Spoilage ships
@@ -75,7 +75,7 @@ work, and the cannery is its first consumer.
 | the glass jar, a two-part lid with a rubber ring | glass, rubber, tinplate | glass and rubber ship |
 | the bottle, corked or crown-capped | glass; cork; sheet steel | ⚠ **cork has no source** — cork-oak bark is a tap ([taps.md](../../subsystems/taps.md)), rows on a shipped mechanism |
 | ⭐ **the tinplate can** | rolled iron sheet, tinned, formed and seamed | ⚠ the **metal-forming rung** (§ 5) |
-| the aluminium can | the aluminium-can slate | designed |
+| the aluminum can | the aluminum-can slate | designed |
 
 ## 5. ⭐⭐ The metal-forming rung **[DECIDED IN — the owner]**
 
@@ -92,19 +92,19 @@ The most-wanted missing process in the whole gap walk, brought in by the can:
   (the bottom of the Ferrow; the Weeping Moor stream-tin) — this build is its
   first big consumer, not its designer.
 - **What else it unblocks** — nails and wire (wire drawing is the rung's second
-  act), gutters and flashing, springs, eyelets, the crown cap, and the aluminium
+  act), gutters and flashing, springs, eyelets, the crown cap, and the aluminum
   can's forming.
 
 ## 6. Bottling's real work **[DECIDED]**
 
-- **The fill** — the aluminium-can slate's `fill` recipe: a clean empty vessel,
+- **The fill** — the aluminum-can slate's `fill` recipe: a clean empty vessel,
   filled, marked, closed.
 - **Forced carbonation — Henry's law.** CO₂ dissolves under pressure, and cold
   liquid holds more. The CO₂ comes from fermentation (the cellars already make
   it, [maturation.md](../../subsystems/maturation.md)) or chemically — chalk and
   vitriol, as the first mineral waters were made. ⭐ This gives soda, tonic and
   cola a source.
-- **Flat on opening** — the aluminium-can slate's reconcile-on-read design.
+- **Flat on opening** — the aluminum-can slate's reconcile-on-read design.
 - **The returnable bottle** — a deposit attached by law, the return at any
   counter, and the collector who exists only because a polity priced the bottle.
 
@@ -163,7 +163,7 @@ problem this solves; the garrison (a gap-walk cluster) will be the third.
   pressure retort — and **rows only**: the *a second venue needs no pack code*
   test.
 - **The order of rungs** — the glass jar and water bath first (the historical
-  start), the tin can and retort as the industrial rung, aluminium later.
+  start), the tin can and retort as the industrial rung, aluminum later.
 
 ## 9. The drive, in one line
 
@@ -183,7 +183,7 @@ summer price, and a ship's cook buys a case for the voyage.
    co-op; the bottle collector.
 4. **Values** — safety against the margin (shorting the time); the deposit as a
    polity's price on waste.
-5. **Continuity** — jar → can → retort → aluminium: the same fill, seal and kill
+5. **Continuity** — jar → can → retort → aluminum: the same fill, seal and kill
    at every rung.
 6. **Economy** — time-shifting a glut; provisioning every voyage; the can maker,
    the canner, the packer, the collector. The demand was there first: the bar's

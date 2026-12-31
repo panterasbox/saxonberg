@@ -157,8 +157,8 @@ suite('A — the child clones into its parent (step 4)', () => {
     const look0 = (await look(wiz, 'cola')).toLowerCase();
     // The prose is the child's…
     expect(look0).toMatch(/cola/);
-    // …and the vessel is the parent's: 330 mL, aluminium, sealed.
-    expect(look0).toMatch(/330|aluminium|can/);
+    // …and the vessel is the parent's: 330 mL, aluminum, sealed.
+    expect(look0).toMatch(/330|aluminum|can/);
   });
 });
 

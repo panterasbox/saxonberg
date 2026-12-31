@@ -79,7 +79,7 @@ export class SoilSpecs {
       if (extra.length > 0) {
         throw new Error(
           `${owner}: soils[${i}] has unknown key(s) ${extra.join(', ')} — ` +
-            `a misspelt key is a deposit that quietly never lands`,
+            `a misspelled key is a deposit that quietly never lands`,
         );
       }
       return { kind: e.kind, amount: e.amount, where: e.where as SoilWhere };

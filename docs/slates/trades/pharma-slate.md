@@ -95,7 +95,7 @@ The reason to build this industry rather than another craft:
 | **the record** | the only thing that beats anecdote |
 | **brands** | the mark is the only assessable property |
 | **the press** | somebody has to investigate the claim |
-| **assay / ratings** | a paid substitute for judgement |
+| **assay / ratings** | a paid substitute for judgment |
 | **the courts** | for when the substitute fails |
 
 **Every institutional mechanism this project has designed has a natural
@@ -204,7 +204,7 @@ Part 7f) create smuggling, and the consequence is **structural rather
 than authored**:
 
 > **The black market cannot use the institutions that substitute for
-> judgement.**
+> judgment.**
 
 No brand, no assay, no recall, no traceable batch.
 

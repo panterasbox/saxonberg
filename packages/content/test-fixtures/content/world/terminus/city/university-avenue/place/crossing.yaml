@@ -101,17 +101,17 @@ data:
       description: |
         The gray mouth of the Terminus station fronts the crossing to the south — a frosted-glass arch under a weathered stone facade, arrivals coming through it in ones and twos, blinking at the daylight. It is where everyone here has just come from, and where most of them are already leaving to.
     street:
-      keywords: [street, avenue, road, stone, kerb, curb, gutter]
+      keywords: [street, avenue, road, stone, curb, curb, gutter]
       description: |
         University Avenue runs east and west, swept stone gone smooth down the middle and grittier at the gutters. It is a passage, not a place — nobody's shopfront, nobody's corner; the doors along it are shut and dark, businesses that keep their custom somewhere the locals actually live.
     trees:
       keywords: [trees, tree, plane, planes, grate, grates, bench, seat]
       description: |
-        A row of plane trees stands in iron grates along the kerb, mottled bark peeling in map-shapes, their crowns thin against a real city sky. A single municipal bench sits beneath them, bolted to the stone and clean of wear — somewhere to sit, if anyone here ever sat.
+        A row of plane trees stands in iron grates along the curb, mottled bark peeling in map-shapes, their crowns thin against a real city sky. A single municipal bench sits beneath them, bolted to the stone and clean of wear — somewhere to sit, if anyone here ever sat.
     lamp:
       keywords: [lamp, lamppost, lamp-post, post, iron, light]
       description: |
-        A cast-iron lamppost leans a little at the kerb, fluted and old, dark by day. Come dusk it will find its own light without anyone asking — the one bit of the street that keeps a schedule as faithfully as Gus does.
+        A cast-iron lamppost leans a little at the curb, fluted and old, dark by day. Come dusk it will find its own light without anyone asking — the one bit of the street that keeps a schedule as faithfully as Gus does.
     line:
       keywords: [line, lines, wire, wires, cable, cables, feeder, overhead, grid]
       description: |

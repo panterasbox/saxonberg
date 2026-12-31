@@ -242,7 +242,7 @@ work, and **specification difficulty is exactly what a skill ladder is for.**
 Using it as a second veto converts a hard problem into an impossible one.
 
 ⭐ **Three of the constraints in this area are physics and earn their keep:**
-*once is cheap, held is dear* (it decides design questions without a judgement
+*once is cheap, held is dear* (it decides design questions without a judgment
 call — lamp over glowlight, iron lock over held lock, ward as a utility bill) ·
 **the one-way coupling**, which is the quiet load-bearer, because **it is what
 makes magic an ECONOMY at all** (if a waterwheel made mana, mana would be free
@@ -625,9 +625,9 @@ incidental:**
 > material comes in from the frontier; Terminus's cheap hydro concentrates it
 > (refining costs energy, Part 4); refined mana is sold locally and exported.
 
-**This is aluminium, exactly.** Smelters locate at cheap hydro — Iceland,
+**This is aluminum, exactly.** Smelters locate at cheap hydro — Iceland,
 Norway, Quebec, the Pacific Northwest — and import bauxite from the tropics,
-because ore is cheap to ship and electricity is not. *Aluminium is solid
+because ore is cheap to ship and electricity is not. *Aluminum is solid
 electricity.* Making Terminus a **processing** city rather than a **resource**
 city buys four things at once: an industry that is not merely "the city," a
 trade route for [freight](../trades/freight-slate.md), an economic reason the frontier

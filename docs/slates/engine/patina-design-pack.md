@@ -223,7 +223,7 @@ crosses a band, and otherwise silent.
 ## Part 8 — Pedagogy
 
 - ⭐⭐ **Passivation** — that an oxide layer *protects* rather than damages is
-  real chemistry (aluminium, stainless, copper), deeply counterintuitive, and
+  real chemistry (aluminum, stainless, copper), deeply counterintuitive, and
   the direct explanation for why patina slows wear.
 - **Polymerization** — seasoning cast iron is oil turned into a bonded solid
   film, not "oil left on the pan."

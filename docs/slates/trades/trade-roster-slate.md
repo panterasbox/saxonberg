@@ -11,7 +11,7 @@
 > below → [butchery.md](../../subsystems/butchery.md). ⚠ Its sibling
 > trade mints nothing on purpose: `chandlery` was NOT on this roster and
 > was considered and declined, because the dipping is trivial and what is
-> hard is *which fat you bought* — a market judgement, not a craft one.
+> hard is *which fat you bought* — a market judgment, not a craft one.
 > ⭐⭐ **That is a precedent worth keeping: a trade can be real without a
 > Discipline**, and this roster is a list of skills rather than of
 > livelihoods.
@@ -119,7 +119,7 @@ Localities are real seeds except where marked ⏳ (designed, unbuilt).
 | **factor** | terminus, counting-houses | appraisal, business-administration | coin | favor, feud | — |
 | **clerk** | counting-houses | ⭐bookkeeping, business-admin-law | credential | favor | Aletheia |
 | **carter** | terminus/terminal, last-counted-mile | ⭐haulage | tools | debt, missing | the Turning |
-| **pedlar** | last-counted-mile, moor | retail-sales, appraisal | stock | debt, missing | Cernunnos |
+| **peddler** | last-counted-mile, moor | retail-sales, appraisal | stock | debt, missing | Cernunnos |
 
 ### Care and letters
 

@@ -2,9 +2,9 @@
  * TransfuseController — `transfuse <patient> from <vessel> [using <syringe>]`
  * (blood build D5; made durative in the clinical-medicine review). Reads
  * the vessel: blood → the unit; salt-water → a saline expander; else
- * refused. A spoiled unit is refused. ⭐ The judgement: a competent giver
+ * refused. A spoiled unit is refused. ⭐ The judgment: a competent giver
  * who can SEE a mismatch (patient typed AND unit labeled AND
- * incompatible) refuses to give it — competence buys JUDGEMENT, never a
+ * incompatible) refuses to give it — competence buys JUDGMENT, never a
  * better transfusion. Credits `nursing standard`.
  *
  * ⭐ The give is a SHORT interruptible engaged `hands` step
@@ -102,7 +102,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
       return this.fail(context, 'That unit has spoiled — you cannot give it.', 'spoiled');
     }
 
-    // ⭐ The judgement: a competent giver who can SEE a mismatch refuses.
+    // ⭐ The judgment: a competent giver who can SEE a mismatch refuses.
     const giverBand = MixinApi.isAdvancing(giver)
       ? await giver.bestBandFor(['nursing', 'medicine'])
       : CompetenceBand.FLOOR;

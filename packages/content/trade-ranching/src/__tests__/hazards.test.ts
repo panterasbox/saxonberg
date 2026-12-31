@@ -13,7 +13,7 @@
  *
  * ⚠⚠ And **D45 scopes all of them**: what accrues in your ABSENCE is a
  * slope, what happens in your PRESENCE may be a cliff, and weather is
- * neither because it is not a judgement on you.
+ * neither because it is not a judgment on you.
  */
 
 import '@saxonberg/server/test-bootstrap';

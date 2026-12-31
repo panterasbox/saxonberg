@@ -190,7 +190,7 @@ describe('⭐⭐ the dog is the fourth rung, and it costs a relationship', () =>
     expect(HERDS_SRC).toMatch(/\* own/);
   });
 
-  it('⚠ and it CANNOT do the acts that need judgement about one animal', () => {
+  it('⚠ and it CANNOT do the acts that need judgment about one animal', () => {
     // The batchable test's other side: the draft, the cull and the
     // paddock move stay the player's, and the brain does not touch them.
     // ⚠ Checked against the CODE rather than the file: the docstring

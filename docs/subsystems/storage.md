@@ -16,7 +16,7 @@ packs with no common ancestor. The pieces:
 | `StoreMixin` | the ledger, the face, the reconcile, the heat sink, custody |
 | `StoreLine` | one line: a pool key, an amount, one unit's mass, the pooled state |
 | `PoolableMixin` | the GOOD's declaration of how it pools and what time does to it in store |
-| `StoreReceipt` / `ReceiptTerms` | a bailee's acknowledgement, on printed terms |
+| `StoreReceipt` / `ReceiptTerms` | a bailee's acknowledgment, on printed terms |
 | `StoreBookMixin` | the house's book — the instrument custody is done with |
 | `Stockpile` | the kernel's instanceable store: `PersistableMixin(StoreMixin(Holder))` |
 | `StoreBook` | the instanceable book; affords the `store` verb |
@@ -163,7 +163,7 @@ storage-slate.
 
 ## ⭐⭐ Custody — receipts on the book
 
-A **receipt** is the bailee's acknowledgement that it holds goods for a
+A **receipt** is the bailee's acknowledgment that it holds goods for a
 depositor: `{bailee, store, depositor, good, poolKey, unit, amountKg,
 originalAmountKg, unitMassKg, terms, what, filedAtS}`, plus
 `settledAtS`/`shortfallPct`/`withinAllowance` once it is paid out. It is

@@ -32,7 +32,7 @@
  * would grind the beat against a refusal forever.
  *
  * ⚠⚠ Retting is deliberately NOT a stage. It is the one act in the
- * chain whose craft is judgement — ready at a fortnight, ruined four
+ * chain whose craft is judgment — ready at a fortnight, ruined four
  * days later — so the pit on this floor stays a player's tool and the
  * mill buys its flax already retted (see `flax-bale`). An NPC that
  * never misjudges a pit would quietly retire the only decision

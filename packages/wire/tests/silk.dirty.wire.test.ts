@@ -16,14 +16,14 @@
  * loft or kitchen in January does not rear worms, honestly. Walking the
  * clock to summer is a jump of months, and the taps drive measured that
  * **four 20-day jumps wedge a world**. So the checkpoints that need a
- * month of WARM degree-days — the ages, the moults, hunger against a fed
+ * month of WARM degree-days — the ages, the molts, hunger against a fed
  * control, the specks and the collapse, the spin of a home tray, the
  * unstifled deadline and the lay, selection across a generation — are
  * pinned where the arithmetic lives, over real `ThermalMixin`
  * trajectories:
  *
  *  - `trade-sericulture/src/__tests__/rearing-clock.test.ts` (steps 3–5,
- *    14: warm vs cold, fed vs starved, the moult, specks and collapse,
+ *    14: warm vs cold, fed vs starved, the molt, specks and collapse,
  *    three heft stacks and frass);
  *  - `…/stifling.test.ts` (steps 6–7, 15: a 500 K range stifles before it
  *    scorches, a 345 K oven never scorches, the ten-day deadline, the lay,
@@ -576,7 +576,7 @@ suite('⚠⚠ RECORDED GAPS — what the season keeps out of this file', () => {
     // ⭐ An assertion rather than a comment, so the gap is in the suite's
     // own output (the taps drive's rule). See the file header.
     expect([
-      'rearing-clock.test.ts — steps 3–5, 14 (ages, moults, hunger, specks, collapse, heft stacks)',
+      'rearing-clock.test.ts — steps 3–5, 14 (ages, molts, hunger, specks, collapse, heft stacks)',
       'stifling.test.ts — steps 6–7, 13, 15 (stifle vs scorch on a real oven, the deadline, the lay, h²×S)',
       'reel.test.ts — step 8 refusals and evenness',
       'depth.test.ts (dyeing) — step 11 (silk deeper than linen on alum; gum dyes thin)',

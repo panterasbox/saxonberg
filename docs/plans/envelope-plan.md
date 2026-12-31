@@ -1152,7 +1152,7 @@ actual insulation is read in a live world.** If it comes back under
 ~0.8 clo the answer is more content — a second layer on the outdoor
 trades — not another dial.
 
-⭐ `lint:census` clause (b) now reads `wears`, so a misspelt garment is
+⭐ `lint:census` clause (b) now reads `wears`, so a misspelled garment is
 a build error rather than one silent layer of insulation a character
 does not have. It took the field refs from 1736 to 1896.
 
@@ -2137,7 +2137,7 @@ ambiguous, the session sat on a **disambiguation prompt nobody
 answered**, and every subsequent command waited on it.
 
 ⭐ A *player* would have hit exactly the same thing, so this is a real
-content defect and not a test artefact. The hearth moved to the general
+content defect and not a test artifact. The hearth moved to the general
 store's shop floor — a shop with a street door that opens all day is the
 room that most obviously wants one.
 

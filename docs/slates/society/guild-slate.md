@@ -1233,7 +1233,7 @@ changes. **The map room is a chart its readers keep feeding.**
   **practitioners feed it** (mariners at sea, foresters in the deep wood,
   miners down the workings — where outsiders never go); **it is curated** (a
   **cartographer's seat**, a master, drops the stale and flags contradictions —
-  a trusted judgement); **it is restricted** (members read it — *the map is the
+  a trusted judgment); **it is restricted** (members read it — *the map is the
   mystery*).
 - ⭐ **The domain is the charter's region** — the mariners' channels, bars,
   soundings, currents and wrecks (band claims, depth readings); the foresters'

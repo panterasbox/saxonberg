@@ -59,7 +59,7 @@ And the material row already states the thesis and the fix:
 
 > *"⭐ It is where dairy becomes a BUSINESS rather than a store cupboard.
 > ⚠ It keeps for hours. That single fact is why every dairying culture
-> invented cheese, butter and yoghurt, and it is why milk lands on the
+> invented cheese, butter and yogurt, and it is why milk lands on the
 > shipped fermentation substrate rather than in a sack: **what you do with
 > milk you have to do today.**"*
 
@@ -260,7 +260,7 @@ first. **Nobody has to invent demand for a health inspector.**
    `trade-dairying`? The trade-is-the-process rule suggests the latter, since
    the cheesemaker need not keep the cow.
 4. **The goat** (`capra`) — ship it here?
-5. **Yoghurt and soured milk** — one more profile row each, or out of scope?
+5. **Yogurt and soured milk** — one more profile row each, or out of scope?
 6. **Does `ProducingMixin` get promoted before or during this build?** See
    [rgo-unification-slate](../tech-debt/rgo-unification-slate.md).
 

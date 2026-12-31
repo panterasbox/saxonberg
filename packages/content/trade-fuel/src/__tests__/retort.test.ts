@@ -159,7 +159,7 @@ describe('the retort', () => {
       expect(coal.getVolatiles().map((v) => v.material)).toEqual([COAL_TAR, COAL_GAS]);
     });
 
-    it('⚠ a misspelt volatiles key fails at READ, not silently', () => {
+    it('⚠ a misspelled volatiles key fails at READ, not silently', () => {
       // A retort that quietly made no tar would still produce its char
       // and still look right, which is the shape of defect this refuses.
       const base = transition('stuff/idea/material/wood/hazel.yaml', 'char');

@@ -187,7 +187,7 @@ export default class WeatherReading extends Reading {
     // how much of it as snow — the integral the soil and the river share,
     // at THIS place's temperature and the Locality's intensity. The words
     // are for anyone; the millimeters need a trained eye for a rain gauge's
-    // worth of judgement (competent and up).
+    // worth of judgment (competent and up).
     const site = await ZoneApi.climateSiteFor(scope);
     const now = WorldClockApi.getNow().rawValue();
     const month = WeatherApi.precipitationBetween(

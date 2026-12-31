@@ -273,7 +273,7 @@ export function CombustionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
 }
 
 /**
- * Validate an authored `combustionImparts` block. ⚠ A misspelt aroma
+ * Validate an authored `combustionImparts` block. ⚠ A misspelled aroma
  * word must fail at READ: a fuel that quietly imparted nothing would
  * still kiln the barley and the malt would just be unpeated, which is
  * the silent-wrong-answer shape the `imparts` validator exists for.

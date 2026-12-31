@@ -68,7 +68,7 @@ data:
             # at three, and a batch never reached syrup.
             charge: 14
             # A burnt batch is spilled and the pan started again.
-            spoilt: spill
+            spoiled: spill
             # A full train kettle is ladled at the strike, never lifted.
             ladle: true
             source: juice

@@ -185,7 +185,7 @@ it — so dying does not escape one.
 ### The sentence menu **[LEAN]**
 
 The law sets an exchange rate; the convict chooses — *thirty days' banishment, or six hours in the
-gaol, or a fine* (history: *"forty shillings or a month"*). Gaol hours count **only while online**:
+jail, or a fine* (history: *"forty shillings or a month"*). Jail hours count **only while online**:
 you choose to spend play, and nobody spends it for you.
 
 ### ⭐⭐ Penal geography **[DECIDED — the owner: dials]**

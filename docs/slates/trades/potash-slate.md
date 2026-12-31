@@ -160,7 +160,7 @@ fire.md's deferred list and an unwatched fire freezes, so:
 |---|---|---|
 | **kelp and glasswort ash** | seaweed or salt-marsh plants burned on the shore (the Scottish kelp boom, Spanish *barilla*) | ⭐ **in this build** — the same burn with **wrack** as feedstock; [underwater-slate](../engine/underwater-slate.md) § 13's strandline is the kelp-burner's input |
 | natron | mineral soda from dried lake beds | a deposit hook for a desert realm |
-| Leblanc (1791) | salt + sulphuric acid + limestone + coal | industrial; its acid gas killed the countryside and Britain's **Alkali Act (1863)** made the first pollution inspectorate — lens 4 and 7 for that epoch |
+| Leblanc (1791) | salt + sulfuric acid + limestone + coal | industrial; its acid gas killed the countryside and Britain's **Alkali Act (1863)** made the first pollution inspectorate — lens 4 and 7 for that epoch |
 | Solvay (1860s) | the ammonia process | the epoch after |
 
 ⭐ **Not interchangeable everywhere, by chemistry**: in glass both are flux

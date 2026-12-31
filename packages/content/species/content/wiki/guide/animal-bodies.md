@@ -57,7 +57,7 @@ they go torpid.
 A wound costs what the wounded part did. An animal hurt in an eye sees
 less; one that loses a leg moves worse; a body with two kidneys can lose
 one and live. A part that comes off lies on the ground as a thing. A crab
-grows a lost claw back at its next moult — unless the stump was burned.
+grows a lost claw back at its next molt — unless the stump was burned.
 
 ## Butchering {#butchering}
 

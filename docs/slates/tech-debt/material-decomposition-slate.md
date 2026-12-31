@@ -210,7 +210,7 @@ exclusive axis, like chemical identity) is the natural split.
 - **`MATURATION_MECHANISMS` waits for this build.** A mechanism as a class removes the
   closed list; a pack adds one by shipping a class.
 - ⚠ **Rows need to override a mechanism's lines.** All 9 `chemical` rows share one set,
-  so aging whisky and hide glue read alike ("It has broken, and separated"). A class per
+  so aging whiskey and hide glue read alike ("It has broken, and separated"). A class per
   mechanism does not fix this by itself.
 
 ## 7¾. ⭐⭐⭐ The census, re-run on the smell-and-taste tree **[EVIDENCE — 2026-11-07]**

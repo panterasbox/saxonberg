@@ -208,7 +208,7 @@ Which is the better design anyway: it makes ranking something players do
 to each other, makes *whose list do you trust* a live question, and
 attaches reputation to the **rater**.
 
-### Absorbed from aluminium-can-slate — the required pairing: the can and the blood
+### Absorbed from aluminum-can-slate — the required pairing: the can and the blood
 
 The single most valuable thing the civic curriculum can ship, and it only
 works if the engine stays out of the valuation:
@@ -780,7 +780,7 @@ thin.
 | # | guarantee | a local rule may not |
 |---|---|---|
 | P1 | ⭐ **Passage** — you can always leave any place and reach your home | strand you: banishment may refuse entry, never trap (the sea's *right of innocent passage*) |
-| P2 | **The comms floor** — where you live and log in, you can reach your friends | put a *person* off grid — geography may, no authority may; a gaol included |
+| P2 | **The comms floor** — where you live and log in, you can reach your friends | put a *person* off grid — geography may, no authority may; a jail included |
 | P3 | **Play is never spent without consent** | make a sentence consume online hours unless the convict chose it; hold past the custody limit |
 | P4 | **Rescue** — emergency aid reaches anyone, anywhere | refuse the dying: exclusion refuses service, never a dressing |
 | P5 | **Characters, not accounts** | act on an account — only the Compact's extreme process (disenfranchisement) does |

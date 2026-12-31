@@ -497,7 +497,7 @@ the engine already computes, rather than as a new mechanism.
 
 ⚠ That is the whole appeal and also the whole risk: a criterion that
 judges a PERSON needs its appeal and its entrenchment tier named
-(lens 7), and *"the inspector condemned your carcass"* is a judgement
+(lens 7), and *"the inspector condemned your carcass"* is a judgment
 with real money behind it. → the governance limb.
 
 ---
@@ -521,15 +521,15 @@ Both found by reading `packages/wire/.wire/server.log` while chasing a
 drive hang, both verified as **master's and untouched by this branch**,
 and both offered to their owning trade rather than fixed here.
 
-### ⛔⛔ `grain-whisky-aging` fails to stand up at boot — the grain half of a blend does not mature
+### ⛔⛔ `grain-whiskey-aging` fails to stand up at boot — the grain half of a blend does not mature
 
 ```
-MaturationProfileCatalogue: '/trade/distilling/idea/maturation/grain-whisky-aging'
+MaturationProfileCatalogue: '/trade/distilling/idea/maturation/grain-whiskey-aging'
   failed to stand up: RangeError: MaturationProfile.setTurnDays: days must be
   positive, got 0
 ```
 
-`grain-whisky-aging.yaml` authors **`turnDays: 0`** and the setter demands
+`grain-whiskey-aging.yaml` authors **`turnDays: 0`** and the setter demands
 a positive number, so the profile **never joins the roster.** Shipped by
 the whiskey-styles build (`806eef1ae`, W4). ⚠ The row's own prose
 describes the maturation it is supposed to drive — *"it comes good sooner,

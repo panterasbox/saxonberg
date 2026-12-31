@@ -565,7 +565,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * ⭐⭐ **A working's lump of its face** (what `samplePiece` takes): it has
      * faces, an ore row and a grade, none of which plain ground knows
      * about. One lump, no engagement, no tool — a sample is a piece you
-     * knock off with whatever is in your hand, and the JUDGEMENT is
+     * knock off with whatever is in your hand, and the JUDGMENT is
      * what costs you.
      *
      * ⚠ `SAMPLE_LUMPS` is deliberately NOT recorded against the face's
@@ -783,7 +783,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
      * whole design.** Blackdamp is air with nothing left in it: odorless,
      * only the bird reads it, kills you quietly. Firedamp is breathable
      * at the fractions that matter — ⭐ so the canary SINGS, and the
-     * player who has learnt to trust the bird learns that the bird is
+     * player who has learned to trust the bird learns that the bird is
      * answering a different question. Its tell is the flame: a lamp burns
      * a blue cap in it, which is what a Davy lamp was FOR.
      *

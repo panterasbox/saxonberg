@@ -794,7 +794,7 @@ suite('⭐ 19 — lead leaches', () => {
     // Read and act by daylight: in the dark a query sees nothing, and a
     // named piece in your own hand cannot be bound (run 34's glaze, at night).
     await toHour(8, 14);
-    // ⚠ Setup by the founder: vinegar is a winemaker's spoilt wine, and
+    // ⚠ Setup by the founder: vinegar is a winemaker's spoiled wine, and
     // the drive only needs a sour liquid in two crocks — the LEACH is the act.
     expect(leadpot && ashpot, 'the two glazed crocks from 18').toBeTruthy();
     await say(potter, `drop #${ashpot}`);

@@ -514,7 +514,7 @@ is already in flight.**
 | **plastics / synthetic polymers** | **derived** material properties — computed from a process rather than authored | ⭐⭐⭐ **primitive, the biggest** |
 | **plantation crops** — coffee · tea · cocoa · tobacco · cotton · spices · sugar | **nothing** | ⚠ **a PLACE, not a primitive** |
 | **underwater** | spatial work only (bands as zones, depth as a zone field, derived up/down, `noDefaultFloor`) — **no new processes** | **spatial, not economic** |
-| tungsten · chromium · aluminium · non-ferrous ores · gold · gems · cement · potash · saltpetre · furs | nothing — a better tool rung is the shipped instrument ladder (two rungs per verb as rows), a better edge or armor is the `materials-response` grid, and cement is `burn-lime` + clay | **ROWS — batch anytime** |
+| tungsten · chromium · aluminum · non-ferrous ores · gold · gems · cement · potash · saltpetre · furs | nothing — a better tool rung is the shipped instrument ladder (two rungs per verb as rows), a better edge or armor is the `materials-response` grid, and cement is `burn-lime` + clay | **ROWS — batch anytime** |
 | spectrum · compute | an allocation with **no place** — closer to banking's quota/license than to a field | rows + a registry; defer |
 | **magic reagents from creatures** | the consent / accountability ledger applied **to the resource itself** | small primitive, and a real ethics vertical |
 | **magic tailings / residue** | a negative externality on a field — the exact mirror of bees | small; conservation already demands the waste go somewhere |
@@ -533,7 +533,7 @@ containment can *fail*.
 
 ⭐ Hence the realm: rubber is the missing property for **four shipped
 subsystems at once** — insulation (electricity), seals (watershed's conduits),
-tyres (conveyance), waterproofing (textiles). It is not a product; it is a
+tires (conveyance), waterproofing (textiles). It is not a product; it is a
 property those systems have been doing without. Recorded in
 [materials-response-slate](../engine/materials-response-slate.md).
 

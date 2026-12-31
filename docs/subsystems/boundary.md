@@ -825,7 +825,7 @@ instances it; rows name the platform twin, `Door` or `Window`).
   0..1 per channel; a row names only what differs from the class default
   (all 1 open, all 0 shut — a door's numbers). ⚠ The vocabulary is CLOSED
   (`BOUNDARY_CHANNELS`) and an unknown key or an out-of-range value throws
-  at hydrate: a misspelt `ligth:` must not read as dark. A channel exists
+  at hydrate: a misspelled `ligth:` must not read as dark. A channel exists
   where a walk reads it; `water` is absent until its first reader.
 - **`transmissivity(channel, from, to)`** — the one question every walk
   asks; reads the open or shut table by `isOpen()`. `transmissivityInto

@@ -4,7 +4,7 @@
  * recorded at W0 and is in the plan). The build renamed and merged idea
  * classes, gave placeholder physics its honest figures, read a species'
  * kingdom from what it inherits, and changed what a few ideas DO where the
- * old row lied: a shade, a cat and a fish are animate; whisky doses like
+ * old row lied: a shade, a cat and a fish are animate; whiskey doses like
  * gin; a dram holds its strength's heat; a liqueur and varnish burn and a
  * glaze slip does not; butter melts above its point; raw skin rots and ash
  * does not burn; the cookhouse carcass is a pig; a bee and a silkworm age
@@ -510,8 +510,8 @@ let lastBac: [number, number] = [0, 0];
 const DRAM_WAIT = '90 minutes';
 
 suite('4 — a dram’s strength', () => {
-  it('⭐ a dram of whisky and a dram of gin leave two like bodies equally affected', async () => {
-    const a = uniqueHandle('irwhisky');
+  it('⭐ a dram of whiskey and a dram of gin leave two like bodies equally affected', async () => {
+    const a = uniqueHandle('irwhiskey');
     const b = uniqueHandle('irgin');
     // Two like bodies: the same species (mass re-seeded from it) and sex.
     const sa = await Session.open(a, { startLocation: HALL });
@@ -541,7 +541,7 @@ suite('4 — a dram’s strength', () => {
     }
     sa.close();
     sb.close();
-    note(`4: ${DRAM_WAIT} on — whisky BAC ${x.toFixed(4)}, gin BAC ${y.toFixed(4)} (bodies ${JSON.stringify(bodies)})`);
+    note(`4: ${DRAM_WAIT} on — whiskey BAC ${x.toFixed(4)}, gin BAC ${y.toFixed(4)} (bodies ${JSON.stringify(bodies)})`);
       sameBand(x, y);
   }, 900_000);
 });
@@ -578,7 +578,7 @@ suite('5 — a spirit’s heat', () => {
       const read = { w: w1.k, n: n1.k };
       const dt = w1.at - w0.at;
       const want = w1.amb + (w0.k - w1.amb) * Math.exp(-dt / dram.tau);
-      note(`5: from ${w0.k.toFixed(2)} K, after ${dt} s — whisky ${read.w.toFixed(2)} K (τ ${dram.tau.toFixed(0)} s, figure ${want.toFixed(2)} K); neutral spirit ${read.n.toFixed(2)} K (τ ${neat.tau.toFixed(0)} s)`);
+      note(`5: from ${w0.k.toFixed(2)} K, after ${dt} s — whiskey ${read.w.toFixed(2)} K (τ ${dram.tau.toFixed(0)} s, figure ${want.toFixed(2)} K); neutral spirit ${read.n.toFixed(2)} K (τ ${neat.tau.toFixed(0)} s)`);
       const measured = await act(s, `measure temperature #${dram.id}`);
       note(`5: measure → ${measured.said.slice(0, 200)}`);
       readsItsFigure(read.w, want);

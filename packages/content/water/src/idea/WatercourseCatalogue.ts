@@ -2859,7 +2859,7 @@ function physicalRead(state: ReachReadState): string[] {
     out.push('An outfall discharges into this water.');
   }
   // ⭐ The ice, for everyone and with no number in it (the climate build).
-  // Whether it would bear you is a judgement, and `analyze water` is where
+  // Whether it would bear you is a judgment, and `analyze water` is where
   // a trained eye makes it.
   const ice = state.ice;
   if (ice !== null && ice.thicknessM > 0) {

@@ -604,7 +604,7 @@ constant and a `MixinApi.has<X>(species)` predicate:
 | `Sleep` | *it sleeps* | `sleepNeed`, `sleepBout`, `sleepsStanding`, `sleepDepth`, `cover` → `getSleepHabit()` ([sleep.md](./sleep.md)) |
 | `Tractability` | *it can be handled, asked and fed* (the kind's dials; `lib/husbandry/Handling` is the body's state) | `handlingRange`, `biddability`, `feedingStyle` |
 | `Habitat` | *it lives in a water* | `habitat`, `habitatByStage` (§ *Habitat*) |
-| `Physiology` | *a living body that runs* | `vitalProfile`, blood (`bloodGroups`), `thermalStrategy`, `moultEveryDays`, `smells` (what a living body of it gives off) |
+| `Physiology` | *a living body that runs* | `vitalProfile`, blood (`bloodGroups`), `thermalStrategy`, `moltEveryDays`, `smells` (what a living body of it gives off) |
 | `Phenology` | *a body on a schedule* | `breeding`, `phenology` |
 | `NaturalWeapons` | *it fights with its body* | `naturalAttacks`, `affordedGambits` |
 | `Gait` | *it moves in its own way* | `movementVerbs` (`{ walk: slithers }`) |
@@ -1040,7 +1040,7 @@ That is the arithmetic to design against, and it is unforgiving:
 | 40 years | ~9 real years |
 | 120 years (a human) | ~28 real years |
 
-So author a curve **only on a species whose ageing you actually want to
+So author a curve **only on a species whose aging you actually want to
 watch**. A long-lived, persistent, named NPC either wants no curve at all
 or wants numbers chosen against that table — not against intuition about
 how long a person lives.

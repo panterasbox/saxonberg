@@ -430,7 +430,7 @@ reporting spine blind to most freight in the realm.
 
 ### The warehouse receipt
 
-A bailee's acknowledgement, and a **document of title**: you transfer the
+A bailee's acknowledgment, and a **document of title**: you transfer the
 receipt instead of moving anything.
 
 ⚠⚠ **It is a RECORD, and there is deliberately no object.** It shipped

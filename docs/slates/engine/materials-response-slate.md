@@ -237,7 +237,7 @@ nothing.
 
 ⭐ **Why it is worth the kernel change: rubber is the missing property for FOUR
 shipped subsystems at once** — insulation ([electricity](../../subsystems/electricity.md)),
-seals ([watershed](../../subsystems/watershed.md)'s conduits), tyres
+seals ([watershed](../../subsystems/watershed.md)'s conduits), tires
 ([conveyance](../../subsystems/conveyance.md)), waterproofing
 ([textiles](../../subsystems/textiles.md)). It is not a product; it is a
 property those systems have been quietly doing without. That is why one tapped

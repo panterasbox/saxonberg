@@ -26,7 +26,7 @@
  *   - every loop is bounded by `batch` AND carries a no-progress guard,
  *     so a declined act cannot grind the beat against a refusal;
  *   - the floor is the AUTHORED room, not "wherever the hand woke up";
- *   - ⚠ retting is NOT a stage — the one act whose craft is judgement
+ *   - ⚠ retting is NOT a stage — the one act whose craft is judgment
  *     stays a player's.
  *
  * What each verb then does is its own controller's contract, tested
@@ -147,7 +147,7 @@ describe('the weaves beat is bounded and literal', () => {
     expect(SRC).toContain('hand.teleport(floor as Stuff & Container, { errand: true })');
   });
 
-  it('⚠⚠ does NOT ret — judgement stays the player\'s', () => {
+  it('⚠⚠ does NOT ret — judgment stays the player\'s', () => {
     expect(CODE).not.toContain('pour bale into pit');
     expect(CODE).not.toContain('fill bale from pit');
     expect(weaves.label).toBe('weaves');

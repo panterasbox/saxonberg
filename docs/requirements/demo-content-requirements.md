@@ -629,7 +629,7 @@ labor), decided there, not by signage.
 **Prose draft:**
 
 > A cast-iron lamppost, fluted and old, leaning a degree off
-> true at the kerb. By day it stands dark; at dusk it finds its
+> true at the curb. By day it stands dark; at dusk it finds its
 > own light without anyone asking — a warm, filament-colored
 > glow behind ribbed glass. A small enamel plate on the post
 > carries a foundry mark and a rating stamp.
@@ -689,13 +689,13 @@ felt beat, free.
 > pigeonholes, a black iron seal press bolted to the counter's
 > end, and the Rolls of the University open on a reading stand,
 > the current page held flat with a brass bar. A small card on
-> the counter reads ENQUIRIES. The registrar works here, and has
+> the counter reads INQUIRIES. The registrar works here, and has
 > for longer than anyone has thought to ask.
 
 **Details:** `pigeonholes` (ranked, mostly empty, a few sealed
 letters nobody has collected — the Duncan-lobby rhyme), `lamps`
 (the honest light, noted dryly), `paneling` (old wood, real
-wood — `analyze` friendly), `card` (ENQUIRIES, nothing else).
+wood — `analyze` friendly), `card` (INQUIRIES, nothing else).
 
 ### Unit 10 — the registrar (requirements-level scope) ✓
 

@@ -452,7 +452,7 @@ Rules 3 and 5 exist because of the political audience.
 ## 16. ⭐⭐⭐ Prison and rehabilitation — a remedy, not a penalty for a crime type **[DECIDED]**
 
 > ⚠⚠ **REVERSAL of [prison-slate](./prison-slate.md)'s guardrail** (*"real-conduct moderation
-> never gets a diegetic costume — a harasser does not go to a fictional gaol"*). The owner: *"I don't
+> never gets a diegetic costume — a harasser does not go to a fictional jail"*). The owner: *"I don't
 > think prison has anything to do with the crime. It has to do with our ability to rehabilitate and
 > whether the investment is worth it for the character we're talking about. Not all prisoners are
 > treated equal here."* Mortal-vessel Thesis 4 (moderation as capability state, with a designed path

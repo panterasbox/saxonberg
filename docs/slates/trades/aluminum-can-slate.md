@@ -1,6 +1,6 @@
-# The aluminium can — a stress test of every system, one object at a time
+# The aluminum can — a stress test of every system, one object at a time
 
-> **Status: PARTIAL** — the vessel roster, aluminium, the empty↔product
+> **Status: PARTIAL** — the vessel roster, aluminum, the empty↔product
 > vessel kind (`category`, now on `VesselKindMixin`) and the state-derived
 > census key landed in the libations MR → [bulk.md](../../subsystems/bulk.md)
 > § `category`
@@ -31,7 +31,7 @@ item (RTI)**. Both are *packaging*, which is the word for an object
 whose whole value is what it carries and whose own life is a loop.
 
 The loop, primary: bauxite → alumina (Bayer process, caustic + heat) →
-aluminium (Hall–Héroult electrolysis, ~14 kWh/kg, the reason smelters
+aluminum (Hall–Héroult electrolysis, ~14 kWh/kg, the reason smelters
 sit beside hydro dams) → sheet (rolling; the can body is a 3004 alloy,
 the lid a 5182 — two alloys in one can, which is why "one can" remelts
 to a slightly different alloy) → can body (drawing and ironing, a press
@@ -40,7 +40,7 @@ touches metal) → filling and seaming (the lid goes on *after* the fill;
 the seam is what makes it gas-tight) → distribution (cases on pallets on
 trucks) → retail → the drinker → **the empty**.
 
-The loop, secondary: the empty → collection (kerbside, deposit return,
+The loop, secondary: the empty → collection (curbside, deposit return,
 or the informal collector) → baling → remelt (~5 % of the primary
 energy) → sheet → can. Sixty days.
 
@@ -69,8 +69,8 @@ shipped and incorrect.
 
 | layer | the can needs | today | to build | pedagogy |
 |---|---|---|---|---|
-| **material** | `aluminium`: density, melt 933 K, passivating, soft | **built** (`base-library/…/element/aluminium`, this slate) | the 3004/5182 alloys as `alloy/` rows when a can-body recipe exists; the epoxy lining is a `Layered`-style fact, not a material | a can dents and doesn't rust — `materials-response.md` gets this for free from `hardness` + no `ferrous` tag |
-| **the vessel** | an *empty* can: 330 mL, `closure: sealed` (construction — gas-tight), `open: true` (state — an empty can is an opened can), material aluminium, description of construction only | **wrong** — the row narrates state ("ring-pull intact") and has no material | fix the row; same pass for `mixer-bottle`/`wine-bottle`/spirit bottles (`sealed`, not `liquidTight` — a capped tonic must keep its fizz), `keg` (`sealed`), `cask` (`liquidTight`, it breathes), `sack` (`open`) | *construction vs state* — `Bulkable.closure` vs `Sealable.isOpen()` — is the first thing a pack author must learn; the can row is the exemplar |
+| **material** | `aluminum`: density, melt 933 K, passivating, soft | **built** (`base-library/…/element/aluminum`, this slate) | the 3004/5182 alloys as `alloy/` rows when a can-body recipe exists; the epoxy lining is a `Layered`-style fact, not a material | a can dents and doesn't rust — `materials-response.md` gets this for free from `hardness` + no `ferrous` tag |
+| **the vessel** | an *empty* can: 330 mL, `closure: sealed` (construction — gas-tight), `open: true` (state — an empty can is an opened can), material aluminum, description of construction only | **wrong** — the row narrates state ("ring-pull intact") and has no material | fix the row; same pass for `mixer-bottle`/`wine-bottle`/spirit bottles (`sealed`, not `liquidTight` — a capped tonic must keep its fizz), `keg` (`sealed`), `cask` (`liquidTight`, it breathes), `sack` (`open`) | *construction vs state* — `Bulkable.closure` vs `Sealable.isOpen()` — is the first thing a pack author must learn; the can row is the exemplar |
 | **the product** | a filled can: the vessel + `interiorMaterial`/`interiorAmount` + `open: false` + a census key | **built** as 1 L bottles (`cola.yaml` …); no canned row | canned floor rows once the vessel row is right (`can-of-cola`, 330 mL, its own census key, its own price point) | one class, two rows: *the vessel* and *the vessel filled* — the standard every packaging row follows |
 | **census** | the count of *product* on the floor | **wrong** — `censusKey` is authored on the row and never changes, so an **emptied can still counts** as `mixer:cola`; once drinkers leave empties, the sweep sees "at target" while the shelf is bare | `getCensusKey()` derives from state: full → the product key, empty → the vessel's key (`can`). Empties then have their *own* census, which is what a returns market counts | *what you count is what you get* — measurement.md's first rule, caught by the can |
 | **the faucet** | where cans come from | **substrate** — the spawn sweep stands the bottling floor at target: an abstraction that costs nobody the activity | the upstream chain (below); the sweep is the placeholder the chain replaces, region by region | the **abstraction law** (uncertainty.md): legitimate only while it still costs somebody the activity — the sweep fails it on purpose, and says so |
@@ -83,8 +83,8 @@ shipped and incorrect.
 | **retail** | buy a can, as a person or as the house | **built** — the wallet rule | a per-unit price on canned rows (330 mL is a price point, not a size) | — |
 | **the body** | drink it: sugar, caffeine, the cold | **half** — `cola` has `nutrients: [water, sugar]`, no caffeine, no `chemistry` | `chemistry:` on the mixers (caffeine on cola; metabolism.md's toxins model carries it) | the meal-chemistry model has a hole exactly where a 12-year-old expects one |
 | **the empty** | it persists, it's litter, it's a returnable | **built** by accident — `Bottle` stays when drained, `Circulating` counts it · **wrong** — counts as product (above) | the census fix; `look` on an empty says "an empty can" (state augmenter, not the description) | an object whose value is what it carried — the game's first *waste* object, and waste is where every economy's honesty is tested |
-| **collection** | kerbside, a deposit return, the scavenger | **gap** | a **deposit** is a `contract.md` escrow leg attached to a sale by *law* (the polity: legal-code slate, measurement.md layer 3); the return is the inverse sale at any counter; the scavenger is a vocation that exists **iff the deposit does** (vocations.md's demand test, passed only by law) | the cleanest lesson in the whole game: *a vocation appears when the polity prices an externality* — no deposit, no can collector; Pfand made a livelihood out of the Berlin park |
-| **remelt** | empties → ingot | **substrate** — furnaces exist, `meltingPoint: 933` is authored, phase change is modeled | a `remelt` recipe (any furnace ≥ 933 K, N cans → 1 ingot of aluminium at ~5 % the smelt's energy) | the loop closes in-game the way it does in life; the census can tell primary from recycled if the ingot row says so |
+| **collection** | curbside, a deposit return, the scavenger | **gap** | a **deposit** is a `contract.md` escrow leg attached to a sale by *law* (the polity: legal-code slate, measurement.md layer 3); the return is the inverse sale at any counter; the scavenger is a vocation that exists **iff the deposit does** (vocations.md's demand test, passed only by law) | the cleanest lesson in the whole game: *a vocation appears when the polity prices an externality* — no deposit, no can collector; Pfand made a livelihood out of the Berlin park |
+| **remelt** | empties → ingot | **substrate** — furnaces exist, `meltingPoint: 933` is authored, phase change is modeled | a `remelt` recipe (any furnace ≥ 933 K, N cans → 1 ingot of aluminum at ~5 % the smelt's energy) | the loop closes in-game the way it does in life; the census can tell primary from recycled if the ingot row says so |
 | **the polity** | the deposit law, the tethered-tab rule, the size standard | **substrate** — offices, governments, the legal-code design | law as content: a locality's `bottle-bill` clause that attaches the deposit leg | measurement.md layer 3: *the polity imposes*; the can is what it imposes on |
 | **the wiki** | the can's page, the material's page, the loop | **built** (the encyclopedia) · nothing authored | a `can` article in `wiki-starter` that *is* section 0 of this slate, revealed by capability like everything else | the first screen is the syllabus |
 
@@ -105,7 +105,7 @@ shipped and incorrect.
 - **Logistics.** The hand teleports; the pallet doesn't exist. The
   freight slate is where that lives. **Choice: out of this build; the
   pallet gets its own row below because it's the RTI exemplar.**
-- **Market-specific standards** (330 vs 355, Pfand vs kerbside). A
+- **Market-specific standards** (330 vs 355, Pfand vs curbside). A
   *locality* decides these, by law and by what its bottling floor
   ships. **Choice: the can is 330 mL because the shipped world is not
   America; a second market ships its own row.**
@@ -113,7 +113,7 @@ shipped and incorrect.
 ## 3. The content-pack organizing principle, tested by the can
 
 - **trade = process.** Bottling *fills*; it doesn't make cans and it
-  doesn't smelt. So: `aluminium` → base-library (a commons material);
+  doesn't smelt. So: `aluminum` → base-library (a commons material);
   the empty `can` → **bottling** *for now* (a stub ships everything
   downstream of production, and the empty can is bottling's input — the
   first thing the can-making trade takes back when it exists);
@@ -148,7 +148,7 @@ named here because the can and the pallet are the two objects whose
 
 ## 6. What to do now (this MR) vs later
 
-*The libations MR's ✅ items (aluminium row; the eight vessel rows as construction-only exemplars; `can-of-cola`; the state-derived census key; the empty↔product tie; `jute`) shipped — [bulk.md § `category`](../../subsystems/bulk.md), [residency.md](../../subsystems/residency.md) (the census). The tie was later moved off `BulkableMixin` onto `VesselKindMixin` (bulk.md § `category` ⚠).*
+*The libations MR's ✅ items (aluminum row; the eight vessel rows as construction-only exemplars; `can-of-cola`; the state-derived census key; the empty↔product tie; `jute`) shipped — [bulk.md § `category`](../../subsystems/bulk.md), [residency.md](../../subsystems/residency.md) (the census). The tie was later moved off `BulkableMixin` onto `VesselKindMixin` (bulk.md § `category` ⚠).*
 
 ⚠ **And it exposed a substrate gap worth naming:** the sacks ship
 `closure: liquidTight`, which is a lie about hessian, because
@@ -215,7 +215,7 @@ dispositions with different costs:
 
 - **Price it** (a deposit) — make the individual incentive match. Cheap
   to administer, self-enforcing.
-- **Mandate it** (kerbside law, littering fines) — command-and-control;
+- **Mandate it** (curbside law, littering fines) — command-and-control;
   needs enforcement, which needs a state.
 - **Norm it** ("don't be a litterbug") — cheapest, weakest, scales
   without institutions.
@@ -271,7 +271,7 @@ direction.
 
 ### 7.5 ⭐⭐⭐⭐⭐ The required pairing: the can and the blood
 
-*Homed 2026-09-22 → [measurement.md § Part 1 · Absorbed from aluminium-can-slate — the can and the blood](../../measurement.md).*
+*Homed 2026-09-22 → [measurement.md § Part 1 · Absorbed from aluminum-can-slate — the can and the blood](../../measurement.md).*
 
 ### 7.6 The guardrail: model the mechanism, never the verdict
 
@@ -293,7 +293,7 @@ good thing. The counter-lessons must be reachable or this is propaganda:
   beside one without produces can smuggling — prosecuted for real in
   Michigan, and a Seinfeld plot. A player *will* find the arb unprompted
   and thereby understand federalism better than from any explanation.
-- **The intuition does not transfer.** Aluminium recycling is genuinely
+- **The intuition does not transfer.** Aluminum recycling is genuinely
   excellent — scrap carries enough market value to pay for its own
   collection, which is why informal collection happens even without
   deposits. Most plastics downcycle; glass often loses on transport

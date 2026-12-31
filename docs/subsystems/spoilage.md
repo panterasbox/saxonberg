@@ -213,7 +213,7 @@ matter, `Thermal(Stackable(Good))`, with no freshness and no contamination.
 Each left `lint:perishable`'s roster, and each is now recipe stock where
 `Provision`'s stamp used to keep it out of the gather.
 
-⭐⭐ **What makes the narrowing safe is a GATE, not a judgement.**
+⭐⭐ **What makes the narrowing safe is a GATE, not a judgment.**
 Perishability is a property of the **Material**, not the class — the same
 class is an anvil or a cut of stew meat depending on its `_materialPath`,
 and only 30 of the library's 107 materials tabulate an activation energy.

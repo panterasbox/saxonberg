@@ -628,13 +628,13 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐⭐ 4. the cut', () => {
     expect(
       /\d/.test(characterish),
       `the still's smell carries a NUMBER: "${characterish}" — the cut is ` +
-        `a judgement, not a gauge`,
+        `a judgment, not a gauge`,
     ).toBe(false);
   }, 120_000);
 
   it('⚠⚠ nothing announces a boundary — the draw is silent either side', async () => {
     // ⭐ Two small draws into the slop bucket, and the note kinds must be
-    // identical. A message at a boundary would turn a judgement into a
+    // identical. A message at a boundary would turn a judgment into a
     // prompt, and the whole design rests on the player noticing rather
     // than being told.
     const first = await say(k, `pour ${await stillRef(k)} into slop bucket --amount 0.2L`);

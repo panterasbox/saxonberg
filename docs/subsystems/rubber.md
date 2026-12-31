@@ -119,7 +119,7 @@ the loft). A second works is rows.
 
 ## Deferred
 
-Synthetic rubber and tyres (destructive-distillation-slate); compression
+Synthetic rubber and tires (destructive-distillation-slate); compression
 molding, a pressed pan and consumed molds (molding-slate); the stove
 house's stoker brain (standing-instructions-slate); a published cure curve
 (inquiry-slate).

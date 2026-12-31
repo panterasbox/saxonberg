@@ -553,7 +553,7 @@ what stories do we want our seafarers to tell?"* Lens 2's real test is
 | **Robinson Crusoe** | ⭐ raiding the wreck before she breaks up — **the wreck as her own rooms** | ✅; survival leans on foraging |
 | ⭐ **Lord Jim** — an officer abandons a ship full of pilgrims | **leaving people is a deliberate, recorded act** — the stranding refusal IS the story's moral | ✅ the strongest validation |
 | **Titanic** | the ship's social geography; sinking takes time; ⭐ **boat capacity derived — *not enough boats* is arithmetic** | ✅ |
-| ⭐ **Whisky Galore** | title survives sinking; salvage; customs | ✅ |
+| ⭐ **Whiskey Galore** | title survives sinking; salvage; customs | ✅ |
 | **Captains Courageous** | man overboard; the ladder; the fishing lay | ✅ |
 | **Peter Grimes** | accountability; regard; the town's talk | ✅ |
 | **Jaws** | seeded fauna + an authored cast; tourism; governance against safety | ✅ |
@@ -613,7 +613,7 @@ stories lean on it (Monte Cristo's Morrel, Moby-Dick's lay):
   the whole ship — the university's research vessel).
 - ⭐ **The sea's financial instruments** — **insurance** began here (Lloyd's,
   1680s: underwriters take shares of a ship's risk; the premium is their
-  judgement, never an engine gauge); ⭐ **general average** (Rhodian law: cargo
+  judgment, never an engine gauge); ⭐ **general average** (Rhodian law: cargo
   jettisoned to save the ship is a loss **every owner shares in proportion** —
   derivable); ⭐ **bottomry** (a loan secured on the ship, **repaid only if she
   arrives** — credit's Terms with a verifiable arrival condition).

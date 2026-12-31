@@ -24,35 +24,35 @@
 #     for: 0.3 L of peated malt into 0.45 L of grain reads *clearly* of
 #     smoke where the malt alone read *strongly*;
 #   - the AGE, as the MINIMUM — a 90-day malt vatted with a 20-day grain
-#     is a twenty-day whisky, because that is what an age statement
+#     is a twenty-day whiskey, because that is what an age statement
 #     means.
 #
 # ⭐ No `blending` Discipline, deliberately. A distillery vats its own,
-# and the judgement is the same judgement: `distilling`. Inventing a
+# and the judgment is the same judgment: `distilling`. Inventing a
 # discipline for the second act of one trade is how a skill tree grows
 # rungs nobody can tell apart.
 #
 # ⭐ `vat-malts` — two malts, peated and unpeated — is this same shape
 # with one slot changed, and is NOT shipped. One recipe proves the
 # mechanism; the second is a row somebody adds when they want it.
-name: Blended whisky
-keywords: [vat-whisky, vat, blend, "blended whisky"]
+name: Blended whiskey
+keywords: [vat-whiskey, vat, blend, "blended whiskey"]
 discipline: distilling
 difficulty: standard
 inputSlots:
-# ⚠ `category: malt-whisky` is a tag `whiskey.yaml` carries and
-# `grain-whisky.yaml` deliberately does NOT — so a blend genuinely
+# ⚠ `category: malt-whiskey` is a tag `whiskey.yaml` carries and
+# `grain-whiskey.yaml` deliberately does NOT — so a blend genuinely
 # requires both lines and cannot be faked out of the cheap one.
 - slot: malt
-  category: malt-whisky
+  category: malt-whiskey
   minGrade: poor
   measureL: 0.3
 - slot: grain
-  category: grain-whisky
+  category: grain-whiskey
   minGrade: poor
   measureL: 0.45
 toolCapabilities: []
 outputApplication: bulk
 outputTemplate: /trade/distilling/thing/spirit-bottle/empty-spirit-bottle
-outputMaterial: /trade/distilling/idea/material/spirit/blended-whisky
-outputAppearance: a deep amber blended whisky
+outputMaterial: /trade/distilling/idea/material/spirit/blended-whiskey
+outputAppearance: a deep amber blended whiskey

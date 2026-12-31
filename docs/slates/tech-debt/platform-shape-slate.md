@@ -81,7 +81,7 @@ The full tables are in `docs/audits/` (2026-12-24): `scan-census.md` (607 hits, 
 | class | verdict | ≈ lines misplaced | what |
 |---|---|---|---|
 | Avatar | — | 1,500 | session life (→ `HasInteractive` socket + **`PlayerMixin`**, owner's name), body state (→ person), shell (→ shell mixins); `onDestruct` never chains `super` (#265) |
-| Vitals | kitchen sink | 1,980 | treatment, blood bank, sleep, surgery, magic/shock, moult/form |
+| Vitals | kitchen sink | 1,980 | treatment, blood bank, sleep, surgery, magic/shock, molt/form |
 | Thermal | kitchen sink | 1,830 | sugar/salt phase engine, firing kinetics, heat-source lookup |
 | Atmospheric | split | 1,230 | building envelope, weather locality |
 | Growing | split | 900 | field harvest/swath, specimen reads |

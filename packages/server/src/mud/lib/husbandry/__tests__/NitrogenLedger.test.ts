@@ -135,7 +135,7 @@ describe('the four reserves', () => {
     const healed = g.structureFraction()!;
     expect(healed).toBeGreaterThan(wrecked);
     // ⚠ And it is still not what it was — a wet autumn is expensive for
-    // years, which is the asymmetry that makes the judgement matter.
+    // years, which is the asymmetry that makes the judgment matter.
     expect(healed).toBeLessThan(0.9);
   });
 

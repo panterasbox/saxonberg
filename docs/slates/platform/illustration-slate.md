@@ -600,7 +600,7 @@ The set must span the **weakest-job** axes of § 8: an interior, an
 exterior, a dense room and a thin one, an object, a portrait, and every
 one of them at thumbnail size.
 
-⚠ **And it has no pass/fail.** Image judgement is taste, so the contact
+⚠ **And it has no pass/fail.** Image judgment is taste, so the contact
 sheet is **a mirror, not a gauge** — consistent with
 [measurement.md](../../measurement.md) B4. The repo already thinks in
 benches (`pnpm bench`, the ±6% noise floor, `test:gym`); this is the one

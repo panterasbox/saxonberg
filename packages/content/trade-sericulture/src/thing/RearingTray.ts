@@ -153,7 +153,7 @@ export default class RearingTray extends RearingMixin(ThermalMixin(ContainerMixi
       case 'eggs':
         return 'tray of silkworm eggs';
       case 'feeding':
-        return this.isMoulting() ? 'tray of sleeping silkworms' : 'tray of silkworms';
+        return this.isMolting() ? 'tray of sleeping silkworms' : 'tray of silkworms';
       case 'wandering':
         return 'tray of wandering silkworms';
       case 'spinning':

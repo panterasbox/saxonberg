@@ -411,7 +411,7 @@ export default class GroundCharacter extends GroundSourceMixin(Idea) {
   /**
    * How badly hooves wreck this texture when it is wet — D17's poaching
    * term, and the reason *"put the herd on the tired field"* is a
-   * judgement rather than a free move.
+   * judgment rather than a free move.
    */
   public static poachingFactor(texture: TextureClass): number {
     const fineness = TEXTURE_CLASSES.indexOf(texture) / (TEXTURE_CLASSES.length - 1);
@@ -553,7 +553,7 @@ function hashString(s: string): number {
  * A SMOOTH value in `[0, 1)` over the plane — bilinear interpolation
  * between lattice rolls on a 5-cell lattice.
  *
- * ⭐ Per-cell noise would give a farm a chequerboard of textures, and
+ * ⭐ Per-cell noise would give a farm a checkerboard of textures, and
  * ground is not like that: it changes gradually, which is why a field has
  * a light end and a heavy end rather than a light corner. This is the one
  * place the soil field's grammar genuinely differs from the geology

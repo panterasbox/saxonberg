@@ -161,7 +161,7 @@ export class Boundary extends BoundaryBase {
   /**
    * Phase-1 setter for `channels:`. Merges over the class's defaults, so a
    * row names only what differs. ⚠ An unknown channel key, or a value
-   * outside 0..1, throws — a misspelt `ligth:` must not read as dark.
+   * outside 0..1, throws — a misspelled `ligth:` must not read as dark.
    */
   public setChannels(value: Partial<Record<'open' | 'shut', ChannelValues>>): void {
     if (value === null || typeof value !== 'object') {

@@ -195,9 +195,9 @@ describe('the dog loaf — offal\'s sink, and a manufactured feed', () => {
     expect(tags('/goods/cuisine/idea/material/dog-bread')).toContain('feed');
   });
 
-  it('⚠ and it IS edible — the game makes no class judgement', () => {
+  it('⚠ and it IS edible — the game makes no class judgment', () => {
     // People ate horse-bread when it was the only bread they could
-    // afford. Refusing it would be a judgement the world should be
+    // afford. Refusing it would be a judgment the world should be
     // making with a price instead.
     expect(kindOf('/goods/cuisine/idea/material/dog-bread')).toBe('/platform/idea/material/SolidFood');
   });

@@ -262,7 +262,7 @@ describe('⭐ the metal faucets are closed', () => {
      * tell them.
      */
     expect(tin.hardness).toBeLessThan(bronze.hardness);
-    expect(tin.hardness).toBeLessThan(160); // softer than aluminium, too
+    expect(tin.hardness).toBeLessThan(160); // softer than aluminum, too
     // ⚠ And tin melts in a hearth (505 K), which is why it was worked
     // long before anything smelted iron.
     expect(tin.meltingPoint).toBeLessThan(1000);

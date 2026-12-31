@@ -64,7 +64,7 @@
  *
  * ⚠ **And nothing announces a boundary.** No note, no scene line, no
  * push. The character changes on the next `smell` and that is the whole
- * signal; a message would turn a judgement into a prompt.
+ * signal; a message would turn a judgment into a prompt.
  *
  * See `docs/subsystems/fractionation.md`.
  */

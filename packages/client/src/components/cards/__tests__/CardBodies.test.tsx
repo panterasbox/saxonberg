@@ -752,7 +752,7 @@ describe("which card bodies keep their line breaks", () => {
     );
   });
 
-  it("⚠ a WIKI page reflows — its wraps are an artefact of the terminal", () => {
+  it("⚠ a WIKI page reflows — its wraps are an artifact of the terminal", () => {
     const { container } = render(
       <CardBody
         card={

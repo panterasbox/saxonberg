@@ -839,7 +839,7 @@ data:
     # ⚠ The thick hive is roughly double the plain one, which is the
     # honest price of twice the timber — and whether it repays itself
     # depends on how cold the winters are where you keep bees. That
-    # judgement is the mechanism; the price is just wood.
+    # judgment is the mechanism; the price is just wood.
     /trade/apiculture/thing/hive: 12
     /trade/apiculture/thing/thick-hive: 25
     /trade/apiculture/thing/super: 5

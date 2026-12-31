@@ -253,7 +253,7 @@ export interface Organism {
   /** ⭐ Game-seconds this organism was born; `0` = unknown. */
   getBornAt(): number;
   setBornAt(value: number): void;
-  /** ⭐ Game-seconds it died; `0` while it lives. The dead stop ageing. */
+  /** ⭐ Game-seconds it died; `0` while it lives. The dead stop aging. */
   getDiedAt(): number;
   /** Age in GAME DAYS — `(diedAt ?? now) − bornAt`, derived, never stored. */
   getAgeDays(): number;

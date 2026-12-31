@@ -458,7 +458,7 @@ argument of Ch 6.
    a sixth appears would keep it that way.
 6. **Does the loader gate deny, or only flag, on first release?** §6 argues
    for graduated enforcement, but the split between *flagrant* (deny) and
-   *anomalous* (flag-and-load) is a judgement call that wants a first pass
+   *anomalous* (flag-and-load) is a judgment call that wants a first pass
    over the real tree before it is written down — including how much
    existing legitimate code would trip it.
 7. **Where do evasion findings land?** The `diagnostics` store is

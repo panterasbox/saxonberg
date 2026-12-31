@@ -474,8 +474,8 @@ has a pleasant low rung.
 ⭐ **A drink's `alcohol` amount is grams of ethanol per serving, by
 strength** (idea-rows F1): `dose = serving volume × ABV × 789 g/L`, the
 serving volume being `servingKg / ρ`. Every 40% spirit doses alike, about
-19 g a 60 ml dram. ⚠ Before the build whisky, brandy, grappa and the
-new-makes carried their strength **percent** as grams (whisky 40 a dram,
+19 g a 60 ml dram. ⚠ Before the build whiskey, brandy, grappa and the
+new-makes carried their strength **percent** as grams (whiskey 40 a dram,
 twice gin's 19), and a 2 ml dash of bitters carried 22 g; neutral spirit's
 serving is a 30 ml dram (22 g at 95%). Recipes measure by volume and were
 unaffected. The four washes still carry their percent as grams — recorded

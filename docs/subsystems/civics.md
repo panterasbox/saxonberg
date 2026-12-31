@@ -296,7 +296,7 @@ never had any.
 **Never (doctrine):** legal machinery — statute engine, trials, arrest,
 sentencing; a Government mixin on Stuff; claims lists on governments.
 
-**Deferred:** the shelter + gaol + Watch content (city content, with
+**Deferred:** the shelter + jail + Watch content (city content, with
 arrest behavior designed against the consent substrate); marriage /
 registry record kinds (Documents); seat elections/terms; taxes and
 franchise consumption (the residency reads are the hook); a generic

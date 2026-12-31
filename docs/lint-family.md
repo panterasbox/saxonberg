@@ -262,7 +262,7 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   codebase's own idiom — defeated the pattern and silently dropped two
   vocabularies content certainly names. ⭐ A **stale exemption** (an
   allowlist entry matching nothing the scanner finds) is an ERROR, not a
-  note: it reads as a considered judgement about live code and is not
+  note: it reads as a considered judgment about live code and is not
   one, which is the enumeration rot `lint:family` went derived to escape.
 
 - **`lint:lib-statics`** — ⭐ the other half of the same invariant.

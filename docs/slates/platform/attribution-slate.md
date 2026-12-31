@@ -454,7 +454,7 @@ uniformly expensive, paying full price for accuracy nobody needs.
 **independently re-derivable by any member.**
 
 > ⭐⭐⭐ **The sample stream must be publishable, not just the
-> conclusion.** If the histogram is the only artefact, you must trust us.
+> conclusion.** If the histogram is the only artifact, you must trust us.
 > If the raw counts (or a signed digest) are published, **anybody can
 > recompute a rating and check our arithmetic.**
 

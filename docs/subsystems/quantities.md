@@ -39,7 +39,7 @@ Sibling docs:
 > `design-philosophy.md` Principle 2 says the substrate carries real units
 > and real math; this is the rule that cuts the other way. **Nobody expects
 > hitpoints to feel like injury; everybody expects losing a pint of blood to
-> feel like blood loss.** Choosing liters writes a cheque the simulation must
+> feel like blood loss.** Choosing liters writes a check the simulation must
 > honor — so **a real unit on a shallow model is worse than a point**,
 > because a player can catch it. *“50 points”* cannot be wrong; *“0.4
 > liters”* can.

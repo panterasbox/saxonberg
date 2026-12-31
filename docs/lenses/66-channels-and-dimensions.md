@@ -170,13 +170,13 @@ way too:
 > ⭐⭐⭐ **A real unit is a falsifiable precision claim. A point is not.**
 > Nobody expects hitpoints to feel like injury. **Everybody expects
 > losing a pint of blood to feel like blood loss.** Choosing liters
-> writes a cheque the simulation must honor; choosing points asks for no
+> writes a check the simulation must honor; choosing points asks for no
 > belief and promises none.
 
 ⚠⚠ **Which yields a warning the tree does not carry: a real unit on a
 shallow model is *worse* than a point**, because a player can catch it.
 *"50 points"* cannot be wrong. *"0.4 liters"* can. `blood.md` pays its
-cheque — ABO typing, the drawn unit's freshness, transfusion reactions,
+check — ABO typing, the drawn unit's freshness, transfusion reactions,
 the marrow reserve — and that is the bar the unit sets.
 
 ⭐⭐ **And it completes the numbers doctrine.** `measurement.md`'s

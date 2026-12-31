@@ -166,7 +166,7 @@ Per entry: **what gates it**, **who pays**, **which subsystem it rides**.
 | **smelter** | **shipped** ([mining](./subsystems/mining.md)) | premises (industrial zoning) + charcoal | ingot buyers — ⭐ *buys its ore out of REVENUE, which is what removed the deferred CB-lending dependency* |
 | **miller** | **shipped** ([crafting](./subsystems/crafting.md) · `trade-milling`) | premises + a FALL of water | trade — ⭐⭐ *the capital ladder that buys back your TIME rather than a rate: a quern holds your `hands` for the whole grind and a water mill holds nothing of yours. Paid in KIND (the multure), which is how a mill pays for premises with no coin changing hands* |
 | **baker** | **shipped** ([crafting](./subsystems/crafting.md) · `trade-baking`) | premises + an oven + a leaven | ⭐ *the first shopfront to come off the general store — and the first trade with a modeled CUSTOMER: the `eats` brain buys bread every morning and its purse chooses which loaf* |
-| tanner | **shipped** ([butchery](./subsystems/butchery.md) · `trade-tanning`) | premises (industrial zoning) + `leatherwork` | trade — ⭐⭐ *one verb, and it is a JUDGEMENT rather than a transform: the decision is when to pull the hide out, too early and it is thin, too late and the bark has eaten the grain. The pit tells you in words, never a number* |
+| tanner | **shipped** ([butchery](./subsystems/butchery.md) · `trade-tanning`) | premises (industrial zoning) + `leatherwork` | trade — ⭐⭐ *one verb, and it is a JUDGMENT rather than a transform: the decision is when to pull the hide out, too early and it is thin, too late and the bark has eaten the grain. The pit tells you in words, never a number* |
 
 ### Tertiary — move, store, sell
 
@@ -230,7 +230,7 @@ column of this register is paid differently:
 |---|---|---|
 | **trade** | customers, per transaction | shopkeeper, appraiser |
 | **wage** | an employer with a budget | roadmender, gatekeeper |
-| **treasury** | the polity, from tax and appropriation | constable, inspector, gaoler |
+| **treasury** | the polity, from tax and appropriation | constable, inspector, jailer |
 | **duty (unpaid)** | nobody — it is an *obligation*, not a job | **jury service** |
 
 The fourth exists so the register stays honest: **a duty is not a
@@ -239,7 +239,7 @@ never be listed as work.
 
 ### ⭐⭐⭐ And the treasury column is BLOCKED on one unbuilt system
 
-Every public servant below — constable, inspector, gaoler, firefighter,
+Every public servant below — constable, inspector, jailer, firefighter,
 clerk, public teacher — is paid **from the treasury**, which requires
 **tax → budget → appropriate → disburse** (Art. VIII §4).
 
@@ -269,7 +269,7 @@ right per row is most of the civic design.
 | constable | designed ([policing](./slates/society/policing-slate.md)) | post | training + warrant | *most police work is order and service, not crime* |
 | **detective / investigator** | designed ([deduction](./slates/world/deduction-slate.md)) | post | competence | *"check the yard's book"* is its shipped-substrate act |
 | commissioner | designed | **office** | appointment | the charter → policy hook |
-| **gaoler / warden** | designed ([prison](./slates/society/prison-slate.md)) | post | license | the custody book |
+| **jailer / warden** | designed ([prison](./slates/society/prison-slate.md)) | post | license | the custody book |
 | **bailiff** | **GAP** | post | warrant | court enforcement, distinct from policing |
 | judge / juror | designed ([cooperative](./slates/society/cooperative-slate.md)) | **duty** | sortition + tenure | ⚠ **a duty, not a vocation** |
 | advocate / public defender | designed | post or trade | competence | client-paid *or* treasury-paid |
@@ -348,7 +348,7 @@ exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade
 | **almanac-maker / weather-reader** | **designed** ([insurance § the almanac-maker](./slates/society/insurance-slate.md)) | ⭐ **a TIME SERIES** (years of records — not skill or capital) | farmers — *a tighter planting window*; ⭐⭐ **owns DATA where the ratings agency owns a METHOD** |
 | **herald / identifier** | **GAP** | competence | ⭐ **belief's missing vocation** — identity verification as a trade |
 | **monument mason** | **GAP** | Discipline | ⭐ the **necropolis**; the chronicle made physical |
-| ⭐⭐ **knacker · chandler** | **shipped** ([butchery](./subsystems/butchery.md) · `trade-chandlery`; the knacker is a VENUE AND A SEAT in the LULU zone, not a pack) | premises (industrial) — ⚠ **and NO Discipline**, deliberately | ⭐⭐⭐ *the only genuinely new trade the settlement pass produced, and it shipped as the carcass chain's fat leg.* One input, three outputs: carcass → suet → **tallow** → candles + (soap, deferred); → hide → **the tanner** → leather; → bone → the field. ⭐⭐ The candle is **one recipe with an empty `outputMaterial`**, so beeswax and tallow dip two different candles out of the same command — which is what retired the old beeswax-welded row squatting under the beekeeper's Discipline. ⚠ `chandlery` is **not minted as a Discipline**: dipping is trivial and what is hard is *which fat you bought*, a market judgement rather than a craft one — so a chandler is a trader who dips. Glue from bone and soap stay GAPS with destinations ([rendering-slate](./slates/trades/rendering-slate.md)) |
+| ⭐⭐ **knacker · chandler** | **shipped** ([butchery](./subsystems/butchery.md) · `trade-chandlery`; the knacker is a VENUE AND A SEAT in the LULU zone, not a pack) | premises (industrial) — ⚠ **and NO Discipline**, deliberately | ⭐⭐⭐ *the only genuinely new trade the settlement pass produced, and it shipped as the carcass chain's fat leg.* One input, three outputs: carcass → suet → **tallow** → candles + (soap, deferred); → hide → **the tanner** → leather; → bone → the field. ⭐⭐ The candle is **one recipe with an empty `outputMaterial`**, so beeswax and tallow dip two different candles out of the same command — which is what retired the old beeswax-welded row squatting under the beekeeper's Discipline. ⚠ `chandlery` is **not minted as a Discipline**: dipping is trivial and what is hard is *which fat you bought*, a market judgment rather than a craft one — so a chandler is a trader who dips. Glue from bone and soap stay GAPS with destinations ([rendering-slate](./slates/trades/rendering-slate.md)) |
 
 ### Maintain & dispose
 
@@ -509,7 +509,7 @@ deleting it; the reason is the useful part.
 
 - ⭐⭐⭐ **The fiscal cycle is the highest-leverage unbuilt system in the
   register** — it is not one gap among four, it is what pays an entire
-  column. Every constable, inspector, gaoler, firefighter, clerk and
+  column. Every constable, inspector, jailer, firefighter, clerk and
   public teacher waits on it.
 - ~~The largest single civic hole is the fire brigade~~ — **designed
   2026-07-31** ([fire § The fire

@@ -3048,13 +3048,13 @@ structurally, and what the 8-frame check above does in the browser.
 The boot log carried one error:
 
 ```
-MaturationProfileCatalogue: '/trade/distilling/idea/maturation/grain-whisky-aging'
+MaturationProfileCatalogue: '/trade/distilling/idea/maturation/grain-whiskey-aging'
   failed to stand up: RangeError: MaturationProfile.setTurnDays: days must be positive, got 0
 MaturationProfileCatalogue: 22 maturation profile(s) live
 ```
 
 The row is byte-identical to `origin/master` (`806eef1ae`, whiskey-styles
-W4), so **grain whisky aging has been silently dead on master** — 22 of
+W4), so **grain whiskey aging has been silently dead on master** — 22 of
 23 profiles standing up, and nothing but this line to say which one was
 missing. The dead-capability class this repo keeps paying for.
 
@@ -3062,7 +3062,7 @@ missing. The dead-capability class this repo keeps paying for.
 rather than guessed: `turnDays` defaults to `3`, and `Maturing.ts` gates
 turning on **`turnedMaterial`** — which this row does not author, so the
 figure is never read whatever it is. `turnDays: 0` was the author saying
-*whisky does not turn*; omitting it says the same thing without throwing.
+*whiskey does not turn*; omitting it says the same thing without throwing.
 ⚠ Deliberately NOT fixed by relaxing `setTurnDays`, which correctly
 rejects a nonsense figure for every row that *does* turn, nor by
 inventing a positive number — that would be a design call for the
@@ -3169,6 +3169,6 @@ change, which is not a drive-by during somebody else's sweep. → the
 ranching/carcass owners.
 
 ⭐ **Third master defect this sweep has surfaced**, after the red
-`pnpm lint` (`e6290330c`) and the dead grain-whisky maturation profile
+`pnpm lint` (`e6290330c`) and the dead grain-whiskey maturation profile
 (`3f509892a`). All three were invisible to the suite and visible at boot
 or at a gate.

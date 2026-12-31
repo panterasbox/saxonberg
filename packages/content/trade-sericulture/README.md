@@ -3,7 +3,7 @@
 The sericulture trade — ⭐⭐ **the RGO whose take ends the animal.**
 
 A tray of silkworms eats cut mulberry leaf for about a month, ages by the
-warmth of the room it stands in, moults four times, wanders, and spins.
+warmth of the room it stands in, molts four times, wanders, and spins.
 The cocoons must then be stifled — held hot enough, long enough, to kill
 the pupa — within about ten days, or the moths break the thread on their
 way out and lay the next lot where they stood. That deadline is the
@@ -20,7 +20,7 @@ D19), afforded by the reel.
 
 - `src/lib/Rearing.ts` — `RearingMixin`: the population as the tray's
   state. Degree-day ages off the tray's own temperature trajectory,
-  feeding as a soft limit, moults, wandering and the spin; the seeded
+  feeding as a soft limit, molts, wandering and the spin; the seeded
   disease nothing reports; three heft stacks and frass at the end.
 - `src/thing/RearingTray.ts` — the host. Adopts an egg lot on `put`,
   reads the worms in words on `look`. `KeptRearingTray` is the persistable,

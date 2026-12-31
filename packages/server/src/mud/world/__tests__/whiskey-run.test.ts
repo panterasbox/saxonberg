@@ -648,12 +648,12 @@ function methanolRowBehavior(): unknown {
 /**
  * ⭐⭐ The GRAIN line — the second cereal, run on its own shipped rows.
  *
- * Malt whisky and grain whisky are different products because they start
+ * Malt whiskey and grain whiskey are different products because they start
  * from different grain, and every difference between them is in rows:
  * four materials, a mash, a ferment profile, a cut schedule and a cask
- * profile. No code anywhere knows there are two kinds of whisky.
+ * profile. No code anywhere knows there are two kinds of whiskey.
  */
-describe('⭐ grain whisky — a second line, in rows only', () => {
+describe('⭐ grain whiskey — a second line, in rows only', () => {
   function grainSchedule(): FractionSchedule {
     const data = row(
       DISTILLING,
@@ -692,7 +692,7 @@ describe('⭐ grain whisky — a second line, in rows only', () => {
       'grain-distillers-wort',
       'grain-wash',
       'grain-new-make',
-      'grain-whisky',
+      'grain-whiskey',
     ]) {
       material(
         `content/trade/distilling/idea/material/${spiritRel(leaf)}.yaml`,
@@ -716,7 +716,7 @@ describe('⭐ grain whisky — a second line, in rows only', () => {
     // Not a price and not an assertion: the grain schedule's head is
     // half as long and its hearts run further, so a grain run yields
     // more saleable spirit per charge. That is the entire case for grain
-    // whisky and it is four numbers in a row file.
+    // whiskey and it is four numbers in a row file.
     const malt = row(
       DISTILLING,
       'content/fraction-schedules/wash.yaml',
@@ -860,8 +860,8 @@ describe('⚠⚠ no material matches two profiles or two schedules', () => {
     // ⭐ But it DOES share `whiskey`, deliberately: that is what the bar
     // buys and the sour takes. The shared tag is the market; the distinct
     // ones are the process.
-    expect(tagsOf('grain-whisky')).toContain('whiskey');
-    expect(tagsOf('grain-whisky')).not.toContain('malt-whisky');
+    expect(tagsOf('grain-whiskey')).toContain('whiskey');
+    expect(tagsOf('grain-whiskey')).not.toContain('malt-whiskey');
   });
 });
 
@@ -881,7 +881,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
   function vatRecipe(): Record<string, unknown> {
     return parse(
       readFileSync(
-        join(DISTILLING, 'content', 'recipes', 'vat-whisky.yaml'),
+        join(DISTILLING, 'content', 'recipes', 'vat-whiskey.yaml'),
         'utf8',
       ),
     ) as Record<string, unknown>;
@@ -893,16 +893,16 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     // whole of the mechanism.
     const slots = vatRecipe().inputSlots as { slot: string; category: string }[];
     const maltSlot = slots.find((s) => s.slot === 'malt')!;
-    expect(tagsOf('whiskey'), 'malt whisky must satisfy the malt slot')
+    expect(tagsOf('whiskey'), 'malt whiskey must satisfy the malt slot')
       .toContain(maltSlot.category);
-    expect(tagsOf('grain-whisky'), 'grain whisky must NOT satisfy it')
+    expect(tagsOf('grain-whiskey'), 'grain whiskey must NOT satisfy it')
       .not.toContain(maltSlot.category);
   });
 
   it('the grain slot accepts GRAIN and refuses MALT', () => {
     const slots = vatRecipe().inputSlots as { slot: string; category: string }[];
     const grainSlot = slots.find((s) => s.slot === 'grain')!;
-    expect(tagsOf('grain-whisky')).toContain(grainSlot.category);
+    expect(tagsOf('grain-whiskey')).toContain(grainSlot.category);
     expect(tagsOf('whiskey')).not.toContain(grainSlot.category);
   });
 
@@ -910,7 +910,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     // The shared `whiskey` tag is the market. Without it the blend is a
     // product with no customer, which is the commonest way a content
     // chain dead-ends one row before the end.
-    expect(tagsOf('blended-whisky')).toContain('whiskey');
+    expect(tagsOf('blended-whiskey')).toContain('whiskey');
     const sour = parse(
       readFileSync(
         join(PACKS, 'cuisine', 'content', 'recipes', 'cocktail', 'whiskey-sour.yaml'),
@@ -918,7 +918,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
       ),
     ) as { inputSlots: { category: string; minGrade?: string }[] };
     const spiritSlot = sour.inputSlots.find((s) =>
-      tagsOf('blended-whisky').includes(s.category),
+      tagsOf('blended-whiskey').includes(s.category),
     );
     expect(spiritSlot, 'the sour will not take a blend').toBeDefined();
     // ⭐⭐ And the GRADE is what gates it, which is what makes stretching
@@ -931,7 +931,7 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
     // True, and it is also what stops the recipe eating its own output.
     const slots = vatRecipe().inputSlots as { category: string }[];
     for (const s of slots) {
-      expect(tagsOf('blended-whisky')).not.toContain(s.category);
+      expect(tagsOf('blended-whiskey')).not.toContain(s.category);
     }
   });
 
@@ -941,10 +941,10 @@ describe('⭐⭐ vatting — the blend requires both lines', () => {
       'content/trade/distilling/thing/still-book.yaml',
     );
     // Recipes are cited by path since the documents build (W1).
-    expect(book.offeredRecipes as string[]).toContain('/trade/distilling/recipes/vat-whisky');
+    expect(book.offeredRecipes as string[]).toContain('/trade/distilling/recipes/vat-whiskey');
     // `standard`, and the hand claims `distilling: proficient` — which is
     // what licenses standard work. No `blending` discipline: a
-    // distillery vats its own, and it is the same judgement.
+    // distillery vats its own, and it is the same judgment.
     expect(String(vatRecipe().discipline)).toBe('distilling');
     expect(String(vatRecipe().difficulty)).toBe('standard');
   });

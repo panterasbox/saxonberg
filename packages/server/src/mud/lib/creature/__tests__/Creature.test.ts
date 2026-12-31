@@ -39,7 +39,7 @@ describe('Creature — the body layer', () => {
     expect(MixinApi.isPerceptible(creature)).toBe(true);
     // ⚠ And NOT Named: a body is not a somebody. A proper name is
     // composed deliberately, by `CastMixin`, by `Avatar`, or by a class
-    // that mints one of its own (a pet, a named artefact). A wolf, a
+    // that mints one of its own (a pet, a named artifact). A wolf, a
     // corpse and a head of stock used to carry `setSurname`.
     expect(MixinApi.isNamed(creature)).toBe(false);
     // ⚠ `Sexed` retired — sex is a facet of Organism now (the mixin

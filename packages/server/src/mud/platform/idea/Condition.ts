@@ -8,7 +8,7 @@
  * differ only in where their *behavior* lives, not in storage. Both present
  * behind one `ActiveCondition` collection on `VitalsMixin`. (The record's
  * `kind: 'affliction'` discriminant is the storage word for Kind A, kept
- * as shipped; it is not a judgement of the state.)
+ * as shipped; it is not a judgment of the state.)
  *
  * - **Kind A — named states** (diseases, poisons, infections,
  *   pregnancy, sleep): identity-bearing authored content. The instance record holds a `templatePath` +

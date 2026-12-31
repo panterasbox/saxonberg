@@ -2,7 +2,7 @@
  * PhysiologyMixin — *a living body that runs* (species build, plan N2).
  *
  * The kind's vital baselines and survivable bands, its blood, how it holds
- * its temperature, how often it moults, and what a living body of it smells
+ * its temperature, how often it molts, and what a living body of it smells
  * of. Composed by `Fauna` (so every animal and person). A consumer narrows
  * with `MixinApi.hasPhysiology(species)`; a species without it reads the
  * engine's defaults, which is exactly what an unauthored profile read.
@@ -51,8 +51,8 @@ export interface VitalProfile {
 export interface Physiology {
   getThermalStrategy(): 'endotherm' | 'ectotherm';
   setThermalStrategy(value: 'endotherm' | 'ectotherm'): void;
-  getMoultEveryDays(): number;
-  setMoultEveryDays(value: number): void;
+  getMoltEveryDays(): number;
+  setMoltEveryDays(value: number): void;
   getSmells(): readonly OdorTag[];
   setSmells(value: readonly OdorTag[]): Promise<void>;
   getVitalProfile(): VitalProfile | null;
@@ -104,7 +104,7 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
 
     static fieldMeta: FieldMeta = {
       thermalStrategy: { persistent: true, authorable: true },
-      moultEveryDays: { persistent: true, authorable: true },
+      moltEveryDays: { persistent: true, authorable: true },
       smells: { persistent: true },
       // ── What you learn by meeting it ──
       vitalProfile: { persistent: true, spoiler: 1, spoilerName: 0 },
@@ -125,11 +125,11 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
     protected thermalStrategy: 'endotherm' | 'ectotherm' = 'endotherm';
 
     /**
-     * ⭐ How often a body of this species moults, game-days (organism-biology
+     * ⭐ How often a body of this species molts, game-days (organism-biology
      * D7) — a crab sheds its shell and a lost claw comes back at the next
-     * one. `0` = it does not moult.
+     * one. `0` = it does not molt.
      */
-    protected moultEveryDays: number = 0;
+    protected moltEveryDays: number = 0;
 
     /** What a carcass of it bleeds: a food, and never a living body's typed unit. */
     protected bleeds: string = '';
@@ -225,10 +225,10 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
       this.thermalStrategy = value;
     }
 
-    /** How often a body of this species moults, game-days; 0 = never (D7). */
-    public getMoultEveryDays(): number { return this.moultEveryDays; }
-    public setMoultEveryDays(value: number): void {
-      this.moultEveryDays = Number.isFinite(value) && value > 0 ? value : 0;
+    /** How often a body of this species molts, game-days; 0 = never (D7). */
+    public getMoltEveryDays(): number { return this.moltEveryDays; }
+    public setMoltEveryDays(value: number): void {
+      this.moltEveryDays = Number.isFinite(value) && value > 0 ? value : 0;
     }
 
     public getBleeds(): string {

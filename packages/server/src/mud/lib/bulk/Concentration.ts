@@ -63,7 +63,7 @@ export interface Concentrate {
  * statics in the Api layer — so it is invisible by accident. The
  * projection does file it under a `value-static` kind, but that bucket is
  * a **catch-all** (`!isStaticApi && !isStuffMethod && mud/ && !sealed`),
- * not a judgement that the member is discoverable; leaning on it was
+ * not a judgment that the member is discoverable; leaning on it was
  * dressing a residual label up as visibility. `@internal` is the gate's
  * own sanctioned disposition: TypeDoc drops the class whole, so it is
  * invisible **because its author said so**, it is counted separately, and

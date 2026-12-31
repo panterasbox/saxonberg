@@ -769,7 +769,7 @@ keeps recurring.
 > function of your state at logout + the time away (restful or not); the
 > shipped far-past freeze was never the design. Carried by
 > [sleep.md](../../subsystems/sleep.md), which also holds rest quality from what
-> you wear and why pyjamas matter.
+> you wear and why pajamas matter.
 
 **(User: sleep is currently ~"necessarily logged out", but it need not be
 — getting into bed WITHOUT logging out to heal is legit. So: what is the
@@ -1997,7 +1997,7 @@ this.
 
 ## The sealed stump has no way to happen (from organism-biology, 2026-11-24)
 
-Organism biology D7 shipped regrowth at the moult: a lost part that
+Organism biology D7 shipped regrowth at the molt: a lost part that
 `regrows` comes back unless the stump was **sealed by heat or a caustic**.
 In play, though, a stump is sealed only when an **avulsion** is inflicted
 by the `heat` or `corrosion` mechanism (`ConditionLogic.severIfTaken`),

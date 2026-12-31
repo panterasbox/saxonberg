@@ -68,7 +68,7 @@ cluster (warehouse · impound · auction house · bank · inn).
 | bonded warehouse | goods with duty unpaid | + a customs seal | tax deferred to withdrawal |
 | granary / elevator | grain in bulk | dry, ventilated | heating, mold, shrinkage |
 | haymow / rick | hay | dry | ⚠ self-ignites when wet |
-| cellar / cave | wine, cheese, roots | steady, dark | ageing **improves** |
+| cellar / cave | wine, cheese, roots | steady, dark | aging **improves** |
 | icehouse / cold store | ice, perishables | cold, insulation | melt |
 | timber yard / loft | boards in stick | airflow | seasoning **improves** |
 | coal yard / ore pile | open heaps | little | weathering; ⚠ coal self-heats |

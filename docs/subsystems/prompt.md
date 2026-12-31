@@ -428,7 +428,7 @@ The slate also proposed a three-way push priority (`demanding` /
 `passive` / `toast`). Shipped as a boolean `PromptOpts.foreground`
 instead: `true` (default) seizes the input slot, `false` joins the
 waiting queue. `toast` — not even on the stack, a scrolling
-acknowledgement — never shipped; nothing has asked for it.
+acknowledgment — never shipped; nothing has asked for it.
 
 ### ⚠⚠ Two cancels, and they are different acts
 

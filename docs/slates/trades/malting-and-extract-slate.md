@@ -38,7 +38,7 @@ gap between those two answers is this slate.
 ## ⭐⭐ The finding: we built the drunk half
 
 Every product of the chain as it stands converts starch → sugar →
-**alcohol**: wash, new-make, whiskey, blended whisky, ale, lager, and the
+**alcohol**: wash, new-make, whiskey, blended whiskey, ale, lager, and the
 wine / vermouth / gin next door.
 
 ⭐⭐⭐ **That is a values gap, not a content gap.** A world in which the

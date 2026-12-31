@@ -355,12 +355,12 @@ suite('smell and taste', () => {
       expect(await say(taster, 'taste me:i:quicklime')).toMatch(/touch your tongue.*burns/);
     });
 
-    it('22. a peated whisky gives tongue and nose; a nose finds no salt; fouled water is silent', async () => {
+    it('22. a peated whiskey gives tongue and nose; a nose finds no salt; fouled water is silent', async () => {
       await hand(taster, '/goods/cuisine/thing/drink/spirit-bottle/whiskey');
       expectOk(await taster.cmd('open me:i:whiskey'));
       await evalOn(taster, 'me:i:whiskey', 'this.getBulk("interior").setPayload({ dissolvedAromatics: [{ type: "/base-library/aromas/works/smoke/peat-smoke", amount: 30 }] })');
-      const whisky = await say(taster, 'taste me:i:whiskey');
-      expect(whisky).toMatch(/It tastes .*It smells .*of smoke/);
+      const whiskey = await say(taster, 'taste me:i:whiskey');
+      expect(whiskey).toMatch(/It tastes .*It smells .*of smoke/);
       await hand(taster, '/stuff/thing/items/bowl', { interiorMaterial: '/stuff/idea/material/bulk/salt-water', interiorAmount: 0.3 });
       expect(await say(taster, 'smell me:i:bowl')).not.toMatch(/salt/);
       expect(await say(taster, 'taste me:i:bowl')).toMatch(/salty/);

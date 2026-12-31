@@ -2311,7 +2311,7 @@ generated file.
 - **A tinker seen on the road** — a kernel `rounds` brain that walks to
   the next station when watched (`NavigationApi.routeBetween`, one leg a
   beat) and lets the tick reconcile when not → `trade-roster-slate`
-  (the pedlar) / `behavior`.
+  (the peddler) / `behavior`.
 - **The scythe's snath and blade**, the adze whole, a second edged
   whole → `carpentry-slate`.
 - **Walking between stops; the tinker's drawer of parts** (fitting a

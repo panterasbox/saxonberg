@@ -140,7 +140,7 @@ edit to that doc.
   (whole section, ~20 lines) — doc: D9's Decision field ("ship a scalar
   only where the market condition holds… never manufacture one where it
   does not"); the can worked example already lives in
-  `aluminium-can-slate.md` (cross-referenced, not this batch's file).
+  `aluminum-can-slate.md` (cross-referenced, not this batch's file).
 - Part 10's "**Ships (small, now-ish)**" bullet — doc: `chronicle.md`
   (deeds) + `renown.md` § Scope (per-scope derive), both pre-existing
   substrate this slate rode rather than built.

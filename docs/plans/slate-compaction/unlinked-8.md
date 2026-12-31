@@ -361,7 +361,7 @@ status block grew by ten.
 
 ## docs/slates/society/prison-slate.md — 151 → 161 · Status UNBUILT → UNBUILT
 
-Nothing shipped and nothing to cut. `prison` / `gaol` / `jail` /
+Nothing shipped and nothing to cut. `prison` / `jail` / `jail` /
 `PrisonMixin` / `inmate` / `confine` hit nothing under
 `packages/server/src/mud`, `packages/content/*/src` or `schema/`; every
 `custody` hit is chattel custody (`GetController`, `CheckController`,

@@ -11,14 +11,14 @@
 > - an `alcohol-tolerance` stock that drinking builds and time fades, **which nothing reads yet**.
 >
 > **Left:** the effects map (§ 1) · tolerance's two halves (§ 2) · blackouts (§ 3) · the hangover
-> (§ 4) · dependence (§ 5) · responsible service (§ 6) · driving and the moments of judgement (§ 7)
+> (§ 4) · dependence (§ 5) · responsible service (§ 6) · driving and the moments of judgment (§ 7)
 > **Size:** a build. It absorbs the metabolism slate's *alcohol-tolerance as a consumer* and
 > *hangover* items ([metabolism-slate](./metabolism-slate.md)).
 
 ## 0. The ask **[DECIDED — the owner]**
 
-*"Alcohol's main thing is that it affects judgement, but we have no 'use judgement' command.
-Judgement is implied across many, many different activities. So it's those activities that need to
+*"Alcohol's main thing is that it affects judgment, but we have no 'use judgment' command.
+Judgment is implied across many, many different activities. So it's those activities that need to
 check intoxication and respond to it. The obvious one here is operating a motor vehicle."*
 
 The owner's barfly years are the source for much of how it should feel
@@ -62,7 +62,7 @@ creative thinking. The anxious dart player whose throw improves after one beer i
   functions better.
 - **Metabolic tolerance:** the liver adapts, and they clear alcohol faster.
 - **⭐ Tolerance is specific too.** The seasoned drinker loses the *motor* signs (balance,
-  steadiness) while the attention and judgement effects persist. That is why they believe they are
+  steadiness) while the attention and judgment effects persist. That is why they believe they are
   fine, and why a bartender reading signs misjudges exactly the people most at risk.
 - The stock ships; this build is its first consumer.
 
@@ -116,12 +116,12 @@ stand: Alcohol server training (Q4713310), Alcohol intoxication (Q205972), Blood
 - **⚠ A cut-off lifts on its own:** tonight, never forever (the lending-gate lesson). A **bar ban**
   is a different act and needs a named appeal.
 - **The refusal speaks:** *"You've had enough, friend. Come back tomorrow."* An NPC bartender applies
-  authored criteria; a player bartender, their own judgement.
+  authored criteria; a player bartender, their own judgment.
 - **⭐ Responsible service has economic teeth only if the polity gives it some.** Cutting someone off
   costs the house a sale. Without liability law, the house's only reasons are values and regard.
   With a dram-shop law (tier C), over-serving carries a real cost. That is why such laws exist.
 
-## 7. ⭐⭐ Driving — and the moments of judgement it needs **[LEAN]**
+## 7. ⭐⭐ Driving — and the moments of judgment it needs **[LEAN]**
 
 **The anchor:** England's Licensing Act 1872, section 12, made it an offense to be drunk in charge
 of *"a carriage, horse, cattle, or steam engine"* on a public road. That is our epoch: a team and
@@ -130,7 +130,7 @@ wagon, the coach, a barge, a mount.
 - **Driving draws on three effects:** slower reactions, narrowed attention (missing someone stepping
   off the curb at the edge of your view), and confidence. It does not care about speech, pain or
   fine motor control.
-- **⚠ The gap: a journey needs moments of judgement to impair.** Today a journey mostly runs itself on
+- **⚠ The gap: a journey needs moments of judgment to impair.** Today a journey mostly runs itself on
   a game clock. A drunk driver drives worse only if the road gives them things to read and react to:
   something in the road ahead, a grade taken too fast, someone crossing. ⭐ University Avenue is a
   busy crossing with a crossing guard ([university-avenue-slate](../world/university-avenue-slate.md)).
@@ -171,7 +171,7 @@ wagon, the coach, a barge, a mount.
    given while impaired be marked on the record, for the polity's law to weigh?
 2. **Which effects first.** The bar wants attention (pickpockets, overheard talk), fine motor
    (pouring), speech and memory; the road wants reactions and attention.
-3. **The journey's moments of judgement** (§ 7): what they are, and whose slate builds them.
+3. **The journey's moments of judgment** (§ 7): what they are, and whose slate builds them.
 4. **Other substances and their interactions:** later, by the owner's call.
 5. **The bars-and-bands specifics:** dose thresholds per effect, and how tolerance offsets each.
 

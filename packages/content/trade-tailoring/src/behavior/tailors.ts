@@ -43,7 +43,7 @@ export const brain = class TailorsBrain {
     return new Urgency('wanted', 'picks up the shears and finds the chalk line');
   }
   // ⚠ Typed `string[]` until the agent-coordination build — the one brain
-  // of 38 whose slot list was not an `EngagementSlot[]`, so a misspelt slot
+  // of 38 whose slot list was not an `EngagementSlot[]`, so a misspelled slot
   // would have type-checked and then matched nothing in the engagement map.
   static claims: readonly EngagementSlot[] = ['voice'];
   static requiresFree: string[] = [];

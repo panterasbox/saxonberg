@@ -615,7 +615,7 @@ export default class CardRegistry extends CardRegistryBase {
     this.lookAgain(interactive);
     // Unpinning restarts the window rather than backdating it: a card
     // the player just touched a control on is a card they are looking
-    // at, and ageing it out on the next sweep would be a surprise.
+    // at, and aging it out on the next sweep would be a surprise.
     state.lastTouchedAt = WorldClockApi.wallNowMs();
 
     const holder = this.viewerOf(interactive);

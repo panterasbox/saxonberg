@@ -716,7 +716,7 @@ export default class Field extends FieldBase {
   /**
    * ⚠⚠ **Poaching** (D17): hooves on wet clay destroy this field's
    * structure — what makes *"put the herd on the tired field"* a
-   * judgement rather than a free move.
+   * judgment rather than a free move.
    */
   public poachByOccupants(intensity: number): number {
     const sample = this.lastSample;

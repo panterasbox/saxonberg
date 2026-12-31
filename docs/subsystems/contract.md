@@ -77,7 +77,7 @@ engagement CLAIMED `body`/`hands`/`attention`, so the game *refused* to
 let a guard craft. Now nothing refuses: craft if you like — those minutes
 simply do not count. Same doctrine as the guard who was robbed blind and
 still gets paid. **The engine measures presence, not virtue**, and a bad
-guard is expressed by a short paycheque rather than by a prohibition
+guard is expressed by a short paycheck rather than by a prohibition
 somebody had to write.
 
 ⚠⚠ **The other reason it went**, and it is the one with a gate now: the

@@ -30,7 +30,7 @@ data:
   # copper's 6×10⁷.
   electricalConductivity: 9.17e6
   # Mechanical response (materials-response): MPa / MJ·m⁻³. The softest
-  # metal in the library — below aluminium's 160 by a wide margin.
+  # metal in the library — below aluminum's 160 by a wide margin.
   hardness: 30
   toughness: 40
   # Phase change (thermal): melts at 505 K — low enough for a hearth,

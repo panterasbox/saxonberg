@@ -2069,7 +2069,7 @@ const WikiArticle = styled.div`
  *   - an INDENTED block is syntax or examples → preformatted mono, the
  *     one place where the author's spacing is the content;
  *   - anything else is prose → reflows, because its line endings are an
- *     artefact of the medium it was written for.
+ *     artifact of the medium it was written for.
  *
  * ⚠ Each block still renders through `MmlRenderer`, so tags inside it
  * (links, names) keep working. This splits the body; it does not
