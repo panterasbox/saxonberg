@@ -340,3 +340,25 @@ A pack that runs in a home still needs somewhere to stand. Today title comes fro
   yes, but smaller · no, because …*
 - **A no gives its reason**, and the court may have it looked at again.
 - **Law owed:** who holds a parcel may be read · the budget of ground.
+
+## 11. Fixing it on the live box (2026-12-31)
+
+The owner: *"probably big builds the way we're doing now but I might start using the mcp against the live box to make fixes if
+I have a good way to make sure those changes save back to the main repo."*
+
+⚠ **Today they do not.** A content edit on the box lives in its database alone. The row then reads as *edited live*, and the
+next merge that touches it opens a conflict for somebody to settle. (Code has `git publish`.)
+
+- **A live edit is always a commit [PROPOSED]**, so there is nothing to remember. The file is written first and the row
+  installed from it, as in a home (§ 8), and the box pushes the commit to the repo the file belongs to.
+- **Content** is live at once. **The engine** is not: it goes as a merge request, through the tests, to `live` (§ 7).
+- Big builds stay as they are.
+
+**The automaton may hold the pen [the owner]:** *"we also have the automata design which is our general purpose LLM helper that
+watches your session, and it could be used for the wizard's pen as well, there's nothing that stops it other than token
+budget."* It has seen just what its person saw, so *he wouldn't say that* needs no explaining.
+[automata-slate](../engine/automata-slate.md) § 3 holds that it only ever speaks, which is what lets it be promised not to
+cheat. *Proposed:* that stands for its person as a mortal. As a wizard, it may also write a **draft**, with their pen and on
+their ground, and they say yes. Authoring runs on the author's own tokens
+([llm-economy-slate](./llm-economy-slate.md) § 5a).
+
