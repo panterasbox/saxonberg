@@ -38,7 +38,7 @@ block, never this file. Back to [all slates](../README.md).
 | [waste](./waste-slate.md) | build | UNBUILT | whether waste must be COLLECTED and moved before it is destroyed · transformation on the way (composting, rotting, salvage) · who does the collecting · abandoned things' ownership … |
 | [wheelwright](./wheelwright-slate.md) | build | UNBUILT | `trade-wheelwright` · the wheel as an assembly with a role (`running gear`) · wood by grain · the dish … |
 
-## Partial — substrate shipped, the remainder below (60)
+## Partial — substrate shipped, the remainder below (61)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -63,6 +63,7 @@ block, never this file. Back to [all slates](../README.md).
 | [farming](./farming-slate.md) | build | PARTIAL | the arable field crop — the aggregate density (`sow`/`water`/ `harvest field`; no verb sows a `Field`) · plant genetics — `Genome`, `express` reaction norms, `pollinate`, cultivars and fixed-vs-segregating seed lots, the husbandry-wide breeding substrate · the environment-control tier (greenhouse glass + hydroponics) · per-stage stress sensitivities + yield scaling + the composition output … |
 | [field-population](./field-population-slate.md) | build | PARTIAL | weed/thin (a hoe; `Field` is where a weed reserve would live) · the grieve's report (§ 8.5) · the hand harvesting a field · seed saved from a labeled plant … |
 | [fishing](./fishing-slate.md) | tail | PARTIAL | the tank (§ 12 — the reach reports its parameters; the vessel's ledger and the keeper are the build) · ⭐ the named apex as an INDIVIDUAL in the record (the one that got away, older; v1's sturgeon is a count and a deed) · the stew pond (aquaculture) · the boat regime … |
+| [food-and-drink](./food-and-drink-slate.md) | build | MOSTLY | foraging, and other peoples' foods as each culture is built · a kitchen with its own storage · a line on screen for a timed act and how to stop it · lists and *my* for every command … |
 | [food-safety](./food-safety-slate.md) | build | PARTIAL | molds (Part 10) — the second population's visible surface · rancidity's own small law (Part 10) · the attach points nobody uses yet (irrigation contamination · the `trade-butchery` spin-out … |
 | [forestry](./forestry-slate.md) | tail | PARTIAL | the four seams the doc defers, which have no body section here — `analyze wood` + a per-wood roll-up · partial yield below ripe · the Cover seam (Sward + Stand → a kernel `lib/husbandry/Cover`; the stand's moisture factor integrated stepwise) · a planted standard folding into `mix[].standing` at maturity — plus this slate's own open design: multi-product wood — ⭐ **bark SHIPPED 2026-10-05** as a fourth `fell` yield declared per species (oak tans, birch does not), because the carcass chain needed the tannin and a yield with no sink is the dead end that build existed to close → butchery.md; mast → pannage and the spring spike remain … |
 | [freight](./freight-slate.md) | build | PARTIAL | the barricade (exits vs lane edges · the clearing verb · erect via crafting?) · the tollgate + the turnpike trust (the toll schedule as a `parameter` clause … |
@@ -108,6 +109,6 @@ block, never this file. Back to [all slates](../README.md).
 | slate | size | status | left |
 |---|---|---|---|
 | [glass](./glass-slate.md) | tail | BUILT | optics (`optics-slate`) · molds (the dairy build) · the buy-side `sell` counter + the returns loop (retail, then the glass follow-on) · the converter/tube/instrument bench … |
-| [paint](./paint-slate.md) | wave | SHIPPED | the corrosion jar (vinegar on lead or copper → white lead, verdigris) and the madder-lake strike — the colorman stocks them · thinning oil paint with turpentine (a pour joins only like with like) · glue on `fit`'s replace arm · starch paste mixed bulk with bulk … |
+| [paint](./paint-slate.md) | wave | SHIPPED | the corrosion jar (vinegar on lead or copper → white lead, verdigris) and the madder-lake strike — the colorman stocks them · white lead sold ready ground since food-and-drink W11 cut the recipe nothing fed, so the corrosion jar brings back the cake, its grinding and the lead dust; it wants a lead ore first · thinning oil paint with turpentine (a pour joins only like with like) · glue on `fit`'s replace arm … |
 | [silk](./silk-slate.md) | tail | SHIPPED | the conditioning house · the leaf market · status demand and the finite labour pool (markets-slate) · a booted silk house (unobserved-economy-slate) … |
 | [sugar](./sugar-slate.md) | tail | BUILT | the deferred seams table · the four follow-ons opened in review (cover/arable · mountain · substitution … |

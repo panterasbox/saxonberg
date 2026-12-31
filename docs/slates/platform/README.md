@@ -36,7 +36,7 @@ block, never this file. Back to [all slates](../README.md).
 | [studio](./studio-slate.md) | build | UNBUILT | the studio as a location with a screen showing the stream · `!join` from chat to the audience in seconds · the chat command path (`!ask` `!vote` `!submit` `!join`) for viewers who never sign in · the docket (topics proposed and voted, and the backlog as a docket) … |
 | [wiki-content](./wiki-content-slate.md) | build | UNBUILT | ⭐ **the in-client reader first** (§ 8 — the `wiki` mode: the wiki's docked panel card and the page as the full card; the `portal` namespace, help as a portal) · ⭐ **pages live in the pack, Mongo holds only what players write** (§ 10 — so no boot, reset or test world writes the corpus) · the corpus, 600–800 pages by portal (§ 9) · pages shipped by the pack that adds the thing … |
 
-## Partial — substrate shipped, the remainder below (28)
+## Partial — substrate shipped, the remainder below (29)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -60,6 +60,7 @@ block, never this file. Back to [all slates](../README.md).
 | [illustration](./illustration-slate.md) | build | THE | ⭐⭐ **style as a ROW** + `StyleCatalogue` + the chain resolve (the gallery) · ⭐⭐ **a declared shape per row** (wide · tall · square) that the generator honors and the card never crops … |
 | [kick-relay](./kick-relay-slate.md) | tail | PARTIAL | phase-2 posting (`kick-reauth` + `chat:write` through the existing throttle/echo-suppress) · boot-time webhook-subscription reconciliation · `kick.com/video/…` URL forms |
 | [land-compute-and-license](./land-compute-and-license.md) | build | PARTIAL | compute metering and the entitlement function (quality vs demand weights) · the per-citizen or per-parcel compute floor · the capacity door + the admission taxonomy (instanced / ticketed) · subsidiarity (delegated sub-allocation below the top-level seam) … |
+| [pack-reorg](./pack-reorg-slate.md) | build | STARTED | `generic-objects` and `base-library` taken apart · the `/goods` packs after cuisine (clothing, arms and armor, furniture, tools, tableware) · a home for species, materials and smells (perhaps `/nature`) · `/arcane-library` off the top level … |
 | [pack-seams](./pack-seams-slate.md) | wave | PARTIAL | named boundary sockets + graft points (`fills:`, one filler per socket, socket paths as API) · the provides/needs capability vocabulary + per-capability cardinality · reconcile symmetry on uninstall (closed states revert) · the worked Terminus ⊃ EU seam |
 | [provenance](./provenance-slate.md) | build | PARTIAL | the generalized path-ownership resolver over both namespaces (Layer A — leaf templates + code modules, declared splits — not the same thing as parcel/zone ownership, which stops at land) · the dependency DAG (Layer C) · the contributor-set / team split behind `authorOf`'s derivation seam (+ the richer explicit `release` action) · versioned law (an amendment as branch/edit/merge) … |
 | [sandbox](./sandbox-slate.md) | tail | PARTIAL | chronicle presentation of wire deeds · what counts as "power" at the release gate + combination exploits + instancing · draft-overlay compose · circle transfer (move / sell an owned circle) … |
