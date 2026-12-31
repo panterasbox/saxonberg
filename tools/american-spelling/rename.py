@@ -7,7 +7,8 @@
 
 Works on the tracked files of the current worktree, one WORD at a time: an
 identifier is split at its capitals, so `mouldKind` and `MOULD_KIND` both move
-and `Greywater` does not. Files are moved with `git mv`. Nothing is committed.
+and `Greywater` does not. Files are moved with `git mv`, and what
+changed is staged by name. Nothing is committed.
 A branch that was open when the sweep merged runs this, commits, and then
 merges master.
 """
@@ -63,7 +64,7 @@ def main():
         ["git", "grep", "-lzIiF", "-f", "-"], input="\n".join(pairs) + "\n", capture_output=True, text=True
     )
     holds = set(found.stdout.split("\0"))
-    changed, moves = 0, []
+    changed, moves, touched = 0, [], []
     for path in filter(None, files.stdout.split("\0")):
         if SKIP.search(path) or os.path.islink(path) or not os.path.isfile(path):
             continue
@@ -73,6 +74,7 @@ def main():
             new = WORD.sub(swap, text)
             if new != text:
                 changed += 1
+                touched.append(path)
                 if not dry:
                     with open(path, "w", encoding="utf-8", newline="") as f:
                         f.write(new)
@@ -86,6 +88,10 @@ def main():
         elif not dry:
             os.makedirs(os.path.dirname(new) or ".", exist_ok=True)
             subprocess.run(["git", "mv", old, new], check=True)
+    if touched and not dry:
+        moved = dict(m for m in moves if m[1] not in clash)
+        stage = "\0".join(moved.get(t, t) for t in touched)
+        subprocess.run(["git", "add", "--pathspec-from-file=-", "--pathspec-file-nul"], input=stage, text=True, check=True)
     print(f"{changed} files changed, {len(moves) - len(clash)} moved, {len(clash)} clashes")
 
 
