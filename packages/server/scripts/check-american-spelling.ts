@@ -34,7 +34,7 @@ const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const LIST = 'tools/american-spelling/words.txt';
 
 /** The files that hold the British words as data. */
-const HOLDS_THE_LIST = /^(tools\/american-spelling\/|docs\/plans\/american-spelling-plan\.md$|packages\/server\/scripts\/(__tests__\/)?check-american-spelling\.)/;
+const HOLDS_THE_LIST = /^(tools\/american-spelling\/|packages\/server\/scripts\/(__tests__\/)?check-american-spelling\.)/;
 /** Other people's text: a lockfile's package names, a license. */
 const NOT_OURS = /(^|\/)(pnpm-lock\.yaml|LICENSE[^/]*)$/;
 /** Proper nouns that share a spelling with a listed word. */

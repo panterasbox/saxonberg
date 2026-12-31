@@ -20,7 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SKIP = re.compile(
-    r"(^tools/american-spelling/|^docs/plans/american-spelling-plan\.md$|(^|/)pnpm-lock\.yaml$|(^|/)LICENSE"
+    r"(^tools/american-spelling/|(^|/)pnpm-lock\.yaml$|(^|/)LICENSE"
     r"|american-spelling[^/]*\.(ts|txt)$|\.(png|jpe?g|webp|woff2?|ttf|ico|mp3|ogg|wav|pdf|gif|gz|zip)$)"
 )
 # Proper nouns that share a spelling with a listed word.
