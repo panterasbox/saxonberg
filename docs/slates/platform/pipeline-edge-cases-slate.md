@@ -146,6 +146,30 @@ public, and somebody brings a case.** A column below says which.
 **The rule:** *GitLab is where work is kept; the game is where it is said yes to.* Nothing done on GitLab alone changes a
 place in the live game. The platform is the one exception, and it has one keeper.
 
+### When an author leaves **[the owner, 2026-12-31: "as long as all this comports with the conversations we've had about licensing"; checked against land-compute-and-license § Where the license landed]**
+
+- **They may close their place whenever they like.** That is the pen, and the license has nothing to say about it.
+- **What already left stays out in the world.** A chair somebody bought is theirs. The terms of use already say the
+  service may go on showing what was put in it after its author leaves.
+- **The game keeps the copy it published.** For a pack's code the AGPL asks for it: whoever plays on it must be able to
+  get the source of what is running.
+- **Whether somebody else may bring it back is up to the pack's `license:` line**, and not the same for every pack:
+
+| the pack's | may be brought back? | the author's name |
+|---|---|---|
+| `source/` (AGPL) | yes, and that cannot be taken back (§ 2) | notices stay as they are |
+| `content/` and `documents/`, CC BY-SA (ours, and the default) | yes, and that cannot be taken back | stays, ⚠ **unless they ask for it to come off** (§ 3(a)(3)), and then it does |
+| content under terms of its author's own | only as those terms say. Everybody may still read it | as those terms say |
+
+- **Bringing it back is copying and not taking over.** It goes on the new holder's own ground, under its own address. The old
+  address, the ground and the word that its author is behind it do not come with it: the license is not the pen.
+- **Our own record keeps who wrote what.** Taking a name off a copy does not change the ledger, which says what happened;
+  what the public sees of it goes by the privacy policy.
+
+⚠ **Two pages say otherwise until issue #466 is built:** the terms of use and `running-your-own` still put contributed
+content under the AGPL. ⚠ **Unruled still:** the exception for work built on the engine. Until it is made, a script that
+extends one of our classes should be taken to be AGPL. *None of this is a lawyer's reading.*
+
 ## 4. Publishing
 
 | # | the case | today | how it is shut *(proposed)* | by |
