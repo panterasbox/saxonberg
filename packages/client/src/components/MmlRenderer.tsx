@@ -49,7 +49,6 @@ export const COLOR_ALIASES: Record<string, string> = {
   blue: 'sky',
   red: 'rose',
   gray: 'slate',
-  gray: 'slate',
   green: 'emerald',
   gold: 'amber',
   yellow: 'amber',
