@@ -228,6 +228,30 @@ An NPC's opinion is its author's to write, and moves only what its author holds:
 | 11.4 | selling zorkmids for dollars | open | nothing in the game can see it. It is against the law, and shows as gifts that make no sense | case |
 | 11.5 | a loan to a voter, forgiven after the count | — | loans and gifts between members are on the ledger; a jury may read it | case |
 
+## 12. Accounts
+
+⭐⭐ **One person, one account; one account, one person [DECIDED — the owner, 2026-12-31]**, now rule 9 of the conduct code. *"what I
+don't want is multiple google accounts from the same person which is exactly why we're so liberal about multiplaying
+characters under one account … one thing I really don't want is multiple people playing one account … just make the law clear
+as to what we want and why and hopefully someone knows if they're doing something wrong and we can look at intent in the
+courts."*
+
+**Two questions for the court, kept apart.** *Was there a second account?* What it earned is undone, whoever's fault it was.
+*Did they mean to?* An accident ends there; knowing is punished as hard as the court likes. Somebody who told first is never
+in trouble.
+
+| # | the case | today | how it is shut *(proposed)* | by |
+|---|---|---|---|---|
+| 12.1 | two characters of one account at once | holds: time is kept by the account, so they are one player (influence.md) | — | rule |
+| 12.2 | a second account | the terms said so, in one line; the conduct code now says it and why | as above | case |
+| 12.3 | an account lost, or made twice by mistake | ⛔ **two accounts cannot be joined** | rule 9 promises it. What each did comes together, and what both were paid for once is counted once | owed |
+| 12.4 | two people on one account | rule 9 | they share one vote and one set of hours, and whoever's name is on it answers for both | case |
+| 12.5 | a household: two people, one computer | — | two accounts, and fine. An address in common proves nothing and is never enough alone | case |
+| 12.6 | an account is sold or given away | — | standing is a person's. It does not go with the account | rule 9; case |
+| 12.7 | an account is stolen | — | what the thief did is undone as a cheat's is; the owner is not judged for it | case |
+| 12.8 | somebody banned comes back as somebody new | conduct 6: it extends the ban | — | holds |
+| 12.9 | an author's account closes or is banned | the Estate Act for absence | their places go to a receiver, not down with them | designed |
+
 ## The rules so far
 
 Most of the above is a handful, said again:

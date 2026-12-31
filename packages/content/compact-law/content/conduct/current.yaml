@@ -68,6 +68,15 @@ rules:
       hidden script — plays a character for you. Want work done by an agent?
       Hire an NPC.
     added: "2026-11-29"
+  - number: 9
+    title: One person, one account. One account, one person.
+    text: >-
+      Have as many characters as you like, all on the one account. Don't make a
+      second, and don't let anybody else play on yours. Standing is votes here,
+      so a second account is a second vote, and a shared one is somebody
+      else's. If you've lost an account, or made another by accident, tell us
+      and we'll join them up. Nobody gets in trouble for telling us first.
+    added: "2026-12-31"
 notCovered: >-
   crime inside the fiction. Muggings, theft, burglary and fights between
   characters outside the lounge are a matter for that place's law in the
