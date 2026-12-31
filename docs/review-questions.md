@@ -676,7 +676,22 @@ unit test that mocks `activeBodyFor` to null, or never veils anybody, proves not
 one person was in a circle, a live security alert reached nobody online; stored messages and replies named hooded senders.
 The unit tests and the whole drive were green; two audits found them.
 
-### P40. For anything an NPC picks up, uses or gives away, what if it belongs to a player?
+### P40. For a sweep that renames or moves many things: what becomes the same, and which tests are about the old form?
+A mechanical change passes the compiler and still changes what the code does. Before running it, the plan lists:
+- **what merges**: two names, keys or paths that are different today and equal afterwards. A script can compute it from the
+  map. The compiler sees only two names in one scope; a table with the same key twice, a list that says a word twice, and an
+  inner name that now hides an outer one pass in silence;
+- **which tests are about the old form**: a test that a misspelling is refused, or that a similar word does not match. After
+  the change it still passes, or fails, about nothing;
+- **both ends of every contract** the script edits separately: a view's option key and its `field:`, a setting key and its
+  row, a list of allowed paths and the files.
+
+*Evidence:* the American spelling sweep (!957). Two constants, one in each spelling of *armor*, became one; a color table
+listed `gray` twice; a door test whose point was refusing the misspelled key began offering the right one; `fire`'s option
+key and its field were renamed differently, with every type check green; and a test that a longer word does not wake a
+sleeper by name went on passing after the name inside it had changed.
+
+### P41. For anything an NPC picks up, uses or gives away, what if it belongs to a player?
 
 A player can leave a thing of theirs anywhere they can walk. For every duty that takes up, uses, sells, clears or hands
 out goods, say in the plan what it does with one that is somebody's: leave it, use it, or see that it goes back. Then
