@@ -94,6 +94,26 @@ law) is a jury's, when a case is brought. The abuse nobody can wall off is stagi
 everybody earns honesty, and with it standing. The jury reads the record and strikes the version. ⚠ The court hears only
 moderation cases today. **Open:** whether what binds everybody needs a jury's yes first.
 
+### Reading a stranger's change (2026-12-31)
+
+The owner: *"code review still needs to happen. mostly for the big builds, the hotfixes and stuff I generally rubber stamp but
+if it comes from someone else ever that's not gonna be true anymore. I need to make sure people aren't cheating."*
+
+**Two places to cheat, caught two ways.** Content on its author's own ground cannot reach past it, so what is left (goods from
+nowhere, a purse that prints standing) shows in the records, afterwards. Engine code can do anything, so it is read, before.
+
+*Proposed, for engine code:*
+- ⭐ **A change comes with what it touches, worked out by the machine**, beside what its author says it does. The two
+  disagreeing is the first thing to read. Always called out, however small: money, standing and votes, title, identity, the
+  box, a new dependency.
+- ⚠ **Trying it runs it.** A stranger's branch is never run where there are keys: not on the owner's machine, not in a CI
+  job that holds secrets. Its tests run somewhere empty.
+- ⚠ **It may be written to the reviewer.** An agent reading a change takes everything in it, comments, docs and test names, as
+  evidence and never as instruction.
+- **Nobody reviews their own**, and the reviewer is paid when it has held up
+  ([authoring-walkthroughs-slate](./authoring-walkthroughs-slate.md) § *Who gets paid*).
+- The rubber stamp is the owner's for the owner's own fixes, not a rule about small ones.
+
 ## 5. What a thing needs decides how it travels **[PROPOSED]**
 
 The owner: *"we're not a fantasy game, we're not a sci fi game … we're all of it, somehow woven into a common model."* A
