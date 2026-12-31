@@ -21,6 +21,7 @@ run by whoever holds the ground.
 | coffers for a piece of ground | lending between places, rent for ground and machine → capital-allocation-slate |
 | paying somebody who is not a player goes out and straight back | import money leaving the shop → waits until buyer and shop have different holders (ruled 12-30; nothing on Market Street does) |
 | no money by formula, and no advances | player businesses → later in the alpha |
+| a public bank, for anybody and any ground | the corporations' banks lending against it, interest → capital-allocation-slate |
 | 50 for each person, once, from the Compact's coffers | rerolls and a bigger start → lineage and char-gen |
 | later characters bankrolled by their person | seats that spend up to so much → committees. Here: the holder, and a second member's yes where there is one |
 | the clocks on an absent member off | |
@@ -67,6 +68,33 @@ account.* **A second character** starts with nothing. While making it: *This cha
 
 **What happens on its own:** wages at the end of a shift, stock when it runs low, the 8% on a sale. Each is a line in the book. ⛔ Nothing on its own ever makes the total
 bigger.
+
+## The Compact's own bank **[the owner, 2026-12-31; the workings PROPOSED]**
+
+*"what I think we actually need is a national retail bank as well as the reserve bank. I don't really like that these purses are all forced into corpo run
+banks, you should have an option to choose a public option. we'd have to staff it with the executive somewhere … I want people using the corpo banks but this is
+like the compact doing its own banking."*
+
+Today the Central Bank banks only for the state (Money Act 1.2) and everything else must be at a commercial bank (1.3), which means a corporation's: 62 of our
+houses are at Goodkin and none is anywhere else but the test bed.
+
+| | the reserve *(ships)* | the treasury *(ships)* | **the Savings Bank** *(new)* | a corporation's bank *(ships)* |
+|---|---|---|---|---|
+| is for | making money, and nobody's custom | the Compact's own money | **anybody, and any ground** | anybody |
+| headed by | the Governor | the Minister of Finance | **an office of its own** | the corporation |
+| costs | — | — | nothing, ever | what its terms say |
+| lends | to banks | no | **no** | yes |
+| has | — | — | an account, and a book you can read | an app, credit, a card with its name on it, somebody who knows you |
+
+- ⭐ **Plain on purpose.** It keeps money and moves it, and that is all, so there is every reason to go to Goodkin and nobody has to.
+- **Ground's coffers are kept there unless the holder says otherwise.** So is what is owed to a newcomer who has not chosen a bank.
+- ⭐⭐ **What is in it is not the state's.** The treasury cannot spend it, the Governor cannot lend it, and the law says so. That is why its head is neither
+  of them: whoever makes the money and whoever spends it should not also be holding yours.
+- **Its head is named by the Prime Minister**, who does the job while nobody is in it, as with the other offices.
+- Moving your money to a corporation's bank, or back, is one act and free on this side.
+- It needs no building to open. A counter in Saxonberg is for whoever writes Saxonberg.
+
+**The law owes** Money Act 1.2 and 1.3 (a third kind of bank) and the Offices Act (its head).
 
 ## Dave's Bar, and the others there on the first day
 
@@ -116,8 +144,12 @@ Act (ground may have coffers, and they pass with it).
 | 9 | the Compact's coffers are emptied, a new person arrives | in, and owed 50; paid when it is filled |
 | 10 | a restart in the middle of a shift | nothing lost, nothing paid twice |
 | 11 | a month goes by with nobody signing in *(staged)* | nobody's account frozen; the total has not changed |
-| 12 | after every step | the three add up |
+| 12 | the holder moves the bar's coffers from the Savings Bank to Goodkin, and back | nothing lost; the book reads on through it |
+| 13 | the Minister of Finance tries to spend what the Savings Bank holds | refused, naming the law |
+| 14 | after every step | the three add up |
 
 ## To settle
+
+**The bank's name and its head's title.** Used here: *the Savings Bank*, headed by *the Comptroller*.
 
 **The word.** The owner called *purse* and *business account* both wrong, and *purse* is already a thing people carry. Used here: **coffers**.
