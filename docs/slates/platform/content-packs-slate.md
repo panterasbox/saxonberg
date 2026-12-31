@@ -758,7 +758,7 @@ explicitly in requirements.
 
 # Addendum 2026-08-21 (21) — the substrate-vocabulary doctrine; the Compact is platform
 
-> *Cut 2026-09-18 (slate compaction) — shipped: conditions ride pack zero (`platform/idea/Condition/**`), body plans ride `species-and-names`, the Compact's institutions are the platform's, corpos are packs → [content-packs.md](../../subsystems/content-packs.md) § The shipped packs. The doctrine graduated to § Pack zero.*
+> *Cut 2026-09-18 (slate compaction) — shipped: conditions ride pack zero (`platform/idea/Condition/**`), body plans ride `species`, the Compact's institutions are the platform's, corpos are packs → [content-packs.md](../../subsystems/content-packs.md) § The shipped packs. The doctrine graduated to § Pack zero.*
 
 ---
 
