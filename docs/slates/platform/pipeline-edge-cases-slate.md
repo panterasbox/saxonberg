@@ -236,7 +236,8 @@ Most of the above is a handful, said again:
 2. **It is worth what was given up for it.**
 3. **It fades on one holder's ground.**
 4. **A place's own things stay the place's**: its people's opinions, its borrowed skills, its titles.
-5. **An agent's act is nobody's.**
+5. **An agent does not play for you.** Its acts are nobody's attendance, deed or practice. What it *makes* with your pen is
+   your work, marked as made that way, and the committee knows it.
 6. **Every line names what caused it**, so what a cheat paid can all be taken back.
 7. **What only a story can explain goes to a jury**, and so must be public.
 
