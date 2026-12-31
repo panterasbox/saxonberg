@@ -684,7 +684,7 @@ export class BankingApi {
    * service is performed, so a mend nobody can pay for is refused rather
    * than done on the house (repair P1).
    */
-  public static canSettle(amount: Money, reader: Stuff | null = null): boolean {
+  public static canSettle(amount: Money, reader: Stuff | null = null): Promise<boolean> {
     return logic().canSettle(amount, reader);
   }
 

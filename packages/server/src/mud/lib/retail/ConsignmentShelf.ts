@@ -762,10 +762,10 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      * shelf as one stack — naming the heap told a broke buyer they had
      * tried to buy all three (found by the assembly browser walk).
      */
-    protected refusedBroke(item: Stuff, word: string, priceMinor: number, count = 1): SaleOutcome {
+    protected async refusedBroke(item: Stuff, word: string, priceMinor: number, count = 1): Promise<SaleOutcome> {
       const one = item.presentationPhrase().withCount(count).render();
       const currency = BankingApi.compactCurrency();
-      if (BankingApi.canSettle(Money.of(priceMinor, currency))) {
+      if (await BankingApi.canSettle(Money.of(priceMinor, currency))) {
         // The buyer could pay; the counter could not take it.
         return this.refused(
           Mml.compose`The counter can't take payment for ${one} just now.`,
@@ -773,7 +773,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
           word,
         );
       }
-      if (!BankingApi.canSettle(BankingApi.money(1))) {
+      if (!(await BankingApi.canSettle(BankingApi.money(1)))) {
         return this.refused(
           Mml.compose`You have nothing to pay for ${one} with — no coin, and no account your wallet can reach. A bank will open one (\`bank open\`).`,
           "no-means-of-payment",

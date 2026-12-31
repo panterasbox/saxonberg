@@ -262,7 +262,7 @@ export default class FerryExit extends Exit {
     // `applyTraversal` asks again at the end, because the world moves.
     if (cable === null && this.fareMinor > 0 && this.polerFor(mover) !== mover) {
       const fare = Money.of(this.fareMinor, BankingApi.compactCurrency());
-      if (!BankingApi.canSettle(fare)) {
+      if (!(await BankingApi.canSettle(fare))) {
         const refusal = new Refusal('insufficient-coin', {
           amount: fare.renderSignFixed(),
           have: BankingApi.cashOnHand(mover).renderSignFixed(),
@@ -314,7 +314,7 @@ export default class FerryExit extends Exit {
         // a crossing nobody operates: the rider who cannot pay is the refusal
         // (W8 drive — a rider with nothing crossed free).
         const fare = Money.of(this.fareMinor, BankingApi.compactCurrency());
-        if (paid === null && !BankingApi.canSettle(fare)) {
+        if (paid === null && !(await BankingApi.canSettle(fare))) {
           throw new Refusal('insufficient-coin', {
             amount: fare.renderSignFixed(),
             have: BankingApi.cashOnHand(mover).renderSignFixed(),

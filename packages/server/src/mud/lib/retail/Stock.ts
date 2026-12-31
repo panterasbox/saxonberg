@@ -590,7 +590,7 @@ export default class Stock extends StockBase {
     // buyer's `buy block 1000` draws nothing for the count and is refused
     // for it, the shelf as it was.
     const count = sale.count ?? 1;
-    const covers = this.buyerCovers(word, count);
+    const covers = await this.buyerCovers(word, count);
     await this.bringUpFor(word, covers ? count : 1);
     const candidate = this.resolveBuy(word);
     const listed = candidate && MixinApi.isChattel(candidate) ? this.listingFor(candidate.getChattelId()) !== null : false;
@@ -1036,7 +1036,7 @@ export default class Stock extends StockBase {
    * names? True for anything else (a shelf-only line is sold as it stands,
    * short or not) and for an unpriced line (refused at the sale).
    */
-  private buyerCovers(word: string, count: number): boolean {
+  private async buyerCovers(word: string, count: number): Promise<boolean> {
     const line = this.lineForWord(word);
     if (line === null || this.sourceOf(line).kind !== "store") return true;
     const price = this.priceFor(line.itemTemplatePath);

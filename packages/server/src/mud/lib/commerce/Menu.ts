@@ -171,7 +171,7 @@ export default class CommerceMenu extends CommerceMenuBase {
     // why: short of coin, or a card that is not theirs.
     const price = this.priceFor(recipeId);
     const owed = Money.of(price ?? 0, BankingApi.compactCurrency());
-    if (price != null && price > 0 && !BankingApi.canSettle(owed)) throw await BankingApi.settleRefusal(owed);
+    if (price != null && price > 0 && !(await BankingApi.canSettle(owed))) throw await BankingApi.settleRefusal(owed);
     return {
       ok: true,
       durationMs: 0,
@@ -206,7 +206,7 @@ export default class CommerceMenu extends CommerceMenuBase {
           // purse emptied by the customer's other connection since the check
           // above. Asked again: if the customer can no longer pay, the null
           // was the refusal, and the drink is poured away (W8 drive).
-          if (paid === null && price > 0 && !BankingApi.canSettle(owed)) {
+          if (paid === null && price > 0 && !(await BankingApi.canSettle(owed))) {
             await StuffApi.destruct(drink);
             throw await BankingApi.settleRefusal(owed);
           }

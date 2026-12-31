@@ -1805,17 +1805,13 @@ function credentialLegClears(cred: PaymentCredential, account: string, amount: M
  * credential's balance, or by coin on hand? The question `settle` answers
  * by trying; asked first so a service nobody can pay for is refused
  * before it is performed (repair P1). Read-only. `reader` is the terminal
- * the credential is shown to, as on a `Charge`. ⚠ Synchronous, so it does
- * not ask whether the account's holder is frozen — {@link quoteSettleImpl}
- * does, nor whether a house's card is in the hand of somebody who buys for it.
+ * the credential is shown to, as on a `Charge`. ⚠ It asks what `settle` asks
+ * ({@link clearingLeg}), whose card it is with the rest: an easier question here was
+ * a service done for a card the settlement then refused.
  */
-function canSettleImpl(amount: Money, reader: Stuff | null = null): boolean {
+async function canSettleImpl(amount: Money, reader: Stuff | null = null): Promise<boolean> {
   const payer = ExecutionContextApi.getActor() as Stuff | null;
-  if (!payer) return false;
-  const cred = reachableCredential(payer, reader);
-  const account = cred?.getActiveAccount() ?? null;
-  if (cred && account && !isAnotherPersons(payer, account) && credentialLegClears(cred, account, amount)) return true;
-  return cashLegTotal(payer, amount) !== null;
+  return payer !== null && (await clearingLeg(payer, amount, reader)) !== null;
 }
 
 /**
@@ -2328,14 +2324,6 @@ async function frozenReasonOf(accountId: string): Promise<string | null> {
     return "the house is closed — its keeper is away";
   }
   return null;
-}
-
-/** Whether `accountId` is a person's, and not `payer`'s (R28). A house's is {@link cardDeclines}' to judge. */
-function isAnotherPersons(payer: Stuff, accountId: string): boolean {
-  const owner = partyOf(accountId);
-  if (!owner || owner === payer.getIdentityPath()) return false;
-  // ⚠ A person may be in two bodies at once (a circle), and two hands may share a row.
-  return !StuffApi.findByIdentityPath(owner).some((s) => MixinApi.isBusiness(s));
 }
 
 /**
@@ -4141,7 +4129,7 @@ export class BankingLogic extends ApiLogic {
 
   /** See {@link BankingApi.canSettle}. */
   @CallSecurity(BankingApiCallers)
-  public canSettle(amount: Money, reader: Stuff | null = null): boolean {
+  public canSettle(amount: Money, reader: Stuff | null = null): Promise<boolean> {
     return canSettleImpl(amount, reader);
   }
 

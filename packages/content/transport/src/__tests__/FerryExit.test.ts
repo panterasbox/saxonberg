@@ -171,7 +171,7 @@ describe('FerryExit (river D31)', () => {
     // The real `settleSale` swallows a Refusal into null (a house that takes
     // no payment answers null too): the rider who cannot cover it is the refusal.
     vi.spyOn(EmploymentApi, 'settleSale').mockResolvedValue(null);
-    vi.spyOn(BankingApi, 'canSettle').mockReturnValue(false);
+    vi.spyOn(BankingApi, 'canSettle').mockResolvedValue(false);
     vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue(Money.of(0, BankingApi.compactCurrency()));
     const said: string[] = [];
     vi.spyOn(MessageApi, 'scene').mockImplementation((() => {
@@ -188,7 +188,7 @@ describe('FerryExit (river D31)', () => {
   });
 
   it('⭐ review: a rider who cannot pay is refused at the GATE — before a timed crossing says "You walk across."', async () => {
-    const canPay = vi.spyOn(BankingApi, 'canSettle').mockReturnValue(false);
+    const canPay = vi.spyOn(BankingApi, 'canSettle').mockResolvedValue(false);
     vi.spyOn(BankingApi, 'cashOnHand').mockReturnValue(Money.of(0, BankingApi.compactCurrency()));
     const worded = vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (_code: string, f: Record<string, string>) =>
       ({ line: `That's ${f.amount} — you have ${f.have}.`, topic: 'act.deed' })) as never);

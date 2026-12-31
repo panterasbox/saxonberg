@@ -836,7 +836,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const due = BankingApi.money(listing!.price);
       if (this.cannotSpend()) return refused('shade-cannot-spend', { app: this.nameOf(path), price: `${listing!.price}z` });
       if ((await this.findWorks()) === null) return refused('no-exchange', { app: this.nameOf(path) });
-      if (!BankingApi.canSettle(due)) {
+      if (!(await BankingApi.canSettle(due))) {
         return refused('app-unaffordable', { app: this.nameOf(path), price: `${listing!.price}z` });
       }
       return { ok: true, path, listing, already: false, due, renewal: state === 'lapsed' };

@@ -490,7 +490,7 @@ describe('`order shoeing`', () => {
     ContainmentApi.move(slate, place);
     vi.spyOn(CraftingApi, 'recipes').mockReturnValue({ getRecipeAt: () => ({ getDiscipline: () => 'smithing' }) } as never);
     vi.spyOn(CraftingApi, 'fulfillingHand').mockResolvedValue(satyr());
-    vi.spyOn(slate as never, 'payRefusal').mockReturnValue(null as never);
+    vi.spyOn(slate as never, 'payRefusal').mockResolvedValue(null as never);
     vi.spyOn(slate, 'collect').mockResolvedValue({ paid: true, note: '' });
     vi.spyOn(slate as never, 'payPiecework').mockResolvedValue(undefined as never);
     craft = vi.spyOn(CraftingApi, 'craft').mockImplementation(async (req) => {
