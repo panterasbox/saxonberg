@@ -391,7 +391,7 @@ could *be*.
 | 18.1 | ✅ a coin | a coin is born only inside the reserve's own issuing, a split or a restore; anything else is refused (`Cash.onCreate`, `coin-not-issued`) | shut |
 | 18.2 | ✅ an account | a business's account is worked out from the business. A row names its bank, never an account | shut |
 | 18.3 | ✅ a command | only a class can offer a command, so a stranger's command file reaches nobody without code. The officers' settings command asks again underneath | shut; and content never defines a word |
-| 18.4 | ⭐⛔ **a key** | a lock and its key share a plain word, the keyway, written in the row for anybody to read. A business says which keyways a job comes with, and nothing asks whose lock that is (`Position.keys`, `takeSeatKeys`). So a stranger opens a shop with one job, gives the job your door's word, hires themselves and walks in with a key to your door | a keyway belongs to the ground its lock is on. A job, a row or a script cuts keys for its own holder's locks and no others |
+| 18.4 | ⭐⛔ **a key** | a lock and its key share a plain word, the keyway, written in the row for anybody to read. A business says which keyways a job comes with, and nothing asks whose lock that is (`Position.keys`, `takeSeatKeys`). So a stranger opens a shop with one job, gives the job your door's word, hires themselves and walks in with a key to your door. A lot or a rented room is not open to this: its keyway is drawn at random when it is let (`BoundaryApi.mintKeyway`) and is in no file. Doors an author wrote are | a keyway belongs to the ground its lock is on. A job, a row or a script cuts keys for its own holder's locks and no others |
 
 ## The rules so far
 
