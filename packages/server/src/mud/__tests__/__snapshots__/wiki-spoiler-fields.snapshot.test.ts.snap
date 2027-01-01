@@ -808,6 +808,7 @@ LedgerEntry.kind = 0
 LedgerEntry.locality = 0
 LedgerEntry.memo = 0
 LedgerEntry.realAt = 0
+LedgerEntry.right = 0
 LedgerEntry.toAccount = 0
 LedgerEntry.toParty = 0
 LedgerEntry.txId = 0
