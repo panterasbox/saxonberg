@@ -271,16 +271,16 @@ async function heldByWords(path: string): Promise<string> {
 }
 
 /**
- * Who holds `path`, as the reader is told it: whoever its readers' rule names
- * (themselves, a seat, a group, and never a name for somebody else's home —
- * `AccessApi.readersOf` decides), else the holder of its title. Absent when
- * nobody can be named.
+ * Who holds title to `path`, as the reader is told it: a seat, a group or an
+ * organization by name — the same words a refused write uses. For a person's
+ * title, what `AccessApi.readersOf` may say of it: *you*, or *its member* of
+ * somebody else's home. Absent when nobody can be named.
  */
 async function ownerTold(path: string): Promise<{ owner?: string }> {
-  const holder = (await AccessApi.readersOf(path)).told.holder;
-  if (holder !== null) return { owner: holder.kind === 'you' ? 'you' : holder.name };
   const named = await titleHolderNamed(path);
-  return named === null ? {} : { owner: named };
+  if (named !== null) return { owner: named };
+  const holder = (await AccessApi.readersOf(path)).told.holder;
+  return holder === null ? {} : { owner: holder.kind === 'you' ? 'you' : holder.name };
 }
 
 /** A document's kind by name and title. A kind nobody declares any more is called by its name. */

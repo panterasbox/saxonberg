@@ -5,9 +5,7 @@
 # OUTSIDE the game (an account, a key, a bucket under `/ops`). The player's
 # word is still *pen* (`illustrate pens`).
 #
-# Shipped in-tree: any file under a directory named `pens` lands at its
-# content-relative path (`content/platform/pens/plain.yaml` →
-# `/platform/pens/plain`); the leaf is the pen's key, unique across every
+# The leaf of its path is the pen's key (`/platform/pens/plain`), unique across every
 # pack (`--pen audubon`). Read whole by PenCatalogue — the list and the
 # default pen are synchronous reads.
 #

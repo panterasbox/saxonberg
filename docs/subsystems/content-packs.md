@@ -1896,7 +1896,7 @@ lineage (>6) or flat (≤6). "Packs seed, they do not own" proven by
 **Capability packs, arcana first (2026-08-28).** A pack may ship `src/`
 (§ The capability rung): the class-source table (`ModuleApi.
 registerPackSource`), `StuffApi.resolveClassFile`, file-URL imports, the
-loader transform over pack `src/`, the server's `exports` map as the
+loader transform over a pack's code, the server's `exports` map as the
 pack import profile, the pack list in the DEPLOYMENT manifest (the root
 `package.json`; the server depends on no pack), `dependsOn` derived from
 `package.json`, the rung check and `codeVersions`, `pack sync`'s code

@@ -12,9 +12,7 @@
 # Minister while none of them can; absent, the seat is elected — nobody
 # appoints it, and vacant it has no duties.
 #
-# Shipped in-tree: any file under a directory named `offices` lands at its
-# content-relative path (`content/compact/offices/archivist.yaml` →
-# `/compact/offices/archivist`); the leaf is the office's key.
+# The leaf of its path is the office's key (`/compact/offices/archivist`).
 title: Office
 traits:
   shipped: { in-tree: offices }

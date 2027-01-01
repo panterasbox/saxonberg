@@ -81,7 +81,6 @@ import { COMPETENCE_BANDS } from '../src/mud/lib/advancement/CompetenceBand';
 import { POSITION_REQUIREMENT_KEYS, Position } from '../src/mud/lib/employment/Position';
 import { Ad } from '../src/mud/lib/employment/Ad';
 import { Authority } from '../src/mud/lib/employment/Authority';
-import { packYaml, shippedDocuments } from './pack-roots';
 
 /** One organization row, as the hiring arms (6, 7) read it. */
 export interface HiringOrgRow {

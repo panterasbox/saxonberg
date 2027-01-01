@@ -14,7 +14,7 @@
  *
  * | trait | says |
  * |---|---|
- * | `shipped` | packs ship it: `{ dir, ext?, vanish?, at?, authored? }`, or `{ in-tree: cmd }` (any `cmd/` dir in a tree, the path content-relative); `at: path` — each file names the path it lives at (`path:`), its file name that path's leaf; `authored: true` — a person may make one, naming the kind (unsaid, only a pack, a transport or an instrument makes one) |
+ * | `shipped` | packs ship it: `{ dir, ext?, vanish?, at?, authored? }`, or `{ in-tree: cmd }` — the word our packs file it under, which keys its records and never makes a file one (its name does: `PackLayout`); `at: path` — each file also says the path it is filed at (`path:`); `authored: true` — a person may make one, naming the kind (unsaid, only a pack, a transport or an instrument makes one) |
  * | `catalogued` | a service reads it: `{ by: <singleton path>, load: per-path \| whole \| boot, readers?: path }` — the service's `forget` is how an edit goes live, its `parse` how a document's meaning is checked; `readers: path` — a read of one still asks its path's readers (unsaid, the service serves it to the whole game) |
  * | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` |
  * | `titled` | what one is called: `{ field }` |

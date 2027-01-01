@@ -6,7 +6,7 @@
  * — Node built-ins included — except the **Api tier** (`mud/api/**` and
  * `mud/platform/idea/api/**`), which may import an enumerated set of
  * built-ins and npm packages and reach `backend/`. A capability pack's
- * `src/` is held to the same: it may reach the kernel (`src/mud/**`, by
+ * `source/` is held to the same: it may reach the kernel (`src/mud/**`, by
  * package specifier), any pack's `source/**` and `@saxonberg/types` —
  * nothing else. `__tests__` are exempt everywhere.
  *

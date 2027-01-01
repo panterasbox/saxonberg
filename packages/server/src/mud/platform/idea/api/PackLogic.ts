@@ -178,7 +178,8 @@ function declaredKinds(): DeclaredKinds {
         byName.set(name, new DocumentKind(name, readYamlObject(pack, file, 'kind declaration')));
         kindDeclarers.set(name, pack.manifest.id);
       } catch (err) {
-        throw new PackStepError('read', `pack '${pack.manifest.id}': ${(err as Error).message}`);
+        // @quiet not silent: told when its pack is read, which fails for it (`readContent`). Every other pack installs.
+        brokenKinds.set(pack.manifest.id, `PackApi: pack '${pack.manifest.id}': ${(err as Error).message}`);
       }
     }
   }
@@ -219,6 +220,9 @@ interface DeclaredKinds {
 /** Read once per installer run (`beginKindRun`). */
 let declaredKindsCache: DeclaredKinds | null = null;
 
+/** The packs whose own kind declaration does not read, and what is wrong (filled beside `declaredKindsCache`). */
+const brokenKinds = new Map<string, string>();
+
 /** Which pack declared each shipped kind (filled beside `declaredKindsCache`). */
 const kindDeclarers = new Map<string, string>();
 
@@ -228,6 +232,7 @@ let extraKindPacks: ResolvedPack[] = [];
 /** Start an installer run: re-read the declarations (with `packs`' own). */
 function beginKindRun(packs: readonly ResolvedPack[] = []): void {
   kindDeclarers.clear();
+  brokenKinds.clear();
   extraKindPacks = [...packs];
   declaredKindsCache = null;
 }
@@ -1024,7 +1029,7 @@ function placedFiles(pack: ResolvedPack): PlacedFile[] {
   const out: PlacedFile[] = [];
   for (const file of filesUnder(pack.root)) {
     const relFile = relative(pack.root, file).split(sep).join('/');
-    if (isCodesOwnData(file, relFile)) continue;
+    if (PackLayout.mayBeCodesOwnData(relFile, names) && !PackLayout.isRow(YAML.parse(readFileSync(file, 'utf-8')))) continue;
     let place: PackPlace | null;
     try {
       place = pack.layout.read(relFile, names);
@@ -1034,13 +1039,6 @@ function placedFiles(pack: ResolvedPack): PlacedFile[] {
     if (place) out.push({ file, relFile, place });
   }
   return out;
-}
-
-/** A data file a class reads beside itself (`SourceTreeApi.readYamlResource`): it has no address. A row there is misfiled. */
-function isCodesOwnData(file: string, relFile: string): boolean {
-  if (!relFile.startsWith(`${PackTrees.source}/`) || !/\.(ya?ml|json)$/.test(relFile)) return false;
-  const row = YAML.parse(readFileSync(file, 'utf-8')) as { class?: unknown; extends?: unknown } | null;
-  return row?.class === undefined && row?.extends === undefined;
 }
 
 /** Parse one YAML file to a plain object, or throw a pack-labeled error. */
@@ -1128,6 +1126,8 @@ function readContent(pack: ResolvedPack): PackContent {
     quantityYaml: null,
   };
   const kinds = new Map(activeDocumentKinds().map((k) => [k.getName(), k]));
+  const broken = brokenKinds.get(pack.manifest.id);
+  if (broken !== undefined) throw new Error(broken);
   for (const f of placedFiles(pack)) {
     if (f.place.tree === 'content') content.domain.push(readRow(pack, f));
     if (f.place.tree !== 'documents') continue;
@@ -1154,16 +1154,21 @@ function readContent(pack: ResolvedPack): PackContent {
 /** The (unit, scale) tag tables: a table the quantities read, neither a row nor a document. */
 const QUANTITY_TAGS = 'quantity-tags.yaml';
 
-/** Two files of one pack never make one record: a record key is one file's. */
+/** Two files of one pack never make one record, nor two documents one address, whatever their kinds. */
 function assertOneFileEach(pack: ResolvedPack, content: PackContent): void {
   const by = new Map<string, string>();
   for (const k of kindsOf(content)) {
     for (const f of k.files) {
-      const key = k.strategy.recordKeyOf(f);
-      const { relFile } = f as { relFile: string };
-      const first = by.get(key);
-      if (first !== undefined) throw new Error(`PackApi: pack '${pack.manifest.id}': ${first} and ${relFile} are both ${key}.`);
-      by.set(key, relFile);
+      const { relFile, path } = f as { relFile: string; path?: string };
+      const claims = k.strategy.collection === Collections.Documents ? [`document ${path}`] : [];
+      claims.push(`record ${k.strategy.recordKeyOf(f)}`);
+      for (const claim of claims) {
+        const first = by.get(claim);
+        if (first !== undefined) {
+          throw new Error(`PackApi: pack '${pack.manifest.id}': ${first} and ${relFile} are both ${claim.slice(claim.indexOf(' ') + 1)}.`);
+        }
+        by.set(claim, relFile);
+      }
     }
   }
 }
@@ -1819,7 +1824,7 @@ function documentStrategy(kind: DocumentKind, root: string): KindStrategy<Docume
     recordKeyOfRow: (r) => rowKeyOf(kind, root, r),
     // ⭐ A document's identity is its PATH — for every kind (the unique
     // path index says so). Nothing adopts a row at another path.
-    dbKeyQuery: (f) => ({ kind: name, path: f.path }),
+    dbKeyQuery: (f) => ({ path: f.path }),
     stampedQuery: () => ({ kind: name }),
     rowOf: (f, packId) => ({
       path: f.path,
@@ -2060,9 +2065,8 @@ function subjectKind(): DocumentKind {
 /**
  * Subjects — `subject` documents at the path each file names (D20), stamped
  * with the pack, the preimage `{ data }` like every document. Why not the
- * generic `shipped` trait: it lands a file at `<root>/<dir>/<leaf>` or under
- * a directory of the kind's name, and the ruled paths
- * (`/compact/legislature/floor/<leaf>`, `/world/saxonberg/post/channels/help`) are neither.
+ * generic `shipped` trait: its file says which surfaces to light, in words of its
+ * own, and the document is made from them.
  * `onVanish: 'archive'`: a vanished file closes its subject, never deletes it
  * (its posts are its record).
  */
@@ -2444,7 +2448,10 @@ async function computeKindPlan<F>(
 
     const existing = (await PersistApi.find(strategy.collection, strategy.dbKeyQuery(f))) as StampedRow[];
     const prior = existing[0];
-    if (prior) {
+    // ⭐ This pack's own document there, of another kind: its file's name says a new
+    // one. The old is vanishing in its own plan, and what vanishes goes first.
+    const renamedKind = prior?.sourcePack === packId && prior.kind !== undefined && prior.kind !== row.kind;
+    if (prior && !renamedKind) {
       // A row exists at this key that this pack did not stamp: another
       // pack's, or nobody's. The packs are the ONLY writer of these rows,
       // so an unstamped one is not "adopted" — it is refused, loudly.
@@ -2663,6 +2670,17 @@ async function rekeyRow<F>(strategy: KindStrategy<F>, a: PlannedAction): Promise
   await PersistApi.save(strategy.collection, { _id: a._id, ...a.rekey });
 }
 
+/** Nothing applied yet. */
+const noneApplied = (): AppliedKind => ({
+  changes: { inserted: [], updated: [], deleted: [] },
+  kept: [],
+  merged: [],
+  archived: [],
+  conflicts: [],
+  pinnedSkipped: 0,
+  normalized: 0,
+});
+
 /**
  * The write half: perform a plan's writes through the PersistApi
  * chokepoint and mutate `record.rows` to match. Never called by a dry
@@ -2671,18 +2689,10 @@ async function rekeyRow<F>(strategy: KindStrategy<F>, a: PlannedAction): Promise
 async function applyKindPlan<F>(
   plan: KindPlan<F>,
   record: StoredRecord,
-): Promise<AppliedKind> {
+  out: AppliedKind,
+): Promise<void> {
   const { strategy } = plan;
   const packId = record.packId;
-  const out: AppliedKind = {
-    changes: { inserted: [], updated: [], deleted: [] },
-    kept: [],
-    merged: [],
-    archived: [],
-    conflicts: [],
-    pinnedSkipped: 0,
-    normalized: 0,
-  };
   const baseline = (a: PlannedAction): void => {
     record.rows[a.key] = {
       kind: kindLabel(strategy as KindStrategy<unknown>),
@@ -2767,7 +2777,6 @@ async function applyKindPlan<F>(
         break;
     }
   }
-  return out;
 }
 
 /** Every kind's strategy + the files of a pack's content for it. */
@@ -2814,6 +2823,8 @@ interface KindPlanInput<F> {
 function strategyForKey(key: string, content: PackContent, record: StoredRecord | null): KindStrategy<unknown> {
   const all = kindsOf(content);
   const label = record?.rows[key]?.kind ?? record?.conflicts.find((c) => c.path === key)?.kind;
+  // A title conflict is about an extent, which no kind of file holds: it reads as the row there, if any.
+  if (label === 'title') return domainStrategy as KindStrategy<unknown>;
   const found =
     all.find((k) => k.files.some((f) => k.strategy.recordKeyOf(f) === key)) ??
     all.find((k) => kindLabel(k.strategy) === label);
@@ -3794,8 +3805,15 @@ async function reconcilePack(
   );
   await assertNoSoldParent(rp, set, leftOut);
   const perKind = new Map<string, AppliedKind>();
-  for (const plan of plans) {
-    const applied = await applyKindPlan(plan, record);
+  // ⭐ What vanished goes first, every kind's: a document whose file now says
+  // another kind takes the address the old one leaves.
+  const gone = (a: PlannedAction): boolean => a.op === 'delete';
+  const applications = plans.map((plan) => ({ plan, applied: noneApplied() }));
+  for (const { plan, applied } of applications) {
+    await applyKindPlan({ ...plan, actions: plan.actions.filter(gone) }, record, applied);
+  }
+  for (const { plan, applied } of applications) {
+    await applyKindPlan({ ...plan, actions: plan.actions.filter((a) => !gone(a)) }, record, applied);
     perKind.set(kindLabel(plan.strategy), applied);
     result.inserted.push(...applied.changes.inserted);
     result.updated.push(...applied.changes.updated);
@@ -3859,20 +3877,12 @@ async function reconcilePack(
       // Live sync only: at boot the catalogues / the command preload run
       // after the install and read the rows themselves.
       const files = content.documents.get(kind) ?? [];
-      const shipped = activeDocumentKinds().find((k) => k.getName() === kind)?.shipped();
-      const pathOf = (key: string): string =>
-        files.find((f) => f.key === key)?.path ?? (shipped?.dir === undefined ? key : content.root + key);
-      // A deleted document of a kind whose files name their paths left no
-      // file to say where it lived: its catalogue forgets the whole kind.
-      if (shipped?.at === 'path' && c.deleted.some((key) => !files.some((f) => f.key === key))) {
-        await invalidateDocumentKind(kind);
-      } else {
-        await invalidateDocumentKind(
-          kind,
-          [...c.inserted, ...c.updated].map(pathOf),
-          c.deleted.map(pathOf),
-        );
-      }
+      const pathOf = (key: string): string => files.find((f) => f.key === key)?.path ?? key;
+      // A deleted document left no file to say where it lived, and its key says it
+      // only for a kind keyed by the whole address: any other kind is forgotten whole.
+      const keyIsPath = activeDocumentKinds().find((k) => k.getName() === kind)?.shipped()?.dir === undefined;
+      if (c.deleted.length > 0 && !keyIsPath) await invalidateDocumentKind(kind);
+      else await invalidateDocumentKind(kind, [...c.inserted, ...c.updated].map(pathOf), c.deleted);
     }
   }
 
@@ -4148,6 +4158,7 @@ export class PackLogic extends ApiLogic {
   /** See {@link PackApi.shippedDocuments}. */
   @CallSecurity(PackApiCallers)
   public shippedDocuments(kind: string): Array<{ path: string; file: string }> {
+    beginKindRun();
     return discover().flatMap((pack) =>
       placedFiles(pack)
         .filter((f) => f.place.kind === kind)

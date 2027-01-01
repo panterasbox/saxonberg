@@ -15,7 +15,7 @@
 #
 # Written by the plain save (the maker holds the pen), or by the code that
 # made it (a party's chat, a committee's channel, a bill's subject). Packs
-# ship theirs from `content/subjects/*.yaml`, each naming its `path:`.
+# ship theirs as `<leaf>.subject.yaml`, each also saying its `path:`.
 title: Subject
 traits:
   titled: { field: title }

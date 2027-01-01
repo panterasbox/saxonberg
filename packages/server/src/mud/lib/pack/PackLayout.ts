@@ -53,6 +53,9 @@ export interface PackPlace {
 /** Folders beside the trees that the game never reads. */
 const BESIDE: ReadonlySet<string> = new Set(['readme', '__tests__', 'wire', 'node_modules', 'dist', 'coverage']);
 
+/** The YAML files that lie beside the trees and have no address. */
+const LOOSE: ReadonlySet<string> = new Set(['pack.yaml', 'quantity-tags.yaml']);
+
 const OF_TREE: ReadonlySet<string> = new Set<string>([PackTrees.content, PackTrees.documents, PackTrees.source]);
 
 export class PackLayout {
@@ -74,7 +77,13 @@ export class PackLayout {
   read(rel: string, kinds: ReadonlySet<string>): PackPlace | null {
     const parts = rel.split('/');
     const top = parts[0]!;
-    if (parts.length === 1) return this.atGround(top, this.root, kinds, false);
+    if (parts.length === 1) {
+      const itself = this.atGround(top, this.root, kinds, false);
+      if (itself === null && /\.ya?ml$/.test(top) && !LOOSE.has(top)) {
+        throw new Error(`${rel} is in no tree. A row goes in content/, a document in documents/.`);
+      }
+      return itself;
+    }
     if (OF_TREE.has(top)) return this.place(rel, top as PackTree, this.root, parts.slice(1), kinds, false);
     if (top !== PackTrees.elsewhere) {
       if (top.startsWith('.') || BESIDE.has(top)) return null;
@@ -91,6 +100,23 @@ export class PackLayout {
       throw new Error(`${rel} is in no tree. Under elsewhere/<ground>/ comes content/ or documents/.`);
     }
     return this.offGround(rel, this.place(rel, tree as PackTree, on, rest, kinds, true));
+  }
+
+  /**
+   * Whether `rel` may be data a class reads beside itself
+   * (`SourceTreeApi.readYamlResource`): it has no address. Not so a file whose
+   * name says it is a document, nor one that turns out to be a row ({@link isRow}).
+   */
+  static mayBeCodesOwnData(rel: string, kinds: ReadonlySet<string>): boolean {
+    if (!rel.startsWith(`${PackTrees.source}/`)) return false;
+    const name = /^(?:.*\/)?(.+)\.(?:ya?ml|json)$/.exec(rel)?.[1];
+    return name !== undefined && !kinds.has(name.slice(name.lastIndexOf('.') + 1));
+  }
+
+  /** Whether a parsed file is a row: it names a class, or the row it extends. */
+  static isRow(doc: unknown): boolean {
+    const row = doc as { class?: unknown; extends?: unknown } | null | undefined;
+    return row?.class !== undefined || row?.extends !== undefined;
   }
 
   /** The pack-relative file that holds an address: the other direction of {@link read}. */
@@ -128,6 +154,8 @@ export class PackLayout {
     if (tree === 'source') {
       const code = /^(.+?)(?:\.d)?\.tsx?$/.exec(name);
       if (code) return { tree, address: at(code[1]!), offGround };
+      const says = /\.([^.]+)\.yaml$/.exec(name)?.[1];
+      if (says !== undefined && kinds.has(says)) throw new Error(`${rel} is a ${says} document. Documents go in documents/.`);
       throw new Error(`${rel} is not code. Rows go in content/.`);
     }
     if (!name.endsWith('.yaml')) {

@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { PackTrees } from "../../src/mud/lib/pack/PackLayout";
 import { isPackSourcePath } from "../../src/services/loader/transform";
 import { importRefusal } from "../../src/services/loader/import-rule";
-import { elsewhereCounts, judgeCounts, parseCounts, sitesInModule, sitesInScript } from "../check-pack-layout";
+import { elsewhereCounts, judgeCounts, parseCounts, sharedAddresses, sitesInModule, sitesInScript } from "../check-pack-layout";
 import { CONTENT, packFiles } from "../pack-roots";
 import { PackFixture } from "./pack-fixture";
 
@@ -25,6 +25,17 @@ describe("arm 1 — every file reads", () => {
     expect(packFiles(packs.contentDir)).toHaveLength(1);
     packs.document("p", "/trade/p/recipes/soup", "soup", "name: Soup\n");
     expect(() => packFiles(packs.contentDir)).toThrow(/pack 'p': .*says it is a 'soup', and no pack declares that kind/);
+  });
+});
+
+describe("one address, one file", () => {
+  it("two packs, or two kinds, at one address are named; a row and a document may share a path", () => {
+    const packs = new PackFixture().pack("a", "/trade/a").pack("b", "/trade/b");
+    packs.document("a", "/trade/a/stew", "recipe", "name: Stew\n");
+    packs.row("a", "/trade/a/stew", "class: /x/Y\n");
+    expect(sharedAddresses(packs.contentDir)).toEqual([]);
+    packs.document("b", "/trade/a/stew", "msh", "source: look\n");
+    expect(sharedAddresses(packs.contentDir)).toEqual([expect.stringMatching(/^a's .* and b's .* are both \/trade\/a\/stew\.$/)]);
   });
 });
 

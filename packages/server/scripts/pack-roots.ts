@@ -789,8 +789,7 @@ export function packFiles(contentDir: string = CONTENT): PackFile[] {
     const layout = new PackLayout(m.root);
     for (const file of filesUnder(m.dir)) {
       const rel = relative(m.dir, file).split(sep).join("/");
-      // Data the pack's own code reads beside it has no address.
-      if (rel.startsWith(`${PackTrees.source}/`) && !/\.tsx?$/.test(rel)) continue;
+      if (PackLayout.mayBeCodesOwnData(rel, kinds) && !PackLayout.isRow(YAML.parse(readFileSync(file, "utf8")))) continue;
       let place: PackPlace | null;
       try {
         place = layout.read(rel, kinds);

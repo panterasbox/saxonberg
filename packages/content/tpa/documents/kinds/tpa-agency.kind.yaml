@@ -6,10 +6,8 @@
 # by the Authority when somebody is hired into it).
 #
 # One document per agent, at `/system/tpa/agencies<agent's identity path>`,
-# shipped by the realm pack that wants the agency — in-tree: any file under
-# a directory named `agencies` lands at its content-relative path
-# (`content/system/tpa/agencies/world/lounge/idea/business.yaml` →
-# `/system/tpa/agencies/world/lounge/idea/business`). The path is under the
+# shipped by the realm pack that wants the agency
+# (`/system/tpa/agencies/world/lounge/idea/business`). The path is under the
 # Authority's pen (`/system/tpa`), so no agent can grant itself a stop.
 # Read by the `AgencyGrant` value class, which refuses a malformed grant.
 title: TPA agency

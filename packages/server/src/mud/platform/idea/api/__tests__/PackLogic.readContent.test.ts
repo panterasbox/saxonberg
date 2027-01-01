@@ -7,8 +7,10 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rmSync } from 'fs';
 import { join } from 'path';
 import { PackApi } from '../../../../api/pack';
+import { PersistApi } from '../../../../api/persist';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import {
   stubPersist,
@@ -16,6 +18,7 @@ import {
   quietConsole,
   contentRows,
   documentRows,
+  recordOf,
   writePack,
   writeDocumentFile,
   writeSettingsFile,
@@ -91,6 +94,8 @@ describe('what is wrong stops the pack, by name', () => {
   it.each<[string, string, RegExp]>([
     ['documents/desserts/tart.yaml', 'name: Tart\n', /desserts\/tart\.yaml does not say its kind\. Name it tart\.<kind>\.yaml\./],
     ['documents/thing/back-bar.yaml', ROW, /thing\/back-bar\.yaml does not say its kind/],
+    ['tart.recipe.yaml', 'name: Tart\n', /tart\.recipe\.yaml is in no tree\. A row goes in content\/, a document in documents\//],
+    ['source/tart.recipe.yaml', 'name: Tart\n', /source\/tart\.recipe\.yaml is a recipe document\. Documents go in documents\//],
     ['documents/tart.pastry.yaml', 'name: Tart\n', /says it is a 'pastry', and no pack declares that kind/],
     ['content/tart.recipe.yaml', 'name: Tart\n', /content\/tart\.recipe\.yaml is a recipe document\. Documents go in documents\//],
     ['content/notes.md', 'hello\n', /content\/notes\.md is not a row/],
@@ -123,6 +128,62 @@ describe('what is wrong stops the pack, by name', () => {
     const filer = writePack('filer', [], { root: '/filer' });
     put(packFile(filer, 'mine', 'map'), 'places: []\n');
     expect((await PackApi.install([filer]))[0]!.failure?.error).toMatch(/says it is a 'map', and packs do not ship that kind/);
+  });
+
+  it('two documents at one address, whatever their kinds, in one pack or in two', async () => {
+    const emote = { grammar: { slots: {}, template: '{{ actor }} grins.' } };
+    const one = writePack('one', [], { root: '/one' });
+    writeDocumentFile(one, 'emote', 'grin', emote);
+    writeDocumentFile(one, 'msh', 'grin', { source: 'look\n' });
+    expect((await PackApi.install([one]))[0]!.failure?.error).toMatch(/are both \/one\/grin/);
+    expect(documentRows()).toHaveLength(0);
+
+    const two = writePack('two', [], { root: '/two' });
+    writeDocumentFile(two, 'emote', 'grin', emote);
+    const three = writePack('three', [], { root: '/three' });
+    writeDocumentFile(three, 'msh', '/two/grin', { source: 'look\n' });
+    const [, t] = await PackApi.install([two, three]);
+    expect(t!.failure?.error).toMatch(/wants msh document '\/two\/grin' but it is owned by pack 'two'/);
+  });
+
+  it('⭐ a file whose name now says another kind: the old document goes, the new one takes its address, either way round', async () => {
+    const root = writePack('mine', [], { root: '/mine' });
+    const emote = { grammar: { slots: {}, template: '{{ actor }} grins.' } };
+    writeDocumentFile(root, 'emote', 'grin', emote);
+    await PackApi.install([root]);
+    for (const [was, now, body] of [['emote', 'msh', { source: 'look\n' }], ['msh', 'emote', emote]] as const) {
+      const log: string[] = [];
+      const save = vi.mocked(PersistApi.save).getMockImplementation()!;
+      vi.mocked(PersistApi.save).mockImplementation(async (col, doc) => {
+        // The store's own rule: one document at a path.
+        const d = doc as { _id?: string; path?: string };
+        const there = documentRows().find((r) => r.path === d.path);
+        if (String(col) === 'documents' && there && there._id !== d._id) log.push(`two at ${d.path}`);
+        return save(col, doc);
+      });
+      rmSync(packFile(root, 'grin', was));
+      writeDocumentFile(root, now, 'grin', body);
+      const r = await PackApi.sync('mine', root);
+      expect(log).toEqual([]);
+      expect([r.failure, filed()]).toEqual([null, [`${now} /mine/grin`]]);
+    }
+  });
+
+  it('a kind declaration that does not read fails its own pack, and the pack beside it installs', async () => {
+    const bad = writePack('bad', [], { root: '/bad' });
+    put(packFile(bad, 'kinds/widget', 'kind'), 'title: Widget\ntraits:\n  shipped: { dir: [1] }\n');
+    const fine = writePack('fine', [{ rel: 'fine/thing/cup.yaml' }]);
+    const [b, f] = await PackApi.install([bad, fine]);
+    expect(b!.failure?.error).toMatch(/pack 'bad'/);
+    expect(f!.failure).toBeNull();
+  });
+
+  it('a conflict over a title is shown among the others, not thrown', async () => {
+    const root = writePack('mine', [{ rel: 'mine/thing/cup.yaml' }], { root: '/mine' });
+    await PackApi.install([root]);
+    recordOf('mine')!.conflicts.push({ path: '/elsewhere/ground', kind: 'title', reason: 'title' } as never);
+    expect((await PackApi.diff('mine', undefined, root)).entries.map((e) => e.path)).toEqual(['/elsewhere/ground']);
+    await expect(PackApi.diff('mine', '/mine/nothing', root)).rejects.toThrow(/has nothing at '\/mine\/nothing'/);
   });
 
   it('the pack beside a broken one installs', async () => {

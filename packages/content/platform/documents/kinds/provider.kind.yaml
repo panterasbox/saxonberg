@@ -20,9 +20,7 @@
 # the person posts on a site with no sign-in — is not built, and its field
 # arrives with it.
 #
-# Shipped in-tree: any file under a directory named `providers` lands at
-# its content-relative path (`content/platform/providers/gitlab.yaml` →
-# `/platform/providers/gitlab`); the leaf is the provider's key.
+# The leaf of its path is the provider's key (`/platform/providers/gitlab`).
 title: Provider
 traits:
   shipped: { in-tree: providers }

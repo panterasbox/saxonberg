@@ -5,8 +5,6 @@
 # what the pen unlocks, the office that holds it, where its secret lives,
 # and what checks it. Never the secret.
 #
-# Shipped in-tree: any file under a directory named `ops` lands at its
-# content-relative path (`content/ops/archive/bucket.yaml` → `/ops/archive/bucket`).
 # Read only by the seat that holds its title (access.md § /ops).
 title: Pen
 traits:

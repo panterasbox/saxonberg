@@ -59,9 +59,20 @@ describe('PackLayout: what is wrong is refused, by name', () => {
     ],
     ['elsewhere/stuff/source/thing/X.ts', `elsewhere/stuff/source/ — a pack's code is on its own ground.`],
     ['elsewhere/stuff/idea/carp.yaml', 'elsewhere/stuff/idea/carp.yaml is in no tree. Under elsewhere/<ground>/ comes content/ or documents/.'],
+    ['martini.recipe.yaml', 'martini.recipe.yaml is in no tree. A row goes in content/, a document in documents/.'],
+    ['back-bar.yaml', 'back-bar.yaml is in no tree. A row goes in content/, a document in documents/.'],
+    ['source/recipes/martini.recipe.yaml', 'source/recipes/martini.recipe.yaml is a recipe document. Documents go in documents/.'],
     ['elsewhere/stuff/documents', 'elsewhere/stuff/documents is in no tree. Under elsewhere/<ground>/ comes content/ or documents/.'],
   ])('%s', (file, says) => {
     expect(() => pack.read(file, KINDS)).toThrow(says);
+  });
+
+  it('data may lie beside code, unless its name or its text says it is something else', () => {
+    expect(PackLayout.mayBeCodesOwnData('source/idea/themes.yaml', KINDS)).toBe(true);
+    for (const f of ['source/idea/tart.recipe.yaml', 'source/idea/notes.md', 'content/idea/themes.yaml', 'source/idea/X.ts']) {
+      expect(PackLayout.mayBeCodesOwnData(f, KINDS), f).toBe(false);
+    }
+    expect([{ class: '/x' }, { extends: '/x' }, { themes: {} }, null].map((d) => PackLayout.isRow(d))).toEqual([true, true, false, false]);
   });
 
   it('a root is an absolute path', () => {

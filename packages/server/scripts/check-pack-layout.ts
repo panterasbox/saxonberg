@@ -38,7 +38,13 @@ import { join, resolve } from "path";
 import { pathToFileURL } from "url";
 import ts from "typescript";
 import { PackTrees } from "../src/mud/lib/pack/PackLayout";
-import { CONTENT, packFiles, packManifests, ratchet } from "./pack-roots";
+import {
+  CONTENT,
+  packFiles,
+  packManifests,
+  ratchet,
+  type PackFile,
+} from "./pack-roots";
 
 const GATE = "lint:pack-layout";
 const REPO = resolve(CONTENT, "..", "..");
@@ -68,6 +74,20 @@ export const TEST_SITES_CEILING = 156;
 const FOLDERS: ReadonlySet<string> = new Set([...Object.values(PackTrees), "src"]);
 
 // ─── arm 2: the count ──────────────────────────────────────────────────
+
+/** Two files at one address in one tree, in one pack or in two: the store keeps one document, and one row, at a path. */
+export function sharedAddresses(contentDir: string = CONTENT): string[] {
+  const by = new Map<string, PackFile>();
+  const out: string[] = [];
+  for (const f of packFiles(contentDir)) {
+    if (f.tree === "source") continue;
+    const key = `${f.tree} ${f.address}`;
+    const first = by.get(key);
+    if (first) out.push(`${first.pack}'s ${first.rel} and ${f.pack}'s ${f.rel} are both ${f.address}.`);
+    else by.set(key, f);
+  }
+  return out;
+}
 
 /** `<pack> <n>` lines; `#` starts a comment. */
 export function parseCounts(text: string): Map<string, number> {
@@ -256,7 +276,7 @@ function main(): void {
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
   console.log(`${GATE}: ${files.length} pack file(s), every one in its tree; ${total} in elsewhere/ across ${counts.size} pack(s).`);
   let ok = true;
-  const wrong = judgeCounts(counts, lines);
+  const wrong = [...sharedAddresses(), ...judgeCounts(counts, lines)];
   if (wrong.length > 0) {
     for (const w of wrong) console.error(`  ✗ ${w}`);
     ok = false;

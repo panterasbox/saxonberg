@@ -7,7 +7,9 @@
   move.py --text  --from-tree REV          every tracked file that names an old path names the new one
   move.py --dangling --from-tree REV       what still names an old path
 
-  --added A..B  in place of --from-tree: only the files that range added (a branch carried over, a later master)
+  --added A..B  in place of --from-tree: only the files that range added (a branch carried over). ⚠ B is the
+                branch's tip from BEFORE it merged the new layout: a revision that has it is refused.
+                --text and --dangling then know every old path at A as well as the added ones.
 
 It never works a layout out from the working tree: it is told which paths are old. A file already at
 its new place is left; one that is at both places stops the run.
@@ -31,11 +33,19 @@ def show(rev, path):
     return subprocess.run(['git', 'show', f'{rev}:{path}'], capture_output=True, text=True, check=True).stdout
 
 
+def old_layout(rev):
+    """`content/` is a folder of both layouts, so a revision that has the new one would be misread in silence."""
+    if git('ls-tree', '-r', '--name-only', rev, '--', C + 'platform/documents'):
+        sys.exit(f'{rev} already has the three folders. Name a revision from before they were merged in.')
+
+
 def old_files(a):
     if a.added:
         base, rev = a.added.split('..')
+        old_layout(base); old_layout(rev)
         names = git('diff', '--name-only', '--diff-filter=AR', '--no-renames', base, rev, '--', C).split('\n')
         return rev, [n for n in names if re.match(rf'{C}[^/]+/(content|src)/', n)]
+    old_layout(a.from_tree)
     return a.from_tree, [n for n in git('ls-tree', '-r', '--name-only', a.from_tree, '--', C).split('\n')
                          if re.match(rf'{C}[^/]+/(content|src)/', n)]
 
@@ -222,7 +232,12 @@ def main():
             if not re.search(r'^root:', s, re.M):
                 open(f, 'w').write(re.sub(r'^(id: *(\S+)\n)', r'\1root: /\2\n', s, count=1, flags=re.M)); print('root:', pack)
     if a.text or a.dangling or a.lists:
-        touched, dangling = text_edits(mapping, a.text)
+        known = mapping
+        if a.added:
+            base = a.added.split('..')[0]
+            known = {**build_map(base, [n for n in git('ls-tree', '-r', '--name-only', base, '--', C).split('\n')
+                                        if re.match(rf'{C}[^/]+/(content|src)/', n)]), **mapping}
+        touched, dangling = text_edits(known, a.text)
         if a.lists:
             for f in LISTS & set(touched): open(f, 'w').write(touched[f])
         print(f'{len(touched)} files name an old path · {len(dangling)} names with no file')

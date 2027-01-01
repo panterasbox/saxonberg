@@ -245,14 +245,14 @@ interface ExportSources {
   interfaceSummaries: Map<string, string>;
   /**
    * ⭐ The verb protocols: every `_mixinName` (kernel AND every registered
-   * pack `src/`) whose class also declares `_mixinKind = 'protocol'`
+   * pack `source/`) whose class also declares `_mixinKind = 'protocol'`
    * (controllers-are-io D8b).
    */
   protocols: Set<string>;
   /**
    * The composition graph — a class or mixin name → the identifiers its
    * `extends` expression names (same-file `const XBase = …` bindings and
-   * import aliases substituted). Kernel and every pack `src/`; read by
+   * import aliases substituted). Kernel and every pack `source/`; read by
    * {@link composersOf}.
    */
   extendsOf: Map<string, Set<string>>;
