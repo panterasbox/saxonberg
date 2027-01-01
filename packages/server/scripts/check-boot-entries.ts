@@ -81,7 +81,9 @@ export const CENSUS_AT_LANDING = { entries: 128, uncited: 71 };
 /* 78 → 76 (documents W5b): the discipline dictionary loads with a
  * character's first band read; −1 more on the merge with master (the
  * broadcast build's StreamState retired, 85 → 84 there). */
-export const BOOT_ENTRY_CEILING = 67; // floor W2: SubjectCatalogue loads per path, on use. Was 69. // load-on-use W8: materials load per row by the holder, the relation, the act and the restore door. Was 70 (W6: conditions load with the first body)
+/* 67 → 37 (lazy-places W-B1): the test world's premises are staged by their
+ * zones' own rows, and a house stands with its premises. */
+export const BOOT_ENTRY_CEILING = 37; // floor W2: SubjectCatalogue loads per path, on use. Was 69. // load-on-use W8: materials load per row by the holder, the relation, the act and the restore door. Was 70 (W6: conditions load with the first body)
 
 /**
  * ⭐ Content entries whose reason does not cite the unobserved economy —

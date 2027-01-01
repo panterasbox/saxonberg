@@ -12,8 +12,10 @@
 # and an open meadow in the same zone could not differ. The override is
 # ONE number and it moves light and air with it — a bigger room really is
 # dimmer and airier, not just longer-ranged.
+extends: /platform/place/open-ground
 class: /platform/place/Locale
 data:
+  _biomePath: /nature/idea/biome/outdoor/meadow
   shortDescription: long meadow
   keywords: [meadow, long]
   register: definite

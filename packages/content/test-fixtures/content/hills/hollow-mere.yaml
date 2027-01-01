@@ -15,3 +15,6 @@ data:
   continentality: 1
   elevation: 300
   climateOffsetK: -12
+  # ⭐ The crew works the ice and the house hand keeps the stack with nobody there.
+  props:
+    - /world/terminus/hills/hollow-mere/icehouse/place/house

@@ -10,6 +10,7 @@
 # It carries no `coords:` because a warren places it: a tract is a member
 # of the holding whose layout names it, and a holding's rooms are not on
 # the street's grid.
+extends: /platform/place/open-ground
 class: /trade/farming/place/Tract
 data:
   shortDescription: tract

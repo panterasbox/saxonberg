@@ -6,6 +6,9 @@
 # you build on it. See docs/subsystems/sandbox.md.
 class: /platform/place/sandbox/CircleFloor
 data:
+  # No walls and no roof. Its light is its own (`glow`, below), so no sky shows.
+  enclosure: none
+  roof: none
   # ⭐ An INHERENT glow, and the one place in the realm that honestly has
   # one: the circle's floor is itself the light source. Does not follow
   # the sun, because it is not the sun.

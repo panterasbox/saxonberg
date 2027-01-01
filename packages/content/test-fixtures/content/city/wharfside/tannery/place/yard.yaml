@@ -8,6 +8,7 @@
 # ⚠ Lit by spill from the bank, like the dyehouse — bright by day and
 # DARK at night, which costs no authored number and is the honest answer
 # for a yard.
+extends: /platform/place/open-ground
 class: /platform/place/Locale
 data:
   coords:

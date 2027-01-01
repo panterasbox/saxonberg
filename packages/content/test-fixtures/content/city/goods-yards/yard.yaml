@@ -4,6 +4,7 @@
 # ⭐ It is the reason the producer floors have doors at all, and the
 # doors are the reason a hauler can do the job the hands post. Nothing
 # is made here; everything passes through.
+extends: /platform/place/open-ground
 class: /platform/place/Locale
 data:
   shortDescription: goods yards
@@ -11,7 +12,6 @@ data:
   register: definite
   alternateNames: [yard, goods, backs, loading]
   _address: terminus/city/wharfside/goods-yards
-  _biomePath: /nature/idea/biome/outdoor/baseline
   ambientIntensity: 520
   # The cobbles, as a row — the gutter is a detail of them (see the row).
   adornments:

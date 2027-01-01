@@ -35,7 +35,7 @@
 
 import { readFileSync } from "fs";
 import { join } from "path";
-import { CONTENT, MUD, composesMixin, extendsAny, packFiles, packSources, packYaml } from "./pack-roots";
+import { CONTENT, MUD, SERVER_SRC, composesMixin, effectiveRow, extendsAny, inheritanceIndex, packFiles, packSources, packYaml } from "./pack-roots";
 import { reaches } from "./check-mass";
 
 const FURNISHABLE = "/platform/place/PersistentLocation";
@@ -186,6 +186,13 @@ export interface Row {
   /** The row's address. */
   path: string;
   cls: string;
+  /**
+   * The class comes down the `extends:` chain. Its ways and its cell are judged
+   * like any row's; the two rosters do not ask for it. ⚠ Asked, they would name
+   * five kinds they do not list (the lounge's side room, and four furnished
+   * rooms of Seznick House, the farmstead and Hinkley Hills).
+   */
+  inherited?: boolean;
   /** Does the row author a `coords:` block? */
   coords: boolean;
   /** `[direction, destination, door?, kind?]` for every authored exit. */
@@ -196,14 +203,19 @@ export interface Row {
   fields?: Record<string, string>;
 }
 
-/** Every shipped row's `class:`, with the address it sits at. */
+/**
+ * Every shipped row's class, with the address it sits at. ⭐ The class is the
+ * row's own or the one its `extends:` chain gives it: a room that extends its
+ * building's premises states no `class:`, and it is a place like any other.
+ */
 export function shippedRows(contentDir: string = CONTENT): Row[] {
   const out: Row[] = [];
+  const idx = inheritanceIndex(SERVER_SRC, contentDir);
   for (const { file, tree, address } of packFiles(contentDir)) {
     if (tree !== "content") continue;
     const text = readFileSync(file, "utf8");
-    const m = /^class:\s*(\S+)\s*$/m.exec(text);
-    if (!m) continue;
+    const cls = idx.rows.has(address) ? effectiveRow(address, idx.rows, idx.rules).class : null;
+    if (!cls) continue;
     // ⭐ An ABSTRACT row is a kind, never a place (agent-taxonomy D4): it
     // plots nowhere and carries no persistence record of its own — its
     // instances do, and they are checked (cast-in-winter W8's warming hut).
@@ -239,7 +251,8 @@ export function shippedRows(contentDir: string = CONTENT): Row[] {
     const [cx, cy, cz] = [num('x'), num('y'), num('z')];
     out.push({
       path: address,
-      cls: m[1]!,
+      cls,
+      ...(/^class:/m.test(text) ? {} : { inherited: true }),
       /*
        * ⚠⚠ NO `$` anchor. `coords:` is authored BOTH ways — block
        * (`coords:\n    x: 0`) and inline (`coords: { x: 0, y: 0, z: 0 }`)
@@ -302,11 +315,12 @@ function against(
     rowClass === cls ||
     (subclassesCount &&
       reaches(rowClass, `class ${cls.split("/").pop()!}`, sources));
-  const on = rows.filter((r) => isA(r.cls)).map((r) => r.path);
+  const on = rows.filter((r) => isA(r.cls));
   const listed = new Set(roster);
+  const paths = new Set(on.map((r) => r.path));
   return {
-    unexpected: on.filter((f) => !listed.has(f)).sort(),
-    missing: roster.filter((f) => !on.includes(f)).sort(),
+    unexpected: on.filter((r) => !r.inherited && !listed.has(r.path)).map((r) => r.path).sort(),
+    missing: roster.filter((f) => !paths.has(f)).sort(),
   };
 }
 
@@ -506,7 +520,7 @@ export function unplottedLocations(rows: readonly Row[]): string[] {
   // roster: every copy is a zone of its own, so its rows author their cells.
   const underCopy = copiedRowFiles(rows);
   return rows
-    .filter((r) => isCartesianClass(r.cls) && !exempt.has(r.path) && !underCopy.has(r.path))
+    .filter((r) => !r.inherited && isCartesianClass(r.cls) && !exempt.has(r.path) && !underCopy.has(r.path))
     .filter(
       (r) =>
         !r.coords ||

@@ -18,3 +18,8 @@ data:
   cellSize: 20.0
   _address: terminus/hearts-delight/brickfield
   deposit: /world/terminus/country/hearts-delight/idea/deposit/valley-alluvium
+  # ⭐ The molder works between the shed and the pit, and the potter buys brick
+  # off the clamp ground, whoever is there to see.
+  props:
+    - /world/terminus/country/hearts-delight/brickfield/place/temper-pit
+    - /world/terminus/country/hearts-delight/brickfield/place/clamp-ground

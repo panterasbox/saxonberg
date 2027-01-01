@@ -2,13 +2,13 @@
 # death: a fall blocks a FACE and never a room, every exit stays open, and
 # nothing in this build can trap or bury anybody. What a fall costs is a
 # shift spent barring it down, which is exactly what neglect should cost.
+extends: /world/terminus/hills/rejection/ferrow/working
 class: /trade/mining/place/MineRoom
 data:
   shortDescription: fall of ground
   keywords: [fall, collapse, rubble, ground]
   longDescription: |
     A place where the back has come down, the floor heaped with what used to be over it.
-  oreRow: /world/terminus/hills/rejection/thing/copper-ore
   backPhrases:
     - "The back has come down here and what is left of it is a fresh, pale scar."
     - "Overhead is the shape of an absence, and it is a bad shape."

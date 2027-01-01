@@ -6,3 +6,12 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: Heart's Delight
   cellSize: 20.0
+  # ⭐ The fields are seen from their yards: the bench field's three from the
+  # farmstead, the pasture from the dairy. The race at the
+  # millsite turns the stones of one mill and the stampers of the other.
+  props:
+    - /world/terminus/country/hearts-delight/bench-field/place/upper-bench
+    - /world/terminus/country/hearts-delight/bench-field/place/lower-meadow
+    - /world/terminus/country/hearts-delight/bench-field/place/orchard-close
+    - /world/terminus/country/hearts-delight/dairy/place/pasture
+    - /world/terminus/country/hearts-delight/place/millsite

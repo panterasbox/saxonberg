@@ -3,6 +3,7 @@
 # Everything here is somebody else's problem arriving. The board by the
 # gate is how it arrives: a haulage job posted, a hauler paid, and a
 # carcass on the cobbles by morning.
+extends: /platform/place/open-ground
 class: /platform/place/Locale
 data:
   coords:

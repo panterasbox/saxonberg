@@ -1,6 +1,9 @@
 # The burial ground. One room off Mayfield Row (NORTHWEST back).
 class: /platform/place/Locale
 data:
+  # Cut into the rock, and the rock is over it.
+  enclosure: { material: /nature/idea/material/rock/limestone, thicknessM: 1.0 }
+  roof: { material: /nature/idea/material/rock/limestone, thicknessM: 1.0 }
   shortDescription: necropolis
   keywords: [necropolis]
   register: definite

@@ -275,7 +275,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // into master's `/platform/place/open-ground` at the !861 merge.
   // 419 (alpha-places W10: −3, `lighting` is a place's own calibration —
   // a street spec three rows stated alike is no longer counted as pasted).
-  place: 419,
+  // 415 (lazy-places W-B1: −4): open ground is one kind, and a pinewood and
+  // the slate of Rejection are another two.
+  place: 415,
 };
 
 

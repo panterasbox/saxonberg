@@ -2,13 +2,13 @@
 # mine is the rock that is no longer here, and a stope is what that looks
 # like: a big open room, well over the span the ground wants, standing on
 # whatever the last crew left in it.
+extends: /world/terminus/hills/rejection/ferrow/working
 class: /trade/mining/place/MineRoom
 data:
   shortDescription: worked stope
   keywords: [stope, void, chamber, worked]
   longDescription: |
     A high, irregular void where a body of ore used to be, its walls following the shape of what was taken.
-  oreRow: /world/terminus/hills/rejection/thing/copper-ore
   backPhrases:
     - "The back goes up out of the lamplight and you cannot see where it stops."
     - "The walls follow the shape of what was taken, which is not any shape a person would cut."

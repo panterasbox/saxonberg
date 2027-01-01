@@ -13,3 +13,7 @@ data:
   # (navigation card review — a zone with no address wrote nothing).
   _address: terminus/hearthworks
   cellSize: 3.0
+  # ⭐ The cook posts what the house is short of on the works boards with nobody
+  # there.
+  props:
+    - /world/terminus/city/hearthworks/place/cookhouse

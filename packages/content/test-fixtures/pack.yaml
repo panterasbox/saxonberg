@@ -373,90 +373,14 @@ requires:
 # ⚠ No boot entries: the estate's brains are deferred (sugar W5), so
 # nothing here acts unobserved — the place loads when somebody comes.
 boot:
-  # Folded from terminus (launch-world-fold W2).
-  # ⛔ No structure and no sea is booted (maritime review, 2026-10-14):
-  # each loads with the zone that names it — the clock tower when somebody
-  # is in or can see into the terminal's zone, the Hesper and the light
-  # when somebody is aboard or on the Greywater. A ship under way that
-  # nobody can see is not sailing anywhere a player could tell; her voyage
-  # is worked out when she next loads.
-  # ⚠ Moved here with the room from `trade-distilling`: a showroom on the
-  # avenue is a PLACE, so the locality holds it. Everything IN it is
-  # still the distilling trade's — the racking, the counter, the clerk.
-  - { template: /world/terminus/city/counting-houses/cash-and-carry, role: producer, reason: "the distributor's counter must be resident for the trades' hands to consign onto it and for the boot spawn sweep to have a census; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  # ⭐ The one chartered bank is NOT booted (the scan sweep): the banking
-  # hall loads it (the location graph attaches it from its operatingLocations),
-  # and `house appoint … at` resolves it at the act.
-  # ⭐ The trade premises' producers (economic bootstrap D6): a floor's
-  # Stock is the home container its trade's rows spawn into, and an
-  # outfit's hand runs its brain over a live Business. Moved here WITH the
-  # rows — a `boot:` entry belongs to the pack that ships the template.
-  - { template: /world/terminus/city/wharfside/mill/place/floor, role: producer, reason: "the mill floor — its Stock is the home container bolts spawn into, and its weaver runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/wharfside/mill/idea/outfit, role: producer, reason: "the weaver's `purchases` position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  # ⭐⭐ The houses that only ADVERTISE are not booted at all (the scan
-  # sweep, 2026-10-14): the location graph attaches each house to the
-  # premises its own operatingLocations name, so the house stands up when
-  # somebody arrives (`lint:openings` rule 3 proves each is a place). What
-  # stays below is booted for one reason only: its
-  # NPCs act while nobody is present (→ unobserved-economy-slate).
-  # ⭐ The tailor orders cloth off her par sheet with nobody present (the
-  # restocks beat) — the unobserved economy keeps her shop and outfit live.
-  - { template: /world/terminus/city/mayfield-row/tailor/place/shop, role: producer, reason: "the tailor stands here and her restocks beat orders cloth off the par sheet with nobody present; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/mayfield-row/tailor/idea/outfit, role: producer, reason: "the tailor's par sheet and purchases seat, read by her restocks beat; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/crowsfoot/place/floor, role: producer, reason: "the Crowsfoot outfit's yard — same shape as the floor's, one small-batch label; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/veshko/place/distillery, role: producer, reason: "Veshko's yard — its Stock is the home container the Volk and unbranded rows spawn into (the zone's stocks: sets the counts), and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/hollis/place/floor, role: producer, reason: "Hollis's bottling floor — its Stock is the home container the private-label rows spawn into, and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/crowsfoot/idea/outfit, role: producer, reason: "the Crowsfoot hand's `purchases` position likewise; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/veshko/idea/outfit, role: producer, reason: "Veshko Distilling (parentOrganization /corpo/veshko/organization) — the hand's purchases position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/hollis/idea/outfit, role: producer, reason: "Hollis Bottling (parentOrganization /corpo/hollis/organization) — likewise; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  # ⭐ The oil works (energy build). The floor warms the Stock the lamp-oil
-  # casks spawn into — WITHOUT it, a cask's `container` resolution is the first
-  # thing to stand the Stock up, mid-spawn, and the reentrant populate trips the
-  # clone-tree cycle guard (lamp-oil-cask → lamp-oil-cask). Found by the live
-  # boot; the wire drive and the unit tests never stood the Stock up this way.
-  - { template: /world/terminus/city/goods-yards/oilworks/place/floor, role: producer, reason: "the oil works' floor — its Stock is the home container the lamp-oil casks spawn into, and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/oilworks/idea/outfit, role: producer, reason: "the hand's `purchases` position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/bottling/place/floor, role: producer, reason: "the outfit's yard — its Stock is the home container the mixers and ice spawn into, and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/bottling/idea/outfit, role: producer, reason: "the hand's `purchases` position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/pantry/place/floor, role: producer, reason: "the pantry outfit's storeroom — its Stock is the home container the sacks spawn into, and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/pantry/idea/outfit, role: producer, reason: "the hand's `purchases` position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/brewing/place/floor, role: producer, reason: "the outfit's yard — its Stock is the home container the floor kegs spawn into, and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/brewing/idea/outfit, role: producer, reason: "the hand's `purchases` position is materialized by the roster tick over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/brewing/place/cold-store, role: producer, reason: "the lager line lives here — the cold vats, the cold culture, and the cellars beat that kegs it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/farm/place/yard, role: producer, reason: "the farm — its Stock is the home container the crates spawn into, and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/farm/idea/outfit, role: producer, reason: "the hand's `purchases` position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/vintner/place/floor, role: producer, reason: "the outfit's yard — its Stock is the home container the floor bottles spawn into, and its hand runs the consigns brain; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/goods-yards/vintner/idea/outfit, role: producer, reason: "the hand's `purchases` position is materialized over a live business; the consigns beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/counting-houses/distributor/idea/business, role: producer, reason: "the distributor's Business must be live so its clerk is rostered before the first buy; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  # ⭐ The general store as a PRODUCER (economic bootstrap D14): its keeper
-  # runs the `stocks` beat — buying the supplied lines at the cash-and-carry
-  # on terms, borrowing at the window when short, shelving what she carries
-  # home — with nobody online. A brain on an unspawned NPC never fires, and
-  # a business stood up lazily deals no house card until somebody trades.
-  - { template: /world/terminus/city/general-store/shop-floor, role: producer, reason: "the general store's floor — its keeper runs the stocks beat over the counter, and the counter is where the supplied lines land; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/general-store/business, role: producer, reason: "the keeper's `purchases` seat is materialized over a live business; the stocks beat trades as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  # ⭐ The Gazette (economic bootstrap D20): its editor stands on the avenue
-  # block and prints the price index once an edition window, as the
-  # paper, with nobody online — the room carries her, the organization
-  # carries her seat.
-  - { template: /world/terminus/city/counting-houses/avenue-block, role: producer, reason: "the avenue block — the Gazette's editor stands here and runs the prints beat; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/gazette, role: producer, reason: "the Gazette's roster puts its editor in the seat that may publish as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  # ⭐ The blood economy (blood build W5): the ward carries the window
-  # fixture + the registrar cast; the collection room's cold case is the
-  # producer floor the unit rows spawn into (the sweep needs a live census)
-  # and carries the runner + donor cast; the two Businesses must be live so
-  # the registrar's seat resolves, the banks brain reads par, and the
-  # runner's employment resolves — a brain on an unspawned NPC never fires.
-  - { template: /world/terminus/city/infirmary/ward, role: producer, reason: "the ward carries the blood window fixture and the registrar cast whose banks brain runs the floor/summons/notice; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/infirmary/collection, role: producer, reason: "the collection room's cold case is the home container the blood unit rows spawn into (the zone's stocks: sets the counts), and it carries the runner + donor cast; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/infirmary/idea/window, role: producer, reason: "the blood window's Business must be live so the registrar's seat resolves, collect attributes to it, and banks reads its par; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/infirmary/idea/bloodworks, role: producer, reason: "Goodkin Bloodworks (parentOrganization /corpo/goodkin/organization) — the runner's employment is materialized over a live business; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  # Folded from hearthworks (launch-world-fold W2).
-  # ⭐ Kept booted — the unobserved economy (the scan sweep's classification
-  # rule): the cook's par sheet posts carriage gigs on the works boards with
-  # nobody present, and a brain on an unspawned NPC never fires.
-  - { template: /world/terminus/city/hearthworks/idea/business, role: producer, reason: "the cook's restocks beat posts the house's par shortfall as gigs with nobody present; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/city/hearthworks/place/cookhouse, role: producer, reason: "the cook stands here, so the cookhouse must be live for his beat to fire; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  # Folded from hollow-mere (launch-world-fold W2).
-  - { template: /world/terminus/hills/hollow-mere/idea/ice-company, role: producer, reason: "the crew works the ice and the house hand keeps the house with nobody present; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
-  - { template: /world/terminus/hills/hollow-mere/icehouse/place/house, role: producer, reason: "the house hand stands here and the stack melts by its own physics, so the house must be live for its beat to fire; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  # ⭐ Where people work with nobody there and something else depends on it, the
+  # zone's own row stages the place (`props:`) and the entry names the zone. The
+  # house that runs a place, and its hands, stand with the place.
+  - { template: /world/terminus/city/counting-houses, role: producer, reason: "its row stages the distributor's showroom, the bank's hall and the Gazette's block; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/goods-yards, role: producer, reason: "its row stages the outfits that fill the distributor's shelf and the bars'; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/general-store, role: producer, reason: "its row stages the shop, whose keeper buys in and shelves; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/infirmary, role: producer, reason: "its row stages the ward and the collection room, where the registrar calls for blood and the runner fetches it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/city/hearthworks, role: producer, reason: "its row stages the cookhouse, whose cook posts the par sheet's shortfall on the works boards; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  - { template: /world/terminus/hills/hollow-mere, role: producer, reason: "its row stages the icehouse, kept by the house hand while the crew works the ice; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }
+  # The Gazette is an organization with no premises, so no place brings it.
+  - { template: /world/terminus/city/gazette, role: producer, reason: "its roster puts its editor in the seat that may publish as it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }

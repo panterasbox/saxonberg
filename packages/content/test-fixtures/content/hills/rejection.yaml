@@ -49,3 +49,8 @@ data:
   # and on the equinox a freeze-thaw day, which is why the Hanging Wood's
   # maples run then. Inherited by every room in the zone that says nothing.
   elevation: 450
+  # ⭐ The hands of the town sell at the assay counter and buy at the store, from
+  # the diggings, the smelter and the wood.
+  props:
+    - /world/terminus/hills/rejection/place/assay-shed
+    - /world/terminus/hills/rejection/place/provisioning

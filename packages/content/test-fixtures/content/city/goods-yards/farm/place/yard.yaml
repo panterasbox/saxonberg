@@ -18,9 +18,9 @@
 # for a single room. Same defect as `trade-distilling`'s cash-and-carry,
 # and the same fix. Found by booting the metal-chain build against a real
 # database.
+extends: /platform/place/open-ground
 class: /platform/place/Locale
 data:
-  _biomePath: /nature/idea/biome/outdoor/baseline
   # ⚠ `coords:` is the MEMBERSHIP operation — `setCoords` is the only way
   # an authored row joins a zone, so without it this floor was in no grid
   # and inherited nothing from one. See the zone row beside it.

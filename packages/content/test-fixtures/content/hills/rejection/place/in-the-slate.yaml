@@ -1,0 +1,10 @@
+# In the slate: a construction kind of Rejection's. What is cut or worn into
+# the hill here has the slate for its walls and the slate over it, a meter and
+# more of it. A place in the rock `extends:` this and says what it is.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Locale
+data:
+  enclosure: { material: /nature/idea/material/rock/slate, thicknessM: 1.0 }
+  roof: { material: /nature/idea/material/rock/slate, thicknessM: 1.0 }

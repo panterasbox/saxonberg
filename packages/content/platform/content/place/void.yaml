@@ -18,4 +18,7 @@ class: /platform/place/Void
 # exactly the kind it replaces. `lint:instanceable` invariant 6 caught
 # that in the same commit; the invariant retired with the field.
 data:
+  # Nothing is around it and nothing is over it.
+  enclosure: none
+  roof: none
   noDefaultFloor: true

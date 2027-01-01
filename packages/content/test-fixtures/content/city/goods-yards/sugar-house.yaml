@@ -7,3 +7,6 @@ data:
   name: The Sugar House
   cellSize: 3.0
   favors: [sugar]
+  # ⭐ The boiler fills the store's shelf from the boiling floor.
+  props:
+    - /world/terminus/city/goods-yards/sugar-house/place/ground/store

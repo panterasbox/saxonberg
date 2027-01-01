@@ -1,0 +1,9 @@
+# The pinewood: what the wooded ground of the crossroads states alike. Nothing
+# is built there, and the air and the sounds are the wood's.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+extends: /platform/place/open-ground
+class: /platform/place/Locale
+data:
+  _biomePath: /nature/idea/biome/outdoor/woodland

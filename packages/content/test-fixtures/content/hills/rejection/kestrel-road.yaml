@@ -23,3 +23,6 @@ data:
   # nothing and read the same height; zoning finer is how a road would
   # vary along its length.
   elevation: 1500
+  # ⭐ The pen is seen over the yard gate.
+  props:
+    - /world/terminus/hills/rejection/kestrel-road/goat-pen

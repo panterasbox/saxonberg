@@ -7,12 +7,11 @@
 # and no `down` — nobody had ever climbed anything in this game. The
 # foot is the same class as the head (an authored working), one level
 # lower, and it says the air is worse without saying it in a number.
-class: /trade/mining/place/AuthoredWorking
+extends: /world/terminus/hills/rejection/ferrow/working
 data:
   shortDescription: winze foot
   keywords: [winze, foot, "winze foot", sump, bottom]
   register: definite
-  oreRow: /world/terminus/hills/rejection/thing/copper-ore
 
   longDescription: |
     The ladder ends on a shelf of broken rock at the bottom of the winze, and the working goes on from here into the dark — a low heading, half the height of the drift above, following the seam down at an angle. There is water standing at the low end of it, black and still.

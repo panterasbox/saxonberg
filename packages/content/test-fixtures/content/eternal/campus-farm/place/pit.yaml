@@ -22,6 +22,8 @@
 # ever gets into one.
 class: /platform/place/Locale
 data:
+  enclosure: { material: /nature/idea/material/rock/granite, thicknessM: 0.3 }
+  roof: { material: /nature/idea/material/rock/granite, thicknessM: 0.3 }
   shortDescription: slurry pit
   keywords: [pit, slurry, tank, midden]
   register: definite

@@ -13,3 +13,11 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Counting-Houses
   cellSize: 3.0
+  # ⭐ What stands whenever the district does: the showroom the trades sell
+  # through, the hall the store's keeper borrows at when she is short, and the
+  # block where the Gazette's editor reads the prices. All three are worked with
+  # nobody there.
+  props:
+    - /world/terminus/city/counting-houses/cash-and-carry
+    - /world/terminus/city/counting-houses/avenue-block
+    - /world/terminus/city/counting-houses/banking-hall

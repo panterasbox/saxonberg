@@ -17,3 +17,7 @@ data:
   # ⭐ No horizon declaration (geography D5): the terminal's clock tower is
   # on the skyline by the rule — where this place stands on the chart, how
   # high it is, how tall the tower stands. Described once, on the tower.
+  # ⭐ The basin is the water at the bank's edge: what the quay looks at, what
+  # its hoist lowers the bell into, and where the harbor works' anchor lies.
+  props:
+    - /world/terminus/city/wharfside/water/place/basin

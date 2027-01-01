@@ -1,0 +1,11 @@
+# A working of the Ferrow: what every room cut here states alike, whether
+# somebody authored it or a warren carves it. It is in the slate, and what a
+# cut wins is the Ferrow's copper.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4). Each row names its own
+# class: an authored gallery is an `AuthoredWorking`, a carved one a `MineRoom`.
+abstract: true
+extends: /world/terminus/hills/rejection/place/in-the-slate
+class: /trade/mining/place/AuthoredWorking
+data:
+  oreRow: /world/terminus/hills/rejection/thing/copper-ore

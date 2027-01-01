@@ -14,3 +14,8 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Infirmary
   cellSize: 3.0
+  # ⭐ The registrar calls for blood and the runner fetches it with nobody there,
+  # so the window has some when somebody is brought in.
+  props:
+    - /world/terminus/city/infirmary/ward
+    - /world/terminus/city/infirmary/collection

@@ -12,3 +12,6 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The General Store
   cellSize: 3.0
+  # ⭐ The keeper buys in and shelves with nobody in the shop.
+  props:
+    - /world/terminus/city/general-store/shop-floor

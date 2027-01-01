@@ -1,0 +1,10 @@
+# The delve's premises: what every room of it states alike. It is cut back
+# into the hill and faced with worked stone, so the rock is its walls and the
+# rock is over it. A room of the delve `extends:` this and says its own words.
+#
+# ABSTRACT: a premises row is never a place and never a room (place-rows D5).
+abstract: true
+class: /platform/place/Locale
+data:
+  enclosure: { material: /nature/idea/material/rock/granite, thicknessM: 1.0 }
+  roof: { material: /nature/idea/material/rock/granite, thicknessM: 1.0 }
