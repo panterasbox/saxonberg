@@ -59,9 +59,9 @@ describe('the hearthworks venue pack props/cast rows the packs ship at those pat
       '/trade/smithing/thing/whetstone', '/trade/smithing/thing/workbench',
     ]);
     expect([...seen].filter((p) => /^\/(?:goods\/(?:tableware|tools)|nature)\/thing\/[^/]+$/.test(p)).sort()).toEqual([
-      '/goods/tableware/thing/bowl', '/goods/tools/thing/dry-log', '/goods/tools/thing/hide-stock',
-      '/goods/tableware/thing/plated-dish', '/goods/tableware/thing/platter', '/nature/thing/ice-block', '/nature/thing/prime-cut',
-      '/nature/thing/stew-meat', '/goods/tools/thing/wet-log',
+      '/goods/tableware/thing/bowl', '/goods/tableware/thing/plated-dish', '/goods/tableware/thing/platter',
+      '/goods/tools/thing/dry-log', '/goods/tools/thing/hide-stock', '/goods/tools/thing/wet-log',
+      '/nature/thing/ice-block', '/nature/thing/prime-cut', '/nature/thing/stew-meat',
     ]);
     expect([...seen].filter((p) => p.startsWith('/goods/cuisine/')).sort()).toEqual([
       '/goods/cuisine/thing/larder/kitchen-salt', '/goods/cuisine/thing/larder/ration-stock', '/goods/cuisine/thing/larder/root-vegetables',

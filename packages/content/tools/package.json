@@ -5,9 +5,7 @@
   "description": "Tools, gear and instruments.",
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "test": "vitest run --passWithNoTests",
-    "test:watch": "vitest"
+    "build": "tsc"
   },
   "dependencies": {
     "@saxonberg/content-nature": "workspace:*",
@@ -17,8 +15,6 @@
     "@saxonberg/types": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.4.0",
-    "vitest": "^2.0.0",
-    "yaml": "^2.8.2"
+    "typescript": "^5.4.0"
   }
 }

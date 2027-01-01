@@ -79,7 +79,7 @@ const OTHERWISE_USED: ReadonlyMap<string, string> = new Map([
 ]);
 
 /** Sites in tests that spell a pack's folder. It may fall, never rise. */
-export const TEST_SITES_CEILING = 155;
+export const TEST_SITES_CEILING = 151;
 
 /** A pack's folders, and the one its code was in. */
 const FOLDERS: ReadonlySet<string> = new Set([...Object.values(PackTrees), "src"]);

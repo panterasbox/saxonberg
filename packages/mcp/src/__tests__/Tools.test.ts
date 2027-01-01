@@ -285,9 +285,9 @@ describe('illustrate (images D15) — over the six routes, never run', () => {
     expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
       'POST http://game/api/illustration/commission',
       'POST http://game/api/illustration/approve',
-      'GET http://game/api/illustration/label?path=%2Fstuff%2Fidea%2Fspecies%2Flambret',
+      'GET http://game/api/illustration/label?path=%2Fnature%2Fidea%2Fspecies%2Flambret',
       'GET http://game/api/illustration/pens',
-      'GET http://game/api/illustration/set?path=%2Fstuff%2Fidea%2Fspecies%2Flambret',
+      'GET http://game/api/illustration/set?path=%2Fnature%2Fidea%2Fspecies%2Flambret',
       'GET http://game/api/illustration/spend?since=2026-12-01',
     ]);
     expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ path: p, count: 2, statement: 'why' });

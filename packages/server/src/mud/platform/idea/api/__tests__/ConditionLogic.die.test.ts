@@ -493,7 +493,7 @@ describe('ConditionApi.die — two bodies, and who earns an identity', () => {
     const paths = corpses.map((c) => c.getTemplatePath()) as string[];
     expect(new Set(paths).size).toBe(2);
     for (const p of paths) {
-      expect(p).toContain('/stuff/thing/Corpse/');
+      expect(p).toContain('/platform/thing/issued/Corpse/');
       // The avatar identity, not the body's lineage row.
       expect(p).toContain('platform/agent/Avatar/test-player');
     }

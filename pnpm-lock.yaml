@@ -1230,12 +1230,6 @@ importers:
       typescript:
         specifier: ^5.4.0
         version: 5.9.3
-      vitest:
-        specifier: ^2.0.0
-        version: 2.1.9(@types/node@20.19.28)(jsdom@25.0.1)
-      yaml:
-        specifier: ^2.8.2
-        version: 2.9.0
 
   packages/content/tpa:
     dependencies:
@@ -2542,9 +2536,6 @@ importers:
 
   packages/content/transport:
     dependencies:
-      '@saxonberg/content-furniture':
-        specifier: workspace:*
-        version: link:../furniture
       '@saxonberg/content-nature':
         specifier: workspace:*
         version: link:../nature
