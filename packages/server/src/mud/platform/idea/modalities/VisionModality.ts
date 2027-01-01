@@ -162,6 +162,21 @@ export class VisionModality extends Modality {
     return this.walkLight(loc, CelestialApi.skyFactorDailyPeak(latitudeOf(loc)));
   }
 
+  /**
+   * ⭐ Does any light here come from the place itself — its sky, its lamps,
+   * what stands or is carried in it? When none does, what light there is
+   * comes in by the ways, and a look stands the place it comes from
+   * (`PerceptionApi.observe`).
+   */
+  public hasOwnLight(loc: Stuff & Container): boolean {
+    const release = ExecutionContextApi.holdWorldStill('light walk');
+    try {
+      return ownFlux(loc, CelestialApi.skyFactorNow(latitudeOf(loc))).flux > 0;
+    } finally {
+      release();
+    }
+  }
+
   /** The shared body of {@link signalAt} / {@link meanSignalAt}. */
   private walkLight(loc: Stuff & Container, skyFactor: number): Light {
     // ⭐ The light walk holds the world still (crowded-rooms D9).

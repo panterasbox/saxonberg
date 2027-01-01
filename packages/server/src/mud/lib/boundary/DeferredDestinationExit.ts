@@ -108,6 +108,15 @@ export default abstract class DeferredDestinationExit extends Exit {
   }
 
   /**
+   * The far side THIS exit faulted in, when it stands; else whatever stands at
+   * its path, as on any way. So `peekDestination` and {@link getDestination}
+   * name the same room once the way has been taken.
+   */
+  public override peekDestination(): Stuff | null {
+    return this.liveDestination() ?? super.peekDestination();
+  }
+
+  /**
    * @hook ⭐ The destination's template path when this exit knows it from
    * its OWN row (sanitation D13): a kind row an `exits:` entry names with
    * no `destination:` (the drop-in restroom door). `Exitable.applyExits`

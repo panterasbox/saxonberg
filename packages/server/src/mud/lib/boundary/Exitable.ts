@@ -78,6 +78,13 @@ import { DiagnosticApi } from '../../api/diagnostics';
 
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 
+/** Does `exit` count for a walk that goes `through` — see {@link ObviousNeighborOptions.through}. */
+function isThrough(exit: Exit, through: NonNullable<ObviousNeighborOptions['through']>): boolean {
+  const boundary = exit.getBoundary();
+  if (!boundary || through === 'all') return true;
+  return through === 'open' && boundary.isOpen() && boundary.passesBodiesWhenOpen();
+}
+
 /**
  * Public shape added by ExitableMixin.
  *
@@ -130,6 +137,13 @@ export interface Exitable {
    * and not in four copies.
    */
   getObviousNeighbors(opts?: ObviousNeighborOptions): ObviousNeighbor[];
+  /**
+   * The rest of them: the obvious ways whose far place is there to be made
+   * and does not stand — the ways alone, for there is nobody beyond to ask.
+   * A way worked out when it is taken (a dorm door, a berth) is not one: it
+   * names no place until then.
+   */
+  getUnstoodWays(opts?: Pick<ObviousNeighborOptions, 'through'>): Exit[];
   /**
    * @hook Why the installed way `exit` (and `boundary`, if one stands in
    * it) is not true to the grid here, or null when it is. The base says
@@ -635,11 +649,7 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       const out: ObviousNeighbor[] = [];
       const through = opts.through ?? 'clear';
       for (const exit of this.getObviousExits()) {
-        const boundary = exit.getBoundary();
-        if (boundary && through !== 'all') {
-          if (through === 'clear') continue;
-          if (!boundary.isOpen() || !boundary.passesBodiesWhenOpen()) continue;
-        }
+        if (!isThrough(exit, through)) continue;
         if (!exit.hasSpatialDestination()) continue;
         const destPath = exit.getDestinationTemplatePath();
         if (destPath && StuffApi.findAllByTemplatePath(destPath).length === 0) {
@@ -657,6 +667,20 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         out.push({ exit, dest });
       }
       return out;
+    }
+
+    /** See {@link Exitable.getUnstoodWays}. */
+    getUnstoodWays(opts: Pick<ObviousNeighborOptions, 'through'> = {}): Exit[] {
+      return this.getObviousExits().filter((exit) => {
+        return (
+          exit.getDestinationTemplatePath() !== null &&
+          !exit.isUnbuilt() &&
+          !(exit instanceof DeferredDestinationExit) &&
+          exit.hasSpatialDestination() &&
+          exit.peekDestination() === null &&
+          isThrough(exit, opts.through ?? 'clear')
+        );
+      });
     }
 
     /**
@@ -833,8 +857,8 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
        * fails, or a row that cannot be read, throws from here.
        */
       const exists =
-        StuffApi.findAllByTemplatePath(destination).length > 0 ||
-        (await Template.findByPath(destination)) !== null;
+        (await Template.findByPath(destination)) !== null ||
+        StuffApi.findByTemplatePath(destination) !== undefined;
       if (!exists) {
         await this._installUnbuiltExit(direction, spec);
         return;

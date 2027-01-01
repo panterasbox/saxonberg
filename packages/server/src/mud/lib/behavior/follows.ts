@@ -55,7 +55,7 @@ export const brain = class {
     if (!wherever || wherever === room) return;
 
     for (const exit of room.getExits().values()) {
-      if (exit.getDestination() !== wherever) continue;
+      if (exit.peekDestination() !== wherever) continue;
       if (!(await exit.canTraverse(host, 'walk')).ok) return;
 
       // ⚠ It looks at where it is GOING, and reacts. It is not told

@@ -58,7 +58,7 @@ function asStuff(r: FakeRoom): Stuff {
       new Map(
         r.exits.map((e) => [
           `to-${e.dest.id}`,
-          { getDestination: () => R(e.dest), canTraverse: () => ({ ok: e.passable }) },
+          { peekDestination: () => R(e.dest), getDestinationTemplatePath: () => e.dest.id, canTraverse: () => ({ ok: e.passable }) },
         ]),
       ),
     __room: r,

@@ -245,14 +245,10 @@ describe('the words of a way', () => {
     expect((await hall.getExit('west')!.wayFor(looker)).take).toMatchSnapshot();
   });
 
-  it("the hall's envelope, its neighbors standing", async () => {
-    const structure = makeStuffAtPath(() => new Structure(), `${HOUSE}/structure`);
-    structure.setExtent(HOUSE);
-    graph.table = { [HOUSE]: [[`${HOUSE}/structure`, 'structure']] };
-    const hall = await stand(`${HOUSE}/hall`);
-    for (const p of [`${HOUSE}/vault`, `${HOUSE}/store`, `${HOUSE}/chute`, `${STREET}/pavement`]) await stand(p);
+  /** What is over and around the hall, as facts; a shared wall says what is across it. */
+  function envelope(hall: Location): unknown {
     const e = hall.exposure();
-    expect({
+    return {
       top: e.top,
       onGrade: e.onGrade,
       openSides: e.openSides,
@@ -261,9 +257,39 @@ describe('the words of a way', () => {
       walls: e.walls.map((w) => ({
         exterior: w.exterior,
         areaM2: w.areaM2,
-        across: w.neighbor?.getTemplatePath() ?? null,
+        across: w.exit?.getDestinationTemplatePath() ?? null,
         by: w.exit?.getDirection() ?? null,
       })),
-    }).toMatchSnapshot();
+    };
+  }
+
+  async function hallOfAHouse(): Promise<Location> {
+    const structure = makeStuffAtPath(() => new Structure(), `${HOUSE}/structure`);
+    structure.setExtent(HOUSE);
+    graph.table = { [HOUSE]: [[`${HOUSE}/structure`, 'structure']] };
+    return stand(`${HOUSE}/hall`);
+  }
+  const AROUND = [`${HOUSE}/vault`, `${HOUSE}/store`, `${HOUSE}/chute`, `${STREET}/pavement`];
+
+  it("the hall's envelope, its neighbors standing", async () => {
+    const hall = await hallOfAHouse();
+    for (const p of AROUND) await stand(p);
+    expect(hall.exposure().interiorFaces().map((w) => w.neighbor?.getTemplatePath())).toEqual(AROUND.slice(0, 3));
+    expect(envelope(hall)).toMatchSnapshot();
+  });
+
+  it("⭐ the hall's envelope, no neighbor standing: the same, by what its own building lists", async () => {
+    const hall = await hallOfAHouse();
+    const alone = envelope(hall);
+    expect(hall.exposure().interiorFaces().map((w) => w.neighbor)).toEqual([undefined, undefined, undefined]);
+    expect(hall.airChangesPerHour()).toBeGreaterThan(0);
+    const ach = hall.airChangesPerHour();
+    for (const p of AROUND) expect(StuffApi.findAllByTemplatePath(p), p).toEqual([]);
+
+    for (const p of AROUND) await stand(p);
+    hall.setRoof(hall.getRoof()); // the neighbors are re-read at most once a second
+    expect(envelope(hall)).toEqual(alone);
+    expect(hall.airChangesPerHour()).toBe(ach);
+    expect(alone).toMatchSnapshot();
   });
 });

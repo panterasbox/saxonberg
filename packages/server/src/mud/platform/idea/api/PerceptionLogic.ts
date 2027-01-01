@@ -547,11 +547,8 @@ export class PerceptionLogic extends ApiLogic {
     await this.preloadForSenseGate(actor);
     const place = MixinApi.isContainable(actor) ? actor.getContainer() : null;
     if (place !== null && target === place) {
-      // ⭐ Geography D9: the arrival `look` stands up what the horizon will
-      // name, so the sync read that follows is complete.
-      if (place.isPlace()) {
-        await place.standUpHorizon().catch((err) => console.warn('observe: the horizon did not stand up:', err));
-      }
+      // ⭐ Everything the sync read that follows will name stands first.
+      if (place.isPlace()) await standWhatALookReads(place);
       return observePlace(actor, place);
     }
     return observeThing(actor, target);
@@ -1474,6 +1471,45 @@ async function observePlace(
     hints = hintsForImpl(viewer, candidates);
   }
   return { ...emptyObservation(), band, dark, seen, exits, hints };
+}
+
+/**
+ * ⭐⭐ **What a look at a place waits for** (lazy places D10), so the
+ * synchronous read after it is complete: what its horizon names (geography
+ * D9); what belongs with it, so staff due here are here; and from next door
+ * two things only. A place with no light of its own is lit through its ways,
+ * so the places behind those stand; and at a shore the water at its edge is
+ * part of what you look at, so each way a swimmer could take stands. ⛔ One
+ * way out, never two: what is fetched here fetches nothing. Sound and smell
+ * fetch nothing at all.
+ *
+ * In a room whose ways all stand it costs one lookup a way; nothing else is
+ * read unless one is missing.
+ */
+async function standWhatALookReads(place: Place): Promise<void> {
+  await place.standUpHorizon().catch((err) => console.warn('observe: the horizon did not stand up:', err));
+  const zone = place.getZone();
+  if (zone !== null && MixinApi.isLocationZone(zone)) await zone.attachedStood(place);
+  if (!MixinApi.isExitable(place)) return;
+  const waiting = place.getUnstoodWays({ through: 'all' });
+  if (waiting.length === 0) return;
+  const vision = modalityAt('vision') as VisionModality | null;
+  const unlit = vision !== null && !vision.hasOwnLight(place);
+  const needed = waiting.filter((way) => {
+    if (MixinApi.isShore(place) && way.getMedia().includes('water')) return true;
+    const boundary = way.getBoundary();
+    return unlit && (boundary === null || boundary.transmissivityInto('light', way) > 0);
+  });
+  await Promise.all(
+    needed.map((way) =>
+      way.resolveDestination().catch((err) =>
+        console.warn(
+          `observe: '${way.getDestinationTemplatePath()}', next door to '${place.getTemplatePath()}', did not stand up:`,
+          err,
+        ),
+      ),
+    ),
+  );
 }
 
 /** See {@link PerceptionApi.observe} — a thing looked at. */

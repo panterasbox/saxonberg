@@ -28,6 +28,12 @@ export interface LocationZone {
   addLocation(location: Place): void;
   removeLocation(location: Place): boolean;
   contains(location: Place): boolean;
+  /**
+   * ⭐ Resolves once what belongs with `location` stands with it (the house
+   * that runs it and its staff, its structure), started when it joined the
+   * zone. At once when nothing is still standing up. Never rejects.
+   */
+  attachedStood(location: Place): Promise<void>;
   canDestruct(): VetoResult;
 }
 
@@ -46,6 +52,9 @@ export function LocationZoneMixin<TBase extends MixinConstructor<SpatialZone>>(
      * when the location is added.
      */
     protected locations: Set<Place> = new Set();
+
+    /** What is being stood up with a location, by its id, until it stands. */
+    private attachedStanding: Map<string, Promise<void>> = new Map();
 
 
     public getLocations(): ReadonlySet<Place> { return this.locations; }
@@ -70,23 +79,34 @@ export function LocationZoneMixin<TBase extends MixinConstructor<SpatialZone>>(
      * reference the content already authors pointing at the place. Nothing
      * is booted, nothing is searched, and nothing is written twice.
      *
-     * Kicked, never awaited: `addLocation` is a registration, and a ship
-     * standing up reaches back for the sea it sails on. A caller that must
-     * have the house awaits it through the employment path.
+     * Kicked, never awaited here: `addLocation` is a registration, and a
+     * ship standing up reaches back for the sea it sails on. Whoever must
+     * have the house — a look, a kept door — awaits {@link attachedStood}.
      */
     private standUpAttached(location: Place): void {
       const path = location.getIdentityPath() ?? location.getTemplatePath();
       if (!path) return;
-      void import('../../api/navigation')
+      const standing: Promise<void> = import('../../api/navigation')
         .then(({ NavigationApi }) => NavigationApi.attachedTo(path))
-        .then((paths) => {
-          for (const p of paths) {
-            void StuffApi.singleton<Stuff>(p).catch((err) =>
-              console.warn(`LocationZone: '${p}', attached to '${path}', did not stand up:`, err),
-            );
-          }
+        .then(async (paths) => {
+          await Promise.all(
+            paths.map((p) =>
+              StuffApi.singleton<Stuff>(p).catch((err) =>
+                console.warn(`LocationZone: '${p}', attached to '${path}', did not stand up:`, err),
+              ),
+            ),
+          );
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => {
+          if (this.attachedStanding.get(location.stuffId) === standing) this.attachedStanding.delete(location.stuffId);
+        });
+      this.attachedStanding.set(location.stuffId, standing);
+    }
+
+    /** See {@link LocationZone.attachedStood}. */
+    public async attachedStood(location: Place): Promise<void> {
+      await this.attachedStanding.get(location.stuffId);
     }
 
     /**

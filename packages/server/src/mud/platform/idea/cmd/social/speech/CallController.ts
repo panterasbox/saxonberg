@@ -164,7 +164,7 @@ export default class CallController extends CommandController<CallModel> {
       return;
     }
     for (const exit of there.getExits().values()) {
-      if (exit.getDestination() !== here) continue;
+      if (exit.peekDestination() !== here) continue;
       if (!(await exit.canTraverse(animal, 'walk')).ok) continue;
       await LocomotionApi.go(animal, exit);
       return;

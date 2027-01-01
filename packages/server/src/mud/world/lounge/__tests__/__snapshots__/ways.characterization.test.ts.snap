@@ -214,3 +214,33 @@ exports[`the words of a way > the hall's envelope, its neighbors standing 1`] = 
   ],
 }
 `;
+
+exports[`the words of a way > ⭐ the hall's envelope, no neighbor standing: the same, by what its own building lists 1`] = `
+{
+  "holdsAir": true,
+  "onGrade": true,
+  "openOpenings": 1,
+  "openSides": 1,
+  "top": "roof",
+  "walls": [
+    {
+      "across": "/world/_ways/house/vault",
+      "areaM2": 16,
+      "by": "north",
+      "exterior": false,
+    },
+    {
+      "across": "/world/_ways/house/store",
+      "areaM2": 16,
+      "by": "south",
+      "exterior": false,
+    },
+    {
+      "across": "/world/_ways/house/chute",
+      "areaM2": 16,
+      "by": "west",
+      "exterior": false,
+    },
+  ],
+}
+`;

@@ -19,7 +19,6 @@
 import Exit, { type TraversalGuard, type TraverseOptions } from '../../lib/boundary/Exit';
 import type { FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import type { Container } from '../../lib/spatial/Container';
 import type { Containable } from '../../lib/spatial/Containable';
 import type { BrainStatics } from '../../lib/behavior/brain';
 import { MixinApi } from '../../api/mixin';
@@ -48,7 +47,15 @@ export default class KeptDoor extends Exit {
     mode?: string, opts?: TraverseOptions,
   ): Promise<TraversalGuard> {
     const base = await super.canTraverse(mover, mode, opts);
-    if (!base.ok) return base;
+    if (!base.ok || this.keptBy === '') return base;
+    // ⭐ Trying the door is what finds the man inside it: the far side, and
+    // the house that puts him there, stand before he is asked. A probe makes
+    // nothing, and reads whoever is there to be read.
+    if (!opts?.probe) {
+      const inside = await this.resolveDestination();
+      const zone = inside.getZone();
+      if (inside.isPlace() && zone !== null && MixinApi.isLocationZone(zone)) await zone.attachedStood(inside);
+    }
     const keeper = this.keeper(mover);
     if (keeper === null) return base;
     const verdict = keeper.judge.judge!(keeper.host, mover, keeper.config, this);
@@ -60,14 +67,8 @@ export default class KeptDoor extends Exit {
   private keeper(
     mover: Stuff,
   ): { host: Stuff; judge: BrainStatics; config: Record<string, unknown> } | null {
-    if (this.keptBy === '') return null;
-    const sides: (Stuff & Container)[] = [this.getSource()];
-    try {
-      sides.push(this.getDestination());
-    } catch {
-      // A deferred far side not yet resolved: judge from this side.
-    }
-    for (const room of sides) {
+    for (const room of [this.getSource(), this.peekDestination()]) {
+      if (room === null || !MixinApi.isContainer(room)) continue;
       for (const occ of room.getContents()) {
         const host = occ as unknown as Stuff;
         if (host === mover || !MixinApi.isBehaved(host)) continue;

@@ -1291,9 +1291,7 @@ export function AtmosphericMixin<
 
     /**
      * The open doorways out of here, split by whether the far side is
-     * outside this scope's envelope. The generalization of
-     * `openExteriorOpenings`, which keeps its own narrow contract
-     * because the envelope's non-goal is still room-to-outside only.
+     * outside this scope's envelope.
      */
     private openingsByKind(): { exterior: number; interior: number } {
       const self = this as unknown as Stuff;
@@ -1308,6 +1306,16 @@ export function AtmosphericMixin<
       for (const { dest } of self.getObviousNeighbors({ through: 'open' })) {
         if (this.isThreshold(dest)) exterior += 1;
         else interior += 1;
+      }
+      // ⭐ Onto a place that does not stand, this place's own building says:
+      // a way to one of its rooms is inside it, and any other leaves it. A
+      // place in no building cannot say, and counts no opening there.
+      const { structure } = this.exposure();
+      if (structure !== null) {
+        for (const exit of self.getUnstoodWays({ through: 'open' })) {
+          if (structure.hasMember(exit.getDestinationTemplatePath()!)) interior += 1;
+          else exterior += 1;
+        }
       }
       return { exterior, interior };
     }
@@ -1367,18 +1375,7 @@ export function AtmosphericMixin<
      * air with each other as a general mechanism.
      */
     public openExteriorOpenings(): number {
-      const self = this as unknown as Stuff;
-      if (!MixinApi.isExitable(self)) return 0;
-      let open = 0;
-      // The five guards live on `ExitableMixin` now (see
-      // `getObviousNeighbors`): an exit may name no room, name a
-      // template with many live clones, throw on resolve, or land on
-      // something reaped mid-walk, and a neighbor going wrong must
-      // not take the temperature down.
-      for (const { dest } of self.getObviousNeighbors({ through: 'open' })) {
-        if (this.isThreshold(dest)) open += 1;
-      }
-      return open;
+      return this.openingsByKind().exterior;
     }
 
     /**
@@ -1577,7 +1574,7 @@ export function AtmosphericMixin<
      * place of the same structure.* See {@link Exposure}.
      *
      * Cached transiently and rebuilt when the structure this place
-     * belongs to, or its resident neighbors, change: a structure stands
+     * belongs to, or which of its neighbors stand, change: a structure stands
      * up asynchronously after its rooms, and a memo taken before it stood
      * would say *no structure* forever (the Floor snow precedent — re-run
      * until the place answers). Door state is never cached; it is read
@@ -1625,8 +1622,10 @@ export function AtmosphericMixin<
       const neighbors = MixinApi.isExitable(self)
         ? self.getObviousNeighbors({ through: 'all' })
         : [];
+      const unstood = structure !== null && MixinApi.isExitable(self) ? self.getUnstoodWays({ through: 'all' }) : [];
       let key = head;
       for (const n of neighbors) key += `|${(n.dest as Stuff).stuffId}`;
+      for (const way of unstood) key += `|${way.getDestinationTemplatePath()}`;
       this._exposureCheckedMs = nowMs;
       this._exposureHead = head;
       if (this._exposure !== null && this._exposureKey === key) {
@@ -1635,7 +1634,7 @@ export function AtmosphericMixin<
       // The chain may have changed under it (a structure stood up, a biome
       // resolved): gravity is re-resolved, the last answer standing meanwhile.
       if (this._gravityMemo !== null) this.resolveGravityMemo();
-      const built = this.buildExposure(path, structure, neighbors);
+      const built = this.buildExposure(path, structure, neighbors, unstood);
       this._exposure = built;
       this._exposureKey = key;
       return built;
@@ -1645,6 +1644,7 @@ export function AtmosphericMixin<
       path: string | null,
       structure: Structure | null,
       neighbors: ReadonlyArray<{ exit: Exit; dest: Stuff }>,
+      unstood: readonly Exit[],
     ): Exposure {
       const self = this as unknown as Stuff;
       const own = this.construction();
@@ -1704,6 +1704,28 @@ export function AtmosphericMixin<
         // shipped `U_open` term, never a missing wall).
         if (!own.declared) continue;
         if (!MixinApi.isAtmospheric(dest) || !enclosed(dest)) openSides += 1;
+      }
+      // ⭐ A far place that does not stand is not asked: this place's own
+      // building knows its rooms by path. One of them is across a shared
+      // wall, with nobody there to trade heat with; anything else is not part
+      // of the building, and a doorless way to it is an open side. (`unstood`
+      // is empty for a place in no building: a solid wall, as it always was.)
+      for (const exit of unstood) {
+        const farPath = exit.getDestinationTemplatePath()!;
+        const vertical = AtmosphericMixin.isVertical(exit.getDirection());
+        if (structure?.hasMember(farPath)) {
+          if (seen.has(farPath)) continue;
+          seen.add(farPath);
+          walls.push({
+            material: own.walls.none ? null : own.walls,
+            areaM2: faceArea,
+            exterior: false,
+            exit,
+          });
+          if (!vertical) wallsShared += 1;
+        } else if (!vertical && exit.getBoundary() === null && own.declared) {
+          openSides += 1;
+        }
       }
       wallsShared = Math.min(wallsShared, 4);
       openSides = Math.min(openSides, 4 - wallsShared);

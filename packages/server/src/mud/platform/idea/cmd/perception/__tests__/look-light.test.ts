@@ -181,6 +181,8 @@ describe('⭐⭐ a dark room withholds its description', () => {
       ((o: { getEmittedFlux?: unknown }) => typeof o?.getEmittedFlux === 'function') as never,
     );
     (room as unknown as { getObviousExits: () => unknown[] }).getObviousExits = () => [exit];
+    // What is beyond it stands.
+    vi.spyOn(room, 'getUnstoodWays').mockReturnValue([]);
   }
 
   function fire(lumens: number, kelvin: number) {

@@ -78,6 +78,7 @@ The planner raised two. Both are closed by rulings already taken, and the plan b
 | `@hook stagedHome(entry)` on `Propped` — where this host puts what it stages, or why it will not | Ledger *the zone speaking for a room*, by the owner's ruling: a zone uses `StagedMixin`. Two implementers: every container host (itself), a zone (nowhere: a place joins by `addLocation`) |
 | `LocationZone.standSet()`, `stages(location)`, `attachedStood(location)` | Same row. `standSet` is `seedBornWith`'s shape on a zone; `attachedStood` is the promise of the kick `addLocation` already starts |
 | `Exitable.judgeWay(exit)` | Genuinely new, from the ruling above: the pair truths of D3, asked once by the act that stood the far side. Searched `verifyOutboundExits` (the same idea for inverse pointers; authored ways are `oneWay`, which it skips) and `edgeRefusal`/`_reconcileBoundaryPair` (the checks it runs) |
+| `Exitable.getUnstoodWays({ through })` | The complement of `getObviousNeighbors`, under its guards: the ways whose far place does not stand. Read by the look (D10) and the envelope (D13). Ways alone, never a fact about what is beyond |
 | `ExitOptions.destinationZone` | The zone of a way's path, by `zonePathFor`, kept on the way so the sync `wayRecord` can say `crossesZone` |
 | `VisionModality.hasOwnLight(loc)` | Ledger *which neighbors stand*: *"only a light read may fetch"* |
 | `pack_installs.fingerprint` (Stage B) | Ledger *has a pack changed*: generalize |
@@ -269,6 +270,7 @@ Nothing here was run; each is listed by the reader it exercises.
 | A machine's power source, a keeper's bank counter, a hand's second room in a room nobody stood | `economic-bootstrap.dirty`, and the drives of `trade-milling`, `-papermaking`, `-printing`, `-textiles`, `-sericulture`, `-ceramics`, `-sugar`, `-potash`, `-medicine` that read a fixture by path | W-B1 (a zone's `props:`, or the reader stands what it names) |
 | ⭐ Found in W-A1: a pack's own unit test stands one room and reads the rest of the cascade | `test-fixtures/src/__tests__/terminus-standup.integration.test.ts` (three) and `crossing.integration.test.ts` (two) | W-B1: the test stands each room it reads |
 | Found in W-A1: `check-soak-drives` counts this build's requirements (two span steps, no soak file yet) and two other docs' | `scripts/__tests__/check-soak-drives.test.ts`, `lint:soak-drives` — red before W-A1 | when this build's soak drive is written; the other two are their builds' |
+| Found in W-A2: `archive.test.ts` *the log* hard-codes December 2026, and the log words a past year's date with its year | `src/mud/api/__tests__/archive.test.ts` — not this build's; red everywhere since 2027-01-01 | whoever mends that test |
 | A drive reads a Terminus place, cast or fixture nobody walked to | `mind`, `eternal-city`, `repair`, `sanitation.soak`, `ceramics-d:459`, `decomposition-content`, `matter-model-overlaps:1514`, `images`, `wearables(.soak)`, `field-population`, `organism-sleep`, `standing-make-play`, `species.soak`, every file with a `byPath`/`at`/`placeAt` helper | W-B1, or the drive `stage()`s it |
 | The console chain still stands four places; the lounge row does not stage its bar yet (the booted Business still does, through `ensureOperatorAt`) | the gate test's console case; AC *no other place* | W-B2 |
 
@@ -538,7 +540,7 @@ Gates: `lint:family`; notably `lint:imports`, `lint:module-scope`, `lint:on-crea
 |---|---|---|---|---|---|
 | **W-A0** ✔ | Freeze today's words; count rows that cannot say whether they are enclosed | D5, D13 | new `world/lounge/__tests__/ways.characterization.test.ts` (bar: `look`, `NavWay[]`, `WayRecord[]`, a locked door, an unbuilt way, a one-way way; a room's `exposure()` with both neighbors standing) + golden; a one-off census of place rows with no `enclosure:`/`roof:` and no biome on row or zone rows, into the Drive record | golden recorded on master's behavior | `test(lazy): the ways' words, frozen` |
 | **W-A1** ✔ | Ways wait and read by what you see | D1–D6 | `lib/boundary/Exitable.ts`, `Exit.ts`, `lib/place/Location.ts`, `api/zone.ts`, `platform/idea/api/ZoneLogic.ts`, `platform/idea/registry/LocationGraphRegistry.ts`, `platform/idea/BerthExit.ts`, `packages/types/src/index.ts`, the three client files of D5; tests in the census | one place stands alone; golden byte-equal; no way says *as far as you know*; a row stating `bidirectional:` gets one side and the refusal | `fix(boundary): a way waits for its far side, and reads by its near one` |
-| **W-A2** | Acts, looks and the envelope read what they need | D9, D10, D13, D14 | `platform/idea/api/LocomotionLogic.ts`, `platform/idea/KeptDoor.ts`, `platform/idea/cmd/social/speech/CallController.ts`, `lib/behavior/follows.ts`, `homes.ts`, `platform/idea/api/PerceptionLogic.ts`, `platform/idea/modalities/VisionModality.ts`, `lib/place/Shore.ts`, `lib/biome/Atmospheric.ts`, `lib/ground/Floor.ts` | unit: each K2 row with an absent far side; a lampless room lit from its street; `exposure()` the same with the hall's neighbors standing and not | `fix(boundary): nothing reads another place's row`, then `fix(locomotion,perception,biome): an act and a look stand what they need` |
+| **W-A2** ✔ | Acts, looks and the envelope read what they need | D9, D10, D13, D14 | `platform/idea/api/LocomotionLogic.ts`, `platform/idea/KeptDoor.ts`, `platform/idea/cmd/social/speech/CallController.ts`, `lib/behavior/follows.ts`, `homes.ts`, `platform/idea/api/PerceptionLogic.ts`, `platform/idea/modalities/VisionModality.ts`, `lib/place/Shore.ts`, `lib/biome/Atmospheric.ts`, `lib/ground/Floor.ts` | unit: each K2 row with an absent far side; a lampless room lit from its street; `exposure()` the same with the hall's neighbors standing and not | `fix(boundary): nothing reads another place's row`, then `fix(locomotion,perception,biome): an act and a look stand what they need` |
 | **W-A3** | Zones | D7, D8 | `lib/zone/Zone.ts`, `lib/zone/LocationZone.ts`, `ZoneLogic.ts`, `lib/stuff/Staged.ts`, `Props.ts`, `Template.ts` (`_stageEntries`), `lib/stuff/Place.ts` (`canEvict`), `api/stuff.ts` (singleton tail), `LocationGraphRegistry.ts:506-520`, `platform/idea/api/EmploymentLogic.ts` (`resolveSky`; houses brought current), `backend/AppBootstrap.ts` (log zones stood, slowest) | a place three zones deep stands all three; a zone row with `props:` stands its place from a boot entry and from a first arrival, and the place is not let go; every refusal of D8; the five D7 rows as unit tests; existing staging suites unchanged; with the launch packs, boot stands no Post room | `feat(zone): the chain stands with the place; a zone is staged like anything else` |
 | **W-A4** | Gate (launch rows), restore, imports, harness | D12(1), D15 | new gate test; `platform/idea/api/PersistableLogic.ts`; `backend/MediaStore.ts`, `ArchiveStore.ts`; `platform/idea/api/TestHarnessLogic.ts` (`bodyByHandle`; `evict`); wire drives `food-and-drink.dirty:425,1825`, `sanitation.dirty:418,1064-1077,1511`, `front-page.dirty:391-399`, `culture-language.dirty:572,608` | gate green on launch rows but the console case; Stage A's three package suites green; the *Expected red* list matches what is red | `test(lazy): one place makes one place` |
 
@@ -699,3 +701,41 @@ are judged between two standing places (D3), which needed D9's *stand the far si
 | a way into a place not open yet | `The coal chute is not open.` | `Chute is not open.` | `farSideName` as it was: the path's leaf when the place does not stand |
 
 ⚠ The last one shows whether a place is in memory: it reads *The coal chute* when the chute happens to stand. Left as ruled, and reported.
+
+### W-A2 — done
+
+An act stands the far side, judges the pair, then judges the crossing. A look waits for its horizon, for what is attached (`LocationZone.attachedStood`) and for
+its light or a shore's water. `CallController`, `follows` and `homes` no longer throw at a way nobody has taken; a kept door stands the room
+inside it and waits for the house that puts the man there. The hall's envelope reads the same with its neighbors standing and not.
+
+Decided on meeting the code:
+- **A building's word for a way out of it.** The ruling covers a member (a shared wall). For a path the building does not list, D13 takes the list as
+  the whole answer, so it is the outside: without that a shop let go of its street loses the open side and the draught it had. A place in
+  no building reads as before. **No launch hall has a structure row**, so none of them gains by this.
+- **`Floor.isOnGrade` asks the level, not the place below**, which need not stand (a roof terrace read as ground).
+- **A deferred way's `peekDestination` answers the room it faulted in first**, as its `getDestination` does; a pet following through a dorm door needs it.
+- **Cost.** A look or a command in a room where nothing needs fetching: the look reads one index lookup a way and one map read on the zone, and asks
+  for the room's own light only when a way is missing; a command (`resolveModel`) costs nothing, D14 not being built; a crossing costs one map
+  read once its way has been judged.
+
+⚠⚠ **Light: launch places do cross a band, and for the owner to settle.** Measured over the shipped rows, every place of the locality standing against
+only the place itself and what its look fetches (lux, band; lamps and mains on, no props or people):
+
+| Place | noon: all standing → alone | night: all standing → alone |
+|---|---|---|
+| the square | 480 blinding → 80 bright | 363 blinding → 31 lit |
+| the other eight streets | 250–480 blinding → 80 bright | 181–363 bright or blinding → 31 lit |
+| Buttonwood, the Central Bank, the Prime Minister's office | 330–420 blinding → 150 bright | 213–331 blinding → 150 bright |
+| the guild hall | 551 blinding → 150 bright | 463 blinding → 150 bright |
+| the Post | 370 blinding → 100 bright | 281 blinding → 100 bright |
+| the watch house | 520 blinding → 100 bright | 431 blinding → 100 bright |
+| Dave's Bar | 75 bright → 40 lit | the same |
+| the lounge's kitchen, the restroom | 75 bright → 10 dim | the same |
+| the lounge's office | 65 bright → 40 lit | the same |
+
+- **Fine print wants `bright`**: it cannot be read in the bar, the kitchen, the office or the restroom alone. Walking in from the lounge, the bar and the
+  lounge stand and it can. The zone staging the bar (W-B2) does not by itself bring the kitchen to 60.
+- **One case goes too dark to describe**: a street at dusk before its lamps are lit, very dim alone at 2.4; 150 or
+  more with its lit halls standing, and 7, dim, with them dark.
+- The cause is the requirement's own line (*nothing more, if the place has light of its own*): a street has its sky and its lamps, so its look
+  fetches none of the lit halls around it, and its light grows as they come to stand. The fetch is not widened.

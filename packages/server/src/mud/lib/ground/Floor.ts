@@ -702,7 +702,9 @@ export function FloorMixin<
       // ONLY change the construction makes here — every other floor keeps
       // the derivation below byte-for-byte.
       try {
-        if (BiomeApi.exposureOf(host as unknown as Stuff)?.floorIsRoofOf) return false;
+        // Asked of the level, not of the place below, which need not stand.
+        const e = BiomeApi.exposureOf(host as unknown as Stuff);
+        if (e !== null && e.structure !== null && !e.onGrade) return false;
       } catch {
         // no exposure — fall through to the shipped derivation
       }

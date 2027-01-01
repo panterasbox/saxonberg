@@ -117,9 +117,11 @@ export const brain = class {
     // then the earliest place it still remembers.
     const wanted = [home, ...host.getTrail()];
     for (const [direction, exit] of room.getExits()) {
-      const dest = exit.getDestination();
-      if (!dest) continue;
-      if (!wanted.includes(PersistableApi.placeIdOf(dest))) continue;
+      // A place it remembers need not stand: its name is the way's path, and
+      // stepping through is what stands it.
+      const dest = exit.peekDestination();
+      const there = dest !== null ? PersistableApi.placeIdOf(dest) : exit.getDestinationTemplatePath();
+      if (there === null || !wanted.includes(there)) continue;
       if (!(await exit.canTraverse(host, 'walk')).ok) continue;
       // Shut between the check and the step: the crossing refuses, and
       // it tries again next beat. ⭐ One step, the way its body steps
