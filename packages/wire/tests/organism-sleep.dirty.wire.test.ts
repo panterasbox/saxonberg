@@ -47,6 +47,7 @@ import {
   advanceToHour,
   advanceWorldClock,
   restartWorld,
+  stage,
   PLAZA,
   APPROACH,
   YARD,
@@ -195,6 +196,8 @@ beforeAll(async () => {
   } finally {
     founder.close();
   }
+  // The cat is read and fed from the shaft: her place stands for it.
+  await stage(PLAZA);
   expectOk(await wiz.cmd(`testharness air-pin ${MILD_K} --at ${SHAFT_HEAD}`));
   // An eval that brings a body unread for a day current integrates the gap.
   expectOk(await wiz.cmd('settings set eval.timeoutMs 60000'));

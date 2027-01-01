@@ -58,6 +58,7 @@ import {
   SHAFT_FOOT,
   CAT,
   SLEEP,
+  stage,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -278,6 +279,7 @@ suite('1–4 · the basic kit', () => {
     // ⚠ The scaffold's troll, not Katie: Katie is placeholder content the
     // drive may not name (lint:wire-content); the porter is a troll by the
     // same row, and the walk reads the lounge.
+    await stage(SHAFT_HEAD);
     const at = await ev<string>(`${byPath(SLEEP.porter)}.getContainer().getTemplatePath()`);
     const k = await person('katie', at);
     // He wanders between the read and the login: the look is recorded, the
@@ -306,6 +308,7 @@ suite('1–4 · the basic kit', () => {
   }, 120_000);
 
   it('4 · an everyday animal is named outright — familiar to everyone [player]', async () => {
+    await stage(PLAZA);
     const at = await ev<string>(`${byPath(CAT)}.getContainer()?.getTemplatePath() ?? ''`);
     const p = await person('cat', at || PLAZA);
     const seen = await read(p, 'look');

@@ -292,6 +292,7 @@ suite('mind — one meter on every mind', () => {
 
   it('9 · the break: ragged, a player, a Cast and a hireling faint at a death; the room sees it; they come round ragged; a steady witness only frays', async () => {
     // The Cast NPC is the testbed's porter, Hobb — the step stands wherever he is.
+    await stage(SHAFT_HEAD);
     const where = await ev<string>(`StuffApi.findByTemplatePath('${PORTER}').getContainer()?.getTemplatePath() ?? ''`);
     log('hobb stands in', where);
     expect(where).not.toBe('');

@@ -58,6 +58,7 @@ import {
   advanceLiving,
   worldClockNow,
   restartWorld,
+  stage,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -1506,6 +1507,7 @@ suite('⭐⭐ restart — every state reads back (AC 11)', () => {
     }
 
     // the Hesper's patched state
+    await stage(HESPER);
     const gov = await founder(BANK_HALL);
     try {
       const hesper = (await evalIn(

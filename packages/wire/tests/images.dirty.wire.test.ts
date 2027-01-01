@@ -54,7 +54,9 @@ import {
   isOwnedTestWorld,
   TESTBED,
   PLAZA,
+  SHAFT_HEAD,
   SLEEP,
+  stage,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -473,6 +475,7 @@ suite('12–14 · the spend line, the set, a role', () => {
   it('14 · `illustrate the porter`: no image of its own; shown as troll [player]', async () => {
     // The scaffold's porter (Hobb, a troll) is a rostered Cast singleton that
     // wanders the testbed: stand where he is (he cannot be cloned).
+    await stage(SHAFT_HEAD);
     const at = breaks('14') ? PLAZA : await whereIs(SLEEP.porter);
     const near = await standIn(at, 'im-porter');
     opened.push(near);

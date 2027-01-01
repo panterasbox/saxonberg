@@ -47,6 +47,7 @@ import {
   dress,
   dressFounder,
   restartWorld,
+  stage,
 } from '../src/harness';
 import { copyFileSync } from 'fs';
 import { WIRE_LOG } from '../src/runner/boot';
@@ -454,6 +455,7 @@ async function clearFloor(only?: RegExp): Promise<void> {
     // refused (run 19).
     const ids = floor.map((o) => o.stuffId);
     if (ids.length > 0) {
+      await stage(`${R}/place/dry-rise`);
       const r = await gov.cmd(
         `eval --parcel ${R} return (() => { const ids = ${JSON.stringify(ids)};` +
           ` const yard = StuffApi.findByTemplatePath('${R}/place/dry-rise');` +

@@ -412,6 +412,7 @@ suite('2 — a cat is animate', () => {
   beforeAll(() => freshP());
   it('⭐ a cat beside a full saucer eats from it by itself within the hour', async () => {
     await wizAt(HALL);
+    await stage(PLAZA);
     const before = await ev<{ animate: boolean; satiation: number }>(
       TESTBED,
       `(() => { const c = ${byPath(CAT)}; return { animate: c.getSpecies().getKingdomPath(), satiation: c.getReserve('satiation')?.current.rawValue() ?? -1 }; })()`,
@@ -1047,6 +1048,7 @@ suite('17 — restart', () => {
     expect(stop?.killed ?? false, 'the world saved before it stopped').toBe(false);
     // Step 2 again: the cat is alive, animate, and the saucer it emptied is empty.
     await wizAt(HALL);
+    await stage(PLAZA);
     const cat = await ev<{ kingdom: string; alive: boolean }>(TESTBED, `(() => { const c = ${byPath(CAT)}; return { kingdom: c.getSpecies().getKingdomPath(), alive: c.isAlive() }; })()`);
     expect(cat.kingdom).toBe(SP.animalia);
     expect(cat.alive).toBe(true);
