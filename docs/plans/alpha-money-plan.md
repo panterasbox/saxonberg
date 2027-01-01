@@ -974,3 +974,15 @@ the treasury and the reserve; `:1754` `bankFor`; `:2107` wages; `:2193` escrow; 
 ## Master, each time it was merged
 
 - 2027-01-01, 7cc9f93113..8c19116ec2: documents only. Drive and walk untouched, no suite owed. Cost: none.
+- 2027-01-01, build-1's `build/pack-folders` at df2a5cb79c, merged before it reached master, on the orchestrator's word: every pack
+  file moved into `content/`, `documents/`, `source/`, and about 12,000 files with it. Four conflicts, each my change beside a
+  card's new address. When !961 lands, merging master brings the same commits. No drive had run yet, so none is stale.
+
+## Answers not yet given, and what is built meanwhile
+
+| asked of the owner, 2027-01-01 | built until they answer | to change it |
+|---|---|---|
+| may a buying seat buy what a player is selling | yes: only a line the place is short of, never above the usual supplier's price | one rule in the seat's right |
+| may staff order whatever they like | yes | one line in `Patron` |
+| where `reserve` prints the sums | under `reserve supply` | one controller |
+| the line for too much money | *⚠ THEY DO NOT AGREE: 6,000 put in, 6,010 found. 10 too many.* | words |
