@@ -536,8 +536,8 @@ when they write a farm where the wood used to be, not a verb.
 | `…/documents/cmd/forestry/fell.command-view.yaml` | the view: `target` `requires: any`, `axe` on the felling atom |
 | `…/content/thing/*` | bole, timber, log, felled-tree, cordwood, hazel-stool, felling-axe, billhook, `plant/{oak,ash}-standard`, `seed/{acorn,ash-key}` |
 | `…/content/idea/Discipline/silviculture.yaml` | 0821 |
-| `…/elsewhere/stuff/content/idea/species/plantae/…` | the eight trees |
-| `…/elsewhere/stuff/content/idea/biome/outdoor/woodland.yaml` | the woodland biome (at the commons path; the base library's biome directory is a pinned demonstrative set) |
+| `nature/content/idea/species/plantae/…` | the eight trees |
+| `nature/content/idea/biome/outdoor/woodland.yaml` | the woodland biome |
 | `/nature/idea/material/wood/*` (nature) | the eight woods |
 | `/world/terminus/hills/rejection/hanging-wood` and below | the venue: zone, treeline, ride, oak-clearing, hazel-cant, `thing/panel-{north,west}` |
 | `packages/server/src/mud/lib/husbandry/Growing.ts` | `harvestTool`, `discipline` |

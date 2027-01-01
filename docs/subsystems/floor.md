@@ -12,7 +12,7 @@ declaration (`lib/governance/Body.ts`, served per path by
 `BodyCatalogue`), and the lines take the names as facts.
 
 **The Compact's legislature is the body at `/compact/legislature`**
-(`elsewhere/compact/documents/legislature.body.yaml`, the platform pack's) and today the only
+(`documents/compact/legislature.body.yaml`, the platform pack's) and today the only
 one: every act is in it. It is out of the fiction — the Compact is the meta
 layer and says so — and its declaration names only the offices the law
 prescribes: the Prime Minister (its executive), the three Speakers (its
@@ -41,7 +41,7 @@ bill's discussion and the house's room are subjects
 
 | Piece | Where | Role |
 |---|---|---|
-| the body | `elsewhere/compact/documents/legislature.body.yaml` → the `body` document at `/compact/legislature` (kind `body`: shipped `{ dir: bodies, at: path }` — each file also states its `path:`, which must be where it is filed) | The Compact's declaration: three houses (`capital` · `labor` · `consumer`, each with its stock's roll, its cited counting method `counts: votes-act/<id>`, and its seat the house's Speaker office with the title *Speaker*), `passes: 2`, `executive: { office: prime-minister, veto: true }`, `attests: { office: clerk-of-the-courts }`, `laws: /compact/law`, `crawl: true`, no `rule:` (its rule is the `legislature.*` settings — D123). |
+| the body | `documents/compact/legislature.body.yaml` → the `body` document at `/compact/legislature` (kind `body`: shipped `{ dir: bodies, at: path }` — each file also states its `path:`, which must be where it is filed) | The Compact's declaration: three houses (`capital` · `labor` · `consumer`, each with its stock's roll, its cited counting method `counts: votes-act/<id>`, and its seat the house's Speaker office with the title *Speaker*), `passes: 2`, `executive: { office: prime-minister, veto: true }`, `attests: { office: clerk-of-the-courts }`, `laws: /compact/law`, `crawl: true`, no `rule:` (its rule is the `legislature.*` settings — D123). |
 | `Body` · `BodyCatalogue` | `lib/governance/Body.ts`; `platform/idea/catalogue/BodyCatalogue.ts` (`/platform/idea/catalogue/BodyCatalogue`) | A body's declaration read into a value — its houses (`houseNamed`, `houseOf`), `shape()` for the ledger, the paths of its things (`billPath`, `electionPath`, `floorSubject`, `roomPath`) derived from its own path, and `ruleOver(defaults)`; the catalogue's `parse` refuses a malformed declaration at install and at save. |
 | `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `recuse`, `delegate`, `undelegate`, `delegations`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `settleBillsOf`, `calendarOf` (a body's elections as a public calendar), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151), `vacateSeatsOf` (a closed account's seats), `catchUp` (once per boot). Every static takes a trailing `inBody` — `--in`'s word: a body's path, or a trailing part of it (§ Bodies); absent: the Compact's. The election acts take their positionals as typed (`words`, D138). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
 | `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment, against its body's shape (its houses' keys and `passes`): its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
@@ -53,7 +53,7 @@ bill's discussion and the house's room are subjects
 | views | `documents/cmd/governance/{bill,chamber,election}.command-view.yaml` | One word each, `category: governance`; controllers in `platform/idea/cmd/governance/{bill,chamber,election}/`. Afforded on `CitizenMixin` (every played body). |
 | reason rows | `documents/reasons/floor/{bill,docket,chamber,pm,election,election/lines,told}/` + six at the folder's root | Every line the floor says (§ The words). |
 | settings | `documents/settings/social/legislature.settings.yaml` | `legislature.*` (§ The settings). |
-| the Capital House | `elsewhere/compact/content/legislature/organization/capital-house.yaml` + the claim in `pack.yaml` | The organization through which the Speaker holds the pen over `/compact/legislature/capital` (§ The room and the pen). |
+| the Capital House | `content/compact/legislature/organization/capital-house.yaml` + the claim in `pack.yaml` | The organization through which the Speaker holds the pen over `/compact/legislature/capital` (§ The room and the pen). |
 
 ## Bodies — `--in` (bodies W11, D122, D137, D138)
 
@@ -111,8 +111,8 @@ no member's name (charter 0.4). A reader sees the full line. `chamber
 **The guild has its own root, `/guild/<name>`** (G-B1 — *"guild does not
 live under compact. they're independent"*), the guild's own root as a firm has `/corpo/<firm>`: the
 `saxonberg` pack ships the guild's `Organization` row at `/guild/moderators`
-(`elsewhere/guild/content/moderators.yaml`) and its `body` document at the same path
-(`elsewhere/guild/documents/moderators.body.yaml`) — a template row and a document at one
+(`content/moderators.yaml`) and its `body` document at the same path
+(`documents/moderators.body.yaml`) — a template row and a document at one
 path are two trees, and neither shadows the other (`cms-same-path.test`).
 The pack claims `{ extent: /guild/moderators, holder: { organization:
 /guild/moderators }, readers: private }`; `/guild` itself is unclaimed, so
@@ -508,7 +508,7 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
 ## The room and the pen (D25, D84, D85)
 
 The Capital House's room is the subject `/compact/legislature/capital`
-(the platform pack's `elsewhere/compact/documents/legislature/capital.subject.yaml`; forum and chat lit,
+(the platform pack's `documents/compact/legislature/capital.subject.yaml`; forum and chat lit,
 public). Its pen is held through an `Organization`,
 `/compact/legislature/organization/capital-house`, whose appointing
 authority is the Speaker's elected seat, and the pack's claim `{ extent:

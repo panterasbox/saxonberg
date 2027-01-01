@@ -264,7 +264,7 @@ replies after each read mark (one query, `thread` + `createdAt > mark`).
 
 ### ⭐ The `/forum` commons and `~/subjects`
 
-- `/forum` is a pack-shipped `subject` row (`elsewhere/forum/documents.subject.yaml`)
+- `/forum` is a pack-shipped `subject` row (the platform's `documents/forum.subject.yaml`)
   with **`children: grant`** and no surface lit, on a `/forum` title claim
   in the platform manifest held by the executive (the Prime Minister's
   office pins and locks in `/forum/general` until moderators are seated —

@@ -35,7 +35,7 @@ fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
 
 | Piece | Where | Role |
 |---|---|---|
-| `court` document | `/compact/court` (platform `elsewhere/compact/documents/court.court.yaml`, kind `court`) | ⭐ The court declared at its path (paths W7) — its `name` (*the Compact's court*). `--in <court>` names one by the bodies' rule; absent, the Compact's. |
+| `court` document | `/compact/court` (platform `documents/compact/court.court.yaml`, kind `court`) | ⭐ The court declared at its path (paths W7) — its `name` (*the Compact's court*). `--in <court>` names one by the bodies' rule; absent, the Compact's. |
 | `Case` | `lib/court/Case.ts` over the `case` document at `<court>/cases/<n>` | The record: one kept document per case (below), numbered per court by the one sequencer. A named value object read and filed only by `CourtLogic` (`DocumentApi.fileKept`/`readKept`/`listKept`/`findKept`). |
 | `CourtApi` ↔ `CourtLogic` | `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | `file`, `docket`, `caseOf`, `plead`, `contest`, `decide`, `waitingOn`, `courtDay`, `reversalRates`, `amendRefusal` (moderation asks it before a seat amends). The reads and the accused's and jury's acts take `inCourt` (`--in`). Writes take the court's own turn (§ The clerk). Statics take numbers and words; the reader is the execution context's actor (`lint:object-verbs`). |
 | `ModerationApi.holdFacts` · `.enterCourt` | `api/moderation.ts`, gated to `CourtLogic` | The act as the court reads it, and the one writer of the court's outcome on the act (a `court` row — [moderation.md](./moderation.md) § The record). |

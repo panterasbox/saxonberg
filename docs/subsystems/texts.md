@@ -200,7 +200,7 @@ a place in a book.
 ## Publishing one
 
 A pack ships a text as `<name>.text.yaml`, in any folder of its `documents/`:
-`elsewhere/religion/documents/jeruelism/texts/jeruel.text.yaml` is `/religion/jeruelism/texts/jeruel`.
+`jeruelism/documents/texts/jeruel.text.yaml` is `/religion/jeruelism/texts/jeruel`.
 
 A person makes one in any folder they may write: *New document* in the CMS with the kind **Text**, or an agent's `write` with
 `kind: text`. `text` is the one kind whose declaration says `authored: true`. It is a draft of your own until its folder's readers are everyone

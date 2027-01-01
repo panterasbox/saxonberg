@@ -90,7 +90,7 @@ office that holds it is on the record like every other extent. The
 document records the CLAIM, never the secret: `what` it is, what it
 `unlocks`, where it is `kept`, and (optional) what `checks` it; its page
 adds *Held by: {{ holder }}*. Declared at `/platform/kinds/pen`,
-`shipped: { in-tree: ops }` (`elsewhere/ops/documents/archive/bucket.pen.yaml` is
+`shipped: { in-tree: ops }` (`documents/ops/archive/bucket.pen.yaml` is
 `/ops/archive/bucket`). The platform ships four:
 `/ops/archive/{bucket,share-pm,share-archivist}` and `/ops/database/cluster` (the live database's Atlas account and connection string, data-capacity). `cat` prints a pen's
 page rather than its raw data. Read only by the seat that holds its title
@@ -258,7 +258,7 @@ law now shows its text where it showed a title line.
 ⭐ **`tpa-agency` — a pack's in-tree kind that OTHER packs ship into its
 root** (alpha-places W11). The `tpa` pack declares it
 (`shipped: { in-tree: agencies }`, fields `from` · `stops` · `to`); a realm
-pack ships one document per agent under `elsewhere/system/documents/tpa/agencies/…`, so
+pack ships one document per agent under `documents/agencies/…`, so
 the record lands under the Authority's pen (`/system/tpa`) while its file
 lives with the realm (the lounge's grant for Dave's Bar, Saxonberg's for the
 Moderators' Guild). The installer stamps it `sourcePack` of the shipping pack

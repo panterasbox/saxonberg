@@ -250,7 +250,7 @@ behavior. Read the relevant doc before editing in its area.
   - [collections.md](./docs/subsystems/collections.md) — canonical surfaces for collection-shaped mixins, naming axes
   - [hot-reload.md](./docs/subsystems/hot-reload.md) — HotReloadApi state machine, clone integration, controller dispatch
   - [live-ops.md](./docs/subsystems/live-ops.md) — the box follows master: the version (read from the checkout), the `update_events` ledger, `reboot` (countdown, zero, the box's stop, the maintenance page), `update`, `MasterFollower` + `DeployNeed`'s table (bounded dependent reload, merges in order, holds, rollback, memory), deleted-vs-kept, the client's reboot mode, the kill switch
-  - [content-packs.md](./docs/subsystems/content-packs.md) — versioned content packages: ⭐ the layout (`content/` rows · `documents/` `<name>.<kind>.yaml` · `source/` code; the folder is the address, the name says the kind, `elsewhere/` for other ground; a misfiled file stops its pack), the reconcile installer, the contribution kinds and their policies, `sourcePack` stamps, the manifest's `requires` (groups + title claims) / `boot` / `maintainers`, the boot union, `SAXONBERG_PACKS`, the **capability rung** (a pack ships `source/`; the class-source table, `resolveClassFile`, the server's `exports` map as the pack import profile, the deployment manifest, the rung check), the shipped packs (the platform is pack zero; arcana, trade-distilling and trade-hospitality the capability packs; trade-shopkeeping the first carved OUT of the kernel; distribution the decoupler; the metal chain's trade-mining/trade-fuel/trade-smelting over rejection, a venue pack with no code at all — and trade-forestry, whose pack-owned LOCATION class that venue's rows name, so a second wood is rows; tpa the teleport network's works behind the kernel's `TravelNode` shape; brains in packs; the stub trades)
+  - [content-packs.md](./docs/subsystems/content-packs.md) — versioned content packages: ⭐ the layout (`content/` rows · `documents/` `<name>.<kind>.yaml` · `source/` code; the folder is the address, the name says the kind, `grounds:` in the manifest names any other ground; a misfiled file stops its pack), the reconcile installer, the contribution kinds and their policies, `sourcePack` stamps, the manifest's `requires` (groups + title claims) / `boot` / `maintainers`, the boot union, `SAXONBERG_PACKS`, the **capability rung** (a pack ships `source/`; the class-source table, `resolveClassFile`, the server's `exports` map as the pack import profile, the deployment manifest, the rung check), the shipped packs (the platform is pack zero; arcana, trade-distilling and trade-hospitality the capability packs; trade-shopkeeping the first carved OUT of the kernel; distribution the decoupler; the metal chain's trade-mining/trade-fuel/trade-smelting over rejection, a venue pack with no code at all — and trade-forestry, whose pack-owned LOCATION class that venue's rows name, so a second wood is rows; tpa the teleport network's works behind the kernel's `TravelNode` shape; brains in packs; the stub trades)
   - [race.md](./docs/subsystems/race.md) — Material substrate (capabilities named for the physics, a tree of material classes, `lint:material-classes`), Clade scope (the tree by `parent`), BodyPlan, Species decomposed the same way (capabilities · classes · `lint:species-classes`, `isPerson`), the rung a creature is named to, OrganismMixin, animacy gating
   - [vitals.md](./docs/subsystems/vitals.md) — body-state substrate: the Agent/Creature/Character split, VitalsMixin, BodyPlan anatomy, death seams
   - [harm.md](./docs/subsystems/harm.md) — the injury driver: `ConditionApi.inflict`, five trauma behaviors, reconcile-on-read wounds, the medic vertical
@@ -979,7 +979,7 @@ promoting it to the kernel is wrong for substrate only that pack
 composes. **Still the kernel's, always:** an Api, a logic singleton, a
 free helper function.
 
-### ⭐ The six namespace axes — which root a pack takes
+### ⭐ The seven namespace axes — which root a pack takes
 
 Every top-level root answers exactly one question, and a pack's root is
 decided by which question it answers:
@@ -987,10 +987,11 @@ decided by which question it answers:
 | axis | root | what it holds |
 |---|---|---|
 | the engine itself | `/platform` | the kernel's own classes + rows |
-| **what things are** | `/stuff` | the commons — materials, ideas, objects |
+| **what is there** | `/nature` | living things, materials nobody has to make, air and weather, smells |
+| the commons | `/stuff` | what belongs to no pack: the reference world's rivers, lanes and ships |
 | **where** | `/world/<place>` | localities and their rooms |
 | **who makes · who owns** | `/trade/<industry>` · `/corpo/<firm>` · `/guild/<name>` · `/religion/<name>` | industries, firms, guilds and faiths |
-| **what you get** | `/goods/<pack>` | goods and their recipes, content only (`cuisine`): it depends on the trades, never a trade on it. A substance has one owner, the pack whose process makes or grows it; goods made of it are anybody's |
+| **what you get** | `/goods/<pack>` | goods and their recipes, with the small class a row may need (`cuisine`, `arms`, `clothing`, `furniture`, `tools`, `tableware`): it depends on the trades, never a trade on it. A substance has one owner, the pack whose process makes or grows it; goods made of it are anybody's |
 | **how the world works** | **`/system/<system>`** | a named system other packs' content sits on |
 | what is written down | `/home` `/studio` `/wiki` `/compact` `/blueprints` `/expression` `/morality` `/culture` | document trees; **no classes** |
 

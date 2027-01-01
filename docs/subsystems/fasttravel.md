@@ -590,7 +590,7 @@ people. ⭐ **Agencies are documents** (alpha-places W11 — lens 2: a second
 agency is one file, no code). The `tpa` pack declares the kind `tpa-agency`
 (`shipped: { in-tree: agencies }`); a realm pack that wants an agency ships
 **one document per agent** at `/system/tpa/agencies<agent's identity path>`
-(`elsewhere/system/documents/tpa/agencies/world/lounge/idea/business.tpa-agency.yaml` →
+(`documents/agencies/world/lounge/idea/business.tpa-agency.yaml` →
 `/system/tpa/agencies/world/lounge/idea/business`):
 
 ```yaml

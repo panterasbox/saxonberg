@@ -527,11 +527,12 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   that over-strips is a gate that passes** — the failure mode this
   family exists to prevent, produced by the gate itself.
 - ⭐⭐ **`lint:pack-layout`** — **a pack's file says where the game finds it, and one rule reads it**
-  (`PackLayout`; [content-packs.md](subsystems/content-packs.md)). Three arms. *Every file reads*: each file of every
+  (`PackLayout`; [content-packs.md](subsystems/content-packs.md)). Four arms. *Every file reads*: each file of every
   pack is a row, a document of a declared kind, or code, and one that is none fails with `PackLayout`'s own sentence,
-  as it stops the install. *The count*: `elsewhere/` holds what a pack still puts on ground that is not its own, one
-  line a pack in `elsewhere-baseline.txt`; a number may fall and never rise, a fall asks for its line to be lowered,
-  a new pack has none, and a test-only pack is not read. *Nobody else spells the folders*: a reader that joins
+  as it stops the install. *The count*: `elsewhere/` holds what is on no ground its pack's manifest names. No pack
+  has one (`elsewhere-baseline.txt` is empty), none may start, and a test-only pack is not read. *A stated ground is
+  one pack's, or a register's*: `grounds:` may name ground nobody else stands on, or a register its keeper opens
+  (`registers:`), so it is never a second `elsewhere/`. *Nobody else spells the folders*: a reader that joins
   `content` to a pack's directory does not crash when the layout moves — it keys every row wrong, or reads nothing,
   and passes — so no script, tool or server module names a pack's folder as a piece of a path; a script asks
   `pack-roots.ts` (`packFiles`, `shippedDocuments`, `rowFile`), a tool that is not TypeScript asks

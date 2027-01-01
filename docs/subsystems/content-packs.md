@@ -21,9 +21,9 @@ namespace roots and the landing shell (`/platform/place/void`), plus the
 settings, the standing subjects, the curated blueprints and every engine
 verb's command view — and **it alone is a bootable world** (the
 platform-only e2e proves it every pipeline). Everything else `dependsOn`
-it: the substrate packs (**nature**, **species**,
-**arcana** — magic's substrate and the first *capability* pack —
-**arcane-library**, **generic-objects**), the
+it: **nature** (what is there before anybody makes anything),
+**arcana** (magic, and the first *capability* pack), the packs of goods
+(**cuisine**, **arms**, **clothing**, **furniture**, **tools**, **tableware**), the
 social packs (**expression**, **wiki-starter**), the five
 **corpo-{aevex,goodkin,hollis,veshko,vionne}** (each now an
 *organization* with its own chart), the three industries
@@ -111,25 +111,43 @@ packages/content/trade-hospitality/        root: /trade/hospitality
 - `readme/`, `__tests__/`, `wire/` and loose files such as `README.md` lie
   beside the trees, and the game does not read them.
 
-#### `elsewhere/` — what a pack puts on other ground
+#### `grounds:` — the other ground a pack stands on
 
-Some packs still ship rows and documents that are not on their own
-ground. Those go under `elsewhere/<first segment of the address>/`, with
-the same folders inside:
+Most packs stand on one ground, their root. Some file entries in a place
+another pack keeps (a page in the wiki, an address, a ticket agency), and a
+few found a root beside their own (the platform's `/home` and `/forum`).
+Their manifest says so, a folder's name to the address it means:
+
+```yaml
+id: saxonberg
+root: /world/saxonberg
+grounds:
+  wiki: /wiki
+  address: /address/saxonberg
+  moderators: /guild/moderators
+```
 
 ```
-elsewhere/stuff/content/idea/material/wood/oak.yaml     /nature/idea/material/wood/oak
-elsewhere/compact/documents/legislature.body.yaml       /compact/legislature
-elsewhere/home/content.yaml                             /home
-elsewhere/forum/documents.subject.yaml                  /forum
+content/address.yaml                          /address/saxonberg
+documents/moderators/offices/clerk.office.yaml    /guild/moderators/offices/clerk
+documents/wiki/guide/scrolls.wiki.yaml        /wiki/guide/scrolls
 ```
 
-Code is never off its own ground, so there is no
-`elsewhere/<ground>/source/`. A file whose address is on the pack's own
-root does not belong there either, and is refused. The folder is a debt
-being paid down: `scripts/elsewhere-baseline.txt` has one line a pack, its
-number may only fall, and a pack with no line may not have the folder. (A
-test-only pack is not counted.)
+Only the first folder is read so, and only in `content/` and `documents/`:
+code is always on the pack's own ground. ⭐ It is how a pack stands on ground
+that is rightly its own, and never a way to leave a thing on a neighbor's.
+A ground is one pack's, or lies in a **register** its keeper opens to
+everybody in its own manifest (`registers: [/wiki, /address,
+/platform/programs]`, the platform's; `/system/tpa/agencies`, the TPA's).
+`lint:pack-layout` refuses any other.
+
+#### `elsewhere/` — what has no ground yet
+
+A file on ground the manifest does not name goes under
+`elsewhere/<first segment of the address>/`, with the same folders inside
+(`elsewhere/stuff/content/thing/cup.yaml` is `/stuff/thing/cup`). ⛔ No pack
+has the folder but `test-fixtures`, which stands rows wherever a test needs
+them, and none may start one (`scripts/elsewhere-baseline.txt`, empty).
 
 #### One place says the rule
 
@@ -348,12 +366,12 @@ ownership could not:
 
 | File | Kind | Backend |
 |---|---|---|
-| `content/**/*.yaml` | **domain** (the template kind) | reconciled into the `content` collection (stamped). Every row states `class:` or `extends:`. The namespace ZONE rows are rows like any other (`elsewhere/home/content.yaml` → `/home`, `elsewhere/wiki/content/main.yaml` → `/wiki/main`) |
+| `content/**/*.yaml` | **domain** (the template kind) | reconciled into the `content` collection (stamped). Every row states `class:` or `extends:`. The namespace ZONE rows are rows like any other (`content/home.yaml` → `/home`, `elsewhere/wiki/content/main.yaml` → `/wiki/main`) |
 | `quantity-tags.yaml`, beside the manifest | **quantity** | loaded into the in-memory tag table via `QuantityApi.loadTagTables(path)` |
 | `documents/**/<name>.<kind>.yaml`, for every **declared kind** | **document** (one strategy per declared kind) | reconciled into `documents` (stamped) at the file's address. The file's object is `data`, with no `class:`/`data:` wrapper; the row's `keys` card is derived on the way in (`StoredDocument.cardOf`). ⭐ No kind carries a second name: an emote's verb, a recipe's or archetype's word, a blueprint's id is the address's LEAF, and the files carry no key line. Each file is checked against its kind's `fields:` and, for a catalogued kind, its catalogue's `parse` |
 | `documents/**/<section>.settings.yaml` | **settings** | merged into the `app_settings` singleton (**merge-missing**, below). The folder is the author's own; the record key is the file's name, which may not repeat within a pack |
 | `documents/**/<name>.subject.yaml` | **subject** | a `subject` document at its address, which the file's `path:` must agree with (`name` → its title, `description`, `board` / `ordered` / `channel` → its surfaces), stamped — the floor build, D20; a vanished file closes its subject (**archive-never-reap**) |
-| `documents/<ns>/<slug>.wiki.yaml` in a pack rooted at `/wiki`, `elsewhere/wiki/documents/<ns>/<slug>.wiki.yaml` in any other | **wiki** | submitted through `WikiRegistry` AS the pack (**CAS**, below) — never rows |
+| `documents/wiki/<ns>/<slug>.wiki.yaml`, with `wiki: /wiki` in the manifest's `grounds:` (`documents/<ns>/…` in a pack rooted at `/wiki`) | **wiki** | submitted through `WikiRegistry` AS the pack (**CAS**, below) — never rows |
 
 An **archetype** document (`.archetype.yaml`, libations D11) is `{ label,
 industry, capabilities: [{ key, needs, default? }] }`, `needs` one of
@@ -1472,11 +1490,10 @@ A default maintainers group is `<root>/groups/maintainers`.
 |---|---|---|---|---|---|
 | **platform** | — | organization `/compact/executive/organization/prime-minister` | `/platform`, `/stuff`, `/blueprints`, `/compact`, `/studio`, `/home`, `/world`, `/ops`; `/ops/archive/share-archivist` → organization `/compact/executive/organization/archive`; `/wiki` → group `/platform/groups/wiki-editors` | `/platform/groups/wiki-editors`; `/compact/committees/soul` (its pen the PM's office — the soul committee) | 30 entries: the registries + catalogues (sync-read), the two organizations, `/platform/idea/PressBoard`, `/platform/place/void`, `/platform/idea/catalogue/BlueprintCatalogue`, `/platform/idea/catalogue/HelpCatalogue` (the address index, the material/biome/condition rosters and the profile/schedule catalogues load on use since load-on-use round two) |
 | **test-fixtures** (⚠ TEST-ONLY — `testOnly: true`; the wire suite's scaffold, test-world-lifecycle 2026-11, and since launch-world-fold 2026-12-11 the **reference world**: Terminus and every placeholder locality — eternal-university, hearthworks, hearts-delight, hinkley-hills, hollow-mere, waponi-woo, rejection, newbie-wilds, world-seed — folded in at their old paths; root `/world/terminus`) | platform, trade-shopkeeping, and the union of the folded packs' dependencies | `testbed` | `/world/testbed` → group `testbed`; `/world/testbed/annex` → group `testbed-annex` (the one title a drive may take; the purge hands it back); plus every claim the folded packs made (`/world/terminus` → group `terminus`, the localities under it) | `testbed`, `testbed-annex`, and the folded packs' groups | the folded packs' entries (the testbed's Businesses stand up on use off `operatingLocations`) |
-| **nature** | platform | `/nature/groups/maintainers` (default) | — (rides `/obj`) | — | — |
-| **species** | platform | default | — (rides `/obj`) | — | — |
-| **arcana** (CAPABILITY — magic's substrate) | platform | default | `/system/arcana` → group `arcana` (PM-owned): `source/` ships Wand, Scroll, Spellbook, Conduit, Ring, Amulet, Potion, PotionMaterial and the five casting controllers; rows: the 18 `magic-*` disciplines, the five controller templates, the five views, `magic.settings.yaml`, the six descriptor banks | `arcana` | — |
-| **arcane-library** (CAPABILITY — magic's catalog) | platform, arcana | default | — (rides `/stuff`): the 12 spells, the 13 items at `/system/arcana/thing/magic/` (wands, scrolls, books, a conduit, the bench, three potions, a ring, an amulet), the two loci `glowlight-mote`/`spark-locus` whose classes `source/` ships, the three draughts | — | — |
-| **generic-objects** | platform | default | twelve `/stuff/<branch>/<cluster>` branches (the magic items left for the arcane library): `items`, `arms`, `armor`, `clothes`, `gear`, `vessel`, `fixture`, `instrument`, `traps`, `surface`, `exits`, `room` (wave 4a: the hearthworks commons — cuts, roots, rations, hide, logs — moved into `/stuff/thing/items`; wave 4b: it ships **no recipes** — every recipe is a trade's) | — | — |
+| **nature** (rows only: species and clades, body plans, materials nobody has to make, biomes, aromas, sensations, size charts, the quantity tags) | platform | default | `/nature` → organization `/compact/executive/organization/trade` | — | `/nature/idea/biome/universe` |
+| **arms** · **clothing** · **furniture** · **tools** · **tableware** (GOODS: what people get, and the recipes for it; furniture also the rooms that come furnished — bathroom, bedroom, living room, kitchen, warming hut, the drop-in restroom — with `DropInWarren`, `Stall`, `SconceLamp`; tools the `Headset`) | platform, nature, the trades whose work they are | default | `/goods/<pack>` → organization `/compact/executive/organization/trade` | — | — |
+| **jeruelism** (the first faith: the Jeruelites, the Book of Jeruel, its wiki pages) | platform, panterasbox-lounge (whose team holds the committee's roll until somebody is on it) | group `/world/lounge/groups/lounge` | `/religion/jeruelism` → group `/religion/jeruelism/groups/committee`; `/religion/jeruelism/texts` → organization `/religion/jeruelism` | `/religion/jeruelism/groups/committee` | — |
+| **arcana** (CAPABILITY — magic: its classes, and the library of spells and items) | platform | default | `/system/arcana` → group `arcana` (PM-owned): `source/` ships Wand, Scroll, Spellbook, Conduit, Ring, Amulet, Potion, PotionMaterial and the five casting controllers; rows: the 18 `magic-*` disciplines, the five controller templates, the five views, `magic.settings.yaml`, the six descriptor banks | `arcana` | — |
 | **trade-smithing** (CAPABILITY — libations) | platform, generic-objects, trade-cooking (the cook-pot recipe's output row) | default | `/trade/smithing` → group `smithing` (PM-owned); `source/idea/cmd/crafting/` ships `forge`/`hammer`/`quench`/`sharpen` (views under `documents/cmd/crafting/`); the anvil and whetstone rows author the verbs they confer | `smithing` | — |
 | **trade-cooking** (CAPABILITY) | platform, generic-objects, nature, distribution, trade-farming | default | `/trade/cooking` → group `cooking` (PM-owned); `source/idea/cmd/crafting/` ships `cook`/`plate`; the `cook-pot` row (over `CookPot extends CraftVessel` — the pot is a member of the dish pool, which is what makes pot-as-last-resort a claim) and the `kitchen` bundle; the cuts; the recipes for what a kitchen does to matter before it is a dish (`render-tallow`, `render-lard`, `salt-cure`, `smoke-cure`, `press-olive-oil` …); the two fats (`tallow` 478 K · `olive-oil` 463 K) with their crock and bottle; the kitchen sieve and fruit press; the `sack` preset and the `syrup-bottle`. The dishes and the pantry's goods are `cuisine`'s | `cooking` | — |
 | **trade-medicine** (CAPABILITY — the medical trade: how a body is READ, and the instruments that treat it) | platform | default | `/trade/medicine` → group `medicine` (PM-owned); `source/idea/cmd/perception/` ships the `analyze patient`/`postmortem` controllers (the reading), `source/idea/cmd/medical/` the `splint`/`operate` controllers over `source/thing/` `Splint`/`SurgicalKit` (the Whetstone carried-affordance shape), `source/behavior/nurses.ts` (the physician who practices), and rows for an `antivenin` Material + vial the kernel's `dose` reads; ⭐ competence buys what you SEE and how CLEANLY you treat (careQuality), never the diagnosis; ships **no venue** — a clinic is rows in whatever locality wants one; ships no condition rows (`wound-sepsis` is the platform's; since load-on-use round two a pack MAY ship one — `ConditionCatalogue.warm()` selects by the `/idea/Condition/` infix and class) | `medicine` | — |
@@ -1575,8 +1592,9 @@ downstream of production and nothing of production — materials, vessel
 presets, brands, the floor product on an authored consignor, the serving
 recipe — so the bar's demand is met today while the ferment/still is the
 distillery build's. **The generic drain rule:** a row lives in the pack
-whose PROCESS makes it; `generic-objects` is the junk drawer, slimming
-(no brand, no demo bottle, no crop since libations). The corpo packs became **organizations** in wave 3: each ships
+whose PROCESS makes it; a good made of it lives in a pack of goods; what nobody makes
+lives in `nature`; what the engine hands out (a coin, a key, a corpse) and the kinds
+anybody extends live in the platform. The corpo packs became **organizations** in wave 3: each ships
 `content/organization.yaml` (its chart, at `/corpo/<key>/organization`, with its marks in `content/brands/` — authority the PM office, because
 a chart whose authority is *the committee over `/corpo/<key>`* recurses
 once the organization holds that very title) beside its mark and
@@ -1652,8 +1670,7 @@ hearthworks' inbound exit (still `goto`-only); the
 manifest version machinery + cross-pack dependency validation
 (`dependsOn` on an unknown id is ignored today, deliberately); the
 `staged` record status + runtime install / uninstall / marketplace;
-third-party namespacing; and the repo split. `generic-objects` is the
-junk drawer — expected to slim as trade packs take their objects.
+third-party namespacing; and the repo split.
 
 Left by the capability-packs build (arcana first): the **parked
 venue code** (`mud/world/{hearthworks,lounge,eternal}/**` — the
@@ -1679,32 +1696,22 @@ a manifest declares which, so the script still says).
   `elsewhere-baseline.txt` — `lint:pack-layout`.
 - `packages/content/platform/` — pack zero: `content/idea/` (the
   controllers, registries, catalogues, marshallers, vocabularies),
-  `content/place/void.yaml`, `elsewhere/compact/` (the executive, the
-  press, the offices), the namespace roots (`elsewhere/home/content.yaml`,
-  `elsewhere/studio/content.yaml`, `elsewhere/wiki/content.yaml`),
+  `content/place/void.yaml`, `content/compact/` and `documents/compact/` (the executive, the
+  press, the offices), the namespace roots (`content/home.yaml`,
+  `content/studio.yaml`, `content/wiki.yaml`),
   `documents/settings/`, `documents/blueprints/`, `documents/cmd/` (every
   engine verb's view).
-- `packages/content/nature/` — materials and biomes
-  (`elsewhere/stuff/content/idea/`) and the quantity tags.
-- `packages/content/species/` — the species/clade tree
-  (`elsewhere/stuff/content/idea/species/`). Names follow culture, so the
-  name banks are in `cultures`.
+- `packages/content/nature/` — species, materials, biomes, aromas, sensations, body modules and the
+  quantity tags. Names follow culture, so the name banks are in `cultures`.
 - `packages/content/cultures/` — the canonical cultures, one folder per
   culture under `/culture` ([culture.md](./culture.md)).
 - `packages/content/arcana/` — the first capability pack: `source/thing/`
   (Wand, Scroll, Spellbook, Conduit, Ring, Amulet, Potion),
   `source/idea/material/PotionMaterial.ts`, `source/idea/cmd/magic/` (the
   casting controllers), `content/idea/Discipline/` (the 18 `magic-*`
-  rows), `documents/cmd/magic/` (the views),
+  rows), `content/idea/magic/Spell/` and `content/thing/magic/` (the library), `documents/cmd/magic/` (the views),
   `documents/settings/magic.settings.yaml`, `documents/descriptor-banks/`.
-- `packages/content/arcane-library/` —
-  `source/thing/{GlowlightMote,SparkLocus}.ts`, and under
-  `elsewhere/stuff/content/` the spells (`idea/magic/Spell/`), every
-  clonable magic item (`thing/magic/`) and the draughts
-  (`idea/material/potion/`).
-- `packages/content/generic-objects/` — the object clusters under
-  `elsewhere/stuff/content/<branch>/<cluster>/` and the loose objects; no
-  recipes (every recipe is a trade's or a pack of goods').
+- `packages/content/{arms,clothing,furniture,tools,tableware}/` — the goods, and the recipes that make them.
 - `packages/content/trade-smithing/` — `content/thing/` (anvil, whetstone,
   workbench, the ingots) and `documents/recipes/`.
 - `packages/content/cuisine/` — `documents/recipes/` (every dish and
@@ -1716,7 +1723,7 @@ a manifest declares which, so the script still says).
   (its root is `/wiki`).
 - `packages/content/corpo-<key>/` × 5 — `content/organization.yaml`
   (the organization), `content/brands/` (its marks) and
-  `elsewhere/stuff/content/idea/corpo/Corpo/<key>.yaml` (the corpo mark).
+  `content/idea/Corpo/<key>.yaml` (the corpo mark).
 - `packages/content/panterasbox-lounge/` — the lounge whole:
   `content.yaml` (the FolderZone), `content/{place,thing,idea,agent}/`
   (the venue's rows, sorted by branch), `documents/msh/`,

@@ -163,7 +163,7 @@ and not live — empty meaning "no locality covers this".
   the eager insert and a Locality's self-registration converge.
 - ⚠ **Only `/address` is walked** — a Locality row anywhere else claims
   nothing (its address derives from its path). A pack ships its localities
-  under `/address` (`elsewhere/address/content/<address>.yaml`), whatever else it
+  under `/address` (`content/address/<address>.yaml`), whatever else it
   authors — a locality is the realm's, the same split as `Government` and
   `Watercourse` (the class is a system's, the instance is somebody's
   world). Since paths W11 the silent-absence trap the farmstead build found

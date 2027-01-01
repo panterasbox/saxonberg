@@ -250,7 +250,7 @@ edit would let content lower a need. Tried in this order:
 | what the box never runs: `docs/**`, `*.md`, `e2e/**`, `packages/wire/**`, `packages/rodney/**`, `packages/mcp/**`, `tools/**`, `deploy/**`, `.gitlab-ci.yml`, `Dockerfile`, `.dockerignore`, `.claude/**`, `.githooks/**`, `__tests__/**`, a pack's `wire/**`, `packages/server/scripts/**`, `vitest*.config.*`, `typedoc.json`, `.env.example`, lint/format/spelling config, `LICENSE` | live, nothing to apply |
 | a pack's `pack.yaml` | restart — *a pack's manifest*; added or removed, *a new pack* |
 | any `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | restart — *a new dependency* |
-| a pack's `content/`, `documents/` and `elsewhere/` | content, that pack |
+| a pack's `content/` and `documents/` | content, that pack |
 | `packages/client/**` | client |
 | `packages/types/**` | client, and restart — the server imports it |
 | `packages/server/src/schema/**` | restart — *a schema change* |

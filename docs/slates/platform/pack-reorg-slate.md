@@ -1,24 +1,37 @@
 # Pack reorg slate — every shared thing in a pack that says what it is
 
-> **Status: STARTED** — the first piece, `cuisine` at `/goods/cuisine`, shipped in !936
+> **Status: MOSTLY BUILT** — `cuisine` (!936), then everything else with the three folders (!961)
 > → [content-packs](../../subsystems/content-packs.md)
-> **Left:** `generic-objects` and `base-library` taken apart · the `/goods` packs after
-> cuisine (clothing, arms and armor, furniture, tools, tableware) · a home for species,
-> materials and smells (perhaps `/nature`) · `/arcane-library` off the top level · the
-> rows trades still ship under `/stuff` · one root per pack for content and documents
-> **Size:** a build
+> **Left:** whether `/stuff` goes away · what a wood belongs to, the forester or nature
+> **Size:** a tail
 
-> **Maturity:** sketched · 2026-12-29
+> **Maturity:** mostly built · 2026-12-31
 
 Opened 2026-12-29 by the owner, reviewing food and drink (!936): *"both of those I really want to eventually get down to almost nothing, and hopefully even get rid of them in favor of more specialized packs"*, and *"make sure we document the
 rest of it I dont wanna forget we need to reorg our content packs."*
 
-## Where it stands: `elsewhere/` is the list
+## What was built, 2026-12-31
 
-Since !961 a pack keeps what is not on its own ground in `elsewhere/`, so what this slate has to move can be seen: **1,116 files in 37 packs** (2026-12-31), 878 of them in
-`generic-objects`, `species`, `base-library` and `arcane-library`. `scripts/elsewhere-baseline.txt` has one line a pack, a number may only fall, and a new pack may not have the folder. 215 of
-the files lie on *another pack's* ground (173 wiki pages under `/wiki`, 32 of the platform's documents under `/compact`): moving one changes which pack ships it. `tools/pack-move.py` takes a
-list of moves by address and has a dry run; it does not move code.
+!961 first filed what lay off its pack's ground in a folder called `elsewhere/`, 1,116 files of 37 packs, and left it for a later build. That was the design session's mistake,
+and the owner said so before it merged: *"almost everything went in elsewhere/. the whole point of the build was to put things where they belong and this elsewhere dir is
+almost all of it. what are we going to have to do to do it for real"*. So the same branch did it: *"yeah do it, /nature is fine, room kinds in platform"*.
+
+**An address may change only when it is on a one-to-one list of moves** (`tools/pack-folders/emptied.yaml`, 1,117 of them). Every other address is as it was, every mention follows, and the
+proof is the whole world installed before and after, each row and document compared word for word through that list.
+
+| where it is now | what |
+|---|---|
+| `/nature`, pack `nature` | every species and biome, whoever farms or ships it; the materials nobody has to make; aromas, sensations, body modules, size charts |
+| `/goods/{arms,clothing,furniture,tools,tableware}` | the goods, and the recipes that make them (the smith's sword is a good; how he makes it is the trade's) |
+| `/platform` | what the engine hands out (`/platform/thing/issued/…`: coin, key, card, corpse), the kinds of room, wall, garment, vessel and person anybody extends, the fireboxes |
+| `/trade/<x>/idea/material/…` | a material that trade makes: flour, dough, lamp oil, milk |
+| `/system/arcana` | the library of spells and magic items |
+| `/religion/jeruelism`, pack `jeruelism` | the faith, out of the lounge's pack |
+| where they were | wiki pages, addresses, agencies, the platform's own roots: never misplaced, and now said in the manifest (`grounds:`) |
+
+Two calls the build made. **A room that comes furnished is a good**: the bathroom, bedroom, living room, kitchen, warming hut and drop-in restroom name beds and lamps,
+which are goods, so they are furniture's; the bare kinds of room and wall are the platform's. **The Compact's offices stay with the
+platform**, which cannot start without them.
 
 ## What is ruled
 
@@ -32,40 +45,10 @@ list of moves by address and has a dry run; it does not move code.
 6. **What belongs to a people goes with its culture** (brakk, a way of laying a table).
 7. ⛔ Not `/stuff/<pack>`: `Stuff` is the live object and a document is not one. Not `/library`: a trade is one too. No new pack at the very top.
 
-## What is there to move (counted 2026-12-29, before cuisine moves)
-
-| would become | from | rows, about |
-|---|---|---|
-| `/goods/clothing` | `generic-objects`: clothes, footing | 35 |
-| `/goods/arms` | `generic-objects`: arms, armor, traps | 30 |
-| `/goods/furniture` | `generic-objects`: fixtures, fireboxes, surfaces, the bed and seat kinds | 45 |
-| `/goods/tools` | `generic-objects`: gear, instruments, timepieces, casting | 50 |
-| `/goods/tableware` | `generic-objects`: vessels, cutlery; `base-library`: place settings | 25 |
-| materials | `base-library`: metals, woods, rock, earth, gases, tissues, textiles | 200 |
-| smells, tastes, sensations | `base-library` | 180 |
-| species | `species`, and what fishing, forestry, ranching, mining and others still ship | 260 with the crops |
-| buildings | `generic-objects`: `stuff/place` | 15 |
-
-The rest of `generic-objects` is odds and ends that belong to somebody already: the coin, the payment card and the key, the corpse, the person and the cat, rags and sweepings, the bandage, the flush valve.
-
-`arcane-library` (wands, scrolls and spells, 46 rows) is a pack of this kind already, filed at the top level as `/arcane-library` with its rows under `/stuff/{idea,thing}/magic`.
-
 ## Open
 
-1. ⭐ **Where nature lives.** Species, materials and smells are there before anybody made anything, so they are not goods. `/nature` was said and not ruled. One root or three?
-2. **Who owns a substance no trade makes**: water, air, granite, oak. Mining and forestry win some of them; does the material follow the trade that wins it, or stay with nature? (Rule 2 read strictly sends oak to forestry.)
-3. **Buildings.** The kinds of room and wall: goods, a pack of their own, or construction's?
-4. **What stays in the platform.** The person, the corpse, the coin, the key: things the engine itself hands out.
-5. **Is `arcane-library` goods?** A wand is; a spell is not. By rule 4 they want one root.
-6. **Do `/stuff/thing` and `/stuff/idea` go away**, or stay as the commons for whatever has no pack?
-7. **One build or several.** A move changes addresses everywhere and is proved by the same checks whatever its size, so a few big moves cost less than many small ones; but each blocks every other build in flight while it lands.
-
-## What cuisine leaves for the next one
-
-`tools/pack-move.py` is the script: it moves rows by rule and rewrites every reference, with a dry run, and can be pointed at another
-pack. What it could not see, and a hand had to: tests that build a path from pieces, prose that names a path, and a row's `extends:`
-that crosses the new border the wrong way. Two gates hold for every pack here: `lint:goods-packs` (a trade never depends on a goods
-pack) and `lint:one-substance` (a substance is defined once).
+1. **A substance a trade wins but does not make** (oak, granite, salt) is nature's today. Ruling 2 read strictly sends oak to forestry.
+2. **Does `/stuff` go away?** Only the reference world still has rows there (its rivers, lanes and ships).
 
 ## See also
 

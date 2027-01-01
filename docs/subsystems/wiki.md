@@ -132,7 +132,7 @@ creature card's species chip asks it from a projection, which cannot
 await. A cold index answers `null` and warms.
 
 ⭐ **The species pages** (species N19, `species`,
-`elsewhere/wiki/documents/main/`): one per people of the kit (slug = the common name:
+`documents/wiki/main/`): one per people of the kit (slug = the common name:
 `troll`, `human`, `constructed-person`, …), one each for the lambret and
 the ringtail, and one per rung of the tree with a folk name (slug = the
 clade's own name, lowercased — a clade has no common name: `mammalia`,
@@ -1172,7 +1172,7 @@ documents `` `[[Oak]]` ``, so this is not hypothetical: it put a
 A pack ships pages as `<slug>.wiki.yaml` — its fields (`title`,
 `subject`, `tags`, `related`, `spoilerLevel`) and the article's
 **markdown** in `body: |`. The file sits at
-`elsewhere/wiki/documents/<namespace>/`, or `documents/<namespace>/` in
+`documents/wiki/<namespace>/`, or `documents/<namespace>/` in
 `wiki-starter`, whose own ground is `/wiki`. The installer never
 writes rows: it **submits** through `createPage` / `editPage` **as the
 pack** (`asInstaller: <packId>` — the gate on exactly those two methods
