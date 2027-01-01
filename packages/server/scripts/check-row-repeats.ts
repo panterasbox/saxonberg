@@ -148,7 +148,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // front-page W5 −1 (the produce bag's `open: true` — a staged Vessel now) → 841.
   // food-and-drink W18 −1, measured: a midden and a wellhead are fixed by their class.
   // religion (2026-12-29) −3: the `seatIn:` lines of the things that are props → 837, both sides counted.
-  thing: 837,
+  thing: 835,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -249,7 +249,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // extend one `equine` kind for what every horse shares.
   // 1705 (wearables merge, 2026-12-28): base 1742, −20 here and −17 there, measured.
   // the cuisine move (2026-12-29): −1, measured.
-  idea: 1704,
+  idea: 1702,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

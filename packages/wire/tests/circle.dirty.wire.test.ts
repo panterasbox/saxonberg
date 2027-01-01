@@ -39,7 +39,7 @@ declareFile({
 /** A bedroom, stood up alone; its row places a wardrobe nobody owns. */
 const BEDROOM = '/goods/furniture/place/room/bedroom';
 /** Whose rows P holds, so that P may stand one up: an ordinary player has nothing in a circle to handle. */
-const CLOTHES = '/stuff/thing/clothes';
+const CLOTHES = '/goods/clothing/thing';
 const COAT = `${CLOTHES}/greatcoat`;
 /** And a kitchen's rows: something to season with, and to taste. */
 const KITCHEN = '/goods/cuisine';

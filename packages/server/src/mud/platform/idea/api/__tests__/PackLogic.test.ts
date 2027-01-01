@@ -359,7 +359,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
 });
 
 describe('PackLogic — pack integration (real packs + real class resolution)', () => {
-  it('install() discovers the shipped packs: nature + species + arcana + newbie-wilds', async () => {
+  it('install() discovers the shipped packs: nature + arcana + corpo-hollis', async () => {
     // No stub on loadClassByPath — exercises the real resolver against the
     // shipped Material/Biome/Species/Clade classes. No packRoots → real
     // discovery from server deps + module resolution to the
@@ -371,7 +371,7 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     // is the work its assertions need, not a longer clock.
     const discovered = await PackApi.discoverPacks();
     const byId = new Map(discovered.map((m) => [m.id, m]));
-    const read = ['nature', 'species', 'arcana', 'arcane-library', 'corpo-hollis'];
+    const read = ['nature', 'arcana', 'corpo-hollis'];
     for (const id of read) expect(byId.has(id), `${id} is discovered`).toBe(true);
     const closure = new Set<string>();
     const visit = (id: string): void => {
@@ -392,17 +392,15 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     // Content-kind dispatch: the quantity tag tables were loaded too.
     expect(base!.quantityTables).toBeGreaterThan(0);
 
-    const sp = results.find((r) => r.packId === 'species');
-    expect(sp).toBeDefined();
     const HOMO =
       '/nature/idea/species/animalia/chordata/mammalia/primates/hominidae/homo';
     // The kingdom Clade, the canonical human, and the two new casts.
-    expect(sp!.inserted).toContain('/nature/idea/species/animalia');
-    expect(sp!.inserted).toContain(`${HOMO}/sapiens`);
-    expect(sp!.inserted).toContain(`${HOMO}/trollius`);
-    expect(sp!.inserted).toContain(`${HOMO}/ghulius`);
+    expect(base!.inserted).toContain('/nature/idea/species/animalia');
+    expect(base!.inserted).toContain(`${HOMO}/sapiens`);
+    expect(base!.inserted).toContain(`${HOMO}/trollius`);
+    expect(base!.inserted).toContain(`${HOMO}/ghulius`);
     // ⭐ No species bank exists: names follow culture (the cultures pack's).
-    expect(sp!.documents['name-bank'] ?? 0).toBe(0);
+    expect(base!.documents['name-bank'] ?? 0).toBe(0);
 
     // The descriptor-bank document kind: the pools an unidentified magic
     // item draws its appearance from (magic-items D32). Same shape as
@@ -410,23 +408,11 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     const desc = results.find((r) => r.packId === 'arcana');
     expect(desc!.documents['descriptor-bank']).toBe(6);
 
-    // The template packs of wave 2: the arcane library — magic's catalog
-    // (the spells, the 2 loci, the 13 items, the 3 draughts) — and the
-    // five corpo packs (a mark + its brands each).
-    // ⚠ 31 → 32: the injury build added `frost`, the first heat-pump
-    // spell. 32 → 36: the magic-expression pass added stonefist,
-    // stone-lance, windrazor and acid-splash — the four channels magic
-    // never reached. 36 → 40: a wand for each, so a non-caster can wield
-    // them. ⭐ 41 → 43: the fire build added `conjure flame` and its
-    // locus — the heat side of the Light-split-from-Fire carve the
-    // glowlight proves on the light side, and the second implementer of
-    // `BurnerMixin.fuelSource()` (without which the kernel would ship a
-    // hook with a dead branch). This count is a real assertion about
-    // what the pack ships, so it moves when the pack does.
-    const arcane = results.find((r) => r.packId === 'arcane-library');
-    // 43 → 46: breathe-water, keep-warm and the wand of glowlight (underwater D18).
-    // 46 → 47: the wand kind (thing-rows W7), the abstract row six wands extend.
-    expect(arcane!.inserted).toHaveLength(47);
+    // Arcana's library: the spells, what they hold up in a room, the items and
+    // draughts made from them, and the wand kind the wands extend.
+    const arcane = results.find((r) => r.packId === 'arcana');
+    const library = arcane!.inserted.filter((p) => /^\/system\/arcana\/(?:idea\/Spell|idea\/material\/potion|thing\/magic|thing\/kind)\//.test(p));
+    expect(library).toHaveLength(47);
     expect(arcane!.inserted).toContain('/system/arcana/thing/kind/wand');
     expect(arcane!.inserted).toContain('/system/arcana/idea/Spell/glowlight');
     expect(arcane!.inserted).toContain('/system/arcana/thing/magic/glowlight-mote');

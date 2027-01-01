@@ -19,7 +19,7 @@ import { parse } from "yaml";
 import { rowFile, packFiles } from "../../../../scripts/pack-roots";
 
 // A32.2 scaffolding: a kernel test reading shipped content by path. Three
-// archetypes are the generic-objects pack's rows (content-packs wave 3);
+// archetypes are the furniture pack's rows (content-packs wave 3);
 // the kitchen is the cooking trade's bundle (libations — a venue
 // bundle lives with the trade whose instruments it collects).
 const ROW: Record<string, string> = {
@@ -39,7 +39,7 @@ interface Seed {
 const read = (name: string): Seed =>
   parse(readFileSync(rowFile(ROW[name] ?? name), "utf8")) as Seed;
 
-/** A generic-objects row with its commons kind folded in (the bed and seat kinds, thing-rows W7). */
+/** A row with its kind folded in (the bed and seat kinds, thing-rows W7). */
 const resolved = (name: string): Seed => {
   const row = read(name);
   if (!row.extends) return row;
@@ -47,10 +47,10 @@ const resolved = (name: string): Seed => {
   return { class: row.class ?? parent.class, data: { ...parent.data, ...row.data } };
 };
 
-/** Every fixture row the generic-objects pack puts in the commons, by address. */
+/** Every fixture the furniture pack ships, by address. */
 const commonsFixtures = (): string[] =>
   packFiles()
-    .filter((f) => f.tree === "content" && f.pack === "generic-objects" && f.address.startsWith("/goods/furniture/thing/fixture/"))
+    .filter((f) => f.tree === "content" && f.pack === "furniture" && f.address.startsWith("/goods/furniture/thing/fixture/"))
     .map((f) => f.address);
 
 const ARCHETYPES = ["bedroom", "kitchen", "bathroom", "living"] as const;
@@ -109,7 +109,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       "/platform/thing/Basin",
       // ⭐ The STALL needed a class too (sanitation N8, D12): a one-person
       // enclosure (the kernel `Booth`, which the TPA booth also is) with a
-      // latch thrown from inside. It ships in `generic-objects`.
+      // latch thrown from inside. It ships in `furniture`.
       "/goods/furniture/thing/Stall",
       // ⭐ The one fixture that DID need a class, made explicitly (this
       // test's own instruction). A sconce is a light that lives in a
@@ -117,7 +117,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // `Adornment` over the portable-light composition — no shipped
       // class is both, and faking it with a bare `Thing` would have made the
       // first thing a player hangs on a wall a decoration that emits
-      // nothing. It ships in `generic-objects` (a pack's `src/`), beside
+      // nothing. It ships in `furniture` (a pack's `src/`), beside
       // the row that names it.
       "/goods/furniture/thing/SconceLamp",
       // The storm lantern a windowless hut is worked by: a shipped `Lamp`

@@ -57,7 +57,7 @@ describe('discovery', () => {
 });
 
 describe('the shipped packs (real discovery, no install)', () => {
-  it('fifty-one ship; the trade packs order after generic-objects (wave 4a); the venues after their trades (wave 4b); the localities after residence (residences D18); every consigner after distribution (fermentation D10); the localities after water (watershed W9); the metal chain after ITS trades; every locality with a terminal after tpa (the TPA reform); ranching after farming (farmstead P9 — pasture is a field); the lanes and the hauler after transport (logistics); the textile chain after farming; the city after every trade whose premises it hosts (economic bootstrap D6)', async () => {
+  it('the trade packs order after nature; the venues after their trades (wave 4b); the localities after residence (residences D18); every consigner after distribution (fermentation D10); the localities after water (watershed W9); the metal chain after ITS trades; every locality with a terminal after tpa (the TPA reform); ranching after farming (farmstead P9 — pasture is a field); the lanes and the hauler after transport (logistics); the textile chain after farming; the city after every trade whose premises it hosts (economic bootstrap D6)', async () => {
     const ids = (await PackApi.discoverPacks()).map((m) => m.id);
     // ⭐ 43 → 46: the grain chain adds `trade-milling`, `trade-baking`
     // and `hearts-delight`; 46 → 47: forestry adds `trade-forestry`;
@@ -80,7 +80,7 @@ describe('the shipped packs (real discovery, no install)', () => {
     // 55 → 56: the whiskey build adds `trade-malting` (see the note at the
     // length assertion). ⭐ 56 → 57: the glass build adds `trade-glass`
     // (the batch, the hot-work window, the first windows), ordered after
-    // generic-objects and its leftover-suppliers (quarrying, fuel) — this
+    // its leftover-suppliers (quarrying, fuel) — this
     // very hazard arriving a FOURTH time: three branches each counted
     // correctly off 53 and only the sum (57) is right.
     //
@@ -141,7 +141,9 @@ describe('the shipped packs (real discovery, no install)', () => {
     // ⭐ 71 → 72: culture-language adds `cultures` (the canonical cultures —
     // rows only; test-fixtures' Terminus localities nest under its realm row).
     // ⭐ 72 → 73: the food build adds `cuisine` (the first pack of goods, rows only).
-    expect(ids).toHaveLength(73);
+    // ⭐ 73 → 76: elsewhere/ is emptied — `species`, `base-library`, `generic-objects` and
+    // `arcane-library` go; `nature`, the five packs of goods and `jeruelism` come.
+    expect(ids).toHaveLength(76);
     expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf('cultures'));
     // ⭐ The lounge buys at Market Street and rides there, and the street
     // stands on the trades it imports from.
@@ -165,24 +167,25 @@ describe('the shipped packs (real discovery, no install)', () => {
     expect(ids.indexOf('trade-sugar')).toBeGreaterThan(ids.indexOf('trade-quarrying'));
     expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf('trade-sugar'));
     expect(ids[0]).toBe('platform');
+    // The goods name the trades that make them, and the faith's book is carried by the lounge.
+    expect(ids.indexOf('arms')).toBeGreaterThan(ids.indexOf('trade-tailoring'));
+    expect(ids.indexOf('jeruelism')).toBeGreaterThan(ids.indexOf('panterasbox-lounge'));
     // ⭐ The venue orders after its trade and the water system its pool
     // and its sheet are.
     expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf('trade-ice'));
     expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf('water'));
-    // ⭐ The glass pack orders after generic-objects and the trades whose
+    // ⭐ The glass pack orders after the trades whose
     // leftovers it consumes (quarrying's sand/lime, fuel's ash).
-    expect(ids.indexOf('trade-glass')).toBeGreaterThan(ids.indexOf('generic-objects'));
     expect(ids.indexOf('trade-glass')).toBeGreaterThan(ids.indexOf('trade-quarrying'));
     expect(ids.indexOf('trade-glass')).toBeGreaterThan(ids.indexOf('trade-fuel'));
-    // ⭐ The drilling pack orders after generic-objects and after the
+    // ⭐ The drilling pack orders after the
     // `ground` system, whose `Deposit` holds the fluid bodies it reads.
     // ⚠ Deliberately NOT after trade-mining or trade-quarrying: a bore
     // is not a cut, and depending on either would have made the trade
     // claim a chain it does not belong to.
-    expect(ids.indexOf('trade-drilling')).toBeGreaterThan(ids.indexOf('generic-objects'));
     expect(ids.indexOf('trade-drilling')).toBeGreaterThan(ids.indexOf('ground'));
     for (const trade of ['trade-smithing', 'trade-cooking', 'trade-hospitality', 'trade-distilling']) {
-      expect(ids.indexOf(trade)).toBeGreaterThan(ids.indexOf('generic-objects'));
+      expect(ids.indexOf(trade)).toBeGreaterThan(ids.indexOf('nature'));
     }
     for (const trade of ['trade-smithing', 'trade-cooking']) {
       expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf(trade));

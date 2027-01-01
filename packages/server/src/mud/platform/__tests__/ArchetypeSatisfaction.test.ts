@@ -82,10 +82,10 @@ function coldBoxAt(k: number): ColdBox {
   return box;
 }
 
-/** The shipped ROOM archetypes, read off the generic-objects pack. */
+/** The shipped ROOM archetypes, the furniture pack's. */
 function roomArchetypeDocs(): StoredDocument[] {
   return shippedDocuments('archetype')
-    .filter((d) => d.pack === 'generic-objects')
+    .filter((d) => d.pack === 'furniture' && !d.path.endsWith('/passenger-conveyance'))
     // Hand-parsed rather than YAML-loaded: these rows are flat, and the
     // point of reading the REAL files is that the shipped archetypes are
     // what is under test, not a fixture that agrees with them.

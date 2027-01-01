@@ -63,7 +63,7 @@ import { shippedDocuments } from '../../../../../../scripts/pack-roots';
 /** The same tiny reader the satisfaction suite uses — the REAL rows. */
 function roomArchetypeDocs(): StoredDocument[] {
   return shippedDocuments('archetype')
-    .filter((d) => d.pack === 'generic-objects')
+    .filter((d) => d.pack === 'furniture' && !d.path.endsWith('/passenger-conveyance'))
     .map((d) => ({ raw: readFileSync(d.file, 'utf8'), id: d.path.split('/').pop()! }))
     .map(({ raw, id }) => {
       const lines = raw.split('\n').filter((l) => !l.trimStart().startsWith('#'));

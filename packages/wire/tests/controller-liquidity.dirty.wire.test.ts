@@ -66,7 +66,8 @@ function PACKS(): string[] {
   return [
     'cuisine',
     'platform',
-    'generic-objects',
+    'tableware',
+    'nature',
     'panterasbox-lounge',
     'test-fixtures',
     'residence',
@@ -543,7 +544,7 @@ const ACTS: Act[] = [
   { key: 'chronicle', at: SQUARE, cmd: () => 'chronicle' },
   /* ── the shell's file verbs (the tree is not a Stuff; state is the answer) ── */
   { key: 'cat', at: SQUARE, cmd: () => 'cat /platform/thing/issued/rag' },
-  { key: 'ls', at: SQUARE, cmd: () => 'ls /stuff/thing/vessel' },
+  { key: 'ls', at: SQUARE, cmd: () => 'ls /goods/tableware/thing/vessel' },
   { key: 'grep', at: SQUARE, cmd: () => 'grep rag /stuff/thing' },
   { key: 'mkdir', at: SQUARE, cmd: () => 'mkdir ~/cliq' },
   { key: 'cp', at: SQUARE, cmd: () => 'cp /platform/thing/issued/rag ~/rag' },

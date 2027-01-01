@@ -317,6 +317,6 @@ suite('+ the gate', () => {
     });
     const out = `${r.stdout}\n${r.stderr}`;
     expect(r.status, out).not.toBe(0);
-    expect(out, out).toMatch(/\/world\/testbed\/place\/pasted.*extend `\/stuff\/place\/brick-and-slate`/);
+    expect(out, out).toMatch(/\/world\/testbed\/place\/pasted.*extend `\/platform\/place\/brick-and-slate`/);
   }, 300_000);
 });

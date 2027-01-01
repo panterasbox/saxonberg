@@ -192,7 +192,7 @@ describe('libations annexes — the floor rows fit the faucet', () => {
     expect(annexStock('brewing'), 'brewing').toBe(0);
     // A corpo pack is capital + the mark: no product, no locality.
     for (const r of rows.filter((r) => r.pack.startsWith('corpo-'))) {
-      expect(r.path.startsWith('/corpo/') || r.path.startsWith('/stuff/idea/corpo/Corpo/'), r.path).toBe(true);
+      expect(r.path.startsWith('/corpo/'), r.path).toBe(true);
     }
     // … and those are all of them: no good with a census key stands on no floor.
     expect(floorRows.length).toBe(7 + 2 + 9 + 11 + 4 + 5);

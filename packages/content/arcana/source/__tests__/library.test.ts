@@ -57,7 +57,7 @@ describe('the arcane library — every row installs', () => {
     expect(rows.filter((r) => r.row.abstract === true)).toHaveLength(1);
   });
 
-  it('every class resolves — the pack's own into it, the rest into the kernel', async () => {
+  it('every class resolves — its own into this pack, the rest into the kernel', async () => {
     for (const { file, row } of rows) {
       const cls = classOf(row);
       expect(cls, file).toBeTruthy();

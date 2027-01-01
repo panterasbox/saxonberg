@@ -976,7 +976,7 @@ suite('16 — a business’s name', () => {
     note(`16: ${said.slice(0, 500)}`);
     expect(said).toMatch(/by the Moderators' Guild/);
     expect(said).toMatch(/the Constabulary/);
-    expect(said).not.toMatch(/\/stuff\/idea\/Organization|\/compact\//);
+    expect(said).not.toMatch(/\/(?:stuff|platform)\/idea\/Organization|\/compact\//);
   }, 600_000);
 });
 
@@ -1092,8 +1092,8 @@ const PASTED_WOOD = (name: string): string[] => [
 ];
 
 const WOOD_ROWS = {
-  'stuff/idea/material/wood/planted-elm.yaml': PASTED_WOOD('planted elm'),
-  'stuff/idea/material/wood/planted-yew.yaml': PASTED_WOOD('planted yew'),
+  'nature/idea/material/wood/planted-elm.yaml': PASTED_WOOD('planted elm'),
+  'nature/idea/material/wood/planted-yew.yaml': PASTED_WOOD('planted yew'),
 };
 
 const DEAD_REQUIRES = {
@@ -1214,8 +1214,8 @@ suite.skipIf(!B2)('B2 — every checkpoint can fail', () => {
     await red('18 · extends the kind', () => {
       const ext = (n: string): string[] => ['extends: /nature/idea/material/kind/wood', 'data:', `  name: ${n}`];
       const { status, out } = plantedGate({
-        'stuff/idea/material/wood/planted-elm.yaml': ext('planted elm'),
-        'stuff/idea/material/wood/planted-yew.yaml': ext('planted yew'),
+        'nature/idea/material/wood/planted-elm.yaml': ext('planted elm'),
+        'nature/idea/material/wood/planted-yew.yaml': ext('planted yew'),
       });
       expect(status, out).not.toBe(0);
     });

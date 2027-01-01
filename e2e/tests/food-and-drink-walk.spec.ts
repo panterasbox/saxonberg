@@ -44,7 +44,6 @@ const COOKHOUSE = '/world/terminus/city/hearthworks/place/cookhouse';
 const CAFE = '/world/terminus/city/market/cafe';
 const COMMITTEES = ['/world/lounge', '/world/terminus', '/world/testbed'];
 
-const ITEMS = '/stuff/thing/items/';
 const MATTER = '/nature/idea/material/';
 /** A pizza as a hand made one: its parts, so that it has a taste. */
 const PIE = {
@@ -280,7 +279,7 @@ test.describe('food and drink — walked', () => {
     const { page } = cook;
     await runCommand(page, 'open window');
     for (let i = 0; i < 2; i++) {
-      const { id } = await stage<{ id: string }>('test-hand', { handle: cook.name, template: `${ITEMS}dry-log` });
+      const { id } = await stage<{ id: string }>('test-hand', { handle: cook.name, template: '/goods/tools/thing/dry-log' });
       await type(page, `stoke #${id} into oven`, /You lay |no room/i);
     }
     await type(page, 'light oven', /alight|already|burning/i);
@@ -290,8 +289,8 @@ test.describe('food and drink — walked', () => {
     for (let i = 0; i < 2; i++) {
       lots.push({
         roots: [await put(cook, '/goods/cuisine/thing/larder/root-vegetables'), await put(cook, '/goods/cuisine/thing/larder/root-vegetables')],
-        meat: await put(cook, `${ITEMS}stew-meat`),
-        bowl: await put(cook, `${ITEMS}bowl`),
+        meat: await put(cook, '/nature/thing/stew-meat'),
+        bowl: await put(cook, '/goods/tableware/thing/bowl'),
       });
     }
     const [mine] = lots;
@@ -336,7 +335,7 @@ test.describe('food and drink — walked', () => {
     const wren = await person(browser, 'Corin', CAFE);
     const iffy = await person(browser, 'Tamsin', CAFE);
     for (let i = 0; i < 2; i++) {
-      for (const piece of [`${ITEMS}plated-dish`, '/goods/tableware/thing/cutlery/table-fork', '/goods/tableware/thing/cutlery/table-knife', '/trade/hospitality/thing/serving-vessel/mug']) await put(wren, piece);
+      for (const piece of ['/goods/tableware/thing/plated-dish', '/goods/tableware/thing/cutlery/table-fork', '/goods/tableware/thing/cutlery/table-knife', '/trade/hospitality/thing/serving-vessel/mug']) await put(wren, piece);
     }
     const from = await mark(iffy);
     await type(wren.page, 'arrange table for 2', 'You lay two places.');
@@ -355,7 +354,7 @@ test.describe('food and drink — walked', () => {
     await type(wren.page, `look #${pie}`, /Six (?:ragged )?slices are left\./);
     await expect(card(/Six (?:ragged )?slices are left\./)).toBeVisible();
     await shot(wren.page, 'f1-pizza');
-    const bowl = await put(wren, `${ITEMS}bowl`, STEW);
+    const bowl = await put(wren, '/goods/tableware/thing/bowl', STEW);
     await type(wren.page, `look #${bowl}`, 'a thick brown stew of roots and meat');
     await expect(card(/a thick brown stew of roots and meat/)).toBeVisible();
     await shot(wren.page, 'f2-stew');

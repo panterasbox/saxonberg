@@ -53,7 +53,7 @@ const CHANDLERY = '/world/testbed/idea/chandlery';
 /** A bedroom, stood up alone; its wardrobe is the way into a circle (`circle.dirty`'s staging). */
 const BEDROOM = '/goods/furniture/place/room/bedroom';
 /** Where the phone rows are kept. */
-const GEAR = '/stuff/thing/gear';
+const GEAR = '/goods/tools/thing/gear';
 /** The office whose releases may reach the sign-in screen, and a masthead that is none of the executive's. */
 const EXECUTIVE = '/compact/executive/organization/prime-minister';
 const OUTSIDE = '/world/testbed/idea/gazette-office';

@@ -95,9 +95,8 @@ const readManifest = (key: string): Manifest =>
 
 describe('the five corpo organizations, as authored', () => {
   it('⭐ there is one per corpo mark — none missing, none invented', () => {
-    const MARKS = '/stuff/idea/corpo/Corpo/';
     const rows = packFiles().filter((f) => f.tree === 'content' && f.pack.startsWith('corpo-')).map((f) => f.address);
-    const marks = rows.filter((a) => a.startsWith(MARKS)).map((a) => a.slice(MARKS.length)).sort();
+    const marks = rows.map((a) => /^\/corpo\/([^/]+)\/idea\/\1$/.exec(a)?.[1]).filter((k): k is string => k !== undefined).sort();
     const orgs = rows
       .map((a) => /^\/corpo\/([^/]+)\/organization$/.exec(a)?.[1])
       .filter((k): k is string => k !== undefined)

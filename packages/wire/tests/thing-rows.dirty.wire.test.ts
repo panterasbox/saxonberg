@@ -1039,7 +1039,7 @@ suite('18 — the gate', () => {
   it('⭐ a planted garment pasting the top family’s slots fails, naming the family to extend', () => {
     const { status, out } = plantedGate(PASTED_JERKIN);
     expect(status, out).not.toBe(0);
-    expect(out, out).toMatch(/\/world\/testbed\/thing\/pasted-jerkin.*extend `\/stuff\/thing\/clothes\/kind\/top`/);
+    expect(out, out).toMatch(/\/world\/testbed\/thing\/pasted-jerkin.*extend `\/platform\/thing\/clothes\/kind\/top`/);
   }, 300_000);
 });
 

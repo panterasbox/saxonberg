@@ -6,12 +6,12 @@
  */
 import '../../../../test-bootstrap';
 import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Kinetics, type KineticSpec } from '../Kinetics';
 import { MakeupFold } from '../MakeupFold';
 import { Piecewise } from '../../Trajectory';
+import { rowFile } from '../../../../../scripts/pack-roots';
 import type { CompositionEntry } from '../Mixture';
 import Material from '../Material';
 import Water from '../../../platform/idea/material/Water';
@@ -25,13 +25,10 @@ import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
-const KINDS = '../../../../../../content/';
-const MEAT = 'nature/elsewhere/stuff/content/idea/material/kind/soft-tissue';
-const ALLIUM = 'cuisine/content/idea/material/kind/allium';
+const MEAT = '/nature/idea/material/kind/soft-tissue';
+const ALLIUM = '/goods/cuisine/idea/material/kind/allium';
 const shipped = (row: string): KineticSpec[] =>
-  (YAML.parse(readFileSync(fileURLToPath(new URL(`${KINDS}${row}.yaml`, import.meta.url)), 'utf8')) as {
-    data: { kinetics: KineticSpec[] };
-  }).data.kinetics;
+  (YAML.parse(readFileSync(rowFile(row), 'utf8')) as { data: { kinetics: KineticSpec[] } }).data.kinetics;
 
 const held = (kelvin: number, seconds: number): Piecewise =>
   new Piecewise([{ fromS: 0, toS: seconds, startValue: kelvin, target: kelvin, tau: 0 }]);

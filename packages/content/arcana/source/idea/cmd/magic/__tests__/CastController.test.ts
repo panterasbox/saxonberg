@@ -63,7 +63,7 @@ class Room extends ContainerMixin(ContainableMixin(Idea)) {}
 
 /** Every shipped spell row, in the spells' own folder. */
 const SPELL_ROWS = packFiles().filter(
-  (f) => f.tree === "content" && /^\/stuff\/idea\/magic\/Spell\/[^/]+$/.test(f.address),
+  (f) => f.tree === "content" && /^\/system\/arcana\/idea\/Spell\/[^/]+$/.test(f.address),
 );
 
 let seq = 0;

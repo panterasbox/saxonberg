@@ -147,14 +147,14 @@ function contentRows(): Row[] {
     ...rowsIn('nature', '/nature/idea/material/textile'),
     // The mug's earthenware (size and carrying W6 gave it a material).
     ...rowsIn('nature', '/nature/idea/material/ceramic'),
-    ...rowsIn('generic-objects', '/goods/furniture/thing/fixture'),
+    ...rowsIn('furniture', '/goods/furniture/thing/fixture'),
     // The family folders a row moved into (row-folders W4).
-    ...sub('generic-objects', '/goods/furniture/thing/fixture', ['fitting', 'furniture', 'water-fixture']),
+    ...sub('furniture', '/goods/furniture/thing/fixture', ['fitting', 'furniture', 'water-fixture']),
     // The range joined the fireboxes (row-folders W4).
-    ...rowsIn('generic-objects', '/platform/thing/firebox').filter((r) => r.path === '/platform/thing/firebox/range'),
+    ...rowsIn('platform', '/platform/thing/firebox').filter((r) => r.path === '/platform/thing/firebox/range'),
     // ⭐ The kinds the rows extend: `sack` and `culture-jar` (thing-rows W4),
     // `seat` and `bed` (W7 — the stool, the fixture bed).
-    ...rowsIn('generic-objects', '/stuff/thing/kind').filter((r) =>
+    ...rowsIn('platform', '/platform/thing/kind').filter((r) =>
       ['/platform/thing/kind/sack', '/platform/thing/kind/culture-jar', '/platform/thing/kind/seat', '/platform/thing/kind/bed'].includes(r.path),
     ),
     ...rowsIn('trade-hospitality', `${ROOT}/thing`),

@@ -75,7 +75,7 @@ describe('The Weeping Moor — content integrity', () => {
       // A Floor by its own class line, or by the floor kind it extends
       // (thing-rows W9).
       expect(floor.class ?? floor.extends).toMatch(
-        /^(\/platform\/thing\/Floor|\/stuff\/thing\/kind\/floor)$/,
+        /^(\/platform\/thing\/Floor|\/platform\/thing\/kind\/floor)$/,
       );
       expect(floor.data?.surfaceBulk).toBe(true);
       // Authored empty — no standing water; the rain fills it.

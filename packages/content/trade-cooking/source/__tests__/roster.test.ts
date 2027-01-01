@@ -170,15 +170,16 @@ function contentRows(): Row[] {
     ...rowsIn('nature', '/nature/idea/material/textile'),
     // ⭐ The `sack` kind every pantry sack extends (thing-rows W4), and the
     // `glazed-ware` kind the bowls, dishes and crocks extend (W9).
-    ...rowsIn('generic-objects', '/stuff/thing/kind').filter(
+    ...rowsIn('platform', '/platform/thing/kind').filter(
       (r) => r.path === '/platform/thing/kind/sack' || r.path === '/platform/thing/kind/glazed-ware',
     ),
-    ...rowsIn('generic-objects', '/stuff/thing/items'),
-    ...rowsIn('generic-objects', '/goods/tableware/thing/cutlery'),
-    ...rowsIn('generic-objects', '/goods/furniture/thing/fixture'),
+    ...rowsIn('tableware', '/goods/tableware/thing'),
+    ...rowsIn('nature', '/nature/thing'),
+    ...rowsIn('tableware', '/goods/tableware/thing/cutlery'),
+    ...rowsIn('furniture', '/goods/furniture/thing/fixture'),
     // The fixtures' family folders (row-folders W4).
     ...['fitting', 'furniture', 'water-fixture'].flatMap((f) =>
-      rowsIn('generic-objects', `/goods/furniture/thing/fixture/${f}`),
+      rowsIn('furniture', `/goods/furniture/thing/fixture/${f}`),
     ),
     ...rowsIn('trade-farming', '/trade/farming/idea/material'),
     ...rowsIn('trade-farming', '/trade/farming/idea/material/kind'),
@@ -191,9 +192,9 @@ function contentRows(): Row[] {
     // and render tallow out of the stew meat, which is the one thing on a
     // carcass you actually want to eat.
     ...rowsIn('trade-ranching', '/trade/ranching/thing'),
-    ...rowsIn('trade-ranching', '/nature/idea/material/food'),
+    ...rowsIn('trade-ranching', '/trade/ranching/idea/material/food'),
     // The ranching fats sit in organic/ (row-folders W9: a fat is a Lipid, not a Food).
-    ...rowsIn('trade-ranching', '/nature/idea/material/organic'),
+    ...rowsIn('trade-ranching', '/trade/ranching/idea/material/organic'),
     ...rowsIn('trade-cooking', `${ROOT}/idea/material`),
     ...rowsIn('trade-cooking', `${ROOT}/thing`),
     ...['cut', 'provision', 'package', 'cookware', 'kind'].flatMap((f) =>

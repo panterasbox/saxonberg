@@ -102,7 +102,7 @@ suite('the shipped world answers', () => {
     // is an operator report with no projected field behind it.
     const said = await founder.prose('pack status');
     const { packs } = installedPacks();
-    for (const id of ['platform', 'wiki-starter', 'generic-objects']) {
+    for (const id of ['platform', 'wiki-starter', 'furniture']) {
       expect(packs.has(id), `${id} should be a workspace pack`).toBe(true);
       expect(said, `pack status should name ${id}`).toContain(id);
     }

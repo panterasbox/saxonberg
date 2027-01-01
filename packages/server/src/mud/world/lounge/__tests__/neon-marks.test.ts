@@ -48,7 +48,7 @@ function shippedMarks(): Loose[] {
 
 function shippedCorpos(): Loose[] {
   return FIRMS.map((k) =>
-    (parse(readFileSync(rowFile(`/stuff/idea/corpo/Corpo/${k}`), "utf8")) as { data: Loose }).data,
+    (parse(readFileSync(rowFile(`/corpo/${k}/idea/${k}`), "utf8")) as { data: Loose }).data,
   );
 }
 

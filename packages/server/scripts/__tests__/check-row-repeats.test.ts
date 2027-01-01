@@ -268,7 +268,7 @@ describe("⭐ the kind rule (place-rows D8)", () => {
       l.mockRestore();
     }
     const out = lines.join("\n");
-    expect(out).toMatch(/\/test\/planted\/place\/shop.*extend `\/stuff\/place\/brick-and-slate`/);
+    expect(out).toMatch(/\/test\/planted\/place\/shop.*extend `\/platform\/place\/brick-and-slate`/);
   }, 120_000);
 });
 
@@ -307,7 +307,7 @@ describe("⭐ thing armed (thing-rows W9)", () => {
     }
     const out = lines.join("\n");
     expect(out).toMatch(/thing pasted lines/);
-    expect(out).toMatch(/\/test\/planted\/thing\/jerkin.*extend `\/stuff\/thing\/clothes\/kind\/top`/);
+    expect(out).toMatch(/\/test\/planted\/thing\/jerkin.*extend `\/platform\/thing\/clothes\/kind\/top`/);
   }, 120_000);
 
   it("the same garment extending the kind states nothing and counts nothing", () => {

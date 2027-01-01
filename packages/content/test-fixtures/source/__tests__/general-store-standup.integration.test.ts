@@ -323,7 +323,7 @@ describe("general-store standup (real seeds)", () => {
     ModuleApi.registerPackSource(codeOf("trade-glass"), "/trade/glass");
     ModuleApi.registerPackSource(codeOf("trade-ceramics"), "/trade/ceramics");
     ModuleApi.registerPackSource(codeOf("trade-tanning"), "/trade/tanning");
-    ModuleApi.registerPackSource(codeOf("generic-objects"), "/generic-objects");
+    ModuleApi.registerPackSource(codeOf("furniture"), "/goods/furniture");
     // ⚠⚠ The FABRIC forms (`woven`, `knit`, `felted`) are platform
     // documents now (load-on-use W2), resident in every suite from the
     // shipped files (`test-bootstrap`'s `rememberKernelDocuments`) — the

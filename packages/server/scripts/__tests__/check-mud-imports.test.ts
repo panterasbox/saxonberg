@@ -68,7 +68,7 @@ describe('check-mud-imports.packImportRefusal', () => {
 
   it('a pack-to-pack import needs the dependency line', () => {
     expect(packImportRefusal(FILE, '@saxonberg/content-platform/source/thing/X', CTX)).toBeNull();
-    expect(packImportRefusal(FILE, '@saxonberg/content-arcane-library/source/thing/GlowlightMote', CTX)).toMatch(
+    expect(packImportRefusal(FILE, '@saxonberg/content-furniture/source/thing/Stall', CTX)).toMatch(
       /not in arcana's package.json dependencies/,
     );
   });
