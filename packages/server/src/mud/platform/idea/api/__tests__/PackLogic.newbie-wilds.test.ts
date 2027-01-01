@@ -1,7 +1,7 @@
 /**
  * The newbie-wilds pack (pack-installer W1.10) — the installer proven on
  * REAL content: the fourth shipped pack, 24 `/world/newbie-wilds/…`
- * rows under the widened `content/world/` template root.
+ * rows on their own ground.
  *
  * ⚠ Scaffolding, not precedent (slate A32.2): by ring discipline the
  * installer's own tests run against ugly fixture packs and a pack's
@@ -12,10 +12,10 @@
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createRequire } from 'module';
-import { dirname, join, relative } from 'path';
-import { cpSync, mkdirSync, readFileSync, readdirSync } from 'fs';
+import { join, relative } from 'path';
+import { readFileSync } from 'fs';
 import YAML from 'yaml';
+import { packFiles } from '../../../../../../scripts/pack-roots';
 import { PackApi } from '../../../../api/pack';
 import type { PackReconcileResult } from '../../../../api/pack';
 import {
@@ -28,17 +28,15 @@ import {
   writePack,
   writeDomainFile,
   cleanupPacks,
+  packFile,
+  put,
 } from './pack-harness';
 
 // ⭐ The newbie-wilds pack folded into `test-fixtures` (launch-world-fold
 // W1). Its rows are still real, so this test rebuilds the old pack in a
 // tmp dir from them — the installer is still proven on real content, and
 // the subject is still the frontier's own rows, not the whole test world.
-const FIXTURES = join(
-  dirname(createRequire(import.meta.url).resolve('@saxonberg/content-test-fixtures/package.json')),
-  'content',
-);
-const CONTENT = FIXTURES;
+const ROWS = packFiles().filter((f) => f.pack === 'test-fixtures' && f.tree === 'content');
 
 /** The old newbie-wilds pack, rebuilt from its folded rows. */
 function wildsPack(): string {
@@ -51,12 +49,11 @@ function wildsPack(): string {
       },
     },
   });
-  cpSync(join(FIXTURES, 'world', 'newbie-wilds'), join(root, 'content', 'world', 'newbie-wilds'), { recursive: true });
-  mkdirSync(join(root, 'content', 'stuff', 'idea', 'Watercourse'), { recursive: true });
-  cpSync(
-    join(FIXTURES, 'stuff', 'idea', 'Watercourse', 'steading.yaml'),
-    join(root, 'content', 'stuff', 'idea', 'Watercourse', 'steading.yaml'),
+  const ours = ROWS.filter(
+    (f) => f.address.startsWith('/world/newbie-wilds/') || f.address === '/stuff/idea/Watercourse/steading',
   );
+  expect(ours.length).toBeGreaterThan(20);
+  for (const f of ours) put(packFile(root, f.address), readFileSync(f.file, 'utf-8'));
   return root;
 }
 
@@ -72,7 +69,7 @@ afterEach(() => {
 });
 
 describe('the widened domain-kind walk', () => {
-  it('a fixture file under content/world/ reconciles to /world/…', async () => {
+  it('a row on /world/… reconciles to its address', async () => {
     const root = writePack('p', []);
     writeDomainFile(root, { rel: 'world/x/y.yaml', class: '/platform/thing/Thing', data: { name: 'y' } });
     vi.spyOn(await import('../../../../api/stuff').then((m) => m.StuffApi), 'loadClassByPath')
@@ -163,26 +160,18 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
 
   it('a store holding UNSTAMPED rows at the pack\'s paths refuses the pack — nothing is adopted', async () => {
     // Rows nobody stamped, at the pack's own paths, built from the real files.
-    let n = 0;
-    const walk = (dir: string): void => {
-      for (const entry of readdirSync(dir)) {
-        const full = join(dir, entry);
-        if (!entry.endsWith('.yaml')) {
-          walk(full);
-          continue;
-        }
-        const doc = YAML.parse(readFileSync(full, 'utf-8')) as Record<string, unknown>;
-        store.rows.push({
-          _id: `seed-${++n}`,
-          path: '/' + relative(CONTENT, full).replace(/\.yaml$/, ''),
-          class: doc.class as string,
-          data: (doc.data as Record<string, unknown>) ?? {},
-          __col: 'content',
-        });
-      }
-    };
-    walk(join(CONTENT, 'world', 'newbie-wilds'));
-    expect(n).toBe(35);
+    const wilds = ROWS.filter((f) => f.address.startsWith('/world/newbie-wilds/'));
+    wilds.forEach((f, i) => {
+      const doc = YAML.parse(readFileSync(f.file, 'utf-8')) as Record<string, unknown>;
+      store.rows.push({
+        _id: `seed-${i}`,
+        path: f.address,
+        class: doc.class as string,
+        data: (doc.data as Record<string, unknown>) ?? {},
+        __col: 'content',
+      });
+    });
+    expect(wilds).toHaveLength(35);
 
     const r = await withParent();
     expect(r.failure?.step).toBe('reconcile');

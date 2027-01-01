@@ -1,16 +1,13 @@
 /**
- * The template walk (content-packs wave 3, step 4.1): every `.yaml` under
- * `content/` outside the declared non-template kind dirs is a template
- * row at the path its file mirrors — `content/corpo/x/organization.yaml`,
- * `content/home.yaml`, `content/wiki/main.yaml` included; a wiki PAGE
- * beside a zone row is `.md` and is read by the wiki kind; `cmd/` is
- * skipped at any depth; `settings/` is the settings kind.
+ * What the installer makes of a pack's files: a row, a document or code by the
+ * tree a file is in, its address by the folders it is under, a document's kind
+ * by its name. No folder's name means anything, and what is wrong stops the
+ * pack and is named: nothing is guessed, skipped or filled in.
  */
 
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdirSync, writeFileSync } from 'fs';
-import { join, dirname } from 'path';
+import { join } from 'path';
 import { PackApi } from '../../../../api/pack';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import {
@@ -18,10 +15,13 @@ import {
   stubClassResolution,
   quietConsole,
   contentRows,
-  writePack,
-  writeSettingsFile,
-  cleanupPacks,
   documentRows,
+  writePack,
+  writeDocumentFile,
+  writeSettingsFile,
+  packFile,
+  put,
+  cleanupPacks,
 } from './pack-harness';
 
 beforeEach(() => {
@@ -36,82 +36,114 @@ afterEach(() => {
   cleanupPacks();
 });
 
-function write(root: string, rel: string, body: string): void {
-  const file = join(root, 'content', rel);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, body);
-}
+const filed = (): string[] => documentRows().map((d) => `${String(d.kind)} ${String(d.path)}`).sort();
 
-describe('the template walk', () => {
-  it('walks every content yaml outside the kind dirs, at the path the file mirrors', async () => {
+describe('what a file is, and where it lands', () => {
+  it('a row lands at its address, on the pack\'s ground, at the ground itself and on other ground', async () => {
     const root = writePack('platform', [
-      { rel: 'corpo/x/organization.yaml', data: { name: 'x' } },
-      { rel: 'home.yaml', data: { name: 'home' } },
-      { rel: 'wiki/main.yaml', data: { name: 'main' } },
-      { rel: 'platform/idea/cmd/perception/LookController.yaml', data: {} },
-      { rel: 'studio/eternal/hall.yaml', data: {} },
+      { rel: 'platform.yaml' },
+      { rel: 'platform/idea/cmd/perception/LookController.yaml' },
+      { rel: 'home.yaml' },
+      { rel: 'corpo/x/organization.yaml' },
+      { rel: 'wiki/main.yaml' },
     ], { root: '/platform' });
-    // (A wiki PAGE beside the zone row is `.md` — the wiki kind's, tested
-    // with the registry in PackLogic.wiki.test; this harness has none.)
     writeSettingsFile(root, 's', [{ key: 'k', value: 'v' }]);
-    // A view under cmd/ at ANY depth is never a template.
-    write(root, 'platform/cmd/perception/look.yaml', 'verbs: [look]\ndescription: look\ncontroller: /platform/idea/cmd/perception/LookController\n');
-    write(root, 'studio/eternal/cmd/provision.yaml', 'verbs: [provision]\ndescription: provision\ncontroller: ../command/ProvisionController\n');
+    const view = { verbs: ['look'], description: 'look', controller: '/platform/idea/cmd/perception/LookController' };
+    writeDocumentFile(root, 'command-view', 'cmd/perception/look', view);
+    writeDocumentFile(root, 'command-view', '/studio/eternal/cmd/provision', { ...view, verbs: ['provision'] });
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.error ?? '').toBe('');
-    expect(r!.failure).toBeNull();
     expect(contentRows().map((c) => c.path).sort()).toEqual([
       '/corpo/x/organization',
       '/home',
+      '/platform',
       '/platform/idea/cmd/perception/LookController',
-      '/studio/eternal/hall',
       '/wiki/main',
     ]);
+    expect(filed()).toEqual(['command-view /platform/cmd/perception/look', 'command-view /studio/eternal/cmd/provision']);
     expect(r!.merged).toEqual(['/settings/s']);
-    // The top-level cmd/ view is the command-view kind; the nested cmd/ is
-    // skipped by the template walk and read as a content-tree view (ONE
-    // rule for every template tree — wave 4a), keyed `studio/eternal/cmd/provision`.
-    expect(r!.documents['command-view']).toBe(2);
   });
 
-  it('a yaml document-kind dir (name-banks here; emotes, recipes, blueprints, releases alike) is never walked as templates', async () => {
-    const root = writePack('species', [], {
-      root: '/species',
-      nameBanks: [{ key: 'human', given: ['Ana'], surname: ['Bell'] }],
-    });
+  it('⭐ a document goes in any folder its author likes, and a kind-named folder of rows is rows', async () => {
+    const root = writePack('mine', [{ rel: 'mine/recipes/boat.yaml' }], { root: '/mine' });
+    const emote = { grammar: { slots: {}, template: '{{ actor }} grins.' } };
+    writeDocumentFile(root, 'emote', 'party/late/grin', emote);
+    writeDocumentFile(root, 'emote', 'smirk', emote);
+    writeDocumentFile(root, 'msh', 'recipes/last-call', { source: 'look\n' });
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.error ?? '').toBe('');
+    expect(filed()).toEqual(['emote /mine/party/late/grin', 'emote /mine/smirk', 'msh /mine/recipes/last-call']);
+    expect(contentRows().map((c) => c.path)).toEqual(['/mine/recipes/boat']);
+    // And each is found again by its key when its file goes: the record says its kind, not the folder.
+    const d = await PackApi.diff('mine', '/party/late/grin', root);
+    expect(d.entries[0]!.kind).toBe('document:emote');
+  });
+
+  it('a class reads its own data file beside itself; that has no address', async () => {
+    const root = writePack('mine', [], { root: '/mine', src: { 'thing/X.ts': 'export default class X {}\n', 'thing/x-words.yaml': 'words: [a]\n' } });
+    const [r] = await PackApi.install([root]);
+    expect(r!.failure?.error ?? '').toBe('');
+  });
+});
+
+describe('what is wrong stops the pack, by name', () => {
+  const ROW = 'class: /platform/thing/Thing\ndata: {}\n';
+  it.each<[string, string, RegExp]>([
+    ['documents/desserts/tart.yaml', 'name: Tart\n', /desserts\/tart\.yaml does not say its kind\. Name it tart\.<kind>\.yaml\./],
+    ['documents/thing/back-bar.yaml', ROW, /thing\/back-bar\.yaml does not say its kind/],
+    ['documents/tart.pastry.yaml', 'name: Tart\n', /says it is a 'pastry', and no pack declares that kind/],
+    ['content/tart.recipe.yaml', 'name: Tart\n', /content\/tart\.recipe\.yaml is a recipe document\. Documents go in documents\//],
+    ['content/notes.md', 'hello\n', /content\/notes\.md is not a row/],
+    ['source/thing/back-bar.yaml', ROW, /source\/thing\/back-bar\.yaml is not code\. Rows go in content\//],
+    ['src/thing/X.ts', 'export default class X {}\n', /'src\/' is not one of content\/, documents\/, source\/ or elsewhere\//],
+    ['elsewhere/mine/content/thing/x.yaml', ROW, /is on this pack's own ground\. It goes in content\/thing\/x\.yaml/],
+    ['content/thing/back-bar.yaml', 'class: /platform/thing/Thing\ndata: [a, b]\n', /content\/thing\/back-bar\.yaml: data is not a list of fields\./],
+    ['documents/fire.settings.yaml', 'settings:\n  - key: fire.burn\n', /documents\/fire\.settings\.yaml: fire\.burn has no value\./],
+    ['documents/help.subject.yaml', 'path: /other/help\nname: Help\nchannel: true\n', /says path \/other\/help and is filed at \/mine\/help\./],
+  ])('%s', async (file, text, says) => {
+    const root = writePack('mine', [], { root: '/mine' });
+    put(join(root, file), text);
+    const [r] = await PackApi.install([root]);
+    expect(r!.failure?.step).toBe('read');
+    expect(r!.failure?.error).toMatch(says);
     expect(contentRows()).toHaveLength(0);
-    expect(r!.documents['name-bank']).toBe(1);
+    expect(documentRows()).toHaveLength(0);
   });
 
-  it('⭐ a kind\'s dir one folder down holds that kind\'s documents (one folder per culture); deeper, a kind-named folder stays template rows', async () => {
-    const root = writePack('cultures', [
-      // A template tree's own `ships/` two folders down is still rows (the reference world's).
-      { rel: 'test/x/ships/boat.yaml', data: { name: 'boat' } },
-    ], { root: '/culture' });
-    write(root, 'ninefold-hold/cultures/ninefold-hold.yaml', 'name: Ninefold Hold\n');
-    write(root, 'ninefold-hold/scripts/tally.yaml', 'name: tally script\ndescribed: carved tally script\n');
-    write(root, 'ninefold-hold/languages/hold-tongue.yaml', 'name: the hold tongue\nhandle: hold\n');
-    const [r] = await PackApi.install([root]);
-    expect(r!.failure?.error ?? '').toBe('');
-    expect(contentRows().map((c) => c.path)).toEqual(['/test/x/ships/boat']);
-    expect(documentRows().map((d) => `${String(d.kind)} ${String(d.path)}`).sort()).toEqual([
-      'culture /culture/ninefold-hold/cultures/ninefold-hold',
-      'language /culture/ninefold-hold/languages/hold-tongue',
-      'script /culture/ninefold-hold/scripts/tally',
-    ]);
+  it('two files that come to one record, a manifest with no root, and a kind packs do not ship', async () => {
+    const twice = writePack('twice', [], { root: '/twice' });
+    put(packFile(twice, 'a/fire', 'settings'), 'settings: [{ key: a, value: 1 }]\n');
+    put(packFile(twice, 'b/fire', 'settings'), 'settings: [{ key: b, value: 1 }]\n');
+    expect((await PackApi.install([twice]))[0]!.failure?.error).toMatch(/are both \/settings\/fire/);
+
+    const bare = writePack('bare', []);
+    put(join(bare, 'pack.yaml'), 'id: bare\nversion: 0.1.0\n');
+    await expect(PackApi.install([bare])).rejects.toThrow(/pack 'bare': pack\.yaml does not say its root\./);
+
+    const filer = writePack('filer', [], { root: '/filer' });
+    put(packFile(filer, 'mine', 'map'), 'places: []\n');
+    expect((await PackApi.install([filer]))[0]!.failure?.error).toMatch(/says it is a 'map', and packs do not ship that kind/);
   });
 
-  it('a language whose core word breaks its own sounds fails its pack at the meaning check, naming the word', async () => {
+  it('the pack beside a broken one installs', async () => {
+    const broken = writePack('broken', []);
+    put(join(broken, 'content/notes.md'), 'x');
+    const fine = writePack('fine', [{ rel: 'fine/thing/cup.yaml' }]);
+    const [b, f] = await PackApi.install([broken, fine]);
+    expect(b!.failure).not.toBeNull();
+    expect(f!.failure).toBeNull();
+    expect(contentRows().map((c) => c.path)).toEqual(['/fine/thing/cup']);
+  });
+
+  it('a language whose core word breaks its own sounds fails at the meaning check, naming the word', async () => {
     const root = writePack('cultures', [], { root: '/culture' });
-    write(
-      root,
-      'ninefold-hold/languages/hold-tongue.yaml',
-      'name: the hold tongue\nhandle: hold\nsounds: { consonants: [k, b], vowels: [a, o], syllables: [CV, CVC] }\nwords:\n  - { word: bek, gloss: x }\n',
-    );
+    writeDocumentFile(root, 'language', 'ninefold-hold/languages/hold-tongue', {
+      name: 'the hold tongue',
+      handle: 'hold',
+      sounds: { consonants: ['k', 'b'], vowels: ['a', 'o'], syllables: ['CV', 'CVC'] },
+      words: [{ word: 'bek', gloss: 'x' }],
+    });
     const [r] = await PackApi.install([root]);
     expect(r!.failure?.error ?? '').toMatch(/bek breaks the sounds of the hold tongue/);
   });
 });
-

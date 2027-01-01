@@ -45,7 +45,7 @@ afterEach(() => {
 function twoKindPack(id: string): string {
   const root = writePack(id, [], { root: `/${id}` });
   writeScriptFile(root, id, `# ${id}\nping\n`);
-  writeDocumentFile(root, 'emotes', id, {
+  writeDocumentFile(root, 'emote', `emotes/${id}`, {
     verb: id,
     grammar: { slots: {}, template: `${id}s` },
   });

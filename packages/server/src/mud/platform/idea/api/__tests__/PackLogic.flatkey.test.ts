@@ -69,9 +69,9 @@ describe('a typed word over a document kind (emote)', () => {
   it('two packs shipping the same verb: the second claimant fails pre-write, the first applies', async () => {
     const grin = { verb: 'grin', grammar: { slots: {}, template: 'grins' } };
     const a = writePack('a', [], { root: '/a' });
-    writeDocumentFile(a, 'emotes', 'grin', grin);
+    writeDocumentFile(a, 'emote', 'emotes/grin', grin);
     const b = writePack('b', [], { root: '/b' });
-    writeDocumentFile(b, 'emotes', 'grin', grin);
+    writeDocumentFile(b, 'emote', 'emotes/grin', grin);
     const [ra, rb] = await PackApi.install([a, b]);
     expect(ra!.failure).toBeNull();
     expect(ra!.inserted).toEqual(['/emotes/grin']);
@@ -84,12 +84,12 @@ describe('a typed word over a document kind (emote)', () => {
   it('within one pack: two files claiming one verb abort that pack', async () => {
     const grin = { verb: 'grin', grammar: { slots: {}, template: 'grins' } };
     const p = writePack('p', [{ rel: 'stuff/idea/material/a.yaml' }], { root: '/p' });
-    writeDocumentFile(p, 'emotes', 'grin', grin);
-    writeDocumentFile(p, 'emotes/extra', 'grin', grin);
+    writeDocumentFile(p, 'emote', 'emotes/grin', grin);
+    writeDocumentFile(p, 'emote', 'emotes/extra/grin', grin);
     const [r] = await PackApi.install([p]);
     expect(r!.failure?.step).toBe('flat-key');
-    expect(r!.failure?.error).toContain('emotes/grin.yaml');
-    expect(r!.failure?.error).toContain('emotes/extra/grin.yaml');
+    expect(r!.failure?.error).toContain('emotes/grin.emote.yaml');
+    expect(r!.failure?.error).toContain('emotes/extra/grin.emote.yaml');
     expect(contentRows()).toHaveLength(0);
     expect(rowsOfKind('emote')).toHaveLength(0);
   });
@@ -97,9 +97,9 @@ describe('a typed word over a document kind (emote)', () => {
   it('sync of a pack whose verb collides with a sibling refuses', async () => {
     const grin = { verb: 'grin', grammar: { slots: {}, template: 'grins' } };
     const a = writePack('alpha', [], { root: '/alpha' });
-    writeDocumentFile(a, 'emotes', 'grin', grin);
+    writeDocumentFile(a, 'emote', 'emotes/grin', grin);
     const b = writePack('beta', [], { root: '/beta' });
-    writeDocumentFile(b, 'emotes', 'grin', grin);
+    writeDocumentFile(b, 'emote', 'emotes/grin', grin);
     await PackApi.install([a]);
     await expect(PackApi.sync('beta', b, [a, b])).rejects.toThrow(/"grin" is already shipped by alpha/);
     expect(rowsOfKind('emote').map((r) => r.sourcePack)).toEqual(['alpha']);
@@ -108,11 +108,11 @@ describe('a typed word over a document kind (emote)', () => {
   it('⭐ a pack synced live from a directory (no siblings) is checked against the STORE, naming both claimants', async () => {
     const grin = { grammar: { slots: {}, template: 'grins' } };
     const a = writePack('alpha', [], { root: '/alpha' });
-    writeDocumentFile(a, 'emotes', 'grin', grin);
+    writeDocumentFile(a, 'emote', 'emotes/grin', grin);
     await PackApi.install([a]);
     expect(rowsOfKind('emote')[0]!.keys).toEqual({ word: 'grin' });
     const b = writePack('beta', [], { root: '/beta' });
-    writeDocumentFile(b, 'emotes', 'grin', grin);
+    writeDocumentFile(b, 'emote', 'emotes/grin', grin);
     await expect(PackApi.sync('beta', b)).rejects.toThrow(
       /beta: emote "grin" is already shipped by alpha — refused\. .*\/alpha\/emotes\/grin/,
     );
@@ -122,10 +122,10 @@ describe('a typed word over a document kind (emote)', () => {
   it('a different word under another root installs beside it — only a typed WORD is unique', async () => {
     const grin = { grammar: { slots: {}, template: 'grins' } };
     const a = writePack('alpha', [], { root: '/alpha' });
-    writeDocumentFile(a, 'emotes', 'grin', grin);
+    writeDocumentFile(a, 'emote', 'emotes/grin', grin);
     await PackApi.install([a]);
     const b = writePack('beta', [], { root: '/beta' });
-    writeDocumentFile(b, 'emotes', 'smirk', grin);
+    writeDocumentFile(b, 'emote', 'emotes/smirk', grin);
     const r = await PackApi.sync('beta', b);
     expect(r.inserted).toEqual(['/emotes/smirk']);
   });
@@ -134,9 +134,9 @@ describe('a typed word over a document kind (emote)', () => {
 describe('a word a pack ships is no longer unique — app listings, formations, tropes (paths W4)', () => {
   it('two packs each listing a `clock` app install both, each at its own path', async () => {
     const a = writePack('alpha', [], { root: '/platform-x' });
-    writeDocumentFile(a, 'apps', 'clock', { app: '/platform-x/idea/app/clock' });
+    writeDocumentFile(a, 'app-listing', 'apps/clock', { app: '/platform-x/idea/app/clock' });
     const b = writePack('ice', [], { root: '/trade/ice' });
-    writeDocumentFile(b, 'apps', 'clock', { app: '/trade/ice/idea/app/clock' });
+    writeDocumentFile(b, 'app-listing', 'apps/clock', { app: '/trade/ice/idea/app/clock' });
     const results = await PackApi.install([a, b]);
     expect(results.map((r) => r.failure)).toEqual([null, null]);
     expect(rowsOfKind('app-listing').map((r) => r.path).sort()).toEqual([
@@ -147,9 +147,9 @@ describe('a word a pack ships is no longer unique — app listings, formations, 
 
   it('two packs each shipping a `wedge` formation install both', async () => {
     const a = writePack('alpha', [], { root: '/alpha' });
-    writeDocumentFile(a, 'formations', 'wedge', { roles: ['point', 'flank'] });
+    writeDocumentFile(a, 'formation', 'formations/wedge', { roles: ['point', 'flank'] });
     const b = writePack('beta', [], { root: '/beta' });
-    writeDocumentFile(b, 'formations', 'wedge', { roles: ['tip'] });
+    writeDocumentFile(b, 'formation', 'formations/wedge', { roles: ['tip'] });
     const results = await PackApi.install([a, b]);
     expect(results.map((r) => r.failure)).toEqual([null, null]);
     expect(rowsOfKind('formation')).toHaveLength(2);

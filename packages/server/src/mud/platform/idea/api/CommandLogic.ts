@@ -4,7 +4,6 @@
 
 import { randomInt } from 'crypto';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
-import { NON_TEMPLATE_DIRS } from '../../../lib/paths';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Stuff } from '../../../lib/stuff/Stuff';
@@ -180,11 +179,6 @@ function storeAvailable(): boolean {
 }
 
 /**
- * The packs' `content/` roots — what views are read from OFFLINE (no
- * document store: a unit test, a stripped boot). A checkout with no
- * resolvable packs reads nothing. Never consulted while a store exists.
- */
-/**
  * Has `preloadAll` served the views from a document store? Once it has,
  * the store is the ONLY source and a miss is a miss (content-packs wave
  * 3 — no disk fallback). Until then (offline: a unit test, a stripped
@@ -192,49 +186,19 @@ function storeAvailable(): boolean {
  */
 let servedFromStore = false;
 
-let offlineRoots: string[] | null = null;
-function offlineContentRoots(): string[] {
-  if (offlineRoots) return offlineRoots;
-  try {
-    offlineRoots = PackApi.contentRoots();
-  } catch {
-    offlineRoots = [];
-  }
-  return offlineRoots;
-}
+let offlineViews: ReadonlyMap<string, string> | null = null;
 
 /**
- * The pack file for a view key, offline: the key IS the content-relative
- * path (`platform/cmd/perception/look.yaml`, `world/<…>/cmd/<verb>.yaml`)
- * — the same files the installer reads. Null when no pack ships it.
+ * Every view the packs ship, by key, and its file: read while there is no
+ * document store (a unit test, a stripped boot). The key is the view's address
+ * and `.yaml` (`platform/cmd/perception/look.yaml`). Never consulted once a
+ * store has served them.
  */
-function offlineFileFor(key: string): string | null {
-  for (const root of offlineContentRoots()) {
-    const file = join(root, key);
-    if (existsSync(file)) return file;
-  }
-  return null;
-}
-
-/** Every view key the packs ship, offline: every tree's `cmd` dirs (not the `idea/cmd` controller mirror). */
-function offlineViewKeys(): string[] {
-  const keys: string[] = [];
-  for (const root of offlineContentRoots()) {
-    if (!existsSync(root)) continue;
-    for (const e of readdirSync(root, { withFileTypes: true })) {
-      if (!e.isDirectory() || e.name.startsWith('.')) continue;
-      if (NON_TEMPLATE_DIRS.has(e.name)) continue;
-      for (const f of readdirSync(join(root, e.name), { recursive: true }) as string[]) {
-        const norm = f.split(sep).join('/');
-        if (!norm.endsWith('.yaml') || norm.split('/').includes('__tests__')) continue;
-        const dirs = norm.split('/').slice(0, -1);
-        const at = dirs.lastIndexOf('cmd');
-        if (at < 0 || dirs[at - 1] === 'idea') continue;
-        keys.push(`${e.name}/${norm}`);
-      }
-    }
-  }
-  return keys.filter((k, i) => keys.indexOf(k) === i);
+function offlineViewFiles(): ReadonlyMap<string, string> {
+  offlineViews ??= new Map(
+    PackApi.shippedDocuments('command-view').map(({ path, file }) => [`${path.slice(1)}.yaml`, file]),
+  );
+  return offlineViews;
 }
 
 /**
@@ -863,7 +827,7 @@ export class CommandLogic extends ApiLogic {
     // (`cmd/<key>`, or `<key>` for a `world/`-prefixed locality view),
     // so this mapping is the single source of resolution.
     if (servedFromStore) return null;
-    const filePath = offlineFileFor(filename);
+    const filePath = offlineViewFiles().get(filename) ?? null;
     if (!filePath) {
       console.error(`CommandApi: no pack ships command view ${filename}`);
       return null;
@@ -892,7 +856,7 @@ export class CommandLogic extends ApiLogic {
   @CallSecurity(CommandApiCallers)
   public clearCache(): void {
     commands.clear();
-    offlineRoots = null;
+    offlineViews = null;
     servedFromStore = false;
   }
 
@@ -991,7 +955,7 @@ export class CommandLogic extends ApiLogic {
     // cache key + the `commandContributions` reference) and
     // `content/world/**/cmd/**` (a locality's own verbs, keyed
     // `world/`-prefixed).
-    for (const file of offlineViewKeys()) {
+    for (const file of offlineViewFiles().keys()) {
       if (commands.has(file)) continue;
       const cmd = this.getCommand(file);
       if (!cmd) {

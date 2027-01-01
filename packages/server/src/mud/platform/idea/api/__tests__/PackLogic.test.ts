@@ -14,14 +14,14 @@
 import "../../../../../test-bootstrap";
 import { spyPersistSaveMany } from '../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
-import { join, dirname } from 'path';
+import { join } from 'path';
 import YAML from 'yaml';
 import { PackApi } from '../../../../api/pack';
 import { PersistApi } from '../../../../api/persist';
 import { StuffApi } from '../../../../api/stuff';
-import { stubRegistries, bankBody } from './pack-harness';
+import { stubRegistries, bankBody, packFile, put } from './pack-harness';
 
 const MATERIAL = '/platform/idea/material/Residue';
 const HYDRATOR = '/platform/idea/TemplateApplier';
@@ -101,7 +101,7 @@ function stubClassResolution(): void {
 }
 
 interface FixtureFile {
-  /** content-relative path, e.g. `lib/material/spirit/gin.yaml`. */
+  /** The row's address, without its first slash and with `.yaml`. */
   rel: string;
   class?: string;
   data?: Record<string, unknown>;
@@ -123,7 +123,7 @@ function writePack(
 ): string {
   const root = mkdtempSync(join(tmpdir(), `pack-${id}-`));
   tmpRoots.push(root);
-  writeFileSync(join(root, 'pack.yaml'), YAML.stringify({ id, version: '0.1.0' }));
+  writeFileSync(join(root, 'pack.yaml'), YAML.stringify({ id, version: '0.1.0', root: `/${id}` }));
   // `dependsOn` derives from package.json (never a manifest key).
   writeFileSync(
     join(root, 'package.json'),
@@ -133,24 +133,12 @@ function writePack(
     }),
   );
   for (const f of files) {
-    const file = join(root, 'content', f.rel);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      YAML.stringify({
-        class: f.class ?? MATERIAL,
-        data: f.data ?? { name: f.rel },
-      }),
+    put(
+      packFile(root, `/${f.rel.replace(/\.yaml$/, '')}`),
+      YAML.stringify({ class: f.class ?? MATERIAL, data: f.data ?? { name: f.rel } }),
     );
   }
-  for (const nb of nameBanks) {
-    const file = join(root, 'content', 'name-banks', `${nb.key}.yaml`);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      YAML.stringify(bankBody(nb)),
-    );
-  }
+  for (const nb of nameBanks) put(packFile(root, `name-banks/${nb.key}`, 'name-bank'), YAML.stringify(bankBody(nb)));
   return root;
 }
 
@@ -204,7 +192,7 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
 
     // Edit the file (new density) and re-install.
     writeFileSync(
-      join(root, 'content/stuff/idea/material/spirit/gin.yaml'),
+      packFile(root, '/stuff/idea/material/spirit/gin'),
       YAML.stringify({
         class: MATERIAL,
         data: { name: 'gin', density: 950 },
@@ -228,7 +216,7 @@ describe('PackLogic — reconcile (fixture packs, stubbed class resolution)', ()
     await PackApi.install([root]);
     expect(contentRows()).toHaveLength(2);
 
-    rmSync(join(root, 'content/stuff/idea/material/spirit/rum.yaml'));
+    rmSync(packFile(root, '/stuff/idea/material/spirit/rum'));
     const [r2] = await PackApi.install([root]);
     expect(r2!.deleted).toEqual(['/stuff/idea/material/spirit/rum']);
     expect(contentRows().map((row) => row.path)).toEqual(['/stuff/idea/material/spirit/gin']);
@@ -322,7 +310,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
     await PackApi.install([root]);
 
     writeFileSync(
-      join(root, 'content/name-banks/common.yaml'),
+      packFile(root, 'name-banks/common', 'name-bank'),
       YAML.stringify(bankBody({ given: ['Alden', 'Bram'], surname: ['Ashby'] })),
     );
     const [r2] = await PackApi.install([root]);
@@ -364,7 +352,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
     await PackApi.install([root]);
     expect(nameBankRows()).toHaveLength(2);
 
-    rmSync(join(root, 'content/name-banks/dwarvish.yaml'));
+    rmSync(packFile(root, 'name-banks/dwarvish', 'name-bank'));
     await PackApi.install([root]);
     expect(nameBankRows().map(bankKey)).toEqual(['common']);
   });

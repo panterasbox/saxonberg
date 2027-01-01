@@ -24,6 +24,7 @@ import {
   writePack,
   cleanupPacks,
   bankBody,
+  packFile,
 } from './pack-harness';
 
 let warn: ReturnType<typeof vi.spyOn>;
@@ -51,8 +52,7 @@ describe('the install record', () => {
       [{ rel: GIN, data: { name: 'gin' } }],
       { nameBanks: [{ key: 'common', given: ['A'], surname: ['B'] }], version: '1.2.3' },
     );
-    mkdirSync(join(root, 'content', 'quantity'), { recursive: true });
-    writeFileSync(join(root, 'content', 'quantity', 'quantity-tags.yaml'), 'tags: []\n');
+    writeFileSync(join(root, 'quantity-tags.yaml'), 'tags: []\n');
 
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
@@ -128,7 +128,7 @@ describe('the install record', () => {
     await PackApi.install([root]);
     expect(recordOf('p')!.status).toBe('failed');
     writeFileSync(
-      join(root, 'content', 'stuff/idea/material/x.yaml'),
+      packFile(root, '/stuff/idea/material/x'),
       `class: ${MATERIAL}\ndata: { name: x }\n`,
     );
     const [r] = await PackApi.install([root]);
@@ -142,7 +142,7 @@ describe('the install record', () => {
     await PackApi.install([root]);
     const h1 = recordOf('p')!.rows['/stuff/idea/material/spirit/gin']!.hash;
 
-    const file = join(root, 'content', GIN);
+    const file = packFile(root, `/${GIN.replace(/\.yaml$/, '')}`);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(
       file,

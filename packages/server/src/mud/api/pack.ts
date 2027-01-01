@@ -510,14 +510,12 @@ export class PackApi {
   }
 
   /**
-   * The shipped packs' `content/` roots, in install order (sync — a
-   * disk read of the manifests, honoring `SAXONBERG_PACKS`). What the
-   * command preload reads OFFLINE (no document store): the files are
-   * the source of truth, and with no store to serve them they are read
-   * directly. A booted server never reads them — a store miss is a miss.
+   * Every document of one kind the discoverable packs ship, and the file it is
+   * in — off disk, with no database: the command views a stripped boot or a
+   * unit test reads before any store exists.
    */
-  public static contentRoots(): string[] {
-    return logic().contentRoots();
+  public static shippedDocuments(kind: string): Array<{ path: string; file: string }> {
+    return logic().shippedDocuments(kind);
   }
 
   /**

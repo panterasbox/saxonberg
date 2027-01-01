@@ -290,18 +290,3 @@ export const OpsPaths = {
  * (wrong-class) logic singleton, so the namespace must stay DB-free.
  */
 export const ReservedTemplatePrefixes = ["/platform/idea/api/"] as const;
-
-/**
- * The `content/` subdirs that are NOT the template kind and are not
- * document kinds either: settings, subjects, quantity.
- * ⭐ Every shipped document kind's dir is reserved by its DECLARATION
- * (`<root>/kinds/<kind>`'s `shipped.dir`) — the installer unions the two; a
- * runtime-only kind reserves nothing. Every OTHER top-level `content/` dir
- * is a template tree — and may carry a locality's / industry's own `cmd/`
- * views at any depth.
- */
-export const NON_TEMPLATE_DIRS: ReadonlySet<string> = new Set([
-  "settings",
-  "subjects",
-  "quantity",
-]);

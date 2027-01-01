@@ -7,7 +7,6 @@
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
-import { join } from 'path';
 import YAML from 'yaml';
 import { PackApi } from '../../../../api/pack';
 import { DiagnosticApi } from '../../../../api/diagnostics';
@@ -25,6 +24,7 @@ import {
   writePack,
   writeDomainFile,
   cleanupPacks,
+  packFile,
 } from './pack-harness';
 
 beforeEach(() => {
@@ -178,7 +178,7 @@ describe('resolve', () => {
     const root = await conflicted();
     const r = await PackApi.resolve('p', GIN, 'export', root);
     expect(r).toBeNull();
-    const file = join(root, 'content', GIN_REL);
+    const file = packFile(root, `/${GIN_REL.replace(/\.yaml$/, '')}`);
     const written = YAML.parse(readFileSync(file, 'utf-8'));
     expect(written).toEqual({
       class: MATERIAL,

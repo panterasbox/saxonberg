@@ -12,6 +12,7 @@ import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
 import { readFileSync, rmSync, existsSync } from 'fs';
 import { join } from 'path';
+import YAML from 'yaml';
 import { PackApi } from '../../../../api/pack';
 import { DiagnosticApi } from '../../../../api/diagnostics';
 import {
@@ -27,6 +28,7 @@ import {
   writeDocumentFile,
   writeBankFile,
   cleanupPacks,
+  packFile,
 } from './pack-harness';
 
 let diag: MockInstance<typeof DiagnosticApi.record>;
@@ -89,7 +91,6 @@ describe('the msh document kind — install shape', () => {
 
   it('a root without a leading slash is a malformed manifest (refused at discovery, like a missing id)', async () => {
     const packRoot = writePack('p', [], { root: 'x' });
-    writeScriptFile(packRoot, 'a', src(0));
     await expect(PackApi.install([packRoot])).rejects.toThrow(/malformed 'root'/);
     expect(documentRows()).toHaveLength(0);
   });
@@ -183,7 +184,7 @@ describe('the msh document kind — three-way matrix', () => {
 
   it('vanished file, DB clean → delete row + drop baseline', async () => {
     const packRoot = await installMsh();
-    rmSync(join(packRoot, 'content', 'msh', 'a.msh'));
+    rmSync(packFile(packRoot, 'msh/a', 'msh'));
     const r = await PackApi.sync('p', packRoot);
     expect(r.deleted).toEqual([KEY]);
     expect(rowsOfKind('msh')).toHaveLength(0);
@@ -193,7 +194,7 @@ describe('the msh document kind — three-way matrix', () => {
   it('vanished file, DB edited → deleted-vs-edited, row kept', async () => {
     const packRoot = await installMsh();
     editDb(5);
-    rmSync(join(packRoot, 'content', 'msh', 'a.msh'));
+    rmSync(packFile(packRoot, 'msh/a', 'msh'));
     const r = await PackApi.sync('p', packRoot);
     expect(r.deleted).toEqual([]);
     expect(r.conflicts).toEqual([KEY]);
@@ -211,7 +212,7 @@ describe('the msh document kind — three-way matrix', () => {
     expect(dbSource()).toBe(src(2));
   });
 
-  it('diff renders three bodies; resolve --export writes the .msh text back', async () => {
+  it('diff renders three bodies; resolve --export writes the script back', async () => {
     const packRoot = await installMsh();
     writeScriptFile(packRoot, 'a', src(1));
     editDb(2);
@@ -223,9 +224,9 @@ describe('the msh document kind — three-way matrix', () => {
     expect(d.entries[0]!.theirs!.body).toContain('v1');
 
     await PackApi.resolve('p', KEY, 'export', packRoot);
-    const file = join(packRoot, 'content', 'msh', 'a.msh');
+    const file = packFile(packRoot, 'msh/a', 'msh');
     expect(existsSync(file)).toBe(true);
-    expect(readFileSync(file, 'utf-8')).toBe(src(2)); // verbatim text, not YAML
+    expect((YAML.parse(readFileSync(file, 'utf-8')) as { source: string }).source).toBe(src(2));
     const r = await PackApi.sync('p', packRoot);
     expect(r.conflicts).toEqual([]);
   });
@@ -246,7 +247,7 @@ describe('stampedQuery is load-bearing: two document kinds in one pack', () => {
   it('never sees one kind’s rows as the other’s vanished files', async () => {
     const packRoot = writePack('p', [], { root: '/x' });
     writeScriptFile(packRoot, 'a', src(0));
-    writeDocumentFile(packRoot, 'emotes', 'grin', {
+    writeDocumentFile(packRoot, 'emote', 'emotes/grin', {
       verb: 'grin',
       grammar: { slots: {}, template: 'grins' },
     });
@@ -257,14 +258,13 @@ describe('stampedQuery is load-bearing: two document kinds in one pack', () => {
     expect(again!.deleted).toEqual([]);
     expect(again!.conflicts).toEqual([]);
     expect(documentRows()).toHaveLength(2);
-    // The domain walk under content/world/ skips a `cmd` segment.
   });
 });
 
-describe('the domain walk skips cmd/ under content/world/', () => {
+describe('a view on other ground than the pack’s own', () => {
   it('a command view in a locality is not read as a template', async () => {
     const packRoot = writePack('p', [], { root: '/x' });
-    writeDocumentFile(packRoot, 'world/x/y/cmd', 'z', { verbs: ['z'], controller: '../command/ZController', description: 'no class here' });
+    writeDocumentFile(packRoot, 'command-view', '/world/x/y/cmd/z', { verbs: ['z'], controller: '../command/ZController', description: 'no class here' });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure).toBeNull();
     // Read as a command view (step 9), never as a template.
@@ -279,7 +279,7 @@ const grinRow = () => rowsOfKind('emote').find((r) => String(r.path).endsWith('/
 
 async function installEmote(): Promise<string> {
   const packRoot = writePack('p', [], { root: '/expression' });
-  writeDocumentFile(packRoot, 'emotes', 'grin', { ...GRIN, valence: 0 });
+  writeDocumentFile(packRoot, 'emote', 'emotes/grin', { ...GRIN, valence: 0 });
   await PackApi.install([packRoot]);
   return packRoot;
 }
@@ -301,7 +301,7 @@ describe('the emote document kind (a typed word, named by its path) — matrix',
 
   it('file changed / DB same → update; file same / DB changed → kept', async () => {
     const packRoot = await installEmote();
-    writeDocumentFile(packRoot, 'emotes', 'grin', { ...GRIN, valence: 1 });
+    writeDocumentFile(packRoot, 'emote', 'emotes/grin', { ...GRIN, valence: 1 });
     let r = await PackApi.sync('p', packRoot);
     expect(r.updated).toEqual(['/emotes/grin']);
     expect((grinRow()!.data as { valence: number }).valence).toBe(1);
@@ -314,12 +314,12 @@ describe('the emote document kind (a typed word, named by its path) — matrix',
 
   it('both changed, file ≠ DB → conflict; file == DB → converged', async () => {
     const packRoot = await installEmote();
-    writeDocumentFile(packRoot, 'emotes', 'grin', { ...GRIN, valence: 1 });
+    writeDocumentFile(packRoot, 'emote', 'emotes/grin', { ...GRIN, valence: 1 });
     grinRow()!.data = { ...GRIN, valence: 2 };
     let r = await PackApi.sync('p', packRoot);
     expect(r.conflicts).toEqual(['/emotes/grin']);
     expect(recordOf('p')!.conflicts[0]!.kind).toBe('document:emote');
-    writeDocumentFile(packRoot, 'emotes', 'grin', { ...GRIN, valence: 2 });
+    writeDocumentFile(packRoot, 'emote', 'emotes/grin', { ...GRIN, valence: 2 });
     r = await PackApi.sync('p', packRoot);
     expect(r.conflicts).toEqual([]);
     expect(r.updated).toEqual([]);
@@ -327,7 +327,7 @@ describe('the emote document kind (a typed word, named by its path) — matrix',
 
   it('vanished file, DB clean → deleted', async () => {
     const packRoot = await installEmote();
-    rmSync(join(packRoot, 'content', 'emotes', 'grin.yaml'));
+    rmSync(packFile(packRoot, 'emotes/grin', 'emote'));
     const r = await PackApi.sync('p', packRoot);
     expect(r.deleted).toEqual(['/emotes/grin']);
     expect(rowsOfKind('emote')).toHaveLength(0);
@@ -345,7 +345,7 @@ describe('a document is keyed by its PATH — for every kind', () => {
       data: { ...GRIN, valence: 0 },
     });
     const packRoot = writePack('p', [], { root: '/expression' });
-    writeDocumentFile(packRoot, 'emotes', 'grin', { ...GRIN, valence: 0 });
+    writeDocumentFile(packRoot, 'emote', 'emotes/grin', { ...GRIN, valence: 0 });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure?.step).toBe('reconcile');
     expect(r!.failure?.error).toMatch(/no sourcePack stamp/);
@@ -363,7 +363,7 @@ describe('a document is keyed by its PATH — for every kind', () => {
       data: { ...GRIN },
     });
     const packRoot = writePack('p', [], { root: '/expression' });
-    writeDocumentFile(packRoot, 'emotes', 'stare', { ...GRIN });
+    writeDocumentFile(packRoot, 'emote', 'emotes/stare', { ...GRIN });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure).toBeNull();
     expect(r!.inserted).toEqual(['/emotes/stare']);
@@ -383,7 +383,7 @@ describe('a document is keyed by its PATH — for every kind', () => {
       sourcePack: 'q',
     });
     const packRoot = writePack('p', [], { root: '/expression' });
-    writeDocumentFile(packRoot, 'emotes', 'grin', { ...GRIN });
+    writeDocumentFile(packRoot, 'emote', 'emotes/grin', { ...GRIN });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure?.step).toBe('reconcile');
     expect(r!.failure?.error).toMatch(/owned by pack 'q'/);
@@ -404,7 +404,7 @@ describe('the recipe document kind', () => {
 
   it('installs at /generic-objects/recipes/<word> with its word and output on the card, and updates on a file change', async () => {
     const packRoot = writePack('g', [], { root: '/generic-objects' });
-    writeDocumentFile(packRoot, 'recipes', 'martini', MARTINI);
+    writeDocumentFile(packRoot, 'recipe', 'recipes/martini', MARTINI);
     const [r] = await PackApi.install([packRoot]);
     expect(r!.inserted).toEqual(['/recipes/martini']);
     expect(rowsOfKind('recipe')[0]).toMatchObject({
@@ -413,14 +413,14 @@ describe('the recipe document kind', () => {
       // The leaf and the title both answer (the recipe kind is keyworded + titled).
       keys: { word: ['martini', 'gin martini'], output: '/trade/hospitality/thing/serving-vessel/coupe' },
     });
-    writeDocumentFile(packRoot, 'recipes', 'martini', { ...MARTINI, name: 'Dry Martini' });
+    writeDocumentFile(packRoot, 'recipe', 'recipes/martini', { ...MARTINI, name: 'Dry Martini' });
     const s = await PackApi.sync('g', packRoot);
     expect(s.updated).toEqual(['/recipes/martini']);
   });
 
   it('a recipe file with empty inputSlots fails the pack at read', async () => {
     const packRoot = writePack('g', [], { root: '/generic-objects' });
-    writeDocumentFile(packRoot, 'recipes', 'martini', { ...MARTINI, inputSlots: [] });
+    writeDocumentFile(packRoot, 'recipe', 'recipes/martini', { ...MARTINI, inputSlots: [] });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure?.step).toBe('read');
     expect(r!.failure?.error).toMatch(/inputSlots/);
@@ -433,7 +433,7 @@ describe('the recipe document kind', () => {
 describe('the blueprint document kind', () => {
   it('installs a curated blueprint at /platform/blueprints/<id>; a player-minted blueprint at the same path is refused, not clobbered', async () => {
     const packRoot = writePack('platform', [], { root: '/platform' });
-    writeDocumentFile(packRoot, 'blueprints', 'coin', { name: 'Coin', kind: 'concrete', baseClass: 'Thing', classPath: '/stuff/thing/Coin' });
+    writeDocumentFile(packRoot, 'blueprint', 'blueprints/coin', { name: 'Coin', kind: 'concrete', baseClass: 'Thing', classPath: '/stuff/thing/Coin' });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.inserted).toEqual(['/blueprints/coin']);
     expect(rowsOfKind('blueprint')[0]).toMatchObject({
@@ -470,7 +470,7 @@ describe('the command-view document kind', () => {
 
   it('a fixture platform/cmd/perception/look.yaml lands at /platform/cmd/perception/look (no root join) with the view as data', async () => {
     const packRoot = writePack('platform', [], { root: '/platform' });
-    writeDocumentFile(packRoot, 'platform/cmd/perception', 'look', LOOK);
+    writeDocumentFile(packRoot, 'command-view', '/platform/cmd/perception/look', LOOK);
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure).toBeNull();
     expect(r!.inserted).toEqual(['/platform/cmd/perception/look']);
@@ -486,7 +486,7 @@ describe('the command-view document kind', () => {
 
   it('a malformed view fails the pack at read', async () => {
     const packRoot = writePack('platform', [], { root: '/platform' });
-    writeDocumentFile(packRoot, 'cmd/perception', 'look', { description: 'no verbs' });
+    writeDocumentFile(packRoot, 'command-view', 'cmd/perception/look', { description: 'no verbs' });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure?.step).toBe('read');
     expect(r!.failure?.error).toMatch(/command schema/);
@@ -495,7 +495,7 @@ describe('the command-view document kind', () => {
 
   it('a locality view (domain/x/y/cmd/z.yaml) is a command-view keyed by its domain path, never a template', async () => {
     const packRoot = writePack('p', [], { root: '/p' });
-    writeDocumentFile(packRoot, 'world/x/y/cmd', 'z', { verbs: ['z'], controller: '../command/ZController', description: 'z' });
+    writeDocumentFile(packRoot, 'command-view', '/world/x/y/cmd/z', { verbs: ['z'], controller: '../command/ZController', description: 'z' });
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure).toBeNull();
     expect(r!.inserted).toEqual(['/world/x/y/cmd/z']);
@@ -507,10 +507,10 @@ describe('the command-view document kind', () => {
 /* ───────────── the pen kind (archive W4) ───────────── */
 
 describe('the pen document kind', () => {
-  it('content/ops/archive/share-archivist.yaml lands at /ops/archive/share-archivist, a pen and never a template', async () => {
+  it('share-archivist.pen.yaml lands at /ops/archive/share-archivist, a pen and never a template', async () => {
     const packRoot = writePack('platform', [], { root: '/platform' });
     const PEN = { what: "The Archivist's half of the archive key.", unlocks: 'opening any copy', kept: 'by the holder' };
-    writeDocumentFile(packRoot, 'ops/archive', 'share-archivist', PEN);
+    writeDocumentFile(packRoot, 'pen', '/ops/archive/share-archivist', PEN);
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure).toBeNull();
     expect(r!.inserted).toEqual(['/ops/archive/share-archivist']);
@@ -520,10 +520,10 @@ describe('the pen document kind', () => {
 });
 
 describe('the office document kind', () => {
-  it('content/compact/offices/x.yaml lands at /compact/offices/x, an office and never a template', async () => {
+  it('x.office.yaml lands at /compact/offices/x, an office and never a template', async () => {
     const packRoot = writePack('platform', [], { root: '/platform' });
     const OFFICE = { name: 'Clerk of the Courts', branch: 'executive', origin: 'constituted', appointedBy: 'prime-minister', createdBy: 'constitution/V.5' };
-    writeDocumentFile(packRoot, 'compact/offices', 'clerk-of-the-courts', OFFICE);
+    writeDocumentFile(packRoot, 'office', '/compact/offices/clerk-of-the-courts', OFFICE);
     const [r] = await PackApi.install([packRoot]);
     expect(r!.failure).toBeNull();
     expect(r!.inserted).toEqual(['/compact/offices/clerk-of-the-courts']);
