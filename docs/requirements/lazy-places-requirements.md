@@ -75,8 +75,9 @@ does. Each of them may load content of its own.
 
 **When a scene needs more than that, its zone says so, case by case.** The owner, 2026-12-31: *"it's up to the zone what it wants to
 load in from the premises. if the content relies on a workplace or business to be in mem then load it up, otherwise wait until a
-player needs it like anything else. it depends on the story you're telling."* An author writes on the zone *what of mine is in memory
-whenever I am*. A zone that says nothing brings nothing. ⛔ It is never a default, and never a way around loading on use. Places,
+player needs it like anything else. it depends on the story you're telling."* **A zone is staged like anything else**
+(the owner, 2026-12-31): the same `props:` and `cast:` a place has. On a zone, `props:` is its set, the places of its own that stand
+whenever it does, and `cast:` is its people. A zone that says nothing brings nothing. ⛔ It is never a default, and never a way around loading on use. Places,
 people and things do not load one another to set a scene, and a business does not bring its rooms by being read.
 
 ⭐ **There is no universal rule about what a zone pulls in** (the owner): not for workplaces, not for staff, not for anybody. The zone
@@ -89,7 +90,7 @@ What a zone loads with a room today (the house that runs it, its building, its h
 - **The transcript:** unchanged, word for word, for: `look` with its ways out, a door's state in that list, a room lit from the
   street, a call and a smell from a loaded place next door, a way to somewhere not built yet, a one-way exit, the travel board.
 - **What others see:** unchanged. Making a place says nothing to anybody.
-- **Names:** none.
+- **Names:** none; `props:` and `cast:` are the ones in use.
 - **Defaults and settings:** a zone keeps nothing unless its author says so.
 - **Costs and who may:** none.
 - **What happens on its own:** the first person into a place waits while it and any zone above it that is not yet standing are made.
@@ -97,9 +98,14 @@ What a zone loads with a room today (the house that runs it, its building, its h
 - **Who carries it:** every place, in every pack.
 - **The tropes it plays:** none, machinery.
 - **The law's notes:** none.
-- **The author's surface:** one new line on a zone's row, naming what of its own it keeps in memory. A row's `exits:` are written as now. A way to a row that does not exist still becomes *not built yet*
+- **The author's surface:** a zone's row may say `props:` and `cast:`, as a place's does. ⭐ **Every exit is written on both sides**
+  (the owner: *"I like exits to be explicit so when I read the mongo record I see what all it connects to just by reading the
+  room"*): the `bidirectional:` shortcut is gone, its 16 uses are written out, and a row that still says it is refused and its author
+  told. `exits:` are otherwise written as now. A way to a row that does not exist still becomes *not built yet*
   and still tells its author, without making anything. A class name that does not exist is still named at the start, in the same words.
-- **The screen:** none.
+- **The screen:** ⭐ a way you can see reads by what you see: open, shut, locked, or a window. *Open, as far as you know* is gone from
+  every way (the owner: *"how would you not know if an exit is open if you're looking at it?"*). What only the far side could tell
+  you, such as a doorman inside, you find out by trying, in the words trying has now.
 
 ### For whoever runs the tests
 
@@ -116,7 +122,8 @@ What a zone loads with a room today (the house that runs it, its building, its h
    light comes from, and that place fetches nothing.
 2. **Sound and smell fetch nothing.** *Decided by the ruling of 2026-10-14: a place not in memory does not exist to you until
    something you do forces it to load.*
-3. **Orchestration belongs to the zone,** never to a room, a clerk or a door. *Decided by the owner.*
+3. **Orchestration belongs to the zone,** never to a room, a clerk or a door, and it is written as staging. *Decided by the owner, and
+   by `staging-slate` § 2: a zone's staging holds its rooms' stagings.*
 4. **Zones load upward, never sideways or down.** A place brings its chain to the root. A zone does not bring its other places or its
    sister zones by being loaded.
 5. **A start with nothing changed** means the same packs and the same build of the game. If either differs, class names are checked.
